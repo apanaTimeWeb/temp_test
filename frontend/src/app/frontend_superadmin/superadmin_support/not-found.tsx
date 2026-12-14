@@ -1,17 +1,18 @@
 import Link from 'next/link';
+import { SUPERADMIN_SUPPORT_TICKETS_ROUTES } from '@/app/frontend_superadmin/superadmin_support/support_tickets/config/superadmin_support_tickets.url_config';
 
 export default function SuperadminSupportRootNotFound() {
   return (
     <div className="flex min-h-[400px] flex-col items-center justify-center p-6 text-center">
-      <div className="w-full max-w-md rounded-xl border border-slate-200 dark:border-slate-800 bg-white/40 dark:bg-slate-900/40 p-6 backdrop-blur">
-        <h2 className="text-xl font-bold text-slate-800 dark:text-slate-200">Support View Not Found</h2>
-        <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+      <div className="w-full max-w-md rounded-xl border border-border bg-card p-6">
+        <h2 className="text-xl font-bold text-primary">Support View Not Found</h2>
+        <p className="mt-2 text-sm text-secondary">
           The requested Support view or ticket could not be located.
         </p>
         <div className="mt-6 flex justify-center">
           <Link
-            href="/superadmin/superadmin_support/support_tickets"
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-500"
+            href={SUPERADMIN_SUPPORT_TICKETS_ROUTES.SUPERADMIN_SUPPORT_TICKETS_OVERVIEW_URLS.PAGE}
+            className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary motion-safe:transition hover:opacity-90"
           >
             Back to Support Tickets
           </Link>

@@ -13,9 +13,9 @@ export function ManagerMembersGroupAdmissionCardExtraFields({ row, index, update
   return (
     <>
       <div>
-        <label className="text-xs font-medium text-secondary block mb-1">Date of Birth (Optional)</label>
+        <label className="text-xs font-medium text-text-secondary block mb-1">Date of Birth (Optional)</label>
         <div className="mgr-input-icon-wrap">
-          <Calendar size={15} className="mgr-input-icon text-secondary" />
+          <Calendar size={15} className="mgr-input-icon text-text-secondary" />
           <input
             maxLength={100}
             type="date"
@@ -29,7 +29,7 @@ export function ManagerMembersGroupAdmissionCardExtraFields({ row, index, update
       </div>
 
       <div>
-        <label className="text-xs font-medium text-secondary block mb-1">Blood Group</label>
+        <label className="text-xs font-medium text-text-secondary block mb-1">Blood Group</label>
         <div className="mgr-input-icon-wrap">
           <Droplet size={15} className="mgr-input-icon text-danger opacity-70" />
           <select
@@ -46,9 +46,9 @@ export function ManagerMembersGroupAdmissionCardExtraFields({ row, index, update
       </div>
 
       <div>
-        <label className="text-xs font-medium text-secondary block mb-1">College / Institute (Optional)</label>
+        <label className="text-xs font-medium text-text-secondary block mb-1">College / Institute (Optional)</label>
         <div className="mgr-input-icon-wrap">
-          <Building2 size={15} className="mgr-input-icon text-secondary" />
+          <Building2 size={15} className="mgr-input-icon text-text-secondary" />
           <input
             type="text"
             maxLength={80}
@@ -61,9 +61,9 @@ export function ManagerMembersGroupAdmissionCardExtraFields({ row, index, update
       </div>
 
       <div>
-        <label className="text-xs font-medium text-secondary block mb-1">Guardian Full Name (Optional)</label>
+        <label className="text-xs font-medium text-text-secondary block mb-1">Guardian Full Name (Optional)</label>
         <div className="mgr-input-icon-wrap">
-          <UserCheck size={15} className="mgr-input-icon text-secondary" />
+          <UserCheck size={15} className="mgr-input-icon text-text-secondary" />
           <input
             type="text"
             maxLength={50}
@@ -78,7 +78,7 @@ export function ManagerMembersGroupAdmissionCardExtraFields({ row, index, update
       </div>
 
       <div>
-        <label className="text-xs font-medium text-secondary block mb-1">Guardian Phone *</label>
+        <label className="text-xs font-medium text-text-secondary block mb-1">Guardian Phone *</label>
         <div className="mgr-input-icon-wrap">
           <ShieldCheck size={15} className="mgr-input-icon text-primary" />
           <input
@@ -100,20 +100,20 @@ export function ManagerMembersGroupAdmissionCardExtraFields({ row, index, update
           />
         </div>
         {row.guardianPhone.length > 0 && !/^[6-9]/.test(row.guardianPhone) && (
-          <p className="text-[11px] text-danger mt-1">Must start with 6, 7, 8, or 9</p>
+          <p className="text-micro text-danger mt-1">Must start with 6, 7, 8, or 9</p>
         )}
         {row.guardianPhone.length > 0 && /^[6-9]/.test(row.guardianPhone) && row.guardianPhone.length < 10 && (
-          <p className="text-[11px] text-danger mt-1">{10 - row.guardianPhone.length} more digit(s) needed</p>
+          <p className="text-micro text-danger mt-1">{10 - row.guardianPhone.length} more digit(s) needed</p>
         )}
         {row.guardianPhone.length === 10 && row.phone.length === 10 && row.guardianPhone === row.phone && (
-          <p className="text-[11px] text-danger mt-1">Guardian number cannot be same as student mobile</p>
+          <p className="text-micro text-danger mt-1">Guardian number cannot be same as student mobile</p>
         )}
       </div>
 
       <div>
-        <label className="text-xs font-medium text-secondary block mb-1">Payment Mode</label>
+        <label className="text-xs font-medium text-text-secondary block mb-1">Payment Mode</label>
         <div className="mgr-input-icon-wrap">
-          <Wallet size={15} className="mgr-input-icon text-secondary" />
+          <Wallet size={15} className="mgr-input-icon text-text-secondary" />
           <select
             className="mgr-select mgr-input-with-icon text-xs"
             value={row.paymentMode || 'Cash'}
@@ -126,9 +126,9 @@ export function ManagerMembersGroupAdmissionCardExtraFields({ row, index, update
       </div>
 
       <div className="sm:col-span-2">
-        <label className="text-xs font-medium text-secondary block mb-1">Residential Address (Optional)</label>
+        <label className="text-xs font-medium text-text-secondary block mb-1">Residential Address (Optional)</label>
         <div className="mgr-input-icon-wrap">
-          <MapPin size={15} className="mgr-input-icon text-secondary" />
+          <MapPin size={15} className="mgr-input-icon text-text-secondary" />
           <input
             type="text"
             maxLength={150}

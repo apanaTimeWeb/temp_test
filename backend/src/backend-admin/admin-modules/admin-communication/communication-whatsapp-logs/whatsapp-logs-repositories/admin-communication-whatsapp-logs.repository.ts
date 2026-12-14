@@ -31,30 +31,53 @@ export class AdminCommunicationWhatsappLogsRepository {
     branchId?: string,
     status?: string,
     messageType?: string,
-  ): Promise<AdminCommunicationWhatsappLogDomain[]> {
+    page = 1,
+    limit = 25,
+    search?: string,
+  ): Promise<{ items: AdminCommunicationWhatsappLogDomain[]; total: number }> {
     const params: unknown[] = [libraryId];
-    let sql = `
-      SELECT l.*, b.name AS branch_name
-        FROM public.admin_whatsapp_logs l
-        LEFT JOIN public.branches b ON b.id = l.branch_id AND b.library_id = l.library_id AND b.deleted_at IS NULL
-       WHERE l.library_id = $1::uuid AND l.deleted_at IS NULL
-    `;
+    let whereSql = ` WHERE l.library_id = $1::uuid AND l.deleted_at IS NULL`;
     if (branchId) {
       params.push(branchId);
-      sql += ` AND l.branch_id = $${params.length}::uuid`;
+      whereSql += ` AND l.branch_id = $${params.length}::uuid`;
     }
     if (status) {
       params.push(status);
-      sql += ` AND l.status = $${params.length}`;
+      whereSql += ` AND l.status = $${params.length}`;
     }
     if (messageType) {
       params.push(messageType);
-      sql += ` AND LOWER(COALESCE(l.message_type, '')) = LOWER($${params.length})`;
+      whereSql += ` AND LOWER(COALESCE(l.message_type, '')) = LOWER($${params.length})`;
     }
-    sql += ` ORDER BY l.created_at DESC LIMIT 500`;
+    if (search) {
+      params.push(`%${search}%`);
+      const idx = params.length;
+      whereSql += ` AND (l.recipient_phone ILIKE $${idx} OR COALESCE(l.message_content, '') ILIKE $${idx} OR COALESCE(l.message_type, '') ILIKE $${idx})`;
+    }
 
-    const rows = (await manager.query(sql, params)) as AdminWhatsappLogSqlRow[];
-    return rows.map(mapAdminWhatsappLogRow);
+    const countRows = (await manager.query(
+      `SELECT COUNT(*)::text AS total FROM public.admin_whatsapp_logs l${whereSql}`,
+      params,
+    )) as Array<{ total: string }>;
+    const total = Number.parseInt(countRows[0]?.total ?? '0', 10) || 0;
+
+    const safeLimit = Math.min(Math.max(1, Math.trunc(limit)), 100);
+    const offset = (Math.max(1, Math.trunc(page)) - 1) * safeLimit;
+    const dataParams = [...params, safeLimit, offset];
+    const limitIdx = dataParams.length - 1;
+    const offsetIdx = dataParams.length;
+
+    const sql = `
+      SELECT l.*, b.name AS branch_name
+        FROM public.admin_whatsapp_logs l
+        LEFT JOIN public.branches b ON b.id = l.branch_id AND b.library_id = l.library_id AND b.deleted_at IS NULL
+       ${whereSql}
+       ORDER BY l.created_at DESC
+       LIMIT $${limitIdx} OFFSET $${offsetIdx}
+    `;
+
+    const rows = (await manager.query(sql, dataParams)) as AdminWhatsappLogSqlRow[];
+    return { items: rows.map(mapAdminWhatsappLogRow), total };
   }
 
   async createLog(

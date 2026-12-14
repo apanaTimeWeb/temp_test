@@ -10,6 +10,7 @@ import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 
 import {
+  AdminSettingsBranchesListQueryDto,
   AdminSettingsBranchUpsertRequestDto,
   type AdminSettingsBranchResponseDto,
 } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-dto/admin-settings-branches.dto.js';
@@ -22,6 +23,7 @@ import {
 import { AdminSettingsBranchesMapper } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-mappers/admin-settings-branches.mapper.js';
 import { AdminSettingsBranchesReadRepository } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-repositories/admin-settings-branches-read.repository.js';
 import { AdminSettingsBranchesWriteRepository } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-repositories/admin-settings-branches-write.repository.js';
+import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.utils.js';
 
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -60,18 +62,37 @@ export class AdminSettingsBranchesService {
   }
 
   /**
-   * @description Executes listBranches operation.
-   * @returns Promise resolving to the operation result.
+   * @description Executes listBranches operation with SQL-level branch scoping and bounded pagination.
+   * @returns Promise resolving to the paginated branch operational settings.
    */
-  async listBranches(libraryId?: string): Promise<ApiSuccess<AdminSettingsBranchResponseDto[]>> {
+  async listBranches(
+    libraryId?: string,
+    branchId?: string,
+    query?: AdminSettingsBranchesListQueryDto,
+  ): Promise<ApiSuccess<AdminSettingsBranchResponseDto[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+
+    let page = 1;
+    let limit = 100;
+    let offset = 0;
+    try {
+      ({ page, limit, offset } = parseNumberedPage({
+        ...(query?.page !== undefined ? { page: query.page } : {}),
+        ...(query?.limit !== undefined ? { limit: query.limit } : {}),
+      }));
+    } catch {
+      throw new AdminSettingsBranchesValidationException('Invalid pagination parameters');
+    }
+
     const ds = this.assertDb();
     try {
-      const items = await this.readRepository.listByLibraryId(ds.manager, validLibraryId);
+      const { items, total } = await this.readRepository.listByLibraryId(ds.manager, validLibraryId, validBranchId, limit, offset);
       return {
         success: true,
         message: 'ADMIN.SETTINGS_BRANCHES_LISTED',
         data: items.map((i) => this.mapper.toResponseDto(i)),
+        meta: buildPaginationMeta(total, page, limit),
         requestId: randomUUID(),
         statusCode: HttpStatus.OK,
       };
@@ -112,8 +133,8 @@ export class AdminSettingsBranchesService {
           branchId: validBranchId,
           managerName: dto.managerName?.trim() ?? null,
           timingLabel: (dto.timingLabel ?? dto.workingHours)?.trim() ?? null,
-          totalCapacity: dto.totalCapacity ?? 0,
-          status: dto.status ?? 'ACTIVE',
+          totalCapacity: dto.totalCapacity ?? null,
+          status: dto.status ?? null,
         });
         return {
           success: true,

@@ -1,3 +1,6 @@
 {
-  "structure_not_implemented": "This capability is not implemented."
+  "SECURITY.AUDIT_LOGS.FORBIDDEN": "You do not have permission to view security audit logs.",
+  "SECURITY.AUDIT_LOGS.VALIDATION_FAILED": "Security audit logs query parameters are invalid.",
+  "SECURITY.AUDIT_LOGS.DATASOURCE_UNAVAILABLE": "Authoritative security audit logs database connection is unavailable.",
+  "SECURITY.AUDIT_LOGS.QUERY_FAILED": "Failed to query security audit logs."
 }

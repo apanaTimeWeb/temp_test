@@ -42,16 +42,16 @@ export function SuperadminDataBackupOperationsMain() {
 
   if (isError) {
     return (
-      <div className="p-6 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300 space-y-3" data-testid="data_backup-error">
+      <div className="p-6 rounded-xl border border-border bg-danger-bg text-danger-text space-y-3" data-testid="data_backup-error" role="alert">
         <div className="flex items-center gap-2 font-bold text-sm">
           <AlertCircle size={18} />
           Failed to load backup schedules
         </div>
-        <p className="text-xs text-rose-700 dark:text-rose-300/80">{errorMessage || 'An error occurred contacting the backup scheduler daemon.'}</p>
+        <p className="text-xs text-danger-text">{errorMessage || 'An error occurred contacting the backup scheduler daemon.'}</p>
         <button
           type="button"
           onClick={refetch}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-danger hover:opacity-90 text-on-danger motion-safe:transition-colors cursor-pointer"
         >
           <RefreshCw size={12} />
           Retry Connection
@@ -65,29 +65,29 @@ export function SuperadminDataBackupOperationsMain() {
       {/* ── Top Header Toolbar ── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-border">
         <div className="flex items-center gap-3">
-          <span className="p-2.5 rounded-xl bg-amber-500/10 text-amber-400">
+          <span className="p-2.5 rounded-xl bg-warning-bg text-warning-text">
             <CalendarClock size={24} />
           </span>
           <div>
-            <h1 className="text-xl font-bold tracking-tight text-foreground flex items-center gap-2">
+            <h1 className="text-xl font-bold tracking-tight text-text-primary flex flex-wrap items-center gap-2">
               Automated Backup Schedules & Policies
-              <span className="text-xs px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-400 font-bold">
+              <span className="text-xs px-2.5 py-0.5 rounded-full bg-warning-bg text-warning-text font-bold border border-border">
                 RPO Governance
               </span>
             </h1>
-            <p className="text-xs text-muted-foreground mt-0.5">
+            <p className="text-xs text-text-secondary mt-0.5">
               Continuous WAL replication, multi-cloud targets, and automated retention windows
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
           <Link
             href={SUPERADMIN_NAVIGATION_ROUTES.data_restore_operations}
-            className="group inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold border border-emerald-500/30 bg-emerald-50/20 dark:bg-emerald-950/20 hover:bg-emerald-900/30 text-emerald-700 dark:text-emerald-200 motion-safe:transition-all motion-safe:duration-300 shadow-sm hover:shadow-emerald-500/20 active:scale-[0.97] cursor-pointer"
+            className="group inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold border border-border bg-success-bg hover:opacity-90 text-success-text motion-safe:transition-all motion-safe:duration-300 shadow-sm motion-safe:active:scale-[0.97] cursor-pointer"
             data-testid="data_backup-view-history-btn"
           >
-            <span className="p-1 rounded-md bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 group-hover:scale-110 transition-transform">
+            <span className="p-1 rounded-md bg-card text-success-text border border-border motion-safe:group-hover:scale-110 motion-safe:transition-transform">
               <History size={13} />
             </span>
             <span>Backup History & Snapshots</span>
@@ -96,10 +96,10 @@ export function SuperadminDataBackupOperationsMain() {
           <button
             type="button"
             onClick={() => openCreateScheduleModal()}
-            className="group inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-extrabold bg-gradient-to-r from-amber-600 via-amber-500 to-amber-600 hover:from-amber-500 hover:to-amber-500 text-white motion-safe:transition-all motion-safe:duration-300 shadow-lg shadow-amber-600/30 hover:shadow-amber-500/50 hover:scale-[1.02] active:scale-[0.97] cursor-pointer"
+            className="group inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-extrabold bg-primary hover:bg-primary-hover text-on-primary motion-safe:transition-all motion-safe:duration-300 shadow-sm motion-safe:hover:scale-[1.02] motion-safe:active:scale-[0.97] cursor-pointer"
             data-testid="data_backup-open-create-btn"
           >
-            <span className="p-1 rounded-md bg-white/20 text-slate-900 dark:text-white border border-white/30 group-hover:rotate-90 transition-transform motion-safe:duration-300">
+            <span className="p-1 rounded-md bg-surface text-primary-text border border-border motion-safe:group-hover:rotate-90 motion-safe:transition-transform motion-safe:duration-300">
               <Plus size={13} />
             </span>
             <span>Create Backup Policy</span>

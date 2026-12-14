@@ -18,23 +18,29 @@ if (!moduleRoot) throw new Error('Could not locate canonical manager_finance mod
 const readSource = (relativePath: string) => readFileSync(join(moduleRoot, relativePath), 'utf8');
 
 describe('Finance sample-fixture ownership and disabled actions — finance_security_deposits', () => {
-  it('keeps illustrative records in the module-owned fixture boundary', () => {
+  it('keeps illustrative records in the module-owned fixture boundary and delegates data to hooks', () => {
     const fixtureSource = readSource('mocks/manager_finance_security_deposits_fixtures/ManagerFinanceSecurityDepositsComponentSampleFixtures.ts');
     expect(fixtureSource).toMatch(/Component-level Finance preview records|static layout fixtures|SAMPLE_/i);
     const pageSource = readSource('components/manager_finance_security_deposits_views/ManagerFinanceSecurityDepositsPage.tsx');
-    expect(pageSource).toMatch(/MANAGER_FINANCE_SAMPLE_|SAMPLE_FIXTURES/);
+    const hookSource = readSource('hooks/useManagerFinanceSecurityDepositsData.ts');
+    expect(pageSource).toMatch(/useManagerFinanceSecurityDepositsData/);
+    expect(pageSource).not.toMatch(/MANAGER_FINANCE_SAMPLE_DEPOSITS|DemoRepository/);
+    expect(hookSource).not.toMatch(/MANAGER_FINANCE_SAMPLE_DEPOSITS|DemoRepository|isFrontendDemoModeEnabled/);
+    expect(existsSync(join(moduleRoot, 'config/manager_finance_security_deposits.demo_data.ts'))).toBe(false);
+    expect(existsSync(join(moduleRoot, 'hooks/ManagerFinanceSecurityDepositsDemoRepository.ts'))).toBe(false);
     expect(pageSource).toMatch(/role="status"/);
     expect(pageSource).not.toMatch(/\{\s*id\s*:\s*['"][A-Z0-9-]+['"]/);
     const moduleImports = [...pageSource.matchAll(/from ['"]([^'"]+)['"]/g)].map((match) => match[1]);
-    expect(moduleImports.some((path) => path.includes('/manager_finance/finance_security_deposits/') && (path.includes('/mocks/') || path.includes('/hooks/')))).toBe(true);
+    expect(moduleImports.some((path) => path.includes('/manager_finance/finance_security_deposits/hooks/'))).toBe(true);
+    expect(moduleImports.some((path) => path.includes('/api/'))).toBe(false);
     expect(moduleImports.filter((path) => path.includes('/app/frontend_manager/manager_finance/')).every((path) => path.includes('/manager_finance/finance_security_deposits/'))).toBe(true);
   });
 
-  it('does not present synthetic fixture records as authoritative API results', () => {
+  it('routes live backend operations through apiFetch and centralized url_config', () => {
     const apiSource = readSource('api/manager_finance_security_deposits.api.ts');
-    expect(apiSource).toContain('CONTRACT_NOT_FOUND_IN_WEB_ZIP');
-    expect(apiSource).toMatch(/throw Object\.assign\(/);
-    expect(apiSource).not.toMatch(/\b(?:apiFetch|fetch|axios)\s*\(/);
+    expect(apiSource).toContain('MANAGER_FINANCE_SECURITY_DEPOSITS_API');
+    expect(apiSource).toMatch(/\bapiFetch\s*</);
+    expect(apiSource).not.toMatch(/['"]\/api\//);
     expect(readSource('mocks/manager_finance_security_deposits_fixtures/ManagerFinanceSecurityDepositsComponentSampleFixtures.ts')).toMatch(/Component-level Finance preview records|static layout fixtures/i);
   });
 

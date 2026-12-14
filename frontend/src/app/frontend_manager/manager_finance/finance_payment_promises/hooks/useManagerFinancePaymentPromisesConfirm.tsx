@@ -52,7 +52,7 @@ export function useManagerFinancePaymentPromisesConfirm() {
         <h2 id={titleId} className="text-base font-bold text-foreground">
           {pending.message}
         </h2>
-        <p className="text-xs text-secondary">
+        <p className="text-xs text-text-secondary">
           This will update the financial commitment record to fulfilled in your active session.
         </p>
         <div className="flex flex-col-reverse justify-end gap-2.5 sm:flex-row pt-2">

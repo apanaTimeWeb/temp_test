@@ -21,14 +21,14 @@ const PASSWORD_RULE_ITEMS: Array<{ key: keyof PasswordChecks; label: string }> =
 /** Real-time password strength requirements checklist badges. */
 export function ManagerSettingsSecurityPasswordRules({ checks }: { checks: PasswordChecks }) {
   return (
-    <div className="flex flex-wrap gap-1.5 mt-2 text-[11px]">
+    <div className="flex flex-wrap gap-1.5 mt-2 text-micro">
       {PASSWORD_RULE_ITEMS.map(({ key, label }) => {
         const passed = checks[key];
         return (
           <span
             key={key}
             className={`inline-flex items-center gap-1 rounded px-2 py-0.5 font-medium ${
-              passed ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+              passed ? 'bg-success-bg text-success' : 'bg-surface-highlight text-text-secondary'
             }`}
           >
             {passed ? <CheckCircle2 size={11} /> : <XCircle size={11} />}

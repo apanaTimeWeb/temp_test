@@ -1,17 +1,99 @@
-import { describe, it, expect } from 'vitest';
-import { renderHook, act } from '@testing-library/react';
+import { describe, it, expect, vi } from 'vitest';
+import { renderHook, act, waitFor } from '@testing-library/react';
 import { useSuperadminBranchesOverview } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/hooks/useSuperadminBranchesOverview';
 
+const TEST_BRANCHES = [
+  {
+    id: 'br-1',
+    code: 'APX-01',
+    name: 'Apex Main Branch',
+    libraryId: 'lib-1',
+    libraryName: 'Apex Study Library Group',
+    city: 'Delhi',
+    state: 'Delhi',
+    address: 'Connaught Place',
+    pinCode: '110001',
+    phone: '+91 9876543210',
+    email: 'main@apex.com',
+    managerName: 'Aarav Sharma',
+    managerEmail: 'aarav@apex.com',
+    managerPhone: '+91 9876543210',
+    openingDate: '2025-01-01',
+    workingHours: '08:00 AM - 10:00 PM',
+    weeklyHolidays: 'Sunday',
+    capacity: 120,
+    activeMembers: 90,
+    adminName: 'Rajesh Sharma',
+    adminEmail: 'rajesh@apex.com',
+    plan: 'Standard Plan',
+    status: 'active',
+    outstandingBooks: 0,
+    memberDues: 0,
+    cashBalance: 0,
+    physicalBooks: 500,
+    isArchived: false,
+    allowedModules: { lockers: true },
+    createdAt: '2025-01-01',
+  },
+  {
+    id: 'br-2',
+    code: 'APX-02',
+    name: 'Apex North Branch',
+    libraryId: 'lib-1',
+    libraryName: 'Apex Study Library Group',
+    city: 'Delhi',
+    state: 'Delhi',
+    address: 'Rohini Sec 7',
+    pinCode: '110085',
+    phone: '+91 9876543211',
+    email: 'north@apex.com',
+    managerName: 'Neha Verma',
+    managerEmail: 'neha@apex.com',
+    managerPhone: '+91 9876543211',
+    openingDate: '2025-02-01',
+    workingHours: '08:00 AM - 10:00 PM',
+    weeklyHolidays: 'Sunday',
+    capacity: 100,
+    activeMembers: 80,
+    adminName: 'Rajesh Sharma',
+    adminEmail: 'rajesh@apex.com',
+    plan: 'Standard Plan',
+    status: 'active',
+    outstandingBooks: 2,
+    memberDues: 1500,
+    cashBalance: 0,
+    physicalBooks: 400,
+    isArchived: false,
+    allowedModules: { lockers: true },
+    createdAt: '2025-02-01',
+  },
+];
+
+const TEST_LIBRARIES = [
+  { id: 'lib-1', name: 'Apex Study Library Group', plan: 'Standard Plan', maxBranchesAllowed: 5, branches: 2 },
+  { id: 'lib-3', name: 'Nalanda Digital Study Center', plan: 'Enterprise (Tier 1)', maxBranchesAllowed: 3, branches: 3 },
+];
+
+vi.mock('@/app/frontend_superadmin/superadmin_branches/branches_overview/api/superadmin_branches_overview.api', () => ({
+  fetchSuperadminBranchesApi: vi.fn(async () => ({ success: true, data: TEST_BRANCHES })),
+  fetchSuperadminBranchesLibrariesApi: vi.fn(async () => ({ success: true, data: TEST_LIBRARIES })),
+  createSuperadminBranchApi: vi.fn(async () => ({ success: true, data: { id: 'branch-created-1' } })),
+  updateSuperadminBranchApi: vi.fn(async () => ({ success: true, data: {} })),
+  updateSuperadminBranchStatusApi: vi.fn(async () => ({ success: true, data: {} })),
+  transferSuperadminBranchManagerApi: vi.fn(async () => ({ success: true, data: {} })),
+}));
+
 describe('useSuperadminBranchesOverview Hook', () => {
-  it('initializes with branches and audit logs', () => {
+  it('initializes with branches and audit logs', async () => {
     const { result } = renderHook(() => useSuperadminBranchesOverview());
-    expect(result.current.branches.length).toBeGreaterThan(0);
-    expect(result.current.auditLogs.length).toBeGreaterThan(0);
-    expect(result.current.availableLibraries.length).toBeGreaterThan(0);
+    await waitFor(() => expect(result.current.branches.length).toBeGreaterThan(0));
+    await waitFor(() => expect(result.current.availableLibraries.length).toBeGreaterThan(0));
+    expect(Array.isArray(result.current.auditLogs)).toBe(true);
   });
 
   it('enforces unique branch code check when creating a branch', async () => {
     const { result } = renderHook(() => useSuperadminBranchesOverview());
+    await waitFor(() => expect(result.current.branches.length).toBeGreaterThan(0));
     const existingCode = result.current.branches[0].code;
 
     await act(async () => {
@@ -51,6 +133,8 @@ describe('useSuperadminBranchesOverview Hook', () => {
 
   it('allows creating a branch with a unique code and scopes it to library', async () => {
     const { result } = renderHook(() => useSuperadminBranchesOverview());
+    await waitFor(() => expect(result.current.branches.length).toBeGreaterThan(0));
+    await waitFor(() => expect(result.current.availableLibraries.length).toBeGreaterThan(0));
     const uniqueCode = 'BR-TEST-UNIQUE-99';
 
     await act(async () => {
@@ -94,6 +178,7 @@ describe('useSuperadminBranchesOverview Hook', () => {
 
   it('blocks branch creation when library has reached maximum allowed branches in plan (e.g. Nalanda 3 of 3)', async () => {
     const { result } = renderHook(() => useSuperadminBranchesOverview());
+    await waitFor(() => expect(result.current.availableLibraries.length).toBeGreaterThan(0));
     // lib-3 has maxBranchesAllowed: 3 and currentBranchCount: 3
     await act(async () => {
       const res = await result.current.createBranch({
@@ -131,61 +216,29 @@ describe('useSuperadminBranchesOverview Hook', () => {
     });
   });
 
-  it('blocks branch closure if member dues exist', () => {
+  it('blocks branch closure if member dues exist', async () => {
     const { result } = renderHook(() => useSuperadminBranchesOverview());
+    await waitFor(() => expect(result.current.branches.length).toBeGreaterThan(0));
     // Branch with pending member dues
     const branchWithLiabilities = result.current.branches.find((b) => b.memberDues > 0);
     expect(branchWithLiabilities).toBeDefined();
 
-    act(() => {
-      const res = result.current.closeBranch(branchWithLiabilities!.id, 'Closure request');
+    await act(async () => {
+      const res = await result.current.closeBranch(branchWithLiabilities!.id, 'Closure request');
       expect(res.success).toBe(false);
       expect(res.error).toBeDefined();
     });
   });
 
-  it('allows closing a branch when dues are clear', () => {
+  it('allows closing a branch when dues are clear', async () => {
     const { result } = renderHook(() => useSuperadminBranchesOverview());
-    // Find branch with 0 liabilities or create one
-    let cleanBranch = result.current.branches.find((b) => b.memberDues === 0 && b.status === 'active');
-    
-    if (!cleanBranch) {
-      act(() => {
-        result.current.createBranch({
-          code: 'BR-CLEAN-01',
-          name: 'Clean Branch',
-          libraryId: 'lib-1',
-          libraryName: 'Apex',
-          city: 'Noida',
-          state: 'UP',
-          address: 'Sec 18',
-          pinCode: '201301',
-          phone: '+91 9876543210',
-          email: 'clean@apex.in',
-          managerName: 'Manager Clean',
-          managerEmail: 'm@clean.in',
-          managerPhone: '+91 9876543210',
-          openingDate: '2026-01-01',
-          workingHours: '09:00 - 18:00',
-          weeklyHolidays: 'None',
-          capacity: 50,
-          activeMembers: 0,
-          adminName: 'Admin',
-          adminEmail: 'a@clean.in',
-          plan: 'Standard Plan',
-          outstandingBooks: 0,
-          memberDues: 0,
-          cashBalance: 0,
-          physicalBooks: 0,
-          isArchived: false,
-          allowedModules: {},
-        });
-      });
-      cleanBranch = result.current.branches.find((b) => b.code === 'BR-CLEAN-01');
-    }
+    await waitFor(() => expect(result.current.branches.length).toBeGreaterThan(0));
+    // Find branch with 0 liabilities
+    const cleanBranch = result.current.branches.find((b) => b.memberDues === 0 && b.status === 'active');
+    expect(cleanBranch).toBeDefined();
 
-    act(() => {
-      const res = result.current.closeBranch(cleanBranch!.id, 'Clean closure per policy');
+    await act(async () => {
+      const res = await result.current.closeBranch(cleanBranch!.id, 'Clean closure per policy');
       expect(res.success).toBe(true);
     });
 
@@ -194,16 +247,17 @@ describe('useSuperadminBranchesOverview Hook', () => {
     expect(updated?.isArchived).toBe(true);
   });
 
-  it('suspends one branch without affecting sibling branches', () => {
+  it('suspends one branch without affecting sibling branches', async () => {
     const { result } = renderHook(() => useSuperadminBranchesOverview());
+    await waitFor(() => expect(result.current.branches.length).toBeGreaterThan(0));
     const lib1Branches = result.current.branches.filter((b) => b.libraryId === 'lib-1');
     expect(lib1Branches.length).toBeGreaterThanOrEqual(2);
 
     const targetBranch = lib1Branches[0];
     const siblingBranch = lib1Branches[1];
 
-    act(() => {
-      result.current.suspendBranch(targetBranch.id, 'Routine audit check');
+    await act(async () => {
+      await result.current.suspendBranch(targetBranch.id, 'Routine audit check');
     });
 
     const targetUpdated = result.current.branches.find((b) => b.id === targetBranch.id);
@@ -213,12 +267,13 @@ describe('useSuperadminBranchesOverview Hook', () => {
     expect(siblingUpdated?.status).toBe('active'); // Sibling is NOT suspended
   });
 
-  it('transfers manager and records audit log', () => {
+  it('transfers manager and records audit log', async () => {
     const { result } = renderHook(() => useSuperadminBranchesOverview());
+    await waitFor(() => expect(result.current.branches.length).toBeGreaterThan(0));
     const targetBranch = result.current.branches[0];
 
-    act(() => {
-      result.current.transferManager(
+    await act(async () => {
+      await result.current.transferManager(
         targetBranch.id,
         { name: 'Dr. Anita Roy', email: 'anita.roy@library.in', phone: '+91 9123456789' },
         'SuperAdmin quarterly re-assignment',

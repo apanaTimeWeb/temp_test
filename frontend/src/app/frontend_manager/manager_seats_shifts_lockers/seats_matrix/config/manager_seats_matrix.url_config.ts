@@ -20,5 +20,7 @@ export const MANAGER_SEATS_MATRIX_API = {
   ALLOCATIONS: '/api/v1/manager/seats/matrix/allocations',
   HISTORY: '/api/v1/manager/seats/history',
   LOCKERS: '/api/v1/manager/lockers',
+  SEAT_ALLOCATE: '/api/v1/manager/seats/matrix/allocate',
   SEAT_MATRIX: '/api/v1/manager/seats/matrix',
+  SEAT_RELEASE: (seatId: string) => `/api/v1/manager/seats/matrix/${encodeURIComponent(seatId)}/release`,
 } as const;

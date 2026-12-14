@@ -18,23 +18,24 @@ if (!moduleRoot) throw new Error('Could not locate the canonical manager_finance
 const readSource = (relativePath: string) => readFileSync(join(moduleRoot, relativePath), 'utf8');
 
 describe('Finance sample-fixture ownership and disabled actions — finance_auto_suspend', () => {
-  it('keeps illustrative records inside this module and out of inline page data', () => {
+  it('keeps illustrative records inside this module and delegates data ownership to hooks', () => {
     const fixtureSource = readSource('mocks/manager_finance_auto_suspend_fixtures/ManagerFinanceAutoSuspendComponentSampleFixtures.ts');
     expect(fixtureSource).toMatch(/Component-level Finance preview records|static layout fixtures|SAMPLE_/i);
     const pageSource = readSource('components/manager_finance_auto_suspend_views/ManagerFinanceAutoSuspendPage.tsx');
-    expect(pageSource).toMatch(/MANAGER_FINANCE_SAMPLE_|SAMPLE_FIXTURES|DemoRepository/);
+    expect(pageSource).toMatch(/useManagerFinanceAutoSuspendData/);
     expect(pageSource).toMatch(/role="status"|data-testid=/);
     expect(pageSource).not.toMatch(/\{\s*id\s*:\s*['"][A-Z0-9-]+['"]/);
     const moduleImports = [...pageSource.matchAll(/from ['"]([^'"]+)['"]/g)].map((match) => match[1]);
-    expect(moduleImports.some((path) => path.includes('/manager_finance/finance_auto_suspend/') && (path.includes('/mocks/') || path.includes('/hooks/')))).toBe(true);
+    expect(moduleImports.some((path) => path.includes('/manager_finance/finance_auto_suspend/hooks/'))).toBe(true);
+    expect(moduleImports.some((path) => path.includes('/api/'))).toBe(false);
     expect(moduleImports.filter((path) => path.includes('/app/frontend_manager/manager_finance/')).every((path) => path.includes('/manager_finance/finance_auto_suspend/'))).toBe(true);
   });
 
-  it('keeps unavailable backend operations fail-closed and does not issue direct network requests', () => {
+  it('routes live backend operations through apiFetch and centralized url_config', () => {
     const apiSource = readSource('api/manager_finance_auto_suspend.api.ts');
-    expect(apiSource).toContain('CONTRACT_NOT_FOUND_IN_WEB_ZIP');
-    expect(apiSource).toMatch(/throw Object\.assign\(/);
-    expect(apiSource).not.toMatch(/\b(?:apiFetch|fetch|axios)\s*\(/);
+    expect(apiSource).toContain('MANAGER_FINANCE_AUTO_SUSPEND_API');
+    expect(apiSource).toMatch(/\bapiFetch\s*</);
+    expect(apiSource).not.toMatch(/['"]\/api\//);
     expect(readSource('mocks/manager_finance_auto_suspend_fixtures/ManagerFinanceAutoSuspendComponentSampleFixtures.ts')).toMatch(/Component-level Finance preview records|static layout fixtures/i);
   });
 

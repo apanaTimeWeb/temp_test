@@ -1,9 +1,9 @@
 import { fireEvent,render,screen } from '@testing-library/react';
 import { describe,expect,it,vi } from 'vitest';
-import { AdminFinanceSecurityDepositsKpis } from '../components/AdminFinanceSecurityDepositsKpis';
-import { AdminFinanceSecurityDepositsRefundModal } from '../components/AdminFinanceSecurityDepositsRefundModal';
-import { AdminFinanceSecurityDepositsTable } from '../components/AdminFinanceSecurityDepositsTable';
-import type { AdminFinanceSecurityDeposit } from '../types/AdminFinanceSecurityDepositsTypes';
+import { AdminFinanceSecurityDepositsKpis } from '@/app/frontend_admin/admin_finance/finance_security_deposits/components/AdminFinanceSecurityDepositsKpis';
+import { AdminFinanceSecurityDepositsRefundModal } from '@/app/frontend_admin/admin_finance/finance_security_deposits/components/AdminFinanceSecurityDepositsRefundModal';
+import { AdminFinanceSecurityDepositsTable } from '@/app/frontend_admin/admin_finance/finance_security_deposits/components/AdminFinanceSecurityDepositsTable';
+import type { AdminFinanceSecurityDeposit } from '@/app/frontend_admin/admin_finance/finance_security_deposits/types/AdminFinanceSecurityDepositsTypes';
 
 describe('AdminFinanceSecurityDeposits Components', () => {
   const sampleDeposits: AdminFinanceSecurityDeposit[] = [
@@ -109,10 +109,11 @@ describe('AdminFinanceSecurityDeposits Components', () => {
       />
     );
 
-    expect(screen.getByText('Rahul Kumar')).toBeInTheDocument();
-    expect(screen.getByText('Priya Singh')).toBeInTheDocument();
-    expect(screen.getByText('Aman Verma')).toBeInTheDocument();
+    expect(screen.getAllByText('Rahul Kumar').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Priya Singh').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Aman Verma').length).toBeGreaterThan(0);
     expect(screen.getAllByText('₹1,500').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('••••••3210').length).toBeGreaterThan(0);
 
     // Click Refund button on first row
     const refundButtons = screen.getAllByRole('button', { name: /^Refund$/i });

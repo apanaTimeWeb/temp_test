@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Provide the isolated feature-local test harness entrypoint.
 // FLOW: Feature test -> harness bootstrap/provider -> owning leaf-local mocks and providers.
 import { useState, type ReactNode } from 'react';
-import { SUPERADMIN_CANONICAL_MOCK_SCENARIOS, type SuperadminMockScenarioKey } from '../../mocks/scenarios/superadmin_settings_general.scenarios';
+import { SUPERADMIN_CANONICAL_MOCK_SCENARIOS, type SuperadminMockScenarioKey } from '@/app/frontend_superadmin/superadmin_settings/settings_general/mocks/scenarios/superadmin_settings_general.scenarios';
 
 /** Minimal feature-local harness boundary for host-provided providers. */
 export function SuperadminSettingsGeneralHarness({ children }: { children: ReactNode }) {

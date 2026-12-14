@@ -70,7 +70,7 @@ export function ManagerCommunicationComplaintsViewModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="complaint-view-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm motion-safe:animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-sm motion-safe:animate-fade-in"
     >
       <div
         ref={dialogRef}
@@ -81,24 +81,24 @@ export function ManagerCommunicationComplaintsViewModal({
         <div className="flex items-start justify-between pb-3 border-b border-border">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary-subtle text-primary border border-border">
+              <span className="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary-subtle text-text-primary border border-border">
                 Ticket #{viewItem.id}
               </span>
               {statusBadge(viewItem.status)}
               {viewItem.priority === 'Urgent' && (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30">
+                <span className="text-micro font-bold px-2 py-0.5 rounded-full bg-danger-bg text-danger border border-danger">
                   URGENT
                 </span>
               )}
             </div>
-            <h3 id="complaint-view-title" className="text-lg font-bold text-primary">
+            <h3 id="complaint-view-title" className="text-lg font-bold text-text-primary">
               {viewItem.title}
             </h3>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg border border-border text-secondary hover:text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-colors"
+            className="p-1.5 rounded-lg border border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-colors"
             aria-label={tManagerUi('close_complaint')}
           >
             <X size={16} />
@@ -108,28 +108,28 @@ export function ManagerCommunicationComplaintsViewModal({
         {/* Content Details */}
         <div className="space-y-3.5 text-xs sm:text-sm">
           {/* Metadata 3-col Box */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3.5 rounded-xl bg-surface/50 border border-border">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3.5 rounded-xl bg-surface border border-border">
             <div className="flex items-center gap-2 min-w-0">
-              <User size={14} className="text-secondary shrink-0" />
+              <User size={14} className="text-text-secondary shrink-0" />
               <div className="min-w-0">
-                <span className="text-[10px] text-secondary font-semibold block">Student</span>
-                <p className="font-bold text-primary truncate text-xs">{viewItem.student ?? 'Anonymous'}</p>
+                <span className="text-micro text-text-secondary font-semibold block">Student</span>
+                <p className="font-bold text-text-primary truncate text-xs">{viewItem.student ?? 'Anonymous'}</p>
               </div>
             </div>
 
             <div className="flex items-center gap-2 min-w-0">
-              <Armchair size={14} className="text-amber-600 dark:text-amber-400 shrink-0" />
+              <Armchair size={14} className="text-warning shrink-0" />
               <div className="min-w-0">
-                <span className="text-[10px] text-amber-700 dark:text-amber-300 font-semibold block">Seat / Location</span>
-                <p className="font-mono font-bold text-amber-700 dark:text-amber-300 truncate text-xs">{locationTag}</p>
+                <span className="text-micro text-warning font-semibold block">Seat / Location</span>
+                <p className="font-mono font-bold text-warning truncate text-xs">{locationTag}</p>
               </div>
             </div>
 
             <div className="flex items-center gap-2 min-w-0">
-              <Calendar size={14} className="text-secondary shrink-0" />
+              <Calendar size={14} className="text-text-secondary shrink-0" />
               <div className="min-w-0">
-                <span className="text-[10px] text-secondary font-semibold block">Date Lodged</span>
-                <p className="font-mono text-secondary text-xs truncate">
+                <span className="text-micro text-text-secondary font-semibold block">Date Lodged</span>
+                <p className="font-mono text-text-secondary text-xs truncate">
                   {formatKnownIsoCalendarDate(viewItem.date, locale)}
                 </p>
               </div>
@@ -137,23 +137,23 @@ export function ManagerCommunicationComplaintsViewModal({
           </div>
 
           {/* Description */}
-          <div className="p-3.5 rounded-xl bg-surface/30 border border-border space-y-1.5">
-            <span className="text-[11px] font-semibold text-secondary">Complaint Description</span>
-            <p className="text-xs sm:text-sm text-primary leading-relaxed bg-card p-3 rounded-lg border border-border/70">
+          <div className="p-3.5 rounded-xl bg-surface border border-border space-y-1.5">
+            <span className="text-micro font-semibold text-text-secondary">Complaint Description</span>
+            <p className="text-xs sm:text-sm text-text-primary leading-relaxed bg-card p-3 rounded-lg border border-border">
               {viewItem.description}
             </p>
           </div>
 
           {/* Resolution Card if resolved */}
           {viewItem.resolvedNote && (
-            <div className="p-3.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 space-y-1">
-              <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-bold text-xs">
+            <div className="p-3.5 rounded-xl bg-success-bg border border-success space-y-1">
+              <div className="flex items-center gap-1.5 text-success font-bold text-xs">
                 <CheckCircle2 size={13} />
                 <span>{tManagerUi('resolution')}</span>
               </div>
-              <p className="text-xs text-emerald-700 dark:text-emerald-300 leading-relaxed">{viewItem.resolvedNote}</p>
+              <p className="text-xs text-success leading-relaxed">{viewItem.resolvedNote}</p>
               {viewItem.resolvedBy && (
-                <span className="text-[11px] text-emerald-400/80 block mt-1">
+                <span className="text-micro text-success block mt-1">
                   Resolved by {viewItem.resolvedBy}
                   {viewItem.resolvedDate ? ` on ${formatKnownIsoCalendarDate(viewItem.resolvedDate, locale)}` : ''}
                 </span>
@@ -168,7 +168,7 @@ export function ManagerCommunicationComplaintsViewModal({
             <button
               type="button"
               onClick={handleCopyDetails}
-              className="mgr-btn-outline inline-flex items-center gap-1.5 text-xs font-semibold py-2 px-3 rounded-xl border border-border bg-card hover:bg-surface-hover text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer"
+              className="mgr-btn-outline inline-flex items-center gap-1.5 text-xs font-semibold py-2 px-3 rounded-xl border border-border bg-card hover:bg-surface-hover text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer"
             >
               <Copy size={12} />
               <span>Copy</span>
@@ -176,7 +176,7 @@ export function ManagerCommunicationComplaintsViewModal({
             <button
               type="button"
               onClick={handlePrint}
-              className="mgr-btn-outline inline-flex items-center gap-1.5 text-xs font-semibold py-2 px-3 rounded-xl border border-border bg-card hover:bg-surface-hover text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer"
+              className="mgr-btn-outline inline-flex items-center gap-1.5 text-xs font-semibold py-2 px-3 rounded-xl border border-border bg-card hover:bg-surface-hover text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer"
             >
               <Printer size={12} />
               <span>Print Slip</span>
@@ -191,7 +191,7 @@ export function ManagerCommunicationComplaintsViewModal({
                   onClose();
                   onResolveClick(viewItem);
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/30 motion-safe:transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-warning-bg text-warning border border-warning hover:bg-warning-bg motion-safe:transition-colors cursor-pointer"
               >
                 <CheckCircle2 size={13} />
                 <span>Resolve Ticket</span>
@@ -201,7 +201,7 @@ export function ManagerCommunicationComplaintsViewModal({
             <button
               type="button"
               onClick={handleWhatsAppStudent}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs motion-safe:transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-success hover:bg-success-bg text-text-primary-foreground shadow-xs motion-safe:transition-colors cursor-pointer"
               title="Send resolution update via WhatsApp"
             >
               <MessageSquare size={13} />
@@ -210,7 +210,7 @@ export function ManagerCommunicationComplaintsViewModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-3 py-2 rounded-xl border border-border text-xs font-semibold text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer"
+              className="px-3 py-2 rounded-xl border border-border text-xs font-semibold text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer"
             >
               {tManagerUi('close')}
             </button>

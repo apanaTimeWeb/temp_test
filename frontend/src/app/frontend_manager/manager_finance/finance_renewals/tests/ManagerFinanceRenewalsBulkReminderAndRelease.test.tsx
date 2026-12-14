@@ -1,6 +1,6 @@
-import { fireEvent,render,screen } from '@testing-library/react';
-import { describe,expect,it,vi } from 'vitest';
-import ManagerFinanceRenewalsAlertBanner from '../components/manager_finance_renewals_views/ManagerFinanceRenewalsAlertBanner';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import ManagerFinanceRenewalsAlertBanner from '@/app/frontend_manager/manager_finance/finance_renewals/components/manager_finance_renewals_views/ManagerFinanceRenewalsAlertBanner';
 
 describe('Module 15: Renewals - 1-Click WhatsApp Reminders & Seat Release Policy', () => {
   it('renders 1-Click Bulk WhatsApp button for <= 3 days due students and triggers handler', () => {

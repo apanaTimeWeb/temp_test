@@ -52,25 +52,25 @@ export const SuperadminSecurityOverviewComplianceCard: React.FC = () => {
   ];
 
   return (
-    <section className="rounded-2xl border border-indigo-500/20 bg-gradient-to-b from-white dark:from-[#0c0f2b] via-white dark:via-[#090b20] to-slate-50 dark:to-[#060818] p-5 sm:p-6 shadow-2xl backdrop-blur-xl space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-indigo-500/20">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/15 text-indigo-400 border border-indigo-500/30">
+    <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card space-y-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary-subtle text-primary-text border border-border">
             <ShieldCheck size={20} />
           </div>
-          <div>
-            <h2 className="text-sm sm:text-base font-bold text-text-primary flex items-center gap-2">
-              ISO 27001 Compliance & Data Security Controls
-              <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 font-semibold">
+          <div className="min-w-0">
+            <h2 className="text-sm sm:text-base font-bold text-text-primary flex flex-wrap items-center gap-2">
+              <span>ISO 27001 Compliance &amp; Data Security Controls</span>
+              <span className="text-xs px-2.5 py-0.5 rounded-full bg-success-bg text-success-text border border-success font-semibold">
                 Score: 96 / 100
               </span>
             </h2>
-            <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+            <p className="text-xs text-text-secondary mt-0.5">
               Verified cryptographic safeguards, perimeter defense, encryption at rest, and secret lifecycle
             </p>
           </div>
         </div>
-        <span className="text-xs font-mono px-3 py-1 rounded-xl bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20">
+        <span className="text-xs font-mono px-3 py-1 rounded-xl bg-primary-subtle text-primary-text border border-border shrink-0 self-start sm:self-auto">
           93 / 93 Controls Audited
         </span>
       </div>
@@ -81,18 +81,18 @@ export const SuperadminSecurityOverviewComplianceCard: React.FC = () => {
           return (
             <div
               key={ctrl.title}
-              className="rounded-xl border border-indigo-500/20 bg-white dark:bg-[#07091a]/80 p-4 space-y-2 text-xs hover:border-indigo-500/40 transition-colors"
+              className="rounded-xl border border-border bg-surface p-4 space-y-2 text-xs hover:border-border-focus motion-safe:transition-colors"
             >
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 font-semibold text-slate-800 dark:text-slate-200">
-                  <Icon size={14} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
+                <div className="flex items-center gap-2 font-semibold text-text-primary">
+                  <Icon size={14} className="text-primary-text shrink-0" />
                   <span>{ctrl.title}</span>
                 </div>
-                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0 ${ctrl.badgeColor}`}>
+                <span className={`px-2 py-0.5 rounded-full text-xs font-bold border shrink-0 ${ctrl.badgeColor}`}>
                   {ctrl.status}
                 </span>
               </div>
-              <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+              <p className="text-xs text-text-secondary leading-relaxed">
                 {ctrl.detail}
               </p>
             </div>

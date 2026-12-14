@@ -4,16 +4,19 @@
 import { AdminFinancePaymentInvoiceModal } from '@/app/frontend_admin/admin_finance/finance_payments/components/AdminFinancePaymentInvoiceModal';
 import { AdminFinancePaymentReceiptModal } from '@/app/frontend_admin/admin_finance/finance_payments/components/AdminFinancePaymentReceiptModal';
 import { AdminFinancePaymentsKpiGrid } from '@/app/frontend_admin/admin_finance/finance_payments/components/AdminFinancePaymentsKpiGrid';
-import useAdminFinancePaymentsQuery, { FALLBACK_PAYMENTS } from '@/app/frontend_admin/admin_finance/finance_payments/hooks/useAdminFinancePaymentsQuery';
+import useAdminFinancePaymentsQuery from '@/app/frontend_admin/admin_finance/finance_payments/hooks/useAdminFinancePaymentsQuery';
 import type { AdminFinancePaymentApiRecord } from '@/app/frontend_admin/admin_finance/finance_payments/schemas/AdminFinancePaymentsSchema';
 import type { AdminFinancePayment } from '@/app/frontend_admin/admin_finance/finance_payments/types/AdminFinancePaymentsComponentTypes';
 import { buildAdminFinancePaymentsCsv } from '@/app/frontend_admin/admin_finance/finance_payments/utils/AdminFinancePaymentsCsvUtils';
-import { exportFinancePaymentsExcel, openFinanceMailtoClient, printFinancePaymentsLedger } from '@/app/frontend_admin/admin_finance/finance_payments/utils/adminFinancePaymentsExports';
+import { printFinancePaymentsLedger } from '@/app/frontend_admin/admin_finance/finance_payments/utils/adminFinancePaymentsPrintLedger';
+import {
+  exportFinancePaymentsExcel,
+  openFinanceMailtoClient,
+} from '@/app/frontend_admin/admin_finance/finance_payments/utils/adminFinancePaymentsSpreadsheetAndReceipt';
 import { formatAdminFinanceApiAmount, formatDate } from '@/app/frontend_admin/admin_finance/finance_payments/utils/AdminFinancePaymentsFormat';
 import { buildWhatsAppLink, downloadPaymentInvoicePdf } from '@/app/frontend_admin/admin_finance/finance_payments/utils/adminFinancePaymentsPdf';
-import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
-import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_hooks/useAdminApplicationInfrastructureUrlQueryState';
+import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { DataGrid, type DataGridCellParams, type DataGridColumn } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
 import { Calendar, CreditCard, Download, FileSpreadsheet, FileText, Mail, MessageSquare, Printer, Receipt, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -63,21 +66,19 @@ export function AdminFinancePaymentsPage() {
   const t = useTranslations('ADMIN_FINANCE_LEDGER_PAGES');
   const [modeFilter, setModeFilter] = useAdminApplicationInfrastructureUrlQueryState<'all' | AdminFinancePayment['mode']>('modeFilter', 'all', { validValues: ['all', 'cash', 'upi', 'card', 'bank', 'unknown'] });
   const [showDeleted, setShowDeleted] = useState(false);
-  const [search, setSearch] = useState('');
-  const [timeRange, setTimeRange] = useState<'all' | 'today' | 'this_week' | 'this_month' | 'custom'>('all');
+  const [search, setSearch] = useAdminApplicationInfrastructureUrlQueryState<string>('search', '');
+  const [timeRange, setTimeRange] = useAdminApplicationInfrastructureUrlQueryState<'all' | 'today' | 'this_week' | 'this_month' | 'custom'>('timeRange', 'all', { validValues: ['all', 'today', 'this_week', 'this_month', 'custom'] });
   const [customStartDate, setCustomStartDate] = useState('');
   const [customEndDate, setCustomEndDate] = useState('');
   const [receiptModalPayment, setReceiptModalPayment] = useState<AdminFinancePayment | null>(null);
   const [invoiceModalPayment, setInvoiceModalPayment] = useState<AdminFinancePayment | null>(null);
 
   const { selectedBranchId, selectedBranch, isAllBranches } = useAdminBranch();
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const paymentsQuery = useAdminFinancePaymentsQuery();
+  const paymentsQuery = useAdminFinancePaymentsQuery({ branchId: selectedBranchId });
 
   const rawPayments = useMemo(() => {
-    if (paymentsQuery.data && paymentsQuery.data.length > 0) return paymentsQuery.data;
-    return isDemoMode ? FALLBACK_PAYMENTS : [];
-  }, [isDemoMode, paymentsQuery.data]);
+    return paymentsQuery.data ?? [];
+  }, [paymentsQuery.data]);
 
   const allPayments = useMemo(() => rawPayments.map(mapAdminFinancePayment), [rawPayments]);
   const isPending = paymentsQuery.isPending && !rawPayments.length;
@@ -175,19 +176,19 @@ export function AdminFinancePaymentsPage() {
       cellRenderer: (params: DataGridCellParams<AdminFinancePayment>) =>
         params.data.status === 'valid' ? (
           <div className="flex items-center gap-1.5">
-            <button type="button" className="inline-flex min-h-8 min-w-8 items-center justify-center rounded-lg border border-border-focus bg-primary-subtle text-primary hover:opacity-90 motion-safe:transition-opacity shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" onClick={(e) => { e.stopPropagation(); setReceiptModalPayment(params.data); }} aria-label={t('VIEW_RECEIPT', { number: params.data.receiptNumber })} title="View receipt (80mm)">
+            <button type="button" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border-focus bg-primary-subtle text-primary hover:opacity-90 motion-safe:transition-opacity shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" onClick={(e) => { e.stopPropagation(); setReceiptModalPayment(params.data); }} aria-label={t('VIEW_RECEIPT', { number: params.data.receiptNumber })} title="View receipt (80mm)">
               <Receipt size={15} strokeWidth={2.2} aria-hidden="true" />
             </button>
-            <button type="button" className="inline-flex min-h-8 min-w-8 items-center justify-center rounded-lg border border-info bg-info-bg text-info-text hover:opacity-90 motion-safe:transition-opacity shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" onClick={(e) => { e.stopPropagation(); setInvoiceModalPayment(params.data); }} aria-label={t('VIEW_INVOICE', { number: params.data.receiptNumber })} title="View Tax Invoice">
+            <button type="button" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-info bg-info-bg text-info-text hover:opacity-90 motion-safe:transition-opacity shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" onClick={(e) => { e.stopPropagation(); setInvoiceModalPayment(params.data); }} aria-label={t('VIEW_INVOICE', { number: params.data.receiptNumber })} title="View Tax Invoice">
               <FileText size={15} strokeWidth={2.2} aria-hidden="true" />
             </button>
-            <button type="button" className="inline-flex min-h-8 min-w-8 items-center justify-center rounded-lg border border-success bg-success-bg text-success-text hover:opacity-90 motion-safe:transition-opacity shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" title="Direct PDF Download" aria-label={`Download PDF invoice for ${params.data.receiptNumber}`} onClick={(e) => { e.stopPropagation(); downloadPaymentInvoicePdf(params.data); toast.success(`Downloading Tax Invoice PDF (${params.data.receiptNumber})`, { id: 'admin-finance-payments-row-pdf' }); }}>
+            <button type="button" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-success bg-success-bg text-success-text hover:opacity-90 motion-safe:transition-opacity shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" title="Direct PDF Download" aria-label={`Download PDF invoice for ${params.data.receiptNumber}`} onClick={(e) => { e.stopPropagation(); downloadPaymentInvoicePdf(params.data); toast.success(`Downloading Tax Invoice PDF (${params.data.receiptNumber})`, { id: 'admin-finance-payments-row-pdf' }); }}>
               <Download size={15} strokeWidth={2.2} aria-hidden="true" />
             </button>
-            <button type="button" className="inline-flex min-h-8 min-w-8 items-center justify-center rounded-lg border border-info bg-info-bg text-info-text hover:opacity-90 motion-safe:transition-opacity shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" title="Email Receipt to Student" aria-label={`Email receipt ${params.data.receiptNumber} to ${params.data.studentName}`} onClick={(e) => { e.stopPropagation(); const email = params.data.studentEmail || `${params.data.studentName.toLowerCase().replace(/\s+/g, '.')}@example.com`; openFinanceMailtoClient(email, `Fee Payment Receipt - ${params.data.receiptNumber} - Smart Library`, `Dear ${params.data.studentName},\n\nThank you for your fee payment!\n\nReceipt No: ${params.data.receiptNumber}\nDate: ${formatDate(params.data.date)}\nAmount: ${formatAdminFinanceApiAmount(params.data.amount, params.data.currencyCode, params.data.amountUnit)}\nPayment Mode: ${params.data.mode.toUpperCase()}\nStatus: Verified & Confirmed.\n\nSmart Library Accounts Division`); }}>
+            <button type="button" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-info bg-info-bg text-info-text hover:opacity-90 motion-safe:transition-opacity shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" title="Email Receipt to Student" aria-label={`Email receipt ${params.data.receiptNumber} to ${params.data.studentName}`} onClick={(e) => { e.stopPropagation(); if (!params.data.studentEmail) { toast.error(t('EMAIL_MISSING'), { id: 'admin-finance-payments-email-missing' }); return; } openFinanceMailtoClient(params.data.studentEmail, `Fee Payment Receipt - ${params.data.receiptNumber} - Smart Library`, `Dear ${params.data.studentName},\n\nThank you for your fee payment!\n\nReceipt No: ${params.data.receiptNumber}\nDate: ${formatDate(params.data.date)}\nAmount: ${formatAdminFinanceApiAmount(params.data.amount, params.data.currencyCode, params.data.amountUnit)}\nPayment Mode: ${params.data.mode.toUpperCase()}\nStatus: Verified & Confirmed.\n\nSmart Library Accounts Division`); }}>
               <Mail size={15} strokeWidth={2.2} aria-hidden="true" />
             </button>
-            <button type="button" className="inline-flex min-h-8 min-w-8 items-center justify-center rounded-lg border border-success bg-success-bg text-success-text hover:opacity-90 motion-safe:transition-opacity shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" title="Share receipt via WhatsApp (auto phone prefilled)" aria-label={`Share receipt ${params.data.receiptNumber} with ${params.data.studentName} on WhatsApp`} onClick={(e) => { e.stopPropagation(); const text = `Hello ${params.data.studentName}, thank you for your payment!\nReceipt No: ${params.data.receiptNumber}\nDate: ${formatDate(params.data.date)}\nAmount: ${formatAdminFinanceApiAmount(params.data.amount, params.data.currencyCode, params.data.amountUnit)}\nMode: ${params.data.mode.toUpperCase()}\nStatus: Verified & Confirmed.\nSmart Library Admin`; const waUrl = buildWhatsAppLink(params.data.studentPhone, text); const popup = window.open(waUrl, '_blank', 'noopener,noreferrer'); if (popup) popup.opener = null; }}>
+            <button type="button" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-success bg-success-bg text-success-text hover:opacity-90 motion-safe:transition-opacity shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" title="Share receipt via WhatsApp (auto phone prefilled)" aria-label={`Share receipt ${params.data.receiptNumber} with ${params.data.studentName} on WhatsApp`} onClick={(e) => { e.stopPropagation(); const text = `Hello ${params.data.studentName}, thank you for your payment!\nReceipt No: ${params.data.receiptNumber}\nDate: ${formatDate(params.data.date)}\nAmount: ${formatAdminFinanceApiAmount(params.data.amount, params.data.currencyCode, params.data.amountUnit)}\nMode: ${params.data.mode.toUpperCase()}\nStatus: Verified & Confirmed.\nSmart Library Admin`; const waUrl = buildWhatsAppLink(params.data.studentPhone, text); const popup = window.open(waUrl, '_blank', 'noopener,noreferrer'); if (popup) popup.opener = null; }}>
               <MessageSquare size={15} strokeWidth={2.2} aria-hidden="true" />
             </button>
           </div>
@@ -204,7 +205,7 @@ export function AdminFinancePaymentsPage() {
               <span className="inline-flex items-center gap-1.5 rounded-full border border-success bg-success-bg px-2.5 py-0.5 text-xs font-semibold text-success-text">
                 <CreditCard className="h-3.5 w-3.5" aria-hidden="true" /> Library Fee Collections
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-highlight px-2.5 py-0.5 text-[11px] font-mono text-text-secondary">
+              <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-highlight px-2.5 py-0.5 text-micro font-mono text-text-secondary">
                 Scope: <span className="text-primary font-semibold">{timeRangeLabel}</span>
               </span>
             </div>
@@ -213,33 +214,39 @@ export function AdminFinancePaymentsPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 rounded-xl border border-border bg-surface-highlight p-2 shadow-card">
-            <div className="flex items-center rounded-lg bg-card p-1 border border-border">
+            <div className="flex flex-wrap items-center rounded-lg bg-card p-1 border border-border">
               {(['all', 'today', 'this_week', 'this_month', 'custom'] as const).map((r) => (
-                <button key={r} type="button" onClick={() => { setTimeRange(r); setUrlTablePage0(0); }} className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold motion-safe:transition-colors ${timeRange === r ? 'bg-primary text-on-primary shadow-card' : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'}`}>
+                <button key={r} type="button" onClick={() => { setTimeRange(r); setUrlTablePage0(0); }} className={`inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold motion-safe:transition-colors cursor-pointer ${timeRange === r ? 'bg-primary text-on-primary shadow-card' : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'}`}>
                   {r === 'all' ? 'All Time' : r === 'today' ? 'Today' : r === 'this_week' ? 'This Week' : r === 'this_month' ? 'This Month' : <><Calendar className="h-3 w-3" aria-hidden="true" />Custom</>}
                 </button>
               ))}
             </div>
             {timeRange === 'custom' && (
-              <div className="flex items-center gap-1.5 text-xs">
-                <input type="date" value={customStartDate} onChange={(e) => setCustomStartDate(e.target.value)} aria-label="Start date" className="rounded-lg border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-primary" />
+              <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                <input type="date" value={customStartDate} onChange={(e) => setCustomStartDate(e.target.value)} aria-label="Start date" className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-primary" />
                 <span className="text-text-secondary">to</span>
-                <input type="date" value={customEndDate} onChange={(e) => setCustomEndDate(e.target.value)} aria-label="End date" className="rounded-lg border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-primary" />
+                <input type="date" value={customEndDate} onChange={(e) => setCustomEndDate(e.target.value)} aria-label="End date" className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-primary" />
               </div>
             )}
           </div>
         </div>
       </div>
 
-      <AdminFinancePaymentsKpiGrid {...kpiStats} timeRangeLabel={timeRangeLabel} />
+      <AdminFinancePaymentsKpiGrid
+        totalCollected={kpiStats.totalCollected}
+        validCount={kpiStats.validCount}
+        digitalShare={kpiStats.digitalShare}
+        totalLateFee={kpiStats.totalLateFee}
+        timeRangeLabel={timeRangeLabel}
+      />
 
       <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-3 shadow-card">
         <div className="relative flex-1 min-w-[200px] max-w-sm">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" aria-hidden="true" />
-          <input maxLength={30} type="text" placeholder="Search student, smart ID, receipt, txn ID..." value={search} onChange={(e) => { setSearch(e.target.value); setUrlTablePage0(0); }} className="min-h-9 w-full rounded-lg border border-border bg-input pl-9 pr-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
+          <input maxLength={30} type="text" placeholder="Search student, smart ID, receipt, txn ID..." value={search} onChange={(e) => { setSearch(e.target.value); setUrlTablePage0(0); }} className="min-h-11 w-full rounded-lg border border-border bg-input pl-9 pr-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
         </div>
         <label className="sr-only" htmlFor="finance-payment-mode">{t('FILTER_PAYMENT_MODE')}</label>
-        <select id="finance-payment-mode" className="min-h-9 rounded-lg border border-border bg-input px-3 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary w-36" value={modeFilter} onChange={(event) => setModeFilter(parseModeFilter(event.target.value))}>
+        <select id="finance-payment-mode" className="min-h-11 rounded-lg border border-border bg-input px-3 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary w-36 cursor-pointer" value={modeFilter} onChange={(event) => setModeFilter(parseModeFilter(event.target.value))}>
           <option value="all">{t('ALL_MODES')}</option>
           <option value="cash">{t('CASH')}</option>
           <option value="upi">{t('UPI')}</option>
@@ -247,24 +254,24 @@ export function AdminFinancePaymentsPage() {
           <option value="bank">{t('BANK_TRANSFER')}</option>
           <option value="unknown">{t('UNKNOWN_UNAVAILABLE')}</option>
         </select>
-        <label className="flex items-center gap-2 text-xs text-text-secondary cursor-pointer select-none">
+        <label className="flex min-h-11 items-center gap-2 text-xs text-text-secondary cursor-pointer select-none px-1">
           <input type="checkbox" checked={showDeleted} onChange={(event) => setShowDeleted(event.target.checked)} className="rounded" />
           {t('SHOW_DELETED')}
         </label>
         {hasActiveFilters && (
-          <button type="button" onClick={() => { setSearch(''); setModeFilter('all'); setShowDeleted(false); setTimeRange('all'); setCustomStartDate(''); setCustomEndDate(''); setUrlTablePage0(0); }} className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-border bg-surface-highlight px-2.5 py-1 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors" title="Reset all filters">
+          <button type="button" onClick={() => { setSearch(''); setModeFilter('all'); setShowDeleted(false); setTimeRange('all'); setCustomStartDate(''); setCustomEndDate(''); setUrlTablePage0(0); }} className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border bg-surface-highlight px-3 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer" title="Reset all filters">
             Reset
           </button>
         )}
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <span className="text-xs text-text-secondary">Showing {visible.length} of {allPayments.length} ({timeRangeLabel})</span>
-          <button type="button" className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border bg-surface-highlight px-3 py-1.5 text-xs font-medium text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50" onClick={handleExport} disabled={isPending || Boolean(loadError) || visible.length === 0} aria-label={t('EXPORT_ARIA')} title="Export Payments to CSV">
+          <button type="button" className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-surface-highlight px-3 py-1.5 text-xs font-medium text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer" onClick={handleExport} disabled={isPending || Boolean(loadError) || visible.length === 0} aria-label={t('EXPORT_ARIA')} title="Export Payments to CSV">
             <Download size={14} strokeWidth={2} className="text-info-text" aria-hidden="true" />{t('EXPORT_CSV')}
           </button>
-          <button type="button" className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border bg-surface-highlight px-3 py-1.5 text-xs font-medium text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50" onClick={() => exportFinancePaymentsExcel(visible)} disabled={isPending || Boolean(loadError) || visible.length === 0} title="Export Payments to Excel (.xls)">
+          <button type="button" className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-surface-highlight px-3 py-1.5 text-xs font-medium text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer" onClick={() => exportFinancePaymentsExcel(visible)} disabled={isPending || Boolean(loadError) || visible.length === 0} title="Export Payments to Excel (.xls)">
             <FileSpreadsheet size={14} strokeWidth={2} className="text-success-text" aria-hidden="true" /><span>Excel</span>
           </button>
-          <button type="button" className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border bg-surface-highlight px-3 py-1.5 text-xs font-medium text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50" onClick={() => printFinancePaymentsLedger(visible, selectedBranch ? selectedBranch.name : 'All Branches', timeRangeLabel, kpiStats.totalCollected)} disabled={isPending || Boolean(loadError) || visible.length === 0} title="Print Payments Ledger">
+          <button type="button" className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-surface-highlight px-3 py-1.5 text-xs font-medium text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer" onClick={() => printFinancePaymentsLedger(visible, selectedBranch ? selectedBranch.name : 'All Branches', timeRangeLabel, kpiStats.totalCollected)} disabled={isPending || Boolean(loadError) || visible.length === 0} title="Print Payments Ledger">
             <Printer size={14} strokeWidth={2} className="text-info-text" aria-hidden="true" /><span>Print</span>
           </button>
         </div>
@@ -281,11 +288,57 @@ export function AdminFinancePaymentsPage() {
           <div className="motion-safe:animate-pulse rounded-sm bg-skeleton-base h-96 w-full" />
         </div>
       ) : (
-        <div className="min-w-0 overflow-hidden rounded-xl border border-border bg-card shadow-card">
-          <div className="min-w-0 rounded-lg border border-border bg-card overflow-hidden" aria-busy={false}>
-            <DataGrid rowData={visible} columnDefs={columns} rowHeight={56} pagination pageSize={25} emptyMessage={visible.length === 0 && allPayments.length > 0 ? `No payments found for ${timeRangeLabel} in ${selectedBranch?.name ?? 'the selected view'}.` : t('PAYMENT_EMPTY')} page={urlTablePage0} onPageChange={setUrlTablePage0} />
+        <div className="space-y-3">
+          <div className="grid gap-3 md:hidden" aria-label={t('PAYMENT_TITLE')}>
+            {visible.length === 0 ? (
+              <div className="rounded-xl border border-border bg-card p-6 text-center text-sm text-text-secondary">
+                {allPayments.length > 0 ? `No payments found for ${timeRangeLabel} in ${selectedBranch?.name ?? 'the selected view'}.` : t('PAYMENT_EMPTY')}
+              </div>
+            ) : (
+              visible.slice(0, 25).map((payment) => (
+                <article key={`mobile-${payment.id}`} className="rounded-xl border border-border bg-card p-4 shadow-card space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <div className="font-bold text-text-primary">{payment.studentName}</div>
+                      <div className="font-mono text-micro text-text-secondary">{payment.receiptNumber} · {payment.smartId}</div>
+                    </div>
+                    <span className={ADMIN_FINANCE_MODE_BADGE[payment.mode]}>
+                      {payment.mode === 'cash' ? t('CASH') : payment.mode === 'upi' ? t('UPI') : payment.mode === 'card' ? t('CARD') : payment.mode === 'bank' ? t('BANK_TRANSFER') : t('UNKNOWN')}
+                    </span>
+                  </div>
+                  <dl className="grid grid-cols-2 gap-2 text-xs">
+                    <div>
+                      <dt className="text-text-secondary">{t('AMOUNT')}</dt>
+                      <dd className="font-bold text-text-primary">{formatAdminFinanceApiAmount(payment.amount, payment.currencyCode, payment.amountUnit)}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-text-secondary">{t('DATE')}</dt>
+                      <dd className="text-text-primary">{formatDate(payment.date)}</dd>
+                    </div>
+                  </dl>
+                  {payment.status === 'valid' ? (
+                    <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border">
+                      <button type="button" className="inline-flex min-h-11 min-w-11 flex-1 items-center justify-center gap-1 rounded-lg border border-border-focus bg-primary-subtle px-2.5 text-xs font-semibold text-primary" onClick={() => setReceiptModalPayment(payment)} aria-label={t('VIEW_RECEIPT', { number: payment.receiptNumber })}>
+                        <Receipt size={15} aria-hidden="true" />
+                      </button>
+                      <button type="button" className="inline-flex min-h-11 min-w-11 flex-1 items-center justify-center gap-1 rounded-lg border border-info bg-info-bg px-2.5 text-xs font-semibold text-info-text" onClick={() => setInvoiceModalPayment(payment)} aria-label={t('VIEW_INVOICE', { number: payment.receiptNumber })}>
+                        <FileText size={15} aria-hidden="true" />
+                      </button>
+                      <button type="button" className="inline-flex min-h-11 min-w-11 flex-1 items-center justify-center gap-1 rounded-lg border border-success bg-success-bg px-2.5 text-xs font-semibold text-success-text" onClick={() => { downloadPaymentInvoicePdf(payment); toast.success(`Downloading Tax Invoice PDF (${payment.receiptNumber})`, { id: 'admin-finance-payments-row-pdf' }); }} aria-label={`Download PDF invoice for ${payment.receiptNumber}`}>
+                        <Download size={15} aria-hidden="true" />
+                      </button>
+                    </div>
+                  ) : null}
+                </article>
+              ))
+            )}
           </div>
-          <p className="text-caption text-text-secondary mt-2 px-4 pb-3">{t('MOBILE_PAYMENT_NOTE')}</p>
+          <div className="hidden md:block min-w-0 overflow-hidden rounded-xl border border-border bg-card shadow-card">
+            <div className="min-w-0 rounded-lg border border-border bg-card overflow-hidden" aria-busy={false}>
+              <DataGrid rowData={visible} columnDefs={columns} rowHeight={56} pagination pageSize={25} emptyMessage={visible.length === 0 && allPayments.length > 0 ? `No payments found for ${timeRangeLabel} in ${selectedBranch?.name ?? 'the selected view'}.` : t('PAYMENT_EMPTY')} page={urlTablePage0} onPageChange={setUrlTablePage0} />
+            </div>
+            <p className="text-caption text-text-secondary mt-2 px-4 pb-3">{t('MOBILE_PAYMENT_NOTE')}</p>
+          </div>
         </div>
       )}
 

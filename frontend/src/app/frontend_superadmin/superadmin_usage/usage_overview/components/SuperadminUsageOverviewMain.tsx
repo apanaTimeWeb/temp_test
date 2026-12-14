@@ -12,7 +12,7 @@ import { useSuperadminUsageOverviewDetail } from '@/app/frontend_superadmin/supe
 import { useSuperadminUsageOverviewStore } from '@/app/frontend_superadmin/superadmin_usage/usage_overview/state/useSuperadminUsageOverviewStore';
 
 export default function SuperadminUsageOverviewMain() {
-  const { libraries, summary, isPending } = useSuperadminUsageOverviewList();
+  const { libraries, summary, isPending, isError, refetch } = useSuperadminUsageOverviewList();
   const {
     selectedLibraryId,
     isDetailDrawerOpen,
@@ -25,10 +25,23 @@ export default function SuperadminUsageOverviewMain() {
 
   return (
     <div className="space-y-6">
+      {isError && (
+        <div role="alert" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-danger-border bg-danger-bg px-4 py-3 text-xs text-danger-text">
+          <span>Failed to load usage & limit monitoring telemetry.</span>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="shrink-0 rounded-lg border border-danger-border bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
       {/* ── 1. Policy & Overage Notice Banner ── */}
       <SuperadminUsageOverviewOverageBanner
-        exceededCount={summary?.exceededLibrariesCount ?? 1}
-        pendingRequestsCount={summary?.pendingRequestsCount ?? 1}
+        exceededCount={summary?.exceededLibrariesCount ?? 0}
+        pendingRequestsCount={summary?.pendingRequestsCount ?? 0}
       />
 
       {/* ── 2. Global Resource Consumption Meters ── */}
@@ -40,7 +53,7 @@ export default function SuperadminUsageOverviewMain() {
 
         {/* ── 4. Main Quota Consumption Table / Empty State ── */}
         {isPending ? (
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-slate-900/60 p-12 text-center text-xs text-slate-600 dark:text-slate-400">
+          <div className="rounded-xl border border-border bg-card p-12 text-center text-xs text-text-secondary">
             Loading real-time resource telemetry across libraries...
           </div>
         ) : libraries.length === 0 ? (

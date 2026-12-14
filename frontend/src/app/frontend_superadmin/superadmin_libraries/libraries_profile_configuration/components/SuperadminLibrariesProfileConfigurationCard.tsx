@@ -13,7 +13,7 @@ export function SuperadminLibrariesProfileConfigurationCard({ children, classNam
   return (
     <div
       className={cn(
-        'sys-card rounded-2xl border border-indigo-500/20 bg-card/85 backdrop-blur-md shadow-xl shadow-black/20 p-6 motion-safe:transition-all hover:border-indigo-500/35 overflow-hidden',
+        'sys-card rounded-2xl border border-border bg-card backdrop-blur-md shadow-card p-4 sm:p-6 motion-safe:transition-all hover:border-border-focus overflow-hidden',
         className
       )}
     >
@@ -23,15 +23,15 @@ export function SuperadminLibrariesProfileConfigurationCard({ children, classNam
 }
 
 export function CardHeader({ children, className = '' }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn('border-b border-indigo-500/15 pb-4 mb-5', className)}>{children}</div>;
+  return <div className={cn('border-b border-border pb-4 mb-5', className)}>{children}</div>;
 }
 
 export function CardTitle({ children, className = '' }: { children: React.ReactNode; className?: string }) {
-  return <h3 className={cn('text-base font-semibold text-slate-900 dark:text-slate-100', className)}>{children}</h3>;
+  return <h3 className={cn('text-base font-semibold text-text-primary', className)}>{children}</h3>;
 }
 
 export function CardDescription({ children, className = '' }: { children: React.ReactNode; className?: string }) {
-  return <p className={cn('text-xs text-slate-600 dark:text-slate-400 mt-0.5', className)}>{children}</p>;
+  return <p className={cn('text-xs text-text-secondary mt-0.5', className)}>{children}</p>;
 }
 
 export function CardContent({ children, className = '' }: { children: React.ReactNode; className?: string }) {
@@ -39,7 +39,7 @@ export function CardContent({ children, className = '' }: { children: React.Reac
 }
 
 export function CardFooter({ children, className = '' }: { children: React.ReactNode; className?: string }) {
-  return <div className={cn('pt-4 border-t border-indigo-500/15', className)}>{children}</div>;
+  return <div className={cn('pt-4 border-t border-border', className)}>{children}</div>;
 }
 
 export default SuperadminLibrariesProfileConfigurationCard;

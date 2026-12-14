@@ -1,0 +1,141 @@
+'use client';
+
+import { fetchManagerNewAdmissionBranchInfo, fetchManagerNewAdmissionOptions, submitManagerNewAdmission } from '@/app/frontend_manager/manager_members/members_new_admission/api/manager_members_new_admission.api';
+import { MANAGER_MEMBERS_NEW_ADMISSION_QUERY_KEYS } from '@/app/frontend_manager/manager_members/members_new_admission/api/manager_members_new_admission.query_keys';
+import type { AdmittedStudentInfo } from '@/app/frontend_manager/manager_members/members_new_admission/components/manager_members_new_admission_sections/ManagerMembersNewAdmissionSuccessBanner';
+import type { ManagerMembersNewAdmissionAdmissionFormValues } from '@/app/frontend_manager/manager_members/members_new_admission/schemas/ManagerMembersNewAdmissionAdmissionSchema';
+import type { ManagerMembersNewAdmissionTenantScope } from '@/app/frontend_manager/manager_members/members_new_admission/types/ManagerMembersNewAdmissionTypes';
+import { createIdempotencyKey } from '@/lib/api';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
+import { useCallback, useMemo, useRef } from 'react';
+import { toast } from 'sonner';
+
+/** DATA FLOW: Tenant scope -> TanStack Query v5 branch-info + options queries -> idempotent POST mutation -> AdmittedStudentInfo. */
+
+export interface LiveAdmissionOptionsState {
+  plans: Array<{ id: string; name: string; priceMinor: number; durationDays: number }>;
+  shifts: Array<{ id: string; name: string }>;
+  availableSeats: Array<{ id: string; seatCode: string }>;
+  availableLockers: Array<{ id: string; lockerCode: string }>;
+}
+
+const EMPTY_OPTIONS: LiveAdmissionOptionsState = { plans: [], shifts: [], availableSeats: [], availableLockers: [] };
+
+/** Manages live branch options via TanStack Query v5 and idempotent new-admission submission. */
+export function useManagerMembersNewAdmissionLiveData(scope: ManagerMembersNewAdmissionTenantScope = {}) {
+  const tErrors = useTranslations('manager.manager_new_admission.errors');
+  const queryClient = useQueryClient();
+  const submitKeyRef = useRef<string | null>(null);
+
+  const tenantScope = useMemo(
+    () => ({ tenantId: scope.tenantId ?? null, branchId: scope.branchId ?? null, userId: scope.userId ?? null }),
+    [scope.tenantId, scope.branchId, scope.userId],
+  );
+
+  const branchQuery = useQuery({
+    queryKey: MANAGER_MEMBERS_NEW_ADMISSION_QUERY_KEYS.branchInfo(tenantScope),
+    queryFn: async () => {
+      const res = await fetchManagerNewAdmissionBranchInfo();
+      if (!res.success) {
+        const msg = res.message || tErrors('LOAD_FAILED');
+        toast.error(msg, { id: 'new-admission-options-error' });
+        throw new Error(msg);
+      }
+      return res.data.branchId;
+    },
+    staleTime: 60_000,
+  });
+
+  const liveBranchId = branchQuery.data ?? '';
+
+  const optionsQuery = useQuery({
+    queryKey: MANAGER_MEMBERS_NEW_ADMISSION_QUERY_KEYS.options(tenantScope, liveBranchId),
+    enabled: Boolean(liveBranchId),
+    placeholderData: keepPreviousData,
+    staleTime: 30_000,
+    queryFn: async (): Promise<LiveAdmissionOptionsState> => {
+      const optRes = await fetchManagerNewAdmissionOptions(liveBranchId);
+      if (!optRes.success) {
+        const msg = optRes.message || tErrors('LOAD_FAILED');
+        toast.error(msg, { id: 'new-admission-options-error' });
+        throw new Error(msg);
+      }
+      return {
+        plans: optRes.data.plans,
+        shifts: optRes.data.shifts,
+        availableSeats: optRes.data.availableSeats,
+        availableLockers: optRes.data.availableLockers,
+      };
+    },
+  });
+
+  const liveOptions = optionsQuery.data ?? EMPTY_OPTIONS;
+
+  const admitMutation = useMutation({
+    mutationFn: async (payload: Record<string, unknown>) => {
+      const key = submitKeyRef.current ?? createIdempotencyKey();
+      submitKeyRef.current = key;
+      const res = await submitManagerNewAdmission(payload, key);
+      if (!res.success) {
+        throw new Error(res.message || tErrors('SUBMIT_FAILED'));
+      }
+      return res.data;
+    },
+    onSuccess: async () => {
+      submitKeyRef.current = null;
+      await queryClient.invalidateQueries({ queryKey: MANAGER_MEMBERS_NEW_ADMISSION_QUERY_KEYS.all(tenantScope) });
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error && err.message ? err.message : tErrors('SUBMIT_FAILED'), {
+        id: 'new-admission-submit-error',
+      });
+    },
+  });
+
+  const submitLiveAdmission = useCallback(
+    async (
+      values: ManagerMembersNewAdmissionAdmissionFormValues,
+      params: { selectedShifts: string[]; finalPayable: number; amountPaidNum: number; balanceDue: number; isPartial: boolean; expectedDueDate: string; secDepositNum: number; enquiryId?: string },
+    ): Promise<AdmittedStudentInfo | null> => {
+      const shiftQuery = (params.selectedShifts[0] ?? values.shift ?? '').toLowerCase();
+      const matchedShift = liveOptions.shifts.find((s) => s.name.toLowerCase().includes(shiftQuery) || shiftQuery.includes(s.name.toLowerCase())) ?? liveOptions.shifts[0];
+      const cleanSeat = (values.seat ?? '').replace(/^S-0*/i, '').trim();
+      const matchedSeat = liveOptions.availableSeats.find((s) => s.seatCode === values.seat || s.seatCode.replace(/^S-0*/i, '') === cleanSeat) ?? liveOptions.availableSeats[0];
+      const planQuery = (values.plan ?? '').toLowerCase();
+      const matchedPlan = liveOptions.plans.find((p) => p.name.toLowerCase().includes(planQuery) || planQuery.includes(p.name.toLowerCase())) ?? liveOptions.plans[0];
+      const matchedLocker = values.locker ? liveOptions.availableLockers.find((l) => l.lockerCode === values.locker || l.id === values.locker) : undefined;
+
+      if (!liveBranchId || !matchedShift?.id || !matchedSeat?.id || !matchedPlan?.id) {
+        toast.error(tErrors('OPTIONS_MISSING'), { id: 'new-admission-options-missing' });
+        return null;
+      }
+
+      submitKeyRef.current = createIdempotencyKey();
+      const data = await admitMutation.mutateAsync({
+        branchId: liveBranchId, fullName: values.fullName, phone: values.phone,
+        email: values.email || undefined, gender: values.gender || undefined, dob: values.dob || undefined,
+        address: values.address || undefined, parentPhone: values.parentPhone || undefined,
+        shiftId: matchedShift.id, seatId: matchedSeat.id, lockerId: matchedLocker?.id || undefined, planId: matchedPlan.id,
+        amountPaidMinor: Math.max(100, Math.round(params.amountPaidNum * 100)),
+        dueFeeMinor: params.balanceDue > 0 ? Math.round(params.balanceDue * 100) : 0,
+        paymentMode: values.paymentMode, paymentType: params.isPartial ? 'partial' : 'full',
+        promiseDueDate: params.isPartial ? params.expectedDueDate : undefined, enquiryId: params.enquiryId || undefined,
+      }).catch(() => null);
+
+      if (!data) return null;
+      const returnedSmartId = String(data.smartId ?? data.memberCode ?? data.id ?? '');
+      return {
+        fullName: values.fullName, phone: values.phone, smartId: returnedSmartId,
+        seat: values.seat || 'General Study', shift: values.shift, plan: values.plan,
+        paymentMode: values.paymentMode, amountPaid: values.amountPaid, totalPayable: String(params.finalPayable),
+        balanceDue: String(params.balanceDue), isPartialPayment: params.isPartial,
+        promiseDueDate: params.isPartial ? params.expectedDueDate : undefined,
+        securityDeposit: params.secDepositNum > 0 ? String(params.secDepositNum) : undefined,
+      };
+    },
+    [admitMutation, liveBranchId, liveOptions, tErrors],
+  );
+
+  return { liveOptions, submitLiveAdmission, isOptionsLoading: branchQuery.isPending || optionsQuery.isPending, isSubmitting: admitMutation.isPending };
+}

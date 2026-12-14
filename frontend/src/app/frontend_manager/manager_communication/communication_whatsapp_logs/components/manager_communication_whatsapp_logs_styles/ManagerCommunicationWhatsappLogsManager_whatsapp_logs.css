@@ -521,13 +521,13 @@
 }
 
 .mwl-wa-canvas {
-  background-color: #0b141a;
+  background-color: var(--color-card);
 }
 
 .mwl-wa-bubble {
-  background-color: #005c4b;
-  border-color: color-mix(in srgb, #005c4b 50%, transparent);
-  color: #f1f5f9;
+  background-color: var(--color-success-bg);
+  border-color: color-mix(in srgb, var(--color-success-bg) 50%, transparent);
+  color: var(--color-surface-zebra);
 }
 
 .mwl-wa-meta {
@@ -535,5 +535,5 @@
 }
 
 .mwl-wa-read-icon {
-  color: #53bdeb;
+  color: var(--color-info-text);
 }

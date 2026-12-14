@@ -12,7 +12,6 @@
   "consumedEvents": [],
   "mockCatalogImplemented": true,
   "offlineTestable": false,
-  "subModule": "members-plans",
   "maxContracts": 7,
   "contracts": []
 }

@@ -1,8 +1,8 @@
 // RESPONSIBILITY: Verify all 16 library modules are defined with complete contract properties.
 import { describe, it, expect, vi } from 'vitest';
 import { ALL_16_LIBRARY_MODULES } from '@/app/frontend_superadmin/superadmin_features/features_overview/constants/superadmin_features_overview.constants';
-import { fetchPlatformModuleStates, fetchTenantOverrides } from '../api/superadmin_features_overview.api';
-import { SUPERADMIN_FEATURES_URL_CONFIG } from '../config/superadmin_features_overview.url_config';
+import { fetchPlatformModuleStates, fetchTenantOverrides } from '@/app/frontend_superadmin/superadmin_features/features_overview/api/superadmin_features_overview.api';
+import { SUPERADMIN_FEATURES_URL_CONFIG } from '@/app/frontend_superadmin/superadmin_features/features_overview/config/superadmin_features_overview.url_config';
 
 describe('Superadmin Features Overview - 16 Library Modules Registry', () => {
   it('should contain exactly 16 modules as per specification', () => {

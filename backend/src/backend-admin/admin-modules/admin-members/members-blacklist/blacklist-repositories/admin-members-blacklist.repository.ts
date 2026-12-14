@@ -20,21 +20,57 @@ export class AdminMembersBlacklistRepository {
   constructor(private readonly mapper: AdminMembersBlacklistMapper) {}
 
   /**
-   * [Scope: TENANT_DB] Lists blacklist records for a tenant.
+   * [Scope: TENANT_DB] Lists blacklist records for a tenant with pagination and filters.
    */
-  async listByLibraryId(manager: EntityManager, libraryId: string, branchId?: string): Promise<AdminMembersBlacklistDomain[]> {
+  async listByLibraryId(
+    manager: EntityManager,
+    libraryId: string,
+    branchId?: string,
+    status?: string,
+    page = 1,
+    limit = 25,
+    search?: string,
+  ): Promise<{ items: AdminMembersBlacklistDomain[]; total: number }> {
+    const params: unknown[] = [libraryId];
+    let whereSql = ` WHERE library_id = $1::uuid AND deleted_at IS NULL`;
+    if (branchId) {
+      params.push(branchId);
+      whereSql += ` AND branch_id = $${params.length}::uuid`;
+    }
+    if (status) {
+      params.push(status);
+      whereSql += ` AND status = $${params.length}`;
+    }
+    if (search) {
+      params.push(`%${search}%`);
+      const idx = params.length;
+      whereSql += ` AND (student_name ILIKE $${idx} OR phone ILIKE $${idx} OR reason ILIKE $${idx})`;
+    }
+
+    const countRows = (await manager.query(
+      `SELECT COUNT(*)::text AS total FROM public.admin_blacklist_entries${whereSql}`,
+      params,
+    )) as Array<{ total: string }>;
+    const total = Number.parseInt(countRows[0]?.total ?? '0', 10) || 0;
+
+    const safeLimit = Math.min(Math.max(1, Math.trunc(limit)), 100);
+    const offset = (Math.max(1, Math.trunc(page)) - 1) * safeLimit;
+    const dataParams = [...params, safeLimit, offset];
+    const limitIdx = dataParams.length - 1;
+    const offsetIdx = dataParams.length;
+
     const rows = (await manager.query(
       `SELECT id::text AS id, library_id::text AS library_id, member_id::text AS member_id, branch_id::text AS branch_id,
               student_name, phone, reason, category, ban_scope, ban_duration, blacklisted_by,
               blacklisted_on::text AS blacklisted_on, previous_seat, status, ban_valid_until::text AS ban_valid_until,
               incident_date::text AS incident_date, incident_location, fir_ref_no,
               revoked_seat, revoked_locker, blocked_biometric, confiscated_deposit, incident_notes, created_at
-       FROM public.admin_blacklist_entries
-       WHERE library_id = $1::uuid AND ($2::uuid IS NULL OR branch_id = $2::uuid) AND deleted_at IS NULL
-       ORDER BY created_at DESC LIMIT 200`,
-      [libraryId, branchId ?? null],
+       FROM public.admin_blacklist_entries${whereSql}
+       ORDER BY created_at DESC
+       LIMIT $${limitIdx} OFFSET $${offsetIdx}`,
+      dataParams,
     )) as AdminBlacklistDbRow[];
-    return rows.map((r) => this.mapper.toDomain(r));
+    return { items: rows.map((r) => this.mapper.toDomain(r)), total };
   }
 
   /**

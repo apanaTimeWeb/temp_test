@@ -89,4 +89,25 @@ export class AdminMembersEnquiryFollowUpDto {
   declare byStaff: string;
 }
 
-export class AdminMembersEnquiriesListQueryDto extends PaginationQueryDto {}
+export class AdminMembersEnquiriesListQueryDto extends PaginationQueryDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  declare branchId?: string;
+
+  @ApiPropertyOptional({ enum: ['NEW', 'FOLLOW_UP', 'VISITED', 'CONVERTED', 'LOST'] })
+  @IsOptional()
+  @IsIn(['NEW', 'FOLLOW_UP', 'VISITED', 'CONVERTED', 'LOST'])
+  declare status?: 'NEW' | 'FOLLOW_UP' | 'VISITED' | 'CONVERTED' | 'LOST';
+
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
+  @IsOptional()
+  @IsString()
+  @MaxLength(16)
+  declare format?: string;
+  @ApiPropertyOptional({ example: '' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  search?: string;
+}

@@ -3,7 +3,7 @@
 
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
-import { IsIn, IsOptional, IsString, IsUUID } from 'class-validator';
+import { IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
@@ -12,6 +12,12 @@ export class ManagerQrScannerRecentQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsUUID('4')
   branchId?: string;
+
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
+  @IsOptional()
+  @IsString()
+  @IsIn(['json', 'rag'])
+  format?: 'json' | 'rag';
 }
 
 export class ScanManagerQrAttendanceDto {
@@ -28,6 +34,7 @@ export class ScanManagerQrAttendanceDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
+  @MaxLength(64)
   smartId?: string;
 
   @ApiPropertyOptional({ enum: ['AUTO', 'CHECK_IN', 'CHECK_OUT'] })

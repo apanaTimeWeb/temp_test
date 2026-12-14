@@ -32,13 +32,19 @@ export class ManagerCommunicationWhatsappTemplatesRepository {
       where += ` AND LOWER(category) = LOWER($${params.length})`;
     }
 
+    const page = Math.max(1, query.page ?? 1);
+    const limit = Math.min(100, Math.max(1, query.limit ?? 50));
+    const offset = (page - 1) * limit;
+    params.push(limit, offset);
+
     const rows = (await manager.query(
       `SELECT
         id, template_key AS "templateKey", title, category, icon,
         body, trigger_event AS "triggerEvent", dispatch_mode AS "dispatchMode"
        FROM public.admin_whatsapp_templates
       WHERE ${where}
-      ORDER BY title ASC`,
+      ORDER BY title ASC
+      LIMIT $${params.length - 1}::int OFFSET $${params.length}::int`,
       params,
     )) as ManagerWhatsappTemplateDomain[];
 

@@ -3,7 +3,7 @@
 
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
-import { IsIn, IsOptional, IsUUID } from 'class-validator';
+import { IsIn, IsOptional, IsString, IsUUID } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
@@ -21,4 +21,10 @@ export class ManagerDashboardReportsQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsIn(MANAGER_DASHBOARD_REPORT_RANGES)
   range?: ManagerDashboardReportRange;
+
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
+  @IsOptional()
+  @IsString()
+  @IsIn(['json', 'rag'])
+  format?: 'json' | 'rag';
 }

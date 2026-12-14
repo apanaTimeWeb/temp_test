@@ -2,7 +2,6 @@
 
 /**
  * Canonical UI/API contract for admin_communication_whatsapp_logs.
- * UI routes are source-verified; API operations remain explicitly unverified unless stated below.
  */
 export const ADMIN_COMMUNICATION_WHATSAPP_LOGS_ROUTES = {
   ROOT: '/admin/admin_communication/communication_whatsapp_logs',

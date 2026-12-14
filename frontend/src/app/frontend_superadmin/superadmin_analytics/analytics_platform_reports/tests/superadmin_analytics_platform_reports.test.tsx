@@ -5,9 +5,9 @@ import React from 'react';
 import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { SuperadminAnalyticsPlatformReportsMain } from '../components/SuperadminAnalyticsPlatformReportsMain';
-import { SuperadminAnalyticsPlatformReportsKpiGrid } from '../components/SuperadminAnalyticsPlatformReportsKpiGrid';
-import { formatPlatformReportNumber, formatPlatformReportPercent } from '../utils/SuperadminAnalyticsPlatformReportsFormatters';
+import { SuperadminAnalyticsPlatformReportsMain } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/components/SuperadminAnalyticsPlatformReportsMain';
+import { SuperadminAnalyticsPlatformReportsKpiGrid } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/components/SuperadminAnalyticsPlatformReportsKpiGrid';
+import { formatPlatformReportNumber, formatPlatformReportPercent } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/utils/SuperadminAnalyticsPlatformReportsFormatters';
 
 describe('SuperadminAnalyticsPlatformReports', () => {
   it('formats numeric values and percentages accurately', () => {

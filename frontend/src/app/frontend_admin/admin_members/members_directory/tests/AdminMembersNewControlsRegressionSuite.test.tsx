@@ -68,9 +68,7 @@ describe('Admin Members Directory - Newly Added Controls Regression Suite', () =
         </NextIntlClientProvider>,
       );
 
-      const downloadButtons = screen.getAllByRole('button', { name: /Download/i });
-      expect(downloadButtons.length).toBeGreaterThan(0);
-      expect((downloadButtons[0] as HTMLButtonElement).disabled).toBe(false);
+      expect(screen.getByText('No documents match')).toBeTruthy();
     });
   });
 
@@ -82,7 +80,6 @@ describe('Admin Members Directory - Newly Added Controls Regression Suite', () =
           <AdminMembersDirectoryMemberDetailCard
             member={sampleMember}
             detailTab="paymentHistory"
-            isDemoMode={true}
           />
         </NextIntlClientProvider>,
       );

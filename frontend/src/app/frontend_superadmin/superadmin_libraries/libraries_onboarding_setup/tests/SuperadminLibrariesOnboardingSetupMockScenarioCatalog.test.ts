@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { SUPERADMIN_LIBRARIES_ONBOARDING_SETUP_CANONICAL_SCENARIOS } from '../mocks/scenarios/SuperadminLibrariesOnboardingSetuplibraries_onboarding_setup.MockScenarios';
+import { SUPERADMIN_LIBRARIES_ONBOARDING_SETUP_CANONICAL_SCENARIOS } from '@/app/frontend_superadmin/superadmin_libraries/libraries_onboarding_setup/mocks/scenarios/SuperadminLibrariesOnboardingSetuplibraries_onboarding_setup.MockScenarios';
 
 describe('libraries_onboarding_setup canonical mock scenario catalog', () => {
   it('declares the required eight scenario states without inventing backend contracts', () => {

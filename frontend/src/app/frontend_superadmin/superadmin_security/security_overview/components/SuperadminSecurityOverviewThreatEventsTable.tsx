@@ -75,46 +75,48 @@ export const SuperadminSecurityOverviewThreatEventsTable: React.FC<
   }, [filteredThreats, page, pageSize]);
 
   return (
-    <section id="threat-events-section" className="rounded-2xl border border-indigo-500/20 bg-gradient-to-b from-white dark:from-[#0c0f2b] via-white dark:via-[#090b20] to-slate-50 dark:to-[#060818] shadow-2xl overflow-hidden scroll-mt-6 backdrop-blur-xl">
+    <section id="threat-events-section" className="rounded-2xl border border-border bg-card shadow-card overflow-hidden scroll-mt-6">
       {/* Header toolbar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-6 border-b border-indigo-500/20 bg-indigo-50/25 dark:bg-indigo-950/25">
-        <div>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-6 border-b border-border bg-surface">
+        <div className="min-w-0">
           <h2 className="text-sm sm:text-base font-bold text-text-primary flex items-center gap-2.5">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-400">
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-danger-bg border border-danger text-danger-text">
               <ShieldAlert size={16} />
             </div>
-            <span>Live Security Threat Telemetry & Intrusion Log</span>
+            <span>Live Security Threat Telemetry &amp; Intrusion Log</span>
           </h2>
-          <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
+          <p className="text-xs text-text-secondary mt-1">
             Real-time heuristic anomaly detection, rate-limiting violations, and perimeter firewall blocks
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5">
           <div className="relative">
             <Search
               size={14}
-              className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400"
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary"
             />
             <input maxLength={100}
               type="search"
+              aria-label="Search security events"
               placeholder="Search event, IP, user..."
               value={threatSearch}
               onChange={(e) => {
                 onSearchChange(e.target.value);
                 onPageChange(0);
               }}
-              className="pl-8 pr-3 py-1.5 rounded-xl border border-indigo-500/30 bg-white dark:bg-[#07091a]/80 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400 w-48 sm:w-56"
+              className="pl-8 pr-3 py-1.5 rounded-xl border border-border bg-input text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus focus:ring-2 focus:ring-focus-ring w-full sm:w-56"
             />
           </div>
 
           <select
+            aria-label="Filter by severity"
             value={severityFilter}
             onChange={(e) => {
               onSeverityChange(e.target.value);
               onPageChange(0);
             }}
-            className="px-3 py-1.5 rounded-xl border border-indigo-500/30 bg-white dark:bg-[#07091a]/80 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-indigo-400"
+            className="px-3 py-1.5 rounded-xl border border-border bg-input text-xs text-text-primary focus:outline-none focus:border-border-focus"
           >
             <option value="All">All Severities</option>
             <option value="Critical">Critical</option>
@@ -126,7 +128,7 @@ export const SuperadminSecurityOverviewThreatEventsTable: React.FC<
           <button
             type="button"
             onClick={onExportCsv}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs active:scale-[0.98]"
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-border bg-primary-subtle hover:bg-primary hover:text-on-primary text-primary-text text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs active:scale-[0.98]"
           >
             <Download size={13} />
             <span>Export CSV</span>
@@ -138,63 +140,63 @@ export const SuperadminSecurityOverviewThreatEventsTable: React.FC<
       <div className="w-full overflow-x-auto">
         <table className="w-full text-left text-xs border-collapse">
           <thead className="whitespace-nowrap">
-            <tr className="border-b border-indigo-500/20 bg-white dark:bg-[#07091a]/95 text-slate-700 dark:text-slate-300 font-semibold uppercase tracking-wider text-[11px]">
-              <th className="px-5 py-3.5">Event ID & Time</th>
+            <tr className="border-b border-border bg-surface text-text-secondary font-semibold uppercase tracking-wider text-xs">
+              <th className="px-5 py-3.5">Event ID &amp; Time</th>
               <th className="px-5 py-3.5">Triggered Security Event</th>
-              <th className="px-5 py-3.5">Origin IP & Geo</th>
+              <th className="px-5 py-3.5">Origin IP &amp; Geo</th>
               <th className="px-5 py-3.5">Target Scope</th>
               <th className="px-5 py-3.5">Severity</th>
               <th className="px-5 py-3.5 text-right">Enforced Action</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-indigo-500/10">
+          <tbody className="divide-y divide-border">
             {paginatedThreats.length === 0 ? (
               <tr>
-                <td colSpan={6} className="py-10 text-center text-slate-600 dark:text-slate-400 text-xs">
+                <td colSpan={6} className="py-10 text-center text-text-secondary text-xs">
                   No security incidents match the active filter criteria.
                 </td>
               </tr>
             ) : (
               paginatedThreats.map((e) => (
-                <tr key={e.id} className="hover:bg-indigo-950/30 transition-colors">
-                  <td className="px-5 py-3.5">
+                <tr key={e.id} className="hover:bg-surface-hover motion-safe:transition-colors">
+                  <td className="px-5 py-3.5 whitespace-nowrap">
                     <span className="font-mono font-bold text-text-primary text-xs block">{e.id}</span>
-                    <span className="text-[11px] text-slate-600 dark:text-slate-400 font-mono">{e.timestamp}</span>
+                    <span className="text-xs text-text-secondary font-mono">{e.timestamp}</span>
                   </td>
-                  <td className="px-5 py-3.5 font-semibold text-slate-800 dark:text-slate-200">
+                  <td className="px-5 py-3.5 font-semibold text-text-primary">
                     <div className="flex items-center gap-2">
                       {e.status === 'Blocked' ? (
-                        <Ban size={14} className="text-rose-600 dark:text-rose-400 shrink-0" />
+                        <Ban size={14} className="text-danger-text shrink-0" />
                       ) : e.status === 'Mitigated' ? (
-                        <AlertTriangle size={14} className="text-amber-600 dark:text-amber-400 shrink-0" />
+                        <AlertTriangle size={14} className="text-warning-text shrink-0" />
                       ) : (
-                        <Activity size={14} className="text-sky-600 dark:text-sky-400 shrink-0" />
+                        <Activity size={14} className="text-info-text shrink-0" />
                       )}
                       <span>{e.event}</span>
                     </div>
                   </td>
-                  <td className="px-5 py-3.5">
-                    <span className="font-mono font-semibold text-indigo-700 dark:text-indigo-300 text-xs block">{e.originIp}</span>
-                    <span className="text-[11px] text-slate-600 dark:text-slate-400">{e.location}</span>
+                  <td className="px-5 py-3.5 whitespace-nowrap">
+                    <span className="font-mono font-semibold text-primary-text text-xs block">{e.originIp}</span>
+                    <span className="text-xs text-text-secondary">{e.location}</span>
                   </td>
-                  <td className="px-5 py-3.5 text-slate-700 dark:text-slate-300 font-mono text-[11px]">{e.targetUser}</td>
-                  <td className="px-5 py-3.5">
+                  <td className="px-5 py-3.5 text-text-secondary font-mono text-xs whitespace-nowrap">{e.targetUser}</td>
+                  <td className="px-5 py-3.5 whitespace-nowrap">
                     <span
-                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                      className={`px-2.5 py-0.5 rounded-full text-xs font-bold border ${
                         e.severity === 'Critical'
-                          ? 'bg-rose-500/10 text-rose-400 border-rose-500/30'
+                          ? 'bg-danger-bg text-danger-text border-danger'
                           : e.severity === 'High'
-                          ? 'bg-amber-500/10 text-amber-400 border-amber-500/30'
+                          ? 'bg-warning-bg text-warning-text border-warning'
                           : e.severity === 'Medium'
-                          ? 'bg-sky-500/10 text-sky-400 border-sky-500/30'
-                          : 'bg-slate-100/80 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'
+                          ? 'bg-info-bg text-info-text border-border'
+                          : 'bg-surface text-text-secondary border-border'
                       }`}
                     >
                       {e.severity}
                     </span>
                   </td>
-                  <td className="px-5 py-3.5 text-right">
-                    <span className="inline-flex items-center gap-1.5 font-semibold text-[11px] text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/25">
+                  <td className="px-5 py-3.5 text-right whitespace-nowrap">
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-xs text-success-text bg-success-bg px-2.5 py-1 rounded-full border border-success">
                       <CheckCircle size={12} />
                       <span>{e.actionTaken}</span>
                     </span>
@@ -207,7 +209,7 @@ export const SuperadminSecurityOverviewThreatEventsTable: React.FC<
       </div>
 
       {/* Pagination Footer */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-5 py-3.5 border-t border-indigo-500/20 bg-white dark:bg-[#07091a]/80 text-xs text-slate-600 dark:text-slate-400">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-5 py-3.5 border-t border-border bg-surface text-xs text-text-secondary">
         <span>
           Showing {filteredThreats.length === 0 ? 0 : page * pageSize + 1} to{' '}
           {Math.min((page + 1) * pageSize, filteredThreats.length)} of {filteredThreats.length} events
@@ -216,7 +218,7 @@ export const SuperadminSecurityOverviewThreatEventsTable: React.FC<
         <div className="flex items-center gap-2">
           <button
             type="button"
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-50/40 dark:bg-indigo-950/40 text-slate-700 dark:text-slate-300 hover:bg-indigo-900/50 hover:text-slate-900 dark:hover:text-white disabled:opacity-30 disabled:cursor-not-allowed text-xs font-semibold cursor-pointer motion-safe:transition-all shadow-xs active:scale-[0.98]"
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-border bg-card text-text-primary hover:bg-surface-hover disabled:opacity-30 disabled:cursor-not-allowed text-xs font-semibold cursor-pointer motion-safe:transition-all shadow-xs active:scale-[0.98]"
             disabled={page === 0}
             onClick={() => onPageChange(Math.max(0, page - 1))}
           >
@@ -224,13 +226,13 @@ export const SuperadminSecurityOverviewThreatEventsTable: React.FC<
             <span>Prev</span>
           </button>
 
-          <span className="font-mono text-xs text-slate-800 dark:text-slate-200 px-2">
+          <span className="font-mono text-xs text-text-primary px-2">
             Page {page + 1} of {totalPages}
           </span>
 
           <button
             type="button"
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-50/40 dark:bg-indigo-950/40 text-slate-700 dark:text-slate-300 hover:bg-indigo-900/50 hover:text-slate-900 dark:hover:text-white disabled:opacity-30 disabled:cursor-not-allowed text-xs font-semibold cursor-pointer motion-safe:transition-all shadow-xs active:scale-[0.98]"
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-border bg-card text-text-primary hover:bg-surface-hover disabled:opacity-30 disabled:cursor-not-allowed text-xs font-semibold cursor-pointer motion-safe:transition-all shadow-xs active:scale-[0.98]"
             disabled={page + 1 >= totalPages}
             onClick={() => onPageChange(Math.min(totalPages - 1, page + 1))}
           >

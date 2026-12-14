@@ -4,7 +4,7 @@
 import { AdminMembersDirectoryRenewalsTabView } from '@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectoryRenewalsTabView';
 import type { AdminMembersCategory, AdminMembersDemoMutationResult, AdminMembersDepartment } from '@/app/frontend_admin/admin_members/members_directory/schemas/AdminMembersDirectorySchema';
 import type { AdminMembersDirectorySecondaryViewsProps } from '@/app/frontend_admin/admin_members/members_directory/types/AdminMembersDirectoryComponentTypes';
-import { ADMIN_ROUTES } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_constants/AdminApplicationRoutes';
+import { ADMIN_ROUTES } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminApplicationRoutes';
 import { ArrowDown, ArrowRight, ArrowUp, ArrowUpDown, Building, DownloadCloud, Tags, UploadCloud } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -80,8 +80,6 @@ export default function AdminMembersDirectorySecondaryViews({ model }: AdminMemb
       </section>
     );
   }
-  if (!model.isDemoMode) return null;
-
   if (model.activeTab === 'categories') {
     const categories: readonly AdminMembersCategory[] = model.demoCategories;
     return (

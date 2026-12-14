@@ -3,7 +3,7 @@
 import type {
   IntegrationLogItem,
   PlanEntitlementItem,
-} from '../../types/superadmin_integrations_overview.types';
+} from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/types/superadmin_integrations_overview.types';
 
 export const MOCK_INTEGRATION_LOGS: IntegrationLogItem[] = [
   {

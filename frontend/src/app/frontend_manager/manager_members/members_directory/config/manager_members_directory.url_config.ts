@@ -4,6 +4,7 @@ export const MANAGER_MEMBERS_DIRECTORY_ROUTES = {
   newAdmission: '/frontend_manager/manager_members/members_new_admission',
   membershipRenewal: '/frontend_manager/manager_finance/finance_renewals',
   memberDocuments: '/frontend_manager/manager_members/members_new_admission',
+  collectFee: '/frontend_manager/manager_finance/finance_collect_fee',
 } as const;
 
 export const MANAGER_MEMBERS_DIRECTORY_API = {

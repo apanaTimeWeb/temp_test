@@ -65,7 +65,8 @@
       "NAV_DATA_EXPORT_JOBS": "Data Export Jobs",
       "NAV_SYSTEM_HEALTH_OVERVIEW": "System Health Overview",
       "NAVIGATION_SECONDARY": "Secondary navigation",
-      "MODULE_ROUTE_LOADING": "Loading feature…"
+      "MODULE_ROUTE_LOADING": "Loading feature…",
+      "RETRY": "Retry"
     }
   }
 }

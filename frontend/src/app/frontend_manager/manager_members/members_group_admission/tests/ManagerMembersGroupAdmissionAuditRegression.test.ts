@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe,expect,it } from 'vitest';
-import { ManagerMembersGroupAdmissionAdmissionSchema } from '../schemas/ManagerMembersGroupAdmissionAdmissionSchema';
+import { ManagerMembersGroupAdmissionAdmissionSchema } from '@/app/frontend_manager/manager_members/members_group_admission/schemas/ManagerMembersGroupAdmissionAdmissionSchema';
 
 describe('Manager Members Group Admission Audit Regression Tests', () => {
   it('C6 & C7: accepts form values without forced locker or paymentMode when host contract is pending', () => {

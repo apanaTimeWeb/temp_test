@@ -1,22 +1,104 @@
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import { MANAGER_FINANCE_SECURITY_DEPOSITS_API } from '@/app/frontend_manager/manager_finance/finance_security_deposits/config/manager_finance_security_deposits.url_config';
+import {
+  ManagerFinanceSecurityDepositItemSchema,
+  ManagerFinanceSecurityDepositsExportCsvSchema,
+  ManagerFinanceSecurityDepositsListSchema,
+  type ManagerFinanceSecurityDepositsExportCsvResult,
+} from '@/app/frontend_manager/manager_finance/finance_security_deposits/schemas/ManagerFinanceSecurityDepositsApiSchema';
+import type { ManagerFinanceSecurityDepositsSampleDeposit } from '@/app/frontend_manager/manager_finance/finance_security_deposits/types/ManagerFinanceSecurityDepositsComponentTypes';
+import { apiFetch, type ApiFailure, type ApiResponse } from '@/lib/api';
 
-export async function fetchManagerSecurityDeposits() {
-  return apiFetch<unknown>('/api/v1/manager/finance/security-deposits', { method: 'GET' });
+const HTTP_BAD_GATEWAY = 502;
+
+function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
+  const failure: ApiFailure = {
+    success: false,
+    data: null,
+    message: 'Unexpected response format from security deposits service.',
+    errorCode: 'INVALID_RESPONSE_SCHEMA',
+    statusCode: HTTP_BAD_GATEWAY,
+    requestId,
+  };
+  return failure;
 }
 
-export async function refundManagerSecurityDeposit(id: string, paymentMode: string) {
-  return apiFetch<unknown>(`/api/v1/manager/finance/security-deposits/${encodeURIComponent(id)}/refund`, {
+export interface FetchManagerSecurityDepositsParams {
+  status?: string;
+  search?: string;
+}
+
+function buildQueryString(params?: FetchManagerSecurityDepositsParams): string {
+  if (!params) return '';
+  const query = new URLSearchParams();
+  if (params.status) query.set('status', params.status);
+  if (params.search?.trim()) query.set('search', params.search.trim());
+  const qs = query.toString();
+  return qs ? `?${qs}` : '';
+}
+
+export async function fetchManagerSecurityDeposits(
+  params?: FetchManagerSecurityDepositsParams,
+): Promise<ApiResponse<ManagerFinanceSecurityDepositsSampleDeposit[]>> {
+  const qs = buildQueryString(params);
+  const res = await apiFetch<unknown>(`${MANAGER_FINANCE_SECURITY_DEPOSITS_API.LIST}${qs}`, {
+    method: 'GET',
+  });
+  if (!res.success) return res;
+  const parsed = ManagerFinanceSecurityDepositsListSchema.safeParse(res.data);
+  if (!parsed.success) {
+    return invalidContractResponse<ManagerFinanceSecurityDepositsSampleDeposit[]>(res.requestId);
+  }
+  return { ...res, data: parsed.data };
+}
+
+export async function refundManagerSecurityDeposit(
+  id: string,
+  paymentMode: string,
+  idempotencyKey: string,
+): Promise<ApiResponse<ManagerFinanceSecurityDepositsSampleDeposit>> {
+  const res = await apiFetch<unknown>(MANAGER_FINANCE_SECURITY_DEPOSITS_API.REFUND(id), {
     method: 'POST',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey,
     body: JSON.stringify({ paymentMode }),
   });
+  if (!res.success) return res;
+  const parsed = ManagerFinanceSecurityDepositItemSchema.safeParse(res.data);
+  if (!parsed.success) {
+    return invalidContractResponse<ManagerFinanceSecurityDepositsSampleDeposit>(res.requestId);
+  }
+  return { ...res, data: parsed.data };
 }
 
-export async function deductManagerSecurityDeposit(id: string, deductionAmountMinor: number, reason: string) {
-  return apiFetch<unknown>(`/api/v1/manager/finance/security-deposits/${encodeURIComponent(id)}/deduct`, {
+export async function deductManagerSecurityDeposit(
+  id: string,
+  deductionAmountMinor: number,
+  reason: string,
+  idempotencyKey: string,
+): Promise<ApiResponse<ManagerFinanceSecurityDepositsSampleDeposit>> {
+  const res = await apiFetch<unknown>(MANAGER_FINANCE_SECURITY_DEPOSITS_API.DEDUCT(id), {
     method: 'POST',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey,
     body: JSON.stringify({ deductionAmountMinor, reason }),
   });
+  if (!res.success) return res;
+  const parsed = ManagerFinanceSecurityDepositItemSchema.safeParse(res.data);
+  if (!parsed.success) {
+    return invalidContractResponse<ManagerFinanceSecurityDepositsSampleDeposit>(res.requestId);
+  }
+  return { ...res, data: parsed.data };
 }
 
+export async function exportManagerSecurityDepositsReport(
+  params?: FetchManagerSecurityDepositsParams,
+): Promise<ApiResponse<ManagerFinanceSecurityDepositsExportCsvResult>> {
+  const qs = buildQueryString(params);
+  const res = await apiFetch<unknown>(`${MANAGER_FINANCE_SECURITY_DEPOSITS_API.EXPORT_CSV}${qs}`, {
+    method: 'GET',
+  });
+  if (!res.success) return res;
+  const parsed = ManagerFinanceSecurityDepositsExportCsvSchema.safeParse(res.data);
+  if (!parsed.success) {
+    return invalidContractResponse<ManagerFinanceSecurityDepositsExportCsvResult>(res.requestId);
+  }
+  return { ...res, data: parsed.data };
+}

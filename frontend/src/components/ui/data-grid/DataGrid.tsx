@@ -3,34 +3,13 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type MouseEve
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { Inbox } from 'lucide-react';
 import { DataGridMobileCards } from '@/components/ui/data-grid/DataGridMobileCards';
+import { DataGridPaginationFooter } from '@/components/ui/data-grid/DataGridPaginationFooter';
+import { getObjectFallbackIdentity, getStableRowIdentity } from '@/components/ui/data-grid/DataGridIdentity';
 import type { DataGridCellParams, DataGridColumn, DataGridProps, ColDef, AdminUiDataGridLocale, AdminUiDataGridSortDirection } from '@/app/frontend_admin/components/ui/data-grid/types/AdminUiDataGridComponentTypes';
 
 
 function readColumnValue<TRow extends object>(row: TRow, field?: Extract<keyof TRow, string>): TRow[keyof TRow] | undefined {
   return field ? row[field] : undefined;
-}
-
-const fallbackRowIdentity = new WeakMap<object, number>();
-let nextFallbackRowIdentity = 1;
-
-function getObjectFallbackIdentity(row: object): string {
-  let identity = fallbackRowIdentity.get(row);
-  if (!identity) {
-    identity = nextFallbackRowIdentity++;
-    fallbackRowIdentity.set(row, identity);
-  }
-  return `object:${identity}`;
-}
-
-function getStableRowIdentity<TRow extends object>(row: TRow): string {
-  const identityKeys = ['id', 'uuid', 'code', 'key'] as const;
-  for (const key of identityKeys) {
-    if (!(key in row)) continue;
-    const value = row[key as keyof TRow];
-    if (typeof value === 'number' && Number.isFinite(value)) return `${key}:${String(value)}`;
-    if (typeof value === 'string' && value.trim()) return `${key}:${value.trim()}`;
-  }
-  return getObjectFallbackIdentity(row);
 }
 
 function uniqueRowIdentities<TRow extends object>(rows: readonly TRow[], getRowId?: (row: TRow, index: number) => string): string[] {
@@ -282,34 +261,22 @@ export function DataGrid<TRow extends object>({
         renderCellContent={renderCellContent}
       />
       {pagination && sortedRows.length > 0 && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-border px-4 py-3 text-caption text-text-secondary">
-          <span>{effectivePaginationLabels.showing} {currentPage * effectivePageSize + 1}–{Math.min((currentPage + 1) * effectivePageSize, sortedRows.length)} {effectivePaginationLabels.of} {sortedRows.length}</span>
-          <div className="flex items-center gap-4">
-            <div className="flex items-center gap-1.5">
-              <label htmlFor="admin-data-grid-page-size" className="text-xs text-text-secondary whitespace-nowrap">
-                Rows per page:
-              </label>
-              <select
-                id="admin-data-grid-page-size"
-                value={effectivePageSize}
-                onChange={(e) => {
-                  setInternalPageSize(Number(e.target.value) as 10 | 25 | 50);
-                  setPage(0);
-                }}
-                className="rounded border border-border bg-input px-2 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-              >
-                <option value={10}>10</option>
-                <option value={25}>25</option>
-                <option value={50}>50</option>
-              </select>
-            </div>
-            <div className="flex items-center gap-2">
-              <button type="button" className="min-h-9 rounded-md border border-border px-3 py-1.5 text-xs text-text-primary hover:bg-surface-hover disabled:cursor-not-allowed disabled:text-text-disabled" disabled={currentPage === 0} onClick={() => setPage((current) => Math.max(0, current - 1))}>{effectivePaginationLabels.previous}</button>
-              <span className="text-xs text-text-secondary">Page {currentPage + 1} of {totalPages}</span>
-              <button type="button" className="min-h-9 rounded-md border border-border px-3 py-1.5 text-xs text-text-primary hover:bg-surface-hover disabled:cursor-not-allowed disabled:text-text-disabled" disabled={currentPage >= totalPages - 1} onClick={() => setPage((current) => Math.min(totalPages - 1, current + 1))}>{effectivePaginationLabels.next}</button>
-            </div>
-          </div>
-        </div>
+        <DataGridPaginationFooter
+          currentPage={currentPage}
+          effectivePageSize={effectivePageSize}
+          totalRows={sortedRows.length}
+          totalPages={totalPages}
+          showingLabel={effectivePaginationLabels.showing}
+          ofLabel={effectivePaginationLabels.of}
+          previousLabel={effectivePaginationLabels.previous}
+          nextLabel={effectivePaginationLabels.next}
+          onPageSizeChange={(size) => {
+            setInternalPageSize(size);
+            setPage(0);
+          }}
+          onPreviousPage={() => setPage((current) => Math.max(0, current - 1))}
+          onNextPage={() => setPage((current) => Math.min(totalPages - 1, current + 1))}
+        />
       )}
     </div>
   );

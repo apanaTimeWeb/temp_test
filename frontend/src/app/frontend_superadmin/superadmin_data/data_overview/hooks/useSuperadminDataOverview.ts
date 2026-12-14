@@ -33,7 +33,7 @@ export function useSuperadminDataOverview() {
     queryKey: SUPERADMIN_DATA_OVERVIEW_QUERY_KEYS.metrics(),
     queryFn: async () => {
       const res = await fetchSuperadminDataOverviewMetrics();
-      if (!res.success) throw new Error(res.message);
+      if (res && typeof res === 'object' && 'success' in res && !res.success) throw new Error(res.message);
       return res.data;
     },
     staleTime: 30000,
@@ -43,7 +43,7 @@ export function useSuperadminDataOverview() {
     queryKey: SUPERADMIN_DATA_OVERVIEW_QUERY_KEYS.rpoRto(),
     queryFn: async () => {
       const res = await fetchSuperadminDataOverviewRpoRto();
-      if (!res.success) throw new Error(res.message);
+      if (res && typeof res === 'object' && 'success' in res && !res.success) throw new Error(res.message);
       return res.data;
     },
     staleTime: 30000,
@@ -53,7 +53,7 @@ export function useSuperadminDataOverview() {
     queryKey: SUPERADMIN_DATA_OVERVIEW_QUERY_KEYS.activity(),
     queryFn: async () => {
       const res = await fetchSuperadminDataOverviewActivity();
-      if (!res.success) throw new Error(res.message);
+      if (res && typeof res === 'object' && 'success' in res && !res.success) throw new Error(res.message);
       return res.data;
     },
     staleTime: 30000,
@@ -63,7 +63,7 @@ export function useSuperadminDataOverview() {
     queryKey: SUPERADMIN_DATA_OVERVIEW_QUERY_KEYS.storage(),
     queryFn: async () => {
       const res = await fetchSuperadminDataOverviewStorage();
-      if (!res.success) throw new Error(res.message);
+      if (res && typeof res === 'object' && 'success' in res && !res.success) throw new Error(res.message);
       return res.data;
     },
     staleTime: 60000,
@@ -73,7 +73,7 @@ export function useSuperadminDataOverview() {
     mutationFn: async (payload: SuperadminDataQuickBackupPayload) => {
       const idempotencyKey = `idemp-bkp-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
       const res = await triggerSuperadminQuickBackup(payload, idempotencyKey);
-      if (!res.success) throw new Error(res.message);
+      if (res && typeof res === 'object' && 'success' in res && !res.success) throw new Error(res.message);
       return res;
     },
     onSuccess: (data) => {

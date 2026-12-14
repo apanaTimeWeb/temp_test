@@ -5,6 +5,7 @@ import type {
   PlatformModuleState,
   TenantModuleOverride,
   ApiDenialSimulationResult,
+  FeatureTenantOption,
 } from '@/app/frontend_superadmin/superadmin_features/features_overview/types/superadmin_features_overview.types';
 import { SUPERADMIN_FEATURES_URL_CONFIG } from '@/app/frontend_superadmin/superadmin_features/features_overview/config/superadmin_features_overview.url_config';
 
@@ -35,6 +36,18 @@ export async function fetchTenantOverrides(): Promise<FeaturesApiResponse<Tenant
     success: true,
     data: (extractSuperadminArray(res) ?? []) as TenantModuleOverride[],
     message: 'Tenant overrides loaded successfully.',
+  };
+}
+
+export async function fetchFeatureTenants(): Promise<FeaturesApiResponse<FeatureTenantOption[]>> {
+  const res = await apiFetch<FeatureTenantOption[]>(SUPERADMIN_FEATURES_URL_CONFIG.TENANTS_API);
+  if (res && typeof res === 'object' && 'success' in res && res.success === false) {
+    return { success: false, data: [], message: res.error || 'Failed to load tenant directory.' };
+  }
+  return {
+    success: true,
+    data: (extractSuperadminArray(res) ?? []) as FeatureTenantOption[],
+    message: 'Tenant directory loaded successfully.',
   };
 }
 
@@ -101,7 +114,10 @@ export async function deleteTenantOverride(
 ): Promise<FeaturesApiResponse<{ id: string }>> {
   const res = await apiFetch<{ id: string }>(
     SUPERADMIN_FEATURES_URL_CONFIG.API_ROUTES.TENANT_OVERRIDE_DELETE(overrideId),
-    { method: 'DELETE' },
+    {
+      method: 'DELETE',
+      headers: { 'Idempotency-Key': crypto.randomUUID() },
+    },
   );
   if (!res.success) {
     return { success: false, data: { id: overrideId }, message: res.error || 'Delete failed.' };
@@ -120,6 +136,10 @@ export async function simulateApiGuard(
     SUPERADMIN_FEATURES_URL_CONFIG.API_ROUTES.SIMULATE_API_GUARD,
     {
       method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Idempotency-Key': crypto.randomUUID(),
+      },
       body: JSON.stringify(payload),
     },
   );

@@ -96,7 +96,7 @@ export class AdminStaffDirectoryRepository extends AdminStaffDirectoryRepository
 
   async softDeleteStaff(manager: EntityManager, libraryId: string, id: string, branchId?: string): Promise<{ id: string }> {
     const rows = extractReturningRows(await manager.query(
-      `UPDATE public.admin_staff SET deleted_at = NOW(), status = 'DEACTIVATED', updated_at = NOW()
+      `UPDATE public.admin_staff SET deleted_at = NOW(), status = 'DEACTIVATED', revision = revision + 1, updated_at = NOW()
         WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL RETURNING id`,
       [libraryId, id, branchId ?? null],
     )) as Array<{ id: string }>;

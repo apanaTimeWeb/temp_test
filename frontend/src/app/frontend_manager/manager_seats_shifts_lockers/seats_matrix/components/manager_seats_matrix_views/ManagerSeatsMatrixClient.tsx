@@ -171,7 +171,7 @@ export function ManagerSeatsMatrixClient() {
     return (
       <section className="ss-page p-8" role="alert" aria-live="assertive">
         <p className="text-danger font-semibold">{tManagerUi('unable_to_load_the_seat_matrix')}</p>
-        <p className="text-secondary mt-2">{tManagerUi('check_your_connection_and_try_again')}</p>
+        <p className="text-text-secondary mt-2">{tManagerUi('check_your_connection_and_try_again')}</p>
         <button
           type="button"
           className="mgr-btn-primary mt-4 inline-flex items-center gap-1.5"
@@ -195,32 +195,13 @@ export function ManagerSeatsMatrixClient() {
           setSearchQuery(val);
           setPage(0);
         }}
-        activeTab={activeTab}
-        onTabChange={(tab) => {
-          setActiveTab(tab);
-          setPage(0);
-        }}
-        statusFilter={statusFilter}
-        onStatusChange={(val) => {
-          setStatusFilter(val);
-          setPage(0);
-        }}
-        genderFilter={genderFilter}
-        onGenderChange={(val) => {
-          setGenderFilter(val);
-          setPage(0);
-        }}
-        zoneFilter={zoneFilter}
-        onZoneChange={(val) => {
-          setZoneFilter(val);
-          setPage(0);
-        }}
-        isFiltered={isFiltered}
-        onResetFilters={handleResetFilters}
-        onExportCsv={handleExportCsv}
+        activeTab={activeTab} onTabChange={(tab) => { setActiveTab(tab); setPage(0); }}
+        statusFilter={statusFilter} onStatusChange={(val) => { setStatusFilter(val); setPage(0); }}
+        genderFilter={genderFilter} onGenderChange={(val) => { setGenderFilter(val); setPage(0); }}
+        zoneFilter={zoneFilter} onZoneChange={(val) => { setZoneFilter(val); setPage(0); }}
+        isFiltered={isFiltered} onResetFilters={handleResetFilters} onExportCsv={handleExportCsv}
         onOpenSwapModal={() => {
-          const initial = selectedSeat || visible.find((s) => s.status === 'occupied') || visible[0] || null;
-          setSwapSourceSeat(initial);
+          setSwapSourceSeat(selectedSeat || visible.find((s) => s.status === 'occupied') || visible[0] || null);
           setIsSwapModalOpen(true);
         }}
         onOpenAddModal={() => setIsAddModalOpen(true)}
@@ -238,43 +219,24 @@ export function ManagerSeatsMatrixClient() {
         />
       ) : (
         <ManagerSeatsMatrixTableView
-          filteredTableSeats={filteredTableSeats}
-          paginatedTableSeats={paginatedTableSeats}
-          searchQuery={searchQuery}
-          setSearchQuery={(val) => { setSearchQuery(val); setPage(0); }}
-          statusFilter={statusFilter}
-          setStatusFilter={(val) => { setStatusFilter(val); setPage(0); }}
-          genderFilter={genderFilter}
-          setGenderFilter={(val) => { setGenderFilter(val); setPage(0); }}
-          sortField={sortField}
-          sortDirection={sortDirection}
-          onToggleSort={toggleSort}
-          onSelectSeat={setSelectedSeat}
-          onViewStudentProfile={setProfileSeat}
-          shiftLabel={shiftLabel}
-          page={page}
-          pageSize={pageSize}
-          totalTablePages={totalTablePages}
-          onPageChange={setPage}
-          onPageSizeChange={(newSize) => { setPageSize(newSize); setPage(0); }}
+          filteredTableSeats={filteredTableSeats} paginatedTableSeats={paginatedTableSeats}
+          searchQuery={searchQuery} setSearchQuery={(val) => { setSearchQuery(val); setPage(0); }}
+          statusFilter={statusFilter} setStatusFilter={(val) => { setStatusFilter(val); setPage(0); }}
+          genderFilter={genderFilter} setGenderFilter={(val) => { setGenderFilter(val); setPage(0); }}
+          sortField={sortField} sortDirection={sortDirection} onToggleSort={toggleSort}
+          onSelectSeat={setSelectedSeat} onViewStudentProfile={setProfileSeat} shiftLabel={shiftLabel}
+          page={page} pageSize={pageSize} totalTablePages={totalTablePages}
+          onPageChange={setPage} onPageSizeChange={(newSize) => { setPageSize(newSize); setPage(0); }}
         />
       )}
 
       <ManagerSeatsMatrixModals
-        visible={visible}
-        selectedSeat={selectedSeat}
-        setSelectedSeat={setSelectedSeat}
-        updateSeat={updateSeat}
-        addSeat={addSeat}
-        isAddModalOpen={isAddModalOpen}
-        setIsAddModalOpen={setIsAddModalOpen}
-        isSwapModalOpen={isSwapModalOpen}
-        setIsSwapModalOpen={setIsSwapModalOpen}
-        swapSourceSeat={swapSourceSeat}
-        setSwapSourceSeat={setSwapSourceSeat}
-        onConfirmSwap={handleConfirmSwap}
-        profileSeat={profileSeat}
-        setProfileSeat={setProfileSeat}
+        visible={visible} selectedSeat={selectedSeat} setSelectedSeat={setSelectedSeat}
+        updateSeat={updateSeat} addSeat={addSeat} isAddModalOpen={isAddModalOpen}
+        setIsAddModalOpen={setIsAddModalOpen} isSwapModalOpen={isSwapModalOpen}
+        setIsSwapModalOpen={setIsSwapModalOpen} swapSourceSeat={swapSourceSeat}
+        setSwapSourceSeat={setSwapSourceSeat} onConfirmSwap={handleConfirmSwap}
+        profileSeat={profileSeat} setProfileSeat={setProfileSeat}
         onNavigateToDirectory={(url) => router.push(url)}
       />
     </div>

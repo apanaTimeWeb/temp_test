@@ -11,7 +11,10 @@ import { AdminTenantId, AdminTenantScope, type AdminTenantContext, resolveAuthor
 
 import { mapAdminSettingsBranchesListToRag } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-mappers/admin-settings-branches-rag.mapper.js';
 import { ADMIN_SETTINGS_BRANCHES_RATE_TIER } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-constants/admin-settings-branches.constants.js';
-import { AdminSettingsBranchResponseDto } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-dto/admin-settings-branches.dto.js';
+import {
+  AdminSettingsBranchesListQueryDto,
+  AdminSettingsBranchResponseDto,
+} from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-dto/admin-settings-branches.dto.js';
 import { AdminSettingsBranchesService } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-services/admin-settings-branches.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -34,17 +37,13 @@ export class AdminSettingsBranchesQueryController {
   async listBranches(
     @AdminTenantId() libraryId?: string,
     @AdminTenantScope() tenantContext?: AdminTenantContext,
-    @Query('branchId') branchId?: string,
-    @Query('format') format?: string,
+    @Query() query?: AdminSettingsBranchesListQueryDto,
   ): Promise<ApiSuccess<AdminSettingsBranchResponseDto[]> | unknown> {
-    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
-    const res = await this.service.listBranches(libraryId);
-    const filtered = authorizedBranchId
-      ? { ...res, data: res.data.filter((b) => b.id.toLowerCase() === authorizedBranchId) }
-      : res;
-    if (format === 'rag') {
-      return mapAdminSettingsBranchesListToRag(filtered.data);
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, query?.branchId);
+    const res = await this.service.listBranches(libraryId, authorizedBranchId, query);
+    if (query?.format === 'rag') {
+      return mapAdminSettingsBranchesListToRag(res.data);
     }
-    return filtered;
+    return res;
   }
 }

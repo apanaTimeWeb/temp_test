@@ -1,12 +1,6 @@
-import { ManagerPageLoader } from '@/app/frontend_manager/components/ManagerLoader';
+import { ManagerSettingsBranchInfoLoadingState } from '@/app/frontend_manager/manager_settings/settings_branch_info/components/ManagerSettingsBranchInfoLoadingState';
 
 /** Feature-owned loading boundary for asynchronous page transitions. */
 export default function ManagerFeatureLoading() {
-  return (
-    <ManagerPageLoader
-      size="md"
-      icon="building"
-      variant="contra"
-    />
-  );
+  return <ManagerSettingsBranchInfoLoadingState />;
 }

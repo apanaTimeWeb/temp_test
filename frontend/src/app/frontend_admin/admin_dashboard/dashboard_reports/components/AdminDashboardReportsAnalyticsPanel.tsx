@@ -6,16 +6,14 @@ import AdminDashboardReportsAnalyticsPrimaryChartsGrid from '@/app/frontend_admi
 import AdminDashboardReportsAnalyticsSecondaryInsightsSection from '@/app/frontend_admin/admin_dashboard/dashboard_reports/components/AdminDashboardReportsAnalyticsSecondaryInsightsSection';
 import useAdminDashboardReportsAnalyticsViewState from '@/app/frontend_admin/admin_dashboard/dashboard_reports/hooks/useAdminDashboardReportsAnalyticsViewState';
 import { buildAdminDashboardReportsAnalyticsCsv } from '@/app/frontend_admin/admin_dashboard/dashboard_reports/utils/AdminDashboardReportsFormatters';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
-import { useLocale,useTranslations } from 'next-intl';
+import { AlertCircle, RefreshCw } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
-
 
 export default function AdminDashboardReportsAnalyticsPanel() {
   const locale = useLocale();
   const t = useTranslations('ADMIN_REPORTS');
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const { range, setRange, branch, setBranch, data, branchOptions, filteredBranches } = useAdminDashboardReportsAnalyticsViewState(isDemoMode);
+  const { range, setRange, branch, setBranch, data, branchOptions, filteredBranches, isLoading, isError, refetch } = useAdminDashboardReportsAnalyticsViewState();
 
   const downloadCsv = () => {
     let objectUrl: string | null = null;
@@ -25,7 +23,7 @@ export default function AdminDashboardReportsAnalyticsPanel() {
       objectUrl = URL.createObjectURL(blob);
       anchor = document.createElement('a');
       anchor.href = objectUrl;
-      anchor.download = 'admin-reports-demo-snapshot.csv';
+      anchor.download = 'admin-reports-snapshot.csv';
       anchor.hidden = true;
       document.body.append(anchor);
       anchor.click();
@@ -47,12 +45,36 @@ export default function AdminDashboardReportsAnalyticsPanel() {
 
   return (
     <div className="space-y-6 pb-10">
-      <AdminDashboardReportsAnalyticsPageHeaderSection range={range} onRangeChange={setRange} branch={branch} branchOptions={branchOptions} onBranchChange={setBranch} isDemoMode={isDemoMode} onPrint={handlePrint} onExportCsv={downloadCsv} />
-      <div id="admin-reports-range-panel" role="tabpanel" aria-labelledby={`admin-reports-range-tab-${range}`} tabIndex={0} className="space-y-6 outline-none focus-visible:ring-2 focus-visible:ring-primary">
-
-        <AdminDashboardReportsAnalyticsPrimaryChartsGrid data={data} range={range} locale={locale} />
-        <AdminDashboardReportsAnalyticsSecondaryInsightsSection data={data} range={range} locale={locale} branches={filteredBranches} />
-      </div>
+      <AdminDashboardReportsAnalyticsPageHeaderSection range={range} onRangeChange={setRange} branch={branch} branchOptions={branchOptions} onBranchChange={setBranch} onPrint={handlePrint} onExportCsv={downloadCsv} />
+      {isError ? (
+        <div role="alert" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-sm text-danger-text">
+          <div className="flex items-center gap-2.5">
+            <AlertCircle size={18} className="shrink-0" aria-hidden="true" />
+            <span>{t('LOAD_FAILED')}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-danger bg-card px-3.5 py-2 text-xs font-bold text-danger-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shrink-0"
+          >
+            <RefreshCw size={14} aria-hidden="true" />
+            <span>{t('RETRY_BUTTON')}</span>
+          </button>
+        </div>
+      ) : null}
+      {isLoading ? (
+        <div role="status" aria-busy="true" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <span className="sr-only">{t('LOADING_DASHBOARD')}</span>
+          {['kpi-1', 'kpi-2', 'kpi-3', 'kpi-4'].map((slot) => (
+            <div key={slot} className="min-h-36 rounded-2xl border border-border bg-skeleton-base motion-safe:animate-pulse" />
+          ))}
+        </div>
+      ) : (
+        <div id="admin-reports-range-panel" role="tabpanel" aria-labelledby={`admin-reports-range-tab-${range}`} tabIndex={0} className="space-y-6 outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <AdminDashboardReportsAnalyticsPrimaryChartsGrid data={data} range={range} locale={locale} />
+          <AdminDashboardReportsAnalyticsSecondaryInsightsSection data={data} range={range} locale={locale} branches={filteredBranches} />
+        </div>
+      )}
     </div>
   );
 }

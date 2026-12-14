@@ -81,6 +81,11 @@ export class ManagerAttendanceDailyRepository {
       where += ` AND COALESCE(a.status::text, 'NOT_MARKED') = $${params.length}`;
     }
 
+    const page = Math.max(1, query.page ?? 1);
+    const limit = Math.min(100, Math.max(1, query.limit ?? 20));
+    const offset = (page - 1) * limit;
+    params.push(limit, offset);
+
     const rows = (await manager.query(
       `SELECT
         COALESCE(a.id, m.id) AS id,
@@ -105,10 +110,11 @@ export class ManagerAttendanceDailyRepository {
         AND a.member_id = m.id
         AND a.attendance_date = $2::date
         AND a.deleted_at IS NULL
-       LEFT JOIN public.admin_shifts sh ON sh.id = COALESCE(a.shift_id, m.shift_id) AND sh.deleted_at IS NULL
-       LEFT JOIN public.admin_seats s ON s.id = COALESCE(a.seat_id, m.seat_id) AND s.deleted_at IS NULL
+       LEFT JOIN public.admin_shifts sh ON sh.id = COALESCE(a.shift_id, m.shift_id) AND sh.library_id = m.library_id AND sh.deleted_at IS NULL
+       LEFT JOIN public.admin_seats s ON s.id = COALESCE(a.seat_id, m.seat_id) AND s.library_id = m.library_id AND s.deleted_at IS NULL
       WHERE ${where}
-      ORDER BY m.name ASC`,
+      ORDER BY m.name ASC
+      LIMIT $${params.length - 1}::int OFFSET $${params.length}::int`,
       params,
     )) as AttendanceRow[];
 
@@ -133,7 +139,8 @@ export class ManagerAttendanceDailyRepository {
     const targetDate = dto.date ? dto.date.slice(0, 10) : new Date().toISOString().slice(0, 10);
     const existing = (await manager.query(
       `SELECT id FROM public.manager_member_attendances
-        WHERE library_id = $1::uuid AND member_id = $2::uuid AND attendance_date = $3::date AND deleted_at IS NULL`,
+        WHERE library_id = $1::uuid AND member_id = $2::uuid AND attendance_date = $3::date AND deleted_at IS NULL
+        FOR UPDATE`,
       [libraryId, dto.memberId, targetDate],
     )) as Array<{ id: string }>;
 
@@ -205,9 +212,33 @@ export class ManagerAttendanceDailyRepository {
       );
     }
 
-    const rows = await this.listDailyAttendance(manager, libraryId, { date: targetDate, branchId: member.branch_id });
-    const found = rows.find((r) => r.id === recordId);
+    const detailRows = (await manager.query(
+      `SELECT
+        a.id,
+        m.branch_id,
+        m.id AS member_id,
+        m.member_code,
+        m.name AS student_name,
+        sh.name AS shift_name,
+        s.seat_code,
+        a.attendance_date::text AS attendance_date,
+        a.status::text AS status,
+        a.in_time,
+        a.out_time,
+        a.check_in_method,
+        COALESCE(a.is_overstay, false) AS is_overstay,
+        COALESCE(a.overstay_minutes, 0) AS overstay_minutes,
+        COALESCE(a.excused, false) AS excused,
+        a.leave_reason
+       FROM public.manager_member_attendances a
+       JOIN public.admin_members m ON m.id = a.member_id AND m.library_id = a.library_id AND m.deleted_at IS NULL
+       LEFT JOIN public.admin_shifts sh ON sh.id = COALESCE(a.shift_id, m.shift_id) AND sh.library_id = a.library_id AND sh.deleted_at IS NULL
+       LEFT JOIN public.admin_seats s ON s.id = COALESCE(a.seat_id, m.seat_id) AND s.library_id = a.library_id AND s.deleted_at IS NULL
+      WHERE a.library_id = $1::uuid AND a.id = $2::uuid AND a.deleted_at IS NULL`,
+      [libraryId, recordId],
+    )) as AttendanceRow[];
+    const found = detailRows[0];
     if (!found) throw new ManagerAttendanceDailyNotFoundException('Marked attendance record not found');
-    return found;
+    return this.mapRow(found);
   }
 }

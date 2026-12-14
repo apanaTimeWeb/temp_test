@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_ROUTES as __SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_ROUTES } from "@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/config/superadmin_libraries_profile_configuration.url_config";
 import { SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/api/superadmin_libraries_profile_configuration.query_keys';
-import { SuperadminLibrariesProfileConfigurationSchema } from '../schemas/SuperadminLibrariesProfileConfigurationSchema';
+import { SuperadminLibrariesProfileConfigurationSchema } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/schemas/SuperadminLibrariesProfileConfigurationSchema';
 
 describe('libraries_profile_configuration standalone contract', () => {
   it('keeps the public route inside its owning domain', () => {

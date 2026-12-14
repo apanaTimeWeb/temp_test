@@ -15,7 +15,8 @@
       "errors": {
         "MODULE_ERROR": "Unable to load Monthly Attendance History",
         "GENERIC_BODY": "An unexpected error occurred while rendering monthly attendance history.",
-        "RETRY": "Retry"
+        "RETRY": "Retry",
+        "LOAD_FAILED": "Unable to load monthly attendance history. Please try again."
       }
     }
   }

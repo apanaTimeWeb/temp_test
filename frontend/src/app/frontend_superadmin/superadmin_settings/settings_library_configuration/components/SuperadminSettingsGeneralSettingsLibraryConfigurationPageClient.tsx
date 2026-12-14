@@ -3,17 +3,9 @@
 /** Data-Flow: canonical route -> SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient -> feature-local sample fixtures and local UI state -> preview rendering; no persistence is claimed. */
 
 import { useTranslations } from 'next-intl';
-import { toast } from 'sonner';
-import { extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
-import { useState, useEffect } from 'react';
-import {
-  fetchLibraryConfigurationSettings,
-  updateLibraryConfigurationSettings,
-} from '@/app/frontend_superadmin/superadmin_settings/settings_library_configuration/api/superadmin_settings_general_settings_library_configuration.api';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { SuperadminSettingsGeneralSettingsLibraryConfigurationSchema, type SuperadminSystemSettingsFormValues } from '@/app/frontend_superadmin/superadmin_settings/settings_library_configuration/schemas/SuperadminSettingsGeneralSettingsLibraryConfigurationSchema';
-import { SUPERADMIN_SETTINGS_LIBRARY_CONFIGURATION_PREVIEW_DEFAULTS } from '@/app/frontend_superadmin/superadmin_settings/settings_library_configuration/mocks/fixtures/SuperadminSettingsLibraryConfigurationPreviewDefaults';
+import { useState } from 'react';
+import { type SuperadminSystemSettingsFormValues } from '@/app/frontend_superadmin/superadmin_settings/settings_library_configuration/schemas/SuperadminSettingsGeneralSettingsLibraryConfigurationSchema';
+import { useSuperadminSettingsGeneralSettingsLibraryConfigurationForm } from '@/app/frontend_superadmin/superadmin_settings/settings_library_configuration/hooks/useSuperadminSettingsGeneralSettingsLibraryConfigurationForm';
 import { SuperadminSettingsGeneralSettingsLibraryConfigurationCard as Card } from '@/app/frontend_superadmin/superadmin_settings/settings_library_configuration/components/SuperadminSettingsGeneralSettingsLibraryConfigurationCard';
 import { SuperadminSettingsGeneralSettingsLibraryConfigurationCardHeader as CardHeader } from '@/app/frontend_superadmin/superadmin_settings/settings_library_configuration/components/SuperadminSettingsGeneralSettingsLibraryConfigurationCardHeader';
 import { SuperadminSettingsGeneralSettingsLibraryConfigurationCardTitle as CardTitle } from '@/app/frontend_superadmin/superadmin_settings/settings_library_configuration/components/SuperadminSettingsGeneralSettingsLibraryConfigurationCardTitle';
@@ -27,65 +19,26 @@ import { SuperadminSettingsGeneralSettingsLibraryConfigurationSwitch as Switch }
 import { Upload, Save } from 'lucide-react';
 import SuperadminSystemSettingsNotificationsSettingsPanel from '@/app/frontend_superadmin/superadmin_settings/settings_library_configuration/components/SuperadminSettingsGeneralSettingsLibraryConfigurationNotificationsSettingsPanel';
 import SuperadminSystemSettingsNavigation from '@/app/frontend_superadmin/superadmin_settings/settings_library_configuration/components/SuperadminSettingsGeneralSettingsLibraryConfigurationNavigation';
-import { useSuperadminSettingsGeneralSettingsLibraryConfigurationUnsavedChangesGuard } from '@/app/frontend_superadmin/superadmin_settings/settings_library_configuration/hooks/useSuperadminSettingsGeneralSettingsLibraryConfigurationUnsavedChangesGuard';
-function readToken(token: string) {
-  if (typeof window === 'undefined') return '';
-  return getComputedStyle(document.documentElement).getPropertyValue(token).trim();
-}
 
 /**
  * Renders the `superadmin_system` view owned by `SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient`.
- * Owns local UI state for `active` and the explicit preview-only `saveNotice`.
- * Effect lifecycle boundaries are `[setValue]`.
- * Dirty form state is guarded before destructive or route-leaving actions.
+ * Owns local UI state for `active` and delegates form/API state to `useSuperadminSettingsGeneralSettingsLibraryConfigurationForm`.
  */
 export default function SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient() {
   const tCopy = useTranslations('SUPERADMIN_SYSTEM');
   const [active, setActive] = useState('branding');
-  const [saved, setSaved] = useState(false);
-  const [saveNotice, setSaveNotice] = useState('');
-
-  const { watch, setValue, reset, handleSubmit, formState: { errors , isDirty} } = useForm<SuperadminSystemSettingsFormValues>({
-    resolver: zodResolver(SuperadminSettingsGeneralSettingsLibraryConfigurationSchema),
-    defaultValues: SUPERADMIN_SETTINGS_LIBRARY_CONFIGURATION_PREVIEW_DEFAULTS,
-  });
-  useSuperadminSettingsGeneralSettingsLibraryConfigurationUnsavedChangesGuard(isDirty, tCopy('COPY.UNSAVED_CHANGES_WARNING'));
-  const form = watch();
-
-  // Effect contract: initialize the editable color fields from canonical theme tokens after hydration; dependency set [setValue] follows the stable form setter.
-  useEffect(() => {
-    setValue('primaryColor', readToken('--branding-primary-default'), { shouldValidate: true });
-    setValue('secondaryColor', readToken('--branding-accent-default'), { shouldValidate: true });
-    let active = true;
-    void fetchLibraryConfigurationSettings().then((res) => {
-      const payloadObj = extractSuperadminObject(res);
-      if (active && payloadObj) {
-        reset({ ...SUPERADMIN_SETTINGS_LIBRARY_CONFIGURATION_PREVIEW_DEFAULTS, ...(payloadObj as Partial<SuperadminSystemSettingsFormValues>) });
-      }
-    }).catch(() => undefined);
-    return () => { active = false; };
-  }, [reset, setValue]);
-
-  const handleSave = handleSubmit((data) => {
-    const { updatedAt: _u, ...cleanPayload } = data as unknown as Record<string, unknown>;
-    void updateLibraryConfigurationSettings(cleanPayload)
-      .then(() => {
-        setSaved(true);
-        setSaveNotice('Library configuration settings saved successfully.');
-        toast.success('Library configuration saved.');
-      })
-      .catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed'); });
-  });
+  const { form, errors, saved, saveNotice, setValue, handleSave } =
+    useSuperadminSettingsGeneralSettingsLibraryConfigurationForm();
 
   return (
-    <div>
+    <div className="w-full max-w-full min-w-0">
       {saveNotice && <p className="mb-4 rounded-lg border border-border bg-warning-bg p-3 text-sm text-warning" role="status">{saveNotice}</p>}
       {Object.keys(errors).length > 0 && <p className="mb-4 rounded-lg border border-border bg-danger-bg p-3 text-sm text-danger" role="alert">{tCopy("COPY.PLEASE_CORRECT_THE_INVALID_SETTINGS_BEFORE_SAVING_A_PREVIEW")}</p>}
-      <div className="flex gap-6">
+      <div className="flex flex-col lg:flex-row gap-6">
         <SuperadminSystemSettingsNavigation active={active} onActiveChange={setActive} />
 
         {/* Right panel */}
-        <div className="flex-1">
+        <div className="flex-1 min-w-0">
           {active === 'branding' && (
             <Card>
               <CardHeader>

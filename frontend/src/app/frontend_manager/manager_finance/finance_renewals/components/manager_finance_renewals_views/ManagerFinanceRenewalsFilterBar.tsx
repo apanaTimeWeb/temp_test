@@ -47,7 +47,7 @@ export default function ManagerFinanceRenewalsFilterBar({
             type="button"
             key={f.value}
             onClick={() => onFilterChange(f.value)}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${filter === f.value ? 'bg-primary text-on-primary shadow-sm' : 'bg-card border border-border text-secondary hover:text-primary hover:bg-surface-hover'}`}
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 ${filter === f.value ? 'bg-primary text-on-primary shadow-sm' : 'bg-card border border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover'}`}
           >
             {f.emoji} {tManagerUi(f.labelKey)}
           </button>
@@ -57,14 +57,14 @@ export default function ManagerFinanceRenewalsFilterBar({
       <div className="p-3 rounded-xl bg-surface border border-border flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex flex-wrap items-center gap-2.5 flex-1 min-w-[260px]">
         <div className="relative w-full sm:w-56">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
           <input maxLength={30}
             id="manager-renewals-search-input"
             type="text"
             aria-label="Search student, smart ID, or plan"
             aria-describedby="manager-renewals-search-count"
             placeholder="Search student, smart ID, or plan..."
-            className="mgr-input !pl-10 !pr-9 text-xs w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="mgr-input !pl-10 !pr-9 text-xs w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             value={searchQuery}
             onChange={(e) => onSearchQueryChange(e.target.value)}
           />
@@ -72,7 +72,7 @@ export default function ManagerFinanceRenewalsFilterBar({
             <button
               type="button"
               onClick={() => onSearchQueryChange('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-primary p-0.5 rounded cursor-pointer"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary p-0.5 rounded cursor-pointer"
               title="Clear search"
             >
               <X size={13} />
@@ -84,7 +84,7 @@ export default function ManagerFinanceRenewalsFilterBar({
           aria-label="Filter by Shift"
           value={shiftFilter}
           onChange={(e) => onShiftFilterChange(e.target.value)}
-          className="rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-medium text-primary hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shadow-xs cursor-pointer min-w-[110px]"
+          className="rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-medium text-text-primary hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-xs cursor-pointer min-w-[110px]"
         >
           <option value="all">All Shifts</option>
           <option value="Morning">Morning</option>
@@ -98,7 +98,7 @@ export default function ManagerFinanceRenewalsFilterBar({
           aria-label="Filter by Plan"
           value={planFilter}
           onChange={(e) => onPlanFilterChange(e.target.value)}
-          className="rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-medium text-primary hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shadow-xs cursor-pointer min-w-[110px]"
+          className="rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-medium text-text-primary hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-xs cursor-pointer min-w-[110px]"
         >
           <option value="all">All Plans</option>
           <option value="Basic">Basic</option>
@@ -110,7 +110,7 @@ export default function ManagerFinanceRenewalsFilterBar({
           aria-label="Filter by Balance Due"
           value={dueFilter}
           onChange={(e) => onDueFilterChange(e.target.value)}
-          className="rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-medium text-primary hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shadow-xs cursor-pointer min-w-[110px]"
+          className="rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-medium text-text-primary hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-xs cursor-pointer min-w-[110px]"
         >
           <option value="all">All Dues</option>
           <option value="due_only">Has Due Balance</option>
@@ -120,7 +120,7 @@ export default function ManagerFinanceRenewalsFilterBar({
           <button
             type="button"
             onClick={onResetFilters}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border text-xs font-semibold text-secondary hover:text-primary hover:bg-surface-hover cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2"
             title="Reset all filters"
           >
             <X size={13} /> Reset

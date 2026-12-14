@@ -10,9 +10,10 @@ import ManagerFinancePaymentPromisesTable, {
 import ManagerFinancePaymentPromisesTimeHorizonBar, {
   type ManagerPromisesTimeHorizon,
 } from '@/app/frontend_manager/manager_finance/finance_payment_promises/components/manager_finance_payment_promises_views/ManagerFinancePaymentPromisesTimeHorizonBar';
-import { MANAGER_FINANCE_PAYMENT_PROMISE_SAMPLE_FIXTURES } from '@/app/frontend_manager/manager_finance/finance_payment_promises/hooks/ManagerFinancePaymentPromisesDemoRepository';
+import { MANAGER_FINANCE_PAYMENT_PROMISES_ROUTES } from '@/app/frontend_manager/manager_finance/finance_payment_promises/config/manager_finance_payment_promises.url_config';
 import { useManagerPaymentPromisesFormatting } from '@/app/frontend_manager/manager_finance/finance_payment_promises/hooks/ManagerFinancePaymentPromisesFormattingHook';
 import { useManagerFinancePaymentPromisesConfirm } from '@/app/frontend_manager/manager_finance/finance_payment_promises/hooks/useManagerFinancePaymentPromisesConfirm';
+import { useManagerFinancePaymentPromisesData } from '@/app/frontend_manager/manager_finance/finance_payment_promises/hooks/useManagerFinancePaymentPromisesData';
 import type { ManagerFinancePaymentPromisesRouteQueryProps } from '@/app/frontend_manager/manager_finance/finance_payment_promises/types/ManagerFinancePaymentPromisesComponentTypes';
 import type { ManagerFinancePaymentPromisesPaymentPromiseSample } from '@/app/frontend_manager/manager_finance/finance_payment_promises/types/ManagerFinancePaymentPromisesTypes';
 import {
@@ -22,11 +23,6 @@ import {
   openPromiseWhatsAppReminder,
 } from '@/app/frontend_manager/manager_finance/finance_payment_promises/utils/ManagerFinancePaymentPromisesHelpers';
 import { Download, Plus, Printer, Search, X } from 'lucide-react';
-import {
-  fetchManagerPaymentPromises,
-  markManagerPaymentPromisePaid,
-} from '@/app/frontend_manager/manager_finance/finance_payment_promises/api/manager_finance_payment_promises.api';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -37,32 +33,8 @@ export default function ManagerFinancePaymentPromisesPage(_routeQuery: ManagerFi
   const { formatCurrency, formatDate } = useManagerPaymentPromisesFormatting();
   // Formats Finance-facing dates: formatDate(p.expectedDate) and p.fulfilledDate ? formatDate(p.fulfilledDate) : '—'
   const { confirm, dialog: confirmDialog } = useManagerFinancePaymentPromisesConfirm();
-
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const [promisesList, setPromisesList] = useState<ManagerFinancePaymentPromisesPaymentPromiseSample[]>(() =>
-    isDemoMode ? MANAGER_FINANCE_PAYMENT_PROMISE_SAMPLE_FIXTURES : []
-  );
-
-  useEffect(() => {
-    if (isDemoMode) return;
-    let active = true;
-    void fetchManagerPaymentPromises()
-      .then((res) => {
-        if (!active || !res.success) return;
-        const rows = Array.isArray(res.data)
-          ? res.data
-          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-            ? ((res.data as { items: unknown[] }).items)
-            : [];
-        setPromisesList(rows as ManagerFinancePaymentPromisesPaymentPromiseSample[]);
-      })
-      .catch(() => {
-        if (active) setPromisesList([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, [isDemoMode]);
+  const todayDateStr = useMemo(() => new Date().toISOString().slice(0, 10), []);
+  const { promisesList, setPromisesList, markPromisePaid } = useManagerFinancePaymentPromisesData(todayDateStr);
   const [statusFilter, setStatusFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState(() => _routeQuery.name || _routeQuery.smartId || _routeQuery.phone || '');
   const [timeHorizon, setTimeHorizon] = useState<ManagerPromisesTimeHorizon>('all');
@@ -91,7 +63,6 @@ export default function ManagerFinancePaymentPromisesPage(_routeQuery: ManagerFi
     noticeTimerRef.current = window.setTimeout(() => { setFeedbackToast(null); noticeTimerRef.current = null; }, 4000);
   };
 
-  const todayDateStr = useMemo(() => new Date().toISOString().slice(0, 10), []);
   const dueTodayPromises = useMemo(
     () => promisesList.filter((p) => p.status !== 'fulfilled' && (p.expectedDate === todayDateStr || p.daysUntilDue <= 0)),
     [promisesList, todayDateStr]
@@ -143,19 +114,11 @@ export default function ManagerFinancePaymentPromisesPage(_routeQuery: ManagerFi
     const formattedAmt = formatCurrency(promise.promisedAmount);
     const ok = await confirm(`Mark payment commitment for ${promise.studentName} (${formattedAmt}) as fulfilled / paid?`, 'Cancel', 'Confirm Mark Paid');
     if (!ok) return;
-    if (!isDemoMode) {
-      try {
-        const res = await markManagerPaymentPromisePaid(String(promise.id));
-        if (!res.success) {
-          showNotice(res.message || 'Failed to mark promise paid.');
-          return;
-        }
-      } catch (err) {
-        showNotice(err instanceof Error ? err.message : 'Failed to mark promise paid.');
-        return;
-      }
+    const result = await markPromisePaid(promise);
+    if (!result.ok) {
+      showNotice(result.error || 'Failed to mark promise paid.');
+      return;
     }
-    setPromisesList((prev) => prev.map((item) => item.id === promise.id ? { ...item, status: 'fulfilled', fulfilledDate: todayDateStr, daysUntilDue: 0 } : item));
     showNotice(`Promise marked as PAID for ${promise.studentName} (${formattedAmt})!`);
   };
 
@@ -178,7 +141,7 @@ export default function ManagerFinancePaymentPromisesPage(_routeQuery: ManagerFi
 
   const handleCollectThisAmount = (promise: ManagerFinancePaymentPromisesPaymentPromiseSample) => {
     const phoneParam = promise.phone ? `&phone=${encodeURIComponent(promise.phone)}` : '';
-    router.push(`/frontend_manager/manager_finance/finance_collect_fee?id=${promise.id}&name=${encodeURIComponent(promise.studentName)}&smartId=${encodeURIComponent(promise.smartId)}&amount=${getPromiseMajorUnits(promise.promisedAmount)}&promiseId=${promise.id}${phoneParam}`);
+    router.push(`${MANAGER_FINANCE_PAYMENT_PROMISES_ROUTES.COLLECT_FEE_TARGET}?id=${promise.id}&name=${encodeURIComponent(promise.studentName)}&smartId=${encodeURIComponent(promise.smartId)}&amount=${getPromiseMajorUnits(promise.promisedAmount)}&promiseId=${promise.id}${phoneParam}`);
   };
 
   return (
@@ -187,23 +150,23 @@ export default function ManagerFinancePaymentPromisesPage(_routeQuery: ManagerFi
         <div>
           <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap">
             <h1 className="fin-page-title">{tManagerUi('payment_promises')}</h1>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 motion-safe:animate-pulse" />
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-success-bg text-success border border-success">
+              <span className="w-2 h-2 rounded-full bg-success motion-safe:animate-pulse" />
               Active Promises Desk
             </span>
           </div>
           <p className="fin-page-subtitle">{tManagerUi('track_and_manage_student_payment_commitments')}</p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
-          <button type="button" onClick={() => { exportPaymentPromisesCsv(filtered); showNotice(`Exported ${filtered.length} payment promises to CSV.`); }} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover text-primary border border-border shadow-xs cursor-pointer motion-safe:transition-all focus-visible:ring-2 focus-visible:ring-primary outline-none" title="Export filtered payment promises to CSV spreadsheet">
-            <Download size={13} className="text-secondary" />
+          <button type="button" onClick={() => { exportPaymentPromisesCsv(filtered); showNotice(`Exported ${filtered.length} payment promises to CSV.`); }} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover text-text-primary border border-border shadow-xs cursor-pointer motion-safe:transition-all focus-visible:ring-2 focus-visible:ring-focus-ring outline-none" title="Export filtered payment promises to CSV spreadsheet">
+            <Download size={13} className="text-text-secondary" />
             <span>Export CSV</span>
           </button>
-          <button type="button" onClick={() => { if (typeof window !== 'undefined') window.print(); showNotice('Payment promises summary report sent to printer / PDF.'); }} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover text-primary border border-border shadow-xs cursor-pointer motion-safe:transition-all focus-visible:ring-2 focus-visible:ring-primary outline-none" title="Print or Save as PDF">
-            <Printer size={13} className="text-secondary" />
+          <button type="button" onClick={() => { if (typeof window !== 'undefined') window.print(); showNotice('Payment promises summary report sent to printer / PDF.'); }} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover text-text-primary border border-border shadow-xs cursor-pointer motion-safe:transition-all focus-visible:ring-2 focus-visible:ring-focus-ring outline-none" title="Print or Save as PDF">
+            <Printer size={13} className="text-text-secondary" />
             <span>Print / PDF</span>
           </button>
-          <button type="button" onClick={() => setIsAddModalOpen(true)} className="mgr-btn-primary text-xs flex items-center gap-1.5 py-2 px-3.5 shadow-sm focus-visible:ring-2 focus-visible:ring-primary outline-none">
+          <button type="button" onClick={() => setIsAddModalOpen(true)} className="mgr-btn-primary text-xs flex items-center gap-1.5 py-2 px-3.5 shadow-sm focus-visible:ring-2 focus-visible:ring-focus-ring outline-none">
             <Plus size={14} /> Record Payment Promise
           </button>
         </div>
@@ -232,22 +195,22 @@ export default function ManagerFinancePaymentPromisesPage(_routeQuery: ManagerFi
 
       <div className="flex flex-wrap items-center gap-2.5 p-3 rounded-xl bg-surface border border-border">
         <div className="relative w-full sm:w-72">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
-          <input maxLength={30} id="promises-search-input" name="searchQuery" type="text" placeholder="Search student name or Smart ID..." className="mgr-input !pl-10 !pr-9 text-xs w-full focus-visible:ring-2 focus-visible:ring-primary outline-none" value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setPage(0); }} />
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
+          <input maxLength={30} id="promises-search-input" name="searchQuery" type="text" placeholder="Search student name or Smart ID..." className="mgr-input !pl-10 !pr-9 text-xs w-full focus-visible:ring-2 focus-visible:ring-focus-ring outline-none" value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setPage(0); }} />
           {searchQuery && (
-            <button type="button" onClick={() => { setSearchQuery(''); setPage(0); }} className="absolute right-3 top-1/2 -translate-y-1/2 text-secondary hover:text-primary p-0.5 rounded cursor-pointer" title="Clear search">
+            <button type="button" onClick={() => { setSearchQuery(''); setPage(0); }} className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary p-0.5 rounded cursor-pointer" title="Clear search">
               <X size={13} />
             </button>
           )}
         </div>
-        <select id="promises-status-filter" name="statusFilter" className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-primary hover:border-primary focus-visible:ring-2 focus-visible:ring-primary shadow-xs cursor-pointer w-full sm:w-auto min-w-[140px] outline-none" value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(0); }} aria-label={tManagerUi('all_status')}>
+        <select id="promises-status-filter" name="statusFilter" className="rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-text-primary hover:border-primary focus-visible:ring-2 focus-visible:ring-focus-ring shadow-xs cursor-pointer w-full sm:w-auto min-w-[140px] outline-none" value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(0); }} aria-label={tManagerUi('all_status')}>
           <option value="all">{tManagerUi('all_status')}</option>
           <option value="pending">{tManagerUi('pending_96f608')}</option>
           <option value="fulfilled">{tManagerUi('fulfilled')}</option>
           <option value="overdue">{tManagerUi('overdue')}</option>
         </select>
         {(statusFilter !== 'all' || searchQuery.trim() !== '') && (
-          <button type="button" onClick={() => { setSearchQuery(''); setStatusFilter('all'); setPage(0); }} className="w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold text-secondary hover:text-primary hover:bg-surface-hover shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 motion-safe:transition-colors">
+          <button type="button" onClick={() => { setSearchQuery(''); setStatusFilter('all'); setPage(0); }} className="w-full sm:w-auto justify-center inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 motion-safe:transition-colors">
             <X size={13} /> Reset
           </button>
         )}
@@ -266,7 +229,15 @@ export default function ManagerFinancePaymentPromisesPage(_routeQuery: ManagerFi
       />
 
       <ManagerFinancePaymentPromisesEditModal promise={selectedPromise} mode={editModalMode} formatCurrency={formatCurrency} onClose={() => setSelectedPromise(null)} editAmount={editAmount} onEditAmountChange={setEditAmount} editDate={editDate} onEditDateChange={setEditDate} editRemarks={editRemarks} onEditRemarksChange={setEditRemarks} onSavePromise={handleSavePromise} onSwitchToEdit={() => setEditModalMode('edit')} />
-      <ManagerFinancePaymentPromisesAddModal isOpen={isAddModalOpen} onClose={() => setIsAddModalOpen(false)} onAddPromise={(p) => { setPromisesList([p, ...promisesList]); showNotice(`Payment commitment recorded for ${p.studentName} (${formatCurrency(p.promisedAmount)}) due on ${p.expectedDate}!`); }} />
+      <ManagerFinancePaymentPromisesAddModal
+        isOpen={isAddModalOpen}
+        onClose={() => setIsAddModalOpen(false)}
+        studentCandidates={promisesList.reduce<Array<{ id: string; name: string; phone?: string; status?: string }>>((acc, p) => {
+          if (!acc.some((item) => item.id === p.smartId)) acc.push({ id: p.smartId, name: p.studentName, phone: p.phone, status: p.status });
+          return acc;
+        }, [])}
+        onAddPromise={(p) => { setPromisesList([p, ...promisesList]); showNotice(`Payment commitment recorded for ${p.studentName} (${formatCurrency(p.promisedAmount)}) due on ${p.expectedDate}!`); }}
+      />
       {confirmDialog}
     </div>
   );

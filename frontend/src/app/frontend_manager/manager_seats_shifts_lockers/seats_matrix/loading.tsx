@@ -1,12 +1,6 @@
-import { ManagerPageLoader } from '@/app/frontend_manager/components/ManagerLoader';
+import { ManagerSeatsMatrixLoadingState } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/components/ManagerSeatsMatrixLoadingState';
 
 /** Feature-owned loading boundary for asynchronous page transitions. */
 export default function ManagerFeatureLoading() {
-  return (
-    <ManagerPageLoader
-      size="md"
-      icon="grid-3x3"
-      variant="contra"
-    />
-  );
+  return <ManagerSeatsMatrixLoadingState />;
 }

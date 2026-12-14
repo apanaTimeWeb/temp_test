@@ -1,18 +1,17 @@
 // RESPONSIBILITY: Query & command controllers for member coupons (Rule 48).
 // FLOW: HTTP request -> AdminMembersCouponsQueryController -> AdminMembersCouponsService -> response envelope
 
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata, UseGuards } from '@nestjs/common';
+import { ApiHeader, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
 import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
-import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 
 import { mapAdminMembersCouponsListToRag } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-mappers/admin-members-coupons-rag.mapper.js';
 import { ADMIN_MEMBERS_COUPONS_RATE_TIER } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-constants/admin-members-coupons.constants.js';
-import { AdminMembersCouponCreateDto, AdminMembersCouponUpdateDto } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-dto/admin-members-coupons.dto.js';
+import { AdminMembersCouponsListQueryDto } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-dto/admin-members-coupons.dto.js';
 import { AdminMembersCouponsService } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-services/admin-members-coupons.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -30,13 +29,23 @@ export class AdminMembersCouponsQueryController {
   @SetMetadata('rateLimitTier', ADMIN_MEMBERS_COUPONS_RATE_TIER)
   @ApiOperation({ summary: 'List discount coupons for tenant' })
   @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiQuery({ name: 'status', required: false })
   @ApiQuery({ name: 'format', required: false })
+  @ApiQuery({ name: 'page', required: false })
+  @ApiQuery({ name: 'limit', required: false })
+  @ApiQuery({ name: 'search', required: false })
   async listCoupons(
     @AdminTenantId() libraryId?: string,
-    @Query('format') format?: string,
+    @Query() query: AdminMembersCouponsListQueryDto = new AdminMembersCouponsListQueryDto(),
   ): Promise<ApiSuccess<AdminMembersCouponDomain[]> | unknown> {
-    const res = await this.service.listCoupons(libraryId);
-    if (format === 'rag') {
+    const res = await this.service.listCoupons(
+      libraryId,
+      query.status,
+      query.page,
+      query.limit,
+      query.search,
+    );
+    if (query.format === 'rag') {
       return mapAdminMembersCouponsListToRag(res.data);
     }
     return res;

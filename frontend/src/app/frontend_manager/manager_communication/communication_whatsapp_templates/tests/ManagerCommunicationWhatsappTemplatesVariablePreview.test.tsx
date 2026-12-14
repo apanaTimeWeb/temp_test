@@ -3,7 +3,7 @@ import { beforeEach,describe,expect,it,vi } from 'vitest';
 import {
 analyzeVariables,
 ManagerCommunicationWhatsappTemplatesVariablePreview
-} from '../components/manager_communication_whatsapp_templates_views/ManagerCommunicationWhatsappTemplatesVariablePreview';
+} from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/components/manager_communication_whatsapp_templates_views/ManagerCommunicationWhatsappTemplatesVariablePreview';
 
 // Mock sonner toast
 vi.mock('sonner', () => ({

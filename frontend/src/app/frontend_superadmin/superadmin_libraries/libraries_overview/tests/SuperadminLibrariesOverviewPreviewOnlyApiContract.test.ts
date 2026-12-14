@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { SUPERADMIN_LIBRARIES_OVERVIEW_API_CONTRACT_STATUS } from '../api/superadmin_libraries_overview.api';
-import { SUPERADMIN_LIBRARIES_OVERVIEW_API } from '../config/superadmin_libraries_overview.url_config';
+import { SUPERADMIN_LIBRARIES_OVERVIEW_API_CONTRACT_STATUS } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/api/superadmin_libraries_overview.api';
+import { SUPERADMIN_LIBRARIES_OVERVIEW_API } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/config/superadmin_libraries_overview.url_config';
 
 describe('superadmin_libraries/libraries_overview live API contract', () => {
   it('exposes verified backend directory endpoints', () => {

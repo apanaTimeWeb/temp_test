@@ -17,16 +17,6 @@
     "LIBRARIES.ONBOARDING.SKIPPED"
   ],
   "consumedEvents": [],
-  "mockCatalogImplemented": true,
-  "offlineTestable": false,
-  "subModule": "libraries-onboarding-setup",
-  "maxContracts": 7,
-  "contracts": [
-    "SuperadminJwtAuthGuard",
-    "SuperadminRolesGuard",
-    "SuperadminIdempotencyInterceptor",
-    "SuperadminCurrentUserDecorator",
-    "SuperadminValidationPipe",
-    "SuperadminResponseInterceptor"
-  ]
+  "mockCatalogImplemented": false,
+  "offlineTestable": true
 }

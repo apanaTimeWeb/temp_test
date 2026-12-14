@@ -245,6 +245,15 @@
     "UNSAVED_CHANGES_TITLE": "बिना सहेजे बदलाव छोड़ें?",
     "UNSAVED_CHANGES_DESCRIPTION": "आपके बदलाव अभी सहेजे नहीं गए हैं। क्या आप वाकई जाना चाहते हैं? आपके बदलाव खो जाएँगे।",
     "UNSAVED_CHANGES_STAY": "इसी पेज पर रहें",
-    "UNSAVED_CHANGES_LEAVE": "बदलाव छोड़ें"
+    "UNSAVED_CHANGES_LEAVE": "बदलाव छोड़ें",
+    "NOTICE_CREATED": "सूचना \"{title}\" सफलतापूर्वक पोस्ट की गई।",
+    "NOTICE_DELETED": "सूचना \"{title}\" सफलतापूर्वक हटाई गई।",
+    "NOTICE_OFFICIAL_BADGE": "आधिकारिक प्रसारण",
+    "NOTICE_EMERGENCY_BROADCAST_BTN": "आपातकालीन प्रसारण",
+    "NOTICE_ALL_BRANCHES": "सभी शाखाएं",
+    "NOTICE_SINGLE_BRANCH": "1 शाखा",
+    "NOTICE_MOBILE_CARD_LIST_ARIA": "सूचना पट्ट कार्ड",
+    "NOTICE_COLUMN_TARGET_BRANCH": "लक्षित शाखा",
+    "NOTICE_COLUMN_CHANNELS": "माध्यम"
   }
 }

@@ -1,0 +1,33 @@
+export const MANAGER_COMMUNICATION_WHATSAPP_LOGS_SCENARIOS = {
+  empty: [],
+  backendRows: [
+    {
+      id: 'wa-1',
+      branchId: 'br-1',
+      memberId: 'mem-1',
+      studentName: 'Aarav Sharma',
+      templateId: 'tpl-fee',
+      recipientPhone: '9876500001',
+      status: 'DELIVERED',
+      messageType: 'fee_reminder',
+      dispatchMode: 'API',
+      messageContent: 'Your monthly fee is due tomorrow.',
+      errorMessage: null,
+      createdAt: '2026-04-12T10:30:00.000Z',
+    },
+    {
+      id: 'wa-2',
+      branchId: 'br-1',
+      memberId: 'mem-2',
+      studentName: 'Priya Verma',
+      templateId: null,
+      recipientPhone: '9876500002',
+      status: 'FAILED',
+      messageType: 'notice',
+      dispatchMode: 'WEB',
+      messageContent: 'Library maintenance notice.',
+      errorMessage: 'Recipient not on WhatsApp',
+      createdAt: '2026-04-11T15:00:00.000Z',
+    },
+  ],
+} as const;

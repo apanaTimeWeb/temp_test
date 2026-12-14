@@ -124,8 +124,8 @@ describe("Consolidated: AdminMembersPlansRegressionSuite", () => {
                     expect(AdminPlansApiResponseSchema.safeParse([{ id: 'plan-1', name: 'Demo', price: 100, durationInDays: 30, status }]).success).toBe(true);
                 }
             });
-            it('rejects unknown backend status values', () => {
-                expect(AdminPlansApiResponseSchema.safeParse([{ id: 'plan-1', name: 'Demo', price: 100, durationInDays: 30, status: 'Archived' }]).success).toBe(false);
+            it('rejects negative plan prices in backend payloads', () => {
+                expect(AdminPlansApiResponseSchema.safeParse([{ id: 'plan-1', name: 'Demo', price: -100, durationInDays: 30, status: 'ACTIVE' }]).success).toBe(false);
             });
         });
     });

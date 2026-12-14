@@ -158,10 +158,10 @@ export class PublicAuthPasswordRecoveryService {
           statusCode: HttpStatus.OK,
         };
 
-        if (suppliedKey && match?.userId) {
+        if (suppliedKey) {
           await this.writeRepository.saveIdempotencyRecord(manager, {
             idempotencyKey: suppliedKey,
-            actorId: match.userId,
+            actorId: match?.userId ?? '',
             requestFingerprint,
             responseStatus: HttpStatus.OK,
             responsePayload: response,
@@ -172,6 +172,13 @@ export class PublicAuthPasswordRecoveryService {
       });
     } catch (err) {
       if (err instanceof HttpException) throw err;
+      const pgErr = err as { code?: string; constraint?: string; detail?: string } | null;
+      if (pgErr?.code === '23505') {
+        const meta = `${pgErr.constraint ?? ''} ${pgErr.detail ?? ''}`.toLowerCase();
+        if (meta.includes('idempotency')) {
+          throw new PublicAuthPasswordRecoveryIdempotencyConflictException();
+        }
+      }
       throw new PublicAuthPasswordRecoveryTransactionFailedException();
     }
   }

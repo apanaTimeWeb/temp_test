@@ -1,6 +1,6 @@
-import { fireEvent,render,screen } from '@testing-library/react';
-import { describe,expect,it,vi } from 'vitest';
-import ManagerFinanceCollectFeePostPaymentModal from '../components/manager_finance_collect_fee_views/ManagerFinanceCollectFeePostPaymentModal';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import ManagerFinanceCollectFeePostPaymentModal from '@/app/frontend_manager/manager_finance/finance_collect_fee/components/manager_finance_collect_fee_views/ManagerFinanceCollectFeePostPaymentModal';
 
 // Mock next-intl
 vi.mock('next-intl', () => ({

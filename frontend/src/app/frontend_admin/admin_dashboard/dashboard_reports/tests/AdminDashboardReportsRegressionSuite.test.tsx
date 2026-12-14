@@ -12,7 +12,7 @@ import { AdminDashboardReportsAnalyticsHarness as Suite1_HarnessScenarioComponen
 import { AdminDashboardReportsAnalyticsScenarios as Suite1_HarnessScenarioList,AdminDashboardReportsAnalyticsScenarioLabel as suite1_scenarioLabel } from "@/app/frontend_admin/admin_dashboard/dashboard_reports/tests/harness/bootstrap";
 import type { AdminDashboardReportsAnalyticsDataset as Suite0_AdminDashboardReportsAnalyticsDataset,AdminDashboardReportsAnalyticsRange as Suite2_AdminDashboardReportsAnalyticsRange } from "@/app/frontend_admin/admin_dashboard/dashboard_reports/types/AdminDashboardReportsComponentTypes";
 import { adminDashboardReportsAnalyticsFormatCurrency as suite0_adminDashboardReportsAnalyticsFormatCurrency,adminDashboardReportsAnalyticsMinorToMajor as suite0_adminDashboardReportsAnalyticsMinorToMajor,buildAdminDashboardReportsAnalyticsCsv as suite0_buildAdminDashboardReportsAnalyticsCsv,serializeReportsLibraryCatalogCsv as suite1_serializeReportsLibraryCatalogCsv } from "@/app/frontend_admin/admin_dashboard/dashboard_reports/utils/AdminDashboardReportsFormatters";
-import { ADMIN_ROUTES as Suite1_ADMIN_ROUTES } from "@/app/frontend_admin/application_infrastructure/application_infrastructure_constants/AdminApplicationRoutes";
+import { ADMIN_ROUTES as Suite1_ADMIN_ROUTES } from "@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminApplicationRoutes";
 import { mswTestServer as suite0_mswTestServer } from "@/app/frontend_admin/test/mswServer";
 import * as Suite1_HarnessTestingLibrary from "@testing-library/react";
 import { render as suite0_render,screen as suite0_screen,act as suite1_act,renderHook as suite1_renderHook,fireEvent as suite2_fireEvent,render as suite2_render,screen as suite2_screen,render as suite3_render,screen as suite3_screen } from "@testing-library/react";
@@ -25,7 +25,24 @@ import type { ComponentProps as Suite2_ComponentProps } from "react";
 import * as Suite1_HarnessVitest from "vitest";
 import { afterEach as suite0_afterEach,describe as suite0_describe,expect as suite0_expect,it as suite0_it,vi as suite0_vi,describe as suite1_describe,expect as suite1_expect,it as suite1_it,describe as suite2_describe,expect as suite2_expect,it as suite2_it,vi as suite2_vi,afterEach as suite3_afterEach,describe as suite3_describe,expect as suite3_expect,it as suite3_it,vi as suite3_vi } from "vitest";
 
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import type { ReactNode } from "react";
 import { vi } from "vitest";
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ replace: vi.fn(), push: vi.fn(), prefetch: vi.fn() }),
+  usePathname: () => "/admin/admin_dashboard/dashboard_reports",
+  useSearchParams: () => new URLSearchParams(),
+}));
+
+function createTestQueryWrapper() {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  return function TestQueryWrapper({ children }: { children: ReactNode }) {
+    return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+  };
+}
 
 const suite0_jsonFixture = {
   "currencyCode": "INR",
@@ -652,8 +669,8 @@ suite1_describe('Original suite: AdminDashboardReportsContract.test.ts', () => {
       const headerSection = read('../components/AdminDashboardReportsAnalyticsPageHeaderSection');
       const library = read('../page');
       const localeEn = read('../locales/admin_dashboard_reports_en.json');
-      suite1_expect(analytics).toContain('isFrontendDemoModeEnabled');
-      suite1_expect(analytics).toContain('useAdminDashboardReportsAnalyticsViewState(isDemoMode)');
+      suite1_expect(analytics).not.toContain('isFrontendDemoModeEnabled');
+      suite1_expect(analytics).toContain('useAdminDashboardReportsAnalyticsViewState()');
       suite1_expect(headerSection).toContain('LIVE_UNAVAILABLE_BANNER');
       suite1_expect(localeEn).toContain('REPORTS_DATA_PENDING');
       suite1_expect(library).not.toContain('admin_reports_main');
@@ -666,10 +683,16 @@ suite1_describe('Original suite: AdminDashboardReportsContract.test.ts', () => {
       suite1_expect(Suite1_ADMIN_ROUTES.DASHBOARD_REPORTS).toBe(canonicalRoute);
       suite1_expect(read('../../layout')).toContain('ADMIN_ROUTES.DASHBOARD_REPORTS');
       suite1_expect(Suite1_ADMIN_DASHBOARD_REPORTS_ANALYTICS_QUERY_KEYS.all).toEqual(['admin_dashboard_reports']);
-      suite1_expect(Suite1_ADMIN_DASHBOARD_REPORTS_ANALYTICS_QUERY_KEYS.list({ branch: 'Main Branch' })).toEqual([
+      suite1_expect(
+        Suite1_ADMIN_DASHBOARD_REPORTS_ANALYTICS_QUERY_KEYS.list(
+          { branchId: 'Main Branch' },
+          { range: 'last3Months' },
+        ),
+      ).toEqual([
         'admin_dashboard_reports',
         'list',
-        { branch: 'Main Branch' },
+        { libraryId: null, branchId: 'Main Branch' },
+        { range: 'last3Months' },
       ]);
     });
 
@@ -707,19 +730,19 @@ suite1_describe('Original suite: AdminDashboardReportsExport.test.ts', () => {
 
 suite1_describe('Original suite: useAdminDashboardReportsAnalyticsViewState.test.tsx', () => {
   suite1_describe('useAdminDashboardReportsAnalyticsViewState', () => {
-    suite1_it('exposes demo fixture branches and supports range/branch selection', () => {
-      const { result } = suite1_renderHook(() => suite1_useAdminDashboardReportsAnalyticsViewState(true));
-      suite1_expect(result.current.data.branchSummary.length).toBeGreaterThan(0);
+    suite1_it('supports range and branch selection on live view state', () => {
+      const { result } = suite1_renderHook(() => suite1_useAdminDashboardReportsAnalyticsViewState(), {
+        wrapper: createTestQueryWrapper(),
+      });
       suite1_act(() => result.current.setRange('thisYear'));
       suite1_expect(result.current.range).toBe('thisYear');
-      const firstBranch = result.current.branchOptions[0];
-      if (firstBranch) {
-        suite1_act(() => result.current.setBranch(firstBranch));
-        suite1_expect(result.current.filteredBranches.every((branch) => branch.branch === firstBranch)).toBe(true);
-      }
+      suite1_act(() => result.current.setBranch('Main Branch'));
+      suite1_expect(result.current.branch).toBe('Main Branch');
     });
-    suite1_it('does not expose demo data as live results when demo mode is disabled', () => {
-      const { result } = suite1_renderHook(() => suite1_useAdminDashboardReportsAnalyticsViewState(false));
+    suite1_it('starts with empty live data rather than demo data before API resolves', () => {
+      const { result } = suite1_renderHook(() => suite1_useAdminDashboardReportsAnalyticsViewState(), {
+        wrapper: createTestQueryWrapper(),
+      });
       suite1_expect(result.current.data.branchSummary).toEqual([]);
       suite1_expect(result.current.branchOptions).toEqual([]);
     });
@@ -755,7 +778,7 @@ describe("Consolidated from AdminDashboardReportsVisualRegression.test.tsx", () 
 
 
 suite2_describe('Original suite: AdminDashboardReportsAnalyticsPageHeaderSection.test.tsx', () => {
-  function renderHeader(isDemoMode: boolean) {
+  function renderHeader() {
     suite2_render(
       <Suite2_NextIntlClientProvider locale="en" messages={suite2_messages}>
         <Suite2_AdminDashboardReportsAnalyticsPageHeaderSection
@@ -764,7 +787,6 @@ suite2_describe('Original suite: AdminDashboardReportsAnalyticsPageHeaderSection
           branch="All Branches"
           branchOptions={[]}
           onBranchChange={suite2_vi.fn()}
-          isDemoMode={isDemoMode}
           onPrint={suite2_vi.fn()}
           onExportCsv={suite2_vi.fn()}
         />
@@ -773,15 +795,8 @@ suite2_describe('Original suite: AdminDashboardReportsAnalyticsPageHeaderSection
   }
 
   suite2_describe('AdminDashboardReportsAnalyticsPageHeaderSection', () => {
-    suite2_it('labels synthetic figures as demo data', () => {
-      renderHeader(true);
-      suite2_expect(suite2_screen.getByRole('status')).toHaveTextContent(
-        'Demo mode: all figures and charts are sample data, not live business results.',
-      );
-    });
-
-    suite2_it('explains why live figures are unavailable without a verified reports DTO', () => {
-      renderHeader(false);
+    suite2_it('renders live status banner without demo mode', () => {
+      renderHeader();
       suite2_expect(suite2_screen.getByRole('status')).toHaveTextContent(
         'Live report data is unavailable: the supplied scope does not define a complete reports DTO. Sample data is not shown outside demo mode.',
       );
@@ -798,7 +813,7 @@ suite2_describe('Original suite: AdminDashboardReportsAnalyticsToolbar.test.tsx'
     const onExportCsv = suite2_vi.fn();
     const props: Suite2_ComponentProps<typeof Suite2_AdminDashboardReportsAnalyticsToolbar> = {
       range: 'last3Months', onRangeChange, branch: 'All Branches', branchOptions: ['Main Branch', 'Branch 2'],
-      onBranchChange, isDemoMode: true, onPrint, onExportCsv, ...overrides,
+      onBranchChange, onPrint, onExportCsv, ...overrides,
     };
     suite2_render(<Suite2_NextIntlClientProvider locale="en" messages={suite2_messages}><Suite2_AdminDashboardReportsAnalyticsToolbar {...props} /></Suite2_NextIntlClientProvider>);
     return { onRangeChange, onBranchChange, onPrint, onExportCsv };
@@ -823,11 +838,11 @@ suite2_describe('Original suite: AdminDashboardReportsAnalyticsToolbar.test.tsx'
       suite2_expect(onExportCsv).toHaveBeenCalledOnce();
     });
 
-    suite2_it('disables data-dependent controls outside demo mode', () => {
-      renderReportsToolbar({ isDemoMode: false });
-      suite2_expect((suite2_screen.getByRole('tab', { name: 'Last 3 months' }) as HTMLButtonElement).disabled).toBe(true);
-      suite2_expect((suite2_screen.getByRole('combobox', { name: 'Filter by branch' }) as HTMLSelectElement).disabled).toBe(true);
-      suite2_expect((suite2_screen.getByRole('button', { name: 'Export CSV' }) as HTMLButtonElement).disabled).toBe(true);
+    suite2_it('keeps data-dependent controls enabled in live backend mode', () => {
+      renderReportsToolbar();
+      suite2_expect((suite2_screen.getByRole('tab', { name: 'Last 3 months' }) as HTMLButtonElement).disabled).toBe(false);
+      suite2_expect((suite2_screen.getByRole('combobox', { name: 'Filter by branch' }) as HTMLSelectElement).disabled).toBe(false);
+      suite2_expect((suite2_screen.getByRole('button', { name: 'Export CSV' }) as HTMLButtonElement).disabled).toBe(false);
     });
   });
 });
@@ -838,7 +853,14 @@ suite2_describe('Original suite: AdminDashboardReportsAnalyticsToolbar.test.tsx'
 
 suite3_describe("Reports route and analytics rendering", () => {
   function renderReportsPage() {
-    return suite3_render(<Suite3_NextIntlClientProvider locale="en" messages={suite3_pageMessages}><Suite3_AdminDashboardReportsPage /></Suite3_NextIntlClientProvider>);
+    const Wrapper = createTestQueryWrapper();
+    return suite3_render(
+      <Wrapper>
+        <Suite3_NextIntlClientProvider locale="en" messages={suite3_pageMessages}>
+          <Suite3_AdminDashboardReportsPage />
+        </Suite3_NextIntlClientProvider>
+      </Wrapper>,
+    );
   }
 
   suite3_it("renders the analytics overview on the canonical reports route", () => {

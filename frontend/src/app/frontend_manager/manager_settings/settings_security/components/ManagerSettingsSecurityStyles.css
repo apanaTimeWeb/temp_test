@@ -1,6 +1,6 @@
 .mgr-sec-hero-surface {
   border-color: rgba(255, 255, 255, 0.1);
-  background: linear-gradient(90deg, #0c0d24 0%, #0e1133 50%, #0a0c20 100%);
+  background: linear-gradient(90deg, var(--color-info-bg) 0%, var(--color-info-bg) 50%, var(--color-page) 100%);
 }
 
 .mgr-sec-tabs-surface {
@@ -10,7 +10,7 @@
 
 .mgr-sec-panel-surface {
   border-color: rgba(255, 255, 255, 0.1);
-  background-color: #0c0d24;
+  background-color: var(--color-info-bg);
 }
 
 .mgr-sec-session-card {
@@ -19,10 +19,10 @@
 }
 
 .mgr-sec-session-card:hover {
-  background-color: #0c0d24;
+  background-color: var(--color-info-bg);
 }
 
 .mgr-sec-modal-surface {
   border-color: rgba(255, 255, 255, 0.1);
-  background-color: #0e1133;
+  background-color: var(--color-info-bg);
 }

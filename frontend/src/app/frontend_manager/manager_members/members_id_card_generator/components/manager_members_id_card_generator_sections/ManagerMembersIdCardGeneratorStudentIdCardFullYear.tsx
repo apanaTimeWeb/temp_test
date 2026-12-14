@@ -168,7 +168,7 @@ export default function ManagerMembersIdCardGeneratorStudentIdCardFullYear({
           type="button"
           onClick={() => handleSideSelect('front')}
           data-testid="id-card-side-front-btn"
-          className={`flex-1 sm:flex-none justify-center px-3 py-1 rounded-lg text-xs font-semibold motion-safe:transition-colors cursor-pointer flex items-center gap-1.5 ${currentSide === 'front' ? 'bg-primary text-primary-foreground shadow-sm' : 'text-secondary hover:text-foreground'}`}
+          className={`flex-1 sm:flex-none justify-center px-3 py-1 rounded-lg text-xs font-semibold motion-safe:transition-colors cursor-pointer flex items-center gap-1.5 ${currentSide === 'front' ? 'bg-primary text-on-primary shadow-sm' : 'text-text-secondary hover:text-text-primary'}`}
         >
           <CreditCard size={13} /><span>Front Side</span>
         </button>
@@ -176,7 +176,7 @@ export default function ManagerMembersIdCardGeneratorStudentIdCardFullYear({
           type="button"
           onClick={() => handleSideSelect('back')}
           data-testid="id-card-side-back-btn"
-          className={`flex-1 sm:flex-none justify-center px-3 py-1 rounded-lg text-xs font-semibold motion-safe:transition-colors cursor-pointer flex items-center gap-1.5 ${currentSide === 'back' ? 'bg-primary text-primary-foreground shadow-sm' : 'text-secondary hover:text-foreground'}`}
+          className={`flex-1 sm:flex-none justify-center px-3 py-1 rounded-lg text-xs font-semibold motion-safe:transition-colors cursor-pointer flex items-center gap-1.5 ${currentSide === 'back' ? 'bg-primary text-on-primary shadow-sm' : 'text-text-secondary hover:text-text-primary'}`}
         >
           <RotateCw size={13} /><span>Back Side</span>
         </button>
@@ -184,7 +184,7 @@ export default function ManagerMembersIdCardGeneratorStudentIdCardFullYear({
           type="button"
           onClick={() => handleSideSelect('both')}
           data-testid="id-card-side-both-btn"
-          className={`flex-1 sm:flex-none justify-center px-3 py-1 rounded-lg text-xs font-semibold motion-safe:transition-colors cursor-pointer flex items-center gap-1.5 ${currentSide === 'both' ? 'bg-primary text-primary-foreground shadow-sm' : 'text-secondary hover:text-foreground'}`}
+          className={`flex-1 sm:flex-none justify-center px-3 py-1 rounded-lg text-xs font-semibold motion-safe:transition-colors cursor-pointer flex items-center gap-1.5 ${currentSide === 'both' ? 'bg-primary text-on-primary shadow-sm' : 'text-text-secondary hover:text-text-primary'}`}
         >
           <span>Both Sides</span>
         </button>
@@ -212,7 +212,7 @@ export default function ManagerMembersIdCardGeneratorStudentIdCardFullYear({
             <div className="side-label no-print">
               <span className="dot dot--silver" />
               <span>Front Side</span>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-surface border border-border text-primary font-semibold ml-2 hidden sm:inline-block">85.60 × 53.98 mm</span>
+              <span className="text-micro font-mono px-2 py-0.5 rounded bg-surface border border-border text-primary font-semibold ml-2 hidden sm:inline-block">85.60 × 53.98 mm</span>
             </div>
             <div className={`mgr-idcard-wrap ${scaleClass}`}>{renderFront()}</div>
           </div>
@@ -220,7 +220,7 @@ export default function ManagerMembersIdCardGeneratorStudentIdCardFullYear({
             <div className="side-label no-print">
               <span className="dot dot--emerald" />
               <span>Back Side</span>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-surface border border-border text-primary font-semibold ml-2 hidden sm:inline-block">85.60 × 53.98 mm</span>
+              <span className="text-micro font-mono px-2 py-0.5 rounded bg-surface border border-border text-primary font-semibold ml-2 hidden sm:inline-block">85.60 × 53.98 mm</span>
             </div>
             <div className={`mgr-idcard-wrap ${scaleClass}`}>
               <ManagerMembersIdCardGeneratorStudentIdCardFullYearBack data={data} />

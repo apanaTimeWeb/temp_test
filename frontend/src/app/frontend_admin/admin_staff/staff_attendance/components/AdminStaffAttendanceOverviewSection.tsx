@@ -51,7 +51,7 @@ export function AdminStaffAttendanceOverviewSection({ model }: Props) {
               </div>
             </div>
             <p className={`relative z-10 mt-2 text-xl sm:text-2xl font-black tracking-tight tabular-nums ${valueClass}`}>{value}</p>
-            <span className="relative z-10 mt-2 block border-t border-border pt-1.5 text-[11px] font-medium text-text-secondary">{sub}</span>
+            <span className="relative z-10 mt-2 block border-t border-border pt-1.5 text-micro font-medium text-text-secondary">{sub}</span>
           </div>
         ))}
       </div>

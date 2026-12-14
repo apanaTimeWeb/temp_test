@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import {
-AdminFinanceSecurityDepositsScenarioLabel,
-type AdminFinanceSecurityDepositsScenario,
-} from './bootstrap';
+  AdminFinanceSecurityDepositsScenarioLabel,
+  type AdminFinanceSecurityDepositsScenario,
+} from '@/app/frontend_admin/admin_finance/finance_security_deposits/tests/harness/bootstrap';
 
 export interface AdminFinanceSecurityDepositsHarnessProps {
   children?: ReactNode;

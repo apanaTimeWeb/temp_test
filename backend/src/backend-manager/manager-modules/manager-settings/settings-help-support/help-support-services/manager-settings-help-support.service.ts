@@ -62,11 +62,20 @@ export class ManagerSettingsHelpSupportService {
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.listTickets(ds.manager, validLibraryId, query);
+      const result = await this.repository.listTickets(ds.manager, validLibraryId, query);
+      const totalPages = Math.max(1, Math.ceil(result.total / result.limit));
       return {
         success: true,
         message: 'MANAGER.SUPPORT_TICKETS_LISTED',
-        data,
+        data: result.items,
+        meta: {
+          total: result.total,
+          page: result.page,
+          limit: result.limit,
+          totalPages,
+          hasNextPage: result.page < totalPages,
+          hasPrevPage: result.page > 1,
+        },
         requestId: randomUUID(),
         statusCode: HttpStatus.OK,
       };
@@ -122,19 +131,31 @@ export class ManagerSettingsHelpSupportService {
   }
 
   async listAnnouncements(
-    libraryId?: string,
-    branchId?: string,
+    libraryId: string | undefined,
+    query: ManagerHelpSupportQueryDto,
   ): Promise<ApiSuccess<ManagerSupportAnnouncementDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const validBranchId = query.branchId?.trim() ? this.assertUuid(query.branchId, 'branchId') : undefined;
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.listAnnouncements(ds.manager, validLibraryId, validBranchId);
+      const result = await this.repository.listAnnouncements(ds.manager, validLibraryId, {
+        ...query,
+        branchId: validBranchId,
+      });
+      const totalPages = Math.max(1, Math.ceil(result.total / result.limit));
       return {
         success: true,
         message: 'MANAGER.ANNOUNCEMENTS_LISTED',
-        data,
+        data: result.items,
+        meta: {
+          total: result.total,
+          page: result.page,
+          limit: result.limit,
+          totalPages,
+          hasNextPage: result.page < totalPages,
+          hasPrevPage: result.page > 1,
+        },
         requestId: randomUUID(),
         statusCode: HttpStatus.OK,
       };

@@ -1,7 +1,7 @@
 import { fireEvent,render,screen } from '@testing-library/react';
 import { beforeEach,describe,expect,it,vi } from 'vitest';
-import { ManagerAccountsDailySettlementDenominationAndHandoverModal } from '../components/manager_accounts_daily_settlement_dialogs/ManagerAccountsDailySettlementDenominationAndHandoverModal';
-import type { Entry } from '../hooks/ManagerAccountsDailySettlementDemoRepository';
+import { ManagerAccountsDailySettlementDenominationAndHandoverModal } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/components/manager_accounts_daily_settlement_dialogs/ManagerAccountsDailySettlementDenominationAndHandoverModal';
+import type { Entry } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/types/ManagerAccountsDailySettlementComponentTypes';
 
 vi.mock('sonner', () => ({
   toast: {

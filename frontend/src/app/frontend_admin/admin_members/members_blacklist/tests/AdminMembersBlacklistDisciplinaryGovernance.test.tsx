@@ -1,12 +1,15 @@
+import { ADMIN_BLACKLIST_DEMO_FIXTURES } from '@/app/frontend_admin/admin_members/members_blacklist/mocks/scenarios/admin_members_blacklist.scenarios';
 import AdminMembersBlacklistMain from '@/app/frontend_admin/admin_members/members_blacklist/components/AdminMembersBlacklistMain';
-import { AdminBranchProvider } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
+import { AdminBranchProvider } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { QueryClient,QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent,render,screen } from '@testing-library/react';
 import { beforeEach,describe,expect,it,vi } from 'vitest';
 
-// Mock runtimeFeatures so demo mode is active
-vi.mock('@/lib/runtimeFeatures', () => ({
-  isFrontendDemoModeEnabled: () => true,
+// Mock live blacklist API with module-local test fixtures
+vi.mock('@/app/frontend_admin/admin_members/members_blacklist/api/admin_members_blacklist_api', () => ({
+  fetchAdminBlacklist: vi.fn(async () => [...ADMIN_BLACKLIST_DEMO_FIXTURES]),
+  createAdminBlacklistEntry: vi.fn(async () => ({})),
+  revokeAdminBlacklistEntry: vi.fn(async () => ({})),
 }));
 
 // Mock next-intl translations and locales
@@ -43,17 +46,17 @@ describe('AdminMembersBlacklist Disciplinary Governance & Network-Wide Ban Suite
     vi.clearAllMocks();
   });
 
-  it('renders the disciplinary blacklist management page with Network-Wide ban tags', () => {
+  it('renders the disciplinary blacklist management page with Network-Wide ban tags', async () => {
     renderWithProviders(<AdminMembersBlacklistMain />);
     
     // Check page title and action buttons
     expect(screen.getByText('TITLE')).toBeTruthy();
     expect(screen.getByText('ADD_ACTION')).toBeTruthy();
-    expect(screen.getAllByText('Export CSV').length).toBeGreaterThan(0);
+    expect((await screen.findAllByText('Export CSV')).length).toBeGreaterThan(0);
     expect(screen.getAllByText('Excel').length).toBeGreaterThan(0);
 
     // Check table headers
-    expect(screen.getAllByText('Ban Scope').length).toBeGreaterThan(0);
+    expect((await screen.findAllByText('Ban Scope')).length).toBeGreaterThan(0);
     expect(screen.getAllByText('Category').length).toBeGreaterThan(0);
   });
 

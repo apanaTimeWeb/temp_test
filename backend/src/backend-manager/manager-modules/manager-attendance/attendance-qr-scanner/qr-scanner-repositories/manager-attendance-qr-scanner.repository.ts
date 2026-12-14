@@ -49,8 +49,8 @@ export class ManagerAttendanceQrScannerRepository extends ManagerAttendanceQrSca
           `SELECT m.id, m.branch_id, m.member_code, m.name, m.status, m.shift_id, m.seat_id,
                   sh.name AS shift_name, s.seat_code
              FROM public.admin_members m
-             LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.deleted_at IS NULL
-             LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.deleted_at IS NULL
+             LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.deleted_at IS NULL
+             LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.library_id = m.library_id AND s.deleted_at IS NULL
             WHERE m.library_id = $1::uuid AND m.id = $2::uuid AND m.deleted_at IS NULL`,
           [libraryId, dto.memberId],
         )) as Array<{
@@ -68,8 +68,8 @@ export class ManagerAttendanceQrScannerRepository extends ManagerAttendanceQrSca
           `SELECT m.id, m.branch_id, m.member_code, m.name, m.status, m.shift_id, m.seat_id,
                   sh.name AS shift_name, s.seat_code
              FROM public.admin_members m
-             LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.deleted_at IS NULL
-             LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.deleted_at IS NULL
+             LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.deleted_at IS NULL
+             LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.library_id = m.library_id AND s.deleted_at IS NULL
             WHERE m.library_id = $1::uuid AND LOWER(m.member_code) = LOWER($2) AND m.deleted_at IS NULL`,
           [libraryId, dto.smartId!.trim()],
         )) as Array<{
@@ -86,6 +86,9 @@ export class ManagerAttendanceQrScannerRepository extends ManagerAttendanceQrSca
 
     const member = memberRows[0];
     if (!member) throw new ManagerAttendanceQrScannerNotFoundException('Member not found');
+    if (dto.branchId && member.branch_id !== dto.branchId) {
+      throw new ManagerAttendanceQrScannerConflictException('Member belongs to a different branch');
+    }
     if (member.status !== 'ACTIVE') {
       throw new ManagerAttendanceQrScannerConflictException(`Member status is ${member.status}; check-in denied`);
     }

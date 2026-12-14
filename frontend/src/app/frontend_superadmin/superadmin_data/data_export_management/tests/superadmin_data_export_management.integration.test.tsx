@@ -7,9 +7,22 @@
 
 import React from 'react';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
-import { describe, it, expect } from 'vitest';
-import { SuperadminDataExportManagementHarness } from './harness/SuperadminDataExportManagementHarness';
-import { SuperadminDataExportManagementMain } from '../components/SuperadminDataExportManagementMain';
+import { describe, it, expect, vi } from 'vitest';
+
+vi.mock('@/app/frontend_superadmin/superadmin_data/data_export_management/api/superadmin_data_export_management.api', async () => {
+  const fixtures = await import('@/app/frontend_superadmin/superadmin_data/data_export_management/mocks/fixtures/superadmin_data_export_management.fixtures');
+  return {
+    fetchExportOverview: vi.fn(async () => fixtures.MOCK_EXPORT_OVERVIEW),
+    fetchExportJobs: vi.fn(async () => fixtures.MOCK_EXPORT_JOBS),
+    fetchExportTenants: vi.fn(async () => fixtures.MOCK_EXPORT_TENANTS),
+    fetchExportBranches: vi.fn(async () => fixtures.MOCK_EXPORT_BRANCHES),
+    triggerDataExport: vi.fn(),
+    cancelExportJob: vi.fn(),
+  };
+});
+
+import { SuperadminDataExportManagementHarness } from '@/app/frontend_superadmin/superadmin_data/data_export_management/tests/harness/SuperadminDataExportManagementHarness';
+import { SuperadminDataExportManagementMain } from '@/app/frontend_superadmin/superadmin_data/data_export_management/components/SuperadminDataExportManagementMain';
 
 describe('SuperadminDataExportManagement Integration Tests', () => {
   it('renders Tenant Data Export card (Feature 4)', async () => {

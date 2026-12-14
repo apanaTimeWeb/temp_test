@@ -9,54 +9,23 @@ import {
   type RecentGroupAdmission,
 } from '@/app/frontend_manager/manager_members/members_group_admission/components/manager_members_group_admission_tables/ManagerMembersGroupAdmissionRecentGroupsTable';
 import { MANAGER_MEMBERS_GROUP_ADMISSION_ROUTES } from '@/app/frontend_manager/manager_members/members_group_admission/config/manager_members_group_admission.url_config';
+import { useManagerMembersGroupAdmissionData } from '@/app/frontend_manager/manager_members/members_group_admission/hooks/useManagerMembersGroupAdmissionData';
 import type { ManagerMembersGroupAdmissionGroupPageRouteProps } from '@/app/frontend_manager/manager_members/members_group_admission/types/ManagerMembersGroupAdmissionComponentTypes';
 import { sanitizeManagerGroupAdmissionCsvCell } from '@/app/frontend_manager/manager_members/members_group_admission/utils/ManagerMembersGroupAdmissionCsv';
 import {
   formatGroupAdmissionInr,
-  loadStoredGroupAdmissions,
   persistGroupAdmissions,
 } from '@/app/frontend_manager/manager_members/members_group_admission/utils/ManagerMembersGroupAdmissionFormatAndStorage';
-import {
-  createManagerGroupAdmissionBatch,
-  fetchManagerGroupAdmissionBatches,
-  fetchManagerGroupAdmissionOptions,
-  type GroupAdmissionOptionsPayload,
-} from '@/app/frontend_manager/manager_members/members_group_admission/api/manager_members_group_admission.api';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Download, FileSpreadsheet, Plus, Upload, Users2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 export default function ManagerMembersGroupAdmissionGroupPage(_routeQuery: ManagerMembersGroupAdmissionGroupPageRouteProps) {
   const tManagerUi = useTranslations('manager.manager_group_admission.ui');
-
-  const [recentGroups, setRecentGroups] = useState<RecentGroupAdmission[]>([]);
-  const [admissionOptions, setAdmissionOptions] = useState<GroupAdmissionOptionsPayload | null>(null);
+  const { recentGroups, submitManualBatch, refreshBatches } = useManagerMembersGroupAdmissionData();
   const [showBulkModal, setShowBulkModal] = useState(false);
-
-  useEffect(() => {
-    if (isFrontendDemoModeEnabled()) {
-      setRecentGroups(loadStoredGroupAdmissions());
-      return;
-    }
-    let active = true;
-    void Promise.all([fetchManagerGroupAdmissionBatches(), fetchManagerGroupAdmissionOptions()])
-      .then(([batches, options]) => {
-        if (!active) return;
-        setRecentGroups(batches);
-        setAdmissionOptions(options);
-      })
-      .catch((err) => {
-        if (active) {
-          toast.error(err instanceof Error ? err.message : 'Unable to load group admission data.');
-        }
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
   const [showManualModal, setShowManualModal] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [page, setPage] = useState(0);
@@ -118,100 +87,14 @@ export default function ManagerMembersGroupAdmissionGroupPage(_routeQuery: Manag
   };
 
   const handleBulkConfirmBatch = (newBatch: RecentGroupAdmission) => {
-    setRecentGroups((prev) => {
-      const updated = [newBatch, ...prev];
-      persistGroupAdmissions(updated, newBatch);
-      return updated;
-    });
+    persistGroupAdmissions([newBatch, ...recentGroups], newBatch);
+    void refreshBatches();
     toast.success(`Bulk admission successful! Enrolled ${newBatch.count} members in batch ${newBatch.batchId}.`, { id: 'group-bulk-confirm' });
   };
 
   const handleManualConfirm = async (confirmedBatchName: string, students: GroupStudentEntry[]) => {
-    if (!isFrontendDemoModeEnabled()) {
-      try {
-        const opts = admissionOptions ?? (await fetchManagerGroupAdmissionOptions());
-        const branchId = opts.branchId || opts.branches?.[0]?.id;
-        const plans = opts.plans ?? [];
-        const shifts = opts.shifts ?? [];
-        const allSeats = opts.availableSeats ?? opts.seats ?? [];
-        const freeSeats = allSeats.filter((s) => !s.status || s.status === 'FREE');
-
-        if (!branchId || plans.length === 0 || shifts.length === 0 || freeSeats.length < students.length) {
-          toast.error(
-            `Insufficient branch options: need branch, plan, shift, and ${students.length} free seat(s).`,
-            { id: 'group-manual-options-error' },
-          );
-          return;
-        }
-
-        const firstPlanQuery = (students[0]?.plan || '').toLowerCase();
-        const selectedPlan =
-          plans.find((p) => firstPlanQuery.includes(p.name.toLowerCase())) ?? plans[0];
-        const planPriceMinor = Number(selectedPlan.priceMinor ?? selectedPlan.price_minor ?? 100000) || 100000;
-        const usedSeatIds = new Set<string>();
-
-        const members = students.map((st, idx) => {
-          const shiftQuery = (st.shift || '').toLowerCase();
-          const matchedShift =
-            shifts.find((sh) => shiftQuery.includes(sh.name.toLowerCase())) ?? shifts[0];
-          const seatCodeQuery = (st.seatPreference || '').toLowerCase();
-          const matchedSeat =
-            freeSeats.find(
-              (s) =>
-                !usedSeatIds.has(s.id) &&
-                (s.seatCode || s.seat_code || '').toLowerCase() === seatCodeQuery,
-            ) ?? freeSeats.find((s) => !usedSeatIds.has(s.id)) ?? freeSeats[idx];
-          if (matchedSeat) usedSeatIds.add(matchedSeat.id);
-          return {
-            fullName: st.name.trim(),
-            phone: st.phone.trim(),
-            shiftId: matchedShift.id,
-            seatId: matchedSeat.id,
-          };
-        });
-
-        await createManagerGroupAdmissionBatch({
-          branchId,
-          groupName: confirmedBatchName,
-          coordinatorName: students[0]?.name.trim() || 'Group Coordinator',
-          coordinatorPhone: students[0]?.phone.trim() || '9876543210',
-          planId: selectedPlan.id,
-          discountMinor: 0,
-          amountPaidMinor: planPriceMinor * members.length,
-          paymentMode: (students[0]?.paymentMode || 'CASH').toUpperCase(),
-          members,
-        });
-
-        const refreshed = await fetchManagerGroupAdmissionBatches();
-        setRecentGroups(refreshed);
-        setShowManualModal(false);
-        toast.success(
-          `Group admission registered successfully! Enrolled ${members.length} members.`,
-          { id: 'group-manual-confirm' },
-        );
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Group admission failed.', {
-          id: 'group-manual-error',
-        });
-      }
-      return;
-    }
-
-    const newBatch: RecentGroupAdmission = {
-      batchId: `GRP-${new Date().getFullYear()}-${Date.now().toString().slice(-4)}`,
-      batchName: confirmedBatchName,
-      date: new Date().toISOString().slice(0, 10),
-      count: students.length,
-      shift: students[0]?.shift || 'Morning',
-      status: 'Active',
-    };
-    setRecentGroups((prev) => {
-      const updated = [newBatch, ...prev];
-      persistGroupAdmissions(updated, newBatch);
-      return updated;
-    });
-    setShowManualModal(false);
-    toast.success(`Group admission registered successfully! Enrolled ${students.length} members in batch ${newBatch.batchId}.`, { id: 'group-manual-confirm' });
+    const ok = await submitManualBatch(confirmedBatchName, students);
+    if (ok) setShowManualModal(false);
   };
 
   return (
@@ -252,7 +135,7 @@ export default function ManagerMembersGroupAdmissionGroupPage(_routeQuery: Manag
           </div>
           <div>
             <h3 className="text-primary font-bold text-base sm:text-lg mb-1">{tManagerUi('bulk_upload_excel_csv')}</h3>
-            <p className="text-secondary text-xs sm:text-sm max-w-sm">Upload bulk student records in CSV or Excel format to register multiple candidates at once.</p>
+            <p className="text-text-secondary text-xs sm:text-sm max-w-sm">Upload bulk student records in CSV or Excel format to register multiple candidates at once.</p>
           </div>
           <button type="button" onClick={() => setShowBulkModal(true)} className="mgr-btn-primary mt-2 flex items-center justify-center gap-2 w-full sm:w-auto">
             <FileSpreadsheet size={16} className="text-on-primary shrink-0" />
@@ -267,7 +150,7 @@ export default function ManagerMembersGroupAdmissionGroupPage(_routeQuery: Manag
           </div>
           <div>
             <h3 className="text-primary font-bold text-base sm:text-lg mb-1">{tManagerUi('manual_group_entry')}</h3>
-            <p className="text-secondary text-xs sm:text-sm max-w-sm">Enter student details manually in an interactive batch spreadsheet and register together.</p>
+            <p className="text-text-secondary text-xs sm:text-sm max-w-sm">Enter student details manually in an interactive batch spreadsheet and register together.</p>
           </div>
           <button type="button" onClick={() => setShowManualModal(true)} className="mgr-btn-primary mt-2 flex items-center justify-center gap-2 w-full sm:w-auto">
             <Plus size={16} className="text-on-primary shrink-0" />

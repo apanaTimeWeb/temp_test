@@ -1,9 +1,9 @@
 // mocks/scenarios/superadmin_analytics_usage_reports.scenarios.ts
 // Test and mock scenarios for Superadmin Usage Reports
 
-import { MOCK_USAGE_REPORTS_OVERVIEW } from '../fixtures/superadmin_analytics_usage_reports.fixtures';
+import { MOCK_USAGE_REPORTS_OVERVIEW } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/mocks/fixtures/superadmin_analytics_usage_reports.fixtures';
 import type { ApiResponse } from '@/lib/api';
-import type { UsageReportsOverviewData } from '../../types/SuperadminAnalyticsUsageReportsTypes';
+import type { UsageReportsOverviewData } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/types/SuperadminAnalyticsUsageReportsTypes';
 
 export const SUPERADMIN_USAGE_REPORTS_SCENARIOS = {
   ACTIVE_RECORDS: {

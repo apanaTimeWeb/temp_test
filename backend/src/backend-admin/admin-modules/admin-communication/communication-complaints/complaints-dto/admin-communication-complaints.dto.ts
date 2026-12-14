@@ -89,4 +89,28 @@ export class AdminCommunicationComplaintUpdateStatusDto {
   resolvedNote?: string;
 }
 
-export class AdminCommunicationComplaintsListQueryDto extends PaginationQueryDto {}
+export class AdminCommunicationComplaintsListQueryDto extends PaginationQueryDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  branchId?: string;
+
+  @ApiPropertyOptional({ enum: ADMIN_COMPLAINT_STATUS_VALUES })
+  @IsOptional()
+  @IsIn(ADMIN_COMPLAINT_STATUS_VALUES)
+  status?: AdminComplaintStatusType;
+
+  @ApiPropertyOptional({ enum: ADMIN_COMPLAINT_PRIORITY_VALUES })
+  @IsOptional()
+  @IsIn(ADMIN_COMPLAINT_PRIORITY_VALUES)
+  priority?: AdminComplaintPriorityType;
+
+  @ApiPropertyOptional({ enum: ['true', 'false'] })
+  @IsOptional()
+  @IsIn(['true', 'false'])
+  escalated?: 'true' | 'false';
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
+  @IsOptional()
+  @IsIn(['json', 'rag'])
+  declare format?: 'json' | 'rag';
+}

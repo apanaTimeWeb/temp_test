@@ -1,10 +1,15 @@
 import { MANAGER_MEMBERS_GROUP_ADMISSION_API } from '@/app/frontend_manager/manager_members/members_group_admission/config/manager_members_group_admission.url_config';
 import {
-ManagerMembersGroupAdmissionListResponseSchema,
-ManagerStudentDetailResponseSchema,
+  ManagerMembersGroupBatchListSchema,
+  ManagerMembersGroupCreateResponseSchema,
+  ManagerMembersGroupOptionsSchema,
+} from '@/app/frontend_manager/manager_members/members_group_admission/schemas/ManagerMembersGroupAdmissionApiSchema';
+import {
+  ManagerMembersGroupAdmissionListResponseSchema,
+  ManagerStudentDetailResponseSchema,
 } from '@/app/frontend_manager/manager_members/members_group_admission/schemas/ManagerMembersGroupAdmissionSchema';
 import type { ManagerStudent } from '@/app/frontend_manager/manager_members/members_group_admission/types/ManagerMembersGroupAdmissionTypes';
-import { apiFetch, createIdempotencyKey, type ApiResponse } from '@/lib/api';
+import { apiFetch, type ApiResponse } from '@/lib/api';
 
 function unwrapManagerApiResponse<T>(response: ApiResponse<T>, fallbackMessage: string): T {
   if (!response.success) {
@@ -26,43 +31,7 @@ export interface GroupAdmissionOptionsPayload {
   seats?: Array<{ id: string; seatCode?: string; seat_code?: string; status?: string }>;
 }
 
-export async function fetchManagerGroupAdmissionBatches() {
-  const response = await apiFetch<unknown>(MANAGER_MEMBERS_GROUP_ADMISSION_API.GROUPS);
-  const data = unwrapManagerApiResponse(response, 'Unable to load group admission batches.');
-  const raw = Array.isArray(data)
-    ? data
-    : Array.isArray((data as { items?: unknown[] } | null)?.items)
-      ? (data as { items: unknown[] }).items
-      : [];
-  return raw.map((item) => {
-    const r = (item ?? {}) as Record<string, unknown>;
-    const rawStatus = String(r.status ?? 'Active').toLowerCase();
-    return {
-      batchId: String(r.batchId ?? r.id ?? ''),
-      batchName: String(r.groupName ?? r.batchName ?? 'Group Batch'),
-      date: String(r.createdAt ?? r.date ?? new Date().toISOString()).slice(0, 10),
-      count: Number(r.memberCount ?? r.count ?? 0),
-      shift: String(r.shiftName ?? r.shift ?? 'Full Day'),
-      status: rawStatus === 'completed' || rawStatus === 'active' ? ('Active' as const) : ('Active' as const),
-    };
-  });
-}
-
-export async function fetchManagerGroupAdmissionOptions(): Promise<GroupAdmissionOptionsPayload> {
-  const branchRes = await apiFetch<{ id?: string; branchId?: string }>('/api/v1/manager/settings/branch-info');
-  const branchId = branchRes.data?.branchId ?? branchRes.data?.id;
-  const optionsUrl = branchId
-    ? `${MANAGER_MEMBERS_GROUP_ADMISSION_API.OPTIONS}?branchId=${encodeURIComponent(branchId)}`
-    : MANAGER_MEMBERS_GROUP_ADMISSION_API.OPTIONS;
-  const response = await apiFetch<GroupAdmissionOptionsPayload>(optionsUrl);
-  const data = unwrapManagerApiResponse(response, 'Unable to load admission options.');
-  return {
-    ...data,
-    branchId: data.branchId ?? branchId,
-  };
-}
-
-export async function createManagerGroupAdmissionBatch(payload: {
+export interface CreateManagerGroupAdmissionPayload {
   branchId: string;
   groupName: string;
   organizationName?: string;
@@ -78,13 +47,52 @@ export async function createManagerGroupAdmissionBatch(payload: {
     shiftId: string;
     seatId: string;
   }>;
-}) {
+}
+
+export async function fetchManagerGroupAdmissionBatches() {
+  const response = await apiFetch<unknown>(MANAGER_MEMBERS_GROUP_ADMISSION_API.GROUPS);
+  const data = unwrapManagerApiResponse(response, 'Unable to load group admission batches.');
+  const validated = ManagerMembersGroupBatchListSchema.parse(data);
+  const raw = Array.isArray(validated) ? validated : validated.items;
+  return raw.map((r) => {
+    const rawStatus = String(r.status ?? 'Active').toLowerCase();
+    return {
+      batchId: String(r.batchId ?? r.id ?? ''),
+      batchName: String(r.groupName ?? r.batchName ?? 'Group Batch'),
+      date: String(r.createdAt ?? r.date ?? new Date().toISOString()).slice(0, 10),
+      count: Number(r.memberCount ?? r.count ?? 0),
+      shift: String(r.shiftName ?? r.shift ?? 'Full Day'),
+      status: rawStatus === 'completed' || rawStatus === 'active' ? ('Active' as const) : ('Active' as const),
+    };
+  });
+}
+
+export async function fetchManagerGroupAdmissionOptions(): Promise<GroupAdmissionOptionsPayload> {
+  const branchRes = await apiFetch<{ id?: string; branchId?: string }>(MANAGER_MEMBERS_GROUP_ADMISSION_API.BRANCH_INFO);
+  const branchId = branchRes.data?.branchId ?? branchRes.data?.id;
+  const optionsUrl = branchId
+    ? `${MANAGER_MEMBERS_GROUP_ADMISSION_API.OPTIONS}?branchId=${encodeURIComponent(branchId)}`
+    : MANAGER_MEMBERS_GROUP_ADMISSION_API.OPTIONS;
+  const response = await apiFetch<unknown>(optionsUrl);
+  const data = unwrapManagerApiResponse(response, 'Unable to load admission options.');
+  const parsed = ManagerMembersGroupOptionsSchema.parse(data);
+  return {
+    ...parsed,
+    branchId: parsed.branchId ?? branchId,
+  };
+}
+
+export async function createManagerGroupAdmissionBatch(
+  payload: CreateManagerGroupAdmissionPayload,
+  idempotencyKey: string,
+) {
   const response = await apiFetch<unknown>(MANAGER_MEMBERS_GROUP_ADMISSION_API.GROUPS, {
     method: 'POST',
-    headers: { 'Idempotency-Key': createIdempotencyKey() },
+    idempotencyKey,
     body: JSON.stringify(payload),
   });
-  return unwrapManagerApiResponse(response, 'Unable to create group admission.');
+  const data = unwrapManagerApiResponse(response, 'Unable to create group admission.');
+  return ManagerMembersGroupCreateResponseSchema.parse(data);
 }
 
 export async function fetchManagerGroupAdmission(): Promise<ManagerStudent[]> {

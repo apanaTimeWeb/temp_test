@@ -38,7 +38,7 @@ export function SuperadminCommunicationNotificationCenterTemplatesView() {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {[1, 2, 3, 4].map((i) => (
-          <div key={i} className="h-56 rounded-2xl bg-slate-50/60 dark:bg-slate-950/60 border border-indigo-500/20 motion-safe:animate-pulse" />
+          <div key={i} className="h-56 rounded-2xl bg-surface border border-border motion-safe:animate-pulse" />
         ))}
       </div>
     );
@@ -47,28 +47,28 @@ export function SuperadminCommunicationNotificationCenterTemplatesView() {
   return (
     <div className="space-y-6">
       {/* Top Banner & Channel Filter */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-5 rounded-2xl sm:rounded-3xl bg-white dark:bg-[#0c102b]/85 border border-indigo-500/20 shadow-xl backdrop-blur-md">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-5 rounded-2xl sm:rounded-3xl bg-card border border-border shadow-card">
         <div>
-          <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-400">
+          <h2 className="text-base sm:text-lg font-bold text-text-primary flex items-center gap-2.5">
+            <div className="p-2 rounded-xl bg-primary-subtle border border-border text-primary-text">
               <FileText className="w-4 h-4" />
             </div>
             <span>Master Multi-Channel Template Library (10 Mandated)</span>
           </h2>
-          <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
+          <p className="text-xs text-text-secondary mt-1">
             Standardized message templates for system lifecycle events, reminders, and platform broadcasts.
           </p>
         </div>
 
         {/* Channel Filter Pills */}
-        <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-50/80 dark:bg-slate-950/80 border border-indigo-500/25 shrink-0 overflow-x-auto">
+        <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-surface border border-border shrink-0 overflow-x-auto">
           <button
             type="button"
             onClick={() => setChannelFilter('ALL')}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer motion-safe:transition-all ${
               channelFilter === 'ALL'
-                ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-md shadow-indigo-500/25'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60'
+                ? 'bg-primary text-on-primary shadow-sm'
+                : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
             }`}
           >
             All Channels
@@ -78,11 +78,11 @@ export function SuperadminCommunicationNotificationCenterTemplatesView() {
             onClick={() => setChannelFilter('EMAIL')}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer motion-safe:transition-all flex items-center gap-1.5 ${
               channelFilter === 'EMAIL'
-                ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-md shadow-indigo-500/25'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60'
+                ? 'bg-primary text-on-primary shadow-sm'
+                : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
             }`}
           >
-            <Mail className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+            <Mail className={`w-3.5 h-3.5 ${channelFilter === 'EMAIL' ? 'text-on-primary' : 'text-info-text'}`} />
             <span>Email</span>
           </button>
           <button
@@ -90,11 +90,11 @@ export function SuperadminCommunicationNotificationCenterTemplatesView() {
             onClick={() => setChannelFilter('SMS')}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer motion-safe:transition-all flex items-center gap-1.5 ${
               channelFilter === 'SMS'
-                ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-md shadow-indigo-500/25'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60'
+                ? 'bg-primary text-on-primary shadow-sm'
+                : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
             }`}
           >
-            <MessageSquare className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+            <MessageSquare className={`w-3.5 h-3.5 ${channelFilter === 'SMS' ? 'text-on-primary' : 'text-success-text'}`} />
             <span>SMS</span>
           </button>
           <button
@@ -102,11 +102,11 @@ export function SuperadminCommunicationNotificationCenterTemplatesView() {
             onClick={() => setChannelFilter('WHATSAPP')}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer motion-safe:transition-all flex items-center gap-1.5 ${
               channelFilter === 'WHATSAPP'
-                ? 'bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-md shadow-indigo-500/25'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/60'
+                ? 'bg-primary text-on-primary shadow-sm'
+                : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
             }`}
           >
-            <PhoneCall className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+            <PhoneCall className={`w-3.5 h-3.5 ${channelFilter === 'WHATSAPP' ? 'text-on-primary' : 'text-primary-text'}`} />
             <span>WhatsApp</span>
           </button>
         </div>
@@ -120,7 +120,7 @@ export function SuperadminCommunicationNotificationCenterTemplatesView() {
           return (
             <div
               key={tmpl.id}
-              className="p-5 rounded-2xl bg-white dark:bg-[#0b0f28]/90 border border-indigo-500/20 hover:border-indigo-400/50 shadow-xl backdrop-blur-md motion-safe:transition-all hover:shadow-indigo-500/10 flex flex-col justify-between space-y-4 group"
+              className="p-5 rounded-2xl bg-card border border-border hover:border-border-focus shadow-card motion-safe:transition-all flex flex-col justify-between space-y-4 group"
               data-testid={`template-card-${tmpl.id}`}
             >
               <div>
@@ -128,24 +128,24 @@ export function SuperadminCommunicationNotificationCenterTemplatesView() {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white group-hover:text-indigo-200 transition-colors">
+                      <h3 className="text-sm sm:text-base font-bold text-text-primary group-hover:text-primary-text motion-safe:transition-colors">
                         {tmpl.name}
                       </h3>
-                      <span className={`px-2.5 py-0.5 rounded-full text-2xs font-bold ${priorityConfig.badgeClass}`}>
+                      <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${priorityConfig.badgeClass}`}>
                         {priorityConfig.label} Priority
                       </span>
                     </div>
-                    <p className="text-2xs text-indigo-600 dark:text-indigo-400 uppercase font-mono mt-0.5 tracking-wider">
+                    <p className="text-xs text-primary-text uppercase font-mono mt-0.5 tracking-wider">
                       {tmpl.category}
                     </p>
                   </div>
 
-                  <span className="px-2.5 py-1 rounded-full text-2xs font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 flex items-center gap-1 shrink-0">
-                    <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" /> Active
+                  <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-success-bg text-success-text border border-border flex items-center gap-1 shrink-0">
+                    <CheckCircle2 className="w-3 h-3 text-success-text" /> Active
                   </span>
                 </div>
 
-                <p className="text-xs text-slate-700 dark:text-slate-300 mt-2.5 leading-relaxed">
+                <p className="text-xs text-text-secondary mt-2.5 leading-relaxed">
                   {tmpl.description}
                 </p>
 
@@ -154,19 +154,19 @@ export function SuperadminCommunicationNotificationCenterTemplatesView() {
                   {tmpl.supportedChannels.map((channel) => (
                     <span
                       key={channel}
-                      className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/90 dark:bg-slate-900/90 border border-indigo-500/25 text-slate-800 dark:text-slate-200 flex items-center gap-1.5 shadow-inner"
+                      className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-surface border border-border text-text-primary flex items-center gap-1.5"
                     >
-                      {channel === 'EMAIL' && <Mail className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />}
-                      {channel === 'SMS' && <MessageSquare className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />}
-                      {channel === 'WHATSAPP' && <PhoneCall className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />}
+                      {channel === 'EMAIL' && <Mail className="w-3.5 h-3.5 text-info-text" />}
+                      {channel === 'SMS' && <MessageSquare className="w-3.5 h-3.5 text-success-text" />}
+                      {channel === 'WHATSAPP' && <PhoneCall className="w-3.5 h-3.5 text-primary-text" />}
                       <span>{channel}</span>
                       {channel === 'SMS' && tmpl.channelTemplates.sms.dltTemplateId && (
-                        <span className="text-2xs text-slate-600 dark:text-slate-400 font-mono bg-slate-50 dark:bg-slate-950 px-1.5 py-0.5 rounded border border-indigo-500/20">
+                        <span className="text-xs text-text-secondary font-mono bg-card px-1.5 py-0.5 rounded border border-border">
                           DLT
                         </span>
                       )}
                       {channel === 'WHATSAPP' && tmpl.channelTemplates.whatsapp.metaTemplateStatus === 'APPROVED' && (
-                        <span className="text-2xs text-emerald-600 dark:text-emerald-400 font-bold">✓ Approved</span>
+                        <span className="text-xs text-success-text font-bold">✓ Approved</span>
                       )}
                     </span>
                   ))}
@@ -174,14 +174,14 @@ export function SuperadminCommunicationNotificationCenterTemplatesView() {
 
                 {/* Dynamic Parameters Chips */}
                 <div className="mt-4">
-                  <p className="text-2xs text-slate-600 dark:text-slate-400 font-bold uppercase tracking-wider mb-1.5">
+                  <p className="text-xs text-text-secondary font-bold uppercase tracking-wider mb-1.5">
                     Dynamic Parameters:
                   </p>
                   <div className="flex items-center gap-1.5 flex-wrap">
                     {tmpl.variables.map((variable) => (
                       <span
                         key={variable}
-                        className="px-2.5 py-0.5 rounded-md text-2xs font-mono bg-indigo-50/70 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30"
+                        className="px-2.5 py-0.5 rounded-md text-xs font-mono bg-primary-subtle text-primary-text border border-border"
                       >
                         {`{{${variable}}}`}
                       </span>
@@ -191,18 +191,18 @@ export function SuperadminCommunicationNotificationCenterTemplatesView() {
               </div>
 
               {/* Action Button */}
-              <div className="pt-3 border-t border-indigo-500/20 flex items-center justify-between text-xs">
-                <span className="text-2xs text-slate-600 dark:text-slate-400">
-                  Updated: <strong className="text-slate-700 dark:text-slate-300">{tmpl.lastModified}</strong> by {tmpl.modifiedBy}
+              <div className="pt-3 border-t border-border flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="text-xs text-text-secondary">
+                  Updated: <strong className="text-text-primary">{tmpl.lastModified}</strong> by {tmpl.modifiedBy}
                 </span>
 
                 <button
                   type="button"
                   onClick={() => handleEdit(tmpl)}
-                  className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-indigo-500/20 to-purple-500/20 hover:from-indigo-500/35 hover:to-purple-500/35 text-indigo-700 dark:text-indigo-200 border border-indigo-500/40 text-xs font-semibold motion-safe:transition-all flex items-center gap-1.5 cursor-pointer active:scale-95 shadow-sm"
+                  className="px-3.5 py-1.5 rounded-xl bg-primary-subtle hover:opacity-90 text-primary-text border border-border text-xs font-semibold motion-safe:transition-all flex items-center gap-1.5 cursor-pointer motion-safe:active:scale-95"
                   data-testid={`edit-template-btn-${tmpl.id}`}
                 >
-                  <Edit3 className="w-3.5 h-3.5 text-indigo-700 dark:text-indigo-300" />
+                  <Edit3 className="w-3.5 h-3.5 text-primary-text" />
                   <span>Inspect & Edit</span>
                 </button>
               </div>

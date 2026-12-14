@@ -18,7 +18,7 @@ export function ManagerMembersAlumniTableRow({
     <tr className="border-b border-border last:border-0 hover:bg-surface-hover motion-safe:transition-colors">
       <td className="py-3 px-4 font-mono font-bold text-primary text-xs align-middle whitespace-nowrap">{alumnus.id}</td>
       <td className="py-3 px-4 font-semibold text-primary text-xs align-middle whitespace-nowrap">{alumnus.name}</td>
-      <td className="py-3 px-4 font-mono text-secondary text-xs align-middle whitespace-nowrap">
+      <td className="py-3 px-4 font-mono text-text-secondary text-xs align-middle whitespace-nowrap">
         <span className="inline-flex items-center gap-1.5">
           <Phone size={13} className="text-info shrink-0" />
           <span>{formattedPhone}</span>
@@ -31,20 +31,20 @@ export function ManagerMembersAlumniTableRow({
             <span>{alumnus.exam}</span>
           </span>
           {alumnus.designation ? (
-            <span className="text-[11px] text-secondary inline-flex items-center gap-1">
+            <span className="text-micro text-text-secondary inline-flex items-center gap-1">
               <Briefcase size={12} className="text-info shrink-0" />
               <span>{alumnus.designation}</span>
             </span>
           ) : null}
         </div>
       </td>
-      <td className="py-3 px-4 text-secondary text-xs align-middle whitespace-nowrap">
+      <td className="py-3 px-4 text-text-secondary text-xs align-middle whitespace-nowrap">
         <span className="inline-flex items-center gap-1.5">
           <Calendar size={13} className="text-primary shrink-0" />
           <span>{alumnus.leftDate}</span>
         </span>
       </td>
-      <td className="py-3 px-4 text-secondary text-xs align-middle whitespace-nowrap">
+      <td className="py-3 px-4 text-text-secondary text-xs align-middle whitespace-nowrap">
         <span className="inline-flex items-center gap-1.5">
           <Clock size={13} className="text-warning shrink-0" />
           <span>{alumnus.duration}</span>
@@ -52,26 +52,26 @@ export function ManagerMembersAlumniTableRow({
       </td>
       <td className="py-3 px-4 align-middle max-w-[200px] lg:max-w-[260px]">
         {alumnus.testimonial ? (
-          <div className="flex items-start gap-1.5 text-xs text-secondary italic" title={alumnus.testimonial}>
+          <div className="flex items-start gap-1.5 text-xs text-text-secondary italic" title={alumnus.testimonial}>
             <Quote size={13} className="text-primary shrink-0 mt-0.5" />
             <span className="line-clamp-2 leading-relaxed">{alumnus.testimonial}</span>
           </div>
         ) : (
-          <span className="text-xs text-secondary opacity-40">—</span>
+          <span className="text-xs text-text-secondary opacity-40">—</span>
         )}
       </td>
       <td className="py-3 px-4 align-middle whitespace-nowrap" data-testid={`alumni-deposit-clearance-${alumnus.id}`}>
         {alumnus.depositSettlementStatus === 'Held' ? (
           <div className="flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-500 border border-amber-500/30">
-              <AlertTriangle size={12} className="shrink-0 text-amber-500" />
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-warning-bg text-warning border border-warning">
+              <AlertTriangle size={12} className="shrink-0 text-warning" />
               <span>{`Held ${formatAlumniInr(alumnus.depositAmount || 500)}`}</span>
             </span>
             <a
               href={getDepositSettlementFinanceUrl(alumnus.name, alumnus.phone)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-600 dark:text-amber-400 hover:text-amber-300 hover:underline px-2 py-0.5 rounded-lg bg-amber-500/10 border border-amber-500/25 motion-safe:transition-colors"
+              className="inline-flex items-center gap-1 text-micro font-semibold text-warning hover:opacity-80 hover:underline px-2 py-0.5 rounded-lg bg-warning-bg border border-warning motion-safe:transition-colors"
               title={`Settle security deposit for ${alumnus.name} in Finance Security Deposits desk`}
             >
               <span>Settle</span>
@@ -79,18 +79,18 @@ export function ManagerMembersAlumniTableRow({
             </a>
           </div>
         ) : alumnus.depositSettlementStatus === 'Refunded' ? (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
-            <CheckCircle2 size={12} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success border border-success">
+            <CheckCircle2 size={12} className="shrink-0 text-success" />
             <span>{`Refunded ${alumnus.depositAmount ? formatAlumniInr(alumnus.depositAmount) : ''}`}</span>
           </span>
         ) : alumnus.depositSettlementStatus === 'Settled' ? (
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
-            <CheckCircle2 size={12} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success border border-success">
+            <CheckCircle2 size={12} className="shrink-0 text-success" />
             <span>Settled</span>
           </span>
         ) : (
-          <span className="inline-flex items-center gap-1 text-xs text-secondary opacity-70">
-            <ShieldCheck size={13} className="shrink-0 text-emerald-500" />
+          <span className="inline-flex items-center gap-1 text-xs text-text-secondary opacity-70">
+            <ShieldCheck size={13} className="shrink-0 text-success" />
             <span>Cleared</span>
           </span>
         )}

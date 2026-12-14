@@ -55,7 +55,7 @@ export function AdminFinanceReferralsTable({
         <button
           type="button"
           onClick={() => onToggleSort(field)}
-          className={`group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1 ${align === 'right' ? 'ml-auto' : align === 'center' ? 'mx-auto' : ''}`}
+          className={`group inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1 cursor-pointer ${align === 'right' ? 'ml-auto' : align === 'center' ? 'mx-auto' : ''}`}
           aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
         >
           <span>{label}</span>
@@ -74,7 +74,96 @@ export function AdminFinanceReferralsTable({
   };
 
   return (
-    <div className="w-full min-w-0 overflow-hidden rounded-xl border border-border bg-card shadow-card overflow-x-auto">
+    <div className="space-y-3">
+      <div className="grid gap-3 md:hidden" aria-label={t('TITLE')}>
+        {isLoading ? (
+          Array.from({ length: 3 }).map((_, idx) => (
+            <div key={`mobile-skel-${idx + 1}`} className="h-36 rounded-xl border border-border bg-skeleton-base motion-safe:animate-pulse" />
+          ))
+        ) : filteredCount === 0 ? (
+          <div className="flex min-h-48 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border bg-card p-6 text-center">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary-subtle text-primary">👥</div>
+            <p className="text-section-title font-semibold text-text-primary">{t('EMPTY')}</p>
+          </div>
+        ) : (
+          paginatedReferrers.map((r, idx) => {
+            const globalIndex = page * pageSize + idx;
+            const isExpanded = expandedId === r.id;
+            return (
+              <article key={`mobile-${r.id}`} className="rounded-xl border border-border bg-card p-4 shadow-card space-y-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="font-bold text-text-primary">{r.name}</div>
+                    <div className="font-mono text-caption text-text-secondary">{r.smartId}</div>
+                  </div>
+                  <span className="inline-flex items-center justify-center rounded-full border border-border bg-surface-highlight px-2.5 py-0.5 text-xs font-bold text-text-primary">
+                    #{globalIndex + 1}
+                  </span>
+                </div>
+                <dl className="grid grid-cols-2 gap-2 text-xs">
+                  <div>
+                    <dt className="text-text-secondary">{t('REFERRED_COUNT')}</dt>
+                    <dd className="font-bold text-text-primary">{r.referredNames.length}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-text-secondary">{t('BONUS_EARNED')}</dt>
+                    <dd className="font-bold text-success-text">{formatAdminFinanceCurrency(r.bonusEarned)}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-text-secondary">{t('REDEEMED')}</dt>
+                    <dd className="font-mono text-text-primary">{formatAdminFinanceCurrency(r.redeemed)}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-text-secondary">{t('BALANCE')}</dt>
+                    <dd className="font-bold text-text-primary">{formatAdminFinanceCurrency(r.balance)}</dd>
+                  </div>
+                </dl>
+                <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border">
+                  <button
+                    type="button"
+                    aria-expanded={isExpanded}
+                    onClick={() => onToggleExpand(isExpanded ? null : r.id)}
+                    className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-border-focus bg-primary-subtle px-3 text-xs font-semibold text-primary cursor-pointer"
+                  >
+                    {isExpanded ? '▲' : '▼'} {t(isExpanded ? 'COLLAPSE_STUDENTS' : 'EXPAND_STUDENTS')} ({r.referredNames.length})
+                  </button>
+                  {r.redeemed > 0 && onViewVoucher ? (
+                    <button
+                      type="button"
+                      onClick={() => onViewVoucher(r)}
+                      className="inline-flex min-h-11 flex-1 items-center justify-center gap-1 rounded-lg border border-border-focus bg-primary-subtle px-3 text-xs font-semibold text-primary cursor-pointer"
+                    >
+                      <Receipt size={14} aria-hidden="true" />
+                      <span>{t('VOUCHER')}</span>
+                    </button>
+                  ) : null}
+                  {r.balance > 0 ? (
+                    <button
+                      type="button"
+                      onClick={() => onRedeem?.(r)}
+                      className="inline-flex min-h-11 flex-1 items-center justify-center gap-1 rounded-lg border border-success bg-success-bg px-3 text-xs font-semibold text-success-text cursor-pointer"
+                    >
+                      <IndianRupee size={14} aria-hidden="true" />
+                      <span>{t('REDEEM')}</span>
+                    </button>
+                  ) : null}
+                </div>
+                {isExpanded ? (
+                  <div className="flex flex-wrap gap-1 pt-1">
+                    {r.referredNames.map((name: string) => (
+                      <span key={name} className="inline-flex min-h-6 items-center rounded-full border border-border-focus bg-primary-subtle px-2.5 py-0.5 text-badge font-semibold text-primary">
+                        {name}
+                      </span>
+                    ))}
+                  </div>
+                ) : null}
+              </article>
+            );
+          })
+        )}
+      </div>
+
+      <div className="hidden md:block w-full min-w-0 overflow-hidden rounded-xl border border-border bg-card shadow-card overflow-x-auto">
       <table className="w-full text-left">
         <thead>
           <tr className="h-12 bg-surface-highlight uppercase text-xs text-text-secondary font-semibold border-b border-border">
@@ -134,7 +223,7 @@ export function AdminFinanceReferralsTable({
                       type="button"
                       data-testid={`admin_finance-referral-expand-${r.id}`}
                       aria-expanded={isExpanded}
-                      className="inline-flex min-h-8 min-w-8 items-center justify-center gap-1.5 rounded-lg border border-border-focus bg-primary-subtle px-2.5 py-1 text-xs font-semibold text-primary hover:opacity-90 motion-safe:transition-opacity cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      className="inline-flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-lg border border-border-focus bg-primary-subtle px-2.5 py-1 text-xs font-semibold text-primary hover:opacity-90 motion-safe:transition-opacity cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       onClick={() => onToggleExpand(isExpanded ? null : r.id)}
                     >
                       {isExpanded ? '▲' : '▼'} {t(isExpanded ? 'COLLAPSE_STUDENTS' : 'EXPAND_STUDENTS')} ({r.referredNames.length})
@@ -159,28 +248,28 @@ export function AdminFinanceReferralsTable({
                         <button
                           type="button"
                           onClick={() => onViewVoucher(r)}
-                          className="inline-flex items-center gap-1 rounded-md border border-border-focus bg-primary-subtle hover:opacity-90 px-2 py-1 text-xs font-semibold text-primary motion-safe:transition-opacity shadow-card"
+                          className="inline-flex min-h-11 items-center gap-1 rounded-md border border-border-focus bg-primary-subtle hover:opacity-90 px-2.5 py-1 text-xs font-semibold text-primary motion-safe:transition-opacity shadow-card cursor-pointer"
                           title="View & Print Payout Voucher / Credit Note"
                           aria-label={`View payout voucher for ${r.name}`}
                         >
                           <Receipt size={12} strokeWidth={2} aria-hidden="true" />
-                          <span>Voucher</span>
+                          <span>{t('VOUCHER')}</span>
                         </button>
                       )}
                       {r.balance > 0 ? (
                         <button
                           type="button"
                           onClick={() => onRedeem?.(r)}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-success bg-success-bg hover:opacity-90 px-2.5 py-1 text-xs font-semibold text-success-text motion-safe:transition-opacity shadow-card"
+                          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-success bg-success-bg hover:opacity-90 px-3 py-1 text-xs font-semibold text-success-text motion-safe:transition-opacity shadow-card cursor-pointer"
                           title="Disburse / Redeem Referral Bonus"
                           aria-label={`Redeem referral bonus for ${r.name}`}
                         >
                           <IndianRupee size={12} strokeWidth={2.5} aria-hidden="true" />
-                          <span>Redeem</span>
+                          <span>{t('REDEEM')}</span>
                         </button>
                       ) : (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-highlight px-2 py-0.5 text-[11px] font-medium text-text-secondary">
-                          <CheckCircle2 size={11} className="text-success-text" aria-hidden="true" /> Settled
+                        <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-highlight px-2 py-0.5 text-micro font-medium text-text-secondary">
+                          <CheckCircle2 size={11} className="text-success-text" aria-hidden="true" /> {t('SETTLED')}
                         </span>
                       )}
                     </div>
@@ -191,6 +280,7 @@ export function AdminFinanceReferralsTable({
           )}
         </tbody>
       </table>
+      </div>
       {filteredCount > 0 && (
         <AdminTablePagination page={page} pageSize={pageSize} totalCount={filteredCount} onPageChange={onPageChange} onPageSizeChange={onPageSizeChange} />
       )}

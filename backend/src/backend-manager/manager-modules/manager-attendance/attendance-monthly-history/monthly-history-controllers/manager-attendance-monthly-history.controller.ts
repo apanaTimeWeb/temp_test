@@ -2,7 +2,7 @@
 // FLOW: HTTP request -> ManagerAttendanceMonthlyHistoryQueryController -> ManagerAttendanceMonthlyHistoryService -> response envelope
 
 import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata, UseGuards } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
@@ -18,6 +18,7 @@ import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerStudentMonthlyAttendanceDomain } from '@/backend-manager/manager-modules/manager-attendance/attendance-monthly-history/monthly-history-domain/manager-attendance-monthly-history.domain.js';
 
 @ApiTags('Manager Attendance - Monthly History')
+@ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
 @Controller('api/v1/manager/attendance/monthly-history')
@@ -28,19 +29,21 @@ export class ManagerAttendanceMonthlyHistoryQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_MONTHLY_HISTORY_RATE_TIER)
   @ApiOperation({ summary: 'Get monthly attendance summary and daily calendar logs for members' })
-  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
-  getMonthlySummaries(
+  async getMonthlySummaries(
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerAttendanceMonthlyHistoryQueryDto,
-  ): Promise<ApiSuccess<ManagerStudentMonthlyAttendanceDomain[]>> {
-    return this.service.getMonthlySummaries(libraryId, query);
+  ): Promise<ApiSuccess<ManagerStudentMonthlyAttendanceDomain[]> | unknown> {
+    const res = await this.service.getMonthlySummaries(libraryId, query);
+    if (query.format === 'rag') {
+      return mapManagerAttendanceMonthlyHistoryListToRag(res.data);
+    }
+    return res;
   }
 
   @Get('export-csv')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_MONTHLY_HISTORY_RATE_TIER)
   @ApiOperation({ summary: 'Export monthly attendance summary as CSV' })
-  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   exportCsv(
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerAttendanceMonthlyHistoryQueryDto,

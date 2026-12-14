@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   ApproveQuotaRequestSchema,
   RejectQuotaRequestSchema,
-} from '../schemas/SuperadminUsageQuotaRequestsSchemas';
+} from '@/app/frontend_superadmin/superadmin_usage/usage_quota_requests/schemas/SuperadminUsageQuotaRequestsSchemas';
 
 describe('SuperadminUsageQuotaRequestsSchemas', () => {
   it('validates approve request form values successfully', () => {

@@ -1,9 +1,8 @@
 'use client';
 
 import { useManagerPaymentPromisesDialogFocus } from '@/app/frontend_manager/manager_finance/finance_payment_promises/hooks/ManagerFinancePaymentPromisesDialogFocus';
-import { MANAGER_PAYMENT_PROMISE_STUDENT_CANDIDATES } from '@/app/frontend_manager/manager_finance/finance_payment_promises/hooks/ManagerFinancePaymentPromisesDemoRepository';
 import { managerFinancePaymentPromiseAddSchema } from '@/app/frontend_manager/manager_finance/finance_payment_promises/schemas/ManagerFinancePaymentPromisesSchema';
-import type { ManagerFinancePaymentPromisesPaymentPromiseSample } from '@/app/frontend_manager/manager_finance/finance_payment_promises/types/ManagerFinancePaymentPromisesTypes';
+import type { ManagerFinancePaymentPromiseCandidate, ManagerFinancePaymentPromisesPaymentPromiseSample } from '@/app/frontend_manager/manager_finance/finance_payment_promises/types/ManagerFinancePaymentPromisesTypes';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 import { AlertCircle,CheckCircle,IndianRupee,Plus,X } from 'lucide-react';
 import React,{ useEffect,useMemo,useRef,useState } from 'react';
@@ -12,18 +11,19 @@ export interface ManagerFinancePaymentPromisesAddModalProps {
   isOpen: boolean;
   onClose: () => void;
   onAddPromise: (promise: ManagerFinancePaymentPromisesPaymentPromiseSample) => void;
+  studentCandidates?: ManagerFinancePaymentPromiseCandidate[];
 }
 
 export function ManagerFinancePaymentPromisesAddModal({
   isOpen,
   onClose,
   onAddPromise,
+  studentCandidates = [],
 }: ManagerFinancePaymentPromisesAddModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const [selectedStudentId, setSelectedStudentId] = useState('');
   const [studentName, setStudentName] = useState('');
   const [smartId, setSmartId] = useState('');
-  const [_phone, setPhone] = useState('');
   const [amount, setAmount] = useState('1500');
   const [expectedDate, setExpectedDate] = useState(() => {
     const nextWeek = new Date();
@@ -42,13 +42,13 @@ export function ManagerFinancePaymentPromisesAddModal({
   }, [isOpen]);
 
   const studentOptions: ComboboxOption[] = useMemo(() => {
-    return MANAGER_PAYMENT_PROMISE_STUDENT_CANDIDATES.map((s) => ({
+    return studentCandidates.map((s) => ({
       value: s.id,
       label: `${s.name} (${s.id})`,
-      subLabel: s.seat ? `Seat ${s.seat} · ${s.phone}` : s.phone,
+      subLabel: s.seat ? `Seat ${s.seat}${s.phone ? ` · ${s.phone}` : ''}` : s.phone,
       badge: s.status,
     }));
-  }, []);
+  }, [studentCandidates]);
 
   if (!isOpen) return null;
 
@@ -57,15 +57,13 @@ export function ManagerFinancePaymentPromisesAddModal({
       setSelectedStudentId('');
       setStudentName('');
       setSmartId('');
-      setPhone('');
       return;
     }
-    const student = MANAGER_PAYMENT_PROMISE_STUDENT_CANDIDATES.find((s) => s.id === val);
+    const student = studentCandidates.find((s) => s.id === val);
     if (student) {
       setSelectedStudentId(student.id);
       setStudentName(student.name);
       setSmartId(student.id);
-      setPhone(student.phone);
       setFieldErrors((prev) => ({ ...prev, student: undefined }));
     }
   };
@@ -111,7 +109,6 @@ export function ManagerFinancePaymentPromisesAddModal({
     setSelectedStudentId('');
     setStudentName('');
     setSmartId('');
-    setPhone('');
     setRemarks('');
     setFieldErrors({});
     onClose();
@@ -131,17 +128,17 @@ export function ManagerFinancePaymentPromisesAddModal({
       >
         <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-primary-subtle text-primary flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-primary-subtle text-text-primary flex items-center justify-center">
               <Plus size={18} />
             </div>
-            <h2 id="add-promise-modal-title" className="text-base font-bold text-primary">
+            <h2 id="add-promise-modal-title" className="text-base font-bold text-text-primary">
               Record Payment Commitment
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="text-secondary hover:text-primary p-1 rounded-lg hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-primary outline-none"
+            className="text-text-secondary hover:text-text-primary p-1 rounded-lg hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-focus-ring outline-none"
             aria-label="Close modal"
           >
             <X size={18} />
@@ -150,7 +147,7 @@ export function ManagerFinancePaymentPromisesAddModal({
 
         <form onSubmit={handleSubmit} className="space-y-3.5">
           <div>
-            <label id="select-student-label" className="text-xs font-semibold text-primary block mb-1">
+            <label id="select-student-label" className="text-xs font-semibold text-text-primary block mb-1">
               Select Student *
             </label>
             <SearchableCombobox
@@ -171,11 +168,11 @@ export function ManagerFinancePaymentPromisesAddModal({
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="add-promised-amount" className="text-xs font-semibold text-primary block mb-1">
+              <label htmlFor="add-promised-amount" className="text-xs font-semibold text-text-primary block mb-1">
                 Promised Amount (INR) *
               </label>
               <div className="relative">
-                <IndianRupee size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary" />
+                <IndianRupee size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" />
                 <input maxLength={30}
                   id="add-promised-amount"
                   name="promisedAmount"
@@ -184,7 +181,7 @@ export function ManagerFinancePaymentPromisesAddModal({
                   min="1"
                   aria-invalid={Boolean(fieldErrors.amount)}
                   aria-describedby={fieldErrors.amount ? 'add-amount-error' : undefined}
-                  className="mgr-input pl-8 text-xs font-mono font-bold w-full focus-visible:ring-2 focus-visible:ring-primary"
+                  className="mgr-input pl-8 text-xs font-mono font-bold w-full focus-visible:ring-2 focus-visible:ring-focus-ring"
                   value={amount}
                   onChange={(e) => {
                     setAmount(e.target.value);
@@ -199,7 +196,7 @@ export function ManagerFinancePaymentPromisesAddModal({
               )}
             </div>
             <div>
-              <label htmlFor="add-expected-date" className="text-xs font-semibold text-primary block mb-1">
+              <label htmlFor="add-expected-date" className="text-xs font-semibold text-text-primary block mb-1">
                 Expected Date *
               </label>
               <input maxLength={30}
@@ -209,7 +206,7 @@ export function ManagerFinancePaymentPromisesAddModal({
                 required
                 aria-invalid={Boolean(fieldErrors.date)}
                 aria-describedby={fieldErrors.date ? 'add-date-error' : undefined}
-                className="mgr-input text-xs w-full focus-visible:ring-2 focus-visible:ring-primary"
+                className="mgr-input text-xs w-full focus-visible:ring-2 focus-visible:ring-focus-ring"
                 value={expectedDate}
                 onChange={(e) => {
                   setExpectedDate(e.target.value);
@@ -225,14 +222,14 @@ export function ManagerFinancePaymentPromisesAddModal({
           </div>
 
           <div>
-            <label htmlFor="add-remarks" className="text-xs font-semibold text-primary block mb-1">
-              Reason / Remarks <span className="font-normal text-xs text-secondary">(Optional)</span>
+            <label htmlFor="add-remarks" className="text-xs font-semibold text-text-primary block mb-1">
+              Reason / Remarks <span className="font-normal text-xs text-text-secondary">(Optional)</span>
             </label>
             <textarea maxLength={1000}
               id="add-remarks"
               name="remarks"
               rows={2}
-              className="mgr-input text-xs resize-none w-full focus-visible:ring-2 focus-visible:ring-primary"
+              className="mgr-input text-xs resize-none w-full focus-visible:ring-2 focus-visible:ring-focus-ring"
               placeholder="e.g. Student requested grace period until bank transfer from parents..."
               value={remarks}
               onChange={(e) => setRemarks(e.target.value)}
@@ -243,14 +240,14 @@ export function ManagerFinancePaymentPromisesAddModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-xs font-semibold text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+              className="px-4 py-2 rounded-xl text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={!studentName.trim() || !amount.trim()}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover text-white shadow-xs motion-safe:transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover text-text-primary-foreground shadow-xs motion-safe:transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             >
               <CheckCircle size={14} /> Record Commitment
             </button>

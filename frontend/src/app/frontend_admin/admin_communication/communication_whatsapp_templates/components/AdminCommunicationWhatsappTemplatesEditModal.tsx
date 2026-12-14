@@ -112,7 +112,7 @@ export function AdminCommunicationWhatsappTemplatesEditModal({
               <label htmlFor="wa-template-body" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary">
                 Template Body
               </label>
-              <span className="text-[11px] font-mono text-text-secondary">
+              <span className="text-xs font-mono text-text-secondary">
                 {formBody.length} / {ADMIN_COMMUNICATION_WHATSAPP_TEMPLATE_MAX_CHARACTERS} chars
               </span>
             </div>
@@ -127,7 +127,7 @@ export function AdminCommunicationWhatsappTemplatesEditModal({
             />
           </div>
           <div>
-            <span className="block text-[11px] font-medium text-text-secondary mb-1.5">
+            <span className="block text-xs font-medium text-text-secondary mb-1.5">
               Click token to insert:
             </span>
             <div className="flex flex-wrap gap-1.5">
@@ -136,7 +136,7 @@ export function AdminCommunicationWhatsappTemplatesEditModal({
                   key={token}
                   type="button"
                   onClick={() => setFormBody((prev) => `${prev} ${token}`)}
-                  className="rounded-lg border border-border bg-surface px-2 py-0.5 text-[11px] font-mono text-info-text hover:bg-info-bg hover:border-info motion-safe:transition-colors"
+                  className="rounded-lg border border-border bg-surface px-2 py-0.5 text-xs font-mono text-info-text hover:bg-info-bg hover:border-info motion-safe:transition-colors"
                   title={`Insert ${token}`}
                 >
                   {token}

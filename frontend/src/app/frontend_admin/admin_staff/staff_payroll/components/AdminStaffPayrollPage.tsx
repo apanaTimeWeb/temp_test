@@ -9,7 +9,7 @@ import {
   exportStaffPayrollCsv,
   exportStaffPayrollExcel,
 } from '@/app/frontend_admin/admin_staff/staff_payroll/utils/adminStaffPayrollExports';
-import { CheckCheck, DollarSign, Download, FileSpreadsheet } from 'lucide-react';
+import { AlertCircle, CheckCheck, DollarSign, Download, FileSpreadsheet, RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Toaster } from 'sonner';
 
@@ -39,17 +39,17 @@ export function AdminStaffPayrollPage() {
             type="button"
             data-testid="admin-staff-payroll-bulk-disburse-btn"
             onClick={model.handleBulkDisburse}
-            disabled={pendingCount === 0}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-success px-3.5 py-2 text-xs font-semibold text-on-primary shadow-md hover:opacity-90 motion-safe:transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            disabled={pendingCount === 0 || model.isDisbursing}
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-success px-3.5 py-2 text-xs font-semibold text-on-primary shadow-md hover:opacity-90 motion-safe:transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             title="Mark all pending salaries as paid"
           >
             <CheckCheck size={14} />
-            <span>Bulk Disburse ({pendingCount})</span>
+            <span>{model.isDisbursing ? 'Disbursing...' : `Bulk Disburse (${pendingCount})`}</span>
           </button>
           <button
             type="button"
             onClick={() => exportStaffPayrollCsv(model.records, model.filters.selectedMonth)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors shadow-xs"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors shadow-xs"
             title="Export Payroll Register (CSV)"
           >
             <Download size={13} className="text-text-secondary" />
@@ -58,7 +58,7 @@ export function AdminStaffPayrollPage() {
           <button
             type="button"
             onClick={() => exportStaffPayrollExcel(model.records, model.filters.selectedMonth)}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-success bg-success-bg px-3 py-2 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-colors shadow-xs"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-success bg-success-bg px-3 py-2 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-colors shadow-xs"
             title="Export Payroll Register for Bank Transfer (.xls)"
           >
             <FileSpreadsheet size={13} />
@@ -67,13 +67,45 @@ export function AdminStaffPayrollPage() {
         </div>
       </div>
 
+      {model.isError && (
+        <div
+          role="alert"
+          className="flex flex-col gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div className="flex items-center gap-2.5">
+            <AlertCircle className="h-4 w-4 shrink-0" />
+            <span>{model.errorMessage || 'Failed to load staff payroll.'}</span>
+          </div>
+          <button
+            type="button"
+            onClick={model.refetch}
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-danger bg-card px-3.5 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover"
+          >
+            <RefreshCw size={13} />
+            <span>Retry</span>
+          </button>
+        </div>
+      )}
+
       <AdminStaffPayrollKpiOverview model={model} />
 
-      <AdminStaffPayrollTable
-        records={model.records}
-        onOpenSlip={model.setSelectedRecordForSlip}
-        onOpenDisburse={model.setSelectedRecordForDisbursal}
-      />
+      {model.isLoading ? (
+        <div
+          aria-busy="true"
+          className="space-y-3 rounded-2xl border border-border bg-card p-6"
+        >
+          <div className="h-5 w-48 motion-safe:animate-pulse rounded bg-surface" />
+          <div className="h-12 w-full motion-safe:animate-pulse rounded bg-surface" />
+          <div className="h-12 w-full motion-safe:animate-pulse rounded bg-surface" />
+          <div className="h-12 w-full motion-safe:animate-pulse rounded bg-surface" />
+        </div>
+      ) : (
+        <AdminStaffPayrollTable
+          records={model.records}
+          onOpenSlip={model.setSelectedRecordForSlip}
+          onOpenDisburse={model.setSelectedRecordForDisbursal}
+        />
+      )}
 
       <AdminStaffPayrollDisburseConfirmModal
         record={model.selectedRecordForDisbursal}

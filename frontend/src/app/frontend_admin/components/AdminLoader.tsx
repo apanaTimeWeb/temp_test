@@ -209,13 +209,23 @@ export interface AdminPageLoaderProps extends AdminLoaderProps {
 export function AdminPageLoader({
   message,
   className = '',
-  ...props
+  size,
+  icon,
+  variant,
+  label,
+  screenReaderText,
 }: AdminPageLoaderProps) {
   return (
     <div
       className={`min-h-[60vh] flex flex-col items-center justify-center w-full gap-4 p-8 ${className}`.trim()}
     >
-      <AdminLoader {...props} />
+      <AdminLoader
+        size={size}
+        icon={icon}
+        variant={variant}
+        label={label}
+        screenReaderText={screenReaderText}
+      />
       {message && (
         <p className="text-sm font-medium text-text-secondary tracking-wide motion-safe:animate-pulse">
           {message}

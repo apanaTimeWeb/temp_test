@@ -20,33 +20,33 @@ function getTabStyles(tabId: string, isActive: boolean) {
   switch (tabId) {
     case 'pending':
       return {
-        btn: isActive ? 'bg-rose-600 text-white shadow-md ring-1 ring-rose-600' : 'bg-card border border-border text-secondary hover:text-rose-600 hover:border-rose-300 dark:hover:border-rose-800 hover:bg-rose-500/5',
-        icon: isActive ? 'text-slate-900 dark:text-white' : 'text-rose-500',
-        badge: isActive ? 'bg-white text-rose-700 shadow-xs' : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20',
+        btn: isActive ? 'bg-danger text-text-primary-foreground shadow-md ring-1 ring-danger' : 'bg-card border border-border text-text-secondary hover:text-danger hover:border-danger hover:bg-danger-bg',
+        icon: isActive ? 'text-text-primary-foreground' : 'text-danger',
+        badge: isActive ? 'bg-card text-danger shadow-xs' : 'bg-danger-bg text-danger border border-danger',
       };
     case 'paid':
       return {
-        btn: isActive ? 'bg-emerald-600 text-white shadow-md ring-1 ring-emerald-600' : 'bg-card border border-border text-secondary hover:text-emerald-600 hover:border-emerald-300 dark:hover:border-emerald-800 hover:bg-emerald-500/5',
-        icon: isActive ? 'text-slate-900 dark:text-white' : 'text-emerald-500',
-        badge: isActive ? 'bg-white text-emerald-700 shadow-xs' : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20',
+        btn: isActive ? 'bg-success text-text-primary-foreground shadow-md ring-1 ring-success' : 'bg-card border border-border text-text-secondary hover:text-success hover:border-success hover:bg-success-bg',
+        icon: isActive ? 'text-text-primary-foreground' : 'text-success',
+        badge: isActive ? 'bg-card text-success shadow-xs' : 'bg-success-bg text-success border border-success',
       };
     case 'partiallyPaid':
       return {
-        btn: isActive ? 'bg-amber-600 text-white shadow-md ring-1 ring-amber-600' : 'bg-card border border-border text-secondary hover:text-amber-600 hover:border-amber-300 dark:hover:border-amber-800 hover:bg-amber-500/5',
-        icon: isActive ? 'text-slate-900 dark:text-white' : 'text-amber-500',
-        badge: isActive ? 'bg-white text-amber-800 shadow-xs' : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20',
+        btn: isActive ? 'bg-warning text-text-primary-foreground shadow-md ring-1 ring-warning' : 'bg-card border border-border text-text-secondary hover:text-warning hover:border-warning hover:bg-warning-bg',
+        icon: isActive ? 'text-text-primary-foreground' : 'text-warning',
+        badge: isActive ? 'bg-card text-warning shadow-xs' : 'bg-warning-bg text-warning border border-warning',
       };
     case 'receipts':
       return {
-        btn: isActive ? 'bg-blue-600 text-white shadow-md ring-1 ring-blue-600' : 'bg-card border border-border text-secondary hover:text-blue-600 hover:border-blue-300 dark:hover:border-blue-800 hover:bg-blue-500/5',
-        icon: isActive ? 'text-slate-900 dark:text-white' : 'text-blue-500',
-        badge: isActive ? 'bg-white text-blue-700 shadow-xs' : 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20',
+        btn: isActive ? 'bg-info text-text-primary-foreground shadow-md ring-1 ring-info' : 'bg-card border border-border text-text-secondary hover:text-info hover:border-info hover:bg-info-bg',
+        icon: isActive ? 'text-text-primary-foreground' : 'text-info',
+        badge: isActive ? 'bg-card text-info shadow-xs' : 'bg-info-bg text-info border border-info',
       };
     default:
       return {
-        btn: isActive ? 'bg-primary text-on-primary shadow-md ring-1 ring-primary' : 'bg-card border border-border text-secondary hover:text-primary hover:bg-surface-hover',
-        icon: isActive ? 'text-on-primary' : 'text-secondary',
-        badge: isActive ? 'bg-primary-subtle text-primary shadow-xs' : 'bg-muted text-secondary',
+        btn: isActive ? 'bg-primary text-on-primary shadow-md ring-1 ring-focus-ring' : 'bg-card border border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover',
+        icon: isActive ? 'text-on-primary' : 'text-text-secondary',
+        badge: isActive ? 'bg-primary-subtle text-text-primary shadow-xs' : 'bg-surface-muted text-text-secondary',
       };
   }
 }
@@ -73,7 +73,7 @@ export default function ManagerFinanceFinesPaymentsTabsBar({
             <tab.icon size={15} className={tabStyle.icon} />
             <span>{getTabLabel(tab.labelKey)}</span>
             {tab.count !== null && (
-              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${tabStyle.badge}`}>{tab.count}</span>
+              <span className={`px-2 py-0.5 rounded-full text-micro font-bold ${tabStyle.badge}`}>{tab.count}</span>
             )}
           </button>
         );

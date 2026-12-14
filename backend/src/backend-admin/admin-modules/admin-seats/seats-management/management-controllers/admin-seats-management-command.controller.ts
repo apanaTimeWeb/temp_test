@@ -44,6 +44,8 @@ export class AdminSeatsManagementCommandController {
     return this.service.createSeat(libraryId, scopedBody);
   }
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Unique idempotency key for safe retries' })
   @Patch(':id')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SEATS_MANAGEMENT_RATE_TIER)
@@ -59,6 +61,8 @@ export class AdminSeatsManagementCommandController {
     return this.service.updateSeat(libraryId, id, body, tenantContext?.branchId);
   }
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Unique idempotency key for safe retries' })
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SEATS_MANAGEMENT_RATE_TIER)

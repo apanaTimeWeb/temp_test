@@ -78,22 +78,22 @@ export function SuperadminSettingsGeneralExportModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="export-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 motion-safe:animate-fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4 motion-safe:animate-fade-in"
     >
       <div
         ref={modalRef}
-        className="rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-white dark:from-[#0c102b] via-white dark:via-[#090d24] to-slate-50 dark:to-[#050714] max-w-xl w-full p-6 shadow-2xl shadow-black/80 flex flex-col gap-4 text-slate-100 max-h-[85vh]"
+        className="rounded-2xl border border-border bg-card max-w-xl w-full p-6 shadow-dialog flex flex-col gap-4 text-text-primary max-h-[85vh]"
       >
-        <div className="flex items-center justify-between border-b border-indigo-500/15 pb-3">
+        <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-400">
+            <div className="p-2.5 rounded-xl bg-primary-subtle border border-border text-primary-text">
               <FileJson size={22} aria-hidden="true" />
             </div>
             <div>
               <h2 id="export-modal-title" className="text-base font-bold text-text-primary">
                 Export System Configuration
               </h2>
-              <span className="text-xs text-slate-600 dark:text-slate-400">
+              <span className="text-xs text-text-secondary">
                 JSON manifest snapshot of all platform setting domains.
               </span>
             </div>
@@ -101,33 +101,33 @@ export function SuperadminSettingsGeneralExportModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800/60 motion-safe:transition-all cursor-pointer"
+            className="p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-all cursor-pointer"
             aria-label="Close dialog"
           >
             <X size={18} aria-hidden="true" />
           </button>
         </div>
 
-        <div className="relative rounded-xl border border-indigo-500/20 bg-slate-50/90 dark:bg-slate-950/90 p-3.5 overflow-hidden">
-          <pre className="text-[11px] font-mono text-cyan-700 dark:text-cyan-300 max-h-64 overflow-y-auto overflow-x-auto">
+        <div className="relative rounded-xl border border-border bg-surface p-3.5 overflow-hidden">
+          <pre className="text-xs font-mono text-info-text max-h-64 overflow-y-auto overflow-x-auto">
             {jsonString}
           </pre>
         </div>
 
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-indigo-500/15">
+        <div className="flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-border">
           <button
             type="button"
             onClick={handleCopy}
-            className="px-3.5 py-2 rounded-xl border border-indigo-500/30 bg-indigo-500/15 hover:bg-indigo-500/25 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:text-white inline-flex items-center gap-2 motion-safe:transition-all cursor-pointer"
+            className="px-3.5 py-2 rounded-xl border border-border bg-primary-subtle hover:bg-primary hover:text-on-primary text-xs font-semibold text-primary-text inline-flex items-center gap-2 motion-safe:transition-all cursor-pointer"
             data-testid="settings-export-copy-btn"
           >
-            {copied ? <Check size={14} className="text-emerald-600 dark:text-emerald-400" /> : <Copy size={14} />}
+            {copied ? <Check size={14} className="text-success-text" /> : <Copy size={14} />}
             <span>{copied ? 'Copied to Clipboard' : 'Copy JSON'}</span>
           </button>
           <button
             type="button"
             onClick={handleDownload}
-            className="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 text-xs font-bold inline-flex items-center gap-2 motion-safe:transition-all shadow-md shadow-slate-200/60 dark:shadow-amber-950/40 cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold inline-flex items-center gap-2 motion-safe:transition-all shadow-card cursor-pointer"
             data-testid="settings-export-download-btn"
           >
             <Download size={14} />

@@ -31,17 +31,17 @@ export function useSupportTicketsColumns({ t, setSelected, showToast }: UseSuppo
         cellRenderer: (p: SemanticCellParams<SuperadminSupportTicket>) => (
           <div className="py-1 min-w-0 max-w-[260px] 2xl:max-w-[340px]">
             <div className="flex items-center gap-1.5 min-w-0">
-              <span className="text-[11px] font-mono font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-500/15 px-1.5 py-0.5 rounded border border-indigo-500/30 shrink-0">
+              <span className="text-xs font-mono font-bold text-primary-text bg-primary-subtle px-1.5 py-0.5 rounded border border-primary-border shrink-0">
                 {p.data?.id}
               </span>
               {p.data?.slaBreach && p.data?.status !== 'Resolved' && (
-                <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30 shrink-0" title="SLA Breached">
-                  <AlertTriangle size={10} className="mr-0.5 text-rose-600 dark:text-rose-400" /> SLA
+                <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-bold bg-danger-bg text-danger-text border border-danger-border shrink-0" title="SLA Breached">
+                  <AlertTriangle size={10} className="mr-0.5 text-danger-text" /> SLA
                 </span>
               )}
               <button
                 type="button"
-                className="text-xs sm:text-sm font-semibold text-text-primary hover:text-indigo-300 transition-colors text-left truncate cursor-pointer block min-w-0 flex-1"
+                className="text-xs sm:text-sm font-semibold text-text-primary hover:text-primary-text motion-safe:transition-colors text-left truncate cursor-pointer block min-w-0 flex-1"
                 onClick={(e) => {
                   e.stopPropagation();
                   if (p.data) setSelected(p.data);
@@ -52,13 +52,13 @@ export function useSupportTicketsColumns({ t, setSelected, showToast }: UseSuppo
                 {p.data?.subject}
               </button>
             </div>
-            <div className="flex items-center gap-1.5 mt-1 text-[11px] text-slate-600 dark:text-slate-400">
+            <div className="flex items-center gap-1.5 mt-1 text-xs text-text-secondary">
               <span className="inline-flex items-center gap-1 font-medium truncate max-w-[150px]">
-                <Tag size={10} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
+                <Tag size={10} className="text-primary-text shrink-0" />
                 <span className="truncate">{p.data?.category}</span>
               </span>
               {p.data?.hasAttachment && (
-                <span className="inline-flex items-center text-slate-600 dark:text-slate-400 shrink-0" title="Has Attachment">
+                <span className="inline-flex items-center text-text-secondary shrink-0" title="Has Attachment">
                   <Paperclip size={10} />
                 </span>
               )}
@@ -73,7 +73,7 @@ export function useSupportTicketsColumns({ t, setSelected, showToast }: UseSuppo
         minWidth: 130,
         cellRenderer: (p: SemanticCellParams<SuperadminSupportTicket>) => (
           <div className="flex items-center gap-2 min-w-0 max-w-[150px]">
-            <div className="w-6 h-6 rounded-lg bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-[10px] font-bold text-indigo-700 dark:text-indigo-300 shrink-0">
+            <div className="w-6 h-6 rounded-lg bg-primary-subtle border border-primary-border flex items-center justify-center text-xs font-bold text-primary-text shrink-0">
               {String(p.value ?? '').charAt(0)}
             </div>
             <div className="min-w-0 flex-1">
@@ -81,8 +81,8 @@ export function useSupportTicketsColumns({ t, setSelected, showToast }: UseSuppo
                 {p.value}
               </p>
               {p.data?.contact && (
-                <p className="text-[11px] text-slate-600 dark:text-slate-400 truncate flex items-center gap-1" title={p.data.contact}>
-                  <User size={10} className="text-slate-500 shrink-0" />
+                <p className="text-xs text-text-secondary truncate flex items-center gap-1" title={p.data.contact}>
+                  <User size={10} className="text-text-secondary shrink-0" />
                   <span className="truncate">{p.data.contact}</span>
                 </p>
               )}
@@ -96,16 +96,18 @@ export function useSupportTicketsColumns({ t, setSelected, showToast }: UseSuppo
         flex: 0.9,
         minWidth: 110,
         cellRenderer: (p: SemanticCellParams<SuperadminSupportTicket>) => {
-          const isUnassigned = p.value === 'Unassigned';
+          const isUnassigned = !p.value || p.value === 'Unassigned';
           const label = isUnassigned
             ? t('COPY.ASSIGNEE_UNASSIGNED')
             : p.value === 'Sample Agent A'
             ? t('COPY.ASSIGNEE_SAMPLE_AGENT_A')
-            : t('COPY.ASSIGNEE_SAMPLE_AGENT_B');
+            : p.value === 'Sample Agent B'
+            ? t('COPY.ASSIGNEE_SAMPLE_AGENT_B')
+            : String(p.value);
           return (
             <div className="flex items-center gap-1.5 min-w-0 max-w-[120px]" title={label}>
-              <span className={`w-1.5 h-1.5 rounded-full ${isUnassigned ? 'bg-amber-400 motion-safe:animate-pulse' : 'bg-emerald-400'} shrink-0`} />
-              <span className={`text-xs font-medium truncate ${isUnassigned ? 'text-amber-300/80 italic' : 'text-slate-800 dark:text-slate-200'}`}>
+              <span className={`w-1.5 h-1.5 rounded-full ${isUnassigned ? 'bg-warning-text motion-safe:animate-pulse' : 'bg-success-text'} shrink-0`} />
+              <span className={`text-xs font-medium truncate ${isUnassigned ? 'text-warning-text italic' : 'text-text-primary'}`}>
                 {label}
               </span>
             </div>
@@ -122,17 +124,17 @@ export function useSupportTicketsColumns({ t, setSelected, showToast }: UseSuppo
           const val = p.value;
           const style =
             val === 'Resolved'
-              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+              ? 'bg-success-bg text-success-text border-success-border'
               : val === 'Escalated'
-              ? 'bg-red-500/20 text-red-700 dark:text-red-300 border-red-500/40 motion-safe:animate-pulse'
+              ? 'bg-danger-bg text-danger-text border-danger-border motion-safe:animate-pulse'
               : val === 'Reopened'
-              ? 'bg-purple-500/20 text-purple-700 dark:text-purple-300 border-purple-500/40'
+              ? 'bg-info-bg text-info-text border-info-border'
               : val === 'Open'
-              ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30'
-              : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30';
+              ? 'bg-danger-bg text-danger-text border-danger-border'
+              : 'bg-warning-bg text-warning-text border-warning-border';
           return (
             <div className="flex justify-center">
-              <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${style}`}>
+              <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider border ${style}`}>
                 {val === 'Open' ? t('COPY.STATUS_OPEN') : val === 'In-Progress' ? t('COPY.STATUS_IN_PROGRESS') : val === 'Resolved' ? t('COPY.STATUS_RESOLVED') : val}
               </span>
             </div>
@@ -149,15 +151,15 @@ export function useSupportTicketsColumns({ t, setSelected, showToast }: UseSuppo
           const prio = p.data?.priority;
           const style =
             prio === 'Urgent'
-              ? 'bg-red-500/25 text-red-700 dark:text-red-300 border-red-500/50'
+              ? 'bg-danger-bg text-danger-text border-danger-border'
               : prio === 'High'
-              ? 'bg-rose-500/20 text-rose-700 dark:text-rose-300 border-rose-500/30'
+              ? 'bg-danger-bg text-danger-text border-danger-border'
               : prio === 'Medium'
-              ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/30'
-              : 'bg-slate-500/20 text-slate-700 dark:text-slate-300 border-slate-500/30';
+              ? 'bg-warning-bg text-warning-text border-warning-border'
+              : 'bg-surface text-text-secondary border-border';
           return (
             <div className="flex justify-center">
-              <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold border ${style}`}>
+              <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold border ${style}`}>
                 {prio === 'Urgent' ? t('COPY.PRIORITY_URGENT') : prio === 'High' ? t('COPY.PRIORITY_HIGH') : prio === 'Medium' ? t('COPY.PRIORITY_MEDIUM') : t('COPY.PRIORITY_LOW')}
               </span>
             </div>
@@ -171,8 +173,8 @@ export function useSupportTicketsColumns({ t, setSelected, showToast }: UseSuppo
         minWidth: 70,
         cellClass: 'text-center',
         cellRenderer: (p: SemanticCellParams<SuperadminSupportTicket>) => (
-          <div className="flex items-center justify-center gap-1 text-xs text-slate-600 dark:text-slate-400 font-medium whitespace-nowrap">
-            <Clock size={11} className="text-slate-500 shrink-0" />
+          <div className="flex items-center justify-center gap-1 text-xs text-text-secondary font-medium whitespace-nowrap">
+            <Clock size={11} className="text-text-secondary shrink-0" />
             <span>{p.value}</span>
           </div>
         ),
@@ -189,7 +191,7 @@ export function useSupportTicketsColumns({ t, setSelected, showToast }: UseSuppo
           if (!p.data) return null;
           const tkt = p.data;
           const testIdSuffix = getSuperadminInteractiveTestIdSuffix(p.data);
-          const rawPhone = tkt.phone || '9876543210';
+          const rawPhone = tkt.phone?.trim() ?? '';
           let digits = rawPhone.replace(/\D/g, '');
           if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
           const waPhone = digits.length === 10 ? `91${digits}` : digits;
@@ -199,7 +201,7 @@ export function useSupportTicketsColumns({ t, setSelected, showToast }: UseSuppo
             <div className="flex items-center justify-end gap-1 flex-nowrap whitespace-nowrap">
               <button
                 type="button"
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-500/15 border border-indigo-500/35 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-600/30 hover:border-indigo-400 hover:text-white text-xs font-semibold motion-safe:transition-all motion-safe:duration-150 cursor-pointer shadow-xs shrink-0 whitespace-nowrap active:scale-[0.97] group"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-primary-subtle border border-primary-border text-primary-text hover:bg-primary hover:text-on-primary text-xs font-semibold motion-safe:transition-all motion-safe:duration-150 cursor-pointer shadow-xs shrink-0 whitespace-nowrap active:scale-[0.97] group"
                 onClick={(e) => {
                   e.stopPropagation();
                   setSelected(tkt);
@@ -208,34 +210,36 @@ export function useSupportTicketsColumns({ t, setSelected, showToast }: UseSuppo
                 title={t('COPY.OPEN_TICKET')}
                 data-testid={`superadmin-support-tickets-support-tickets-overview-open-ticket-aria-label-1-${testIdSuffix}`}
               >
-                <Eye size={12} className="text-indigo-600 dark:text-indigo-400 group-hover:scale-110 transition-transform" />
+                <Eye size={12} className="group-hover:scale-110 motion-safe:transition-transform" />
                 <span>View</span>
               </button>
 
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  const popup = window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(waMsg)}`, '_blank', 'noopener,noreferrer');
-                  if (popup) popup.opener = null;
-                  showToast(`Opened WhatsApp for Ticket ${tkt.id}`);
-                }}
-                className="inline-flex h-6 w-6 items-center justify-center rounded-lg border border-emerald-500/35 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:text-white hover:bg-emerald-600/30 hover:border-emerald-400 motion-safe:transition-all motion-safe:duration-150 shadow-xs cursor-pointer shrink-0 active:scale-[0.97]"
-                title={`WhatsApp reply to ${tkt.tenant}`}
-                aria-label={`WhatsApp for ticket ${tkt.id}`}
-              >
-                <MessageSquare size={11} className="text-emerald-600 dark:text-emerald-400" />
-              </button>
+              {waPhone && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    const popup = window.open(`https://wa.me/${waPhone}?text=${encodeURIComponent(waMsg)}`, '_blank', 'noopener,noreferrer');
+                    if (popup) popup.opener = null;
+                    showToast(`Opened WhatsApp for Ticket ${tkt.id}`);
+                  }}
+                  className="inline-flex h-6 w-6 items-center justify-center rounded-lg border border-success-border bg-success-bg text-success-text hover:bg-surface-hover motion-safe:transition-all motion-safe:duration-150 shadow-xs cursor-pointer shrink-0 active:scale-[0.97]"
+                  title={`WhatsApp reply to ${tkt.tenant}`}
+                  aria-label={`WhatsApp for ticket ${tkt.id}`}
+                >
+                  <MessageSquare size={11} className="text-success-text" />
+                </button>
+              )}
 
               {tkt.email && (
                 <a
                   href={`mailto:${tkt.email}?subject=${encodeURIComponent(`[Ticket ${tkt.id}] ${tkt.subject}`)}&body=${encodeURIComponent(`Dear ${tkt.contact || tkt.tenant},\n\nRegarding your ticket "${tkt.subject}" (${tkt.id}):\n\n`)}`}
                   onClick={(e) => e.stopPropagation()}
-                  className="inline-flex h-6 w-6 items-center justify-center rounded-lg border border-purple-500/35 bg-purple-500/15 text-purple-700 dark:text-purple-300 hover:text-white hover:bg-purple-600/30 hover:border-purple-400 motion-safe:transition-all motion-safe:duration-150 shadow-xs cursor-pointer shrink-0 active:scale-[0.97]"
+                  className="inline-flex h-6 w-6 items-center justify-center rounded-lg border border-info-border bg-info-bg text-info-text hover:bg-surface-hover motion-safe:transition-all motion-safe:duration-150 shadow-xs cursor-pointer shrink-0 active:scale-[0.97]"
                   title={`Email reply to ${tkt.tenant}`}
                   aria-label={`Email for ticket ${tkt.id}`}
                 >
-                  <Mail size={11} className="text-purple-600 dark:text-purple-400" />
+                  <Mail size={11} className="text-info-text" />
                 </a>
               )}
             </div>

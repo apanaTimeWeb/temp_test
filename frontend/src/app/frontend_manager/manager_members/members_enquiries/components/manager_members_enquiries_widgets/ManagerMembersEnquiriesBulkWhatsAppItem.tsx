@@ -28,18 +28,18 @@ export function ManagerMembersEnquiriesBulkWhatsAppItem({
       }`}
     >
       <div className="flex items-start gap-3">
-        <span className="text-xs font-bold text-muted-foreground mt-0.5">#{index + 1}</span>
+        <span className="text-xs font-bold text-text-secondary mt-0.5">#{index + 1}</span>
         <div>
           <div className="flex items-center gap-2">
-            <p className="text-sm font-bold text-foreground">{enq.name}</p>
-            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-card border border-border text-foreground">
+            <p className="text-sm font-bold text-text-primary">{enq.name}</p>
+            <span className="text-micro font-semibold px-2 py-0.5 rounded-full bg-card border border-border text-text-primary">
               {enq.status}
             </span>
-            <span className="text-[10px] font-medium text-muted-foreground">
+            <span className="text-micro font-medium text-text-secondary">
               {enq.shift}
             </span>
           </div>
-          <p className="text-xs font-mono text-muted-foreground flex items-center gap-1.5 mt-0.5">
+          <p className="text-xs font-mono text-text-secondary flex items-center gap-1.5 mt-0.5">
             <Phone size={11} className="text-primary" />
             <span>{maskManagerEnquiriesPhone(enq.phone)}</span>
           </p>
@@ -57,7 +57,7 @@ export function ManagerMembersEnquiriesBulkWhatsAppItem({
             type="button"
             onClick={() => onSend(enq)}
             disabled={disabled}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs motion-safe:transition-colors cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-success hover:opacity-90 text-on-primary text-xs font-bold shadow-xs motion-safe:transition-colors cursor-pointer disabled:opacity-50"
             title={`Open WhatsApp for ${enq.name}`}
           >
             <Send size={12} />

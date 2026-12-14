@@ -11,10 +11,10 @@ export const NOTIFICATION_CHANNELS = [
     icon: Smartphone,
     subtitle: 'Instant delivery (High read rate)',
     activeGlowClass: 'mnc-channel--emerald',
-    activeBox: 'border-emerald-500 font-bold',
-    activeIcon: 'text-emerald-600 dark:text-emerald-400',
+    activeBox: 'border-success font-bold',
+    activeIcon: 'text-success',
     badge: 'Popular',
-    badgeColor: 'bg-emerald-500/30 text-emerald-700 dark:text-emerald-200 border-emerald-500/40',
+    badgeColor: 'bg-success-bg text-success border-success',
   },
   {
     id: 'SMS',
@@ -22,10 +22,10 @@ export const NOTIFICATION_CHANNELS = [
     icon: MessageSquare,
     subtitle: 'Carrier text message',
     activeGlowClass: 'mnc-channel--amber',
-    activeBox: 'border-amber-500 font-bold',
-    activeIcon: 'text-amber-600 dark:text-amber-400',
+    activeBox: 'border-warning font-bold',
+    activeIcon: 'text-warning',
     badge: 'Direct',
-    badgeColor: 'bg-amber-500/30 text-amber-700 dark:text-amber-200 border-amber-500/40',
+    badgeColor: 'bg-warning-bg text-warning border-warning',
   },
   {
     id: 'Email',
@@ -33,10 +33,10 @@ export const NOTIFICATION_CHANNELS = [
     icon: Mail,
     subtitle: 'Formal letter dispatch',
     activeGlowClass: 'mnc-channel--sky',
-    activeBox: 'border-sky-500 font-bold',
-    activeIcon: 'text-sky-600 dark:text-sky-400',
+    activeBox: 'border-info font-bold',
+    activeIcon: 'text-info',
     badge: 'Official',
-    badgeColor: 'bg-sky-500/30 text-sky-700 dark:text-sky-200 border-sky-500/40',
+    badgeColor: 'bg-info-bg text-info border-info',
   },
 ] as const;
 
@@ -57,15 +57,15 @@ export function ManagerCommunicationNotificationCenterChannelPicker({
       <div className="flex items-center justify-between">
         <label
           htmlFor="manager-notification-channel"
-          className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-primary"
+          className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-text-primary"
         >
-          <span className="w-5 h-5 rounded-md bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+          <span className="w-5 h-5 rounded-md bg-success-bg border border-success text-success flex items-center justify-center shrink-0">
             <Smartphone size={12} />
           </span>
           <span>{tManagerUi('message_channel')}</span>
-          <span className="text-rose-600 dark:text-rose-400 font-bold">*</span>
+          <span className="text-danger font-bold">*</span>
         </label>
-        <span className="text-[11px] text-secondary">Click a box to select dispatch route</span>
+        <span className="text-micro text-text-secondary">Click a box to select dispatch route</span>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -79,27 +79,27 @@ export function ManagerCommunicationNotificationCenterChannelPicker({
               className={`relative flex flex-col p-3.5 rounded-2xl border text-left cursor-pointer motion-safe:transition-all ${
                 isSelected
                   ? `${ch.activeGlowClass} ${ch.activeBox}`
-                  : 'bg-card border-border text-secondary hover:border-border-focus hover:bg-card hover:text-primary'
+                  : 'bg-card border-border text-text-secondary hover:border-border-focus hover:bg-card hover:text-text-primary'
               }`}
               aria-pressed={isSelected}
             >
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
-                  <ch.icon size={17} className={isSelected ? ch.activeIcon : 'text-secondary'} />
-                  <span className="font-bold text-xs sm:text-sm text-primary">{ch.label}</span>
+                  <ch.icon size={17} className={isSelected ? ch.activeIcon : 'text-text-secondary'} />
+                  <span className="font-bold text-xs sm:text-sm text-text-primary">{ch.label}</span>
                 </div>
                 {isSelected ? (
                   <span className="w-5 h-5 rounded-full bg-primary-subtle border border-border flex items-center justify-center shrink-0">
-                    <Check size={11} className="text-primary font-bold" />
+                    <Check size={11} className="text-text-primary font-bold" />
                   </span>
                 ) : (
                   <span className="w-5 h-5 rounded-full border border-border shrink-0" />
                 )}
               </div>
-              <p className="text-[11px] text-secondary leading-snug">{ch.subtitle}</p>
+              <p className="text-micro text-text-secondary leading-snug">{ch.subtitle}</p>
               <span
-                className={`mt-2 self-start text-[10px] font-bold px-1.5 py-0.5 rounded-md border ${
-                  isSelected ? ch.badgeColor : 'bg-surface border-border text-secondary'
+                className={`mt-2 self-start text-micro font-bold px-1.5 py-0.5 rounded-md border ${
+                  isSelected ? ch.badgeColor : 'bg-surface border-border text-text-secondary'
                 }`}
               >
                 {ch.badge}

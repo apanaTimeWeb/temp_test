@@ -8,7 +8,7 @@ export async function fetchSuperadminBranchesApi(): Promise<ApiResponse<Superadm
 }
 
 export async function fetchSuperadminBranchesLibrariesApi(): Promise<ApiResponse<unknown>> {
-  return apiFetch<unknown>('/api/v1/superadmin/libraries', { method: 'GET' });
+  return apiFetch<unknown>(SUPERADMIN_BRANCHES_OVERVIEW_API.libraries, { method: 'GET' });
 }
 
 export async function createSuperadminBranchApi(

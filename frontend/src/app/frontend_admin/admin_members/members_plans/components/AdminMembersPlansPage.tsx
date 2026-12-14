@@ -1,27 +1,24 @@
 'use client';
 
-import { ADMIN_PLANS_QUERY_KEYS } from '@/app/frontend_admin/admin_members/members_plans/api/admin_members_plans.query_keys';
-import { createAdminPlan, deleteAdminPlan, updateAdminPlan } from '@/app/frontend_admin/admin_members/members_plans/api/admin_members_plans_api';
 import AdminPlansDeleteDialog from '@/app/frontend_admin/admin_members/members_plans/components/AdminMembersPlansDeleteDialog';
 import AdminPlansFormDialog from '@/app/frontend_admin/admin_members/members_plans/components/AdminMembersPlansFormDialog';
 import { AdminMembersPlansKpiGrid } from '@/app/frontend_admin/admin_members/members_plans/components/AdminMembersPlansKpiGrid';
 import { AdminMembersPlansPlanCard } from '@/app/frontend_admin/admin_members/members_plans/components/AdminMembersPlansPlanCard';
 import { AdminMembersPlansPricingRuleSettings } from '@/app/frontend_admin/admin_members/members_plans/components/AdminMembersPlansPricingRuleSettings';
 import { ADMIN_PLANS_STATUS_VALUES } from '@/app/frontend_admin/admin_members/members_plans/config/admin_members_plans.url_config';
-import { useAdminPlans } from '@/app/frontend_admin/admin_members/members_plans/hooks/useAdminMembersPlansMain';
+import { useAdminPlans, useAdminPlansMutations } from '@/app/frontend_admin/admin_members/members_plans/hooks/useAdminMembersPlansMain';
 import type { AdminPlansFormValues, AdminPlansPlan } from '@/app/frontend_admin/admin_members/members_plans/schemas/AdminMembersPlansSchema';
 import type { AdminPlansEmptyStateProps } from '@/app/frontend_admin/admin_members/members_plans/types/AdminMembersPlansComponentTypes';
+import { printPlansCatalogHtml } from '@/app/frontend_admin/admin_members/members_plans/utils/adminMembersPlansPrintHtml';
 import {
   exportPlansCsv,
   exportPlansExcel,
   formatAdminPlansPrice,
-  printPlansCatalogHtml,
   removeAdminPlansDemoPlan,
   upsertAdminPlansDemoPlan,
-} from '@/app/frontend_admin/admin_members/members_plans/utils/adminMembersPlansExports';
-import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
-import { useQueryClient } from '@tanstack/react-query';
+} from '@/app/frontend_admin/admin_members/members_plans/utils/adminMembersPlansSpreadsheet';
+import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { Download, FileSpreadsheet, Plus, Printer, Search } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useMemo, useState } from 'react';
@@ -29,72 +26,15 @@ import { toast } from 'sonner';
 
 export { formatAdminPlansPrice, upsertAdminPlansDemoPlan, removeAdminPlansDemoPlan };
 
-const DEFAULT_DEMO_PLANS: AdminPlansPlan[] = [
-  {
-    id: 'demo-plan-1',
-    name: 'Full Day Dedicated Desk',
-    price: 6500,
-    currencyCode: 'INR',
-    amountUnit: 'major',
-    duration: 'Monthly',
-    durationDays: 30,
-    features: ['Reserved personal desk & ergonomic chair', 'High-speed Wi-Fi & power socket', 'Free tea/coffee & locker included'],
-    status: 'Active',
-    subscribers: 28,
-    branchApplicability: 'Downtown Central',
-  },
-  {
-    id: 'demo-plan-2',
-    name: 'Flexi Shift Half Day',
-    price: 3800,
-    currencyCode: 'INR',
-    amountUnit: 'major',
-    duration: 'Monthly',
-    durationDays: 30,
-    features: ['6-hour flexible access morning or evening', 'High-speed Wi-Fi & silent zone', 'Cafeteria access'],
-    status: 'Active',
-    subscribers: 42,
-    branchApplicability: 'All Branches',
-  },
-  {
-    id: 'demo-plan-3',
-    name: 'Night Owl Special',
-    price: 3200,
-    currencyCode: 'INR',
-    amountUnit: 'major',
-    duration: 'Monthly',
-    durationDays: 30,
-    features: ['10 PM to 6 AM uninterrupted access', 'Dedicated charging slot', 'Security & CCTV guarded'],
-    status: 'Active',
-    subscribers: 15,
-    branchApplicability: 'Westside Branch',
-  },
-  {
-    id: 'demo-plan-4',
-    name: 'Weekend Warrior Pass',
-    price: 1800,
-    currencyCode: 'INR',
-    amountUnit: 'major',
-    duration: 'Monthly',
-    durationDays: 30,
-    features: ['Saturday & Sunday unlimited access', 'High-speed Wi-Fi', 'Discussion room credits'],
-    status: 'Active',
-    subscribers: 19,
-    branchApplicability: 'North Hub',
-  },
-];
-
 export default function AdminPlansPage() {
   const t = useTranslations('ADMIN_PLANS');
   const locale = useLocale();
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const queryClient = useQueryClient();
   const { selectedBranch, isAllBranches } = useAdminBranch();
-  const plansQuery = useAdminPlans(!isDemoMode);
-  const [demoPlans, setDemoPlans] = useState<AdminPlansPlan[]>(() => (isDemoMode ? [...DEFAULT_DEMO_PLANS] : []));
-  const plans: AdminPlansPlan[] = isDemoMode ? demoPlans : plansQuery.data ?? [];
-  const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | 'Active' | 'Inactive'>('all');
+  const plansQuery = useAdminPlans(true);
+  const { createMutation, updateMutation, deleteMutation } = useAdminPlansMutations();
+  const plans: AdminPlansPlan[] = plansQuery.data ?? [];
+  const [searchQuery, setSearchQuery] = useAdminApplicationInfrastructureUrlQueryState<string>('q', '');
+  const [statusFilter, setStatusFilter] = useAdminApplicationInfrastructureUrlQueryState<'all' | 'Active' | 'Inactive'>('status', 'all', { validValues: ['all', 'Active', 'Inactive'] });
 
   const visiblePlans = useMemo(
     () =>
@@ -133,83 +73,52 @@ export default function AdminPlansPage() {
 
   const handleValidatePlan = (values: AdminPlansFormValues) => {
     const editing = editingId !== null;
-    if (!isDemoMode) {
-      const shiftRatesMinor: Record<string, number> = {};
-      if (values.morningRate?.trim() && Number.isFinite(Number(values.morningRate))) shiftRatesMinor.morning = Math.round(Number(values.morningRate) * 100);
-      if (values.afternoonRate?.trim() && Number.isFinite(Number(values.afternoonRate))) shiftRatesMinor.afternoon = Math.round(Number(values.afternoonRate) * 100);
-      if (values.eveningRate?.trim() && Number.isFinite(Number(values.eveningRate))) shiftRatesMinor.evening = Math.round(Number(values.eveningRate) * 100);
-      if (values.nightRate?.trim() && Number.isFinite(Number(values.nightRate))) shiftRatesMinor.night = Math.round(Number(values.nightRate) * 100);
-      if (values.fullDayRate?.trim() && Number.isFinite(Number(values.fullDayRate))) shiftRatesMinor.fullDay = Math.round(Number(values.fullDayRate) * 100);
+    const shiftRatesMinor: Record<string, number> = {};
+    if (values.morningRate?.trim() && Number.isFinite(Number(values.morningRate))) shiftRatesMinor.morning = Math.round(Number(values.morningRate) * 100);
+    if (values.afternoonRate?.trim() && Number.isFinite(Number(values.afternoonRate))) shiftRatesMinor.afternoon = Math.round(Number(values.afternoonRate) * 100);
+    if (values.eveningRate?.trim() && Number.isFinite(Number(values.eveningRate))) shiftRatesMinor.evening = Math.round(Number(values.eveningRate) * 100);
+    if (values.nightRate?.trim() && Number.isFinite(Number(values.nightRate))) shiftRatesMinor.night = Math.round(Number(values.nightRate) * 100);
+    if (values.fullDayRate?.trim() && Number.isFinite(Number(values.fullDayRate))) shiftRatesMinor.fullDay = Math.round(Number(values.fullDayRate) * 100);
 
-      const payload = {
-        name: values.name.trim(),
-        priceMinor: Math.round(Number(values.price) * 100),
-        durationLabel: values.duration.trim(),
-        durationDays: Number(values.durationDays),
-        features: values.features.split('\n').map((feature) => feature.trim()).filter(Boolean),
-        ...(Object.keys(shiftRatesMinor).length > 0 ? { shiftRatesMinor } : {}),
-        ...(values.multiShiftDiscount?.trim() ? { multiShiftDiscount: values.multiShiftDiscount.trim() } : {}),
-        branchApplicability: values.branchApplicability || 'All Branches',
-      };
-
-      const op = editing && editingId ? updateAdminPlan(editingId, payload) : createAdminPlan(payload);
-      void op
-        .then((saved) => {
-          void queryClient.invalidateQueries({ queryKey: ADMIN_PLANS_QUERY_KEYS.all });
-          toast.success(t(editing ? 'DEMO_PLAN_UPDATED' : 'DEMO_PLAN_CREATED', { name: saved.name }), { id: 'admin_members-members_plans-components-AdminMembersPlansPage-toast-48-2' });
-          setShowForm(false);
-          setEditingId(null);
-        })
-        .catch((err) => {
-          toast.error(err instanceof Error ? err.message : t('PERSISTENCE_BLOCKED'), { id: 'admin_members-members_plans-components-AdminMembersPlansPage-toast-35-1' });
-        });
-      return;
-    }
-    const nextPlan: AdminPlansPlan = {
-      id: editingId ?? `demo-plan-${Date.now()}`,
+    const payload = {
       name: values.name.trim(),
-      price: Number(values.price),
-      currencyCode: 'INR',
-      amountUnit: 'major',
-      duration: values.duration.trim(),
+      priceMinor: Math.round(Number(values.price) * 100),
+      durationLabel: values.duration.trim(),
       durationDays: Number(values.durationDays),
       features: values.features.split('\n').map((feature) => feature.trim()).filter(Boolean),
-      status: editingPlan?.status ?? ADMIN_PLANS_STATUS_VALUES[0],
-      subscribers: editingPlan?.subscribers ?? 0,
+      ...(Object.keys(shiftRatesMinor).length > 0 ? { shiftRatesMinor } : {}),
+      ...(values.multiShiftDiscount?.trim() ? { multiShiftDiscount: values.multiShiftDiscount.trim() } : {}),
       branchApplicability: values.branchApplicability || 'All Branches',
-      morningRate: values.morningRate?.trim() || undefined,
-      afternoonRate: values.afternoonRate?.trim() || undefined,
-      eveningRate: values.eveningRate?.trim() || undefined,
-      nightRate: values.nightRate?.trim() || undefined,
-      fullDayRate: values.fullDayRate?.trim() || undefined,
-      multiShiftDiscount: values.multiShiftDiscount?.trim() || undefined,
     };
-    setDemoPlans((current) => upsertAdminPlansDemoPlan(current, nextPlan));
-    toast.success(t(editing ? 'DEMO_PLAN_UPDATED' : 'DEMO_PLAN_CREATED', { name: nextPlan.name }), { id: 'admin_members-members_plans-components-AdminMembersPlansPage-toast-48-2' });
-    setShowForm(false);
-    setEditingId(null);
+
+    const callbacks = {
+      onSuccess: (saved: AdminPlansPlan) => {
+        toast.success(t(editing ? 'DEMO_PLAN_UPDATED' : 'DEMO_PLAN_CREATED', { name: saved.name }), { id: 'admin_members-members_plans-components-AdminMembersPlansPage-toast-48-2' });
+        setShowForm(false);
+        setEditingId(null);
+      },
+      onError: (err: unknown) => {
+        toast.error(err instanceof Error ? err.message : t('PERSISTENCE_BLOCKED'), { id: 'admin_members-members_plans-components-AdminMembersPlansPage-toast-35-1' });
+      },
+    };
+    if (editing && editingId) updateMutation.mutate({ id: editingId, payload }, callbacks);
+    else createMutation.mutate(payload, callbacks);
   };
 
   const handleDelete = () => {
     if (!deleteId) return;
-    if (!isDemoMode) {
-      const targetId = deleteId;
-      const targetName = planToDelete?.name ?? '';
-      void deleteAdminPlan(targetId)
-        .then(() => {
-          void queryClient.invalidateQueries({ queryKey: ADMIN_PLANS_QUERY_KEYS.all });
-          toast.success(t('DEMO_PLAN_DELETED', { name: targetName }), { id: 'admin_members-members_plans-components-AdminMembersPlansPage-toast-55-4' });
-          setDeleteId(null);
-        })
-        .catch((err) => {
-          toast.error(err instanceof Error ? err.message : t('DELETE_BLOCKED'), { id: 'admin_members-members_plans-components-AdminMembersPlansPage-toast-53-3' });
-          setDeleteId(null);
-        });
-      return;
-    }
-    setDemoPlans((current) => removeAdminPlansDemoPlan(current, deleteId));
-    toast.success(t('DEMO_PLAN_DELETED', { name: planToDelete?.name ?? '' }), { id: 'admin_members-members_plans-components-AdminMembersPlansPage-toast-55-4' });
-    setDeleteId(null);
+    const targetId = deleteId;
+    const targetName = planToDelete?.name ?? '';
+    deleteMutation.mutate(targetId, {
+      onSuccess: () => {
+        toast.success(t('DEMO_PLAN_DELETED', { name: targetName }), { id: 'admin_members-members_plans-components-AdminMembersPlansPage-toast-55-4' });
+        setDeleteId(null);
+      },
+      onError: (err) => {
+        toast.error(err instanceof Error ? err.message : t('DELETE_BLOCKED'), { id: 'admin_members-members_plans-components-AdminMembersPlansPage-toast-53-3' });
+        setDeleteId(null);
+      },
+    });
   };
 
   return (
@@ -224,7 +133,7 @@ export default function AdminPlansPage() {
           <button
             type="button"
             data-testid="admin_plans-AdminMembersPlansMain-control-001"
-            className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40"
             onClick={handleCreate}
           >
             <Plus size={16} strokeWidth={2} aria-hidden="true" />
@@ -237,8 +146,8 @@ export default function AdminPlansPage() {
 
       <AdminMembersPlansPricingRuleSettings />
 
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card p-3 shadow-card">
-        <div className="relative min-w-[260px] max-w-sm flex-1">
+      <div className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-3 shadow-card sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <div className="relative min-w-0 w-full sm:min-w-[240px] sm:max-w-sm sm:flex-1">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-primary pointer-events-none" aria-hidden="true" />
           <input
             maxLength={100}
@@ -246,17 +155,17 @@ export default function AdminPlansPage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search plans by name, feature, duration, or branch..."
-            className="w-full rounded-xl border border-border bg-input py-2 pl-9 pr-3 text-xs text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="min-h-11 w-full rounded-xl border border-border bg-input py-2 pl-9 pr-3 text-xs text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           />
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center gap-1.5 rounded-xl border border-border bg-surface-highlight p-1">
+          <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-border bg-surface-highlight p-1">
             {(['all', 'Active', 'Inactive'] as const).map((status) => (
               <button
                 key={status}
                 type="button"
                 onClick={() => setStatusFilter(status)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold motion-safe:transition-colors ${
+                className={`inline-flex min-h-11 items-center rounded-lg px-3 py-2 text-xs font-semibold motion-safe:transition-colors ${
                   statusFilter === status ? 'bg-primary text-on-primary shadow-card' : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
                 }`}
               >
@@ -264,34 +173,34 @@ export default function AdminPlansPage() {
               </button>
             ))}
           </div>
-          <div className="flex items-center gap-2">
-            <button type="button" onClick={() => exportPlansCsv(visiblePlans)} disabled={visiblePlans.length === 0} className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-info bg-info-bg px-3 py-1.5 text-xs font-medium text-info-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" title="Export Plans to CSV">
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" onClick={() => exportPlansCsv(visiblePlans)} disabled={visiblePlans.length === 0} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-info bg-info-bg px-3.5 py-2 text-xs font-medium text-info-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" title="Export Plans to CSV">
               <Download size={14} strokeWidth={2} aria-hidden="true" /><span>CSV</span>
             </button>
-            <button type="button" onClick={() => exportPlansExcel(visiblePlans)} disabled={visiblePlans.length === 0} className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-success bg-success-bg px-3 py-1.5 text-xs font-medium text-success-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" title="Export Plans to Excel (.xls)">
+            <button type="button" onClick={() => exportPlansExcel(visiblePlans)} disabled={visiblePlans.length === 0} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-success bg-success-bg px-3.5 py-2 text-xs font-medium text-success-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" title="Export Plans to Excel (.xls)">
               <FileSpreadsheet size={14} strokeWidth={2} aria-hidden="true" /><span>Excel</span>
             </button>
-            <button type="button" onClick={() => printPlansCatalogHtml(visiblePlans, selectedBranch?.name)} disabled={visiblePlans.length === 0} className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3 py-1.5 text-xs font-medium text-primary hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" title="Print Plans Roster">
+            <button type="button" onClick={() => printPlansCatalogHtml(visiblePlans, selectedBranch?.name)} disabled={visiblePlans.length === 0} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3.5 py-2 text-xs font-medium text-primary hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40" title="Print Plans Roster">
               <Printer size={14} strokeWidth={2} aria-hidden="true" /><span>Print</span>
             </button>
           </div>
         </div>
       </div>
 
-      {!isDemoMode && plansQuery.isError ? (
+      {plansQuery.isError ? (
         <div role="alert" className="rounded-2xl border border-danger bg-danger-bg p-6 text-danger-text">
           {t('LOAD_ERROR')}
-          <button type="button" className="ml-3 rounded-xl border border-danger px-3 py-1.5 text-xs font-semibold text-danger-text hover:opacity-90" onClick={() => { void plansQuery.refetch(); }}>
+          <button type="button" className="ml-3 inline-flex min-h-11 items-center rounded-xl border border-danger px-3.5 py-2 text-xs font-semibold text-danger-text hover:opacity-90" onClick={() => { void plansQuery.refetch(); }}>
             {t('RETRY')}
           </button>
         </div>
       ) : null}
-      {!isDemoMode && plansQuery.isPending ? <div role="status" className="rounded-2xl border border-border bg-card p-8 text-center text-text-secondary">{t('LOADING')}</div> : null}
-      {(isDemoMode || (!plansQuery.isPending && !plansQuery.isError)) && visiblePlans.length === 0 ? <div role="status" className="rounded-2xl border border-border bg-card p-8 text-center text-text-secondary">{t('EMPTY')}</div> : null}
-      {(isDemoMode || (!plansQuery.isPending && !plansQuery.isError)) && visiblePlans.length > 0 ? (
+      {plansQuery.isPending ? <div role="status" className="rounded-2xl border border-border bg-card p-8 text-center text-text-secondary">{t('LOADING')}</div> : null}
+      {!plansQuery.isPending && !plansQuery.isError && visiblePlans.length === 0 ? <div role="status" className="rounded-2xl border border-border bg-card p-8 text-center text-text-secondary">{t('EMPTY')}</div> : null}
+      {!plansQuery.isPending && !plansQuery.isError && visiblePlans.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
           {visiblePlans.map((plan) => (
-            <AdminMembersPlansPlanCard key={plan.id} plan={plan} locale={locale} isDemoMode={isDemoMode} onEdit={handleEdit} onDelete={setDeleteId} />
+            <AdminMembersPlansPlanCard key={plan.id} plan={plan} locale={locale} onEdit={handleEdit} onDelete={setDeleteId} />
           ))}
         </div>
       ) : null}

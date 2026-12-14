@@ -1,0 +1,19 @@
+
+
+// RESPONSIBILITY: Centralized route and live backend API contracts for admin_accounting / accounts_expenses.
+// Owned by: admin / admin_accounting / accounts_expenses autonomous sub-module.
+export const ADMIN_ACCOUNTS_EXPENSES_ROUTES = {
+  route: '/admin/admin_accounting/accounts_expenses',
+  create: '/admin/admin_accounting/accounts_expenses?view=add',
+} as const;
+
+export const ADMIN_ACCOUNTS_EXPENSES_API = {
+  LIST: '/api/v1/admin/accounting/expenses',
+  CATEGORIES: '/api/v1/admin/accounting/expenses/categories',
+  CREATE: '/api/v1/admin/accounting/expenses',
+  APPROVAL: (id: string) => `/api/v1/admin/accounting/expenses/${encodeURIComponent(id)}/approval`,
+} as const;
+
+export const ADMIN_ACCOUNTING_EXPENSE_CATEGORIES = [
+  'Electricity', 'Maintenance', 'Stationery', 'Internet', 'Cleaning', 'Miscellaneous', 'Rent', 'Salary',
+] as const;

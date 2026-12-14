@@ -11,7 +11,6 @@
   "consumedEvents": [],
   "mockCatalogImplemented": true,
   "offlineTestable": false,
-  "subModule": "communication-notices",
   "maxContracts": 7,
   "contracts": []
 }

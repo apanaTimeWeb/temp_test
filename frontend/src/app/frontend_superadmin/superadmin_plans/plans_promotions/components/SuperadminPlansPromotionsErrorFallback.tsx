@@ -20,17 +20,17 @@ export type SuperadminPlansPromotionsErrorFallbackProps = { error: Error & { dig
 export default function SuperadminPlansPromotionsErrorFallback({ reset }: SuperadminPlansPromotionsErrorFallbackProps) {
   const t = useTranslations('SUPERADMIN_BILLING');
   return (
-    <section className="mx-auto w-full max-w-3xl rounded-2xl border border-rose-500/30 bg-white dark:bg-[#0c0f28]/95 p-6 sm:p-8 shadow-xl backdrop-blur-md" role="alert" data-testid="superadmin_plans_promotions-plans_promotions-error-fallback">
+    <section className="mx-auto w-full max-w-3xl rounded-2xl border border-border bg-card p-6 sm:p-8 shadow-card" role="alert" data-testid="superadmin_plans_promotions-plans_promotions-error-fallback">
       <div className="flex items-center gap-3 mb-3">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-rose-500/30 bg-rose-500/15 text-rose-400">
+        <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-danger-bg text-danger-text">
           <AlertTriangle className="h-5 w-5" />
         </div>
         <h2 className="text-lg font-bold text-text-primary">{t('COPY.MODULE_ROUTE_ERROR_TITLE')}</h2>
       </div>
-      <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{t('COPY.MODULE_ROUTE_ERROR_MESSAGE')}</p>
+      <p className="mt-2 text-sm text-secondary">{t('COPY.MODULE_ROUTE_ERROR_MESSAGE')}</p>
       <button
         type="button"
-        className="mt-5 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-600 px-5 py-2.5 text-xs font-semibold text-white shadow-md shadow-indigo-500/25 motion-safe:transition-all active:scale-95 cursor-pointer"
+        className="mt-5 inline-flex items-center gap-2 rounded-xl bg-danger px-5 py-2.5 text-xs font-semibold text-on-danger shadow-card motion-safe:transition-all motion-safe:active:scale-95 cursor-pointer"
         onClick={reset}
         data-testid="superadmin_plans_promotions-plans_promotions-error-retry"
       >

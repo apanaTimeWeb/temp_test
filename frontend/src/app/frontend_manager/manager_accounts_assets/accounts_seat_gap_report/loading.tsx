@@ -1,12 +1,6 @@
-import { ManagerPageLoader } from '@/app/frontend_manager/components/ManagerLoader';
+import { ManagerAccountsSeatGapReportLoadingState } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/components/ManagerAccountsSeatGapReportLoadingState';
 
 /** Feature-owned loading boundary for asynchronous page transitions. */
 export default function ManagerFeatureLoading() {
-  return (
-    <ManagerPageLoader
-      size="md"
-      icon="armchair"
-      variant="contra"
-    />
-  );
+  return <ManagerAccountsSeatGapReportLoadingState />;
 }

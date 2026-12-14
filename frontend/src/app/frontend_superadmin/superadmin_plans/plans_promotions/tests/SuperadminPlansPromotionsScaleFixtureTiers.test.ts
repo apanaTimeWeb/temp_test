@@ -6,9 +6,9 @@ import {
   MOCK_SCALE_TIER_1_SMALL,
   MOCK_SCALE_TIER_2_STANDARD,
   MOCK_SCALE_TIER_3_STRESS,
-} from '../mocks/fixtures/superadmin_plans_promotions.scale-stress-fixtures';
-import { SUPERADMIN_BILLING_SAMPLE_PROMOS } from '../mocks/fixtures/SuperadminPlansPromotionsSampleMockFixtures';
-import type { SuperadminBillingPromoSample } from '../types/SuperadminPlansPromotionsTypes';
+} from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/mocks/fixtures/superadmin_plans_promotions.scale-stress-fixtures';
+import { SUPERADMIN_BILLING_SAMPLE_PROMOS } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/mocks/fixtures/SuperadminPlansPromotionsSampleMockFixtures';
+import type { SuperadminBillingPromoSample } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/types/SuperadminPlansPromotionsTypes';
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';

@@ -168,6 +168,12 @@
     "REALIZED_CUSTOM_SUB": "प्राप्त ({start} से {end})",
     "REALIZED_CUSTOM_UNSET_SUB": "प्रारंभ और समाप्ति तिथि चुनें (MTD दिखाया जा रहा है)",
     "LEADERBOARD_MGR_LABEL": "प्रबंधक:",
-    "LEADERBOARD_SEATS_UNIT": "सीटें"
+    "LEADERBOARD_SEATS_UNIT": "सीटें",
+    "MEMBERS_TOTAL_SUB": "कुल {count}",
+    "SEATS_OCCUPIED_SUB": "{occupied} / {total} सीटें",
+    "SYNC_FAILED_TOAST": "डैशबोर्ड सारांश सिंक करने में विफल",
+    "LOAD_FAILED": "डैशबोर्ड सारांश लोड करने में विफल",
+    "LOW_SEAT_OCCUPANCY": "कम सीट अधिभोग",
+    "LEADERBOARD_MOBILE_CARDS_ARIA": "शाखा लीडरबोर्ड कार्ड"
   }
 }

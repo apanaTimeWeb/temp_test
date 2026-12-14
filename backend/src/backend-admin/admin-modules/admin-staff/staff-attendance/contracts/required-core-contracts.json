@@ -14,7 +14,6 @@
   "consumedEvents": [],
   "mockCatalogImplemented": true,
   "offlineTestable": false,
-  "subModule": "staff-attendance",
   "maxContracts": 7,
   "contracts": []
 }

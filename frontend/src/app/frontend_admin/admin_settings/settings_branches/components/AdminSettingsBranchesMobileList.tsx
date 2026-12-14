@@ -59,7 +59,7 @@ export function AdminSettingsBranchesMobileList({
                 <dt className="text-xs text-text-secondary uppercase tracking-wide">Timings</dt>
                 <dd className="text-text-secondary flex items-center gap-1.5">
                   <Clock size={13} className="text-text-secondary shrink-0" aria-hidden="true" />
-                  <span>{branch.timing || '06:00 AM - 11:00 PM'}</span>
+                  <span>{branch.timing || '—'}</span>
                 </dd>
               </div>
             </dl>
@@ -69,7 +69,7 @@ export function AdminSettingsBranchesMobileList({
                 type="button"
                 onClick={() => onEdit(branch)}
                 data-testid={`admin-branch-edit-mobile-${branch.id}`}
-                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
+                className="flex-1 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
               >
                 <Edit3 size={14} className="text-primary" aria-hidden="true" />
                 <span>Edit Details</span>
@@ -78,7 +78,7 @@ export function AdminSettingsBranchesMobileList({
                 type="button"
                 onClick={() => onToggleStatus(branch.id)}
                 data-testid={`admin-branch-toggle-mobile-${branch.id}`}
-                className={`flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold motion-safe:transition-colors ${
+                className={`flex-1 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold motion-safe:transition-colors ${
                   isActive ? 'border-danger bg-danger-bg text-danger-text hover:opacity-90' : 'border-success bg-success-bg text-success-text hover:opacity-90'
                 }`}
               >

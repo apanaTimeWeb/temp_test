@@ -1,8 +1,8 @@
 import { fireEvent,render,screen } from '@testing-library/react';
 import { describe,expect,it,vi } from 'vitest';
-import { AdminFinanceAutoSuspendKioskModal } from '../components/AdminFinanceAutoSuspendKioskModal';
-import { AdminFinanceAutoSuspendTable } from '../components/AdminFinanceAutoSuspendTable';
-import type { AdminFinanceAutoSuspendSuspendedStudent } from '../types/AdminFinanceAutoSuspendTypes';
+import { AdminFinanceAutoSuspendKioskModal } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/components/AdminFinanceAutoSuspendKioskModal';
+import { AdminFinanceAutoSuspendTable } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/components/AdminFinanceAutoSuspendTable';
+import type { AdminFinanceAutoSuspendSuspendedStudent } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/types/AdminFinanceAutoSuspendTypes';
 
 describe('AdminFinanceAutoSuspend Components', () => {
   const sampleDefaulters: AdminFinanceAutoSuspendSuspendedStudent[] = [
@@ -99,10 +99,11 @@ describe('AdminFinanceAutoSuspend Components', () => {
       />
     );
 
-    expect(screen.getByText('Rahul Kumar')).toBeInTheDocument();
-    expect(screen.getByText('Priya Singh')).toBeInTheDocument();
-    expect(screen.getByText(/14 Days Due/i)).toBeInTheDocument();
-    expect(screen.getByText(/₹1,800/i)).toBeInTheDocument();
+    expect(screen.getAllByText('Rahul Kumar').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Priya Singh').length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/14 Days Due/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/₹1,800/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('••••••3210').length).toBeGreaterThan(0);
 
     // Click restore on first student
     const restoreButtons = screen.getAllByRole('button', { name: /Restore/i });

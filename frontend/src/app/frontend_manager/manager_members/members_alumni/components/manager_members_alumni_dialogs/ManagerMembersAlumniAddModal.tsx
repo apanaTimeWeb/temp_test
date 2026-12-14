@@ -2,16 +2,13 @@
 
 import { ManagerMembersAlumniAddFormFields } from '@/app/frontend_manager/manager_members/members_alumni/components/manager_members_alumni_dialogs/ManagerMembersAlumniAddFormFields';
 import { ManagerMembersAlumniDepositClearanceBox } from '@/app/frontend_manager/manager_members/members_alumni/components/manager_members_alumni_dialogs/ManagerMembersAlumniDepositClearanceBox';
-import { MANAGER_MEMBERS_ALUMNI_DEMO_STUDENTS, type AlumniDemoStudentOption } from '@/app/frontend_manager/manager_members/members_alumni/config/manager_members_alumni.demo_data';
-import type { MembersAlumniRow } from '@/app/frontend_manager/manager_members/members_alumni/types/ManagerMembersAlumniComponentTypes';
+import { useManagerMembersAlumniActiveMembers } from '@/app/frontend_manager/manager_members/members_alumni/hooks/useManagerMembersAlumniData';
+import type { AlumniStudentOption, MembersAlumniRow } from '@/app/frontend_manager/manager_members/members_alumni/types/ManagerMembersAlumniComponentTypes';
 import {
   checkMemberDepositSettlement,
-  readStoredJsonList,
   settleAndRefundDepositInLedger,
 } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniDepositSettlement';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
-import { fetchManagerMembersDirectory } from '@/app/frontend_manager/manager_members/members_directory/api/manager_members_directory.api';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { Check, CheckCircle2, GraduationCap } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
@@ -51,41 +48,7 @@ export function ManagerMembersAlumniAddModal({ isOpen, onClose, onAdd }: Manager
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen, onClose]);
 
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const [liveStudents, setLiveStudents] = useState<AlumniDemoStudentOption[]>([]);
-
-  useEffect(() => {
-    if (!isOpen || isDemoMode) return;
-    let active = true;
-    void fetchManagerMembersDirectory()
-      .then((res) => {
-        if (!active || !res.success || !res.data) return;
-        const rows = Array.isArray(res.data)
-          ? res.data
-          : typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-            ? ((res.data as { items: unknown[] }).items)
-            : [];
-        setLiveStudents(
-          rows.map((raw) => {
-            const r = raw as Record<string, unknown>;
-            return {
-              id: String(r.memberCode ?? r.id ?? ''),
-              name: String(r.name ?? 'Member'),
-              phone: String(r.phone ?? ''),
-              department: typeof r.department === 'string' ? r.department : undefined,
-              status: String(r.status ?? 'Active'),
-            };
-          }),
-        );
-      })
-      .catch(() => undefined);
-    return () => { active = false; };
-  }, [isOpen, isDemoMode]);
-
-  const availableStudents = useMemo<AlumniDemoStudentOption[]>(
-    () => (isDemoMode ? (readStoredJsonList<AlumniDemoStudentOption>('manager_member_records') ?? MANAGER_MEMBERS_ALUMNI_DEMO_STUDENTS) : liveStudents),
-    [isDemoMode, liveStudents],
-  );
+  const availableStudents: AlumniStudentOption[] = useManagerMembersAlumniActiveMembers(isOpen);
 
   const studentOptions: ComboboxOption[] = useMemo(
     () => availableStudents.map((s) => ({ value: s.id, label: `${s.name} (${s.id})`, subLabel: `Phone: ${s.phone} · Target: ${s.department || s.preparationFor || 'Competitive Exams'}`, badge: s.status })),
@@ -151,7 +114,7 @@ export function ManagerMembersAlumniAddModal({ isOpen, onClose, onAdd }: Manager
             <div className="w-10 h-10 rounded-xl bg-primary-subtle text-primary flex items-center justify-center shrink-0"><GraduationCap size={22} className="text-primary" /></div>
             <div>
               <h2 id="add-alumni-title" className="text-base sm:text-lg font-bold text-primary">Add Alumni Record</h2>
-              <p className="text-xs text-secondary">Select an enrolled student or enter details to celebrate their achievement</p>
+              <p className="text-xs text-text-secondary">Select an enrolled student or enter details to celebrate their achievement</p>
             </div>
           </div>
         </div>
@@ -165,7 +128,7 @@ export function ManagerMembersAlumniAddModal({ isOpen, onClose, onAdd }: Manager
                 <span className="flex items-center gap-1.5 text-xs truncate">
                   <Check size={14} className="text-success shrink-0" />
                   <span>Selected: <strong>{selectedStudent.name}</strong> ({selectedStudent.id})</span>
-                  <span className="text-secondary text-[11px] hidden sm:inline">· Seat: {selectedStudent.seat || 'General'} · Phone: +91 {selectedStudent.phone}</span>
+                  <span className="text-text-secondary text-micro hidden sm:inline">· Seat: {selectedStudent.seat || 'General'} · Phone: +91 {selectedStudent.phone}</span>
                 </span>
                 <button type="button" onClick={handleClearSelectedStudent} className="text-xs text-danger font-bold hover:underline shrink-0 self-end sm:self-auto cursor-pointer">Clear / Change</button>
               </div>

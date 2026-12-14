@@ -20,6 +20,8 @@ export type MaintenanceType = 'preventive' | 'breakdown' | 'inspection';
 
 export interface MaintenanceLogItem {
   id: number;
+  backendId?: string;
+  assetId?: string;
   assetName: string;
   issue: string;
   reportedDate: string;
@@ -92,7 +94,7 @@ export function ManagerAssetsMaintenanceTable({
           type="button"
           onClick={() => onToggleSort(field)}
           aria-pressed={isActive}
-          className={`group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1 cursor-pointer ${
+          className={`group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1 cursor-pointer ${
             align === 'right' ? 'ml-auto' : ''
           }`}
           aria-label={`${label}, sort ${
@@ -102,14 +104,14 @@ export function ManagerAssetsMaintenanceTable({
           <span>{label}</span>
           {isActive ? (
             sortDirection === 'asc' ? (
-              <ArrowUp size={14} className="text-primary font-bold shrink-0" aria-hidden="true" />
+              <ArrowUp size={14} className="text-text-primary font-bold shrink-0" aria-hidden="true" />
             ) : (
-              <ArrowDown size={14} className="text-primary font-bold shrink-0" aria-hidden="true" />
+              <ArrowDown size={14} className="text-text-primary font-bold shrink-0" aria-hidden="true" />
             )
           ) : (
             <ArrowUpDown
               size={14}
-              className="text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-colors shrink-0"
+              className="text-text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-colors shrink-0"
               aria-hidden="true"
             />
           )}
@@ -123,7 +125,7 @@ export function ManagerAssetsMaintenanceTable({
       <div className="w-full overflow-x-auto">
         <table className="w-full border-collapse text-left">
           <thead className="whitespace-nowrap">
-            <tr className="border-b border-border bg-surface-highlight/70 text-xs uppercase text-secondary font-semibold">
+            <tr className="border-b border-border bg-surface-highlight text-xs uppercase text-text-secondary font-semibold">
               {renderSortableHeader('assetName', tManagerUi('asset'), 'left')}
               {renderSortableHeader('issue', tManagerUi('issue'), 'left')}
               {renderSortableHeader('reportedDate', tManagerUi('reported'), 'left')}

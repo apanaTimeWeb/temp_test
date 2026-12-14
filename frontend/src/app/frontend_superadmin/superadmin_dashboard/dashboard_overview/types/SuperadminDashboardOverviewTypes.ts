@@ -153,3 +153,43 @@ export type {
   SuperadminDashboardInfrastructureHealthExtended,
   SuperadminDashboardFilterState,
 } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/types/SuperadminDashboardOverviewOperationalTypes';
+
+import type {
+  SuperadminDashboardPendingBranchRequest as OpPendingBranch,
+  SuperadminDashboardPendingUpgradeRequest as OpPendingUpgrade,
+  SuperadminDashboardPlatformAlert as OpPlatformAlert,
+  SuperadminDashboardAdminLoginRecord as OpAdminLogin,
+  SuperadminDashboardAuditRecord as OpAuditRecord,
+  SuperadminDashboardRecentBranch as OpRecentBranch,
+  SuperadminDashboardSupportTicketItem as OpSupportTicket,
+  SuperadminDashboardInfrastructureHealthExtended as OpInfraHealth,
+} from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/types/SuperadminDashboardOverviewOperationalTypes';
+
+/** Live backend payload shape consumed by useSuperadminDashboardOverview. */
+export interface SuperadminDashboardOverviewLivePayload {
+  activeLibraries?: number;
+  activeSubscriptions?: number;
+  totalMrrInr?: number;
+  openSupportTickets?: number;
+  systemHealthScore?: number;
+  counts?: {
+    totalLibraries?: number;
+    activeLibraries?: number;
+    suspendedLibraries?: number;
+    totalBranches?: number;
+    activeBranches?: number;
+    totalAdmins?: number;
+    totalStaff?: number;
+    activeUsers?: number;
+  };
+  infraHealth?: OpInfraHealth;
+  recentLibraries?: SuperadminDashboardRecentLibrary[];
+  recentBranches?: OpRecentBranch[];
+  pendingBranches?: OpPendingBranch[];
+  pendingUpgrades?: OpPendingUpgrade[];
+  alerts?: OpPlatformAlert[];
+  openTickets?: OpSupportTicket[];
+  adminLogins?: OpAdminLogin[];
+  superadminActivities?: OpAuditRecord[];
+  recentActivities?: SuperadminDashboardRecentActivityItem[];
+}

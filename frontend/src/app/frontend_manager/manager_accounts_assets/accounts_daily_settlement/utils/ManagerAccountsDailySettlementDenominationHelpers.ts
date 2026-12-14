@@ -1,4 +1,4 @@
-import type { Entry } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/hooks/ManagerAccountsDailySettlementDemoRepository';
+import type { Entry } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/types/ManagerAccountsDailySettlementComponentTypes';
 
 export interface DenominationCounts {
   n500: number;
@@ -22,7 +22,7 @@ export function formatInrRupees(rupees: number): string {
 
 /** Converts minor-unit closing balance to whole major INR units for denomination counting. */
 export function closingBalanceToMajorRupees(minorAmount?: number | null): number {
-  return minorAmount != null ? Math.round(minorAmount / 100) : 8500;
+  return minorAmount != null ? Math.round(minorAmount / 100) : 0;
 }
 
 export const DENOMINATIONS = [

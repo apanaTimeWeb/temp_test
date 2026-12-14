@@ -1,7 +1,7 @@
 'use client';
 // RESPONSIBILITY: AdminBlacklistFormDialog component owned by admin_blacklist.
 
-import { ADMIN_BLACKLIST_EMPTY_FORM } from '@/app/frontend_admin/admin_members/members_blacklist/config/admin_members_blacklist.url_config';
+import { ADMIN_BLACKLIST_EMPTY_FORM } from '@/app/frontend_admin/admin_members/members_blacklist/constants/admin_members_blacklist.constants';
 import useAdminMembersBlacklistUnsavedChangesGuard from '@/app/frontend_admin/admin_members/members_blacklist/hooks/useAdminMembersBlacklistUnsavedChangesGuard';
 import {
   createAdminBlacklistFormSchema,
@@ -21,7 +21,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 
 /** Owns localized blacklist form state and accessible validation; does not perform persistence. */
-export function AdminBlacklistFormDialog({ open, onOpenChange, onSubmit, isDemoMode }: AdminBlacklistFormDialogProps) {
+export function AdminBlacklistFormDialog({ open, onOpenChange, onSubmit }: AdminBlacklistFormDialogProps) {
   const t = useTranslations('ADMIN_BLACKLIST');
   const router = useRouter();
   const schema = useMemo(() => createAdminBlacklistFormSchema((key: AdminBlacklistValidationKey) => t(key)), [t]);

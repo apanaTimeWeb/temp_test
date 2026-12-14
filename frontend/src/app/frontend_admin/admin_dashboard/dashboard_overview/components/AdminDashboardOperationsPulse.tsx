@@ -1,7 +1,7 @@
 'use client';
 
 // RESPONSIBILITY: Render executive multi-branch operational pulse covering urgent grievances, daily EOD cash reconciliation, renewals dues pipeline, and staff/facility readiness.
-import { ADMIN_ROUTES } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_constants/AdminApplicationRoutes';
+import { ADMIN_ROUTES } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminApplicationRoutes';
 import {
   AlertTriangle,
   ArrowRight,
@@ -9,7 +9,6 @@ import {
   Receipt,
   ShieldCheck,
 } from 'lucide-react';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import React from 'react';
@@ -98,10 +97,8 @@ export interface AdminDashboardOperationsPulseOverview {
 
 export function AdminDashboardOperationsPulse({ remoteOverview }: { remoteOverview?: AdminDashboardOperationsPulseOverview | null }) {
   const t = useTranslations('ADMIN_DASHBOARD');
-  const isDemoMode = isFrontendDemoModeEnabled();
 
   const resolveCardValue = (card: OperationsPulseCard): string => {
-    if (isDemoMode && !remoteOverview) return t(card.valueKey);
     if (!remoteOverview) return '0';
     if (card.id === 'pulse-complaints') return `${remoteOverview.openComplaints ?? 0}`;
     if (card.id === 'pulse-settlement') {

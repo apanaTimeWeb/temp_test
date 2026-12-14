@@ -5,6 +5,7 @@ import { Suspense } from 'react';
 import { getTranslations } from 'next-intl/server';
 import SuperadminSettingsGeneralScreen from '@/app/frontend_superadmin/superadmin_settings/settings_general/components/SuperadminSettingsGeneralScreen';
 import SuperadminSettingsGeneralWorkflowNavigation from '@/app/frontend_superadmin/superadmin_settings/settings_general/components/SuperadminSettingsGeneralWorkflowNavigation';
+import { SUPERADMIN_SETTINGS_GENERAL_ROUTES } from '@/app/frontend_superadmin/superadmin_settings/settings_general/config/superadmin_settings_general.url_config';
 
 
 type SearchParams = Record<string, string | string[] | undefined>;
@@ -28,7 +29,7 @@ export default async function SettingsGeneralRoutePage({ searchParams }: { searc
       else legacyQuery.set(key, value);
     }
     const preservedQuery = legacyQuery.toString();
-    redirect("/superadmin/superadmin_settings/settings_library_configuration" + (preservedQuery ? `?${preservedQuery}` : ''));
+    redirect(SUPERADMIN_SETTINGS_GENERAL_ROUTES.libraryConfiguration + (preservedQuery ? `?${preservedQuery}` : ''));
   }
   if (view && !['settings_library_configuration'].includes(view)) notFound();
   return (

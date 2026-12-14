@@ -70,16 +70,16 @@ export function SuperadminDataBackupOperationsScheduleModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-xs p-3 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="schedule-modal-title"
       data-testid="data_backup-create-schedule-modal"
     >
-      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-border bg-card shadow-xl animate-in fade-in zoom-in-95 motion-safe:duration-200">
-        <div className="flex items-center justify-between p-4 border-b border-border bg-white/40 dark:bg-neutral-900/40">
-          <div className="flex items-center gap-2 text-foreground font-bold text-sm">
-            <span className="p-1.5 rounded-lg bg-pink-500/10 text-pink-400">
+      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl border border-border bg-overlay shadow-dialog motion-safe:animate-in motion-safe:fade-in motion-safe:zoom-in-95 motion-safe:duration-200">
+        <div className="flex items-center justify-between p-4 border-b border-border bg-surface">
+          <div className="flex items-center gap-2 text-text-primary font-bold text-sm">
+            <span className="p-1.5 rounded-lg bg-primary-subtle text-primary-text">
               <CalendarClock size={16} />
             </span>
             <span id="schedule-modal-title">Create Automated Backup Schedule</span>
@@ -87,7 +87,7 @@ export function SuperadminDataBackupOperationsScheduleModal({
           <button
             type="button"
             onClick={handleModalClose}
-            className="p-1 rounded-lg text-muted-foreground hover:text-foreground hover:bg-slate-100 dark:hover:bg-neutral-800 transition-colors"
+            className="p-1 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
             aria-label="Close modal"
           >
             <X size={16} />
@@ -96,23 +96,23 @@ export function SuperadminDataBackupOperationsScheduleModal({
 
         <form onSubmit={handleSubmit(onSubmit)} className="p-5 space-y-4 text-xs">
           <div>
-            <label className="block font-semibold text-foreground mb-1">Policy / Schedule Name</label>
+            <label className="block font-semibold text-text-secondary mb-1">Policy / Schedule Name</label>
             <input maxLength={100}
               type="text"
               {...register('name')}
               placeholder="e.g. Daily Tenant Database Snapshot"
-              className="w-full px-3 py-2 rounded-lg bg-white dark:bg-neutral-900 border border-border text-foreground focus:outline-none focus:border-pink-500 text-xs"
+              className="w-full px-3 py-2 rounded-lg bg-input border border-border text-text-primary focus:outline-none focus:border-border-focus text-xs"
             />
-            {errors.name && <span className="text-rose-600 dark:text-rose-400 text-[11px] mt-1 block">{errors.name.message}</span>}
+            {errors.name && <span className="text-danger-text text-xs mt-1 block" role="alert">{errors.name.message}</span>}
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block font-semibold text-foreground mb-1">Frequency Preset</label>
+              <label className="block font-semibold text-text-secondary mb-1">Frequency Preset</label>
               <select
                 value={selectedFrequency}
                 onChange={handleFrequencyChange}
-                className="w-full px-3 py-2 rounded-lg bg-white dark:bg-neutral-900 border border-border text-foreground focus:outline-none focus:border-pink-500 text-xs"
+                className="w-full px-3 py-2 rounded-lg bg-input border border-border text-text-primary focus:outline-none focus:border-border-focus text-xs"
               >
                 {SUPERADMIN_BACKUP_FREQUENCIES.map((f) => (
                   <option key={f.value} value={f.value}>
@@ -123,24 +123,24 @@ export function SuperadminDataBackupOperationsScheduleModal({
             </div>
 
             <div>
-              <label className="block font-semibold text-foreground mb-1">Cron Expression</label>
+              <label className="block font-semibold text-text-secondary mb-1">Cron Expression</label>
               <input maxLength={100}
                 type="text"
                 {...register('cronExpression')}
-                className="w-full px-3 py-2 rounded-lg bg-white dark:bg-neutral-900 border border-border text-pink-400 font-mono text-xs focus:outline-none focus:border-pink-500"
+                className="w-full px-3 py-2 rounded-lg bg-input border border-border text-primary-text font-mono text-xs focus:outline-none focus:border-border-focus"
               />
               {errors.cronExpression && (
-                <span className="text-rose-600 dark:text-rose-400 text-[11px] mt-1 block">{errors.cronExpression.message}</span>
+                <span className="text-danger-text text-xs mt-1 block" role="alert">{errors.cronExpression.message}</span>
               )}
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block font-semibold text-foreground mb-1">Backup Scope</label>
+              <label className="block font-semibold text-text-secondary mb-1">Backup Scope</label>
               <select
                 {...register('scope')}
-                className="w-full px-3 py-2 rounded-lg bg-white dark:bg-neutral-900 border border-border text-foreground focus:outline-none focus:border-pink-500 text-xs"
+                className="w-full px-3 py-2 rounded-lg bg-input border border-border text-text-primary focus:outline-none focus:border-border-focus text-xs"
               >
                 <option value="FULL_PLATFORM">Full Platform Recovery</option>
                 <option value="TENANT_DATABASES">Tenant PostgreSQL DBs Only</option>
@@ -149,24 +149,24 @@ export function SuperadminDataBackupOperationsScheduleModal({
             </div>
 
             <div>
-              <label className="block font-semibold text-foreground mb-1">Retention Window (Days)</label>
+              <label className="block font-semibold text-text-secondary mb-1">Retention Window (Days)</label>
               <input maxLength={100}
                 type="number"
                 min={1}
                 {...register('retentionDays', { valueAsNumber: true })}
-                className="w-full px-3 py-2 rounded-lg bg-white dark:bg-neutral-900 border border-border text-foreground focus:outline-none focus:border-pink-500 text-xs"
+                className="w-full px-3 py-2 rounded-lg bg-input border border-border text-text-primary focus:outline-none focus:border-border-focus text-xs"
               />
               {errors.retentionDays && (
-                <span className="text-rose-600 dark:text-rose-400 text-[11px] mt-1 block">{errors.retentionDays.message}</span>
+                <span className="text-danger-text text-xs mt-1 block" role="alert">{errors.retentionDays.message}</span>
               )}
             </div>
           </div>
 
           <div>
-            <label className="block font-semibold text-foreground mb-1">Target Storage Cluster</label>
+            <label className="block font-semibold text-text-secondary mb-1">Target Storage Cluster</label>
             <select
               {...register('storageTarget')}
-              className="w-full px-3 py-2 rounded-lg bg-white dark:bg-neutral-900 border border-border text-foreground focus:outline-none focus:border-pink-500 text-xs"
+              className="w-full px-3 py-2 rounded-lg bg-input border border-border text-text-primary focus:outline-none focus:border-border-focus text-xs"
             >
               {SUPERADMIN_BACKUP_STORAGE_TARGETS.map((t) => (
                 <option key={t.value} value={t.value}>
@@ -177,10 +177,10 @@ export function SuperadminDataBackupOperationsScheduleModal({
           </div>
 
           <div>
-            <label className="block font-semibold text-foreground mb-1">Encryption Standard</label>
+            <label className="block font-semibold text-text-secondary mb-1">Encryption Standard</label>
             <select
               {...register('encryptionStandard')}
-              className="w-full px-3 py-2 rounded-lg bg-white dark:bg-neutral-900 border border-border text-foreground focus:outline-none focus:border-pink-500 text-xs"
+              className="w-full px-3 py-2 rounded-lg bg-input border border-border text-text-primary focus:outline-none focus:border-border-focus text-xs"
             >
               {SUPERADMIN_BACKUP_ENCRYPTION_STANDARDS.map((enc) => (
                 <option key={enc.value} value={enc.value}>
@@ -190,12 +190,12 @@ export function SuperadminDataBackupOperationsScheduleModal({
             </select>
           </div>
 
-          <div className="flex items-center justify-between p-3 rounded-xl border border-border bg-white/60 dark:bg-neutral-900/60">
+          <div className="flex items-center justify-between gap-3 p-3 rounded-xl border border-border bg-surface">
             <div>
-              <span className="text-xs font-semibold text-foreground block">
+              <span className="text-xs font-semibold text-text-primary block">
                 Policy Active Status
               </span>
-              <span className="text-[11px] text-muted-foreground">
+              <span className="text-xs text-text-secondary">
                 Activate automated backup schedule immediately upon creation
               </span>
             </div>
@@ -204,46 +204,40 @@ export function SuperadminDataBackupOperationsScheduleModal({
               type="button"
               role="switch"
               aria-checked={watch('isActive')}
+              aria-label="Toggle policy active status"
               onClick={() => setValue('isActive', !watch('isActive'), { shouldDirty: true })}
-              className={`relative flex items-center w-[68px] h-[30px] p-[3px] rounded-full border-0 cursor-pointer box-border motion-safe:transition-all motion-safe:duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pink-500 ${
+              className={`relative flex items-center w-14 h-7 p-1 rounded-full cursor-pointer shrink-0 motion-safe:transition-all motion-safe:duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
                 watch('isActive')
-                  ? 'bg-gradient-to-r from-emerald-600 via-teal-500 to-emerald-400 shadow-[0_0_12px_rgba(16,185,129,0.45),inset_0_1px_2px_rgba(0,0,0,0.25)]'
-                  : 'bg-gradient-to-r from-slate-50 dark:from-slate-900 via-slate-100 dark:via-slate-800 to-slate-100 dark:to-slate-900 shadow-[inset_0_2px_4px_rgba(0,0,0,0.8)] border border-slate-300/80 dark:border-slate-700/80 hover:border-slate-600'
+                  ? 'bg-success'
+                  : 'bg-input border border-border'
               }`}
             >
-              <div
-                className={`pointer-events-none absolute inset-x-2.5 top-1/2 -translate-y-1/2 h-1.5 rounded-full motion-safe:transition-all motion-safe:duration-300 ${
-                  watch('isActive')
-                    ? 'bg-gradient-to-r from-emerald-300 to-teal-200 opacity-70 shadow-[0_0_4px_rgba(16,185,129,0.8)]'
-                    : 'bg-slate-50/80 dark:bg-slate-950/80 opacity-40'
-                }`}
-              />
               <span
                 aria-hidden="true"
-                className={`relative z-10 flex items-center justify-center w-[24px] h-[24px] min-w-[24px] min-h-[24px] rounded-full bg-white transition-transform motion-safe:duration-300 ease-out select-none shadow-[0_2px_6px_rgba(0,0,0,0.5),0_1px_2px_rgba(255,255,255,0.8)_inset] ${
+                className={`relative z-10 flex items-center justify-center w-5 h-5 rounded-full bg-card shadow-sm motion-safe:transition-transform motion-safe:duration-300 ease-out select-none ${
                   watch('isActive')
-                    ? 'translate-x-[38px] text-emerald-600'
-                    : 'translate-x-0 text-slate-800'
+                    ? 'translate-x-7 text-success-text'
+                    : 'translate-x-0 text-text-secondary'
                 }`}
               >
-                <span className="text-[11px] leading-none select-none font-bold">⏻</span>
+                <span className="text-xs leading-none select-none font-bold">⏻</span>
               </span>
             </button>
           </div>
 
-          <div className="pt-3 border-t border-border flex items-center justify-end gap-2">
+          <div className="pt-3 border-t border-border flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2">
             <button
               type="button"
               onClick={handleModalClose}
               disabled={isSubmitting}
-              className="px-3.5 py-2 rounded-lg font-semibold text-muted-foreground hover:bg-slate-100 dark:hover:bg-neutral-800 transition-colors"
+              className="px-3.5 py-2 rounded-lg font-semibold text-text-secondary hover:bg-surface-hover border border-border motion-safe:transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg font-bold bg-pink-600 hover:bg-pink-700 text-white transition-colors disabled:opacity-50 min-w-32 justify-center cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg font-bold bg-primary hover:bg-primary-hover text-on-primary motion-safe:transition-colors disabled:opacity-50 min-w-32 justify-center cursor-pointer"
             >
               {isSubmitting ? (
                 <>

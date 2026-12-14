@@ -44,6 +44,8 @@ export class AdminShiftsManagementCommandController {
     return this.service.createShift(libraryId, scopedBody);
   }
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Unique idempotency key for safe retries' })
   @Patch(':id')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SHIFTS_MANAGEMENT_RATE_TIER)
@@ -59,6 +61,8 @@ export class AdminShiftsManagementCommandController {
     return this.service.updateShift(libraryId, id, body, tenantContext?.branchId);
   }
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Unique idempotency key for safe retries' })
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SHIFTS_MANAGEMENT_RATE_TIER)

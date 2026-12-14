@@ -1,6 +1,8 @@
 import { MANAGER_DASHBOARD_OVERVIEW_ROUTES } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/config/manager_dashboard_overview.url_config';
-import type { ManagerDashboardOverviewKpiData } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/types/ManagerDashboardOverviewTypes';
-import type { DashboardTimeRange } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/components/manager_dashboard_overview_sections/ManagerDashboardOverviewHeaderBar';
+import type {
+  ManagerDashboardOverviewKpiData,
+  ManagerDashboardOverviewTimeRange,
+} from '@/app/frontend_manager/manager_dashboard/dashboard_overview/types/ManagerDashboardOverviewTypes';
 
 export interface ManagerDashboardKpiTheme {
   cardBg: string;
@@ -16,68 +18,68 @@ export interface ManagerDashboardKpiTheme {
 }
 
 const INDIGO_THEME: ManagerDashboardKpiTheme = {
-  cardBg: 'mgr-kpi-surface--indigo border-indigo-500/40 shadow-lg shadow-slate-200/60 dark:shadow-indigo-950/10 dark:shadow-indigo-950/40 hover:border-indigo-400/60 hover:shadow-indigo-950/20 dark:hover:shadow-indigo-950/60',
-  iconBox: 'bg-indigo-500/15 dark:bg-indigo-500/20 border-indigo-500/30 dark:border-indigo-500/40 text-indigo-700 dark:text-indigo-400',
-  badge: 'bg-indigo-500/15 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border-indigo-500/30 dark:border-indigo-500/40',
-  valColor: 'text-slate-900 dark:text-white',
-  titleColor: 'text-indigo-700 dark:text-indigo-300',
-  strokeClass: 'text-indigo-500 dark:text-indigo-400',
-  textMuted: 'text-indigo-700/80 dark:text-indigo-200/70',
-  accent: 'text-indigo-700 dark:text-indigo-400',
-  progress: 'from-indigo-500 to-indigo-400',
-  glow: 'bg-indigo-500/15 dark:bg-indigo-500/20 group-hover:bg-indigo-500/25 dark:group-hover:bg-indigo-500/30',
+  cardBg: 'mgr-kpi-surface--indigo border-border shadow-card hover:border-primary',
+  iconBox: 'bg-primary-subtle border-border text-primary-text',
+  badge: 'bg-primary-subtle text-primary-text border-border',
+  valColor: 'text-primary-text',
+  titleColor: 'text-primary-text',
+  strokeClass: 'text-primary',
+  textMuted: 'text-text-secondary',
+  accent: 'text-primary-text',
+  progress: 'from-primary to-primary-hover',
+  glow: 'bg-primary-subtle',
 };
 
 const AMBER_THEME: ManagerDashboardKpiTheme = {
-  cardBg: 'mgr-kpi-surface--amber border-amber-500/40 shadow-lg shadow-slate-200/60 dark:shadow-amber-950/10 dark:shadow-amber-950/40 hover:border-amber-400/60 hover:shadow-amber-950/20 dark:hover:shadow-amber-950/60',
-  iconBox: 'bg-amber-500/15 dark:bg-amber-500/20 border-amber-500/30 dark:border-amber-500/40 text-amber-700 dark:text-amber-400',
-  badge: 'bg-amber-500/15 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border-amber-500/30 dark:border-amber-500/40',
-  valColor: 'text-amber-700 dark:text-amber-400',
-  titleColor: 'text-amber-800 dark:text-amber-300',
-  strokeClass: 'text-amber-500 dark:text-amber-400',
-  textMuted: 'text-amber-800/80 dark:text-amber-200/70',
-  accent: 'text-amber-700 dark:text-amber-400',
-  progress: 'from-amber-500 to-amber-400',
-  glow: 'bg-amber-500/15 dark:bg-amber-500/20 group-hover:bg-amber-500/25 dark:group-hover:bg-amber-500/30',
+  cardBg: 'mgr-kpi-surface--amber border-border shadow-card hover:border-warning',
+  iconBox: 'bg-warning-bg border-border text-warning-text',
+  badge: 'bg-warning-bg text-warning-text border-border',
+  valColor: 'text-warning-text',
+  titleColor: 'text-warning-text',
+  strokeClass: 'text-warning',
+  textMuted: 'text-text-secondary',
+  accent: 'text-warning-text',
+  progress: 'from-warning to-warning',
+  glow: 'bg-warning-bg',
 };
 
 const EMERALD_THEME: ManagerDashboardKpiTheme = {
-  cardBg: 'mgr-kpi-surface--emerald border-emerald-500/40 shadow-lg shadow-slate-200/60 dark:shadow-emerald-950/10 dark:shadow-emerald-950/40 hover:border-emerald-400/60 hover:shadow-emerald-950/20 dark:hover:shadow-emerald-950/60',
-  iconBox: 'bg-emerald-500/15 dark:bg-emerald-500/20 border-emerald-500/30 dark:border-emerald-500/40 text-emerald-700 dark:text-emerald-400',
-  badge: 'bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border-emerald-500/30 dark:border-emerald-500/40',
-  valColor: 'text-emerald-700 dark:text-emerald-400',
-  titleColor: 'text-emerald-800 dark:text-emerald-300',
-  strokeClass: 'text-emerald-500 dark:text-emerald-400',
-  textMuted: 'text-emerald-800/80 dark:text-emerald-200/70',
-  accent: 'text-emerald-700 dark:text-emerald-400',
-  progress: 'from-emerald-500 to-emerald-400',
-  glow: 'bg-emerald-500/15 dark:bg-emerald-500/20 group-hover:bg-emerald-500/25 dark:group-hover:bg-emerald-500/30',
+  cardBg: 'mgr-kpi-surface--emerald border-border shadow-card hover:border-success',
+  iconBox: 'bg-success-bg border-border text-success-text',
+  badge: 'bg-success-bg text-success-text border-border',
+  valColor: 'text-success-text',
+  titleColor: 'text-success-text',
+  strokeClass: 'text-success',
+  textMuted: 'text-text-secondary',
+  accent: 'text-success-text',
+  progress: 'from-success to-success',
+  glow: 'bg-success-bg',
 };
 
 const SKY_THEME: ManagerDashboardKpiTheme = {
-  cardBg: 'mgr-kpi-surface--sky border-sky-500/40 shadow-lg shadow-slate-200/60 dark:shadow-sky-950/10 dark:shadow-sky-950/40 hover:border-sky-400/60 hover:shadow-sky-950/20 dark:hover:shadow-sky-950/60',
-  iconBox: 'bg-sky-500/15 dark:bg-sky-500/20 border-sky-500/30 dark:border-sky-500/40 text-sky-700 dark:text-sky-400',
-  badge: 'bg-sky-500/15 dark:bg-sky-500/20 text-sky-800 dark:text-sky-300 border-sky-500/30 dark:border-sky-500/40',
-  valColor: 'text-sky-700 dark:text-sky-400',
-  titleColor: 'text-sky-800 dark:text-sky-300',
-  strokeClass: 'text-sky-500 dark:text-sky-400',
-  textMuted: 'text-sky-800/80 dark:text-cyan-200/70',
-  accent: 'text-sky-700 dark:text-sky-400',
-  progress: 'from-sky-500 to-sky-400',
-  glow: 'bg-sky-500/15 dark:bg-sky-500/20 group-hover:bg-sky-500/25 dark:group-hover:bg-sky-500/30',
+  cardBg: 'mgr-kpi-surface--sky border-border shadow-card hover:border-info',
+  iconBox: 'bg-info-bg border-border text-info-text',
+  badge: 'bg-info-bg text-info-text border-border',
+  valColor: 'text-info-text',
+  titleColor: 'text-info-text',
+  strokeClass: 'text-info',
+  textMuted: 'text-text-secondary',
+  accent: 'text-info-text',
+  progress: 'from-info to-info',
+  glow: 'bg-info-bg',
 };
 
 const PURPLE_THEME: ManagerDashboardKpiTheme = {
-  cardBg: 'mgr-kpi-surface--purple border-purple-500/40 shadow-lg shadow-slate-200/60 dark:shadow-purple-950/10 dark:shadow-purple-950/40 hover:border-purple-400/60 hover:shadow-purple-950/20 dark:hover:shadow-purple-950/60',
-  iconBox: 'bg-purple-500/15 dark:bg-purple-500/20 border-purple-500/30 dark:border-purple-500/40 text-purple-700 dark:text-purple-400',
-  badge: 'bg-purple-500/15 dark:bg-purple-500/20 text-purple-800 dark:text-purple-300 border-purple-500/30 dark:border-purple-500/40',
-  valColor: 'text-purple-700 dark:text-purple-300',
-  titleColor: 'text-purple-800 dark:text-purple-300',
-  strokeClass: 'text-purple-500 dark:text-purple-400',
-  textMuted: 'text-purple-800/80 dark:text-purple-200/70',
-  accent: 'text-purple-700 dark:text-purple-400',
-  progress: 'from-purple-500 to-purple-400',
-  glow: 'bg-purple-500/15 dark:bg-purple-500/20 group-hover:bg-purple-500/25 dark:group-hover:bg-purple-500/30',
+  cardBg: 'mgr-kpi-surface--purple border-border shadow-card hover:border-primary',
+  iconBox: 'bg-purple-bg border-border text-purple-text',
+  badge: 'bg-purple-bg text-purple-text border-border',
+  valColor: 'text-purple-text',
+  titleColor: 'text-purple-text',
+  strokeClass: 'text-purple-text',
+  textMuted: 'text-text-secondary',
+  accent: 'text-purple-text',
+  progress: 'from-primary to-primary-hover',
+  glow: 'bg-purple-bg',
 };
 
 export function getManagerDashboardKpiRoute(title: string): string {
@@ -99,14 +101,19 @@ export function getManagerDashboardKpiRoute(title: string): string {
       return MANAGER_DASHBOARD_OVERVIEW_ROUTES.CRM_ENQUIRIES;
     case 'Occupied Seats':
     case 'Seats Occupied':
-      return '/frontend_manager/manager_seats_shifts_lockers/seats_matrix';
+      return MANAGER_DASHBOARD_OVERVIEW_ROUTES.SEATS_MATRIX;
     default:
       return MANAGER_DASHBOARD_OVERVIEW_ROUTES.STUDENTS;
   }
 }
 
-export function getManagerDashboardKpiTheme(title: ManagerDashboardOverviewKpiData['title']): ManagerDashboardKpiTheme {
+export function getManagerDashboardKpiTheme(title: string): ManagerDashboardKpiTheme {
   switch (title) {
+    case 'Total Students':
+    case 'Total Members':
+    case 'Active Students':
+    case 'Active Members':
+      return INDIGO_THEME;
     case 'Expiring Members':
     case 'Expiring Soon':
     case 'Renewals Due':
@@ -125,31 +132,30 @@ export function getManagerDashboardKpiTheme(title: ManagerDashboardOverviewKpiDa
   }
 }
 
-export function getManagerDashboardKpiSubtitle(title: string, timeRange: DashboardTimeRange): string {
-  switch (title) {
+export function getManagerDashboardKpiSubtitle(
+  kpi: ManagerDashboardOverviewKpiData,
+  timeRange: ManagerDashboardOverviewTimeRange = 'today',
+): string {
+  switch (kpi.title) {
     case 'Total Students':
     case 'Total Members':
-      return 'Active enrolled students';
+    case 'Active Students':
+    case 'Active Members':
+      return timeRange === 'today' ? 'Active registered profiles' : 'Period student registry';
     case 'Expiring Members':
     case 'Expiring Soon':
     case 'Renewals Due':
-      return 'Subscriptions expiring soon';
+      return 'Expiring in next 7 days';
     case 'Attendance Today':
     case 'Today Attendance':
-      if (timeRange === 'this_week') return 'Total check-ins this week';
-      if (timeRange === 'this_month') return 'Monthly attendance aggregate';
-      if (timeRange === 'custom') return 'Check-ins for custom period';
-      return 'Check-ins recorded today';
+      return timeRange === 'today' ? 'Live biometric & QR scans' : 'Cumulative period scans';
     case 'New Enquiries':
     case 'New Inquiries':
-      if (timeRange === 'this_week') return 'Leads logged this week';
-      if (timeRange === 'this_month') return 'Total leads this month';
-      if (timeRange === 'custom') return 'Leads in custom period';
-      return 'Leads awaiting follow-up';
+      return timeRange === 'today' ? 'Walk-ins & digital leads' : 'Leads acquired in period';
     case 'Occupied Seats':
     case 'Seats Occupied':
-      return '75% total hall capacity';
+      return 'Current live hall capacity';
     default:
-      return '';
+      return kpi.trend || 'Live metric';
   }
 }

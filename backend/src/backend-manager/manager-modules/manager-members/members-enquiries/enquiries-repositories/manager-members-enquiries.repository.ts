@@ -9,39 +9,12 @@ import { ManagerMembersEnquiriesNotFoundException } from '@/backend-manager/mana
 import { ManagerMembersEnquiriesRepositoryBase } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-repositories/manager-members-enquiries-base.repository.js';
 
 import type { EntityManager } from 'typeorm';
-import type {
-  ManagerEnquiryDomain,
-  ManagerEnquiryFollowUpDomain,
-} from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-domain/manager-members-enquiries.domain.js';
+import type { ManagerEnquiryDomain } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-domain/manager-members-enquiries.domain.js';
 import type {
   AddManagerEnquiryFollowUpDto,
   CreateManagerEnquiryDto,
   UpdateManagerEnquiryStatusDto,
 } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-dto/manager-members-enquiries.dto.js';
-
-interface EnquiryRow {
-  id: string;
-  branch_id: string;
-  name: string;
-  phone: string;
-  preferred_shift: string | null;
-  source: string | null;
-  handled_by: string | null;
-  status: string;
-  lost_reason: string | null;
-  notes: string | null;
-  enquiry_date: string | null;
-  converted_member_id: string | null;
-  created_at: string;
-}
-
-interface FollowUpRow {
-  id: string;
-  enquiry_id: string;
-  follow_up_date: string;
-  by_staff_name: string | null;
-  remark: string;
-}
 
 /**
  * [Scope: TENANT_DB] manager-members-enquiries.repository implementation.
@@ -87,7 +60,8 @@ export class ManagerMembersEnquiriesRepository extends ManagerMembersEnquiriesRe
   ): Promise<ManagerEnquiryDomain> {
     const existing = (await manager.query(
       `SELECT id, branch_id, status FROM public.admin_enquiries
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        FOR UPDATE`,
       [libraryId, enquiryId],
     )) as Array<{ id: string; branch_id: string; status: string }>;
 
@@ -126,18 +100,24 @@ export class ManagerMembersEnquiriesRepository extends ManagerMembersEnquiriesRe
     enquiryId: string,
     dto: UpdateManagerEnquiryStatusDto,
   ): Promise<ManagerEnquiryDomain> {
-    const updatedRaw = await manager.query(
+    const existing = (await manager.query(
+      `SELECT id FROM public.admin_enquiries
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        FOR UPDATE`,
+      [libraryId, enquiryId],
+    )) as Array<{ id: string }>;
+
+    if (!existing[0]) throw new ManagerMembersEnquiriesNotFoundException('Enquiry not found');
+
+    await manager.query(
       `UPDATE public.admin_enquiries
           SET status = $3,
               lost_reason = COALESCE($4, lost_reason),
               updated_at = NOW()
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
-        RETURNING id`,
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
       [libraryId, enquiryId, dto.status, dto.reason?.trim() ?? null],
     );
-    const updated = (Array.isArray(updatedRaw[0]) ? updatedRaw[0] : updatedRaw) as Array<{ id: string }>;
 
-    if (!updated[0]) throw new ManagerMembersEnquiriesNotFoundException('Enquiry not found');
     return this.getEnquiryById(manager, libraryId, enquiryId);
   }
 }

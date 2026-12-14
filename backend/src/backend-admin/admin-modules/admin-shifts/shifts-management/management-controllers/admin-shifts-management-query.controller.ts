@@ -11,6 +11,7 @@ import { AdminTenantId, AdminTenantScope, type AdminTenantContext, resolveAuthor
 
 import { mapAdminShiftsManagementListToRag } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-mappers/admin-shifts-management-rag.mapper.js';
 import { ADMIN_SHIFTS_MANAGEMENT_RATE_TIER } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-constants/admin-shifts-management.constants.js';
+import { AdminShiftsManagementListQueryDto } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-dto/admin-shifts-management.dto.js';
 import { AdminShiftsManagementService } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-services/admin-shifts-management.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -33,12 +34,11 @@ export class AdminShiftsManagementQueryController {
   async listShifts(
     @AdminTenantId() libraryId?: string,
     @AdminTenantScope() tenantContext?: AdminTenantContext,
-    @Query('branchId') branchId?: string,
-    @Query('format') format?: string,
+    @Query() query?: AdminShiftsManagementListQueryDto,
   ): Promise<ApiSuccess<AdminShiftsManagementDomain[]> | unknown> {
-    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
-    const res = await this.service.listShifts(libraryId, authorizedBranchId);
-    if (format === 'rag') {
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, query?.branchId);
+    const res = await this.service.listShifts(libraryId, authorizedBranchId, query);
+    if (query?.format === 'rag') {
       return mapAdminShiftsManagementListToRag(res.data);
     }
     return res;

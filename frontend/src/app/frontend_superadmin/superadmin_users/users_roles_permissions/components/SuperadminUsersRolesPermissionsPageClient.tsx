@@ -9,6 +9,8 @@ import SuperadminUserSecurityAccountsTable from '@/app/frontend_superadmin/super
 import SuperadminRolePermissionEditorModal from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/components/SuperadminRolePermissionEditorModal';
 import SuperadminRoleCreateModal from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/components/SuperadminRoleCreateModal';
 import SuperadminUserSecurityAuditModal from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/components/SuperadminUserSecurityAuditModal';
+import { AlertTriangle, RefreshCw } from 'lucide-react';
+import SuperadminUsersRolesPermissionsListSkeleton from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/components/SuperadminUsersRolesPermissionsListSkeleton';
 import type { RoleDefinition, UserSecurityAccount } from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/types/SuperadminRolesPermissionsManagementTypes';
 
 export default function SuperadminUsersRolesPermissionsPageClient({
@@ -19,6 +21,10 @@ export default function SuperadminUsersRolesPermissionsPageClient({
   const {
     roles,
     filteredRoles,
+    isLoading,
+    isError,
+    errorMessage,
+    refetch,
     userAccounts,
     roleCategoryFilter,
     setRoleCategoryFilter,
@@ -107,9 +113,9 @@ export default function SuperadminUsersRolesPermissionsPageClient({
         <div
           role="status"
           aria-live="polite"
-          className="fixed top-5 right-5 z-50 rounded-xl border border-indigo-500/50 bg-indigo-50/90 dark:bg-indigo-950/90 text-indigo-700 dark:text-indigo-200 px-4 py-3 shadow-xl flex items-center gap-2 backdrop-blur-md animate-fade-in"
+          className="fixed top-5 right-5 z-50 rounded-xl border border-primary bg-card text-foreground px-4 py-3 shadow-xl flex items-center gap-2 backdrop-blur-md motion-safe:animate-fade-in"
         >
-          <span className="w-2 h-2 rounded-full bg-indigo-400 animate-ping" />
+          <span className="w-2 h-2 rounded-full bg-primary motion-safe:animate-ping" />
           <span className="text-sm font-semibold">{toastMsg}</span>
         </div>
       )}
@@ -129,8 +135,30 @@ export default function SuperadminUsersRolesPermissionsPageClient({
       {/* KPI Cards */}
       <SuperadminRolesKpiCards roles={roles} userAccounts={userAccounts} />
 
+      {isError && (
+        <div
+          role="alert"
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-xs text-destructive"
+        >
+          <div className="flex items-center gap-2">
+            <AlertTriangle size={16} className="shrink-0" aria-hidden="true" />
+            <span>{errorMessage || 'Failed to load roles and permissions.'}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-lg border border-destructive/30 bg-card px-3 py-1.5 text-xs font-semibold text-destructive hover:bg-destructive/15 motion-safe:transition-colors cursor-pointer"
+          >
+            <RefreshCw size={12} aria-hidden="true" />
+            <span>Retry</span>
+          </button>
+        </div>
+      )}
+
       {/* Main Tab Content */}
-      {activeTab === 'roles_matrix' ? (
+      {isLoading && roles.length === 0 ? (
+        <SuperadminUsersRolesPermissionsListSkeleton />
+      ) : activeTab === 'roles_matrix' ? (
         <SuperadminRolesListTable
           roles={filteredRoles}
           searchQuery={searchQuery}
@@ -201,24 +229,24 @@ export default function SuperadminUsersRolesPermissionsPageClient({
 
       {/* Delete Custom Role Confirmation Dialog */}
       {roleToDelete && (
-        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-          <div className="w-full max-w-sm rounded-2xl border border-rose-500/30 bg-white dark:bg-[#0f172a] p-6 text-slate-900 dark:text-white space-y-4 shadow-2xl">
-            <h3 className="text-base font-bold text-slate-900 dark:text-white">Delete Custom Role</h3>
-            <p className="text-xs text-slate-700 dark:text-slate-300">
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm p-4">
+          <div className="w-full max-w-sm rounded-2xl border border-destructive/30 bg-card p-6 text-foreground space-y-4 shadow-2xl">
+            <h3 className="text-base font-bold text-foreground">Delete Custom Role</h3>
+            <p className="text-xs text-muted-foreground">
               Are you sure you want to delete this custom role? This cannot be undone and will revoke custom permissions.
             </p>
             <div className="flex justify-end gap-2.5 pt-2">
               <button
                 type="button"
                 onClick={() => setRoleToDelete(null)}
-                className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer"
+                className="px-4 py-2 rounded-xl border border-border bg-muted text-xs font-semibold text-foreground hover:bg-surface cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleConfirmDelete}
-                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shadow-md shadow-slate-200/60 dark:shadow-rose-950/50 cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-destructive hover:bg-destructive/90 text-destructive-foreground text-xs font-bold shadow-md cursor-pointer"
               >
                 Confirm Delete
               </button>

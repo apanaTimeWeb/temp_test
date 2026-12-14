@@ -4,6 +4,7 @@
       "MODULE_ROUTE_ERROR_TITLE": "This feature could not be displayed",
       "MODULE_ROUTE_ERROR_MESSAGE": "The page encountered an unexpected rendering error. Retry this route.",
       "RETRY_MODULE_ROUTE": "Retry",
+      "RETRY": "Retry",
       "LOADING_MODULE": "Loading module content",
       "ADD_NOTE": "Add Note",
       "AGO": "ago",
@@ -118,7 +119,8 @@
       "MODULE_ROUTE_LOADING": "Loading feature…",
       "CONFIRM_DIALOG_TITLE": "Confirm action",
       "CONFIRM_DIALOG_CANCEL": "Cancel",
-      "CONFIRM_DIALOG_CONTINUE": "Continue"
+      "CONFIRM_DIALOG_CONTINUE": "Continue",
+      "RETRY": "Retry"
     }
   },
   "SUPERADMIN_COMMUNICATION": {

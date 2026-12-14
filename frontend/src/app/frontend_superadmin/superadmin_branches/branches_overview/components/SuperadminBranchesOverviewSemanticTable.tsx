@@ -47,10 +47,10 @@ export default function SuperadminBranchesOverviewSemanticTable({
   };
 
   const statusStyles: Record<string, string> = {
-    active: 'bg-success-bg text-success border-success-border',
-    suspended: 'bg-danger-bg text-danger border-danger-border',
+    active: 'bg-success-bg text-success-text border-border',
+    suspended: 'bg-danger-bg text-danger-text border-border',
     closed: 'bg-surface text-muted border-border',
-    deactivated: 'bg-warning-bg text-warning border-warning-border',
+    deactivated: 'bg-warning-bg text-warning-text border-border',
   };
 
   return (
@@ -105,7 +105,7 @@ export default function SuperadminBranchesOverviewSemanticTable({
                 <tr
                   key={branch.id}
                   onClick={() => onView?.(branch)}
-                  className="hover:bg-surface-elevated transition-colors cursor-pointer"
+                  className="hover:bg-surface-elevated motion-safe:transition-colors cursor-pointer"
                 >
                   {/* Sticky First Column: Rule 68 */}
                   <td className="sticky start-0 z-10 bg-card border-e border-border px-4 py-3.5">
@@ -115,7 +115,7 @@ export default function SuperadminBranchesOverviewSemanticTable({
                       </div>
                       <div className="min-w-0">
                         <p className="font-bold text-foreground truncate">{branch.name}</p>
-                        <span className="font-mono text-[10px] text-primary px-1.5 py-0.5 rounded bg-primary-subtle border border-border">{branch.code}</span>
+                        <span className="font-mono text-xs text-primary-text px-1.5 py-0.5 rounded bg-primary-subtle border border-border">{branch.code}</span>
                       </div>
                     </div>
                   </td>
@@ -123,30 +123,30 @@ export default function SuperadminBranchesOverviewSemanticTable({
                   {/* Parent Library */}
                   <td className="px-4 py-3.5">
                     <p className="font-semibold text-foreground">{branch.libraryName}</p>
-                    <span className="text-[10px] text-muted">Admin: {branch.adminName}</span>
+                    <span className="text-xs text-text-secondary">Admin: {branch.adminName || '—'}</span>
                   </td>
 
                   {/* Location */}
                   <td className="px-4 py-3.5 text-secondary">
                     <p className="font-medium text-foreground">{branch.city || '—'}</p>
-                    <span className="text-[11px] text-muted">{branch.state || '—'}</span>
+                    <span className="text-xs text-text-secondary">{branch.state || '—'}</span>
                   </td>
 
                   {/* Manager */}
                   <td className="px-4 py-3.5">
                     <p className="font-semibold text-info">{branch.managerName}</p>
-                    <span className="text-[10px] text-muted block truncate">{branch.managerPhone}</span>
+                    <span className="text-xs text-text-secondary block truncate">{branch.managerPhone ? branch.managerPhone.replace(/\d(?=\d{4})/g, '*') : '—'}</span>
                   </td>
 
                   {/* Capacity & Operational Assets */}
                   <td className="px-4 py-3.5 text-right font-medium text-foreground">
                     <div><strong className="text-warning">{branch.capacity}</strong> seats</div>
-                    <div className="text-[11px] text-info">{branch.activeMembers} active students</div>
+                    <div className="text-xs text-info-text">{branch.activeMembers} active students</div>
                   </td>
 
                   {/* Status */}
                   <td className="px-4 py-3.5">
-                    <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border capitalize ${statusStyles[branch.status] || statusStyles.active}`}>
+                    <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border capitalize ${statusStyles[branch.status] || statusStyles.active}`}>
                       <span className={`w-1.5 h-1.5 rounded-full ${branch.status === 'active' ? 'bg-success motion-safe:animate-pulse' : 'bg-muted'}`} />
                       <span>{branch.status}</span>
                     </span>
@@ -171,7 +171,7 @@ export default function SuperadminBranchesOverviewSemanticTable({
             Showing {sorted.length === 0 ? 0 : activePage * pageSize + 1} to {Math.min((activePage + 1) * pageSize, sorted.length)} of {sorted.length} branches
           </span>
           <div className="flex items-center gap-1.5 ml-2">
-            <span className="text-[11px] text-muted">Per page:</span>
+            <span className="text-xs text-text-secondary">Per page:</span>
             <select
               aria-label="Rows per page"
               value={pageSize}

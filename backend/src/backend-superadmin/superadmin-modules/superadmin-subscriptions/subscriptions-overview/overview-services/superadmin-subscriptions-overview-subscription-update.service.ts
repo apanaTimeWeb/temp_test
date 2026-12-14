@@ -5,11 +5,10 @@ import { randomUUID } from 'node:crypto';
 
 import { Injectable, Optional } from '@nestjs/common';
 
-import {
-  createInMemoryCoreStubs,
-  type CoreAuditPort,
-  type CoreIdempotencyPort,
-  type CoreOutboxPort,
+import type {
+  CoreAuditPort,
+  CoreIdempotencyPort,
+  CoreOutboxPort,
 } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/contracts/core-contracts.stub.js';
 import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-constants/superadmin-subscriptions-overview-constants.js';
 import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_EVENTS } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-constants/superadmin-subscriptions-overview-events.constants.js';
@@ -38,8 +37,6 @@ import type {
  */
 @Injectable()
 export class SuperadminSubscriptionsOverviewSubscriptionUpdateService {
-  private readonly stubs = createInMemoryCoreStubs();
-
   constructor(
     private readonly auth: SuperadminSubscriptionsOverviewAuthorizationService,
     private readonly repository: SuperadminSubscriptionsOverviewSearchRepository,
@@ -69,9 +66,7 @@ export class SuperadminSubscriptionsOverviewSubscriptionUpdateService {
 
     const input = parsed.data;
     const key = idempotencyKey?.trim() || `${subscriptionId}:${randomUUID()}`;
-    const runner = this.idempotency ?? this.stubs.idempotency;
-
-    return runner.execute(key, 'subscriptions.overview.update', async () => {
+    const run = async (): Promise<SuperadminSubscriptionsOverviewCommandResponseDto> => {
       const existing = await this.repository.findById(subscriptionId.trim());
       if (!existing) {
         throw new SuperadminSubscriptionsOverviewNotFoundException(subscriptionId);
@@ -122,17 +117,21 @@ export class SuperadminSubscriptionsOverviewSubscriptionUpdateService {
         occurredAt: now,
       });
 
-      await (this.audit ?? this.stubs.audit).record({
-        actor,
-        operation: SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_EVENTS.SUBSCRIPTION_UPDATED,
-        resourceId: existing.id,
-        payload: { revision: nextRevision, mrr: nextMrr },
-      });
-      await (this.outbox ?? this.stubs.outbox).publish(
-        SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_EVENTS.SUBSCRIPTION_UPDATED,
-        existing.id,
-        { revision: nextRevision },
-      );
+      if (this.audit) {
+        await this.audit.record({
+          actor,
+          operation: SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_EVENTS.SUBSCRIPTION_UPDATED,
+          resourceId: existing.id,
+          payload: { revision: nextRevision, mrr: nextMrr },
+        });
+      }
+      if (this.outbox) {
+        await this.outbox.publish(
+          SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_EVENTS.SUBSCRIPTION_UPDATED,
+          existing.id,
+          { revision: nextRevision },
+        );
+      }
 
       return this.responseMapper.toCommandResponse({
         operation: 'update',
@@ -140,6 +139,7 @@ export class SuperadminSubscriptionsOverviewSubscriptionUpdateService {
         idempotencyKey: key,
         eventType: SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_EVENTS.SUBSCRIPTION_UPDATED,
       });
-    });
+    };
+    return this.idempotency ? this.idempotency.execute(key, 'subscriptions.overview.update', run) : run();
   }
 }

@@ -1,0 +1,6 @@
+{
+  "NOTIFICATIONS.USAGE.FORBIDDEN": "You do not have permission to view notification usage analytics.",
+  "NOTIFICATIONS.USAGE.VALIDATION_FAILED": "The notification usage query parameters are invalid.",
+  "NOTIFICATIONS.USAGE.DATASOURCE_UNAVAILABLE": "Authoritative notification usage database connection is unavailable.",
+  "NOTIFICATIONS.USAGE.QUERY_FAILED": "Failed to compute notification usage metrics from delivery logs."
+}

@@ -2,8 +2,8 @@
 // FLOW: Test runner -> superadmin_billing/billing_invoices/tests/SuperadminCanonicalMockScenarioHarness.test.tsx -> module-local test harness/fixtures -> assertions and regression evidence.
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { SuperadminBillingInvoicesHarness as Harness } from './harness/SuperadminBillingInvoicesHarness';
-import { SUPERADMIN_CANONICAL_MOCK_SCENARIOS } from '../mocks/scenarios/superadmin_billing_invoices.scenarios';
+import { SuperadminBillingInvoicesHarness as Harness } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/tests/harness/SuperadminBillingInvoicesHarness';
+import { SUPERADMIN_CANONICAL_MOCK_SCENARIOS } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/mocks/scenarios/superadmin_billing_invoices.scenarios';
 
 describe('billing_invoices canonical mock scenario harness', () => {
   it('declares the six required canonical scenario keys', () => {

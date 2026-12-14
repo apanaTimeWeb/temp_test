@@ -1,7 +1,7 @@
 'use client';
 
 import '@/app/frontend_manager/manager_accounts_assets/assets_register/components/manager_assets_register_styles/ManagerAssetsRegisterStyles.css';
-import type { ManagerAssetsRegisterAsset } from '@/app/frontend_manager/manager_accounts_assets/assets_register/hooks/ManagerAssetsRegisterDemoRepository';
+import type { ManagerAssetsRegisterAsset } from '@/app/frontend_manager/manager_accounts_assets/assets_register/types/ManagerAssetsRegisterComponentTypes';
 import { CheckCircle2,ShieldCheck,X } from 'lucide-react';
 import { useEffect,useRef } from 'react';
 
@@ -46,7 +46,7 @@ export function ManagerAssetsRegisterConfirmModal({
       aria-modal="true"
       aria-labelledby="asset-register-confirm-title"
       aria-describedby="asset-register-confirm-desc"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs motion-safe:animate-in fade-in motion-safe:duration-fast"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black backdrop-blur-xs motion-safe:animate-in fade-in motion-safe:duration-fast"
       onClick={(e) => {
         if (e.target === e.currentTarget) onCancel();
       }}
@@ -55,39 +55,39 @@ export function ManagerAssetsRegisterConfirmModal({
         <button
           type="button"
           onClick={onCancel}
-          className="absolute right-4 top-4 p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors"
+          className="absolute right-4 top-4 p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
           aria-label="Close dialog"
         >
           <X size={18} />
         </button>
 
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-xl bg-success-bg text-success-text border border-success flex items-center justify-center shrink-0">
             <ShieldCheck size={22} />
           </div>
           <div>
-            <h2 id="asset-register-confirm-title" className="text-base font-bold text-primary">
+            <h2 id="asset-register-confirm-title" className="text-base font-bold text-text-primary">
               Confirm Asset Registration
             </h2>
-            <p className="text-xs text-secondary mt-0.5">
-              Category: <span className="font-semibold text-primary">{assetData.category}</span>
+            <p className="text-xs text-text-secondary mt-0.5">
+              Category: <span className="font-semibold text-text-primary">{assetData.category}</span>
             </p>
           </div>
         </div>
 
-        <div id="asset-register-confirm-desc" className="mt-3 text-xs text-secondary space-y-2.5 leading-relaxed">
+        <div id="asset-register-confirm-desc" className="mt-3 text-xs text-text-secondary space-y-2.5 leading-relaxed">
           <p>
             Are you sure you want to register{' '}
-            <strong className="text-primary font-semibold">{assetData.name}</strong> into the branch asset register?
+            <strong className="text-text-primary font-semibold">{assetData.name}</strong> into the branch asset register?
           </p>
-          <div className="p-3 rounded-xl bg-surface-highlight/70 border border-border text-[11px] space-y-1">
+          <div className="p-3 rounded-xl bg-surface-highlight border border-border text-micro space-y-1">
             <p>
-              <span className="text-secondary font-medium">Location:</span>{' '}
-              <span className="text-primary font-semibold">{assetData.location}</span>
+              <span className="text-text-secondary font-medium">Location:</span>{' '}
+              <span className="text-text-primary font-semibold">{assetData.location}</span>
             </p>
             <p>
-              <span className="text-secondary font-medium">Initial Status:</span>{' '}
-              <span className="text-primary font-semibold uppercase">{assetData.status}</span>
+              <span className="text-text-secondary font-medium">Initial Status:</span>{' '}
+              <span className="text-text-primary font-semibold uppercase">{assetData.status}</span>
             </p>
           </div>
         </div>
@@ -96,7 +96,7 @@ export function ManagerAssetsRegisterConfirmModal({
           <button
             type="button"
             onClick={onCancel}
-            className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
           >
             Cancel
           </button>
@@ -104,7 +104,7 @@ export function ManagerAssetsRegisterConfirmModal({
             ref={confirmBtnRef}
             type="button"
             onClick={onConfirm}
-            className="mar-pill-active-state inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-slate-900 dark:text-white text-xs font-semibold hover:opacity-95 motion-safe:transition-all cursor-pointer border"
+            className="mar-pill-active-state inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-on-primary text-xs font-semibold hover:opacity-95 motion-safe:transition-all cursor-pointer border"
           >
             <CheckCircle2 size={14} />
             Confirm & Register

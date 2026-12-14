@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 
 import {
   PublicAuthPasswordResetDatabaseUnavailableException,
+  PublicAuthPasswordResetIdempotencyConflictException,
   PublicAuthPasswordResetOtpInvalidException,
   PublicAuthPasswordResetValidationException,
 } from '@/backend-public-auth/public-auth-modules/auth-password-reset/password-reset/reset-exceptions/public-auth-password-reset.exceptions.js';
@@ -94,5 +95,38 @@ test('auth-password-reset consumes identity-bound OTP, updates user password, re
   await assert.rejects(
     () => unconfigured.resetPassword({ otp: '482910', newPassword: 'NewPassword1' }),
     (err: unknown) => err instanceof PublicAuthPasswordResetDatabaseUnavailableException,
+  );
+});
+
+test('auth-password-reset maps concurrent 23505 idempotency violation to 409', async () => {
+  const expectedDigest = createHash('sha256').update('482910').digest('hex');
+  const raceDs = {
+    isInitialized: true,
+    manager: { query: async () => [] },
+    async transaction<T>(fn: (manager: { query: (sql: string, params?: unknown[]) => Promise<unknown[]> }) => Promise<T>): Promise<T> {
+      return fn({
+        query: async (sql: string, params: unknown[] = []) => {
+          if (sql.includes('FROM public.users')) return [{ id: '11111111-1111-1111-1111-111111111111' }];
+          if (sql.includes('FROM public.password_reset_otps') && params[0] === expectedDigest) {
+            return [{ id: '33333333-3333-3333-3333-333333333333', user_id: '11111111-1111-1111-1111-111111111111', attempt_count: 0, max_attempts: 5 }];
+          }
+          if (sql.includes('UPDATE public.password_reset_otps')) return [{ id: '33333333-3333-3333-3333-333333333333' }];
+          if (sql.includes('UPDATE public.users')) return [{ id: '11111111-1111-1111-1111-111111111111' }];
+          if (sql.includes('INSERT INTO public.idempotency_keys')) {
+            const err = new Error('duplicate key') as Error & { code: string; constraint: string };
+            err.code = '23505';
+            err.constraint = 'uq_idempotency_keys_key';
+            throw err;
+          }
+          return [];
+        },
+      });
+    },
+  } as unknown as DataSource;
+
+  const svc = new PublicAuthPasswordResetService(raceDs);
+  await assert.rejects(
+    () => svc.resetPassword({ identity: 'owner@takshila.org', otp: '482910', newPassword: 'NewPassword1' }, '44444444-4444-4444-8444-444444444444'),
+    (err: unknown) => err instanceof PublicAuthPasswordResetIdempotencyConflictException,
   );
 });

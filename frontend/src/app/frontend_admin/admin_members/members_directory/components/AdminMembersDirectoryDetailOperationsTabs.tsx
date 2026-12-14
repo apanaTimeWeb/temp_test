@@ -44,10 +44,10 @@ export function AdminMembersDirectoryDetailOperationsTabs({
     return (
       <div className="space-y-5">
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-xl border border-success bg-success-bg p-3.5"><p className="text-[11px] font-semibold uppercase text-success-text">Monthly Attendance</p><p className="mt-1 text-2xl font-bold text-text-primary">24 / 26 <span className="text-xs text-success-text font-normal">(92.3%)</span></p><p className="text-[11px] text-text-secondary mt-0.5">Consistent study habits</p></div>
-          <div className="rounded-xl border border-border-focus bg-primary-subtle p-3.5"><p className="text-[11px] font-semibold uppercase text-primary">Avg Daily Hours</p><p className="mt-1 text-2xl font-bold text-text-primary">7.5 <span className="text-xs text-primary font-normal">hrs/day</span></p><p className="text-[11px] text-text-secondary mt-0.5">Exceeds shift quota</p></div>
-          <div className="rounded-xl border border-info bg-info-bg p-3.5"><p className="text-[11px] font-semibold uppercase text-info-text">Live Status</p><p className="mt-1 text-base font-bold text-success-text flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-success motion-safe:animate-ping" /> Active on Desk</p><p className="text-[11px] text-text-secondary mt-0.5">Seat {member.seat || 'A-01'}</p></div>
-          <div className="rounded-xl border border-warning bg-warning-bg p-3.5"><p className="text-[11px] font-semibold uppercase text-warning-text">Total Hours</p><p className="mt-1 text-2xl font-bold text-text-primary">182.5 <span className="text-xs text-warning-text font-normal">hrs</span></p><p className="text-[11px] text-text-secondary mt-0.5">Current cycle</p></div>
+          <div className="rounded-xl border border-success bg-success-bg p-3.5"><p className="text-micro font-semibold uppercase text-success-text">Monthly Attendance</p><p className="mt-1 text-2xl font-bold text-text-primary">24 / 26 <span className="text-xs text-success-text font-normal">(92.3%)</span></p><p className="text-micro text-text-secondary mt-0.5">Consistent study habits</p></div>
+          <div className="rounded-xl border border-border-focus bg-primary-subtle p-3.5"><p className="text-micro font-semibold uppercase text-primary">Avg Daily Hours</p><p className="mt-1 text-2xl font-bold text-text-primary">7.5 <span className="text-xs text-primary font-normal">hrs/day</span></p><p className="text-micro text-text-secondary mt-0.5">Exceeds shift quota</p></div>
+          <div className="rounded-xl border border-info bg-info-bg p-3.5"><p className="text-micro font-semibold uppercase text-info-text">Live Status</p><p className="mt-1 text-base font-bold text-success-text flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-success motion-safe:animate-ping" /> Active on Desk</p><p className="text-micro text-text-secondary mt-0.5">Seat {member.seat || 'A-01'}</p></div>
+          <div className="rounded-xl border border-warning bg-warning-bg p-3.5"><p className="text-micro font-semibold uppercase text-warning-text">Total Hours</p><p className="mt-1 text-2xl font-bold text-text-primary">182.5 <span className="text-xs text-warning-text font-normal">hrs</span></p><p className="text-micro text-text-secondary mt-0.5">Current cycle</p></div>
         </div>
         <div className="flex items-center justify-between gap-3 border-t border-border pt-4">
           <h3 className="text-sm font-bold text-text-primary flex items-center gap-2"><Clock size={16} className="text-primary" aria-hidden="true" /> Biometric & RFID Punch Log</h3>
@@ -65,7 +65,7 @@ export function AdminMembersDirectoryDetailOperationsTabs({
               {attendanceRecords.map((r) => (
                 <tr key={`${r.date}-${r.checkIn}-${r.shift}`} className="hover:bg-surface-hover motion-safe:transition-colors">
                   <td className="p-3 font-semibold text-text-primary">{r.date}</td><td className="p-3 font-mono text-success-text font-medium">{r.checkIn}</td><td className="p-3 font-mono text-text-secondary">{r.checkOut}</td><td className="p-3 font-semibold text-text-primary">{r.hours}</td><td className="p-3 text-text-secondary">{r.shift}</td><td className="p-3 text-text-secondary">{r.gate}</td>
-                  <td className="p-3"><span className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold border ${r.status === 'Present' ? 'border-success bg-success-bg text-success-text' : 'border-warning bg-warning-bg text-warning-text'}`}>{r.status}</span></td>
+                  <td className="p-3"><span className={`inline-flex rounded-full px-2 py-0.5 text-micro font-semibold border ${r.status === 'Present' ? 'border-success bg-success-bg text-success-text' : 'border-warning bg-warning-bg text-warning-text'}`}>{r.status}</span></td>
                 </tr>
               ))}
             </tbody>
@@ -88,7 +88,7 @@ export function AdminMembersDirectoryDetailOperationsTabs({
       <div className="space-y-6">
         <div className="rounded-2xl border border-border-focus bg-primary-subtle p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div><span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border border-border-focus bg-card text-primary mb-2">Active Plan</span><h3 className="text-xl font-bold text-text-primary">{member.plan}</h3><p className="text-xs text-text-secondary mt-1">Full library facility access at {member.branch || 'Downtown Central'}</p></div>
+            <div><span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-micro font-semibold border border-border-focus bg-card text-primary mb-2">Active Plan</span><h3 className="text-xl font-bold text-text-primary">{member.plan}</h3><p className="text-xs text-text-secondary mt-1">Full library facility access at {member.branch || 'Downtown Central'}</p></div>
             <div className="text-right"><p className="text-2xl font-bold text-text-primary">{formatAdminMembersDirectoryCurrency(6500, locale)} <span className="text-xs text-text-secondary font-normal">{t('DETAIL_PER_MONTH')}</span></p><p className="text-xs text-success-text font-semibold mt-0.5">Auto-Renewal Active</p></div>
           </div>
           <div className="grid gap-3 sm:grid-cols-3 pt-3 border-t border-border text-xs">
@@ -103,7 +103,7 @@ export function AdminMembersDirectoryDetailOperationsTabs({
             {amenities.map((feat) => (
               <div key={feat.title} className="flex items-start gap-2.5 rounded-xl border border-border bg-card p-3">
                 <CheckCircle size={16} className="text-success-text shrink-0 mt-0.5" aria-hidden="true" />
-                <div><p className="font-semibold text-text-primary">{feat.title}</p><p className="text-[11px] text-text-secondary mt-0.5">{feat.desc}</p></div>
+                <div><p className="font-semibold text-text-primary">{feat.title}</p><p className="text-micro text-text-secondary mt-0.5">{feat.desc}</p></div>
               </div>
             ))}
           </div>
@@ -129,7 +129,7 @@ export function AdminMembersDirectoryDetailOperationsTabs({
               {renewalRecords.map((r) => (
                 <tr key={r.id} className="hover:bg-surface-hover motion-safe:transition-colors">
                   <td className="p-3 font-mono font-semibold text-primary">{r.id}</td><td className="p-3 text-text-primary">{r.date}</td><td className="p-3 font-medium text-text-primary">{r.plan}</td><td className="p-3 font-semibold text-warning-text">{r.extendedTo}</td><td className="p-3 font-bold text-text-primary">{r.amount}</td><td className="p-3 text-text-secondary">{r.mode}</td><td className="p-3 text-text-secondary">{r.staff}</td>
-                  <td className="p-3"><button type="button" onClick={() => onPreviewReceipt({ id: r.id, date: r.date, title: r.plan, amount: r.amount, mode: r.mode, ref: 'AUTO-CONFIRMED' })} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-border bg-card text-[11px] font-semibold text-info-text hover:bg-surface-hover motion-safe:transition-colors"><Eye size={12} aria-hidden="true" /> View Slip</button></td>
+                  <td className="p-3"><button type="button" onClick={() => onPreviewReceipt({ id: r.id, date: r.date, title: r.plan, amount: r.amount, mode: r.mode, ref: 'AUTO-CONFIRMED' })} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-border bg-card text-micro font-semibold text-info-text hover:bg-surface-hover motion-safe:transition-colors"><Eye size={12} aria-hidden="true" /> View Slip</button></td>
                 </tr>
               ))}
             </tbody>
@@ -156,7 +156,7 @@ export function AdminMembersDirectoryDetailOperationsTabs({
               {lostRecords.map((l) => (
                 <tr key={l.id} className="hover:bg-surface-hover motion-safe:transition-colors">
                   <td className="p-3 font-mono font-semibold text-warning-text">{l.id}</td><td className="p-3 text-text-secondary">{l.date}</td><td className="p-3 font-bold text-text-primary">{l.item}</td><td className="p-3 text-text-secondary">{l.type}</td><td className="p-3 font-semibold text-danger-text">{l.fine}</td>
-                  <td className="p-3"><span className="inline-flex rounded-full border border-success bg-success-bg px-2 py-0.5 text-[10px] font-semibold text-success-text">{l.status}</span></td>
+                  <td className="p-3"><span className="inline-flex rounded-full border border-success bg-success-bg px-2 py-0.5 text-micro font-semibold text-success-text">{l.status}</span></td>
                   <td className="p-3 text-text-secondary">{l.note}</td>
                 </tr>
               ))}
@@ -195,7 +195,7 @@ export function AdminMembersDirectoryDetailOperationsTabs({
             <div key={act.id} className="relative group">
               <div className={`absolute -left-[27px] top-1 h-4 w-4 rounded-full border-2 border-card ${act.category === 'access' ? 'bg-success' : act.category === 'billing' ? 'bg-primary' : 'bg-info'}`} />
               <div className="rounded-xl border border-border bg-card p-3.5 space-y-1 shadow-card hover:border-border-focus motion-safe:transition-colors">
-                <div className="flex items-center justify-between"><span className="text-xs font-bold text-text-primary">{act.title}</span><span className="text-[11px] text-text-secondary">{act.time}</span></div>
+                <div className="flex items-center justify-between"><span className="text-xs font-bold text-text-primary">{act.title}</span><span className="text-micro text-text-secondary">{act.time}</span></div>
                 <p className="text-xs text-text-secondary">{act.desc}</p>
               </div>
             </div>
@@ -231,8 +231,8 @@ export function AdminMembersDirectoryDetailOperationsTabs({
                   <button type="button" onClick={() => toast.success(`Downloaded ${doc.file} for ${member.name}`, { id: `admin-doc-tab-dl-${doc.file}` })} className="inline-flex items-center gap-1 p-1.5 rounded-lg border border-border bg-card text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors" title="Download PDF" aria-label={`Download ${doc.file}`}><Download size={13} aria-hidden="true" /></button>
                 </div>
               </div>
-              <p className="text-[11px] text-text-secondary">{doc.desc}</p>
-              <div className="pt-2 border-t border-border flex items-center justify-between text-[11px]">
+              <p className="text-micro text-text-secondary">{doc.desc}</p>
+              <div className="pt-2 border-t border-border flex items-center justify-between text-micro">
                 <span className="text-success-text font-semibold flex items-center gap-1"><CheckCircle size={11} aria-hidden="true" /> {doc.verified}</span>
                 <span className="font-mono text-text-secondary">{doc.file}</span>
               </div>

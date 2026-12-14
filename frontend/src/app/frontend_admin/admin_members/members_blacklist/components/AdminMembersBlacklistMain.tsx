@@ -13,9 +13,10 @@ import {
   exportBlacklistCsv,
   exportBlacklistExcel,
   formatAdminBlacklistDate,
-} from '@/app/frontend_admin/admin_members/members_blacklist/utils/adminMembersBlacklistExports';
-import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
+} from '@/app/frontend_admin/admin_members/members_blacklist/utils/adminMembersBlacklistCsvExcel';
+import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { type DataGridCellParams, type DataGridColumn } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
+import { displayValue } from '@/lib/display_value';
 import { AlertOctagon, Download, FileSpreadsheet, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
@@ -39,7 +40,6 @@ export default function AdminMembersBlacklistMain() {
   const t = useTranslations('ADMIN_BLACKLIST');
   const locale = useLocale();
   const {
-    isDemoMode,
     recordsQuery,
     records,
     showForm,
@@ -67,11 +67,11 @@ export default function AdminMembersBlacklistMain() {
         const isNetwork = data.banScope === 'NETWORK_WIDE' || !data.banScope;
         return (
           <span
-            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
+            className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-micro font-bold border ${
               isNetwork ? 'bg-danger-bg text-danger-text border-danger' : 'bg-warning-bg text-warning-text border-warning'
             }`}
           >
-            {isNetwork ? '🌐 Network-Wide' : `🏢 ${data.branch || 'Branch'}`}
+            {isNetwork ? '🌐 Network-Wide' : `🏢 ${displayValue(data.branch)}`}
           </span>
         );
       },
@@ -105,11 +105,11 @@ export default function AdminMembersBlacklistMain() {
       sortable: true,
       cellRenderer: ({ value }: DataGridCellParams<AdminBlacklistRecord>) =>
         value === 'Pardoned' ? (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-success-bg text-success-text border border-success">
+          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-micro font-semibold bg-success-bg text-success-text border border-success">
             Pardoned
           </span>
         ) : (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-danger-bg text-danger-text border border-danger">
+          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-micro font-semibold bg-danger-bg text-danger-text border border-danger">
             {t('STATUS_BLACKLISTED')}
           </span>
         ),
@@ -132,7 +132,7 @@ export default function AdminMembersBlacklistMain() {
         </button>
       ),
     },
-  ], [isDemoMode, t, locale, setRemoveId]);
+  ], [t, locale, setRemoveId]);
 
   const errorMessage = recordsQuery.isError ? t('LOAD_ERROR') : null;
   const { selectedBranch, isAllBranches } = useAdminBranch();
@@ -206,16 +206,14 @@ export default function AdminMembersBlacklistMain() {
           <AdminMembersBlacklistDetailDossier
             record={selectedRecord}
             locale={locale}
-            isDemoMode={isDemoMode}
             onPardon={(rec) => { setPardonTarget(rec); setPardonReason(''); }}
             onClose={() => setSelectedRecord(null)}
           />
         )}
 
-        <AdminBlacklistFormDialog open={showForm} onOpenChange={setShowForm} onSubmit={(values: AdminBlacklistFormSchemaType) => submit(values)} isDemoMode={isDemoMode} />
+        <AdminBlacklistFormDialog open={showForm} onOpenChange={setShowForm} onSubmit={(values: AdminBlacklistFormSchemaType) => submit(values)} />
 
         <AdminMembersBlacklistActionModals
-          isDemoMode={isDemoMode}
           removeId={removeId}
           onCloseRemove={() => setRemoveId(null)}
           onConfirmRemove={confirmRemove}

@@ -3,9 +3,17 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
+import type { DataSource, EntityManager } from 'typeorm';
+
+import { AdminCommunicationComplaintsValidationException } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-exceptions/admin-communication-complaints.exceptions.js';
+import { AdminCommunicationComplaintsRepository } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-repositories/admin-communication-complaints.repository.js';
+import { AdminCommunicationComplaintsService } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-services/admin-communication-complaints.service.js';
 import { ADMINCOMMUNICATIONCOMPLAINTS_8_STATES } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-tests/fixtures/admin-communication-complaints-8states.fixture.js';
 import { createAdminCommunicationComplaintsHarness } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-tests/harness/admin-communication-complaints.harness.js';
 import { mapAdminCommunicationComplaintsListToRag } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-mappers/admin-communication-complaints-rag.mapper.js';
+
+const LIBRARY_ID = '11111111-1111-4111-8111-111111111111';
+const BRANCH_ID = '22222222-2222-4222-8222-222222222222';
 
 describe('AdminCommunicationComplaints unit suite', () => {
   it('provides all 8 canonical fixture states', () => {
@@ -25,6 +33,33 @@ describe('AdminCommunicationComplaints unit suite', () => {
     assert.equal(rag.length, 1);
     assert.equal(rag[0].source, 'admin-communication-complaints');
     assert.equal('email' in rag[0].metadata, false);
+  });
+
+  it('fails closed on invalid libraryId and returns paginated complaints with tenant predicates', async () => {
+    const calls: Array<{ sql: string; params?: unknown[] }> = [];
+    const manager = {
+      query: async (sql: string, params?: unknown[]) => {
+        calls.push({ sql, params });
+        if (sql.includes('COUNT(*)')) return [{ total: 18 }];
+        return [];
+      },
+    } as unknown as EntityManager;
+
+    const ds = { isInitialized: true, manager } as unknown as DataSource;
+    const service = new AdminCommunicationComplaintsService(ds, new AdminCommunicationComplaintsRepository());
+
+    await assert.rejects(
+      () => service.listComplaints(undefined),
+      (err: unknown) => err instanceof AdminCommunicationComplaintsValidationException,
+    );
+
+    const res = await service.listComplaints(LIBRARY_ID, BRANCH_ID, 'OPEN', 'HIGH', 'true', 2, 10);
+    assert.equal(res.meta?.total, 18);
+    assert.equal(res.meta?.totalPages, 2);
+    assert.equal(res.meta?.hasNextPage, false);
+    assert.equal(res.meta?.hasPrevPage, true);
+    assert.equal(calls[0]?.params?.[0], LIBRARY_ID);
+    assert.equal(calls[0]?.params?.[1], BRANCH_ID);
   });
 
 });

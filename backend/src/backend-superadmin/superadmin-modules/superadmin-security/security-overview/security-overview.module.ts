@@ -4,11 +4,12 @@
 import { Module } from '@nestjs/common';
 
 import { SuperadminSecurityOverviewQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-overview/overview-controllers/superadmin-security-overview-query.controller.js';
+import { SuperadminSecurityOverviewReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-overview/overview-repositories/superadmin-security-overview-read.repository.js';
 import { SuperadminSecurityOverviewService } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-overview/overview-services/superadmin-security-overview.service.js';
 
 @Module({
   controllers: [SuperadminSecurityOverviewQueryController],
-  providers: [SuperadminSecurityOverviewService],
-  exports: [SuperadminSecurityOverviewService],
+  providers: [SuperadminSecurityOverviewReadRepository, SuperadminSecurityOverviewService],
+  exports: [SuperadminSecurityOverviewReadRepository, SuperadminSecurityOverviewService],
 })
 export class SecurityOverviewModule {}

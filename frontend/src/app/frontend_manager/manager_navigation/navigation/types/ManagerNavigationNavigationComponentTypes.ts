@@ -1,5 +1,24 @@
 /** Module-local component props and UI/state types extracted from component files. */
-import type { ReactNode } from 'react';
+import type { ReactNode, RefObject } from 'react';
+
+export type ManagerHeaderNotificationPriority = 'high' | 'medium' | 'info';
+
+export interface ManagerNavigationTenantScope {
+  tenantId: string;
+  branchId?: string | null;
+  userId?: string;
+}
+
+export interface ManagerHeaderNotificationItem {
+  id: string;
+  title: string;
+  description: string;
+  time: string;
+  category: string;
+  priority: ManagerHeaderNotificationPriority;
+  read: boolean;
+  branch: string;
+}
 
 export interface ManagerNavigationHeaderProps {
   collapsed: boolean;
@@ -17,4 +36,28 @@ export interface ManagerNavigationSidebarProps {
   onMobileClose: () => void;
 }
 
-export type ManagerNavigationNavigationScenarioId = 'default' | 'empty' | 'loading' | 'error' | 'recovery' | 'repeated_action' | 'timeout' | 'unauthorized';
+export interface ManagerNavigationNotificationsPopoverProps {
+  menuRef: RefObject<HTMLDivElement>;
+  isOpen: boolean;
+  notifications: ManagerHeaderNotificationItem[];
+  unreadCount: number;
+  isMarkingAllRead?: boolean;
+  onToggleOpen: () => void;
+  onClose: () => void;
+  onMarkAllAsRead: () => void;
+  onMarkAsRead: (id: string) => void;
+}
+
+export interface ManagerNavigationSidebarLogoutModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  userName?: string;
+  userEmail?: string;
+}
+
+export type ManagerNavigationNavigationScenarioId =
+  | 'ACTIVE_RECORDS'
+  | 'EMPTY_DATA'
+  | 'SERVER_500_ERROR'
+  | 'NETWORK_TIMEOUT'
+  | 'UNAUTHORIZED_401';

@@ -1,11 +1,19 @@
-// RESPONSIBILITY: Application service for settings-general (settings general): orchestrates domain rules; owns no SQL (Rule 7).
-// FLOW: SuperadminSettingsGeneralCommandController | SuperadminSettingsGeneralQueryController -> SuperadminSettingsGeneralService -> domain rules only
+// RESPONSIBILITY: Application service for settings-general: orchestrates SuperadminSettingsGeneralReadRepository; owns no SQL (Rule 7).
+// FLOW: SuperadminSettingsGeneralCommandController | SuperadminSettingsGeneralQueryController -> SuperadminSettingsGeneralService -> SuperadminSettingsGeneralReadRepository
 
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 
 import { z } from 'zod';
 
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
+import {
+  SuperadminSettingsGeneralNotFoundException,
+  SuperadminSettingsGeneralValidationException,
+} from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-exceptions/superadmin-settings-general-exceptions.js';
+import {
+  SuperadminSettingsGeneralReadRepository,
+  type SuperadminSettingsGeneralRecord,
+} from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-repositories/superadmin-settings-general-read.repository.js';
 
 export const SuperadminSettingsGeneralConfigSchema = z
   .object({
@@ -31,17 +39,7 @@ export const SuperadminSettingsGeneralFullSchema = z.object({
   apiConfig: z.record(z.string(), z.unknown()).optional(),
 });
 
-export type SuperadminSettingsGeneralState = {
-  readonly generalConfig: z.infer<typeof SuperadminSettingsGeneralConfigSchema>;
-  readonly branchDefaults: Record<string, unknown>;
-  readonly securityPolicy: Record<string, unknown>;
-  readonly uploadRestrictions: Record<string, unknown>;
-  readonly maintenance: Record<string, unknown>;
-  readonly dataRetention: Record<string, unknown>;
-  readonly subscriptionGrace: Record<string, unknown>;
-  readonly apiConfig: Record<string, unknown>;
-  readonly updatedAt: string;
-};
+export type SuperadminSettingsGeneralState = SuperadminSettingsGeneralRecord;
 
 const DEFAULT_FULL_STATE: Omit<SuperadminSettingsGeneralState, 'updatedAt'> = {
   generalConfig: {
@@ -84,8 +82,8 @@ const DEFAULT_FULL_STATE: Omit<SuperadminSettingsGeneralState, 'updatedAt'> = {
     enabled: false,
     message: 'System maintenance is currently in progress. We will be back shortly.',
     estimatedDowntime: '30 Minutes',
-    whitelistedIps: '103.24.120.0/24, 182.74.88.10/32',
-    emergencyBypassKey: 'SYS-OVERRIDE-SECRET-2026',
+    whitelistedIps: '',
+    emergencyBypassKey: '',
   },
   dataRetention: {
     memberLogsRetentionDays: 90,
@@ -113,62 +111,93 @@ const DEFAULT_FULL_STATE: Omit<SuperadminSettingsGeneralState, 'updatedAt'> = {
  */
 @Injectable()
 export class SuperadminSettingsGeneralService {
-  private state: SuperadminSettingsGeneralState = {
-    ...DEFAULT_FULL_STATE,
-    updatedAt: '2026-06-01T00:00:00.000Z',
-  };
+  private readonly repo: SuperadminSettingsGeneralReadRepository;
+
+  constructor(@Optional() repository?: SuperadminSettingsGeneralReadRepository) {
+    this.repo = repository ?? new SuperadminSettingsGeneralReadRepository();
+  }
 
   /**
-   * @description Executes getGeneral operation.
-   * @returns Operation result.
+   * @description Seeds general settings strictly for offline unit test harnesses.
    */
-  getGeneral(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
+  seed(state: SuperadminSettingsGeneralState | null): void {
+    this.repo.seed(state);
+  }
+
+  /**
+   * @description Retrieves persisted general settings from PostgreSQL.
+   */
+  async getGeneral(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
     assertSuperadminActor(actor, 'superadmin.settings.general.view', 'SETTINGS.GENERAL.FORBIDDEN');
-    return this.state;
-  }
-
-  /**
-   * @description Executes updateGeneral operation.
-   * @returns Operation result.
-   */
-  updateGeneral(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
-    assertSuperadminActor(actor, 'superadmin.settings.general.update', 'SETTINGS.GENERAL.FORBIDDEN');
-    const nested = SuperadminSettingsGeneralFullSchema.safeParse(rawInput);
-    if (nested.success) {
-      this.state = {
-        generalConfig: nested.data.generalConfig,
-        branchDefaults: nested.data.branchDefaults ?? this.state.branchDefaults,
-        securityPolicy: nested.data.securityPolicy ?? this.state.securityPolicy,
-        uploadRestrictions: nested.data.uploadRestrictions ?? this.state.uploadRestrictions,
-        maintenance: nested.data.maintenance ?? this.state.maintenance,
-        dataRetention: nested.data.dataRetention ?? this.state.dataRetention,
-        subscriptionGrace: nested.data.subscriptionGrace ?? this.state.subscriptionGrace,
-        apiConfig: nested.data.apiConfig ?? this.state.apiConfig,
-        updatedAt: new Date().toISOString(),
-      };
-      return this.state;
+    const state = await this.repo.getGeneralAsync();
+    if (!state) {
+      if (this.repo.hasLiveDatabase()) {
+        return this.repo.saveGeneralAsync({
+          ...DEFAULT_FULL_STATE,
+          updatedAt: new Date().toISOString(),
+        });
+      }
+      throw new SuperadminSettingsGeneralNotFoundException(
+        'SETTINGS.GENERAL.NOT_FOUND',
+        'No general settings have been configured yet.',
+      );
     }
-
-    const flat = SuperadminSettingsGeneralConfigSchema.safeParse(rawInput);
-    if (!flat.success) throw new BadRequestException(flat.error.message);
-    this.state = {
-      ...this.state,
-      generalConfig: flat.data,
-      updatedAt: new Date().toISOString(),
-    };
-    return this.state;
+    return state;
   }
 
   /**
-   * @description Executes resetGeneral operation.
-   * @returns Operation result.
+   * @description Validates and persists general settings updates in PostgreSQL.
    */
-  resetGeneral(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
+  async updateGeneral(
+    actor: { actorId: string; roleId: string; permissions: readonly string[] },
+    rawInput: unknown,
+  ) {
     assertSuperadminActor(actor, 'superadmin.settings.general.update', 'SETTINGS.GENERAL.FORBIDDEN');
-    this.state = {
+    const current = (await this.repo.getGeneralAsync()) ?? {
       ...DEFAULT_FULL_STATE,
       updatedAt: new Date().toISOString(),
     };
-    return this.state;
+
+    const nested = SuperadminSettingsGeneralFullSchema.safeParse(rawInput);
+    if (nested.success) {
+      const nextState: SuperadminSettingsGeneralState = {
+        generalConfig: nested.data.generalConfig,
+        branchDefaults: nested.data.branchDefaults ?? current.branchDefaults,
+        securityPolicy: nested.data.securityPolicy ?? current.securityPolicy,
+        uploadRestrictions: nested.data.uploadRestrictions ?? current.uploadRestrictions,
+        maintenance: nested.data.maintenance ?? current.maintenance,
+        dataRetention: nested.data.dataRetention ?? current.dataRetention,
+        subscriptionGrace: nested.data.subscriptionGrace ?? current.subscriptionGrace,
+        apiConfig: nested.data.apiConfig ?? current.apiConfig,
+        updatedAt: new Date().toISOString(),
+      };
+      return this.repo.saveGeneralAsync(nextState);
+    }
+
+    const flat = SuperadminSettingsGeneralConfigSchema.safeParse(rawInput);
+    if (!flat.success) {
+      throw new SuperadminSettingsGeneralValidationException(
+        'SETTINGS.GENERAL.VALIDATION_FAILED',
+        flat.error.message,
+      );
+    }
+    const nextState: SuperadminSettingsGeneralState = {
+      ...current,
+      generalConfig: flat.data,
+      updatedAt: new Date().toISOString(),
+    };
+    return this.repo.saveGeneralAsync(nextState);
+  }
+
+  /**
+   * @description Resets general settings to baseline defaults in PostgreSQL.
+   */
+  async resetGeneral(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
+    assertSuperadminActor(actor, 'superadmin.settings.general.update', 'SETTINGS.GENERAL.FORBIDDEN');
+    const resetState: SuperadminSettingsGeneralState = {
+      ...DEFAULT_FULL_STATE,
+      updatedAt: new Date().toISOString(),
+    };
+    return this.repo.saveGeneralAsync(resetState);
   }
 }

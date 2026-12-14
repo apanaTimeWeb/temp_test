@@ -1,12 +1,14 @@
 // RESPONSIBILITY: Validated DTOs for manager daily cash settlements.
-// FLOW: ManagerAccountingDailySettlementCommandController | ManagerAccountingDailySettlementQueryController | ManagerAccountingDailySettlementRepository | ManagerAccountingDailySettlementRepositoryBase | +1 more -> ManagerDailySettlementQueryDto
+// FLOW: HTTP payload/query -> ManagerDailySettlementQueryDto | SettleManagerShiftDto -> Controller -> Service
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Type } from 'class-transformer';
-import { IsDateString, IsInt, IsOptional, IsString, IsUUID, Min } from 'class-validator';
+import { IsDateString, IsIn, IsInt, IsOptional, IsString, IsUUID, MaxLength, Min } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
+
+const SETTLEMENT_STATUS_VALUES = ['PENDING', 'SUBMITTED', 'APPROVED', 'SETTLED', 'VARIANCE'] as const;
 
 export class ManagerDailySettlementQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional()
@@ -19,10 +21,18 @@ export class ManagerDailySettlementQueryDto extends PaginationQueryDto {
   @IsDateString()
   date?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ enum: SETTLEMENT_STATUS_VALUES })
   @IsOptional()
   @IsString()
+  @MaxLength(32)
+  @IsIn(SETTLEMENT_STATUS_VALUES)
   status?: string;
+
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
+  @IsOptional()
+  @IsString()
+  @IsIn(['json', 'rag'])
+  format?: 'json' | 'rag';
 }
 
 export class SettleManagerShiftDto {
@@ -40,9 +50,10 @@ export class SettleManagerShiftDto {
   @IsUUID('4')
   managerId?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 120 })
   @IsOptional()
   @IsString()
+  @MaxLength(120)
   managerName?: string;
 
   @ApiPropertyOptional({ minimum: 0 })
@@ -58,18 +69,21 @@ export class SettleManagerShiftDto {
   @Min(0)
   actualHandoverCashMinor!: number;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 500 })
   @IsOptional()
   @IsString()
+  @MaxLength(500)
   bankDepositSlipUrl?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 100 })
   @IsOptional()
   @IsString()
+  @MaxLength(100)
   bankReferenceNumber?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 500 })
   @IsOptional()
   @IsString()
+  @MaxLength(500)
   managerNotes?: string;
 }

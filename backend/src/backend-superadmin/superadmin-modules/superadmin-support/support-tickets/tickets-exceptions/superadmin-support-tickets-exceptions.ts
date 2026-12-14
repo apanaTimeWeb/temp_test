@@ -1,3 +1,45 @@
-// RESPONSIBILITY: Reserved structural path for superadmin-support-tickets-exceptions.ts.
-// FLOW: No executable behavior until the owning work package and contracts are approved.
-// STRUCTURAL_SCAFFOLD_ONLY — NOT IMPLEMENTED; NOT TESTED; NOT REGISTERED.
+// RESPONSIBILITY: Domain-typed HTTP exceptions for superadmin-support-tickets.
+// FLOW: services/repositories -> superadmin-support-tickets-exceptions.ts -> NestJS global exception filter
+
+import {
+  BadRequestException,
+  ForbiddenException,
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
+
+export class SuperadminSupportTicketsForbiddenException extends ForbiddenException {
+  constructor(
+    errorCode = 'SUPPORT.TICKETS.FORBIDDEN',
+    message = 'Insufficient support tickets permissions.',
+  ) {
+    super({ errorCode, message });
+  }
+}
+
+export class SuperadminSupportTicketsValidationException extends BadRequestException {
+  constructor(
+    errorCode = 'SUPPORT.TICKETS.VALIDATION_FAILED',
+    message = 'Invalid support ticket payload.',
+  ) {
+    super({ errorCode, message });
+  }
+}
+
+export class SuperadminSupportTicketsNotFoundException extends NotFoundException {
+  constructor(
+    errorCode = 'SUPPORT.TICKETS.NOT_FOUND',
+    message = 'Support ticket was not found.',
+  ) {
+    super({ errorCode, message });
+  }
+}
+
+export class SuperadminSupportTicketsInternalException extends InternalServerErrorException {
+  constructor(
+    errorCode = 'SUPPORT.TICKETS.INTERNAL_ERROR',
+    message = 'Support tickets persistence query failed.',
+  ) {
+    super({ errorCode, message });
+  }
+}

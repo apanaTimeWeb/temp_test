@@ -1,12 +1,6 @@
-import { ManagerPageLoader } from '@/app/frontend_manager/components/ManagerLoader';
+import { ManagerAssetsRegisterLoadingState } from '@/app/frontend_manager/manager_accounts_assets/assets_register/components/ManagerAssetsRegisterLoadingState';
 
 /** Feature-owned loading boundary for asynchronous page transitions. */
 export default function ManagerFeatureLoading() {
-  return (
-    <ManagerPageLoader
-      size="md"
-      icon="clipboard-list"
-      variant="contra"
-    />
-  );
+  return <ManagerAssetsRegisterLoadingState />;
 }

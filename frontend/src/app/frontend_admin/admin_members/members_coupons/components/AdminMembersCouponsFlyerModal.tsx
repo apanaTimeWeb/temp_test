@@ -2,7 +2,7 @@
 // RESPONSIBILITY: Printable Coupon Flyers & Vouchers modal for marketing campaigns.
 
 import type { AdminCouponsCoupon } from '@/app/frontend_admin/admin_members/members_coupons/schemas/AdminMembersCouponsSchema';
-import { printCouponFlyersHtml } from '@/app/frontend_admin/admin_members/members_coupons/utils/adminMembersCouponsExports';
+import { printCouponFlyersHtml } from '@/app/frontend_admin/admin_members/members_coupons/utils/adminMembersCouponsPrintHtml';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
@@ -86,7 +86,7 @@ export default function AdminMembersCouponsFlyerModal({
               <span>Active coupons only</span>
             </label>
           </div>
-          <div className="flex items-center gap-1.5 text-[11px] text-text-secondary">
+          <div className="flex items-center gap-1.5 text-micro text-text-secondary">
             <Scissors size={13} className="text-purple" aria-hidden="true" />
             <span>Formatted for A4 sheet printing with border cut marks</span>
           </div>
@@ -108,17 +108,17 @@ export default function AdminMembersCouponsFlyerModal({
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 border-b border-border pb-3 mb-3">
-                      <span className="text-[11px] font-bold tracking-wider text-purple uppercase flex items-center gap-1">
+                      <span className="text-micro font-bold tracking-wider text-purple uppercase flex items-center gap-1">
                         <Tag size={11} aria-hidden="true" /> Smart Library
                       </span>
-                      <span className="inline-flex items-center gap-1 rounded-full border border-border bg-purple-bg px-2 py-0.5 text-[10px] font-semibold text-purple">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-border bg-purple-bg px-2 py-0.5 text-micro font-semibold text-purple">
                         <Building2 size={10} aria-hidden="true" />
                         {coupon.branchApplicability || 'All Branches'}
                       </span>
                     </div>
 
                     <div className="text-center my-3">
-                      <span className="text-[10px] font-semibold tracking-wider text-text-secondary uppercase">
+                      <span className="text-micro font-semibold tracking-wider text-text-secondary uppercase">
                         Special Admission Discount
                       </span>
                       <div className="text-3xl font-extrabold tracking-tight text-text-primary mt-1">
@@ -148,14 +148,14 @@ export default function AdminMembersCouponsFlyerModal({
                     </div>
                   </div>
 
-                  <div className="border-t border-border pt-3 mt-2 text-[10px] text-text-secondary flex items-center justify-between">
+                  <div className="border-t border-border pt-3 mt-2 text-micro text-text-secondary flex items-center justify-between">
                     <div className="flex items-center gap-1">
                       <Calendar size={11} aria-hidden="true" />
                       <span>
                         Valid till: <strong className="text-text-primary">{coupon.expiry || 'End of Month'}</strong>
                       </span>
                     </div>
-                    <span className="font-mono text-[9px] text-text-secondary">AUTOPASS</span>
+                    <span className="font-mono text-micro text-text-secondary">AUTOPASS</span>
                   </div>
                 </div>
               ))}

@@ -29,7 +29,7 @@ describe('superadmin_settings/settings_library_configuration route boundary cont
     const en = JSON.parse(readFileSync(resolve(MODULE_ROOT, 'locales/superadmin_settings_general_settings_library_configuration_en.json'), 'utf8'));
     const hi = JSON.parse(readFileSync(resolve(MODULE_ROOT, 'locales/superadmin_settings_general_settings_library_configuration_hi.json'), 'utf8'));
     expect(notFound).toContain('COPY.MODULE_NOT_FOUND_TITLE');
-    expect(notFound).toContain('href={SUPERADMIN_DASHBOARD_ROUTE}');
+    expect(notFound).toContain('href={SUPERADMIN_SETTINGS_LIBRARY_CONFIGURATION_ROUTES.SUPERADMIN_LIBRARIES_SETTINGS_LIBRARY_CONFIGURATION_URLS.DASHBOARD_OVERVIEW}');
     for (const locale of [en, hi]) {
       expect(locale['SUPERADMIN_SYSTEM'].COPY.MODULE_NOT_FOUND_TITLE).toBeTruthy();
       expect(locale['SUPERADMIN_SYSTEM'].COPY.MODULE_NOT_FOUND_MESSAGE).toBeTruthy();

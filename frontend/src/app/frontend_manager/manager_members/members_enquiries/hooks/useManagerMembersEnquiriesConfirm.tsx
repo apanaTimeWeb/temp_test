@@ -34,7 +34,7 @@ export function useManagerMembersEnquiriesConfirm() {
 
   const dialog = pending ? (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" data-testid="managermembersenquiries-unsaved-confirm-overlay">
-      <div className="fixed inset-0 bg-black opacity-60" onClick={() => settle(false)} aria-hidden="true" />
+      <div className="fixed inset-0 bg-overlay" onClick={() => settle(false)} aria-hidden="true" />
       <div
         ref={dialogRef}
         tabIndex={-1}

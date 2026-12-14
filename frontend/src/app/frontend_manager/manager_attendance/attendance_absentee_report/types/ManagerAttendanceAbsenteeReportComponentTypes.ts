@@ -36,3 +36,26 @@ export type ManagerAttendanceAbsenteeReportPageProps = {
 };
 
 export type ManagerAttendanceAbsenteeReportSortDirection = 'asc' | 'desc';
+
+export type ManagerAttendanceAbsenteeReportSampleAbsentee = {
+  id: string;
+  name: string;
+  initials: string;
+  smartId: string;
+  shift: string;
+  daysAbsent: number;
+  lastSeen: string;
+  parentPhone: string;
+  parentEmail: string;
+  notified: boolean;
+  excused?: boolean;
+  leaveReason?: string;
+  leaveDuration?: string;
+  expectedReturnDate?: string;
+};
+
+export interface ManagerAttendanceAbsenteeReportTenantScope {
+  tenantId?: string | null;
+  branchId?: string | null;
+  userId?: string | null;
+}

@@ -22,11 +22,10 @@ import type {
  */
 @Injectable()
 export class ManagerFinanceRenewalsRepository {
-  async listRenewals(
-    manager: EntityManager,
+  private buildWhere(
     libraryId: string,
     query: ManagerFinanceRenewalsListQueryDto,
-  ): Promise<ManagerFinanceRenewalRowDomain[]> {
+  ): { where: string; params: unknown[] } {
     const daysAhead = query.daysAhead ?? 14;
     const params: unknown[] = [libraryId, daysAhead];
     let where = `m.library_id = $1::uuid AND m.deleted_at IS NULL
@@ -37,6 +36,26 @@ export class ManagerFinanceRenewalsRepository {
       params.push(query.branchId);
       where += ` AND m.branch_id = $${params.length}::uuid`;
     }
+
+    return { where, params };
+  }
+
+  async listRenewals(
+    manager: EntityManager,
+    libraryId: string,
+    query: ManagerFinanceRenewalsListQueryDto,
+  ): Promise<{ items: ManagerFinanceRenewalRowDomain[]; total: number; page: number; limit: number }> {
+    const { where, params } = this.buildWhere(libraryId, query);
+    const page = Math.max(1, Number(query.page ?? 1));
+    const limit = Math.min(100, Math.max(1, Number(query.limit ?? 25)));
+    const offset = (page - 1) * limit;
+
+    const countRows = (await manager.query(
+      `SELECT COUNT(*)::int AS total
+         FROM public.admin_members m
+        WHERE ${where}`,
+      params,
+    )) as Array<{ total: number }>;
 
     const rows = (await manager.query(
       `SELECT
@@ -49,15 +68,43 @@ export class ManagerFinanceRenewalsRepository {
         (m.expiry_date - CURRENT_DATE)::int AS "daysLeft",
         m.status, m.currency
        FROM public.admin_members m
-       LEFT JOIN public.admin_membership_plans p ON p.id = m.plan_id AND p.deleted_at IS NULL
-       LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.deleted_at IS NULL
-       LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.deleted_at IS NULL
+       LEFT JOIN public.admin_membership_plans p ON p.id = m.plan_id AND p.library_id = m.library_id AND p.deleted_at IS NULL
+       LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.deleted_at IS NULL
+       LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.library_id = m.library_id AND s.deleted_at IS NULL
       WHERE ${where}
-      ORDER BY m.expiry_date ASC, m.name ASC`,
-      params,
+      ORDER BY m.expiry_date ASC, m.name ASC
+      LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+      [...params, limit, offset],
     )) as ManagerFinanceRenewalRowDomain[];
 
-    return rows;
+    return { items: rows, total: countRows[0]?.total ?? 0, page, limit };
+  }
+
+  async listRenewalsForExport(
+    manager: EntityManager,
+    libraryId: string,
+    query: ManagerFinanceRenewalsListQueryDto,
+  ): Promise<ManagerFinanceRenewalRowDomain[]> {
+    const { where, params } = this.buildWhere(libraryId, query);
+    return (await manager.query(
+      `SELECT
+        m.id, m.branch_id AS "branchId", m.member_code AS "smartId", m.name, m.phone,
+        m.plan_id AS "planId", COALESCE(p.name, 'Standard') AS "planName",
+        COALESCE(p.price_minor, 0)::int AS "planPriceMinor",
+        COALESCE(sh.name, 'Full Day') AS "shiftName",
+        COALESCE(s.seat_code, 'Unassigned') AS "seatCode",
+        m.expiry_date::text AS "expiryDate",
+        (m.expiry_date - CURRENT_DATE)::int AS "daysLeft",
+        m.status, m.currency
+       FROM public.admin_members m
+       LEFT JOIN public.admin_membership_plans p ON p.id = m.plan_id AND p.library_id = m.library_id AND p.deleted_at IS NULL
+       LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.deleted_at IS NULL
+       LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.library_id = m.library_id AND s.deleted_at IS NULL
+      WHERE ${where}
+      ORDER BY m.expiry_date ASC, m.name ASC
+      LIMIT 5000`,
+      params,
+    )) as ManagerFinanceRenewalRowDomain[];
   }
 
   async renewMember(
@@ -90,7 +137,7 @@ export class ManagerFinanceRenewalsRepository {
     const todayStr = new Date().toISOString().slice(0, 10);
     const baseStart = member.expiry_date && member.expiry_date > todayStr ? member.expiry_date : todayStr;
     const endDt = new Date(baseStart);
-    endDt.setDate(endDt.getDate() + (plan.duration_days || 30));
+    endDt.setUTCDate(endDt.getUTCDate() + (plan.duration_days || 30));
     const newExpiryDate = endDt.toISOString().slice(0, 10);
 
     const discountMinor = dto.discountMinor ?? 0;
@@ -99,7 +146,7 @@ export class ManagerFinanceRenewalsRepository {
     const dueFeeMinor = Math.max(0, totalAmountMinor - dto.amountPaidMinor);
     const feeStatus = dueFeeMinor > 0 ? 'DUE' : 'PAID';
     const currency = plan.currency || member.currency || 'INR';
-    const receiptNumber = `RCP-REN-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`;
+    const receiptNumber = `RCP-REN-${Date.now()}-${randomUUID().slice(0, 6).toUpperCase()}`;
 
     await manager.query(
       `UPDATE public.admin_members

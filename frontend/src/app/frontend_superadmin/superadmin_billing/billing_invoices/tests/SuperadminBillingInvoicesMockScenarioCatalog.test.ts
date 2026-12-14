@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Define source-level test coverage for billing invoices using declared fixtures/contracts; it does not claim host runtime execution.
 // FLOW: Test runner -> superadmin_billing/billing_invoices/tests/SuperadminBillingInvoicesMockScenarioCatalog.test.ts -> module-local test harness/fixtures -> assertions and regression evidence.
 import { describe, expect, it } from 'vitest';
-import { SUPERADMIN_BILLING_INVOICES_CANONICAL_SCENARIOS } from '../mocks/scenarios/SuperadminBillingInvoicesMockScenarios';
+import { SUPERADMIN_BILLING_INVOICES_CANONICAL_SCENARIOS } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/mocks/scenarios/SuperadminBillingInvoicesMockScenarios';
 
 describe('billing_invoices canonical mock scenario catalog', () => {
   it('declares the required eight scenario states without inventing backend contracts', () => {

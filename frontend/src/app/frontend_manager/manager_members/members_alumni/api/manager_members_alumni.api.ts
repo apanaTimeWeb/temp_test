@@ -1,11 +1,18 @@
 import { MANAGER_MEMBERS_ALUMNI_API } from '@/app/frontend_manager/manager_members/members_alumni/config/manager_members_alumni.url_config';
 import {
-ManagerMembersAlumniListResponseSchema,
-ManagerStudentDetailResponseSchema,
+  ManagerMembersAlumniCreateResponseSchema,
+  ManagerMembersAlumniMembersListSchema,
+  ManagerMembersAlumniRecordsListSchema,
+} from '@/app/frontend_manager/manager_members/members_alumni/schemas/ManagerMembersAlumniApiSchema';
+import {
+  ManagerMembersAlumniListResponseSchema,
+  ManagerStudentDetailResponseSchema,
 } from '@/app/frontend_manager/manager_members/members_alumni/schemas/ManagerMembersAlumniSchema';
 import type { ManagerStudent } from '@/app/frontend_manager/manager_members/members_alumni/types/ManagerMembersAlumniTypes';
-import { apiFetch, createIdempotencyKey, type ApiResponse } from '@/lib/api';
+import { apiFetch, type ApiResponse } from '@/lib/api';
 import { normalizeArrayEnvelope } from '@/lib/apiSchema';
+
+const HTTP_BAD_GATEWAY = 502;
 
 function unwrapManagerApiResponse<T>(response: ApiResponse<T>, fallbackMessage: string): T {
   if (!response.success) {
@@ -16,6 +23,17 @@ function unwrapManagerApiResponse<T>(response: ApiResponse<T>, fallbackMessage: 
     });
   }
   return response.data;
+}
+
+function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
+  return {
+    success: false,
+    data: null,
+    message: 'Unexpected response format from alumni service.',
+    errorCode: 'INVALID_RESPONSE_SCHEMA',
+    statusCode: HTTP_BAD_GATEWAY,
+    requestId,
+  };
 }
 
 export async function fetchManagerAlumni(): Promise<ManagerStudent[]> {
@@ -32,13 +50,29 @@ export async function fetchManagerStudentById(id: string): Promise<ManagerStuden
 }
 
 export async function fetchManagerAlumniRecords() {
-  return apiFetch<unknown>('/api/v1/manager/members/alumni', { method: 'GET' });
+  const res = await apiFetch<unknown>(MANAGER_MEMBERS_ALUMNI_API.RECORDS, { method: 'GET' });
+  if (!res.success) return res;
+  const parsed = ManagerMembersAlumniRecordsListSchema.safeParse(res.data);
+  if (!parsed.success) return invalidContractResponse(res.requestId);
+  return { ...res, data: parsed.data };
 }
 
-export async function createManagerAlumniRecord(body: Record<string, unknown>) {
-  return apiFetch<Record<string, unknown>>('/api/v1/manager/members/alumni', {
+export async function fetchManagerAlumniActiveMembers() {
+  const res = await apiFetch<unknown>(MANAGER_MEMBERS_ALUMNI_API.MEMBERS_DIRECTORY, { method: 'GET' });
+  if (!res.success) return res;
+  const parsed = ManagerMembersAlumniMembersListSchema.safeParse(res.data);
+  if (!parsed.success) return invalidContractResponse(res.requestId);
+  return { ...res, data: parsed.data };
+}
+
+export async function createManagerAlumniRecord(body: Record<string, unknown>, idempotencyKey: string) {
+  const res = await apiFetch<unknown>(MANAGER_MEMBERS_ALUMNI_API.RECORDS, {
     method: 'POST',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey,
     body: JSON.stringify(body),
   });
+  if (!res.success) return res;
+  const parsed = ManagerMembersAlumniCreateResponseSchema.safeParse(res.data);
+  if (!parsed.success) return invalidContractResponse<{ id?: string }>(res.requestId);
+  return { ...res, data: parsed.data };
 }

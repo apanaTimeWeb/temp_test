@@ -1,4 +1,4 @@
-import { ADMIN_ROUTES } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_constants/AdminApplicationRoutes';
+import { ADMIN_ROUTES } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminApplicationRoutes';
 
 /** Canonical UI route contract for admin_dashboard/dashboard_overview. */
 export const ADMIN_DASHBOARD_OVERVIEW_ROUTES = {
@@ -11,6 +11,7 @@ export const ADMIN_DASHBOARD_OVERVIEW_ROUTES = {
 /** Verified API contract wired to backend /api/v1/admin/dashboard/overview. */
 export const ADMIN_DASHBOARD_OVERVIEW_API = {
   GET: '/api/v1/admin/dashboard/overview',
+  REPORTS: '/api/v1/admin/reports',
 } as const;
 
 /** Direct canonical UI route; legacy source URL aliases are intentionally retired. */

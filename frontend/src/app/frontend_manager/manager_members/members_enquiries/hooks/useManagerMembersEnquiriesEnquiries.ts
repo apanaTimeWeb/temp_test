@@ -1,17 +1,27 @@
 'use client';
 
-import { fetchManagerMembersEnquiries } from '@/app/frontend_manager/manager_members/members_enquiries/api/manager_members_enquiries.api';
+import {
+  fetchManagerMembersEnquiries,
+  updateManagerEnquiriesEnquiryStatus,
+} from '@/app/frontend_manager/manager_members/members_enquiries/api/manager_members_enquiries.api';
 import { MANAGER_CRM_QUERY_KEYS } from '@/app/frontend_manager/manager_members/members_enquiries/api/manager_members_enquiries.query_keys';
 import type { ManagerMembersEnquiriesBoardViewMode } from '@/app/frontend_manager/manager_members/members_enquiries/types/ManagerMembersEnquiriesComponentTypes';
-import type { ManagerMembersEnquiriesEnquiry, ManagerMembersEnquiriesEnquiryStatus } from '@/app/frontend_manager/manager_members/members_enquiries/types/ManagerMembersEnquiriesTypes';
+import type {
+  ManagerMembersEnquiriesEnquiry,
+  ManagerMembersEnquiriesEnquiryStatus,
+  ManagerMembersEnquiriesTenantScope,
+} from '@/app/frontend_manager/manager_members/members_enquiries/types/ManagerMembersEnquiriesTypes';
 import {
   computeEnquiryStats,
   filterManagerEnquiries,
-  persistEnquiryLostState,
   type ManagerCrmTimeHorizon,
 } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesPipelineHelpers';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useMemo, useState } from 'react';
+import { createIdempotencyKey } from '@/lib/api';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { toast } from 'sonner';
+
+/** DATA FLOW: Tenant scope -> TanStack Query v5 enquiries list -> debounced search & filters -> idempotent status mutation. */
 
 export type { ManagerCrmTimeHorizon };
 
@@ -24,9 +34,21 @@ function useManagerEnquiriesEnquiryDebounce(value: string, delayMs: number): str
   return debounced;
 }
 
-export function useManagerMembersEnquiries() {
+export function useManagerMembersEnquiries(scope: ManagerMembersEnquiriesTenantScope = {}) {
   const queryClient = useQueryClient();
-  const query = useQuery({ queryKey: MANAGER_CRM_QUERY_KEYS.enquiries(), queryFn: fetchManagerMembersEnquiries, staleTime: 30_000 });
+  const statusKeyRef = useRef<string | null>(null);
+  const tenantScope = useMemo(
+    () => ({ tenantId: scope.tenantId ?? null, branchId: scope.branchId ?? null, userId: scope.userId ?? null }),
+    [scope.tenantId, scope.branchId, scope.userId],
+  );
+
+  const query = useQuery({
+    queryKey: MANAGER_CRM_QUERY_KEYS.enquiries(tenantScope),
+    queryFn: fetchManagerMembersEnquiries,
+    placeholderData: keepPreviousData,
+    staleTime: 30_000,
+  });
+
   const [view, setView] = useState<ManagerMembersEnquiriesBoardViewMode>('table');
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<ManagerMembersEnquiriesEnquiryStatus | 'All'>('All');
@@ -77,17 +99,34 @@ export function useManagerMembersEnquiries() {
   const deleteSelected = (targetIds?: string[]) => {
     const toDelete = targetIds ?? selectedIds;
     if (toDelete.length === 0) return;
-    queryClient.setQueryData<ManagerMembersEnquiriesEnquiry[]>(MANAGER_CRM_QUERY_KEYS.enquiries(), (old) => (old ?? []).filter((e) => !toDelete.includes(e.id)));
+    queryClient.setQueryData<ManagerMembersEnquiriesEnquiry[]>(
+      MANAGER_CRM_QUERY_KEYS.enquiries(tenantScope),
+      (old) => (old ?? []).filter((e) => !toDelete.includes(e.id)),
+    );
     setSelectedIds((prev) => prev.filter((id) => !toDelete.includes(id)));
   };
 
+  const markLostMutation = useMutation({
+    mutationFn: async ({ id, reason }: { id: string; reason: string }) => {
+      const key = statusKeyRef.current ?? createIdempotencyKey();
+      statusKeyRef.current = key;
+      return updateManagerEnquiriesEnquiryStatus(id, 'Lost', reason, key);
+    },
+    onSuccess: async () => {
+      statusKeyRef.current = null;
+      await queryClient.invalidateQueries({ queryKey: MANAGER_CRM_QUERY_KEYS.all(tenantScope) });
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : 'Unable to mark enquiry as lost.', {
+        id: 'enquiry-lost-error',
+      });
+    },
+  });
+
   const markEnquiryAsLost = (id: string, reason: string, notes?: string) => {
-    const todayStr = persistEnquiryLostState(id, reason, notes);
-    const remarkText = notes ? `Marked as Lost | Reason: ${reason} | Note: ${notes}` : `Marked as Lost | Reason: ${reason}`;
-    const newFollowUp = { id: `lost-${Date.now()}`, date: todayStr, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), remark: remarkText, by: 'Manager (Desk)' };
-    queryClient.setQueryData<ManagerMembersEnquiriesEnquiry[]>(MANAGER_CRM_QUERY_KEYS.enquiries(), (old) =>
-      (old ?? []).map((e) => (e.id === id ? { ...e, status: 'Lost', lostReason: reason, lostDate: todayStr, followUps: [newFollowUp, ...(e.followUps || [])] } : e)),
-    );
+    const combinedReason = notes ? `${reason} (${notes})` : reason;
+    statusKeyRef.current = createIdempotencyKey();
+    void markLostMutation.mutateAsync({ id, reason: combinedReason });
   };
 
   const getCardsByStatus = (status: ManagerMembersEnquiriesEnquiryStatus): ManagerMembersEnquiriesEnquiry[] =>

@@ -11,6 +11,7 @@ import { AdminTenantId, AdminTenantScope, type AdminTenantContext, resolveAuthor
 
 import { mapAdminDashboardOverviewListToRag } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-overview/overview-mappers/admin-dashboard-overview-rag.mapper.js';
 import { ADMIN_DASHBOARD_OVERVIEW_RATE_TIER } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-overview/overview-constants/admin-dashboard-overview.constants.js';
+import { AdminDashboardOverviewQueryDto } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-overview/overview-dto/admin-dashboard-overview.dto.js';
 import { AdminDashboardOverviewService } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-overview/overview-services/admin-dashboard-overview.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -33,12 +34,11 @@ export class AdminDashboardOverviewQueryController {
   async getOverview(
     @AdminTenantId() libraryId?: string,
     @AdminTenantScope() tenantContext?: AdminTenantContext,
-    @Query('branchId') branchId?: string,
-    @Query('format') format?: string,
+    @Query() query: AdminDashboardOverviewQueryDto = new AdminDashboardOverviewQueryDto(),
   ): Promise<ApiSuccess<AdminDashboardOverviewDomain> | unknown> {
-    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, query.branchId);
     const res = await this.service.getOverview(libraryId, authorizedBranchId);
-    if (format === 'rag') {
+    if (query.format === 'rag') {
       return mapAdminDashboardOverviewListToRag([res.data]);
     }
     return res;

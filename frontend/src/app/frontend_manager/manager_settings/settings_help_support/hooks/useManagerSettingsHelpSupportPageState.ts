@@ -1,58 +1,76 @@
-import { MANAGER_HELP_SUPPORT_SAMPLE_ANNOUNCEMENTS,MANAGER_HELP_SUPPORT_SAMPLE_DOCUMENTATION_ARTICLES,MANAGER_HELP_SUPPORT_SAMPLE_TICKETS } from '@/app/frontend_manager/manager_settings/settings_help_support/hooks/ManagerSettingsHelpSupportDemoRepository';
-import type { ManagerSettingsHelpSupportDocumentationCategory,ManagerSettingsHelpSupportTabName,ManagerSettingsHelpSupportTicketTab } from '@/app/frontend_manager/manager_settings/settings_help_support/types/ManagerSettingsHelpSupportTypes';
 import {
   fetchManagerHelpSupportAnnouncements,
   fetchManagerHelpSupportTickets,
 } from '@/app/frontend_manager/manager_settings/settings_help_support/api/manager_settings_help_support.api';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
-import { useEffect,useState } from 'react';
+import { MANAGER_SETTINGS_HELP_SUPPORT_QUERY_KEYS } from '@/app/frontend_manager/manager_settings/settings_help_support/api/manager_settings_help_support.query_keys';
+import type {
+  ManagerSettingsHelpSupportDocumentationCategory,
+  ManagerSettingsHelpSupportTabName,
+  ManagerSettingsHelpSupportTicketTab,
+} from '@/app/frontend_manager/manager_settings/settings_help_support/types/ManagerSettingsHelpSupportTypes';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
+import { toast } from 'sonner';
 
-/** Keeps help-center tab, ticket tab, and documentation filter state inside the owning module. */
-export function useManagerHelpSupportPageState() {
-  const isDemoMode = isFrontendDemoModeEnabled();
+/** DATA FLOW: settings_help_support page -> this hook (TanStack Query v5) -> settings_help_support.api -> backend. */
+export function useManagerHelpSupportPageState(libraryId?: string) {
   const [activeTab, setActiveTab] = useState<ManagerSettingsHelpSupportTabName>('Support Tickets');
   const [ticketTab, setTicketTab] = useState<ManagerSettingsHelpSupportTicketTab>('My Tickets');
   const [documentationQuery, setDocumentationQuery] = useState('');
   const [debouncedDocumentationQuery, setDebouncedDocumentationQuery] = useState(documentationQuery);
-  const [liveTickets, setLiveTickets] = useState<typeof MANAGER_HELP_SUPPORT_SAMPLE_TICKETS>([]);
-  const [liveAnnouncements, setLiveAnnouncements] = useState<typeof MANAGER_HELP_SUPPORT_SAMPLE_ANNOUNCEMENTS>([]);
+  const [documentationCategory, setDocumentationCategory] =
+    useState<ManagerSettingsHelpSupportDocumentationCategory>('All');
 
   useEffect(() => {
     const timeout = setTimeout(() => setDebouncedDocumentationQuery(documentationQuery), 300);
     return () => clearTimeout(timeout);
   }, [documentationQuery]);
 
-  useEffect(() => {
-    if (isDemoMode) return;
-    let active = true;
-    void Promise.all([
-      fetchManagerHelpSupportTickets().catch(() => null),
-      fetchManagerHelpSupportAnnouncements().catch(() => null),
-    ]).then(([tRes, aRes]) => {
-      if (!active) return;
-      if (tRes && tRes.success) {
-        const rows = Array.isArray(tRes.data)
-          ? tRes.data
-          : tRes.data && typeof tRes.data === 'object' && Array.isArray((tRes.data as { items?: unknown }).items)
-            ? ((tRes.data as { items: unknown[] }).items)
-            : [];
-        setLiveTickets(rows as typeof MANAGER_HELP_SUPPORT_SAMPLE_TICKETS);
+  const ticketsQuery = useQuery({
+    queryKey: MANAGER_SETTINGS_HELP_SUPPORT_QUERY_KEYS.tickets(libraryId),
+    queryFn: async () => {
+      const res = await fetchManagerHelpSupportTickets();
+      if (!res.success) {
+        throw new Error(res.message || 'Failed to load support tickets');
       }
-      if (aRes && aRes.success) {
-        const rows = Array.isArray(aRes.data)
-          ? aRes.data
-          : aRes.data && typeof aRes.data === 'object' && Array.isArray((aRes.data as { items?: unknown }).items)
-            ? ((aRes.data as { items: unknown[] }).items)
-            : [];
-        setLiveAnnouncements(rows as typeof MANAGER_HELP_SUPPORT_SAMPLE_ANNOUNCEMENTS);
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, [isDemoMode]);
+      return res.data;
+    },
+    placeholderData: keepPreviousData,
+  });
 
-  const [documentationCategory, setDocumentationCategory] = useState<ManagerSettingsHelpSupportDocumentationCategory>('All');
+  const announcementsQuery = useQuery({
+    queryKey: MANAGER_SETTINGS_HELP_SUPPORT_QUERY_KEYS.announcements(libraryId),
+    queryFn: async () => {
+      const res = await fetchManagerHelpSupportAnnouncements();
+      if (!res.success) {
+        throw new Error(res.message || 'Failed to load announcements');
+      }
+      return res.data;
+    },
+    placeholderData: keepPreviousData,
+  });
+
+  useEffect(() => {
+    if (ticketsQuery.isError && ticketsQuery.error) {
+      toast.error(
+        ticketsQuery.error instanceof Error
+          ? ticketsQuery.error.message
+          : 'Failed to load support tickets',
+        { id: 'help-support-tickets-error' },
+      );
+    }
+  }, [ticketsQuery.isError, ticketsQuery.error]);
+
+  useEffect(() => {
+    if (announcementsQuery.isError && announcementsQuery.error) {
+      toast.error(
+        announcementsQuery.error instanceof Error
+          ? announcementsQuery.error.message
+          : 'Failed to load announcements',
+        { id: 'help-support-announcements-error' },
+      );
+    }
+  }, [announcementsQuery.isError, announcementsQuery.error]);
 
   return {
     activeTab,
@@ -64,8 +82,8 @@ export function useManagerHelpSupportPageState() {
     debouncedDocumentationQuery,
     documentationCategory,
     setDocumentationCategory,
-    myTickets: isDemoMode ? MANAGER_HELP_SUPPORT_SAMPLE_TICKETS.map((ticket) => ({ ...ticket })) : liveTickets,
-    documentationArticles: MANAGER_HELP_SUPPORT_SAMPLE_DOCUMENTATION_ARTICLES.map((article) => ({ ...article })),
-    announcements: isDemoMode ? MANAGER_HELP_SUPPORT_SAMPLE_ANNOUNCEMENTS.map((announcement) => ({ ...announcement })) : liveAnnouncements,
+    myTickets: ticketsQuery.data ?? [],
+    announcements: announcementsQuery.data ?? [],
+    isLoading: ticketsQuery.isPending || announcementsQuery.isPending,
   };
 }

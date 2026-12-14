@@ -5,14 +5,14 @@ import { Injectable, Optional } from '@nestjs/common';
 
 import { SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-constants/superadmin-subscriptions-active-subscribers-constants.js';
 import { SuperadminActiveSubscribersBulkWhatsappDispatchSchema } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-dto/superadmin-subscriptions-active-subscribers-bulk-whatsapp-dispatch-request.dto.js';
-import { SuperadminActiveSubscribersValidationException } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-exceptions/superadmin-subscriptions-active-subscribers-exceptions.js';
-import { SuperadminSubscriptionsActiveSubscribersReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-repositories/superadmin-subscriptions-active-subscribers-read.repository.js';
 import {
-  createActiveSubscribersCoreStubs,
-  type ActiveSubscribersWhatsAppDispatchPort,
-} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/contracts/core-contracts.stub.js';
+  SuperadminActiveSubscribersInternalException,
+  SuperadminActiveSubscribersValidationException,
+} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-exceptions/superadmin-subscriptions-active-subscribers-exceptions.js';
+import { SuperadminSubscriptionsActiveSubscribersReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-repositories/superadmin-subscriptions-active-subscribers-read.repository.js';
 import { SuperadminSubscriptionsActiveSubscribersAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-services/superadmin-subscriptions-active-subscribers-authorization.service.js';
 
+import type { ActiveSubscribersWhatsAppDispatchPort } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/contracts/core-contracts.stub.js';
 import type { SuperadminActiveSubscribersActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-types/superadmin-subscriptions-active-subscribers-types.js';
 
 /**
@@ -20,8 +20,6 @@ import type { SuperadminActiveSubscribersActorContext } from '@/backend-superadm
  */
 @Injectable()
 export class SuperadminSubscriptionsActiveSubscribersBulkWhatsappDispatchService {
-  private readonly stubs = createActiveSubscribersCoreStubs();
-
   constructor(
     private readonly auth: SuperadminSubscriptionsActiveSubscribersAuthorizationService,
     private readonly repository: SuperadminSubscriptionsActiveSubscribersReadRepository,
@@ -47,7 +45,13 @@ export class SuperadminSubscriptionsActiveSubscribersBulkWhatsappDispatchService
       throw new SuperadminActiveSubscribersValidationException(parsed.error.message);
     }
 
-    const candidates = this.repository.findByIds(parsed.data.subscriberIds);
+    if (!this.whatsappPort) {
+      throw new SuperadminActiveSubscribersInternalException(
+        'SUBSCRIPTIONS.ACTIVE_SUBSCRIBERS.WHATSAPP_PORT_UNAVAILABLE',
+      );
+    }
+
+    const candidates = await this.repository.findByIdsAsync(parsed.data.subscriberIds);
     const eligible = candidates.filter((item) => {
       const hasPhone = typeof item.phone === 'string' && item.phone.trim().length > 0;
       if (!hasPhone) return false;
@@ -56,8 +60,7 @@ export class SuperadminSubscriptionsActiveSubscribersBulkWhatsappDispatchService
     });
 
     const eligibleIds = eligible.map((item) => item.id);
-    const port = this.whatsappPort ?? this.stubs.whatsapp;
-    const result = await port.sendBulk({
+    const result = await this.whatsappPort.sendBulk({
       subscriberIds: eligibleIds,
       templateKey: parsed.data.templateKey,
       message: parsed.data.message,

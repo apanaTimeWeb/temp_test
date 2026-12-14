@@ -8,13 +8,7 @@ import {
 } from '@/app/frontend_manager/manager_members/members_enquiries/schemas/ManagerMembersEnquiriesSchema';
 import type { ManagerMembersEnquiriesEnquiry, ManagerMembersEnquiriesEnquiryStatus } from '@/app/frontend_manager/manager_members/members_enquiries/types/ManagerMembersEnquiriesTypes';
 import { normalizeManagerEnquiriesEnquiry } from '@/app/frontend_manager/manager_members/members_enquiries/utils/ManagerMembersEnquiriesUtilities';
-import { apiFetch, createIdempotencyKey, type ApiResponse } from '@/lib/api';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
-
-import {
-  getManagerEnquiriesDemoEnquiries,
-  getManagerEnquiriesDemoEnquiry,
-} from '@/app/frontend_manager/manager_members/members_enquiries/config/manager_members_enquiries.demo_data';
+import { apiFetch, type ApiResponse } from '@/lib/api';
 
 function unwrapManagerApiResponse<T>(response: ApiResponse<T>, fallbackMessage: string): T {
   if (!response.success) {
@@ -28,78 +22,61 @@ function unwrapManagerApiResponse<T>(response: ApiResponse<T>, fallbackMessage: 
 }
 
 export async function fetchManagerMembersEnquiries(): Promise<ManagerMembersEnquiriesEnquiry[]> {
-  try {
-    const response = await apiFetch<unknown>(MANAGER_MEMBERS_ENQUIRIES_API.LIST);
-    if (response && typeof response === 'object' && 'success' in response) {
-      if (!response.success) {
-        if (!isFrontendDemoModeEnabled() || response.statusCode === 503 || response.errorCode === 'CRM_UNAVAILABLE' || response.message?.includes('CRM service unavailable')) {
-          unwrapManagerApiResponse(response, 'Unable to load CRM enquiries.');
-        }
-        return getManagerEnquiriesDemoEnquiries();
-      }
-      const rawItems = Array.isArray(response.data) ? response.data : [];
-      const statusNorm: Record<string, string> = {
-        NEW: 'New',
-        VISITED: 'Visited',
-        INTERESTED: 'Interested',
-        CONVERTED: 'Converted',
-        LOST: 'Lost',
-      };
-      const preNormalized = rawItems.map((row) => {
-        if (!row || typeof row !== 'object') return row;
-        const r = row as Record<string, unknown>;
-        const st = typeof r.status === 'string' ? (statusNorm[r.status.trim().toUpperCase()] ?? r.status) : 'New';
-        const hb = typeof r.handledBy === 'string' ? { name: r.handledBy } : r.handledBy;
-        return { ...r, status: st, handledBy: hb };
-      });
-      return managerCrmEnquiryResponseSchema.parse(preNormalized).map((item) => normalizeManagerEnquiriesEnquiry(item));
+  const response = await apiFetch<unknown>(MANAGER_MEMBERS_ENQUIRIES_API.LIST);
+  if (response && typeof response === 'object' && 'success' in response) {
+    if (!response.success) {
+      unwrapManagerApiResponse(response, 'Unable to load CRM enquiries.');
     }
-    return getManagerEnquiriesDemoEnquiries();
-  } catch (err: unknown) {
-    if (!isFrontendDemoModeEnabled()) throw err;
-    const apiErr = err as { code?: string; message?: string } | null;
-    if (apiErr?.code === 'CRM_UNAVAILABLE' || apiErr?.message?.includes('CRM service unavailable')) {
-      throw err;
-    }
-    return getManagerEnquiriesDemoEnquiries();
+    const rawItems = Array.isArray(response.data) ? response.data : [];
+    const statusNorm: Record<string, string> = {
+      NEW: 'New',
+      VISITED: 'Visited',
+      INTERESTED: 'Interested',
+      CONVERTED: 'Converted',
+      LOST: 'Lost',
+    };
+    const preNormalized = rawItems.map((row) => {
+      if (!row || typeof row !== 'object') return row;
+      const r = row as Record<string, unknown>;
+      const st = typeof r.status === 'string' ? (statusNorm[r.status.trim().toUpperCase()] ?? r.status) : 'New';
+      const hb = typeof r.createdAt === 'string' && typeof r.handledBy === 'string' ? { name: r.handledBy } : r.handledBy;
+      return { ...r, status: st, handledBy: hb };
+    });
+    return managerCrmEnquiryResponseSchema.parse(preNormalized).map((item) => normalizeManagerEnquiriesEnquiry(item));
   }
+  throw new Error('Unable to load CRM enquiries.');
 }
 
 export async function fetchManagerEnquiriesEnquiryById(id: string): Promise<ManagerMembersEnquiriesEnquiry> {
-  try {
-    const response = await apiFetch<unknown>(MANAGER_MEMBERS_ENQUIRIES_API.DETAIL(id));
-    if (response && typeof response === 'object' && 'success' in response) {
-      if (!response.success) {
-        if (!isFrontendDemoModeEnabled() || response.statusCode === 503 || response.errorCode === 'CRM_UNAVAILABLE' || response.message?.includes('CRM service unavailable')) {
-          unwrapManagerApiResponse(response, 'Unable to load the selected CRM enquiry.');
-        }
-        return getManagerEnquiriesDemoEnquiry(id) ?? getManagerEnquiriesDemoEnquiries()[0];
-      }
-      return normalizeManagerEnquiriesEnquiry((managerCrmEnquirySchema.or(managerCrmNormalizedEnquirySchema)).parse(response.data));
+  const response = await apiFetch<unknown>(MANAGER_MEMBERS_ENQUIRIES_API.DETAIL(id));
+  if (response && typeof response === 'object' && 'success' in response) {
+    if (!response.success) {
+      unwrapManagerApiResponse(response, 'Unable to load the selected CRM enquiry.');
     }
-    return getManagerEnquiriesDemoEnquiry(id) ?? getManagerEnquiriesDemoEnquiries()[0];
-  } catch (err: unknown) {
-    if (!isFrontendDemoModeEnabled()) throw err;
-    const apiErr = err as { code?: string; message?: string } | null;
-    if (apiErr?.code === 'CRM_UNAVAILABLE' || apiErr?.message?.includes('CRM service unavailable')) {
-      throw err;
-    }
-    return getManagerEnquiriesDemoEnquiry(id) ?? getManagerEnquiriesDemoEnquiries()[0];
+    return normalizeManagerEnquiriesEnquiry((managerCrmEnquirySchema.or(managerCrmNormalizedEnquirySchema)).parse(response.data));
   }
+  throw new Error('Unable to load the selected CRM enquiry.');
 }
 
-export async function createManagerEnquiriesEnquiry(input: {
-  branchId?: string;
-  name: string;
-  phone: string;
-  preferredShift?: string;
-  source?: string;
-  handledBy?: string;
-  notes?: string;
-}): Promise<ManagerMembersEnquiriesEnquiry> {
+export async function fetchManagerEnquiriesBranchInfo() {
+  return apiFetch<{ branchId?: string }>(MANAGER_MEMBERS_ENQUIRIES_API.BRANCH_INFO, { method: 'GET' });
+}
+
+export async function createManagerEnquiriesEnquiry(
+  input: {
+    branchId?: string;
+    name: string;
+    phone: string;
+    preferredShift?: string;
+    source?: string;
+    handledBy?: string;
+    notes?: string;
+  },
+  idempotencyKey: string,
+): Promise<ManagerMembersEnquiriesEnquiry> {
   const response = await apiFetch<unknown>(MANAGER_MEMBERS_ENQUIRIES_API.LIST, {
     method: 'POST',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey,
     body: JSON.stringify(input),
   });
   const data = unwrapManagerApiResponse(response as ApiResponse<unknown>, 'Unable to create CRM enquiry.');
@@ -109,7 +86,8 @@ export async function createManagerEnquiriesEnquiry(input: {
 export async function updateManagerEnquiriesEnquiryStatus(
   id: string,
   status: ManagerMembersEnquiriesEnquiryStatus,
-  reason?: string,
+  reason: string | undefined,
+  idempotencyKey: string,
 ): Promise<ManagerMembersEnquiriesEnquiry> {
   const statusMap: Record<ManagerMembersEnquiriesEnquiryStatus, string> = {
     New: 'NEW',
@@ -118,9 +96,9 @@ export async function updateManagerEnquiriesEnquiryStatus(
     Converted: 'CONVERTED',
     Lost: 'LOST',
   };
-  const response = await apiFetch<unknown>(`${MANAGER_MEMBERS_ENQUIRIES_API.DETAIL(id)}/status`, {
+  const response = await apiFetch<unknown>(MANAGER_MEMBERS_ENQUIRIES_API.STATUS(id), {
     method: 'PATCH',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey,
     body: JSON.stringify({ status: statusMap[status] ?? 'NEW', ...(reason ? { reason } : {}) }),
   });
   const data = unwrapManagerApiResponse(response as ApiResponse<unknown>, 'Unable to update CRM enquiry status.');
@@ -130,10 +108,11 @@ export async function updateManagerEnquiriesEnquiryStatus(
 export async function createManagerEnquiriesEnquiryFollowUp(
   id: string,
   input: { date: string; remark: string; byStaffName?: string },
+  idempotencyKey: string,
 ): Promise<ManagerMembersEnquiriesEnquiry> {
-  const response = await apiFetch<unknown>(`${MANAGER_MEMBERS_ENQUIRIES_API.DETAIL(id)}/follow-ups`, {
+  const response = await apiFetch<unknown>(MANAGER_MEMBERS_ENQUIRIES_API.FOLLOW_UPS(id), {
     method: 'POST',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey,
     body: JSON.stringify(input),
   });
   const data = unwrapManagerApiResponse(response as ApiResponse<unknown>, 'Unable to add enquiry follow-up.');

@@ -69,12 +69,12 @@ export function ManagerLockersManagementStudentDropdown({
 
   return (
     <div className="space-y-2" ref={dropdownRef}>
-      <label className="text-xs font-semibold text-secondary uppercase tracking-wider block">
+      <label className="text-xs font-semibold text-text-secondary uppercase tracking-wider block">
         Select Student <span className="text-danger">*</span>
       </label>
 
       <div className="relative">
-        <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none" />
+        <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
         <input
           maxLength={100}
           type="text"
@@ -86,7 +86,7 @@ export function ManagerLockersManagementStudentDropdown({
           }}
           onFocus={() => setIsOpen(true)}
           placeholder="Search student by name, Smart ID, or exam..."
-          className="mgr-input !pl-10 !pr-10 text-xs w-full h-10 rounded-xl border border-border bg-surface text-primary placeholder:text-secondary focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
+          className="mgr-input !pl-10 !pr-10 text-xs w-full h-10 rounded-xl border border-border bg-surface text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
         />
 
         <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1">
@@ -94,7 +94,7 @@ export function ManagerLockersManagementStudentDropdown({
             <button
               type="button"
               onClick={handleClear}
-              className="p-1 text-secondary hover:text-primary rounded-md cursor-pointer motion-safe:transition-colors"
+              className="p-1 text-text-secondary hover:text-text-primary rounded-md cursor-pointer motion-safe:transition-colors"
               title="Clear selection"
             >
               <X size={14} />
@@ -103,7 +103,7 @@ export function ManagerLockersManagementStudentDropdown({
             <button
               type="button"
               onClick={() => setIsOpen((prev) => !prev)}
-              className="p-1 text-secondary hover:text-primary rounded-md cursor-pointer motion-safe:transition-colors"
+              className="p-1 text-text-secondary hover:text-text-primary rounded-md cursor-pointer motion-safe:transition-colors"
             >
               <ChevronDown size={14} className={`motion-safe:transition-transform motion-safe:duration-base ${isOpen ? 'rotate-180' : ''}`} />
             </button>
@@ -112,13 +112,13 @@ export function ManagerLockersManagementStudentDropdown({
 
         {isOpen && (
           <div className="absolute z-50 left-0 right-0 mt-1 max-h-60 overflow-y-auto rounded-xl border border-border bg-card shadow-2xl p-1.5 space-y-1 motion-safe:animate-in motion-safe:fade-in-50 motion-safe:zoom-in-95">
-            <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-secondary flex items-center justify-between border-b border-border pb-1 mb-1">
+            <div className="px-2.5 py-1 text-micro font-semibold uppercase tracking-wider text-text-secondary flex items-center justify-between border-b border-border pb-1 mb-1">
               <span>Student Directory</span>
               <span>{filteredStudents.length} Students</span>
             </div>
 
             {filteredStudents.length === 0 ? (
-              <div className="py-4 text-center text-xs text-secondary">No matching student found.</div>
+              <div className="py-4 text-center text-xs text-text-secondary">No matching student found.</div>
             ) : (
               filteredStudents.map((student) => {
                 const isSelected = selectedStudent?.smartId === student.smartId;
@@ -142,18 +142,18 @@ export function ManagerLockersManagementStudentDropdown({
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="w-8 h-8 rounded-full bg-primary-subtle text-primary flex items-center justify-center font-bold text-xs shrink-0">
+                      <div className="w-8 h-8 rounded-full bg-primary-subtle text-text-primary flex items-center justify-center font-bold text-xs shrink-0">
                         {student.name.charAt(0)}
                       </div>
                       <div className="min-w-0">
-                        <p className="text-xs font-bold text-primary truncate">{student.name}</p>
-                        <p className="text-[10px] text-secondary font-mono truncate">
+                        <p className="text-xs font-bold text-text-primary truncate">{student.name}</p>
+                        <p className="text-micro text-text-secondary font-mono truncate">
                           {student.smartId} · {student.exam}
                         </p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-surface text-secondary border border-border">
+                      <span className="text-micro font-medium px-2 py-0.5 rounded-md bg-surface text-text-secondary border border-border">
                         {student.plan}
                       </span>
                       {isSelected && (
@@ -173,17 +173,17 @@ export function ManagerLockersManagementStudentDropdown({
       {selectedStudent && (
         <div className="p-3 rounded-xl bg-surface border border-primary flex items-center justify-between text-xs motion-safe:animate-in motion-safe:fade-in">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-full bg-primary-subtle text-primary flex items-center justify-center font-bold text-xs">
+            <div className="w-8 h-8 rounded-full bg-primary-subtle text-text-primary flex items-center justify-center font-bold text-xs">
               {selectedStudent.name.charAt(0)}
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <span className="font-bold text-primary">{selectedStudent.name}</span>
-                <span className="text-[10px] font-mono font-semibold px-1.5 py-0.2 rounded bg-primary-subtle text-primary">
+                <span className="font-bold text-text-primary">{selectedStudent.name}</span>
+                <span className="text-micro font-mono font-semibold px-1.5 py-0.2 rounded bg-primary-subtle text-text-primary">
                   {selectedStudent.smartId}
                 </span>
               </div>
-              <p className="text-[11px] text-secondary mt-0.5">
+              <p className="text-micro text-text-secondary mt-0.5">
                 Target Exam: {selectedStudent.exam} · Plan: {selectedStudent.plan}
               </p>
             </div>
@@ -191,7 +191,7 @@ export function ManagerLockersManagementStudentDropdown({
           <button
             type="button"
             onClick={handleClear}
-            className="text-xs text-secondary hover:text-primary underline cursor-pointer"
+            className="text-xs text-text-secondary hover:text-text-primary underline cursor-pointer"
           >
             Change
           </button>

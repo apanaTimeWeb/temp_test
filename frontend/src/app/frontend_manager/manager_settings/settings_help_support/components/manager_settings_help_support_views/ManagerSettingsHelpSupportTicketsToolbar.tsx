@@ -45,8 +45,8 @@ export function ManagerSettingsHelpSupportTicketsToolbar({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <div className="flex items-center gap-2">
-            <Ticket size={16} className="text-primary" />
-            <span className="text-xs font-bold text-primary tracking-wide uppercase">Ticket Log</span>
+            <Ticket size={16} className="text-text-primary" />
+            <span className="text-xs font-bold text-text-primary tracking-wide uppercase">Ticket Log</span>
           </div>
 
           <span className="mgr-badge mgr-badge--info text-xs font-mono">
@@ -56,7 +56,7 @@ export function ManagerSettingsHelpSupportTicketsToolbar({
           </span>
 
           {hasActiveFilters && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-primary-subtle text-primary border border-border">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-semibold bg-primary-subtle text-text-primary border border-border">
               <Filter size={10} />
               <span>{activeFiltersCount} Active</span>
             </span>
@@ -69,7 +69,7 @@ export function ManagerSettingsHelpSupportTicketsToolbar({
             <button
               type="button"
               onClick={onResetFilters}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border text-xs font-semibold text-secondary hover:text-danger hover:border-danger hover:bg-danger-bg motion-safe:transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-border text-xs font-semibold text-text-secondary hover:text-danger hover:border-danger hover:bg-danger-bg motion-safe:transition-colors cursor-pointer"
               title="Reset all filters"
             >
               <RotateCcw size={12} />
@@ -83,7 +83,7 @@ export function ManagerSettingsHelpSupportTicketsToolbar({
             className="mgr-btn-outline inline-flex items-center gap-1.5 text-xs font-semibold py-1.5 px-3 rounded-lg border border-border bg-card hover:bg-surface-highlight motion-safe:transition-colors cursor-pointer"
             title="Export Tickets CSV"
           >
-            <Download size={13} className="text-secondary" />
+            <Download size={13} className="text-text-secondary" />
             <span>Export CSV</span>
           </button>
         </div>
@@ -95,7 +95,7 @@ export function ManagerSettingsHelpSupportTicketsToolbar({
         <div className="relative flex-1 min-w-0 sm:min-w-[220px]">
           <Search
             size={15}
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary pointer-events-none z-10"
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none z-10"
           />
           <input maxLength={30}
             type="text"
@@ -108,7 +108,7 @@ export function ManagerSettingsHelpSupportTicketsToolbar({
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
               title="Clear search"
               aria-label="Clear search"
             >
@@ -127,8 +127,8 @@ export function ManagerSettingsHelpSupportTicketsToolbar({
               onChange={(e) => setCategoryFilter(e.target.value)}
               className={`mgr-select text-xs !py-2 px-3 h-9 w-full md:min-w-[135px] rounded-lg motion-safe:transition-all cursor-pointer ${
                 categoryFilter !== 'all'
-                  ? '!border-primary !text-primary bg-primary-subtle font-semibold ring-1 ring-border'
-                  : 'text-secondary bg-surface'
+                  ? '!border-primary !text-text-primary bg-primary-subtle font-semibold ring-1 ring-border'
+                  : 'text-text-secondary bg-surface'
               }`}
             >
               <option value="all">All Categories</option>
@@ -147,8 +147,8 @@ export function ManagerSettingsHelpSupportTicketsToolbar({
               onChange={(e) => setStatusFilter(e.target.value)}
               className={`mgr-select text-xs !py-2 px-3 h-9 w-full md:min-w-[120px] rounded-lg motion-safe:transition-all cursor-pointer ${
                 statusFilter !== 'all'
-                  ? '!border-primary !text-primary bg-primary-subtle font-semibold ring-1 ring-border'
-                  : 'text-secondary bg-surface'
+                  ? '!border-primary !text-text-primary bg-primary-subtle font-semibold ring-1 ring-border'
+                  : 'text-text-secondary bg-surface'
               }`}
             >
               <option value="all">All Status</option>
@@ -167,8 +167,8 @@ export function ManagerSettingsHelpSupportTicketsToolbar({
               onChange={(e) => setPriorityFilter(e.target.value)}
               className={`mgr-select text-xs !py-2 px-3 h-9 w-full md:min-w-[125px] rounded-lg motion-safe:transition-all cursor-pointer ${
                 priorityFilter !== 'all'
-                  ? '!border-primary !text-primary bg-primary-subtle font-semibold ring-1 ring-border'
-                  : 'text-secondary bg-surface'
+                  ? '!border-primary !text-text-primary bg-primary-subtle font-semibold ring-1 ring-border'
+                  : 'text-text-secondary bg-surface'
               }`}
             >
               <option value="all">All Priorities</option>

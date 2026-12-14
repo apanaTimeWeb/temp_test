@@ -31,7 +31,7 @@ export function ManagerLockersManagementAddModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 motion-safe:animate-in fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black backdrop-blur-xs p-4 motion-safe:animate-in fade-in"
       role="dialog"
       aria-modal="true"
       aria-labelledby="ss-locker-add-title"
@@ -46,14 +46,14 @@ export function ManagerLockersManagementAddModal({
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border pb-3.5">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-primary-subtle text-primary flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-primary-subtle text-text-primary flex items-center justify-center shrink-0">
               <DoorClosed size={20} />
             </div>
             <div>
-              <h2 id="ss-locker-add-title" className="text-base font-bold text-primary">
+              <h2 id="ss-locker-add-title" className="text-base font-bold text-text-primary">
                 {tManagerUi('add_locker_e8e079')}
               </h2>
-              <p className="text-xs text-secondary mt-0.5">
+              <p className="text-xs text-text-secondary mt-0.5">
                 Register a new physical locker into library inventory
               </p>
             </div>
@@ -61,7 +61,7 @@ export function ManagerLockersManagementAddModal({
           <button
             type="button"
             onClick={onClose}
-            className="text-secondary hover:text-primary p-1.5 rounded-lg hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+            className="text-text-secondary hover:text-text-primary p-1.5 rounded-lg hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
             aria-label="Close"
           >
             <X size={18} />
@@ -72,19 +72,19 @@ export function ManagerLockersManagementAddModal({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
             <label
-              className="text-xs font-semibold text-secondary uppercase tracking-wider"
+              className="text-xs font-semibold text-text-secondary uppercase tracking-wider"
               htmlFor="rbg4-managerseatsshiftslockerslockersclient-153"
             >
               {tManagerUi('locker_id')} <span className="text-danger">*</span>
             </label>
             <div className="relative">
-              <div className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary pointer-events-none">
+              <div className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none">
                 <Key size={15} />
               </div>
               <input maxLength={30}
                 id="rbg4-managerseatsshiftslockerslockersclient-153"
                 autoFocus
-                className={`mgr-input !pl-10 pr-3 text-xs w-full uppercase font-mono tracking-wider h-9 rounded-xl border border-border bg-surface text-primary placeholder:text-secondary focus:outline-none focus:ring-1 focus:ring-primary ${
+                className={`mgr-input !pl-10 pr-3 text-xs w-full uppercase font-mono tracking-wider h-9 rounded-xl border border-border bg-surface text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-1 focus:ring-primary ${
                   addError ? 'border-danger focus:ring-danger' : ''
                 }`}
                 placeholder="e.g. L-105, D-01"
@@ -97,7 +97,7 @@ export function ManagerLockersManagementAddModal({
                 {tManagerUi(addError)}
               </p>
             )}
-            <p className="text-[11px] text-secondary">
+            <p className="text-micro text-text-secondary">
               A standard physical key tag and {formatManagerLockerInr(500)} security deposit requirement will be initialized for this locker.
             </p>
           </div>

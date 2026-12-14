@@ -1,9 +1,10 @@
 'use client';
 
-import { Armchair, ArrowDown, ArrowUp, ArrowUpDown, CheckCircle, Eye, MessageSquare, RefreshCw} from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React from 'react';
 import { ManagerCommunicationComplaintsPagination } from '@/app/frontend_manager/manager_communication/communication_complaints/components/manager_communication_complaints_views/ManagerCommunicationComplaintsPagination';
+import { ManagerCommunicationComplaintsTableRow } from '@/app/frontend_manager/manager_communication/communication_complaints/components/manager_communication_complaints_views/ManagerCommunicationComplaintsTableRow';
 import type {
   ManagerCommunicationComplaintsComplaint,
   ManagerCommunicationComplaintsComplaintStatus,
@@ -67,7 +68,7 @@ export function ManagerCommunicationComplaintsTable({
         <button
           type="button"
           onClick={() => toggleSort(field)}
-          className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-secondary hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1"
+          className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1"
           aria-label={`${label}, sort ${
             isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'
           }`}
@@ -75,14 +76,14 @@ export function ManagerCommunicationComplaintsTable({
           <span>{label}</span>
           {isActive ? (
             sortDirection === 'asc' ? (
-              <ArrowUp size={14} className="text-primary font-bold shrink-0" aria-hidden="true" />
+              <ArrowUp size={14} className="text-text-primary font-bold shrink-0" aria-hidden="true" />
             ) : (
-              <ArrowDown size={14} className="text-primary font-bold shrink-0" aria-hidden="true" />
+              <ArrowDown size={14} className="text-text-primary font-bold shrink-0" aria-hidden="true" />
             )
           ) : (
             <ArrowUpDown
               size={14}
-              className="text-secondary group-hover:text-secondary motion-safe:transition-colors shrink-0"
+              className="text-text-secondary group-hover:text-text-secondary motion-safe:transition-colors shrink-0"
               aria-hidden="true"
             />
           )}
@@ -96,7 +97,7 @@ export function ManagerCommunicationComplaintsTable({
       <table className="mc-table w-full">
         <caption className="sr-only">{tManagerUi('complaints')}</caption>
         <thead className="whitespace-nowrap">
-          <tr className="border-b border-border bg-surface-highlight text-xs uppercase text-secondary font-semibold">
+          <tr className="border-b border-border bg-surface-highlight text-xs uppercase text-text-secondary font-semibold">
             <th scope="col" className="px-3 py-3">
               #
             </th>
@@ -115,141 +116,20 @@ export function ManagerCommunicationComplaintsTable({
           </tr>
         </thead>
         <tbody>
-          {paginated.map((complaint, index) => {
-            const expanded = expandedDesc.includes(complaint.id);
-            const long = complaint.description.length > 60;
-            const rowNumber = effectivePage * pageSize + index + 1;
-            const locationTag = complaint.seatTag || 'General Area';
-
-            return (
-              <tr
-                key={complaint.id}
-                className="border-b border-border last:border-0 hover:bg-surface-hover even:bg-surface-zebra h-12"
-              >
-                <td className="mc-td-mono px-3 py-3 align-middle">{rowNumber}</td>
-                {/* Title & Seat Tag */}
-                <td className="mc-td-bold px-3 py-3 align-middle">
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <span>{complaint.title}</span>
-                      {complaint.priority === 'Urgent' && (
-                        <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-sm bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30">
-                          URGENT
-                        </span>
-                      )}
-                    </div>
-                    {/* Explicit Seat / Location Badge */}
-                    <div>
-                      <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/25 font-mono text-[10px] font-bold">
-                        <Armchair size={10} className="text-amber-600 dark:text-amber-400 shrink-0" />
-                        <span>{locationTag}</span>
-                      </span>
-                    </div>
-                  </div>
-                </td>
-                {/* Student Info */}
-                <td className="px-3 py-3 align-middle">
-                  <div className="space-y-0.5">
-                    <span className="font-semibold block text-primary">{complaint.student ?? 'Anonymous'}</span>
-                    {complaint.phone && (
-                      <span className="text-[10px] text-secondary font-mono block">+91 {complaint.phone}</span>
-                    )}
-                  </div>
-                </td>
-                <td className="px-3 py-3 align-middle">
-                  <span>
-                    {long && !expanded ? `${complaint.description.slice(0, 60)}…` : complaint.description}
-                  </span>
-                  {long && (
-                    <button
-                      type="button"
-                      onClick={() => toggleDesc(complaint.id)}
-                      className="mc-link-btn ml-1 cursor-pointer"
-                    >
-                      {expanded ? tManagerUi('less') : tManagerUi('more')}
-                    </button>
-                  )}
-                </td>
-                <td className="px-3 py-3 align-middle">{statusBadge(complaint.status)}</td>
-                <td className="mc-td-muted px-3 py-3 align-middle">{formatDate(complaint.date)}</td>
-                <td className="mc-td-muted px-3 py-3 align-middle">{complaint.resolvedBy ?? '—'}</td>
-                <td className="mc-td-muted px-3 py-3 align-middle">
-                  {complaint.resolvedDate ? formatDate(complaint.resolvedDate) : '—'}
-                </td>
-                <td className="px-3 py-3 align-middle">
-                  <div className="flex items-center gap-1.5">
-                    {/* View Details */}
-                    <button
-                      type="button"
-                      onClick={() => onViewItem(complaint)}
-                      className="p-1.5 rounded-lg border border-border bg-card/60 text-secondary hover:text-primary hover:border-border-focus hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
-                      title={tManagerUi('view')}
-                      aria-label={tManagerUi('view_complaint')}
-                    >
-                      <Eye size={13} />
-                    </button>
-
-                    {/* Mark In-Progress */}
-                    {complaint.status === 'Open' && (
-                      <button
-                        type="button"
-                        onClick={onStatusChange ? () => onStatusChange(complaint.id, 'In-Progress') : undefined}
-                        disabled={!onStatusChange}
-                        className="p-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20 motion-safe:transition-colors cursor-pointer"
-                        title="Mark as In-Progress"
-                        aria-label={`Mark #${complaint.id} in progress`}
-                      >
-                        <RefreshCw size={13} />
-                      </button>
-                    )}
-
-                    {/* Mark Resolved -> Triggers Resolution WhatsApp Modal */}
-                    {complaint.status !== 'Resolved' && (
-                      <button
-                        type="button"
-                        onClick={
-                          onResolveClick
-                            ? () => onResolveClick(complaint)
-                            : onStatusChange
-                            ? () => onStatusChange(complaint.id, 'Resolved')
-                            : undefined
-                        }
-                        className="p-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 motion-safe:transition-colors cursor-pointer"
-                        title="Resolve & Send WhatsApp"
-                        aria-label={`Mark #${complaint.id} resolved`}
-                      >
-                        <CheckCircle size={13} />
-                      </button>
-                    )}
-
-                    
-
-                    {/* WhatsApp Student Direct Action */}
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        const studentName = complaint.student || 'Student';
-                        let cleanPhone = (complaint.phone || '9876543210').replace(/\D/g, '');
-                        if (cleanPhone.length === 11 && cleanPhone.startsWith('0')) cleanPhone = cleanPhone.slice(1);
-                        const targetPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
-                        const resolutionText = complaint.resolvedNote ? `\nResolution: ${complaint.resolvedNote}` : '';
-                        const text = encodeURIComponent(
-                          `Hello ${studentName},\nRegarding your query #${complaint.id} ("${complaint.title}") at [${locationTag}]:\nCurrent status is: ${complaint.status}.${resolutionText}\n— Central Library Team`
-                        );
-                        window.open(`https://wa.me/${targetPhone}?text=${text}`, '_blank', 'noopener,noreferrer');
-                      }}
-                      className="p-1.5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 motion-safe:transition-colors cursor-pointer"
-                      title="Open WhatsApp chat with student"
-                      aria-label="WhatsApp student"
-                    >
-                      <MessageSquare size={13} />
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            );
-          })}
+          {paginated.map((complaint, index) => (
+            <ManagerCommunicationComplaintsTableRow
+              key={complaint.id}
+              complaint={complaint}
+              rowNumber={effectivePage * pageSize + index + 1}
+              expanded={expandedDesc.includes(complaint.id)}
+              toggleDesc={toggleDesc}
+              statusBadge={statusBadge}
+              formatDate={formatDate}
+              onViewItem={onViewItem}
+              onStatusChange={onStatusChange}
+              onResolveClick={onResolveClick}
+            />
+          ))}
         </tbody>
       </table>
 

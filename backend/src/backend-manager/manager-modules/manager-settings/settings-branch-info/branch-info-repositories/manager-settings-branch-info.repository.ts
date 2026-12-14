@@ -34,7 +34,7 @@ export class ManagerSettingsBranchInfoRepository {
         bs.wifi_frequency AS "wifiFrequency", bs.wifi_instructions AS "wifiInstructions",
         bs.status
        FROM public.admin_branch_settings bs
-       JOIN public.branches b ON b.id = bs.branch_id AND b.deleted_at IS NULL
+       JOIN public.branches b ON b.id = bs.branch_id AND b.library_id = bs.library_id AND b.deleted_at IS NULL
       WHERE bs.library_id = $1::uuid AND bs.deleted_at IS NULL${branchFilter}
       ORDER BY bs.created_at ASC
       LIMIT 1`,
@@ -50,6 +50,15 @@ export class ManagerSettingsBranchInfoRepository {
     libraryId: string,
     dto: UpdateManagerBranchInfoDto,
   ): Promise<ManagerBranchInfoDomain> {
+    const existing = (await manager.query(
+      `SELECT id
+         FROM public.admin_branch_settings
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL
+        FOR UPDATE`,
+      [libraryId, dto.branchId],
+    )) as Array<{ id: string }>;
+    if (!existing[0]) throw new ManagerSettingsBranchInfoNotFoundException('Branch settings not found');
+
     const updatedRaw = await manager.query(
       `UPDATE public.admin_branch_settings
           SET timing_label = COALESCE($3, timing_label),

@@ -71,10 +71,10 @@ export function AdminStaffAttendanceRosterSection({ slots }: Props) {
                     <div>
                       <h4 className="text-sm font-medium text-text-primary">{slot.staffName}</h4>
                       <div className="mt-0.5 flex items-center gap-2">
-                        <span className="rounded border border-border bg-surface px-1.5 py-0.2 text-[10px] font-medium text-text-secondary">
+                        <span className="rounded border border-border bg-surface px-1.5 py-0.2 text-micro font-medium text-text-secondary">
                           {slot.role}
                         </span>
-                        <span className="inline-flex items-center gap-1 text-[11px] text-text-disabled">
+                        <span className="inline-flex items-center gap-1 text-micro text-text-disabled">
                           <Building2 size={11} />
                           {slot.branchName}
                         </span>
@@ -86,7 +86,7 @@ export function AdminStaffAttendanceRosterSection({ slots }: Props) {
                       {slot.daysActive.map((d) => (
                         <span
                           key={d}
-                          className="rounded border border-border bg-card px-1.5 py-0.5 text-[9px] font-semibold text-text-primary"
+                          className="rounded border border-border bg-card px-1.5 py-0.5 text-micro font-semibold text-text-primary"
                         >
                           {d}
                         </span>

@@ -1,7 +1,5 @@
 'use client';
 
-import { createAdminCoupon, deleteAdminCoupon } from '@/app/frontend_admin/admin_members/members_coupons/api/admin_members_coupons_api';
-import { ADMIN_COUPONS_QUERY_KEYS } from '@/app/frontend_admin/admin_members/members_coupons/api/admin_members_coupons.query_keys';
 import { AdminCouponsDialog } from '@/app/frontend_admin/admin_members/members_coupons/components/AdminMembersCouponsDialog';
 import AdminCouponsOverviewSection, {
   formatAdminCouponsDate,
@@ -10,9 +8,10 @@ import AdminCouponsOverviewSection, {
 import {
   ADMIN_COUPONS_STATUS_VALUES,
   ADMIN_COUPONS_UNKNOWN_STATUS,
-} from '@/app/frontend_admin/admin_members/members_coupons/config/admin_members_coupons.url_config';
+} from '@/app/frontend_admin/admin_members/members_coupons/constants/admin_members_coupons.constants';
 import {
   useAdminCouponsListQuery,
+  useAdminCouponsMutations,
   useAdminMembersCouponsState,
 } from '@/app/frontend_admin/admin_members/members_coupons/hooks/useAdminMembersCouponsPageHooks';
 import type {
@@ -23,11 +22,9 @@ import type {
   AdminCouponsCreateDialogIntent,
   AdminCouponsCreateDialogProps,
 } from '@/app/frontend_admin/admin_members/members_coupons/types/AdminMembersCouponsComponentTypes';
-import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import type { DataGridCellParams, DataGridColumn } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
 import { displayValue } from '@/lib/display_value';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
-import { useQueryClient } from '@tanstack/react-query';
 import { Building2, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useMemo, useState } from 'react';
@@ -36,19 +33,15 @@ import { Toaster, toast } from 'sonner';
 export { AdminCouponsDialog };
 export type { AdminCouponsCreateDialogProps };
 
-let nextAdminCouponsDemoSequence = 1;
-
-/** Owns the Coupons route query, demo-only mutable list state, and live-mode contract boundary. */
+/** Owns the live Coupons route query and mutations. */
 export default function AdminCouponsPage() {
   const t = useTranslations('ADMIN_COUPONS');
   const locale = useLocale();
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const queryClient = useQueryClient();
-  const queryKey = useMemo(() => ADMIN_COUPONS_QUERY_KEYS.list({ mode: isDemoMode ? 'demo' : 'live' }), [isDemoMode]);
   const { showForm, setShowForm } = useAdminMembersCouponsState();
   const [dialogIntent, setDialogIntent] = useState<AdminCouponsCreateDialogIntent>('draft');
   const [couponToDelete, setCouponToDelete] = useState<AdminCouponsCoupon | null>(null);
   const couponsQuery = useAdminCouponsListQuery();
+  const { createMutation, deleteMutation } = useAdminCouponsMutations();
   const coupons = couponsQuery.data ?? [];
   const { selectedBranch, isAllBranches } = useAdminBranch();
 
@@ -65,63 +58,42 @@ export default function AdminCouponsPage() {
 
   const handleCreateDemoCoupon = useCallback(
     (values: AdminCouponsFormOutput) => {
-      if (!isDemoMode) {
-        void createAdminCoupon({
+      createMutation.mutate(
+        {
           code: values.code.trim().toUpperCase(),
           discountType: values.type === 'Percent' ? 'PERCENT' : 'FLAT',
           discountValue: Math.round(values.discount),
           maxUses: values.maxUses,
           validUntil: values.expiry,
           branchApplicability: values.branchApplicability || 'All Branches',
-        })
-          .then((created) => {
-            void queryClient.invalidateQueries({ queryKey: ADMIN_COUPONS_QUERY_KEYS.all });
+        },
+        {
+          onSuccess: (created) => {
             toast.success(t('DEMO_COUPON_CREATED', { code: created.code }), { id: 'admin-coupons-created' });
-          })
-          .catch((err) => {
+          },
+          onError: (err) => {
             toast.error(err instanceof Error ? err.message : t('MUTATIONS_UNAVAILABLE'), { id: 'admin-coupons-mutations-unavailable' });
-          });
-        return;
-      }
-      const nextCoupon: AdminCouponsCoupon = {
-        id: `demo-coupon-${Date.now()}-${nextAdminCouponsDemoSequence++}`,
-        code: values.code.trim().toUpperCase(),
-        discount: values.discount,
-        type: values.type,
-        currencyCode: 'INR',
-        amountUnit: 'major',
-        usedCount: 0,
-        maxUses: values.maxUses,
-        expiry: values.expiry,
-        branchApplicability: values.branchApplicability || 'All Branches',
-        status: 'Active',
-      };
-      queryClient.setQueryData<AdminCouponsCoupon[]>(queryKey, (current) => [nextCoupon, ...(current ?? [])]);
-      toast.success(t('DEMO_COUPON_CREATED', { code: nextCoupon.code }), { id: 'admin-coupons-created' });
+          },
+        }
+      );
     },
-    [isDemoMode, queryClient, queryKey, t],
+    [createMutation, t],
   );
 
   const confirmDeleteCoupon = useCallback(() => {
     if (!couponToDelete) return;
-    if (!isDemoMode) {
-      const target = couponToDelete;
-      void deleteAdminCoupon(target.id)
-        .then(() => {
-          void queryClient.invalidateQueries({ queryKey: ADMIN_COUPONS_QUERY_KEYS.all });
-          toast.success(t('DEMO_COUPON_DELETED', { code: target.code }), { id: 'admin-coupons-deleted' });
-          setCouponToDelete(null);
-        })
-        .catch((err) => {
-          toast.error(err instanceof Error ? err.message : t('MUTATIONS_UNAVAILABLE'), { id: 'admin-coupons-mutations-unavailable' });
-          setCouponToDelete(null);
-        });
-      return;
-    }
-    queryClient.setQueryData<AdminCouponsCoupon[]>(queryKey, (current) => (current ?? []).filter((item) => item.id !== couponToDelete.id));
-    toast.success(t('DEMO_COUPON_DELETED', { code: couponToDelete.code }), { id: 'admin-coupons-deleted' });
-    setCouponToDelete(null);
-  }, [couponToDelete, isDemoMode, queryClient, queryKey, t]);
+    const target = couponToDelete;
+    deleteMutation.mutate(target.id, {
+      onSuccess: () => {
+        toast.success(t('DEMO_COUPON_DELETED', { code: target.code }), { id: 'admin-coupons-deleted' });
+        setCouponToDelete(null);
+      },
+      onError: (err) => {
+        toast.error(err instanceof Error ? err.message : t('MUTATIONS_UNAVAILABLE'), { id: 'admin-coupons-mutations-unavailable' });
+        setCouponToDelete(null);
+      },
+    });
+  }, [couponToDelete, deleteMutation, t]);
 
   const openCreateDialog = () => {
     setDialogIntent('create');
@@ -218,14 +190,13 @@ export default function AdminCouponsPage() {
         </button>
       ),
     },
-  ], [isDemoMode, locale, t]);
+  ], [locale, t]);
 
   return (
     <>
       <Toaster position="bottom-right" richColors closeButton />
       <div className="space-y-6">
         <AdminCouponsOverviewSection
-          isDemoMode={isDemoMode}
           onCreateCoupon={openCreateDialog}
           onValidateDraft={openDraftDialog}
           coupons={visibleCoupons}
@@ -237,7 +208,6 @@ export default function AdminCouponsPage() {
       </div>
       <AdminCouponsDialog
         open={showForm}
-        isDemoMode={isDemoMode}
         intent={dialogIntent}
         onOpenChange={setShowForm}
         onCreateDemoCoupon={handleCreateDemoCoupon}

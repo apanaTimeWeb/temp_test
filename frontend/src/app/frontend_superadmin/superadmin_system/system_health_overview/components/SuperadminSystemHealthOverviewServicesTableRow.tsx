@@ -20,65 +20,63 @@ export function SuperadminSystemHealthOverviewServicesTableRow({
   const isPinging = pingingId === item.id;
 
   return (
-    <tr className="hover:bg-emerald-500/5 transition-colors group">
+    <tr className="hover:bg-surface-hover motion-safe:transition-colors group">
       <td className="px-5 py-3.5">
         <div className="flex items-center gap-2.5">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
+          <span className="w-2 h-2 rounded-full bg-success-text shrink-0" />
           <div>
-            <span className="font-bold text-text-primary block group-hover:text-emerald-300 transition-colors">
+            <span className="font-bold text-text-primary block group-hover:text-primary-text motion-safe:transition-colors">
               {item.name}
             </span>
-            <span className="text-[11px] text-slate-600 dark:text-slate-400">{item.category}</span>
+            <span className="text-xs text-text-secondary">{item.category}</span>
           </div>
         </div>
       </td>
 
-      <td className="px-5 py-3.5 font-mono text-slate-700 dark:text-slate-300 text-[11px]">
-        <span className="px-2 py-0.5 rounded-md bg-slate-100/80 dark:bg-slate-800/80 border border-slate-300/60 dark:border-slate-700/60">
+      <td className="px-5 py-3.5 font-mono text-text-secondary text-xs">
+        <span className="px-2 py-0.5 rounded-md bg-surface border border-border">
           {item.node}
         </span>
       </td>
 
-      <td className="px-5 py-3.5 font-mono font-bold text-emerald-600 dark:text-emerald-400">
+      <td className="px-5 py-3.5 font-mono font-bold text-success-text">
         <span className="flex items-center gap-1.5">
-          <Activity size={12} className="text-emerald-500" />
+          <Activity size={12} className="text-success-text" />
           {item.latency}
         </span>
       </td>
 
       <td className="px-5 py-3.5 min-w-44">
-        <div className="flex items-center justify-between text-[11px] mb-1">
-          <span className="text-slate-600 dark:text-slate-400">{item.memory}</span>
-          <span className={`font-bold ${item.cpu > 80 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-800 dark:text-slate-200'}`}>
+        <div className="flex items-center justify-between text-xs mb-1">
+          <span className="text-text-secondary">{item.memory}</span>
+          <span className={`font-bold ${item.cpu > 80 ? 'text-warning-text' : 'text-text-primary'}`}>
             {item.cpu}% CPU
           </span>
         </div>
-        <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+        <div className="h-1.5 w-full rounded-full bg-surface overflow-hidden">
           <div
             className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round(item.cpu)))} rounded-full motion-safe:transition-all motion-safe:duration-300 ${
-              item.cpu > 80
-                ? 'bg-amber-400'
-                : 'bg-gradient-to-r from-emerald-500 to-teal-400'
+              item.cpu > 80 ? 'bg-warning-text' : 'bg-primary'
             }`}
           />
         </div>
       </td>
 
-      <td className="px-5 py-3.5 font-mono text-slate-700 dark:text-slate-300 font-semibold">{item.uptime}</td>
+      <td className="px-5 py-3.5 font-mono text-text-primary font-semibold">{item.uptime}</td>
 
       <td className="px-5 py-3.5">
         <span
-          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
+          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
             item.status === 'Healthy'
-              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30'
+              ? 'bg-success-bg text-success-text border-success-border'
               : item.status === 'Degraded'
-              ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30'
-              : 'bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/30'
+              ? 'bg-warning-bg text-warning-text border-warning-border'
+              : 'bg-surface text-text-secondary border-border'
           }`}
         >
           <span
             className={`w-1.5 h-1.5 rounded-full ${
-              item.status === 'Healthy' ? 'bg-emerald-400 motion-safe:animate-pulse' : 'bg-amber-400'
+              item.status === 'Healthy' ? 'bg-success-text motion-safe:animate-pulse' : 'bg-warning-text'
             }`}
           />
           <span>{item.status}</span>
@@ -91,7 +89,7 @@ export function SuperadminSystemHealthOverviewServicesTableRow({
             type="button"
             onClick={() => onPing(item.name, item.id)}
             disabled={isPinging}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs active:scale-95 disabled:opacity-50"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-success-border bg-success-bg text-success-text hover:bg-surface-hover text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs active:scale-95 disabled:opacity-50"
             title="Send ping heartbeat probe"
           >
             <RefreshCw size={11} className={isPinging ? 'motion-safe:animate-spin' : ''} />
@@ -101,7 +99,7 @@ export function SuperadminSystemHealthOverviewServicesTableRow({
           <button
             type="button"
             onClick={() => onInspect(item)}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-300 hover:bg-sky-500/20 text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs active:scale-95"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-info-border bg-info-bg text-info-text hover:bg-surface-hover text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs active:scale-95"
             title="Inspect node telemetry & logs"
           >
             <Eye size={11} />
@@ -111,7 +109,7 @@ export function SuperadminSystemHealthOverviewServicesTableRow({
           <button
             type="button"
             onClick={() => onRestart(item)}
-            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 hover:bg-amber-500/20 text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs active:scale-95"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-warning-border bg-warning-bg text-warning-text hover:bg-surface-hover text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs active:scale-95"
             title="Graceful restart worker"
           >
             <RotateCw size={11} />

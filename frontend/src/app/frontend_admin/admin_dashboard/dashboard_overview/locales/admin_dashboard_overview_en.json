@@ -168,6 +168,12 @@
     "REALIZED_CUSTOM_SUB": "Realized ({start} to {end})",
     "REALIZED_CUSTOM_UNSET_SUB": "Select start & end dates (showing MTD)",
     "LEADERBOARD_MGR_LABEL": "Mgr:",
-    "LEADERBOARD_SEATS_UNIT": "seats"
+    "LEADERBOARD_SEATS_UNIT": "seats",
+    "MEMBERS_TOTAL_SUB": "{count} total",
+    "SEATS_OCCUPIED_SUB": "{occupied} / {total} seats",
+    "SYNC_FAILED_TOAST": "Failed to sync dashboard overview",
+    "LOAD_FAILED": "Failed to load dashboard overview",
+    "LOW_SEAT_OCCUPANCY": "Low seat occupancy",
+    "LEADERBOARD_MOBILE_CARDS_ARIA": "Branch leaderboard cards"
   }
 }

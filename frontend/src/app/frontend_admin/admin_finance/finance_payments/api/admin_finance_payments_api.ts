@@ -1,7 +1,8 @@
 import { ADMIN_FINANCE_PAYMENTS_API } from '@/app/frontend_admin/admin_finance/finance_payments/config/admin_finance_payments.url_config';
 import { AdminFinancePaymentsResponseSchema } from '@/app/frontend_admin/admin_finance/finance_payments/schemas/AdminFinancePaymentsSchema';
-import { apiFetch } from '@/app/frontend_admin/lib/api';
+import { apiFetch } from '@/lib/api';
 import { parseApiResponseData } from '@/lib/apiSchema';
+import { displayValue } from '@/lib/display_value';
 
 const VALID_PAYMENT_MODES = new Set(['cash', 'upi', 'card', 'bank']);
 
@@ -13,6 +14,10 @@ function toNonNegInt(value: unknown): number {
 function normalizePaymentsEnvelope(rawPayload: unknown): unknown {
   if (!rawPayload || typeof rawPayload !== 'object') return rawPayload;
   const env = rawPayload as Record<string, unknown>;
+  if (env.success === false) {
+    const msg = typeof env.message === 'string' && env.message.trim().length > 0 ? env.message : 'Failed to load payment history.';
+    throw new Error(msg);
+  }
   if (!Array.isArray(env.data)) return rawPayload;
   return {
     ...env,
@@ -20,10 +25,11 @@ function normalizePaymentsEnvelope(rawPayload: unknown): unknown {
       if (!item || typeof item !== 'object') return item;
       const r = item as Record<string, unknown>;
       const rawMode = typeof r.mode === 'string' ? r.mode.trim().toLowerCase() : '';
+      const resolvedName = r.studentName ?? r.memberName ?? r.memberId;
       return {
         ...r,
         date: r.date ?? r.paymentDate ?? '',
-        studentName: r.studentName ?? r.memberName ?? r.memberId ?? 'Member',
+        studentName: displayValue(typeof resolvedName === 'string' ? resolvedName : resolvedName != null ? String(resolvedName) : null),
         amount: r.amount ?? toNonNegInt(r.amountMinor),
         amountUnit: r.amountUnit ?? (r.amountMinor !== undefined ? 'minor' : undefined),
         currencyCode: r.currencyCode ?? r.currency,
@@ -37,7 +43,22 @@ function normalizePaymentsEnvelope(rawPayload: unknown): unknown {
   };
 }
 
-export async function fetchAdminFinancePayments() {
-  const payload = await apiFetch<unknown>(ADMIN_FINANCE_PAYMENTS_API.LIST);
+export interface FetchAdminFinancePaymentsParams {
+  branchId?: string;
+  status?: string;
+  mode?: string;
+  search?: string;
+}
+
+export async function fetchAdminFinancePayments(params?: FetchAdminFinancePaymentsParams) {
+  const qs = new URLSearchParams();
+  if (params?.branchId && params.branchId !== 'all' && params.branchId !== 'ALL') qs.set('branchId', params.branchId);
+  if (params?.status && params.status.trim().toLowerCase() !== 'all') qs.set('status', params.status.trim().toUpperCase());
+  if (params?.mode && params.mode.trim().toLowerCase() !== 'all') qs.set('mode', params.mode.trim().toUpperCase());
+  if (params?.search && params.search.trim()) qs.set('search', params.search.trim());
+  const url = qs.toString()
+    ? `${ADMIN_FINANCE_PAYMENTS_API.LIST}?${qs.toString()}`
+    : ADMIN_FINANCE_PAYMENTS_API.LIST;
+  const payload = await apiFetch<unknown>(url);
   return parseApiResponseData(normalizePaymentsEnvelope(payload), AdminFinancePaymentsResponseSchema);
 }

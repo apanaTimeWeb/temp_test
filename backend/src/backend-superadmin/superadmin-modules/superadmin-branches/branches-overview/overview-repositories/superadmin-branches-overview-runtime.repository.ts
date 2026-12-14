@@ -4,12 +4,15 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { Injectable, type OnModuleInit } from '@nestjs/common';
+import { HttpStatus, Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import { DataSource } from 'typeorm';
 
-import { BranchNotFoundException } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-exceptions/superadmin-branches-overview-exceptions.js';
+import {
+  BranchNotFoundException,
+  SuperadminBranchesOverviewException,
+} from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-exceptions/superadmin-branches-overview-exceptions.js';
 
 import type { BranchCreateWritePort } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-branch-create.service.js';
 import type { BranchCloseWritePort } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-branch-close.service.js';
@@ -59,43 +62,19 @@ export class SuperadminBranchesOverviewRuntimeRepository
     BranchDirectoryReadPort,
     BranchCreateWritePort,
     BranchCloseWritePort,
-    ManagerTransferWritePort,
-    OnModuleInit
+    ManagerTransferWritePort
 {
-  constructor(@InjectDataSource() private readonly dataSource: DataSource) {}
+  constructor(@InjectDataSource() private readonly dataSource?: DataSource) {}
 
-  /**
-   * @description Executes onModuleInit operation.
-   * @returns Promise resolving to the operation result.
-   */
-  async onModuleInit(): Promise<void> {
-    await this.dataSource.query(`
-      CREATE TABLE IF NOT EXISTS public.branches (
-        id uuid PRIMARY KEY,
-        library_id uuid NOT NULL,
-        code text NOT NULL,
-        name text NOT NULL,
-        city text NOT NULL,
-        state text,
-        address text,
-        phone text,
-        email text,
-        opening_date date,
-        working_hours text,
-        weekly_holidays text,
-        capacity int,
-        shifts_count int,
-        allowed_modules jsonb,
-        closure_notes text,
-        closed_at timestamptz,
-        status text NOT NULL DEFAULT 'active',
-        revision int NOT NULL DEFAULT 0,
-        created_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        updated_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        deleted_at timestamptz
-      )
-    `);
-    await this.dataSource.query(`ALTER TABLE public.branches ADD COLUMN IF NOT EXISTS state text`);
+  private assertReady(): DataSource {
+    if (!this.dataSource?.isInitialized) {
+      throw new SuperadminBranchesOverviewException(
+        'BRANCHES.OVERVIEW.INTERNAL_ERROR',
+        'PostgreSQL DataSource is not initialized for branches-overview.',
+        HttpStatus.INTERNAL_SERVER_ERROR,
+      );
+    }
+    return this.dataSource;
   }
 
   /**
@@ -129,14 +108,15 @@ export class SuperadminBranchesOverviewRuntimeRepository
       conditions.push(`(name ILIKE $${idx} OR code ILIKE $${idx} OR city ILIKE $${idx} OR COALESCE(state, '') ILIKE $${idx})`);
     }
     const whereClause = conditions.join(' AND ');
+    const ds = this.assertReady();
     const listParams = [...params, limit, offset];
-    const rows = (await this.dataSource.query(
+    const rows = (await ds.query(
       `SELECT id::text, library_id::text, code, name, city, state, address, capacity, shifts_count, email, phone, status, allowed_modules, revision
        FROM public.branches WHERE ${whereClause}
        ORDER BY created_at DESC LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
       listParams,
     )) as Record<string, unknown>[];
-    const countRows = (await this.dataSource.query(
+    const countRows = (await ds.query(
       `SELECT COUNT(*)::int AS total FROM public.branches WHERE ${whereClause}`,
       params,
     )) as { total: number }[];
@@ -171,10 +151,11 @@ export class SuperadminBranchesOverviewRuntimeRepository
       status: BranchOperatingStatus;
       allowedModules: readonly string[];
     };
+    const ds = this.assertReady();
     const id = randomUUID();
     const modulesObj: Record<string, boolean> = {};
     for (const m of p.allowedModules ?? []) modulesObj[m] = true;
-    const rows = (await this.dataSource.query(
+    const rows = (await ds.query(
       `INSERT INTO public.branches
         (id, library_id, code, name, city, state, address, phone, email, opening_date, working_hours, weekly_holidays, capacity, shifts_count, allowed_modules, status, revision)
        VALUES ($1::uuid, $2::uuid, $3, $4, $5, $6, $7, $8, $9, $10::date, $11, $12, $13, $14, $15::jsonb, $16, 0)
@@ -206,9 +187,10 @@ export class SuperadminBranchesOverviewRuntimeRepository
    * @returns Promise resolving to the operation result.
    */
   async closeBranch(_actorId: string, _idempotencyKey: string, payload: unknown) {
+    const ds = this.assertReady();
     const p = payload as { branchId: string; closureNotes: string };
     const rows = unwrapRows(
-      await this.dataSource.query(
+      await ds.query(
         `UPDATE public.branches
          SET status = 'closed', closure_notes = $2, closed_at = CURRENT_TIMESTAMP, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
          WHERE id = $1::uuid AND deleted_at IS NULL
@@ -216,6 +198,7 @@ export class SuperadminBranchesOverviewRuntimeRepository
         [p.branchId, p.closureNotes],
       ),
     );
+    if (rows.length === 0) throw new BranchNotFoundException(p.branchId);
     return mapRow(rows[0]);
   }
 
@@ -224,9 +207,10 @@ export class SuperadminBranchesOverviewRuntimeRepository
    * @returns Promise resolving to the operation result.
    */
   async transferManager(_actorId: string, _idempotencyKey: string, payload: unknown) {
+    const ds = this.assertReady();
     const p = payload as { branchId: string; newManagerName: string; newManagerEmail: string; newManagerPhone: string };
     const rows = unwrapRows(
-      await this.dataSource.query(
+      await ds.query(
         `UPDATE public.branches
          SET email = $2, phone = $3, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
          WHERE id = $1::uuid AND deleted_at IS NULL
@@ -234,6 +218,7 @@ export class SuperadminBranchesOverviewRuntimeRepository
         [p.branchId, p.newManagerEmail, p.newManagerPhone],
       ),
     );
+    if (rows.length === 0) throw new BranchNotFoundException(p.branchId);
     return { ...mapRow(rows[0]), managerName: p.newManagerName };
   }
 
@@ -255,9 +240,10 @@ export class SuperadminBranchesOverviewRuntimeRepository
       allowedModules?: Record<string, boolean> | string[];
     },
   ): Promise<BranchOverviewDomainRecord> {
+    const ds = this.assertReady();
     const modulesJson = payload.allowedModules !== undefined ? JSON.stringify(payload.allowedModules) : null;
     const rows = unwrapRows(
-      await this.dataSource.query(
+      await ds.query(
         `UPDATE public.branches
          SET name = COALESCE($2, name),
              city = COALESCE($3, city),
@@ -298,8 +284,9 @@ export class SuperadminBranchesOverviewRuntimeRepository
     status: BranchOperatingStatus,
     reason?: string,
   ): Promise<BranchOverviewDomainRecord> {
+    const ds = this.assertReady();
     const rows = unwrapRows(
-      await this.dataSource.query(
+      await ds.query(
         `UPDATE public.branches
          SET status = $2,
              closure_notes = COALESCE($3, closure_notes),

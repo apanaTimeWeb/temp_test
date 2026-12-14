@@ -1,6 +1,7 @@
 import { fireEvent,render,screen } from '@testing-library/react';
 import { afterEach,beforeEach,describe,expect,it,vi } from 'vitest';
-import ManagerAttendanceQrScannerPage from '../components/manager_attendance_qr_scanner_views/ManagerAttendanceQrScannerPage';
+import { ManagerAttendanceQrScannerHarness } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/tests/harness/ManagerAttendanceQrScannerHarness';
+import ManagerAttendanceQrScannerPage from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/components/manager_attendance_qr_scanner_views/ManagerAttendanceQrScannerPage';
 
 vi.mock('sonner', () => ({
   toast: {
@@ -10,17 +11,34 @@ vi.mock('sonner', () => ({
   },
 }));
 
+vi.mock('@/app/frontend_manager/manager_attendance/attendance_qr_scanner/api/manager_attendance_qr_scanner.api', () => ({
+  scanManagerAttendanceQr: vi.fn(async ({ smartId }: { smartId: string }) => ({
+    success: true,
+    message: 'OK',
+    requestId: 'req-qr-1',
+    data: {
+      studentName: 'Rahul Sharma',
+      smartId,
+      seatCode: 'A-12',
+      shiftName: 'Morning (06:00 - 14:00)',
+    },
+  })),
+}));
+
 describe('ManagerAttendanceQrScannerKioskAndEarlyShift', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.stubEnv('NEXT_PUBLIC_FRONTEND_DEMO_MODE', 'true');
   });
   afterEach(() => {
-    vi.unstubAllEnvs();
+    vi.clearAllMocks();
   });
 
   it('launches full-screen locked kiosk mode and exits only with correct PIN', () => {
-    render(<ManagerAttendanceQrScannerPage />);
+    render(
+      <ManagerAttendanceQrScannerHarness>
+        <ManagerAttendanceQrScannerPage />
+      </ManagerAttendanceQrScannerHarness>
+    );
 
     // Click "Launch Locked Kiosk Mode"
     const kioskBtn = screen.getByRole('button', { name: /Launch Locked Kiosk Mode/i });
@@ -55,7 +73,11 @@ describe('ManagerAttendanceQrScannerKioskAndEarlyShift', () => {
   });
 
   it('triggers Early Shift Entry warning when evening student scans in the morning', () => {
-    render(<ManagerAttendanceQrScannerPage />);
+    render(
+      <ManagerAttendanceQrScannerHarness>
+        <ManagerAttendanceQrScannerPage />
+      </ManagerAttendanceQrScannerHarness>
+    );
 
     const input = screen.getByPlaceholderText(/e\.g\. LIB-001/i);
     // LIB-005 is assigned to Evening Shift (06:00 PM - 10:00 PM)
@@ -75,8 +97,12 @@ describe('ManagerAttendanceQrScannerKioskAndEarlyShift', () => {
     ).toBeInTheDocument();
   });
 
-  it('allows Morning shift student normal check-in without early entry warning', () => {
-    render(<ManagerAttendanceQrScannerPage />);
+  it('allows Morning shift student normal check-in without early entry warning', async () => {
+    render(
+      <ManagerAttendanceQrScannerHarness>
+        <ManagerAttendanceQrScannerPage />
+      </ManagerAttendanceQrScannerHarness>
+    );
 
     const input = screen.getByPlaceholderText(/e\.g\. LIB-001/i);
     // LIB-001 is assigned to Morning Shift
@@ -89,6 +115,6 @@ describe('ManagerAttendanceQrScannerKioskAndEarlyShift', () => {
     expect(
       screen.queryByText(/Early Shift Entry Restriction Detected/i)
     ).not.toBeInTheDocument();
-    expect(screen.getByText(/GATE CHECK-IN VERIFIED/i)).toBeInTheDocument();
+    expect(await screen.findByText(/GATE CHECK-IN VERIFIED/i)).toBeInTheDocument();
   });
 });

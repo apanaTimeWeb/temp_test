@@ -1,3 +1,6 @@
+'use client';
+// RESPONSIBILITY: Render the manager dashboard KPI stat cards grid with semantic status tokens and zero inline mock calculations.
+
 import { ManagerDashboardOverviewEmptyState } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/components/ManagerDashboardOverviewEmptyState';
 import {
   getManagerDashboardKpiRoute,
@@ -6,6 +9,7 @@ import {
 } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/constants/ManagerDashboardOverviewKpiThemes';
 import type { ManagerDashboardOverviewKpiGridProps } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/types/ManagerDashboardOverviewComponentTypes';
 import { getManagerDashboardTrendTone } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/utils/ManagerDashboardOverviewTrend';
+import { displayValue } from '@/lib/display_value';
 import { Armchair, CalendarCheck, ChevronRight, Phone, TrendingDown, TrendingUp, Users, type LucideIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -29,15 +33,15 @@ export function ManagerDashboardOverviewKpiGrid({
     if (timeRangeLabel) return timeRangeLabel;
     switch (timeRange) {
       case 'this_week':
-        return 'This Week';
+        return tManagerUi('period_this_week');
       case 'this_month':
-        return 'This Month';
+        return tManagerUi('period_this_month');
       case 'custom':
-        return 'Custom';
+        return tManagerUi('period_custom');
       default:
-        return 'Today';
+        return tManagerUi('period_today');
     }
-  }, [timeRange, timeRangeLabel]);
+  }, [tManagerUi, timeRange, timeRangeLabel]);
 
   const localizeKnownTitle = (title: string) => {
     switch (title) {
@@ -47,19 +51,17 @@ export function ManagerDashboardOverviewKpiGrid({
       case 'Expiring Members':
       case 'Expiring Soon':
       case 'Renewals Due':
-        return 'Renewals Due';
+        return tManagerUi('kpi_renewals_due');
       case 'Attendance Today':
       case 'Today Attendance':
-        if (timeRange === 'this_week') return 'Attendance (This Week)';
-        if (timeRange === 'this_month') return 'Attendance (This Month)';
-        if (timeRange === 'custom') return 'Attendance (Custom)';
-        return tManagerUi('dashboard_kpi_attendance_today');
+        return timeRange === 'today'
+          ? tManagerUi('dashboard_kpi_attendance_today')
+          : tManagerUi('kpi_attendance_period', { period: periodBadgeLabel });
       case 'New Enquiries':
       case 'New Inquiries':
-        if (timeRange === 'this_week') return 'New Enquiries (This Week)';
-        if (timeRange === 'this_month') return 'New Enquiries (This Month)';
-        if (timeRange === 'custom') return 'New Enquiries (Custom)';
-        return tManagerUi('dashboard_kpi_new_enquiries');
+        return timeRange === 'today'
+          ? tManagerUi('dashboard_kpi_new_enquiries')
+          : tManagerUi('kpi_enquiries_period', { period: periodBadgeLabel });
       case 'Occupied Seats':
       case 'Seats Occupied':
         return tManagerUi('dashboard_kpi_occupied_seats');
@@ -71,7 +73,7 @@ export function ManagerDashboardOverviewKpiGrid({
   if (!kpiData || kpiData.length === 0) {
     return (
       <ManagerDashboardOverviewEmptyState
-        className="mgr-card p-6 text-sm text-secondary"
+        className="mgr-card p-6 text-body text-text-secondary"
         testId="manager-dashboard-kpi-empty"
       >
         {tManagerUi('no_dashboard_kpis_available')}
@@ -86,79 +88,55 @@ export function ManagerDashboardOverviewKpiGrid({
         const tone = getManagerDashboardTrendTone(kpi.trend);
         const route = getManagerDashboardKpiRoute(kpi.title);
         const theme = getManagerDashboardKpiTheme(kpi.title);
-        const isSeats = kpi.title.includes('Seat');
 
         return (
           <Link
             key={kpi.title}
             href={route}
-            className={`group relative flex flex-col justify-between p-5 rounded-2xl border motion-safe:transition-all motion-safe:duration-slow hover:scale-[1.01] hover:shadow-xl cursor-pointer overflow-hidden text-inherit no-underline ${theme.cardBg}`}
+            className={`group relative flex flex-col justify-between p-5 rounded-xl border motion-safe:transition-all motion-safe:duration-base motion-safe:hover:-translate-y-1 cursor-pointer overflow-hidden text-inherit no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${theme.cardBg}`}
           >
-            <div className={`pointer-events-none absolute -right-6 -bottom-6 h-28 w-28 rounded-full blur-2xl motion-safe:transition-all motion-safe:duration-xslow ${theme.glow}`} />
-
-            <svg aria-hidden="true" className={`pointer-events-none absolute right-0 bottom-0 h-16 w-36 opacity-25 overflow-visible motion-safe:transition-opacity motion-safe:duration-slow group-hover:opacity-40 ${theme.strokeClass}`} viewBox="0 0 150 40" fill="none">
-              <path d="M0,32 Q15,18 55,24 T95,14 T130,20 T150,8" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-            </svg>
-
             <div className="relative z-10">
               <div className="flex items-center justify-between gap-2">
-                <div className={`w-11 h-11 rounded-xl border flex items-center justify-center font-bold motion-safe:transition-transform group-hover:scale-110 shadow-xs ${theme.iconBox}`}>
-                  {Icon && <Icon size={20} />}
+                <div className={`w-11 h-11 rounded-lg border flex items-center justify-center font-bold motion-safe:transition-transform motion-safe:duration-fast motion-safe:group-hover:scale-105 ${theme.iconBox}`}>
+                  {Icon && <Icon size={18} strokeWidth={2} aria-hidden="true" />}
                 </div>
 
-                <div className="flex items-center gap-1.5">
-                  <span
-                    className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
-                      tone === 'up'
-                        ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
-                        : tone === 'down'
-                        ? 'bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/30'
-                        : 'bg-slate-700/40 text-slate-700 dark:text-slate-300 border border-slate-600/40'
-                    }`}
-                  >
-                    {tone === 'up' && <TrendingUp size={11} />}
-                    {tone === 'down' && <TrendingDown size={11} />}
-                    {kpi.trend}
-                  </span>
-                  <ChevronRight
-                    size={15}
-                    className="text-slate-600 dark:text-slate-400 opacity-50 group-hover:text-slate-900 dark:group-hover:text-white group-hover:translate-x-0.5 motion-safe:transition-all shrink-0"
-                  />
-                </div>
+                <span
+                  className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-badge font-semibold border border-border ${
+                    tone === 'up'
+                      ? 'bg-success-bg text-success-text'
+                      : tone === 'down'
+                        ? 'bg-danger-bg text-danger-text'
+                        : 'bg-surface-highlight text-text-secondary'
+                  }`}
+                >
+                  {tone === 'up' && <TrendingUp size={18} strokeWidth={2} aria-hidden="true" />}
+                  {tone === 'down' && <TrendingDown size={18} strokeWidth={2} aria-hidden="true" />}
+                  <span>{displayValue(kpi.trend)}</span>
+                </span>
               </div>
 
               <div className="mt-4">
                 <div className="flex items-center justify-between gap-2">
-                  <p className={`mgr-kpi-value text-3xl font-extrabold tracking-tight font-sans ${theme.valColor}`}>
-                    {kpi.value}
+                  <p className={`text-badge font-semibold uppercase tracking-wider ${theme.titleColor}`}>
+                    {localizeKnownTitle(kpi.title)}
                   </p>
-                  <span className={`text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full border ${theme.badge}`}>
-                    [{periodBadgeLabel}]
+                  <span className={`text-badge font-semibold px-2 py-0.5 rounded-full border ${theme.badge}`}>
+                    {periodBadgeLabel}
                   </span>
                 </div>
-                <p className={`mgr-kpi-label text-xs font-semibold uppercase tracking-wider mt-1 ${theme.titleColor}`}>
-                  {localizeKnownTitle(kpi.title)}
+                <p className={`mt-1 text-kpi font-bold tracking-tight ${theme.valColor}`}>
+                  {displayValue(kpi.value)}
+                </p>
+                <p className={`mt-1 text-caption ${theme.textMuted}`}>
+                  {getManagerDashboardKpiSubtitle(kpi, timeRange)}
                 </p>
               </div>
             </div>
 
-            <div className="mt-3 pt-3 border-t border-white/10 relative z-10">
-              {isSeats ? (
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-[11px] text-slate-700 dark:text-slate-300">
-                    <span>Occupancy</span>
-                    <span className="font-semibold text-slate-900 dark:text-white">75%</span>
-                  </div>
-                  <div className="w-full bg-slate-100/80 dark:bg-slate-800/80 rounded-full h-1.5 overflow-hidden">
-                    <div className={`h-full rounded-full bg-gradient-to-r motion-safe:transition-all motion-safe:duration-xslow w-3/4 ${theme.progress}`} />
-                  </div>
-                </div>
-              ) : (
-                <p className="text-[11px] text-text-secondary flex items-center justify-between">
-                  <span>{getManagerDashboardKpiSubtitle(kpi.title, timeRange)}</span>
-                  <span className={`${theme.accent} font-medium group-hover:underline`}>View →</span>
-                </p>
-              )}
+            <div className="relative z-10 mt-4 pt-3 border-t border-border flex items-center justify-between text-caption font-semibold">
+              <span className={theme.accent}>{tManagerUi('view_details')}</span>
+              <ChevronRight size={18} strokeWidth={2} className={theme.accent} aria-hidden="true" />
             </div>
           </Link>
         );

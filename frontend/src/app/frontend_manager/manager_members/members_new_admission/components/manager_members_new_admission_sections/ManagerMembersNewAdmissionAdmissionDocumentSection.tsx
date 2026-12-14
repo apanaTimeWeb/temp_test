@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 // RESPONSIBILITY: Render the student KYC and document upload section during admission. It does not own backend persistence or cross-feature business logic.
 
 import type { ManagerMembersNewAdmissionAdmissionFormValues } from '@/app/frontend_manager/manager_members/members_new_admission/schemas/ManagerMembersNewAdmissionAdmissionSchema';
@@ -97,7 +97,7 @@ export function ManagerMembersNewAdmissionAdmissionDocumentSection({
 
           <div className="mgr-form-field mgr-form-field-full min-w-0">
             <label className="mgr-label" htmlFor="admission-doc-file">
-              Upload Document File (PDF / JPG / PNG) <span className="text-secondary font-normal text-xs">(Optional)</span>
+              Upload Document File (PDF / JPG / PNG) <span className="text-text-secondary font-normal text-xs">(Optional)</span>
             </label>
             <div className="flex flex-col sm:flex-row sm:items-center gap-3 min-w-0">
               <label
@@ -120,10 +120,10 @@ export function ManagerMembersNewAdmissionAdmissionDocumentSection({
                   <span className="truncate">{selectedFileName}</span>
                 </span>
               ) : (
-                <span className="text-xs text-secondary truncate">No file selected (Optional during initial draft)</span>
+                <span className="text-xs text-text-secondary truncate">No file selected (Optional during initial draft)</span>
               )}
             </div>
-            <p className="text-xs text-secondary mt-1">Uploaded document will be accessible in student profile and Document Vault.</p>
+            <p className="text-xs text-text-secondary mt-1">Uploaded document will be accessible in student profile and Document Vault.</p>
           </div>
         </div>
       </div>

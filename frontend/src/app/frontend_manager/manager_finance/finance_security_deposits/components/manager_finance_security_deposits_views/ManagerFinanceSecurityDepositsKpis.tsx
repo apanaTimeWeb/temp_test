@@ -1,6 +1,6 @@
 'use client';
 
-import type { ManagerFinanceSecurityDepositsSampleDeposit } from '@/app/frontend_manager/manager_finance/finance_security_deposits/hooks/ManagerFinanceSecurityDepositsDemoRepository';
+import type { ManagerFinanceSecurityDepositsSampleDeposit } from '@/app/frontend_manager/manager_finance/finance_security_deposits/types/ManagerFinanceSecurityDepositsComponentTypes';
 import { formatDepositInr } from '@/app/frontend_manager/manager_finance/finance_security_deposits/utils/ManagerFinanceSecurityDepositsHelpers';
 import { AlertCircle, ArrowDownLeft, IndianRupee, ShieldCheck } from 'lucide-react';
 
@@ -24,48 +24,48 @@ export function ManagerFinanceSecurityDepositsKpis({
       key: 'escrow',
       variant: 'cyan',
       label: 'Active Escrow Pool',
-      labelCls: 'text-cyan-700 dark:text-cyan-300',
+      labelCls: 'text-info',
       val: formatDepositInr(totalEscrow),
-      valCls: 'text-cyan-700 dark:text-cyan-300',
+      valCls: 'text-info',
       chip: isScopedHorizon ? timeHorizonLabel : 'In Escrow',
       sub: 'Secured caution funds in vault',
-      subCls: 'text-cyan-700 dark:text-cyan-200/70',
+      subCls: 'text-text-secondary',
       Icon: ShieldCheck,
     },
     {
       key: 'forfeited',
       variant: 'amber',
       label: 'Forfeited Deposits',
-      labelCls: 'text-slate-700 dark:text-slate-300',
+      labelCls: 'text-text-secondary',
       val: String(forfeitedCount),
-      valCls: 'text-amber-600 dark:text-amber-400',
+      valCls: 'text-warning',
       chip: 'Forfeited',
       sub: 'Policy violation retentions',
-      subCls: 'text-slate-600 dark:text-slate-400',
+      subCls: 'text-text-secondary',
       Icon: AlertCircle,
     },
     {
       key: 'deductions',
       variant: 'rose',
       label: 'Damages / Deductions',
-      labelCls: 'text-slate-700 dark:text-slate-300',
+      labelCls: 'text-text-secondary',
       val: formatDepositInr(totalDeductions),
-      valCls: 'text-rose-600 dark:text-rose-400',
+      valCls: 'text-danger',
       chip: 'Damage Recovery',
       sub: 'Penalty forfeitures applied',
-      subCls: 'text-slate-600 dark:text-slate-400',
+      subCls: 'text-text-secondary',
       Icon: IndianRupee,
     },
     {
       key: 'refunded',
       variant: 'emerald',
       label: 'Disbursed Refunds',
-      labelCls: 'text-slate-700 dark:text-slate-300',
+      labelCls: 'text-text-secondary',
       val: String(refundedCount),
-      valCls: 'text-emerald-600 dark:text-emerald-400',
+      valCls: 'text-success',
       chip: 'Disbursed',
       sub: 'Returned to checkout students',
-      subCls: 'text-slate-600 dark:text-slate-400',
+      subCls: 'text-text-secondary',
       Icon: ArrowDownLeft,
     },
   ];
@@ -94,7 +94,7 @@ export function ManagerFinanceSecurityDepositsKpis({
             <div className="mt-3">
               <div className="flex items-center justify-between gap-2">
                 <div className={`text-2xl sm:text-3xl font-extrabold tracking-tight font-sans ${valCls}`}>{val}</div>
-                <span className="fin-deposit-kpi-chip text-[10px] font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full border">
+                <span className="fin-deposit-kpi-chip text-micro font-bold tracking-wider uppercase px-2.5 py-0.5 rounded-full border">
                   {chip}
                 </span>
               </div>

@@ -16,7 +16,7 @@ import type {
   AdminMembersDirectoryViewMAINDASHBOARDVIEWSSectionProps,
   AdminMembersDirectoryViewProps,
 } from '@/app/frontend_admin/admin_members/members_directory/types/AdminMembersDirectoryComponentTypes';
-import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { ArrowLeft, MessageSquare, RotateCcw, Upload } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
@@ -49,7 +49,7 @@ const VALID_DETAIL_TABS: readonly AdminMembersDetailTab[] = [
 
 export default function AdminMembersDirectoryView({ model }: AdminMembersDirectoryViewProps) {
   const t = useTranslations('ADMIN_MEMBERS');
-  const { activeTab, setActiveTab, viewingMember, setViewingMember, detailTab, setDetailTab, mainNav, detailNav, isDemoMode, dummyMembers, demoRenewals } = model;
+  const { activeTab, setActiveTab, viewingMember, setViewingMember, detailTab, setDetailTab, mainNav, detailNav, dummyMembers, demoRenewals } = model;
 
   return (
     <div className="w-full space-y-6 text-text-primary">
@@ -73,7 +73,7 @@ export default function AdminMembersDirectoryView({ model }: AdminMembersDirecto
                 {viewingMember ? t('MEMBER_DETAIL_TITLE', { name: viewingMember.name }) : t('PAGE_TITLE')}
               </h1>
               {!viewingMember && (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-success bg-success-bg px-2.5 py-0.5 text-[11px] font-semibold text-success-text">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-success bg-success-bg px-2.5 py-0.5 text-micro font-semibold text-success-text">
                   <span className="h-1.5 w-1.5 rounded-full bg-success motion-safe:animate-pulse" />
                   Live Directory
                 </span>
@@ -97,7 +97,7 @@ export default function AdminMembersDirectoryView({ model }: AdminMembersDirecto
         </div>
       </div>
 
-      {isDemoMode && !viewingMember && <AdminMembersDirectoryKpiGrid dummyMembers={dummyMembers} demoRenewals={demoRenewals} />}
+      {!viewingMember && <AdminMembersDirectoryKpiGrid dummyMembers={dummyMembers} demoRenewals={demoRenewals} />}
 
       <div className="rounded-2xl border border-border bg-card p-1.5 flex gap-1.5 overflow-x-auto whitespace-nowrap shadow-card">
         {!viewingMember ? (
@@ -150,7 +150,7 @@ export default function AdminMembersDirectoryView({ model }: AdminMembersDirecto
 
 export function AdminMembersDirectoryViewMAINDASHBOARDVIEWSSection({ model }: AdminMembersDirectoryViewMAINDASHBOARDVIEWSSectionProps) {
   const t = useTranslations('ADMIN_MEMBERS');
-  const { activeTab, setActiveTab, viewingMember, dummyMembers, isDemoMode, handleAction, openMemberDetails, handleBulkAddMembers } = model;
+  const { activeTab, setActiveTab, viewingMember, dummyMembers, handleAction, openMemberDetails, handleBulkAddMembers } = model;
   const { selectedBranch, isAllBranches } = useAdminBranch();
   const [selectedMemberIds, setSelectedMemberIds] = useState<string[]>([]);
   const [isBulkWhatsAppOpen, setIsBulkWhatsAppOpen] = useState(false);
@@ -204,7 +204,7 @@ export function AdminMembersDirectoryViewMAINDASHBOARDVIEWSSection({ model }: Ad
             filterStatus={memberListConfig.filterStatus}
             onSelectMember={openMemberDetails}
             onAction={handleAction}
-            canMutate={isDemoMode}
+            canMutate={true}
             selectedIds={selectedMemberIds}
             onToggleSelectOne={toggleSelectOne}
             onToggleSelectAll={toggleSelectAll}
@@ -227,22 +227,14 @@ export function AdminMembersDirectoryViewMAINDASHBOARDVIEWSSection({ model }: Ad
 
       <AdminMembersDirectoryMemberForm model={model} />
       <AdminMembersDirectorySecondaryViews model={model} />
-      {isDemoMode && !viewingMember && activeTab === 'export' && <AdminMembersDirectoryDataToolsView key={activeTab} mode="export" members={dummyMembers} />}
-      {isDemoMode && !viewingMember && activeTab === 'documents' && <AdminMembersDirectoryDataToolsView key={activeTab} mode="documents" members={dummyMembers} />}
-
-      {!isDemoMode && !viewingMember && ['categories', 'departments', 'renewal', 'import', 'export', 'documents'].includes(activeTab) && (
-        <section className="rounded-2xl border border-border bg-card p-5" role="status">
-          <h2 className="text-lg font-semibold text-text-primary">{t('FEATURE_DATA_UNAVAILABLE')}</h2>
-          <p className="mt-2 text-text-secondary">{t('FEATURE_DATA_UNAVAILABLE_DESCRIPTION')}</p>
-        </section>
-      )}
+      {!viewingMember && activeTab === 'export' && <AdminMembersDirectoryDataToolsView key={activeTab} mode="export" members={dummyMembers} />}
+      {!viewingMember && activeTab === 'documents' && <AdminMembersDirectoryDataToolsView key={activeTab} mode="documents" members={dummyMembers} />}
 
       {model.viewingMember && (
         <AdminMembersDirectoryMemberDetailCard
           key={model.viewingMember.id}
           member={model.viewingMember}
           detailTab={model.detailTab}
-          isDemoMode={isDemoMode}
           onSelectTab={(tab) => {
             const matched = VALID_DETAIL_TABS.find((candidate) => candidate === tab);
             if (matched) model.setDetailTab(matched);

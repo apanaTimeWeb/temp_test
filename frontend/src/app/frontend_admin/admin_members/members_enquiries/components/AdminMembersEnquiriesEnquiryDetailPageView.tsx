@@ -5,7 +5,6 @@ import { ADMIN_ENQUIRIES_URLS } from '@/app/frontend_admin/admin_members/members
 import useAdminEnquiriesEnquiryDetailPage from '@/app/frontend_admin/admin_members/members_enquiries/hooks/useAdminMembersEnquiriesEnquiryDetailPage';
 import type { AdminEnquiriesEnquiryDetailPageViewProps } from '@/app/frontend_admin/admin_members/members_enquiries/types/AdminMembersEnquiriesComponentTypes';
 import { formatAdminEnquiriesDate, getInitials, maskPhone } from '@/app/frontend_admin/admin_members/members_enquiries/utils/AdminMembersEnquiriesTextUtils';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { AlertCircle, ArrowLeft, Building2, CalendarDays, CheckCircle2, Clock, ExternalLink, MessageSquare, Pencil, Phone, ShieldCheck, Tag, UserCheck } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Toaster } from 'sonner';
@@ -14,15 +13,6 @@ export default function AdminEnquiriesEnquiryDetailPageView({ params }: AdminEnq
   const t = useTranslations('ADMIN_ENQUIRIES');
   const locale = useLocale();
   const model = useAdminEnquiriesEnquiryDetailPage(params);
-
-  if (!isFrontendDemoModeEnabled()) {
-    return (
-      <section className="space-y-3 rounded-2xl border border-warning bg-card p-8 text-text-primary shadow-card">
-        <h1 className="text-xl font-bold text-text-primary">{t('VIEW_NOT_AVAILABLE')}</h1>
-        <p role="status" className="text-warning-text text-sm">{t('PREVIEW_ONLY')}</p>
-      </section>
-    );
-  }
 
   const statusLabel = (status: string) => {
     const keys: Record<string, string> = { New: 'STATUS_NEW', Visited: 'STATUS_VISITED', Interested: 'STATUS_INTERESTED', Converted: 'STATUS_CONVERTED', Lost: 'STATUS_LOST' };
@@ -114,24 +104,24 @@ export default function AdminEnquiriesEnquiryDetailPageView({ params }: AdminEnq
 
             <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="rounded-xl border border-border bg-surface-highlight p-4">
-                <span className="text-[11px] font-medium uppercase tracking-wider text-text-secondary flex items-center gap-1.5"><Building2 size={14} className="text-success-text" aria-hidden="true" /> Allocated Branch</span>
-                <p className="mt-1.5 text-sm font-semibold text-success-text">{enquiry.preferredBranch || 'Downtown Central'}</p>
-                <p className="mt-0.5 text-[11px] text-text-secondary">Registered campus target</p>
+                <span className="text-micro font-medium uppercase tracking-wider text-text-secondary flex items-center gap-1.5"><Building2 size={14} className="text-success-text" aria-hidden="true" /> Allocated Branch</span>
+                <p className="mt-1.5 text-sm font-semibold text-success-text">{enquiry.preferredBranch || '—'}</p>
+                <p className="mt-0.5 text-micro text-text-secondary">Registered campus target</p>
               </div>
               <div className="rounded-xl border border-border bg-surface-highlight p-4">
-                <span className="text-[11px] font-medium uppercase tracking-wider text-text-secondary flex items-center gap-1.5"><Clock size={14} className="text-info-text" aria-hidden="true" /> Preferred Shift</span>
-                <p className="mt-1.5 text-sm font-semibold text-text-primary">{enquiry.shift || 'Flexible / Any'}</p>
-                <p className="mt-0.5 text-[11px] text-text-secondary">Candidate study schedule</p>
+                <span className="text-micro font-medium uppercase tracking-wider text-text-secondary flex items-center gap-1.5"><Clock size={14} className="text-info-text" aria-hidden="true" /> Preferred Shift</span>
+                <p className="mt-1.5 text-sm font-semibold text-text-primary">{enquiry.shift || '—'}</p>
+                <p className="mt-0.5 text-micro text-text-secondary">Candidate study schedule</p>
               </div>
               <div className="rounded-xl border border-border bg-surface-highlight p-4">
-                <span className="text-[11px] font-medium uppercase tracking-wider text-text-secondary flex items-center gap-1.5"><Tag size={14} className="text-primary" aria-hidden="true" /> Lead Source</span>
-                <p className="mt-1.5 text-sm font-semibold text-text-primary">{enquiry.source || 'Direct Walk-in'}</p>
-                <p className="mt-0.5 text-[11px] text-text-secondary">Channel attribution</p>
+                <span className="text-micro font-medium uppercase tracking-wider text-text-secondary flex items-center gap-1.5"><Tag size={14} className="text-primary" aria-hidden="true" /> Lead Source</span>
+                <p className="mt-1.5 text-sm font-semibold text-text-primary">{enquiry.source || '—'}</p>
+                <p className="mt-0.5 text-micro text-text-secondary">Channel attribution</p>
               </div>
               <div className="rounded-xl border border-border bg-surface-highlight p-4">
-                <span className="text-[11px] font-medium uppercase tracking-wider text-text-secondary flex items-center gap-1.5"><UserCheck size={14} className="text-warning-text" aria-hidden="true" /> Assigned Manager</span>
+                <span className="text-micro font-medium uppercase tracking-wider text-text-secondary flex items-center gap-1.5"><UserCheck size={14} className="text-warning-text" aria-hidden="true" /> Assigned Manager</span>
                 <p className="mt-1.5 text-sm font-semibold text-warning-text">{enquiry.handledBy || 'Operational Manager'}</p>
-                <p className="mt-0.5 text-[11px] text-text-secondary">Responsible branch staff</p>
+                <p className="mt-0.5 text-micro text-text-secondary">Responsible branch staff</p>
               </div>
             </div>
           </div>
@@ -149,7 +139,7 @@ export default function AdminEnquiriesEnquiryDetailPageView({ params }: AdminEnq
 
             <div className="mt-5 space-y-4">
               <div data-testid="admin_enquiries-AdminEnquiriesEnquiryDetailPageView-state-005" className="rounded-xl border border-border bg-surface-highlight p-4">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-text-secondary">Current Lifecycle Stage</span>
+                <span className="text-micro font-semibold uppercase tracking-wider text-text-secondary">Current Lifecycle Stage</span>
                 <div className="mt-2.5 flex items-center justify-between gap-2 p-2.5 rounded-lg border border-border bg-card">
                   <span className="text-sm font-bold text-text-primary">{statusLabel(currentStatus)}</span>
                   <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${statusBadgeCls}`}>Active Stage</span>
@@ -157,26 +147,26 @@ export default function AdminEnquiriesEnquiryDetailPageView({ params }: AdminEnq
                 <select data-testid="admin_enquiries-AdminEnquiriesEnquiryDetailPageView-control-006" className="hidden" value={currentStatus} disabled aria-label={t('VIEW_CURRENT_STATUS')}>
                   <option value={currentStatus}>{statusLabel(currentStatus)}</option>
                 </select>
-                <p className="text-[11px] text-text-secondary mt-2">Status changes are performed by assigned Branch Managers through the CRM operational interface.</p>
+                <p className="text-micro text-text-secondary mt-2">Status changes are performed by assigned Branch Managers through the CRM operational interface.</p>
               </div>
 
               <div className="rounded-xl border border-border bg-surface-highlight p-4">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-text-secondary">Follow-up SLA Health</span>
+                <span className="text-micro font-semibold uppercase tracking-wider text-text-secondary">Follow-up SLA Health</span>
                 <div className="mt-2.5">
                   {enquiry.isOverdue ? (
                     <div className="flex items-start gap-2.5 p-3 rounded-lg border border-danger bg-danger-bg text-danger-text">
                       <AlertCircle size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
-                      <div><p className="text-xs font-bold">Overdue by Branch Manager</p><p className="text-[11px] mt-0.5">Manager follow-up deadline was missed.</p></div>
+                      <div><p className="text-xs font-bold">Overdue by Branch Manager</p><p className="text-micro mt-0.5">Manager follow-up deadline was missed.</p></div>
                     </div>
                   ) : enquiry.isToday ? (
                     <div className="flex items-start gap-2.5 p-3 rounded-lg border border-warning bg-warning-bg text-warning-text">
                       <Clock size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
-                      <div><p className="text-xs font-bold">Due Today</p><p className="text-[11px] mt-0.5">Manager is scheduled to contact this prospect today.</p></div>
+                      <div><p className="text-xs font-bold">Due Today</p><p className="text-micro mt-0.5">Manager is scheduled to contact this prospect today.</p></div>
                     </div>
                   ) : (
                     <div className="flex items-start gap-2.5 p-3 rounded-lg border border-success bg-success-bg text-success-text">
                       <CheckCircle2 size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
-                      <div><p className="text-xs font-bold">On Schedule</p><p className="text-[11px] mt-0.5">Interaction scheduled according to branch workflow.</p></div>
+                      <div><p className="text-xs font-bold">On Schedule</p><p className="text-micro mt-0.5">Interaction scheduled according to branch workflow.</p></div>
                     </div>
                   )}
                 </div>

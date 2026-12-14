@@ -100,18 +100,18 @@ export function ManagerFinanceTrustScoresTable({
         <button
           type="button"
           onClick={() => onToggleSort(field)}
-          className={`group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1 ${align === 'right' ? 'ml-auto' : align === 'center' ? 'mx-auto' : ''}`}
+          className={`group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1 ${align === 'right' ? 'ml-auto' : align === 'center' ? 'mx-auto' : ''}`}
           aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
         >
           <span>{label}</span>
           {isActive ? (
             sortDirection === 'asc' ? (
-              <ArrowUp size={14} className="text-primary font-bold shrink-0" aria-hidden="true" />
+              <ArrowUp size={14} className="text-text-primary font-bold shrink-0" aria-hidden="true" />
             ) : (
-              <ArrowDown size={14} className="text-primary font-bold shrink-0" aria-hidden="true" />
+              <ArrowDown size={14} className="text-text-primary font-bold shrink-0" aria-hidden="true" />
             )
           ) : (
-            <ArrowUpDown size={14} className="text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-colors shrink-0" aria-hidden="true" />
+            <ArrowUpDown size={14} className="text-text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-colors shrink-0" aria-hidden="true" />
           )}
         </button>
       </th>
@@ -122,7 +122,7 @@ export function ManagerFinanceTrustScoresTable({
     <div className="w-full fin-card overflow-x-auto">
       <table className="w-full min-w-[850px]">
         <thead className="whitespace-nowrap">
-          <tr className="fin-table-header-row bg-surface-highlight text-xs uppercase text-secondary font-semibold">
+          <tr className="fin-table-header-row bg-surface-highlight text-xs uppercase text-text-secondary font-semibold">
             {renderSortableHeader('rank', tManagerUi('rank'), 'left')}
             {renderSortableHeader('studentName', tManagerUi('student'), 'left')}
             {renderSortableHeader('shift', tManagerUi('shift'), 'left')}
@@ -184,13 +184,13 @@ export function ManagerFinanceTrustScoresTable({
       </table>
 
       {totalRows > 0 && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-border px-4 py-3 text-xs sm:text-sm text-secondary">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-border px-4 py-3 text-xs sm:text-sm text-text-secondary">
           <span className="text-xs text-center sm:text-left">
             Showing {startItem}–{endItem} of {totalRows} results
           </span>
           <div className="flex items-center justify-center sm:justify-end gap-3 sm:gap-4 flex-wrap w-full sm:w-auto">
             <div className="flex items-center gap-1.5">
-              <label htmlFor="rows-per-page-finance-trust-scores" className="text-xs text-secondary whitespace-nowrap">
+              <label htmlFor="rows-per-page-finance-trust-scores" className="text-xs text-text-secondary whitespace-nowrap">
                 Rows per page:
               </label>
               <select
@@ -198,7 +198,7 @@ export function ManagerFinanceTrustScoresTable({
                 name="pageSize"
                 value={pageSize}
                 onChange={(e) => onPageSizeChange(Number(e.target.value))}
-                className="rounded-lg border border-border bg-card px-2 py-1 text-xs text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer shadow-xs"
+                className="rounded-lg border border-border bg-card px-2 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer shadow-xs"
               >
                 <option value={10}>10</option>
                 <option value={25}>25</option>
@@ -208,19 +208,19 @@ export function ManagerFinanceTrustScoresTable({
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                className="mgr-btn-ghost mgr-btn-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-40 disabled:cursor-not-allowed text-xs"
+                className="mgr-btn-ghost mgr-btn-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-40 disabled:cursor-not-allowed text-xs"
                 disabled={effectivePage <= 0}
                 aria-disabled={effectivePage <= 0}
                 onClick={() => onPageChange(Math.max(0, effectivePage - 1))}
               >
                 Previous
               </button>
-              <span className="text-xs text-secondary px-1" aria-current="page">
+              <span className="text-xs text-text-secondary px-1" aria-current="page">
                 Page {effectivePage + 1} of {pageCount}
               </span>
               <button
                 type="button"
-                className="mgr-btn-ghost mgr-btn-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-40 disabled:cursor-not-allowed text-xs"
+                className="mgr-btn-ghost mgr-btn-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-40 disabled:cursor-not-allowed text-xs"
                 disabled={effectivePage >= pageCount - 1}
                 aria-disabled={effectivePage >= pageCount - 1}
                 onClick={() => onPageChange(Math.min(pageCount - 1, effectivePage + 1))}

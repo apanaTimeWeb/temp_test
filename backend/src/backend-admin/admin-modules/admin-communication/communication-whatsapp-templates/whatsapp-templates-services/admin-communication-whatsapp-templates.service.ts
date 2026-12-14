@@ -9,6 +9,8 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 
+import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.utils.js';
+
 import {
   AdminCommunicationWhatsappTemplateCreateDto,
   AdminCommunicationWhatsappTemplateUpdateDto,
@@ -55,12 +57,35 @@ export class AdminCommunicationWhatsappTemplatesService {
    * @description Executes listTemplates operation.
    * @returns Promise resolving to the operation result.
    */
-  async listTemplates(libraryId?: string): Promise<ApiSuccess<AdminCommunicationWhatsappTemplateDomain[]>> {
+  async listTemplates(
+    libraryId?: string,
+    category?: string,
+    dispatchMode?: string,
+    page?: number,
+    limit?: number,
+    search?: string,
+  ): Promise<ApiSuccess<AdminCommunicationWhatsappTemplateDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const { page: safePage, limit: safeLimit } = parseNumberedPage({ ...(page !== undefined ? { page } : {}), ...(limit !== undefined ? { limit } : {}) });
     const ds = this.assertDb();
     try {
-      const items = await this.repository.listTemplates(ds.manager, validLibraryId);
-      return { success: true, message: 'ADMIN.WA_TEMPLATES_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      const { items, total } = await this.repository.listTemplates(
+        ds.manager,
+        validLibraryId,
+        category?.trim() || undefined,
+        dispatchMode?.trim() || undefined,
+        safePage,
+        safeLimit,
+        search?.trim() || undefined,
+      );
+      return {
+        success: true,
+        message: 'ADMIN.WA_TEMPLATES_LISTED',
+        data: items,
+        meta: buildPaginationMeta(total, safePage, safeLimit),
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw new AdminWhatsappTemplatesTransactionFailedException();

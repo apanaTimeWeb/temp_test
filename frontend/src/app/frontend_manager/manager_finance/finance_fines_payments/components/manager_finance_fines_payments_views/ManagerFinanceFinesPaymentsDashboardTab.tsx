@@ -52,8 +52,8 @@ export default function ManagerFinanceFinesPaymentsDashboardTab({
     <div className="space-y-6 motion-safe:transition-all motion-safe:duration-base">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-4">
         <div>
-          <h2 className="text-xl font-bold text-primary">{overviewTitle}</h2>
-          <p className="text-xs text-secondary mt-0.5">{timeHorizonSubtitle}</p>
+          <h2 className="text-xl font-bold text-text-primary">{overviewTitle}</h2>
+          <p className="text-xs text-text-secondary mt-0.5">{timeHorizonSubtitle}</p>
         </div>
       </div>
 
@@ -79,21 +79,21 @@ export default function ManagerFinanceFinesPaymentsDashboardTab({
                   <div className="fin-fines-kpi-icon p-2.5 rounded-xl border motion-safe:transition-transform group-hover:scale-110 shadow-xs">
                     <kpi.icon size={20} />
                   </div>
-                  <span className="text-xs text-slate-700 dark:text-slate-300 group-hover:text-slate-900 dark:group-hover:text-white font-semibold flex items-center gap-1 group-hover:translate-x-0.5 motion-safe:transition-all">
+                  <span className="text-xs text-text-secondary group-hover:text-text-primary font-semibold flex items-center gap-1 group-hover:translate-x-0.5 motion-safe:transition-all">
                     View list <ArrowRight size={13} />
                   </span>
                 </div>
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-1">
-                    <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider">
+                    <p className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
                       {getKpiLabel(kpi.labelKey)}
                     </p>
-                    <span className="fin-fines-kpi-chip text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full border">
+                    <span className="fin-fines-kpi-chip text-micro font-bold tracking-wider uppercase px-2 py-0.5 rounded-full border">
                       {label}
                     </span>
                   </div>
                   <h3 className="fin-fines-kpi-val text-2xl sm:text-3xl font-extrabold tracking-tight font-sans">{kpi.value}</h3>
-                  <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-1">
+                  <p className="text-micro text-text-secondary mt-1">
                     {kpi.subtitle} ({timeHorizonLabel})
                   </p>
                 </div>
@@ -106,37 +106,37 @@ export default function ManagerFinanceFinesPaymentsDashboardTab({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2">
         <div className="p-5 rounded-2xl border border-border bg-card space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-primary flex items-center gap-2">
-              <CreditCard size={16} className="text-primary" />
+            <h3 className="text-sm font-bold text-text-primary flex items-center gap-2">
+              <CreditCard size={16} className="text-text-primary" />
               Payment Method Realization
             </h3>
-            <span className="text-xs text-secondary font-medium">Digital vs Cash</span>
+            <span className="text-xs text-text-secondary font-medium">Digital vs Cash</span>
           </div>
           <div className="space-y-3 text-xs">
             <div>
               <div className="flex justify-between font-semibold mb-1">
-                <span className="text-primary">UPI / QR Code</span>
+                <span className="text-text-primary">UPI / QR Code</span>
                 <span className="text-success">62% (Instant)</span>
               </div>
-              <div className="w-full bg-muted rounded-full h-2">
+              <div className="w-full bg-surface-muted rounded-full h-2">
                 <div className="bg-success h-2 rounded-full w-[62%]" />
               </div>
             </div>
             <div>
               <div className="flex justify-between font-semibold mb-1">
-                <span className="text-primary">Cash Counter</span>
+                <span className="text-text-primary">Cash Counter</span>
                 <span className="text-warning">26% (Physical Vault)</span>
               </div>
-              <div className="w-full bg-muted rounded-full h-2">
+              <div className="w-full bg-surface-muted rounded-full h-2">
                 <div className="bg-warning h-2 rounded-full w-[26%]" />
               </div>
             </div>
             <div>
               <div className="flex justify-between font-semibold mb-1">
-                <span className="text-primary">Debit / Credit Card &amp; Bank</span>
-                <span className="text-primary">12% (POS / NetBanking)</span>
+                <span className="text-text-primary">Debit / Credit Card &amp; Bank</span>
+                <span className="text-text-primary">12% (POS / NetBanking)</span>
               </div>
-              <div className="w-full bg-muted rounded-full h-2">
+              <div className="w-full bg-surface-muted rounded-full h-2">
                 <div className="bg-primary h-2 rounded-full w-[12%]" />
               </div>
             </div>
@@ -145,16 +145,16 @@ export default function ManagerFinanceFinesPaymentsDashboardTab({
 
         <div className="p-5 rounded-2xl border border-border bg-card flex flex-col justify-between">
           <div>
-            <h3 className="text-sm font-bold text-primary flex items-center gap-2 mb-2">
-              <TrendingUp size={16} className="text-primary" />
+            <h3 className="text-sm font-bold text-text-primary flex items-center gap-2 mb-2">
+              <TrendingUp size={16} className="text-text-primary" />
               Audit &amp; Settlement Status
             </h3>
-            <p className="text-xs text-secondary leading-relaxed">
+            <p className="text-xs text-text-secondary leading-relaxed">
               All fine receipts and late penalties generated across the branch are balanced automatically against the daily settlement vault at end of day (10:00 PM).
             </p>
           </div>
           <div className="mt-4 flex items-center justify-between border-t border-border pt-3 text-xs">
-            <span className="text-secondary font-medium">Daily Vault Status:</span>
+            <span className="text-text-secondary font-medium">Daily Vault Status:</span>
             <span className="px-2.5 py-1 rounded-full font-bold bg-success-bg text-success border border-border">
               Balanced &amp; Audited
             </span>

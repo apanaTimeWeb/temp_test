@@ -25,33 +25,35 @@ export default function SuperadminFeaturesOverviewCategoryTabs({
   onViewModeChange,
 }: CategoryTabsProps) {
   return (
-    <div className="p-4 sm:p-5 rounded-2xl border border-indigo-500/25 bg-white dark:bg-[#0a0d24]/90 backdrop-blur-xl shadow-xl space-y-3.5">
+    <div className="p-4 sm:p-5 rounded-2xl border border-border bg-card shadow-card space-y-3.5">
       <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
         {/* Search Bar */}
         <div className="relative max-w-md w-full">
-          <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400" />
+          <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary" />
           <input maxLength={100}
             type="text"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Search 16 modules, endpoints, or descriptions..."
-            className="w-full pl-10 pr-3.5 py-2 text-xs sm:text-sm rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 text-slate-900 dark:text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-teal-500 focus:border-teal-500 transition-colors"
+            aria-label="Search modules, endpoints, or descriptions"
+            className="w-full pl-10 pr-3.5 py-2 text-xs sm:text-sm rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-hidden focus:ring-2 focus:ring-focus-ring motion-safe:transition-colors"
           />
         </div>
 
         {/* View mode toggle */}
         <div className="flex items-center gap-3 self-end md:self-auto">
-          <span className="text-xs text-slate-600 dark:text-slate-400 font-medium">
-            Showing <strong className="text-slate-900 dark:text-white">{filteredCount}</strong> of {totalCount} modules
+          <span className="text-xs text-text-secondary font-medium">
+            Showing <strong className="text-text-primary">{filteredCount}</strong> of {totalCount} modules
           </span>
-          <div className="flex items-center p-1 rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 shadow-xs">
+          <div className="flex items-center p-1 rounded-xl border border-border bg-surface shadow-card">
             <button
               type="button"
               onClick={() => onViewModeChange('grid')}
-              className={`p-1.5 rounded-lg text-xs font-semibold motion-safe:transition-all cursor-pointer ${
+              aria-label="Grid Card View"
+              className={`p-1.5 rounded-lg text-xs font-semibold motion-safe:transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
                 viewMode === 'grid'
-                  ? 'bg-teal-500 text-slate-950 shadow-sm shadow-teal-500/30'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-primary text-on-primary shadow-card'
+                  : 'text-text-secondary hover:text-text-primary'
               }`}
               title="Grid Card View"
             >
@@ -60,10 +62,11 @@ export default function SuperadminFeaturesOverviewCategoryTabs({
             <button
               type="button"
               onClick={() => onViewModeChange('table')}
-              className={`p-1.5 rounded-lg text-xs font-semibold motion-safe:transition-all cursor-pointer ${
+              aria-label="Matrix Table View"
+              className={`p-1.5 rounded-lg text-xs font-semibold motion-safe:transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
                 viewMode === 'table'
-                  ? 'bg-teal-500 text-slate-950 shadow-sm shadow-teal-500/30'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-primary text-on-primary shadow-card'
+                  : 'text-text-secondary hover:text-text-primary'
               }`}
               title="Matrix Table View"
             >
@@ -74,7 +77,7 @@ export default function SuperadminFeaturesOverviewCategoryTabs({
       </div>
 
       {/* Category Filter Pills */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-thin">
+      <div className="flex items-center gap-2 overflow-x-auto pb-1">
         {SUPERADMIN_FEATURES_OVERVIEW_CONSTANTS.CATEGORIES.map((cat) => {
           const isActive = categoryFilter === cat.id;
           return (
@@ -82,10 +85,10 @@ export default function SuperadminFeaturesOverviewCategoryTabs({
               key={cat.id}
               type="button"
               onClick={() => onCategoryChange(cat.id)}
-              className={`px-3.5 py-1.5 text-xs rounded-xl font-bold whitespace-nowrap motion-safe:transition-all cursor-pointer border ${
+              className={`px-3.5 py-1.5 text-xs rounded-xl font-bold whitespace-nowrap motion-safe:transition-all cursor-pointer border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
                 isActive
-                  ? 'bg-teal-500 text-slate-950 border-teal-400 shadow-md shadow-teal-500/25'
-                  : 'border-indigo-500/20 bg-white/60 dark:bg-slate-900/60 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'
+                  ? 'bg-primary text-on-primary border-border-focus shadow-card'
+                  : 'border-border bg-surface text-text-secondary hover:text-text-primary hover:bg-surface-hover'
               }`}
             >
               {cat.label}

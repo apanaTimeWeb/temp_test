@@ -13,7 +13,6 @@
   "consumedEvents": [],
   "mockCatalogImplemented": true,
   "offlineTestable": false,
-  "subModule": "assets-register",
   "maxContracts": 7,
   "contracts": []
 }

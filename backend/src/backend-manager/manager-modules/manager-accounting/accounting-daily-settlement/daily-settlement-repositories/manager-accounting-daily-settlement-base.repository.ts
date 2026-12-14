@@ -23,7 +23,7 @@ export abstract class ManagerAccountingDailySettlementRepositoryBase {
     manager: EntityManager,
     libraryId: string,
     query: ManagerDailySettlementQueryDto,
-  ): Promise<ManagerDailySettlementDomain[]> {
+  ): Promise<{ items: ManagerDailySettlementDomain[]; total: number; page: number; limit: number }> {
     const params: unknown[] = [libraryId];
     let where = `library_id = $1::uuid AND deleted_at IS NULL`;
     if (query.branchId) {
@@ -38,6 +38,15 @@ export abstract class ManagerAccountingDailySettlementRepositoryBase {
       params.push(query.status.trim().toUpperCase());
       where += ` AND status = $${params.length}`;
     }
+
+    const page = Math.max(1, Number(query.page ?? 1));
+    const limit = Math.min(100, Math.max(1, Number(query.limit ?? 20)));
+    const offset = (page - 1) * limit;
+
+    const countRows = (await manager.query(
+      `SELECT COUNT(*)::int AS total FROM public.admin_daily_settlements WHERE ${where}`,
+      params,
+    )) as Array<{ total: number }>;
 
     const rows = (await manager.query(
       `SELECT
@@ -55,11 +64,40 @@ export abstract class ManagerAccountingDailySettlementRepositoryBase {
         manager_notes AS "managerNotes", status
        FROM public.admin_daily_settlements
       WHERE ${where}
-      ORDER BY settlement_date DESC, created_at DESC`,
-      params,
+      ORDER BY settlement_date DESC, created_at DESC
+      LIMIT $${params.length + 1}::int OFFSET $${params.length + 2}::int`,
+      [...params, limit, offset],
     )) as ManagerDailySettlementDomain[];
 
-    return rows;
+    return { items: rows, total: Number(countRows[0]?.total ?? 0), page, limit };
+  }
+
+  async getSettlementById(
+    manager: EntityManager,
+    libraryId: string,
+    id: string,
+  ): Promise<ManagerDailySettlementDomain | undefined> {
+    const rows = (await manager.query(
+      `SELECT
+        id, branch_id AS "branchId", settlement_date::text AS "settlementDate",
+        shift_name AS "shiftName", manager_id AS "managerId", manager_name AS "managerName",
+        opening_cash_minor::int AS "openingCashMinor",
+        cash_collected_minor::int AS "cashCollectedMinor",
+        upi_collected_minor::int AS "upiCollectedMinor",
+        expenses_paid_minor::int AS "expensesPaidMinor",
+        expected_closing_cash_minor::int AS "expectedClosingCashMinor",
+        actual_handover_cash_minor::int AS "actualHandoverCashMinor",
+        difference_minor::int AS "differenceMinor",
+        currency, bank_deposit_slip_url AS "bankDepositSlipUrl",
+        bank_reference_number AS "bankReferenceNumber",
+        manager_notes AS "managerNotes", status
+       FROM public.admin_daily_settlements
+      WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+      LIMIT 1`,
+      [libraryId, id],
+    )) as ManagerDailySettlementDomain[];
+
+    return rows[0];
   }
 
 
@@ -125,7 +163,7 @@ export abstract class ManagerAccountingDailySettlementRepositoryBase {
 
     return {
       ...r,
-      netExpectedCashMinor: Math.max(0, r.totalCashCollectedMinor - r.totalExpensesMinor),
+      netExpectedCashMinor: r.totalCashCollectedMinor - r.totalExpensesMinor,
     };
   }
 }

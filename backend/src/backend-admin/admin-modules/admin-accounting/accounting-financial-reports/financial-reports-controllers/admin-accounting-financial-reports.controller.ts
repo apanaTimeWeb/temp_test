@@ -11,6 +11,7 @@ import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminT
 
 import { mapAdminAccountingFinancialReportsListToRag } from '@/backend-admin/admin-modules/admin-accounting/accounting-financial-reports/financial-reports-mappers/admin-accounting-financial-reports-rag.mapper.js';
 import { ADMIN_ACCOUNTING_FINANCIAL_REPORTS_RATE_TIER } from '@/backend-admin/admin-modules/admin-accounting/accounting-financial-reports/financial-reports-constants/admin-accounting-financial-reports.constants.js';
+import { AdminAccountingFinancialReportQueryDto } from '@/backend-admin/admin-modules/admin-accounting/accounting-financial-reports/financial-reports-dto/admin-accounting-financial-reports.dto.js';
 import { AdminAccountingFinancialReportsService } from '@/backend-admin/admin-modules/admin-accounting/accounting-financial-reports/financial-reports-services/admin-accounting-financial-reports.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -35,12 +36,14 @@ export class AdminAccountingFinancialReportsQueryController {
   async getFinancialReport(
     @AdminTenantScope() tenantContext?: AdminTenantContext,
     @AdminTenantId() libraryId?: string,
-    @Query('branchId') branchId?: string,
-    @Query('startDate') startDate?: string,
-    @Query('endDate') endDate?: string,
-    @Query('format') format?: string,
+    @Query() query?: AdminAccountingFinancialReportQueryDto,
   ): Promise<ApiSuccess<AdminAccountingFinancialReportDomain> | unknown> {
-    const res = await this.service.getFinancialReport(libraryId, resolveAuthorizedBranchId(tenantContext, branchId), startDate, endDate);
-    return format === 'rag' ? mapAdminAccountingFinancialReportsListToRag([res.data]) : res;
+    const res = await this.service.getFinancialReport(
+      libraryId,
+      resolveAuthorizedBranchId(tenantContext, query?.branchId),
+      query?.startDate,
+      query?.endDate,
+    );
+    return query?.format === 'rag' ? mapAdminAccountingFinancialReportsListToRag([res.data]) : res;
   }
 }

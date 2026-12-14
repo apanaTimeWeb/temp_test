@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Define source-level test coverage for libraries overview using declared fixtures/contracts; it does not claim host runtime execution.
 // FLOW: Test runner -> superadmin_libraries/libraries_overview/tests/SuperadminLibrariesOverviewScaleFixtureTiers.test.ts -> module-local test harness/fixtures -> assertions and regression evidence.
 import { describe, expect, it } from 'vitest';
-import { MOCK_SCALE_TIER_1_SMALL, MOCK_SCALE_TIER_2_STANDARD, MOCK_SCALE_TIER_3_STRESS } from '../mocks/fixtures/superadmin_libraries_overview.scale-stress-fixtures';
+import { MOCK_SCALE_TIER_1_SMALL, MOCK_SCALE_TIER_2_STANDARD, MOCK_SCALE_TIER_3_STRESS } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/mocks/fixtures/superadmin_libraries_overview.scale-stress-fixtures';
 
 describe('libraries_overview deterministic scale fixture tiers', () => {
   it('provides the required 10, 100, and 500 record tiers from local synthetic fixtures', () => {

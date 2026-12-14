@@ -178,7 +178,7 @@ export function AdminFinanceRefundDisburseModal({
                 <label htmlFor="refund-utr" className="text-xs font-bold uppercase tracking-wider text-text-secondary">
                   Transaction UTR / Bank Reference Number *
                 </label>
-                <span className="text-[11px] text-text-secondary font-mono">12-Digit Banking Ref</span>
+                <span className="text-micro text-text-secondary font-mono">12-Digit Banking Ref</span>
               </div>
               <input
                 maxLength={30}

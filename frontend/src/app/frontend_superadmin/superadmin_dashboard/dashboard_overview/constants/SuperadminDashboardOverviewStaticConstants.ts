@@ -56,3 +56,34 @@ export const SUPERADMIN_DASHBOARD_KPI_CARD_ICON_MAP = {
   building: Building2,
   lock: Lock,
 };
+
+import type {
+  SuperadminDashboardFilterState,
+  SuperadminDashboardInfrastructureHealthExtended,
+} from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/types/SuperadminDashboardOverviewOperationalTypes';
+
+/** Fallback infrastructure health values used when telemetry is not yet populated. */
+export const SUPERADMIN_DASHBOARD_DEFAULT_INFRA_HEALTH: SuperadminDashboardInfrastructureHealthExtended = {
+  uptime: '—',
+  activeUsers: 0,
+  apiLatency: '—',
+  lastBackup: '—',
+  serverStatus: 'healthy',
+  apiErrorRate: '0%',
+  databaseStatus: 'healthy',
+  dbConnections: '—',
+  dbReadLatency: '—',
+  dbWriteLatency: '—',
+  backupSize: '—',
+  backupStatus: 'success',
+  failedJobsCount: 0,
+};
+
+/** Default filter state for Superadmin Dashboard Overview. */
+export const SUPERADMIN_DASHBOARD_INITIAL_FILTERS: SuperadminDashboardFilterState = {
+  timeRange: '30d',
+  account: 'all',
+  branch: 'all',
+  plan: 'all',
+  status: 'all',
+};

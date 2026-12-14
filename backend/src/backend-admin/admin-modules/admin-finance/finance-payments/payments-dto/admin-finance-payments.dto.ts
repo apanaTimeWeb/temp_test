@@ -65,4 +65,30 @@ export class AdminFinancePaymentCreateDto {
   declare remark?: string;
 }
 
-export class AdminFinancePaymentsListQueryDto extends PaginationQueryDto {}
+export class AdminFinancePaymentsListQueryDto extends PaginationQueryDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  declare branchId?: string;
+
+  @ApiPropertyOptional({ enum: ['PAID', 'COMPLETED', 'PENDING', 'REVERSED', 'REFUNDED', 'VOIDED'] })
+  @IsOptional()
+  @IsIn(['PAID', 'COMPLETED', 'PENDING', 'REVERSED', 'REFUNDED', 'VOIDED'])
+  declare status?: string;
+
+  @ApiPropertyOptional({ enum: ['CASH', 'UPI', 'CARD', 'BANK'] })
+  @IsOptional()
+  @IsIn(['CASH', 'UPI', 'CARD', 'BANK'])
+  declare mode?: string;
+
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
+  @IsOptional()
+  @IsString()
+  @MaxLength(16)
+  declare format?: string;
+  @ApiPropertyOptional({ example: '' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  search?: string;
+}

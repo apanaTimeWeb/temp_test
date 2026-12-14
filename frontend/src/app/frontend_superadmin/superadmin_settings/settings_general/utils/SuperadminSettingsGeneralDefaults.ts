@@ -1,0 +1,66 @@
+import type { SuperadminSettingsFormValues } from '@/app/frontend_superadmin/superadmin_settings/settings_general/types/SuperadminSettingsGeneralTypes';
+
+export const INITIAL_SETTINGS_GENERAL_VALUES: SuperadminSettingsFormValues = {
+  generalConfig: {
+    platformName: 'Library OS',
+    platformLogoUrl: '',
+    faviconUrl: '',
+    supportEmail: '',
+    supportPhone: '',
+    currency: 'INR (₹)',
+    timezone: 'Asia/Kolkata',
+    defaultLanguage: 'en',
+  },
+  branchDefaults: {
+    defaultMemberCapacity: 500,
+    openingTime: '06:00',
+    closingTime: '23:00',
+    slotDurationMinutes: 120,
+    checkInGraceMinutes: 15,
+    autoApproveMembers: true,
+    weekendSchedule: 'REGULAR',
+  },
+  securityPolicy: {
+    minPasswordLength: 10,
+    requireUppercase: true,
+    requireNumbers: true,
+    requireSpecialChars: true,
+    passwordExpiryDays: 90,
+    mfaEnforcement: 'SUPERADMIN_ONLY',
+    sessionTimeoutMinutes: 30,
+    maxFailedLogins: 5,
+  },
+  uploadRestrictions: {
+    allowedExtensions: ['.pdf', '.png', '.jpg', '.jpeg', '.webp', '.xlsx'],
+    maxFileSizeMb: 10,
+    branchStorageQuotaGb: 25,
+    virusScanningEnabled: true,
+    autoCompressImages: true,
+  },
+  maintenance: {
+    enabled: false,
+    message: '',
+    estimatedDowntime: '30 Minutes',
+    whitelistedIps: '',
+    emergencyBypassKey: '',
+  },
+  dataRetention: {
+    memberLogsRetentionDays: 90,
+    auditLogsRetentionYears: 3,
+    punchLogsRetentionDays: 180,
+    autoBackupSchedule: 'DAILY',
+    autoPurgeTrashDays: 14,
+  },
+  subscriptionGrace: {
+    defaultTrialDays: 14,
+    paymentGracePeriodDays: 7,
+    reminderTriggerDaysBefore: 3,
+    autoSuspendOverdue: true,
+    readOnlyDuringGrace: true,
+    proratePlanUpgrades: true,
+  },
+  apiConfig: {
+    emailProvider: 'AWS SES',
+    smsProvider: 'Twilio',
+  },
+};

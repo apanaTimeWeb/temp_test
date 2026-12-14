@@ -7,20 +7,13 @@ import { Injectable, InternalServerErrorException } from '@nestjs/common';
 
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 
-import { AdminAccountingDailySettlementRepositoryBase } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-repositories/admin-accounting-daily-settlement-base.repository.js';
+import {
+  AdminAccountingDailySettlementRepositoryBase,
+  type SettlementRow,
+} from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-repositories/admin-accounting-daily-settlement-base.repository.js';
 
 import type { EntityManager } from 'typeorm';
 import type { AdminAccountingDailySettlementDomain } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-domain/admin-accounting-daily-settlement.domain.js';
-
-interface SettlementRow {
-  id: string; library_id: string; branch_id: string; settlement_date: string; shift_name: string;
-  manager_id: string; manager_name: string | null; opening_cash_minor: string; cash_collected_minor: string;
-  upi_collected_minor: string; expenses_paid_minor: string; expected_closing_cash_minor: string;
-  actual_handover_cash_minor: string; difference_minor: string; currency: string;
-  bank_deposit_slip_url: string | null; bank_reference_number: string | null;
-  manager_notes: string | null; admin_notes: string | null; status: string;
-  resolution_action: string | null; approved_by: string | null; approved_at: Date | string | null; created_at: Date | string;
-}
 
 @Injectable()
 export class AdminAccountingDailySettlementRepository extends AdminAccountingDailySettlementRepositoryBase {
@@ -37,8 +30,9 @@ export class AdminAccountingDailySettlementRepository extends AdminAccountingDai
       bankDepositSlipUrl: string | null; bankReferenceNumber: string | null; managerNotes: string | null;
     },
   ): Promise<AdminAccountingDailySettlementDomain> {
-    const expectedClosing = input.openingCashMinor + input.cashCollectedMinor - input.expensesPaidMinor;
-    const difference = input.actualHandoverCashMinor - expectedClosing;
+    const expectedClosing =
+      BigInt(input.openingCashMinor) + BigInt(input.cashCollectedMinor) - BigInt(input.expensesPaidMinor);
+    const difference = BigInt(input.actualHandoverCashMinor) - expectedClosing;
     const rows = (await manager.query(
       `INSERT INTO public.admin_daily_settlements
         (id, library_id, branch_id, settlement_date, shift_name, manager_id, manager_name, opening_cash_minor,
@@ -86,7 +80,11 @@ export class AdminAccountingDailySettlementRepository extends AdminAccountingDai
            admin_notes = COALESCE($6, admin_notes),
            revision = revision + 1,
            updated_at = CURRENT_TIMESTAMP
-       WHERE library_id = $1::uuid AND id = $2::uuid AND ($7::uuid IS NULL OR branch_id = $7::uuid) AND deleted_at IS NULL
+       WHERE library_id = $1::uuid
+         AND id = $2::uuid
+         AND ($7::uuid IS NULL OR branch_id = $7::uuid)
+         AND status <> 'APPROVED'
+         AND deleted_at IS NULL
        RETURNING id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, settlement_date::text AS settlement_date,
                  shift_name, manager_id::text AS manager_id, manager_name, opening_cash_minor::text AS opening_cash_minor,
                  cash_collected_minor::text AS cash_collected_minor, upi_collected_minor::text AS upi_collected_minor,

@@ -1,5 +1,5 @@
 import { describe,expect,it } from 'vitest';
-import { managerAssetsMaintenanceOrderSchema } from '../schemas/ManagerAssetsMaintenanceSchema';
+import { managerAssetsMaintenanceOrderSchema } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/schemas/ManagerAssetsMaintenanceSchema';
 
 describe('managerAssetsMaintenanceOrderSchema', () => {
   it('validates a correct maintenance order payload', () => {

@@ -16,16 +16,6 @@
     "FEATURES.PLAN_ENTITLEMENT.UPDATED"
   ],
   "consumedEvents": [],
-  "mockCatalogImplemented": true,
-  "offlineTestable": false,
-  "subModule": "features-overview",
-  "maxContracts": 7,
-  "contracts": [
-    "SuperadminJwtAuthGuard",
-    "SuperadminRolesGuard",
-    "SuperadminIdempotencyInterceptor",
-    "SuperadminCurrentUserDecorator",
-    "SuperadminValidationPipe",
-    "SuperadminResponseInterceptor"
-  ]
+  "mockCatalogImplemented": false,
+  "offlineTestable": true
 }

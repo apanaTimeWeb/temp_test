@@ -1,17 +1,43 @@
 /** Module-local component props and UI/state types extracted from component files. */
-import type { ManagerDashboardOverviewActionItem,ManagerDashboardOverviewKpiData,ManagerDashboardOverviewRecentAdmission,ManagerDashboardOverviewRecentEnquiry,ManagerDashboardOverviewSeatData } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/types/ManagerDashboardOverviewTypes';
-import type { ErrorInfo,ReactNode } from 'react';
+import type {
+  ManagerDashboardOverviewActionItem,
+  ManagerDashboardOverviewBirthdayStudent,
+  ManagerDashboardOverviewKpiData,
+  ManagerDashboardOverviewRecentAdmission,
+  ManagerDashboardOverviewRecentEnquiry,
+  ManagerDashboardOverviewSeatData,
+  ManagerDashboardOverviewTimeRange,
+} from '@/app/frontend_manager/manager_dashboard/dashboard_overview/types/ManagerDashboardOverviewTypes';
+import type { ErrorInfo, ReactNode } from 'react';
 
-export type ManagerDashboardOverviewEmptyStateProps = { children: ReactNode; className?: string; testId?: string };
+export type ManagerDashboardOverviewEmptyStateProps = {
+  children: ReactNode;
+  className?: string;
+  testId?: string;
+};
 
 export interface ManagerDashboardOverviewErrorFallbackProps {
   onRetry: () => void;
 }
 
-// RESPONSIBILITY: Renders the read-only grid of KPI cards. Receives data via props. No API calls.
+export interface ManagerDashboardOverviewHeaderBarProps {
+  currentDateStr: string;
+  isFetching: boolean;
+  onRefresh: () => void;
+  timeRange: ManagerDashboardOverviewTimeRange;
+  onTimeRangeChange: (range: ManagerDashboardOverviewTimeRange) => void;
+  customStartDate: string;
+  onCustomStartDateChange: (val: string) => void;
+  customEndDate: string;
+  onCustomEndDateChange: (val: string) => void;
+  branchName?: string;
+  liveHeadcount?: number;
+  totalCapacity?: number;
+}
+
 export interface ManagerDashboardOverviewKpiGridProps {
   kpiData: ManagerDashboardOverviewKpiData[];
-  timeRange?: 'today' | 'this_week' | 'this_month' | 'custom';
+  timeRange?: ManagerDashboardOverviewTimeRange;
   timeRangeLabel?: string;
 }
 
@@ -25,7 +51,6 @@ export interface ManagerDashboardOverviewRecentActivityProps {
 
 export interface ManagerDashboardOverviewErrorBoundaryProps {
   children: ReactNode;
-  /** Optional host-provided, privacy-reviewed error reporting adapter. No telemetry is invented here. */
   onError?: (error: Error, errorInfo: ErrorInfo) => void;
 }
 
@@ -33,13 +58,19 @@ export interface ManagerDashboardOverviewErrorBoundaryState {
   hasError: boolean;
 }
 
-export interface ManagerDashboardOverviewErrorStateProps { message: string; onRetry?: () => void; }
+export interface ManagerDashboardOverviewErrorStateProps {
+  message: string;
+  onRetry?: () => void;
+}
 
-export interface ManagerDashboardOverviewActionItemsProps { items: ManagerDashboardOverviewActionItem[]; }
+export interface ManagerDashboardOverviewActionItemsProps {
+  items: ManagerDashboardOverviewActionItem[];
+  timeRangeLabel?: string;
+}
 
-// RESPONSIBILITY: Renders the seat matrix visual grid and handles routing to student list with seat filter. It does not own backend persistence or cross-feature business logic.
 export interface ManagerDashboardOverviewSeatMatrixProps {
   seatData: ManagerDashboardOverviewSeatData[];
+  timeRangeLabel?: string;
 }
 
 export interface ManagerDashboardOverviewLiveShiftBarProps {
@@ -49,13 +80,15 @@ export interface ManagerDashboardOverviewLiveShiftBarProps {
   activeOccupancy?: number;
   totalCapacity?: number;
   overstayCount?: number;
+  floorBreakdown?: string;
   timeRangeLabel?: string;
 }
 
 export interface ManagerDashboardOverviewCashDrawerCardProps {
-  cashInDrawer?: number;
-  digitalCollections?: number;
-  totalCollections?: number;
+  cashInDrawerMinor?: number;
+  digitalCollectionsMinor?: number;
+  totalCollectionsMinor?: number;
+  currency?: string;
   settlementStatus?: 'pending' | 'verified';
   timeRangeLabel?: string;
 }
@@ -65,6 +98,10 @@ export interface ManagerDashboardOverviewOperationalAlertsProps {
   facilityTicketsCount?: number;
   hotLeadsCount?: number;
   timeRangeLabel?: string;
+}
+
+export interface ManagerDashboardOverviewBirthdayWidgetProps {
+  birthdays?: ManagerDashboardOverviewBirthdayStudent[];
 }
 
 export type ManagerDashboardOverviewTrendTone = 'up' | 'down' | 'neutral';

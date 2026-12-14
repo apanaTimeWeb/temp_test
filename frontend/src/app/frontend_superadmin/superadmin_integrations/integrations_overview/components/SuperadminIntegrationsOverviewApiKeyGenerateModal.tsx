@@ -51,20 +51,21 @@ export const SuperadminIntegrationsOverviewApiKeyGenerateModal: React.FC<
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md"
       role="dialog"
       aria-modal="true"
       aria-labelledby="api-key-modal-title"
     >
-      <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-white dark:from-[#0c102b] via-white dark:via-[#090d24] to-slate-50 dark:to-[#050714] p-6 shadow-2xl text-text-primary animate-in fade-in-0 zoom-in-95 motion-safe:duration-150">
-        <div className="flex items-center justify-between pb-3 border-b border-indigo-500/20">
+      <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-overlay p-6 shadow-dialog text-text-primary motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95 motion-safe:duration-150">
+        <div className="flex items-center justify-between pb-3 border-b border-border">
           <h3 id="api-key-modal-title" className="text-sm font-bold text-text-primary">
             Generate New Platform API Key
           </h3>
           <button
             type="button"
             onClick={onClose}
-            className="text-slate-600 dark:text-slate-400 hover:text-text-primary cursor-pointer transition-colors p-1"
+            aria-label="Close modal"
+            className="text-text-secondary hover:text-text-primary hover:bg-surface-hover rounded-lg cursor-pointer motion-safe:transition-colors p-1"
             title="Close modal"
           >
             <X size={16} />
@@ -73,7 +74,7 @@ export const SuperadminIntegrationsOverviewApiKeyGenerateModal: React.FC<
 
         <form onSubmit={handleCreateSubmit} className="mt-4 space-y-3.5 text-xs">
           <div>
-            <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block font-medium text-text-primary mb-1">
               Key Name / Client Identifier
             </label>
             <input maxLength={100}
@@ -82,26 +83,26 @@ export const SuperadminIntegrationsOverviewApiKeyGenerateModal: React.FC<
               value={keyName}
               onChange={(e) => setKeyName(e.target.value)}
               placeholder="e.g. Accounting Daemon, Mobile Sync Service"
-              className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3 py-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/50 shadow-inner"
+              className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">Role & Permission Scope</label>
+              <label className="block font-medium text-text-primary mb-1">Role & Permission Scope</label>
               <select
                 value={roleScope}
                 onChange={(e) => setRoleScope(e.target.value)}
-                className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3 py-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/50 shadow-inner"
+                className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               >
-                <option value="Platform Developer" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">Platform Developer (Standard)</option>
-                <option value="SuperAdmin System Daemon" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">SuperAdmin System Daemon (Full Access)</option>
-                <option value="Read-Only Reporting Agent" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100">Read-Only Reporting Agent</option>
+                <option value="Platform Developer">Platform Developer (Standard)</option>
+                <option value="SuperAdmin System Daemon">SuperAdmin System Daemon (Full Access)</option>
+                <option value="Read-Only Reporting Agent">Read-Only Reporting Agent</option>
               </select>
             </div>
 
             <div>
-              <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block font-medium text-text-primary mb-1">
                 Rate Limit (Requests / Min)
               </label>
               <input
@@ -110,13 +111,13 @@ export const SuperadminIntegrationsOverviewApiKeyGenerateModal: React.FC<
                 max={5000}
                 value={rateLimitRpm}
                 onChange={(e) => setRateLimitRpm(Number(e.target.value))}
-                className="w-full rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3 py-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/50 shadow-inner"
+                className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               />
             </div>
           </div>
 
           <div>
-            <label className="block font-medium text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block font-medium text-text-primary mb-1">
               Restricted IP Allowlist (CIDR or IPv4)
             </label>
             <div className="flex gap-2 mb-2">
@@ -125,12 +126,12 @@ export const SuperadminIntegrationsOverviewApiKeyGenerateModal: React.FC<
                 value={newIpInput}
                 onChange={(e) => setNewIpInput(e.target.value)}
                 placeholder="e.g. 192.168.1.100/32"
-                className="flex-1 font-mono rounded-xl border border-indigo-500/25 bg-slate-50/80 dark:bg-slate-950/80 px-3 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/50 shadow-inner"
+                className="flex-1 font-mono rounded-xl border border-border bg-input px-3 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               />
               <button
                 type="button"
                 onClick={handleAddIp}
-                className="px-3 py-1.5 rounded-xl border border-indigo-500/20 bg-slate-100/80 dark:bg-slate-800/80 text-slate-800 dark:text-slate-200 font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer transition-colors shadow-xs"
+                className="px-3 py-1.5 rounded-xl border border-border bg-surface text-text-primary font-semibold hover:bg-surface-hover cursor-pointer motion-safe:transition-colors"
               >
                 Add IP
               </button>
@@ -139,13 +140,14 @@ export const SuperadminIntegrationsOverviewApiKeyGenerateModal: React.FC<
               {ipList.map((ip) => (
                 <span
                   key={ip}
-                  className="rounded-lg bg-white dark:bg-slate-900 border border-indigo-500/20 px-2 py-0.5 text-[11px] font-mono text-slate-800 dark:text-slate-200 flex items-center gap-1.5"
+                  className="rounded-lg bg-surface border border-border px-2 py-0.5 text-xs font-mono text-text-primary flex items-center gap-1.5"
                 >
                   {ip}
                   <button
                     type="button"
                     onClick={() => handleRemoveIp(ip)}
-                    className="text-slate-600 dark:text-slate-400 hover:text-rose-400 cursor-pointer p-0.5"
+                    aria-label={`Remove IP ${ip}`}
+                    className="text-text-secondary hover:text-danger-text cursor-pointer p-0.5"
                   >
                     ×
                   </button>
@@ -154,18 +156,18 @@ export const SuperadminIntegrationsOverviewApiKeyGenerateModal: React.FC<
             </div>
           </div>
 
-          <div className="pt-3 border-t border-indigo-500/20 flex items-center justify-end gap-2">
+          <div className="pt-3 border-t border-border flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-3.5 py-1.5 rounded-xl border border-indigo-500/20 bg-slate-100/60 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer transition-colors"
+              className="w-full sm:w-auto px-3.5 py-1.5 rounded-xl border border-border bg-surface text-text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-colors"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isGenerating}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 px-4 py-1.5 font-semibold text-white cursor-pointer min-w-36 justify-center shadow-md shadow-indigo-500/25 transition-opacity"
+              className="w-full sm:w-auto inline-flex items-center gap-1.5 rounded-xl bg-primary hover:bg-primary-hover px-4 py-1.5 font-semibold text-on-primary cursor-pointer min-w-36 justify-center shadow-card motion-safe:transition-colors"
             >
               {isGenerating ? <Loader2 size={13} className="motion-safe:animate-spin" /> : <Plus size={13} />}
               <span>Generate API Key</span>

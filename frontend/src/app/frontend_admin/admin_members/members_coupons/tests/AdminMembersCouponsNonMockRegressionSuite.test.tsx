@@ -106,7 +106,7 @@ describe("Consolidated: AdminMembersCouponsRegressionSuite", () => {
         };
         function renderKpis(coupons: readonly AdminCouponsCoupon[]) {
             return render(<NextIntlClientProvider locale="en" messages={englishMessages}>
-        <AdminCouponsOverviewSection isDemoMode={true} onCreateCoupon={() => undefined} onValidateDraft={() => undefined} coupons={coupons} columns={[]} isError={false} isPending={false} onRetry={() => undefined}/>
+        <AdminCouponsOverviewSection onCreateCoupon={() => undefined} onValidateDraft={() => undefined} coupons={coupons} columns={[]} isError={false} isPending={false} onRetry={() => undefined}/>
       </NextIntlClientProvider>);
         }
         describe('AdminCouponsKpiCards', () => {

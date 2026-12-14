@@ -9,15 +9,13 @@ import {
 } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/components/ManagerAssetsMaintenanceOptionSelectors';
 import '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/components/ManagerAssetsMaintenanceStyles.css';
 import type { MaintenanceLogItem } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/components/ManagerAssetsMaintenanceTable';
-import { MANAGER_ASSETS_MAINTENANCE_DEMO_ASSETS } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/config/manager_assets_maintenance.demo_data';
+import { useManagerMaintenanceAssetOptions } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/hooks/useManagerAssetsMaintenanceData';
 import {
   managerAssetsMaintenanceOrderSchema,
   type ManagerAssetsMaintenanceOrderFormData,
 } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/schemas/ManagerAssetsMaintenanceSchema';
 import { MAINTENANCE_CURRENCY_SYMBOL } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/utils/ManagerAssetsMaintenanceExportHelpers';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
-import { fetchManagerAssetsRegister } from '@/app/frontend_manager/manager_accounts_assets/assets_register/api/manager_assets_register.api';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Building2, Calendar, IndianRupee, Wrench, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -30,8 +28,7 @@ interface ManagerAssetsMaintenanceAddModalProps {
 }
 
 export function ManagerAssetsMaintenanceAddModal({ isOpen, onClose, onAddOrder }: ManagerAssetsMaintenanceAddModalProps) {
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const [liveAssets, setLiveAssets] = useState<Array<{ name: string; category: string; location: string; status: string }>>([]);
+  const assetsSource = useManagerMaintenanceAssetOptions(isOpen);
   const [selectedPriority, setSelectedPriority] = useState<PriorityOption>('routine');
   const [selectedType, setSelectedType] = useState<TypeOption>('preventive');
   const [autoPostToExpenses, setAutoPostToExpenses] = useState<boolean>(true);
@@ -83,42 +80,14 @@ export function ManagerAssetsMaintenanceAddModal({ isOpen, onClose, onAddOrder }
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, reset, onClose]);
 
-  useEffect(() => {
-    if (!isOpen || isDemoMode) return;
-    let active = true;
-    void fetchManagerAssetsRegister()
-      .then((res) => {
-        if (!active || !res.success || !res.data) return;
-        const rows = Array.isArray(res.data)
-          ? res.data
-          : typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-            ? ((res.data as { items: unknown[] }).items)
-            : [];
-        setLiveAssets(
-          rows.map((raw) => {
-            const r = raw as Record<string, unknown>;
-            return {
-              name: String(r.name ?? 'Asset'),
-              category: String(r.category ?? 'Equipment'),
-              location: String(r.locationWithinBranch ?? r.location ?? 'Main Hall'),
-              status: String(r.status ?? 'Operational'),
-            };
-          }),
-        );
-      })
-      .catch(() => undefined);
-    return () => { active = false; };
-  }, [isOpen, isDemoMode]);
-
   const assetOptions: ComboboxOption[] = useMemo(() => {
-    const source = isDemoMode ? MANAGER_ASSETS_MAINTENANCE_DEMO_ASSETS : liveAssets;
-    return source.map((a) => ({
+    return assetsSource.map((a) => ({
       value: a.name,
       label: a.name,
       subLabel: `${a.category} · Location: ${a.location}`,
       badge: a.status,
     }));
-  }, [isDemoMode, liveAssets]);
+  }, [assetsSource]);
 
   if (!isOpen) return null;
 
@@ -145,7 +114,7 @@ export function ManagerAssetsMaintenanceAddModal({ isOpen, onClose, onAddOrder }
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 motion-safe:animate-in fade-in motion-safe:duration-fast"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black backdrop-blur-xs p-4 motion-safe:animate-in fade-in motion-safe:duration-fast"
       role="dialog"
       aria-modal="true"
       aria-labelledby="add-maintenance-title"
@@ -156,18 +125,18 @@ export function ManagerAssetsMaintenanceAddModal({ isOpen, onClose, onAddOrder }
       <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-500 border border-amber-500/30 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-warning-bg text-warning-text border border-warning flex items-center justify-center shrink-0">
               <Wrench size={20} />
             </div>
             <div>
-              <h2 id="add-maintenance-title" className="text-base font-bold text-primary">Log Maintenance Request</h2>
-              <p className="text-xs text-secondary mt-0.5">Register a new asset repair or routine service ticket</p>
+              <h2 id="add-maintenance-title" className="text-base font-bold text-text-primary">Log Maintenance Request</h2>
+              <p className="text-xs text-text-secondary mt-0.5">Register a new asset repair or routine service ticket</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="text-secondary hover:text-primary p-1.5 rounded-lg hover:bg-surface-hover motion-safe:transition-colors"
+            className="text-text-secondary hover:text-text-primary p-1.5 rounded-lg hover:bg-surface-hover motion-safe:transition-colors"
             aria-label="Close dialog"
           >
             <X size={18} />
@@ -184,9 +153,9 @@ export function ManagerAssetsMaintenanceAddModal({ isOpen, onClose, onAddOrder }
           />
 
           <div>
-            <label htmlFor="assetName-combobox" className="text-xs font-semibold text-secondary flex items-center justify-between mb-1">
+            <label htmlFor="assetName-combobox" className="text-xs font-semibold text-text-secondary flex items-center justify-between mb-1">
               <span>Select Registered Asset *</span>
-              <span className="text-[11px] text-secondary font-normal">Choose from Asset Register</span>
+              <span className="text-micro text-text-secondary font-normal">Choose from Asset Register</span>
             </label>
             <SearchableCombobox
               id="assetName-combobox"
@@ -198,14 +167,14 @@ export function ManagerAssetsMaintenanceAddModal({ isOpen, onClose, onAddOrder }
               aria-label="Select registered library asset for maintenance"
             />
             {errors.assetName && (
-              <p id="assetName-error" role="alert" className="text-danger text-[11px] mt-1 font-medium">
+              <p id="assetName-error" role="alert" className="text-danger text-micro mt-1 font-medium">
                 {errors.assetName.message}
               </p>
             )}
           </div>
 
           <div>
-            <label htmlFor="maintenance-issue" className="text-xs font-semibold text-secondary block mb-1">
+            <label htmlFor="maintenance-issue" className="text-xs font-semibold text-text-secondary block mb-1">
               Issue Description / Service Scope *
             </label>
             <textarea
@@ -219,7 +188,7 @@ export function ManagerAssetsMaintenanceAddModal({ isOpen, onClose, onAddOrder }
               {...register('issue')}
             />
             {errors.issue && (
-              <p id="issue-error" role="alert" className="text-danger text-[11px] mt-1 font-medium">
+              <p id="issue-error" role="alert" className="text-danger text-micro mt-1 font-medium">
                 {errors.issue.message}
               </p>
             )}
@@ -227,15 +196,15 @@ export function ManagerAssetsMaintenanceAddModal({ isOpen, onClose, onAddOrder }
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label htmlFor="maintenance-vendor" className="text-xs font-semibold text-secondary flex items-center gap-1.5 mb-1">
-                <Building2 size={13} className="text-primary" />
+              <label htmlFor="maintenance-vendor" className="text-xs font-semibold text-text-secondary flex items-center gap-1.5 mb-1">
+                <Building2 size={13} className="text-text-primary" />
                 Assigned Vendor (Optional)
               </label>
               <input maxLength={30} id="maintenance-vendor" type="text" placeholder="e.g. Daikin Care Services" className="mgr-input w-full text-xs" {...register('vendor')} />
             </div>
             <div>
-              <label htmlFor="maintenance-cost" className="text-xs font-semibold text-secondary flex items-center gap-1.5 mb-1">
-                <IndianRupee size={13} className="text-emerald-500" />
+              <label htmlFor="maintenance-cost" className="text-xs font-semibold text-text-secondary flex items-center gap-1.5 mb-1">
+                <IndianRupee size={13} className="text-success-text" />
                 {`Estimated Cost (${MAINTENANCE_CURRENCY_SYMBOL}) (Optional)`}
               </label>
               <input
@@ -251,7 +220,7 @@ export function ManagerAssetsMaintenanceAddModal({ isOpen, onClose, onAddOrder }
                 {...register('cost')}
               />
               {errors.cost && (
-                <p id="cost-error" role="alert" className="text-danger text-[11px] mt-1 font-medium">
+                <p id="cost-error" role="alert" className="text-danger text-micro mt-1 font-medium">
                   {errors.cost.message}
                 </p>
               )}
@@ -267,8 +236,8 @@ export function ManagerAssetsMaintenanceAddModal({ isOpen, onClose, onAddOrder }
           />
 
           <div>
-            <label htmlFor="maintenance-scheduledDate" className="text-xs font-semibold text-secondary flex items-center gap-1.5 mb-1">
-              <Calendar size={13} className="text-primary" />
+            <label htmlFor="maintenance-scheduledDate" className="text-xs font-semibold text-text-secondary flex items-center gap-1.5 mb-1">
+              <Calendar size={13} className="text-text-primary" />
               Scheduled Date *
             </label>
             <input
@@ -281,7 +250,7 @@ export function ManagerAssetsMaintenanceAddModal({ isOpen, onClose, onAddOrder }
               {...register('scheduledDate')}
             />
             {errors.scheduledDate && (
-              <p id="scheduledDate-error" role="alert" className="text-danger text-[11px] mt-1 font-medium">
+              <p id="scheduledDate-error" role="alert" className="text-danger text-micro mt-1 font-medium">
                 {errors.scheduledDate.message}
               </p>
             )}
@@ -291,14 +260,14 @@ export function ManagerAssetsMaintenanceAddModal({ isOpen, onClose, onAddOrder }
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="mm-btn-glow-indigo inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-slate-900 dark:text-white text-xs font-semibold border hover:opacity-95 motion-safe:transition-all cursor-pointer disabled:opacity-50"
+              className="mm-btn-glow-indigo inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-on-primary text-xs font-semibold border hover:opacity-95 motion-safe:transition-all cursor-pointer disabled:opacity-50"
             >
               {isSubmitting ? <ButtonLoader icon="wrench" /> : <Wrench size={14} />}
               <span>{isSubmitting ? 'Logging...' : 'Log Maintenance Order'}</span>

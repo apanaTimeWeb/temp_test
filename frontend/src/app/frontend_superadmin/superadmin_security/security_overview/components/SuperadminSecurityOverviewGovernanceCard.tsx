@@ -40,7 +40,9 @@ export const SuperadminSecurityOverviewGovernanceCard: React.FC = () => {
   const handleStartImpersonation = (e: React.FormEvent) => {
     e.preventDefault();
     if (!mandatoryReason.trim() || mandatoryReason.trim().length < 10) {
-      toast.error('Audit Compliance: Mandatory reason (minimum 10 characters) is required to impersonate.');
+      toast.error('Audit Compliance: Mandatory reason (minimum 10 characters) is required to impersonate.', {
+        id: 'superadmin:security_overview:impersonate-reason-error',
+      });
       return;
     }
     setIsStartingSession(true);
@@ -59,67 +61,67 @@ export const SuperadminSecurityOverviewGovernanceCard: React.FC = () => {
   };
 
   return (
-    <section className="rounded-2xl border border-amber-500/25 bg-gradient-to-b from-white dark:from-[#181108]/90 via-white dark:via-[#0a0d24]/95 to-slate-50 dark:to-[#060818] p-5 sm:p-6 shadow-2xl backdrop-blur-xl space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-indigo-500/20">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/15 text-amber-400 border border-amber-500/30">
+    <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card space-y-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-warning-bg text-warning-text border border-warning">
             <Shield size={20} />
           </div>
-          <div>
-            <h2 className="text-sm sm:text-base font-bold text-text-primary flex items-center gap-2">
-              SuperAdmin Governance & Four-Eyes Safeguards
-              <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/30 font-semibold">
+          <div className="min-w-0">
+            <h2 className="text-sm sm:text-base font-bold text-text-primary flex flex-wrap items-center gap-2">
+              <span>SuperAdmin Governance &amp; Four-Eyes Safeguards</span>
+              <span className="text-xs px-2.5 py-0.5 rounded-full bg-warning-bg text-warning-text border border-warning font-semibold">
                 Controlled Authority Protocol
               </span>
             </h2>
-            <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+            <p className="text-xs text-text-secondary mt-0.5">
               Dual-authorization for SuperAdmin removals, break-glass emergency accounts, and read-only impersonation controls
             </p>
           </div>
         </div>
-        <span className="text-xs font-mono px-3 py-1 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">
+        <span className="text-xs font-mono px-3 py-1 rounded-xl bg-warning-bg text-warning-text border border-warning shrink-0 self-start sm:self-auto">
           Zero-Lockout Invariant: Enforced
         </span>
       </div>
 
       {/* Governance Invariant Rules Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-        <div className="rounded-xl border border-indigo-500/20 bg-white dark:bg-[#07091a]/80 p-3.5 space-y-1.5">
-          <div className="font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-            <Users size={14} className="text-amber-600 dark:text-amber-400" />
+        <div className="rounded-xl border border-border bg-surface p-3.5 space-y-1.5">
+          <div className="font-semibold text-text-primary flex items-center gap-1.5">
+            <Users size={14} className="text-warning-text" />
             <span>Dual-Authorization Law</span>
           </div>
-          <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+          <p className="text-xs text-text-secondary leading-relaxed">
             No single SuperAdmin can delete or demote another SuperAdmin without secondary approval from a second verified SuperAdmin.
           </p>
         </div>
 
-        <div className="rounded-xl border border-indigo-500/20 bg-white dark:bg-[#07091a]/80 p-3.5 space-y-1.5">
-          <div className="font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-            <Key size={14} className="text-purple-600 dark:text-purple-400" />
+        <div className="rounded-xl border border-border bg-surface p-3.5 space-y-1.5">
+          <div className="font-semibold text-text-primary flex items-center gap-1.5">
+            <Key size={14} className="text-purple-text" />
             <span>2 Emergency Accounts</span>
           </div>
-          <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+          <p className="text-xs text-text-secondary leading-relaxed">
             System maintains 2 protected hardware break-glass accounts that cannot be deleted or locked under any circumstance.
           </p>
         </div>
 
-        <div className="rounded-xl border border-indigo-500/20 bg-white dark:bg-[#07091a]/80 p-3.5 space-y-1.5">
-          <div className="font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-            <Lock size={14} className="text-emerald-600 dark:text-emerald-400" />
+        <div className="rounded-xl border border-border bg-surface p-3.5 space-y-1.5">
+          <div className="font-semibold text-text-primary flex items-center gap-1.5">
+            <Lock size={14} className="text-success-text" />
             <span>Step-Up Authentication</span>
           </div>
-          <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+          <p className="text-xs text-text-secondary leading-relaxed">
             MFA re-verification required for permission escalations, tenant deletions, and master payment gateway changes.
           </p>
         </div>
 
-        <div className="rounded-xl border border-indigo-500/20 bg-white dark:bg-[#07091a]/80 p-3.5 space-y-1.5">
-          <div className="font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-            <AlertCircle size={14} className="text-rose-600 dark:text-rose-400" />
+        <div className="rounded-xl border border-border bg-surface p-3.5 space-y-1.5">
+          <div className="font-semibold text-text-primary flex items-center gap-1.5">
+            <AlertCircle size={14} className="text-danger-text" />
             <span>Last Admin Invariant</span>
           </div>
-          <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
+          <p className="text-xs text-text-secondary leading-relaxed">
             Backend hard-rejects any mutation that would delete or disable the last remaining active SuperAdmin account.
           </p>
         </div>
@@ -128,22 +130,22 @@ export const SuperadminSecurityOverviewGovernanceCard: React.FC = () => {
       {/* Break-glass accounts table & Time-limited Impersonation */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-1">
         {/* Break-glass accounts */}
-        <div className="rounded-xl border border-indigo-500/20 bg-white dark:bg-[#07091a]/80 p-4 space-y-2.5 text-xs">
-          <span className="font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-            <UserCheck size={14} className="text-emerald-600 dark:text-emerald-400" />
+        <div className="rounded-xl border border-border bg-surface p-4 space-y-2.5 text-xs">
+          <span className="font-semibold text-text-primary flex items-center gap-1.5">
+            <UserCheck size={14} className="text-success-text" />
             Hardware Break-Glass Emergency Accounts (Read-Only Status)
           </span>
           <div className="space-y-2">
             {emergencyAccounts.map((acc) => (
               <div
                 key={acc.email}
-                className="rounded-lg border border-indigo-500/20 bg-white dark:bg-[#0a0d24] p-2.5 flex items-center justify-between gap-2"
+                className="rounded-lg border border-border bg-card p-2.5 flex items-center justify-between gap-2"
               >
-                <div className="space-y-0.5">
-                  <span className="font-mono font-semibold text-text-primary text-xs block">{acc.email}</span>
-                  <span className="text-[10px] text-slate-600 dark:text-slate-400">FP: {acc.keyFingerprint}</span>
+                <div className="space-y-0.5 min-w-0">
+                  <span className="font-mono font-semibold text-text-primary text-xs block truncate">{acc.email}</span>
+                  <span className="text-xs text-text-secondary">FP: {acc.keyFingerprint}</span>
                 </div>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-success-bg text-success-text border border-success shrink-0">
                   {acc.status}
                 </span>
               </div>
@@ -152,19 +154,20 @@ export const SuperadminSecurityOverviewGovernanceCard: React.FC = () => {
         </div>
 
         {/* Impersonation Controls Form */}
-        <form onSubmit={handleStartImpersonation} className="rounded-xl border border-indigo-500/20 bg-white dark:bg-[#07091a]/80 p-4 space-y-2.5 text-xs">
-          <span className="font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-            <Eye size={14} className="text-indigo-600 dark:text-indigo-400" />
-            Time-Limited & Logged Admin Impersonation
+        <form onSubmit={handleStartImpersonation} className="rounded-xl border border-border bg-surface p-4 space-y-2.5 text-xs">
+          <span className="font-semibold text-text-primary flex items-center gap-1.5">
+            <Eye size={14} className="text-primary-text" />
+            Time-Limited &amp; Logged Admin Impersonation
           </span>
 
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
-              <label className="block text-slate-600 dark:text-slate-400 mb-1 text-[11px]">Target Admin Account</label>
+              <label className="block text-text-secondary mb-1 text-xs">Target Admin Account</label>
               <select
+                aria-label="Target Admin Account"
                 value={impersonateTarget}
                 onChange={(e) => setImpersonateTarget(e.target.value)}
-                className="w-full rounded-xl border border-indigo-500/30 bg-white dark:bg-[#0a0d24] px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100 font-mono focus:outline-none focus:border-indigo-400"
+                className="w-full rounded-xl border border-border bg-input px-2.5 py-1.5 text-xs text-text-primary font-mono focus:outline-none focus:border-border-focus"
               >
                 <option value="admin.delhi@libraryos.com">admin.delhi@libraryos.com (Delhi Branch)</option>
                 <option value="admin.mumbai@libraryos.com">admin.mumbai@libraryos.com (Mumbai Branch)</option>
@@ -173,11 +176,12 @@ export const SuperadminSecurityOverviewGovernanceCard: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-slate-600 dark:text-slate-400 mb-1 text-[11px]">Session Duration (Max 60m)</label>
+              <label className="block text-text-secondary mb-1 text-xs">Session Duration (Max 60m)</label>
               <select
+                aria-label="Session Duration"
                 value={impersonateDuration}
                 onChange={(e) => setImpersonateDuration(e.target.value)}
-                className="w-full rounded-xl border border-indigo-500/30 bg-white dark:bg-[#0a0d24] px-2.5 py-1.5 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-indigo-400"
+                className="w-full rounded-xl border border-border bg-input px-2.5 py-1.5 text-xs text-text-primary focus:outline-none focus:border-border-focus"
               >
                 <option value="15">15 Minutes (Default)</option>
                 <option value="30">30 Minutes</option>
@@ -186,23 +190,23 @@ export const SuperadminSecurityOverviewGovernanceCard: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center justify-between pt-1">
-            <label className="inline-flex items-center gap-2 cursor-pointer text-[11px]">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <label className="inline-flex items-center gap-2 cursor-pointer text-xs">
               <input
                 type="checkbox"
                 checked={isReadOnly}
                 onChange={(e) => setIsReadOnly(e.target.checked)}
-                className="rounded border-indigo-500/40 text-indigo-600 focus:ring-indigo-400"
+                className="rounded border-border text-primary focus:ring-focus-ring"
               />
-              <span className="font-semibold text-slate-800 dark:text-slate-200">Enforce Read-Only Mode (Recommended)</span>
+              <span className="font-semibold text-text-primary">Enforce Read-Only Mode (Recommended)</span>
             </label>
-            <span className="text-[10px] text-slate-600 dark:text-slate-400 flex items-center gap-1">
+            <span className="text-xs text-text-secondary flex items-center gap-1">
               <Clock size={11} /> Auto-terminates after {impersonateDuration}m
             </span>
           </div>
 
           <div>
-            <label className="block text-slate-600 dark:text-slate-400 mb-1 text-[11px]">
+            <label className="block text-text-secondary mb-1 text-xs">
               Mandatory Business Reason (Logged to Immutable Audit Trail)
             </label>
             <input maxLength={250}
@@ -211,7 +215,7 @@ export const SuperadminSecurityOverviewGovernanceCard: React.FC = () => {
               value={mandatoryReason}
               onChange={(e) => setMandatoryReason(e.target.value)}
               placeholder="e.g. Investigating membership invoice mismatch ticket #9921"
-              className="w-full rounded-xl border border-indigo-500/30 bg-white dark:bg-[#0a0d24] px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400"
+              className="w-full rounded-xl border border-border bg-input px-3 py-1.5 text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus focus:ring-2 focus:ring-focus-ring"
             />
           </div>
 
@@ -219,7 +223,7 @@ export const SuperadminSecurityOverviewGovernanceCard: React.FC = () => {
             <button
               type="submit"
               disabled={isStartingSession}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 text-white font-bold text-xs shadow-md shadow-indigo-600/25 hover:shadow-indigo-500/35 motion-safe:transition-all cursor-pointer active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-bold text-xs shadow-card motion-safe:transition-all cursor-pointer active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
             >
               <Eye size={13} />
               <span>{isStartingSession ? 'Authorizing Session...' : 'Start Impersonation Session'}</span>

@@ -38,24 +38,24 @@ export function SuperadminAnalyticsBillingReportsFilterBar({
   const admins = filterOptions?.admins ?? [];
 
   return (
-    <div className="p-4 sm:p-5 rounded-2xl border border-indigo-500/25 bg-white dark:bg-[#0a0d24]/90 backdrop-blur-md space-y-4 shadow-xl">
+    <div className="p-4 sm:p-5 rounded-2xl border border-border bg-card space-y-4 shadow-card">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         {/* Search */}
         <div className="relative flex-1 min-w-0 max-w-lg">
-          <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400 pointer-events-none" />
+          <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
           <input maxLength={30}
             type="text"
             placeholder="Search by invoice number, library, transaction ID..."
             value={searchInput}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="w-full pl-9 pr-8 py-2 rounded-xl border border-indigo-500/25 bg-white/80 dark:bg-slate-900/80 text-xs sm:text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400/40"
+            className="w-full pl-9 pr-8 py-2 rounded-xl border border-border bg-input text-xs sm:text-sm text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-border-focus"
             aria-label="Search billing invoices"
           />
           {searchInput && (
             <button
               type="button"
               onClick={() => onSearchChange('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary cursor-pointer"
               aria-label="Clear search input"
             >
               <X size={14} />
@@ -68,7 +68,7 @@ export function SuperadminAnalyticsBillingReportsFilterBar({
           <button
             type="button"
             onClick={onResetFilters}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:text-white hover:bg-indigo-500/20 motion-safe:transition-all cursor-pointer active:scale-95 shadow-xs"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-border bg-input text-text-primary hover:bg-surface-hover motion-safe:transition-all cursor-pointer motion-safe:active:scale-95 shadow-card"
             aria-label="Reset all billing filters"
           >
             <RotateCcw size={13} />
@@ -78,17 +78,17 @@ export function SuperadminAnalyticsBillingReportsFilterBar({
       </div>
 
       {/* 7 Structured Filter Selectors */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2.5 pt-3 border-t border-indigo-500/15">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-2.5 pt-3 border-t border-border">
         {/* 1. Date Range */}
-        <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+        <label className="flex flex-col gap-1 text-xs font-bold uppercase tracking-wider text-text-secondary">
           <span>Date Range</span>
           <select
             value={filters.dateRange}
             onChange={(e) => onFilterChange('dateRange', e.target.value)}
-            className="py-1.5 px-2 rounded-xl border border-indigo-500/25 bg-white/90 dark:bg-slate-900/90 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400/30 cursor-pointer"
+            className="py-1.5 px-2 rounded-xl border border-border bg-input text-xs text-text-primary focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-border-focus cursor-pointer"
           >
             {BILLING_REPORTS_DATE_RANGES.map((d) => (
-              <option key={d.value} value={d.value} className="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white">
+              <option key={d.value} value={d.value} className="bg-popover text-text-primary">
                 {d.value.replace(/_/g, ' ').toUpperCase()}
               </option>
             ))}
@@ -96,7 +96,7 @@ export function SuperadminAnalyticsBillingReportsFilterBar({
         </label>
 
         {/* 2. Library */}
-        <div className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+        <div className="flex flex-col gap-1 text-xs font-bold uppercase tracking-wider text-text-secondary">
           <span>Library</span>
           <SearchableCombobox
             options={[
@@ -113,7 +113,7 @@ export function SuperadminAnalyticsBillingReportsFilterBar({
         </div>
 
         {/* 3. Branch */}
-        <div className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+        <div className="flex flex-col gap-1 text-xs font-bold uppercase tracking-wider text-text-secondary">
           <span>Branch</span>
           <SearchableCombobox
             options={[
@@ -130,37 +130,37 @@ export function SuperadminAnalyticsBillingReportsFilterBar({
         </div>
 
         {/* 4. Plan */}
-        <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+        <label className="flex flex-col gap-1 text-xs font-bold uppercase tracking-wider text-text-secondary">
           <span>Plan</span>
           <select
             value={filters.plan}
             onChange={(e) => onFilterChange('plan', e.target.value)}
-            className="py-1.5 px-2 rounded-xl border border-indigo-500/25 bg-white/90 dark:bg-slate-900/90 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400/30 cursor-pointer"
+            className="py-1.5 px-2 rounded-xl border border-border bg-input text-xs text-text-primary focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-border-focus cursor-pointer"
           >
-            <option value="ALL" className="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white">All Plans</option>
+            <option value="ALL" className="bg-popover text-text-primary">All Plans</option>
             {plans.map((p) => (
-              <option key={p} value={p} className="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white">{p}</option>
+              <option key={p} value={p} className="bg-popover text-text-primary">{p}</option>
             ))}
           </select>
         </label>
 
         {/* 5. Status */}
-        <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+        <label className="flex flex-col gap-1 text-xs font-bold uppercase tracking-wider text-text-secondary">
           <span>Status</span>
           <select
             value={filters.status}
             onChange={(e) => onFilterChange('status', e.target.value)}
-            className="py-1.5 px-2 rounded-xl border border-indigo-500/25 bg-white/90 dark:bg-slate-900/90 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400/30 cursor-pointer"
+            className="py-1.5 px-2 rounded-xl border border-border bg-input text-xs text-text-primary focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-border-focus cursor-pointer"
           >
-            <option value="ALL" className="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white">All Statuses</option>
-            <option value="ACTIVE" className="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white">Active</option>
-            <option value="SUSPENDED" className="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white">Suspended</option>
-            <option value="LOCKED" className="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white">Locked</option>
+            <option value="ALL" className="bg-popover text-text-primary">All Statuses</option>
+            <option value="ACTIVE" className="bg-popover text-text-primary">Active</option>
+            <option value="SUSPENDED" className="bg-popover text-text-primary">Suspended</option>
+            <option value="LOCKED" className="bg-popover text-text-primary">Locked</option>
           </select>
         </label>
 
         {/* 6. Admin */}
-        <div className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+        <div className="flex flex-col gap-1 text-xs font-bold uppercase tracking-wider text-text-secondary">
           <span>Admin</span>
           <SearchableCombobox
             options={[
@@ -177,16 +177,16 @@ export function SuperadminAnalyticsBillingReportsFilterBar({
         </div>
 
         {/* 7. Payment Status */}
-        <label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+        <label className="flex flex-col gap-1 text-xs font-bold uppercase tracking-wider text-text-secondary">
           <span>Payment</span>
           <select
             value={filters.paymentStatus}
             onChange={(e) => onFilterChange('paymentStatus', e.target.value)}
-            className="py-1.5 px-2 rounded-xl border border-indigo-500/25 bg-white/90 dark:bg-slate-900/90 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400/30 cursor-pointer"
+            className="py-1.5 px-2 rounded-xl border border-border bg-input text-xs text-text-primary focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-border-focus cursor-pointer"
           >
-            <option value="ALL" className="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white">All Payments</option>
+            <option value="ALL" className="bg-popover text-text-primary">All Payments</option>
             {paymentStatuses.map((st) => (
-              <option key={st} value={st} className="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white">{st}</option>
+              <option key={st} value={st} className="bg-popover text-text-primary">{st}</option>
             ))}
           </select>
         </label>

@@ -4,7 +4,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Type } from 'class-transformer';
-import { IsDateString, IsInt, IsOptional, IsString, IsUUID, Min } from 'class-validator';
+import { IsDateString, IsIn, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
@@ -17,7 +17,13 @@ export class ManagerPaymentPromisesQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
+  @MaxLength(32)
   status?: string;
+
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
+  @IsOptional()
+  @IsIn(['json', 'rag'])
+  format?: 'json' | 'rag';
 }
 
 export class CreateManagerPaymentPromiseDto {
@@ -25,19 +31,21 @@ export class CreateManagerPaymentPromiseDto {
   @IsUUID('4')
   memberId!: string;
 
-  @ApiProperty({ minimum: 1 })
+  @ApiProperty({ minimum: 1, maximum: 1000000000 })
   @Type(() => Number)
   @IsInt()
   @Min(1)
+  @Max(1000000000)
   promisedAmountMinor!: number;
 
   @ApiProperty()
   @IsDateString()
   expectedDate!: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 255 })
   @IsOptional()
   @IsString()
+  @MaxLength(255)
   notes?: string;
 }
 
@@ -47,15 +55,17 @@ export class UpdateManagerPaymentPromiseDto {
   @IsDateString()
   expectedDate?: string;
 
-  @ApiPropertyOptional({ minimum: 1 })
+  @ApiPropertyOptional({ minimum: 1, maximum: 1000000000 })
   @Type(() => Number)
   @IsOptional()
   @IsInt()
   @Min(1)
+  @Max(1000000000)
   promisedAmountMinor?: number;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 255 })
   @IsOptional()
   @IsString()
+  @MaxLength(255)
   notes?: string;
 }

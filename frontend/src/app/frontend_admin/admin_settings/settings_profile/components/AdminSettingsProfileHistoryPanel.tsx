@@ -1,16 +1,21 @@
 'use client';
 
-import { ADMIN_PROFILE_DEMO_LOGIN_HISTORY } from '@/app/frontend_admin/admin_settings/settings_profile/config/admin_settings_profile.demo_data';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { ArrowDown, ArrowUp, ArrowUpDown, Clock } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 
 type HistorySortField = 'dateKey' | 'ip' | 'deviceKey' | 'status';
 
+interface HistoryEntry {
+  id: string;
+  dateKey: string;
+  ip: string;
+  deviceKey: string;
+  status: string;
+}
+
 export function AdminSettingsProfileHistoryPanel() {
   const t = useTranslations('ADMIN_PROFILE');
-  const isDemoMode = isFrontendDemoModeEnabled();
   const [sortField, setSortField] = useState<HistorySortField | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
 
@@ -23,10 +28,7 @@ export function AdminSettingsProfileHistoryPanel() {
     }
   };
 
-  const historyRows = useMemo(
-    () => (isDemoMode ? ADMIN_PROFILE_DEMO_LOGIN_HISTORY : []),
-    [isDemoMode],
-  );
+  const historyRows = useMemo<readonly HistoryEntry[]>(() => [], []);
 
   const sortedHistory = useMemo(() => {
     if (!sortField) return historyRows;
@@ -79,7 +81,7 @@ export function AdminSettingsProfileHistoryPanel() {
               {t('HISTORY_TITLE')}
             </h2>
             <p className="mt-0.5 text-xs text-text-secondary sm:text-sm">
-              {t('DEMO_ONLY_DESCRIPTION')}
+              {t('HISTORY_TITLE')}
             </p>
           </div>
         </div>

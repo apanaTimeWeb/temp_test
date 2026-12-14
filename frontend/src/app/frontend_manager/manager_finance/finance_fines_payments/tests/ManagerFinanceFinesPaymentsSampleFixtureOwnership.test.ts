@@ -18,23 +18,27 @@ if (!moduleRoot) throw new Error('Could not locate the canonical manager_finance
 const readSource = (relativePath: string) => readFileSync(join(moduleRoot, relativePath), 'utf8');
 
 describe('Finance sample-fixture ownership and disabled actions — finance_fines_payments', () => {
-  it('keeps illustrative records inside this module and out of inline page data', () => {
+  it('keeps production page and hooks free of sample fixtures and demo repositories', () => {
     const fixtureSource = readSource('mocks/manager_finance_fines_payments_fixtures/ManagerFinanceFinesPaymentsComponentSampleFixtures.ts');
     expect(fixtureSource).toMatch(/Component-level Finance preview records|static layout fixtures|SAMPLE_/i);
     const pageSource = readSource('components/manager_finance_fines_payments_views/ManagerFinanceFinesPaymentsFinesAndPaymentsPage.tsx');
-    expect(pageSource).toMatch(/MANAGER_FINANCE_SAMPLE_|SAMPLE_FIXTURES|DemoRepository/);
+    const hookSource = readSource('hooks/useManagerFinanceFinesPaymentsPageData.ts');
+    expect(pageSource).not.toMatch(/MANAGER_FINANCE_SAMPLE_|SAMPLE_FIXTURES|DemoRepository/);
+    expect(hookSource).not.toMatch(/MANAGER_FINANCE_SAMPLE_|SAMPLE_FIXTURES|DemoRepository|isFrontendDemoModeEnabled/);
     expect(pageSource).toMatch(/role="status"|data-testid=/);
     expect(pageSource).not.toMatch(/\{\s*id\s*:\s*['"][A-Z0-9-]+['"]/);
     const moduleImports = [...pageSource.matchAll(/from ['"]([^'"]+)['"]/g)].map((match) => match[1]);
-    expect(moduleImports.some((path) => path.includes('/manager_finance/finance_fines_payments/') && (path.includes('/mocks/') || path.includes('/hooks/')))).toBe(true);
+    expect(moduleImports.some((path) => path.includes('/mocks/'))).toBe(false);
     expect(moduleImports.filter((path) => path.includes('/app/frontend_manager/manager_finance/')).every((path) => path.includes('/manager_finance/finance_fines_payments/'))).toBe(true);
+    expect(existsSync(join(moduleRoot, 'config/manager_finance_fines_payments.demo_data.ts'))).toBe(false);
+    expect(existsSync(join(moduleRoot, 'hooks/ManagerFinanceFinesPaymentsDemoRepository.ts'))).toBe(false);
   });
 
-  it('keeps unavailable backend operations fail-closed and does not issue direct network requests', () => {
+  it('routes live backend operations through apiFetch and centralized url_config', () => {
     const apiSource = readSource('api/manager_finance_fines_payments.api.ts');
-    expect(apiSource).toContain('CONTRACT_NOT_FOUND_IN_WEB_ZIP');
-    expect(apiSource).toMatch(/throw Object\.assign\(/);
-    expect(apiSource).not.toMatch(/\b(?:apiFetch|fetch|axios)\s*\(/);
+    expect(apiSource).toContain('MANAGER_FINANCE_FINES_PAYMENTS_API');
+    expect(apiSource).toMatch(/\bapiFetch\s*</);
+    expect(apiSource).not.toMatch(/['"]\/api\//);
     expect(readSource('mocks/manager_finance_fines_payments_fixtures/ManagerFinanceFinesPaymentsComponentSampleFixtures.ts')).toMatch(/Component-level Finance preview records|static layout fixtures/i);
   });
 

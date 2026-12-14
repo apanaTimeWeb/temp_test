@@ -33,7 +33,7 @@ Current component inventory (source paths):
 - Route role: shared manager shell navigation, not a standalone business screen.
 - Navigation destinations are sourced from leaf modules’ URL config exports; the shell URL config owns only `ROOT`, `DASHBOARD`, `HELP_SUPPORT`, and `NOTIFICATIONS`.
 - Terminal URL config: `config/manager_navigation_navigation.url_config.ts`.
-- URL config exports: `MANAGER_NAVIGATION_NAVIGATION_ROUTES` and `MANAGER_NAVIGATION_NAVIGATION_API`. The API object is intentionally empty because no shell-owned backend contract is supplied.
+- URL config exports: `MANAGER_NAVIGATION_NAVIGATION_ROUTES` and `MANAGER_NAVIGATION_NAVIGATION_API` (live header notifications list, mark-read, and read-all endpoints).
 - Legacy query-view mappings remain preserved in their original root pages until canonical sibling screen/API parity is proven. Proposed mappings are not treated as implemented redirects.
 
 ```ts
@@ -196,11 +196,10 @@ Source-backed contract: this shell provides navigation chrome and route links; i
 
 ## 20. Standalone Run, Mock & Test Harness
 
-- `mocks/`: 1 module-owned TS/TSX/JSON fixture/handler files physically present.
-- `tests/`: 1 module-owned test/spec source files physically present (harness support files inventoried separately).
-- `tests/harness/`: canonical `bootstrap.ts` exists: yes; harness docs: 2 Markdown files.ts` exists: yes; harness docs: 2 Markdown files.
-- Host commands after integration: `npx vitest run <module-owned test path>` and `npx playwright test <relevant E2E path>`.
-- Current execution status: `DEFERRED_TO_HOST_RUNTIME`; no unit or browser test execution is claimed.
+- `mocks/scenarios/manager_navigation_navigation.scenarios.ts`: 5 canonical scenarios (`ACTIVE_RECORDS`, `EMPTY_DATA`, `SERVER_500_ERROR`, `NETWORK_TIMEOUT`, `UNAUTHORIZED_401`).
+- `tests/`: 4 co-located Vitest/RTL test suites (`ManagerNavigationNavigationContract.test.ts`, `ManagerNavigationNavigationHeader.test.tsx`, `ManagerNavigationNavigationSidebar.test.tsx`, `ManagerNavigationSidebarLogoutModal.test.tsx`).
+- `tests/harness/`: `bootstrap.ts` and `ManagerNavigationNavigationHarness.tsx` mount the shell with `QueryClientProvider` and `NextIntlClientProvider` in isolation.
+- Run command: `npx vitest run src/app/frontend_manager/manager_navigation/navigation/tests`
 
 ## 21. Module Portability & Host Integration Guide
 

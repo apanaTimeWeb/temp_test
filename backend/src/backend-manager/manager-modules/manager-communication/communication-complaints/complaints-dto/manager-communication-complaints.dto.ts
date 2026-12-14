@@ -3,7 +3,7 @@
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { IsBoolean, IsIn, IsNotEmpty, IsOptional, IsString, IsUUID } from 'class-validator';
+import { IsBoolean, IsIn, IsNotEmpty, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
@@ -19,6 +19,12 @@ export class ManagerComplaintsQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsIn(MANAGER_COMPLAINT_STATUSES)
   status?: string;
+
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
+  @IsOptional()
+  @IsString()
+  @IsIn(['json', 'rag'])
+  format?: 'json' | 'rag';
 }
 
 export class CreateManagerComplaintDto {
@@ -39,26 +45,31 @@ export class CreateManagerComplaintDto {
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
+  @MaxLength(200)
   subject!: string;
 
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
+  @MaxLength(2000)
   description!: string;
 
   @ApiProperty()
   @IsString()
   @IsNotEmpty()
+  @MaxLength(64)
   category!: string;
 
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
+  @MaxLength(32)
   priority?: string;
 
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
+  @MaxLength(32)
   seatNumber?: string;
 }
 
@@ -70,6 +81,7 @@ export class ResolveManagerComplaintDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
+  @MaxLength(1000)
   resolvedNote?: string;
 
   @ApiPropertyOptional()

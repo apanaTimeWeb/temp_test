@@ -128,15 +128,15 @@ export function AdminFinanceReferralsRedeemModal({
         <form onSubmit={handleSubmit} className="p-6 space-y-5 max-h-[75vh] overflow-y-auto">
           <div className="grid grid-cols-3 gap-3 rounded-xl border border-border bg-surface-highlight p-3.5 text-center">
             <div>
-              <span className="text-[11px] text-text-secondary block">Total Earned</span>
+              <span className="text-micro text-text-secondary block">Total Earned</span>
               <span className="text-sm font-bold text-text-primary mt-0.5 block font-mono">{formatAdminFinanceCurrency(referrer.bonusEarned)}</span>
             </div>
             <div className="border-x border-border">
-              <span className="text-[11px] text-text-secondary block">Already Redeemed</span>
+              <span className="text-micro text-text-secondary block">Already Redeemed</span>
               <span className="text-sm font-bold text-text-secondary mt-0.5 block font-mono">{formatAdminFinanceCurrency(referrer.redeemed)}</span>
             </div>
             <div>
-              <span className="text-[11px] text-success-text font-semibold block">Available Balance</span>
+              <span className="text-micro text-success-text font-semibold block">Available Balance</span>
               <span className="text-base font-extrabold text-success-text mt-0.5 block font-mono">{formatAdminFinanceCurrency(referrer.balance)}</span>
             </div>
           </div>
@@ -160,7 +160,7 @@ export function AdminFinanceReferralsRedeemModal({
                   <CreditCard className="h-4 w-4 text-success-text" aria-hidden="true" />
                   <span>Adjust in Next Fee (फीस में माइनस)</span>
                 </div>
-                <p className="text-[11px] text-text-secondary leading-tight">
+                <p className="text-micro text-text-secondary leading-tight">
                   Generates an Invoice Credit Note deducted from student&apos;s next desk subscription
                 </p>
               </button>
@@ -179,7 +179,7 @@ export function AdminFinanceReferralsRedeemModal({
                   <IndianRupee className="h-4 w-4 text-primary" aria-hidden="true" />
                   <span>Disburse Cash / UPI (पेआउट वाउचर)</span>
                 </div>
-                <p className="text-[11px] text-text-secondary leading-tight">
+                <p className="text-micro text-text-secondary leading-tight">
                   Disburse reward immediately and issue an official printable Payout Voucher
                 </p>
               </button>
@@ -194,7 +194,7 @@ export function AdminFinanceReferralsRedeemModal({
                 </span>
                 <span className="font-mono text-xs font-bold text-success-text">{creditNoteNo}</span>
               </div>
-              <p className="text-[11px] text-text-secondary">
+              <p className="text-micro text-text-secondary">
                 This {formatAdminFinanceReferralsInr(amountRupees)} credit will be automatically applied to {referrer.name}&apos;s ledger and subtracted from their next monthly fee receipt.
               </p>
             </div>
@@ -213,11 +213,11 @@ export function AdminFinanceReferralsRedeemModal({
               {subChannel === 'UPI' && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                   <div>
-                    <label htmlFor="ref-utr-input" className="text-[11px] font-semibold text-text-secondary block mb-1">Transaction UTR / Ref No *</label>
+                    <label htmlFor="ref-utr-input" className="text-micro font-semibold text-text-secondary block mb-1">Transaction UTR / Ref No *</label>
                     <input id="ref-utr-input" maxLength={100} type="text" required value={utrNumber} onChange={(e) => setUtrNumber(e.target.value)} placeholder="e.g. 412398512401" className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-border bg-input text-text-primary font-mono focus:outline-none focus:ring-2 focus:ring-primary" />
                   </div>
                   <div>
-                    <label htmlFor="ref-upi-id-input" className="text-[11px] font-semibold text-text-secondary block mb-1">Student UPI ID / Phone</label>
+                    <label htmlFor="ref-upi-id-input" className="text-micro font-semibold text-text-secondary block mb-1">Student UPI ID / Phone</label>
                     <input id="ref-upi-id-input" maxLength={100} type="text" value={studentUpi} onChange={(e) => setStudentUpi(e.target.value)} placeholder="e.g. rahul@okaxis" className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-border bg-input text-text-primary font-mono focus:outline-none focus:ring-2 focus:ring-primary" />
                   </div>
                 </div>
@@ -228,7 +228,7 @@ export function AdminFinanceReferralsRedeemModal({
           <div className="space-y-1.5">
             <div className="flex justify-between items-center">
               <label htmlFor="redeem-amount" className="text-xs font-bold uppercase tracking-wider text-text-secondary">Redemption Amount ({getAdminFinanceReferralsCurrencySymbol()} INR)</label>
-              <button type="button" onClick={() => setAmountRupees(maxBalanceRupees)} className="text-[11px] text-primary hover:underline font-medium">
+              <button type="button" onClick={() => setAmountRupees(maxBalanceRupees)} className="text-micro text-primary hover:underline font-medium">
                 Max Available ({formatAdminFinanceReferralsInr(maxBalanceRupees)})
               </button>
             </div>

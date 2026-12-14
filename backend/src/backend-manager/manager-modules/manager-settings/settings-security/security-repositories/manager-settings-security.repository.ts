@@ -68,7 +68,7 @@ export class ManagerSettingsSecurityRepository {
     dto: UpdateManagerSecurityPolicyDto,
   ): Promise<ManagerSettingsSecurityOverviewDomain> {
     const existing = (await manager.query(
-      `SELECT id FROM public.admin_security_policies WHERE library_id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
+      `SELECT id FROM public.admin_security_policies WHERE library_id = $1::uuid AND deleted_at IS NULL LIMIT 1 FOR UPDATE`,
       [libraryId],
     )) as Array<{ id: string }>;
 
@@ -91,5 +91,36 @@ export class ManagerSettingsSecurityRepository {
     }
 
     return this.getSecurityOverview(manager, libraryId);
+  }
+
+  async lockUserForPasswordUpdate(
+    manager: EntityManager,
+    userId: string,
+  ): Promise<{ id: string; password_hash: string | null } | undefined> {
+    const rows = (await manager.query(
+      `SELECT id::text AS id, password_hash
+         FROM public.users
+        WHERE id = $1::uuid AND deleted_at IS NULL
+        LIMIT 1
+        FOR UPDATE`,
+      [userId],
+    )) as Array<{ id: string; password_hash: string | null }>;
+    return rows[0];
+  }
+
+  async updateUserPassword(
+    manager: EntityManager,
+    userId: string,
+    newHash: string,
+  ): Promise<void> {
+    await manager.query(
+      `UPDATE public.users
+          SET password_hash = $1,
+              is_temporary_password = false,
+              revision = revision + 1,
+              updated_at = CURRENT_TIMESTAMP
+        WHERE id = $2::uuid AND deleted_at IS NULL`,
+      [newHash, userId],
+    );
   }
 }

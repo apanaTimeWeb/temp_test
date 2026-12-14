@@ -9,7 +9,7 @@ import {
   ManagerMembersAlumniTable,
   type AlumniSortField,
 } from '@/app/frontend_manager/manager_members/members_alumni/components/manager_members_alumni_views/ManagerMembersAlumniTable';
-import { MANAGER_MEMBERS_ALUMNI_DEMO_RECORDS } from '@/app/frontend_manager/manager_members/members_alumni/config/manager_members_alumni.demo_data';
+import { useManagerMembersAlumniData } from '@/app/frontend_manager/manager_members/members_alumni/hooks/useManagerMembersAlumniData';
 import type { MembersAlumniRow } from '@/app/frontend_manager/manager_members/members_alumni/types/ManagerMembersAlumniComponentTypes';
 import { sanitizeManagerAlumniCsvCell } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniCsv';
 import {
@@ -18,11 +18,6 @@ import {
   writeStoredJsonList,
 } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniDepositSettlement';
 import { CheckCircle2, Download, Plus, X } from 'lucide-react';
-import {
-  createManagerAlumniRecord,
-  fetchManagerAlumniRecords,
-} from '@/app/frontend_manager/manager_members/members_alumni/api/manager_members_alumni.api';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
@@ -30,66 +25,15 @@ const ALUMNI_STORAGE_KEY = 'manager_alumni_records';
 
 export function ManagerMembersAlumniClient() {
   const tManagerUi = useTranslations('manager.manager_alumni.ui');
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const [records, setRecords] = useState<MembersAlumniRow[]>(() =>
-    isDemoMode ? MANAGER_MEMBERS_ALUMNI_DEMO_RECORDS : []
-  );
+  const { records, setRecords, createAlumni } = useManagerMembersAlumniData();
   const [deleteTarget, setDeleteTarget] = useState<MembersAlumniRow | null>(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
-    if (!isDemoMode) {
-      let active = true;
-      void fetchManagerAlumniRecords()
-        .then((res) => {
-          if (!active || !res.success) return;
-          const rows = Array.isArray(res.data)
-            ? res.data
-            : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-              ? ((res.data as { items: unknown[] }).items)
-              : [];
-          setRecords(rows as MembersAlumniRow[]);
-        })
-        .catch(() => {
-          if (active) setRecords([]);
-        });
-      return () => {
-        active = false;
-      };
-    }
-    const initialStored = readStoredJsonList<MembersAlumniRow>(ALUMNI_STORAGE_KEY);
-    if (initialStored) setRecords(initialStored);
-
-    const handleAlumniSync = () => {
-      const nextStored = readStoredJsonList<MembersAlumniRow>(ALUMNI_STORAGE_KEY);
-      if (nextStored) setRecords(nextStored);
-    };
-
-    const handleDepositRefunded = (e: Event) => {
-      const customDetail = (e as CustomEvent).detail;
-      const targetName = customDetail?.studentName?.toLowerCase();
-      if (!targetName) return;
-      setRecords((prev) => {
-        const next = prev.map((item) =>
-          item.name.toLowerCase() === targetName && item.depositSettlementStatus === 'Held'
-            ? { ...item, depositSettlementStatus: 'Refunded' as const, depositAmount: customDetail.amount || item.depositAmount }
-            : item,
-        );
-        writeStoredJsonList(ALUMNI_STORAGE_KEY, next);
-        return next;
-      });
-    };
-
-    window.addEventListener('manager_alumni_created', handleAlumniSync);
-    window.addEventListener('manager_security_deposit_refunded', handleDepositRefunded);
-    window.addEventListener('storage', handleAlumniSync);
     return () => {
       if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
-      window.removeEventListener('manager_alumni_created', handleAlumniSync);
-      window.removeEventListener('manager_security_deposit_refunded', handleDepositRefunded);
-      window.removeEventListener('storage', handleAlumniSync);
     };
   }, []);
 
@@ -165,31 +109,11 @@ export function ManagerMembersAlumniClient() {
   };
 
   const handleAddAlumni = async (newRecord: MembersAlumniRow) => {
-    if (!isDemoMode) {
-      try {
-        const res = await createManagerAlumniRecord({
-          memberId: (newRecord as unknown as { memberId?: string }).memberId ?? newRecord.id,
-          leftDate: newRecord.leftDate,
-          duration: newRecord.duration,
-          exam: newRecord.exam,
-          currentStatus: newRecord.currentStatus,
-          ...(newRecord.designation ? { designation: newRecord.designation } : {}),
-          ...(newRecord.testimonial ? { testimonial: newRecord.testimonial } : {}),
-        });
-        if (res.success && res.data && typeof res.data === 'object') {
-          setRecords((prev) => [{ ...newRecord, id: String((res.data as Record<string, unknown>).id ?? newRecord.id) }, ...prev]);
-          setToastMsg(`Alumni record created for ${newRecord.name} (${newRecord.exam})`);
-          return;
-        }
-      } catch {
-        setToastMsg('Failed to archive alumni record.');
-        return;
-      }
+    const result = await createAlumni(newRecord);
+    if (!result.ok) {
+      setToastMsg(result.error || 'Failed to archive alumni record.');
+      return;
     }
-    const updated = [newRecord, ...records];
-    setRecords(updated);
-    writeStoredJsonList(ALUMNI_STORAGE_KEY, updated);
-    try { window.dispatchEvent(new Event('manager_alumni_created')); } catch { /* fallback */ }
     setToastMsg(`Alumni record created for ${newRecord.name} (${newRecord.exam})`);
   };
 
@@ -229,7 +153,7 @@ export function ManagerMembersAlumniClient() {
       <div className="mgr-page-header flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
           <h1 className="mgr-page-title text-xl sm:text-2xl font-bold text-primary">{tManagerUi('alumni_directory')}</h1>
-          <p className="mgr-page-subtitle text-xs sm:text-sm text-secondary mt-1">Track and celebrate library alumni who have successfully qualified competitive examinations or transitioned to professional careers.</p>
+          <p className="mgr-page-subtitle text-xs sm:text-sm text-text-secondary mt-1">Track and celebrate library alumni who have successfully qualified competitive examinations or transitioned to professional careers.</p>
         </div>
         <div className="mgr-page-actions flex flex-wrap items-center gap-2.5">
           <button type="button" onClick={() => setIsAddModalOpen(true)} className="mgr-btn-primary inline-flex items-center justify-center gap-2 text-xs h-9 px-4 rounded-lg font-semibold w-full sm:w-auto motion-safe:transition-colors">

@@ -51,13 +51,17 @@ export class ManagerAttendanceQrScannerService {
    * @description Executes listRecentScans operation.
    * @returns Promise resolving to the operation result.
    */
-  async listRecentScans(libraryId?: string, branchId?: string): Promise<ApiSuccess<ManagerQrScanResultDomain[]>> {
+  async listRecentScans(
+    libraryId?: string,
+    branchId?: string,
+    pagination?: { page?: number; limit?: number },
+  ): Promise<ApiSuccess<ManagerQrScanResultDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.listRecentScans(ds.manager, validLibraryId, validBranchId);
+      const data = await this.repository.listRecentScans(ds.manager, validLibraryId, validBranchId, pagination);
       return {
         success: true,
         message: 'MANAGER.QR_SCANS_LISTED',

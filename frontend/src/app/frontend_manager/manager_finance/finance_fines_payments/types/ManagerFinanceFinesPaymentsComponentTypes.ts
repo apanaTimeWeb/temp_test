@@ -31,3 +31,23 @@ export type ManagerFinanceFinesPaymentsPageProps = {
 };
 
 export type ManagerFinanceFinesPaymentsSortDirection = 'asc' | 'desc';
+
+export interface PendingFineRow {
+  id: string;
+  member: string;
+  type: string;
+  amount: number;
+  status: string;
+  date: string;
+}
+
+export interface PaymentHistoryRow {
+  id: string;
+  receipt?: string;
+  member: string;
+  type: string;
+  amount: number;
+  mode: string;
+  date: string;
+  collectedBy: string;
+}

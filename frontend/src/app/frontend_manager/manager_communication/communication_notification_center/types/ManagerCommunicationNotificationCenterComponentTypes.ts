@@ -21,3 +21,20 @@ export type ManagerCommunicationNotificationCenterPageProps = {
 };
 
 export type ManagerCommunicationNotificationCenterSortDirection = 'asc' | 'desc';
+
+export interface ManagerCommunicationNotificationCenterNotificationHistoryRow {
+  id: string;
+  recipient: string;
+  type: string;
+  date: string;
+  status: 'Delivered' | 'Failed';
+  channel: 'SMS' | 'Email' | 'WhatsApp';
+}
+
+export interface ManagerCommunicationNotificationCenterMemberOption {
+  id: string;
+  name: string;
+  phone: string;
+  seat?: string;
+  status: string;
+}

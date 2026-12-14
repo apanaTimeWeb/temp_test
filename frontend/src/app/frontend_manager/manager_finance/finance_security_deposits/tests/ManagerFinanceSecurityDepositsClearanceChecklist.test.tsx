@@ -1,6 +1,6 @@
-import { fireEvent,render,screen } from '@testing-library/react';
-import { describe,expect,it,vi } from 'vitest';
-import ManagerFinanceSecurityDepositsRefundModal from '../components/manager_finance_security_deposits_views/ManagerFinanceSecurityDepositsRefundModal';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import ManagerFinanceSecurityDepositsRefundModal from '@/app/frontend_manager/manager_finance/finance_security_deposits/components/manager_finance_security_deposits_views/ManagerFinanceSecurityDepositsRefundModal';
 
 describe('Module 17: Security Deposits - Exit Clearance Checklist', () => {
   const sampleDeposit = {

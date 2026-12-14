@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Render the members directory kpi section section of the components feature. It does not own backend persistence or cross-feature business logic.
+﻿// RESPONSIBILITY: Render the members directory kpi section section of the components feature. It does not own backend persistence or cross-feature business logic.
 import '@/app/frontend_manager/manager_members/members_directory/components/manager_members_directory_styles/ManagerMembersDirectoryStyles.css';
 import type { ManagerMembersDirectoryKpiSectionProps, ManagerMembersDirectoryTab } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
 import { UserCheck,UserMinus,Users,UserX } from 'lucide-react';
@@ -23,17 +23,17 @@ export function ManagerMembersDirectoryKpiSection({
       label: tManagerUi('kpi_total_members'),
       value: totalMembers,
       icon: Users,
-      iconColor: 'text-indigo-600 dark:text-indigo-400',
-      iconBg: 'bg-indigo-500/15 dark:bg-indigo-500/20 border border-indigo-500/30 dark:border-indigo-500/40',
-      valueColor: 'text-slate-900 dark:text-white',
+      iconColor: 'text-primary',
+      iconBg: 'bg-primary-subtle border border-primary',
+      valueColor: 'text-primary',
       badge: timeHorizonLabel,
-      badgeStyle: 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30',
+      badgeStyle: 'bg-primary-subtle text-primary border border-primary',
       subtext: 'All registered members',
-      strokeClass: 'text-indigo-500 dark:text-indigo-400',
-      unselectedBg: 'border-indigo-500/30 md-kpi-total-idle hover:border-indigo-400/60 shadow-lg shadow-slate-200/60 dark:shadow-indigo-950/10 dark:shadow-indigo-950/30',
-      activeBorder: 'border-2 border-indigo-500 dark:border-indigo-400 shadow-xl shadow-indigo-500/20 dark:shadow-indigo-500/40 md-kpi-total-active',
-      activeTopBar: 'bg-indigo-500 dark:bg-indigo-400 md-kpi-total-bar',
-      activeTag: 'bg-indigo-500/20 dark:bg-indigo-500/30 text-indigo-700 dark:text-indigo-300 border border-indigo-400/50',
+      strokeClass: 'text-primary',
+      unselectedBg: 'border-primary md-kpi-total-idle hover:border-primary shadow-lg',
+      activeBorder: 'border-2 border-primary shadow-xl md-kpi-total-active',
+      activeTopBar: 'bg-primary md-kpi-total-bar',
+      activeTag: 'bg-primary-subtle text-primary border border-primary',
     },
     {
       id: 'active',
@@ -41,17 +41,17 @@ export function ManagerMembersDirectoryKpiSection({
       label: tManagerUi('member_status_active'),
       value: activeMembers,
       icon: UserCheck,
-      iconColor: 'text-emerald-600 dark:text-emerald-400',
-      iconBg: 'bg-emerald-500/15 dark:bg-emerald-500/20 border border-emerald-500/30 dark:border-emerald-500/40',
-      valueColor: 'text-emerald-700 dark:text-emerald-400',
+      iconColor: 'text-success',
+      iconBg: 'bg-success-bg border border-success',
+      valueColor: 'text-success',
       badge: `${activeRate} Active`,
-      badgeStyle: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30',
+      badgeStyle: 'bg-success-bg text-success border border-success',
       subtext: 'Valid subscriptions',
-      strokeClass: 'text-emerald-500 dark:text-emerald-400',
-      unselectedBg: 'border-emerald-500/30 md-kpi-active-idle hover:border-emerald-400/60 shadow-lg shadow-slate-200/60 dark:shadow-emerald-950/10 dark:shadow-emerald-950/30',
-      activeBorder: 'border-2 border-emerald-500 dark:border-emerald-400 shadow-xl shadow-emerald-500/20 dark:shadow-emerald-500/40 md-kpi-active-sel',
-      activeTopBar: 'bg-emerald-500 dark:bg-emerald-400 md-kpi-active-bar',
-      activeTag: 'bg-emerald-500/20 dark:bg-emerald-500/30 text-emerald-700 dark:text-emerald-300 border border-emerald-400/50',
+      strokeClass: 'text-success',
+      unselectedBg: 'border-success md-kpi-active-idle hover:border-success shadow-lg',
+      activeBorder: 'border-2 border-success shadow-xl md-kpi-active-sel',
+      activeTopBar: 'bg-success md-kpi-active-bar',
+      activeTag: 'bg-success-bg text-success border border-success',
     },
     {
       id: 'expired',
@@ -59,17 +59,17 @@ export function ManagerMembersDirectoryKpiSection({
       label: tManagerUi('member_status_expired'),
       value: expiredMembers,
       icon: UserX,
-      iconColor: 'text-rose-600 dark:text-rose-400',
-      iconBg: 'bg-rose-500/15 dark:bg-rose-500/20 border border-rose-500/30 dark:border-rose-500/40',
-      valueColor: expiredMembers > 0 ? 'text-rose-700 dark:text-rose-400' : 'text-slate-900 dark:text-white',
+      iconColor: 'text-danger',
+      iconBg: 'bg-danger-bg border border-danger',
+      valueColor: expiredMembers > 0 ? 'text-danger' : 'text-primary',
       badge: expiredMembers > 0 ? `${expiredMembers} Expired` : '0 Expired',
-      badgeStyle: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30',
+      badgeStyle: 'bg-danger-bg text-danger border border-danger',
       subtext: 'Needs renewal',
-      strokeClass: 'text-rose-500 dark:text-rose-400',
-      unselectedBg: 'border-rose-500/30 md-kpi-expired-idle hover:border-rose-400/60 shadow-lg shadow-slate-200/60 dark:shadow-rose-950/10 dark:shadow-rose-950/30',
-      activeBorder: 'border-2 border-rose-500 dark:border-rose-400 shadow-xl shadow-rose-500/20 dark:shadow-rose-500/40 md-kpi-expired-sel',
-      activeTopBar: 'bg-rose-500 dark:bg-rose-400 md-kpi-expired-bar',
-      activeTag: 'bg-rose-500/20 dark:bg-rose-500/30 text-rose-700 dark:text-rose-300 border border-rose-400/50',
+      strokeClass: 'text-danger',
+      unselectedBg: 'border-danger md-kpi-expired-idle hover:border-danger shadow-lg',
+      activeBorder: 'border-2 border-danger shadow-xl md-kpi-expired-sel',
+      activeTopBar: 'bg-danger md-kpi-expired-bar',
+      activeTag: 'bg-danger-bg text-danger border border-danger',
     },
     {
       id: 'suspended',
@@ -77,17 +77,17 @@ export function ManagerMembersDirectoryKpiSection({
       label: tManagerUi('member_status_suspended'),
       value: suspendedMembers,
       icon: UserMinus,
-      iconColor: 'text-amber-600 dark:text-amber-400',
-      iconBg: 'bg-amber-500/15 dark:bg-amber-500/20 border border-amber-500/30 dark:border-amber-500/40',
-      valueColor: suspendedMembers > 0 ? 'text-amber-700 dark:text-amber-400' : 'text-slate-900 dark:text-white',
+      iconColor: 'text-warning',
+      iconBg: 'bg-warning-bg border border-warning',
+      valueColor: suspendedMembers > 0 ? 'text-warning' : 'text-primary',
       badge: suspendedMembers > 0 ? `${suspendedMembers} On Hold` : '0 On Hold',
-      badgeStyle: 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30',
+      badgeStyle: 'bg-warning-bg text-warning border border-warning',
       subtext: 'Account on hold',
-      strokeClass: 'text-amber-500 dark:text-amber-400',
-      unselectedBg: 'border-amber-500/30 md-kpi-suspended-idle hover:border-amber-400/60 shadow-lg shadow-slate-200/60 dark:shadow-amber-950/10 dark:shadow-amber-950/30',
-      activeBorder: 'border-2 border-amber-500 dark:border-amber-400 shadow-xl shadow-amber-500/20 dark:shadow-amber-500/40 md-kpi-suspended-sel',
-      activeTopBar: 'bg-amber-500 dark:bg-amber-400 md-kpi-suspended-bar',
-      activeTag: 'bg-amber-500/20 dark:bg-amber-500/30 text-amber-800 dark:text-amber-300 border border-amber-400/50',
+      strokeClass: 'text-warning',
+      unselectedBg: 'border-warning md-kpi-suspended-idle hover:border-warning shadow-lg',
+      activeBorder: 'border-2 border-warning shadow-xl md-kpi-suspended-sel',
+      activeTopBar: 'bg-warning md-kpi-suspended-bar',
+      activeTag: 'bg-warning-bg text-warning border border-warning',
     },
   ];
 
@@ -120,11 +120,11 @@ export function ManagerMembersDirectoryKpiSection({
 
             <div className="flex items-center justify-between gap-2 min-w-0 relative z-10">
               <div className="flex items-center gap-1.5 min-w-0">
-                <span className={`text-xs font-semibold uppercase tracking-wider truncate ${isSelected ? 'text-slate-900 dark:text-white' : 'text-slate-700 dark:text-slate-300'}`}>
+                <span className={`text-xs font-semibold uppercase tracking-wider truncate ${isSelected ? 'text-primary' : 'text-text-secondary'}`}>
                   {kpi.label}
                 </span>
                 {isSelected && (
-                  <span className={`text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full shrink-0 ${kpi.activeTag}`}>
+                  <span className={`text-micro font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full shrink-0 ${kpi.activeTag}`}>
                     Active
                   </span>
                 )}
@@ -142,11 +142,11 @@ export function ManagerMembersDirectoryKpiSection({
                 >
                   {kpi.value}
                 </span>
-                <span className={`text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full whitespace-nowrap ${kpi.badgeStyle}`}>
+                <span className={`text-micro font-bold tracking-wider uppercase px-2 py-0.5 rounded-full whitespace-nowrap ${kpi.badgeStyle}`}>
                   {kpi.badge}
                 </span>
               </div>
-              <p className={`mt-1 text-xs truncate ${isSelected ? 'text-slate-700 dark:text-slate-200 font-medium' : 'text-slate-600 dark:text-slate-400'}`}>
+              <p className={`mt-1 text-xs truncate ${isSelected ? 'text-primary font-medium' : 'text-text-secondary'}`}>
                 {kpi.subtext}
               </p>
             </div>

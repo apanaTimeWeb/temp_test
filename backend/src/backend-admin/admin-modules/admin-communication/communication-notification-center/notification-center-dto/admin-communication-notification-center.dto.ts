@@ -50,4 +50,37 @@ export class AdminCommunicationNotificationCreateDto {
   actionLink?: string;
 }
 
-export class AdminCommunicationNotificationCenterListQueryDto extends PaginationQueryDto {}
+export class AdminCommunicationNotificationCenterListQueryDto extends PaginationQueryDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  branchId?: string;
+
+  @ApiPropertyOptional({ example: 'Finance' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  category?: string;
+
+  @ApiPropertyOptional({ enum: ADMIN_NOTIFICATION_PRIORITY_VALUES })
+  @IsOptional()
+  @IsIn(ADMIN_NOTIFICATION_PRIORITY_VALUES)
+  priority?: AdminNotificationPriorityType;
+
+  @ApiPropertyOptional({ example: 'true' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(16)
+  unreadOnly?: string;
+
+  @ApiPropertyOptional({ example: 'rag' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(16)
+  format?: string;
+  @ApiPropertyOptional({ example: '' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  search?: string;
+}

@@ -13,10 +13,6 @@ import ManagerFinanceFinesPaymentsTabsBar from '@/app/frontend_manager/manager_f
 import ManagerFinanceFinesPaymentsTimeHorizonBar, {
   type ManagerFinanceTimeHorizon,
 } from '@/app/frontend_manager/manager_finance/finance_fines_payments/components/manager_finance_fines_payments_views/ManagerFinanceFinesPaymentsTimeHorizonBar';
-import {
-  MANAGER_FINANCE_SAMPLE_PAYMENT_HISTORY,
-  MANAGER_FINANCE_SAMPLE_PENDING_FINES,
-} from '@/app/frontend_manager/manager_finance/finance_fines_payments/hooks/ManagerFinanceFinesPaymentsDemoRepository';
 import { useManagerFinesPaymentsFormatting } from '@/app/frontend_manager/manager_finance/finance_fines_payments/hooks/ManagerFinanceFinesPaymentsFormattingHook';
 import { useManagerFinanceFinesPaymentsPageData } from '@/app/frontend_manager/manager_finance/finance_fines_payments/hooks/useManagerFinanceFinesPaymentsPageData';
 import type { ManagerFinanceFinesPaymentsRouteQueryProps } from '@/app/frontend_manager/manager_finance/finance_fines_payments/types/ManagerFinanceFinesPaymentsComponentTypes';
@@ -72,7 +68,7 @@ export default function ManagerFinanceFinesPaymentsFinesAndPaymentsPage(_routeQu
 
   const {
     timeHorizon, setTimeHorizon, customStartDate, setCustomStartDate, customEndDate, setCustomEndDate,
-    timeHorizonLabel, receiptRows, filteredPendingFines, filteredHistoryRows, filteredReceiptRows,
+    timeHorizonLabel, livePendingFines, liveHistoryRows, receiptRows, filteredPendingFines, filteredHistoryRows, filteredReceiptRows,
     dashboardKpis, handleExportReceiptsCsv, handleExportPendingFinesCsv, handleExportHistoryCsv,
     handleShareWhatsApp, handleShareEmail, handleShareSms, translateFineType, translatePaymentMode,
   } = useManagerFinanceFinesPaymentsPageData({
@@ -135,16 +131,16 @@ export default function ManagerFinanceFinesPaymentsFinesAndPaymentsPage(_routeQu
         ...tab,
         count:
           tab.id === 'pending'
-            ? MANAGER_FINANCE_SAMPLE_PENDING_FINES.filter((f) => f.status === 'Pending').length
+            ? livePendingFines.filter((f) => f.status === 'Pending').length
             : tab.id === 'partiallyPaid'
-              ? MANAGER_FINANCE_SAMPLE_PENDING_FINES.filter((f) => f.status === 'Partially Paid').length
+              ? livePendingFines.filter((f) => f.status === 'Partially Paid').length
               : tab.id === 'paid'
-                ? MANAGER_FINANCE_SAMPLE_PAYMENT_HISTORY.length
+                ? liveHistoryRows.length
                 : tab.id === 'receipts'
                   ? receiptRows.length
                   : null,
       })),
-    [receiptRows.length]
+    [livePendingFines, liveHistoryRows.length, receiptRows.length]
   );
 
   return (

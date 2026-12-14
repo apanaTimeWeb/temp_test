@@ -3,7 +3,6 @@ import type { LockerData,ManagerSeatsHistoryAllocationRow,ManagerSeatsHistoryRow
 import { normalizeManagerLockerMatrixStatus,normalizeManagerSeatMatrixStatus } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_history/utils/ManagerSeatsHistoryMatrixStatus';
 import { normalizeManagerSeatsAllocationStatus } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_history/utils/ManagerSeatsHistoryStatusNormalization';
 import { apiFetch } from '@/lib/api';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { z } from 'zod';
 
 const recordSchema = z.record(z.string(), z.unknown());
@@ -25,46 +24,21 @@ function statusLabel(value: unknown): string {
   return normalizeManagerSeatsAllocationStatus(value);
 }
 
-import {
-  MANAGER_SEATS_HISTORY_DEMO_ALLOCATIONS,
-  MANAGER_SEATS_HISTORY_DEMO_HISTORY,
-  MANAGER_SEATS_HISTORY_DEMO_LOCKERS,
-  MANAGER_SEATS_HISTORY_DEMO_SEAT_MATRIX,
-} from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_history/config/manager_seats_history.demo_data';
-
 async function fetchValidatedRecords(endpoint: string): Promise<Record<string, unknown>[]> {
-  try {
-    const response = await apiFetch<unknown>(endpoint);
-    if (Array.isArray(response)) {
-      return recordArraySchema.parse(response);
+  const response = await apiFetch<unknown>(endpoint);
+  if (Array.isArray(response)) {
+    return recordArraySchema.parse(response);
+  }
+  if (response && typeof response === 'object') {
+    const envelope = response as { data?: unknown; success?: boolean; message?: string; error?: string };
+    if (envelope.success === false) {
+      throw new Error(envelope.error || envelope.message || 'Unable to load seats/shifts/lockers data.');
     }
-    if (response && typeof response === 'object' && 'data' in response) {
-      const envelope = response as { data?: unknown; success?: boolean; message?: string };
-      if (Array.isArray(envelope.data)) {
-        return recordArraySchema.parse(envelope.data);
-      }
-      if (envelope.success === false) {
-        throw new Error(envelope.message || 'Unable to load seats/shifts/lockers data.');
-      }
+    if ('data' in response) {
       return recordArraySchema.parse(envelope.data);
     }
-    throw new Error('Unable to load seats/shifts/lockers data.');
-  } catch (error) {
-    if (!isFrontendDemoModeEnabled()) throw error;
-    if (endpoint === MANAGER_SEATS_HISTORY_API.SEAT_MATRIX) {
-      return MANAGER_SEATS_HISTORY_DEMO_SEAT_MATRIX as unknown as Record<string, unknown>[];
-    }
-    if (endpoint === MANAGER_SEATS_HISTORY_API.LOCKERS) {
-      return MANAGER_SEATS_HISTORY_DEMO_LOCKERS as unknown as Record<string, unknown>[];
-    }
-    if (endpoint === MANAGER_SEATS_HISTORY_API.ALLOCATIONS) {
-      return MANAGER_SEATS_HISTORY_DEMO_ALLOCATIONS as unknown as Record<string, unknown>[];
-    }
-    if (endpoint === MANAGER_SEATS_HISTORY_API.HISTORY) {
-      return MANAGER_SEATS_HISTORY_DEMO_HISTORY as unknown as Record<string, unknown>[];
-    }
-    throw error;
   }
+  throw new Error('Unable to load seats/shifts/lockers data.');
 }
 
 export async function fetchManagerSeatHistorySeatMatrix(): Promise<SeatData[]> {

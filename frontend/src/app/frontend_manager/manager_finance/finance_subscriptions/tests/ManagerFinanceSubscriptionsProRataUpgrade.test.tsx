@@ -1,6 +1,6 @@
-import { act,fireEvent,render,screen } from '@testing-library/react';
-import { describe,expect,it,vi } from 'vitest';
-import ManagerFinanceSubscriptionsUpgradeModal from '../components/manager_finance_subscriptions_views/ManagerFinanceSubscriptionsUpgradeModal';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import ManagerFinanceSubscriptionsUpgradeModal from '@/app/frontend_manager/manager_finance/finance_subscriptions/components/manager_finance_subscriptions_views/ManagerFinanceSubscriptionsUpgradeModal';
 
 describe('Module 14: Subscriptions - Pro-Rata Plan Upgrade Calculator', () => {
   const sampleSub = {

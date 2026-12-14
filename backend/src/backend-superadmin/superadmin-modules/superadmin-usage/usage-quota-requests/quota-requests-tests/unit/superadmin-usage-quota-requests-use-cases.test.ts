@@ -3,6 +3,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import type { DataSource } from 'typeorm';
+
+import { SuperadminUsageQuotaRequestsInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-exceptions/superadmin-usage-quota-requests-exceptions.js';
+import { SuperadminUsageQuotaRequestsSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-repositories/superadmin-usage-quota-requests-search.repository.js';
 import { createUsageQuotaRequestsHarness } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-tests/harness/usage-quota-requests.harness.js';
 
 test('usage-quota-requests lists pending, approves & rejects with KPI updates and conflict guard', async () => {
@@ -38,4 +42,30 @@ test('usage-quota-requests lists pending, approves & rejects with KPI updates an
   assert.equal(kpis.approvedCount, 1);
   assert.equal(kpis.rejectedCount, 1);
   assert.equal(kpis.totalAddonMrrInr, 499);
+});
+
+test('usage-quota-requests repository fails closed when DataSource is unavailable and not seeded', async () => {
+  const repo = new SuperadminUsageQuotaRequestsSearchRepository(undefined);
+  await assert.rejects(
+    () => repo.allAsync(),
+    (err: unknown) => err instanceof SuperadminUsageQuotaRequestsInternalException,
+  );
+  await assert.rejects(
+    () => repo.findByIdAsync('qr-001'),
+    (err: unknown) => err instanceof SuperadminUsageQuotaRequestsInternalException,
+  );
+});
+
+test('usage-quota-requests repository fails closed when PostgreSQL query throws', async () => {
+  const failingDs = {
+    isInitialized: true,
+    query: async () => {
+      throw new Error('relation missing');
+    },
+  } as unknown as DataSource;
+  const repo = new SuperadminUsageQuotaRequestsSearchRepository(failingDs);
+  await assert.rejects(
+    () => repo.listAsync('PENDING'),
+    (err: unknown) => err instanceof SuperadminUsageQuotaRequestsInternalException,
+  );
 });

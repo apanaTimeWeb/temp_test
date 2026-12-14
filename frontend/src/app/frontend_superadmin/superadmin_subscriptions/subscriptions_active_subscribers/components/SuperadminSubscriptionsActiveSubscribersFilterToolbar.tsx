@@ -38,22 +38,24 @@ export function SuperadminSubscriptionsActiveSubscribersFilterToolbar({
   filteredCount,
 }: SuperadminSubscriptionsActiveSubscribersFilterToolbarProps) {
   return (
-    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 p-4 rounded-2xl border border-indigo-500/25 bg-white dark:bg-[#0c0f28]/95 shadow-md flex-wrap">
+    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 p-4 rounded-2xl border border-border bg-card shadow-card flex-wrap">
       {/* Search Input */}
       <div className="relative flex-1 min-w-[200px] w-full sm:w-auto">
-        <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-indigo-600 dark:text-indigo-400 pointer-events-none" />
+        <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none" />
         <input maxLength={100}
           type="search"
+          aria-label="Search subscribers"
           placeholder="Search by tenant, plan, contact..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full pl-9 pr-8 py-2 text-xs rounded-xl border border-indigo-500/25 bg-input text-slate-900 dark:text-white placeholder:text-secondary focus:border-indigo-400 focus:outline-none motion-safe:transition-all"
+          className="w-full pl-9 pr-8 py-2 text-xs rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none motion-safe:transition-all"
         />
         {searchQuery && (
           <button
             type="button"
+            aria-label="Clear search"
             onClick={() => setSearchQuery('')}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-secondary hover:text-primary transition-colors cursor-pointer p-0.5"
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer p-0.5"
           >
             <X size={12} />
           </button>
@@ -65,7 +67,7 @@ export function SuperadminSubscriptionsActiveSubscribersFilterToolbar({
         aria-label="Filter by plan"
         value={planFilter}
         onChange={(e) => setPlanFilter(e.target.value)}
-        className="rounded-xl border border-indigo-500/25 bg-card px-3 py-2 text-xs font-medium text-slate-900 dark:text-white hover:border-indigo-400 focus:outline-none shadow-xs cursor-pointer w-full sm:w-auto"
+        className="rounded-xl border border-border bg-input px-3 py-2 text-xs font-medium text-text-primary hover:border-border-focus focus:outline-none shadow-xs cursor-pointer w-full sm:w-auto"
       >
         <option value="all">All Plans</option>
         <option value="Enterprise">Enterprise</option>
@@ -78,7 +80,7 @@ export function SuperadminSubscriptionsActiveSubscribersFilterToolbar({
         aria-label="Filter by status"
         value={statusFilter}
         onChange={(e) => setStatusFilter(e.target.value)}
-        className="rounded-xl border border-indigo-500/25 bg-card px-3 py-2 text-xs font-medium text-slate-900 dark:text-white hover:border-indigo-400 focus:outline-none shadow-xs cursor-pointer w-full sm:w-auto"
+        className="rounded-xl border border-border bg-input px-3 py-2 text-xs font-medium text-text-primary hover:border-border-focus focus:outline-none shadow-xs cursor-pointer w-full sm:w-auto"
       >
         <option value="all">All Statuses</option>
         <option value="Paid">Paid</option>
@@ -91,7 +93,7 @@ export function SuperadminSubscriptionsActiveSubscribersFilterToolbar({
         aria-label="Filter by billing cycle"
         value={cycleFilter}
         onChange={(e) => setCycleFilter(e.target.value)}
-        className="rounded-xl border border-indigo-500/25 bg-card px-3 py-2 text-xs font-medium text-slate-900 dark:text-white hover:border-indigo-400 focus:outline-none shadow-xs cursor-pointer w-full sm:w-auto"
+        className="rounded-xl border border-border bg-input px-3 py-2 text-xs font-medium text-text-primary hover:border-border-focus focus:outline-none shadow-xs cursor-pointer w-full sm:w-auto"
       >
         <option value="all">All Cycles</option>
         <option value="Monthly">Monthly</option>
@@ -103,7 +105,7 @@ export function SuperadminSubscriptionsActiveSubscribersFilterToolbar({
         <button
           type="button"
           onClick={onResetFilters}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300 hover:bg-rose-500/20 text-xs font-semibold cursor-pointer motion-safe:transition-all w-full sm:w-auto justify-center"
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-danger bg-danger-bg text-danger-text hover:bg-danger-bg text-xs font-semibold cursor-pointer motion-safe:transition-all w-full sm:w-auto justify-center"
         >
           <RotateCcw size={12} />
           <span>Reset</span>
@@ -117,10 +119,10 @@ export function SuperadminSubscriptionsActiveSubscribersFilterToolbar({
             type="button"
             onClick={onBulkWhatsApp}
             disabled={(filteredCount ?? 0) === 0}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-emerald-500/30 bg-emerald-500/15 hover:bg-emerald-500/25 text-xs font-semibold text-emerald-700 dark:text-emerald-300 motion-safe:transition-all cursor-pointer shadow-xs disabled:opacity-40 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-success bg-success-bg hover:bg-success-bg text-xs font-semibold text-success-text motion-safe:transition-all cursor-pointer shadow-xs disabled:opacity-40 disabled:cursor-not-allowed"
             title="Broadcast WhatsApp to filtered subscribers"
           >
-            <MessageSquare size={13} className="text-emerald-600 dark:text-emerald-400" />
+            <MessageSquare size={13} />
             <span>Bulk WhatsApp ({filteredCount ?? 0})</span>
           </button>
         )}
@@ -128,30 +130,30 @@ export function SuperadminSubscriptionsActiveSubscribersFilterToolbar({
         <button
           type="button"
           onClick={onExportCsv}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-indigo-500/25 bg-card hover:bg-card-hover text-xs font-semibold text-slate-800 dark:text-slate-200 motion-safe:transition-all cursor-pointer shadow-xs"
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-surface hover:bg-surface-hover text-xs font-semibold text-text-primary motion-safe:transition-all cursor-pointer shadow-xs"
           title="Export Active Subscribers as CSV"
         >
-          <Download size={13} className="text-indigo-600 dark:text-indigo-400" />
+          <Download size={13} className="text-primary-text" />
           <span>CSV</span>
         </button>
 
         <button
           type="button"
           onClick={onExportExcel}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-xs font-semibold text-emerald-700 dark:text-emerald-300 motion-safe:transition-all cursor-pointer shadow-xs"
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-success bg-success-bg hover:bg-success-bg text-xs font-semibold text-success-text motion-safe:transition-all cursor-pointer shadow-xs"
           title="Export Active Subscribers as Excel (.xls)"
         >
-          <FileSpreadsheet size={13} className="text-emerald-600 dark:text-emerald-400" />
+          <FileSpreadsheet size={13} />
           <span>Excel</span>
         </button>
 
         <button
           type="button"
           onClick={onPrintRoster}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-indigo-500/25 bg-card hover:bg-card-hover text-xs font-semibold text-slate-800 dark:text-slate-200 motion-safe:transition-all cursor-pointer shadow-xs"
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-surface hover:bg-surface-hover text-xs font-semibold text-text-primary motion-safe:transition-all cursor-pointer shadow-xs"
           title="Print Active Subscribers Directory"
         >
-          <Printer size={13} className="text-slate-600 dark:text-slate-400" />
+          <Printer size={13} className="text-text-secondary" />
           <span>Print</span>
         </button>
       </div>

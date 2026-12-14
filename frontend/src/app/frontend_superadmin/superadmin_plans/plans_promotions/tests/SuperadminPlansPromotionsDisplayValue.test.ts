@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Define source-level test coverage for plans promotions using declared fixtures/contracts; it does not claim host runtime execution.
 // FLOW: Test runner -> superadmin_plans/plans_promotions/tests/SuperadminPlansPromotionsDisplayValue.test.ts -> module-local test harness/fixtures -> assertions and regression evidence.
 import { describe, expect, it } from 'vitest';
-import { displayValue } from '../utils/SuperadminPlansPromotionsDisplayValue';
+import { displayValue } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/utils/SuperadminPlansPromotionsDisplayValue';
 
 describe('SuperadminPlansPromotionsDisplayValue contract', () => {
   it('uses an en dash for null, undefined, and empty string', () => {

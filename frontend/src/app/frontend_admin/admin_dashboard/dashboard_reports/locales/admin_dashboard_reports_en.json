@@ -118,6 +118,8 @@
     "WEEK_1": "W1",
     "WEEK_2": "W2",
     "WEEK_3": "W3",
-    "WEEK_4": "W4"
+    "WEEK_4": "W4",
+    "LOAD_FAILED": "Failed to load dashboard reports. Please try again.",
+    "RETRY_BUTTON": "Retry"
   }
 }

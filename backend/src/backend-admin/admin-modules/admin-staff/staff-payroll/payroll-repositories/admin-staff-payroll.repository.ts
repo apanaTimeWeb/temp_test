@@ -28,35 +28,47 @@ export class AdminStaffPayrollRepository {
     branchId?: string,
     payrollMonth?: string,
     status?: string,
-  ): Promise<AdminStaffPayrollDomain[]> {
+    limit = 25,
+    offset = 0,
+  ): Promise<{ items: AdminStaffPayrollDomain[]; total: number }> {
     const params: unknown[] = [libraryId];
-    let sql = `
-      SELECT p.*,
-             b.name AS branch_name,
-             s.name AS staff_name,
-             s.staff_code,
-             s.role_label
-        FROM public.admin_staff_payrolls p
-        LEFT JOIN public.branches b ON b.id = p.branch_id AND b.deleted_at IS NULL
-        LEFT JOIN public.admin_staff s ON s.id = p.staff_id AND s.deleted_at IS NULL
-       WHERE p.library_id = $1::uuid AND p.deleted_at IS NULL
-    `;
+    let whereSql = ` WHERE p.library_id = $1::uuid AND p.deleted_at IS NULL`;
     if (branchId) {
       params.push(branchId);
-      sql += ` AND p.branch_id = $${params.length}::uuid`;
+      whereSql += ` AND p.branch_id = $${params.length}::uuid`;
     }
     if (payrollMonth) {
       params.push(payrollMonth);
-      sql += ` AND p.payroll_month = $${params.length}`;
+      whereSql += ` AND p.payroll_month = $${params.length}`;
     }
     if (status) {
       params.push(status);
-      sql += ` AND p.status = $${params.length}`;
+      whereSql += ` AND p.status = $${params.length}`;
     }
-    sql += ` ORDER BY p.payroll_month DESC, p.created_at DESC`;
 
-    const rows = (await manager.query(sql, params)) as AdminStaffPayrollSqlRow[];
-    return rows.map(mapAdminPayrollRowToDomain);
+    const countRows = (await manager.query(
+      `SELECT COUNT(*)::int AS total FROM public.admin_staff_payrolls p${whereSql}`,
+      params,
+    )) as Array<{ total: number }>;
+    const total = Number(countRows[0]?.total ?? 0);
+
+    const limitIdx = params.length + 1;
+    const offsetIdx = params.length + 2;
+    const rows = (await manager.query(
+      `SELECT p.*,
+              b.name AS branch_name,
+              s.name AS staff_name,
+              s.staff_code,
+              s.role_label
+         FROM public.admin_staff_payrolls p
+         LEFT JOIN public.branches b ON b.id = p.branch_id AND b.library_id = p.library_id AND b.deleted_at IS NULL
+         LEFT JOIN public.admin_staff s ON s.id = p.staff_id AND s.library_id = p.library_id AND s.deleted_at IS NULL
+        ${whereSql}
+        ORDER BY p.payroll_month DESC, p.created_at DESC
+        LIMIT $${limitIdx} OFFSET $${offsetIdx}`,
+      [...params, limit, offset],
+    )) as AdminStaffPayrollSqlRow[];
+    return { items: rows.map(mapAdminPayrollRowToDomain), total };
   }
 
   /**
@@ -71,8 +83,8 @@ export class AdminStaffPayrollRepository {
               s.staff_code,
               s.role_label
          FROM public.admin_staff_payrolls p
-         LEFT JOIN public.branches b ON b.id = p.branch_id AND b.deleted_at IS NULL
-         LEFT JOIN public.admin_staff s ON s.id = p.staff_id AND s.deleted_at IS NULL
+         LEFT JOIN public.branches b ON b.id = p.branch_id AND b.library_id = p.library_id AND b.deleted_at IS NULL
+         LEFT JOIN public.admin_staff s ON s.id = p.staff_id AND s.library_id = p.library_id AND s.deleted_at IS NULL
         WHERE p.library_id = $1::uuid AND p.id = $2::uuid AND ($3::uuid IS NULL OR p.branch_id = $3::uuid) AND p.deleted_at IS NULL`,
       [libraryId, id, branchId ?? null],
     )) as AdminStaffPayrollSqlRow[];
@@ -112,7 +124,7 @@ export class AdminStaffPayrollRepository {
       throw new AdminStaffPayrollConflictException('Payroll already exists for this staff member and month');
     }
 
-    const rows = (await manager.query(
+    const rows = extractReturningRows(await manager.query(
       `INSERT INTO public.admin_staff_payrolls (
         library_id, branch_id, staff_id, payroll_month,
         gross_amount_minor, allowances_minor, deductions_minor, advance_salary_deduction_minor, net_amount_minor,
@@ -155,8 +167,8 @@ export class AdminStaffPayrollRepository {
       [libraryId, payrollId, branchId ?? null],
     )) as Array<{ status: string; net_amount_minor: string; currency: string }>;
     if (existing.length === 0) throw new AdminStaffPayrollNotFoundException();
-    if (existing[0]!.status === 'DISBURSED') {
-      throw new AdminStaffPayrollConflictException('Payroll has already been disbursed');
+    if (existing[0]!.status !== 'PENDING') {
+      throw new AdminStaffPayrollConflictException(`Payroll status is ${existing[0]!.status} and cannot be disbursed`);
     }
 
     const rows = extractReturningRows(await manager.query(

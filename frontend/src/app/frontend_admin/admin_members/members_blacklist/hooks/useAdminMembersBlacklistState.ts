@@ -1,40 +1,123 @@
 'use client';
-// DATA FLOW: members_blacklist route/container -> this hook or store -> owning module components; state and query updates return through explicit typed callbacks.
+// DATA FLOW: members_blacklist route/container -> this hook -> admin_members_blacklist_api -> backend.
 
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
+import { useMemo, useRef, useState } from 'react';
+import { toast } from 'sonner';
 import { ADMIN_BLACKLIST_QUERY_KEYS } from '@/app/frontend_admin/admin_members/members_blacklist/api/admin_members_blacklist.query_keys';
-import { createAdminBlacklistEntry, fetchAdminBlacklist, revokeAdminBlacklistEntry } from '@/app/frontend_admin/admin_members/members_blacklist/api/admin_members_blacklist_api';
-import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
-import { ADMIN_BLACKLIST_DEMO_FIXTURES } from '@/app/frontend_admin/admin_members/members_blacklist/config/admin_members_blacklist.demo_data';
-import { ADMIN_BLACKLIST_STATUS_VALUES } from '@/app/frontend_admin/admin_members/members_blacklist/config/admin_members_blacklist.url_config';
+import {
+  createAdminBlacklistEntry,
+  fetchAdminBlacklist,
+  revokeAdminBlacklistEntry,
+} from '@/app/frontend_admin/admin_members/members_blacklist/api/admin_members_blacklist_api';
 import type { AdminBlacklistFormSchemaType } from '@/app/frontend_admin/admin_members/members_blacklist/schemas/AdminMembersBlacklistSchema';
 import type { AdminBlacklistRecord } from '@/app/frontend_admin/admin_members/members_blacklist/types/AdminMembersBlacklistTypes';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { format } from 'date-fns';
-import { useTranslations } from 'next-intl';
-import { useState } from 'react';
-import { toast } from 'sonner';
+import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { createIdempotencyKey } from '@/lib/api';
 
-/** Owns blacklist server-state orchestration and explicitly demo-only mutations. */
+/** Owns live blacklist server-state orchestration and mutations. */
 export default function useAdminMembersBlacklistState() {
   const t = useTranslations('ADMIN_BLACKLIST');
-  const isDemoMode = isFrontendDemoModeEnabled();
   const queryClient = useQueryClient();
-  const { selectedBranch } = useAdminBranch();
-  const [demoRecordsOverride, setDemoRecordsOverride] = useState<AdminBlacklistRecord[] | null>(null);
+  const { selectedBranch, selectedBranchId } = useAdminBranch();
   const [showForm, setShowForm] = useState(false);
   const [removeId, setRemoveId] = useState<string | null>(null);
   const [selectedRecord, setSelectedRecord] = useState<AdminBlacklistRecord | null>(null);
+
+  const createKeyRef = useRef<{ signature: string; key: string } | null>(null);
+  const revokeKeyRef = useRef<{ signature: string; key: string } | null>(null);
+
+  const scope = useMemo(
+    () => ({ branchId: selectedBranchId ?? 'all' }),
+    [selectedBranchId],
+  );
+
   const recordsQuery = useQuery({
-    queryKey: ADMIN_BLACKLIST_QUERY_KEYS.list({ mode: isDemoMode ? 'demo' : 'live' }),
-    queryFn: () => isDemoMode ? Promise.resolve([...ADMIN_BLACKLIST_DEMO_FIXTURES]) : fetchAdminBlacklist(),
-    initialData: isDemoMode ? [...ADMIN_BLACKLIST_DEMO_FIXTURES] : undefined,
+    queryKey: ADMIN_BLACKLIST_QUERY_KEYS.list(scope, { mode: 'live' }),
+    queryFn: () => fetchAdminBlacklist(selectedBranchId),
+    placeholderData: keepPreviousData,
   });
-  const records = isDemoMode ? demoRecordsOverride ?? recordsQuery.data ?? [] : recordsQuery.data ?? [];
+  const records = recordsQuery.data ?? [];
+
+  const createMutation = useMutation({
+    mutationFn: ({
+      payload,
+      idempotencyKey,
+    }: {
+      payload: Parameters<typeof createAdminBlacklistEntry>[0];
+      idempotencyKey: string;
+      banScope?: string;
+    }) => createAdminBlacklistEntry(payload, idempotencyKey),
+    onSuccess: (_data, variables) => {
+      createKeyRef.current = null;
+      void queryClient.invalidateQueries({ queryKey: ADMIN_BLACKLIST_QUERY_KEYS.all });
+      const scopeMsg =
+        (variables.banScope || 'NETWORK_WIDE') === 'NETWORK_WIDE'
+          ? 'Network-Wide Ban Enforced across all branches'
+          : 'Branch Ban Enforced';
+      toast.success(`Student blacklisted successfully. ${scopeMsg}. Active seat revoked.`, {
+        id: 'admin-blacklist-submit',
+      });
+      setShowForm(false);
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : t('MUTATION_BLOCKED'), {
+        id: 'admin_members-members_blacklist-hooks-useAdminMembersBlacklistState-toast-33-1',
+      });
+    },
+  });
+
+  const revokeMutation = useMutation({
+    mutationFn: ({
+      id,
+      reason,
+      idempotencyKey,
+    }: {
+      id: string;
+      reason: string;
+      idempotencyKey: string;
+      isRemoval?: boolean;
+    }) => revokeAdminBlacklistEntry(id, reason, idempotencyKey),
+    onSuccess: (_data, variables) => {
+      revokeKeyRef.current = null;
+      void queryClient.invalidateQueries({ queryKey: ADMIN_BLACKLIST_QUERY_KEYS.all });
+      if (variables.isRemoval) {
+        setSelectedRecord((current) => (current?.id === variables.id ? null : current));
+        toast.success(t('DEMO_REMOVED'), {
+          id: 'admin_members-members_blacklist-hooks-useAdminMembersBlacklistState-toast-56-4',
+        });
+        setRemoveId(null);
+      } else {
+        setSelectedRecord((cur) =>
+          cur?.id === variables.id ? { ...cur, status: 'Pardoned', pardonReason: variables.reason } : cur,
+        );
+        toast.success('Ban revoked for student. Member access reinstated.', {
+          id: `admin-blacklist-pardon-${variables.id}`,
+        });
+      }
+    },
+    onError: (err, variables) => {
+      if (variables.isRemoval) {
+        toast.error(err instanceof Error ? err.message : t('MUTATION_BLOCKED'), {
+          id: 'admin_members-members_blacklist-hooks-useAdminMembersBlacklistState-toast-50-3',
+        });
+        setRemoveId(null);
+      } else {
+        toast.error(err instanceof Error ? err.message : t('MUTATION_BLOCKED'), {
+          id: 'admin-blacklist-pardon-blocked',
+        });
+      }
+    },
+  });
 
   const submit = (values: AdminBlacklistFormSchemaType) => {
-    if (!isDemoMode) {
-      void createAdminBlacklistEntry({
+    const signature = `${values.name.trim()}:${values.phone.trim()}:${values.reason.trim()}`;
+    if (createKeyRef.current?.signature !== signature) {
+      createKeyRef.current = { signature, key: createIdempotencyKey() };
+    }
+    createMutation.mutate({
+      payload: {
         ...(selectedBranch?.id ? { branchId: selectedBranch.id } : {}),
         studentName: values.name.trim(),
         phone: values.phone.trim(),
@@ -52,109 +135,51 @@ export default function useAdminMembersBlacklistState() {
         blockedBiometric: values.blockBiometric ?? true,
         confiscatedDeposit: values.confiscateDeposit ?? false,
         ...(values.incidentNotes?.trim() ? { incidentNotes: values.incidentNotes.trim() } : {}),
-      })
-        .then(() => {
-          void queryClient.invalidateQueries({ queryKey: ADMIN_BLACKLIST_QUERY_KEYS.all });
-          const scopeMsg = (values.banScope || 'NETWORK_WIDE') === 'NETWORK_WIDE' ? 'Network-Wide Ban Enforced across all branches' : 'Branch Ban Enforced';
-          toast.success(`Student blacklisted successfully. ${scopeMsg}. Active seat revoked.`, { id: 'admin-blacklist-submit' });
-          setShowForm(false);
-        })
-        .catch((err) => {
-          toast.error(err instanceof Error ? err.message : t('MUTATION_BLOCKED'), { id: 'admin_members-members_blacklist-hooks-useAdminMembersBlacklistState-toast-33-1' });
-        });
-      return;
-    }
-    const newRecord: AdminBlacklistRecord = {
-      id: `demo-blacklist-${Date.now()}`,
-      name: values.name.trim(),
-      phone: values.phone.trim(),
-      reason: values.reason.trim(),
-      blacklistedBy: t('DEMO_ADMIN_NAME'),
-      blacklistedOn: format(new Date(), 'yyyy-MM-dd'),
-      previousSeat: values.previousSeat?.trim() || '—',
-      status: ADMIN_BLACKLIST_STATUS_VALUES[0],
-      branch: values.branch || 'Downtown Central',
-      category: values.category || 'INDISCIPLINE_MISCONDUCT',
-      banScope: values.banScope || 'NETWORK_WIDE',
-      banDuration: values.banDuration || 'PERMANENT',
-      revokedSeat: values.revokeSeat ?? true,
-      revokedLocker: values.revokeLocker ?? true,
-      blockedBiometric: values.blockBiometric ?? true,
-      confiscatedDeposit: values.confiscateDeposit ?? false,
-      incidentDate: values.incidentDate || format(new Date(), 'yyyy-MM-dd'),
-      incidentLocation: values.incidentLocation || 'Reading Hall',
-      firRefNo: values.firRefNo || undefined,
-      incidentNotes: values.incidentNotes || values.reason.trim(),
-    };
-    setDemoRecordsOverride([newRecord, ...records]);
-    const scopeMsg = newRecord.banScope === 'NETWORK_WIDE' ? 'Network-Wide Ban Enforced across all branches' : 'Branch Ban Enforced';
-    toast.success(`Student blacklisted successfully. ${scopeMsg}. Active seat revoked.`, { id: 'admin-blacklist-submit' });
-    setShowForm(false);
+      },
+      idempotencyKey: createKeyRef.current.key,
+      banScope: values.banScope,
+    });
   };
 
   const pardonStudent = (id: string, reason: string) => {
-    if (!isDemoMode) {
-      void revokeAdminBlacklistEntry(id, reason)
-        .then(() => {
-          void queryClient.invalidateQueries({ queryKey: ADMIN_BLACKLIST_QUERY_KEYS.all });
-          setSelectedRecord((cur) => (cur?.id === id ? { ...cur, status: 'Pardoned', pardonReason: reason } : cur));
-          toast.success(`Ban revoked for student. Member access reinstated.`, { id: `admin-blacklist-pardon-${id}` });
-        })
-        .catch((err) => {
-          toast.error(err instanceof Error ? err.message : t('MUTATION_BLOCKED'), { id: 'admin-blacklist-pardon-blocked' });
-        });
-      return;
+    const signature = `PARDON:${id}:${reason}`;
+    if (revokeKeyRef.current?.signature !== signature) {
+      revokeKeyRef.current = { signature, key: createIdempotencyKey() };
     }
-    const today = format(new Date(), 'yyyy-MM-dd');
-    setDemoRecordsOverride(
-      records.map((r) =>
-        r.id === id
-          ? {
-              ...r,
-              status: 'Pardoned',
-              pardonReason: reason,
-              pardonDate: today,
-              pardonedBy: 'Chief Admin',
-            }
-          : r
-      )
-    );
-    setSelectedRecord((cur) =>
-      cur?.id === id
-        ? {
-            ...cur,
-            status: 'Pardoned',
-            pardonReason: reason,
-            pardonDate: today,
-            pardonedBy: 'Chief Admin',
-          }
-        : cur
-    );
-    toast.success(`Ban revoked for student. Member access reinstated.`, { id: `admin-blacklist-pardon-${id}` });
+    revokeMutation.mutate({
+      id,
+      reason,
+      idempotencyKey: revokeKeyRef.current.key,
+      isRemoval: false,
+    });
   };
 
   const confirmRemove = () => {
     if (!removeId) return;
-    if (!isDemoMode) {
-      const targetId = removeId;
-      void revokeAdminBlacklistEntry(targetId, 'Removed by admin')
-        .then(() => {
-          void queryClient.invalidateQueries({ queryKey: ADMIN_BLACKLIST_QUERY_KEYS.all });
-          setSelectedRecord((current) => (current?.id === targetId ? null : current));
-          toast.success(t('DEMO_REMOVED'), { id: 'admin_members-members_blacklist-hooks-useAdminMembersBlacklistState-toast-56-4' });
-          setRemoveId(null);
-        })
-        .catch((err) => {
-          toast.error(err instanceof Error ? err.message : t('MUTATION_BLOCKED'), { id: 'admin_members-members_blacklist-hooks-useAdminMembersBlacklistState-toast-50-3' });
-          setRemoveId(null);
-        });
-      return;
+    const targetId = removeId;
+    const signature = `REMOVE:${targetId}`;
+    if (revokeKeyRef.current?.signature !== signature) {
+      revokeKeyRef.current = { signature, key: createIdempotencyKey() };
     }
-    setDemoRecordsOverride(records.filter((record) => record.id !== removeId));
-    setSelectedRecord((current) => current?.id === removeId ? null : current);
-    toast.info(t('DEMO_REMOVED'), { id: 'admin_members-members_blacklist-hooks-useAdminMembersBlacklistState-toast-56-4' });
-    setRemoveId(null);
+    revokeMutation.mutate({
+      id: targetId,
+      reason: 'Removed by admin',
+      idempotencyKey: revokeKeyRef.current.key,
+      isRemoval: true,
+    });
   };
 
-  return { isDemoMode, recordsQuery, records, showForm, setShowForm, removeId, setRemoveId, selectedRecord, setSelectedRecord, submit, pardonStudent, confirmRemove } as const;
+  return {
+    recordsQuery,
+    records,
+    showForm,
+    setShowForm,
+    removeId,
+    setRemoveId,
+    selectedRecord,
+    setSelectedRecord,
+    submit,
+    pardonStudent,
+    confirmRemove,
+  } as const;
 }

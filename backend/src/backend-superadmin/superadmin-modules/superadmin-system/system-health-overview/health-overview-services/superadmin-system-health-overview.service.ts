@@ -8,7 +8,18 @@ import { ConfigService } from '@nestjs/config';
 
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 
+import { SuperadminSystemHealthOverviewRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-system/system-health-overview/health-overview-mappers/superadmin-system-health-overview-rag.mapper.js';
 import { SuperadminSystemHealthOverviewReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-system/system-health-overview/health-overview-repositories/superadmin-system-health-overview-read.repository.js';
+
+function sanitizeRedisNodeLabel(rawUrl: string | undefined): string {
+  if (!rawUrl) return 'Configured';
+  try {
+    const parsed = new URL(rawUrl);
+    return parsed.host || 'Configured';
+  } catch {
+    return 'Configured';
+  }
+}
 
 function computeCpuPercent(): number {
   const cpus = os.cpus();
@@ -45,7 +56,10 @@ export class SuperadminSystemHealthOverviewService {
   /**
    * @description Executes getHealth operation with real OS/Node, PostgreSQL, and config-driven service telemetry.
    */
-  async getHealth(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
+  async getHealth(
+    actor: { actorId: string; roleId: string; permissions: readonly string[] },
+    options: { readonly format?: 'rag' | string } = {},
+  ) {
     assertSuperadminActor(actor, 'superadmin.system.health.view', 'SYSTEM.HEALTH.FORBIDDEN');
     const db = (await this.readRepository?.checkDatabaseHealth()) ?? {
       postgresMaster: 'DOWN' as const,
@@ -113,7 +127,7 @@ export class SuperadminSystemHealthOverviewService {
         id: 'srv-redis',
         name: 'Redis Cache / Lease Store',
         category: 'Cache',
-        node: redisEnabled ? (this.configService?.get<string>('REDIS_URL') ?? 'configured') : 'Not Configured',
+        node: redisEnabled ? sanitizeRedisNodeLabel(this.configService?.get<string>('REDIS_URL')) : 'Not Configured',
         latency: redisEnabled ? 'Configured' : 'N/A',
         cpu: 0,
         memory: redisEnabled ? 'Enabled' : 'Not Installed / Disabled',
@@ -175,11 +189,11 @@ export class SuperadminSystemHealthOverviewService {
         spec: redisEnabled ? 'Configured & Active' : 'Not Configured (Disabled)',
         usage: redisEnabled ? 15 : 0,
         ping: redisEnabled ? 'Active' : 'N/A',
-        status: redisEnabled ? ('Healthy' as const) : ('Healthy' as const),
+        status: redisEnabled ? ('Healthy' as const) : ('Warning' as const),
       },
     ];
 
-    return {
+    const overview = {
       status: db.postgresMaster === 'UP' ? 'HEALTHY' : 'DEGRADED',
       postgresMaster: db.postgresMaster,
       redisLeaseStore,
@@ -205,5 +219,11 @@ export class SuperadminSystemHealthOverviewService {
       infraNodes,
       dbNodes,
     };
+
+    if (options.format === 'rag') {
+      return SuperadminSystemHealthOverviewRagMapper.toRagResponse(overview);
+    }
+
+    return overview;
   }
 }

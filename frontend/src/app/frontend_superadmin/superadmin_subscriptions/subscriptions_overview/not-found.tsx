@@ -11,14 +11,14 @@ import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_ROUTES } from '@/app/frontend_superad
 export default function SuperadminModuleNotFound() {
   const t = useTranslations('SUPERADMIN_SUBSCRIPTIONS');
   return (
-    <section className="mx-auto w-full max-w-xl rounded-2xl border border-indigo-500/30 bg-white dark:bg-[#0c0f28]/95 p-6 sm:p-8 text-center shadow-xl backdrop-blur-md flex flex-col items-center justify-center" role="status">
-      <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-indigo-500/30 bg-indigo-500/15 text-indigo-400 shadow-inner">
+    <section className="mx-auto w-full max-w-xl rounded-2xl border border-border bg-card p-6 sm:p-8 text-center shadow-card flex flex-col items-center justify-center" role="status">
+      <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-border bg-info-bg text-info-text shadow-inner">
         <SearchX className="h-7 w-7" />
       </div>
       <h1 className="text-lg sm:text-xl font-bold text-text-primary">{t('COPY.MODULE_NOT_FOUND_TITLE')}</h1>
-      <p className="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-md">{t('COPY.MODULE_NOT_FOUND_MESSAGE')}</p>
+      <p className="mt-2 text-xs sm:text-sm text-secondary max-w-md">{t('COPY.MODULE_NOT_FOUND_MESSAGE')}</p>
       <Link
-        className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-600 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-md shadow-indigo-500/25 motion-safe:transition-all active:scale-95 cursor-pointer"
+        className="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover px-5 py-2.5 text-xs sm:text-sm font-semibold text-on-primary shadow-card motion-safe:transition-all motion-safe:active:scale-95 cursor-pointer"
         href={SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_ROUTES.SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_URLS.DASHBOARD_OVERVIEW}
         data-testid="superadmin-subscriptions-overview-not-found-dashboard-link"
       >

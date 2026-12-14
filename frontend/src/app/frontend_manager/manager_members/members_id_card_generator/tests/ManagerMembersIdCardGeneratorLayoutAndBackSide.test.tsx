@@ -4,10 +4,10 @@ import { existsSync,readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import React from 'react';
 import { describe,expect,it } from 'vitest';
-import ManagerMembersIdCardGeneratorStudentIdCard from '../components/manager_members_id_card_generator_sections/ManagerMembersIdCardGeneratorStudentIdCard';
-import { ManagerMembersIdCardGeneratorStudentIdCardBack } from '../components/manager_members_id_card_generator_sections/ManagerMembersIdCardGeneratorStudentIdCardBack';
-import messagesEn from '../locales/manager_members_id_card_generator_domain_en.json';
-import type { IdCardData } from '../types/ManagerMembersIdCardGeneratorComponentTypes';
+import ManagerMembersIdCardGeneratorStudentIdCard from '@/app/frontend_manager/manager_members/members_id_card_generator/components/manager_members_id_card_generator_sections/ManagerMembersIdCardGeneratorStudentIdCard';
+import { ManagerMembersIdCardGeneratorStudentIdCardBack } from '@/app/frontend_manager/manager_members/members_id_card_generator/components/manager_members_id_card_generator_sections/ManagerMembersIdCardGeneratorStudentIdCardBack';
+import messagesEn from '@/app/frontend_manager/manager_members/members_id_card_generator/locales/manager_members_id_card_generator_domain_en.json';
+import type { IdCardData } from '@/app/frontend_manager/manager_members/members_id_card_generator/types/ManagerMembersIdCardGeneratorComponentTypes';
 
 const mockCardData: IdCardData = {
   name: 'Rahul Sharma',

@@ -9,7 +9,7 @@ import type {
   AdminEnquiriesTableProps,
 } from '@/app/frontend_admin/admin_members/members_enquiries/types/AdminMembersEnquiriesComponentTypes';
 import { formatAdminEnquiriesDate, maskPhone } from '@/app/frontend_admin/admin_members/members_enquiries/utils/AdminMembersEnquiriesTextUtils';
-import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_hooks/useAdminApplicationInfrastructureUrlQueryState';
+import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { ArrowDown, ArrowUp, Clock, Eye, MessageSquare } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo } from 'react';
@@ -126,7 +126,7 @@ export default function AdminEnquiriesTable({ enquiries, onSelectEnquiry, onQuic
           <div className="w-full hidden overflow-x-auto md:block">
             <table className="w-full border-collapse text-left text-sm">
               <thead className="whitespace-nowrap">
-                <tr className="bg-surface-highlight uppercase text-[11px] font-semibold text-text-secondary border-b border-border tracking-wider h-12">
+                <tr className="bg-surface-highlight uppercase text-micro font-semibold text-text-secondary border-b border-border tracking-wider h-12">
                   <th scope="col" className="px-3">#</th>
                   {sortHeader(t('NAME'), 'name')}
                   {sortHeader(t('PHONE'), 'phone')}
@@ -156,10 +156,10 @@ export default function AdminEnquiriesTable({ enquiries, onSelectEnquiry, onQuic
                     <td>{renderFollowUpBadge(enquiry)}</td>
                     <td className="whitespace-nowrap">
                       <div className="flex items-center gap-1.5">
-                        <button type="button" className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg border border-border bg-surface-highlight text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-colors" aria-label={t('VIEW_DETAILS_FOR', { name: enquiry.name })} onClick={() => onSelectEnquiry(enquiry)}>
+                        <button type="button" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-surface-highlight text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-colors" aria-label={t('VIEW_DETAILS_FOR', { name: enquiry.name })} onClick={() => onSelectEnquiry(enquiry)}>
                           <Eye aria-hidden="true" size={16} strokeWidth={2} />
                         </button>
-                        <button type="button" className="inline-flex min-h-9 min-w-9 items-center justify-center rounded-lg border border-success bg-success-bg text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-opacity" title="Chat on WhatsApp" aria-label={`Chat with ${enquiry.name} on WhatsApp`} onClick={() => handleWhatsAppClick(enquiry)}>
+                        <button type="button" className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-success bg-success-bg text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-opacity" title="Chat on WhatsApp" aria-label={`Chat with ${enquiry.name} on WhatsApp`} onClick={() => handleWhatsAppClick(enquiry)}>
                           <MessageSquare aria-hidden="true" size={16} strokeWidth={2} />
                         </button>
                       </div>
@@ -187,10 +187,10 @@ export default function AdminEnquiriesTable({ enquiries, onSelectEnquiry, onQuic
                   <div><dt className="text-text-secondary">{t('FOLLOW_UP')}</dt><dd>{renderFollowUpBadge(enquiry)}</dd></div>
                 </dl>
                 <div className="mt-3.5 flex gap-2 border-t border-border pt-3">
-                  <button type="button" className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" onClick={() => onSelectEnquiry(enquiry)}>
+                  <button type="button" className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" onClick={() => onSelectEnquiry(enquiry)}>
                     <Eye aria-hidden="true" size={14} strokeWidth={2} /> {t('VIEW_DETAILS')}
                   </button>
-                  <button type="button" className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-xl border border-success bg-success-bg px-3 py-1.5 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" onClick={() => handleWhatsAppClick(enquiry)}>
+                  <button type="button" className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-success bg-success-bg px-3.5 py-2 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" onClick={() => handleWhatsAppClick(enquiry)}>
                     <MessageSquare aria-hidden="true" size={14} strokeWidth={2} /> WhatsApp
                   </button>
                 </div>
@@ -202,12 +202,12 @@ export default function AdminEnquiriesTable({ enquiries, onSelectEnquiry, onQuic
             <p aria-live="polite">{resultsSummary}</p>
             <div className="flex flex-wrap items-center gap-2">
               <label htmlFor="admin-crm-enquiry-page-size">{t('ROWS_PER_PAGE')}</label>
-              <select id="admin-crm-enquiry-page-size" className="min-h-8 rounded-lg border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" value={pageSize} onChange={(event) => setPageSize(Number(event.target.value))}>
+              <select id="admin-crm-enquiry-page-size" className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" value={pageSize} onChange={(event) => setPageSize(Number(event.target.value))}>
                 <option value={10}>10</option><option value={25}>25</option><option value={50}>50</option>
               </select>
-              <button type="button" className="inline-flex min-h-8 items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1 text-xs font-medium text-text-primary hover:bg-surface-hover motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40" disabled={safePage === 0} onClick={() => setPage((current) => Math.max(0, current - 1))}>{t('PREVIOUS')}</button>
+              <button type="button" className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-3.5 py-2 text-xs font-medium text-text-primary hover:bg-surface-hover motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40" disabled={safePage === 0} onClick={() => setPage((current) => Math.max(0, current - 1))}>{t('PREVIOUS')}</button>
               <span aria-current="page" className="text-xs text-text-secondary">{t('PAGE_OF', { page: safePage + 1, pages: pageCount })}</span>
-              <button type="button" className="inline-flex min-h-8 items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1 text-xs font-medium text-text-primary hover:bg-surface-hover motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40" disabled={safePage >= pageCount - 1} onClick={() => setPage((current) => Math.min(pageCount - 1, current + 1))}>{t('NEXT')}</button>
+              <button type="button" className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-3.5 py-2 text-xs font-medium text-text-primary hover:bg-surface-hover motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40" disabled={safePage >= pageCount - 1} onClick={() => setPage((current) => Math.min(pageCount - 1, current + 1))}>{t('NEXT')}</button>
             </div>
           </div>
         </div>

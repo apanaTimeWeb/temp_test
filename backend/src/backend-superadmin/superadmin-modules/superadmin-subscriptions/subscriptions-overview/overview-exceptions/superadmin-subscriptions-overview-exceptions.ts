@@ -5,6 +5,7 @@ import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
+  InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
 
@@ -28,6 +29,12 @@ export class SuperadminSubscriptionsOverviewValidationException extends BadReque
 
 export class SuperadminSubscriptionsOverviewConflictException extends ConflictException {
   constructor(message = 'SUBSCRIPTIONS.OVERVIEW.CONFLICT') {
+    super(message);
+  }
+}
+
+export class SuperadminSubscriptionsOverviewInternalException extends InternalServerErrorException {
+  constructor(message = 'SUBSCRIPTIONS.OVERVIEW.INTERNAL_ERROR') {
     super(message);
   }
 }

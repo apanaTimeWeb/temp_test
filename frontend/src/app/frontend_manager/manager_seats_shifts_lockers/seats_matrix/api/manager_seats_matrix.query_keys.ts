@@ -1,6 +1,11 @@
 export const MANAGER_SEATS_MATRIX_QUERY_KEYS = {
-  seatMatrix: ['manager_seat_matrix', 'seat-matrix'] as const,
-  lockerMatrix: ['manager_seat_matrix', 'locker-matrix'] as const,
-  allocations: ['manager_seat_matrix', 'allocations'] as const,
-  seatHistory: ['manager_seat_matrix', 'seat-history'] as const,
+  all: ['manager', 'seats_shifts_lockers', 'seats_matrix'] as const,
+  seatMatrix: (libraryId?: string) =>
+    ['manager', 'seats_shifts_lockers', 'seats_matrix', 'seat-matrix', libraryId ?? 'active'] as const,
+  lockerMatrix: (libraryId?: string) =>
+    ['manager', 'seats_shifts_lockers', 'seats_matrix', 'locker-matrix', libraryId ?? 'active'] as const,
+  allocations: (libraryId?: string) =>
+    ['manager', 'seats_shifts_lockers', 'seats_matrix', 'allocations', libraryId ?? 'active'] as const,
+  seatHistory: (libraryId?: string) =>
+    ['manager', 'seats_shifts_lockers', 'seats_matrix', 'seat-history', libraryId ?? 'active'] as const,
 } as const;

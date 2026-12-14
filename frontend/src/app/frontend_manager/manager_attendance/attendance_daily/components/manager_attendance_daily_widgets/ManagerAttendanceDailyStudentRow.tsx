@@ -13,13 +13,13 @@ export function ManagerAttendanceDailyStudentRow({ student, onStatusChange, onFi
   const isOverstay = Boolean(student.isOverstay);
 
   return (
-    <div className={`eng-att-row${isAlert ? ' eng-att-row--alert' : ''}${isOverstay ? ' border-2 border-rose-500/80 bg-rose-500/10 dark:bg-rose-950/25' : ''}`}>
+    <div className={`eng-att-row${isAlert ? ' eng-att-row--alert' : ''}${isOverstay ? ' border-2 border-danger bg-danger-bg dark:bg-danger-bg' : ''}`}>
       <div className="eng-att-avatar" aria-hidden="true">{student.initials}</div>
       <div className="eng-att-info">
         <div className="eng-att-name flex items-center gap-2">
           <span>{student.name}</span>
           {isOverstay && (
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-rose-600 text-white motion-safe:animate-pulse">
+            <span className="px-2 py-0.5 rounded-full text-micro font-extrabold uppercase bg-danger-bg text-white motion-safe:animate-pulse">
               Overstay Alert
             </span>
           )}
@@ -40,7 +40,7 @@ export function ManagerAttendanceDailyStudentRow({ student, onStatusChange, onFi
               <button
                 type="button"
                 onClick={() => onViewHistory(student)}
-                className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-500 hover:text-indigo-400 dark:text-indigo-400 dark:hover:text-indigo-300 cursor-pointer underline underline-offset-2 motion-safe:transition-colors ml-0.5"
+                className="inline-flex items-center gap-1 text-micro font-semibold text-primary-text hover:text-primary-text dark:hover:text-primary-text cursor-pointer underline underline-offset-2 motion-safe:transition-colors ml-0.5"
                 title={`View ${student.name}'s month-wise attendance history & calendar`}
               >
                 <Calendar size={11} /> Monthly History
@@ -51,7 +51,7 @@ export function ManagerAttendanceDailyStudentRow({ student, onStatusChange, onFi
               <span>·</span>
               <Link
                 href={MANAGER_ATTENDANCE_DAILY_ROUTES.memberMonthlyHistory(student.smartId)}
-                className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-500 hover:text-indigo-400 dark:text-indigo-400 dark:hover:text-indigo-300 cursor-pointer underline underline-offset-2 motion-safe:transition-colors ml-0.5"
+                className="inline-flex items-center gap-1 text-micro font-semibold text-primary-text hover:text-primary-text dark:hover:text-primary-text cursor-pointer underline underline-offset-2 motion-safe:transition-colors ml-0.5"
                 title={`View ${student.name}'s month-wise attendance history & calendar`}
               >
                 <Calendar size={11} /> Monthly History
@@ -86,8 +86,8 @@ export function ManagerAttendanceDailyStudentRow({ student, onStatusChange, onFi
       )}
 
       {isOverstay && (
-        <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-semibold">
-          <AlertTriangle size={14} className="shrink-0 text-rose-500" />
+        <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-danger-bg border border-danger text-danger-text text-xs font-semibold">
+          <AlertTriangle size={14} className="shrink-0 text-danger-text" />
           <span className="font-bold">
             Shift Ended at {student.shiftEnd || '14:00 (2:00 PM)'} (+{student.overstayMinutes || 90}m overstay)
           </span>
@@ -95,7 +95,7 @@ export function ManagerAttendanceDailyStudentRow({ student, onStatusChange, onFi
             <button
               type="button"
               onClick={() => onEvictOverstay(student)}
-              className="ml-auto px-2.5 py-1 text-[11px] font-bold rounded-lg bg-rose-600 hover:bg-rose-700 text-white shadow-xs motion-safe:transition-all cursor-pointer whitespace-nowrap"
+              className="ml-auto px-2.5 py-1 text-micro font-bold rounded-lg bg-danger-bg hover:bg-danger-bg text-white shadow-xs motion-safe:transition-all cursor-pointer whitespace-nowrap"
               title={`Notify ${student.name} to vacate seat for incoming shift`}
             >
               Evict / Vacate Seat

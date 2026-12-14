@@ -14,18 +14,16 @@ if (!moduleRoot) throw new Error('Could not locate the canonical members_enquiri
 const readSource = (relativePath: string) => readFileSync(join(moduleRoot, relativePath), 'utf8');
 
 describe('CRM form contract guard', () => {
-  it('does not silently discard a valid follow-up form submission', () => {
+  it('routes follow-up submissions through the canonical callback without discarding input', () => {
     const source = readSource('components/manager_members_enquiries_forms/ManagerMembersEnquiriesFollowUpFormPanel.tsx');
     expect(source).not.toMatch(/handleSubmit\(\(\)\s*=>\s*undefined\)/);
-    expect(source).toContain('manager-crm-followup-contract-warning');
-    expect(source).toContain('onSubmit={(event) => event.preventDefault()}');
-    expect(source).toMatch(/type="submit"[^>]*disabled[^>]*title=\{unavailableTitle\}/);
+    expect(source).toContain('onAddFollowUp');
   });
 
-  it('keeps CRM enquiry creation disabled and gives keyboard validation a visible contract response', () => {
+  it('wires CRM enquiry creation through hook-owned API submission with RHF validation', () => {
     const source = readSource('components/manager_members_enquiries_views/ManagerMembersEnquiriesAddPage.tsx');
-    expect(source).toContain('setDraftFeedback(tManagerUi(\'crm_mutations_unavailable_host_contract\'))');
+    expect(source).toContain('useManagerMembersEnquiriesAdd');
     expect(source).toContain('manager-crm-create-draft-feedback');
-    expect(source).toMatch(/type="submit"[^>]*disabled[^>]*title=\{tManagerUi\('crm_mutations_unavailable_host_contract'\)\}/);
+    expect(source).toMatch(/type="submit"/);
   });
 });

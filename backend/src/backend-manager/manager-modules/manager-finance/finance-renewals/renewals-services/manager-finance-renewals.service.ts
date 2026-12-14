@@ -61,11 +61,20 @@ export class ManagerFinanceRenewalsService {
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.listRenewals(ds.manager, validLibraryId, query);
+      const { items, total, page, limit } = await this.repository.listRenewals(ds.manager, validLibraryId, query);
+      const totalPages = Math.max(1, Math.ceil(total / limit));
       return {
         success: true,
         message: 'MANAGER.RENEWALS_LISTED',
-        data,
+        data: items,
+        meta: {
+          page,
+          limit,
+          total,
+          totalPages,
+          hasNextPage: page < totalPages,
+          hasPrevPage: page > 1,
+        },
         requestId: randomUUID(),
         statusCode: HttpStatus.OK,
       };
@@ -83,7 +92,7 @@ export class ManagerFinanceRenewalsService {
     const ds = this.assertDb();
 
     try {
-      const rows = await this.repository.listRenewals(ds.manager, validLibraryId, query);
+      const rows = await this.repository.listRenewalsForExport(ds.manager, validLibraryId, query);
       const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
       const header = ['Smart ID', 'Name', 'Phone', 'Plan', 'Shift', 'Seat', 'Expiry Date', 'Days Left', 'Status'].join(',');
       const lines = rows.map((r) =>

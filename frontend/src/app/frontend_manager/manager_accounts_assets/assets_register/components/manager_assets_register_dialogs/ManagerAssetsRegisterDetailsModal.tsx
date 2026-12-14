@@ -1,6 +1,6 @@
 'use client';
 
-import type { ManagerAssetsRegisterAsset } from '@/app/frontend_manager/manager_accounts_assets/assets_register/hooks/ManagerAssetsRegisterDemoRepository';
+import type { ManagerAssetsRegisterAsset } from '@/app/frontend_manager/manager_accounts_assets/assets_register/types/ManagerAssetsRegisterComponentTypes';
 import {
 Archive,
 Calendar,
@@ -54,7 +54,7 @@ export function ManagerAssetsRegisterDetailsModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="asset-details-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs motion-safe:animate-in fade-in motion-safe:duration-fast"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black backdrop-blur-xs motion-safe:animate-in fade-in motion-safe:duration-fast"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -63,19 +63,19 @@ export function ManagerAssetsRegisterDetailsModal({
         {/* Header */}
         <div className="flex items-start justify-between border-b border-border pb-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-primary-soft text-primary-text border border-primary flex items-center justify-center shrink-0">
               <Package size={20} />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-surface-highlight border border-border text-secondary">
+                <span className="text-micro font-mono px-2 py-0.5 rounded bg-surface-highlight border border-border text-text-secondary">
                   ASSET #{asset.id}
                 </span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-surface-highlight border border-border text-secondary uppercase font-semibold">
+                <span className="text-micro px-2 py-0.5 rounded-full bg-surface-highlight border border-border text-text-secondary uppercase font-semibold">
                   {categoryLabel(asset.category)}
                 </span>
               </div>
-              <h2 id="asset-details-title" className="text-base font-bold text-primary mt-1">
+              <h2 id="asset-details-title" className="text-base font-bold text-text-primary mt-1">
                 {asset.name}
               </h2>
             </div>
@@ -83,7 +83,7 @@ export function ManagerAssetsRegisterDetailsModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-lg text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors"
+            className="p-1 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
             aria-label="Close dialog"
           >
             <X size={18} />
@@ -91,15 +91,15 @@ export function ManagerAssetsRegisterDetailsModal({
         </div>
 
         {/* Operational Status Banner */}
-        <div className="flex items-center justify-between p-3 rounded-xl bg-surface-highlight/70 border border-border">
-          <span className="text-xs text-secondary font-medium">Operational Status:</span>
+        <div className="flex items-center justify-between p-3 rounded-xl bg-surface-highlight border border-border">
+          <span className="text-xs text-text-secondary font-medium">Operational Status:</span>
           <span
             className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${
               asset.status === 'active'
-                ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
+                ? 'bg-success-bg text-success-text border border-success'
                 : asset.status === 'maintenance'
-                ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30'
-                : 'bg-slate-500/15 text-slate-600 dark:text-slate-400 border border-slate-500/30'
+                ? 'bg-warning-bg text-warning-text border border-warning'
+                : 'bg-surface-highlight text-text-secondary border border-border'
             }`}
           >
             {asset.status === 'active' ? (
@@ -120,54 +120,54 @@ export function ManagerAssetsRegisterDetailsModal({
 
         {/* Details Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-          <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border/80 space-y-1">
-            <span className="text-[11px] text-secondary flex items-center gap-1.5 font-medium">
-              <MapPin size={12} className="text-primary" /> Location
+          <div className="p-3 rounded-xl bg-surface-highlight border border-border space-y-1">
+            <span className="text-micro text-text-secondary flex items-center gap-1.5 font-medium">
+              <MapPin size={12} className="text-text-primary" /> Location
             </span>
-            <p className="font-semibold text-primary">{asset.location}</p>
+            <p className="font-semibold text-text-primary">{asset.location}</p>
           </div>
 
-          <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border/80 space-y-1">
-            <span className="text-[11px] text-secondary flex items-center gap-1.5 font-medium">
-              <Calendar size={12} className="text-primary" /> Purchase Date
+          <div className="p-3 rounded-xl bg-surface-highlight border border-border space-y-1">
+            <span className="text-micro text-text-secondary flex items-center gap-1.5 font-medium">
+              <Calendar size={12} className="text-text-primary" /> Purchase Date
             </span>
-            <p className="font-semibold text-primary">{asset.purchaseDate}</p>
+            <p className="font-semibold text-text-primary">{asset.purchaseDate}</p>
           </div>
 
-          <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border/80 space-y-1">
-            <span className="text-[11px] text-secondary flex items-center gap-1.5 font-medium">
-              <IndianRupee size={12} className="text-emerald-500" /> Purchase Value
+          <div className="p-3 rounded-xl bg-surface-highlight border border-border space-y-1">
+            <span className="text-micro text-text-secondary flex items-center gap-1.5 font-medium">
+              <IndianRupee size={12} className="text-success-text" /> Purchase Value
             </span>
-            <p className="font-semibold text-emerald-600 dark:text-emerald-400 font-mono text-sm">
+            <p className="font-semibold text-success-text font-mono text-sm">
               {formatCurrency(asset.purchaseValue)}
             </p>
           </div>
 
-          <div className="p-3 rounded-xl bg-surface-highlight/40 border border-border/80 space-y-1">
-            <span className="text-[11px] text-secondary flex items-center gap-1.5 font-medium">
-              <Tag size={12} className="text-primary" /> Current Book Value
+          <div className="p-3 rounded-xl bg-surface-highlight border border-border space-y-1">
+            <span className="text-micro text-text-secondary flex items-center gap-1.5 font-medium">
+              <Tag size={12} className="text-text-primary" /> Current Book Value
             </span>
-            <p className="font-semibold text-primary font-mono text-sm">
+            <p className="font-semibold text-text-primary font-mono text-sm">
               {formatCurrency(asset.currentValue)}
             </p>
           </div>
         </div>
 
         {/* Asset Tag Simulation */}
-        <div className="p-3.5 rounded-xl bg-surface-highlight/30 border border-dashed border-border flex items-center justify-between gap-4">
+        <div className="p-3.5 rounded-xl bg-surface-highlight border border-dashed border-border flex items-center justify-between gap-4">
           <div className="space-y-1">
-            <span className="text-[11px] font-semibold text-secondary flex items-center gap-1.5">
-              <QrCode size={13} className="text-primary" /> Library Asset Barcode Tag
+            <span className="text-micro font-semibold text-text-secondary flex items-center gap-1.5">
+              <QrCode size={13} className="text-text-primary" /> Library Asset Barcode Tag
             </span>
-            <p className="text-xs font-mono text-primary font-bold">
+            <p className="text-xs font-mono text-text-primary font-bold">
               LIB-AST-{String(asset.id).padStart(6, '0')}
             </p>
-            <p className="text-[10px] text-secondary">
+            <p className="text-micro text-text-secondary">
               Scan tag with branch reader to view service history
             </p>
           </div>
-          <div className="w-14 h-14 bg-white rounded-lg p-1.5 flex items-center justify-center shrink-0 shadow-xs">
-            <QrCode size={46} className="text-black" />
+          <div className="w-14 h-14 bg-card border border-border rounded-lg p-1.5 flex items-center justify-center shrink-0 shadow-xs">
+            <QrCode size={46} className="text-text-primary" />
           </div>
         </div>
 
@@ -196,7 +196,7 @@ export function ManagerAssetsRegisterDetailsModal({
                   onClose();
                   onScheduleMaintenance(asset);
                 }}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border border-amber-500/40 bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:bg-amber-500/25 shadow-xs cursor-pointer motion-safe:transition-all"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold border border-warning bg-warning-bg text-warning-text hover:bg-warning-bg shadow-xs cursor-pointer motion-safe:transition-all"
               >
                 <Wrench size={14} /> Send to Maintenance
               </button>

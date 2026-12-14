@@ -72,7 +72,7 @@ export function AdminMembersDirectoryDetailModals({
                 <div>
                   <p className="text-sm font-bold text-text-primary">{member.name}</p>
                   <p className="text-xs text-text-secondary font-mono mt-0.5">{previewDoc.number}</p>
-                  <p className="text-[11px] text-success-text font-semibold mt-1">✓ {previewDoc.note || 'Government Identity Verified by Desk Manager'}</p>
+                  <p className="text-micro text-success-text font-semibold mt-1">✓ {previewDoc.note || 'Government Identity Verified by Desk Manager'}</p>
                 </div>
               </div>
               <div className="flex items-center justify-between text-xs text-text-secondary pt-2">
@@ -101,7 +101,7 @@ export function AdminMembersDirectoryDetailModals({
                 <div className="flex justify-between border-b border-border pb-2"><span className="text-text-secondary">Particulars:</span><span className="text-text-primary font-medium">{previewReceipt.title}</span></div>
                 <div className="flex justify-between border-b border-border pb-2"><span className="text-text-secondary">Payment Method:</span><span className="text-text-primary">{previewReceipt.mode}</span></div>
                 <div className="flex justify-between pt-1 text-sm font-bold"><span className="text-text-primary">Net Amount Settled:</span><span className="text-success-text font-mono">{previewReceipt.amount}</span></div>
-                <div className="rounded-lg bg-success-bg border border-success p-2 text-center text-[11px] text-success-text font-semibold">✓ Confirmed & Reconciled in Central Treasury Ledger</div>
+                <div className="rounded-lg bg-success-bg border border-success p-2 text-center text-micro text-success-text font-semibold">✓ Confirmed & Reconciled in Central Treasury Ledger</div>
               </div>
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
                 <button type="button" onClick={() => { toast.success(`Printed receipt ${previewReceipt.id}`, { id: 'admin-member-receipt-print' }); onCloseReceipt(); }} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold text-text-primary hover:bg-surface-hover"><Printer size={13} aria-hidden="true" /> Print Slip</button>
@@ -120,7 +120,7 @@ export function AdminMembersDirectoryDetailModals({
           </div>
           <div className="rounded-xl border border-info bg-info-bg p-3 text-xs text-info-text">
             <p className="font-semibold">Member: {member.name} ({member.id}) · Plan: {member.plan}</p>
-            <p className="text-[11px] text-text-primary mt-0.5">Fee concessions and late fee write-offs are reserved for Master Admin approval. An official credit memo will be generated.</p>
+            <p className="text-micro text-text-primary mt-0.5">Fee concessions and late fee write-offs are reserved for Master Admin approval. An official credit memo will be generated.</p>
           </div>
           <div className="space-y-3 text-xs">
             <div>
@@ -151,7 +151,7 @@ export function AdminMembersDirectoryDetailModals({
               <label htmlFor="admin-waiver-reason" className="block text-text-secondary font-medium mb-1">{t('WAIVER_REASON_LABEL')}</label>
               <textarea id="admin-waiver-reason" maxLength={1000} rows={2} value={waiverReason} onChange={(e) => onChangeWaiverReason(e.target.value)} className="w-full rounded-lg border border-border bg-input px-3 py-2 text-text-primary focus:outline-none focus:ring-2 focus:ring-primary" placeholder="Reason for concession, income certificate / rank proof ref..." />
             </div>
-            <div className="rounded-lg bg-surface-highlight border border-border p-2.5 flex items-center justify-between text-[11px]">
+            <div className="rounded-lg bg-surface-highlight border border-border p-2.5 flex items-center justify-between text-micro">
               <span className="text-text-secondary">Signing Authority:</span>
               <span className="font-semibold text-info-text">Master Operations Admin (Logged-in)</span>
             </div>
@@ -178,7 +178,7 @@ export function AdminMembersDirectoryDetailModals({
                 <div className="flex justify-between border-b border-border pb-2"><span className="text-text-secondary">Sanction Date:</span><span className="text-text-primary">{previewWaiverSlip.date}</span></div>
                 <div className="flex justify-between border-b border-border pb-2"><span className="text-text-secondary">Justification:</span><span className="text-text-primary text-right max-w-xs">{previewWaiverSlip.reason}</span></div>
                 <div className="flex justify-between pt-1 text-sm font-bold"><span className="text-text-primary">Approved Discount / Waiver:</span><span className="text-info-text font-mono text-base">{previewWaiverSlip.amount}</span></div>
-                <div className="rounded-lg bg-info-bg border border-info p-2 text-center text-[11px] text-info-text font-semibold">✓ Sanctioned under Executive Admin Power · Dues Adjusted</div>
+                <div className="rounded-lg bg-info-bg border border-info p-2 text-center text-micro text-info-text font-semibold">✓ Sanctioned under Executive Admin Power · Dues Adjusted</div>
               </div>
               <div className="flex items-center justify-end gap-2 pt-2 border-t border-border">
                 <button type="button" onClick={() => printWaiverSlipHtml(member, previewWaiverSlip)} className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card text-xs font-semibold text-text-primary hover:bg-surface-hover"><Printer size={13} aria-hidden="true" /> Print Order Letter</button>

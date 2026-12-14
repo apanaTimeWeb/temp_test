@@ -8,10 +8,9 @@ import { useTranslations } from 'next-intl';
 export default function AdminStaffDirectoryMain() {
   const model = useAdminStaffDirectory();
   const t = useTranslations('ADMIN_STAFF_DIRECTORY');
-  const { viewingManager, setViewingManager, isDemoMode, isLoading, hasLoadError, retryLoadManagers } = model;
+  const { viewingManager, setViewingManager, isLoading, hasLoadError, retryLoadManagers } = model;
   return (
     <div className="motion-safe:transition-opacity motion-safe:duration-base admin-shared-page-container">
-      {isDemoMode && <p role="status" className="sr-only">{t('DEMO_WARNING')}</p>}
       {isLoading && <p role="status" aria-live="polite" className="mb-4 rounded-md border border-border bg-card p-3 text-text-secondary">{t('LOADING')}</p>}
       {hasLoadError && (
         <div role="alert" className="mb-4 rounded-md border border-danger-text bg-danger-bg p-3">
@@ -29,7 +28,7 @@ export default function AdminStaffDirectoryMain() {
             aria-label={t('BACK_TO_LIST')}
             title={t('BACK_TO_LIST')}
             data-testid="admin_staff_directory-AdminStaffDirectoryView-control-001"
-            className="admin-btn-icon"
+            className="admin-btn-icon min-h-11 min-w-11"
             onClick={() => setViewingManager(null)}
           >
             <ArrowLeft size={18} strokeWidth={2} />

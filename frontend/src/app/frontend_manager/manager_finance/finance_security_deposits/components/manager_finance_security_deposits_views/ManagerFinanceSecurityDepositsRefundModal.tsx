@@ -1,6 +1,6 @@
 'use client';
 
-import type { ManagerFinanceSecurityDepositsSampleDeposit } from '@/app/frontend_manager/manager_finance/finance_security_deposits/hooks/ManagerFinanceSecurityDepositsDemoRepository';
+import type { ManagerFinanceSecurityDepositsSampleDeposit } from '@/app/frontend_manager/manager_finance/finance_security_deposits/types/ManagerFinanceSecurityDepositsComponentTypes';
 import { formatDepositInr, getDepositCurrencySymbol } from '@/app/frontend_manager/manager_finance/finance_security_deposits/utils/ManagerFinanceSecurityDepositsHelpers';
 import { AlertTriangle, CheckCircle, ShieldCheck, Undo2, X } from 'lucide-react';
 import React,{ useState } from 'react';
@@ -59,7 +59,7 @@ export default function ManagerFinanceSecurityDepositsRefundModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 motion-safe:animate-in fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay backdrop-blur-xs p-4 motion-safe:animate-in fade-in"
       role="dialog"
       aria-modal="true"
       data-testid="manager-finance-exit-clearance-modal"
@@ -68,20 +68,20 @@ export default function ManagerFinanceSecurityDepositsRefundModal({
         <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-2">
             <Undo2 size={18} className="text-success" />
-            <h2 className="text-base font-bold text-primary">Exit Clearance &amp; Deposit Refund</h2>
+            <h2 className="text-base font-bold text-text-primary">Exit Clearance &amp; Deposit Refund</h2>
           </div>
-          <button type="button" onClick={onClose} className="text-secondary hover:text-primary">
+          <button type="button" onClick={onClose} className="text-text-secondary hover:text-text-primary">
             <X size={18} />
           </button>
         </div>
 
         <form onSubmit={onConfirmRefund} className="space-y-3.5">
           <div className="p-3 bg-surface-highlight rounded-xl border border-border space-y-1">
-            <p className="text-xs text-secondary">Student Name</p>
-            <p className="text-sm font-bold text-primary">{refundTarget.studentName} ({refundTarget.smartId})</p>
+            <p className="text-xs text-text-secondary">Student Name</p>
+            <p className="text-sm font-bold text-text-primary">{refundTarget.studentName} ({refundTarget.smartId})</p>
             <div className="flex justify-between text-xs pt-1 border-t border-border mt-1">
-              <span className="text-secondary">Gross Deposit Held:</span>
-              <span className="font-semibold text-primary">{formatDepositInr(refundTarget.depositAmount)}</span>
+              <span className="text-text-secondary">Gross Deposit Held:</span>
+              <span className="font-semibold text-text-primary">{formatDepositInr(refundTarget.depositAmount)}</span>
             </div>
             {refundTarget.deductionAmount > 0 && (
               <div className="flex justify-between text-xs text-danger">
@@ -104,78 +104,42 @@ export default function ManagerFinanceSecurityDepositsRefundModal({
           {/* Exit Clearance Checklist */}
           <div className="p-3.5 bg-surface rounded-xl border border-border space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold uppercase tracking-wider text-secondary flex items-center gap-1.5">
-                <ShieldCheck size={14} className="text-indigo-600 dark:text-indigo-400" />
+              <span className="text-xs font-bold uppercase tracking-wider text-text-secondary flex items-center gap-1.5">
+                <ShieldCheck size={14} className="text-text-primary" />
                 <span>Mandatory Exit Clearance Checklist</span>
               </span>
               <button
                 type="button"
                 onClick={handleVerifyAll}
-                className="text-[11px] font-semibold text-primary hover:underline cursor-pointer"
+                className="text-micro font-semibold text-text-primary hover:underline cursor-pointer"
               >
                 Verify All
               </button>
             </div>
 
             <div className="space-y-2 text-xs">
-              <label className="flex items-center gap-2 cursor-pointer text-primary select-none">
-                <input
-                  type="checkbox"
-                  data-testid="checklist-locker-key"
-                  checked={checklist.lockerKeyReturned}
-                  onChange={() => toggleCheck('lockerKeyReturned')}
-                  className="rounded text-indigo-600 focus:ring-indigo-500 w-3.5 h-3.5"
-                />
-                <span>Locker key surrendered & verified (or not allotted)</span>
-              </label>
-
-              <label className="flex items-center gap-2 cursor-pointer text-primary select-none">
-                <input
-                  type="checkbox"
-                  data-testid="checklist-id-card"
-                  checked={checklist.idCardReturned}
-                  onChange={() => toggleCheck('idCardReturned')}
-                  className="rounded text-indigo-600 focus:ring-indigo-500 w-3.5 h-3.5"
-                />
-                <span>Physical ID / RFID access card returned to desk</span>
-              </label>
-
-              <label className="flex items-center gap-2 cursor-pointer text-primary select-none">
-                <input
-                  type="checkbox"
-                  data-testid="checklist-desk-inspected"
-                  checked={checklist.deskInspected}
-                  onChange={() => toggleCheck('deskInspected')}
-                  className="rounded text-indigo-600 focus:ring-indigo-500 w-3.5 h-3.5"
-                />
-                <span>Seat & study cubicle inspected (No physical/furniture damage)</span>
-              </label>
-
-              <label className="flex items-center gap-2 cursor-pointer text-primary select-none">
-                <input
-                  type="checkbox"
-                  data-testid="checklist-assets-returned"
-                  checked={checklist.assetsReturned}
-                  onChange={() => toggleCheck('assetsReturned')}
-                  className="rounded text-indigo-600 focus:ring-indigo-500 w-3.5 h-3.5"
-                />
-                <span>Library study books & materials returned</span>
-              </label>
-
-              <label className="flex items-center gap-2 cursor-pointer text-primary select-none">
-                <input
-                  type="checkbox"
-                  data-testid="checklist-dues-cleared"
-                  checked={checklist.duesCleared}
-                  onChange={() => toggleCheck('duesCleared')}
-                  className="rounded text-indigo-600 focus:ring-indigo-500 w-3.5 h-3.5"
-                />
-                <span>All subscription dues and pending fines cleared</span>
-              </label>
+              {([
+                ['lockerKeyReturned', 'checklist-locker-key', 'Locker key surrendered & verified (or not allotted)'],
+                ['idCardReturned', 'checklist-id-card', 'Physical ID / RFID access card returned to desk'],
+                ['deskInspected', 'checklist-desk-inspected', 'Seat & study cubicle inspected (No physical/furniture damage)'],
+                ['assetsReturned', 'checklist-assets-returned', 'Library study books & materials returned'],
+                ['duesCleared', 'checklist-dues-cleared', 'All subscription dues and pending fines cleared'],
+              ] as const).map(([key, testId, label]) => (
+                <label key={key} className="flex items-center gap-2 cursor-pointer text-text-primary select-none">
+                  <input
+                    type="checkbox"
+                    data-testid={testId}
+                    checked={checklist[key]}
+                    onChange={() => toggleCheck(key)}
+                    className="rounded text-text-primary focus:ring-focus-ring w-3.5 h-3.5"
+                  />
+                  <span>{label}</span>
+                </label>
+              ))}
             </div>
 
             {!allCleared && (
-              <p className="text-[11px] text-amber-500 bg-amber-500/10 border border-amber-500/20 p-2 rounded-lg flex items-center gap-1.5" role="alert">
+              <p className="text-micro text-warning bg-warning-bg border border-warning p-2 rounded-lg flex items-center gap-1.5" role="alert">
                 <AlertTriangle size={13} className="shrink-0" />
                 <span>All 5 checklist items must be physically verified before refund can be released.</span>
               </p>
@@ -183,20 +147,20 @@ export default function ManagerFinanceSecurityDepositsRefundModal({
           </div>
 
           {/* Property Damage Deduction Section */}
-          <div className="p-3 bg-muted/40 rounded-xl border border-border space-y-2">
+          <div className="p-3 bg-surface-muted rounded-xl border border-border space-y-2">
             <label className="flex items-center justify-between cursor-pointer select-none">
               <span className="text-xs font-semibold text-text-primary">Property Damage Deduction?</span>
               <input
                 type="checkbox"
                 checked={hasDamageDeduction}
                 onChange={(e) => setHasDamageDeduction(e.target.checked)}
-                className="rounded text-primary focus:ring-primary w-4 h-4"
+                className="rounded text-text-primary focus:ring-focus-ring w-4 h-4"
               />
             </label>
             {hasDamageDeduction && (
-              <div className="space-y-2 pt-2 border-t border-border/70 text-xs">
+              <div className="space-y-2 pt-2 border-t border-border text-xs">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-secondary">{`Deduction Amount (${getDepositCurrencySymbol()}):`}</span>
+                  <span className="text-text-secondary">{`Deduction Amount (${getDepositCurrencySymbol()}):`}</span>
                   <input
                     type="number"
                     min="0"
@@ -218,12 +182,12 @@ export default function ManagerFinanceSecurityDepositsRefundModal({
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-primary block mb-1">Refund Payment Mode</label>
+            <label className="text-xs font-semibold text-text-primary block mb-1">Refund Payment Mode</label>
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => onRefundModeChange('upi')}
-                className={`py-2 text-xs font-semibold rounded-lg border text-center motion-safe:transition-colors ${refundMode === 'upi' ? 'bg-primary text-on-primary border-primary' : 'bg-card text-secondary border-border'
+                className={`py-2 text-xs font-semibold rounded-lg border text-center motion-safe:transition-colors ${refundMode === 'upi' ? 'bg-primary text-on-primary border-primary' : 'bg-card text-text-secondary border-border'
                   }`}
               >
                 UPI Transfer
@@ -231,7 +195,7 @@ export default function ManagerFinanceSecurityDepositsRefundModal({
               <button
                 type="button"
                 onClick={() => onRefundModeChange('cash')}
-                className={`py-2 text-xs font-semibold rounded-lg border text-center motion-safe:transition-colors ${refundMode === 'cash' ? 'bg-primary text-on-primary border-primary' : 'bg-card text-secondary border-border'
+                className={`py-2 text-xs font-semibold rounded-lg border text-center motion-safe:transition-colors ${refundMode === 'cash' ? 'bg-primary text-on-primary border-primary' : 'bg-card text-text-secondary border-border'
                   }`}
               >
                 Cash from Counter
@@ -241,7 +205,7 @@ export default function ManagerFinanceSecurityDepositsRefundModal({
 
           {refundMode === 'upi' && (
             <div>
-              <label className="text-xs font-semibold text-primary block mb-1">UPI Transaction Reference</label>
+              <label className="text-xs font-semibold text-text-primary block mb-1">UPI Transaction Reference</label>
               <input maxLength={100}
                 type="text"
                 className="mgr-input text-xs font-mono"

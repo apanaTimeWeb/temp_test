@@ -1,12 +1,9 @@
 'use client';
-// RESPONSIBILITY: Define or render the table structure for the components feature. It does not own backend persistence or cross-feature business logic.
-// RESPONSIBILITY: Define or render the table structure for the components feature. It does not own backend persistence or cross-feature business logic.
+// RESPONSIBILITY: Render accessible sortable and paginated data table for manager dashboard reports.
 import { displayValue } from '@/app/frontend_manager/manager_dashboard/dashboard_reports/utils/ManagerDashboardReportsDisplayValue';
-
-import type { ManagerDashboardReportsNativeTableProps,ManagerDashboardReportsSortDirection,NativeCellParams,NativeColumn } from '@/app/frontend_manager/manager_dashboard/dashboard_reports/types/ManagerDashboardReportsComponentTypes';
-import { ArrowDown,ArrowUp,ArrowUpDown } from 'lucide-react';
-import { useMemo,useState } from 'react';
-export type { NativeCellParams,NativeColumn };
+import type { ManagerDashboardReportsNativeTableProps, ManagerDashboardReportsSortDirection, NativeCellParams, NativeColumn } from '@/app/frontend_manager/manager_dashboard/dashboard_reports/types/ManagerDashboardReportsComponentTypes';
+import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react';
+import { useMemo, useState } from 'react';
 
 
 
@@ -53,12 +50,12 @@ export default function ManagerDashboardReportsNativeTable<T extends object>({ r
                 <span>{column.headerName ?? column.field}</span>
                 {sortField === column.field ? (
                   sortDirection === 'asc' ? (
-                    <ArrowUp size={14} className="text-primary font-bold shrink-0" aria-hidden="true" />
+                    <ArrowUp size={18} strokeWidth={2} className="text-primary-text font-bold shrink-0" aria-hidden="true" />
                   ) : (
-                    <ArrowDown size={14} className="text-primary font-bold shrink-0" aria-hidden="true" />
+                    <ArrowDown size={18} strokeWidth={2} className="text-primary-text font-bold shrink-0" aria-hidden="true" />
                   )
                 ) : (
-                  <ArrowUpDown size={14} className="text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-colors shrink-0" aria-hidden="true" />
+                  <ArrowUpDown size={18} strokeWidth={2} className="text-text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-colors shrink-0" aria-hidden="true" />
                 )}
               </button>
             ) : (column.headerName ?? column.field ?? '—')}

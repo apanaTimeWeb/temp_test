@@ -8,22 +8,44 @@ import { ADMIN_COMMUNICATION_WHATSAPP_TEMPLATE_VARIABLES } from '@/app/frontend_
 import useAdminCommunicationWhatsappTemplateState from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/hooks/useAdminCommunicationWhatsappTemplatesWhatsappTemplateState';
 import type { AdminCommunicationWhatsappTemplate } from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/types/AdminCommunicationWhatsappTemplatesWhatsappTemplateTypes';
 import { isAdminCommunicationPhoneNumberValid } from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/utils/AdminCommunicationWhatsappTemplatesWhatsappPhoneUtils';
-import {
-  createAdminWhatsappTemplate,
-  updateAdminWhatsappTemplate,
-} from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/api/admin_communication_whatsapp_templates.api';
-import { ADMIN_BRAND_CONFIG } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_constants/AdminBrandConfig';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
-import { CheckCircle2, MessageSquare, Plus, Search, ShieldCheck } from 'lucide-react';
+import { ADMIN_BRAND_CONFIG } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminBrandConfig';
+import { AlertTriangle, CheckCircle2, MessageSquare, Plus, RefreshCw, Search, ShieldCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useCallback, useMemo, useState } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 export function AdminCommunicationWhatsappTemplatesPage() {
   const t = useTranslations('ADMIN_COMMUNICATION');
-  const isDemoMode = isFrontendDemoModeEnabled();
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const [selectedCategory, setSelectedCategory] = useState<string>(searchParams.get('category') ?? 'ALL');
+  const [searchQuery, setSearchQuery] = useState<string>(searchParams.get('q') ?? '');
+  const [debouncedSearch, setDebouncedSearch] = useState<string>(searchQuery);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(searchQuery), 300);
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  useEffect(() => {
+    const next = new URLSearchParams(searchParams.toString());
+    if (selectedCategory !== 'ALL') next.set('category', selectedCategory); else next.delete('category');
+    if (debouncedSearch.trim()) next.set('q', debouncedSearch.trim()); else next.delete('q');
+    const nextStr = next.toString();
+    const curStr = searchParams.toString();
+    if (nextStr !== curStr) {
+      router.replace(nextStr ? `${pathname}?${nextStr}` : pathname, { scroll: false });
+    }
+  }, [selectedCategory, debouncedSearch, pathname, router, searchParams]);
+
   const {
     templates,
-    setTemplates,
+    isLoading,
+    isError,
+    errorMessage,
+    refetch,
     activeId,
     setActiveId,
     showTest,
@@ -33,10 +55,12 @@ export function AdminCommunicationWhatsappTemplatesPage() {
     toast,
     setToast,
     toastTimeoutRef,
-  } = useAdminCommunicationWhatsappTemplateState();
+    saveTemplate,
+  } = useAdminCommunicationWhatsappTemplateState({
+    category: selectedCategory,
+    search: debouncedSearch,
+  });
 
-  const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
-  const [searchQuery, setSearchQuery] = useState<string>('');
   const [showEditModal, setShowEditModal] = useState(false);
   const [editingTemplate, setEditingTemplate] = useState<AdminCommunicationWhatsappTemplate | null>(null);
   const [formTitle, setFormTitle] = useState('');
@@ -115,92 +139,14 @@ export function AdminCommunicationWhatsappTemplatesPage() {
 
   const handleSaveTemplate = () => {
     if (!formTitle.trim() || !formBody.trim()) {
-      showToast('Template title and body are required');
+      showToast(t('WHATSAPP_TEMPLATE_REQUIRED'));
       return;
     }
-    if (!isDemoMode) {
-      if (editingTemplate) {
-        void updateAdminWhatsappTemplate(editingTemplate.id, {
-          title: formTitle.trim(),
-          category: formCategory.trim() || 'General',
-          triggerEvent: formTrigger.trim() || undefined,
-          body: formBody.trim(),
-        })
-          .then((res) => {
-            if (!res.success) {
-              showToast(res.message || 'Failed to update template');
-              return;
-            }
-            setTemplates((prev) =>
-              prev.map((tmpl) =>
-                tmpl.id === editingTemplate.id
-                  ? { ...tmpl, customTitle: formTitle.trim(), category: formCategory.trim() || 'General', triggerEvent: formTrigger.trim(), body: formBody.trim() }
-                  : tmpl
-              )
-            );
-            showToast(`Template "${formTitle}" updated successfully`);
-            setShowEditModal(false);
-          })
-          .catch(() => showToast('Failed to update template'));
-      } else {
-        const templateKey = formTitle.trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 60) || `tmpl_${Date.now()}`;
-        void createAdminWhatsappTemplate({
-          templateKey,
-          title: formTitle.trim(),
-          category: formCategory.trim() || 'General',
-          icon: '💬',
-          triggerEvent: formTrigger.trim() || undefined,
-          body: formBody.trim(),
-          dispatchMode: 'MANUAL_FREE_WEB',
-        })
-          .then((res) => {
-            if (!res.success) {
-              showToast(res.message || 'Failed to create template');
-              return;
-            }
-            const createdId = res.data && typeof res.data === 'object' && 'id' in res.data ? String((res.data as Record<string, unknown>).id) : `custom_${Date.now()}`;
-            const newTmpl: AdminCommunicationWhatsappTemplate = {
-              id: createdId as AdminCommunicationWhatsappTemplate['id'],
-              labelKey: 'WHATSAPP_TEMPLATE_NOTICE',
-              customTitle: formTitle.trim(),
-              icon: '💬',
-              category: formCategory.trim() || 'General',
-              triggerEvent: formTrigger.trim(),
-              dispatchMode: 'manual_free_web',
-              body: formBody.trim(),
-            };
-            setTemplates((prev) => [newTmpl, ...prev]);
-            showToast(`Template "${formTitle}" created successfully`);
-            setShowEditModal(false);
-          })
-          .catch(() => showToast('Failed to create template'));
-      }
-      return;
-    }
-    if (editingTemplate) {
-      setTemplates((prev) =>
-        prev.map((tmpl) =>
-          tmpl.id === editingTemplate.id
-            ? { ...tmpl, customTitle: formTitle.trim(), category: formCategory.trim() || 'General', triggerEvent: formTrigger.trim(), body: formBody.trim() }
-            : tmpl
-        )
-      );
-      showToast(`Template "${formTitle}" updated successfully`);
-    } else {
-      const newTmpl: AdminCommunicationWhatsappTemplate = {
-        id: `custom_${Date.now()}`,
-        labelKey: 'WHATSAPP_TEMPLATE_NOTICE',
-        customTitle: formTitle.trim(),
-        icon: '💬',
-        category: formCategory.trim() || 'General',
-        triggerEvent: formTrigger.trim(),
-        dispatchMode: 'manual_free_web',
-        body: formBody.trim(),
-      };
-      setTemplates((prev) => [newTmpl, ...prev]);
-      showToast(`Template "${formTitle}" created successfully`);
-    }
-    setShowEditModal(false);
+    saveTemplate(
+      { editingTemplate, title: formTitle, category: formCategory, trigger: formTrigger, body: formBody },
+      showToast,
+      () => setShowEditModal(false),
+    );
   };
 
   const categories = useMemo(() => {
@@ -210,7 +156,7 @@ export function AdminCommunicationWhatsappTemplatesPage() {
   }, [templates]);
 
   const filteredTemplates = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = debouncedSearch.trim().toLowerCase();
     return templates.filter((tmpl) => {
       const matchesCategory = selectedCategory === 'ALL' || tmpl.category === selectedCategory;
       const label = (getTemplateLabel(tmpl) || '').toLowerCase();
@@ -222,10 +168,33 @@ export function AdminCommunicationWhatsappTemplatesPage() {
         Boolean(tmpl.triggerEvent && tmpl.triggerEvent.toLowerCase().includes(q));
       return matchesCategory && matchesSearch;
     });
-  }, [templates, selectedCategory, searchQuery, getTemplateLabel]);
+  }, [templates, selectedCategory, debouncedSearch, getTemplateLabel]);
 
   return (
     <div className="min-w-0 space-y-6">
+      {isError && (
+        <div
+          role="alert"
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-xs text-danger-text"
+        >
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{errorMessage || t('WHATSAPP_TEMPLATES_LOAD_FAILED')}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+          >
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{t('WHATSAPP_RETRY_BTN')}</span>
+          </button>
+        </div>
+      )}
+
+      {isLoading && templates.length === 0 && (
+        <div role="status" aria-label={t('WHATSAPP_TEMPLATES_LOADING_ARIA')} className="h-24 w-full rounded-xl border border-border bg-card motion-safe:animate-pulse" />
+      )}
       {toast && (
         <div
           className="fixed bottom-6 right-6 z-50 rounded-xl border border-success bg-card px-4 py-3 text-xs font-bold text-text-primary shadow-toast flex items-center gap-2"
@@ -256,16 +225,16 @@ export function AdminCommunicationWhatsappTemplatesPage() {
           type="button"
           data-testid="admin_communication-add-template-btn"
           onClick={openCreateTemplate}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-success px-3.5 py-1.5 text-xs font-semibold text-on-primary shadow-lg hover:opacity-90 motion-safe:transition-all cursor-pointer self-start sm:self-auto"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-success px-3.5 py-2 text-xs font-semibold text-on-primary shadow-lg hover:opacity-90 motion-safe:transition-all cursor-pointer self-start sm:self-auto"
         >
-          <Plus size={14} />
-          <span>New Template</span>
+          <Plus size={16} />
+          <span>{t('WHATSAPP_NEW_TEMPLATE_BTN')}</span>
         </button>
       </div>
 
       <div className="flex items-center gap-2 rounded-xl border border-success bg-success-bg px-3.5 py-2 text-xs font-medium text-success-text">
         <ShieldCheck className="h-4 w-4 text-success-text shrink-0" />
-        <span><strong>Cost Protection Active:</strong> System API triggers 1x on critical events (Welcome/Admission). Follow-ups & announcements use Free WhatsApp Web (Zero API Cost).</span>
+        <span><strong>{t('WHATSAPP_COST_PROTECTION_TITLE')}</strong> {t('WHATSAPP_COST_PROTECTION_TEMPLATE_DESC')}</span>
       </div>
 
       <AdminCommunicationWhatsappTemplatesKpiGrid
@@ -280,18 +249,18 @@ export function AdminCommunicationWhatsappTemplatesPage() {
             <button
               type="button"
               onClick={() => setSelectedCategory('ALL')}
-              className={`rounded-xl px-3 py-1.5 text-xs font-semibold motion-safe:transition-all ${
+              className={`min-h-11 rounded-xl px-3 py-1.5 text-xs font-semibold motion-safe:transition-all ${
                 selectedCategory === 'ALL' ? 'bg-success-bg border border-success text-success-text' : 'bg-surface border border-border text-text-secondary hover:text-text-primary hover:bg-card-hover'
               }`}
             >
-              All Categories ({templates.length})
+              {t('WHATSAPP_ALL_CATEGORIES', { count: templates.length })}
             </button>
             {categories.map((cat) => (
               <button
                 key={cat}
                 type="button"
                 onClick={() => setSelectedCategory(cat)}
-                className={`rounded-xl px-3 py-1.5 text-xs font-semibold motion-safe:transition-all ${
+                className={`min-h-11 rounded-xl px-3 py-1.5 text-xs font-semibold motion-safe:transition-all ${
                   selectedCategory === cat ? 'bg-success-bg border border-success text-success-text' : 'bg-surface border border-border text-text-secondary hover:text-text-primary hover:bg-card-hover'
                 }`}
               >
@@ -305,11 +274,11 @@ export function AdminCommunicationWhatsappTemplatesPage() {
             <input
               maxLength={100}
               type="text"
-              placeholder="Search templates or triggers..."
-              aria-label="Search templates"
+              placeholder={t('WHATSAPP_SEARCH_TEMPLATES_PLACEHOLDER')}
+              aria-label={t('WHATSAPP_SEARCH_TEMPLATES_ARIA')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full rounded-xl border border-border bg-input pl-8 pr-3 py-1.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none"
+              className="min-h-11 w-full rounded-xl border border-border bg-input pl-8 pr-3 py-1.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none"
             />
           </div>
         </div>

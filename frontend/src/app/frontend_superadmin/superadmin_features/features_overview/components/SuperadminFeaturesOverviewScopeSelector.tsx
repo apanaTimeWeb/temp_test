@@ -1,14 +1,14 @@
 // RESPONSIBILITY: Tenant & Branch scope selector with governance context banner and quick bulk controls.
 import React from 'react';
 import { Building2, GitBranch, Shield, CheckCheck, Ban, RotateCcw } from 'lucide-react';
-import type { MockTenantOption } from '@/app/frontend_superadmin/superadmin_features/features_overview/mocks/fixtures/superadmin_features_overview.fixtures';
+import type { FeatureTenantOption } from '@/app/frontend_superadmin/superadmin_features/features_overview/types/superadmin_features_overview.types';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 interface ScopeSelectorProps {
-  tenantsList: MockTenantOption[];
+  tenantsList: FeatureTenantOption[];
   selectedTenantId: string;
   selectedBranchId: string;
-  selectedTenant?: MockTenantOption;
+  selectedTenant?: FeatureTenantOption;
   selectedBranch?: { id: string; name: string; code: string };
   onSelectTenant: (id: string) => void;
   onSelectBranch: (id: string) => void;
@@ -32,20 +32,20 @@ export default function SuperadminFeaturesOverviewScopeSelector({
   const isGlobal = selectedTenantId === 'global';
 
   return (
-    <div className="p-4 sm:p-5 rounded-2xl border border-indigo-500/25 bg-white dark:bg-[#0a0d24]/90 backdrop-blur-xl shadow-xl space-y-3.5">
+    <div className="p-4 sm:p-5 rounded-2xl border border-border bg-card shadow-card space-y-3.5">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         {/* Tenant Scope Dropdown */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
-          <div className="flex items-center gap-2 text-teal-600 dark:text-teal-400">
-            <span className="p-1.5 rounded-lg bg-teal-500/15 border border-teal-500/30">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <div className="flex items-center gap-2 text-info-text">
+            <span className="p-1.5 rounded-lg bg-info-bg border border-border">
               <Building2 size={16} />
             </span>
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+            <span className="text-xs font-bold uppercase tracking-wider text-text-primary">
               Governance Scope:
             </span>
           </div>
 
-          <div className="min-w-[260px]">
+          <div className="min-w-0 sm:min-w-[260px]">
             <SearchableCombobox
               options={[
                 { value: 'global', label: '🌐 Platform-Wide Defaults (All Libraries)' },
@@ -66,8 +66,8 @@ export default function SuperadminFeaturesOverviewScopeSelector({
 
           {/* Branch Dropdown if tenant selected */}
           {!isGlobal && selectedTenant && (
-            <div className="flex items-center gap-2 min-w-[220px]">
-              <GitBranch size={16} className="text-slate-600 dark:text-slate-400 shrink-0" />
+            <div className="flex items-center gap-2 min-w-0 sm:min-w-[220px]">
+              <GitBranch size={16} className="text-text-secondary shrink-0" />
               <SearchableCombobox
                 options={[
                   { value: 'all', label: 'All Branches (Tenant-Wide)' },
@@ -91,24 +91,24 @@ export default function SuperadminFeaturesOverviewScopeSelector({
         {/* Status Pill & Bulk Controls */}
         <div className="flex flex-wrap items-center gap-2 text-xs">
           {isGlobal ? (
-            <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30 font-semibold shadow-xs">
+            <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-info-bg text-info-text border border-border font-semibold">
               <Shield size={14} /> Level 1: Global Platform Switches & Base Plan Matrix
             </span>
           ) : (
             <div className="flex flex-wrap items-center gap-2">
-              <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30 font-bold shadow-xs">
+              <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-warning-bg text-warning-text border border-border font-bold">
                 <Shield size={14} /> Scope: {selectedTenant?.name} [{selectedTenant?.planTier} Tier]
                 {selectedBranch ? ` • Branch: ${selectedBranch.name}` : ' • All Branches'}
               </span>
 
               {/* Bulk Control Buttons */}
               {onEnableAll && onDisableAll && onResetAll && (
-                <div className="flex items-center gap-1.5 ml-1">
+                <div className="flex flex-wrap items-center gap-1.5">
                   <button
                     type="button"
                     onClick={onEnableAll}
                     title="Enable all 16 modules for this library"
-                    className="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/30 border border-emerald-500/40 text-xs font-bold flex items-center gap-1 motion-safe:transition-all cursor-pointer shadow-xs active:scale-95"
+                    className="px-3 py-1.5 rounded-xl bg-success-bg text-success-text hover:opacity-90 border border-border text-xs font-bold flex items-center gap-1 motion-safe:transition-all cursor-pointer motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                   >
                     <CheckCheck size={13} />
                     <span>Enable All</span>
@@ -118,7 +118,7 @@ export default function SuperadminFeaturesOverviewScopeSelector({
                     type="button"
                     onClick={onDisableAll}
                     title="Disable all 16 modules for this library"
-                    className="px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-700 dark:text-rose-300 hover:bg-rose-500/30 border border-rose-500/40 text-xs font-bold flex items-center gap-1 motion-safe:transition-all cursor-pointer shadow-xs active:scale-95"
+                    className="px-3 py-1.5 rounded-xl bg-danger-bg text-danger-text hover:opacity-90 border border-border text-xs font-bold flex items-center gap-1 motion-safe:transition-all cursor-pointer motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                   >
                     <Ban size={13} />
                     <span>Disable All</span>
@@ -128,7 +128,7 @@ export default function SuperadminFeaturesOverviewScopeSelector({
                     type="button"
                     onClick={onResetAll}
                     title="Reset all custom overrides back to plan defaults"
-                    className="px-3 py-1.5 rounded-xl bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/30 border border-indigo-500/40 text-xs font-bold flex items-center gap-1 motion-safe:transition-all cursor-pointer shadow-xs active:scale-95"
+                    className="px-3 py-1.5 rounded-xl bg-info-bg text-info-text hover:opacity-90 border border-border text-xs font-bold flex items-center gap-1 motion-safe:transition-all cursor-pointer motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                   >
                     <RotateCcw size={13} />
                     <span>Reset Plan</span>

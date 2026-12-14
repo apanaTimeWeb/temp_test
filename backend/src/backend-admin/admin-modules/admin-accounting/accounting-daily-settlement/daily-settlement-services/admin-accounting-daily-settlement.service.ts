@@ -9,8 +9,11 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 
+import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
+
 import {
   AdminAccountingDailySettlementCreateDto,
+  AdminAccountingDailySettlementListQueryDto,
   AdminAccountingDailySettlementVerifyDto,
 } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-dto/admin-accounting-daily-settlement.dto.js';
 import {
@@ -52,16 +55,37 @@ export class AdminAccountingDailySettlementService {
   }
 
   /**
-   * @description Executes listSettlements operation.
-   * @returns Promise resolving to the operation result.
+   * @description Lists daily settlements for a tenant/branch with pagination and filters.
+   * @returns Promise resolving to paginated ApiSuccess payload.
    */
-  async listSettlements(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminAccountingDailySettlementDomain[]>> {
+  async listSettlements(
+    libraryId?: string,
+    branchId?: string,
+    rawQuery?: AdminAccountingDailySettlementListQueryDto,
+  ): Promise<ApiSuccess<AdminAccountingDailySettlementDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const page = rawQuery?.page && Number.isSafeInteger(Number(rawQuery.page)) && Number(rawQuery.page) >= 1 ? Number(rawQuery.page) : 1;
+    const limitRaw = rawQuery?.limit && Number.isSafeInteger(Number(rawQuery.limit)) ? Number(rawQuery.limit) : 20;
+    const limit = Math.min(100, Math.max(1, limitRaw));
     const ds = this.assertDb();
     try {
-      const items = await this.repository.listByLibraryId(ds.manager, validLibraryId, validBranchId);
-      return { success: true, message: 'ADMIN.DAILY_SETTLEMENTS_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      const { items, total } = await this.repository.listByLibraryId(ds.manager, validLibraryId, validBranchId, {
+        page,
+        limit,
+        status: rawQuery?.status,
+        startDate: rawQuery?.startDate?.slice(0, 10),
+        endDate: rawQuery?.endDate?.slice(0, 10),
+        search: rawQuery?.search?.trim() || undefined,
+      });
+      return {
+        success: true,
+        message: 'ADMIN.DAILY_SETTLEMENTS_LISTED',
+        data: items,
+        meta: buildPaginationMeta(total, page, limit),
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw new AdminAccountingSettlementTransactionFailedException();
@@ -173,6 +197,9 @@ export class AdminAccountingDailySettlementService {
 
     const ds = this.assertDb();
     try {
+      const existing = await this.repository.getById(ds.manager, validLibraryId, validId, validBranchId);
+      if (!existing) throw new AdminAccountingSettlementNotFoundException();
+      if (existing.status === 'APPROVED') throw new AdminAccountingSettlementConflictException();
       const updated = await this.repository.verifySettlement(
         ds.manager,
         validLibraryId,
@@ -185,7 +212,7 @@ export class AdminAccountingDailySettlementService {
         },
         validBranchId,
       );
-      if (!updated) throw new AdminAccountingSettlementNotFoundException();
+      if (!updated) throw new AdminAccountingSettlementConflictException();
       return { success: true, message: 'ADMIN.DAILY_SETTLEMENT_VERIFIED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;

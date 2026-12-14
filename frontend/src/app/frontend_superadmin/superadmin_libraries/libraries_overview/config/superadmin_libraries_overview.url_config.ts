@@ -9,6 +9,7 @@ const SUPERADMIN_LIBRARIES_OVERVIEW_URLS = {
   PAGE: "/superadmin/superadmin_libraries/libraries_overview",
   SCREEN: "/superadmin/superadmin_libraries/libraries_overview",
   DASHBOARD_OVERVIEW: '/superadmin/superadmin_dashboard/dashboard_overview',
+  IMPERSONATE_ADMIN_TARGET: '/admin/admin_dashboard/dashboard_overview',
 } as const;
 
 const CANONICAL_OWNER_ROUTE = '/superadmin/superadmin_libraries/libraries_overview';

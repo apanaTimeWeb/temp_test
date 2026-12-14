@@ -34,7 +34,7 @@ describe('Finance loading, date formatting and theme invariants — finance_paym
   it('uses semantic animation timing and retains the official WhatsApp brand token', () => {
     const styles = readSource('components/manager_finance_payment_promises_styles/ManagerFinancePaymentPromisesManager_payment_promises.css');
     expect(styles).toContain('var(--animate-duration-fast)');
-    expect(styles).toContain('--receipt-wa-green: #25D366');
+    expect(styles).toContain('--receipt-wa-green: var(--color-success)');
     expect(styles).not.toMatch(/transition[^;]*(?:0\.15s|0\.2s)/);
   });
 });

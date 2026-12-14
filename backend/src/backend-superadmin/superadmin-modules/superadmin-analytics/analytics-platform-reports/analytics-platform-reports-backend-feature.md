@@ -3,9 +3,9 @@ feature: "superadmin-analytics-platform-reports"
 owner_role: "superadmin"
 module_version: "1.0.0"
 api_contract_source: "analytics-platform-reports-backend-contract.md"
-last_verified_date: "2026-12-10"
+last_verified_date: "2026-12-13"
 last_verified_commit: "WORKING_TREE"
-documentation_status: "GENERATED_FROM_SOURCE_SCAN"
+documentation_status: "COMPLETE"
 portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
 ---
 
@@ -14,7 +14,7 @@ portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
 ## 1. Scope and Non-Scope
 - **In-Scope**: 3 HTTP routes under `/api/v1/superadmin/analytics/platform-reports`: `POST /api/v1/superadmin/analytics/platform-reports`, `POST /api/v1/superadmin/analytics/platform-reports/export`, `GET /api/v1/superadmin/analytics/platform-reports`
 - **In-Scope**: Business services `superadmin-analytics-platform-reports-authorization.service.ts`, `superadmin-analytics-platform-reports-execution-authorization.service.ts`, `superadmin-analytics-platform-reports-platform-report-export.service.ts`, `superadmin-analytics-platform-reports-platform-report-overview-query.service.ts`, `SuperadminAnalyticsPlatformReportsService` and repositories `superadmin-analytics-platform-reports-analytics.repository.ts`, `SuperadminAnalyticsPlatformReportsReadRepository`, `superadmin-analytics-platform-reports-search.repository.ts`.
-- **In-Scope**: Permission codes none.
+- **In-Scope**: Permission codes `superadmin.analytics.view`.
 - **Non-Scope / Delegated**: Authentication (`SuperadminJwtAuthGuard`), role gating (`SuperadminRolesGuard`), idempotency and response envelope are host/superadmin-core concerns; sibling sub-modules `analytics-billing-reports`, `analytics-security-reports`, `analytics-usage-reports` are never imported (events only, Rule 0A.2).
 
 ## 2. Sub-Module Directory & Component Inventory
@@ -23,7 +23,13 @@ portability_score: "NOT_CERTIFIED (14-Gate matrix not executed)"
 | `analytics-platform-reports.module.ts` | module | NestJS module wiring for analytics-platform-reports: registers its controllers, services, repositories and mappers. |
 | `platform-reports-controllers/superadmin-analytics-platform-reports-command.controller.ts` | controller | Command controller for analytics platform reports & export (Rule 48, ISSUE-036). |
 | `platform-reports-controllers/superadmin-analytics-platform-reports.controller.ts` | controller | HTTP boundary of analytics-platform-reports: serves GET /superadmin/analytics/platform-reports; verifies the actor via guards and delegates to SuperadminAnalyticsPlatformReportsService (no business logic or SQL). |
-| `platform-reports-repositories/superadmin-analytics-platform-reports-read.repository.ts` | repository | Executes PostgreSQL read queries for superadmin platform analytics reports. |
+| `platform-reports-dto/superadmin-analytics-platform-reports-filter.dto.ts` | dto | Validated `class-validator` query/body filter DTO (`libraryId`, `startDate`, `endDate`, `format`). |
+| `platform-reports-dto/superadmin-analytics-platform-reports-platform-report-export-request.dto.ts` | dto | Validated `class-validator` export request DTO (`libraryId`, `startDate`, `endDate`, `exportFormat`). |
+| `platform-reports-dto/superadmin-analytics-platform-reports-platform-report-overview-response.dto.ts` | dto | OpenAPI-annotated overview response DTO (`activeLibraries`, `netRetentionPercent`, `churnRatePercent`, `generatedAt`). |
+| `platform-reports-dto/superadmin-analytics-platform-reports-command-response.dto.ts` | dto | OpenAPI-annotated export response DTO (`exportedAt`, `format`, `report`). |
+| `platform-reports-exceptions/superadmin-analytics-platform-reports-exceptions.ts` | exceptions | Typed `HttpException` subclasses with `ANALYTICS.PLATFORM_REPORTS.*` error codes. |
+| `platform-reports-mappers/superadmin-analytics-platform-reports-rag.mapper.ts` | mapper | Self-contained RAG markdown projection mapper (Rule 117). |
+| `platform-reports-repositories/superadmin-analytics-platform-reports-read.repository.ts` | repository | Executes parameterized PostgreSQL read queries on `public.libraries`. |
 | `platform-reports-services/superadmin-analytics-platform-reports.service.ts` | service | Application service for analytics-platform-reports (analytics platform reports): orchestrates SuperadminAnalyticsPlatformReportsReadRepository; owns no SQL (Rule 7). |
 
 Structural placeholders (STRUCTURAL_SCAFFOLD_ONLY / STRUCTURAL_RESERVATION_ONLY, not executable): **24** files.

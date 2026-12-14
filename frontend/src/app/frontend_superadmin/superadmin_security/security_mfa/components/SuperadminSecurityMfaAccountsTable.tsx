@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { SuperadminTablePagination } from '@/components/ui/table/SuperadminTablePagination';
+import { SuperadminTablePagination } from '@/app/frontend_superadmin/components/SuperadminTablePagination';
 import { ShieldAlert, Search, CheckCircle2, Clock } from 'lucide-react';
 import { toast } from 'sonner';
 import type { MfaEnrollmentAccount } from '@/app/frontend_superadmin/superadmin_security/security_mfa/types/SuperadminSecurityMfaPolicyPanelsComponentTypes';
@@ -32,33 +32,35 @@ export default function SuperadminSecurityMfaAccountsTable({
   }, [filteredAccounts, page, pageSize]);
 
   return (
-    <div className="p-5 sm:p-6 bg-card/70 border border-border/80 rounded-2xl backdrop-blur-md space-y-4">
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-border/80 pb-4">
-        <div>
+    <div className="p-5 sm:p-6 bg-surface border border-border rounded-2xl space-y-4">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-border pb-4">
+        <div className="min-w-0">
           <h3 className="text-sm sm:text-base font-bold text-text-primary flex items-center gap-2">
-            <ShieldAlert size={18} className="text-emerald-600 dark:text-emerald-400" />
-            <span>Administrator MFA Enrollment & Compliance Status</span>
+            <ShieldAlert size={18} className="shrink-0 text-success-text" />
+            <span>Administrator MFA Enrollment &amp; Compliance Status</span>
           </h3>
-          <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+          <p className="text-xs text-text-secondary mt-0.5">
             Live status of SuperAdmin break-glass accounts, operations leads, and tenant administrators.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 w-full sm:w-auto">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
           <div className="relative flex-1 sm:w-56">
-            <Search size={14} className="absolute left-3 top-2.5 text-slate-600 dark:text-slate-400" />
+            <Search size={14} className="absolute left-3 top-2.5 text-text-secondary" />
             <input maxLength={100}
               type="search"
+              aria-label="Search administrator accounts"
               value={accountSearch}
               onChange={(e) => { setAccountSearch(e.target.value); setPage(0); }}
               placeholder="Search admin name/email..."
-              className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl bg-card border border-border/80 text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-500"
+              className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl bg-input border border-border text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus focus:ring-2 focus:ring-focus-ring"
             />
           </div>
           <select
+            aria-label="Filter by role scope"
             value={roleFilter}
             onChange={(e) => { setRoleFilter(e.target.value as 'All' | 'SuperAdmin' | 'Admin'); setPage(0); }}
-            className="px-2.5 py-1.5 text-xs rounded-xl bg-card border border-border/80 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-indigo-500"
+            className="px-2.5 py-1.5 text-xs rounded-xl bg-input border border-border text-text-primary focus:outline-none focus:border-border-focus"
           >
             <option value="All">All Roles</option>
             <option value="SuperAdmin">SuperAdmin</option>
@@ -68,8 +70,8 @@ export default function SuperadminSecurityMfaAccountsTable({
       </div>
 
       <div className="w-full overflow-x-auto">
-        <table className="w-full text-left text-xs text-slate-700 dark:text-slate-300">
-          <thead className="bg-card/60 text-slate-600 dark:text-slate-400 font-semibold uppercase tracking-wider border-b border-border/70 whitespace-nowrap">
+        <table className="w-full text-left text-xs text-text-primary">
+          <thead className="bg-card text-text-secondary font-semibold uppercase tracking-wider border-b border-border whitespace-nowrap">
             <tr>
               <th className="py-2.5 px-3">Administrator Account</th>
               <th className="py-2.5 px-3">Role Scope</th>
@@ -80,49 +82,49 @@ export default function SuperadminSecurityMfaAccountsTable({
               <th className="py-2.5 px-3 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-border/60 font-mono">
+          <tbody className="divide-y divide-border font-mono">
             {paginatedAccounts.map((acc) => {
               const isSuper = acc.role === 'SuperAdmin';
               const isEnforced = acc.status === 'Enforced';
               return (
-                <tr key={acc.id} className="hover:bg-card/40 transition-colors">
-                  <td className="py-3 px-3 font-sans">
+                <tr key={acc.id} className="hover:bg-surface-hover motion-safe:transition-colors">
+                  <td className="py-3 px-3 font-sans whitespace-nowrap">
                     <p className="font-bold text-text-primary">{acc.name}</p>
-                    <p className="text-[11px] text-slate-600 dark:text-slate-400">{acc.email}</p>
+                    <p className="text-xs text-text-secondary">{acc.email}</p>
                   </td>
-                  <td className="py-3 px-3 font-sans">
+                  <td className="py-3 px-3 font-sans whitespace-nowrap">
                     <span
-                      className={`inline-flex px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                      className={`inline-flex px-2 py-0.5 rounded-full text-xs font-bold ${
                         isSuper
-                          ? 'bg-rose-500/15 border border-rose-500/30 text-rose-700 dark:text-rose-300'
-                          : 'bg-indigo-500/15 border border-indigo-500/30 text-indigo-700 dark:text-indigo-300'
+                          ? 'bg-danger-bg border border-danger text-danger-text'
+                          : 'bg-primary-subtle border border-border text-primary-text'
                       }`}
                     >
                       {acc.role}
                     </span>
                   </td>
-                  <td className="py-3 px-3 font-sans text-slate-800 dark:text-slate-200">{acc.method}</td>
-                  <td className="py-3 px-3 text-slate-600 dark:text-slate-400">{acc.enrolledAt}</td>
-                  <td className="py-3 px-3 text-slate-700 dark:text-slate-300 font-sans">{acc.lastVerified}</td>
-                  <td className="py-3 px-3 font-sans">
+                  <td className="py-3 px-3 font-sans text-text-primary whitespace-nowrap">{acc.method}</td>
+                  <td className="py-3 px-3 text-text-secondary whitespace-nowrap">{acc.enrolledAt}</td>
+                  <td className="py-3 px-3 text-text-secondary font-sans whitespace-nowrap">{acc.lastVerified}</td>
+                  <td className="py-3 px-3 font-sans whitespace-nowrap">
                     <span
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold ${
                         isEnforced
-                          ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25'
+                          ? 'bg-success-bg text-success-text border border-success'
                           : acc.status === 'Active'
-                          ? 'bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/25'
-                          : 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/25'
+                          ? 'bg-info-bg text-info-text border border-border'
+                          : 'bg-warning-bg text-warning-text border border-warning'
                       }`}
                     >
                       {isEnforced ? <CheckCircle2 size={11} /> : <Clock size={11} />}
                       {acc.status}
                     </span>
                   </td>
-                  <td className="py-3 px-3 text-right font-sans">
+                  <td className="py-3 px-3 text-right font-sans whitespace-nowrap">
                     <button
                       type="button"
                       onClick={() => toast.info(`MFA challenge verification sent to ${acc.email}`, { id: `mfa-test-${acc.id}` })}
-                      className="px-2.5 py-1 rounded-lg border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300 hover:text-white active:scale-95 motion-safe:transition-all cursor-pointer shadow-xs"
+                      className="px-2.5 py-1 rounded-lg border border-border bg-primary-subtle hover:bg-primary hover:text-on-primary text-xs font-semibold text-primary-text active:scale-95 motion-safe:transition-all cursor-pointer shadow-xs"
                     >
                       Test Auth
                     </button>
@@ -130,6 +132,13 @@ export default function SuperadminSecurityMfaAccountsTable({
                 </tr>
               );
             })}
+            {filteredAccounts.length === 0 && (
+              <tr>
+                <td colSpan={7} className="py-8 text-center font-sans text-text-secondary">
+                  No MFA enrollment records found.
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
       </div>

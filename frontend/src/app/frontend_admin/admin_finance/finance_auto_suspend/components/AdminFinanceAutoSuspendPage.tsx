@@ -1,22 +1,12 @@
 'use client';
+// RESPONSIBILITY: Main container for Admin Finance Auto-Suspend & Defaulters management.
 
-import {
-  executeAdminAutoSuspend,
-  fetchAdminAutoSuspendRulesEnvelope,
-  fetchAdminSuspendedMembers,
-  restoreAdminSuspendedMember,
-  upsertAdminAutoSuspendRules,
-} from '@/app/frontend_admin/admin_finance/finance_auto_suspend/api/admin_finance_auto_suspend.api';
 import { AdminFinanceAutoSuspendKioskModal } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/components/AdminFinanceAutoSuspendKioskModal';
 import { AdminFinanceAutoSuspendKpiGrid } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/components/AdminFinanceAutoSuspendKpiGrid';
 import { AdminFinanceAutoSuspendTable } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/components/AdminFinanceAutoSuspendTable';
 import { AdminFinanceAutoSuspendWhatsAppModal } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/components/AdminFinanceAutoSuspendWhatsAppModal';
-import {
-  ADMIN_FINANCE_DEFAULT_AUTO_SUSPEND_CONFIG,
-  ADMIN_FINANCE_DEMO_SUSPENDED_STUDENTS,
-} from '@/app/frontend_admin/admin_finance/finance_auto_suspend/config/admin_finance_auto_suspend.demo_data';
+import { useAdminFinanceAutoSuspendData } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/hooks/useAdminFinanceAutoSuspendData';
 import type {
-  AdminFinanceAutoSuspendConfig,
   AdminFinanceAutoSuspendSuspendedStudent,
   SuspendSortField,
 } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/types/AdminFinanceAutoSuspendTypes';
@@ -24,160 +14,112 @@ import {
   exportAutoSuspendCsv,
   filterAndSortSuspendedStudents,
 } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/utils/adminFinanceAutoSuspendExport';
-import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
-import { Ban, Download, Printer, QrCode, RotateCcw, Search, ShieldAlert, X } from 'lucide-react';
+import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { AlertCircle, Ban, Download, Printer, QrCode, RefreshCw, RotateCcw, Search, ShieldAlert, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useCallback, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
-const SHIFT_LABELS: Record<string, string> = { Morning: 'Morning', Afternoon: 'Afternoon', Evening: 'Evening', Night: 'Night', 'Full Day': 'Full Day' };
-
 export function AdminFinanceAutoSuspendPage() {
-  useTranslations('ADMIN_FINANCE_AUTO_SUSPEND');
-  const isDemoMode = isFrontendDemoModeEnabled();
+  const t = useTranslations('ADMIN_FINANCE_AUTO_SUSPEND');
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const { selectedBranch, selectedBranchId, isAllBranches, branches } = useAdminBranch();
+  const fallbackBranchId = branches && branches.length > 0 ? branches[0]?.id : undefined;
 
-  const [config, setConfig] = useState<AdminFinanceAutoSuspendConfig>(() =>
-    isDemoMode
-      ? { ...ADMIN_FINANCE_DEFAULT_AUTO_SUSPEND_CONFIG }
-      : { ...ADMIN_FINANCE_DEFAULT_AUTO_SUSPEND_CONFIG, currentlySuspended: 0, manualRestores: 0 }
-  );
-  const [suspended, setSuspended] = useState<AdminFinanceAutoSuspendSuspendedStudent[]>(() =>
-    isDemoMode ? [...ADMIN_FINANCE_DEMO_SUSPENDED_STUDENTS] : []
-  );
-  const [memberUuidMap, setMemberUuidMap] = useState<Record<number, string>>({});
+  const {
+    config,
+    suspended,
+    remindedStudents,
+    isLoading,
+    isError,
+    isMutating,
+    refetch,
+    handleRestoreStudent,
+    handleToggleGraceDays,
+    handleRunAutoSuspend,
+    handleWhatsAppSentSuccess,
+  } = useAdminFinanceAutoSuspendData(selectedBranchId, selectedBranch?.name, fallbackBranchId);
 
-  useEffect(() => {
-    if (isDemoMode) return;
-    let active = true;
-    void fetchAdminAutoSuspendRulesEnvelope(selectedBranchId)
-      .then((res) => {
-        if (!active || !res.success || !res.data) return;
-        const firstRule = Array.isArray(res.data)
-          ? (res.data[0] as Record<string, unknown> | undefined)
-          : (res.data as Record<string, unknown>);
-        if (!firstRule || typeof firstRule !== 'object') return;
-        setConfig((prev) => ({
-          ...prev,
-          daysBeforeSuspend:
-            typeof firstRule.overdueGraceDays === 'number'
-              ? firstRule.overdueGraceDays
-              : typeof firstRule.graceDays === 'number'
-                ? firstRule.graceDays
-                : typeof firstRule.daysBeforeSuspend === 'number'
-                  ? firstRule.daysBeforeSuspend
-                  : prev.daysBeforeSuspend,
-        }));
-      })
-      .catch(() => undefined);
-
-    void fetchAdminSuspendedMembers(selectedBranchId)
-      .then((res) => {
-        if (!active || !res.success || !res.data) return;
-        const rows = Array.isArray(res.data)
-          ? res.data
-          : typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-            ? ((res.data as { items: unknown[] }).items)
-            : [];
-        const uuidMap: Record<number, string> = {};
-        const suspendedRows: AdminFinanceAutoSuspendSuspendedStudent[] = rows
-          .filter((raw) => String((raw as Record<string, unknown>).status ?? '').toUpperCase() === 'SUSPENDED')
-          .map((raw, idx) => {
-            const r = raw as Record<string, unknown>;
-            const numericId = typeof r.id === 'number' ? r.id : idx + 1;
-            if (r.id !== undefined) uuidMap[numericId] = String(r.id);
-            const seatStr = r.seatNumber ? String(r.seatNumber) : '—';
-            const shiftStr = String(r.shiftName ?? r.shift ?? 'Morning');
-            return {
-              id: numericId,
-              studentId: numericId,
-              studentName: String(r.fullName ?? r.name ?? 'Member'),
-              smartId: String(r.smartId ?? r.memberCode ?? r.id ?? '—'),
-              phone: String(r.phone ?? ''),
-              seat: seatStr,
-              shift: (shiftStr === 'Morning' || shiftStr === 'Afternoon' || shiftStr === 'Evening' || shiftStr === 'Night' || shiftStr === 'Full Day'
-                ? shiftStr
-                : 'Morning'),
-              branch: String(r.branchName ?? selectedBranch?.name ?? 'Main Branch'),
-              duesAmount: Number(r.duesAmount ?? r.dueAmount ?? 0),
-              daysOverdue: Number(r.daysOverdue ?? r.overdueDays ?? 0),
-              suspendedSince: String(r.updatedAt ?? r.createdAt ?? '').slice(0, 10) || '—',
-              planName: String(r.planName ?? 'Standard'),
-            };
-          });
-        setMemberUuidMap(uuidMap);
-        setSuspended(suspendedRows);
-        setConfig((prev) => ({ ...prev, currentlySuspended: suspendedRows.length }));
-      })
-      .catch(() => undefined);
-
-    return () => {
-      active = false;
-    };
-  }, [isDemoMode, selectedBranch?.name, selectedBranchId]);
   const [selectedWhatsAppStudent, setSelectedWhatsAppStudent] = useState<AdminFinanceAutoSuspendSuspendedStudent | null>(null);
-  const [remindedStudents, setRemindedStudents] = useState<Record<number, string>>({});
   const [isKioskModalOpen, setIsKioskModalOpen] = useState(false);
   const [kioskInitialStudent, setKioskInitialStudent] = useState<AdminFinanceAutoSuspendSuspendedStudent | null>(null);
 
-  const [searchQuery, setSearchQuery] = useState('');
-  const [shiftFilter, setShiftFilter] = useState('all');
-  const [overdueFilter, setOverdueFilter] = useState('all');
+  const [searchQuery, setSearchQuery] = useState(() => searchParams?.get('q') ?? '');
+  const [shiftFilter, setShiftFilter] = useState(() => searchParams?.get('shift') ?? 'all');
+  const [overdueFilter, setOverdueFilter] = useState(() => searchParams?.get('overdue') ?? 'all');
   const [sortField, setSortField] = useState<SuspendSortField | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
-  const [page, setPage] = useState(0);
+  const [page, setPage] = useState(() => {
+    const rawPage = Number(searchParams?.get('page') ?? '0');
+    return Number.isFinite(rawPage) && rawPage >= 0 ? Math.floor(rawPage) : 0;
+  });
   const [pageSize, setPageSize] = useState(10);
 
-  const handleRestoreStudent = (student: AdminFinanceAutoSuspendSuspendedStudent) => {
-    if (!isDemoMode) {
-      const memberUuid = memberUuidMap[student.id];
-      if (!memberUuid) {
-        toast.error('Unable to resolve member ID for restore.', { id: 'admin-auto-suspend-restore-error' });
-        return;
-      }
-      void restoreAdminSuspendedMember(memberUuid)
-        .then((res) => {
-          if (!res.success) {
-            toast.error(res.message || 'Failed to restore student access.', { id: 'admin-auto-suspend-restore-error' });
-            return;
-          }
-          setSuspended((prev) => prev.filter((item) => item.id !== student.id));
-          setConfig((prev) => ({ ...prev, currentlySuspended: Math.max(0, prev.currentlySuspended - 1), manualRestores: prev.manualRestores + 1 }));
-          toast.success(`Student ${student.studentName} (${student.smartId}) seat access has been restored and dues cleared!`, { id: 'admin-auto-suspend-restore' });
-        })
-        .catch((err) => {
-          toast.error(err instanceof Error ? err.message : 'Failed to restore student access.', { id: 'admin-auto-suspend-restore-error' });
-        });
-      return;
-    }
-    setSuspended((prev) => prev.filter((item) => item.id !== student.id));
-    setConfig((prev) => ({ ...prev, currentlySuspended: Math.max(0, prev.currentlySuspended - 1), manualRestores: prev.manualRestores + 1 }));
-    toast.success(`Student ${student.studentName} (${student.smartId}) seat access has been restored and dues cleared!`, { id: 'admin-auto-suspend-restore' });
-  };
+  const syncUrlParams = useCallback(
+    (next: { q?: string; shift?: string; overdue?: string; page?: number }) => {
+      if (!pathname || !router?.replace) return;
+      const params = new URLSearchParams(searchParams?.toString() ?? '');
+      const qVal = next.q !== undefined ? next.q : searchQuery;
+      const shiftVal = next.shift !== undefined ? next.shift : shiftFilter;
+      const overdueVal = next.overdue !== undefined ? next.overdue : overdueFilter;
+      const pageVal = next.page !== undefined ? next.page : page;
 
-  const handleWhatsAppSentSuccess = (studentId: number) => {
-    const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    setRemindedStudents((prev) => ({ ...prev, [studentId]: timeStr }));
-  };
+      if (qVal.trim()) params.set('q', qVal);
+      else params.delete('q');
+      if (shiftVal !== 'all') params.set('shift', shiftVal);
+      else params.delete('shift');
+      if (overdueVal !== 'all') params.set('overdue', overdueVal);
+      else params.delete('overdue');
+      if (pageVal > 0) params.set('page', String(pageVal));
+      else params.delete('page');
+
+      const qs = params.toString();
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    },
+    [pathname, router, searchParams, searchQuery, shiftFilter, overdueFilter, page],
+  );
+
+  const shiftLabels: Record<string, string> = useMemo(
+    () => ({
+      Morning: t('SHIFT_MORNING'),
+      Afternoon: t('SHIFT_AFTERNOON'),
+      Evening: t('SHIFT_EVENING'),
+      Night: t('SHIFT_NIGHT'),
+      'Full Day': t('SHIFT_FULL_DAY'),
+    }),
+    [t],
+  );
 
   const handlePrint = () => {
     if (typeof window !== 'undefined') window.print();
-    toast.success('Suspension policy report sent to printer / PDF', { id: 'admin-auto-suspend-print' });
+    toast.success(t('PRINT_SUCCESS'), { id: 'admin-auto-suspend-print' });
   };
 
   const { filtered, sortedRows } = useMemo(
     () => filterAndSortSuspendedStudents(suspended, { searchQuery, shiftFilter, overdueFilter, isAllBranches, selectedBranch, sortField, sortDirection }),
-    [suspended, searchQuery, shiftFilter, overdueFilter, isAllBranches, selectedBranch, sortField, sortDirection]
+    [suspended, searchQuery, shiftFilter, overdueFilter, isAllBranches, selectedBranch, sortField, sortDirection],
   );
 
   const hasActiveFilters = Boolean(searchQuery.trim() !== '' || shiftFilter !== 'all' || overdueFilter !== 'all');
-  const resetFilters = () => { setSearchQuery(''); setShiftFilter('all'); setOverdueFilter('all'); setPage(0); };
+  const resetFilters = () => {
+    setSearchQuery('');
+    setShiftFilter('all');
+    setOverdueFilter('all');
+    setPage(0);
+    syncUrlParams({ q: '', shift: 'all', overdue: 'all', page: 0 });
+  };
 
   const toggleSort = (field: SuspendSortField) => {
     setPage(0);
+    syncUrlParams({ page: 0 });
     if (sortField === field) setSortDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'));
-    else { setSortField(field); setSortDirection('asc'); }
+    else {
+      setSortField(field);
+      setSortDirection('asc');
+    }
   };
 
   const totalRows = sortedRows.length;
@@ -192,50 +134,80 @@ export function AdminFinanceAutoSuspendPage() {
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
           <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap">
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-text-primary">Auto-Suspend &amp; Defaulters</h1>
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-text-primary">{t('TITLE')}</h1>
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-danger-bg text-danger-text border border-danger">
               <span className="w-2 h-2 rounded-full bg-danger-text motion-safe:animate-pulse" />
-              Active Turnstile Lock &amp; Fee Enforcement
+              {t('ACTIVE_POLICY_BADGE')}
             </span>
           </div>
-          <p className="text-sm text-text-secondary mt-1">
-            Track fee overdue accounts, inspect automated turnstile barrier locks, and dispatch WhatsApp reminders.
-          </p>
+          <p className="text-sm text-text-secondary mt-1">{t('SUBTITLE')}</p>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
           <button
             type="button"
             data-testid="open-gate-kiosk-simulator-btn"
-            onClick={() => { setKioskInitialStudent(suspended[0] || null); setIsKioskModalOpen(true); }}
-            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover text-on-primary shadow-card motion-safe:transition-colors cursor-pointer flex-1 sm:flex-initial"
-            title="Simulate Entrance Gate Turnstile QR Kiosk Scanner"
+            onClick={() => {
+              setKioskInitialStudent(suspended[0] || null);
+              setIsKioskModalOpen(true);
+            }}
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover text-on-primary shadow-card motion-safe:transition-colors cursor-pointer flex-1 sm:flex-initial"
+            title={t('TEST_GATE_KIOSK')}
           >
             <QrCode size={14} aria-hidden="true" />
-            <span>Test Gate QR Kiosk</span>
+            <span>{t('TEST_GATE_KIOSK')}</span>
           </button>
           <button
             type="button"
-            onClick={() => exportAutoSuspendCsv(sortedRows)}
-            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover hover:border-border-focus text-text-secondary hover:text-text-primary border border-border shadow-card cursor-pointer motion-safe:transition-colors flex-1 sm:flex-initial"
-            title="Export Suspended Students CSV"
+            onClick={() => {
+              exportAutoSuspendCsv(sortedRows);
+              toast.success(t('CSV_EXPORT_SUCCESS'), { id: 'admin-auto-suspend-csv' });
+            }}
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover hover:border-border-focus text-text-secondary hover:text-text-primary border border-border shadow-card cursor-pointer motion-safe:transition-colors flex-1 sm:flex-initial"
+            title={t('EXPORT_CSV')}
           >
             <Download size={14} className="text-text-secondary" aria-hidden="true" />
-            <span>Export CSV</span>
+            <span>{t('EXPORT_CSV')}</span>
           </button>
           <button
             type="button"
             onClick={handlePrint}
-            className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover hover:border-border-focus text-text-secondary hover:text-text-primary border border-border shadow-card cursor-pointer motion-safe:transition-colors flex-1 sm:flex-initial"
-            title="Print Policy Report"
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover hover:border-border-focus text-text-secondary hover:text-text-primary border border-border shadow-card cursor-pointer motion-safe:transition-colors flex-1 sm:flex-initial"
+            title={t('PRINT_REPORT')}
           >
             <Printer size={14} className="text-text-secondary" aria-hidden="true" />
-            <span>Print / PDF</span>
+            <span>{t('PRINT_REPORT')}</span>
           </button>
         </div>
       </div>
 
-      <AdminFinanceAutoSuspendKpiGrid config={config} />
+      {isError ? (
+        <div role="alert" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-sm text-danger-text">
+          <div className="flex items-center gap-2.5">
+            <AlertCircle size={18} className="shrink-0" aria-hidden="true" />
+            <span>{t('LOAD_FAILED')}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-danger bg-card px-3.5 py-2 text-xs font-bold text-danger-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shrink-0"
+          >
+            <RefreshCw size={14} aria-hidden="true" />
+            <span>{t('RETRY_BUTTON')}</span>
+          </button>
+        </div>
+      ) : null}
+
+      {isLoading ? (
+        <div role="status" aria-busy="true" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <span className="sr-only">{t('LOADING_LABEL')}</span>
+          {['kpi-1', 'kpi-2', 'kpi-3', 'kpi-4'].map((slot) => (
+            <div key={slot} className="min-h-32 rounded-2xl border border-border bg-skeleton-base motion-safe:animate-pulse" />
+          ))}
+        </div>
+      ) : (
+        <AdminFinanceAutoSuspendKpiGrid config={config} />
+      )}
 
       <div className="p-5 sm:p-6 rounded-2xl border border-border bg-card shadow-card flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
@@ -244,64 +216,33 @@ export function AdminFinanceAutoSuspendPage() {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="text-sm font-bold text-text-primary">Turnstile Automation &amp; Auto-Suspend Rules</h3>
-              <span className="text-[11px] font-semibold text-success-text bg-success-bg px-2 py-0.5 rounded-full border border-success">Cloud Sync Active</span>
+              <h3 className="text-sm font-bold text-text-primary">{t('POLICY_CONFIGURATION')}</h3>
             </div>
             <p className="text-xs text-text-secondary mt-1 leading-relaxed">
-              Students are automatically suspended after <strong className="text-text-primary font-bold">{config.daysBeforeSuspend} days</strong> of non-payment past the subscription renewal due date. Turnstile gate turnstiles block Smart Card and QR code access until payments are cleared or an admin override is recorded.
+              {t('POLICY_SUMMARY', { days: config.daysBeforeSuspend })}
             </p>
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0 flex-wrap">
           <span className="text-xs font-semibold text-text-secondary">
-            Grace Period: <strong className="text-text-primary font-bold">{config.daysBeforeSuspend} Days</strong>
+            {t('GRACE_PERIOD')}: <strong className="text-text-primary font-bold">{t('DAYS_UNIT', { days: config.daysBeforeSuspend })}</strong>
           </span>
-          {!isDemoMode && (
-            <>
-              <button
-                type="button"
-                onClick={() => {
-                  const nextDays = config.daysBeforeSuspend === 7 ? 3 : 7;
-                  const targetBranchId = selectedBranch?.id ?? branches[0]?.id;
-                  void upsertAdminAutoSuspendRules({
-                    ...(targetBranchId ? { branchId: targetBranchId } : {}),
-                    overdueGraceDays: nextDays,
-                    enabled: true,
-                  })
-                    .then(() => {
-                      setConfig((prev) => ({ ...prev, daysBeforeSuspend: nextDays }));
-                      toast.success(`Grace period updated to ${nextDays} days.`, { id: 'admin-auto-suspend-rule-save' });
-                    })
-                    .catch((err) => {
-                      toast.error(err instanceof Error ? err.message : 'Failed to update rule', { id: 'admin-auto-suspend-rule-error' });
-                    });
-                }}
-                className="rounded-xl border border-border-focus bg-primary-subtle px-3 py-1.5 text-xs font-semibold text-primary hover:opacity-90"
-              >
-                Toggle Grace ({config.daysBeforeSuspend === 7 ? '3d' : '7d'})
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  const targetBranchId = selectedBranch?.id ?? branches[0]?.id;
-                  if (!targetBranchId) {
-                    toast.error('Select a branch to run auto-suspend.', { id: 'admin-auto-suspend-run-error' });
-                    return;
-                  }
-                  void executeAdminAutoSuspend(targetBranchId)
-                    .then(() => {
-                      toast.success('Auto-suspend check executed for branch.', { id: 'admin-auto-suspend-run-success' });
-                    })
-                    .catch((err) => {
-                      toast.error(err instanceof Error ? err.message : 'Failed to execute auto-suspend', { id: 'admin-auto-suspend-run-error' });
-                    });
-                }}
-                className="rounded-xl bg-danger px-3 py-1.5 text-xs font-semibold text-on-danger hover:opacity-90"
-              >
-                Run Auto-Suspend
-              </button>
-            </>
-          )}
+          <button
+            type="button"
+            disabled={isMutating}
+            onClick={handleToggleGraceDays}
+            className="inline-flex min-h-11 items-center rounded-xl border border-border-focus bg-primary-subtle px-3 py-1.5 text-xs font-semibold text-primary hover:opacity-90 disabled:opacity-50 cursor-pointer"
+          >
+            {t('TOGGLE_GRACE', { days: config.daysBeforeSuspend === 7 ? 3 : 7 })}
+          </button>
+          <button
+            type="button"
+            disabled={isMutating}
+            onClick={handleRunAutoSuspend}
+            className="inline-flex min-h-11 items-center rounded-xl bg-danger px-3 py-1.5 text-xs font-semibold text-on-danger hover:opacity-90 disabled:opacity-50 cursor-pointer"
+          >
+            {t('RUN_AUTO_SUSPEND')}
+          </button>
         </div>
       </div>
 
@@ -310,13 +251,12 @@ export function AdminFinanceAutoSuspendPage() {
           <div>
             <div className="flex items-center gap-2.5 flex-wrap">
               <Ban size={18} className="text-danger-text" aria-hidden="true" />
-              <h2 className="text-xl font-bold text-text-primary tracking-tight">Suspended Students &amp; Defaulters List</h2>
+              <h2 className="text-xl font-bold text-text-primary tracking-tight">{t('TITLE')}</h2>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-danger-bg text-danger-text border border-danger">
                 <span className="w-1.5 h-1.5 rounded-full bg-danger-text" />
-                {filtered.length} Defaulters
+                {t('STUDENTS_UNIT', { count: filtered.length })}
               </span>
             </div>
-            <p className="text-xs text-text-secondary mt-1">Active student accounts currently blocked due to overdue fee payment across all branches.</p>
           </div>
         </div>
 
@@ -327,39 +267,77 @@ export function AdminFinanceAutoSuspendPage() {
               maxLength={100}
               type="text"
               value={searchQuery}
-              onChange={(e) => { setSearchQuery(e.target.value); setPage(0); }}
-              placeholder="Search student, Smart ID, phone, seat..."
-              className="w-full pl-9 pr-8 py-2 text-xs rounded-xl border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-primary"
+              onChange={(e) => {
+                const nextQ = e.target.value;
+                setSearchQuery(nextQ);
+                setPage(0);
+                syncUrlParams({ q: nextQ, page: 0 });
+              }}
+              placeholder={t('SEARCH_PLACEHOLDER')}
+              className="w-full min-h-11 pl-9 pr-10 py-2 text-xs rounded-xl border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-primary"
             />
-            {searchQuery && (
-              <button type="button" aria-label="Clear search" onClick={() => setSearchQuery('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary">
+            {searchQuery ? (
+              <button
+                type="button"
+                aria-label={t('RESET_FILTERS')}
+                onClick={() => {
+                  setSearchQuery('');
+                  setPage(0);
+                  syncUrlParams({ q: '', page: 0 });
+                }}
+                className="inline-flex min-h-11 min-w-11 items-center justify-center absolute right-0 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary cursor-pointer"
+              >
                 <X size={13} aria-hidden="true" />
               </button>
-            )}
+            ) : null}
           </div>
 
-          <select aria-label="Filter by shift" value={shiftFilter} onChange={(e) => { setShiftFilter(e.target.value); setPage(0); }} className="px-3 py-2 rounded-xl text-xs border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer">
-            <option value="all">All Shifts</option>
-            <option value="Morning">Morning</option>
-            <option value="Afternoon">Afternoon</option>
-            <option value="Evening">Evening</option>
-            <option value="Night">Night</option>
-            <option value="Full Day">Full Day</option>
+          <select
+            aria-label={t('COL_SEAT_SHIFT')}
+            value={shiftFilter}
+            onChange={(e) => {
+              const nextShift = e.target.value;
+              setShiftFilter(nextShift);
+              setPage(0);
+              syncUrlParams({ shift: nextShift, page: 0 });
+            }}
+            className="min-h-11 px-3 py-2 rounded-xl text-xs border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
+          >
+            <option value="all">{t('ALL_SHIFTS')}</option>
+            <option value="Morning">{t('SHIFT_MORNING')}</option>
+            <option value="Afternoon">{t('SHIFT_AFTERNOON')}</option>
+            <option value="Evening">{t('SHIFT_EVENING')}</option>
+            <option value="Night">{t('SHIFT_NIGHT')}</option>
+            <option value="Full Day">{t('SHIFT_FULL_DAY')}</option>
           </select>
 
-          <select aria-label="Filter by overdue days" value={overdueFilter} onChange={(e) => { setOverdueFilter(e.target.value); setPage(0); }} className="px-3 py-2 rounded-xl text-xs border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer">
-            <option value="all">All Overdue Records</option>
-            <option value="7">7+ Days Overdue</option>
-            <option value="14">14+ Days Overdue</option>
-            <option value="21">21+ Days Overdue</option>
+          <select
+            aria-label={t('COL_DAYS_OVERDUE')}
+            value={overdueFilter}
+            onChange={(e) => {
+              const nextOverdue = e.target.value;
+              setOverdueFilter(nextOverdue);
+              setPage(0);
+              syncUrlParams({ overdue: nextOverdue, page: 0 });
+            }}
+            className="min-h-11 px-3 py-2 rounded-xl text-xs border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
+          >
+            <option value="all">{t('ALL_OVERDUE')}</option>
+            <option value="7">{t('OVERDUE_7_DAYS')}</option>
+            <option value="14">{t('OVERDUE_14_DAYS')}</option>
+            <option value="21">{t('OVERDUE_21_DAYS')}</option>
           </select>
 
-          {hasActiveFilters && (
-            <button type="button" onClick={resetFilters} className="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold text-danger-text bg-danger-bg border border-danger cursor-pointer motion-safe:transition-opacity hover:opacity-90">
+          {hasActiveFilters ? (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="inline-flex min-h-11 items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold text-danger-text bg-danger-bg border border-danger cursor-pointer motion-safe:transition-opacity hover:opacity-90"
+            >
               <RotateCcw size={12} aria-hidden="true" />
-              <span>Reset Filters</span>
+              <span>{t('RESET_FILTERS')}</span>
             </button>
-          )}
+          ) : null}
         </div>
 
         <AdminFinanceAutoSuspendTable
@@ -374,20 +352,55 @@ export function AdminFinanceAutoSuspendPage() {
           sortField={sortField}
           sortDirection={sortDirection}
           onToggleSort={toggleSort}
-          onPageSizeChange={(newSize) => { setPageSize(newSize); setPage(0); }}
-          onPrevPage={() => setPage((p) => Math.max(0, p - 1))}
-          onNextPage={() => setPage((p) => Math.min(pageCount - 1, p + 1))}
+          onPageSizeChange={(newSize) => {
+            setPageSize(newSize);
+            setPage(0);
+            syncUrlParams({ page: 0 });
+          }}
+          onPrevPage={() => {
+            const nextPage = Math.max(0, effectivePage - 1);
+            setPage(nextPage);
+            syncUrlParams({ page: nextPage });
+          }}
+          onNextPage={() => {
+            const nextPage = Math.min(pageCount - 1, effectivePage + 1);
+            setPage(nextPage);
+            syncUrlParams({ page: nextPage });
+          }}
           onSendReminder={setSelectedWhatsAppStudent}
           onRestoreStudent={handleRestoreStudent}
-          onTestKioskScan={(student) => { setKioskInitialStudent(student); setIsKioskModalOpen(true); }}
+          onTestKioskScan={(student) => {
+            setKioskInitialStudent(student);
+            setIsKioskModalOpen(true);
+          }}
           remindedStudents={remindedStudents}
-          shiftLabels={SHIFT_LABELS}
-          labels={{ student: 'Student Details', seat: 'Seat & Shift', shift: 'Shift', branch: 'Branch', dues: 'Pending Dues', daysOverdue: 'Overdue Duration', suspendedSince: 'Suspended Since', actions: 'Actions', noStudents: 'No suspended students found matching filters.' }}
+          shiftLabels={shiftLabels}
+          labels={{
+            student: t('COL_STUDENT'),
+            seat: t('COL_SEAT_SHIFT'),
+            shift: t('COL_SEAT_SHIFT'),
+            branch: t('COL_BRANCH'),
+            dues: t('COL_DUES'),
+            daysOverdue: t('COL_DAYS_OVERDUE'),
+            suspendedSince: t('COL_SUSPENDED_SINCE'),
+            actions: t('COL_ACTIONS'),
+            noStudents: t('NO_STUDENTS_FOUND'),
+          }}
         />
       </div>
 
-      <AdminFinanceAutoSuspendWhatsAppModal isOpen={Boolean(selectedWhatsAppStudent)} student={selectedWhatsAppStudent} onClose={() => setSelectedWhatsAppStudent(null)} onSentSuccess={handleWhatsAppSentSuccess} />
-      <AdminFinanceAutoSuspendKioskModal isOpen={isKioskModalOpen} onClose={() => setIsKioskModalOpen(false)} suspendedStudents={suspended} initialStudent={kioskInitialStudent} />
+      <AdminFinanceAutoSuspendWhatsAppModal
+        isOpen={Boolean(selectedWhatsAppStudent)}
+        student={selectedWhatsAppStudent}
+        onClose={() => setSelectedWhatsAppStudent(null)}
+        onSentSuccess={handleWhatsAppSentSuccess}
+      />
+      <AdminFinanceAutoSuspendKioskModal
+        isOpen={isKioskModalOpen}
+        onClose={() => setIsKioskModalOpen(false)}
+        suspendedStudents={suspended}
+        initialStudent={kioskInitialStudent}
+      />
     </div>
   );
 }

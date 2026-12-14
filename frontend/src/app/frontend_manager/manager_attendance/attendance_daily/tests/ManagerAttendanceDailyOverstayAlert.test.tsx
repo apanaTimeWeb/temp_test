@@ -1,8 +1,8 @@
 import { fireEvent,render,screen } from '@testing-library/react';
 import { describe,expect,it,vi } from 'vitest';
-import { ManagerAttendanceDailyKpis } from '../components/manager_attendance_daily_views/ManagerAttendanceDailyKpis';
-import { ManagerAttendanceDailyStudentRow } from '../components/manager_attendance_daily_widgets/ManagerAttendanceDailyStudentRow';
-import type { Student } from '../types/ManagerAttendanceDailyComponentTypes';
+import { ManagerAttendanceDailyKpis } from '@/app/frontend_manager/manager_attendance/attendance_daily/components/manager_attendance_daily_views/ManagerAttendanceDailyKpis';
+import { ManagerAttendanceDailyStudentRow } from '@/app/frontend_manager/manager_attendance/attendance_daily/components/manager_attendance_daily_widgets/ManagerAttendanceDailyStudentRow';
+import type { Student } from '@/app/frontend_manager/manager_attendance/attendance_daily/types/ManagerAttendanceDailyComponentTypes';
 
 describe('ManagerAttendanceDailyOverstayAlert', () => {
   it('renders prominent red highlight and Overstay Alert badge when student overstays shift', () => {

@@ -97,13 +97,40 @@
         "pending": "लंबित",
         "preview": "पूर्वावलोकन",
         "download": "डाउनलोड",
-        "points": "अंक"
+        "points": "अंक",
+        "action_fee": "शुल्क",
+        "action_whatsapp": "व्हाट्सऐप",
+        "action_view": "देखें",
+        "action_collect_fee": "शुल्क जमा करें",
+        "action_resume_membership": "सदस्यता फिर शुरू करें",
+        "action_freeze_leave": "फ्रीज़ / अवकाश लागू करें",
+        "action_edit_profile": "प्रोफ़ाइल संपादित करें",
+        "action_convert_alumni": "पूर्व छात्र में बदलें",
+        "back_to_all_members": "सभी सदस्यों पर वापस जाएं",
+        "seat_prefix": "सीट",
+        "general_study": "सामान्य",
+        "shift_morning": "सुबह",
+        "edit_member_profile": "सदस्य प्रोफ़ाइल संपादित करें",
+        "save_changes": "परिवर्तन सहेजें",
+        "saving": "सहेजा जा रहा है...",
+        "cancel": "रद्द करें",
+        "discard_changes_title": "बिना सहेजे बदलाव हटाएं?",
+        "discard_changes_body": "आपके पास बिना सहेजे बदलाव हैं। क्या आप बिना सहेजे बंद करना चाहते हैं?",
+        "keep_editing": "संपादन जारी रखें",
+        "discard_changes": "हटाएं",
+        "export_success": "निर्देशिका सफलतापूर्वक निर्यात की गई।",
+        "profile_updated": "सदस्य प्रोफ़ाइल सफलतापूर्वक अपडेट की गई।",
+        "member_frozen": "सदस्यता रोकी गई और स्थिति अपडेट की गई।",
+        "member_resumed": "सदस्यता फिर से सक्रिय की गई।"
       },
       "errors": {
         "GENERIC_TITLE": "कुछ गलत हुआ",
         "GENERIC_BODY": "अप्रत्याशित त्रुटि आई। कृपया फिर से प्रयास करें।",
         "RETRY": "पुनः प्रयास करें",
-        "MODULE_ERROR": "मॉड्यूल में अप्रत्याशित समस्या आई।"
+        "MODULE_ERROR": "मॉड्यूल में अप्रत्याशित समस्या आई।",
+        "LOAD_FAILED": "सदस्य निर्देशिका लोड नहीं हो सकी। कृपया पुनः प्रयास करें।",
+        "UPDATE_FAILED": "सदस्य रिकॉर्ड अपडेट नहीं हो सका। कृपया पुनः प्रयास करें।",
+        "EXPORT_FAILED": "सीएसवी निर्यात नहीं हो सका। कृपया पुनः प्रयास करें।"
       }
     }
   }

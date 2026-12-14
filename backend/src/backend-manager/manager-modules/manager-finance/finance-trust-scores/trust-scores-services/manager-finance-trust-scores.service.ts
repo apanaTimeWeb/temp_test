@@ -55,11 +55,20 @@ export class ManagerFinanceTrustScoresService {
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.listTrustScores(ds.manager, validLibraryId, query);
+      const { items, total, page, limit } = await this.repository.listTrustScores(ds.manager, validLibraryId, query);
+      const totalPages = Math.max(1, Math.ceil(total / limit));
       return {
         success: true,
         message: 'MANAGER.TRUST_SCORES_LISTED',
-        data,
+        data: items,
+        meta: {
+          page,
+          limit,
+          total,
+          totalPages,
+          hasNextPage: page < totalPages,
+          hasPrevPage: page > 1,
+        },
         requestId: randomUUID(),
         statusCode: HttpStatus.OK,
       };
@@ -77,7 +86,7 @@ export class ManagerFinanceTrustScoresService {
     const ds = this.assertDb();
 
     try {
-      const rows = await this.repository.listTrustScores(ds.manager, validLibraryId, query);
+      const rows = await this.repository.listTrustScoresForExport(ds.manager, validLibraryId, query);
       const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
       const header = ['Smart ID', 'Name', 'Phone', 'Trust Score', 'Total Promises', 'Times Changed', 'Fulfilled', 'Badge'].join(',');
       const lines = rows.map((r) =>
@@ -114,8 +123,9 @@ export class ManagerFinanceTrustScoresService {
     smartId: string,
   ): Promise<ApiSuccess<ManagerFinanceTrustScoreDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    if (!smartId?.trim()) {
-      throw new ManagerFinanceTrustScoresValidationException('smartId is required');
+    const trimmedSmartId = smartId?.trim();
+    if (!trimmedSmartId || trimmedSmartId.length > 64) {
+      throw new ManagerFinanceTrustScoresValidationException('Valid smartId (1-64 chars) is required');
     }
     const ds = this.assertDb();
 

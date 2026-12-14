@@ -34,7 +34,7 @@ export function AdminStaffPayrollKpiOverview({ model }: Props) {
               </div>
             </div>
             <p className={`relative z-10 mt-2 text-xl sm:text-2xl font-black tracking-tight tabular-nums ${valueColor}`}>{value}</p>
-            <span className="relative z-10 mt-2 block border-t border-border pt-1.5 text-[11px] font-medium text-text-secondary">{sub}</span>
+            <span className="relative z-10 mt-2 block border-t border-border pt-1.5 text-micro font-medium text-text-secondary">{sub}</span>
           </div>
         ))}
 
@@ -53,7 +53,7 @@ export function AdminStaffPayrollKpiOverview({ model }: Props) {
               aria-label={t('KPI_PAYOUT_PROGRESS')}
             />
           </div>
-          <span className="mt-2 block text-[11px] text-text-secondary">Completion rate</span>
+          <span className="mt-2 block text-micro text-text-secondary">Completion rate</span>
         </div>
       </div>
 
@@ -71,7 +71,7 @@ export function AdminStaffPayrollKpiOverview({ model }: Props) {
                   key={m.id}
                   type="button"
                   onClick={() => setSelectedMonth(m.id)}
-                  className={`rounded-lg px-2.5 py-1 text-xs font-medium motion-safe:transition-all ${
+                  className={`min-h-11 rounded-lg px-3 py-2 text-xs font-medium motion-safe:transition-all ${
                     isSelected ? 'bg-primary text-on-primary shadow-xs' : 'bg-surface text-text-secondary hover:bg-card-hover'
                   }`}
                 >
@@ -90,7 +90,7 @@ export function AdminStaffPayrollKpiOverview({ model }: Props) {
             placeholder={t('SEARCH_PLACEHOLDER')}
             value={filters.searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full rounded-lg border border-border bg-input py-1.5 pl-8 pr-3 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+            className="min-h-11 w-full rounded-lg border border-border bg-input py-2 pl-8 pr-3 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
           />
         </div>
       </div>

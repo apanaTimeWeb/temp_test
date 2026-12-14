@@ -1,0 +1,99 @@
+// DATA FLOW: User confirmation -> useMutation (idempotencyKey) -> API -> TanStack Query invalidateQueries
+'use client';
+
+import {
+  approveDailySettlement,
+  flagSettlementDiscrepancy,
+} from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/api/admin_accounts_daily_settlement.api';
+import { adminAccountsDailySettlementKeys } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/api/admin_accounts_daily_settlement.query_keys';
+import type {
+  ApproveSettlementPayload,
+  FlagDiscrepancyPayload,
+} from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/types/AdminAccountsDailySettlementTypes';
+import { createIdempotencyKey } from '@/lib/api';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
+import { useCallback, useRef } from 'react';
+import { toast } from 'sonner';
+
+/** Mutations for approving or flagging daily cash settlements with UUIDv4 idempotency and authoritative cache invalidation. */
+export function useAdminAccountsDailySettlementMutations() {
+  const t = useTranslations('ADMIN_ACCOUNTS_DAILY_SETTLEMENT');
+  const queryClient = useQueryClient();
+  const idempotencyKeysRef = useRef<Record<string, string>>({});
+
+  const getKey = useCallback((intent: string) => {
+    if (!idempotencyKeysRef.current[intent]) {
+      idempotencyKeysRef.current[intent] = createIdempotencyKey();
+    }
+    return idempotencyKeysRef.current[intent];
+  }, []);
+
+  const clearKey = useCallback((intent: string) => {
+    delete idempotencyKeysRef.current[intent];
+  }, []);
+
+  const approveMutation = useMutation({
+    mutationFn: (payload: ApproveSettlementPayload) =>
+      approveDailySettlement(payload, getKey(`approve:${payload.settlementId}`)),
+    onSuccess: async (_updated, payload) => {
+      clearKey(`approve:${payload.settlementId}`);
+      await queryClient.invalidateQueries({ queryKey: adminAccountsDailySettlementKeys.all });
+      toast.success(t('MODAL_APPROVE.SUCCESS_TOAST', { id: payload.settlementId }), {
+        id: `settlement-approve-${payload.settlementId}`,
+      });
+    },
+    onError: (err, payload) => {
+      toast.error(err instanceof Error ? err.message : t('LOAD_ERROR'), {
+        id: `settlement-approve-err-${payload.settlementId}`,
+      });
+    },
+  });
+
+  const flagMutation = useMutation({
+    mutationFn: (payload: FlagDiscrepancyPayload) =>
+      flagSettlementDiscrepancy(payload, getKey(`flag:${payload.settlementId}`)),
+    onSuccess: async (_updated, payload) => {
+      clearKey(`flag:${payload.settlementId}`);
+      await queryClient.invalidateQueries({ queryKey: adminAccountsDailySettlementKeys.all });
+      toast.success(t('MODAL_FLAG.SUCCESS_TOAST', { id: payload.settlementId }), {
+        id: `settlement-flag-${payload.settlementId}`,
+      });
+    },
+    onError: (err, payload) => {
+      toast.error(err instanceof Error ? err.message : t('LOAD_ERROR'), {
+        id: `settlement-flag-err-${payload.settlementId}`,
+      });
+    },
+  });
+
+  const handleApprove = useCallback(
+    async (payload: ApproveSettlementPayload): Promise<boolean> => {
+      try {
+        await approveMutation.mutateAsync(payload);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    [approveMutation],
+  );
+
+  const handleFlagDiscrepancy = useCallback(
+    async (payload: FlagDiscrepancyPayload): Promise<boolean> => {
+      try {
+        await flagMutation.mutateAsync(payload);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    [flagMutation],
+  );
+
+  return {
+    isSubmitting: approveMutation.isPending || flagMutation.isPending,
+    handleApprove,
+    handleFlagDiscrepancy,
+  };
+}

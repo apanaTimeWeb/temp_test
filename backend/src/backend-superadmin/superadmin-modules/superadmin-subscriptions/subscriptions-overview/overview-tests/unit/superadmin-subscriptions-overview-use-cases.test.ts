@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { SuperadminSubscriptionsOverviewSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-search.repository.js';
 import { createSubscriptionsOverviewHarness } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-tests/harness/subscriptions-overview.harness.js';
 
 test('subscriptions-overview lists 8 seeded states, filters, summarizes KPIs, and emits RAG output', async () => {
@@ -101,5 +102,13 @@ test('subscriptions-overview blocks unauthorized actors', async () => {
         { page: 1, limit: 10 },
       ),
     /ROLE_DENIED/,
+  );
+});
+
+test('subscriptions-overview fails closed when DataSource is uninitialized and unseeded', async () => {
+  const unseededRepo = new SuperadminSubscriptionsOverviewSearchRepository();
+  await assert.rejects(
+    () => unseededRepo.list({ page: 1, limit: 10 }),
+    /DATASOURCE_UNAVAILABLE/,
   );
 });

@@ -82,11 +82,10 @@ export class ManagerMembersDirectoryRepository {
     };
   }
 
-  async listMembers(
-    manager: EntityManager,
+  private buildWhere(
     libraryId: string,
     filters: { branchId?: string; status?: string; search?: string },
-  ): Promise<ManagerMembersDirectoryDomain[]> {
+  ): { where: string; params: unknown[] } {
     const params: unknown[] = [libraryId];
     let where = `m.library_id = $1::uuid AND m.deleted_at IS NULL`;
 
@@ -102,6 +101,25 @@ export class ManagerMembersDirectoryRepository {
       params.push(`%${filters.search.trim()}%`);
       where += ` AND (m.name ILIKE $${params.length} OR m.phone ILIKE $${params.length} OR m.member_code ILIKE $${params.length})`;
     }
+    return { where, params };
+  }
+
+  async listMembers(
+    manager: EntityManager,
+    libraryId: string,
+    filters: { branchId?: string; status?: string; search?: string; page?: number; limit?: number },
+  ): Promise<{ items: ManagerMembersDirectoryDomain[]; total: number; page: number; limit: number }> {
+    const { where, params } = this.buildWhere(libraryId, filters);
+    const page = Math.max(1, Number(filters.page ?? 1));
+    const limit = Math.min(100, Math.max(1, Number(filters.limit ?? 25)));
+    const offset = (page - 1) * limit;
+
+    const countRows = (await manager.query(
+      `SELECT COUNT(*)::int AS total
+         FROM public.admin_members m
+        WHERE ${where}`,
+      params,
+    )) as Array<{ total: number }>;
 
     const rows = (await manager.query(
       `SELECT
@@ -112,12 +130,41 @@ export class ManagerMembersDirectoryRepository {
         m.parent_phone, m.parent_email, COALESCE(m.referral_points, 0)::int AS referral_points,
         ref.name AS referred_by_name, m.documents
        FROM public.admin_members m
-       LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.deleted_at IS NULL
-       LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.deleted_at IS NULL
-       LEFT JOIN public.admin_lockers lk ON lk.id = m.locker_id AND lk.deleted_at IS NULL
-       LEFT JOIN public.admin_members ref ON ref.id = m.referred_by_member_id AND ref.deleted_at IS NULL
+       LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.library_id = m.library_id AND s.deleted_at IS NULL
+       LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.deleted_at IS NULL
+       LEFT JOIN public.admin_lockers lk ON lk.id = m.locker_id AND lk.library_id = m.library_id AND lk.deleted_at IS NULL
+       LEFT JOIN public.admin_members ref ON ref.id = m.referred_by_member_id AND ref.library_id = m.library_id AND ref.deleted_at IS NULL
       WHERE ${where}
-      ORDER BY m.created_at DESC`,
+      ORDER BY m.created_at DESC
+      LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+      [...params, limit, offset],
+    )) as MemberRow[];
+
+    return { items: rows.map((r) => this.mapRow(r)), total: countRows[0]?.total ?? 0, page, limit };
+  }
+
+  async listMembersForExport(
+    manager: EntityManager,
+    libraryId: string,
+    filters: { branchId?: string; status?: string; search?: string },
+  ): Promise<ManagerMembersDirectoryDomain[]> {
+    const { where, params } = this.buildWhere(libraryId, filters);
+    const rows = (await manager.query(
+      `SELECT
+        m.id, m.member_code, m.name, m.phone, m.email, m.category, m.status,
+        m.join_date::text, m.expiry_date::text,
+        s.seat_code, sh.name AS shift_name, lk.locker_code,
+        m.address, m.dob::text, m.gender, m.department,
+        m.parent_phone, m.parent_email, COALESCE(m.referral_points, 0)::int AS referral_points,
+        ref.name AS referred_by_name, m.documents
+       FROM public.admin_members m
+       LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.library_id = m.library_id AND s.deleted_at IS NULL
+       LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.deleted_at IS NULL
+       LEFT JOIN public.admin_lockers lk ON lk.id = m.locker_id AND lk.library_id = m.library_id AND lk.deleted_at IS NULL
+       LEFT JOIN public.admin_members ref ON ref.id = m.referred_by_member_id AND ref.library_id = m.library_id AND ref.deleted_at IS NULL
+      WHERE ${where}
+      ORDER BY m.created_at DESC
+      LIMIT 5000`,
       params,
     )) as MemberRow[];
 
@@ -138,11 +185,12 @@ export class ManagerMembersDirectoryRepository {
         m.parent_phone, m.parent_email, COALESCE(m.referral_points, 0)::int AS referral_points,
         ref.name AS referred_by_name, m.documents
        FROM public.admin_members m
-       LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.deleted_at IS NULL
-       LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.deleted_at IS NULL
-       LEFT JOIN public.admin_lockers lk ON lk.id = m.locker_id AND lk.deleted_at IS NULL
-       LEFT JOIN public.admin_members ref ON ref.id = m.referred_by_member_id AND ref.deleted_at IS NULL
-      WHERE m.library_id = $1::uuid AND m.id = $2::uuid AND m.deleted_at IS NULL`,
+       LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.library_id = m.library_id AND s.deleted_at IS NULL
+       LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.deleted_at IS NULL
+       LEFT JOIN public.admin_lockers lk ON lk.id = m.locker_id AND lk.library_id = m.library_id AND lk.deleted_at IS NULL
+       LEFT JOIN public.admin_members ref ON ref.id = m.referred_by_member_id AND ref.library_id = m.library_id AND ref.deleted_at IS NULL
+      WHERE m.library_id = $1::uuid AND m.id = $2::uuid AND m.deleted_at IS NULL
+      LIMIT 1`,
       [libraryId, memberId],
     )) as MemberRow[];
 
@@ -156,16 +204,22 @@ export class ManagerMembersDirectoryRepository {
     memberId: string,
     status: string,
   ): Promise<ManagerMembersDirectoryDomain> {
-    const updatedRaw = await manager.query(
+    const existing = (await manager.query(
+      `SELECT id FROM public.admin_members
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        FOR UPDATE`,
+      [libraryId, memberId],
+    )) as Array<{ id: string }>;
+
+    if (!existing[0]) throw new ManagerMembersDirectoryNotFoundException('Member not found');
+
+    await manager.query(
       `UPDATE public.admin_members
           SET status = $3, updated_at = NOW()
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
-        RETURNING id`,
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
       [libraryId, memberId, status],
     );
-    const updated = (Array.isArray(updatedRaw[0]) ? updatedRaw[0] : updatedRaw) as Array<{ id: string }>;
 
-    if (!updated[0]) throw new ManagerMembersDirectoryNotFoundException('Member not found');
     return this.getMemberById(manager, libraryId, memberId);
   }
 
@@ -175,7 +229,16 @@ export class ManagerMembersDirectoryRepository {
     memberId: string,
     dto: UpdateManagerMemberProfileDto,
   ): Promise<ManagerMembersDirectoryDomain> {
-    const updatedRaw = await manager.query(
+    const existing = (await manager.query(
+      `SELECT id FROM public.admin_members
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        FOR UPDATE`,
+      [libraryId, memberId],
+    )) as Array<{ id: string }>;
+
+    if (!existing[0]) throw new ManagerMembersDirectoryNotFoundException('Member not found');
+
+    await manager.query(
       `UPDATE public.admin_members
           SET name = COALESCE($3, name),
               phone = COALESCE($4, phone),
@@ -183,8 +246,7 @@ export class ManagerMembersDirectoryRepository {
               address = COALESCE($6, address),
               department = COALESCE($7, department),
               updated_at = NOW()
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
-        RETURNING id`,
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
       [
         libraryId,
         memberId,
@@ -195,9 +257,7 @@ export class ManagerMembersDirectoryRepository {
         dto.department?.trim() ?? null,
       ],
     );
-    const updated = (Array.isArray(updatedRaw[0]) ? updatedRaw[0] : updatedRaw) as Array<{ id: string }>;
 
-    if (!updated[0]) throw new ManagerMembersDirectoryNotFoundException('Member not found');
     return this.getMemberById(manager, libraryId, memberId);
   }
 }

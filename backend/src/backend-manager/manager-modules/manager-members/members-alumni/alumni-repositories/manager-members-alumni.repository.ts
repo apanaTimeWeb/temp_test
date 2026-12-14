@@ -9,7 +9,10 @@ import { ManagerMembersAlumniNotFoundException } from '@/backend-manager/manager
 
 import type { EntityManager } from 'typeorm';
 import type { ManagerMembersAlumniDomain } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-domain/manager-members-alumni.domain.js';
-import type { CreateManagerAlumniRecordDto } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-dto/manager-members-alumni.dto.js';
+import type {
+  CreateManagerAlumniRecordDto,
+  ManagerMembersAlumniListQueryDto,
+} from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-dto/manager-members-alumni.dto.js';
 
 interface AlumniRow {
   id: string;
@@ -55,14 +58,29 @@ export class ManagerMembersAlumniRepository {
   async listAlumni(
     manager: EntityManager,
     libraryId: string,
-    branchId?: string,
-  ): Promise<ManagerMembersAlumniDomain[]> {
+    query: ManagerMembersAlumniListQueryDto,
+  ): Promise<{ items: ManagerMembersAlumniDomain[]; total: number; page: number; limit: number }> {
     const params: unknown[] = [libraryId];
     let where = `a.library_id = $1::uuid AND a.deleted_at IS NULL`;
-    if (branchId) {
-      params.push(branchId);
+    if (query.branchId) {
+      params.push(query.branchId);
       where += ` AND a.branch_id = $${params.length}::uuid`;
     }
+
+    const page = Math.max(1, Number(query.page ?? 1));
+    const limit = Math.min(100, Math.max(1, Number(query.limit ?? 25)));
+    const offset = (page - 1) * limit;
+
+    const countRows = (await manager.query(
+      `SELECT COUNT(*)::int AS total
+         FROM public.manager_alumni_records a
+         JOIN public.admin_members m
+           ON m.id = a.member_id
+          AND m.library_id = a.library_id
+          AND m.deleted_at IS NULL
+        WHERE ${where}`,
+      params,
+    )) as Array<{ total: number }>;
 
     const rows = (await manager.query(
       `SELECT
@@ -71,13 +89,41 @@ export class ManagerMembersAlumniRepository {
         a.designation, a.testimonial, a.deposit_settlement_status,
         a.deposit_amount_minor::text, a.currency
        FROM public.manager_alumni_records a
-       JOIN public.admin_members m ON m.id = a.member_id AND m.deleted_at IS NULL
+       JOIN public.admin_members m
+         ON m.id = a.member_id
+        AND m.library_id = a.library_id
+        AND m.deleted_at IS NULL
       WHERE ${where}
-      ORDER BY a.left_date DESC, a.created_at DESC`,
-      params,
+      ORDER BY a.left_date DESC, a.created_at DESC
+      LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+      [...params, limit, offset],
     )) as AlumniRow[];
 
-    return rows.map((r) => this.mapRow(r));
+    return { items: rows.map((r) => this.mapRow(r)), total: countRows[0]?.total ?? 0, page, limit };
+  }
+
+  private async getById(
+    manager: EntityManager,
+    libraryId: string,
+    alumniId: string,
+  ): Promise<ManagerMembersAlumniDomain> {
+    const rows = (await manager.query(
+      `SELECT
+        a.id, a.branch_id, a.member_id, m.name, m.phone,
+        a.left_date::text, a.duration_label, a.exam_name, a.current_status,
+        a.designation, a.testimonial, a.deposit_settlement_status,
+        a.deposit_amount_minor::text, a.currency
+       FROM public.manager_alumni_records a
+       JOIN public.admin_members m
+         ON m.id = a.member_id
+        AND m.library_id = a.library_id
+        AND m.deleted_at IS NULL
+      WHERE a.library_id = $1::uuid AND a.id = $2::uuid AND a.deleted_at IS NULL
+      LIMIT 1`,
+      [libraryId, alumniId],
+    )) as AlumniRow[];
+    if (!rows[0]) throw new ManagerMembersAlumniNotFoundException('Alumni record not found');
+    return this.mapRow(rows[0]);
   }
 
   async archiveMemberAsAlumni(
@@ -86,12 +132,12 @@ export class ManagerMembersAlumniRepository {
     dto: CreateManagerAlumniRecordDto,
   ): Promise<ManagerMembersAlumniDomain> {
     const memberRows = (await manager.query(
-      `SELECT id, branch_id, seat_id, currency
+      `SELECT id, branch_id, seat_id, locker_id, currency
          FROM public.admin_members
         WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
         FOR UPDATE`,
       [libraryId, dto.memberId],
-    )) as Array<{ id: string; branch_id: string; seat_id: string | null; currency: string }>;
+    )) as Array<{ id: string; branch_id: string; seat_id: string | null; locker_id: string | null; currency: string }>;
 
     const member = memberRows[0];
     if (!member) throw new ManagerMembersAlumniNotFoundException('Member not found');
@@ -136,6 +182,15 @@ export class ManagerMembersAlumniRepository {
       );
     }
 
+    if (member.locker_id) {
+      await manager.query(
+        `UPDATE public.admin_lockers
+            SET status = 'AVAILABLE', allotted_member_id = NULL, allotted_date = NULL, expiry_date = NULL, updated_at = NOW()
+          WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+        [libraryId, member.locker_id],
+      );
+    }
+
     await manager.query(
       `UPDATE public.admin_members
           SET status = 'EXPIRED', seat_id = NULL, locker_id = NULL, updated_at = NOW()
@@ -143,9 +198,6 @@ export class ManagerMembersAlumniRepository {
       [libraryId, member.id],
     );
 
-    const list = await this.listAlumni(manager, libraryId, member.branch_id);
-    const created = list.find((a) => a.id === alumniId);
-    if (!created) throw new ManagerMembersAlumniNotFoundException('Alumni record not found');
-    return created;
+    return this.getById(manager, libraryId, alumniId);
   }
 }

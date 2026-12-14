@@ -20,10 +20,14 @@ describe('security_overview async-state contract', () => {
   it('documents only the live read-only overview data sources', () => {
     const page = readFileSync(resolve(COMPONENTS, 'SuperadminSecurityOverviewPageClient.tsx'), 'utf8');
     const feature = readFileSync(resolve(__dirname, '../superadmin_security_overview_features.md'), 'utf8');
-    expect(page).toContain('SUPERADMIN_SECURITY_FAILED_LOGINS');
-    expect(page).toContain('SUPERADMIN_SECURITY_SESSIONS');
+    expect(page).toContain('useSuperadminSecurityOverview');
+    expect(page).toContain('failedLoginsCount');
+    expect(page).toContain('activeSessionsCount');
+    expect(page).toContain('blockedIpsCount');
+    expect(page).not.toContain('SUPERADMIN_SECURITY_FAILED_LOGINS');
+    expect(page).not.toContain('SUPERADMIN_SECURITY_SESSIONS');
     expect(page).not.toContain('SUPERADMIN_SECURITY_API_KEYS');
-    expect(page).toContain('SUPERADMIN_SECURITY_IP_RULES');
+    expect(page).not.toContain('SUPERADMIN_SECURITY_IP_RULES');
     expect(page).toContain('SuperadminSecurityOverviewThreatEventsTable');
     expect(feature).toContain('read-only security-center overview');
   });

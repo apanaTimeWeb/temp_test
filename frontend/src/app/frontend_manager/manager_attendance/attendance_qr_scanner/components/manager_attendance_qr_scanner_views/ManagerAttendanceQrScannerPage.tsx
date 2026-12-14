@@ -3,19 +3,11 @@
 import { ManagerAttendanceQrCameraPanel } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/components/manager_attendance_qr_scanner_views/ManagerAttendanceQrCameraPanel';
 import { ManagerAttendanceQrEarlyWarningBanner } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/components/manager_attendance_qr_scanner_views/ManagerAttendanceQrEarlyWarningBanner';
 import { ManagerAttendanceQrKioskOverlay } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/components/manager_attendance_qr_scanner_views/ManagerAttendanceQrKioskOverlay';
-import { MANAGER_QR_SCANNER_DEMO_MEMBERS } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/config/manager_attendance_qr_scanner.demo_data';
 import { MANAGER_ATTENDANCE_QR_SCANNER_ROUTES } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/config/manager_attendance_qr_scanner.url_config';
+import { useManagerAttendanceQrScanner } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/hooks/useManagerAttendanceQrScanner';
 import type { ManagerAttendanceQrScannerMainProps } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/types/ManagerAttendanceQrScannerMainTypes';
-import {
-  evaluateEarlyShiftEntry,
-  playKioskBeep,
-  STUDENT_SHIFT_SCHEDULE,
-  type EarlyEntryWarningData,
-  type QrRecentScanLog,
-} from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/utils/ManagerAttendanceQrScannerHelpers';
+import type { EarlyEntryWarningData } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/utils/ManagerAttendanceQrScannerHelpers';
 import { ArrowRightLeft, ChevronRight, Maximize2, Search, UserCheck } from 'lucide-react';
-import { scanManagerAttendanceQr } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/api/manager_attendance_qr_scanner.api';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -29,110 +21,19 @@ export default function ManagerAttendanceQrScannerPage({
   smartId,
 }: ManagerAttendanceQrScannerMainProps) {
   const tManagerUi = useTranslations('manager.manager_qr_scanner.ui');
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const [manualInput, setManualInput] = useState(smartId || id || '');
   const [isKioskMode, setIsKioskMode] = useState(false);
   const [isUnlockModalOpen, setIsUnlockModalOpen] = useState(false);
   const [unlockPin, setUnlockPin] = useState('');
-  const [isSoundEnabled, setIsSoundEnabled] = useState(true);
-  const [earlyEntryWarning, setEarlyEntryWarning] = useState<EarlyEntryWarningData | null>(null);
-  const [recentLog, setRecentLog] = useState<QrRecentScanLog | null>(null);
-
-  const handleManualAction = (action: 'CHECK_IN' | 'CHECK_OUT', overrideEarly = false) => {
-    const query = manualInput.trim().toLowerCase();
-    if (!query) {
-      toast.error('Please enter a student Smart ID, Barcode, or Name.', { id: 'qr-scanner-empty-input' });
-      return;
-    }
-
-    if (!isDemoMode) {
-      void scanManagerAttendanceQr({ smartId: manualInput.trim(), action })
-        .then((res) => {
-          if (!res.success || !res.data) {
-            if (isSoundEnabled) playKioskBeep('warning');
-            toast.error(res.message || 'QR scan failed.', { id: 'qr-scanner-live-error' });
-            return;
-          }
-          const d = res.data;
-          if (isSoundEnabled) playKioskBeep('success');
-          const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-          const studentName = String(d.studentName ?? d.memberName ?? manualInput.trim());
-          const resolvedSmartId = String(d.smartId ?? d.memberCode ?? manualInput.trim().toUpperCase());
-          setRecentLog({
-            studentName,
-            smartId: resolvedSmartId,
-            seat: String(d.seatCode ?? d.seat ?? '—'),
-            shift: String(d.shiftName ?? d.shift ?? '—'),
-            action,
-            time,
-            warningNote: overrideEarly ? 'Manager Override: Approved Early Entry' : undefined,
-          });
-          setEarlyEntryWarning(null);
-          setManualInput('');
-          toast.success(`${action === 'CHECK_IN' ? 'Check-In' : 'Check-Out'} recorded for ${studentName} (${resolvedSmartId}) at ${time}!`, {
-            id: `qr-scanner-${action.toLowerCase()}-${resolvedSmartId}`,
-          });
-        })
-        .catch(() => {
-          if (isSoundEnabled) playKioskBeep('warning');
-          toast.error('Unable to reach QR scanner service.', { id: 'qr-scanner-live-error' });
-        });
-      return;
-    }
-
-    const matched = MANAGER_QR_SCANNER_DEMO_MEMBERS.find(
-      (s) =>
-        s.id.toLowerCase() === query ||
-        s.name.toLowerCase().includes(query) ||
-        s.phone.includes(query)
-    );
-
-    const studentName = matched ? matched.name : `Student (${manualInput.trim()})`;
-    const resolvedSmartId = matched ? matched.id : manualInput.trim().toUpperCase();
-    const seat = matched?.seat || 'Seat A-12';
-    const shiftInfo = STUDENT_SHIFT_SCHEDULE[resolvedSmartId];
-    const shift = shiftInfo
-      ? `${shiftInfo.shiftName} (${shiftInfo.shiftWindow})`
-      : matched?.shift || 'Morning (06:00 - 14:00)';
-    const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
-    if (action === 'CHECK_IN' && !overrideEarly) {
-      const warning = evaluateEarlyShiftEntry(resolvedSmartId, studentName);
-      if (warning) {
-        if (isSoundEnabled) playKioskBeep('warning');
-        setEarlyEntryWarning(warning);
-        toast.error(
-          `Early Shift Entry Restricted: ${studentName} is assigned to ${warning.shiftName} shift (${warning.shiftWindow}). Scan at ${warning.currentTimeStr} blocked.`,
-          { id: `qr-scanner-early-entry-${resolvedSmartId}` }
-        );
-        return;
-      }
-    }
-
-    if (isSoundEnabled) playKioskBeep('success');
-
-    setRecentLog({
-      studentName,
-      smartId: resolvedSmartId,
-      seat,
-      shift,
-      action,
-      time,
-      warningNote: overrideEarly ? 'Manager Override: Approved Early Entry' : undefined,
-    });
-    setEarlyEntryWarning(null);
-    setManualInput('');
-
-    if (action === 'CHECK_IN') {
-      toast.success(`Check-In recorded for ${studentName} (${resolvedSmartId}) at ${time}!`, {
-        id: `qr-scanner-checkin-${resolvedSmartId}`,
-      });
-    } else {
-      toast.success(`Check-Out recorded for ${studentName} (${resolvedSmartId}) at ${time}!`, {
-        id: `qr-scanner-checkout-${resolvedSmartId}`,
-      });
-    }
-  };
+  const {
+    manualInput,
+    setManualInput,
+    isSoundEnabled,
+    setIsSoundEnabled,
+    earlyEntryWarning,
+    setEarlyEntryWarning,
+    recentLog,
+    handleManualAction,
+  } = useManagerAttendanceQrScanner(smartId || id || '');
 
   const handleUnlockKiosk = () => {
     if (unlockPin === '1234') {
@@ -164,7 +65,7 @@ export default function ManagerAttendanceQrScannerPage({
         <button
           type="button"
           onClick={() => setIsKioskMode(true)}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm motion-safe:transition-all cursor-pointer whitespace-nowrap self-start sm:self-auto"
+          className="mgr-btn-primary inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold shadow-sm motion-safe:transition-all cursor-pointer whitespace-nowrap self-start sm:self-auto"
           title="Launch Locked Kiosk Mode for Gate Tablet"
         >
           <Maximize2 size={15} />
@@ -190,28 +91,28 @@ export default function ManagerAttendanceQrScannerPage({
                 <UserCheck size={20} className="text-primary" />
                 <h2 className="text-base font-bold text-primary">Desk / Barcode Gate Check-In</h2>
               </div>
-              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-success-bg text-success border border-border">
+              <span className="text-micro font-semibold px-2 py-0.5 rounded-full bg-success-bg text-success border border-border">
                 Live Reception Mode
               </span>
             </div>
 
-            <p className="text-xs text-secondary">
+            <p className="text-xs text-text-secondary">
               Use this counter console when the camera hardware is offline, or when scanning students via USB handheld barcode reader or manual Smart ID lookup.
             </p>
 
             <div className="flex items-center gap-2 flex-wrap text-xs">
-              <span className="text-secondary font-medium">Quick Test:</span>
+              <span className="text-text-secondary font-medium">Quick Test:</span>
               <button
                 type="button"
                 onClick={() => setManualInput('LIB-001')}
-                className="px-2 py-1 rounded-lg bg-surface-highlight border border-border hover:bg-surface-hover text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer"
+                className="px-2 py-1 rounded-lg bg-surface-highlight border border-border hover:bg-surface-hover text-text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer"
               >
                 Morning: Rahul (LIB-001)
               </button>
               <button
                 type="button"
                 onClick={() => setManualInput('LIB-005')}
-                className="px-2 py-1 rounded-lg bg-surface-highlight border border-border hover:bg-surface-hover text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer"
+                className="px-2 py-1 rounded-lg bg-surface-highlight border border-border hover:bg-surface-hover text-text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer"
               >
                 Evening: Vikas (LIB-005)
               </button>
@@ -222,7 +123,7 @@ export default function ManagerAttendanceQrScannerPage({
                 Enter Smart ID / Scan Barcode / Student Name *
               </label>
               <div className="relative">
-                <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary" />
+                <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" />
                 <input
                   maxLength={30}
                   id="manual-scan-input"
@@ -264,7 +165,7 @@ export default function ManagerAttendanceQrScannerPage({
             <div className="mt-6 p-4 rounded-xl border border-border bg-surface-highlight space-y-2 motion-safe:animate-scale-up">
               <div className="flex items-center justify-between">
                 <span
-                  className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                  className={`text-micro font-bold px-2 py-0.5 rounded-full ${
                     recentLog.action === 'CHECK_IN'
                       ? 'bg-success-bg text-success'
                       : 'bg-warning-bg text-warning-text'
@@ -272,13 +173,13 @@ export default function ManagerAttendanceQrScannerPage({
                 >
                   {recentLog.action === 'CHECK_IN' ? '✓ GATE CHECK-IN VERIFIED' : '✓ GATE CHECK-OUT LOGGED'}
                 </span>
-                <span className="text-xs text-secondary font-mono">{recentLog.time}</span>
+                <span className="text-xs text-text-secondary font-mono">{recentLog.time}</span>
               </div>
               <p className="text-sm font-bold text-primary">{recentLog.studentName}</p>
               {recentLog.warningNote && (
-                <p className="text-[11px] font-semibold text-amber-500">{recentLog.warningNote}</p>
+                <p className="text-micro font-semibold text-warning">{recentLog.warningNote}</p>
               )}
-              <div className="grid grid-cols-2 gap-2 text-xs text-secondary font-mono pt-1">
+              <div className="grid grid-cols-2 gap-2 text-xs text-text-secondary font-mono pt-1">
                 <span>Smart ID: <strong className="text-primary">{recentLog.smartId}</strong></span>
                 <span>Seat: <strong className="text-primary">{recentLog.seat}</strong></span>
               </div>

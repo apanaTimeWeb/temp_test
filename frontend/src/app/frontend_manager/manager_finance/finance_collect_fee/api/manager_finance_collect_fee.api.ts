@@ -1,24 +1,54 @@
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import { MANAGER_FINANCE_COLLECT_FEE_API } from '@/app/frontend_manager/manager_finance/finance_collect_fee/config/manager_finance_collect_fee.url_config';
+import {
+  ManagerFinanceCollectFeeLookupResponseSchema,
+  ManagerFinanceCollectFeeSubmitResponseSchema,
+} from '@/app/frontend_manager/manager_finance/finance_collect_fee/schemas/ManagerFinanceCollectFeeApiSchema';
+import { apiFetch, type ApiResponse } from '@/lib/api';
+import type { z } from 'zod';
 
-export async function lookupManagerCollectFeeStudents(query: string) {
-  const qs = query.trim() ? `?q=${encodeURIComponent(query.trim())}` : '';
-  return apiFetch<{ data?: Array<Record<string, unknown>> } | Array<Record<string, unknown>>>(
-    `/api/v1/manager/finance/collect-fee/lookup${qs}`,
-  );
+type CollectFeeLookupPayload = z.infer<typeof ManagerFinanceCollectFeeLookupResponseSchema>;
+type CollectFeeSubmitPayloadResponse = z.infer<typeof ManagerFinanceCollectFeeSubmitResponseSchema>;
+
+const HTTP_BAD_GATEWAY = 502;
+
+function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
+  return {
+    success: false,
+    data: null,
+    message: 'Unexpected response format from fee collection service.',
+    errorCode: 'INVALID_RESPONSE_SCHEMA',
+    statusCode: HTTP_BAD_GATEWAY,
+    requestId,
+  };
 }
 
-export async function submitManagerCollectFee(body: {
-  memberId: string;
-  amountMinor: number;
-  lateFeeMinor?: number;
-  mode: string;
-  txnId?: string;
-  receivedBy?: string;
-  remark?: string;
-}) {
-  return apiFetch<unknown>('/api/v1/manager/finance/collect-fee', {
+export async function lookupManagerCollectFeeStudents(query: string): Promise<ApiResponse<CollectFeeLookupPayload>> {
+  const res = await apiFetch<unknown>(MANAGER_FINANCE_COLLECT_FEE_API.STUDENT_LOOKUP(query.trim()));
+  if (!res.success) return res;
+  const parsed = ManagerFinanceCollectFeeLookupResponseSchema.safeParse(res.data);
+  if (!parsed.success) return invalidContractResponse<CollectFeeLookupPayload>(res.requestId);
+  return { ...res, data: parsed.data };
+}
+
+export async function submitManagerCollectFee(
+  body: {
+    memberId: string;
+    amountMinor: number;
+    lateFeeMinor?: number;
+    mode: string;
+    txnId?: string;
+    receivedBy?: string;
+    remark?: string;
+  },
+  idempotencyKey: string,
+): Promise<ApiResponse<CollectFeeSubmitPayloadResponse>> {
+  const res = await apiFetch<unknown>(MANAGER_FINANCE_COLLECT_FEE_API.COLLECT, {
     method: 'POST',
-    headers: { 'Idempotency-Key': createIdempotencyKey() },
+    idempotencyKey,
     body: JSON.stringify(body),
   });
+  if (!res.success) return res;
+  const parsed = ManagerFinanceCollectFeeSubmitResponseSchema.safeParse(res.data ?? {});
+  if (!parsed.success) return invalidContractResponse<CollectFeeSubmitPayloadResponse>(res.requestId);
+  return { ...res, data: parsed.data };
 }

@@ -1,7 +1,7 @@
 import { fireEvent,render,screen } from '@testing-library/react';
 import { describe,expect,it,vi } from 'vitest';
-import { ManagerSeatsMatrixSwapModal } from '../components/manager_seats_matrix_dialogs/ManagerSeatsMatrixSwapModal';
-import { SeatData } from '../types/ManagerSeatsMatrixComponentTypes';
+import { ManagerSeatsMatrixSwapModal } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/components/manager_seats_matrix_dialogs/ManagerSeatsMatrixSwapModal';
+import type { SeatData } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixComponentTypes';
 
 describe('Seat Matrix Swap Tool and Zone Filter', () => {
   const mockSeats: SeatData[] = [
@@ -51,9 +51,9 @@ describe('Seat Matrix Swap Tool and Zone Filter', () => {
     expect(screen.getByText(/Seat s-05/i)).toBeInTheDocument();
     expect(screen.getByText(/Rahul Sharma/i)).toBeInTheDocument();
 
-    // Select target seat s-12 (free seat)
-    const select = screen.getByTestId('manager-swap-target-seat-select');
-    fireEvent.change(select, { target: { value: 's-12' } });
+    // Select target seat s-12 (free seat) via SearchableCombobox
+    fireEvent.click(screen.getByTestId('manager-swap-target-seat-select'));
+    fireEvent.click(screen.getByText(/Seat s-12/i));
 
     // Expect mode to show Direct Relocation
     expect(screen.getByText(/Mode: Direct Relocation/i)).toBeInTheDocument();
@@ -79,9 +79,9 @@ describe('Seat Matrix Swap Tool and Zone Filter', () => {
       />
     );
 
-    // Select target seat s-20 (occupied seat)
-    const select = screen.getByTestId('manager-swap-target-seat-select');
-    fireEvent.change(select, { target: { value: 's-20' } });
+    // Select target seat s-20 (occupied seat) via SearchableCombobox
+    fireEvent.click(screen.getByTestId('manager-swap-target-seat-select'));
+    fireEvent.click(screen.getByText(/Seat s-20/i));
 
     // Expect mode to show Bilateral Mutual Swap
     expect(screen.getByText(/Mode: Bilateral Mutual Swap/i)).toBeInTheDocument();

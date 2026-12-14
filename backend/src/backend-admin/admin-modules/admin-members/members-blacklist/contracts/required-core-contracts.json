@@ -8,7 +8,6 @@
   "consumedEvents": [],
   "mockCatalogImplemented": true,
   "offlineTestable": false,
-  "subModule": "members-blacklist",
   "maxContracts": 7,
   "contracts": []
 }

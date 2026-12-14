@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Define source-level test coverage for system health overview using declared fixtures/contracts; it does not claim host runtime execution.
 // FLOW: Test runner -> superadmin_system/system_health_overview/tests/SuperadminSystemHealthOverviewLocaleCatalog.test.ts -> module-local test harness/fixtures -> assertions and regression evidence.
 import { describe, expect, it } from 'vitest';
-import featureMap from '../superadmin_system_health_overview_features.md?raw';
+import featureMap from '@/app/frontend_superadmin/superadmin_system/system_health_overview/superadmin_system_health_overview_features.md?raw';
 import english from '@/app/frontend_superadmin/superadmin_system/system_health_overview/locales/superadmin_system_health_overview_en.json';
 import hindi from '@/app/frontend_superadmin/superadmin_system/system_health_overview/locales/superadmin_system_health_overview_hi.json';
 import {

@@ -2,7 +2,6 @@
 // RESPONSIBILITY: AdminMembersDirectoryDataToolsView component owned by admin_members.
 
 import {
-  ADMIN_MEMBERS_DOCUMENT_FIXTURES,
   ADMIN_MEMBERS_EXPORT_PLAN_OPTIONS,
   ADMIN_MEMBERS_EXPORT_STATUS_OPTIONS,
 } from '@/app/frontend_admin/admin_members/members_directory/config/admin_members_directory.url_config';
@@ -10,14 +9,13 @@ import type {
   AdminMembersDirectoryDataToolsViewProps,
   AdminMembersExportStatusFilter,
 } from '@/app/frontend_admin/admin_members/members_directory/types/AdminMembersDirectoryComponentTypes';
+import { printAdminMembersRoster } from '@/app/frontend_admin/admin_members/members_directory/utils/adminMembersDirectoryRosterPrint';
 import {
   downloadAdminMembersDemoCsv,
   downloadAdminMembersDemoExcel,
   formatAdminMembersDate,
-  printAdminMembersRoster,
-} from '@/app/frontend_admin/admin_members/members_directory/utils/AdminMembersDirectoryExportUtils';
-import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_hooks/useAdminApplicationInfrastructureUrlQueryState';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
+} from '@/app/frontend_admin/admin_members/members_directory/utils/adminMembersDirectorySpreadsheet';
+import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { DownloadCloud, FileSpreadsheet, FileText, Filter, Printer, Search } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo } from 'react';
@@ -30,14 +28,7 @@ export default function AdminMembersDirectoryDataToolsView({ mode, members }: Ad
   const [statusFilter, setStatusFilter] = useAdminApplicationInfrastructureUrlQueryState<AdminMembersExportStatusFilter>('statusFilter', 'all', { validValues: ['all', 'Active', 'Expired', 'Suspended', 'Blocked'] });
   const [planFilter, setPlanFilter] = useAdminApplicationInfrastructureUrlQueryState<'all' | 'Premium' | 'Standard'>('planFilter', 'all', { validValues: ['all', 'Premium', 'Standard'] });
 
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const documents = useMemo(
-    () =>
-      isDemoMode
-        ? ADMIN_MEMBERS_DOCUMENT_FIXTURES.filter((doc) => `${doc.memberId} ${doc.memberLabel}`.toLowerCase().includes(search.trim().toLowerCase()))
-        : [],
-    [isDemoMode, search],
-  );
+  const documents: readonly { id: string; memberId: string; memberLabel: string; type: string; date: string }[] = [];
   const filteredMembers = useMemo(
     () => members.filter((member) => (statusFilter === 'all' || member.status === statusFilter) && (planFilter === 'all' || member.plan.toLowerCase().includes(planFilter.toLowerCase()))),
     [members, planFilter, statusFilter],
@@ -57,7 +48,7 @@ export default function AdminMembersDirectoryDataToolsView({ mode, members }: Ad
     if (!filteredMembers.length) { toast.info(t('EXPORT_NO_MATCH'), { id: 'admin_members-print-empty' }); return; }
     printAdminMembersRoster(filteredMembers);
   };
-  const handleDownloadDoc = (doc: (typeof ADMIN_MEMBERS_DOCUMENT_FIXTURES)[number]) => {
+  const handleDownloadDoc = (doc: { id: string; memberId: string; memberLabel: string; type: string; date: string }) => {
     const content = `SMART LIBRARY - STUDENT DOCUMENT VERIFICATION RECORD
 =====================================================
 Document Record ID : DOC-${doc.memberId}-${Date.now().toString().slice(-4)}

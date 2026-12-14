@@ -2,8 +2,8 @@
 // FLOW: Test runner -> superadmin_libraries/libraries_onboarding_setup/tests/SuperadminCanonicalMockScenarioHarness.test.tsx -> module-local test harness/fixtures -> assertions and regression evidence.
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import Harness from './harness/SuperadminLibrariesOnboardingSetupHarness';
-import { SUPERADMIN_CANONICAL_MOCK_SCENARIOS } from '../mocks/scenarios/superadmin_libraries_onboarding_setup.scenarios';
+import Harness from '@/app/frontend_superadmin/superadmin_libraries/libraries_onboarding_setup/tests/harness/SuperadminLibrariesOnboardingSetupHarness';
+import { SUPERADMIN_CANONICAL_MOCK_SCENARIOS } from '@/app/frontend_superadmin/superadmin_libraries/libraries_onboarding_setup/mocks/scenarios/superadmin_libraries_onboarding_setup.scenarios';
 
 describe('libraries_onboarding_setup canonical mock scenario harness', () => {
   it('declares the six required canonical scenario keys', () => {

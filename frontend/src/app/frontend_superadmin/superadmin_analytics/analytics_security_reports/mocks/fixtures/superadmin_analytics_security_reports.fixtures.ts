@@ -1,7 +1,10 @@
 // mocks/fixtures/superadmin_analytics_security_reports.fixtures.ts
 // Realistic fixtures for Superadmin Security Reports
 
-import type { SecurityReportsOverviewData, SecurityReportTableRecord } from '../../types/SuperadminAnalyticsSecurityReportsTypes';
+import type {
+  SecurityReportsOverviewData,
+  SecurityReportTableRecord,
+} from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/types/SuperadminAnalyticsSecurityReportsTypes';
 
 export const MOCK_SECURITY_TABLE_RECORDS: SecurityReportTableRecord[] = [
   {

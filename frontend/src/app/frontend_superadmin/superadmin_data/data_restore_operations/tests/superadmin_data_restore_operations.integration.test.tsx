@@ -6,9 +6,35 @@
 
 import React from 'react';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
-import { describe, it, expect } from 'vitest';
-import { SuperadminDataRestoreOperationsHarness } from './harness/SuperadminDataRestoreOperationsHarness';
-import { SuperadminDataRestoreOperationsMain } from '../components/SuperadminDataRestoreOperationsMain';
+import { describe, it, expect, vi } from 'vitest';
+
+import {
+  MOCK_SNAPSHOTS,
+  MOCK_DRILL_HISTORY,
+  MOCK_RESTORE_OVERVIEW,
+} from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/mocks/fixtures/superadmin_data_restore_operations.fixtures';
+
+vi.mock(
+  '@/app/frontend_superadmin/superadmin_data/data_restore_operations/api/superadmin_data_restore_operations.api',
+  () => ({
+    fetchRestoreOverview: vi.fn().mockResolvedValue(MOCK_RESTORE_OVERVIEW),
+    fetchBackupSnapshots: vi.fn().mockResolvedValue(MOCK_SNAPSHOTS),
+    fetchDrillHistory: vi.fn().mockResolvedValue(MOCK_DRILL_HISTORY),
+    executeRestore: vi.fn().mockResolvedValue({
+      restoreJobId: 'rst-job-1',
+      snapshotId: 'snap-1',
+      status: 'QUEUED',
+      startedAt: '2026-11-20T00:00:00Z',
+      estimatedCompletionAt: '2026-11-20T00:15:00Z',
+      sandboxIsolationVerified: true,
+      auditLogId: 'audit-1',
+    }),
+    triggerSandboxDrill: vi.fn().mockResolvedValue(MOCK_DRILL_HISTORY[0]),
+  })
+);
+
+import { SuperadminDataRestoreOperationsHarness } from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/tests/harness/SuperadminDataRestoreOperationsHarness';
+import { SuperadminDataRestoreOperationsMain } from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/components/SuperadminDataRestoreOperationsMain';
 
 describe('SuperadminDataRestoreOperations Integration Tests', () => {
   it('renders Multi-Tenant Isolation Assurance banner with zero-bleed law', async () => {

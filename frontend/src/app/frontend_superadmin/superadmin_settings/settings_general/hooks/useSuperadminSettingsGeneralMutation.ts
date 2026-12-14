@@ -1,23 +1,37 @@
 // RESPONSIBILITY: Perform global settings mutation with UUIDv4 Idempotency-Key and TanStack Query cache reconciliation.
 // DATA FLOW: Form submit -> useSuperadminSettingsGeneralMutation -> API PATCH -> TanStack Query invalidation -> Toast feedback
+import { useRef } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { updateSuperadminSettingsGeneral, resetSuperadminSettingsGeneral } from '@/app/frontend_superadmin/superadmin_settings/settings_general/api/superadmin_settings_general.api';
+import { createIdempotencyKey } from '@/lib/api';
+import {
+  updateSuperadminSettingsGeneral,
+  resetSuperadminSettingsGeneral,
+} from '@/app/frontend_superadmin/superadmin_settings/settings_general/api/superadmin_settings_general.api';
 import { SUPERADMIN_SETTINGS_GENERAL_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_settings/settings_general/api/superadmin_settings_general.query_keys';
 import type { SuperadminSettingsFormValues } from '@/app/frontend_superadmin/superadmin_settings/settings_general/types/SuperadminSettingsGeneralTypes';
 
 export function useSuperadminSettingsGeneralMutation() {
   const queryClient = useQueryClient();
+  const saveKeyRef = useRef<string | null>(null);
+  const resetKeyRef = useRef<string | null>(null);
 
   const saveMutation = useMutation({
     mutationFn: async (payload: SuperadminSettingsFormValues) => {
-      const idempotencyKey = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `idemp-${Date.now()}`;
-      return updateSuperadminSettingsGeneral(payload, idempotencyKey);
+      const key = saveKeyRef.current ?? createIdempotencyKey();
+      saveKeyRef.current = key;
+      const res = await updateSuperadminSettingsGeneral(payload, key);
+      if (res && typeof res === 'object' && 'success' in res && !res.success) {
+        throw new Error(res.message || 'Failed to save global settings');
+      }
+      return res;
     },
     onSuccess: (response, variables) => {
-      queryClient.setQueryData(SUPERADMIN_SETTINGS_GENERAL_QUERY_KEYS.all, variables);
-      queryClient.invalidateQueries({ queryKey: SUPERADMIN_SETTINGS_GENERAL_QUERY_KEYS.all });
-      toast.success(response.message || 'Global settings saved successfully', { id: 'superadmin-settings-save-success' });
+      saveKeyRef.current = null;
+      const nextData = (response && typeof response === 'object' && 'data' in response ? response.data : response) ?? variables;
+      queryClient.setQueryData(SUPERADMIN_SETTINGS_GENERAL_QUERY_KEYS.all, nextData);
+      void queryClient.invalidateQueries({ queryKey: SUPERADMIN_SETTINGS_GENERAL_QUERY_KEYS.all });
+      toast.success((response && typeof response === 'object' && 'message' in response ? response.message : undefined) || 'Global settings saved successfully', { id: 'superadmin-settings-save-success' });
     },
     onError: (error: Error) => {
       toast.error(error.message || 'Failed to save global settings', { id: 'superadmin-settings-save-error' });
@@ -26,11 +40,17 @@ export function useSuperadminSettingsGeneralMutation() {
 
   const resetMutation = useMutation({
     mutationFn: async () => {
-      const idempotencyKey = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `idemp-reset-${Date.now()}`;
-      return resetSuperadminSettingsGeneral(idempotencyKey);
+      const key = resetKeyRef.current ?? createIdempotencyKey();
+      resetKeyRef.current = key;
+      const res = await resetSuperadminSettingsGeneral(key);
+      if (res && typeof res === 'object' && 'success' in res && !res.success) {
+        throw new Error(res.message || 'Failed to reset settings');
+      }
+      return res;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: SUPERADMIN_SETTINGS_GENERAL_QUERY_KEYS.all });
+      resetKeyRef.current = null;
+      void queryClient.invalidateQueries({ queryKey: SUPERADMIN_SETTINGS_GENERAL_QUERY_KEYS.all });
       toast.info('Settings restored to system baseline defaults', { id: 'superadmin-settings-reset-success' });
     },
     onError: (error: Error) => {

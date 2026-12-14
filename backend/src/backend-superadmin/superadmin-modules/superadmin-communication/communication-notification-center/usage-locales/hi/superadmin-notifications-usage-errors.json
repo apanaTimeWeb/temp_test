@@ -1,0 +1,6 @@
+{
+  "NOTIFICATIONS.USAGE.FORBIDDEN": "आपको सूचना उपयोग विश्लेषण देखने की अनुमति नहीं है।",
+  "NOTIFICATIONS.USAGE.VALIDATION_FAILED": "सूचना उपयोग क्वेरी पैरामीटर अमान्य हैं।",
+  "NOTIFICATIONS.USAGE.DATASOURCE_UNAVAILABLE": "सूचना उपयोग डेटाबेस कनेक्शन उपलब्ध नहीं है।",
+  "NOTIFICATIONS.USAGE.QUERY_FAILED": "डिलीवरी लॉग से सूचना उपयोग मेट्रिक्स की गणना करने में विफल रहा।"
+}

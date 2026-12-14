@@ -5,9 +5,9 @@ import { cleanup, act, renderHook } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { createElement, type PropsWithChildren } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import enMessages from '../locales/superadmin_settings_overview_en.json';
-import hiMessages from '../locales/superadmin_settings_overview_hi.json';
-import { useSuperadminSettingsGeneralConfirm } from '../hooks/useSuperadminSettingsGeneralConfirm.ts';
+import enMessages from '@/app/frontend_superadmin/superadmin_settings/settings_general/locales/superadmin_settings_overview_en.json';
+import hiMessages from '@/app/frontend_superadmin/superadmin_settings/settings_general/locales/superadmin_settings_overview_hi.json';
+import { useSuperadminSettingsGeneralConfirm } from '@/app/frontend_superadmin/superadmin_settings/settings_general/hooks/useSuperadminSettingsGeneralConfirm';
 
 const EN = enMessages as unknown as Record<string, { COPY: Record<string, unknown> }>;
 const HI = hiMessages as unknown as Record<string, { COPY: Record<string, unknown> }>;
@@ -16,7 +16,8 @@ afterEach(() => { cleanup(); document.body.innerHTML = ''; vi.restoreAllMocks();
 
 function renderConfirm(locale: 'en' | 'hi') {
   const messages = locale === 'hi' ? hiMessages : enMessages;
-  const wrapper = ({ children }: PropsWithChildren) => createElement(NextIntlClientProvider as any, { locale, messages, children });
+  const wrapper = ({ children }: PropsWithChildren) =>
+    createElement(NextIntlClientProvider, { locale, messages, children });
   return renderHook(() => useSuperadminSettingsGeneralConfirm(), { wrapper });
 }
 

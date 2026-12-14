@@ -1,13 +1,62 @@
 // DATA FLOW: members_plans route/container -> this hook or store -> owning module components; state and query updates return through explicit typed callbacks.
 import { ADMIN_PLANS_QUERY_KEYS } from '@/app/frontend_admin/admin_members/members_plans/api/admin_members_plans.query_keys';
-import { fetchAdminPlans } from '@/app/frontend_admin/admin_members/members_plans/api/admin_members_plans_api';
-import { useQuery } from '@tanstack/react-query';
+import {
+  createAdminPlan,
+  deleteAdminPlan,
+  fetchAdminPlans,
+  updateAdminPlan,
+} from '@/app/frontend_admin/admin_members/members_plans/api/admin_members_plans_api';
+import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { createIdempotencyKey } from '@/app/frontend_admin/lib/api';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useRef } from 'react';
 
 /** Owns the Plans server-state lifecycle and stable feature query key. */
 export function useAdminPlans(enabled = true) {
+  const { selectedBranchId } = useAdminBranch();
   return useQuery({
-    queryKey: ADMIN_PLANS_QUERY_KEYS.list(),
+    queryKey: ADMIN_PLANS_QUERY_KEYS.list({ branchId: selectedBranchId }),
     queryFn: fetchAdminPlans,
+    placeholderData: keepPreviousData,
     enabled,
   });
+}
+
+export function useAdminPlansMutations() {
+  const queryClient = useQueryClient();
+  const createKeyRef = useRef<string | null>(null);
+  const updateKeyRef = useRef<string | null>(null);
+  const deleteKeyRef = useRef<string | null>(null);
+
+  const createMutation = useMutation({
+    mutationFn: (payload: Parameters<typeof createAdminPlan>[0]) => {
+      const key = createKeyRef.current ?? (createKeyRef.current = createIdempotencyKey());
+      return createAdminPlan(payload, key);
+    },
+    onSuccess: () => {
+      createKeyRef.current = null;
+      void queryClient.invalidateQueries({ queryKey: ADMIN_PLANS_QUERY_KEYS.all });
+    },
+  });
+  const updateMutation = useMutation({
+    mutationFn: ({ id, payload }: { id: string; payload: Parameters<typeof updateAdminPlan>[1] }) => {
+      const key = updateKeyRef.current ?? (updateKeyRef.current = createIdempotencyKey());
+      return updateAdminPlan(id, payload, key);
+    },
+    onSuccess: () => {
+      updateKeyRef.current = null;
+      void queryClient.invalidateQueries({ queryKey: ADMIN_PLANS_QUERY_KEYS.all });
+    },
+  });
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => {
+      const key = deleteKeyRef.current ?? (deleteKeyRef.current = createIdempotencyKey());
+      return deleteAdminPlan(id, key);
+    },
+    onSuccess: () => {
+      deleteKeyRef.current = null;
+      void queryClient.invalidateQueries({ queryKey: ADMIN_PLANS_QUERY_KEYS.all });
+    },
+  });
+  return { createMutation, updateMutation, deleteMutation } as const;
 }

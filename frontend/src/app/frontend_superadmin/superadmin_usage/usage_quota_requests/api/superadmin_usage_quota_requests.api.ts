@@ -29,26 +29,28 @@ export async function fetchQuotaRequestsKpis(): Promise<ApiResponse<QuotaRequest
 }
 
 export async function approveQuotaRequestApi(
-  payload: ApproveQuotaRequestFormValues
+  payload: ApproveQuotaRequestFormValues,
+  idempotencyKey?: string,
 ): Promise<ApiResponse<QuotaUpgradeRequestRecord>> {
   return apiFetch<QuotaUpgradeRequestRecord>(
     SUPERADMIN_USAGE_QUOTA_REQUESTS_API.approve(payload.requestId),
     {
       method: 'POST',
-      headers: { 'Idempotency-Key': crypto.randomUUID() },
+      headers: { 'Idempotency-Key': idempotencyKey ?? crypto.randomUUID() },
       body: JSON.stringify(payload),
     }
   );
 }
 
 export async function rejectQuotaRequestApi(
-  payload: RejectQuotaRequestFormValues
+  payload: RejectQuotaRequestFormValues,
+  idempotencyKey?: string,
 ): Promise<ApiResponse<QuotaUpgradeRequestRecord>> {
   return apiFetch<QuotaUpgradeRequestRecord>(
     SUPERADMIN_USAGE_QUOTA_REQUESTS_API.reject(payload.requestId),
     {
       method: 'POST',
-      headers: { 'Idempotency-Key': crypto.randomUUID() },
+      headers: { 'Idempotency-Key': idempotencyKey ?? crypto.randomUUID() },
       body: JSON.stringify(payload),
     }
   );

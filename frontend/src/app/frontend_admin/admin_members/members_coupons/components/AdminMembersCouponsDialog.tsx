@@ -1,10 +1,11 @@
 'use client';
 
-import { ADMIN_COUPONS_EMPTY_FORM } from '@/app/frontend_admin/admin_members/members_coupons/config/admin_members_coupons.url_config';
+import { AdminMembersCouponsPreviewCard } from '@/app/frontend_admin/admin_members/members_coupons/components/AdminMembersCouponsPreviewCard';
+import { ADMIN_COUPONS_EMPTY_FORM } from '@/app/frontend_admin/admin_members/members_coupons/constants/admin_members_coupons.constants';
 import { createAdminCouponsFormSchema, type AdminCouponsFormValues } from '@/app/frontend_admin/admin_members/members_coupons/schemas/AdminMembersCouponsSchema';
 import type { AdminCouponsCreateDialogProps } from '@/app/frontend_admin/admin_members/members_coupons/types/AdminMembersCouponsComponentTypes';
 import { getAdminMembersCouponsCurrencySymbol } from '@/app/frontend_admin/admin_members/members_coupons/utils/formatAdminMembersCouponsCurrency';
-import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
@@ -28,7 +29,6 @@ const COUPON_PRESETS = [
 
 export function AdminCouponsDialog({
   open,
-  isDemoMode,
   intent,
   onOpenChange,
   onCreateDemoCoupon,
@@ -151,12 +151,12 @@ export function AdminCouponsDialog({
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold uppercase tracking-wider text-text-secondary">Quick Campaign Presets</span>
-              <span className="text-[10px] text-text-secondary">1-click fill code & discount</span>
+              <span className="text-micro text-text-secondary">1-click fill code & discount</span>
             </div>
             <div className="flex flex-wrap gap-1.5">
               {COUPON_PRESETS.map((p) => (
                 <button key={p.code} type="button" onClick={() => applyPreset(p)}
-                  className="rounded-lg border border-border bg-surface-highlight px-2.5 py-1 text-[11px] font-semibold text-text-primary hover:border-border-focus hover:bg-primary-subtle motion-safe:transition-colors">
+                  className="rounded-lg border border-border bg-surface-highlight px-2.5 py-1 text-micro font-semibold text-text-primary hover:border-border-focus hover:bg-primary-subtle motion-safe:transition-colors">
                   <span className="font-mono font-bold text-primary">{p.label}</span>
                   <span className="text-text-secondary ml-1.5 font-normal">({p.desc})</span>
                 </button>
@@ -164,27 +164,14 @@ export function AdminCouponsDialog({
             </div>
           </div>
 
-          <div className="relative overflow-hidden rounded-2xl border border-dashed border-border-focus bg-primary-subtle p-4 shadow-card">
-            <div className="flex items-center justify-between gap-3 px-2">
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <span className="font-mono text-base font-extrabold tracking-widest text-primary">{watchedCode ? watchedCode.toUpperCase() : 'COUPONCODE'}</span>
-                  <span className="rounded-full bg-card border border-border-focus px-2 py-0.5 text-[10px] font-bold text-primary uppercase">
-                    {watchedType === 'Percent' ? `${watchedDiscount || 0}% OFF` : `₹${watchedDiscount || 0} OFF`}
-                  </span>
-                </div>
-                <div className="flex items-center gap-2 text-[11px] text-text-secondary">
-                  <span className="flex items-center gap-1"><Building2 size={11} className="text-primary" aria-hidden="true" /> {watchedBranch}</span>
-                  <span>•</span>
-                  <span>Max Uses: {watchedMaxUses || '—'}</span>
-                </div>
-              </div>
-              <div className="text-right">
-                <div className="text-[10px] uppercase tracking-wider text-text-secondary">Expires</div>
-                <div className="text-xs font-semibold text-text-primary">{watchedExpiry || 'No Date'}</div>
-              </div>
-            </div>
-          </div>
+          <AdminMembersCouponsPreviewCard
+            code={watchedCode}
+            type={watchedType}
+            discount={watchedDiscount}
+            branch={watchedBranch}
+            maxUses={watchedMaxUses}
+            expiry={watchedExpiry}
+          />
 
           <form onSubmit={submit} noValidate className="space-y-4">
             <div className="space-y-1.5">
@@ -202,7 +189,7 @@ export function AdminCouponsDialog({
             <div className="rounded-xl border border-border bg-surface-highlight p-3.5 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="block text-xs font-semibold uppercase tracking-wider text-text-secondary">{t('TARGET_BRANCH_TITLE')}</span>
-                <span className="text-[11px] text-primary font-medium">{t('ACTIVE_BRANCH_LABEL', { branch: watchedBranch })}</span>
+                <span className="text-micro text-primary font-medium">{t('ACTIVE_BRANCH_LABEL', { branch: watchedBranch })}</span>
               </div>
               <div className="grid grid-cols-2 gap-2">
                 {branchOptions.map((b) => {
@@ -212,16 +199,16 @@ export function AdminCouponsDialog({
                       className={`flex flex-col text-left rounded-lg border p-2.5 motion-safe:transition-colors ${isSelected ? 'border-border-focus bg-primary-subtle text-primary shadow-card' : 'border-border bg-card text-text-primary hover:bg-surface-hover'}`}>
                       <div className="flex items-center justify-between w-full">
                         <span className="text-xs font-bold leading-tight">{b.label}</span>
-                        <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-surface-highlight text-text-secondary">{b.code}</span>
+                        <span className="text-micro font-semibold px-1.5 py-0.5 rounded bg-surface-highlight text-text-secondary">{b.code}</span>
                       </div>
-                      <span className="text-[10px] text-text-secondary mt-1">{b.desc}</span>
+                      <span className="text-micro text-text-secondary mt-1">{b.desc}</span>
                     </button>
                   );
                 })}
               </div>
               <div className="rounded-lg border border-border-focus bg-primary-subtle p-2.5 text-xs">
-                <div className="flex items-center gap-1.5 font-semibold text-primary text-[11px]"><Building2 size={12} aria-hidden="true" /> <span>{t('BRANCH_POLICY_TITLE')}</span></div>
-                <p className="text-text-secondary text-[11px] leading-relaxed mt-1">
+                <div className="flex items-center gap-1.5 font-semibold text-primary text-micro"><Building2 size={12} aria-hidden="true" /> <span>{t('BRANCH_POLICY_TITLE')}</span></div>
+                <p className="text-text-secondary text-micro leading-relaxed mt-1">
                   {watchedBranch === 'All Branches' ? t('BRANCH_POLICY_ALL') : t('BRANCH_POLICY_SINGLE', { branch: watchedBranch })}
                 </p>
               </div>
@@ -274,7 +261,7 @@ export function AdminCouponsDialog({
 
             <DialogFooter className="border-t border-border pt-4 flex items-center justify-end gap-2.5">
               <button type="button" className="rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary motion-safe:transition-colors" onClick={requestClose}>{t('CANCEL')}</button>
-              <button type="submit" aria-label={isDemoMode && intent === 'create' ? t('CREATE_DEMO_COUPON') : t('VALIDATE_DRAFT')} className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <button type="submit" aria-label={intent === 'create' ? t('CREATE_COUPON') : t('VALIDATE_DRAFT')} className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                 <CheckCircle size={15} strokeWidth={2} aria-hidden="true" />
                 <span>{intent === 'create' ? t('CREATE_COUPON') : t('VALIDATE_DRAFT')}</span>
               </button>

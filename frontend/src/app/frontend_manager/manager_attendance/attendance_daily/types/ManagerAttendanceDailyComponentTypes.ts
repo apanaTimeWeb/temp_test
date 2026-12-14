@@ -1,7 +1,23 @@
 /** Module-local component props and UI/state types extracted from component files. */
-import type { ManagerAttendanceDailySampleAttendanceStudent } from '@/app/frontend_manager/manager_attendance/attendance_daily/hooks/ManagerAttendanceDailyDemoRepository';
 import type { ManagerAttendanceDailySearchParams } from '@/app/frontend_manager/manager_attendance/attendance_daily/types/ManagerAttendanceDailyMainTypes';
 import type { ReactNode } from 'react';
+
+export type ManagerAttendanceDailySampleAttendanceStudent = {
+  id: string;
+  smartId: string;
+  name: string;
+  initials: string;
+  shift: string;
+  consecutiveAbsent: number;
+  status: 'present' | 'absent' | 'late' | null;
+  inTime: string;
+  outTime: string;
+  phone?: string;
+  seat?: string;
+  isOverstay?: boolean;
+  overstayMinutes?: number;
+  shiftEnd?: string;
+};
 
 export type ManagerAttendanceDailyEmptyStateProps = { children: ReactNode; className?: string; testId?: string };
 
@@ -27,3 +43,9 @@ export type ManagerAttendanceDailyPageProps = {
 };
 
 export type ManagerAttendanceDailyTimeField = 'inTime' | 'outTime';
+
+export interface ManagerAttendanceDailyTenantScope {
+  tenantId?: string | null;
+  branchId?: string | null;
+  userId?: string | null;
+}

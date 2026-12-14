@@ -1,6 +1,6 @@
 'use client';
 
-import type { ManagerLockersManagementSampleLocker as Locker } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/config/manager_lockers_management.demo_data';
+import type { ManagerLockersManagementSampleLocker as Locker } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/types/ManagerLockersManagementTypes';
 import { formatManagerLockerInr } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/utils/ManagerLockersManagementCurrency';
 import { Key } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -40,7 +40,7 @@ export function ManagerLockersManagementVacateModal({
         aria-labelledby="ss-locker-free-title"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center gap-2.5 text-primary mb-1">
+        <div className="flex items-center gap-2.5 text-text-primary mb-1">
           <Key size={20} />
           <h2 id="ss-locker-free-title" className="ss-modal-title">
             {tManagerUi('vacate_and_clear_title')}
@@ -54,13 +54,13 @@ export function ManagerLockersManagementVacateModal({
         <div className="space-y-4 my-4">
           {/* Escrow deposit card */}
           <div className="flex items-center justify-between rounded-lg border border-border bg-card p-3 text-sm">
-            <span className="text-secondary">{tManagerUi('security_deposit_held')}</span>
-            <span className="font-bold text-primary">{formatManagerLockerInr(500, true)}</span>
+            <span className="text-text-secondary">{tManagerUi('security_deposit_held')}</span>
+            <span className="font-bold text-text-primary">{formatManagerLockerInr(500, true)}</span>
           </div>
 
           {/* Physical Key inspection options */}
           <div className="space-y-2">
-            <label className="text-xs font-semibold uppercase tracking-wider text-secondary">
+            <label className="text-xs font-semibold uppercase tracking-wider text-text-secondary">
               {tManagerUi('key_status_label')}
             </label>
 
@@ -77,13 +77,13 @@ export function ManagerLockersManagementVacateModal({
                 value="returned"
                 checked={keyStatus === 'returned'}
                 onChange={() => setKeyStatus('returned')}
-                className="mt-0.5 text-primary"
+                className="mt-0.5 text-text-primary"
               />
               <div>
-                <p className="text-sm font-semibold text-primary">
+                <p className="text-sm font-semibold text-text-primary">
                   {tManagerUi('key_returned_option')}
                 </p>
-                <p className="text-xs text-secondary">
+                <p className="text-xs text-text-secondary">
                   Original physical locker key returned undamaged. Full deposit refundable.
                 </p>
               </div>
@@ -108,7 +108,7 @@ export function ManagerLockersManagementVacateModal({
                 <p className="text-sm font-semibold text-danger">
                   {tManagerUi('key_lost_option')}
                 </p>
-                <p className="text-xs text-secondary">
+                <p className="text-xs text-text-secondary">
                   Lock must be re-keyed. {formatManagerLockerInr(150)} penalty deducted from deposit.
                 </p>
               </div>
@@ -117,13 +117,13 @@ export function ManagerLockersManagementVacateModal({
 
           {/* Financial Calculation Box */}
           <div className="rounded-lg border border-border bg-surface-highlight p-3 space-y-1.5 text-xs">
-            <div className="flex justify-between text-secondary">
+            <div className="flex justify-between text-text-secondary">
               <span>{tManagerUi('deduction_amount')}</span>
               <span className={keyStatus === 'lost' ? 'font-bold text-danger' : 'font-medium'}>
                 - {formatManagerLockerInr(keyStatus === 'lost' ? 150 : 0, true)}
               </span>
             </div>
-            <div className="flex justify-between font-bold text-sm text-primary pt-1.5 border-t border-border">
+            <div className="flex justify-between font-bold text-sm text-text-primary pt-1.5 border-t border-border">
               <span>{tManagerUi('net_refund_payable')}</span>
               <span className="text-success">{formatManagerLockerInr(keyStatus === 'lost' ? 350 : 500, true)}</span>
             </div>

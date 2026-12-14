@@ -8,6 +8,7 @@
  */
 
 import React from 'react';
+import { toast } from 'sonner';
 import { useSuperadminDataRestoreOperations } from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/hooks/useSuperadminDataRestoreOperations';
 import { SuperadminDataRestoreOperationsSkeleton } from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/components/SuperadminDataRestoreOperationsSkeleton';
 import { SuperadminDataRestoreOperationsTenantIsolationBanner } from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/components/SuperadminDataRestoreOperationsTenantIsolationBanner';
@@ -46,9 +47,12 @@ export function SuperadminDataRestoreOperationsMain() {
 
   if (snapshotsError) {
     return (
-      <div className="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900 text-rose-800 dark:text-rose-200 flex items-center justify-between">
+      <div
+        role="alert"
+        className="p-4 rounded-xl bg-danger-bg border border-border text-danger-text flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+      >
         <div className="flex items-center gap-3">
-          <AlertCircle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0" />
+          <AlertCircle className="w-5 h-5 text-danger-text shrink-0" />
           <span className="text-xs font-medium">
             Failed to load backup snapshots history: {snapshotsError.message}
           </span>
@@ -56,7 +60,7 @@ export function SuperadminDataRestoreOperationsMain() {
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-rose-800 dark:text-rose-200 bg-rose-100 hover:bg-rose-200 dark:bg-rose-900/60 rounded-lg transition-colors"
+          className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-on-danger bg-danger hover:opacity-90 rounded-lg motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           Retry
@@ -77,12 +81,17 @@ export function SuperadminDataRestoreOperationsMain() {
       {/* 2. Automated Restore Verification & Sandbox Drills */}
       <SuperadminDataRestoreOperationsSandboxDrillCard
         lastDrill={lastDrill}
-        onTriggerDrill={() =>
+        onTriggerDrill={() => {
+          const targetSnapshotId = snapshots[0]?.id;
+          if (!targetSnapshotId) {
+            toast.error('No backup snapshot available to run sandbox drill.');
+            return;
+          }
           triggerDrill({
-            snapshotId: snapshots[0]?.id ?? 'snp-001',
+            snapshotId: targetSnapshotId,
             notes: 'Weekly automated sandbox disaster recovery verification',
-          })
-        }
+          });
+        }}
         isTriggering={isTriggeringDrill}
       />
 

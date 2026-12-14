@@ -10,6 +10,18 @@ const { toastMock } = vi.hoisted(() => {
   return { toastMock };
 });
 vi.mock('sonner', () => ({ default: toastMock, toast: toastMock, Toaster: () => null }));
+vi.mock('@/app/frontend_superadmin/superadmin_libraries/libraries_overview/api/superadmin_libraries_overview.api', async () => {
+  const { SUPERADMIN_LIBRARIES_INITIAL_FIXTURES } = await import('@/app/frontend_superadmin/superadmin_libraries/libraries_overview/mocks/fixtures/SuperadminLibrariesOverviewMockFixtures');
+  return {
+    fetchLibrariesDirectory: vi.fn(async () => ({ success: true, data: SUPERADMIN_LIBRARIES_INITIAL_FIXTURES })),
+    createLibraryDirectoryEntry: vi.fn(async () => ({ success: true, data: {} })),
+    updateLibraryDirectoryEntry: vi.fn(async () => ({ success: true, data: {} })),
+    updateLibraryStatus: vi.fn(async () => ({ success: true, data: {} })),
+    updateLibrarySettings: vi.fn(async () => ({ success: true, data: {} })),
+    fetchLibraryPlans: vi.fn(async () => ({ success: true, data: [] })),
+    fetchLibraryOrganization: vi.fn(async () => ({ success: true, data: {} })),
+  };
+});
 
 describe('SuperadminLibrariesOverviewPageClient Action Buttons & Drawer', () => {
   it('opens library view details drawer on View button click and closes cleanly', async () => {
@@ -23,7 +35,7 @@ describe('SuperadminLibrariesOverviewPageClient Action Buttons & Drawer', () => 
     expect(screen.queryByRole('dialog')).toBeNull();
 
     // Click first View button (Eye icon)
-    const viewButtons = screen.getAllByTitle('View Library Details');
+    const viewButtons = await screen.findAllByTitle('View Library Details');
     expect(viewButtons.length).toBeGreaterThan(0);
     await act(async () => {
       fireEvent.click(viewButtons[0]);
@@ -55,7 +67,7 @@ describe('SuperadminLibrariesOverviewPageClient Action Buttons & Drawer', () => 
     );
 
     // Click first Edit button (Edit2 icon)
-    const editButtons = screen.getAllByTitle('Edit Library Settings');
+    const editButtons = await screen.findAllByTitle('Edit Library Settings');
     expect(editButtons.length).toBeGreaterThan(0);
     await act(async () => {
       fireEvent.click(editButtons[0]);
@@ -77,7 +89,7 @@ describe('SuperadminLibrariesOverviewPageClient Action Buttons & Drawer', () => 
     );
 
     // Find first toggle status button
-    const toggleButtons = screen.getAllByTestId(/toggle-library-status-preview/i);
+    const toggleButtons = await screen.findAllByTestId(/toggle-library-status-preview/i);
     expect(toggleButtons.length).toBeGreaterThan(0);
     await act(async () => {
       fireEvent.click(toggleButtons[0]);

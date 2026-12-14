@@ -42,3 +42,13 @@ export const REGISTERED_STUDENT_CANDIDATES: RegisteredStudentCandidate[] = [
   { id: 'STU-007', name: 'Rahul Sharma', smartId: 'LIB-02104', phone: '9867890123', preferredShift: 'Night', exam: 'Judiciary Exams', gender: 'Male' },
   { id: 'STU-008', name: 'Kavita Yadav', smartId: 'LIB-02755', phone: '9878901234', preferredShift: 'Morning', exam: 'Civil Services', gender: 'Female' },
 ];
+
+export const SEAT_SWAP_REASONS = [
+  'Student Request (AC cooling preference)',
+  'Student Request (Silent / Quiet zone)',
+  'Student Request (Girls cabin preference)',
+  'Friends studying together (Adjacent pairing)',
+  'Power socket / Laptop desk requirement',
+  'Disciplinary / Administrative relocation',
+  'Other administrative adjustment',
+] as const;

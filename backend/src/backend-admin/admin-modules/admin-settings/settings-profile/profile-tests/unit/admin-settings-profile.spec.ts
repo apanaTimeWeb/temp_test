@@ -3,9 +3,22 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
+import { randomBytes, scryptSync } from 'node:crypto';
+import { UnauthorizedException } from '@nestjs/common';
+
 import { ADMINSETTINGSPROFILE_8_STATES } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-tests/fixtures/admin-settings-profile-8states.fixture.js';
 import { createAdminSettingsProfileHarness } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-tests/harness/admin-settings-profile.harness.js';
 import { mapAdminSettingsProfileListToRag } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-mappers/admin-settings-profile-rag.mapper.js';
+import { AdminSettingsProfileMapper } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-mappers/admin-settings-profile.mapper.js';
+import { AdminSettingsProfileReadRepository } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-repositories/admin-settings-profile-read.repository.js';
+import { AdminSettingsProfileWriteRepository } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-repositories/admin-settings-profile-write.repository.js';
+import { AdminSettingsProfileService } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-services/admin-settings-profile.service.js';
+import { AdminSettingsProfileValidationException } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-exceptions/admin-settings-profile.exceptions.js';
+
+import type { DataSource, EntityManager } from 'typeorm';
+
+const LIB_ID = '11111111-1111-4111-8111-111111111111';
+const USER_ID = '22222222-2222-4222-8222-222222222222';
 
 describe('AdminSettingsProfile unit suite', () => {
   it('provides all 8 canonical fixture states', () => {
@@ -20,6 +33,7 @@ describe('AdminSettingsProfile unit suite', () => {
     assert.equal(meta.hasNextPage, false);
     assert.equal(meta.hasPrevPage, true);
   });
+
   it('strips PII and returns RAG projection for ?format=rag', () => {
     const rag = mapAdminSettingsProfileListToRag(ADMINSETTINGSPROFILE_8_STATES.populated.items) as Array<{ source: string; metadata: Record<string, unknown> }>;
     assert.equal(rag.length, 1);
@@ -27,4 +41,62 @@ describe('AdminSettingsProfile unit suite', () => {
     assert.equal('email' in rag[0].metadata, false);
   });
 
+  it('getProfile falls back to superadmin_libraries metadata when profile row does not exist yet', async () => {
+    const mapper = new AdminSettingsProfileMapper();
+    const readRepo = {
+      findByLibraryId: async () => null,
+      findLibraryFallback: async () => ({
+        id: LIB_ID,
+        name: 'Takshila Central Library',
+        contact_email: 'owner@takshila.org',
+        contact_phone: '+919876543210',
+      }),
+    } as unknown as AdminSettingsProfileReadRepository;
+    const writeRepo = {} as AdminSettingsProfileWriteRepository;
+    const ds = { isInitialized: true, manager: {} } as unknown as DataSource;
+    const service = new AdminSettingsProfileService(ds, readRepo, writeRepo, mapper);
+
+    await assert.rejects(() => service.getProfile('invalid'), AdminSettingsProfileValidationException);
+
+    const res = await service.getProfile(LIB_ID);
+    assert.equal(res.success, true);
+    assert.equal(res.data.libraryName, 'Takshila Central Library');
+    assert.equal(res.data.initials, 'TC');
+  });
+
+  it('changePassword validates actor, verifies current scrypt password, and updates without runtime DDL', async () => {
+    const mapper = new AdminSettingsProfileMapper();
+    const salt = randomBytes(16).toString('hex');
+    const hash = `${salt}:${scryptSync('OldPass123', salt, 64).toString('hex')}`;
+    const capture = { updatedHash: '' };
+
+    const readRepo = {
+      findUserForPasswordChange: async () => ({ id: USER_ID, email: 'admin@takshila.org', password_hash: hash }),
+    } as unknown as AdminSettingsProfileReadRepository;
+    const writeRepo = {
+      updateUserPassword: async (_m: EntityManager, _u: string, _e: string, nextHash: string) => {
+        capture.updatedHash = nextHash;
+      },
+    } as unknown as AdminSettingsProfileWriteRepository;
+    const ds = {
+      isInitialized: true,
+      transaction: async <T>(fn: (m: EntityManager) => Promise<T>) => fn({} as EntityManager),
+    } as unknown as DataSource;
+    const service = new AdminSettingsProfileService(ds, readRepo, writeRepo, mapper);
+
+    await assert.rejects(() => service.changePassword(undefined, {}), UnauthorizedException);
+    await assert.rejects(
+      () => service.changePassword(USER_ID, { currentPassword: 'Wrong123', newPassword: 'NewPass123', confirmPassword: 'NewPass123' }),
+      AdminSettingsProfileValidationException,
+    );
+
+    const ok = await service.changePassword(USER_ID, {
+      currentPassword: 'OldPass123',
+      newPassword: 'NewPass123',
+      confirmPassword: 'NewPass123',
+    });
+    assert.equal(ok.data.updated, true);
+    assert.equal(ok.data.mustChangePassword, false);
+    assert.ok(capture.updatedHash.includes(':'));
+  });
 });

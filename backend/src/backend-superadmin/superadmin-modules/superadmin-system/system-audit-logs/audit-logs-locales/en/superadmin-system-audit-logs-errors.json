@@ -1,1 +1,6 @@
-{}
+{
+  "SYSTEM_AUDIT_LOGS_BAD_REQUEST": "Invalid system audit logs query parameters.",
+  "SYSTEM_AUDIT_LOGS_FORBIDDEN": "You do not have permission to view system audit logs.",
+  "SYSTEM_AUDIT_LOGS_DATASOURCE_UNAVAILABLE": "System audit logs database connection is unavailable.",
+  "SYSTEM_AUDIT_LOGS_QUERY_FAILED": "Failed to retrieve system audit logs from the database."
+}

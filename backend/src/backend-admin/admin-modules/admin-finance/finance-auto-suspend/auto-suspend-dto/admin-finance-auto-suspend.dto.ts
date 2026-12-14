@@ -3,7 +3,7 @@
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { IsBoolean, IsInt, IsOptional, IsUUID, Max, Min } from 'class-validator';
+import { IsBoolean, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
@@ -61,4 +61,15 @@ export class AdminFinanceAutoSuspendUpsertDto {
   declare sendWhatsappWarning?: boolean;
 }
 
-export class AdminFinanceAutoSuspendListQueryDto extends PaginationQueryDto {}
+export class AdminFinanceAutoSuspendListQueryDto extends PaginationQueryDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  branchId?: string;
+
+  @ApiPropertyOptional({ example: 'rag' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(16)
+  format?: string;
+}

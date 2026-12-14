@@ -1,9 +1,9 @@
 // RESPONSIBILITY: Validated request DTO for updating admin profile settings (Rule 37, Rule 116).
 // FLOW: AdminSettingsProfileCommandController | AdminSettingsProfileService -> AdminSettingsProfileUpdateRequestDto
 
-import { ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { IsEmail, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
+import { IsEmail, IsIn, IsOptional, IsString, Matches, MaxLength, MinLength } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
@@ -67,6 +67,33 @@ export class AdminSettingsProfileUpdateRequestDto {
   @IsString()
   @MaxLength(1000)
   declare bio?: string;
+}
+
+export class AdminSettingsProfileChangePasswordDto {
+  @ApiProperty({ minLength: 1 })
+  @IsString()
+  @MinLength(1)
+  declare currentPassword: string;
+
+  @ApiProperty({ minLength: 8, maxLength: 128 })
+  @IsString()
+  @MinLength(8)
+  @MaxLength(128)
+  @Matches(/[A-Z]/, { message: 'New password must contain at least one uppercase letter' })
+  @Matches(/[0-9]/, { message: 'New password must contain at least one number' })
+  declare newPassword: string;
+
+  @ApiProperty({ minLength: 1 })
+  @IsString()
+  @MinLength(1)
+  declare confirmPassword: string;
+}
+
+export class AdminSettingsProfileQueryDto {
+  @ApiPropertyOptional({ enum: ['rag'] })
+  @IsOptional()
+  @IsIn(['rag'])
+  declare format?: 'rag';
 }
 
 export class AdminSettingsProfileUpdateRequestListQueryDto extends PaginationQueryDto {}

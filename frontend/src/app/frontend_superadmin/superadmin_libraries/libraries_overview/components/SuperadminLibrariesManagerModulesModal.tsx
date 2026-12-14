@@ -86,33 +86,33 @@ export default function SuperadminLibrariesManagerModulesModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="manager-modules-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-sm animate-in fade-in motion-safe:duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-overlay-backdrop backdrop-blur-sm motion-safe:animate-in fade-in motion-safe:duration-200"
     >
-      <div className="relative w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl border border-indigo-500/30 bg-white dark:bg-[#0a0d22] text-slate-900 dark:text-slate-100 shadow-2xl overflow-hidden">
+      <div className="relative w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl border border-border bg-card text-text-primary shadow-dialog overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between p-4 sm:p-5 border-b border-indigo-500/20 bg-gradient-to-r from-indigo-50/60 dark:from-indigo-950/60 via-white dark:via-[#0a0d22] to-slate-50 dark:to-[#0c0f28]">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-400">
+        <div className="flex items-center justify-between p-4 sm:p-5 border-b border-border bg-surface">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-subtle border border-border text-primary-text shrink-0">
               <Sliders size={20} />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 id="manager-modules-modal-title" className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2 id="manager-modules-modal-title" className="text-base sm:text-lg font-bold text-text-primary">
                   Manager Panel Module Permissions
                 </h2>
-                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30">
+                <span className="px-2 py-0.5 rounded-md text-xs font-bold uppercase tracking-wider bg-primary-subtle text-primary-text border border-border">
                   {enabledCount} / {SUPERADMIN_MANAGER_MODULES_CATALOG.length} Active
                 </span>
               </div>
-              <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                Target Library: <strong className="text-slate-800 dark:text-slate-200">{lib.name}</strong> ({lib.owner})
+              <p className="text-xs text-text-secondary mt-0.5 truncate">
+                Target Library: <strong className="text-text-primary">{lib.name}</strong> ({lib.owner})
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60 transition-colors"
+            className="p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shrink-0"
             title="Close dialog"
           >
             <X size={18} />
@@ -120,24 +120,24 @@ export default function SuperadminLibrariesManagerModulesModal({
         </div>
 
         {/* Info Banner */}
-        <div className="p-3.5 bg-indigo-50/30 dark:bg-indigo-950/30 border-b border-indigo-500/15 flex items-center justify-between gap-3 text-xs">
-          <div className="flex items-center gap-2 text-indigo-700 dark:text-indigo-300">
-            <ShieldCheck size={16} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
+        <div className="p-3.5 bg-surface border-b border-border flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="flex items-center gap-2 text-primary-text">
+            <ShieldCheck size={16} className="text-primary-text shrink-0" />
             <span>Control which operational tools branch managers and desk staff can access for this library.</span>
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={handleSelectAll}
-              className="text-[11px] text-indigo-700 dark:text-indigo-300 hover:text-slate-900 dark:hover:text-white underline cursor-pointer"
+              className="text-xs text-primary-text hover:underline cursor-pointer"
             >
               Enable All
             </button>
-            <span className="text-slate-600">|</span>
+            <span className="text-text-secondary">|</span>
             <button
               type="button"
               onClick={handleDeselectAll}
-              className="text-[11px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white underline cursor-pointer"
+              className="text-xs text-text-secondary hover:text-text-primary underline cursor-pointer"
             >
               Disable All
             </button>
@@ -150,7 +150,7 @@ export default function SuperadminLibrariesManagerModulesModal({
             const catModules = SUPERADMIN_MANAGER_MODULES_CATALOG.filter((m) => m.category === cat);
             return (
               <div key={cat} className="space-y-2.5">
-                <h3 className="text-xs font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider px-1">
+                <h3 className="text-xs font-bold text-text-secondary uppercase tracking-wider px-1">
                   {cat} Modules
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -164,35 +164,35 @@ export default function SuperadminLibrariesManagerModulesModal({
                         onClick={() => toggleModule(mod.key)}
                         className={`text-left p-3.5 rounded-xl border motion-safe:transition-all flex items-start gap-3 cursor-pointer ${
                           isEnabled
-                            ? 'border-indigo-500/40 bg-indigo-500/10 hover:border-indigo-400/60 shadow-xs'
-                            : 'border-slate-200 dark:border-slate-800 bg-white/40 dark:bg-slate-900/40 opacity-70 hover:opacity-100 hover:border-slate-300 dark:hover:border-slate-700'
+                            ? 'border-border-focus bg-primary-subtle shadow-xs'
+                            : 'border-border bg-surface opacity-75 hover:opacity-100 hover:border-border-focus'
                         }`}
                       >
                         <div
-                          className={`p-2 rounded-lg border shrink-0 transition-colors ${
+                          className={`p-2 rounded-lg border shrink-0 motion-safe:transition-colors ${
                             isEnabled
-                              ? 'bg-indigo-500/20 border-indigo-500/40 text-indigo-700 dark:text-indigo-300'
-                              : 'bg-slate-100/60 dark:bg-slate-800/60 border-slate-300 dark:border-slate-700 text-slate-500'
+                              ? 'bg-primary text-on-primary border-border-focus'
+                              : 'bg-card border-border text-text-secondary'
                           }`}
                         >
                           <IconComp size={16} />
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between gap-1">
-                            <span className={`text-xs font-bold ${isEnabled ? 'text-slate-900 dark:text-white' : 'text-slate-600 dark:text-slate-400'}`}>
+                            <span className={`text-xs font-bold ${isEnabled ? 'text-text-primary' : 'text-text-secondary'}`}>
                               {mod.name}
                             </span>
                             <span
-                              className={`h-4 w-4 rounded-md border flex items-center justify-center shrink-0 text-[10px] ${
+                              className={`h-4 w-4 rounded-md border flex items-center justify-center shrink-0 text-xs ${
                                 isEnabled
-                                  ? 'bg-indigo-600 border-indigo-400 text-white'
-                                  : 'border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-transparent'
+                                  ? 'bg-primary border-border-focus text-on-primary'
+                                  : 'border-border bg-card text-transparent'
                               }`}
                             >
                               {isEnabled && <Check size={11} strokeWidth={3} />}
                             </span>
                           </div>
-                          <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-1 line-clamp-2 leading-relaxed">
+                          <p className="text-xs text-text-secondary mt-1 line-clamp-2 leading-relaxed">
                             {mod.description}
                           </p>
                         </div>
@@ -206,10 +206,10 @@ export default function SuperadminLibrariesManagerModulesModal({
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-indigo-500/20 bg-white/60 dark:bg-slate-900/60 flex items-center justify-between">
+        <div className="p-4 border-t border-border bg-surface flex flex-wrap items-center justify-between gap-3">
           <div>
             {savedSuccess && (
-              <span className="inline-flex items-center gap-1.5 text-xs text-emerald-600 dark:text-emerald-400 font-semibold animate-in fade-in">
+              <span className="inline-flex items-center gap-1.5 text-xs text-success-text font-semibold motion-safe:animate-in fade-in">
                 <CheckCircle size={14} /> Module permissions saved!
               </span>
             )}
@@ -218,14 +218,14 @@ export default function SuperadminLibrariesManagerModulesModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-semibold rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 motion-safe:transition-all cursor-pointer"
+              className="px-4 py-2 text-xs font-semibold rounded-xl border border-border bg-card text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-all cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={handleSave}
-              className="px-5 py-2 text-xs font-bold rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 text-white shadow-md shadow-slate-200/60 dark:shadow-indigo-950/50 motion-safe:transition-all cursor-pointer active:scale-95"
+              className="px-5 py-2 text-xs font-bold rounded-xl bg-primary hover:bg-primary-hover text-on-primary shadow-card motion-safe:transition-all cursor-pointer active:scale-95"
             >
               Save Permissions
             </button>

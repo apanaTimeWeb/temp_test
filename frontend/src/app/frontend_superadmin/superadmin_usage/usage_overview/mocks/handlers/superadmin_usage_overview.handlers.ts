@@ -1,8 +1,8 @@
 // mocks/handlers/superadmin_usage_overview.handlers.ts
-import { SUPERADMIN_USAGE_OVERVIEW_SCENARIOS } from '../scenarios/superadmin_usage_overview.scenarios';
-import { MOCK_LIBRARY_USAGE_LIST, MOCK_SYSTEM_USAGE_SUMMARY } from '../fixtures/superadmin_usage_overview.fixtures';
+import { SUPERADMIN_USAGE_OVERVIEW_SCENARIOS } from '@/app/frontend_superadmin/superadmin_usage/usage_overview/mocks/scenarios/superadmin_usage_overview.scenarios';
+import { MOCK_LIBRARY_USAGE_LIST, MOCK_SYSTEM_USAGE_SUMMARY } from '@/app/frontend_superadmin/superadmin_usage/usage_overview/mocks/fixtures/superadmin_usage_overview.fixtures';
 import type { ApiResponse } from '@/lib/api';
-import type { LibraryUsageRecord, SystemUsageAggregates } from '../../types/SuperadminUsageOverviewTypes';
+import type { LibraryUsageRecord, SystemUsageAggregates } from '@/app/frontend_superadmin/superadmin_usage/usage_overview/types/SuperadminUsageOverviewTypes';
 
 export function getMockUsageOverviewResponse(
   scenario: keyof typeof SUPERADMIN_USAGE_OVERVIEW_SCENARIOS = 'ACTIVE',

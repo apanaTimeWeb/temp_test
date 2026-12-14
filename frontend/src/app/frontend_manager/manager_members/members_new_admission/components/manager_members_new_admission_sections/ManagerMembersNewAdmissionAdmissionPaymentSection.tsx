@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 // RESPONSIBILITY: Render the members new admission admission payment section with dynamic shift-based plan pricing.
 import {
   ManagerMembersNewAdmissionPartialPromiseCard,
@@ -40,7 +40,7 @@ export function ManagerMembersNewAdmissionAdmissionPaymentSection({
     if (planOptions && planOptions.length > 0) {
       return planOptions.map((opt) => ({
         value: opt.label,
-        label: `${opt.label} — ${formatAdmissionInr(opt.totalAmount)}`,
+        label: `${opt.label} â€” ${formatAdmissionInr(opt.totalAmount)}`,
         badge: opt.savingsText || undefined,
       }));
     }
@@ -78,25 +78,25 @@ export function ManagerMembersNewAdmissionAdmissionPaymentSection({
               placeholder="Select Subscription Duration..."
               searchPlaceholder="Search plans..."
             />
-            {errors.plan && <p className="mgr-error text-rose-600 dark:text-rose-400 text-xs mt-1" role="alert">{errors.plan.message}</p>}
+            {errors.plan && <p className="mgr-error text-danger text-xs mt-1" role="alert">{errors.plan.message}</p>}
           </div>
 
           <div className="mgr-form-field">
             <div className="flex items-center justify-between mb-1">
               <label className="mgr-label !mb-0" htmlFor="admission-reg-fee">
-                Registration Fee <span className="text-secondary font-normal text-xs">(One-Time)</span>
+                Registration Fee <span className="text-text-secondary font-normal text-xs">(One-Time)</span>
               </label>
-              <div className="flex items-center gap-1.5 text-[11px]">
-                <button type="button" onClick={() => setValue?.('registrationFee', '200', { shouldValidate: true, shouldDirty: true })} className="px-1.5 py-0.5 rounded bg-surface border border-border text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer">
+              <div className="flex items-center gap-1.5 text-micro">
+                <button type="button" onClick={() => setValue?.('registrationFee', '200', { shouldValidate: true, shouldDirty: true })} className="px-1.5 py-0.5 rounded bg-surface border border-border text-text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer">
                   {`${formatAdmissionInr(200)} Standard`}
                 </button>
-                <button type="button" onClick={() => setValue?.('registrationFee', '0', { shouldValidate: true, shouldDirty: true })} className="px-1.5 py-0.5 rounded bg-surface border border-border text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer">
+                <button type="button" onClick={() => setValue?.('registrationFee', '0', { shouldValidate: true, shouldDirty: true })} className="px-1.5 py-0.5 rounded bg-surface border border-border text-text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer">
                   {`${formatAdmissionInr(0)} Waived`}
                 </button>
               </div>
             </div>
             <div className="mgr-input-icon-wrap">
-              <IndianRupee size={18} strokeWidth={2} className="mgr-input-icon text-secondary" />
+              <IndianRupee size={18} strokeWidth={2} className="mgr-input-icon text-text-secondary" />
               <input id="admission-reg-fee" {...register('registrationFee')} type="number" min="0" step="1" onKeyDown={(e) => { if (['-', '+', 'e', 'E'].includes(e.key)) e.preventDefault(); }} className="mgr-input mgr-input-with-icon" placeholder="200" />
             </div>
           </div>
@@ -109,20 +109,20 @@ export function ManagerMembersNewAdmissionAdmissionPaymentSection({
           />
 
           <div className="mgr-form-field">
-            <label className="mgr-label" htmlFor="admission-coupon">Coupon Code <span className="text-secondary font-normal text-xs">(Optional)</span></label>
+            <label className="mgr-label" htmlFor="admission-coupon">Coupon Code <span className="text-text-secondary font-normal text-xs">(Optional)</span></label>
             <div className="mgr-input-icon-wrap">
-              <Tag size={18} strokeWidth={2} className="mgr-input-icon text-secondary" />
+              <Tag size={18} strokeWidth={2} className="mgr-input-icon text-text-secondary" />
               <input maxLength={30} id="admission-coupon" {...register('couponCode')} type="text" className="mgr-input mgr-input-with-icon uppercase" placeholder="e.g. WELCOME100 / FESTIVE" />
             </div>
           </div>
 
           <div className="mgr-form-field">
-            <label className="mgr-label" htmlFor="admission-discount">{tManagerUi('manual_discount')} <span className="text-secondary font-normal text-xs">(Optional)</span></label>
+            <label className="mgr-label" htmlFor="admission-discount">{tManagerUi('manual_discount')} <span className="text-text-secondary font-normal text-xs">(Optional)</span></label>
             <div className="mgr-input-icon-wrap">
               <IndianRupee size={18} strokeWidth={2} className="mgr-input-icon" />
               <input id="admission-discount" {...register('manualDiscount')} type="number" min="0" step="1" onKeyDown={(e) => { if (['-', '+', 'e', 'E'].includes(e.key)) e.preventDefault(); }} className="mgr-input mgr-input-with-icon" placeholder="0" />
             </div>
-            {errors.manualDiscount && <p className="mgr-error text-rose-600 dark:text-rose-400 text-xs mt-1" role="alert">{errors.manualDiscount.message}</p>}
+            {errors.manualDiscount && <p className="mgr-error text-danger text-xs mt-1" role="alert">{errors.manualDiscount.message}</p>}
           </div>
 
           <ManagerMembersNewAdmissionPaymentStructureSelector
@@ -141,7 +141,7 @@ export function ManagerMembersNewAdmissionAdmissionPaymentSection({
               placeholder="Select Payment Mode..."
               searchPlaceholder="Cash or UPI..."
             />
-            {errors.paymentMode && <p className="mgr-error text-rose-600 dark:text-rose-400 text-xs mt-1" role="alert">{errors.paymentMode.message}</p>}
+            {errors.paymentMode && <p className="mgr-error text-danger text-xs mt-1" role="alert">{errors.paymentMode.message}</p>}
           </div>
 
           <div className="mgr-form-field">
@@ -150,14 +150,14 @@ export function ManagerMembersNewAdmissionAdmissionPaymentSection({
                 {watchedPaymentType === 'partial' ? 'Token / Amount Paid Today' : tManagerUi('amount_paid_now')}
               </label>
               {watchedPaymentType === 'partial' && (
-                <div className="flex items-center gap-1 text-[11px]">
-                  <button type="button" onClick={() => setValue?.('amountPaid', '500', { shouldValidate: true, shouldDirty: true })} className="px-1.5 py-0.5 rounded bg-surface border border-border text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer">
+                <div className="flex items-center gap-1 text-micro">
+                  <button type="button" onClick={() => setValue?.('amountPaid', '500', { shouldValidate: true, shouldDirty: true })} className="px-1.5 py-0.5 rounded bg-surface border border-border text-text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer">
                     {formatAdmissionInr(500)}
                   </button>
-                  <button type="button" onClick={() => setValue?.('amountPaid', '1000', { shouldValidate: true, shouldDirty: true })} className="px-1.5 py-0.5 rounded bg-surface border border-border text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer">
+                  <button type="button" onClick={() => setValue?.('amountPaid', '1000', { shouldValidate: true, shouldDirty: true })} className="px-1.5 py-0.5 rounded bg-surface border border-border text-text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer">
                     {formatAdmissionInr(1000)}
                   </button>
-                  <button type="button" onClick={() => setValue?.('amountPaid', String(Math.round((finalPayable || 0) / 2)), { shouldValidate: true, shouldDirty: true })} className="px-1.5 py-0.5 rounded bg-surface border border-border text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer">
+                  <button type="button" onClick={() => setValue?.('amountPaid', String(Math.round((finalPayable || 0) / 2)), { shouldValidate: true, shouldDirty: true })} className="px-1.5 py-0.5 rounded bg-surface border border-border text-text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer">
                     50%
                   </button>
                 </div>
@@ -167,7 +167,7 @@ export function ManagerMembersNewAdmissionAdmissionPaymentSection({
               <IndianRupee size={18} strokeWidth={2} className="mgr-input-icon" />
               <input id="admission-amount" {...register('amountPaid')} type="number" min="1" step="1" inputMode="numeric" onKeyDown={(e) => { if (['-', '+', 'e', 'E'].includes(e.key)) e.preventDefault(); }} className={`mgr-input mgr-input-with-icon${errors.amountPaid ? ' mgr-input-error' : ''}`} aria-invalid={Boolean(errors.amountPaid)} placeholder="1000" />
             </div>
-            {errors.amountPaid && <p className="mgr-error text-rose-600 dark:text-rose-400 text-xs mt-1" role="alert">{errors.amountPaid.message}</p>}
+            {errors.amountPaid && <p className="mgr-error text-danger text-xs mt-1" role="alert">{errors.amountPaid.message}</p>}
           </div>
 
           {watchedPaymentType === 'partial' && (
@@ -182,10 +182,10 @@ export function ManagerMembersNewAdmissionAdmissionPaymentSection({
 
           <div className="mgr-form-field mgr-form-field-full">
             <label className="mgr-label" htmlFor="admission-remarks">
-              Remarks / Special Notes <span className="text-secondary font-normal text-xs">(Optional)</span>
+              Remarks / Special Notes <span className="text-text-secondary font-normal text-xs">(Optional)</span>
             </label>
             <div className="mgr-input-icon-wrap">
-              <MessageSquare size={18} strokeWidth={2} className="mgr-input-icon text-secondary" />
+              <MessageSquare size={18} strokeWidth={2} className="mgr-input-icon text-text-secondary" />
               <input maxLength={250} id="admission-remarks" {...register('remarks')} type="text" className="mgr-input mgr-input-with-icon" placeholder="e.g. Student requested quiet corner near window, fee paid in full" />
             </div>
           </div>

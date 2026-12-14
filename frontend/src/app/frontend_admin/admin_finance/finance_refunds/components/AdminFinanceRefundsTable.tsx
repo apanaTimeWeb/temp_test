@@ -3,7 +3,7 @@
 import type { AdminFinanceRefund } from '@/app/frontend_admin/admin_finance/finance_refunds/types/AdminFinanceRefundsComponentTypes';
 import { formatAdminFinanceApiAmount, formatDate } from '@/app/frontend_admin/admin_finance/finance_refunds/utils/AdminFinanceRefundsFormat';
 import { getAdminFinanceRefundStatusLabelKey } from '@/app/frontend_admin/admin_finance/finance_refunds/utils/AdminFinanceRefundsRefundStatus';
-import { buildRefundNotificationMessage } from '@/app/frontend_admin/admin_finance/finance_refunds/utils/adminFinanceRefundsExports';
+import { buildRefundNotificationMessage } from '@/app/frontend_admin/admin_finance/finance_refunds/utils/adminFinanceRefundsScope';
 import { buildWhatsAppLink, downloadRefundVoucherPdf } from '@/app/frontend_admin/admin_finance/finance_refunds/utils/adminFinanceRefundsPdf';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
 import { ArrowDown, ArrowUp, ArrowUpDown, Building2, Check, CheckCircle2, Eye, FileText, MessageSquare, RotateCcw, X } from 'lucide-react';
@@ -93,7 +93,7 @@ export function AdminFinanceRefundsTable({
         <button
           type="button"
           onClick={() => toggleSort(field)}
-          className={`group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1 ${
+          className={`group inline-flex min-h-11 items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1 cursor-pointer ${
             align === 'right' ? 'ml-auto' : align === 'center' ? 'mx-auto' : ''
           }`}
           aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
@@ -115,7 +115,95 @@ export function AdminFinanceRefundsTable({
 
   return (
     <div className="space-y-4">
-      <div className="w-full min-w-0 overflow-hidden rounded-xl border border-border bg-card shadow-card overflow-x-auto">
+      <div className="grid gap-3 md:hidden" aria-label={t('REFUND_TITLE')}>
+        {isPending ? (
+          Array.from({ length: 3 }).map((_, idx) => (
+            <div key={`mobile-refund-skel-${idx + 1}`} className="h-40 rounded-xl border border-border bg-skeleton-base motion-safe:animate-pulse" />
+          ))
+        ) : paginated.length === 0 ? (
+          <div className="flex min-h-48 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border bg-card p-6 text-center">
+            <p className="text-section-title font-semibold text-text-primary">{t('REFUND_EMPTY')}</p>
+          </div>
+        ) : (
+          paginated.map((refund) => (
+            <article key={`mobile-${refund.id}`} className="rounded-xl border border-border bg-card p-4 shadow-card space-y-3">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <div className="font-bold text-text-primary">{refund.studentName}</div>
+                  <div className="font-mono text-caption text-text-secondary">{refund.smartId ?? '—'} · {refund.branchName ?? selectedBranchName ?? '—'}</div>
+                </div>
+                <span className={ADMIN_FINANCE_REFUND_STATUS_BADGE[refund.status]}>
+                  {t(getAdminFinanceRefundStatusLabelKey(refund.status))}
+                </span>
+              </div>
+              <dl className="grid grid-cols-2 gap-2 text-xs">
+                <div>
+                  <dt className="text-text-secondary">{t('NET_REFUND')}</dt>
+                  <dd className="font-bold text-text-primary">{formatAdminFinanceApiAmount(refund.netRefund, refund.currencyCode, refund.amountUnit)}</dd>
+                </div>
+                <div>
+                  <dt className="text-text-secondary">{t('EXIT_DATE')}</dt>
+                  <dd className="text-text-primary">{formatDate(refund.exitDate ?? '')}</dd>
+                </div>
+              </dl>
+              <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border">
+                {refund.status === 'pending' ? (
+                  <>
+                    <button
+                      type="button"
+                      className="inline-flex min-h-11 flex-1 items-center justify-center gap-1 rounded-lg border border-success bg-success-bg px-3 text-xs font-semibold text-success-text cursor-pointer"
+                      onClick={() => onApprove(refund)}
+                    >
+                      <Check size={14} aria-hidden="true" />
+                      <span>{t('APPROVE')}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="inline-flex min-h-11 flex-1 items-center justify-center gap-1 rounded-lg border border-danger bg-danger-bg px-3 text-xs font-semibold text-danger-text cursor-pointer"
+                      onClick={() => onReject(refund)}
+                    >
+                      <X size={14} aria-hidden="true" />
+                      <span>{t('REJECT')}</span>
+                    </button>
+                  </>
+                ) : refund.status === 'approved' ? (
+                  <button
+                    type="button"
+                    className="inline-flex min-h-11 flex-1 items-center justify-center gap-1 rounded-lg bg-info px-3 text-xs font-semibold text-on-primary cursor-pointer"
+                    onClick={() => (onDisburse ? onDisburse(refund) : onViewDetail?.(refund))}
+                  >
+                    <RotateCcw size={14} aria-hidden="true" />
+                    <span>Disburse</span>
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-success bg-success-bg text-success-text px-3"
+                  onClick={() => {
+                    downloadRefundVoucherPdf(refund);
+                    toast.success(`Downloaded clearance voucher PDF for ${refund.studentName}`, { id: 'refund-table-voucher-downloaded' });
+                  }}
+                  aria-label={`Download refund voucher for ${refund.studentName}`}
+                >
+                  <FileText size={15} aria-hidden="true" />
+                </button>
+                {onViewDetail ? (
+                  <button
+                    type="button"
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card text-text-secondary hover:text-text-primary px-3"
+                    onClick={() => onViewDetail(refund)}
+                    aria-label={`View refund voucher for ${refund.studentName}`}
+                  >
+                    <Eye size={15} aria-hidden="true" />
+                  </button>
+                ) : null}
+              </div>
+            </article>
+          ))
+        )}
+      </div>
+
+      <div className="hidden md:block w-full min-w-0 overflow-hidden rounded-xl border border-border bg-card shadow-card overflow-x-auto">
         <table className="min-w-230 w-full text-left">
           <thead>
             <tr className="h-12 bg-surface-highlight uppercase text-xs text-text-secondary font-semibold border-b border-border">
@@ -220,9 +308,9 @@ export function AdminFinanceRefundsTable({
                       ) : refund.status === 'processed' ? (
                         <div className="space-y-0.5">
                           <span className="inline-flex items-center gap-1 text-xs text-text-primary font-mono font-bold">
-                            UTR: {refund.transactionUtr ?? '412398572104'}
+                            UTR: {refund.transactionUtr ?? '—'}
                           </span>
-                          <span className="block text-[11px] text-text-secondary font-mono">
+                          <span className="block text-micro text-text-secondary font-mono">
                             {refund.paymentMethod ?? 'UPI'} · {refund.receiptNumber ?? `RCT-REF-${refund.id}`}
                           </span>
                         </div>
@@ -233,7 +321,7 @@ export function AdminFinanceRefundsTable({
                       <div className="flex items-center gap-1.5 ml-auto">
                         <button
                           type="button"
-                          className="inline-flex min-h-7 min-w-7 items-center justify-center rounded-lg border border-success bg-success-bg text-success-text hover:opacity-90 motion-safe:transition-opacity shadow-card"
+                          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-success bg-success-bg text-success-text hover:opacity-90 motion-safe:transition-opacity shadow-card cursor-pointer"
                           onClick={() => {
                             downloadRefundVoucherPdf(refund);
                             toast.success(`Downloaded clearance voucher PDF for ${refund.studentName}`, {
@@ -243,11 +331,11 @@ export function AdminFinanceRefundsTable({
                           title="Print / Download Refund Voucher PDF"
                           aria-label={`Download refund voucher for ${refund.studentName}`}
                         >
-                          <FileText size={13} strokeWidth={2.2} aria-hidden="true" />
+                          <FileText size={14} strokeWidth={2.2} aria-hidden="true" />
                         </button>
                         <button
                           type="button"
-                          className="inline-flex min-h-7 min-w-7 items-center justify-center rounded-lg border border-info bg-info-bg text-info-text hover:opacity-90 motion-safe:transition-opacity shadow-card"
+                          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-info bg-info-bg text-info-text hover:opacity-90 motion-safe:transition-opacity shadow-card cursor-pointer"
                           onClick={() => {
                             const waUrl = buildWhatsAppLink(refund.studentPhone, buildRefundNotificationMessage(refund));
                             const popup = window.open(waUrl, '_blank', 'noopener,noreferrer');
@@ -259,17 +347,17 @@ export function AdminFinanceRefundsTable({
                           title="Send WhatsApp / SMS Notification"
                           aria-label={`Send notification to ${refund.studentName}`}
                         >
-                          <MessageSquare size={13} strokeWidth={2.2} aria-hidden="true" />
+                          <MessageSquare size={14} strokeWidth={2.2} aria-hidden="true" />
                         </button>
                         {onViewDetail && (
                           <button
                             type="button"
-                            className="inline-flex min-h-7 min-w-7 items-center justify-center rounded-lg border border-border bg-card text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors shadow-card"
+                            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors shadow-card cursor-pointer"
                             onClick={() => onViewDetail(refund)}
                             title="View refund voucher dialog"
                             aria-label={`View refund voucher for ${refund.studentName}`}
                           >
-                            <Eye size={13} strokeWidth={2.2} aria-hidden="true" />
+                            <Eye size={14} strokeWidth={2.2} aria-hidden="true" />
                           </button>
                         )}
                       </div>

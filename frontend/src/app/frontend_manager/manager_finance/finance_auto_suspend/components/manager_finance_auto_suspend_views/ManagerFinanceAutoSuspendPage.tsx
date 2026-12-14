@@ -10,62 +10,21 @@ import {
   ManagerFinanceAutoSuspendHeader,
 } from '@/app/frontend_manager/manager_finance/finance_auto_suspend/components/manager_finance_auto_suspend_views/ManagerFinanceAutoSuspendToolbar';
 import ManagerFinanceAutoSuspendWhatsAppModal from '@/app/frontend_manager/manager_finance/finance_auto_suspend/components/manager_finance_auto_suspend_views/ManagerFinanceAutoSuspendWhatsAppModal';
-import {
-  MANAGER_FINANCE_SAMPLE_AUTO_SUSPEND_CONFIG,
-  MANAGER_FINANCE_SAMPLE_SUSPENDED_STUDENTS,
-} from '@/app/frontend_manager/manager_finance/finance_auto_suspend/hooks/ManagerFinanceAutoSuspendDemoRepository';
+import { useManagerFinanceAutoSuspendData } from '@/app/frontend_manager/manager_finance/finance_auto_suspend/hooks/useManagerFinanceAutoSuspendData';
 import type { ManagerFinanceAutoSuspendRouteQueryProps } from '@/app/frontend_manager/manager_finance/finance_auto_suspend/types/ManagerFinanceAutoSuspendComponentTypes';
-import type {
-  ManagerFinanceAutoSuspendConfig as Config,
-  ManagerFinanceAutoSuspendSuspendedStudent as SuspendedStudent,
-} from '@/app/frontend_manager/manager_finance/finance_auto_suspend/types/ManagerFinanceAutoSuspendTypes';
+import type { ManagerFinanceAutoSuspendSuspendedStudent as SuspendedStudent } from '@/app/frontend_manager/manager_finance/finance_auto_suspend/types/ManagerFinanceAutoSuspendTypes';
 import {
   dispatchBulkSuspendedWhatsApp,
   exportAutoSuspendCsv,
 } from '@/app/frontend_manager/manager_finance/finance_auto_suspend/utils/ManagerFinanceAutoSuspendCsvAndWhatsapp';
 import { Ban, ShieldAlert } from 'lucide-react';
-import {
-  fetchManagerAutoSuspendList,
-  reinstateManagerAutoSuspendStudent,
-} from '@/app/frontend_manager/manager_finance/finance_auto_suspend/api/manager_finance_auto_suspend.api';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanceAutoSuspendRouteQueryProps) {
   const tManagerUi = useTranslations('manager.manager_auto_suspend.ui');
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const [config, setConfig] = useState<Config>(() =>
-    isDemoMode
-      ? MANAGER_FINANCE_SAMPLE_AUTO_SUSPEND_CONFIG
-      : { ...MANAGER_FINANCE_SAMPLE_AUTO_SUSPEND_CONFIG, currentlySuspended: 0, autoRestoredThisMonth: 0, manualRestores: 0 }
-  );
-  const [suspended, setSuspended] = useState<SuspendedStudent[]>(() =>
-    isDemoMode ? [...MANAGER_FINANCE_SAMPLE_SUSPENDED_STUDENTS] : []
-  );
-
-  useEffect(() => {
-    if (isDemoMode) return;
-    let active = true;
-    void fetchManagerAutoSuspendList()
-      .then((res) => {
-        if (!active || !res.success) return;
-        const rows = Array.isArray(res.data)
-          ? res.data
-          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-            ? ((res.data as { items: unknown[] }).items)
-            : [];
-        setSuspended(rows as SuspendedStudent[]);
-        setConfig((prev) => ({ ...prev, currentlySuspended: rows.length }));
-      })
-      .catch(() => {
-        if (active) setSuspended([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, [isDemoMode]);
+  const { config, suspended, restoreStudent } = useManagerFinanceAutoSuspendData();
   const [selectedWhatsAppStudent, setSelectedWhatsAppStudent] = useState<SuspendedStudent | null>(null);
   const [remindedStudents, setRemindedStudents] = useState<Record<number, string>>({});
   const [isKioskModalOpen, setIsKioskModalOpen] = useState(false);
@@ -79,22 +38,7 @@ export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanc
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
 
   const handleRestoreStudent = async (student: SuspendedStudent) => {
-    if (!isDemoMode) {
-      try {
-        const res = await reinstateManagerAutoSuspendStudent(String(student.id));
-        if (!res.success) {
-          toast.error(res.message || 'Failed to reinstate student');
-          return;
-        }
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Failed to reinstate student');
-        return;
-      }
-    }
-    setSuspended((prev) => prev.filter((item) => item.id !== student.id));
-    toast.success(`Student ${student.studentName} (${student.smartId}) restored and dues cleared!`, {
-      id: 'autosuspend-restore-success',
-    });
+    await restoreStudent(student);
   };
 
   const shiftLabels: Record<string, string> = {
@@ -174,8 +118,8 @@ export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanc
 
       <div className="p-5 sm:p-6 rounded-2xl border border-border bg-card shadow-xs">
         <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center gap-2 text-sm font-bold text-primary">
-            <ShieldAlert size={18} className="text-primary" />
+          <div className="flex items-center gap-2 text-sm font-bold text-text-primary">
+            <ShieldAlert size={18} className="text-text-primary" />
             <span>{tManagerUi('policy_configuration')}</span>
           </div>
           <button
@@ -187,9 +131,9 @@ export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanc
             {tManagerUi('edit')}
           </button>
         </div>
-        <p className="text-sm text-secondary leading-relaxed">
+        <p className="text-sm text-text-secondary leading-relaxed">
           {tManagerUi('students_are_automatically_suspended_after')}{' '}
-          <strong className="text-primary font-bold">{config?.daysBeforeSuspend}</strong>{' '}
+          <strong className="text-text-primary font-bold">{config?.daysBeforeSuspend}</strong>{' '}
           {tManagerUi('days_of_non_payment_past_due_date')}
         </p>
       </div>
@@ -198,14 +142,14 @@ export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanc
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-4">
           <div>
             <div className="flex items-center gap-2.5 flex-wrap">
-              <Ban size={18} className="text-rose-600" />
-              <h2 className="text-xl font-bold text-primary tracking-tight">{tManagerUi('suspended_students')}</h2>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
-                <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
+              <Ban size={18} className="text-danger" />
+              <h2 className="text-xl font-bold text-text-primary tracking-tight">{tManagerUi('suspended_students')}</h2>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-danger-bg text-danger border border-danger">
+                <span className="w-1.5 h-1.5 rounded-full bg-danger" />
                 {filtered.length} Active Suspensions
               </span>
             </div>
-            <p className="text-xs text-secondary mt-1">
+            <p className="text-xs text-text-secondary mt-1">
               Active student accounts currently blocked due to overdue fee payment.
             </p>
           </div>
@@ -218,30 +162,14 @@ export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanc
           hasActiveFilters={Boolean(searchQuery.trim() !== '' || shiftFilter !== 'all' || overdueFilter !== 'all')}
           filteredCount={filtered.length}
           totalCount={suspended.length}
-          onSearchChange={(val) => {
-            setSearchQuery(val);
-            setPage(0);
-          }}
-          onShiftChange={(val) => {
-            setShiftFilter(val);
-            setPage(0);
-          }}
-          onOverdueChange={(val) => {
-            setOverdueFilter(val);
-            setPage(0);
-          }}
-          onResetFilters={() => {
-            setSearchQuery('');
-            setShiftFilter('all');
-            setOverdueFilter('all');
-            setPage(0);
-          }}
+          onSearchChange={(val) => { setSearchQuery(val); setPage(0); }}
+          onShiftChange={(val) => { setShiftFilter(val); setPage(0); }}
+          onOverdueChange={(val) => { setOverdueFilter(val); setPage(0); }}
+          onResetFilters={() => { setSearchQuery(''); setShiftFilter('all'); setOverdueFilter('all'); setPage(0); }}
           onBulkWhatsApp={() => {
             if (filtered.length === 0) return;
             dispatchBulkSuspendedWhatsApp(filtered);
-            toast.success(`Dispatched WhatsApp suspension notices to ${filtered.length} suspended students`, {
-              id: 'autosuspend-bulk-wa-success',
-            });
+            toast.success(`Dispatched WhatsApp suspension notices to ${filtered.length} suspended students`, { id: 'autosuspend-bulk-wa-success' });
           }}
         />
 
@@ -258,23 +186,13 @@ export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanc
             pageCount={pageCount}
             sortField={sortField}
             sortDirection={sortDirection}
-            onToggleSort={(field) => {
-              setPage(0);
-              setSortDirection((prev) => (sortField === field ? (prev === 'asc' ? 'desc' : 'asc') : 'asc'));
-              setSortField(field);
-            }}
-            onPageSizeChange={(sz) => {
-              setPageSize(sz);
-              setPage(0);
-            }}
+            onToggleSort={(field) => { setPage(0); setSortDirection((prev) => (sortField === field ? (prev === 'asc' ? 'desc' : 'asc') : 'asc')); setSortField(field); }}
+            onPageSizeChange={(sz) => { setPageSize(sz); setPage(0); }}
             onPrevPage={() => setPage((c) => Math.max(0, c - 1))}
             onNextPage={() => setPage((c) => Math.min(pageCount - 1, c + 1))}
             onSendReminder={setSelectedWhatsAppStudent}
             onRestoreStudent={handleRestoreStudent}
-            onTestKioskScan={(s) => {
-              setKioskInitialStudent(s);
-              setIsKioskModalOpen(true);
-            }}
+            onTestKioskScan={(s) => { setKioskInitialStudent(s); setIsKioskModalOpen(true); }}
             remindedStudents={remindedStudents}
             shiftLabels={shiftLabels}
             labels={{

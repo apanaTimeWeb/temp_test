@@ -14,10 +14,10 @@ export default function SuperadminPlansPromotionsEmptyState({ filtered = false }
   const tCopy = useTranslations('SUPERADMIN_BILLING');
   return (
     <div role="status" aria-live="polite" data-testid="superadmin-plans-promotions-empty-state" className="flex flex-col items-center justify-center p-8 text-center">
-      <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-indigo-500/30 bg-indigo-500/15 text-indigo-400 mb-3 shadow-inner">
+      <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-border bg-primary-subtle text-primary-text mb-3 shadow-xs">
         <Tag aria-hidden="true" className="h-6 w-6" />
       </div>
-      <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+      <p className="text-sm font-semibold text-text-secondary">
         {tCopy(filtered ? 'COPY.TABLE_EMPTY_FILTERED' : 'COPY.TABLE_EMPTY')}
       </p>
     </div>

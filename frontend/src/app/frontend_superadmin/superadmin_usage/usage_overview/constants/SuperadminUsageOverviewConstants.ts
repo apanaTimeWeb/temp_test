@@ -11,17 +11,17 @@ export const OVERAGE_POLICIES = {
   HARD_STOP: {
     label: 'Hard Block on Limit',
     description: 'Creation disabled upon reaching cap. Zero silent extra billing.',
-    badgeClass: 'bg-red-500/20 text-red-700 dark:text-red-300 border-red-500/40',
+    badgeClass: 'bg-danger-bg text-danger-text border-danger-border',
   },
   UPGRADE_REQUIRED: {
     label: 'Upgrade Required',
     description: 'Current plan maxed. Must upgrade tier to unlock more capacity.',
-    badgeClass: 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/40',
+    badgeClass: 'bg-warning-bg text-warning-text border-warning-border',
   },
   ADDON_ACTIVE: {
     label: 'Addon Allocation',
     description: 'Supplemental branch/quota granted via SuperAdmin approval.',
-    badgeClass: 'bg-sky-500/20 text-sky-700 dark:text-sky-300 border-sky-500/40',
+    badgeClass: 'bg-info-bg text-info-text border-info-border',
   },
 } as const;
 

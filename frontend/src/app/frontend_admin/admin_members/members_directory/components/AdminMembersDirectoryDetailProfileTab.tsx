@@ -44,7 +44,7 @@ export function AdminMembersDirectoryDetailProfileTab({
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="font-bold text-info-text text-sm">Membership Status: {status}</span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-card text-info-text border border-info">15 Days Notice Registered</span>
+                <span className="px-2 py-0.5 rounded-full text-micro font-bold bg-card text-info-text border border-info">15 Days Notice Registered</span>
               </div>
               <p className="text-text-primary mt-1">Student leave and examinations status noted at branch desk.</p>
             </div>
@@ -117,7 +117,7 @@ export function AdminMembersDirectoryDetailProfileTab({
           <div>
             <div className="flex items-center justify-between border-b border-border pb-2 gap-2 mb-3">
               <h4 className="font-bold text-primary flex items-center gap-2 text-sm truncate"><CalendarCheck size={16} className="text-success-text" aria-hidden="true" /> <span className="truncate">Monthly Attendance</span></h4>
-              <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-success-bg text-success-text border border-success">Nov 2026</span>
+              <span className="text-micro font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-success-bg text-success-text border border-success">Nov 2026</span>
             </div>
             <div className="space-y-2.5 text-xs">
               <div className="flex justify-between items-center gap-2"><span className="text-text-secondary">Attendance Rate:</span><span className="font-bold text-success-text bg-success-bg border border-success px-2 py-0.5 rounded font-mono">92.3% Present</span></div>
@@ -184,9 +184,9 @@ export function AdminMembersDirectoryDetailProfileTab({
               <div>
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2 min-w-0"><FileText size={16} className="text-primary shrink-0" aria-hidden="true" /><p className="text-xs font-bold text-text-primary truncate">{doc.title}</p></div>
-                  <span className="text-[10px] font-semibold text-success-text bg-success-bg border border-success px-1.5 py-0.5 rounded shrink-0">Verified</span>
+                  <span className="text-micro font-semibold text-success-text bg-success-bg border border-success px-1.5 py-0.5 rounded shrink-0">Verified</span>
                 </div>
-                <p className="text-[11px] font-mono text-text-secondary mt-1 truncate">{doc.number}</p>
+                <p className="text-micro font-mono text-text-secondary mt-1 truncate">{doc.number}</p>
               </div>
               <div className="pt-2 border-t border-border flex items-center justify-between text-xs">
                 <button type="button" onClick={() => onPreviewDoc({ type: doc.title, number: doc.number, fileName: doc.file, note: doc.verified })} className="text-xs text-info-text hover:underline font-semibold inline-flex items-center gap-1">

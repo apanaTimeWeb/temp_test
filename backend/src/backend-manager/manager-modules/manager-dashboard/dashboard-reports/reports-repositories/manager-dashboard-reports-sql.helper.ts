@@ -29,7 +29,8 @@ export const buildSqlQuery2 = (branchFilterAliasSh: string | number): string => 
        LEFT JOIN public.admin_members m ON m.shift_id = sh.id AND m.library_id = sh.library_id AND m.branch_id = sh.branch_id
       WHERE sh.library_id = $1::uuid AND sh.deleted_at IS NULL${branchFilterAliasSh}
       GROUP BY sh.id, sh.name, sh.start_time, sh.end_time, sh.capacity, sh.monthly_price_minor
-      ORDER BY sh.start_time ASC`;
+      ORDER BY sh.start_time ASC
+      LIMIT 50`;
 
 export const buildSqlQuery3 = (branchFilter: string | number, startExpr: string | number): string => `SELECT
         TO_CHAR(d::date, 'DD Mon') AS period_label,
@@ -75,7 +76,8 @@ export const buildSqlQuery6 = (branchFilter: string | number): string => `SELECT
          FROM public.admin_complaints
         WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter}
         GROUP BY 1
-        ORDER BY total DESC`;
+        ORDER BY total DESC
+        LIMIT 50`;
 
 export const buildSqlQuery7 = (branchFilter: string | number): string => `SELECT
         TO_CHAR(date_trunc('month', COALESCE(enquiry_date, created_at::date)), 'Mon YYYY') AS month_label,
@@ -99,7 +101,7 @@ export const buildSqlQuery9 = (branchFilterAliasLog: string | number): string =>
         l.reported_date::text AS reported_date,
         l.status
        FROM public.manager_asset_maintenance_logs l
-       LEFT JOIN public.admin_assets a ON a.id = l.asset_id AND a.deleted_at IS NULL
+       LEFT JOIN public.admin_assets a ON a.id = l.asset_id AND a.library_id = l.library_id AND a.deleted_at IS NULL
       WHERE l.library_id = $1::uuid AND l.deleted_at IS NULL${branchFilterAliasLog}
       ORDER BY l.reported_date DESC
       LIMIT 10`;

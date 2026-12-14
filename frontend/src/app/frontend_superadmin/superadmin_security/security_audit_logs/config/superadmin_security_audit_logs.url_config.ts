@@ -3,6 +3,7 @@
 const SUPERADMIN_SECURITY_AUDIT_LOGS_URLS = {
   PAGE: '/superadmin/superadmin_security/security_audit_logs',
   SCREEN: '/superadmin/superadmin_security/security_audit_logs',
+  SECURITY_OVERVIEW: '/superadmin/superadmin_security/security_overview',
   DASHBOARD_OVERVIEW: '/superadmin/superadmin_dashboard/dashboard_overview',
 } as const;
 

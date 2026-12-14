@@ -32,6 +32,11 @@ export class ManagerCommunicationWhatsappLogsRepository {
       where += ` AND w.status = $${params.length}`;
     }
 
+    const page = Math.max(1, query.page ?? 1);
+    const limit = Math.min(100, Math.max(1, query.limit ?? 50));
+    const offset = (page - 1) * limit;
+    params.push(limit, offset);
+
     const rows = (await manager.query(
       `SELECT
         w.id, w.branch_id AS "branchId", w.member_id AS "memberId",
@@ -41,10 +46,10 @@ export class ManagerCommunicationWhatsappLogsRepository {
         w.message_content AS "messageContent", w.error_message AS "errorMessage",
         w.created_at::text AS "createdAt"
        FROM public.admin_whatsapp_logs w
-       LEFT JOIN public.admin_members m ON m.id = w.member_id AND m.deleted_at IS NULL
+       LEFT JOIN public.admin_members m ON m.id = w.member_id AND m.library_id = w.library_id AND m.deleted_at IS NULL
       WHERE ${where}
       ORDER BY w.created_at DESC
-      LIMIT 100`,
+      LIMIT $${params.length - 1}::int OFFSET $${params.length}::int`,
       params,
     )) as ManagerWhatsappLogDomain[];
 
@@ -93,7 +98,21 @@ export class ManagerCommunicationWhatsappLogsRepository {
       ],
     );
 
-    const list = await this.listLogs(manager, libraryId, { branchId: src.branch_id });
-    return list.find((w) => w.id === newId)!;
+    const createdRows = (await manager.query(
+      `SELECT
+        w.id, w.branch_id AS "branchId", w.member_id AS "memberId",
+        m.name AS "studentName", w.template_id AS "templateId",
+        w.recipient_phone AS "recipientPhone", w.status,
+        w.message_type AS "messageType", w.dispatch_mode AS "dispatchMode",
+        w.message_content AS "messageContent", w.error_message AS "errorMessage",
+        w.created_at::text AS "createdAt"
+       FROM public.admin_whatsapp_logs w
+       LEFT JOIN public.admin_members m ON m.id = w.member_id AND m.library_id = w.library_id AND m.deleted_at IS NULL
+      WHERE w.library_id = $1::uuid AND w.id = $2::uuid AND w.deleted_at IS NULL`,
+      [libraryId, newId],
+    )) as ManagerWhatsappLogDomain[];
+    const created = createdRows[0];
+    if (!created) throw new ManagerCommunicationWhatsappLogsNotFoundException('Re-queued WhatsApp log entry not found');
+    return created;
   }
 }

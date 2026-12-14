@@ -1,0 +1,30 @@
+import type { ManagerSettingsBranchInfoDraft } from '../../schemas/ManagerSettingsBranchInfoSchema';
+
+export const MANAGER_SETTINGS_BRANCH_INFO_SCENARIOS = {
+  branchInfo: {
+    branchName: 'Central Knowledge Hub',
+    branchCode: 'CKH-01',
+    address: '14 MG Road, Bengaluru',
+    phone: '+91 98765 43210',
+    email: 'central@smartlibrary.in',
+    managerName: 'Rohan Mehta',
+    workingHours: '06:00 AM - 11:00 PM',
+    libraryLogo: '',
+    establishmentDate: '2023-05-01',
+    libraryType: 'Study Hall',
+    totalSeatingCapacity: '120',
+    totalFloors: '2',
+    totalShifts: '3',
+    timezone: 'Asia/Kolkata',
+    currency: 'INR',
+    supportPhone: '+91 98765 43211',
+    supportEmail: 'support@smartlibrary.in',
+    profileCreatedDate: '2023-05-01',
+    lastUpdatedDate: '2026-04-01',
+    wifiSsid: 'SmartLibrary_Student_5G',
+    wifiPassword: 'StudyHub@2026',
+    wifiSecurity: 'WPA',
+    wifiFrequency: '5 GHz',
+    wifiInstructions: 'Select SSID and enter password.',
+  } satisfies ManagerSettingsBranchInfoDraft,
+} as const;

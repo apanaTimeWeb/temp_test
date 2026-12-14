@@ -15,20 +15,20 @@ interface EmptyStateProps {
 
 export function SuperadminDataArchiveRetentionEmptyState({ onResetFilters }: EmptyStateProps) {
   return (
-    <div className="flex flex-col items-center justify-center p-12 text-center bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-800">
-      <div className="p-3.5 rounded-2xl bg-teal-50 dark:bg-teal-950/30 text-teal-600 dark:text-teal-400 mb-3">
+    <div className="flex flex-col items-center justify-center p-12 text-center bg-card rounded-2xl border border-dashed border-border">
+      <div className="p-3.5 rounded-2xl bg-info-bg text-info-text mb-3">
         <Archive className="w-8 h-8" />
       </div>
-      <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+      <h3 className="text-sm font-semibold text-text-primary">
         No Archived Records Found
       </h3>
-      <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-sm">
+      <p className="text-xs text-text-secondary mt-1 max-w-sm">
         No archived cold-storage records match your selected entity or tier filter.
       </p>
       <button
         type="button"
         onClick={onResetFilters}
-        className="mt-4 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-lg transition-colors"
+        className="mt-4 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-text-primary bg-surface hover:bg-surface-hover border border-border rounded-lg motion-safe:transition-colors cursor-pointer"
       >
         <RefreshCw className="w-3.5 h-3.5" />
         Reset Filter Criteria

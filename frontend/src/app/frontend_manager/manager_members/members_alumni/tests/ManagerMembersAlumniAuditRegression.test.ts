@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe,expect,it } from 'vitest';
-import { MANAGER_MEMBERS_ALUMNI_ROUTES } from '../config/manager_members_alumni.url_config';
-import { MembersAlumniRowSchema } from '../schemas/ManagerMembersAlumniSchema';
+import { describe, expect, it } from 'vitest';
+import { MANAGER_MEMBERS_ALUMNI_ROUTES } from '@/app/frontend_manager/manager_members/members_alumni/config/manager_members_alumni.url_config';
+import { MembersAlumniRowSchema } from '@/app/frontend_manager/manager_members/members_alumni/schemas/ManagerMembersAlumniSchema';
 
 describe('Manager Members Alumni Audit Regression Tests', () => {
   it('D3: validates alumni rows with dedicated MembersAlumniRowSchema', () => {
@@ -41,15 +41,20 @@ describe('Manager Members Alumni Audit Regression Tests', () => {
       __dirname,
       '../components/manager_members_alumni_views/ManagerMembersAlumniTable.tsx'
     );
+    const paginationPath = join(
+      __dirname,
+      '../components/manager_members_alumni_views/ManagerMembersAlumniPaginationBar.tsx'
+    );
     const content = readFileSync(tablePath, 'utf8');
+    const paginationContent = readFileSync(paginationPath, 'utf8');
     expect(content).toContain('data-testid="manager-alumni-search-input"');
     expect(content).toContain('data-testid="manager-alumni-year-filter"');
     expect(content).toContain('data-testid="manager-alumni-exam-filter"');
     expect(content).toContain('data-testid="manager-alumni-status-filter"');
     expect(content).toContain('data-testid="manager-alumni-reset-filters"');
     expect(content).toContain('data-testid="manager-alumni-table"');
-    expect(content).toContain('data-testid="manager-alumni-pagination-prev"');
-    expect(content).toContain('data-testid="manager-alumni-pagination-next"');
+    expect(paginationContent).toContain('data-testid="manager-alumni-pagination-prev"');
+    expect(paginationContent).toContain('data-testid="manager-alumni-pagination-next"');
   });
 
   it('D6: ensures AlumniClient computes KPI metrics dynamically from records', () => {

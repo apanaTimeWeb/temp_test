@@ -90,21 +90,21 @@ export function ManagerSeatsMatrixStudentProfileModal({
           className="w-full max-w-lg sm:max-w-xl rounded-3xl border border-border bg-card shadow-2xl overflow-hidden my-auto motion-safe:transition-all"
           onClick={(e) => e.stopPropagation()}
         >
-          <div className="relative p-5 sm:p-6 bg-gradient-to-br from-indigo-500/10 via-primary-subtle to-surface border-b border-border">
+          <div className="relative p-5 sm:p-6 bg-primary-subtle border-b border-border">
             <div className="flex items-center justify-between gap-2 mb-4">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-card border border-border text-[11px] font-semibold text-secondary shadow-xs">
-                <ShieldCheck size={13} className="text-primary" />
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-card border border-border text-micro font-semibold text-text-secondary shadow-xs">
+                <ShieldCheck size={13} className="text-text-primary" />
                 <span>Verified Library Pass</span>
                 <span className="text-border">•</span>
-                <span className="font-mono text-primary font-bold">{smartId}</span>
+                <span className="font-mono text-text-primary font-bold">{smartId}</span>
               </div>
 
               <div className="flex items-center gap-2">
                 <span
-                  className={`text-[11px] px-2.5 py-0.5 rounded-full font-bold ${
+                  className={`text-micro px-2.5 py-0.5 rounded-full font-bold ${
                     isExpiring
-                      ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30'
-                      : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
+                      ? 'bg-warning-bg text-warning border border-warning-border'
+                      : 'bg-success-bg text-success border border-success-border'
                   }`}
                 >
                   {statusLabel}
@@ -112,7 +112,7 @@ export function ManagerSeatsMatrixStudentProfileModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="p-1.5 rounded-full text-secondary hover:text-primary hover:bg-card motion-safe:transition-colors cursor-pointer"
+                  className="p-1.5 rounded-full text-text-secondary hover:text-text-primary hover:bg-card motion-safe:transition-colors cursor-pointer"
                   aria-label="Close dialog"
                 >
                   <X size={18} />
@@ -134,30 +134,30 @@ export function ManagerSeatsMatrixStudentProfileModal({
                   sizes="96px"
                   className="object-cover group-hover:scale-105 motion-safe:transition-transform motion-safe:duration-base"
                 />
-                <div className="absolute inset-0 bg-overlay-backdrop opacity-0 group-hover:opacity-100 flex items-center justify-center motion-safe:transition-opacity text-slate-900 dark:text-white text-[10px] font-semibold gap-1">
+                <div className="absolute inset-0 bg-overlay-backdrop opacity-0 group-hover:opacity-100 flex items-center justify-center motion-safe:transition-opacity text-text-primary text-micro font-semibold gap-1">
                   <ZoomIn size={13} /> Zoom
                 </div>
               </div>
 
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
-                  <h2 id="student-profile-card-title" className="text-lg sm:text-xl font-black text-primary tracking-tight truncate">
+                  <h2 id="student-profile-card-title" className="text-lg sm:text-xl font-black text-text-primary tracking-tight truncate">
                     {studentName}
                   </h2>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full shrink-0 border border-emerald-500/20">
+                  <span className="inline-flex items-center gap-1 text-micro font-semibold text-success bg-success-bg px-2 py-0.5 rounded-full shrink-0 border border-success-border">
                     <CheckCircle2 size={11} /> Verified
                   </span>
                 </div>
 
-                <div className="flex items-center gap-1.5 text-xs text-secondary mt-1">
-                  <GraduationCap size={14} className="text-primary shrink-0" />
-                  <span className="font-semibold text-primary truncate">{targetExam}</span>
+                <div className="flex items-center gap-1.5 text-xs text-text-secondary mt-1">
+                  <GraduationCap size={14} className="text-text-primary shrink-0" />
+                  <span className="font-semibold text-text-primary truncate">{targetExam}</span>
                 </div>
 
-                <div className="flex items-center gap-3 text-[11px] text-secondary mt-1.5 font-mono">
-                  <span>Gender: <strong className="text-primary font-sans">{gender}</strong></span>
+                <div className="flex items-center gap-3 text-micro text-text-secondary mt-1.5 font-mono">
+                  <span>Gender: <strong className="text-text-primary font-sans">{gender}</strong></span>
                   <span>•</span>
-                  <span>Contact: <strong className="text-primary">{maskedPhone}</strong></span>
+                  <span>Contact: <strong className="text-text-primary">{maskedPhone}</strong></span>
                 </div>
               </div>
             </div>
@@ -178,7 +178,7 @@ export function ManagerSeatsMatrixStudentProfileModal({
                 href={`https://wa.me/91${rawPhone}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25 hover:text-emerald-300 motion-safe:transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-success-bg text-success border border-success-border hover:opacity-90 motion-safe:transition-all cursor-pointer"
               >
                 <MessageCircle size={14} /> Send WhatsApp
               </a>
@@ -187,7 +187,7 @@ export function ManagerSeatsMatrixStudentProfileModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-4 py-2 text-xs font-semibold rounded-xl border border-border bg-surface hover:bg-surface-hover text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer"
+                  className="px-4 py-2 text-xs font-semibold rounded-xl border border-border bg-surface hover:bg-surface-hover text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer"
                 >
                   Close
                 </button>

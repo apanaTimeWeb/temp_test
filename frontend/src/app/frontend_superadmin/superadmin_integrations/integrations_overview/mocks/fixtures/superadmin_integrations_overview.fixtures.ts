@@ -7,7 +7,7 @@ import type {
   RateLimitPolicy,
   WebhookEndpointItem,
   WebhookRetryItem,
-} from '../../types/superadmin_integrations_overview.types';
+} from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/types/superadmin_integrations_overview.types';
 
 export const MOCK_INTEGRATION_SUMMARY: IntegrationSummaryStats = {
   totalGateways: 11,
@@ -250,4 +250,4 @@ export const MOCK_RATE_LIMIT_POLICY: RateLimitPolicy = {
 export {
   MOCK_INTEGRATION_LOGS,
   MOCK_PLAN_ENTITLEMENTS,
-} from './superadmin_integrations_overview_logs.fixtures';
+} from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/mocks/fixtures/superadmin_integrations_overview_logs.fixtures';

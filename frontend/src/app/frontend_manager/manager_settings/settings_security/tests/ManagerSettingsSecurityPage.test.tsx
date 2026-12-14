@@ -2,6 +2,51 @@
 import { fireEvent,render,screen,waitFor } from '@testing-library/react';
 import { beforeEach,describe,expect,it,vi } from 'vitest';
 import { ManagerSettingsSecurityMain } from '@/app/frontend_manager/manager_settings/settings_security/components/ManagerSettingsSecurityMain';
+import { ManagerSettingsSecurityHarness } from './harness/ManagerSettingsSecurityHarness';
+import type { ManagerActiveSession, ManagerLoginHistoryEntry, ManagerProfileInfo } from '@/app/frontend_manager/manager_settings/settings_security/types/ManagerSettingsSecurityTypes';
+
+const TEST_PROFILE: ManagerProfileInfo = {
+  name: 'Rajesh Kumar',
+  role: 'Library Branch Manager',
+  email: 'rajesh.kumar@smartlibrary.in',
+  phone: '+91 98765 43210',
+  branchName: 'Central Library · Main Branch',
+  branchCode: 'LIB-MAIN-01',
+  accountCreated: '15 Jan 2025',
+  lastPasswordChanged: '45 days ago',
+};
+
+const TEST_ACTIVE_SESSIONS: ManagerActiveSession[] = [
+  { id: 'session-win-current', device: 'Dell OptiPlex 7090 (Manager Desk)', browser: 'Chrome 130.0', os: 'Windows 11 Pro', ip: '103.21.58.12', location: 'Patna, Bihar, India', lastActive: 'Active now', isCurrent: true, deviceType: 'desktop' },
+  { id: 'session-android-mobile', device: 'Samsung Galaxy S23 (Manager App)', browser: 'Library OS Mobile v2.4', os: 'Android 14', ip: '152.57.19.44', location: 'Patna, Bihar, India', lastActive: '32 minutes ago', isCurrent: false, deviceType: 'mobile' },
+  { id: 'session-mac-laptop', device: 'Apple MacBook Air M2 (Home Office)', browser: 'Safari 18.1', os: 'macOS Sonoma', ip: '103.21.58.14', location: 'Patna, Bihar, India', lastActive: 'Yesterday at 9:15 PM', isCurrent: false, deviceType: 'desktop' },
+];
+
+const TEST_LOGIN_HISTORY: ManagerLoginHistoryEntry[] = [
+  { id: 'log-01', timestamp: '17 Nov 2026, 09:30 AM', ip: '103.21.58.12', device: 'Dell OptiPlex 7090', browser: 'Chrome 130', location: 'Patna, Bihar', status: 'success' },
+  { id: 'log-03', timestamp: '15 Nov 2026, 11:20 PM', ip: '185.220.101.5', device: 'Unknown Linux Box', browser: 'Firefox 115', location: 'Frankfurt, Germany', status: 'failed', failureReason: 'Invalid Password Attempt (Blocked)' },
+  { id: 'log-04', timestamp: '15 Nov 2026, 10:10 AM', ip: '103.21.58.14', device: 'MacBook Air M2', browser: 'Safari 18', location: 'Patna, Bihar', status: 'success' },
+];
+
+vi.mock('@/app/frontend_manager/manager_settings/settings_security/api/manager_settings_security.api', () => ({
+  fetchManagerSecuritySettings: vi.fn(async () => ({
+    success: true,
+    data: {
+      profile: TEST_PROFILE,
+      mfaRequired: false,
+      twoFactor: {
+        enabled: false,
+        secretKey: 'JBSWY3DPEHPK3PXP',
+        qrPayload: 'otpauth://totp/SmartLibrary:rajesh.kumar@smartlibrary.in?secret=JBSWY3DPEHPK3PXP&issuer=SmartLibrary',
+        backupCodesRemaining: 8,
+      },
+      activeSessions: TEST_ACTIVE_SESSIONS,
+      loginHistory: TEST_LOGIN_HISTORY,
+    },
+  })),
+  updateManagerSecuritySettings: vi.fn(async () => ({ success: true, data: {} })),
+  changeManagerPassword: vi.fn(async () => ({ success: true, data: { updated: true, mustChangePassword: false } })),
+}));
 
 // Mock next/navigation
 vi.mock('next/navigation', () => ({
@@ -31,11 +76,15 @@ describe('ManagerSettingsSecurityMain Integration Suite', () => {
     });
   });
 
-  it('renders header, manager profile info, and security badges', () => {
-    render(<ManagerSettingsSecurityMain />);
+  it('renders header, manager profile info, and security badges', async () => {
+    render(
+      <ManagerSettingsSecurityHarness>
+        <ManagerSettingsSecurityMain />
+      </ManagerSettingsSecurityHarness>
+    );
 
     // Header info
-    expect(screen.getByText('Rajesh Kumar')).toBeInTheDocument();
+    expect(await screen.findByText('Rajesh Kumar')).toBeInTheDocument();
     expect(screen.getByText('Library Branch Manager')).toBeInTheDocument();
     expect(screen.getByText(/Central Library · Main Branch/)).toBeInTheDocument();
     expect(screen.getByText('LIB-MAIN-01')).toBeInTheDocument();
@@ -43,7 +92,11 @@ describe('ManagerSettingsSecurityMain Integration Suite', () => {
   });
 
   it('allows navigating between all 4 security tabs', async () => {
-    render(<ManagerSettingsSecurityMain />);
+    render(
+      <ManagerSettingsSecurityHarness>
+        <ManagerSettingsSecurityMain />
+      </ManagerSettingsSecurityHarness>
+    );
 
     // Default tab is Password
     expect(screen.getByText('Change Password')).toBeInTheDocument();
@@ -65,7 +118,11 @@ describe('ManagerSettingsSecurityMain Integration Suite', () => {
   });
 
   it('validates password requirements and toggles visibility', async () => {
-    render(<ManagerSettingsSecurityMain initialTab="password" />);
+    render(
+      <ManagerSettingsSecurityHarness>
+        <ManagerSettingsSecurityMain initialTab="password" />
+      </ManagerSettingsSecurityHarness>
+    );
 
     const currentInput = screen.getByLabelText(/^Current Password/i);
     const newInput = screen.getByLabelText(/^New Password/i);
@@ -87,7 +144,11 @@ describe('ManagerSettingsSecurityMain Integration Suite', () => {
   });
 
   it('handles 2FA setup initiation, QR rendering, secret copy, and verification', async () => {
-    render(<ManagerSettingsSecurityMain initialTab="2fa" />);
+    render(
+      <ManagerSettingsSecurityHarness>
+        <ManagerSettingsSecurityMain initialTab="2fa" />
+      </ManagerSettingsSecurityHarness>
+    );
 
     // Initially 2FA is OFF
     expect(screen.getByText('Two-Factor Authentication is OFF')).toBeInTheDocument();
@@ -121,10 +182,14 @@ describe('ManagerSettingsSecurityMain Integration Suite', () => {
   });
 
   it('renders active sessions, allows revoking a single remote session, and bulk logout', async () => {
-    render(<ManagerSettingsSecurityMain initialTab="sessions" />);
+    render(
+      <ManagerSettingsSecurityHarness>
+        <ManagerSettingsSecurityMain initialTab="sessions" />
+      </ManagerSettingsSecurityHarness>
+    );
 
-    // Should render the devices
-    expect(screen.getByText(/Dell OptiPlex 7090/)).toBeInTheDocument();
+    // Should render the devices after async load
+    expect(await screen.findByText(/Dell OptiPlex 7090/)).toBeInTheDocument();
     expect(screen.getByText(/Samsung Galaxy S23/)).toBeInTheDocument();
     expect(screen.getByText(/Apple MacBook Air M2/)).toBeInTheDocument();
 
@@ -158,11 +223,15 @@ describe('ManagerSettingsSecurityMain Integration Suite', () => {
   });
 
   it('filters login history entries by status', async () => {
-    render(<ManagerSettingsSecurityMain initialTab="history" />);
+    render(
+      <ManagerSettingsSecurityHarness>
+        <ManagerSettingsSecurityMain initialTab="history" />
+      </ManagerSettingsSecurityHarness>
+    );
 
-    // Initially all 5 logs shown
+    // Initially all 5 logs shown after async load
     expect(screen.getByText('Recent Login Activity')).toBeInTheDocument();
-    expect(screen.getAllByText('Unknown Linux Box').length).toBeGreaterThan(0);
+    expect((await screen.findAllByText('Unknown Linux Box')).length).toBeGreaterThan(0);
 
     // Filter to Failed attempts
     const failedFilterBtn = screen.getByRole('button', { name: /Blocked \/ Failed/i });

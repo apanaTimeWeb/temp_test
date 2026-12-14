@@ -36,6 +36,11 @@ export class ManagerAssetsMaintenanceRepository {
       where += ` AND l.status = $${params.length}`;
     }
 
+    const page = Math.max(1, query.page ?? 1);
+    const limit = Math.min(100, Math.max(1, query.limit ?? 20));
+    const offset = (page - 1) * limit;
+    params.push(limit, offset);
+
     const rows = (await manager.query(
       `SELECT
         l.id, l.branch_id AS "branchId", l.asset_id AS "assetId",
@@ -49,13 +54,41 @@ export class ManagerAssetsMaintenanceRepository {
         l.cost_minor::int AS "costMinor",
         l.currency, l.status
        FROM public.manager_asset_maintenance_logs l
-       JOIN public.admin_assets a ON a.id = l.asset_id AND a.deleted_at IS NULL
+       JOIN public.admin_assets a ON a.id = l.asset_id AND a.library_id = l.library_id AND a.deleted_at IS NULL
       WHERE ${where}
-      ORDER BY l.reported_date DESC, l.created_at DESC`,
+      ORDER BY l.reported_date DESC, l.created_at DESC
+      LIMIT $${params.length - 1}::int OFFSET $${params.length}::int`,
       params,
     )) as ManagerAssetMaintenanceDomain[];
 
     return rows;
+  }
+
+  private async findLogById(
+    manager: EntityManager,
+    libraryId: string,
+    id: string,
+  ): Promise<ManagerAssetMaintenanceDomain> {
+    const rows = (await manager.query(
+      `SELECT
+        l.id, l.branch_id AS "branchId", l.asset_id AS "assetId",
+        a.asset_code AS "assetCode", a.name AS "assetName",
+        a.location_within_branch AS "locationWithinBranch",
+        l.expense_id AS "expenseId", l.issue,
+        l.reported_date::text AS "reportedDate",
+        l.scheduled_date::text AS "scheduledDate",
+        l.completed_date::text AS "completedDate",
+        l.vendor_name AS "vendorName",
+        l.cost_minor::int AS "costMinor",
+        l.currency, l.status
+       FROM public.manager_asset_maintenance_logs l
+       JOIN public.admin_assets a ON a.id = l.asset_id AND a.library_id = l.library_id AND a.deleted_at IS NULL
+      WHERE l.library_id = $1::uuid AND l.id = $2::uuid AND l.deleted_at IS NULL`,
+      [libraryId, id],
+    )) as ManagerAssetMaintenanceDomain[];
+    const row = rows[0];
+    if (!row) throw new ManagerAssetsMaintenanceNotFoundException('Maintenance log not found');
+    return row;
   }
 
   async createLog(
@@ -100,8 +133,7 @@ export class ManagerAssetsMaintenanceRepository {
       [libraryId, asset.id],
     );
 
-    const list = await this.listLogs(manager, libraryId, { branchId: asset.branch_id });
-    return list.find((l) => l.id === id)!;
+    return this.findLogById(manager, libraryId, id);
   }
 
   async updateStatus(
@@ -131,7 +163,8 @@ export class ManagerAssetsMaintenanceRepository {
     if (!log) throw new ManagerAssetsMaintenanceNotFoundException('Maintenance log not found');
 
     const today = new Date().toISOString().slice(0, 10);
-    const finalCost = dto.costMinor ?? Number(log.cost_minor);
+    const parsedCost = Number(log.cost_minor);
+    const finalCost = dto.costMinor ?? (Number.isFinite(parsedCost) ? parsedCost : 0);
     let expenseId = log.expense_id;
 
     if (dto.status === 'COMPLETED') {
@@ -174,7 +207,6 @@ export class ManagerAssetsMaintenanceRepository {
       [libraryId, id, dto.status, finalCost, expenseId, today],
     );
 
-    const list = await this.listLogs(manager, libraryId, { branchId: log.branch_id });
-    return list.find((l) => l.id === id)!;
+    return this.findLogById(manager, libraryId, id);
   }
 }

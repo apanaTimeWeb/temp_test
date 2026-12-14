@@ -1,14 +1,16 @@
 // @vitest-environment jsdom
+import * as referralApi from '@/app/frontend_manager/manager_members/members_referral_bonus/api/manager_members_referral_bonus.api';
 import { ManagerMembersReferralBonusReferralsClient } from '@/app/frontend_manager/manager_members/members_referral_bonus/components/manager_members_referral_bonus_views/ManagerMembersReferralBonusReferralsClient';
+import { getInitialReferrals } from '@/app/frontend_manager/manager_members/members_referral_bonus/mocks/manager_members_referral_bonus_fixtures/ManagerMembersReferralBonusFixtures';
 import messages from '@/app/frontend_manager/manager_members/members_referral_bonus/locales/manager_members_referral_bonus_domain_en.json';
 import {
-applyReferralBonusToNextRenewal,
-getReferralRenewalFinanceUrl,
-parseBonusNumber,
-parseReferrerInfo,
+  applyReferralBonusToNextRenewal,
+  getReferralRenewalFinanceUrl,
+  parseBonusNumber,
+  parseReferrerInfo,
 } from '@/app/frontend_manager/manager_members/members_referral_bonus/utils/ManagerMembersReferralBonusRenewalAdjustment';
-import { fireEvent,render,screen } from '@testing-library/react';
-import { NextIntlClientProvider } from 'next-intl';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { ManagerMembersReferralBonusHarness } from '@/app/frontend_manager/manager_members/members_referral_bonus/tests/harness/ManagerMembersReferralBonusHarness';
 import { beforeEach,describe,expect,it,vi } from 'vitest';
 
 describe('ManagerMembersReferralBonusRenewalAdjustment', () => {
@@ -88,15 +90,21 @@ describe('ManagerMembersReferralBonusRenewalAdjustment', () => {
   });
 
   describe('UI Integration', () => {
-    it('renders "Apply to Renewal" button on referral table rows and opens renewal modal', () => {
+    it('renders "Apply to Renewal" button on referral table rows and opens renewal modal', async () => {
+      vi.spyOn(referralApi, 'fetchManagerReferralBonuses').mockResolvedValueOnce({
+        success: true,
+        message: 'OK',
+        data: getInitialReferrals(),
+        requestId: 'test-referrals-list',
+      });
       render(
-        <NextIntlClientProvider locale="en" messages={messages}>
+        <ManagerMembersReferralBonusHarness>
           <ManagerMembersReferralBonusReferralsClient />
-        </NextIntlClientProvider>
+        </ManagerMembersReferralBonusHarness>
       );
 
       // Verify the Apply to Renewal button is rendered for unadjusted rows
-      const applyButtons = screen.getAllByRole('button', { name: /Apply to Renewal/i });
+      const applyButtons = await screen.findAllByRole('button', { name: /Apply to Renewal/i });
       expect(applyButtons.length).toBeGreaterThan(0);
 
       // Click first Apply to Renewal button

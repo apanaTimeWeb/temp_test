@@ -107,7 +107,7 @@ export function AdminStaffPayrollDisburseConfirmModal({
               <div>
                 <p className="text-sm font-bold text-text-primary">{record.staffName}</p>
                 <p className="text-xs text-text-secondary">{record.role} · {record.branchName}</p>
-                <p className="mt-1 text-[11px] text-text-disabled">
+                <p className="mt-1 text-micro text-text-disabled">
                   Bank: {record.bankDetails.bankName} ({record.bankDetails.accountNoMasked})
                 </p>
               </div>
@@ -165,14 +165,14 @@ export function AdminStaffPayrollDisburseConfirmModal({
             <button
               type="button"
               onClick={onClose}
-              className="min-h-10 rounded-md border border-border px-4 text-xs font-medium text-text-primary hover:bg-surface-hover"
+              className="min-h-11 rounded-md border border-border px-4 text-xs font-medium text-text-primary hover:bg-surface-hover"
             >
               {t('BTN_CANCEL')}
             </button>
             <button
               type="submit"
               disabled={!transactionRef.trim()}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-md bg-primary px-4 text-xs font-semibold text-on-primary hover:bg-primary-hover disabled:opacity-50"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-primary px-4 text-xs font-semibold text-on-primary hover:bg-primary-hover disabled:opacity-50"
             >
               <CheckCircle2 size={16} />
               {t('BTN_CONFIRM_DISBURSE')}

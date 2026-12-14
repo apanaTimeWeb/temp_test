@@ -2,7 +2,7 @@
 // RESPONSIBILITY: Logic and query orchestration for Superadmin Billing Reports.
 // DATA FLOW: API -> useSuperadminAnalyticsBillingReports.ts -> SuperadminAnalyticsBillingReportsMain -> UI View
 
-import { useState, useMemo, useCallback } from 'react';
+import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { SUPERADMIN_BILLING_REPORTS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/api/superadmin_analytics_billing_reports.query_keys';
 import { fetchBillingReportsOverview } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/api/superadmin_analytics_billing_reports.api';
@@ -20,12 +20,24 @@ export function useSuperadminAnalyticsBillingReports() {
   const [selectedRecord, setSelectedRecord] = useState<BillingReportTableRecord | null>(null);
   const [isExportModalOpen, setIsExportModalOpen] = useState(false);
 
+  const searchDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (searchDebounceRef.current) {
+        clearTimeout(searchDebounceRef.current);
+      }
+    };
+  }, []);
+
   const handleSearchChange = useCallback((text: string) => {
     setSearchInput(text);
-    const timer = setTimeout(() => {
+    if (searchDebounceRef.current) {
+      clearTimeout(searchDebounceRef.current);
+    }
+    searchDebounceRef.current = setTimeout(() => {
       setFilters((prev) => ({ ...prev, searchQuery: text, page: 1 }));
     }, 300);
-    return () => clearTimeout(timer);
   }, []);
 
   const queryFilters = useMemo(
@@ -38,7 +50,13 @@ export function useSuperadminAnalyticsBillingReports() {
 
   const { data: response, isPending, isError, error, refetch } = useQuery({
     queryKey: SUPERADMIN_BILLING_REPORTS_QUERY_KEYS.overview(queryFilters as unknown as Record<string, unknown>),
-    queryFn: () => fetchBillingReportsOverview(filters),
+    queryFn: async () => {
+      const res = await fetchBillingReportsOverview(filters);
+      if (!res.success) {
+        throw new Error(res.message || 'Failed to load billing reports');
+      }
+      return res;
+    },
   });
 
   const reportData = response?.data;

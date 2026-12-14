@@ -37,7 +37,6 @@ export interface AdminStaffAttendanceModel {
   records: StaffAttendanceRecord[];
   rosterSlots: StaffRosterSlot[];
   leaveRequests: StaffLeaveRequest[];
-  isDemoMode: boolean;
   inspectingRecord: StaffAttendanceRecord | null;
   setInspectingRecord: (record: StaffAttendanceRecord | null) => void;
   regularizingRecord: StaffAttendanceRecord | null;

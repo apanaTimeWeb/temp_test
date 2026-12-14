@@ -95,7 +95,7 @@ export function AdminFinanceSecurityDepositsRefundModal({
             <div className="flex justify-between items-center">
               <div>
                 <p className="font-bold text-text-primary">{refundTarget.studentName}</p>
-                <p className="font-mono text-text-secondary text-[11px]">{refundTarget.smartId}</p>
+                <p className="font-mono text-text-secondary text-micro">{refundTarget.smartId}</p>
               </div>
               <span className="inline-flex items-center gap-1 font-mono px-2 py-0.5 rounded bg-card border border-border text-text-primary font-bold">
                 <Armchair size={11} aria-hidden="true" />
@@ -141,7 +141,7 @@ export function AdminFinanceSecurityDepositsRefundModal({
               <button
                 type="button"
                 onClick={handleVerifyAll}
-                className="text-[11px] font-semibold text-primary hover:underline cursor-pointer"
+                className="text-micro font-semibold text-primary hover:underline cursor-pointer"
               >
                 Check All
               </button>
@@ -232,7 +232,7 @@ export function AdminFinanceSecurityDepositsRefundModal({
               type="text"
               value={refundRef}
               onChange={(e) => onRefundRefChange(e.target.value)}
-              placeholder="e.g. UPI Ref #4029192482 / Cash voucher signed"
+              placeholder="e.g. UPI Ref 4029192482 / Cash voucher signed"
               className="w-full p-2.5 text-xs rounded-xl border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-primary"
             />
           </div>

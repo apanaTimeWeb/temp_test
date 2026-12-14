@@ -2,11 +2,14 @@ import { createManagerEnquiriesEnquiry,createManagerEnquiriesEnquiryFollowUp,fet
 import { MANAGER_MEMBERS_ENQUIRIES_API } from '@/app/frontend_manager/manager_members/members_enquiries/config/manager_members_enquiries.url_config';
 import { getManagerEnquiriesMockEnquiries,getManagerEnquiriesMockEnquiry } from '@/app/frontend_manager/manager_members/members_enquiries/mocks/manager_members_enquiries_fixtures/ManagerMembersEnquiriesFixtures';
 import { managerCrmEnquiryResponseSchema,managerCrmNormalizedEnquirySchema } from '@/app/frontend_manager/manager_members/members_enquiries/schemas/ManagerMembersEnquiriesSchema';
-import { apiFetch } from '@/lib/api';
+import { apiFetch, type ApiResponse } from '@/lib/api';
 import { beforeEach,describe,expect,it,vi } from 'vitest';
 
-vi.mock('@/lib/api', () => ({ apiFetch: vi.fn() }));
-const managerCrmApiFetchMock: any = vi.mocked(apiFetch);
+vi.mock('@/lib/api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/api')>();
+  return { ...actual, apiFetch: vi.fn() };
+});
+const managerCrmApiFetchMock = vi.mocked(apiFetch as (...args: Parameters<typeof apiFetch>) => Promise<ApiResponse<unknown>>);
 
 describe('CRM mock read contract', () => {
   it('keeps the mock list response compatible with the read API parser', () => {
@@ -42,19 +45,31 @@ describe('CRM read API success paths', () => {
 describe('CRM mutation contract guard', () => {
   beforeEach(() => vi.resetAllMocks());
 
-  it('blocks enquiry creation without issuing a request', async () => {
-    await expect(createManagerEnquiriesEnquiry({ name: 'Test Student', phone: '9876543210' })).rejects.toThrow(/BLOCKED BY SUPPLIED SCOPE/);
-    expect(managerCrmApiFetchMock).not.toHaveBeenCalled();
+  it('sends enquiry creation with Idempotency-Key and surfaces API failures', async () => {
+    managerCrmApiFetchMock.mockResolvedValueOnce({ success: false, message: 'Validation failed', data: null, errorCode: 'VALIDATION_ERROR', statusCode: 400, requestId: 'test-create-fail' });
+    await expect(createManagerEnquiriesEnquiry({ name: 'Test Student', phone: '9876543210' }, 'idem-create-1')).rejects.toThrow('Validation failed');
+    expect(managerCrmApiFetchMock).toHaveBeenCalledWith(
+      MANAGER_MEMBERS_ENQUIRIES_API.LIST,
+      expect.objectContaining({ method: 'POST', idempotencyKey: 'idem-create-1' }),
+    );
   });
 
-  it('blocks status updates without issuing a request', async () => {
-    await expect(updateManagerEnquiriesEnquiryStatus('enq-test-1', 'Visited')).rejects.toThrow(/BLOCKED BY SUPPLIED SCOPE/);
-    expect(managerCrmApiFetchMock).not.toHaveBeenCalled();
+  it('sends status updates with Idempotency-Key and maps status enum', async () => {
+    managerCrmApiFetchMock.mockResolvedValueOnce({ success: false, message: 'Status update rejected', data: null, errorCode: 'BAD_REQUEST', statusCode: 400, requestId: 'test-status-fail' });
+    await expect(updateManagerEnquiriesEnquiryStatus('enq-test-1', 'Visited', undefined, 'idem-status-1')).rejects.toThrow('Status update rejected');
+    expect(managerCrmApiFetchMock).toHaveBeenCalledWith(
+      MANAGER_MEMBERS_ENQUIRIES_API.STATUS('enq-test-1'),
+      expect.objectContaining({ method: 'PATCH', idempotencyKey: 'idem-status-1' }),
+    );
   });
 
-  it('blocks follow-ups without issuing a request', async () => {
-    await expect(createManagerEnquiriesEnquiryFollowUp('enq-test-1', { date: '2026-10-13', remark: 'Call back' })).rejects.toThrow(/BLOCKED BY SUPPLIED SCOPE/);
-    expect(managerCrmApiFetchMock).not.toHaveBeenCalled();
+  it('sends follow-ups with Idempotency-Key and surfaces API failures', async () => {
+    managerCrmApiFetchMock.mockResolvedValueOnce({ success: false, message: 'Follow-up rejected', data: null, errorCode: 'BAD_REQUEST', statusCode: 400, requestId: 'test-followup-fail' });
+    await expect(createManagerEnquiriesEnquiryFollowUp('enq-test-1', { date: '2026-10-13', remark: 'Call back' }, 'idem-followup-1')).rejects.toThrow('Follow-up rejected');
+    expect(managerCrmApiFetchMock).toHaveBeenCalledWith(
+      MANAGER_MEMBERS_ENQUIRIES_API.FOLLOW_UPS('enq-test-1'),
+      expect.objectContaining({ method: 'POST', idempotencyKey: 'idem-followup-1' }),
+    );
   });
 });
 

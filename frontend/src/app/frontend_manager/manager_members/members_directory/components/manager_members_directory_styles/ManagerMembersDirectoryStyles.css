@@ -3,15 +3,15 @@
 }
 
 .md-surface-sub {
-  background-color: #060818;
+  background-color: var(--color-page);
 }
 
 .md-surface-card {
-  background-color: #080a20;
+  background-color: var(--color-page);
 }
 
 .md-surface-card:hover {
-  background-color: #0b0e2a;
+  background-color: var(--color-info-bg);
 }
 
 .md-modal-shell {
@@ -19,15 +19,15 @@
 }
 
 .md-modal-card {
-  background-color: #0c0f28;
+  background-color: var(--color-info-bg);
 }
 
 .md-freeze-header {
-  background: linear-gradient(90deg, rgba(69, 26, 3, 0.8), rgba(120, 53, 15, 0.6), #0c0f28);
+  background: linear-gradient(90deg, rgba(69, 26, 3, 0.8), rgba(120, 53, 15, 0.6), var(--color-info-bg));
 }
 
 .md-freeze-banner {
-  background: linear-gradient(90deg, rgba(8, 51, 68, 0.7), rgba(22, 78, 99, 0.5), #0c0f28);
+  background: linear-gradient(90deg, rgba(8, 51, 68, 0.7), rgba(22, 78, 99, 0.5), var(--color-info-bg));
 }
 
 .md-kpi-total-idle {
@@ -35,7 +35,7 @@
 }
 
 .md-kpi-total-active {
-  background: linear-gradient(135deg, rgba(30, 27, 75, 0.9), #191d52, rgba(49, 46, 129, 0.7));
+  background: linear-gradient(135deg, rgba(30, 27, 75, 0.9), var(--color-info-bg), rgba(49, 46, 129, 0.7));
 }
 
 .md-kpi-total-bar {
@@ -47,7 +47,7 @@
 }
 
 .md-kpi-active-sel {
-  background: linear-gradient(135deg, rgba(6, 78, 59, 0.9), #0e3326, rgba(6, 95, 70, 0.7));
+  background: linear-gradient(135deg, rgba(6, 78, 59, 0.9), var(--color-success-bg), rgba(6, 95, 70, 0.7));
 }
 
 .md-kpi-active-bar {
@@ -59,7 +59,7 @@
 }
 
 .md-kpi-expired-sel {
-  background: linear-gradient(135deg, rgba(76, 5, 25, 0.9), #361324, rgba(136, 19, 55, 0.7));
+  background: linear-gradient(135deg, rgba(76, 5, 25, 0.9), var(--color-danger-bg), rgba(136, 19, 55, 0.7));
 }
 
 .md-kpi-expired-bar {
@@ -71,7 +71,7 @@
 }
 
 .md-kpi-suspended-sel {
-  background: linear-gradient(135deg, rgba(69, 26, 3, 0.9), #36210b, rgba(120, 53, 15, 0.7));
+  background: linear-gradient(135deg, rgba(69, 26, 3, 0.9), var(--color-warning-bg), rgba(120, 53, 15, 0.7));
 }
 
 .md-kpi-suspended-bar {
@@ -81,76 +81,76 @@
 /* Light Mode overrides for Members Directory */
 html.light .mgr-theme .md-surface-panel,
 html:not(.dark) .mgr-theme .md-surface-panel {
-  background-color: #ffffff;
+  background-color: var(--color-text-primary);
 }
 
 html.light .mgr-theme .md-surface-sub,
 html:not(.dark) .mgr-theme .md-surface-sub {
-  background-color: #f8fafc;
+  background-color: var(--color-surface-zebra);
 }
 
 html.light .mgr-theme .md-surface-card,
 html:not(.dark) .mgr-theme .md-surface-card {
-  background-color: #ffffff;
+  background-color: var(--color-text-primary);
 }
 
 html.light .mgr-theme .md-surface-card:hover,
 html:not(.dark) .mgr-theme .md-surface-card:hover {
-  background-color: #f1f5f9;
+  background-color: var(--color-surface-zebra);
 }
 
 html.light .mgr-theme .md-modal-card,
 html:not(.dark) .mgr-theme .md-modal-card {
-  background-color: #ffffff;
-  color: #0f172a;
+  background-color: var(--color-text-primary);
+  color: var(--color-card);
 }
 
 html.light .mgr-theme .md-freeze-header,
 html:not(.dark) .mgr-theme .md-freeze-header {
-  background: linear-gradient(90deg, #fef3c7, #fffbeb, #ffffff);
+  background: linear-gradient(90deg, var(--color-warning-bg), var(--color-warning-bg), var(--color-text-primary));
 }
 
 html.light .mgr-theme .md-freeze-banner,
 html:not(.dark) .mgr-theme .md-freeze-banner {
-  background: linear-gradient(90deg, #e0f2fe, #f0f9ff, #ffffff);
+  background: linear-gradient(90deg, var(--color-info-bg), var(--color-info-bg), var(--color-text-primary));
 }
 
 html.light .mgr-theme .md-kpi-total-idle,
 html:not(.dark) .mgr-theme .md-kpi-total-idle {
-  background: linear-gradient(135deg, #eef2ff, #ffffff, #e0e7ff);
+  background: linear-gradient(135deg, var(--color-primary-subtle), var(--color-text-primary), var(--color-primary-subtle));
 }
 
 html.light .mgr-theme .md-kpi-total-active,
 html:not(.dark) .mgr-theme .md-kpi-total-active {
-  background: linear-gradient(135deg, #e0e7ff, #ffffff, #c7d2fe);
+  background: linear-gradient(135deg, var(--color-primary-subtle), var(--color-text-primary), var(--color-primary-text));
 }
 
 html.light .mgr-theme .md-kpi-active-idle,
 html:not(.dark) .mgr-theme .md-kpi-active-idle {
-  background: linear-gradient(135deg, #ecfdf5, #ffffff, #d1fae5);
+  background: linear-gradient(135deg, var(--color-success-bg), var(--color-text-primary), var(--color-success-bg));
 }
 
 html.light .mgr-theme .md-kpi-active-sel,
 html:not(.dark) .mgr-theme .md-kpi-active-sel {
-  background: linear-gradient(135deg, #d1fae5, #ffffff, #a7f3d0);
+  background: linear-gradient(135deg, var(--color-success-bg), var(--color-text-primary), var(--color-success-text));
 }
 
 html.light .mgr-theme .md-kpi-expired-idle,
 html:not(.dark) .mgr-theme .md-kpi-expired-idle {
-  background: linear-gradient(135deg, #fff1f2, #ffffff, #ffe4e6);
+  background: linear-gradient(135deg, var(--color-danger-bg), var(--color-text-primary), var(--color-danger-bg));
 }
 
 html.light .mgr-theme .md-kpi-expired-sel,
 html:not(.dark) .mgr-theme .md-kpi-expired-sel {
-  background: linear-gradient(135deg, #ffe4e6, #ffffff, #fecdd3);
+  background: linear-gradient(135deg, var(--color-danger-bg), var(--color-text-primary), var(--color-danger-text));
 }
 
 html.light .mgr-theme .md-kpi-suspended-idle,
 html:not(.dark) .mgr-theme .md-kpi-suspended-idle {
-  background: linear-gradient(135deg, #fffbeb, #ffffff, #fef3c7);
+  background: linear-gradient(135deg, var(--color-warning-bg), var(--color-text-primary), var(--color-warning-bg));
 }
 
 html.light .mgr-theme .md-kpi-suspended-sel,
 html:not(.dark) .mgr-theme .md-kpi-suspended-sel {
-  background: linear-gradient(135deg, #fef3c7, #ffffff, #fde68a);
+  background: linear-gradient(135deg, var(--color-warning-bg), var(--color-text-primary), var(--color-warning-text));
 }

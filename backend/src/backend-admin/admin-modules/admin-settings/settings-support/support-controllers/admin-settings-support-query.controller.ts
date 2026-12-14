@@ -11,6 +11,10 @@ import { AdminTenantId, AdminTenantScope, type AdminTenantContext, resolveAuthor
 
 import { mapAdminSettingsSupportListToRag } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-mappers/admin-settings-support-rag.mapper.js';
 import { ADMIN_SETTINGS_SUPPORT_RATE_TIER } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-constants/admin-settings-support.constants.js';
+import {
+  AdminSettingsSupportDetailQueryDto,
+  AdminSettingsSupportListQueryDto,
+} from '@/backend-admin/admin-modules/admin-settings/settings-support/support-dto/admin-settings-support.dto.js';
 import { AdminSettingsSupportService } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-services/admin-settings-support.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -33,12 +37,11 @@ export class AdminSettingsSupportQueryController {
   async listTickets(
     @AdminTenantId() libraryId?: string,
     @AdminTenantScope() tenantContext?: AdminTenantContext,
-    @Query('branchId') branchId?: string,
-    @Query('format') format?: string,
+    @Query() query?: AdminSettingsSupportListQueryDto,
   ): Promise<ApiSuccess<AdminSettingsSupportTicketDomain[]> | unknown> {
-    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
-    const res = await this.service.listTickets(libraryId, authorizedBranchId);
-    if (format === 'rag') {
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, query?.branchId);
+    const res = await this.service.listTickets(libraryId, authorizedBranchId, query);
+    if (query?.format === 'rag') {
       return mapAdminSettingsSupportListToRag(res.data);
     }
     return res;
@@ -55,10 +58,10 @@ export class AdminSettingsSupportQueryController {
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Param('id') id: string,
-    @Query('format') format?: string,
+    @Query() query?: AdminSettingsSupportDetailQueryDto,
   ): Promise<ApiSuccess<AdminSettingsSupportTicketDomain> | unknown> {
     const res = await this.service.getTicket(libraryId, id, tenantContext?.branchId);
-    if (format === 'rag') {
+    if (query?.format === 'rag') {
       return mapAdminSettingsSupportListToRag([res.data]);
     }
     return res;

@@ -1,10 +1,6 @@
 // RESPONSIBILITY: Parameterized SQL repository for manager CRM enquiries and follow-ups.
 // FLOW: ManagerMembersEnquiriesRepository -> ManagerMembersEnquiriesRepositoryBase -> PostgreSQL (admin_enquiries, admin_enquiry_follow_ups)
 
-import { randomUUID } from 'node:crypto';
-
-import { Injectable } from '@nestjs/common';
-
 import { ManagerMembersEnquiriesNotFoundException } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-exceptions/manager-members-enquiries.exceptions.js';
 
 import type { EntityManager } from 'typeorm';
@@ -12,11 +8,6 @@ import type {
   ManagerEnquiryDomain,
   ManagerEnquiryFollowUpDomain,
 } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-domain/manager-members-enquiries.domain.js';
-import type {
-  AddManagerEnquiryFollowUpDto,
-  CreateManagerEnquiryDto,
-  UpdateManagerEnquiryStatusDto,
-} from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-dto/manager-members-enquiries.dto.js';
 
 interface EnquiryRow {
   id: string;
@@ -69,8 +60,8 @@ export abstract class ManagerMembersEnquiriesRepositoryBase {
   async listEnquiries(
     manager: EntityManager,
     libraryId: string,
-    filters: { branchId?: string; status?: string },
-  ): Promise<ManagerEnquiryDomain[]> {
+    filters: { branchId?: string; status?: string; page?: number; limit?: number },
+  ): Promise<{ items: ManagerEnquiryDomain[]; total: number; page: number; limit: number }> {
     const params: unknown[] = [libraryId];
     let where = `library_id = $1::uuid AND deleted_at IS NULL`;
     if (filters.branchId) {
@@ -82,16 +73,30 @@ export abstract class ManagerMembersEnquiriesRepositoryBase {
       where += ` AND status = $${params.length}`;
     }
 
+    const page = Math.max(1, Number(filters.page ?? 1));
+    const limit = Math.min(100, Math.max(1, Number(filters.limit ?? 25)));
+    const offset = (page - 1) * limit;
+
+    const countRows = (await manager.query(
+      `SELECT COUNT(*)::int AS total
+         FROM public.admin_enquiries
+        WHERE ${where}`,
+      params,
+    )) as Array<{ total: number }>;
+
+    const total = countRows[0]?.total ?? 0;
+
     const rows = (await manager.query(
       `SELECT id, branch_id, name, phone, preferred_shift, source, handled_by,
               status, lost_reason, notes, enquiry_date::text, converted_member_id, created_at::text
          FROM public.admin_enquiries
         WHERE ${where}
-        ORDER BY created_at DESC`,
-      params,
+        ORDER BY created_at DESC
+        LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+      [...params, limit, offset],
     )) as EnquiryRow[];
 
-    if (rows.length === 0) return [];
+    if (rows.length === 0) return { items: [], total, page, limit };
 
     const enquiryIds = rows.map((r) => r.id);
     const fuRows = (await manager.query(
@@ -114,7 +119,12 @@ export abstract class ManagerMembersEnquiriesRepositoryBase {
       byEnquiry.set(fu.enquiry_id, list);
     }
 
-    return rows.map((r) => this.mapEnquiry(r, byEnquiry.get(r.id) ?? []));
+    return {
+      items: rows.map((r) => this.mapEnquiry(r, byEnquiry.get(r.id) ?? [])),
+      total,
+      page,
+      limit,
+    };
   }
 
 
@@ -127,7 +137,8 @@ export abstract class ManagerMembersEnquiriesRepositoryBase {
       `SELECT id, branch_id, name, phone, preferred_shift, source, handled_by,
               status, lost_reason, notes, enquiry_date::text, converted_member_id, created_at::text
          FROM public.admin_enquiries
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        LIMIT 1`,
       [libraryId, id],
     )) as EnquiryRow[];
 

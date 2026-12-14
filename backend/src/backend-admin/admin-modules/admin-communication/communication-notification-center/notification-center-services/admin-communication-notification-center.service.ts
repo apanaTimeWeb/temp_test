@@ -9,6 +9,8 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 
+import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.utils.js';
+
 import { AdminCommunicationNotificationCreateDto } from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-dto/admin-communication-notification-center.dto.js';
 import {
   AdminNotificationCenterDatabaseUnavailableException,
@@ -54,21 +56,35 @@ export class AdminCommunicationNotificationCenterService {
     category?: string,
     priority?: string,
     unreadOnly?: string,
+    page?: number,
+    limit?: number,
+    search?: string,
   ): Promise<ApiSuccess<AdminCommunicationNotificationDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const normCategory = category?.trim() && category.trim().toLowerCase() !== 'all' ? category.trim() : undefined;
+    const { page: safePage, limit: safeLimit } = parseNumberedPage({ ...(page !== undefined ? { page } : {}), ...(limit !== undefined ? { limit } : {}) });
     const ds = this.assertDb();
     try {
-      const items = await this.repository.listNotifications(
+      const { items, total } = await this.repository.listNotifications(
         ds.manager,
         validLibraryId,
         validBranchId,
         normCategory,
         priority?.trim() || undefined,
         unreadOnly === 'true',
+        safePage,
+        safeLimit,
+        search?.trim() || undefined,
       );
-      return { success: true, message: 'ADMIN.NOTIFICATIONS_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      return {
+        success: true,
+        message: 'ADMIN.NOTIFICATIONS_LISTED',
+        data: items,
+        meta: buildPaginationMeta(total, safePage, safeLimit),
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw new AdminNotificationCenterTransactionFailedException();

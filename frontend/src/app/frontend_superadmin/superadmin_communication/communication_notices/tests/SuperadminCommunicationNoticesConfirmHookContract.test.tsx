@@ -5,9 +5,9 @@ import { cleanup, act, renderHook } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { createElement, type PropsWithChildren } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import enMessages from '../locales/superadmin_communication_notices_en.json';
-import hiMessages from '../locales/superadmin_communication_notices_hi.json';
-import { useSuperadminCommunicationNoticesConfirm } from '../hooks/useSuperadminCommunicationNoticesConfirm.ts';
+import enMessages from '@/app/frontend_superadmin/superadmin_communication/communication_notices/locales/superadmin_communication_notices_en.json';
+import hiMessages from '@/app/frontend_superadmin/superadmin_communication/communication_notices/locales/superadmin_communication_notices_hi.json';
+import { useSuperadminCommunicationNoticesConfirm } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/hooks/useSuperadminCommunicationNoticesConfirm';
 
 afterEach(() => { cleanup(); document.body.innerHTML = ''; vi.restoreAllMocks(); });
 

@@ -7,21 +7,19 @@ import { useRef,useState } from 'react';
 
 import { MANAGER_MEMBERS_ENQUIRIES_ROUTES } from '@/app/frontend_manager/manager_members/members_enquiries/config/manager_members_enquiries.url_config';
 
+import { useManagerMembersEnquiriesAdd } from '@/app/frontend_manager/manager_members/members_enquiries/hooks/useManagerMembersEnquiriesDetailAndAdd';
 import { useManagerMembersEnquiriesConfirm } from '@/app/frontend_manager/manager_members/members_enquiries/hooks/useManagerMembersEnquiriesConfirm';
 import { useManagerMembersEnquiriesUnsavedChangesGuard } from '@/app/frontend_manager/manager_members/members_enquiries/hooks/useManagerMembersEnquiriesUnsavedChangesGuard';
-import { createManagerEnquiriesEnquiry } from '@/app/frontend_manager/manager_members/members_enquiries/api/manager_members_enquiries.api';
 import {
-  MANAGER_CRM_DEMO_SHIFT_OPTIONS,
-  MANAGER_CRM_DEMO_SOURCE_OPTIONS,
-  MANAGER_CRM_DEMO_STAFF_OPTIONS,
-} from '@/app/frontend_manager/manager_members/members_enquiries/config/manager_members_enquiries.demo_data';
+  MANAGER_CRM_SHIFT_OPTIONS,
+  MANAGER_CRM_SOURCE_OPTIONS,
+} from '@/app/frontend_manager/manager_members/members_enquiries/constants/ManagerMembersEnquiriesConstants';
 import { managerCrmAddEnquirySchema,type ManagerMembersEnquiriesAddEnquiryFormData } from '@/app/frontend_manager/manager_members/members_enquiries/schemas/ManagerMembersEnquiriesSchema';
 import type { ManagerMembersEnquiriesAddPageRouteProps } from '@/app/frontend_manager/manager_members/members_enquiries/types/ManagerMembersEnquiriesComponentTypes';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { PhoneCall,Save,X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
-import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 
 
@@ -40,6 +38,7 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
   const router = useRouter();
   const dialogRef = useRef<HTMLElement>(null);
   const { confirm, dialog: unsavedConfirmDialog } = useManagerMembersEnquiriesConfirm();
+  const { submitEnquiry } = useManagerMembersEnquiriesAdd();
   const { register, handleSubmit, watch, setValue, formState: { errors, isDirty } } = useForm<ManagerMembersEnquiriesAddEnquiryFormData>({
     resolver: zodResolver(managerCrmAddEnquirySchema),
     mode: 'onBlur',
@@ -51,24 +50,7 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
   useManagerMembersEnquiriesUnsavedChangesGuard({ isDirty, confirm, router, tManagerUi });
   const onValidateDraft = handleSubmit(async (values) => {
     try {
-      let branchId = typeof window !== 'undefined' ? (localStorage.getItem('manager_selected_branch') || '') : '';
-      if (!branchId) {
-        const info = await fetch('/api/v1/manager/settings/branch-info', {
-          headers: {
-            Accept: 'application/json',
-            ...(typeof window !== 'undefined' && localStorage.getItem('auth_token')
-              ? { Authorization: `Bearer ${localStorage.getItem('auth_token')}` }
-              : {}),
-          },
-        }).then((r) => r.json()).catch(() => null);
-        branchId = String(info?.data?.branchId ?? info?.branchId ?? '');
-      }
-      if (!branchId) {
-        setDraftFeedback('Select an active branch before creating an enquiry.');
-        return;
-      }
-      await createManagerEnquiriesEnquiry({
-        branchId,
+      await submitEnquiry({
         name: values.name.trim(),
         phone: values.phone.trim(),
         ...(values.preferredShift ? { preferredShift: values.preferredShift } : {}),
@@ -109,10 +91,10 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
             </div>
             <div>
               <h2 id="crm-new-enquiry-title" className="text-base font-bold text-primary">{tManagerUi('new_enquiry')}</h2>
-              <p className="text-xs text-secondary">{tManagerUi('capture_a_new_prospective_student')}</p>
+              <p className="text-xs text-text-secondary">{tManagerUi('capture_a_new_prospective_student')}</p>
             </div>
           </div>
-          <button type="button" className="text-secondary hover:text-primary p-1 rounded-lg hover:bg-surface-zebra cursor-pointer" onClick={handleClose} title={tManagerUi('close')} aria-label={tManagerUi('close')}>
+          <button type="button" className="text-text-secondary hover:text-primary p-1 rounded-lg hover:bg-surface-zebra cursor-pointer" onClick={handleClose} title={tManagerUi('close')} aria-label={tManagerUi('close')}>
             <X size={18} />
           </button>
         </div>
@@ -127,7 +109,7 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
             <div className="crm-field">
               <label htmlFor="enq-phone" className="crm-label crm-label--required font-semibold block mb-1">{tManagerUi('mobile_number')}</label>
               <div className="flex items-center gap-2">
-                <span className="px-3 py-2 rounded-xl bg-surface-zebra border border-border text-xs font-mono text-secondary">+91</span>
+                <span className="px-3 py-2 rounded-xl bg-surface-zebra border border-border text-xs font-mono text-text-secondary">+91</span>
                 <input
                   id="enq-phone"
                   type="tel"
@@ -146,43 +128,38 @@ export default function ManagerMembersEnquiriesAddPage(_routeQuery: ManagerMembe
               {errors.phone && <p id="enq-phone-error" className="crm-error text-danger mt-1" role="alert">{errors.phone.message}</p>}
             </div>
             <div className="crm-field">
-              <label htmlFor="enq-shift" className="crm-label font-semibold block mb-1">{tManagerUi('preferred_shift')} <span className="text-secondary font-normal">({tManagerUi('optional')})</span></label>
+              <label htmlFor="enq-shift" className="crm-label font-semibold block mb-1">{tManagerUi('preferred_shift')} <span className="text-text-secondary font-normal">({tManagerUi('optional')})</span></label>
               <select id="enq-shift" className="mgr-select w-full" {...register('preferredShift')}>
                 <option value="">{tManagerUi('select_a_shift')}</option>
-                {MANAGER_CRM_DEMO_SHIFT_OPTIONS.map((shift) => <option key={shift.id} value={shift.name}>{shiftLabel(shift.name)} ({shiftTimeLabel(shift.time)})</option>)}
+                {MANAGER_CRM_SHIFT_OPTIONS.map((shift) => <option key={shift.id} value={shift.name}>{shiftLabel(shift.name)} ({shiftTimeLabel(shift.time)})</option>)}
               </select>
             </div>
             <div className="crm-field">
-              <label htmlFor="enq-source" className="crm-label font-semibold block mb-1">{tManagerUi('source')} <span className="text-secondary font-normal">({tManagerUi('optional')})</span></label>
+              <label htmlFor="enq-source" className="crm-label font-semibold block mb-1">{tManagerUi('source')} <span className="text-text-secondary font-normal">({tManagerUi('optional')})</span></label>
               <select id="enq-source" className="mgr-select w-full" {...register('source')}>
                 <option value="">{tManagerUi('how_did_they_find_us')}</option>
-                {MANAGER_CRM_DEMO_SOURCE_OPTIONS.map((source) => <option key={source} value={source}>{sourceLabel(source)}</option>)}
+                {MANAGER_CRM_SOURCE_OPTIONS.map((source) => <option key={source} value={source}>{sourceLabel(source)}</option>)}
               </select>
             </div>
             <div className="crm-field">
-              <label htmlFor="enq-handled-by" className="crm-label font-semibold block mb-1">{tManagerUi('handled_by')} <span className="text-secondary font-normal">({tManagerUi('optional')})</span></label>
-              <SearchableCombobox
+              <label htmlFor="enq-handled-by" className="crm-label font-semibold block mb-1">{tManagerUi('handled_by')} <span className="text-text-secondary font-normal">({tManagerUi('optional')})</span></label>
+              <input
                 id="enq-handled-by"
-                options={[
-                  { value: '', label: tManagerUi('assign_a_staff_member') },
-                  ...MANAGER_CRM_DEMO_STAFF_OPTIONS.map((staff): ComboboxOption => ({ value: staff.name, label: staff.name })),
-                ]}
-                value={watch('handledBy') || ''}
-                onChange={(val) => setValue('handledBy', val, { shouldDirty: true, shouldValidate: true })}
+                type="text"
+                maxLength={80}
+                className="mgr-input w-full"
                 placeholder={tManagerUi('assign_a_staff_member')}
-                searchPlaceholder="Search staff..."
-                clearable={true}
-                countLabel="staff"
+                {...register('handledBy')}
               />
             </div>
             <div className="crm-field">
-              <label htmlFor="enq-notes" className="crm-label font-semibold block mb-1">{tManagerUi('notes')} <span className="text-secondary font-normal">({tManagerUi('optional')})</span></label>
+              <label htmlFor="enq-notes" className="crm-label font-semibold block mb-1">{tManagerUi('notes')} <span className="text-text-secondary font-normal">({tManagerUi('optional')})</span></label>
               <textarea maxLength={1000} id="enq-notes" rows={2} className="mgr-input w-full resize-none" {...register('notes')} />
             </div>
           </div>
           <div className="flex items-center justify-end gap-2 pt-3 border-t border-border shrink-0">
-            <button type="button" className="px-4 py-2 text-xs font-semibold rounded-xl border border-border text-secondary hover:text-primary hover:bg-surface-zebra motion-safe:transition-colors cursor-pointer" onClick={handleClose}>{tManagerUi('cancel')}</button>
-            <button type="submit" className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-primary text-primary-foreground hover:bg-primary-hover cursor-pointer">
+            <button type="button" className="px-4 py-2 text-xs font-semibold rounded-xl border border-border text-text-secondary hover:text-primary hover:bg-surface-zebra motion-safe:transition-colors cursor-pointer" onClick={handleClose}>{tManagerUi('cancel')}</button>
+            <button type="submit" className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-primary text-on-primary hover:bg-primary-hover cursor-pointer">
               <Save size={14} />Save Enquiry
             </button>
           </div>

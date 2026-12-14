@@ -58,7 +58,7 @@ export function AdminFinanceSecurityDepositsTimeHorizonBar({
       {timeHorizon === 'custom' && (
         <div className="flex items-center gap-2 flex-wrap">
           <div className="flex items-center gap-1.5">
-            <span className="text-text-secondary text-[11px]">From:</span>
+            <span className="text-text-secondary text-micro">From:</span>
             <input
               maxLength={100}
               type="date"
@@ -69,7 +69,7 @@ export function AdminFinanceSecurityDepositsTimeHorizonBar({
             />
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="text-text-secondary text-[11px]">To:</span>
+            <span className="text-text-secondary text-micro">To:</span>
             <input
               maxLength={100}
               type="date"

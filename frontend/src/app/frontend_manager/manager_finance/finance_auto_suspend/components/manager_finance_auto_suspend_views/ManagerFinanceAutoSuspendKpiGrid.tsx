@@ -64,12 +64,12 @@ export default function ManagerFinanceAutoSuspendKpiGrid({ config, labels }: Man
               <div className="fin-autosuspend-kpi-icon p-2.5 rounded-xl border motion-safe:transition-transform group-hover:scale-110 shadow-xs">
                 <Icon size={18} />
               </div>
-              <span className="fin-autosuspend-kpi-chip text-[10px] font-bold tracking-wider uppercase px-2 py-0.5 rounded-full border">
+              <span className="fin-autosuspend-kpi-chip text-micro font-bold tracking-wider uppercase px-2 py-0.5 rounded-full border">
                 {chip}
               </span>
             </div>
             <div>
-              <p className="text-xs font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">{label}</p>
+              <p className="text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1">{label}</p>
               <h3 className="fin-autosuspend-kpi-value text-2xl sm:text-3xl font-extrabold tracking-tight font-sans">{value}</h3>
             </div>
           </div>

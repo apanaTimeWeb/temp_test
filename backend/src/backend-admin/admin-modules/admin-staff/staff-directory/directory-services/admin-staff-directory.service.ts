@@ -13,12 +13,14 @@ import {
   AdminStaffDirectoryCreateDto,
   AdminStaffDirectoryUpdateDto,
 } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-dto/admin-staff-directory.dto.js';
+import { AdminStaffDirectoryListQueryDto } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-dto/admin-staff-directory-extra.dto.js';
 import {
   AdminStaffDirectoryDatabaseUnavailableException,
   AdminStaffDirectoryTransactionFailedException,
   AdminStaffDirectoryValidationException,
 } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-exceptions/admin-staff-directory.exceptions.js';
 import { AdminStaffDirectoryRepository } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-repositories/admin-staff-directory.repository.js';
+import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.utils.js';
 
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -56,19 +58,42 @@ export class AdminStaffDirectoryService {
     branchId?: string,
     status?: string,
     roleLabel?: string,
+    query?: AdminStaffDirectoryListQueryDto,
   ): Promise<ApiSuccess<AdminStaffDirectoryDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+
+    let page = 1;
+    let limit = 100;
+    let offset = 0;
+    try {
+      ({ page, limit, offset } = parseNumberedPage({
+        ...(query?.page !== undefined ? { page: query.page } : {}),
+        ...(query?.limit !== undefined ? { limit: query.limit } : {}),
+      }));
+    } catch {
+      throw new AdminStaffDirectoryValidationException('Invalid pagination parameters');
+    }
+
     const ds = this.assertDb();
     try {
-      const items = await this.repository.listStaff(
+      const { items, total } = await this.repository.listStaff(
         ds.manager,
         validLibraryId,
         validBranchId,
         status?.trim() || undefined,
         roleLabel?.trim() || undefined,
+        limit,
+        offset,
       );
-      return { success: true, message: 'ADMIN.STAFF_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      return {
+        success: true,
+        message: 'ADMIN.STAFF_LISTED',
+        data: items,
+        meta: buildPaginationMeta(total, page, limit),
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw new AdminStaffDirectoryTransactionFailedException();
@@ -126,53 +151,15 @@ export class AdminStaffDirectoryService {
           const salt = randomBytes(16).toString('hex');
           const derived = scryptSync(rawPassword, salt, 64).toString('hex');
           const passwordHash = `${salt}:${derived}`;
-          const userRows = (await manager.query(
-            `INSERT INTO public.users (id, display_name, email, username, phone, status, revision, password_hash, is_temporary_password)
-             VALUES ($1::uuid, $2, $3, $4, $5, $6, 0, $7, true)
-             ON CONFLICT (email) DO UPDATE
-             SET display_name = EXCLUDED.display_name,
-                 username = EXCLUDED.username,
-                 phone = COALESCE(EXCLUDED.phone, public.users.phone),
-                 status = EXCLUDED.status,
-                 password_hash = EXCLUDED.password_hash,
-                 is_temporary_password = true,
-                 revision = public.users.revision + 1,
-                 updated_at = CURRENT_TIMESTAMP
-             RETURNING id::text AS id`,
-            [randomUUID(), name, normalizedEmail, username, phone, status, passwordHash],
-          )) as Array<{ id: string }>;
-
-          masterUserId = userRows[0]?.id ?? masterUserId;
-          if (masterUserId) {
-            let roleRows = (await manager.query(
-              `SELECT id::text AS id FROM public.roles WHERE lower(name) = 'manager' AND deleted_at IS NULL LIMIT 1`,
-            )) as Array<{ id: string }>;
-            if (roleRows.length === 0) {
-              roleRows = (await manager.query(
-                `INSERT INTO public.roles (id, name, description, revision)
-                 VALUES ($1::uuid, 'manager', 'System manager role', 0)
-                 ON CONFLICT DO NOTHING
-                 RETURNING id::text AS id`,
-                [randomUUID()],
-              )) as Array<{ id: string }>;
-            }
-            const roleId = roleRows[0]?.id;
-            if (roleId) {
-              const existingAssign = (await manager.query(
-                `SELECT id::text AS id FROM public.role_user_assignments
-                 WHERE user_id = $1::uuid AND role_id = $2::uuid AND deleted_at IS NULL
-                 LIMIT 1`,
-                [masterUserId, roleId],
-              )) as Array<{ id: string }>;
-              if (existingAssign.length === 0) {
-                await manager.query(
-                  `INSERT INTO public.role_user_assignments (id, user_id, role_id, library_id)
-                   VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid)`,
-                  [randomUUID(), masterUserId, roleId, validLibraryId],
-                );
-              }
-            }
-          }
+          masterUserId = await this.repository.provisionMasterUser(manager, {
+            libraryId: validLibraryId,
+            name,
+            email: normalizedEmail,
+            username,
+            phone,
+            status,
+            passwordHash,
+          });
         }
 
         return this.repository.createStaff(manager, {

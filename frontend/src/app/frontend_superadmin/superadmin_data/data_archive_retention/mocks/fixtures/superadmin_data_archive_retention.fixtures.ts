@@ -8,7 +8,7 @@ import type {
   RetentionRuleRecord,
   ArchivedRecordItem,
   ArchiveRetentionOverview,
-} from '../../types/superadmin_data_archive_retention.types';
+} from '@/app/frontend_superadmin/superadmin_data/data_archive_retention/types/superadmin_data_archive_retention.types';
 
 export const MOCK_ARCHIVE_OVERVIEW: ArchiveRetentionOverview = {
   totalArchivedRecords: 412890,

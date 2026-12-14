@@ -17,11 +17,11 @@ export default function SuperadminAnalyticsSecurityReportsError({
       className="p-8 sm:p-12 text-center rounded-2xl border border-border bg-danger-bg space-y-4 max-w-lg mx-auto mt-12"
       role="alert"
     >
-      <div className="w-12 h-12 mx-auto rounded-2xl bg-danger-bg text-danger flex items-center justify-center border border-border">
+      <div className="w-12 h-12 mx-auto rounded-2xl bg-danger-bg text-danger-text flex items-center justify-center border border-border">
         <ShieldAlert size={24} />
       </div>
-      <h2 className="text-base font-bold text-primary">Security Reports Telemetry Error</h2>
-      <p className="text-xs text-secondary leading-relaxed">
+      <h2 className="text-base font-bold text-text-primary">Security Reports Telemetry Error</h2>
+      <p className="text-xs text-text-secondary leading-relaxed">
         {error.message || 'An unexpected error occurred while fetching security audit logs.'}
       </p>
       <button

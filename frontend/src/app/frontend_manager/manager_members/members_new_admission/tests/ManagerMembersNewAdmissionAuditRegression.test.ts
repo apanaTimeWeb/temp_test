@@ -1,8 +1,8 @@
-import { calculateAdmissionFee,getLibraryPricingConfig } from '@/lib/pricing/libraryPricingEngine';
+import { calculateAdmissionFee,getLibraryPricingConfig } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionPricingEngine';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe,expect,it } from 'vitest';
-import { ManagerMembersNewAdmissionAdmissionSchema } from '../schemas/ManagerMembersNewAdmissionAdmissionSchema';
+import { ManagerMembersNewAdmissionAdmissionSchema } from '@/app/frontend_manager/manager_members/members_new_admission/schemas/ManagerMembersNewAdmissionAdmissionSchema';
 
 describe('Manager Members New Admission Audit Regression Tests', () => {
   it('BUG-04 & BUG-06: validates that gender is mandatory and rejects empty value', () => {
@@ -136,7 +136,7 @@ describe('Manager Members New Admission Audit Regression Tests', () => {
     );
     const content = readFileSync(enrollmentPath, 'utf8');
     expect(content).toContain('focus-visible:ring-2');
-    expect(content).toContain('focus-visible:ring-primary');
+    expect(content).toContain('focus-visible:ring-focus-ring');
   });
 
   it('BUG-05: ensures confirmation modal handles focus restoration on dismissal', () => {

@@ -1,16 +1,12 @@
 // hooks/useSuperadminUsageQuotaRequestsMutations.ts
 // RESPONSIBILITY: TanStack Query v5 mutation hooks for 1-click approving and rejecting quota requests.
+import { useRef } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { SUPERADMIN_USAGE_QUOTA_REQUESTS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_usage/usage_quota_requests/api/superadmin_usage_quota_requests.query_keys';
 import {
   approveQuotaRequestApi,
   rejectQuotaRequestApi,
 } from '@/app/frontend_superadmin/superadmin_usage/usage_quota_requests/api/superadmin_usage_quota_requests.api';
-import {
-  handleMockApproveQuotaRequest,
-  handleMockRejectQuotaRequest,
-} from '@/app/frontend_superadmin/superadmin_usage/usage_quota_requests/mocks/handlers/superadmin_usage_quota_requests.handlers';
 import type {
   ApproveQuotaRequestFormValues,
   RejectQuotaRequestFormValues,
@@ -18,21 +14,28 @@ import type {
 
 export function useSuperadminUsageQuotaRequestsMutations() {
   const queryClient = useQueryClient();
+  const idempotencyRef = useRef<{ action: string; key: string } | null>(null);
+
+  const getIdempotencyKey = (action: string) => {
+    if (idempotencyRef.current?.action === action) {
+      return idempotencyRef.current.key;
+    }
+    const key = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? crypto.randomUUID()
+      : `${action}-${Date.now()}`;
+    idempotencyRef.current = { action, key };
+    return key;
+  };
 
   const approveMutation = useMutation({
     mutationFn: async (payload: ApproveQuotaRequestFormValues) => {
-      try {
-        const res = await approveQuotaRequestApi(payload);
-        if (res.success && res.data) return res.data;
-        const mockRes = handleMockApproveQuotaRequest(payload);
-        if (mockRes.success && mockRes.data) return mockRes.data;
-        throw new Error(mockRes.message || 'Failed to approve quota request');
-      } catch (err) {
-        if (!isFrontendDemoModeEnabled()) throw err;
-        const mockRes = handleMockApproveQuotaRequest(payload);
-        if (mockRes.success && mockRes.data) return mockRes.data;
-        throw new Error(mockRes.message || 'Failed to approve quota request');
+      const key = getIdempotencyKey(`approve-${payload.requestId}`);
+      const res = await approveQuotaRequestApi(payload, key);
+      if (res.success && res.data) {
+        idempotencyRef.current = null;
+        return res.data;
       }
+      throw new Error((!res.success ? res.message : undefined) || 'Failed to approve quota request');
     },
     onSuccess: () => {
       queryClient.invalidateQueries({
@@ -43,18 +46,13 @@ export function useSuperadminUsageQuotaRequestsMutations() {
 
   const rejectMutation = useMutation({
     mutationFn: async (payload: RejectQuotaRequestFormValues) => {
-      try {
-        const res = await rejectQuotaRequestApi(payload);
-        if (res.success && res.data) return res.data;
-        const mockRes = handleMockRejectQuotaRequest(payload);
-        if (mockRes.success && mockRes.data) return mockRes.data;
-        throw new Error(mockRes.message || 'Failed to reject quota request');
-      } catch (err) {
-        if (!isFrontendDemoModeEnabled()) throw err;
-        const mockRes = handleMockRejectQuotaRequest(payload);
-        if (mockRes.success && mockRes.data) return mockRes.data;
-        throw new Error(mockRes.message || 'Failed to reject quota request');
+      const key = getIdempotencyKey(`reject-${payload.requestId}`);
+      const res = await rejectQuotaRequestApi(payload, key);
+      if (res.success && res.data) {
+        idempotencyRef.current = null;
+        return res.data;
       }
+      throw new Error((!res.success ? res.message : undefined) || 'Failed to reject quota request');
     },
     onSuccess: () => {
       queryClient.invalidateQueries({

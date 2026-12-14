@@ -16,27 +16,56 @@ export class AdminSeatsManagementReadRepository {
   constructor(private readonly mapper: AdminSeatsManagementMapper) {}
 
   /**
-   * [Scope: TENANT_DB] Lists physical seats for tenant/branch.
+   * [Scope: TENANT_DB] Lists physical seats for tenant/branch with pagination and filters.
    */
-  async listByLibraryId(manager: EntityManager, libraryId: string, branchId?: string): Promise<AdminSeatsManagementDomain[]> {
+  async listByLibraryId(
+    manager: EntityManager,
+    libraryId: string,
+    branchId?: string,
+    status?: string,
+    page = 1,
+    limit = 50,
+    search?: string,
+  ): Promise<{ items: AdminSeatsManagementDomain[]; total: number }> {
+    const params: unknown[] = [libraryId];
+    let whereSql = ` WHERE library_id = $1::uuid AND deleted_at IS NULL`;
+    if (branchId) {
+      params.push(branchId);
+      whereSql += ` AND branch_id = $${params.length}::uuid`;
+    }
+    if (status) {
+      params.push(status);
+      whereSql += ` AND status = $${params.length}`;
+    }
+    if (search) {
+      params.push(`%${search}%`);
+      const idx = params.length;
+      whereSql += ` AND (seat_code ILIKE $${idx} OR COALESCE(zone_label, '') ILIKE $${idx})`;
+    }
+
+    const countRows = (await manager.query(
+      `SELECT COUNT(*)::text AS total FROM public.admin_seats${whereSql}`,
+      params,
+    )) as Array<{ total: string }>;
+    const total = Number.parseInt(countRows[0]?.total ?? '0', 10) || 0;
+
+    const safeLimit = Math.min(Math.max(1, Math.trunc(limit)), 100);
+    const offset = (Math.max(1, Math.trunc(page)) - 1) * safeLimit;
+    const dataParams = [...params, safeLimit, offset];
+    const limitIdx = dataParams.length - 1;
+    const offsetIdx = dataParams.length;
+
     const rows = (await manager.query(
-      branchId
-        ? `SELECT id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, seat_code, zone_label,
-                  shift_id::text AS shift_id, status, maintenance_note,
-                  last_maintenance_date::text AS last_maintenance_date, created_at
-           FROM public.admin_seats
-           WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL
-           ORDER BY seat_code ASC`
-        : `SELECT id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, seat_code, zone_label,
-                  shift_id::text AS shift_id, status, maintenance_note,
-                  last_maintenance_date::text AS last_maintenance_date, created_at
-           FROM public.admin_seats
-           WHERE library_id = $1::uuid AND deleted_at IS NULL
-           ORDER BY seat_code ASC`,
-      branchId ? [libraryId, branchId] : [libraryId],
+      `SELECT id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, seat_code, zone_label,
+              shift_id::text AS shift_id, status, maintenance_note,
+              last_maintenance_date::text AS last_maintenance_date, created_at
+       FROM public.admin_seats${whereSql}
+       ORDER BY seat_code ASC
+       LIMIT $${limitIdx} OFFSET $${offsetIdx}`,
+      dataParams,
     )) as AdminSeatDbRow[];
 
-    return rows.map((r) => this.mapper.toDomain(r));
+    return { items: rows.map((r) => this.mapper.toDomain(r)), total };
   }
 
   /**

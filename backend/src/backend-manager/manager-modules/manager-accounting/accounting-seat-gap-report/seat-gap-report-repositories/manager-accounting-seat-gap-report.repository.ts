@@ -26,6 +26,7 @@ export class ManagerAccountingSeatGapReportRepository {
     manager: EntityManager,
     libraryId: string,
     branchId?: string,
+    pagination?: { page?: number; limit?: number },
   ): Promise<ManagerSeatGapReportRowDomain[]> {
     const params: unknown[] = [libraryId];
     let branchFilter = '';
@@ -33,6 +34,11 @@ export class ManagerAccountingSeatGapReportRepository {
       params.push(branchId);
       branchFilter = ` AND sh.branch_id = $${params.length}::uuid`;
     }
+
+    const page = Math.max(1, pagination?.page ?? 1);
+    const limit = Math.min(100, Math.max(1, pagination?.limit ?? 50));
+    const offset = (page - 1) * limit;
+    params.push(limit, offset);
 
     const rows = (await manager.query(
       `SELECT
@@ -48,14 +54,16 @@ export class ManagerAccountingSeatGapReportRepository {
        LEFT JOIN public.admin_members m ON m.shift_id = sh.id AND m.library_id = sh.library_id
       WHERE sh.library_id = $1::uuid AND sh.deleted_at IS NULL${branchFilter}
       GROUP BY sh.id, sh.name, sh.branch_id, sh.start_time, sh.end_time, sh.capacity, sh.monthly_price_minor, sh.currency
-      ORDER BY sh.start_time ASC`,
+      ORDER BY sh.start_time ASC
+      LIMIT $${params.length - 1}::int OFFSET $${params.length}::int`,
       params,
     )) as ShiftGapSqlRow[];
 
     return rows.map((row) => {
       const vacantSeats = Math.max(0, row.total_capacity - row.occupied_seats);
       const occupancyPct = row.total_capacity > 0 ? Math.min(100, Math.round((row.occupied_seats / row.total_capacity) * 100)) : 0;
-      const rate = Number(row.monthly_rate_minor);
+      const parsedRate = Number(row.monthly_rate_minor);
+      const rate = Number.isFinite(parsedRate) ? parsedRate : 0;
       const actualRevenueMinor = row.occupied_seats * rate;
       const potentialRevenueMinor = row.total_capacity * rate;
       const revenueGapMinor = Math.max(0, potentialRevenueMinor - actualRevenueMinor);

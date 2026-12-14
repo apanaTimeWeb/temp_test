@@ -41,7 +41,7 @@ export default function ManagerFinanceCollectFeeCompositeCard({
           </div>
           <div>
             <h3 className="text-sm font-bold text-text-primary">Composite Billing (Multi-Item Receipt)</h3>
-            <p className="text-xs text-secondary">Bundle seat fees, lockers, and late penalties into one combined receipt.</p>
+            <p className="text-xs text-text-secondary">Bundle seat fees, lockers, and late penalties into one combined receipt.</p>
           </div>
         </div>
         <label className="relative inline-flex items-center cursor-pointer select-none">
@@ -52,12 +52,12 @@ export default function ManagerFinanceCollectFeeCompositeCard({
             onChange={(e) => onToggleEnabled(e.target.checked)}
             className="sr-only peer"
           />
-          <div className="w-11 h-6 bg-muted peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-border after:border after:rounded-full after:h-5 after:w-5 motion-safe:after:transition-all peer-checked:bg-primary" />
+          <div className="w-11 h-6 bg-muted peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-primary-foreground after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-card after:border-border after:border after:rounded-full after:h-5 after:w-5 motion-safe:after:transition-all peer-checked:bg-primary" />
         </label>
       </div>
 
       {compositeEnabled && (
-        <div className="space-y-3 pt-3 border-t border-border/70 motion-safe:animate-in fade-in">
+        <div className="space-y-3 pt-3 border-t border-border motion-safe:animate-in fade-in">
           <p className="text-xs font-semibold text-text-primary">Select items to include in this invoice:</p>
           <div className="space-y-2">
             {compositeItems.map((item) => (
@@ -72,14 +72,14 @@ export default function ManagerFinanceCollectFeeCompositeCard({
                     type="checkbox"
                     checked={item.enabled}
                     onChange={() => onToggleItem(item.id)}
-                    className="rounded text-primary focus:ring-primary w-4 h-4"
+                    className="rounded text-primary focus:ring-focus-ring w-4 h-4"
                   />
-                  <span className={`text-xs font-semibold ${item.enabled ? 'text-primary' : 'text-secondary'}`}>
+                  <span className={`text-xs font-semibold ${item.enabled ? 'text-primary' : 'text-text-secondary'}`}>
                     {item.label}
                   </span>
                 </label>
                 <div className="flex items-center gap-1.5">
-                  <span className="text-xs text-secondary font-semibold">{currencySymbol}</span>
+                  <span className="text-xs text-text-secondary font-semibold">{currencySymbol}</span>
                   <input
                     type="number"
                     min="0"
@@ -87,7 +87,7 @@ export default function ManagerFinanceCollectFeeCompositeCard({
                     value={item.amount}
                     disabled={!item.enabled}
                     onChange={(e) => onUpdateAmount(item.id, Number(e.target.value) || 0)}
-                    className="w-24 text-xs font-bold rounded-lg border border-border bg-surface px-2.5 py-1 text-right focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    className="w-24 text-xs font-bold rounded-lg border border-border bg-surface px-2.5 py-1 text-right focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                   />
                 </div>
               </div>
@@ -95,7 +95,7 @@ export default function ManagerFinanceCollectFeeCompositeCard({
           </div>
           <div className="flex justify-between items-center p-3 rounded-xl bg-surface border border-border text-xs font-bold text-primary">
             <span>Combined Total ({enabledCount} items):</span>
-            <span className="text-base font-black text-emerald-600 dark:text-emerald-400">
+            <span className="text-base font-black text-success">
               {formatCollectFeeInr(combinedTotal)}
             </span>
           </div>

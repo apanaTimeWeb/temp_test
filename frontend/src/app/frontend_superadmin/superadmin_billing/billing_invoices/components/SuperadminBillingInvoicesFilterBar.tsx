@@ -34,19 +34,19 @@ export default function SuperadminBillingInvoicesFilterBar({
   const hasActiveFilters = searchQuery !== '' || statusFilter !== 'all' || methodFilter !== 'all';
 
   return (
-    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 p-3.5 rounded-2xl border border-indigo-500/20 bg-white dark:bg-[#080b22]/90 flex-wrap">
+    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 p-3.5 rounded-2xl border border-border bg-card shadow-card flex-wrap">
       {/* Search Bar */}
       <div className="relative flex-1 min-w-[200px]">
-        <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-indigo-600 dark:text-indigo-400 pointer-events-none" />
+        <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none" />
         <input maxLength={30}
           type="search"
           placeholder="Search invoice ID, tenant..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full pl-9 pr-8 py-1.5 text-xs rounded-xl border border-indigo-500/30 bg-white dark:bg-[#060818] text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-indigo-400"
+          className="w-full pl-9 pr-8 py-1.5 text-xs rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus"
         />
         {searchQuery && (
-          <button type="button" onClick={() => setSearchQuery('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+          <button type="button" onClick={() => setSearchQuery('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary cursor-pointer" aria-label="Clear search">
             <X size={12} />
           </button>
         )}
@@ -57,14 +57,14 @@ export default function SuperadminBillingInvoicesFilterBar({
         aria-label="Filter by payment status"
         value={statusFilter}
         onChange={(e) => setStatusFilter(e.target.value)}
-        className="rounded-xl border border-indigo-500/30 bg-white dark:bg-[#060818] px-3 py-1.5 text-xs text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer"
+        className="rounded-xl border border-border bg-input px-3 py-1.5 text-xs text-text-primary focus:outline-none focus:border-border-focus cursor-pointer"
       >
-        <option value="all">All Payment Statuses</option>
-        <option value="Paid">Paid</option>
-        <option value="Overdue">Overdue</option>
-        <option value="Pending">Pending</option>
-        <option value="Partially Paid">Partially Paid</option>
-        <option value="Failed">Failed</option>
+        <option value="all" className="bg-popover text-text-primary">All Payment Statuses</option>
+        <option value="Paid" className="bg-popover text-text-primary">Paid</option>
+        <option value="Overdue" className="bg-popover text-text-primary">Overdue</option>
+        <option value="Pending" className="bg-popover text-text-primary">Pending</option>
+        <option value="Partially Paid" className="bg-popover text-text-primary">Partially Paid</option>
+        <option value="Failed" className="bg-popover text-text-primary">Failed</option>
       </select>
 
       {/* Method Filter */}
@@ -72,12 +72,12 @@ export default function SuperadminBillingInvoicesFilterBar({
         aria-label="Filter by payment method"
         value={methodFilter}
         onChange={(e) => setMethodFilter(e.target.value)}
-        className="rounded-xl border border-indigo-500/30 bg-white dark:bg-[#060818] px-3 py-1.5 text-xs text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer"
+        className="rounded-xl border border-border bg-input px-3 py-1.5 text-xs text-text-primary focus:outline-none focus:border-border-focus cursor-pointer"
       >
-        <option value="all">All Payment Methods</option>
-        <option value="UPI">UPI</option>
-        <option value="Card">Card</option>
-        <option value="NetBanking">Net Banking</option>
+        <option value="all" className="bg-popover text-text-primary">All Payment Methods</option>
+        <option value="UPI" className="bg-popover text-text-primary">UPI</option>
+        <option value="Card" className="bg-popover text-text-primary">Card</option>
+        <option value="NetBanking" className="bg-popover text-text-primary">Net Banking</option>
       </select>
 
       {/* Reset Button */}
@@ -85,19 +85,20 @@ export default function SuperadminBillingInvoicesFilterBar({
         <button
           type="button"
           onClick={onReset}
-          className="p-1.5 rounded-lg text-rose-400 hover:text-rose-200 bg-rose-500/10 border border-rose-500/30 cursor-pointer"
+          className="p-1.5 rounded-lg text-danger-text bg-danger-bg border border-border hover:opacity-90 cursor-pointer self-start sm:self-auto"
           title="Clear all filters"
+          aria-label="Clear all filters"
         >
           <RotateCcw size={12} />
         </button>
       )}
 
       {/* Export & Print Tools */}
-      <div className="flex items-center gap-1.5 flex-wrap ml-auto">
+      <div className="flex items-center gap-1.5 flex-wrap sm:ml-auto">
         <button
           type="button"
           onClick={onExportCsv}
-          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/20 text-xs font-semibold cursor-pointer motion-safe:transition-all"
+          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-border bg-primary-subtle text-primary-text hover:bg-surface-hover text-xs font-semibold cursor-pointer motion-safe:transition-all"
           title="Export filtered invoices to CSV"
         >
           <Download size={12} />
@@ -106,7 +107,7 @@ export default function SuperadminBillingInvoicesFilterBar({
         <button
           type="button"
           onClick={onExportExcel}
-          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 text-xs font-semibold cursor-pointer motion-safe:transition-all"
+          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-border bg-success-bg text-success-text hover:opacity-90 text-xs font-semibold cursor-pointer motion-safe:transition-all"
           title="Export filtered invoices to Excel (.xls)"
         >
           <FileSpreadsheet size={12} />
@@ -115,13 +116,13 @@ export default function SuperadminBillingInvoicesFilterBar({
         <button
           type="button"
           onClick={onPrint}
-          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-border/60 bg-slate-100/60 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold cursor-pointer motion-safe:transition-all"
+          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-border bg-input text-text-primary hover:bg-surface-hover text-xs font-semibold cursor-pointer motion-safe:transition-all"
           title="Print Invoices Summary Report"
         >
           <Printer size={12} />
           <span>Print</span>
         </button>
-        <span className="text-xs text-slate-700 dark:text-slate-300 font-medium px-2 py-1 rounded-lg bg-white dark:bg-slate-900 border border-border/50">
+        <span className="text-xs text-text-secondary font-medium px-2 py-1 rounded-lg bg-input border border-border">
           {filteredCount} of {totalCount}
         </span>
       </div>

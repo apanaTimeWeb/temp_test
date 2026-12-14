@@ -13,11 +13,11 @@ export function ManagerAttendanceQrCameraPanel() {
           <h2 className="eng-card-title text-base font-bold text-primary" id="manager-engagement-qr-unavailable-title">
             {tManagerUi('camera_and_qr_decoding_unavailable')}
           </h2>
-          <p className="eng-card-desc text-xs text-secondary">
+          <p className="eng-card-desc text-xs text-text-secondary">
             {tManagerUi('connect_an_approved_camera_qr_decoder_and_verify_the_dec_1aa5be')}
           </p>
         </div>
-        <CameraOff size={22} className="text-secondary" aria-hidden="true" />
+        <CameraOff size={22} className="text-text-secondary" aria-hidden="true" />
       </div>
 
       <div className="eng-qr-viewport mt-4" aria-disabled="true" data-testid="manager-engagement-qr-camera-unavailable">
@@ -26,7 +26,7 @@ export function ManagerAttendanceQrCameraPanel() {
             <QrCode size={38} aria-hidden="true" />
           </div>
           <p className="eng-qr-feed-label font-bold text-primary">{tManagerUi('live_scanning_not_connected')}</p>
-          <p className="eng-qr-feed-hint text-xs text-secondary">
+          <p className="eng-qr-feed-hint text-xs text-text-secondary">
             {tManagerUi('no_scan_will_be_reported_until_real_decoding_is_availabl_7ccc37')}
           </p>
         </div>

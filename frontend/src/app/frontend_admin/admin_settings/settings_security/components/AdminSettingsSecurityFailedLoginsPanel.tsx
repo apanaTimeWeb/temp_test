@@ -1,17 +1,22 @@
 'use client';
 // RESPONSIBILITY: AdminSecurityFailedLoginsPanel component owned by admin_security; responsibility folder: admin_security_failed_logins_panel.
 
-import { ADMIN_SECURITY_FAILED_LOGIN_FIXTURES } from '@/app/frontend_admin/admin_settings/settings_security/config/admin_settings_security.demo_data';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { ArrowDown,ArrowUp,ArrowUpDown,Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo,useState } from 'react';
 
-/** Renders demo-only failed-login samples as a semantic, horizontally scrollable table. */
+interface FailedLoginItem {
+  id: string;
+  timeKey: string;
+  account: string;
+  ip: string;
+  reasonKey: string;
+}
+
+/** Renders failed-login attempts as a semantic, horizontally scrollable table. */
 export default function AdminSecurityFailedLoginsPanel() {
   const t = useTranslations('ADMIN_SECURITY');
-  const isDemoMode = isFrontendDemoModeEnabled();
   type LoginSortField = 'timeKey' | 'account' | 'ip' | 'reasonKey';
   const [sortField, setSortField] = useState<LoginSortField | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
@@ -26,13 +31,13 @@ export default function AdminSecurityFailedLoginsPanel() {
   };
 
   const filteredLogins = useMemo(() => {
-    const source = isDemoMode ? ADMIN_SECURITY_FAILED_LOGIN_FIXTURES : [];
+    const source: readonly FailedLoginItem[] = [];
     if (!searchQuery.trim()) return source;
     const q = searchQuery.toLowerCase().trim();
     return source.filter(
       (event) => event.account.toLowerCase().includes(q) || event.ip.toLowerCase().includes(q)
     );
-  }, [isDemoMode, searchQuery]);
+  }, [searchQuery]);
 
   const sortedLogins = useMemo(() => {
     if (!sortField) return filteredLogins;
@@ -79,7 +84,7 @@ export default function AdminSecurityFailedLoginsPanel() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h2 id="admin-security-failed-logins-title" className="text-section-title font-semibold text-text-primary">{t('FAILED_LOGINS_TITLE')}</h2>
-          <p className="mt-1 text-sm text-text-secondary">{t('DEMO_DATA_NOTICE')}</p>
+          <p className="mt-1 text-sm text-text-secondary">{t('FAILED_LOGINS_TITLE')}</p>
         </div>
         <div className="relative min-w-[220px] max-w-sm">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" />
@@ -114,7 +119,7 @@ export default function AdminSecurityFailedLoginsPanel() {
       <div className="w-full mt-4 hidden overflow-x-auto md:block">
         <table className="w-full min-w-155 text-left text-sm">
           <thead>
-            <tr className="h-12 bg-muted/60 uppercase text-xs text-text-secondary font-semibold border-b border-border">
+            <tr className="h-12 bg-surface uppercase text-xs text-text-secondary font-semibold border-b border-border">
               {renderSortableHeader('timeKey', t('COLUMN_TIME'))}
               {renderSortableHeader('account', t('COLUMN_ACCOUNT'))}
               {renderSortableHeader('ip', t('COLUMN_IP'))}

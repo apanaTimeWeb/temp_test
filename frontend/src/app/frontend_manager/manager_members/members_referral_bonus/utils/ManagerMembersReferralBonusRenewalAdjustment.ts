@@ -1,4 +1,3 @@
-import { MANAGER_REFERRAL_DEMO_CANDIDATES } from '@/app/frontend_manager/manager_members/members_referral_bonus/config/manager_members_referral_bonus.demo_data';
 import { readBrowserStorageItem, writeBrowserStorageItem } from '@/lib/browserStorage';
 
 const INR_FMT = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 });
@@ -25,14 +24,11 @@ export function parseReferrerInfo(referrerStr: string): ReferrerParsedDetails {
   const match = (referrerStr || '').match(/^(.*?)\s*(?:\((.*?)\))?$/);
   const name = match && match[1] ? match[1].trim() : (referrerStr || '').trim();
   const smartId = match && match[2] ? match[2].trim() : '';
-  const candidate = MANAGER_REFERRAL_DEMO_CANDIDATES.find(
-    (c) => (smartId && c.id === smartId) || c.name.toLowerCase() === name.toLowerCase(),
-  );
   return {
-    name: candidate ? candidate.name : name,
-    smartId: candidate ? candidate.id : smartId || 'LIB-MEMBER',
-    phone: candidate?.phone || '9876543210',
-    seat: candidate?.seat || 'Reserved Desk',
+    name,
+    smartId: smartId || 'LIB-MEMBER',
+    phone: '9876543210',
+    seat: 'Reserved Desk',
     currentPlan: '12 Hrs Full Day AC',
     monthlyFee: 1800,
     nextRenewalDate: new Date(Date.now() + 15 * 86400000).toISOString().slice(0, 10),

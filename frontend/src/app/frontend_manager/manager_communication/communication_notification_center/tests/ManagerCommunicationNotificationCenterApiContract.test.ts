@@ -1,0 +1,101 @@
+import {
+  clearAllManagerNotifications,
+  fetchManagerNotificationMembers,
+  fetchManagerNotifications,
+  markManagerNotificationRead,
+} from '@/app/frontend_manager/manager_communication/communication_notification_center/api/manager_communication_notification_center.api';
+import { MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API } from '@/app/frontend_manager/manager_communication/communication_notification_center/config/manager_communication_notification_center.url_config';
+import { MANAGER_COMMUNICATION_NOTIFICATION_CENTER_SCENARIOS } from '@/app/frontend_manager/manager_communication/communication_notification_center/mocks/scenarios/manager_communication_notification_center.scenarios';
+import * as apiModule from '@/lib/api';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('@/lib/api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/api')>();
+  return {
+    ...actual,
+    apiFetch: vi.fn(),
+  };
+});
+
+const mockApiFetch = vi.mocked(apiModule.apiFetch) as unknown as ReturnType<typeof vi.fn>;
+
+describe('manager_communication_notification_center.api contracts', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it('validates notifications list via Zod schema on fetchManagerNotifications', async () => {
+    mockApiFetch.mockResolvedValueOnce({
+      success: true,
+      message: 'OK',
+      requestId: 'req-1',
+      data: MANAGER_COMMUNICATION_NOTIFICATION_CENTER_SCENARIOS.notifications,
+    });
+
+    const res = await fetchManagerNotifications();
+    expect(res.success).toBe(true);
+    if (res.success) {
+      expect(res.data).toHaveLength(1);
+      expect(res.data[0].id).toBe('notif-1');
+    }
+  });
+
+  it('returns invalidContractResponse when payload fails Zod validation', async () => {
+    mockApiFetch.mockResolvedValueOnce({
+      success: true,
+      message: 'OK',
+      requestId: 'req-bad',
+      data: { bad: true },
+    });
+
+    const res = await fetchManagerNotifications();
+    expect(res.success).toBe(false);
+    if (!res.success) {
+      expect(res.errorCode).toBe('INVALID_RESPONSE_SCHEMA');
+    }
+  });
+
+  it('forwards mandatory idempotencyKey on markManagerNotificationRead and clearAllManagerNotifications', async () => {
+    mockApiFetch.mockResolvedValueOnce({
+      success: true,
+      message: 'OK',
+      requestId: 'req-2',
+      data: { ...MANAGER_COMMUNICATION_NOTIFICATION_CENTER_SCENARIOS.notifications[0], isRead: true },
+    });
+    const readRes = await markManagerNotificationRead('notif-1', 'idem-read-1');
+    expect(readRes.success).toBe(true);
+    expect(apiModule.apiFetch).toHaveBeenCalledWith(
+      MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API.MARK_READ('notif-1'),
+      { method: 'PATCH', idempotencyKey: 'idem-read-1' },
+    );
+
+    mockApiFetch.mockResolvedValueOnce({
+      success: true,
+      message: 'OK',
+      requestId: 'req-3',
+      data: { cleared: true },
+    });
+    const clearRes = await clearAllManagerNotifications('idem-clear-2');
+    expect(clearRes.success).toBe(true);
+    expect(apiModule.apiFetch).toHaveBeenCalledWith(
+      MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API.CLEAR_ALL,
+      { method: 'POST', idempotencyKey: 'idem-clear-2' },
+    );
+  });
+
+  it('validates members directory via Zod schema', async () => {
+    mockApiFetch.mockResolvedValueOnce({
+      success: true,
+      message: 'OK',
+      requestId: 'req-4',
+      data: MANAGER_COMMUNICATION_NOTIFICATION_CENTER_SCENARIOS.members,
+    });
+
+    const res = await fetchManagerNotificationMembers();
+    expect(res.success).toBe(true);
+    if (res.success) {
+      expect(res.data[0].id).toBe('LIB-1001');
+      expect(res.data[0].seat).toBe('A-10');
+    }
+  });
+});

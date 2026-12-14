@@ -15,3 +15,26 @@ export type ManagerFinanceSubscriptionsRouteQueryProps = {
 export type ManagerFinanceSubscriptionsPageProps = {
   searchParams?: Promise<ManagerFinanceSubscriptionsSearchParams>;
 };
+
+export type SubscriptionListRecord = {
+  id: number | string;
+  studentName: string;
+  smartId: string;
+  plan: string;
+  shift: string;
+  startDate: string;
+  endDate: string;
+  daysLeft: number;
+  base: number;
+  discount: number;
+  total: number;
+  paid: number;
+  due: number;
+  status: string;
+};
+
+export interface ManagerFinanceSubscriptionsTenantScope {
+  tenantId?: string | null;
+  branchId?: string | null;
+  userId?: string | null;
+}

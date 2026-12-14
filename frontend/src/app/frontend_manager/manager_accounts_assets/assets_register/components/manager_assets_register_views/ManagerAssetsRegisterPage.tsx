@@ -11,54 +11,20 @@ import {
   type AssetSortField,
 } from '@/app/frontend_manager/manager_accounts_assets/assets_register/components/manager_assets_register_views/ManagerAssetsRegisterTable';
 import { ManagerAssetsRegisterToolbar } from '@/app/frontend_manager/manager_accounts_assets/assets_register/components/manager_assets_register_views/ManagerAssetsRegisterToolbar';
-import {
-  MANAGER_ACCOUNTING_SAMPLE_ASSETS,
-  type ManagerAssetsRegisterAsset,
-} from '@/app/frontend_manager/manager_accounts_assets/assets_register/hooks/ManagerAssetsRegisterDemoRepository';
+import type { ManagerAssetsRegisterAsset } from '@/app/frontend_manager/manager_accounts_assets/assets_register/types/ManagerAssetsRegisterComponentTypes';
+import { useManagerAssetsRegisterData } from '@/app/frontend_manager/manager_accounts_assets/assets_register/hooks/useManagerAssetsRegisterData';
 import { useManagerAssetsCurrencyFormatter } from '@/app/frontend_manager/manager_accounts_assets/assets_register/hooks/ManagerAssetsRegisterFormattingHook';
 import type { ManagerAssetsRegisterMainProps } from '@/app/frontend_manager/manager_accounts_assets/assets_register/types/ManagerAssetsRegisterMainTypes';
 import { exportAssetsRegisterCsv } from '@/app/frontend_manager/manager_accounts_assets/assets_register/utils/ManagerAssetsRegisterExportHelpers';
 import { Download, Plus, Printer } from 'lucide-react';
-import {
-  createManagerAsset,
-  deleteManagerAsset,
-  fetchManagerAssetsRegister,
-  updateManagerAssetStatus,
-} from '@/app/frontend_manager/manager_accounts_assets/assets_register/api/manager_assets_register.api';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 export default function ManagerAssetsRegisterPage({ view, id }: ManagerAssetsRegisterMainProps) {
   const tManagerUi = useTranslations('manager.manager_assets.ui');
-  const isDemoMode = isFrontendDemoModeEnabled();
   const formatManagerAssetsCurrency = useManagerAssetsCurrencyFormatter();
-
-  const [assets, setAssets] = useState<ManagerAssetsRegisterAsset[]>(() =>
-    isDemoMode ? (MANAGER_ACCOUNTING_SAMPLE_ASSETS as ManagerAssetsRegisterAsset[]) : []
-  );
-
-  useEffect(() => {
-    if (isDemoMode) return;
-    let active = true;
-    void fetchManagerAssetsRegister()
-      .then((res) => {
-        if (!active || !res.success) return;
-        const rows = Array.isArray(res.data)
-          ? res.data
-          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-            ? ((res.data as { items: unknown[] }).items)
-            : [];
-        setAssets(rows as ManagerAssetsRegisterAsset[]);
-      })
-      .catch(() => {
-        if (active) setAssets([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, [isDemoMode]);
+  const { assets, confirmAddAsset, toggleAssetStatus, removeAsset } = useManagerAssetsRegisterData();
   const [statusFilter, setStatusFilter] = useState('all');
   const [catFilter, setCatFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -95,69 +61,19 @@ export default function ManagerAssetsRegisterPage({ view, id }: ManagerAssetsReg
 
   const handleConfirmAddAsset = async () => {
     if (!pendingNewAsset) return;
-    let createdAsset = pendingNewAsset;
-    if (!isDemoMode) {
-      try {
-        const res = await createManagerAsset({
-          branchId: String((pendingNewAsset as { branchId?: string }).branchId || '00000000-0000-4000-8000-000000000020'),
-          name: pendingNewAsset.name,
-          category: pendingNewAsset.category,
-          locationWithinBranch: pendingNewAsset.location || undefined,
-          purchaseDate: pendingNewAsset.purchaseDate || undefined,
-          purchaseCostMinor: Math.max(0, Math.round(Number(pendingNewAsset.purchaseValue || 0))),
-        });
-        if (res.success && res.data && typeof res.data === 'object' && 'id' in res.data) {
-          createdAsset = { ...pendingNewAsset, id: ((res.data as Record<string, unknown>).id as number) || pendingNewAsset.id };
-        }
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Failed to register asset');
-        return;
-      }
-    }
-    setAssets((prev) => [createdAsset, ...prev]);
-    toast.success(`Asset "${createdAsset.name}" successfully added to Library Register!`, {
-      id: `manager-assets-add-${createdAsset.id}`,
-    });
-    setPendingNewAsset(null);
+    const ok = await confirmAddAsset(pendingNewAsset);
+    if (ok) setPendingNewAsset(null);
   };
 
   const handleToggleAssetStatus = async (targetAsset: ManagerAssetsRegisterAsset) => {
-    const nextStatus = targetAsset.status === 'active' ? 'maintenance' : 'active';
-    if (!isDemoMode) {
-      try {
-        await updateManagerAssetStatus(
-          String(targetAsset.id),
-          nextStatus === 'active' ? 'WORKING' : 'MAINTENANCE',
-        );
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Failed to update asset status');
-        return;
-      }
-    }
-    setAssets((prev) => prev.map((a) => (a.id === targetAsset.id ? { ...a, status: nextStatus } : a)));
-    if (selectedDetailsAsset && selectedDetailsAsset.id === targetAsset.id) {
+    const nextStatus = await toggleAssetStatus(targetAsset);
+    if (nextStatus && selectedDetailsAsset && selectedDetailsAsset.id === targetAsset.id) {
       setSelectedDetailsAsset({ ...selectedDetailsAsset, status: nextStatus });
     }
-    toast.success(`Asset "${targetAsset.name}" moved to ${nextStatus === 'active' ? 'ACTIVE & OPERATIONAL' : 'UNDER MAINTENANCE'}!`, {
-      id: `manager-assets-status-${targetAsset.id}`,
-    });
   };
 
   const handleDeleteAsset = async (assetId: number) => {
-    const target = assets.find((a) => a.id === assetId);
-    if (!target) return;
-    if (!isDemoMode) {
-      try {
-        await deleteManagerAsset(String(assetId));
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Failed to delete asset');
-        return;
-      }
-    }
-    setAssets((prev) => prev.filter((a) => a.id !== assetId));
-    toast.success(`Asset record for "${target.name}" has been removed from register.`, {
-      id: `manager-assets-del-${assetId}`,
-    });
+    await removeAsset(assetId);
   };
 
   const handleResetFilters = () => {
@@ -223,8 +139,8 @@ export default function ManagerAssetsRegisterPage({ view, id }: ManagerAssetsReg
     <div className="space-y-6" data-route-view={view} data-route-id={id}>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-primary">{tManagerUi('asset_manager') || 'Asset Register'}</h1>
-          <p className="text-xs sm:text-sm text-secondary mt-1">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text-primary">{tManagerUi('asset_manager') || 'Asset Register'}</h1>
+          <p className="text-xs sm:text-sm text-text-secondary mt-1">
             Track, audit, and manage society physical assets, book values, locations, and operational conditions.
           </p>
         </div>
@@ -233,7 +149,7 @@ export default function ManagerAssetsRegisterPage({ view, id }: ManagerAssetsReg
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shadow-xs"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shadow-xs"
             title="Print Assets Register"
           >
             <Printer size={14} />
@@ -243,7 +159,7 @@ export default function ManagerAssetsRegisterPage({ view, id }: ManagerAssetsReg
           <button
             type="button"
             onClick={handleExportCsv}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shadow-xs"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shadow-xs"
             title="Export Assets Register as CSV"
           >
             <Download size={14} />
@@ -253,7 +169,7 @@ export default function ManagerAssetsRegisterPage({ view, id }: ManagerAssetsReg
           <button
             type="button"
             onClick={() => setIsAddModalOpen(true)}
-            className="mar-btn-glow-indigo inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-900 dark:text-white border hover:opacity-95 motion-safe:transition-all cursor-pointer"
+            className="mar-btn-glow-indigo inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-on-primary border hover:opacity-95 motion-safe:transition-all cursor-pointer"
           >
             <Plus size={14} />
             <span>Add Library Asset</span>

@@ -1,21 +1,17 @@
 // RESPONSIBILITY: Query & command controllers for daily settlements (Rule 48).
 // FLOW: HTTP request -> AdminAccountingDailySettlementQueryController -> AdminAccountingDailySettlementService -> response envelope
 
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, HttpCode, HttpStatus, Param, Query, SetMetadata, UseGuards } from '@nestjs/common';
+import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
 import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminTenantContext } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
-import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 
 import { mapAdminAccountingDailySettlementListToRag } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-mappers/admin-accounting-daily-settlement-rag.mapper.js';
 import { ADMIN_ACCOUNTING_SETTLEMENT_RATE_TIER } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-constants/admin-accounting-daily-settlement.constants.js';
-import {
-  AdminAccountingDailySettlementCreateDto,
-  AdminAccountingDailySettlementVerifyDto,
-} from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-dto/admin-accounting-daily-settlement.dto.js';
+import { AdminAccountingDailySettlementListQueryDto } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-dto/admin-accounting-daily-settlement.dto.js';
 import { AdminAccountingDailySettlementService } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-services/admin-accounting-daily-settlement.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -32,23 +28,34 @@ export class AdminAccountingDailySettlementQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_ACCOUNTING_SETTLEMENT_RATE_TIER)
   @ApiOperation({ summary: 'List daily cash/UPI settlements' })
+  @ApiResponse({ status: 200, description: 'Daily settlements listed successfully.' })
+  @ApiResponse({ status: 400, description: 'Invalid libraryId or branchId UUID.' })
+  @ApiResponse({ status: 403, description: 'Forbidden.' })
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
+  @ApiQuery({ name: 'status', required: false, enum: ['PENDING_APPROVAL', 'APPROVED', 'DISCREPANCY_FLAGGED'] })
+  @ApiQuery({ name: 'page', required: false, type: Number })
+  @ApiQuery({ name: 'limit', required: false, type: Number })
   @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
   async listSettlements(
     @AdminTenantScope() tenantContext?: AdminTenantContext,
     @AdminTenantId() libraryId?: string,
-    @Query('branchId') branchId?: string,
-    @Query('format') format?: string,
+    @Query() query?: AdminAccountingDailySettlementListQueryDto,
   ): Promise<ApiSuccess<AdminAccountingDailySettlementDomain[]> | unknown> {
-    const res = await this.service.listSettlements(libraryId, resolveAuthorizedBranchId(tenantContext, branchId));
-    return format === 'rag' ? mapAdminAccountingDailySettlementListToRag(res.data) : res;
+    const res = await this.service.listSettlements(
+      libraryId,
+      resolveAuthorizedBranchId(tenantContext, query?.branchId),
+      query,
+    );
+    return query?.format === 'rag' ? mapAdminAccountingDailySettlementListToRag(res.data) : res;
   }
 
   @Get('kpis')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_ACCOUNTING_SETTLEMENT_RATE_TIER)
   @ApiOperation({ summary: 'Get daily settlement KPI summary' })
+  @ApiResponse({ status: 200, description: 'Daily settlement KPIs retrieved.' })
+  @ApiResponse({ status: 400, description: 'Invalid libraryId or branchId UUID.' })
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
   getKpis(
@@ -63,6 +70,8 @@ export class AdminAccountingDailySettlementQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_ACCOUNTING_SETTLEMENT_RATE_TIER)
   @ApiOperation({ summary: 'Get single daily cash settlement detail' })
+  @ApiResponse({ status: 200, description: 'Daily cash settlement retrieved.' })
+  @ApiResponse({ status: 404, description: 'Settlement not found.' })
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiParam({ name: 'id', format: 'uuid' })
   getSettlementById(

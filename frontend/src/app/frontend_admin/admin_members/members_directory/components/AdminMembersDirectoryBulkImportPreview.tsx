@@ -38,7 +38,7 @@ export function AdminMembersDirectoryBulkImportPreview({
           </div>
           <div>
             <p className="text-xs font-semibold text-text-primary truncate max-w-xs">{fileName || 'Imported File'}</p>
-            <p className="text-[11px] text-text-secondary">Total detected: {parsedRows.length} rows</p>
+            <p className="text-micro text-text-secondary">Total detected: {parsedRows.length} rows</p>
           </div>
         </div>
 
@@ -75,11 +75,11 @@ export function AdminMembersDirectoryBulkImportPreview({
               <tr key={`import-row-${idx}`} className={`hover:bg-surface-hover ${!row.isValid ? 'bg-danger-bg' : ''}`}>
                 <td className="px-3.5 py-2">
                   {row.isValid ? (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-success-text">
+                    <span className="inline-flex items-center gap-1 text-micro font-semibold text-success-text">
                       <Check size={13} aria-hidden="true" /> Valid
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-danger-text" title={row.validationError}>
+                    <span className="inline-flex items-center gap-1 text-micro font-semibold text-danger-text" title={row.validationError}>
                       <AlertTriangle size={13} aria-hidden="true" /> {row.validationError || 'Invalid'}
                     </span>
                   )}

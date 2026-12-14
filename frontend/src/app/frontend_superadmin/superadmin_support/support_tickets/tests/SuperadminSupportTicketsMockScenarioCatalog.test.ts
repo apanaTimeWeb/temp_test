@@ -2,7 +2,7 @@
 // FLOW: Test runner -> superadmin_support/support_tickets/tests/SuperadminSupportTicketsMockScenarioCatalog.test.ts -> module-local test harness/fixtures -> assertions and regression evidence.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { SUPERADMIN_SUPPORT_TICKETS_CANONICAL_SCENARIOS } from '../mocks/scenarios/SuperadminSupportTicketsOverviewsupport_tickets.MockScenarios';
+import { SUPERADMIN_SUPPORT_TICKETS_CANONICAL_SCENARIOS } from '@/app/frontend_superadmin/superadmin_support/support_tickets/mocks/scenarios/SuperadminSupportTicketsOverviewsupport_tickets.MockScenarios';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 

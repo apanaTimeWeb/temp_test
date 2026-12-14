@@ -27,7 +27,7 @@ export default function SuperadminBranchesOverviewQuotaBlockBanner({
   };
 
   return (
-    <div className="rounded-xl border border-danger-border bg-danger-bg p-4 space-y-3" role="alert">
+    <div className="rounded-xl border border-border bg-danger-bg p-4 space-y-3" role="alert">
       <div className="flex items-start gap-2.5">
         <ShieldAlert className="w-5 h-5 text-danger shrink-0 mt-0.5" />
         <div className="flex-1 min-w-0">
@@ -35,7 +35,7 @@ export default function SuperadminBranchesOverviewQuotaBlockBanner({
             <h4 className="text-xs font-bold text-danger">
               Branch Creation Blocked — Plan Limit Reached
             </h4>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-danger-bg text-danger border border-danger-border">
+            <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-danger-bg text-danger-text border border-border">
               {library.currentBranchCount} of {library.maxBranchesAllowed} Branches Used
             </span>
           </div>
@@ -46,12 +46,12 @@ export default function SuperadminBranchesOverviewQuotaBlockBanner({
       </div>
 
       {isSubmitted ? (
-        <div className="flex items-center gap-2 p-2.5 rounded-lg bg-success-bg border border-success-border text-success text-xs font-semibold">
+        <div className="flex items-center gap-2 p-2.5 rounded-lg bg-success-bg border border-border text-success-text text-xs font-semibold">
           <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
           <span>Branch expansion request submitted to SuperAdmin. You will be notified once reviewed.</span>
         </div>
       ) : (
-        <div className="flex flex-wrap items-center gap-2.5 pt-1 border-t border-danger-border">
+        <div className="flex flex-wrap items-center gap-2.5 pt-1 border-t border-border">
           {/* Upgrade Plan CTA */}
           <Link
             href="/superadmin/superadmin_plans"
@@ -64,7 +64,7 @@ export default function SuperadminBranchesOverviewQuotaBlockBanner({
           <button
             type="button"
             onClick={() => setShowRequestForm(!showRequestForm)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-danger-border bg-surface hover:bg-surface-elevated text-danger text-xs font-semibold motion-safe:transition-all cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-surface hover:bg-surface-hover text-danger-text text-xs font-semibold motion-safe:transition-all cursor-pointer"
           >
             <Send className="w-3.5 h-3.5" />
             {showRequestForm ? 'Cancel Request' : 'Request Additional Branch'}
@@ -97,7 +97,7 @@ export default function SuperadminBranchesOverviewQuotaBlockBanner({
             </button>
             <button
               type="submit"
-              className="px-3.5 py-1 rounded-lg bg-danger hover:bg-danger text-white text-xs font-bold motion-safe:transition-all shadow-xs cursor-pointer"
+              className="px-3.5 py-1 rounded-lg bg-danger hover:opacity-90 text-on-danger text-xs font-bold motion-safe:transition-all shadow-card cursor-pointer"
             >
               Submit Request
             </button>

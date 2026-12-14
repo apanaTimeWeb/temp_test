@@ -53,7 +53,7 @@ export default function SuperadminDashboardOverviewRecentLibrariesTable({ data }
           </div>
           <div>
             <span className="font-semibold text-primary text-sm block leading-tight">{p.data?.name}</span>
-            {p.data?.city && <span className="text-[11px] text-secondary block mt-0.5">{p.data.city}</span>}
+            {p.data?.city && <span className="text-xs text-text-secondary block mt-0.5">{p.data.city}</span>}
           </div>
         </div>
       ),
@@ -90,7 +90,7 @@ export default function SuperadminDashboardOverviewRecentLibrariesTable({ data }
       flex: 0.9,
       minWidth: 100,
       cellRenderer: (p: ICellRendererParams<Library>) => (
-        <span className="font-bold text-slate-900 dark:text-white text-xs sm:text-sm">{p.data?.students?.toLocaleString() ?? 0} seats</span>
+        <span className="font-bold text-text-primary text-xs sm:text-sm">{p.data?.students?.toLocaleString() ?? 0} seats</span>
       ),
     },
     {
@@ -102,7 +102,7 @@ export default function SuperadminDashboardOverviewRecentLibrariesTable({ data }
         const plan = p.data?.plan ?? 'Basic';
         const cls = PLAN_STYLES[plan] ?? PLAN_STYLES.Basic;
         return (
-          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-bold border uppercase tracking-wider ${cls}`}>
+          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-bold border uppercase tracking-wider ${cls}`}>
             {plan}
           </span>
         );
@@ -117,7 +117,7 @@ export default function SuperadminDashboardOverviewRecentLibrariesTable({ data }
         const status = p.data?.status ?? 'inactive';
         const config = STATUS_STYLES[status] ?? STATUS_STYLES.inactive;
         return (
-          <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${config.badge}`}>
+          <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${config.badge}`}>
             <span className={`w-1.5 h-1.5 rounded-full ${config.dot} ${status === 'active' ? 'motion-safe:animate-pulse' : ''}`} />
             <span>{config.label}</span>
           </span>
@@ -131,12 +131,12 @@ export default function SuperadminDashboardOverviewRecentLibrariesTable({ data }
       minWidth: 100,
       cellRenderer: (p: ICellRendererParams<Library>) => {
         const value = p.data?.joinedAt ?? '';
-        if (value === '2 hours ago') return <span className="text-xs text-slate-600 dark:text-slate-400">{t('COPY.TWO_HOURS_AGO')}</span>;
-        if (value === '3 days ago') return <span className="text-xs text-slate-600 dark:text-slate-400">{t('COPY.THREE_DAYS_AGO')}</span>;
-        if (value === '1 week ago') return <span className="text-xs text-slate-600 dark:text-slate-400">{t('COPY.ONE_WEEK_AGO')}</span>;
-        if (value === '2 weeks ago') return <span className="text-xs text-slate-600 dark:text-slate-400">{t('COPY.TWO_WEEKS_AGO')}</span>;
-        if (value === '1 month ago') return <span className="text-xs text-slate-600 dark:text-slate-400">{t('COPY.ONE_MONTH_AGO')}</span>;
-        return <span className="text-xs text-slate-600 dark:text-slate-400">{value || t('COPY.ILLUSTRATIVE_TIME')}</span>;
+        if (value === '2 hours ago') return <span className="text-xs text-text-secondary">{t('COPY.TWO_HOURS_AGO')}</span>;
+        if (value === '3 days ago') return <span className="text-xs text-text-secondary">{t('COPY.THREE_DAYS_AGO')}</span>;
+        if (value === '1 week ago') return <span className="text-xs text-text-secondary">{t('COPY.ONE_WEEK_AGO')}</span>;
+        if (value === '2 weeks ago') return <span className="text-xs text-text-secondary">{t('COPY.TWO_WEEKS_AGO')}</span>;
+        if (value === '1 month ago') return <span className="text-xs text-text-secondary">{t('COPY.ONE_MONTH_AGO')}</span>;
+        return <span className="text-xs text-text-secondary">{value || t('COPY.ILLUSTRATIVE_TIME')}</span>;
       },
     },
     {
@@ -149,7 +149,7 @@ export default function SuperadminDashboardOverviewRecentLibrariesTable({ data }
       cellRenderer: (p: ICellRendererParams<Library>) => (
         <Link
           href={SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.LIBRARIES}
-          className="inline-flex min-h-8 px-2.5 items-center justify-center rounded-lg border border-indigo-500/30 bg-indigo-500/15 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:text-white hover:bg-indigo-600/30 motion-safe:transition-all shadow-xs"
+          className="inline-flex min-h-8 px-2.5 items-center justify-center rounded-lg border border-border bg-primary-subtle text-xs font-semibold text-primary-text hover:text-on-primary hover:bg-primary motion-safe:transition-all shadow-xs"
           title={`Manage ${p.data?.name}`}
         >
           <span>Manage</span>
@@ -159,26 +159,26 @@ export default function SuperadminDashboardOverviewRecentLibrariesTable({ data }
   ], [t]);
 
   return (
-    <div className="rounded-2xl border border-indigo-500/25 bg-white dark:bg-[#0c0f28]/95 shadow-md overflow-hidden">
+    <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
       {/* Table Header */}
-      <div className="p-5 sm:p-6 flex flex-wrap items-center justify-between gap-3 border-b border-border/80">
+      <div className="p-5 sm:p-6 flex flex-wrap items-center justify-between gap-3 border-b border-border">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-indigo-500/15 border border-indigo-500/30">
-            <Building2 size={18} className="text-indigo-600 dark:text-indigo-400" />
+          <div className="p-2 rounded-xl bg-primary-subtle border border-border">
+            <Building2 size={18} className="text-primary-text" />
           </div>
           <div>
-            <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Recent Library Accounts</h2>
-            <p className="text-xs text-slate-600 dark:text-slate-400">Newly onboarded tenant partners</p>
+            <h2 className="text-base sm:text-lg font-bold text-text-primary">Recent Library Accounts</h2>
+            <p className="text-xs text-text-secondary">Newly onboarded tenant partners</p>
           </div>
         </div>
 
         <Link
           href={SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.LIBRARIES}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-indigo-500/30 bg-indigo-500/15 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:text-white hover:bg-indigo-600/30 hover:border-indigo-400 motion-safe:transition-all shadow-sm active:scale-95 cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-primary-subtle text-xs font-semibold text-primary-text hover:text-on-primary hover:bg-primary motion-safe:transition-all shadow-sm motion-safe:active:scale-95 cursor-pointer"
           data-testid="superadmin-dashboard-dashboard_overview-link-1"
         >
           <span>{t("COPY.VIEW_ALL")}</span>
-          <ExternalLink size={13} className="text-indigo-600 dark:text-indigo-400" />
+          <ExternalLink size={13} />
         </Link>
       </div>
 

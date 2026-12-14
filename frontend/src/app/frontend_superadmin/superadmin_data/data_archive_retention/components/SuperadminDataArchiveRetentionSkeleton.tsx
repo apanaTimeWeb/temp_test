@@ -16,27 +16,27 @@ export function SuperadminDataArchiveRetentionSkeleton() {
       className="space-y-6 motion-safe:animate-pulse"
     >
       {/* Rules Table Skeleton */}
-      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden">
-        <div className="p-5 border-b border-slate-100 dark:border-slate-800 flex justify-between">
-          <div className="h-5 w-64 bg-slate-200 dark:bg-slate-800 rounded" />
-          <div className="h-8 w-32 bg-slate-100 dark:bg-slate-800 rounded-lg" />
+      <div className="rounded-2xl bg-card border border-border overflow-hidden">
+        <div className="p-5 border-b border-border flex justify-between">
+          <div className="h-5 w-64 bg-skeleton-base rounded" />
+          <div className="h-8 w-32 bg-skeleton-base rounded-lg" />
         </div>
         <div className="p-4 space-y-3">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-12 bg-slate-100 dark:bg-slate-800/50 rounded-lg" />
+            <div key={i} className="h-12 bg-skeleton-base rounded-lg" />
           ))}
         </div>
       </div>
 
       {/* Archive Catalog Skeleton */}
-      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 overflow-hidden">
-        <div className="p-5 border-b border-slate-100 dark:border-slate-800 flex justify-between">
-          <div className="h-5 w-64 bg-slate-200 dark:bg-slate-800 rounded" />
-          <div className="h-8 w-48 bg-slate-100 dark:bg-slate-800 rounded-lg" />
+      <div className="rounded-2xl bg-card border border-border overflow-hidden">
+        <div className="p-5 border-b border-border flex justify-between">
+          <div className="h-5 w-64 bg-skeleton-base rounded" />
+          <div className="h-8 w-48 bg-skeleton-base rounded-lg" />
         </div>
         <div className="p-4 space-y-3">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-12 bg-slate-100 dark:bg-slate-800/50 rounded-lg" />
+            <div key={i} className="h-12 bg-skeleton-base rounded-lg" />
           ))}
         </div>
       </div>

@@ -42,36 +42,36 @@ export function ManagerMembersEnquiriesMobileCards({
     switch (shift) {
       case 'Morning':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
-            <Sun size={10} className="text-amber-600 dark:text-amber-400" />
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-semibold bg-warning-bg text-warning border border-warning-border">
+            <Sun size={10} className="text-warning" />
             {label}
           </span>
         );
       case 'Afternoon':
       case 'Evening':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30">
-            <Sunset size={10} className="text-indigo-600 dark:text-indigo-400" />
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-semibold bg-primary-subtle text-primary border border-primary">
+            <Sunset size={10} className="text-primary" />
             {label}
           </span>
         );
       case 'Night':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/30">
-            <Moon size={10} className="text-purple-600 dark:text-purple-400" />
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-semibold bg-accent-subtle text-accent border border-accent">
+            <Moon size={10} className="text-accent" />
             {label}
           </span>
         );
       case 'Full Day':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30">
-            <Clock size={10} className="text-cyan-600 dark:text-cyan-400" />
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-semibold bg-info-bg text-info border border-info-border">
+            <Clock size={10} className="text-info" />
             {label}
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-500/15 text-slate-700 dark:text-slate-300 border border-slate-500/30">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-semibold bg-surface text-text-secondary border border-border-default">
             {label}
           </span>
         );
@@ -83,42 +83,42 @@ export function ManagerMembersEnquiriesMobileCards({
     switch (status) {
       case 'New':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/15 text-sky-600 dark:text-sky-400 border border-sky-500/30">
-            <UserPlus size={10} className="text-sky-600 dark:text-sky-400" />
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-bold bg-info-bg text-info border border-info-border">
+            <UserPlus size={10} className="text-info" />
             {label}
           </span>
         );
       case 'Visited':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30">
-            <MapPin size={10} className="text-amber-600 dark:text-amber-400" />
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-bold bg-warning-bg text-warning border border-warning-border">
+            <MapPin size={10} className="text-warning" />
             {label}
           </span>
         );
       case 'Interested':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/30">
-            <Flame size={10} className="text-purple-600 dark:text-purple-400" />
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-bold bg-accent-subtle text-accent border border-accent">
+            <Flame size={10} className="text-accent" />
             {label}
           </span>
         );
       case 'Converted':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
-            <CheckCircle2 size={10} className="text-emerald-600 dark:text-emerald-400" />
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-bold bg-success-bg text-success border border-success-border">
+            <CheckCircle2 size={10} className="text-success" />
             {label}
           </span>
         );
       case 'Lost':
         return (
           <span
-            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30"
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-bold bg-danger-bg text-danger border border-danger-border"
             title={lostReason ? `Lost Reason: ${lostReason}` : undefined}
           >
-            <XCircle size={10} className="text-rose-600 dark:text-rose-400" />
+            <XCircle size={10} className="text-danger" />
             {label}
             {lostReason && (
-              <span className="text-[10px] font-normal text-rose-700 dark:text-rose-300/80 ml-1">
+              <span className="text-micro font-normal text-danger ml-1">
                 ({lostReason.split('/')[0].trim()})
               </span>
             )}
@@ -132,53 +132,53 @@ export function ManagerMembersEnquiriesMobileCards({
       {paginated.map((enq, idx) => {
         const cleanDigits = enq.phone.replace(/\D/g, '');
         return (
-          <article className="crm-mobile-enquiry-card menq-surface-card border rounded-2xl p-4 shadow-md motion-safe:transition-all hover:border-indigo-400" key={`mobile-${enq.id}`}>
+          <article className="crm-mobile-enquiry-card menq-surface-card border rounded-2xl p-4 shadow-md motion-safe:transition-all hover:border-primary" key={`mobile-${enq.id}`}>
             <div className="flex items-center gap-2.5 pb-2">
               <button type="button" className="crm-mobile-enquiry-main flex-1 text-left cursor-pointer" onClick={() => onOpenDetails(enq.id)}>
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 border border-indigo-500/20 px-2 py-0.5 rounded-md">
+                    <span className="text-xs font-bold text-primary bg-primary-subtle border border-primary px-2 py-0.5 rounded-md">
                       Sr. {effectivePage * pageSize + idx + 1}
                     </span>
                     <span className="font-bold text-text-primary text-sm">{enq.name}</span>
                   </div>
-                  <span className="text-xs font-mono text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded-md border border-amber-500/20">
+                  <span className="text-xs font-mono text-warning bg-warning-bg px-2 py-0.5 rounded-md border border-warning-border">
                     {maskManagerEnquiriesPhone(enq.phone)}
                   </span>
                 </div>
               </button>
             </div>
 
-            <div className="crm-mobile-enquiry-meta text-xs text-slate-700 dark:text-slate-300 grid grid-cols-2 gap-2.5 py-2.5 border-t border-b border-indigo-500/15 my-2">
+            <div className="crm-mobile-enquiry-meta text-xs text-text-secondary grid grid-cols-2 gap-2.5 py-2.5 border-t border-b border-border-default my-2">
               <div>
-                <span className="text-slate-600 dark:text-slate-400 text-[10px] uppercase font-semibold block mb-1">{tManagerUi('shift')}</span>
+                <span className="text-text-muted text-micro uppercase font-semibold block mb-1">{tManagerUi('shift')}</span>
                 {renderShiftBadge(enq.shift)}
               </div>
               <div>
-                <span className="text-slate-600 dark:text-slate-400 text-[10px] uppercase font-semibold block mb-1">{tManagerUi('status')}</span>
+                <span className="text-text-muted text-micro uppercase font-semibold block mb-1">{tManagerUi('status')}</span>
                 {renderStatusBadge(enq.status, enq.lostReason)}
               </div>
               <div>
-                <span className="text-slate-600 dark:text-slate-400 text-[10px] uppercase font-semibold block mb-1">{tManagerUi('handled_by')}</span>
-                <span className="inline-flex items-center gap-1 text-slate-800 dark:text-slate-200">
-                  <User size={12} className="text-indigo-600 dark:text-indigo-400" />
+                <span className="text-text-muted text-micro uppercase font-semibold block mb-1">{tManagerUi('handled_by')}</span>
+                <span className="inline-flex items-center gap-1 text-text-primary">
+                  <User size={12} className="text-primary" />
                   {enq.handledBy === 'Unassigned' ? tManagerUi('unassigned') : enq.handledBy}
                 </span>
               </div>
               <div>
-                <span className="text-slate-600 dark:text-slate-400 text-[10px] uppercase font-semibold block mb-1">{tManagerUi('date_added')}</span>
-                <span className="inline-flex items-center gap-1 text-slate-800 dark:text-slate-200">
-                  <Calendar size={12} className="text-slate-600 dark:text-slate-400" />
+                <span className="text-text-muted text-micro uppercase font-semibold block mb-1">{tManagerUi('date_added')}</span>
+                <span className="inline-flex items-center gap-1 text-text-primary">
+                  <Calendar size={12} className="text-text-muted" />
                   {formatManagerEnquiriesDisplayDate(enq.addedDate, locale, { today: tManagerUi('today'), yesterday: tManagerUi('yesterday') })}
                 </span>
               </div>
             </div>
 
             <div className="crm-mobile-enquiry-actions flex items-center justify-end gap-2 pt-1" onClick={(e) => e.stopPropagation()}>
-              {/* WhatsApp Button (Emerald) */}
+              {/* WhatsApp Button */}
               <button
                 type="button"
-                className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/40 hover:bg-emerald-500/35 hover:text-emerald-200 motion-safe:transition-all cursor-pointer shadow-sm shadow-slate-200/60 dark:shadow-emerald-950/50"
+                className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-success-bg text-success border border-success-border hover:opacity-90 motion-safe:transition-all cursor-pointer shadow-sm"
                 aria-label={`WhatsApp: ${enq.name}`}
                 title="Send WhatsApp"
                 onClick={(e) => onSendWhatsApp(e, enq)}
@@ -188,10 +188,10 @@ export function ManagerMembersEnquiriesMobileCards({
 
               
 
-              {/* View Button (Cyan) */}
+              {/* View Button */}
               <button
                 type="button"
-                className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-sky-500/20 text-sky-600 dark:text-sky-400 border border-sky-500/40 hover:bg-sky-500/35 hover:text-sky-200 motion-safe:transition-all cursor-pointer shadow-sm shadow-slate-200/60 dark:shadow-sky-950/50"
+                className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-info-bg text-info border border-info-border hover:opacity-90 motion-safe:transition-all cursor-pointer shadow-sm"
                 aria-label={tManagerUi('view_details')}
                 title={tManagerUi('view_details')}
                 onClick={() => onOpenDetails(enq.id)}
@@ -199,10 +199,10 @@ export function ManagerMembersEnquiriesMobileCards({
                 <Eye size={14} />
               </button>
 
-              {/* Convert Button (Indigo) */}
+              {/* Convert Button */}
               <button
                 type="button"
-                className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 border border-indigo-500/40 hover:bg-indigo-500/35 hover:text-indigo-200 motion-safe:transition-all cursor-pointer shadow-sm shadow-slate-200/60 dark:shadow-indigo-950/50"
+                className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-primary-subtle text-primary border border-primary hover:opacity-90 motion-safe:transition-all cursor-pointer shadow-sm"
                 aria-label={tManagerUi('convert_to_admission')}
                 title={tManagerUi('convert_to_admission')}
                 onClick={(e) => onQuickConvert(e, enq)}
@@ -210,13 +210,13 @@ export function ManagerMembersEnquiriesMobileCards({
                 <CheckCircle size={14} />
               </button>
 
-              {/* Close / Mark Lost Button (Rose) */}
+              {/* Close / Mark Lost Button */}
               <button
                 type="button"
-                className={`inline-flex items-center justify-center w-8 h-8 rounded-lg bg-rose-500/20 text-rose-400 border border-rose-500/40 motion-safe:transition-all shadow-sm shadow-rose-950/50 ${
+                className={`inline-flex items-center justify-center w-8 h-8 rounded-lg bg-danger-bg text-danger border border-danger-border motion-safe:transition-all shadow-sm ${
                   enq.status === 'Lost'
                     ? 'opacity-40 cursor-not-allowed'
-                    : 'hover:bg-rose-500/35 hover:text-rose-200 cursor-pointer opacity-90 hover:opacity-100'
+                    : 'hover:opacity-90 cursor-pointer opacity-90 hover:opacity-100'
                 }`}
                 aria-label={enq.status === 'Lost' ? tManagerUi('already_marked_lost') : 'Mark Enquiry as Lost'}
                 title={enq.status === 'Lost' ? tManagerUi('already_marked_lost') : 'Mark Enquiry as Lost'}

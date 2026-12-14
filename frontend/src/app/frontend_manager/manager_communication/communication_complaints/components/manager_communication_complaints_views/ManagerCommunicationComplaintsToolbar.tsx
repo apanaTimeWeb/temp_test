@@ -50,25 +50,25 @@ export function ManagerCommunicationComplaintsToolbar({
   > = {
     All: {
       icon: Layers,
-      iconClass: 'text-indigo-600 dark:text-indigo-400',
+      iconClass: 'text-text-primary',
       activeClass: 'mc-tab--indigo-active',
       badgeActiveClass: 'mc-tab-badge--indigo-active',
     },
     Open: {
       icon: AlertCircle,
-      iconClass: 'text-rose-600 dark:text-rose-400',
+      iconClass: 'text-danger',
       activeClass: 'mc-tab--rose-active',
       badgeActiveClass: 'mc-tab-badge--rose-active',
     },
     'In-Progress': {
       icon: Clock,
-      iconClass: 'text-amber-600 dark:text-amber-400',
+      iconClass: 'text-warning',
       activeClass: 'mc-tab--amber-active',
       badgeActiveClass: 'mc-tab-badge--amber-active',
     },
     Resolved: {
       icon: CheckCircle2,
-      iconClass: 'text-emerald-600 dark:text-emerald-400',
+      iconClass: 'text-success',
       activeClass: 'mc-tab--emerald-active',
       badgeActiveClass: 'mc-tab-badge--emerald-active',
     },
@@ -77,7 +77,7 @@ export function ManagerCommunicationComplaintsToolbar({
   return (
     <div className="flex flex-col gap-3.5 mb-5 p-3.5 sm:p-4 rounded-2xl bg-card border border-border shadow-xs">
       {/* Top Row: Segmented Status Pills with Visual Glowing Color Fill When Clicked */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border/60">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
         <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
           {MANAGER_COMMUNICATION_COMPLAINT_TABS.map((item) => {
             const count =
@@ -96,20 +96,20 @@ export function ManagerCommunicationComplaintsToolbar({
                 className={`group inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap motion-safe:transition-all cursor-pointer border ${
                   isActive
                     ? `${config.activeClass} font-bold`
-                    : 'bg-card/60 border-border text-secondary hover:text-primary hover:bg-surface-hover hover:border-border-focus'
+                    : 'bg-card border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover hover:border-border-focus'
                 }`}
                 aria-pressed={isActive}
               >
                 <TabIcon
                   size={14}
-                  className={isActive ? config.iconClass : 'text-secondary/70 group-hover:text-primary'}
+                  className={isActive ? config.iconClass : 'text-text-secondary group-hover:text-text-primary'}
                 />
                 <span>{item}</span>
                 <span
-                  className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold border motion-safe:transition-colors ${
+                  className={`px-1.5 py-0.2 rounded-full text-micro font-bold border motion-safe:transition-colors ${
                     isActive
                       ? config.badgeActiveClass
-                      : 'bg-surface border-border text-secondary group-hover:text-primary'
+                      : 'bg-surface border-border text-text-secondary group-hover:text-text-primary'
                   }`}
                 >
                   {count}
@@ -125,7 +125,7 @@ export function ManagerCommunicationComplaintsToolbar({
             <button
               type="button"
               onClick={onPrint}
-              className="mgr-btn-outline inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold h-10 px-3.5 rounded-xl border border-border bg-card hover:bg-surface-hover text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer"
+              className="mgr-btn-outline inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold h-10 px-3.5 rounded-xl border border-border bg-card hover:bg-surface-hover text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer"
               title="Print Complaints"
             >
               <Printer size={13} />
@@ -135,7 +135,7 @@ export function ManagerCommunicationComplaintsToolbar({
           <button
             type="button"
             onClick={onExportCsv}
-            className="mgr-btn-outline inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold h-10 px-3.5 rounded-xl border border-border bg-card hover:bg-emerald-500/10 hover:border-emerald-500/30 hover:text-emerald-400 motion-safe:transition-colors cursor-pointer"
+            className="mgr-btn-outline inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold h-10 px-3.5 rounded-xl border border-border bg-card hover:bg-success-bg hover:border-success hover:text-success motion-safe:transition-colors cursor-pointer"
             title="Export Complaints CSV"
           >
             <Download size={13} />
@@ -145,7 +145,7 @@ export function ManagerCommunicationComplaintsToolbar({
             <button
               type="button"
               onClick={onExportExcel}
-              className="mgr-btn-outline inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold h-10 px-3.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 motion-safe:transition-colors cursor-pointer"
+              className="mgr-btn-outline inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold h-10 px-3.5 rounded-xl border border-success bg-success-bg text-success hover:bg-success-bg motion-safe:transition-colors cursor-pointer"
               title="Export Complaints Excel"
             >
               <FileSpreadsheet size={13} />
@@ -161,12 +161,12 @@ export function ManagerCommunicationComplaintsToolbar({
         <div className="relative flex-1 min-w-[220px] flex items-center">
           <Search
             size={15}
-            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary pointer-events-none z-10"
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none z-10"
           />
           <input maxLength={100}
             type="search"
             placeholder="Search complaint, student name, seat, or issue..."
-            className={`mgr-input mgr-input-with-icon h-10 !pl-10 ${searchQuery ? '!pr-9' : '!pr-4'} text-xs sm:text-sm w-full rounded-xl bg-surface/60 border border-border focus:border-primary`}
+            className={`mgr-input mgr-input-with-icon h-10 !pl-10 ${searchQuery ? '!pr-9' : '!pr-4'} text-xs sm:text-sm w-full rounded-xl bg-surface border border-border focus:border-primary`}
             value={searchQuery}
             onChange={(e) => {
               setSearchQuery(e.target.value);
@@ -180,7 +180,7 @@ export function ManagerCommunicationComplaintsToolbar({
                 setSearchQuery('');
                 onResetPage();
               }}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-secondary hover:text-primary rounded-md z-10 cursor-pointer"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-text-secondary hover:text-text-primary rounded-md z-10 cursor-pointer"
               aria-label="Clear search"
             >
               <X size={13} />
@@ -197,7 +197,7 @@ export function ManagerCommunicationComplaintsToolbar({
               setCategoryFilter(e.target.value);
               onResetPage();
             }}
-            className="mgr-select h-10 text-xs sm:text-sm py-1.5 px-3 min-w-[160px] rounded-xl bg-surface/60 border border-border focus:border-primary cursor-pointer w-full md:w-auto"
+            className="mgr-select h-10 text-xs sm:text-sm py-1.5 px-3 min-w-[160px] rounded-xl bg-surface border border-border focus:border-primary cursor-pointer w-full md:w-auto"
           >
             <option value="all">📂 All Categories</option>
             <option value="AC">❄️ Air Conditioning / AC</option>
@@ -212,7 +212,7 @@ export function ManagerCommunicationComplaintsToolbar({
             <button
               type="button"
               onClick={onResetFilters}
-              className="inline-flex items-center justify-center gap-1.5 h-10 px-3.5 rounded-xl border border-border text-xs font-semibold text-secondary hover:text-rose-400 hover:border-rose-500/30 hover:bg-rose-500/10 cursor-pointer motion-safe:transition-colors whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-1.5 h-10 px-3.5 rounded-xl border border-border text-xs font-semibold text-text-secondary hover:text-danger hover:border-danger hover:bg-danger-bg cursor-pointer motion-safe:transition-colors whitespace-nowrap"
               title="Reset all filters"
             >
               <X size={13} />

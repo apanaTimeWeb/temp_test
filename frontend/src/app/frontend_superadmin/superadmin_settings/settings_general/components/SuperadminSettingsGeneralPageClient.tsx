@@ -19,7 +19,7 @@ import { toast } from 'sonner';
 import { Settings, CheckCircle2, RotateCcw, FileDown, Loader2 } from 'lucide-react';
 import { SUPERADMIN_SETTINGS_SCHEMA } from '@/app/frontend_superadmin/superadmin_settings/settings_general/schemas/SuperadminSettingsGeneralSchema';
 import type { SuperadminSettingsFormValues } from '@/app/frontend_superadmin/superadmin_settings/settings_general/types/SuperadminSettingsGeneralTypes';
-import { SUPERADMIN_SETTINGS_PREVIEW_DEFAULTS } from '@/app/frontend_superadmin/superadmin_settings/settings_general/mocks/fixtures/SuperadminSettingsGeneralPreviewDefaults';
+import { INITIAL_SETTINGS_GENERAL_VALUES } from '@/app/frontend_superadmin/superadmin_settings/settings_general/utils/SuperadminSettingsGeneralDefaults';
 import { SETTINGS_SECTION_PILLS, type SettingsSectionId } from '@/app/frontend_superadmin/superadmin_settings/settings_general/constants/SuperadminSettingsGeneralConstants';
 import { useSuperadminSettingsGeneralStore } from '@/app/frontend_superadmin/superadmin_settings/settings_general/state/useSuperadminSettingsGeneralStore';
 import { useSuperadminSettingsGeneralData } from '@/app/frontend_superadmin/superadmin_settings/settings_general/hooks/useSuperadminSettingsGeneralData';
@@ -56,7 +56,7 @@ export default function SuperadminSettingsGeneralPageClient() {
 
   const methods = useForm<SuperadminSettingsFormValues>({
     resolver: zodResolver(SUPERADMIN_SETTINGS_SCHEMA),
-    defaultValues: SUPERADMIN_SETTINGS_PREVIEW_DEFAULTS,
+    defaultValues: INITIAL_SETTINGS_GENERAL_VALUES,
     mode: 'onChange',
   });
 
@@ -88,8 +88,8 @@ export default function SuperadminSettingsGeneralPageClient() {
 
   const handleConfirmReset = () => {
     resetSettings.mutate(undefined, {
-      onSuccess: () => {
-        reset(SUPERADMIN_SETTINGS_PREVIEW_DEFAULTS);
+      onSuccess: (res) => {
+        reset(res.data ?? INITIAL_SETTINGS_GENERAL_VALUES);
         setIsResetOpen(false);
         toast.success('Settings restored to system factory defaults', {
           id: 'superadmin:settings_general:page-reset-success',
@@ -114,17 +114,17 @@ export default function SuperadminSettingsGeneralPageClient() {
       <FormProvider {...methods}>
         <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-6">
           {/* Hero Header matching Superadmin Support Luxury Palette */}
-          <div className="rounded-2xl border border-indigo-500/25 bg-gradient-to-br from-indigo-50/60 dark:from-indigo-950/60 via-white dark:via-[#0a0d24] to-slate-50 dark:to-[#060810] p-5 sm:p-6 shadow-xl">
+          <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="space-y-1.5">
-                <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
-                  <Settings size={13} className="text-amber-600 dark:text-amber-400" />
-                  <span>Global Configuration & Governance Hub</span>
+              <div className="space-y-1.5 min-w-0">
+                <div className="inline-flex items-center gap-2 rounded-full border border-warning bg-warning-bg px-3 py-1 text-xs font-semibold text-warning-text">
+                  <Settings size={13} />
+                  <span>Global Configuration &amp; Governance Hub</span>
                 </div>
                 <h1 className="text-xl sm:text-2xl font-bold text-text-primary">
                   Global Platform Settings
                 </h1>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+                <p className="text-xs sm:text-sm text-text-secondary">
                   Configure platform defaults, branch rules, zero-trust security baselines, and tenant data retention policies.
                 </p>
               </div>
@@ -133,7 +133,7 @@ export default function SuperadminSettingsGeneralPageClient() {
                 <button
                   type="button"
                   onClick={() => setIsExportOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-indigo-500/30 bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-700 dark:text-indigo-300 hover:text-indigo-900 dark:hover:text-white text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-primary-subtle hover:bg-primary hover:text-on-primary text-primary-text text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer"
                   data-testid="settings-top-export-btn"
                 >
                   <FileDown size={14} aria-hidden="true" />
@@ -143,7 +143,7 @@ export default function SuperadminSettingsGeneralPageClient() {
                   type="button"
                   onClick={() => setIsResetOpen(true)}
                   disabled={resetSettings.isPending}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-rose-500/30 bg-rose-500/15 hover:bg-rose-500/25 text-rose-700 dark:text-rose-300 hover:text-rose-900 dark:hover:text-rose-100 text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-danger bg-danger-bg hover:bg-danger hover:text-on-danger text-danger-text text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer disabled:opacity-50"
                   data-testid="settings-top-reset-btn"
                 >
                   <RotateCcw size={14} aria-hidden="true" />
@@ -152,7 +152,7 @@ export default function SuperadminSettingsGeneralPageClient() {
                 <button
                   type="submit"
                   disabled={updateSettings.isPending || isDataLoading}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-xs motion-safe:transition-all shadow-lg shadow-slate-200/60 dark:shadow-amber-950/40 cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-bold text-xs motion-safe:transition-all shadow-card cursor-pointer disabled:opacity-50"
                   data-testid="settings-top-save-btn"
                 >
                   {updateSettings.isPending ? (
@@ -173,7 +173,7 @@ export default function SuperadminSettingsGeneralPageClient() {
           <nav
             role="tablist"
             aria-label="Settings Categories"
-            className="inline-flex items-center gap-1.5 p-1.5 rounded-2xl bg-white/90 dark:bg-slate-900/90 border border-indigo-500/25 backdrop-blur-md shadow-lg overflow-x-auto max-w-full hide-scrollbar"
+            className="inline-flex items-center gap-1.5 p-1.5 rounded-2xl bg-card border border-border shadow-card overflow-x-auto max-w-full hide-scrollbar"
           >
             {SETTINGS_SECTION_PILLS.map((pill) => {
               const Icon = pill.icon;
@@ -187,12 +187,12 @@ export default function SuperadminSettingsGeneralPageClient() {
                   onClick={() => setActiveSection(pill.id)}
                   className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap motion-safe:transition-all cursor-pointer ${
                     isSelected
-                      ? 'bg-gradient-to-r from-indigo-500/25 to-purple-500/25 text-indigo-900 dark:text-white border border-indigo-500/40 shadow-sm font-semibold'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-text-primary hover:bg-slate-100 dark:hover:bg-slate-800/50'
+                      ? 'bg-primary-subtle text-primary-text border border-border-focus shadow-sm font-semibold'
+                      : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
                   }`}
                   data-testid={`settings-pill-${pill.id}`}
                 >
-                  <Icon size={14} aria-hidden="true" className={isSelected ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500'} />
+                  <Icon size={14} aria-hidden="true" className={isSelected ? 'text-primary-text' : 'text-text-secondary'} />
                   <span>{pill.label}</span>
                 </button>
               );

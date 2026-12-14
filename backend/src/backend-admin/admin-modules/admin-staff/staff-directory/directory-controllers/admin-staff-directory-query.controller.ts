@@ -1,21 +1,17 @@
 // RESPONSIBILITY: Query & command controllers for staff directory (Rule 48).
 // FLOW: HTTP request -> AdminStaffDirectoryQueryController -> AdminStaffDirectoryService -> response envelope
 
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Controller, Get, HttpCode, HttpStatus, Param, Query, SetMetadata, UseGuards } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
 import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminTenantContext } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
-import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 
 import { mapAdminStaffDirectoryListToRag } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-mappers/admin-staff-directory-rag.mapper.js';
 import { ADMIN_STAFF_DIRECTORY_RATE_TIER } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-constants/admin-staff-directory.constants.js';
-import {
-  AdminStaffDirectoryCreateDto,
-  AdminStaffDirectoryUpdateDto,
-} from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-dto/admin-staff-directory.dto.js';
+import { AdminStaffDirectoryListQueryDto } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-dto/admin-staff-directory-extra.dto.js';
 import { AdminStaffDirectoryService } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-services/admin-staff-directory.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -40,13 +36,16 @@ export class AdminStaffDirectoryQueryController {
   async listStaff(
     @AdminTenantScope() tenantContext?: AdminTenantContext,
     @AdminTenantId() libraryId?: string,
-    @Query('branchId') branchId?: string,
-    @Query('status') status?: string,
-    @Query('roleLabel') roleLabel?: string,
-    @Query('format') format?: string,
+    @Query() query?: AdminStaffDirectoryListQueryDto,
   ): Promise<ApiSuccess<AdminStaffDirectoryDomain[]> | unknown> {
-    const res = await this.service.listStaff(libraryId, resolveAuthorizedBranchId(tenantContext, branchId), status, roleLabel);
-    return format === 'rag' ? mapAdminStaffDirectoryListToRag(res.data) : res;
+    const res = await this.service.listStaff(
+      libraryId,
+      resolveAuthorizedBranchId(tenantContext, query?.branchId),
+      query?.status,
+      query?.roleLabel,
+      query,
+    );
+    return query?.format === 'rag' ? mapAdminStaffDirectoryListToRag(res.data) : res;
   }
 
   @Get(':id')

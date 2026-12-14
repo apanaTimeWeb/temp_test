@@ -71,12 +71,12 @@ export function ManagerSeatsMatrixFreeSeatPanel({
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-bold text-primary">Seat Available for Allocation</h3>
-            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 shrink-0">
+            <h3 className="text-sm font-bold text-text-primary">Seat Available for Allocation</h3>
+            <span className="px-2.5 py-0.5 rounded-full text-micro font-bold bg-success-bg text-success border border-success-border shrink-0">
               {tManagerUi('free')}
             </span>
           </div>
-          <p className="text-xs text-secondary mt-1">
+          <p className="text-xs text-text-secondary mt-1">
             {tManagerUi('this_seat_is_available_for_assignment')}
           </p>
         </div>
@@ -85,13 +85,13 @@ export function ManagerSeatsMatrixFreeSeatPanel({
       {isAssigning ? (
         <form onSubmit={handleQuickAssign} className="p-4 rounded-xl bg-surface border border-border space-y-3.5">
           <div className="flex items-center justify-between">
-            <h4 className="text-xs font-bold text-primary uppercase tracking-wider">Quick Allocate Student</h4>
-            <div className="flex items-center gap-1 p-0.5 rounded-lg bg-card border border-border text-[11px]">
+            <h4 className="text-xs font-bold text-text-primary uppercase tracking-wider">Quick Allocate Student</h4>
+            <div className="flex items-center gap-1 p-0.5 rounded-lg bg-card border border-border text-micro">
               <button
                 type="button"
                 onClick={() => setAllocationMode('registered')}
                 className={`px-2 py-0.5 rounded font-semibold motion-safe:transition-colors cursor-pointer ${
-                  allocationMode === 'registered' ? 'bg-primary-subtle text-primary font-bold' : 'text-secondary hover:text-primary'
+                  allocationMode === 'registered' ? 'bg-primary-subtle text-text-primary font-bold' : 'text-text-secondary hover:text-text-primary'
                 }`}
               >
                 Student List
@@ -100,7 +100,7 @@ export function ManagerSeatsMatrixFreeSeatPanel({
                 type="button"
                 onClick={() => setAllocationMode('custom')}
                 className={`px-2 py-0.5 rounded font-semibold motion-safe:transition-colors cursor-pointer ${
-                  allocationMode === 'custom' ? 'bg-primary-subtle text-primary font-bold' : 'text-secondary hover:text-primary'
+                  allocationMode === 'custom' ? 'bg-primary-subtle text-text-primary font-bold' : 'text-text-secondary hover:text-text-primary'
                 }`}
               >
                 + New Walk-in
@@ -110,7 +110,7 @@ export function ManagerSeatsMatrixFreeSeatPanel({
 
           {allocationMode === 'registered' ? (
             <div>
-              <label className="text-xs font-semibold text-secondary uppercase block mb-1">
+              <label className="text-xs font-semibold text-text-secondary uppercase block mb-1">
                 Select Registered Student (Searchable)
               </label>
               <SearchableCombobox
@@ -125,15 +125,15 @@ export function ManagerSeatsMatrixFreeSeatPanel({
               {selectedCandidate && (
                 <div className="mt-2.5 p-2.5 rounded-xl bg-card border border-border flex items-center justify-between text-xs">
                   <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-lg bg-primary-subtle text-primary font-bold flex items-center justify-center text-xs">
+                    <div className="w-8 h-8 rounded-lg bg-primary-subtle text-text-primary font-bold flex items-center justify-center text-xs">
                       {selectedCandidate.name.split(' ').map((n) => n[0]).join('').slice(0, 2)}
                     </div>
                     <div>
-                      <p className="font-bold text-primary">{selectedCandidate.name}</p>
-                      <p className="text-[11px] text-secondary font-mono">{selectedCandidate.smartId} · {selectedCandidate.exam}</p>
+                      <p className="font-bold text-text-primary">{selectedCandidate.name}</p>
+                      <p className="text-micro text-text-secondary font-mono">{selectedCandidate.smartId} · {selectedCandidate.exam}</p>
                     </div>
                   </div>
-                  <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
+                  <span className="text-micro font-semibold px-2 py-0.5 rounded-full bg-success-bg text-success border border-success-border">
                     {selectedCandidate.gender}
                   </span>
                 </div>
@@ -141,7 +141,7 @@ export function ManagerSeatsMatrixFreeSeatPanel({
             </div>
           ) : (
             <div>
-              <label htmlFor="quick-student-name" className="text-xs font-semibold text-secondary uppercase block mb-1">
+              <label htmlFor="quick-student-name" className="text-xs font-semibold text-text-secondary uppercase block mb-1">
                 New / Walk-in Student Full Name
               </label>
               <input
@@ -152,21 +152,21 @@ export function ManagerSeatsMatrixFreeSeatPanel({
                 value={studentName}
                 onChange={(e) => setStudentName(e.target.value)}
                 placeholder="Enter full name (e.g. Vikram Malhotra)"
-                className="mgr-input text-xs w-full h-10 rounded-xl border border-border bg-card px-3 text-primary placeholder:text-secondary focus:outline-none focus:ring-1 focus:ring-primary"
+                className="mgr-input text-xs w-full h-10 rounded-xl border border-border bg-card px-3 text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-1 focus:ring-primary"
                 autoFocus
               />
             </div>
           )}
 
           <div>
-            <label htmlFor="quick-student-shift" className="text-xs font-semibold text-secondary uppercase block mb-1">
+            <label htmlFor="quick-student-shift" className="text-xs font-semibold text-text-secondary uppercase block mb-1">
               Preferred Shift Slot
             </label>
             <select
               id="quick-student-shift"
               value={studentShift}
               onChange={(e) => setStudentShift(e.target.value as ShiftType)}
-              className="mgr-select text-xs w-full h-9 rounded-xl border border-border bg-card px-3 text-primary cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary"
+              className="mgr-select text-xs w-full h-9 rounded-xl border border-border bg-card px-3 text-text-primary cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary"
             >
               <option value="Morning">Morning (06:00 AM – 12:00 PM)</option>
               <option value="Afternoon">Afternoon (12:00 PM – 04:00 PM)</option>
@@ -179,7 +179,7 @@ export function ManagerSeatsMatrixFreeSeatPanel({
           <div className="flex gap-2.5 pt-2">
             <button
               type="button"
-              className="mgr-btn-ghost flex-1 h-9 text-xs font-semibold rounded-xl border border-border text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer"
+              className="mgr-btn-ghost flex-1 h-9 text-xs font-semibold rounded-xl border border-border text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer"
               onClick={() => {
                 setIsAssigning(false);
                 setStudentName('');
@@ -208,7 +208,7 @@ export function ManagerSeatsMatrixFreeSeatPanel({
             </button>
             <button
               type="button"
-              className="mgr-btn-ghost text-xs font-semibold px-4 h-9 rounded-xl border border-border text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer"
+              className="mgr-btn-ghost text-xs font-semibold px-4 h-9 rounded-xl border border-border text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer"
               onClick={onClose}
             >
               {tManagerUi('close')}
@@ -217,7 +217,7 @@ export function ManagerSeatsMatrixFreeSeatPanel({
           <div className="flex gap-2.5 pt-2 border-t border-border">
             <button
               type="button"
-              className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-semibold h-9 px-3 rounded-xl border border-border bg-surface text-secondary hover:text-primary hover:border-primary motion-safe:transition-colors cursor-pointer"
+              className="flex-1 inline-flex items-center justify-center gap-1.5 text-xs font-semibold h-9 px-3 rounded-xl border border-border bg-surface text-text-secondary hover:text-text-primary hover:border-primary motion-safe:transition-colors cursor-pointer"
               onClick={() =>
                 router.push(
                   `${MANAGER_SEATS_MATRIX_ROUTES.ASSIGN_STUDENT}?seat=${encodeURIComponent(selectedSeat.id)}`

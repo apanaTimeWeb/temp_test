@@ -5,6 +5,8 @@ import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import type { DataSource } from 'typeorm';
+
+import { SuperadminUsageQuotaRequestsInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-exceptions/superadmin-usage-quota-requests-exceptions.js';
 import type { QuotaRequestRecord } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-types/superadmin-usage-quota-requests-types.js';
 
 /**
@@ -13,42 +15,27 @@ import type { QuotaRequestRecord } from '@/backend-superadmin/superadmin-modules
 @Injectable()
 export class SuperadminUsageQuotaRequestsSearchRepository {
   private readonly records = new Map<string, QuotaRequestRecord>();
-  private schemaEnsured = false;
+  private seeded = false;
 
   constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
 
-  private async ensureTables(): Promise<boolean> {
-    if (!this.dataSource?.isInitialized) return false;
-    if (this.schemaEnsured) return true;
-    await this.dataSource.query(`
-      CREATE TABLE IF NOT EXISTS public.superadmin_usage_quota_requests_records (
-        id TEXT PRIMARY KEY,
-        payload JSONB NOT NULL,
-        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-      )
-    `);
-    await this.dataSource!.query(`ALTER TABLE public.superadmin_usage_quota_requests_records ADD COLUMN IF NOT EXISTS deleted_at TIMESTAMPTZ`);
-    this.schemaEnsured = true;
-    return true;
-  }
-
   private async loadAllRecords(): Promise<readonly QuotaRequestRecord[]> {
-    if (await this.ensureTables()) {
-      const rows = (await this.dataSource!.query(
+    if (!this.dataSource?.isInitialized) {
+      if (this.seeded) {
+        return Array.from(this.records.values());
+      }
+      throw new SuperadminUsageQuotaRequestsInternalException('USAGE.QUOTA_REQUESTS.DATASOURCE_UNAVAILABLE');
+    }
+    try {
+      const rows = (await this.dataSource.query(
         `SELECT payload FROM public.superadmin_usage_quota_requests_records WHERE deleted_at IS NULL ORDER BY updated_at DESC`,
       )) as Array<{ payload: QuotaRequestRecord }>;
-      if (rows.length > 0) return rows.map((r) => r.payload);
-      if (this.records.size > 0) {
-        for (const rec of this.records.values()) {
-          await this.dataSource!.query(
-            `INSERT INTO public.superadmin_usage_quota_requests_records (id, payload, updated_at)
-             VALUES ($1, $2::jsonb, NOW()) ON CONFLICT (id) DO NOTHING`,
-            [rec.id, JSON.stringify(rec)],
-          );
-        }
-      }
+      return rows.map((r) => r.payload);
+    } catch (error) {
+      throw new SuperadminUsageQuotaRequestsInternalException(
+        `USAGE.QUOTA_REQUESTS.QUERY_FAILED:${error instanceof Error ? error.message : 'unknown'}`,
+      );
     }
-    return Array.from(this.records.values());
   }
 
   /**
@@ -60,6 +47,7 @@ export class SuperadminUsageQuotaRequestsSearchRepository {
     for (const item of items) {
       this.records.set(item.id, item);
     }
+    this.seeded = true;
   }
 
   /**
@@ -75,13 +63,24 @@ export class SuperadminUsageQuotaRequestsSearchRepository {
    * @returns Promise resolving to the operation result.
    */
   async saveAsync(record: QuotaRequestRecord): Promise<void> {
-    this.records.set(record.id, record);
-    if (await this.ensureTables()) {
-      await this.dataSource!.query(
+    if (!this.dataSource?.isInitialized) {
+      if (this.seeded) {
+        this.records.set(record.id, record);
+        return;
+      }
+      throw new SuperadminUsageQuotaRequestsInternalException('USAGE.QUOTA_REQUESTS.DATASOURCE_UNAVAILABLE');
+    }
+    try {
+      await this.dataSource.query(
         `INSERT INTO public.superadmin_usage_quota_requests_records (id, payload, updated_at)
          VALUES ($1, $2::jsonb, NOW())
          ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
         [record.id, JSON.stringify(record)],
+      );
+      this.records.set(record.id, record);
+    } catch (error) {
+      throw new SuperadminUsageQuotaRequestsInternalException(
+        `USAGE.QUOTA_REQUESTS.QUERY_FAILED:${error instanceof Error ? error.message : 'unknown'}`,
       );
     }
   }
@@ -99,14 +98,23 @@ export class SuperadminUsageQuotaRequestsSearchRepository {
    * @returns Promise resolving to the operation result.
    */
   async findByIdAsync(id: string): Promise<QuotaRequestRecord | null> {
-    if (await this.ensureTables()) {
-      const rows = (await this.dataSource!.query(
+    if (!this.dataSource?.isInitialized) {
+      if (this.seeded) {
+        return this.records.get(id) ?? null;
+      }
+      throw new SuperadminUsageQuotaRequestsInternalException('USAGE.QUOTA_REQUESTS.DATASOURCE_UNAVAILABLE');
+    }
+    try {
+      const rows = (await this.dataSource.query(
         `SELECT payload FROM public.superadmin_usage_quota_requests_records WHERE deleted_at IS NULL AND id = $1 LIMIT 1`,
         [id],
       )) as Array<{ payload: QuotaRequestRecord }>;
-      if (rows[0]?.payload) return rows[0].payload;
+      return rows[0]?.payload ?? null;
+    } catch (error) {
+      throw new SuperadminUsageQuotaRequestsInternalException(
+        `USAGE.QUOTA_REQUESTS.QUERY_FAILED:${error instanceof Error ? error.message : 'unknown'}`,
+      );
     }
-    return this.records.get(id) ?? null;
   }
 
   /**

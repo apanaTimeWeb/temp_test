@@ -1,11 +1,12 @@
 'use client';
+// RESPONSIBILITY: Main container for Admin Finance Security Deposits Ledger.
 
 import { AdminFinanceSecurityDepositsDeductionModal } from '@/app/frontend_admin/admin_finance/finance_security_deposits/components/AdminFinanceSecurityDepositsDeductionModal';
 import { AdminFinanceSecurityDepositsKpis } from '@/app/frontend_admin/admin_finance/finance_security_deposits/components/AdminFinanceSecurityDepositsKpis';
 import { AdminFinanceSecurityDepositsRefundModal } from '@/app/frontend_admin/admin_finance/finance_security_deposits/components/AdminFinanceSecurityDepositsRefundModal';
 import { AdminFinanceSecurityDepositsTable } from '@/app/frontend_admin/admin_finance/finance_security_deposits/components/AdminFinanceSecurityDepositsTable';
 import { AdminFinanceSecurityDepositsTimeHorizonBar } from '@/app/frontend_admin/admin_finance/finance_security_deposits/components/AdminFinanceSecurityDepositsTimeHorizonBar';
-import { ADMIN_FINANCE_DEMO_SECURITY_DEPOSITS } from '@/app/frontend_admin/admin_finance/finance_security_deposits/config/admin_finance_security_deposits.demo_data';
+import { useAdminFinanceSecurityDepositsData } from '@/app/frontend_admin/admin_finance/finance_security_deposits/hooks/useAdminFinanceSecurityDepositsData';
 import type {
   AdminDepositsTimeHorizon,
   AdminFinanceSecurityDeposit,
@@ -18,79 +19,47 @@ import {
   filterDepositsByTimeHorizon,
   getTimeHorizonLabel,
 } from '@/app/frontend_admin/admin_finance/finance_security_deposits/utils/adminFinanceSecurityDepositsExports';
-import {
-  fetchAdminSecurityDeposits,
-  settleAdminSecurityDeposit,
-} from '@/app/frontend_admin/admin_finance/finance_security_deposits/api/admin_finance_security_deposits.api';
-import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
-import { Download, Printer, RotateCcw, Search, ShieldCheck, X } from 'lucide-react';
+import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { AlertCircle, Download, Printer, RefreshCw, RotateCcw, Search, ShieldCheck, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useCallback, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
+function isValidStatus(val: string | null): val is 'all' | SecurityDepositStatus {
+  return val === 'all' || val === 'held' || val === 'refunded' || val === 'forfeited';
+}
+
+function isValidHorizon(val: string | null): val is AdminDepositsTimeHorizon {
+  return val === 'all' || val === 'today' || val === 'this_week' || val === 'this_month' || val === 'custom';
+}
+
 export function AdminFinanceSecurityDepositsPage() {
-  useTranslations('ADMIN_FINANCE_SECURITY_DEPOSITS');
-  const isDemoMode = isFrontendDemoModeEnabled();
+  const t = useTranslations('ADMIN_FINANCE_SECURITY_DEPOSITS');
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const { selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
 
-  const [depositsList, setDepositsList] = useState<AdminFinanceSecurityDeposit[]>(() =>
-    isDemoMode ? [...ADMIN_FINANCE_DEMO_SECURITY_DEPOSITS] : []
-  );
-  const [depositUuidMap, setDepositUuidMap] = useState<Record<number, string>>({});
+  const { depositsList, isLoading, isError, refetch, confirmRefund, confirmDeduction } =
+    useAdminFinanceSecurityDepositsData(selectedBranchId, selectedBranch?.name);
 
-  useEffect(() => {
-    if (isDemoMode) return;
-    let active = true;
-    void fetchAdminSecurityDeposits(selectedBranchId)
-      .then((res) => {
-        if (!active || !res.success) return;
-        const rows = Array.isArray(res.data)
-          ? res.data
-          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-            ? ((res.data as { items: unknown[] }).items)
-            : [];
-        const uuidMap: Record<number, string> = {};
-        const mapped: AdminFinanceSecurityDeposit[] = rows.map((raw, idx) => {
-          const r = raw as Record<string, unknown>;
-          const numericId = typeof r.id === 'number' ? r.id : idx + 1;
-          uuidMap[numericId] = String(r.id ?? numericId);
-          const st = String(r.status ?? 'held').trim().toUpperCase();
-          const status: SecurityDepositStatus =
-            st === 'REFUNDED' || st === 'SETTLED' ? 'refunded' : st === 'FORFEITED' ? 'forfeited' : 'held';
-          return {
-            id: numericId,
-            studentName: String(r.memberName ?? r.studentName ?? 'Member'),
-            smartId: String(r.memberCode ?? r.smartId ?? '—'),
-            depositAmount: r.amountMinor !== undefined ? Math.round(Number(r.amountMinor) / 100) : Number(r.depositAmount ?? 0),
-            collectedBy: String(r.collectedBy ?? 'Admin'),
-            collectedDate: String(r.collectedDate ?? r.createdAt ?? '').slice(0, 10),
-            deductionAmount: r.deductedMinor !== undefined ? Math.round(Number(r.deductedMinor) / 100) : Number(r.deductionAmount ?? 0),
-            deductionReason: r.deductionReason ? String(r.deductionReason) : undefined,
-            status,
-            refundedDate: r.refundedDate ? String(r.refundedDate).slice(0, 10) : undefined,
-            seat: r.seatNumber ? String(r.seatNumber) : r.seat ? String(r.seat) : undefined,
-            phone: r.phone ? String(r.phone) : undefined,
-            branch: String(r.branchName ?? r.branch ?? selectedBranch?.name ?? 'Main Branch'),
-          };
-        });
-        setDepositUuidMap(uuidMap);
-        setDepositsList(mapped);
-      })
-      .catch(() => {
-        if (active) setDepositsList([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, [isDemoMode, selectedBranch?.name, selectedBranchId]);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'all' | SecurityDepositStatus>('all');
-  const [timeHorizon, setTimeHorizon] = useState<AdminDepositsTimeHorizon>('all');
+  const [searchQuery, setSearchQuery] = useState(() => searchParams?.get('q') ?? '');
+  const initialStatus = searchParams?.get('status') ?? null;
+  const [statusFilter, setStatusFilter] = useState<'all' | SecurityDepositStatus>(
+    isValidStatus(initialStatus) ? initialStatus : 'all',
+  );
+  const initialHorizon = searchParams?.get('horizon') ?? null;
+  const [timeHorizon, setTimeHorizon] = useState<AdminDepositsTimeHorizon>(
+    isValidHorizon(initialHorizon) ? initialHorizon : 'all',
+  );
   const [customStartDate, setCustomStartDate] = useState('');
   const [customEndDate, setCustomEndDate] = useState('');
 
-  const [page, setPage] = useState(0);
+  const [page, setPage] = useState(() => {
+    const raw = Number(searchParams?.get('page') ?? '0');
+    return Number.isFinite(raw) && raw >= 0 ? Math.floor(raw) : 0;
+  });
   const [pageSize, setPageSize] = useState(10);
   const [sortField, setSortField] = useState<DepositSortField | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
@@ -102,28 +71,70 @@ export function AdminFinanceSecurityDepositsPage() {
   const [deductionAmount, setDeductionAmount] = useState('150');
   const [deductionReason, setDeductionReason] = useState('Locker Key Lost');
 
+  const syncUrlParams = useCallback(
+    (next: { q?: string; status?: 'all' | SecurityDepositStatus; horizon?: AdminDepositsTimeHorizon; page?: number }) => {
+      if (!pathname || !router?.replace) return;
+      const params = new URLSearchParams(searchParams?.toString() ?? '');
+      const qVal = next.q !== undefined ? next.q : searchQuery;
+      const sVal = next.status !== undefined ? next.status : statusFilter;
+      const hVal = next.horizon !== undefined ? next.horizon : timeHorizon;
+      const pVal = next.page !== undefined ? next.page : page;
+
+      if (qVal.trim()) params.set('q', qVal);
+      else params.delete('q');
+      if (sVal !== 'all') params.set('status', sVal);
+      else params.delete('status');
+      if (hVal !== 'all') params.set('horizon', hVal);
+      else params.delete('horizon');
+      if (pVal > 0) params.set('page', String(pVal));
+      else params.delete('page');
+
+      const qs = params.toString();
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    },
+    [pathname, router, searchParams, searchQuery, statusFilter, timeHorizon, page],
+  );
+
   const timeFilteredDeposits = useMemo(
     () => filterDepositsByTimeHorizon(depositsList, timeHorizon, customStartDate, customEndDate),
-    [depositsList, timeHorizon, customStartDate, customEndDate]
+    [depositsList, timeHorizon, customStartDate, customEndDate],
   );
   const timeHorizonLabel = useMemo(
     () => getTimeHorizonLabel(timeHorizon, customStartDate, customEndDate),
-    [timeHorizon, customStartDate, customEndDate]
+    [timeHorizon, customStartDate, customEndDate],
   );
   const { filtered, sortedRows } = useMemo(
-    () => filterAndSortSecurityDeposits(timeFilteredDeposits, { isAllBranches, selectedBranch, statusFilter, searchQuery, sortField, sortDirection }),
-    [timeFilteredDeposits, isAllBranches, selectedBranch, statusFilter, searchQuery, sortField, sortDirection]
+    () =>
+      filterAndSortSecurityDeposits(timeFilteredDeposits, {
+        isAllBranches,
+        selectedBranch,
+        statusFilter,
+        searchQuery,
+        sortField,
+        sortDirection,
+      }),
+    [timeFilteredDeposits, isAllBranches, selectedBranch, statusFilter, searchQuery, sortField, sortDirection],
   );
 
   const hasActiveFilters = Boolean(searchQuery.trim() !== '' || statusFilter !== 'all' || timeHorizon !== 'all');
   const resetFilters = () => {
-    setSearchQuery(''); setStatusFilter('all'); setTimeHorizon('all');
-    setCustomStartDate(''); setCustomEndDate(''); setPage(0);
+    setSearchQuery('');
+    setStatusFilter('all');
+    setTimeHorizon('all');
+    setCustomStartDate('');
+    setCustomEndDate('');
+    setPage(0);
+    syncUrlParams({ q: '', status: 'all', horizon: 'all', page: 0 });
   };
+
   const toggleSort = (field: DepositSortField) => {
     setPage(0);
+    syncUrlParams({ page: 0 });
     if (sortField === field) setSortDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'));
-    else { setSortField(field); setSortDirection('asc'); }
+    else {
+      setSortField(field);
+      setSortDirection('asc');
+    }
   };
 
   const totalRows = sortedRows.length;
@@ -136,76 +147,23 @@ export function AdminFinanceSecurityDepositsPage() {
   const handleConfirmRefund = (e: React.FormEvent) => {
     e.preventDefault();
     if (!refundTarget) return;
-    const target = refundTarget;
-    const netRefund = Math.max(0, target.depositAmount - (target.deductionAmount || 0));
-    const today = new Date().toISOString().slice(0, 10);
-    if (!isDemoMode) {
-      const backendId = depositUuidMap[target.id];
-      if (!backendId) {
-        toast.error('Unable to resolve security deposit ID.', { id: 'security-deposit-refund-error' });
-        return;
-      }
-      void settleAdminSecurityDeposit(backendId, {
-        status: 'REFUNDED',
-        deductionAmountMinor: Math.max(0, Math.round((target.deductionAmount || 0) * 100)),
-        ...(target.deductionReason ? { deductionReason: target.deductionReason } : {}),
-        refundedDate: today,
-      })
-        .then((res) => {
-          if (!res.success) {
-            toast.error(res.message || 'Failed to settle security deposit', { id: 'security-deposit-refund-error' });
-            return;
-          }
-          setDepositsList((prev) => prev.map((item) => item.id === target.id ? { ...item, status: 'refunded', refundedDate: today } : item));
-          toast.success(`Exit clearance complete! Refund of ₹${netRefund.toLocaleString('en-IN')} disbursed for ${target.studentName} via ${refundMode.toUpperCase()}.`, { id: 'security-deposit-refund-complete' });
-          setRefundTarget(null);
-          setRefundRef('');
-        })
-        .catch((err) => {
-          toast.error(err instanceof Error ? err.message : 'Failed to settle security deposit', { id: 'security-deposit-refund-error' });
-        });
-      return;
-    }
-    setDepositsList((prev) => prev.map((item) => item.id === target.id ? { ...item, status: 'refunded', refundedDate: today } : item));
-    toast.success(`Exit clearance complete! Refund of ₹${netRefund.toLocaleString('en-IN')} disbursed for ${target.studentName} via ${refundMode.toUpperCase()}.`, { id: 'security-deposit-refund-complete' });
-    setRefundTarget(null);
-    setRefundRef('');
+    confirmRefund(refundTarget, refundMode, () => {
+      setRefundTarget(null);
+      setRefundRef('');
+    });
   };
 
   const handleConfirmDeduction = (e: React.FormEvent) => {
     e.preventDefault();
     if (!deductionTarget) return;
-    const target = deductionTarget;
-    const amt = Number(deductionAmount) || 0;
-    const newDeductionTotal = (target.deductionAmount || 0) + amt;
-    const reasonText = deductionReason.trim() || 'Penalty';
-    if (!isDemoMode && newDeductionTotal >= target.depositAmount) {
-      const backendId = depositUuidMap[target.id];
-      if (backendId) {
-        void settleAdminSecurityDeposit(backendId, {
-          status: 'FORFEITED',
-          deductionAmountMinor: Math.max(0, Math.round(newDeductionTotal * 100)),
-          deductionReason: reasonText,
-        })
-          .then((res) => {
-            if (res.success) {
-              setDepositsList((prev) => prev.map((item) => item.id === target.id ? { ...item, status: 'forfeited', deductionAmount: newDeductionTotal, deductionReason: reasonText } : item));
-              toast.success(`Deposit forfeited with ₹${amt.toLocaleString('en-IN')} deduction for ${target.studentName}.`, { id: 'security-deposit-deduction-applied' });
-            }
-          })
-          .catch(() => undefined);
-        setDeductionTarget(null);
-        return;
-      }
-    }
-    setDepositsList((prev) => prev.map((item) => item.id === target.id ? { ...item, deductionAmount: newDeductionTotal, deductionReason: reasonText } : item));
-    toast.success(`Deduction of ₹${amt.toLocaleString('en-IN')} applied to ${target.studentName} (${deductionReason}).`, { id: 'security-deposit-deduction-applied' });
-    setDeductionTarget(null);
+    confirmDeduction(deductionTarget, deductionAmount, deductionReason, () => {
+      setDeductionTarget(null);
+    });
   };
 
   const handlePrint = () => {
     if (typeof window !== 'undefined') window.print();
-    toast.success('Security deposits ledger sent to printer / PDF', { id: 'security-deposits-print' });
+    toast.success(t('PRINT_SUCCESS'), { id: 'security-deposits-print' });
   };
 
   return (
@@ -213,72 +171,157 @@ export function AdminFinanceSecurityDepositsPage() {
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
           <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap">
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-text-primary">Security Deposits Ledger</h1>
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-text-primary">{t('TITLE')}</h1>
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-success-bg text-success-text border border-success">
               <span className="w-2 h-2 rounded-full bg-success motion-safe:animate-pulse" />
-              Active Escrow Vault
+              {t('ACTIVE_DESK_BADGE')}
             </span>
           </div>
-          <p className="text-sm text-text-secondary mt-1">
-            Monitor caution money balances, process exit clearances, and track damage penalty deductions.
-          </p>
+          <p className="text-sm text-text-secondary mt-1">{t('SUBTITLE')}</p>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
-          <button type="button" onClick={() => exportSecurityDepositsCsv(sortedRows)} className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover hover:border-border-focus text-text-secondary hover:text-text-primary border border-border shadow-card cursor-pointer motion-safe:transition-all motion-safe:active:scale-95 flex-1 sm:flex-initial" title="Export Deposits Ledger CSV">
+          <button
+            type="button"
+            onClick={() => {
+              exportSecurityDepositsCsv(sortedRows);
+              toast.success(t('CSV_SUCCESS'), { id: 'security-deposits-csv' });
+            }}
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover hover:border-border-focus text-text-secondary hover:text-text-primary border border-border shadow-card cursor-pointer motion-safe:transition-all motion-safe:active:scale-95 flex-1 sm:flex-initial"
+            title={t('EXPORT_CSV')}
+          >
             <Download size={14} className="text-text-secondary" aria-hidden="true" />
-            <span>Export CSV</span>
+            <span>{t('EXPORT_CSV')}</span>
           </button>
-          <button type="button" onClick={handlePrint} className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover hover:border-border-focus text-text-secondary hover:text-text-primary border border-border shadow-card cursor-pointer motion-safe:transition-all motion-safe:active:scale-95 flex-1 sm:flex-initial" title="Print Policy Report">
+          <button
+            type="button"
+            onClick={handlePrint}
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover hover:border-border-focus text-text-secondary hover:text-text-primary border border-border shadow-card cursor-pointer motion-safe:transition-all motion-safe:active:scale-95 flex-1 sm:flex-initial"
+            title={t('PRINT_REPORT')}
+          >
             <Printer size={14} className="text-text-secondary" aria-hidden="true" />
-            <span>Print / PDF</span>
+            <span>{t('PRINT_REPORT')}</span>
           </button>
         </div>
       </div>
 
-      <AdminFinanceSecurityDepositsTimeHorizonBar timeHorizon={timeHorizon} onChangeTimeHorizon={(h) => { setTimeHorizon(h); setPage(0); }} customStartDate={customStartDate} onCustomStartDateChange={setCustomStartDate} customEndDate={customEndDate} onCustomEndDateChange={setCustomEndDate} activeCount={filtered.length} />
+      {isError ? (
+        <div role="alert" className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-sm text-danger-text">
+          <div className="flex items-center gap-2.5">
+            <AlertCircle size={18} className="shrink-0" aria-hidden="true" />
+            <span>{t('LOAD_FAILED')}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-danger bg-card px-3.5 py-2 text-xs font-bold text-danger-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shrink-0"
+          >
+            <RefreshCw size={14} aria-hidden="true" />
+            <span>{t('RETRY_BUTTON')}</span>
+          </button>
+        </div>
+      ) : null}
 
-      <AdminFinanceSecurityDepositsKpis deposits={timeFilteredDeposits} timeHorizonLabel={timeHorizonLabel} />
+      <AdminFinanceSecurityDepositsTimeHorizonBar
+        timeHorizon={timeHorizon}
+        onChangeTimeHorizon={(h) => {
+          setTimeHorizon(h);
+          setPage(0);
+          syncUrlParams({ horizon: h, page: 0 });
+        }}
+        customStartDate={customStartDate}
+        onCustomStartDateChange={setCustomStartDate}
+        customEndDate={customEndDate}
+        onCustomEndDateChange={setCustomEndDate}
+        activeCount={filtered.length}
+      />
+
+      {isLoading ? (
+        <div role="status" aria-busy="true" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <span className="sr-only">{t('LOADING_LABEL')}</span>
+          {['kpi-1', 'kpi-2', 'kpi-3', 'kpi-4'].map((slot) => (
+            <div key={slot} className="min-h-32 rounded-2xl border border-border bg-skeleton-base motion-safe:animate-pulse" />
+          ))}
+        </div>
+      ) : (
+        <AdminFinanceSecurityDepositsKpis deposits={timeFilteredDeposits} timeHorizonLabel={timeHorizonLabel} />
+      )}
 
       <div className="rounded-2xl border border-border bg-card shadow-card p-5 sm:p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-4">
           <div>
             <div className="flex items-center gap-2.5 flex-wrap">
               <ShieldCheck size={18} className="text-primary" aria-hidden="true" />
-              <h2 className="text-xl font-bold text-text-primary tracking-tight">Student Caution Money Records</h2>
+              <h2 className="text-xl font-bold text-text-primary tracking-tight">{t('RECORDS_TITLE')}</h2>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary-subtle text-primary border border-border-focus">
                 <span className="w-1.5 h-1.5 rounded-full bg-primary" />
-                {filtered.length} Deposits Found
+                {t('DEPOSITS_FOUND', { count: filtered.length })}
               </span>
             </div>
-            <p className="text-xs text-text-secondary mt-1">Active student caution money held in library escrow across all branches.</p>
+            <p className="text-xs text-text-secondary mt-1">{t('RECORDS_SUBTITLE')}</p>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="relative flex-1 min-w-[220px]">
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" aria-hidden="true" />
-            <input maxLength={100} type="text" aria-label="Search security deposits" value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setPage(0); }} placeholder="Search student, Smart ID, phone, seat..." className="w-full pl-9 pr-8 py-2 text-xs rounded-xl border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-primary" />
-            {searchQuery && (
-              <button type="button" aria-label="Clear search" onClick={() => setSearchQuery('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary">
+            <input
+              maxLength={100}
+              type="text"
+              aria-label={t('SEARCH_PLACEHOLDER')}
+              value={searchQuery}
+              onChange={(e) => {
+                const nextQ = e.target.value;
+                setSearchQuery(nextQ);
+                setPage(0);
+                syncUrlParams({ q: nextQ, page: 0 });
+              }}
+              placeholder={t('SEARCH_PLACEHOLDER')}
+              className="w-full min-h-11 pl-9 pr-10 py-2 text-xs rounded-xl border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-primary"
+            />
+            {searchQuery ? (
+              <button
+                type="button"
+                aria-label={t('RESET_FILTERS')}
+                onClick={() => {
+                  setSearchQuery('');
+                  setPage(0);
+                  syncUrlParams({ q: '', page: 0 });
+                }}
+                className="inline-flex min-h-11 min-w-11 items-center justify-center absolute right-0 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary cursor-pointer"
+              >
                 <X size={13} aria-hidden="true" />
               </button>
-            )}
+            ) : null}
           </div>
 
-          <select aria-label="Filter deposit status" value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value as 'all' | SecurityDepositStatus); setPage(0); }} className="px-3 py-2 rounded-xl text-xs border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer">
-            <option value="all">All Statuses</option>
-            <option value="held">Held in Escrow</option>
-            <option value="refunded">Refunded (Disbursed)</option>
-            <option value="forfeited">Forfeited</option>
+          <select
+            aria-label={t('COL_STATUS')}
+            value={statusFilter}
+            onChange={(e) => {
+              const nextStatus = e.target.value as 'all' | SecurityDepositStatus;
+              setStatusFilter(nextStatus);
+              setPage(0);
+              syncUrlParams({ status: nextStatus, page: 0 });
+            }}
+            className="min-h-11 px-3 py-2 rounded-xl text-xs border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer"
+          >
+            <option value="all">{t('ALL_STATUS')}</option>
+            <option value="held">{t('STATUS_HELD')}</option>
+            <option value="refunded">{t('STATUS_REFUNDED')}</option>
+            <option value="forfeited">{t('STATUS_FORFEITED')}</option>
           </select>
 
-          {hasActiveFilters && (
-            <button type="button" onClick={resetFilters} className="inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold text-danger-text bg-danger-bg hover:opacity-90 border border-danger cursor-pointer motion-safe:transition-opacity">
+          {hasActiveFilters ? (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="inline-flex min-h-11 items-center gap-1 px-3 py-2 rounded-xl text-xs font-semibold text-danger-text bg-danger-bg hover:opacity-90 border border-danger cursor-pointer motion-safe:transition-opacity"
+            >
               <RotateCcw size={12} aria-hidden="true" />
-              <span>Reset Filters</span>
+              <span>{t('RESET_FILTERS')}</span>
             </button>
-          )}
+          ) : null}
         </div>
 
         <AdminFinanceSecurityDepositsTable
@@ -287,23 +330,69 @@ export function AdminFinanceSecurityDepositsPage() {
           sortField={sortField}
           sortDirection={sortDirection}
           onToggleSort={toggleSort}
-          onOpenRefund={(d) => { setRefundTarget(d); setRefundRef(''); }}
-          onOpenDeduct={(d) => { setDeductionTarget(d); setDeductionAmount('150'); setDeductionReason('Locker Key Lost'); }}
+          onOpenRefund={(d) => {
+            setRefundTarget(d);
+            setRefundRef('');
+          }}
+          onOpenDeduct={(d) => {
+            setDeductionTarget(d);
+            setDeductionAmount('150');
+            setDeductionReason('Locker Key Lost');
+          }}
           startItem={startItem}
           endItem={endItem}
           totalRows={totalRows}
           pageSize={pageSize}
-          onPageSizeChange={(newSize) => { setPageSize(newSize); setPage(0); }}
+          onPageSizeChange={(newSize) => {
+            setPageSize(newSize);
+            setPage(0);
+            syncUrlParams({ page: 0 });
+          }}
           effectivePage={effectivePage}
           pageCount={pageCount}
-          onPrevPage={() => setPage((p) => Math.max(0, p - 1))}
-          onNextPage={() => setPage((p) => Math.min(pageCount - 1, p + 1))}
-          labels={{ student: 'Student Details', seatBranch: 'Seat & Branch', deposit: 'Deposit Amount', status: 'Status', collectedBy: 'Collected By', collectedDate: 'Collected Date', deduction: 'Deductions', refundedDate: 'Refund Date / Net', actions: 'Actions', noDeposits: 'No security deposit records found matching filters.' }}
+          onPrevPage={() => {
+            const nextPage = Math.max(0, effectivePage - 1);
+            setPage(nextPage);
+            syncUrlParams({ page: nextPage });
+          }}
+          onNextPage={() => {
+            const nextPage = Math.min(pageCount - 1, effectivePage + 1);
+            setPage(nextPage);
+            syncUrlParams({ page: nextPage });
+          }}
+          labels={{
+            student: t('COL_STUDENT'),
+            seatBranch: t('COL_SEAT_BRANCH'),
+            deposit: t('COL_DEPOSIT'),
+            status: t('COL_STATUS'),
+            collectedBy: t('COL_COLLECTED_BY'),
+            collectedDate: t('COL_COLLECTED_DATE'),
+            deduction: t('COL_DEDUCTION'),
+            refundedDate: t('COL_REFUNDED_DATE'),
+            actions: t('COL_ACTIONS'),
+            noDeposits: t('NO_RECORDS'),
+          }}
         />
       </div>
 
-      <AdminFinanceSecurityDepositsRefundModal refundTarget={refundTarget} onClose={() => setRefundTarget(null)} refundMode={refundMode} onRefundModeChange={setRefundMode} refundRef={refundRef} onRefundRefChange={setRefundRef} onConfirmRefund={handleConfirmRefund} />
-      <AdminFinanceSecurityDepositsDeductionModal deductionTarget={deductionTarget} onClose={() => setDeductionTarget(null)} deductionReason={deductionReason} onDeductionReasonChange={setDeductionReason} deductionAmount={deductionAmount} onDeductionAmountChange={setDeductionAmount} onConfirmDeduction={handleConfirmDeduction} />
+      <AdminFinanceSecurityDepositsRefundModal
+        refundTarget={refundTarget}
+        onClose={() => setRefundTarget(null)}
+        refundMode={refundMode}
+        onRefundModeChange={setRefundMode}
+        refundRef={refundRef}
+        onRefundRefChange={setRefundRef}
+        onConfirmRefund={handleConfirmRefund}
+      />
+      <AdminFinanceSecurityDepositsDeductionModal
+        deductionTarget={deductionTarget}
+        onClose={() => setDeductionTarget(null)}
+        deductionReason={deductionReason}
+        onDeductionReasonChange={setDeductionReason}
+        deductionAmount={deductionAmount}
+        onDeductionAmountChange={setDeductionAmount}
+        onConfirmDeduction={handleConfirmDeduction}
+      />
     </div>
   );
 }

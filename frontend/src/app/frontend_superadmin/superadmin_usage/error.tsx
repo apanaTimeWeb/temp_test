@@ -1,36 +1,32 @@
 'use client';
 
-import React, { useEffect } from 'react';
 import Link from 'next/link';
+import { SUPERADMIN_USAGE_OVERVIEW_ROUTES } from '@/app/frontend_superadmin/superadmin_usage/usage_overview/config/superadmin_usage_overview.url_config';
 
 export default function SuperadminUsageRootError({
-  error,
   reset,
 }: {
   error: Error & { digest?: string };
   reset: () => void;
 }) {
-  useEffect(() => {
-    console.error('Superadmin Usage domain error:', error);
-  }, [error]);
-
   return (
     <div className="flex min-h-[400px] flex-col items-center justify-center p-6 text-center">
-      <div className="w-full max-w-md rounded-xl border border-red-500/20 bg-red-50/10 dark:bg-red-950/10 p-6 backdrop-blur">
-        <h2 className="text-xl font-bold text-red-600 dark:text-red-400">Usage Domain Error</h2>
-        <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+      <div className="w-full max-w-md rounded-xl border border-border bg-danger-bg p-6">
+        <h2 className="text-xl font-bold text-danger">Usage Domain Error</h2>
+        <p className="mt-2 text-sm text-secondary">
           An error occurred in the Superadmin Usage and Quotas workspace.
         </p>
         <div className="mt-6 flex justify-center gap-3">
           <button
+            type="button"
             onClick={reset}
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-500"
+            className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-on-primary motion-safe:transition hover:opacity-90"
           >
             Try Again
           </button>
           <Link
-            href="/superadmin/superadmin_usage/usage_overview"
-            className="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 px-4 py-2 text-sm font-semibold text-slate-700 dark:text-slate-300 transition hover:bg-slate-200 dark:hover:bg-slate-700"
+            href={SUPERADMIN_USAGE_OVERVIEW_ROUTES.root}
+            className="rounded-lg border border-border bg-card px-4 py-2 text-sm font-semibold text-primary motion-safe:transition hover:bg-floating"
           >
             Return to Usage Overview
           </Link>

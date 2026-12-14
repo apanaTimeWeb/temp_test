@@ -2,10 +2,10 @@ import { existsSync,readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe,expect,it } from 'vitest';
 import {
-autoAllocateAdjacentSeats,
-getAdjacentSeatSuggestions,
-isAdjacentSeat
-} from '../utils/ManagerMembersGroupAdmissionAdjacentSeats';
+  autoAllocateAdjacentSeats,
+  getAdjacentSeatSuggestions,
+  isAdjacentSeat,
+} from '@/app/frontend_manager/manager_members/members_group_admission/utils/ManagerMembersGroupAdmissionAdjacentSeats';
 
 const moduleRoot = [
   join(process.cwd(), 'src/app/frontend_manager/manager_members/members_group_admission'),

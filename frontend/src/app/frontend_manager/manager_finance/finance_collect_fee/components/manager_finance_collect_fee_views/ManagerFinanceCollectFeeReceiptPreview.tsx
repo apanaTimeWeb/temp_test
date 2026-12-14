@@ -80,7 +80,7 @@ export function ManagerFinanceCollectFeeReceiptPreview({
             </div>
             <p className="fin-receipt-brand">{tManagerUi('library_os')}</p>
             <p className="fin-receipt-title">{tManagerUi('payment_receipt') || 'Fee Payment Receipt'}</p>
-            <p className="text-[11px] text-secondary mt-0.5">Official Student Fee Voucher</p>
+            <p className="text-micro text-text-secondary mt-0.5">Official Student Fee Voucher</p>
             <p className="sr-only" data-testid="manager-finance-receipt-preview-disclaimer" role="status">
               {tManagerUi('receipt_preview_not_proof_of_payment')}
             </p>
@@ -110,10 +110,10 @@ export function ManagerFinanceCollectFeeReceiptPreview({
               ))}
             </div>
             {lineItems && lineItems.length > 0 && (
-              <div className="space-y-1 py-2 my-2 border-y border-dashed border-border/80 text-[11px]">
-                <p className="font-bold text-secondary uppercase tracking-wider text-[10px]">Itemized Items</p>
+              <div className="space-y-1 py-2 my-2 border-y border-dashed border-border text-micro">
+                <p className="font-bold text-text-secondary uppercase tracking-wider text-micro">Itemized Items</p>
                 {lineItems.map((item) => (
-                  <div key={item.id} className="flex justify-between items-center text-secondary">
+                  <div key={item.id} className="flex justify-between items-center text-text-secondary">
                     <span>{item.label}</span>
                     <span className="font-semibold text-text-primary">{formatCollectFeeInr(item.amount)}</span>
                   </div>
@@ -125,11 +125,11 @@ export function ManagerFinanceCollectFeeReceiptPreview({
               <p className="fin-receipt-total-amount">{total > 0 ? formatCurrency(toMinorUnits(total)) : formatCurrency(0)}</p>
             </div>
             {balanceRemaining !== undefined && balanceRemaining > 0 ? (
-              <div className="bg-amber-500/10 border border-amber-500/30 rounded px-2.5 py-1.5 my-2 text-center text-xs text-amber-700 dark:text-amber-400 font-medium">
+              <div className="bg-warning border border-warning rounded px-2.5 py-1.5 my-2 text-center text-xs text-warning font-medium">
                 Partial Payment · Balance Due: {formatCurrency(balanceRemaining)}
               </div>
             ) : selectedStudent && total > 0 ? (
-              <div className="bg-emerald-500/10 border border-emerald-500/30 rounded px-2.5 py-1.5 my-2 text-center text-xs text-emerald-700 dark:text-emerald-400 font-medium">
+              <div className="bg-success border border-success rounded px-2.5 py-1.5 my-2 text-center text-xs text-success font-medium">
                 ✓ Full Paid for Billing Period
               </div>
             ) : null}
@@ -147,15 +147,15 @@ export function ManagerFinanceCollectFeeReceiptPreview({
               {isSubmitting ? (
                 <ButtonLoader icon="hand-coins" />
               ) : isCollectAvailable ? (
-                <CheckCircle size={16} className={(!selectedStudent || !amount || parseFloat(amount) <= 0 || (mode !== 'cash' && !txnId?.trim())) ? 'text-secondary' : 'text-on-success'} />
+                <CheckCircle size={16} className={(!selectedStudent || !amount || parseFloat(amount) <= 0 || (mode !== 'cash' && !txnId?.trim())) ? 'text-text-secondary' : 'text-on-success'} />
               ) : (
-                <AlertCircle size={16} className="text-secondary" />
+                <AlertCircle size={16} className="text-text-secondary" />
               )}
-              <span className={`fin-receipt-paid-text ${(!isCollectAvailable || !selectedStudent || !amount || parseFloat(amount) <= 0 || (mode !== 'cash' && !txnId?.trim()) || isSubmitting) ? 'text-secondary' : 'text-on-success'}`}>
+              <span className={`fin-receipt-paid-text ${(!isCollectAvailable || !selectedStudent || !amount || parseFloat(amount) <= 0 || (mode !== 'cash' && !txnId?.trim()) || isSubmitting) ? 'text-text-secondary' : 'text-on-success'}`}>
                 {isSubmitting ? tManagerUi('processing_272bc0') : isCollectAvailable ? tManagerUi('received_by_manager') : tManagerUi('collection_unavailable')}
               </span>
             </button>
-            <p className="fin-input-hint text-secondary text-center text-xs" role="status">
+            <p className="fin-input-hint text-text-secondary text-center text-xs" role="status">
               Official fee collection receipt verified by Branch Manager
             </p>
             <p className="fin-receipt-footer-quote">{tManagerUi('knowledge_is_the_best_investment')}</p>
@@ -172,7 +172,7 @@ export function ManagerFinanceCollectFeeReceiptPreview({
             <button
               type="button"
               onClick={handleSendReceiptWhatsApp}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-success hover:bg-success text-on-primary shadow-sm motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success focus-visible:ring-offset-2"
               title="Send Fee Receipt via WhatsApp"
             >
               <MessageSquare size={15} />
@@ -181,7 +181,7 @@ export function ManagerFinanceCollectFeeReceiptPreview({
           )}
           <button
             type="button"
-            className="fin-receipt-btn-secondary flex items-center justify-center gap-2 w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="fin-receipt-btn-secondary flex items-center justify-center gap-2 w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2"
             onClick={onCancel}
           >
             <X size={16} /> {tManagerUi('cancel')}

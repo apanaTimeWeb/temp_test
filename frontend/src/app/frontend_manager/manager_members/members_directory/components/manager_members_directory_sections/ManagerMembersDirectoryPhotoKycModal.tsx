@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { ManagerMembersDirectoryDocLightbox } from '@/app/frontend_manager/manager_members/members_directory/components/manager_members_directory_sections/ManagerMembersDirectoryDocLightbox';
 import type { ManagerMembersDirectoryRecord } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
@@ -97,13 +97,13 @@ export function ManagerMembersDirectoryPhotoKycModal({
                   {member.status}
                 </span>
               </div>
-              <p className="text-xs text-secondary">Verified Student Identity & KYC Card</p>
+              <p className="text-xs text-text-secondary">Verified Student Identity & KYC Card</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="text-secondary hover:text-primary motion-safe:transition-colors p-1 rounded-lg hover:bg-surface-hover"
+            className="text-text-secondary hover:text-primary motion-safe:transition-colors p-1 rounded-lg hover:bg-surface-hover"
             aria-label="Close dialog"
           >
             <X size={18} />
@@ -128,11 +128,11 @@ export function ManagerMembersDirectoryPhotoKycModal({
                   unoptimized
                   className="object-cover group-hover:scale-105 motion-safe:transition-transform motion-safe:duration-base"
                 />
-                <div className="absolute inset-0 bg-overlay-backdrop opacity-0 group-hover:opacity-100 flex items-center justify-center motion-safe:transition-opacity text-slate-900 dark:text-white gap-1 font-semibold text-[11px]">
+                <div className="absolute inset-0 bg-overlay-backdrop opacity-0 group-hover:opacity-100 flex items-center justify-center motion-safe:transition-opacity text-on-primary gap-1 font-semibold text-micro">
                   <ZoomIn size={14} /> Zoom
                 </div>
               </div>
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-success bg-success-bg px-2 py-0.5 rounded-full">
+              <span className="inline-flex items-center gap-1 text-micro font-semibold text-success bg-success-bg px-2 py-0.5 rounded-full">
                 <CheckCircle2 size={12} /> Photo Verified
               </span>
             </div>
@@ -140,7 +140,7 @@ export function ManagerMembersDirectoryPhotoKycModal({
             {/* Quick Desk Parameters */}
             <div className="sm:col-span-7 space-y-2.5">
               <div className="flex items-center justify-between py-1 border-b border-border">
-                <span className="text-secondary flex items-center gap-1.5">
+                <span className="text-text-secondary flex items-center gap-1.5">
                   <Armchair size={14} /> Assigned Seat:
                 </span>
                 <span className="font-bold text-primary font-mono text-sm bg-primary-subtle px-2 py-0.5 rounded">
@@ -149,16 +149,16 @@ export function ManagerMembersDirectoryPhotoKycModal({
               </div>
 
               <div className="flex items-center justify-between py-1 border-b border-border">
-                <span className="text-secondary flex items-center gap-1.5">
+                <span className="text-text-secondary flex items-center gap-1.5">
                   <Clock size={14} /> Shift Timing:
                 </span>
                 <span className="font-semibold text-primary">
-                  {member.shift || 'Morning (06:00 AM – 02:00 PM)'}
+                  {member.shift || 'Morning (06:00 AM â€“ 02:00 PM)'}
                 </span>
               </div>
 
               <div className="flex items-center justify-between py-1 border-b border-border">
-                <span className="text-secondary flex items-center gap-1.5">
+                <span className="text-text-secondary flex items-center gap-1.5">
                   <GraduationCap size={14} /> Target Exam:
                 </span>
                 <span className="font-semibold text-primary">
@@ -167,7 +167,7 @@ export function ManagerMembersDirectoryPhotoKycModal({
               </div>
 
               <div className="flex items-center justify-between py-1 border-b border-border">
-                <span className="text-secondary flex items-center gap-1.5">
+                <span className="text-text-secondary flex items-center gap-1.5">
                   <Phone size={14} /> Student Contact:
                 </span>
                 <span className="font-mono text-primary font-semibold">
@@ -176,7 +176,7 @@ export function ManagerMembersDirectoryPhotoKycModal({
               </div>
 
               <div className="flex items-center justify-between py-1">
-                <span className="text-secondary flex items-center gap-1.5">
+                <span className="text-text-secondary flex items-center gap-1.5">
                   <Calendar size={14} /> Plan Expiry:
                 </span>
                 <span className="font-semibold text-primary">
@@ -188,7 +188,7 @@ export function ManagerMembersDirectoryPhotoKycModal({
 
           {/* KYC Documents Section */}
           <div className="space-y-2">
-            <h3 className="font-bold text-primary flex items-center gap-1.5 text-xs uppercase tracking-wider text-secondary">
+            <h3 className="font-bold text-primary flex items-center gap-1.5 text-xs uppercase tracking-wider text-text-secondary">
               <FileText size={14} className="text-primary" /> Verified KYC Documents (2 Attached)
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -199,13 +199,13 @@ export function ManagerMembersDirectoryPhotoKycModal({
                   </div>
                   <div>
                     <p className="font-semibold text-primary">Aadhaar Card (Front/Back)</p>
-                    <p className="text-[11px] text-secondary">•••• •••• 4821 · PDF</p>
+                    <p className="text-micro text-text-secondary">â€¢â€¢â€¢â€¢ â€¢â€¢â€¢â€¢ 4821 Â· PDF</p>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setSelectedDocPreview('Aadhaar Card (Verified Document #4821)')}
-                  className="px-2 py-1 rounded-lg border border-border hover:bg-surface text-secondary hover:text-primary motion-safe:transition-colors"
+                  className="px-2 py-1 rounded-lg border border-border hover:bg-surface text-text-secondary hover:text-primary motion-safe:transition-colors"
                 >
                   Preview
                 </button>
@@ -221,7 +221,7 @@ export function ManagerMembersDirectoryPhotoKycModal({
               <button
                 type="button"
                 onClick={() => onQuickWhatsApp(member)}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/40 hover:bg-emerald-500/35 hover:text-emerald-200 shadow-sm shadow-slate-200/60 dark:shadow-emerald-950/50 motion-safe:transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-success-bg text-success border border-success hover:opacity-90 shadow-sm motion-safe:transition-all cursor-pointer"
               >
                 <MessageCircle size={14} /> Send WhatsApp
               </button>
@@ -229,20 +229,13 @@ export function ManagerMembersDirectoryPhotoKycModal({
           </div>
 
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="px-3.5 py-2 text-xs font-semibold rounded-xl border border-indigo-500/30 bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 hover:text-slate-900 dark:hover:text-white hover:bg-indigo-600/30 motion-safe:transition-all cursor-pointer"
-            >
+            <button type="button" onClick={onClose} className="px-3.5 py-2 text-xs font-semibold rounded-xl border border-primary bg-primary-subtle text-primary hover:text-on-primary hover:bg-primary motion-safe:transition-all cursor-pointer">
               Close
             </button>
             <button
               type="button"
-              onClick={() => {
-                onClose();
-                onViewFullProfile(member.id);
-              }}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-md shadow-slate-200/60 dark:shadow-indigo-950/50 motion-safe:transition-all cursor-pointer"
+              onClick={() => { onClose(); onViewFullProfile(member.id); }}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-md motion-safe:transition-all cursor-pointer"
             >
               <ExternalLink size={13} /> View Full Profile
             </button>
@@ -252,14 +245,8 @@ export function ManagerMembersDirectoryPhotoKycModal({
 
       {/* Lightboxes */}
       <ManagerMembersDirectoryDocLightbox
-        isZoomed={isZoomed}
-        setIsZoomed={setIsZoomed}
-        selectedDocPreview={selectedDocPreview}
-        setSelectedDocPreview={setSelectedDocPreview}
-        mockPhotoUrl={mockPhotoUrl}
-        memberName={member.name}
-        memberId={member.id}
-        memberJoinDate={member.joinDate}
+        isZoomed={isZoomed} setIsZoomed={setIsZoomed} selectedDocPreview={selectedDocPreview} setSelectedDocPreview={setSelectedDocPreview}
+        mockPhotoUrl={mockPhotoUrl} memberName={member.name} memberId={member.id} memberJoinDate={member.joinDate}
       />
     </div>
   );

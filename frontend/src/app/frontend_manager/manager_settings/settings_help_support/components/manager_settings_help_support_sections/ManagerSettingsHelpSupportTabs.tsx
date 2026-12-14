@@ -28,8 +28,8 @@ export function ManagerSettingsHelpSupportTabs({ tabs, activeTab, onSelect }: Ma
               onClick={() => onSelect(tab.name)}
               className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold motion-safe:transition-all ${
                 isActive 
-                  ? `bg-card text-primary border border-border shadow-md` 
-                  : 'text-secondary hover:bg-card hover:text-primary border border-transparent'
+                  ? `bg-card text-text-primary border border-border shadow-md` 
+                  : 'text-text-secondary hover:bg-card hover:text-text-primary border border-transparent'
               }`}
             >
               <div className={`p-1 rounded-md ${isActive ? tab.bg : 'bg-transparent'}`}>

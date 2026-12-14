@@ -7,6 +7,7 @@ import {
   PublicAuthSignInIdempotencyConflictException,
   PublicAuthSignInInvalidCredentialsException,
   PublicAuthSignInRoleNotAssignedException,
+  PublicAuthSignInTransactionFailedException,
 } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-exceptions/public-auth-sign-in.exceptions.js';
 import { PublicAuthSignInService } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-services/public-auth-sign-in.service.js';
 
@@ -114,5 +115,56 @@ test('auth-sign-in verifies password via repositories/mapper, enforces lockout &
   await assert.rejects(
     () => unconfigured.login({ email: 'owner@takshila.org', password: 'Secret123', role: 'superadmin' }),
     (err: unknown) => err instanceof PublicAuthSignInDatabaseUnavailableException,
+  );
+});
+
+test('auth-sign-in fails closed in production without JWT_SECRET and maps 23505 idempotency race to 409', async () => {
+  const prevNodeEnv = process.env.NODE_ENV;
+  const prevJwt = process.env.JWT_SECRET;
+  const prevPubJwt = process.env.PUBLIC_AUTH_JWT_SECRET;
+  try {
+    process.env.NODE_ENV = 'production';
+    delete process.env.JWT_SECRET;
+    delete process.env.PUBLIC_AUTH_JWT_SECRET;
+    const { dataSource } = createSignInDataSource();
+    const svc = new PublicAuthSignInService(dataSource);
+    await assert.rejects(
+      () => svc.login({ email: 'owner@takshila.org', password: 'Secret123', role: 'superadmin' }),
+      (err: unknown) => err instanceof PublicAuthSignInTransactionFailedException,
+    );
+  } finally {
+    process.env.NODE_ENV = prevNodeEnv;
+    if (prevJwt !== undefined) process.env.JWT_SECRET = prevJwt;
+    if (prevPubJwt !== undefined) process.env.PUBLIC_AUTH_JWT_SECRET = prevPubJwt;
+  }
+
+  const passwordHash = PublicAuthSignInService.hashPassword('Secret123');
+  const raceDs = {
+    isInitialized: true,
+    manager: { query: async () => [] },
+    async transaction<T>(fn: (manager: { query: (sql: string) => Promise<unknown[]> }) => Promise<T>): Promise<T> {
+      return fn({
+        query: async (sql: string) => {
+          if (sql.includes('FROM public.users')) {
+            return [{ id: '11111111-1111-1111-1111-111111111111', email: 'owner@takshila.org', display_name: 'Aarav Mehta', password_hash: passwordHash, status: 'ACTIVE' }];
+          }
+          if (sql.includes('COUNT(*)::int AS failed_count')) return [{ failed_count: 0 }];
+          if (sql.includes('FROM public.role_user_assignments')) return [{ role_name: 'superadmin' }];
+          if (sql.includes('INSERT INTO public.idempotency_keys')) {
+            const err = new Error('duplicate key') as Error & { code: string; constraint: string };
+            err.code = '23505';
+            err.constraint = 'uq_idempotency_keys_key';
+            throw err;
+          }
+          return [];
+        },
+      });
+    },
+  } as unknown as DataSource;
+
+  const raceSvc = new PublicAuthSignInService(raceDs);
+  await assert.rejects(
+    () => raceSvc.login({ email: 'owner@takshila.org', password: 'Secret123', role: 'superadmin' }, '22222222-2222-4222-8222-222222222222'),
+    (err: unknown) => err instanceof PublicAuthSignInIdempotencyConflictException,
   );
 });

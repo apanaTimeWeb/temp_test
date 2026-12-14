@@ -6,9 +6,13 @@ import { requirePublicAuthPasswordRecoveryEndpointPath } from '@/app/public_auth
 
 const mocks = vi.hoisted(() => ({ mutateAsync: vi.fn(), getKey: vi.fn(async () => 'synthetic-idempotency-key'), clearKey: vi.fn() }));
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
-vi.mock('../hooks/usePublicAuthPasswordRecoveryMutation', () => ({ usePublicAuthPasswordRecoveryMutation: () => ({ mutateAsync: mocks.mutateAsync, isPending: false }) }));
-vi.mock('../hooks/usePublicAuthPasswordRecoveryIdempotencyKey', () => ({ usePublicAuthPasswordRecoveryIdempotencyKey: () => ({ getKey: mocks.getKey, clearKey: mocks.clearKey }) }));
-vi.mock('../api/PublicAuthPasswordRecoveryApi', () => ({ PublicAuthPasswordRecoveryApiError: class extends Error { constructor(message: string, readonly code: string, readonly validationErrors = []) { super(message); } }, getPublicAuthPasswordRecoveryApiErrorMessage: () => 'Request could not be completed' }));
+vi.mock('@/app/public_auth/auth_password_recovery/hooks/usePublicAuthPasswordRecoveryMutation', () => ({
+  usePublicAuthPasswordRecoveryMutation: () => ({ mutateAsync: mocks.mutateAsync, isPending: false }),
+  extractPublicAuthPasswordRecoveryValidationErrors: () => [],
+  resolvePublicAuthPasswordRecoveryErrorMessage: () => 'Request could not be completed',
+}));
+vi.mock('@/app/public_auth/auth_password_recovery/hooks/usePublicAuthPasswordRecoveryIdempotencyKey', () => ({ usePublicAuthPasswordRecoveryIdempotencyKey: () => ({ getKey: mocks.getKey, clearKey: mocks.clearKey }) }));
+vi.mock('@/app/public_auth/auth_password_recovery/api/PublicAuthPasswordRecoveryApi', () => ({ PublicAuthPasswordRecoveryApiError: class extends Error { constructor(message: string, readonly code: string, readonly validationErrors = []) { super(message); } }, getPublicAuthPasswordRecoveryApiErrorMessage: () => 'Request could not be completed' }));
 
 beforeEach(() => { vi.clearAllMocks(); mocks.mutateAsync.mockReset(); mocks.mutateAsync.mockResolvedValue({ success: true, message: 'Accepted', data: null }); });
 

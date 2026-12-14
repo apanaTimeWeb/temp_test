@@ -1,8 +1,9 @@
 import { ADMIN_STAFF_DIRECTORY_API } from '@/app/frontend_admin/admin_staff/staff_directory/config/admin_staff_directory.url_config';
 import type { AdminStaffDirectoryManager } from '@/app/frontend_admin/admin_staff/staff_directory/schemas/AdminStaffDirectorySchema';
 import { AdminStaffDirectoryApiResponseSchema } from '@/app/frontend_admin/admin_staff/staff_directory/schemas/AdminStaffDirectorySchema';
-import { apiFetch, createIdempotencyKey } from '@/lib/api';
+import { apiFetch } from '@/lib/api';
 import { parseApiResponseData } from '@/lib/apiSchema';
+import { displayValue } from '@/lib/display_value';
 
 const STAFF_DIRECTORY_STATUS_MAP: Record<string, 'Active' | 'Suspended' | 'Deactivated'> = {
   ACTIVE: 'Active',
@@ -25,35 +26,42 @@ function normalizeStaffDirectoryEnvelope(rawPayload: unknown): unknown {
       const rawStatus = typeof rec.status === 'string' ? rec.status : '';
       return {
         ...rec,
-        branch: rec.branch ?? rec.branchName ?? 'Main Branch',
+        branch: displayValue(rec.branch ?? rec.branchName),
         status: STAFF_DIRECTORY_STATUS_MAP[rawStatus] ?? rec.status,
-        lastActive: rec.lastActive ?? rec.lastActiveAt ?? 'N/A',
+        lastActive: displayValue(rec.lastActive ?? rec.lastActiveAt),
       };
     }),
   };
 }
 
 /** Typed feature-owned transport boundary. Exact backend fields are constrained by the current supplied frontend scope. */
-export async function fetchAdminStaffDirectory(): Promise<AdminStaffDirectoryManager[]> {
-  const rawPayload = await apiFetch<unknown>(ADMIN_STAFF_DIRECTORY_API.LIST);
+export async function fetchAdminStaffDirectory(branchId?: string): Promise<AdminStaffDirectoryManager[]> {
+  const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
+  const rawPayload = await apiFetch<unknown>(`${ADMIN_STAFF_DIRECTORY_API.LIST}${qs}`);
   const payload = parseApiResponseData(normalizeStaffDirectoryEnvelope(rawPayload), AdminStaffDirectoryApiResponseSchema);
   return payload.map((manager) => ({ ...manager, id: String(manager.id) }));
 }
 
-export async function createAdminStaffMember(payload: {
-  branchId: string;
-  name: string;
-  username: string;
-  email: string;
-  phone: string;
-  password?: string;
-  status?: 'ACTIVE' | 'SUSPENDED' | 'DEACTIVATED';
-}): Promise<AdminStaffDirectoryManager> {
+export async function createAdminStaffMember(
+  payload: {
+    branchId: string;
+    name: string;
+    username: string;
+    email: string;
+    phone: string;
+    password?: string;
+    status?: 'ACTIVE' | 'SUSPENDED' | 'DEACTIVATED';
+  },
+  idempotencyKey: string,
+): Promise<AdminStaffDirectoryManager> {
   const rawPayload = await apiFetch<{ success?: boolean; data?: unknown; message?: string }>(ADMIN_STAFF_DIRECTORY_API.LIST, {
     method: 'POST',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey,
     body: JSON.stringify(payload),
   });
+  if (rawPayload && typeof rawPayload === 'object' && 'success' in rawPayload && rawPayload.success === false) {
+    throw new Error(rawPayload.message || 'Failed to create staff member');
+  }
   const data = rawPayload && typeof rawPayload === 'object' && 'data' in rawPayload ? rawPayload.data : rawPayload;
   const r = (data ?? {}) as Record<string, unknown>;
   const rawStatus = typeof r.status === 'string' ? r.status : 'ACTIVE';
@@ -63,21 +71,25 @@ export async function createAdminStaffMember(payload: {
     username: String(r.username ?? payload.username),
     email: String(r.email ?? payload.email),
     phone: String(r.phone ?? payload.phone),
-    branch: String(r.branchName ?? r.branch ?? 'Main Branch'),
+    branch: displayValue(r.branchName ?? r.branch),
     status: STAFF_DIRECTORY_STATUS_MAP[rawStatus] ?? 'Active',
-    lastActive: String(r.lastActiveAt ?? r.lastActive ?? 'Just now'),
+    lastActive: displayValue(r.lastActiveAt ?? r.lastActive),
   };
 }
 
 export async function updateAdminStaffMember(
   id: string,
   payload: { status?: 'ACTIVE' | 'SUSPENDED' | 'DEACTIVATED'; name?: string; phone?: string },
+  idempotencyKey: string,
 ): Promise<void> {
-  await apiFetch(ADMIN_STAFF_DIRECTORY_API.DETAIL(id), {
+  const rawPayload = await apiFetch<{ success?: boolean; message?: string }>(ADMIN_STAFF_DIRECTORY_API.DETAIL(id), {
     method: 'PATCH',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey,
     body: JSON.stringify(payload),
   });
+  if (rawPayload && typeof rawPayload === 'object' && 'success' in rawPayload && rawPayload.success === false) {
+    throw new Error(rawPayload.message || 'Failed to update staff member');
+  }
 }
 
 // Feature-scoped TanStack Query cache keys belong to this entity-family API contract.

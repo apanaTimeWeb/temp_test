@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { SUPERADMIN_PLANS_PROMOTIONS_API_CONTRACT_STATUS } from '../api/superadmin_plans_promotions.api';
-import { SUPERADMIN_PLANS_PROMOTIONS_API } from '../config/superadmin_plans_promotions.url_config';
+import { SUPERADMIN_PLANS_PROMOTIONS_API_CONTRACT_STATUS } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/api/superadmin_plans_promotions.api';
+import { SUPERADMIN_PLANS_PROMOTIONS_API } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/config/superadmin_plans_promotions.url_config';
 
 describe('superadmin_plans/plans_promotions live API contract', () => {
   it('exposes verified backend endpoints and enables network calls', () => {

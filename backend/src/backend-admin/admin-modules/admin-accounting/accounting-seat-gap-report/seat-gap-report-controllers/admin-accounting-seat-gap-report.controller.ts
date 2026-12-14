@@ -11,6 +11,7 @@ import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminT
 
 import { mapAdminAccountingSeatGapReportListToRag } from '@/backend-admin/admin-modules/admin-accounting/accounting-seat-gap-report/seat-gap-report-mappers/admin-accounting-seat-gap-report-rag.mapper.js';
 import { ADMIN_ACCOUNTING_SEAT_GAP_RATE_TIER } from '@/backend-admin/admin-modules/admin-accounting/accounting-seat-gap-report/seat-gap-report-constants/admin-accounting-seat-gap-report.constants.js';
+import { AdminAccountingSeatGapReportQueryDto } from '@/backend-admin/admin-modules/admin-accounting/accounting-seat-gap-report/seat-gap-report-dto/admin-accounting-seat-gap-report.dto.js';
 import { AdminAccountingSeatGapReportService } from '@/backend-admin/admin-modules/admin-accounting/accounting-seat-gap-report/seat-gap-report-services/admin-accounting-seat-gap-report.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -35,12 +36,14 @@ export class AdminAccountingSeatGapReportQueryController {
   async getSeatGapReport(
     @AdminTenantScope() tenantContext?: AdminTenantContext,
     @AdminTenantId() libraryId?: string,
-    @Query('branchId') branchId?: string,
-    @Query('shift') shift?: string,
-    @Query('status') status?: string,
-    @Query('format') format?: string,
+    @Query() query?: AdminAccountingSeatGapReportQueryDto,
   ): Promise<ApiSuccess<AdminAccountingSeatGapSummaryDomain> | unknown> {
-    const res = await this.service.getSeatGapReport(libraryId, resolveAuthorizedBranchId(tenantContext, branchId), shift, status);
-    return format === 'rag' ? mapAdminAccountingSeatGapReportListToRag([res.data]) : res;
+    const res = await this.service.getSeatGapReport(
+      libraryId,
+      resolveAuthorizedBranchId(tenantContext, query?.branchId),
+      query?.shift,
+      query?.status,
+    );
+    return query?.format === 'rag' ? mapAdminAccountingSeatGapReportListToRag([res.data]) : res;
   }
 }

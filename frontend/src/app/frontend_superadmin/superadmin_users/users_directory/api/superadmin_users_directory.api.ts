@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Define the typed API/query boundary for users directory.
 // FLOW: Feature caller -> superadmin_users/users_directory/api/superadmin_users_directory.api.ts -> apiFetch -> backend controller.
 import { apiFetch, type ApiResponse } from '@/lib/api';
-import { SUPERADMIN_USERS_DIRECTORY_API } from '../config/superadmin_users_directory.url_config';
+import { SUPERADMIN_USERS_DIRECTORY_API } from '@/app/frontend_superadmin/superadmin_users/users_directory/config/superadmin_users_directory.url_config';
 
 export const SUPERADMIN_USERS_DIRECTORY_API_CONTRACT_STATUS = {
   status: 'VERIFIED',

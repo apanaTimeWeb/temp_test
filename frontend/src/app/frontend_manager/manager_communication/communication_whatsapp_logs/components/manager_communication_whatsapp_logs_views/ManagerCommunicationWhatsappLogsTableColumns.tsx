@@ -2,7 +2,7 @@
 
 import { Clock, Eye, Server, MessageCircle, AlertCircle, CheckCheck, Send, Coins, Megaphone, Receipt, RotateCcw } from 'lucide-react';
 import type { NativeCellParams } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/components/manager_communication_whatsapp_logs_table_parts/ManagerCommunicationWhatsappLogsNativeTable';
-import type { WaLog } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/hooks/ManagerCommunicationWhatsappLogsDemoRepository';
+import type { WaLog } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/types/ManagerCommunicationWhatsappLogsComponentTypes';
 import { maskManagerWhatsappLogsPhone } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/utils/ManagerCommunicationWhatsappLogsUtilities';
 
 export interface BuildLogColumnsParams {
@@ -17,8 +17,8 @@ export function buildLogColumns({ tManagerUi, onViewLog }: BuildLogColumnsParams
       headerName: tManagerUi('date_time'),
       width: 160,
       cellRenderer: (p: NativeCellParams) => (
-        <div className="flex items-center gap-1.5 text-xs text-secondary font-mono">
-          <Clock size={12} className="text-secondary opacity-70" />
+        <div className="flex items-center gap-1.5 text-xs text-text-secondary font-mono">
+          <Clock size={12} className="text-text-secondary opacity-70" />
           <span>{String(p.value ?? '—')}</span>
         </div>
       ),
@@ -30,7 +30,7 @@ export function buildLogColumns({ tManagerUi, onViewLog }: BuildLogColumnsParams
       minWidth: 150,
       cellRenderer: (p: NativeCellParams) => {
         const name = String(p.value ?? '—');
-        return <span className="text-xs font-bold text-primary truncate">{name}</span>;
+        return <span className="text-xs font-bold text-text-primary truncate">{name}</span>;
       },
     },
     {
@@ -38,7 +38,7 @@ export function buildLogColumns({ tManagerUi, onViewLog }: BuildLogColumnsParams
       headerName: tManagerUi('phone'),
       width: 130,
       cellRenderer: (p: NativeCellParams) => (
-        <span className="text-xs font-mono text-secondary">
+        <span className="text-xs font-mono text-text-secondary">
           {maskManagerWhatsappLogsPhone(String(p.value ?? ''))}
         </span>
       ),
@@ -52,10 +52,10 @@ export function buildLogColumns({ tManagerUi, onViewLog }: BuildLogColumnsParams
         const isApi = row.channelType?.includes('API') || row.type === 'receipt' || row.type === 'welcome';
         return (
           <span
-            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-bold border ${
               isApi
-                ? 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/25'
-                : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25'
+                ? 'bg-primary-soft text-text-primary border-primary'
+                : 'bg-success-bg text-success border-success'
             }`}
           >
             {isApi ? <Server size={10} /> : <MessageCircle size={10} />}
@@ -70,7 +70,7 @@ export function buildLogColumns({ tManagerUi, onViewLog }: BuildLogColumnsParams
       width: 120,
       cellRenderer: (p: NativeCellParams) => {
         const val = String(p.value ?? '');
-        return <span className="text-xs font-semibold capitalize text-primary">{val.replace('_', ' ')}</span>;
+        return <span className="text-xs font-semibold capitalize text-text-primary">{val.replace('_', ' ')}</span>;
       },
     },
     {
@@ -84,14 +84,14 @@ export function buildLogColumns({ tManagerUi, onViewLog }: BuildLogColumnsParams
         const isFailed = val === 'Failed';
         return (
           <span
-            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${
+            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-semibold border ${
               isDelivered
-                ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25'
+                ? 'bg-success-bg text-success border-success'
                 : isSent
-                ? 'bg-sky-500/10 text-sky-600 dark:text-sky-400 border-sky-500/25'
+                ? 'bg-info-bg text-info border-info'
                 : isFailed
-                ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/25'
-                : 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/25'
+                ? 'bg-danger-bg text-danger border-danger'
+                : 'bg-warning-bg text-warning border-warning'
             }`}
           >
             {isDelivered ? <CheckCheck size={11} /> : isSent ? <Send size={10} /> : <AlertCircle size={11} />}
@@ -108,10 +108,10 @@ export function buildLogColumns({ tManagerUi, onViewLog }: BuildLogColumnsParams
         <button
           type="button"
           onClick={() => onViewLog(p.data as WaLog)}
-          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 motion-safe:transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg border border-primary bg-primary-soft hover:bg-primary-soft text-text-primary motion-safe:transition-colors cursor-pointer"
           title="View Delivery Details"
         >
-          <Eye size={12} className="text-indigo-600 dark:text-indigo-400" />
+          <Eye size={12} className="text-text-primary" />
           <span>View</span>
         </button>
       ),

@@ -14,7 +14,7 @@ export default function SuperadminSecurityRootError({ error, reset }: DomainErro
       role="alert"
       className="mx-auto my-12 max-w-lg rounded-2xl border border-danger-border bg-danger-bg p-6 text-center shadow-card backdrop-blur-md"
     >
-      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-danger/20 text-danger border border-danger-border">
+      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-danger-bg text-danger border border-danger-border">
         <AlertTriangle size={24} />
       </div>
       <h3 className="mt-4 text-base font-bold text-foreground">Security Domain Error</h3>
@@ -24,7 +24,7 @@ export default function SuperadminSecurityRootError({ error, reset }: DomainErro
       <button
         type="button"
         onClick={reset}
-        className="mt-5 inline-flex items-center gap-2 rounded-xl bg-danger px-4 py-2 text-xs font-semibold text-white hover:bg-danger/90 transition-colors cursor-pointer"
+        className="mt-5 inline-flex items-center gap-2 rounded-xl bg-danger px-4 py-2 text-xs font-semibold text-white hover:bg-danger motion-safe:transition-colors cursor-pointer"
       >
         <RotateCcw size={14} />
         <span>Try Again</span>

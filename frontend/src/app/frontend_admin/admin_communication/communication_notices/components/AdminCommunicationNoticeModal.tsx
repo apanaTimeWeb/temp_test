@@ -3,7 +3,7 @@
 import { applyNoticePreset, type NoticePresetType } from '@/app/frontend_admin/admin_communication/communication_notices/components/AdminCommunicationNoticePresets';
 import type { AdminCommunicationNoticeFormValues } from '@/app/frontend_admin/admin_communication/communication_notices/schemas/AdminCommunicationNoticesSchema';
 import type { Notice } from '@/app/frontend_admin/admin_communication/communication_notices/types/AdminCommunicationNoticesComponentTypes';
-import type { AdminBranchItem } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_constants/AdminBranchConstants';
+import type { AdminBranchItem } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminBranchConstants';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
@@ -126,7 +126,7 @@ export function AdminCommunicationNoticeModal({
                   <AlertTriangle size={13} className="text-danger-text" />
                   Quick Broadcast Presets (1-क्लिक टेम्पलेट्स)
                 </span>
-                <span className="text-[11px] text-text-secondary">Click to autofill notice</span>
+                <span className="text-xs text-text-secondary">Click to autofill notice</span>
               </div>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {NOTICE_QUICK_PRESETS.map((item) => (
@@ -137,7 +137,7 @@ export function AdminCommunicationNoticeModal({
                     className={`rounded-lg border p-2 text-left motion-safe:transition-colors ${item.boxClass}`}
                   >
                     <span className={`text-xs font-bold block truncate ${item.titleClass}`}>{item.label}</span>
-                    <span className="text-[10px] text-text-secondary block truncate">{item.hindi}</span>
+                    <span className="text-xs text-text-secondary block truncate">{item.hindi}</span>
                   </button>
                 ))}
               </div>
@@ -251,7 +251,7 @@ export function AdminCommunicationNoticeModal({
                     </label>
                   ))}
                 </div>
-                <div className="rounded-lg bg-warning-bg border border-warning px-3 py-2 text-[11px] text-warning-text flex items-start gap-1.5">
+                <div className="rounded-lg bg-warning-bg border border-warning px-3 py-2 text-xs text-warning-text flex items-start gap-1.5">
                   <ShieldAlert size={14} className="shrink-0 text-warning-text mt-0.5" />
                   <span><strong>Cost Protection Notice:</strong> SMS Flash Alert consumes paid Server API credits. WhatsApp Web and Push Broadcast are recommended for routine notices to keep operational billing minimal.</span>
                 </div>

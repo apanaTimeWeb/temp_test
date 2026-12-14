@@ -4,7 +4,7 @@
  * Deterministic local stress tiers derived from this leaf's active failed-login preview fixture.
  * These are for isolated Audit & Threats UI scale testing only; they do not represent backend data or API contracts.
  */
-import { SUPERADMIN_SECURITY_FAILED_LOGINS as MODULE_SCALE_FIXTURE_SOURCE } from './SuperadminSecurityThreatsPreviewMockFixtures';
+import { SUPERADMIN_SECURITY_FAILED_LOGINS as MODULE_SCALE_FIXTURE_SOURCE } from '@/app/frontend_superadmin/superadmin_security/security_threats/mocks/fixtures/SuperadminSecurityThreatsPreviewMockFixtures';
 
 type FixtureRecord = Record<string, unknown>;
 const sourceRecords = MODULE_SCALE_FIXTURE_SOURCE as unknown as readonly FixtureRecord[];

@@ -1,4 +1,4 @@
-import { ADMIN_ROUTES } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_constants/AdminApplicationRoutes';
+import { ADMIN_ROUTES } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminApplicationRoutes';
 
 export const ADMIN_STAFF_ATTENDANCE_ROUTES = {
   INDEX: ADMIN_ROUTES.STAFF_ATTENDANCE,
@@ -8,6 +8,8 @@ export const ADMIN_STAFF_ATTENDANCE_API = {
   LIST: '/api/v1/admin/staff_attendance',
   ROSTER: '/api/v1/admin/staff_attendance/roster',
   REGULARIZE: '/api/v1/admin/staff_attendance/regularize',
+  LEAVES: '/api/v1/admin/staff_attendance/leaves',
+  LEAVE_DECISION: (leaveId: string) => `/api/v1/admin/staff_attendance/leaves/${encodeURIComponent(leaveId)}/decision`,
 } as const;
 
 export const ADMIN_STAFF_SHIFTS = [

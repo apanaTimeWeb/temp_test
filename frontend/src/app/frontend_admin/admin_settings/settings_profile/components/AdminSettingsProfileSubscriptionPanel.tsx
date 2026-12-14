@@ -2,10 +2,8 @@
 
 // RESPONSIBILITY: AdminSettingsProfileSubscriptionPanel component owned by admin_settings/settings_profile.
 
-import { ADMIN_SUPERADMIN_SAAS_SUBSCRIPTION } from '@/app/frontend_admin/admin_settings/settings_profile/config/admin_settings_profile.demo_data';
-import { fetchAdminProfile } from '@/app/frontend_admin/admin_settings/settings_profile/api/admin_settings_profile.api';
-import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
+import { useAdminSettingsProfileRecord } from '@/app/frontend_admin/admin_settings/settings_profile/hooks/useAdminSettingsProfileData';
+import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import {
   Armchair,
   Building2,
@@ -23,53 +21,40 @@ import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
 export function AdminSettingsProfileSubscriptionPanel() {
-  const isDemoMode = isFrontendDemoModeEnabled();
   const { branches } = useAdminBranch();
-  const [sub, setSub] = useState(() =>
-    isDemoMode
-      ? ADMIN_SUPERADMIN_SAAS_SUBSCRIPTION
-      : {
-          planName: 'Active Tenant Plan',
-          provider: 'Smart Library Cloud Platform',
-          priceFormatted: '—',
-          expiryDate: '—',
-          daysRemaining: 0,
-          licenseKey: '—',
-          slaUptime: '99.9% Uptime SLA',
-          billingCycle: 'Active',
-          quotas: {
-            branches: { used: branches.length, total: Math.max(branches.length, 1) },
-            seats: { used: 0, total: 0 },
-            messages: { used: 0, total: 0 },
-            staff: { used: 0, total: 0 },
-          },
-        },
-  );
+  const [sub, setSub] = useState({
+    planName: 'Active Tenant Plan',
+    provider: 'Smart Library Cloud Platform',
+    priceFormatted: '—',
+    expiryDate: '—',
+    daysRemaining: 0,
+    licenseKey: '—',
+    slaUptime: '99.9% Uptime SLA',
+    billingCycle: 'Active',
+    quotas: {
+      branches: { used: branches.length, total: Math.max(branches.length, 1) },
+      seats: { used: 0, total: 0 },
+      messages: { used: 0, total: 0 },
+      staff: { used: 0, total: 0 },
+    },
+  });
+
+  const profile = useAdminSettingsProfileRecord(true);
 
   useEffect(() => {
-    if (isDemoMode) return;
-    let active = true;
-    void fetchAdminProfile()
-      .then((res) => {
-        if (!active || !res.success || !res.data || typeof res.data !== 'object') return;
-        const d = res.data;
-        const statusStr = String(d.saasSubscriptionStatus ?? 'ACTIVE');
-        setSub((prev) => ({
-          ...prev,
-          planName: d.saasPlanId ? `Plan (${String(d.saasPlanId).slice(0, 8)})` : 'Library Subscription',
-          licenseKey: String(d.licenseKey ?? '—'),
-          billingCycle: statusStr,
-          quotas: {
-            ...prev.quotas,
-            branches: { used: branches.length, total: Math.max(branches.length, 1) },
-          },
-        }));
-      })
-      .catch(() => undefined);
-    return () => {
-      active = false;
-    };
-  }, [branches.length, isDemoMode]);
+    if (!profile) return;
+    const statusStr = String(profile.saasSubscriptionStatus ?? 'ACTIVE');
+    setSub((prev) => ({
+      ...prev,
+      planName: profile.saasPlanId ? `Plan (${String(profile.saasPlanId).slice(0, 8)})` : 'Library Subscription',
+      licenseKey: String(profile.licenseKey ?? '—'),
+      billingCycle: statusStr,
+      quotas: {
+        ...prev.quotas,
+        branches: { used: branches.length, total: Math.max(branches.length, 1) },
+      },
+    }));
+  }, [branches.length, profile]);
 
   const { quotas } = sub;
 
@@ -185,7 +170,7 @@ export function AdminSettingsProfileSubscriptionPanel() {
             Included Platform Capabilities
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            {ADMIN_SUPERADMIN_SAAS_SUBSCRIPTION.features.slice(0, 4).map((feat) => (
+            {(['Multi-Branch Management', 'Seat & Shift Matrix', 'Automated Fee Reminders', 'Role-Based Access Control'] as const).map((feat) => (
               <div key={feat} className="flex items-center gap-2 text-xs text-text-secondary bg-surface-highlight border border-border rounded-lg px-3 py-2">
                 <CheckCircle2 size={14} className="text-success-text shrink-0" aria-hidden="true" />
                 <span>{feat}</span>

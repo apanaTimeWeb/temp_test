@@ -1,5 +1,5 @@
 // RESPONSIBILITY: MSW mock fixtures for Superadmin Branch Management tests.
-import type { SuperadminBranchRecord } from '../../types/SuperadminBranchesOverviewTypes';
+import type { SuperadminBranchRecord } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/types/SuperadminBranchesOverviewTypes';
 
 export const MOCK_SUPERADMIN_BRANCHES_FIXTURES: SuperadminBranchRecord[] = [
   {

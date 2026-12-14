@@ -8,7 +8,7 @@ function makeResponse(body: unknown, ok = true): Response {
 
 describe('auth_password_reset API contract safety', () => {
   let api: typeof import('@/app/public_auth/auth_password_reset/api/PublicAuthPasswordResetApi');
-  let apiFetch: any;
+  let apiFetch: typeof import('@/lib/api').apiFetch;
 
   beforeEach(async () => {
     vi.resetModules();

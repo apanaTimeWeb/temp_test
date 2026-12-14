@@ -8,17 +8,12 @@ import { ManagerAttendanceAbsenteeDetailsModal } from '@/app/frontend_manager/ma
 import { ManagerAttendanceAbsenteeKpis } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/components/manager_attendance_absentee_report_views/ManagerAttendanceAbsenteeKpis';
 import ManagerAttendanceAbsenteeTimeHorizonBar, { type ManagerAbsenteeTimeHorizon } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/components/manager_attendance_absentee_report_views/ManagerAttendanceAbsenteeTimeHorizonBar';
 import { ManagerAttendanceAbsenteeToolbar } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/components/manager_attendance_absentee_report_views/ManagerAttendanceAbsenteeToolbar';
-import type { ManagerAttendanceAbsenteeReportSampleAbsentee } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/hooks/ManagerAttendanceAbsenteeReportDemoRepository';
-import { useManagerAbsenteeReportDemoData } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/hooks/useManagerAttendanceAbsenteeReportDemoData';
+import type { ManagerAttendanceAbsenteeReportSampleAbsentee } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/types/ManagerAttendanceAbsenteeReportComponentTypes';
+import { useManagerAttendanceAbsenteeReportData } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/hooks/useManagerAttendanceAbsenteeReportData';
 import type { ManagerAttendanceAbsenteeReportMainProps } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/types/ManagerAttendanceAbsenteeReportMainTypes';
 import { exportManagerAbsenteeReportCsv } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/utils/ManagerAttendanceAbsenteeReportCsv';
-import {
-  notifyManagerAbsenteeParent,
-  sendManagerAbsenteeAlerts,
-} from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/api/manager_attendance_absentee_report.api';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 export default function ManagerAttendanceAbsenteeReportPage({
@@ -27,23 +22,7 @@ export default function ManagerAttendanceAbsenteeReportPage({
 }: ManagerAttendanceAbsenteeReportMainProps) {
   const tManagerUi = useTranslations('manager.manager_absentee_report.ui');
   const locale = useLocale();
-  const initialRows = useManagerAbsenteeReportDemoData();
-
-  const initialRowsWithDates: ManagerAttendanceAbsenteeReportSampleAbsentee[] = useMemo(() => {
-    const today = new Date();
-    return initialRows.map((r, idx) => {
-      const d = new Date(today);
-      d.setDate(d.getDate() - ([1, 3, 5, 8][idx] ?? 14));
-      return { ...r, lastSeen: d.toISOString().slice(0, 10) };
-    });
-  }, [initialRows]);
-
-  const [rowsList, setRowsList] = useState(initialRowsWithDates);
-  const isDemoMode = isFrontendDemoModeEnabled();
-
-  useEffect(() => {
-    setRowsList(initialRowsWithDates);
-  }, [initialRowsWithDates]);
+  const { rowsList, notifyParent, dispatchBulkAlerts, markExcused, revokeExcused } = useManagerAttendanceAbsenteeReportData();
   const [isBulkWhatsAppOpen, setIsBulkWhatsAppOpen] = useState(false);
   const [selectedAbsentee, setSelectedAbsentee] = useState<ManagerAttendanceAbsenteeReportSampleAbsentee | null>(null);
   const [timeHorizon, setTimeHorizon] = useState<ManagerAbsenteeTimeHorizon>('all');
@@ -66,47 +45,24 @@ export default function ManagerAttendanceAbsenteeReportPage({
     );
     const popup = window.open(`https://wa.me/${targetPhone}?text=${text}`, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
-    if (!isDemoMode) {
-      try {
-        await notifyManagerAbsenteeParent(String(item.id));
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : `Failed to record parent alert for ${item.name}`);
-        return;
-      }
-    }
-    setRowsList((prev) => prev.map((r) => (r.smartId === item.smartId ? { ...r, notified: true } : r)));
-    if (selectedAbsentee && selectedAbsentee.smartId === item.smartId) {
+    const ok = await notifyParent(item);
+    if (ok && selectedAbsentee && selectedAbsentee.smartId === item.smartId) {
       setSelectedAbsentee({ ...selectedAbsentee, notified: true });
     }
-    toast.success(`WhatsApp notice dispatched for ${item.name}`, {
-      id: `absentee-whatsapp-${item.smartId}`,
-    });
   };
 
   const handleMarkExcused = (studentSmartId: string, reason: string, duration?: string) => {
-    setRowsList((prev) =>
-      prev.map((r) =>
-        r.smartId === studentSmartId ? { ...r, excused: true, leaveReason: reason, leaveDuration: duration || '10 Days' } : r
-      )
-    );
+    markExcused(studentSmartId, reason, duration);
     if (selectedAbsentee && selectedAbsentee.smartId === studentSmartId) {
       setSelectedAbsentee({ ...selectedAbsentee, excused: true, leaveReason: reason, leaveDuration: duration || '10 Days' });
     }
-    toast.success(`Absence for ${studentSmartId} marked as Excused / On Leave (${reason})`, {
-      id: `absentee-excused-${studentSmartId}`,
-    });
   };
 
   const handleRevokeExcused = (studentSmartId: string) => {
-    setRowsList((prev) =>
-      prev.map((r) => (r.smartId === studentSmartId ? { ...r, excused: false, leaveReason: undefined } : r))
-    );
+    revokeExcused(studentSmartId);
     if (selectedAbsentee && selectedAbsentee.smartId === studentSmartId) {
       setSelectedAbsentee({ ...selectedAbsentee, excused: false, leaveReason: undefined });
     }
-    toast.info(`Excused status revoked for ${studentSmartId}`, {
-      id: `absentee-revoke-${studentSmartId}`,
-    });
   };
 
   const timeFilteredRows = useMemo(() => {
@@ -263,7 +219,7 @@ export default function ManagerAttendanceAbsenteeReportPage({
           <div className="py-12 flex flex-col items-center justify-center text-center">
             <div className="text-4xl mb-3">🎉</div>
             <p className="text-base font-semibold text-primary mb-1">{tManagerUi('no_absentees_above_threshold')}</p>
-            <p className="text-xs text-secondary max-w-md">{tManagerUi('all_students_have_great_attendance_above_the_selected_th_12de3c')}</p>
+            <p className="text-xs text-text-secondary max-w-md">{tManagerUi('all_students_have_great_attendance_above_the_selected_th_12de3c')}</p>
             {hasActiveFilters && (
               <button
                 type="button"
@@ -301,18 +257,7 @@ export default function ManagerAttendanceAbsenteeReportPage({
         absentees={filtered}
         onComplete={async () => {
           setIsBulkWhatsAppOpen(false);
-          if (!isDemoMode) {
-            try {
-              await sendManagerAbsenteeAlerts();
-            } catch (err) {
-              toast.error(err instanceof Error ? err.message : 'Failed to queue bulk absentee alerts');
-              return;
-            }
-          }
-          setRowsList((prev) =>
-            prev.map((r) => (filtered.some((f) => f.smartId === r.smartId) ? { ...r, notified: true } : r))
-          );
-          toast.success('Bulk WhatsApp alerts queued successfully!', { id: 'absentee-bulk-whatsapp-queued' });
+          await dispatchBulkAlerts(new Set(filtered.map((f) => f.smartId)));
         }}
       />
     </div>

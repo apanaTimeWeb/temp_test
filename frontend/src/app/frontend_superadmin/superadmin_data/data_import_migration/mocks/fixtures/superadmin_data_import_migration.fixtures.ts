@@ -8,7 +8,7 @@ import type {
   ImportBatchRecord,
   PreflightValidationResult,
   ImportOverview,
-} from '../../types/superadmin_data_import_migration.types';
+} from '@/app/frontend_superadmin/superadmin_data/data_import_migration/types/superadmin_data_import_migration.types';
 
 export const MOCK_IMPORT_OVERVIEW: ImportOverview = {
   totalBatchesRun: 38,

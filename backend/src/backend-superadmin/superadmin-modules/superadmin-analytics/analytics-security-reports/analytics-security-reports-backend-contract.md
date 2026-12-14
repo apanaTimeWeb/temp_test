@@ -9,7 +9,7 @@ Base path: `/api/v1/superadmin/analytics/security-reports` • Guards: `Superadm
   - `Authorization: Bearer <jwt>` (Required)
   - `Idempotency-Key: <uuid>` (also accepted as `X-Idempotency-Key`) — read by this route
 - **Permission**: enforced by role guard (UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
-- **Validated input**: performed inside the service (controller types the body as `unknown`).
+- **Validated input**: validated via `SuperadminValidationPipe` using `SuperadminAnalyticsSecurityReportsFilterDto` (query) or `SuperadminAnalyticsSecurityReportsSecurityReportExportRequestDto` (body).
 - **Response Body (canonical envelope)**:
   ```json
   { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
@@ -17,35 +17,35 @@ Base path: `/api/v1/superadmin/analytics/security-reports` • Guards: `Superadm
 - **Query formats**: —
 
 ### 2. `POST /api/v1/superadmin/analytics/security-reports/export`
-- **Handler**: `SuperadminAnalyticsSecurityReportsCommandController.exportReport` → `SuperadminAnalyticsSecurityReportsService.getReport()`
+- **Handler**: `SuperadminAnalyticsSecurityReportsCommandController.exportReport` → `await SuperadminAnalyticsSecurityReportsService.exportReport()`
 - **Request Headers**:
   - `Authorization: Bearer <jwt>` (Required)
 - **Permission**: enforced by role guard (UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
-- **Validated input**: performed inside the service (controller types the body as `unknown`).
+- **Validated input**: validated via `SuperadminValidationPipe` using `SuperadminAnalyticsSecurityReportsFilterDto` (query) or `SuperadminAnalyticsSecurityReportsSecurityReportExportRequestDto` (body).
 - **Response Body (canonical envelope)**:
   ```json
   { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
   ```
-- **Query formats**: `?format=rag` supported
+- **Query formats**: `?format=rag` supported (`Content-Type: text/markdown; charset=utf-8`)
 
 ### 3. `GET /api/v1/superadmin/analytics/security-reports`
 - **Handler**: `SuperadminAnalyticsSecurityReportsController.getReport` → `SuperadminAnalyticsSecurityReportsService.getReport()`
 - **Request Headers**:
   - `Authorization: Bearer <jwt>` (Required)
 - **Permission**: enforced by role guard (UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
-- **Validated input**: performed inside the service (controller types the body as `unknown`).
+- **Validated input**: validated via `SuperadminValidationPipe` using `SuperadminAnalyticsSecurityReportsFilterDto` (query) or `SuperadminAnalyticsSecurityReportsSecurityReportExportRequestDto` (body).
 - **Response Body (canonical envelope)**:
   ```json
   { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }
   ```
-- **Query formats**: `?format=rag` supported
+- **Query formats**: `?format=rag` supported (`Content-Type: text/markdown; charset=utf-8`)
 
 ### 4. `GET /api/v1/superadmin/analytics/security-reports/overview`
 - **Handler**: `SuperadminAnalyticsSecurityReportsController.getOverview` → `SuperadminAnalyticsSecurityReportsService.getReport()`
 - **Request Headers**:
   - `Authorization: Bearer <jwt>` (Required)
 - **Permission**: enforced by role guard (UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
-- **Validated input**: performed inside the service (controller types the body as `unknown`).
+- **Validated input**: validated via `SuperadminValidationPipe` using `SuperadminAnalyticsSecurityReportsFilterDto` (query) or `SuperadminAnalyticsSecurityReportsSecurityReportExportRequestDto` (body).
 - **Response Body (canonical envelope)**:
   ```json
   { "success": true, "statusCode": 200, "message": "OK", "requestId": "<uuid>", "data": { } }

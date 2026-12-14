@@ -6,20 +6,15 @@ import { useState, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
-import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import { Plus, AlertCircle, ShieldCheck } from 'lucide-react';
+import { Plus, ShieldCheck } from 'lucide-react';
 
 import { useSuperadminCommunicationNoticesConfirm } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/hooks/useSuperadminCommunicationNoticesConfirm';
 import { useSuperadminCommunicationNoticesUnsavedChangesGuard } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/hooks/useSuperadminCommunicationNoticesUnsavedChangesGuard';
-import { useSuperadminCommunicationNoticesQuery } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/hooks/useSuperadminCommunicationNoticesQueries';
 import {
-  createSuperadminCommunicationNotice,
-  updateSuperadminCommunicationNotice,
-  deleteSuperadminCommunicationNotice,
-  broadcastSuperadminCommunicationNotice,
-} from '@/app/frontend_superadmin/superadmin_communication/communication_notices/api/superadmin_communication_notices_read.api';
-import { SUPERADMIN_COMMUNICATION_NOTICES_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/api/superadmin_communication_notices.query_keys';
+  useSuperadminCommunicationNoticesQuery,
+  useSuperadminCommunicationNoticesMutations,
+} from '@/app/frontend_superadmin/superadmin_communication/communication_notices/hooks/useSuperadminCommunicationNoticesQueries';
 import {
   SuperadminCommunicationNoticeSchema,
   type SuperadminCommunicationNoticeFormValues,
@@ -39,8 +34,8 @@ import {
 export default function SuperadminCommunicationNoticesPageClient({ id }: { id?: string } = {}) {
   const confirm = useSuperadminCommunicationNoticesConfirm();
   const tCopy = useTranslations('SUPERADMIN_COMMUNICATION');
-  const queryClient = useQueryClient();
   const noticesQuery = useSuperadminCommunicationNoticesQuery();
+  const { invalidateNotices, createNotice, updateNotice, deleteNotice, broadcastNotice } = useSuperadminCommunicationNoticesMutations();
   const notices = noticesQuery.data ?? [];
 
   const [showAdd, setShowAdd] = useState(false);
@@ -86,51 +81,66 @@ export default function SuperadminCommunicationNoticesPageClient({ id }: { id?: 
   const handleSave = async (values: SuperadminCommunicationNoticeFormValues) => {
     try {
       if (editItem) {
-        await updateSuperadminCommunicationNotice(editItem.id, {
+        const res = await updateNotice(editItem.id, {
           title: values.title.trim(),
           message: values.message.trim(),
           validTill: values.validTill,
         });
+        if (!(res as { success?: boolean })?.success) {
+          throw new Error((res as { message?: string })?.message || 'Failed to update notice');
+        }
         showToast(`Updated notice "${values.title.trim()}"`);
       } else {
-        await createSuperadminCommunicationNotice({
+        const res = await createNotice({
           title: values.title.trim(),
           message: values.message.trim(),
           validTill: values.validTill,
           targetLibrariesCount: 1,
         });
+        if (!(res as { success?: boolean })?.success) {
+          throw new Error((res as { message?: string })?.message || 'Failed to publish notice');
+        }
         showToast(`Published notice "${values.title.trim()}"`);
       }
       reset({ title: '', message: '', validTill: '' });
       setEditItem(null);
       setShowAdd(false);
-      await queryClient.invalidateQueries({ queryKey: SUPERADMIN_COMMUNICATION_NOTICES_QUERY_KEYS.lists() });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to save notice');
+      toast.error(err instanceof Error ? err.message : 'Failed to save notice', {
+        id: 'superadmin:communication_notices:save-error',
+      });
     }
   };
 
   const handleDelete = async () => {
     if (!deleteItem) return;
     try {
-      await deleteSuperadminCommunicationNotice(deleteItem.id);
+      const res = await deleteNotice(deleteItem.id);
+      if (!(res as { success?: boolean })?.success) {
+        throw new Error((res as { message?: string })?.message || 'Failed to delete notice');
+      }
       showToast(`Deleted notice "${deleteItem.title}"`);
       setDeleteItem(null);
-      await queryClient.invalidateQueries({ queryKey: SUPERADMIN_COMMUNICATION_NOTICES_QUERY_KEYS.lists() });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to delete notice');
+      toast.error(err instanceof Error ? err.message : 'Failed to delete notice', {
+        id: 'superadmin:communication_notices:delete-error',
+      });
     }
   };
 
   const handleBroadcast = async () => {
     if (!broadcastItem) return;
     try {
-      await broadcastSuperadminCommunicationNotice(broadcastItem.id);
+      const res = await broadcastNotice(broadcastItem.id);
+      if (!(res as { success?: boolean })?.success) {
+        throw new Error((res as { message?: string })?.message || 'Failed to broadcast notice');
+      }
       showToast(`Broadcast dispatched for "${broadcastItem.title}"`);
       setBroadcastItem(null);
-      await queryClient.invalidateQueries({ queryKey: SUPERADMIN_COMMUNICATION_NOTICES_QUERY_KEYS.lists() });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to broadcast notice');
+      toast.error(err instanceof Error ? err.message : 'Failed to broadcast notice', {
+        id: 'superadmin:communication_notices:broadcast-error',
+      });
     }
   };
 
@@ -173,13 +183,13 @@ export default function SuperadminCommunicationNoticesPageClient({ id }: { id?: 
   return (
     <div className="w-full max-w-full min-w-0 space-y-6 pb-12" data-resource-id={id || undefined}>
       {noticesQuery.isError && (
-        <p className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-4 text-xs text-rose-700 dark:text-rose-200" role="alert">
+        <p className="rounded-2xl border border-border bg-danger-bg p-4 text-xs text-danger-text" role="alert">
           {tCopy('COPY.COULD_NOT_LOAD_NOTICES_FROM_THE_CONFIGURED_ENDPOINT')}{' '}
           <button
             type="button"
-            className="underline ml-2 text-rose-700 dark:text-rose-300 font-semibold cursor-pointer"
+            className="underline ml-2 text-danger-text font-semibold cursor-pointer"
             onClick={() => {
-              void queryClient.invalidateQueries({ queryKey: SUPERADMIN_COMMUNICATION_NOTICES_QUERY_KEYS.lists() });
+              void invalidateNotices();
               void noticesQuery.refetch();
             }}
             data-testid="superadmin-communication-communication-notices-retry-4"
@@ -200,8 +210,8 @@ export default function SuperadminCommunicationNoticesPageClient({ id }: { id?: 
       />
 
       {/* Cost Protection Notice Banner */}
-      <div className="flex items-center gap-2 rounded-xl border border-sky-500/30 bg-sky-500/10 px-3.5 py-2 text-xs font-medium text-sky-700 dark:text-sky-300">
-        <ShieldCheck className="h-4 w-4 text-sky-600 dark:text-sky-400 shrink-0" />
+      <div className="flex items-start sm:items-center gap-2 rounded-xl border border-border bg-info-bg px-3.5 py-2 text-xs font-medium text-info-text">
+        <ShieldCheck className="h-4 w-4 text-info-text shrink-0 mt-0.5 sm:mt-0" />
         <span><strong>Communication Cost Protection:</strong> Routine broadcasts utilize In-App Notifications and WhatsApp Web (Zero API Cost). Paid SMS/WhatsApp Cloud API transmissions are reserved for priority dispatches to preserve platform provider quota.</span>
       </div>
 
@@ -219,19 +229,19 @@ export default function SuperadminCommunicationNoticesPageClient({ id }: { id?: 
       />
 
       {/* Modern Semantic Table View */}
-      <div className="rounded-3xl border border-indigo-500/20 bg-slate-50/80 dark:bg-slate-950/80 overflow-hidden shadow-2xl p-4 sm:p-5 backdrop-blur-md">
+      <div className="rounded-3xl border border-border bg-card overflow-hidden shadow-card p-4 sm:p-5">
         {noticesQuery.isPending ? (
           <div className="flex items-center justify-center py-16">
-            <p className="text-sm text-slate-600 dark:text-slate-400">{tCopy('COPY.LOADING_NOTICES')}</p>
+            <p className="text-sm text-text-secondary">{tCopy('COPY.LOADING_NOTICES')}</p>
           </div>
         ) : filteredNotices.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 gap-3">
             <span className="text-4xl">📢</span>
-            <p className="text-sm font-semibold text-slate-600 dark:text-slate-400">{tCopy('COPY.NO_NOTICES_POSTED_YET')}</p>
+            <p className="text-sm font-semibold text-text-secondary">{tCopy('COPY.NO_NOTICES_POSTED_YET')}</p>
             <button
               type="button"
               onClick={openAdd}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-sky-500/15 border border-sky-500/30 text-xs font-semibold text-sky-700 dark:text-sky-300 hover:bg-sky-500/25 motion-safe:transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-info-bg border border-border text-xs font-semibold text-info-text hover:opacity-90 motion-safe:transition-all cursor-pointer"
               data-testid="superadmin-communication-communication-notices-post-notice-16"
             >
               <Plus size={14} /> {tCopy('COPY.POST_NOTICE')}

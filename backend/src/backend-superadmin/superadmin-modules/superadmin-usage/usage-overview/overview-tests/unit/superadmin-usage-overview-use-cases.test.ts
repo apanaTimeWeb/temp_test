@@ -3,6 +3,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import type { DataSource } from 'typeorm';
+
+import { SuperadminUsageOverviewInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-exceptions/superadmin-usage-overview-exceptions.js';
+import { SuperadminUsageOverviewSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-repositories/superadmin-usage-overview-search.repository.js';
 import { createUsageOverviewHarness } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-tests/harness/usage-overview.harness.js';
 
 test('usage-overview lists 12-resource records, computes system aggregates, detail, and RAG output', async () => {
@@ -24,4 +28,30 @@ test('usage-overview lists 12-resource records, computes system aggregates, deta
   const rag = await listQuery.execute(actor, { format: 'rag' });
   assert.ok('format' in rag && rag.format === 'rag');
   assert.match(rag.document, /12-Resource Monitor/);
+});
+
+test('usage-overview search repository fails closed when DataSource is unavailable and not seeded', async () => {
+  const repo = new SuperadminUsageOverviewSearchRepository(undefined);
+  await assert.rejects(
+    () => repo.allAsync(),
+    (err: unknown) => err instanceof SuperadminUsageOverviewInternalException,
+  );
+  await assert.rejects(
+    () => repo.findByIdAsync('lib-1'),
+    (err: unknown) => err instanceof SuperadminUsageOverviewInternalException,
+  );
+});
+
+test('usage-overview search repository fails closed when PostgreSQL query throws', async () => {
+  const failingDs = {
+    isInitialized: true,
+    query: async () => {
+      throw new Error('relation missing');
+    },
+  } as unknown as DataSource;
+  const repo = new SuperadminUsageOverviewSearchRepository(failingDs);
+  await assert.rejects(
+    () => repo.listAsync({ page: 1, limit: 10 }),
+    (err: unknown) => err instanceof SuperadminUsageOverviewInternalException,
+  );
 });

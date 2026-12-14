@@ -10,6 +10,7 @@ import type {
 export function mapSecurityAuditLogsResponse(
   logs: readonly SuperadminSecurityAuditLogItemDto[],
   format?: 'json' | 'rag',
+  totalOverride?: number,
 ): SuperadminSecurityAuditLogsJsonResponseDto | SuperadminSecurityAuditLogsRagResponseDto {
   if (format === 'rag') {
     const lines = [
@@ -24,5 +25,5 @@ export function mapSecurityAuditLogsResponse(
       document: lines.join('\n'),
     };
   }
-  return { total: logs.length, items: logs };
+  return { total: totalOverride ?? logs.length, items: logs };
 }

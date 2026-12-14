@@ -1,9 +1,9 @@
 // mocks/scenarios/superadmin_analytics_security_reports.scenarios.ts
 // Test and mock scenarios for Superadmin Security Reports
 
-import { MOCK_SECURITY_REPORTS_OVERVIEW } from '../fixtures/superadmin_analytics_security_reports.fixtures';
+import { MOCK_SECURITY_REPORTS_OVERVIEW } from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/mocks/fixtures/superadmin_analytics_security_reports.fixtures';
 import type { ApiResponse } from '@/lib/api';
-import type { SecurityReportsOverviewData } from '../../types/SuperadminAnalyticsSecurityReportsTypes';
+import type { SecurityReportsOverviewData } from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/types/SuperadminAnalyticsSecurityReportsTypes';
 
 export const SUPERADMIN_SECURITY_REPORTS_SCENARIOS = {
   ACTIVE_RECORDS: {

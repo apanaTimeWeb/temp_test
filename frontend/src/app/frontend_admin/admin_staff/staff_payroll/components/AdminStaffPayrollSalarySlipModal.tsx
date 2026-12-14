@@ -42,7 +42,7 @@ export function AdminStaffPayrollSalarySlipModal({ record, isOpen, onClose }: Pr
               <span className="rounded bg-surface px-2 py-0.5 text-xs font-semibold uppercase text-text-secondary border border-border">
                 {record.month}
               </span>
-              <p className="mt-1 text-[11px] font-mono text-text-disabled">Ref: {record.id}</p>
+              <p className="mt-1 text-micro font-mono text-text-disabled">Ref: {record.id}</p>
             </div>
           </div>
 
@@ -60,20 +60,20 @@ export function AdminStaffPayrollSalarySlipModal({ record, isOpen, onClose }: Pr
           </div>
 
           <div className="grid grid-cols-4 gap-2 rounded-lg border border-border p-2.5 text-center text-xs">
-            <div><span className="text-text-secondary block text-[10px] uppercase">{t('SLIP_WORKING_DAYS')}</span><strong className="text-text-primary text-sm">{record.attendanceStats.totalWorkingDays}</strong></div>
-            <div><span className="text-text-secondary block text-[10px] uppercase">{t('SLIP_DAYS_WORKED')}</span><strong className="text-success-text text-sm">{record.attendanceStats.presentDays}</strong></div>
-            <div><span className="text-text-secondary block text-[10px] uppercase">{t('SLIP_ABSENT_DAYS')}</span><strong className="text-danger-text text-sm">{record.attendanceStats.absentDays}</strong></div>
-            <div><span className="text-text-secondary block text-[10px] uppercase">Leaves</span><strong className="text-text-secondary text-sm">{record.attendanceStats.leavesTaken}</strong></div>
+            <div><span className="text-text-secondary block text-micro uppercase">{t('SLIP_WORKING_DAYS')}</span><strong className="text-text-primary text-sm">{record.attendanceStats.totalWorkingDays}</strong></div>
+            <div><span className="text-text-secondary block text-micro uppercase">{t('SLIP_DAYS_WORKED')}</span><strong className="text-success-text text-sm">{record.attendanceStats.presentDays}</strong></div>
+            <div><span className="text-text-secondary block text-micro uppercase">{t('SLIP_ABSENT_DAYS')}</span><strong className="text-danger-text text-sm">{record.attendanceStats.absentDays}</strong></div>
+            <div><span className="text-text-secondary block text-micro uppercase">Leaves</span><strong className="text-text-secondary text-sm">{record.attendanceStats.leavesTaken}</strong></div>
           </div>
 
           <div className="grid grid-cols-2 gap-4 border-t border-b border-border py-3 text-xs">
             <div className="space-y-1.5">
-              <h4 className="font-bold text-text-primary uppercase tracking-wider text-[11px]">{t('SLIP_EARNINGS')}</h4>
+              <h4 className="font-bold text-text-primary uppercase tracking-wider text-micro">{t('SLIP_EARNINGS')}</h4>
               <div className="flex justify-between text-text-secondary"><span>{t('SLIP_BASIC_SALARY')}</span><span className="font-mono text-text-primary">{formatAdminStaffPayrollCurrency(record.baseSalary)}</span></div>
               <div className="flex justify-between text-text-secondary"><span>{t('SLIP_BONUS')}</span><span className="font-mono text-success-text">+{formatAdminStaffPayrollCurrency(record.allowances)}</span></div>
             </div>
             <div className="space-y-1.5 border-l border-border pl-4">
-              <h4 className="font-bold text-text-primary uppercase tracking-wider text-[11px]">{t('SLIP_DEDUCTIONS')}</h4>
+              <h4 className="font-bold text-text-primary uppercase tracking-wider text-micro">{t('SLIP_DEDUCTIONS')}</h4>
               <div className="flex justify-between text-text-secondary"><span>{t('SLIP_UNPAID_ABSENCES')}</span><span className="font-mono text-danger-text">{record.deductions > 0 ? `-${formatAdminStaffPayrollCurrency(record.deductions)}` : formatAdminStaffPayrollCurrency(0)}</span></div>
               {record.advanceSalaryDeduction > 0 && (
                 <div className="flex justify-between text-text-secondary"><span>{t('SLIP_ADVANCE_SETTLED')}</span><span className="font-mono text-warning-text">-{formatAdminStaffPayrollCurrency(record.advanceSalaryDeduction)}</span></div>
@@ -84,12 +84,12 @@ export function AdminStaffPayrollSalarySlipModal({ record, isOpen, onClose }: Pr
           <div className="flex items-center justify-between rounded-xl bg-primary-subtle p-4">
             <div>
               <span className="text-xs font-semibold text-text-secondary block">{t('SLIP_NET_PAY')}</span>
-              <span className="text-[11px] text-text-disabled">{t('SLIP_NET_TRANSFER_NOTE')}</span>
+              <span className="text-micro text-text-disabled">{t('SLIP_NET_TRANSFER_NOTE')}</span>
             </div>
             <div className="text-right">
               <p className="text-2xl font-black text-primary-text font-mono">{formatAdminStaffPayrollCurrency(record.netPayable)}</p>
               {record.status === 'DISBURSED' && (
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-success-text">
+                <span className="inline-flex items-center gap-1 text-micro font-semibold text-success-text">
                   <CheckCircle2 size={12} />
                   Disbursed on {record.disbursedAt?.split('T')[0]} ({record.paymentMethod})
                 </span>
@@ -98,15 +98,15 @@ export function AdminStaffPayrollSalarySlipModal({ record, isOpen, onClose }: Pr
           </div>
         </div>
 
-        <DialogFooter className="mt-2 flex justify-between border-t border-border pt-3">
-          <button type="button" onClick={onClose} className="min-h-10 rounded-md border border-border px-4 text-xs font-medium text-text-primary hover:bg-surface-hover">
+        <DialogFooter className="mt-2 flex flex-wrap justify-between gap-2 border-t border-border pt-3">
+          <button type="button" onClick={onClose} className="min-h-11 rounded-md border border-border px-4 text-xs font-medium text-text-primary hover:bg-surface-hover">
             {t('BTN_CLOSE')}
           </button>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => sharePayrollSlipWhatsApp(record)}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-md border border-success bg-success-bg px-4 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-colors cursor-pointer"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-success bg-success-bg px-4 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-colors cursor-pointer"
             >
               <MessageSquare size={14} />
               <span>WhatsApp Salary Slip</span>
@@ -114,7 +114,7 @@ export function AdminStaffPayrollSalarySlipModal({ record, isOpen, onClose }: Pr
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-md bg-primary px-4 text-xs font-semibold text-on-primary hover:bg-primary-hover"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-primary px-4 text-xs font-semibold text-on-primary hover:bg-primary-hover"
             >
               <Printer size={15} />
               {t('BTN_PRINT')}

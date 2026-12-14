@@ -1,4 +1,4 @@
-import { AdminShellRoute } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminShellRoute';
+import { AdminShellRoute } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminShellRoute';
 import { Inter } from 'next/font/google';
 import type { ReactNode } from 'react';
 import './globals.css';

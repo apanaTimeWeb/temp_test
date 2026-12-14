@@ -1,11 +1,11 @@
 import { fetchManagerGroupAdmission, fetchManagerStudentById } from '@/app/frontend_manager/manager_members/members_group_admission/api/manager_members_group_admission.api';
-import { apiFetch } from '@/lib/api';
+import { apiFetch, type ApiResponse } from '@/lib/api';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/lib/api', () => ({ apiFetch: vi.fn() }));
-const apiFetchMock: any = vi.mocked(apiFetch);
+const apiFetchMock = vi.mocked(apiFetch as (...args: Parameters<typeof apiFetch>) => Promise<ApiResponse<unknown>>);
 const studentEnvelopeData = {
   id: 'student-1',
   smartId: 'SMART-001',
@@ -42,10 +42,13 @@ describe('group admission workflow ownership contract', () => {
     expect(existsSync(join(moduleRoot, 'hooks/useManagerMembersGroupAdmissionAdmission.ts'))).toBe(false);
   });
 
-  it('persists group admission state through dedicated storage helpers', () => {
+  it('routes group admission state through live backend API calls without demo-mode fallback', () => {
     const groupPage = readSource('components/manager_members_group_admission_views/ManagerMembersGroupAdmissionGroupPage.tsx');
-    expect(groupPage).toContain('loadStoredGroupAdmissions');
-    expect(groupPage).toContain('persistGroupAdmissions');
+    const hookSource = readSource('hooks/useManagerMembersGroupAdmissionData.ts');
+    expect(hookSource).toContain('fetchManagerGroupAdmissionBatches');
+    expect(hookSource).toContain('createManagerGroupAdmissionBatch');
+    expect(hookSource).not.toContain('isFrontendDemoModeEnabled');
+    expect(groupPage).toContain('submitManualBatch');
   });
 });
 

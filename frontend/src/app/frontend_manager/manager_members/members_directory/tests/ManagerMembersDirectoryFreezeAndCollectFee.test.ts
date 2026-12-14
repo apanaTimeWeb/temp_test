@@ -1,10 +1,11 @@
+import { MANAGER_MEMBERS_DIRECTORY_ROUTES } from '@/app/frontend_manager/manager_members/members_directory/config/manager_members_directory.url_config';
 import {
-MANAGER_MEMBERS_LEAVE_REASONS,
+  MANAGER_MEMBERS_LEAVE_REASONS,
 } from '@/app/frontend_manager/manager_members/members_directory/components/manager_members_directory_sections/ManagerMembersDirectoryFreezeModal';
 import { MANAGER_MEMBERS_STATUS_BADGES } from '@/app/frontend_manager/manager_members/members_directory/constants/ManagerMembersDirectoryConstants';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe,expect,it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
 const readSource = (relativePath: string) =>
   readFileSync(join(__dirname, '..', relativePath), 'utf8');
@@ -32,27 +33,30 @@ describe('Manager Members Directory - Freeze / Leave & Collect Fee Enhancements'
     expect(modalSource).toContain('createPortal(modalContent, document.body)');
   });
 
-  it('exposes direct Collect Fee and Freeze actions in Member Profile Section', () => {
+  it('exposes centralized Collect Fee route and Freeze/Resume actions in Member Profile Section', () => {
     const profileSource = readSource(
       'components/manager_members_directory_sections/ManagerMembersDirectoryProfileSection.tsx'
     );
+    const bannerSource = readSource(
+      'components/manager_members_directory_sections/ManagerMembersDirectoryProfileFrozenBanner.tsx'
+    );
+    expect(MANAGER_MEMBERS_DIRECTORY_ROUTES.collectFee).toBe('/frontend_manager/manager_finance/finance_collect_fee');
     expect(profileSource).toContain('handleCollectFee');
-    expect(profileSource).toContain('manager_pending_fee_collection');
-    expect(profileSource).toContain('/frontend_manager/manager_finance/finance_collect_fee');
-    expect(profileSource).toContain('Collect Fee');
-    expect(profileSource).toContain('Freeze / Apply Leave');
-    expect(profileSource).toContain('Resume Membership');
-    expect(profileSource).toContain('Membership Currently Paused / Frozen');
+    expect(profileSource).toContain('MANAGER_MEMBERS_DIRECTORY_ROUTES.collectFee');
+    expect(profileSource).toContain('action_collect_fee');
+    expect(profileSource).toContain('action_freeze_leave');
+    expect(profileSource).toContain('action_resume_membership');
+    expect(profileSource).toContain('ManagerMembersDirectoryProfileFrozenBanner');
+    expect(bannerSource).toContain('Membership Currently Paused / Frozen');
     expect(profileSource).toContain('ManagerMembersDirectoryFreezeModal');
   });
 
-  it('exposes quick Collect Fee action in Directory Table rows', () => {
+  it('exposes centralized quick Collect Fee action in Directory Table', () => {
     const tableSource = readSource(
       'components/manager_members_directory_sections/ManagerMembersDirectoryTable.tsx'
     );
     expect(tableSource).toContain('handleQuickCollectFee');
-    expect(tableSource).toContain('Collect Fee / Renew Plan');
-    expect(tableSource).toContain('/frontend_manager/manager_finance/finance_collect_fee');
+    expect(tableSource).toContain('MANAGER_MEMBERS_DIRECTORY_ROUTES.collectFee');
   });
 
   it('verifies ManagerMembersDirectorySupportingSections does not render placeholder SOPs & mock audit logs', () => {

@@ -1,7 +1,8 @@
 'use client';
+import { ManagerMembersAlumniPaginationBar } from '@/app/frontend_manager/manager_members/members_alumni/components/manager_members_alumni_views/ManagerMembersAlumniPaginationBar';
 import { ManagerMembersAlumniTableRow } from '@/app/frontend_manager/manager_members/members_alumni/components/manager_members_alumni_views/ManagerMembersAlumniTableRow';
 import type { MembersAlumniRow } from '@/app/frontend_manager/manager_members/members_alumni/types/ManagerMembersAlumniComponentTypes';
-import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, GraduationCap, Search, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, GraduationCap, Search, X } from 'lucide-react';
 
 export type AlumniSortField = 'id' | 'name' | 'phone' | 'leftDate' | 'duration' | 'exam' | 'currentStatus';
 
@@ -71,7 +72,7 @@ export function ManagerMembersAlumniTable({
         <button
           type="button"
           onClick={() => onToggleSort(field)}
-          className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1"
+          className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded px-1 -mx-1"
           aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
         >
           <span>{label}</span>
@@ -82,7 +83,7 @@ export function ManagerMembersAlumniTable({
               <ArrowDown size={14} className="text-primary font-bold shrink-0" aria-hidden="true" />
             )
           ) : (
-            <ArrowUpDown size={14} className="text-secondary group-hover:text-primary motion-safe:transition-colors shrink-0" aria-hidden="true" />
+            <ArrowUpDown size={14} className="text-text-secondary group-hover:text-primary motion-safe:transition-colors shrink-0" aria-hidden="true" />
           )}
         </button>
       </th>
@@ -192,7 +193,7 @@ export function ManagerMembersAlumniTable({
         <div className="overflow-x-auto w-full">
           <table className="w-full text-xs sm:text-sm" data-testid="manager-alumni-table">
             <thead>
-              <tr className="border-b border-border bg-surface-highlight text-xs uppercase text-secondary font-semibold text-left">
+              <tr className="border-b border-border bg-surface-highlight text-xs uppercase text-text-secondary font-semibold text-left">
                 {renderSortableHeader('id', 'Alumni ID')}
                 {renderSortableHeader('name', 'Student Name')}
                 {renderSortableHeader('phone', 'Contact Phone')}
@@ -208,7 +209,7 @@ export function ManagerMembersAlumniTable({
             <tbody>
               {filteredAlumni.length === 0 ? (
                 <tr>
-                  <td colSpan={10} className="py-12 text-center text-secondary text-xs sm:text-sm align-middle">
+                  <td colSpan={10} className="py-12 text-center text-text-secondary text-xs sm:text-sm align-middle">
                     <div className="flex flex-col items-center justify-center gap-2">
                       <GraduationCap size={36} className="text-primary shrink-0" />
                       <p className="font-medium">No alumni records matching the selected search query and filters.</p>
@@ -232,55 +233,16 @@ export function ManagerMembersAlumniTable({
             </tbody>
           </table>
         </div>
-        {totalRows > 0 && (
-          <div className="border-t border-border px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-secondary">
-            <span className="text-center sm:text-left">
-              Showing <strong className="text-primary font-semibold">{startItem}–{endItem}</strong> of <strong className="text-primary font-semibold">{totalRows}</strong> alumni records
-            </span>
-            <div className="flex flex-wrap items-center justify-center sm:justify-end gap-3 sm:gap-4 w-full sm:w-auto">
-              <div className="flex items-center gap-1.5">
-                <label htmlFor="alumni-rows-per-page" className="text-xs text-secondary whitespace-nowrap">
-                  Rows per page:
-                </label>
-                <select
-                  id="alumni-rows-per-page"
-                  value={pageSize}
-                  onChange={(e) => onPageSizeChange(Number(e.target.value))}
-                  className="rounded-lg border border-border bg-input px-2 h-8 text-xs text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary"
-                >
-                  <option value={10}>10</option>
-                  <option value={25}>25</option>
-                  <option value={50}>50</option>
-                </select>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  data-testid="manager-alumni-pagination-prev"
-                  disabled={effectivePage === 0}
-                  onClick={() => onPageChange(effectivePage - 1)}
-                  className="mgr-btn mgr-btn-secondary h-8 px-3 text-xs disabled:opacity-40 inline-flex items-center gap-1.5"
-                >
-                  <ChevronLeft size={15} className="shrink-0 text-primary" />
-                  <span>Previous</span>
-                </button>
-                <span className="text-xs whitespace-nowrap px-1">
-                  Page <strong className="text-primary">{effectivePage + 1}</strong> of <strong className="text-primary">{pageCount}</strong>
-                </span>
-                <button
-                  type="button"
-                  data-testid="manager-alumni-pagination-next"
-                  disabled={effectivePage >= pageCount - 1}
-                  onClick={() => onPageChange(effectivePage + 1)}
-                  className="mgr-btn mgr-btn-secondary h-8 px-3 text-xs disabled:opacity-40 inline-flex items-center gap-1.5"
-                >
-                  <span>Next</span>
-                  <ChevronRight size={15} className="shrink-0 text-primary" />
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
+        <ManagerMembersAlumniPaginationBar
+          startItem={startItem}
+          endItem={endItem}
+          totalRows={totalRows}
+          pageSize={pageSize}
+          effectivePage={effectivePage}
+          pageCount={pageCount}
+          onPageChange={onPageChange}
+          onPageSizeChange={onPageSizeChange}
+        />
       </div>
     </>
   );

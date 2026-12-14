@@ -1,5 +1,5 @@
 import { describe,expect,it } from 'vitest';
-import { formatManagerAssetsMaintenanceCurrency,toManagerAssetsMaintenanceMinorUnits } from '../utils/ManagerAssetsMaintenanceFormatting';
+import { formatManagerAssetsMaintenanceCurrency,toManagerAssetsMaintenanceMinorUnits } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/utils/ManagerAssetsMaintenanceFormatting';
 
 describe('maintenance currency formatting', () => {
   it('formats minor units and converts major units', () => {

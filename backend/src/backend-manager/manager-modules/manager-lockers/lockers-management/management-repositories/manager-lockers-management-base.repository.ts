@@ -68,7 +68,7 @@ export abstract class ManagerLockersManagementRepositoryBase {
     manager: EntityManager,
     libraryId: string,
     query: ManagerLockersListQueryDto,
-  ): Promise<ManagerLockerItemDomain[]> {
+  ): Promise<{ items: ManagerLockerItemDomain[]; total: number; page: number; limit: number }> {
     const params: unknown[] = [libraryId];
     let where = `l.library_id = $1::uuid AND l.deleted_at IS NULL`;
     if (query.branchId) {
@@ -79,6 +79,17 @@ export abstract class ManagerLockersManagementRepositoryBase {
       params.push(query.status.trim().toUpperCase());
       where += ` AND l.status = $${params.length}`;
     }
+
+    const page = Math.max(1, Number(query.page ?? 1));
+    const limit = Math.min(100, Math.max(1, Number(query.limit ?? 25)));
+    const offset = (page - 1) * limit;
+
+    const countRows = (await manager.query(
+      `SELECT COUNT(*)::int AS total
+         FROM public.admin_lockers l
+        WHERE ${where}`,
+      params,
+    )) as Array<{ total: number }>;
 
     const rows = (await manager.query(
       `SELECT
@@ -94,14 +105,45 @@ export abstract class ManagerLockersManagementRepositoryBase {
         l.lost_key_reported,
         COALESCE(l.lost_key_fine_minor, 0)::text AS lost_key_fine_minor
        FROM public.admin_lockers l
-       LEFT JOIN public.admin_members m ON m.id = l.allotted_member_id AND m.deleted_at IS NULL
-       LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.deleted_at IS NULL
+       LEFT JOIN public.admin_members m ON m.id = l.allotted_member_id AND m.library_id = l.library_id AND m.deleted_at IS NULL
+       LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.library_id = l.library_id AND s.deleted_at IS NULL
       WHERE ${where}
-      ORDER BY l.locker_code ASC`,
-      params,
+      ORDER BY l.locker_code ASC
+      LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+      [...params, limit, offset],
     )) as LockerRow[];
 
-    return rows.map((r) => this.mapRow(r));
+    return { items: rows.map((r) => this.mapRow(r)), total: countRows[0]?.total ?? 0, page, limit };
+  }
+
+  protected async getById(
+    manager: EntityManager,
+    libraryId: string,
+    lockerId: string,
+  ): Promise<ManagerLockerItemDomain> {
+    const rows = (await manager.query(
+      `SELECT
+        l.id AS uuid,
+        l.locker_code,
+        l.status,
+        m.name AS student_name,
+        m.member_code AS smart_id,
+        COALESCE(s.seat_code, l.seat_number) AS seat_number,
+        l.key_number,
+        l.allotted_date::text,
+        l.expiry_date::text,
+        l.lost_key_reported,
+        COALESCE(l.lost_key_fine_minor, 0)::text AS lost_key_fine_minor
+       FROM public.admin_lockers l
+       LEFT JOIN public.admin_members m ON m.id = l.allotted_member_id AND m.library_id = l.library_id AND m.deleted_at IS NULL
+       LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.library_id = l.library_id AND s.deleted_at IS NULL
+      WHERE l.library_id = $1::uuid AND l.id = $2::uuid AND l.deleted_at IS NULL
+      LIMIT 1`,
+      [libraryId, lockerId],
+    )) as LockerRow[];
+
+    if (!rows[0]) throw new ManagerLockersManagementNotFoundException('Locker not found');
+    return this.mapRow(rows[0]);
   }
 
 
@@ -125,14 +167,17 @@ export abstract class ManagerLockersManagementRepositoryBase {
     }
 
     const memberRows = (await manager.query(
-      `SELECT id, branch_id FROM public.admin_members
+      `SELECT id, branch_id, locker_id FROM public.admin_members
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL
         FOR UPDATE`,
       [libraryId, locker.branch_id, dto.memberId],
-    )) as Array<{ id: string; branch_id: string }>;
+    )) as Array<{ id: string; branch_id: string; locker_id: string | null }>;
 
     if (!memberRows[0]) {
       throw new ManagerLockersManagementNotFoundException('Member not found in locker branch');
+    }
+    if (memberRows[0].locker_id) {
+      throw new ManagerLockersManagementConflictException('Member already has an allotted locker');
     }
 
     const today = new Date().toISOString().slice(0, 10);
@@ -163,9 +208,6 @@ export abstract class ManagerLockersManagementRepositoryBase {
       [libraryId, dto.memberId, lockerId],
     );
 
-    const list = await this.listLockers(manager, libraryId, { branchId: locker.branch_id });
-    const updated = list.find((l) => l.uuid === lockerId);
-    if (!updated) throw new ManagerLockersManagementNotFoundException('Locker not found');
-    return updated;
+    return this.getById(manager, libraryId, lockerId);
   }
 }

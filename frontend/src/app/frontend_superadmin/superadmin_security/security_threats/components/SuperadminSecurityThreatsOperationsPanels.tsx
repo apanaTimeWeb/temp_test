@@ -19,7 +19,7 @@ import { useTranslations } from 'next-intl';
 import type { SuperadminSecurityOperationsPanelsProps } from '@/app/frontend_superadmin/superadmin_security/security_threats/types/SuperadminSecurityThreatsOperationsPanelsComponentTypes';
 
 /** Displays sample threat records. No policy, firewall, API-key, or session mutation is performed here. */
-export default function SuperadminSecurityThreatsOperationsPanels({ failedLogins, handleExportLogs }: SuperadminSecurityOperationsPanelsProps) {
+export default function SuperadminSecurityThreatsOperationsPanels({ failedLogins, handleExportLogs, onRefresh }: SuperadminSecurityOperationsPanelsProps) {
   const tCopy = useTranslations('SUPERADMIN_SECURITY');
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -53,19 +53,17 @@ export default function SuperadminSecurityThreatsOperationsPanels({ failedLogins
     };
   }, []);
 
-  const handleRefresh = useCallback(() => {
+  const handleRefresh = useCallback(async () => {
     setIsRefreshing(true);
-    if (refreshTimerRef.current !== null) {
-      window.clearTimeout(refreshTimerRef.current);
-    }
-    refreshTimerRef.current = window.setTimeout(() => {
-      refreshTimerRef.current = null;
-      setIsRefreshing(false);
-      toast.success('Threat radar telemetry refreshed from WAF clusters', {
+    try {
+      await onRefresh?.();
+      toast.success('Threat radar telemetry refreshed from backend', {
         id: 'superadmin:security:threats:refresh',
       });
-    }, 450);
-  }, []);
+    } finally {
+      setIsRefreshing(false);
+    }
+  }, [onRefresh]);
 
   const handleResetFilters = useCallback(() => {
     setSearchQuery('');
@@ -80,13 +78,13 @@ export default function SuperadminSecurityThreatsOperationsPanels({ failedLogins
 
   return (
     <div className="flex-1 overflow-y-auto p-4 sm:p-6 motion-safe:animate-fade-in motion-reduce:animate-none space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-rose-500/20 pb-5">
-        <div>
-          <h2 className="text-base sm:text-lg font-bold text-rose-700 dark:text-rose-300 mb-1 flex items-center gap-2">
-            <ShieldAlert size={20} className="text-rose-600 dark:text-rose-400" />
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-5">
+        <div className="min-w-0">
+          <h2 className="text-base sm:text-lg font-bold text-danger-text mb-1 flex items-center gap-2">
+            <ShieldAlert size={20} className="shrink-0" />
             <span>{tCopy("COPY.SUSPICIOUS_ACTIVITY_FAILED_LOGINS")}</span>
           </h2>
-          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">{tCopy("COPY.AUTOMATED_THREAT_DETECTION_LOGS")}</p>
+          <p className="text-xs sm:text-sm text-text-secondary">{tCopy("COPY.AUTOMATED_THREAT_DETECTION_LOGS")}</p>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
@@ -94,15 +92,15 @@ export default function SuperadminSecurityThreatsOperationsPanels({ failedLogins
             type="button"
             onClick={handleRefresh}
             disabled={isRefreshing}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300 hover:bg-rose-500/20 text-xs font-semibold cursor-pointer motion-safe:transition-all disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-danger bg-danger-bg text-danger-text hover:bg-danger-bg text-xs font-semibold cursor-pointer motion-safe:transition-all disabled:opacity-50"
             title="Refresh threat telemetry"
           >
-            <RotateCw size={13} className={`text-rose-400 ${isRefreshing ? 'motion-safe:animate-spin' : ''}`} />
+            <RotateCw size={13} className={isRefreshing ? 'motion-safe:animate-spin' : ''} />
             <span>Refresh</span>
           </button>
 
           <button
-            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-rose-600 to-rose-500 hover:from-rose-500 hover:to-rose-400 px-3.5 py-2 text-xs font-bold text-white shadow-md shadow-rose-600/30 motion-safe:transition-all active:scale-[0.98] cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-danger hover:bg-danger px-3.5 py-2 text-xs font-bold text-on-danger shadow-card motion-safe:transition-all active:scale-[0.98] cursor-pointer"
             type="button"
             onClick={handleExportLogs}
             data-testid="superadmin-security-security-operations-panels-export-sample-logs-csv-9"
@@ -115,31 +113,33 @@ export default function SuperadminSecurityThreatsOperationsPanels({ failedLogins
           <button
             type="button"
             onClick={handlePrint}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-100/70 dark:bg-slate-800/70 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold cursor-pointer motion-safe:transition-all"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-surface text-text-primary hover:bg-surface-hover text-xs font-semibold cursor-pointer motion-safe:transition-all"
             title="Print Incident Response Report"
           >
-            <Printer size={13} className="text-slate-600 dark:text-slate-400" />
+            <Printer size={13} className="text-text-secondary" />
             <span>Print</span>
           </button>
         </div>
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 p-3.5 rounded-2xl border border-rose-500/25 bg-white dark:bg-[#140612]/90 flex-wrap">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 p-3.5 rounded-2xl border border-border bg-surface flex-wrap">
         <div className="relative flex-1 min-w-[200px]">
-          <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-rose-600 dark:text-rose-400 pointer-events-none" />
+          <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-danger-text pointer-events-none" />
           <input
             type="search"
+            aria-label="Search flagged IP or attempted email"
             placeholder="Search flagged IP, attempted email..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-8 py-1.5 text-xs rounded-xl border border-rose-500/30 bg-white dark:bg-[#09030a] text-slate-900 dark:text-slate-100 placeholder:text-slate-500 focus:outline-none focus:border-rose-400"
+            className="w-full pl-9 pr-8 py-1.5 text-xs rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus focus:ring-2 focus:ring-focus-ring"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary cursor-pointer"
+              aria-label="Clear search"
               title="Clear search"
             >
               <X size={12} />
@@ -151,7 +151,7 @@ export default function SuperadminSecurityThreatsOperationsPanels({ failedLogins
           aria-label="Filter by incident reason"
           value={reasonFilter}
           onChange={(e) => setReasonFilter(e.target.value)}
-          className="rounded-xl border border-rose-500/30 bg-white dark:bg-[#09030a] px-3 py-1.5 text-xs text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer"
+          className="rounded-xl border border-border bg-input px-3 py-1.5 text-xs text-text-primary focus:outline-none focus:border-border-focus cursor-pointer"
         >
           <option value="all">All Incident Reasons</option>
           {distinctReasons.map((r) => (
@@ -165,15 +165,15 @@ export default function SuperadminSecurityThreatsOperationsPanels({ failedLogins
           <button
             type="button"
             onClick={handleResetFilters}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300 hover:bg-rose-500/20 text-xs font-semibold cursor-pointer motion-safe:transition-all"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-danger bg-danger-bg text-danger-text hover:bg-danger-bg text-xs font-semibold cursor-pointer motion-safe:transition-all"
             title="Clear all filters"
           >
-            <RotateCcw size={12} className="text-rose-600 dark:text-rose-400" />
+            <RotateCcw size={12} />
             <span>Reset</span>
           </button>
         )}
 
-        <span className="text-xs text-rose-700 dark:text-rose-300 font-medium px-2.5 py-1 rounded-lg bg-rose-50/60 dark:bg-rose-950/60 border border-rose-500/30 ml-auto">
+        <span className="text-xs text-danger-text font-medium px-2.5 py-1 rounded-lg bg-danger-bg border border-danger sm:ml-auto">
           {filteredLogins.length} of {failedLogins.length} incidents
         </span>
       </div>
@@ -182,39 +182,39 @@ export default function SuperadminSecurityThreatsOperationsPanels({ failedLogins
         {filteredLogins.map((f) => (
           <div
             key={f.id}
-            className="group relative rounded-2xl border border-rose-500/25 bg-gradient-to-b from-white dark:from-[#220918]/80 to-slate-50 dark:to-[#100618]/95 p-4 sm:p-5 backdrop-blur-md motion-safe:transition-all motion-safe:duration-200 hover:border-rose-500/50 hover:from-[#2e0c20]/90 hover:to-[#160822]/98 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4"
+            className="group relative rounded-2xl border border-border bg-surface p-4 sm:p-5 motion-safe:transition-all motion-safe:duration-200 hover:border-border-focus shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4"
           >
             <div className="flex items-center gap-3.5 min-w-0">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-rose-500/40 bg-rose-500/20 text-rose-400 shadow-inner">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-danger bg-danger-bg text-danger-text">
                 <ShieldX size={22} aria-hidden="true" />
               </div>
               <div className="min-w-0">
-                <h4 className="text-sm font-bold text-text-primary font-mono flex items-center gap-2">
-                  <span className="text-text-primary group-hover:text-rose-200 transition-colors">{f.ip}</span>
-                  <span className="text-[11px] font-semibold text-rose-700 dark:text-rose-300 bg-rose-500/20 px-2.5 py-0.5 rounded border border-rose-500/30 shadow-xs">
+                <h4 className="text-sm font-bold text-text-primary font-mono flex flex-wrap items-center gap-2">
+                  <span className="text-text-primary motion-safe:transition-colors">{f.ip}</span>
+                  <span className="text-xs font-semibold text-danger-text bg-danger-bg px-2.5 py-0.5 rounded border border-danger shadow-xs">
                     Flagged Source
                   </span>
                 </h4>
-                <p className="text-xs text-slate-700 dark:text-slate-300 mt-1">
+                <p className="text-xs text-text-secondary mt-1">
                   {tCopy("COPY.ATTEMPTED_EMAIL")} <span className="text-text-primary font-semibold">{f.user}</span>
                 </p>
               </div>
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5 shrink-0 self-start sm:self-auto md:self-center">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-500/30 bg-rose-500/20 px-3 py-1 text-xs font-semibold text-rose-700 dark:text-rose-300 shadow-xs">
-                <AlertTriangle size={12} className="text-rose-600 dark:text-rose-400" />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-danger bg-danger-bg px-3 py-1 text-xs font-semibold text-danger-text shadow-xs">
+                <AlertTriangle size={12} />
                 <span>{tCopy(`COPY.${f.reason}`)}</span>
               </span>
-              <span className="inline-flex items-center gap-1 text-xs text-slate-600 dark:text-slate-400 bg-slate-100/60 dark:bg-slate-800/60 px-2.5 py-1 rounded-full border border-slate-300/50 dark:border-slate-700/50">
-                <Clock size={12} className="text-slate-600 dark:text-slate-400" />
+              <span className="inline-flex items-center gap-1 text-xs text-text-secondary bg-card px-2.5 py-1 rounded-full border border-border">
+                <Clock size={12} />
                 <span>{tCopy(`COPY.${f.time}`)}</span>
               </span>
             </div>
           </div>
         ))}
         {filteredLogins.length === 0 && (
-          <div className="rounded-2xl border border-dashed border-rose-500/30 bg-white dark:bg-[#07091a]/50 p-8 text-center text-sm text-slate-600 dark:text-slate-400">
+          <div className="rounded-2xl border border-dashed border-border bg-surface p-8 text-center text-sm text-text-secondary">
             No threat incidents match the current filters.
           </div>
         )}

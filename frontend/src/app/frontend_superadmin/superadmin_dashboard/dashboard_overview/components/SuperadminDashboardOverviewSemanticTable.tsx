@@ -43,24 +43,25 @@ export default function SuperadminDashboardOverviewSemanticTable<T extends objec
   return (
     <div className={`w-full min-w-0 ${className}`} role="region" aria-label={tCopy('COPY.TABLE_ARIA_LABEL')} tabIndex={0}>
       {/* Search Filter Toolbar */}
-      <div className="flex items-center justify-end border-b border-border p-3 sm:p-4 bg-card/60">
-        <label className="relative flex items-center text-sm text-secondary">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-indigo-600 dark:text-indigo-400 pointer-events-none z-10" />
+      <div className="flex items-center justify-end border-b border-border p-3 sm:p-4 bg-surface">
+        <label className="relative flex items-center text-sm text-text-secondary">
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none z-10" />
           <span className="sr-only">{tCopy('COPY.TABLE_FILTER_ROWS')}</span>
           <input maxLength={100}
             type="search"
             value={filterText}
             onChange={(event) => { setFilterText(event.currentTarget.value); setPage(0); }}
             placeholder="Search records..."
-            className="w-full sm:min-w-56 pl-9 pr-8 py-1.5 rounded-xl border border-indigo-500/25 bg-input text-xs text-primary placeholder:text-secondary focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400 outline-none motion-safe:transition-all"
+            className="w-full sm:min-w-56 pl-9 pr-8 py-1.5 rounded-xl border border-border bg-input text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:ring-1 focus:ring-focus-ring outline-none motion-safe:transition-all"
             data-testid="superadmin-dashboard-dashboard-semantic-table-field-1"
           />
           {filterText && (
             <button
               type="button"
               onClick={() => { setFilterText(''); setPage(0); }}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-secondary hover:text-primary p-0.5"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary p-0.5"
               title="Clear search"
+              aria-label="Clear search"
             >
               <X size={12} />
             </button>
@@ -70,7 +71,7 @@ export default function SuperadminDashboardOverviewSemanticTable<T extends objec
 
       <div className="w-full overflow-x-auto">
         <table className="sa-semantic-table w-full border-collapse text-left text-sm">
-        <thead className="bg-surface-highlight text-secondary whitespace-nowrap">
+        <thead className="bg-surface-highlight text-text-secondary whitespace-nowrap">
           <tr>
             {columns.map((column, index) => {
               const field = column.field ?? `column-${index}`;
@@ -86,12 +87,12 @@ export default function SuperadminDashboardOverviewSemanticTable<T extends objec
                   key={`${field}-${index}`}
                   scope="col"
                   aria-sort={canSort ? ariaSort : undefined}
-                  className={`border-b border-border px-4 py-3.5 font-semibold text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300 ${getColumnWidthClass(column.width, column.minWidth, field)}`}
+                  className={`border-b border-border px-4 py-3.5 font-semibold text-xs uppercase tracking-wider text-text-secondary ${getColumnWidthClass(column.width, column.minWidth, field)}`}
                 >
                   {canSort ? (
                     <button
                       type="button"
-                      className="inline-flex items-center gap-1.5 text-left hover:text-indigo-300 transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 text-left hover:text-primary-text motion-safe:transition-colors cursor-pointer"
                       onClick={() => {
                         setSort((current) => current?.field === field ? { field, direction: current.direction === 'asc' ? 'desc' : 'asc' } : { field, direction: 'asc' });
                         setPage(0);
@@ -100,7 +101,7 @@ export default function SuperadminDashboardOverviewSemanticTable<T extends objec
                       data-testid={`superadmin-dashboard-dashboard-semantic-table-table-sort-by-2-${String(field)}`}
                     >
                       <span>{column.headerName ?? field}</span>
-                      <span className="text-indigo-600 dark:text-indigo-400 font-bold">{sort?.field === field ? (sort.direction === 'asc' ? ' ↑' : ' ↓') : ''}</span>
+                      <span className="text-primary-text font-bold">{sort?.field === field ? (sort.direction === 'asc' ? ' ↑' : ' ↓') : ''}</span>
                     </button>
                   ) : (
                     column.headerName ?? field
@@ -121,7 +122,7 @@ export default function SuperadminDashboardOverviewSemanticTable<T extends objec
             visibleRows.map((row: T, rowIndex: number) => (
               <tr
                 key={getRowId ? getRowId({ data: row }) : stableRowKey(row)}
-                className={`border-b border-border last:border-b-0 ${rowIndex % 2 === 0 ? 'bg-card' : 'bg-surface-zebra'} hover:bg-surface-hover transition-colors ${Object.entries(rowClassRules ?? {}).filter(([, matches]) => matches({ data: row })).map(([className]) => className).join(' ')}`}
+                className={`border-b border-border last:border-b-0 ${rowIndex % 2 === 0 ? 'bg-card' : 'bg-surface-zebra'} hover:bg-surface-hover motion-safe:transition-colors ${Object.entries(rowClassRules ?? {}).filter(([, matches]) => matches({ data: row })).map(([className]) => className).join(' ')}`}
               >
                 {columns.map((column, index) => {
                   const field = column.field ?? `column-${index}`;
@@ -143,7 +144,7 @@ export default function SuperadminDashboardOverviewSemanticTable<T extends objec
       </div>
 
       {pagination && (
-        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-t border-border bg-card/60 text-xs text-secondary">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-t border-border bg-surface text-xs text-text-secondary">
           <span>
             {sortedRows.length === 0
               ? tCopy('COPY.TABLE_ROWS_ZERO')
@@ -152,7 +153,7 @@ export default function SuperadminDashboardOverviewSemanticTable<T extends objec
           <div className="flex items-center gap-2">
             <button
               type="button"
-              className="px-3 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-600/30 hover:text-white motion-safe:transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer font-medium"
+              className="px-3 py-1.5 rounded-xl border border-border bg-primary-subtle text-primary-text hover:bg-primary hover:text-on-primary motion-safe:transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer font-medium"
               disabled={page === 0}
               onClick={() => setPage((current) => Math.max(0, current - 1))}
               data-testid="superadmin-dashboard-dashboard-semantic-table-table-previous-3"
@@ -161,7 +162,7 @@ export default function SuperadminDashboardOverviewSemanticTable<T extends objec
             </button>
             <button
               type="button"
-              className="px-3 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-600/30 hover:text-white motion-safe:transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer font-medium"
+              className="px-3 py-1.5 rounded-xl border border-border bg-primary-subtle text-primary-text hover:bg-primary hover:text-on-primary motion-safe:transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer font-medium"
               disabled={page + 1 >= pageCount}
               onClick={() => setPage((current) => Math.min(pageCount - 1, current + 1))}
               data-testid="superadmin-dashboard-dashboard-semantic-table-table-next-4"

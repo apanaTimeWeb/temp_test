@@ -47,4 +47,23 @@ export class AdminCommunicationNoticeCreateDto {
   channels?: string[];
 }
 
-export class AdminCommunicationNoticesListQueryDto extends PaginationQueryDto {}
+export class AdminCommunicationNoticesListQueryDto extends PaginationQueryDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  branchId?: string;
+
+  @ApiPropertyOptional({ enum: ADMIN_NOTICE_PRIORITY_VALUES })
+  @IsOptional()
+  @IsIn(ADMIN_NOTICE_PRIORITY_VALUES)
+  priority?: AdminNoticePriorityType;
+
+  @ApiPropertyOptional({ enum: ['true', 'false'] })
+  @IsOptional()
+  @IsIn(['true', 'false'])
+  activeOnly?: 'true' | 'false';
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
+  @IsOptional()
+  @IsIn(['json', 'rag'])
+  declare format?: 'json' | 'rag';
+}

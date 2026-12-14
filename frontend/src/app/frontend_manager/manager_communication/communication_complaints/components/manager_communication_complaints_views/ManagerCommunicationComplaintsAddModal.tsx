@@ -1,40 +1,21 @@
 'use client';
 
 import { ButtonLoader } from '@/app/frontend_manager/components/ManagerLoader';
-import { MANAGER_COMPLAINTS_DEMO_MEMBERS } from '@/app/frontend_manager/manager_communication/communication_complaints/config/manager_communication_complaints.demo_data';
 import type { ManagerCommunicationComplaintsComplaint } from '@/app/frontend_manager/manager_communication/communication_complaints/types/ManagerCommunicationComplaintsTypes';
+import { useManagerComplaintMembersOptions } from '@/app/frontend_manager/manager_communication/communication_complaints/hooks/useManagerCommunicationComplaintsComplaints';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
-import { fetchManagerComplaintMembers } from '@/app/frontend_manager/manager_communication/communication_complaints/api/manager_communication_complaints.api';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
-import { Armchair, MessageSquarePlus, X } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { MessageSquarePlus, X } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
+
+import { ManagerCommunicationComplaintsLocationPriorityFields } from '@/app/frontend_manager/manager_communication/communication_complaints/components/manager_communication_complaints_views/ManagerCommunicationComplaintsLocationPriorityFields';
+import { MANAGER_COMPLAINT_CATEGORIES as CATEGORIES } from '@/app/frontend_manager/manager_communication/communication_complaints/constants/ManagerCommunicationComplaintsComplaintConstants';
 
 export interface ManagerCommunicationComplaintsAddModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSubmit: (complaint: ManagerCommunicationComplaintsComplaint) => void;
 }
-
-const CATEGORIES = [
-  'Air Conditioning / Cooling',
-  'Wi-Fi / Internet Connectivity',
-  'Noise / Disturbance in Hall',
-  'Cleanliness & Sanitation',
-  'Lighting / Electrical Socket',
-  'Locker Issue',
-  'Seat Cleanliness / Chair Broken',
-  'Other Operational Issue',
-] as const;
-
-const QUICK_LOCATION_TAGS = [
-  'Seat S-14 (Hall A)',
-  'Discussion Room 2',
-  'Silent Zone (Row 3)',
-  'AC Duct Area (Desk S-08)',
-  'Cabin B',
-  'Reading Cubicle 5',
-];
 
 export default function ManagerCommunicationComplaintsAddModal({
   isOpen,
@@ -45,48 +26,13 @@ export default function ManagerCommunicationComplaintsAddModal({
   const [isSubmitting] = useState(false);
   const [studentName, setStudentName] = useState('');
   const [seatNumber, setSeatNumber] = useState('');
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const [liveMembers, setLiveMembers] = useState<Array<{ id: string; name: string; seat?: string; shift?: string; status: string; phone?: string }>>([]);
+  const membersSource = useManagerComplaintMembersOptions(isOpen);
   const [seatTag, setSeatTag] = useState('');
-  const [studentPhone, setStudentPhone] = useState(isDemoMode ? '9876543210' : '');
+  const [studentPhone, setStudentPhone] = useState('');
   const [category, setCategory] = useState<string>(CATEGORIES[0]);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [priority, setPriority] = useState<'Normal' | 'Urgent'>('Normal');
-
-  useEffect(() => {
-    if (!isOpen || isDemoMode) return;
-    let active = true;
-    void fetchManagerComplaintMembers()
-      .then((res) => {
-        if (!active || !res.success || !res.data) return;
-        const rows = Array.isArray(res.data)
-          ? res.data
-          : typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-            ? ((res.data as { items: unknown[] }).items)
-            : [];
-        setLiveMembers(
-          rows.map((raw) => {
-            const r = raw as Record<string, unknown>;
-            return {
-              id: String(r.memberCode ?? r.id ?? ''),
-              name: String(r.name ?? 'Member'),
-              seat: typeof r.seatCode === 'string' ? r.seatCode : typeof r.seat === 'string' ? r.seat : undefined,
-              shift: typeof r.shiftName === 'string' ? r.shiftName : typeof r.shift === 'string' ? r.shift : undefined,
-              status: String(r.status ?? 'Active'),
-              phone: typeof r.phone === 'string' ? r.phone : undefined,
-            };
-          }),
-        );
-      })
-      .catch(() => undefined);
-    return () => { active = false; };
-  }, [isOpen, isDemoMode]);
-
-  const membersSource = useMemo(
-    () => (isDemoMode ? MANAGER_COMPLAINTS_DEMO_MEMBERS : liveMembers),
-    [isDemoMode, liveMembers],
-  );
 
   const studentOptions: ComboboxOption[] = useMemo(
     () =>
@@ -159,14 +105,14 @@ export default function ManagerCommunicationComplaintsAddModal({
               <MessageSquarePlus size={18} />
             </div>
             <div>
-              <h2 className="text-base font-bold text-primary">Lodge Student Complaint</h2>
-              <p className="text-xs text-secondary">Record a maintenance, facility, or student concern ticket</p>
+              <h2 className="text-base font-bold text-text-primary">Lodge Student Complaint</h2>
+              <p className="text-xs text-text-secondary">Record a maintenance, facility, or student concern ticket</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="text-secondary hover:text-primary motion-safe:transition-colors p-1"
+            className="text-text-secondary hover:text-text-primary motion-safe:transition-colors p-1"
             aria-label="Close"
           >
             <X size={18} />
@@ -175,7 +121,7 @@ export default function ManagerCommunicationComplaintsAddModal({
 
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto space-y-3.5 pr-1 text-xs">
           <div className="space-y-1">
-            <label className="font-semibold text-primary block">Select Student from Directory *</label>
+            <label className="font-semibold text-text-primary block">Select Student from Directory *</label>
             <SearchableCombobox
               options={studentOptions}
               value={selectedStudentId}
@@ -185,9 +131,9 @@ export default function ManagerCommunicationComplaintsAddModal({
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="font-semibold text-primary block mb-1">Student Identifier *</label>
+              <label className="font-semibold text-text-primary block mb-1">Student Identifier *</label>
               <input
                 maxLength={100}
                 type="text"
@@ -199,7 +145,7 @@ export default function ManagerCommunicationComplaintsAddModal({
               />
             </div>
             <div>
-              <label className="font-semibold text-primary block mb-1">Student WhatsApp Phone</label>
+              <label className="font-semibold text-text-primary block mb-1">Student WhatsApp Phone</label>
               <input
                 maxLength={100}
                 type="text"
@@ -211,77 +157,15 @@ export default function ManagerCommunicationComplaintsAddModal({
             </div>
           </div>
 
-          <div className="p-3 rounded-xl bg-amber-500/5 border border-amber-500/20 space-y-2">
-            <div className="flex items-center justify-between">
-              <label className="font-bold text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
-                <Armchair size={13} className="text-amber-600 dark:text-amber-400" />
-                <span>Seat / Hall / Cabin Location Tag *</span>
-              </label>
-              <span className="text-[10px] text-amber-700 dark:text-amber-200">e.g. Seat S-14 (Hall A)</span>
-            </div>
-            <input
-              maxLength={100}
-              type="text"
-              required
-              className="mgr-input text-xs font-semibold border-amber-500/30 focus:border-amber-400"
-              placeholder="e.g. Seat S-14 (Hall A) or Discussion Room"
-              value={seatTag}
-              onChange={(e) => setSeatTag(e.target.value)}
-            />
-            <div className="flex flex-wrap gap-1.5 pt-0.5">
-              <span className="text-[10px] text-secondary self-center mr-1">Quick Tag:</span>
-              {QUICK_LOCATION_TAGS.map((tag) => (
-                <button
-                  key={tag}
-                  type="button"
-                  onClick={() => setSeatTag(tag)}
-                  className={`text-[10px] px-2 py-0.5 rounded-md border font-mono motion-safe:transition-colors cursor-pointer ${
-                    seatTag === tag
-                      ? 'bg-amber-500/25 text-amber-700 dark:text-amber-200 border-amber-500/50 font-bold'
-                      : 'bg-card text-secondary border-border hover:border-amber-500/30 hover:text-primary'
-                  }`}
-                >
-                  + {tag}
-                </button>
-              ))}
-            </div>
-          </div>
+          <ManagerCommunicationComplaintsLocationPriorityFields
+            seatTag={seatTag}
+            onSeatTagChange={setSeatTag}
+            priority={priority}
+            onPriorityChange={setPriority}
+          />
 
           <div className="space-y-1">
-            <label className="font-semibold text-primary block">Priority Level</label>
-            <div className="grid grid-cols-2 gap-2.5">
-              <button
-                type="button"
-                onClick={() => setPriority('Normal')}
-                className={`p-2.5 rounded-xl border text-left cursor-pointer motion-safe:transition-all flex items-center gap-2 ${
-                  priority === 'Normal'
-                    ? 'font-bold bg-emerald-500/20 border-emerald-500 text-emerald-700 dark:text-emerald-200 shadow-sm'
-                    : 'bg-card border-border text-secondary hover:border-border-focus hover:text-primary'
-                }`}
-                aria-pressed={priority === 'Normal'}
-              >
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-                <span className="font-bold text-xs">Normal Priority</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setPriority('Urgent')}
-                className={`p-2.5 rounded-xl border text-left cursor-pointer motion-safe:transition-all flex items-center gap-2 ${
-                  priority === 'Urgent'
-                    ? 'font-bold bg-rose-500/20 border-rose-500 text-rose-700 dark:text-rose-200 shadow-sm'
-                    : 'bg-card border-border text-secondary hover:border-border-focus hover:text-primary'
-                }`}
-                aria-pressed={priority === 'Urgent'}
-              >
-                <span className="w-2.5 h-2.5 rounded-full bg-rose-500 motion-safe:animate-pulse" />
-                <span className="font-bold text-xs">Urgent Priority</span>
-              </button>
-            </div>
-          </div>
-
-          <div className="space-y-1">
-            <label className="font-semibold text-primary block">Issue Category *</label>
+            <label className="font-semibold text-text-primary block">Issue Category *</label>
             <select className="mgr-select text-xs w-full" value={category} onChange={(e) => setCategory(e.target.value)}>
               {CATEGORIES.map((cat) => (
                 <option key={cat} value={cat}>
@@ -292,7 +176,7 @@ export default function ManagerCommunicationComplaintsAddModal({
           </div>
 
           <div>
-            <label className="font-semibold text-primary block mb-1">Issue Title / Summary *</label>
+            <label className="font-semibold text-text-primary block mb-1">Issue Title / Summary *</label>
             <input
               maxLength={100}
               type="text"
@@ -305,7 +189,7 @@ export default function ManagerCommunicationComplaintsAddModal({
           </div>
 
           <div>
-            <label className="font-semibold text-primary block mb-1">Detailed Description *</label>
+            <label className="font-semibold text-text-primary block mb-1">Detailed Description *</label>
             <textarea
               maxLength={1000}
               required
@@ -321,7 +205,7 @@ export default function ManagerCommunicationComplaintsAddModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-3 py-1.5 rounded-lg border border-border text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer"
+              className="px-3 py-1.5 rounded-lg border border-border text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer"
             >
               Cancel
             </button>

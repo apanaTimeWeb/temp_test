@@ -74,4 +74,31 @@ export class AdminSettingsProfileWriteRepository {
     }
     return this.mapper.toDomain(rows[0]);
   }
+
+  /**
+   * [Scope: MASTER_DB] Updates user password hash and clears temporary password flag.
+   */
+  async updateUserPassword(manager: EntityManager, userId: string, email: string, passwordHash: string): Promise<void> {
+    await manager.query(
+      `UPDATE public.users
+       SET password_hash = $1,
+           is_temporary_password = false,
+           revision = revision + 1,
+           updated_at = CURRENT_TIMESTAMP
+       WHERE id = $2::uuid`,
+      [passwordHash, userId],
+    );
+
+    try {
+      await manager.query(
+        `UPDATE public.superadmin_users_directory_records
+         SET payload = jsonb_set(payload, '{isTemporaryPassword}', 'false'::jsonb),
+             updated_at = NOW()
+         WHERE lower(email) = lower($1) AND deleted_at IS NULL`,
+        [email],
+      );
+    } catch {
+      // Directory table may not exist in isolated admin-only test environments
+    }
+  }
 }

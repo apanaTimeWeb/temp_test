@@ -2,14 +2,13 @@
 
 import { ADMIN_PLANS_STATUS_VALUES } from '@/app/frontend_admin/admin_members/members_plans/config/admin_members_plans.url_config';
 import type { AdminPlansPlan } from '@/app/frontend_admin/admin_members/members_plans/schemas/AdminMembersPlansSchema';
-import { formatAdminPlansPrice } from '@/app/frontend_admin/admin_members/members_plans/utils/adminMembersPlansExports';
+import { formatAdminPlansPrice } from '@/app/frontend_admin/admin_members/members_plans/utils/adminMembersPlansSpreadsheet';
 import { Building2, CheckCircle, Pencil, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 interface AdminMembersPlansPlanCardProps {
   plan: AdminPlansPlan;
   locale: string;
-  isDemoMode: boolean;
   onEdit: (plan: AdminPlansPlan) => void;
   onDelete: (planId: string) => void;
 }
@@ -17,7 +16,6 @@ interface AdminMembersPlansPlanCardProps {
 export function AdminMembersPlansPlanCard({
   plan,
   locale,
-  isDemoMode,
   onEdit,
   onDelete,
 }: AdminMembersPlansPlanCardProps) {
@@ -49,7 +47,7 @@ export function AdminMembersPlansPlanCard({
           <span
             data-testid={`admin_plans-AdminMembersPlansMain-plan-status-${plan.id}`}
             aria-label={`${plan.name} ${t('STATUS_SUFFIX')}: ${localizedStatus}`}
-            className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold border ${
+            className={`shrink-0 rounded-full px-2.5 py-0.5 text-micro font-semibold border ${
               isActive ? 'border-success bg-success-bg text-success-text' : 'border-danger bg-danger-bg text-danger-text'
             }`}
           >
@@ -67,18 +65,18 @@ export function AdminMembersPlansPlanCard({
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
           <span
             data-testid="admin_plans-AdminMembersPlansMain-state-004"
-            className="inline-flex items-center gap-1 rounded-full border border-border-focus bg-primary-subtle px-2.5 py-0.5 text-[11px] font-medium text-primary"
+            className="inline-flex items-center gap-1 rounded-full border border-border-focus bg-primary-subtle px-2.5 py-0.5 text-micro font-medium text-primary"
           >
             👥 {plan.subscribers} {t('ACTIVE_SUBSCRIBERS')}
           </span>
-          <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${branchBadgeClass}`}>
+          <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-micro font-medium ${branchBadgeClass}`}>
             <Building2 size={11} className="shrink-0" aria-hidden="true" />
             <span>{plan.branchApplicability || 'All Branches'}</span>
           </span>
         </div>
 
         <div className="mt-4 border-t border-border pt-3">
-          <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-text-secondary">{t('FEATURES')}</p>
+          <p className="mb-2 text-micro font-semibold uppercase tracking-wider text-text-secondary">{t('FEATURES')}</p>
           <ul className="m-0 flex list-none flex-col gap-2 p-0">
             {plan.features.map((feature) => (
               <li key={feature} className="flex items-start gap-2 text-xs text-text-primary">
@@ -95,7 +93,7 @@ export function AdminMembersPlansPlanCard({
           type="button"
           data-testid={`admin_plans-AdminMembersPlansMain-edit-${plan.id}`}
           aria-label={`${t('EDIT')} ${plan.name}`}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface-highlight text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-surface-highlight text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40"
           onClick={() => onEdit(plan)}
           title={t('EDIT')}
         >
@@ -105,7 +103,7 @@ export function AdminMembersPlansPlanCard({
           type="button"
           data-testid={`admin_plans-AdminMembersPlansMain-delete-${plan.id}`}
           aria-label={`${t('DELETE')} ${plan.name}`}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface-highlight text-danger-text hover:bg-danger-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-surface-highlight text-danger-text hover:bg-danger-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40"
           onClick={() => onDelete(plan.id)}
           title={t('DELETE')}
         >

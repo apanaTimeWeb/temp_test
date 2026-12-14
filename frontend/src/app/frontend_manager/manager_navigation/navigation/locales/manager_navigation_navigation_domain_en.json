@@ -91,13 +91,31 @@
         "search_navigation": "Search modules...",
         "clear_search": "Clear search",
         "no_matching_modules": "No matching modules",
-        "no_results_for": "No results for"
+        "no_results_for": "No results for",
+        "brand_prefix": "Library",
+        "brand_suffix": "OS",
+        "main_branch": "Main Branch",
+        "role_label": "Role:",
+        "status_label": "Status:",
+        "status_online": "Online",
+        "role_badge_manager": "MANAGER",
+        "notifications_dropdown_label": "Notifications Dropdown",
+        "notifications_new_count": "{count} New",
+        "notifications_all_caught_up": "All caught up",
+        "notifications_mark_all_read": "Mark all read",
+        "notifications_empty": "No notifications yet",
+        "notifications_view_all": "View All in Notification Center",
+        "notifications_unread_count": "{count} unread notifications",
+        "notifications_marked_all_read": "All notifications marked as read"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
         "GENERIC_BODY": "An unexpected error occurred. Please try again.",
         "RETRY": "Retry",
-        "MODULE_ERROR": "The module encountered an unexpected problem."
+        "MODULE_ERROR": "The module encountered an unexpected problem.",
+        "network": "Connection failed. Please check your internet.",
+        "timeout": "Request timed out. Please try again.",
+        "unexpected": "An unexpected error occurred."
       }
     }
   }

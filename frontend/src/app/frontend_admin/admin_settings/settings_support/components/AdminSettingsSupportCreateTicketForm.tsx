@@ -14,16 +14,14 @@ import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogConte
 import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
 import DialogFooter from '@/app/frontend_admin/components/ui/dialog/DialogFooter';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
-import { createAdminSupportTicket } from '@/app/frontend_admin/admin_settings/settings_support/api/admin_settings_support.api';
-import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
+import { useAdminCreateSupportTicket, type CreatedSupportTicketItem } from '@/app/frontend_admin/admin_settings/settings_support/hooks/useAdminSettingsSupportData';
+import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ArrowLeft,CheckCircle2,Paperclip,Send,Ticket } from 'lucide-react';
 import { useLocale,useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useCallback,useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { toast } from 'sonner';
 
 /** Creates an in-memory ticket confirmation only in explicit demo mode; no server ticket is implied. */
 export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportCreateTicketFormProps) {
@@ -32,9 +30,9 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
   const [showDiscardDialog, setShowDiscardDialog] = useState(false);
   const [pendingHref, setPendingHref] = useState<string | null>(null);
   const locale = useLocale();
-  const isDemoMode = isFrontendDemoModeEnabled();
+  const { submitTicket } = useAdminCreateSupportTicket();
   const { selectedBranch, branches } = useAdminBranch();
-  const [createdTicket, setCreatedTicket] = useState<{ id: string; category: string; priority: string; subject: string; description: string; createdAt: string } | null>(null);
+  const [createdTicket, setCreatedTicket] = useState<CreatedSupportTicketItem | null>(null);
   const { register, handleSubmit, reset, formState: { errors, isSubmitting, isDirty } } = useForm<AdminSupportTicketFormValues>({
     resolver: zodResolver(AdminSupportTicketSchema),
     defaultValues: { category: 'other', priority: 'medium', subject: '', description: '' },
@@ -46,39 +44,19 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
   const discardDraft = () => { const destination = pendingHref; reset({ category: 'other', priority: 'medium', subject: '', description: '' }); setPendingHref(null); setShowDiscardDialog(false); if (destination) router.push(destination); else onCancel(); };
 
   const handleCreateTicket = handleSubmit((values) => {
-    if (!isDemoMode) {
-      const targetBranchId = selectedBranch?.id ?? branches[0]?.id;
-      if (!targetBranchId) {
-        toast.error('No active branch selected for support ticket.', { id: 'admin_settings-settings_support-components-AdminSettingsSupportCreateTicketForm-toast-31-1' });
-        return;
-      }
-      void createAdminSupportTicket({
-        branchId: targetBranchId,
+    void submitTicket(
+      {
+        branchId: selectedBranch?.id ?? branches[0]?.id,
         category: values.category,
-        priority: values.priority.toUpperCase(),
-        subject: values.subject.trim(),
-        description: values.description.trim(),
-      })
-        .then((res) => {
-          if (!res.success) {
-            toast.error(res.message || t('SUBMIT_BLOCKED'), { id: 'admin_settings-settings_support-components-AdminSettingsSupportCreateTicketForm-toast-31-1' });
-            return;
-          }
-          const createdId = res.data && typeof res.data === 'object' && 'id' in res.data ? String((res.data as Record<string, unknown>).id) : `SUP-${Date.now()}`;
-          const ticket = { id: createdId, category: values.category, priority: values.priority, subject: values.subject.trim(), description: values.description.trim(), createdAt: new Date().toISOString() };
-          setCreatedTicket(ticket);
-          reset({ category: 'other', priority: 'medium', subject: '', description: '' });
-          toast.success(t('DEMO_TICKET_CREATED', { id: ticket.id }), { id: 'admin-settings-support-ticket-created' });
-        })
-        .catch((err) => {
-          toast.error(err instanceof Error ? err.message : t('SUBMIT_BLOCKED'), { id: 'admin_settings-settings_support-components-AdminSettingsSupportCreateTicketForm-toast-31-1' });
-        });
-      return;
-    }
-    const ticket = { id: `SUP-DEMO-${Date.now()}`, category: values.category, priority: values.priority, subject: values.subject.trim(), description: values.description.trim(), createdAt: new Date().toISOString() };
-    setCreatedTicket(ticket);
-    reset({ category: 'other', priority: 'medium', subject: '', description: '' });
-    toast.success(t('DEMO_TICKET_CREATED', { id: ticket.id }), { id: 'admin-settings-support-ticket-created' });
+        priority: values.priority,
+        subject: values.subject,
+        description: values.description,
+      },
+      (ticket) => {
+        setCreatedTicket(ticket);
+        reset({ category: 'other', priority: 'medium', subject: '', description: '' });
+      },
+    );
   });
 
   if (createdTicket) {
@@ -89,13 +67,13 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
             <CheckCircle2 size={20} aria-hidden="true" />
           </div>
           <div>
-            <h2 id="admin-support-ticket-created-title" className="text-base font-bold text-text-primary">{t('DEMO_TICKET_CREATED_TITLE')}</h2>
-            <p className="text-xs text-text-secondary mt-0.5">Your ticket has been logged in this session preview.</p>
+            <h2 id="admin-support-ticket-created-title" className="text-base font-bold text-text-primary">Support Ticket Created</h2>
+            <p className="text-xs text-text-secondary mt-0.5">Your ticket has been submitted to support.</p>
           </div>
         </div>
 
         <p role="status" className="rounded-xl border border-success bg-success-bg p-3.5 text-xs text-success-text font-medium">
-          {t('DEMO_TICKET_CREATED', { id: createdTicket.id })}
+          Ticket Reference: {createdTicket.id}
         </p>
 
         <dl className="grid gap-3.5 sm:grid-cols-2 rounded-2xl border border-border bg-surface-highlight p-4 sm:p-5">
@@ -154,12 +132,6 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
           {t('CANCEL')}
         </button>
       </div>
-
-      {isDemoMode && (
-        <p role="status" className="rounded-xl border border-border-focus bg-primary-subtle p-3 text-xs text-primary">
-          {t('DEMO_TICKET_NOTICE')}
-        </p>
-      )}
 
       <form data-testid="admin_support-AdminSettingsSupportMain-control-006" onSubmit={handleCreateTicket} noValidate className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
@@ -285,7 +257,7 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
             disabled={isSubmitting}
           >
             <Send size={14} strokeWidth={2} aria-hidden="true" />
-            <span>{isDemoMode ? t('CREATE_TICKET_DEMO') : 'Submit Ticket'}</span>
+            <span>Submit Ticket</span>
           </button>
         </div>
       </form>

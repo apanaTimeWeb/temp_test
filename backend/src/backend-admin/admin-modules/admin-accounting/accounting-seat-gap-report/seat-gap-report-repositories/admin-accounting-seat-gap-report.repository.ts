@@ -46,32 +46,19 @@ export class AdminAccountingSeatGapReportRepository {
         s.shift_id,
         sh.name AS shift_name,
         s.zone_label AS floor_label,
-        COALESCE(
-          (SELECT MAX(m.expiry_date)::text
-             FROM public.admin_members m
-            WHERE m.library_id = s.library_id
-              AND m.branch_id = s.branch_id
-              AND m.seat_id = s.id
-              AND m.deleted_at IS NULL),
-          s.updated_at::date::text
-        ) AS last_occupied_date,
-        GREATEST(
-          0,
-          (CURRENT_DATE - COALESCE(
-            (SELECT MAX(m.expiry_date)::date
-               FROM public.admin_members m
-              WHERE m.library_id = s.library_id
-                AND m.branch_id = s.branch_id
-                AND m.seat_id = s.id
-                AND m.deleted_at IS NULL),
-            s.updated_at::date
-          ))
-        )::int AS gap_days,
+        COALESCE(lm.max_expiry_date::text, s.updated_at::date::text) AS last_occupied_date,
+        GREATEST(0, (CURRENT_DATE - COALESCE(lm.max_expiry_date::date, s.updated_at::date)))::int AS gap_days,
         COALESCE(sh.monthly_price_minor, 0)::text AS monthly_price_minor,
         s.status AS seat_status
       FROM public.admin_seats s
       LEFT JOIN public.branches b ON b.id = s.branch_id AND b.library_id = s.library_id AND b.deleted_at IS NULL
       LEFT JOIN public.admin_shifts sh ON sh.id = s.shift_id AND sh.library_id = s.library_id AND sh.branch_id = s.branch_id AND sh.deleted_at IS NULL
+      LEFT JOIN (
+        SELECT seat_id, branch_id, MAX(expiry_date) AS max_expiry_date
+          FROM public.admin_members
+         WHERE library_id = $1::uuid AND deleted_at IS NULL
+         GROUP BY seat_id, branch_id
+      ) lm ON lm.seat_id = s.id AND lm.branch_id = s.branch_id
       WHERE s.library_id = $1::uuid
         AND s.deleted_at IS NULL
         AND s.status IN ('FREE', 'MAINTENANCE', 'BROKEN')
@@ -91,7 +78,7 @@ export class AdminAccountingSeatGapReportRepository {
       sql += ` AND s.status IN ('MAINTENANCE', 'BROKEN')`;
     }
 
-    sql += ` ORDER BY gap_days DESC, s.seat_code ASC`;
+    sql += ` ORDER BY gap_days DESC, s.seat_code ASC LIMIT 500`;
 
     const rawRows = (await manager.query(sql, params)) as SeatGapSqlRow[];
 

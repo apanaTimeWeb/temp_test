@@ -1,15 +1,8 @@
-import { MANAGER_MEMBERS_NEW_ADMISSION_DEMO_REFERRERS } from '@/app/frontend_manager/manager_members/members_new_admission/config/manager_members_new_admission.demo_data';
 import { formatAdmissionInr } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionStorageAndFormat';
 import type { ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 export const MANAGER_ADMISSION_REFERRAL_OPTIONS: ComboboxOption[] = [
   { value: 'Direct Walk-in', label: 'Direct Walk-in / Self (No Referral)', badge: 'Default' },
-  ...MANAGER_MEMBERS_NEW_ADMISSION_DEMO_REFERRERS.map((r) => ({
-    value: `${r.id} (${r.name})`,
-    label: `${r.name} (${r.id})`,
-    subLabel: `Phone: ${r.phone} · Seat: ${r.seat || 'General'}`,
-    badge: r.status,
-  })),
 ];
 
 export const MANAGER_ADMISSION_GENDER_OPTIONS: ComboboxOption[] = [

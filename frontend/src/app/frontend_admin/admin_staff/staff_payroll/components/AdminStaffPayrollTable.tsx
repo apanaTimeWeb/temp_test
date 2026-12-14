@@ -77,7 +77,7 @@ export function AdminStaffPayrollTable({ records, onOpenSlip, onOpenDisburse }: 
         <button
           type="button"
           onClick={() => toggleSort(field)}
-          className={`group inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1 cursor-pointer motion-safe:transition-colors ${align === 'right' ? 'ml-auto' : ''}`}
+          className={`group inline-flex min-h-11 items-center gap-1.5 text-micro font-bold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1 cursor-pointer motion-safe:transition-colors ${align === 'right' ? 'ml-auto' : ''}`}
           aria-label={`${label}, sort ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'ascending'}`}
         >
           <span>{label}</span>
@@ -105,7 +105,7 @@ export function AdminStaffPayrollTable({ records, onOpenSlip, onOpenDisburse }: 
     <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-xl">
       <div className="w-full overflow-x-auto">
         <table className="w-full text-left text-xs border-collapse">
-          <thead className="border-b border-border bg-surface text-[11px] font-bold uppercase tracking-wider text-text-secondary">
+          <thead className="border-b border-border bg-surface text-micro font-bold uppercase tracking-wider text-text-secondary">
             <tr>
               {renderSortableHeader('staffName', t('COL_STAFF'))}
               {renderSortableHeader('branchName', t('COL_BRANCH'))}
@@ -114,8 +114,8 @@ export function AdminStaffPayrollTable({ records, onOpenSlip, onOpenDisburse }: 
               {renderSortableHeader('deductions', t('COL_DEDUCTIONS'), 'right')}
               {renderSortableHeader('netPayable', t('COL_NET_PAYABLE'), 'right')}
               {renderSortableHeader('status', t('COL_STATUS'))}
-              <th className="px-3.5 py-2.5 whitespace-nowrap text-[11px] font-bold uppercase tracking-wider text-text-secondary">{t('COL_PAYMENT_INFO')}</th>
-              <th className="px-3.5 py-2.5 text-right whitespace-nowrap text-[11px] font-bold uppercase tracking-wider text-text-secondary">{t('COL_ACTIONS')}</th>
+              <th className="px-3.5 py-2.5 whitespace-nowrap text-micro font-bold uppercase tracking-wider text-text-secondary">{t('COL_PAYMENT_INFO')}</th>
+              <th className="px-3.5 py-2.5 text-right whitespace-nowrap text-micro font-bold uppercase tracking-wider text-text-secondary">{t('COL_ACTIONS')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -133,8 +133,8 @@ export function AdminStaffPayrollTable({ records, onOpenSlip, onOpenDisburse }: 
                       <div className="min-w-0">
                         <span className="font-bold text-xs text-text-primary block truncate">{r.staffName}</span>
                         <div className="flex items-center gap-1.5 mt-0.5">
-                          <span className="font-mono text-[10px] text-text-secondary font-medium">{r.staffId}</span>
-                          <span className={`text-[10px] font-medium border px-1.5 py-0.5 rounded-md truncate max-w-[120px] ${getRoleBadge(r.role)}`}>{r.role}</span>
+                          <span className="font-mono text-micro text-text-secondary font-medium">{r.staffId}</span>
+                          <span className={`text-micro font-medium border px-1.5 py-0.5 rounded-md truncate max-w-[120px] ${getRoleBadge(r.role)}`}>{r.role}</span>
                         </div>
                       </div>
                     </div>
@@ -148,7 +148,7 @@ export function AdminStaffPayrollTable({ records, onOpenSlip, onOpenDisburse }: 
                   <td className="px-3.5 py-2.5 text-right font-mono text-xs text-success-text font-bold whitespace-nowrap">+{formatAdminStaffPayrollCurrency(r.allowances)}</td>
                   <td className="px-3.5 py-2.5 text-right font-mono text-xs whitespace-nowrap">
                     {r.deductions > 0 ? <span className="font-bold text-danger-text">-{formatAdminStaffPayrollCurrency(r.deductions)}</span> : <span className="text-text-secondary font-normal">{formatAdminStaffPayrollCurrency(0)}</span>}
-                    {r.advanceSalaryDeduction > 0 && <div className="text-[10px] text-text-secondary font-sans font-normal mt-0.5">(Adv: -{formatAdminStaffPayrollCurrency(r.advanceSalaryDeduction)})</div>}
+                    {r.advanceSalaryDeduction > 0 && <div className="text-micro text-text-secondary font-sans font-normal mt-0.5">(Adv: -{formatAdminStaffPayrollCurrency(r.advanceSalaryDeduction)})</div>}
                   </td>
                   <td className="px-3.5 py-2.5 text-right whitespace-nowrap">
                     <span className="inline-flex items-center justify-end px-2.5 py-1 rounded-lg bg-success-bg border border-success font-mono text-xs font-bold text-success-text shadow-xs">{formatAdminStaffPayrollCurrency(r.netPayable)}</span>
@@ -163,20 +163,20 @@ export function AdminStaffPayrollTable({ records, onOpenSlip, onOpenDisburse }: 
                     {isDisbursed ? (
                       <div className="text-xs space-y-0.5">
                         <span className="inline-flex items-center gap-1 font-semibold text-text-primary"><CreditCard size={12} className="text-success-text" /><span>{r.paymentMethod?.replace('_', ' ')}</span></span>
-                        {r.transactionRef && <span className="block font-mono text-[10px] text-text-secondary truncate max-w-[130px]">{r.transactionRef}</span>}
+                        {r.transactionRef && <span className="block font-mono text-micro text-text-secondary truncate max-w-[130px]">{r.transactionRef}</span>}
                       </div>
                     ) : r.status === 'PENDING' ? (
-                      <span className="inline-flex items-center gap-1 text-[11px] text-warning-text font-medium bg-warning-bg border border-warning px-2 py-0.5 rounded-md"><Clock size={11} /><span>Awaiting Auth</span></span>
+                      <span className="inline-flex items-center gap-1 text-micro text-warning-text font-medium bg-warning-bg border border-warning px-2 py-0.5 rounded-md"><Clock size={11} /><span>Awaiting Auth</span></span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-[11px] text-info-text font-medium bg-info-bg border border-info px-2 py-0.5 rounded-md"><AlertCircle size={11} /><span>Hold Review</span></span>
+                      <span className="inline-flex items-center gap-1 text-micro text-info-text font-medium bg-info-bg border border-info px-2 py-0.5 rounded-md"><AlertCircle size={11} /><span>Hold Review</span></span>
                     )}
                   </td>
                   <td className="px-3.5 py-2.5 text-right whitespace-nowrap">
                     <div className="flex items-center justify-end gap-1.5">
-                      <button type="button" onClick={() => sharePayrollSlipWhatsApp(r)} title="Share Salary Slip on WhatsApp" aria-label="Share Salary Slip on WhatsApp" className="inline-flex h-8 items-center gap-1 rounded-xl border border-success bg-success-bg px-2 py-1 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-all cursor-pointer shadow-xs">
+                      <button type="button" onClick={() => sharePayrollSlipWhatsApp(r)} title="Share Salary Slip on WhatsApp" aria-label="Share Salary Slip on WhatsApp" className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-success bg-success-bg px-2.5 py-2 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-all cursor-pointer shadow-xs">
                         <MessageSquare size={13} /><span className="hidden xl:inline">WA</span>
                       </button>
-                      <button type="button" onClick={() => onOpenSlip(r)} title={t('ACTION_SLIP')} aria-label={t('ACTION_SLIP')} className="inline-flex h-8 items-center gap-1.5 rounded-xl border border-border bg-surface px-2.5 py-1 text-xs font-semibold text-text-primary hover:bg-card-hover motion-safe:transition-all cursor-pointer shadow-xs">
+                      <button type="button" onClick={() => onOpenSlip(r)} title={t('ACTION_SLIP')} aria-label={t('ACTION_SLIP')} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold text-text-primary hover:bg-card-hover motion-safe:transition-all cursor-pointer shadow-xs">
                         <FileText size={13} /><span className="hidden sm:inline">Slip</span>
                       </button>
                       <button
@@ -185,7 +185,7 @@ export function AdminStaffPayrollTable({ records, onOpenSlip, onOpenDisburse }: 
                         onClick={() => onOpenDisburse(r)}
                         title={t('ACTION_DISBURSE')}
                         aria-label={t('ACTION_DISBURSE')}
-                        className={`inline-flex h-8 items-center gap-1.5 rounded-xl px-3 py-1 text-xs font-semibold motion-safe:transition-all shadow-xs ${
+                        className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold motion-safe:transition-all shadow-xs ${
                           isDisbursed ? 'bg-surface border border-border text-text-disabled cursor-not-allowed' : 'bg-success hover:opacity-90 text-on-primary cursor-pointer'
                         }`}
                       >

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Store, ArrowLeft } from 'lucide-react';
+import { SUPERADMIN_BRANCHES_OVERVIEW_ROUTES } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/config/superadmin_branches_overview.url_config';
 
 export default function SuperadminBranchesNotFound() {
   return (
@@ -16,7 +17,7 @@ export default function SuperadminBranchesNotFound() {
       <div>
         <Link
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-bold text-xs sm:text-sm shadow-card motion-safe:transition-all motion-safe:active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
-          href="/superadmin/superadmin_branches/branches_overview"
+          href={SUPERADMIN_BRANCHES_OVERVIEW_ROUTES.SUPERADMIN_BRANCHES_OVERVIEW_URLS.BRANCHES_LIST}
         >
           <ArrowLeft size={16} />
           <span>Back to Branches Overview</span>

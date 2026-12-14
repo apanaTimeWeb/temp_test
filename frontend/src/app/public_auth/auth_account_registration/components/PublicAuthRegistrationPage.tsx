@@ -8,16 +8,16 @@ import { useTranslations } from 'next-intl';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import {
-  PublicAuthRegistrationApiError,
-  getPublicAuthRegistrationApiErrorMessage,
-} from '@/app/public_auth/auth_account_registration/api/PublicAuthRegistrationApi';
+  extractPublicAuthRegistrationValidationErrors,
+  resolvePublicAuthRegistrationErrorMessage,
+  usePublicAuthRegistrationMutation,
+} from '@/app/public_auth/auth_account_registration/hooks/usePublicAuthRegistrationMutation';
 import { PUBLIC_AUTH_REGISTRATION_URLS } from '@/app/public_auth/auth_account_registration/config/public_auth_registration_url_config';
 import PublicAuthRegistrationForm from '@/app/public_auth/auth_account_registration/components/PublicAuthRegistrationForm';
 import PublicAuthRegistrationHeader, {
   PublicAuthRegistrationBrandBanner,
 } from '@/app/public_auth/auth_account_registration/components/PublicAuthRegistrationHeader';
 import '@/app/public_auth/auth_account_registration/components/PublicAuthRegistrationStyles.css';
-import { usePublicAuthRegistrationMutation } from '@/app/public_auth/auth_account_registration/hooks/usePublicAuthRegistrationMutation';
 import { usePublicAuthRegistrationIdempotencyKey } from '@/app/public_auth/auth_account_registration/hooks/usePublicAuthRegistrationIdempotencyKey';
 import { PUBLIC_AUTH_REGISTRATION_DEMO } from '@/app/public_auth/auth_account_registration/mocks/fixtures/PublicAuthRegistrationFixtures';
 import {
@@ -112,7 +112,7 @@ export default function PublicAuthRegistrationPage() {
         phone: 'phone',
         password: 'password',
       };
-      const validationErrors = error instanceof PublicAuthRegistrationApiError ? error.validationErrors : [];
+      const validationErrors = extractPublicAuthRegistrationValidationErrors(error);
       let hasUnknownField = false;
       for (const validationError of validationErrors) {
         const field = fieldMap[validationError.field];
@@ -125,7 +125,7 @@ export default function PublicAuthRegistrationPage() {
       if (validationErrors.length === 0 || hasUnknownField) {
         setError('root.server', {
           type: 'server',
-          message: getPublicAuthRegistrationApiErrorMessage(error, {
+          message: resolvePublicAuthRegistrationErrorMessage(error, {
             configuration: t('errors.configuration'),
             connection: t('errors.connection'),
             requestFailed: t('errors.requestFailed'),
@@ -137,7 +137,7 @@ export default function PublicAuthRegistrationPage() {
   };
 
   return (
-    <main className="reg-bg relative min-h-screen flex items-center justify-center p-4 sm:p-8 text-slate-900 dark:text-white overflow-hidden">
+    <main className="reg-bg relative min-h-screen flex items-center justify-center p-4 sm:p-8 text-primary overflow-hidden">
       <div className="absolute inset-0 reg-dot-grid opacity-50" />
       <div className="reg-aurora-orb-1" />
       <div className="reg-aurora-orb-2" />
@@ -166,10 +166,10 @@ export default function PublicAuthRegistrationPage() {
             onSubmit={onSubmit}
           />
 
-          <div className="mt-8 pt-6 border-t border-white/5 text-center">
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+          <div className="mt-8 pt-6 border-t border-border text-center">
+            <p className="text-xs sm:text-sm text-secondary">
               {t('SIGNUP.alreadyAccount')}{' '}
-              <Link data-testid="auth-signup-back-to-login-link" href={PUBLIC_AUTH_REGISTRATION_URLS.LOGIN} className="font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-300 motion-safe:transition-colors">
+              <Link data-testid="auth-signup-back-to-login-link" href={PUBLIC_AUTH_REGISTRATION_URLS.LOGIN} className="font-bold text-primary hover:opacity-80 motion-safe:transition-colors">
                 {t('SIGNUP.login')}
               </Link>
             </p>

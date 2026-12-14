@@ -64,4 +64,15 @@ export class AdminFinanceReferralVoucherCreateDto {
   declare notes?: string;
 }
 
-export class AdminFinanceReferralsListQueryDto extends PaginationQueryDto {}
+export class AdminFinanceReferralsListQueryDto extends PaginationQueryDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  declare branchId?: string;
+
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
+  @IsOptional()
+  @IsString()
+  @MaxLength(16)
+  declare format?: string;
+}

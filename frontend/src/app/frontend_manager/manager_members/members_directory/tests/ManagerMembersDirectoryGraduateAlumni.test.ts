@@ -126,11 +126,11 @@ describe('ManagerMembersDirectoryGraduateAlumni', () => {
       }
     );
 
-    const deposits = JSON.parse(localStorage.getItem('manager_finance_security_deposits_records')!);
-    const matching = deposits.find((d: any) => d.smartId === 'LIB-001');
+    const deposits = JSON.parse(localStorage.getItem('manager_finance_security_deposits_records')!) as Array<{ smartId: string; status: string; refundedDate: string }>;
+    const matching = deposits.find((d) => d.smartId === 'LIB-001');
     expect(matching).toBeDefined();
-    expect(matching.status).toBe('refunded');
-    expect(matching.refundedDate).toBe('2026-07-01');
+    expect(matching?.status).toBe('refunded');
+    expect(matching?.refundedDate).toBe('2026-07-01');
   });
 });
 

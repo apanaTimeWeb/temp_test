@@ -4,7 +4,7 @@ import {
   determineQuotaSeverity,
   getQuotaColorClasses,
   formatBytesOrGb,
-} from '../utils/SuperadminUsageOverviewFormatters';
+} from '@/app/frontend_superadmin/superadmin_usage/usage_overview/utils/SuperadminUsageOverviewFormatters';
 
 describe('SuperadminUsageOverviewFormatters', () => {
   it('calculates usage percentages correctly', () => {
@@ -23,14 +23,14 @@ describe('SuperadminUsageOverviewFormatters', () => {
 
   it('returns valid Tailwind color classes for quota severities', () => {
     const exceeded = getQuotaColorClasses('EXCEEDED_100');
-    expect(exceeded.text).toContain('red');
-    expect(exceeded.bar).toContain('red');
+    expect(exceeded.text).toContain('danger');
+    expect(exceeded.bar).toContain('danger');
 
     const warning = getQuotaColorClasses('WARNING_80');
-    expect(warning.text).toContain('yellow');
+    expect(warning.text).toContain('warning');
 
     const normal = getQuotaColorClasses('NORMAL');
-    expect(normal.text).toContain('emerald');
+    expect(normal.text).toContain('success');
   });
 
   it('formats bytes and gigabytes properly', () => {

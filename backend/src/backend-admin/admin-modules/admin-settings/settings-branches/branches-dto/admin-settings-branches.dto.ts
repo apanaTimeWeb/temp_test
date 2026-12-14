@@ -3,7 +3,7 @@
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
+import { IsIn, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
@@ -86,4 +86,14 @@ export class AdminSettingsBranchResponseDto {
   declare updatedAt: string;
 }
 
-export class AdminSettingsBranchesListQueryDto extends PaginationQueryDto {}
+export class AdminSettingsBranchesListQueryDto extends PaginationQueryDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  declare branchId?: string;
+
+  @ApiPropertyOptional({ enum: ['rag'] })
+  @IsOptional()
+  @IsIn(['rag'])
+  declare format?: 'rag';
+}

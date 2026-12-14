@@ -27,14 +27,15 @@ export class AdminSettingsBranchesWriteRepository {
     const rows = extractReturningRows(await manager.query(
       `INSERT INTO public.admin_branch_settings
         (id, library_id, branch_id, manager_name, timing_label, total_capacity, status)
-       VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7)
+       VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, COALESCE($6, 0), COALESCE($7, 'ACTIVE')::public.admin_branch_settings_status_enum)
        ON CONFLICT (library_id, branch_id)
        DO UPDATE SET
          deleted_at = NULL,
          manager_name = COALESCE(EXCLUDED.manager_name, admin_branch_settings.manager_name),
          timing_label = COALESCE(EXCLUDED.timing_label, admin_branch_settings.timing_label),
-         total_capacity = EXCLUDED.total_capacity,
-         status = EXCLUDED.status,
+         total_capacity = CASE WHEN $6::integer IS NOT NULL THEN EXCLUDED.total_capacity ELSE admin_branch_settings.total_capacity END,
+         status = CASE WHEN $7::varchar IS NOT NULL THEN EXCLUDED.status ELSE admin_branch_settings.status END,
+         revision = admin_branch_settings.revision + 1,
          updated_at = CURRENT_TIMESTAMP
        RETURNING id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id,
                  manager_name, timing_label, total_capacity, status, updated_at`,

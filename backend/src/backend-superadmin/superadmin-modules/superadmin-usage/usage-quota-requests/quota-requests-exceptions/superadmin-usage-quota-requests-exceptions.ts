@@ -5,6 +5,7 @@ import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
+  InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
 
@@ -28,6 +29,12 @@ export class SuperadminUsageQuotaRequestsValidationException extends BadRequestE
 
 export class SuperadminUsageQuotaRequestsConflictException extends ConflictException {
   constructor(message = 'USAGE.QUOTA_REQUESTS.CONFLICT') {
+    super(message);
+  }
+}
+
+export class SuperadminUsageQuotaRequestsInternalException extends InternalServerErrorException {
+  constructor(message = 'USAGE.QUOTA_REQUESTS.INTERNAL_ERROR') {
     super(message);
   }
 }

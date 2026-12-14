@@ -1,6 +1,6 @@
 import { ADMIN_NAVIGATION_URLS } from '@/app/frontend_admin/admin_navigation/admin_navigation_sidebar/config/admin_navigation_sidebar.url_config';
 import type { AdminNavItem } from '@/app/frontend_admin/admin_navigation/admin_navigation_sidebar/types/AdminNavigationSidebarTypes';
-import { ADMIN_ROUTES } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_constants/AdminApplicationRoutes';
+import { ADMIN_ROUTES } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminApplicationRoutes';
 import {
 AlertCircle,
 Armchair,
@@ -41,9 +41,12 @@ type LucideIcon
 export const ADMIN_SIDEBAR_NAV: AdminNavItem[] = [
   { href: ADMIN_NAVIGATION_URLS.DASHBOARD, icon: LayoutDashboard, label: 'Dashboard', labelKey: 'DASHBOARD' },
   { href: ADMIN_NAVIGATION_URLS.MEMBERS, icon: Users, label: 'Members', labelKey: 'MEMBERS' },
-  { href: ADMIN_NAVIGATION_URLS.SEATS_SHIFTS_LOCKERS, icon: Armchair, label: 'Seats, Shifts & Lockers', labelKey: 'SEATS_SHIFTS_LOCKERS' },
+  { href: ADMIN_NAVIGATION_URLS.SEATS, icon: Armchair, label: 'Seats', labelKey: 'SEATS' },
+  { href: ADMIN_NAVIGATION_URLS.SHIFTS, icon: Clock, label: 'Shifts', labelKey: 'SHIFTS' },
+  { href: ADMIN_NAVIGATION_URLS.LOCKERS, icon: LayoutGrid, label: 'Lockers', labelKey: 'LOCKERS' },
   { href: ADMIN_NAVIGATION_URLS.FINANCE, icon: WalletCards, label: 'Finance', labelKey: 'FINANCE' },
-  { href: ADMIN_NAVIGATION_URLS.ACCOUNTS_ASSETS, icon: Building2, label: 'Accounts & Assets', labelKey: 'ACCOUNTS_ASSETS' },
+  { href: ADMIN_NAVIGATION_URLS.ACCOUNTING, icon: Receipt, label: 'Accounting', labelKey: 'ACCOUNTING' },
+  { href: ADMIN_NAVIGATION_URLS.ASSETS, icon: Building2, label: 'Assets', labelKey: 'ASSETS' },
   { href: ADMIN_NAVIGATION_URLS.COMMUNICATION, icon: MessageSquare, label: 'Communication', labelKey: 'COMMUNICATION' },
   { href: ADMIN_NAVIGATION_URLS.STAFF, icon: UserCog, label: 'Staff', labelKey: 'STAFF' },
   { href: ADMIN_NAVIGATION_URLS.SETTINGS, icon: Settings, label: 'Settings', labelKey: 'SETTINGS' },
@@ -92,16 +95,34 @@ export const ADMIN_NAVIGATION_GROUPS: AdminNavigationGroup[] = [
     ],
   },
   {
-    id: 'seats_shifts_lockers',
-    primaryHref: ADMIN_ROUTES.SEATS_SHIFTS_LOCKERS,
-    labelKey: 'SEATS_SHIFTS_LOCKERS',
-    label: 'Seats, Shifts & Lockers',
+    id: 'seats',
+    primaryHref: ADMIN_ROUTES.SEATS,
+    labelKey: 'SEATS',
+    label: 'Seats',
     icon: Armchair,
     submodules: [
       { href: ADMIN_ROUTES.SEATS_MATRIX, icon: LayoutGrid, label: 'Seat Matrix', labelKey: 'SUBMODULE_SEATS_MATRIX' },
       { href: ADMIN_ROUTES.SEATS_MANAGEMENT, icon: Armchair, label: 'Seats Management', labelKey: 'SUBMODULE_SEATS_MANAGEMENT' },
+    ],
+  },
+  {
+    id: 'shifts',
+    primaryHref: ADMIN_ROUTES.SHIFTS,
+    labelKey: 'SHIFTS',
+    label: 'Shifts',
+    icon: Clock,
+    submodules: [
       { href: ADMIN_ROUTES.SHIFTS_MANAGEMENT, icon: Clock, label: 'Shifts Management', labelKey: 'SUBMODULE_SHIFTS_MANAGEMENT' },
       { href: ADMIN_ROUTES.SHIFTS_GAP, icon: TrendingUp, label: 'Shift Gap Analytics', labelKey: 'SUBMODULE_SHIFTS_GAP' },
+    ],
+  },
+  {
+    id: 'lockers',
+    primaryHref: ADMIN_ROUTES.LOCKERS,
+    labelKey: 'LOCKERS',
+    label: 'Lockers',
+    icon: LayoutGrid,
+    submodules: [
       { href: ADMIN_ROUTES.LOCKERS_MATRIX, icon: LayoutGrid, label: 'Locker Matrix', labelKey: 'SUBMODULE_LOCKERS_MATRIX' },
     ],
   },
@@ -120,16 +141,25 @@ export const ADMIN_NAVIGATION_GROUPS: AdminNavigationGroup[] = [
     ],
   },
   {
-    id: 'accounts_assets',
-    primaryHref: ADMIN_ROUTES.ACCOUNTS_ASSETS,
-    labelKey: 'ACCOUNTS_ASSETS',
-    label: 'Accounts & Assets',
-    icon: Building2,
+    id: 'accounting',
+    primaryHref: ADMIN_ROUTES.ACCOUNTING,
+    labelKey: 'ACCOUNTING',
+    label: 'Accounting',
+    icon: Receipt,
     submodules: [
       { href: ADMIN_ROUTES.ACCOUNTS_DAILY_SETTLEMENT, icon: Receipt, label: 'Daily Settlement', labelKey: 'SUBMODULE_ACCOUNTS_DAILY_SETTLEMENT' },
       { href: ADMIN_ROUTES.ACCOUNTS_EXPENSES, icon: CreditCard, label: 'Expenses', labelKey: 'SUBMODULE_ACCOUNTS_EXPENSES' },
       { href: ADMIN_ROUTES.ACCOUNTS_FINANCIAL_REPORTS, icon: BarChart, label: 'Financial Reports', labelKey: 'SUBMODULE_ACCOUNTS_FINANCIAL_REPORTS' },
       { href: ADMIN_ROUTES.ACCOUNTS_SEAT_GAP_REPORT, icon: TrendingUp, label: 'Seat Gap Report', labelKey: 'SUBMODULE_ACCOUNTS_SEAT_GAP_REPORT' },
+    ],
+  },
+  {
+    id: 'assets',
+    primaryHref: ADMIN_ROUTES.ASSETS,
+    labelKey: 'ASSETS',
+    label: 'Assets',
+    icon: Building2,
+    submodules: [
       { href: ADMIN_ROUTES.ASSETS_REGISTER, icon: Building, label: 'Assets Register', labelKey: 'SUBMODULE_ASSETS_REGISTER' },
     ],
   },

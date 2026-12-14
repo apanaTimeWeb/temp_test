@@ -453,6 +453,7 @@
     "UNKNOWN": "Unknown",
     "VIEW_RECEIPT": "View receipt {number}",
     "VIEW_INVOICE": "View invoice {number}",
+    "EMAIL_MISSING": "Student email address is not available for this receipt.",
     "REFUND_TITLE": "Refunds",
     "REFUND_SUBTITLE": "Manage and review student deposit refund requests.",
     "TOTAL_REFUNDED": "Total Refunded",

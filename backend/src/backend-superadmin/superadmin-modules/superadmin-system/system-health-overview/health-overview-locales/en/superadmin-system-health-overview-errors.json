@@ -1,1 +1,5 @@
-{}
+{
+  "SYSTEM_HEALTH_OVERVIEW_BAD_REQUEST": "Invalid system health overview query parameters.",
+  "SYSTEM_HEALTH_OVERVIEW_FORBIDDEN": "You do not have permission to view system health overview.",
+  "SYSTEM_HEALTH_OVERVIEW_INTERNAL_ERROR": "Failed to evaluate system health overview."
+}

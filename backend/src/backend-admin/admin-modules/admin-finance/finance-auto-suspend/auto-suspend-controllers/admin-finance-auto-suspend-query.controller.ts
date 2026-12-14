@@ -1,18 +1,17 @@
 // RESPONSIBILITY: Query & command controllers for auto-suspend (Rule 48).
 // FLOW: HTTP request -> AdminFinanceAutoSuspendQueryController -> AdminFinanceAutoSuspendService -> response envelope
 
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, Post, Put, Query, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata, UseGuards } from '@nestjs/common';
+import { ApiHeader, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
 import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminTenantContext } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
-import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 
 import { mapAdminFinanceAutoSuspendListToRag } from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-mappers/admin-finance-auto-suspend-rag.mapper.js';
 import { ADMIN_FINANCE_AUTO_SUSPEND_RATE_TIER } from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-constants/admin-finance-auto-suspend.constants.js';
-import { AdminFinanceAutoSuspendUpsertDto } from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-dto/admin-finance-auto-suspend.dto.js';
+import { AdminFinanceAutoSuspendListQueryDto } from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-dto/admin-finance-auto-suspend.dto.js';
 import { AdminFinanceAutoSuspendService } from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-services/admin-finance-auto-suspend.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -32,13 +31,19 @@ export class AdminFinanceAutoSuspendQueryController {
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
   @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
+  @ApiQuery({ name: 'page', required: false })
+  @ApiQuery({ name: 'limit', required: false })
   async listRules(
     @AdminTenantScope() tenantContext?: AdminTenantContext,
     @AdminTenantId() libraryId?: string,
-    @Query('branchId') branchId?: string,
-    @Query('format') format?: string,
+    @Query() query: AdminFinanceAutoSuspendListQueryDto = new AdminFinanceAutoSuspendListQueryDto(),
   ): Promise<ApiSuccess<AdminFinanceAutoSuspendRuleDomain[]> | unknown> {
-    const res = await this.service.listRules(libraryId, resolveAuthorizedBranchId(tenantContext, branchId));
-    return format === 'rag' ? mapAdminFinanceAutoSuspendListToRag(res.data) : res;
+    const res = await this.service.listRules(
+      libraryId,
+      resolveAuthorizedBranchId(tenantContext, query.branchId),
+      query.page,
+      query.limit,
+    );
+    return query.format === 'rag' ? mapAdminFinanceAutoSuspendListToRag(res.data) : res;
   }
 }

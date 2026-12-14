@@ -46,7 +46,7 @@ export function ManagerCommunicationNotificationCenterHistoryToolbar({
     <div className="p-3.5 sm:p-4 rounded-2xl bg-surface border border-border flex flex-col gap-3">
       <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3">
         <div className="relative flex-1 min-w-[200px] flex items-center">
-          <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-secondary pointer-events-none z-10" />
+          <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none z-10" />
           <input
             maxLength={100}
             type="search"
@@ -59,7 +59,7 @@ export function ManagerCommunicationNotificationCenterHistoryToolbar({
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-secondary hover:text-primary rounded-md z-10 cursor-pointer"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-text-secondary hover:text-text-primary rounded-md z-10 cursor-pointer"
               aria-label="Clear search"
             >
               <X size={13} />
@@ -87,7 +87,7 @@ export function ManagerCommunicationNotificationCenterHistoryToolbar({
             <button
               type="button"
               onClick={onResetFilters}
-              className="inline-flex items-center justify-center gap-1.5 h-10 px-3.5 rounded-xl border border-border text-xs font-semibold text-secondary hover:text-rose-400 hover:border-rose-500/30 hover:bg-rose-500/10 cursor-pointer motion-safe:transition-colors"
+              className="inline-flex items-center justify-center gap-1.5 h-10 px-3.5 rounded-xl border border-border text-xs font-semibold text-text-secondary hover:text-danger hover:border-danger hover:bg-danger-bg cursor-pointer motion-safe:transition-colors"
               title="Reset all filters"
             >
               <X size={13} />
@@ -99,7 +99,7 @@ export function ManagerCommunicationNotificationCenterHistoryToolbar({
 
       <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-border">
         <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-[11px] font-semibold text-secondary flex items-center gap-1 mr-1">
+          <span className="text-micro font-semibold text-text-secondary flex items-center gap-1 mr-1">
             <Filter size={11} />
             <span>Channel:</span>
           </span>
@@ -111,7 +111,7 @@ export function ManagerCommunicationNotificationCenterHistoryToolbar({
                 type="button"
                 onClick={() => setChannelFilter(ch.id)}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold motion-safe:transition-all cursor-pointer border ${
-                  isSelected ? `${ch.activeClass} font-bold` : 'bg-card border-border text-secondary hover:text-primary hover:bg-card hover:border-border-focus'
+                  isSelected ? `${ch.activeClass} font-bold` : 'bg-card border-border text-text-secondary hover:text-text-primary hover:bg-card hover:border-border-focus'
                 }`}
               >
                 <span>{ch.label}</span>
@@ -121,7 +121,7 @@ export function ManagerCommunicationNotificationCenterHistoryToolbar({
         </div>
 
         <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-[11px] font-semibold text-secondary mr-1">Status:</span>
+          <span className="text-micro font-semibold text-text-secondary mr-1">Status:</span>
           {STATUS_BUTTONS.map((st) => {
             const isSelected = statusFilter === st.id;
             return (
@@ -130,7 +130,7 @@ export function ManagerCommunicationNotificationCenterHistoryToolbar({
                 type="button"
                 onClick={() => setStatusFilter(st.id)}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold motion-safe:transition-all cursor-pointer border ${
-                  isSelected ? `${st.activeClass} font-bold` : 'bg-card border-border text-secondary hover:text-primary hover:bg-card hover:border-border-focus'
+                  isSelected ? `${st.activeClass} font-bold` : 'bg-card border-border text-text-secondary hover:text-text-primary hover:bg-card hover:border-border-focus'
                 }`}
               >
                 <span>{st.label}</span>

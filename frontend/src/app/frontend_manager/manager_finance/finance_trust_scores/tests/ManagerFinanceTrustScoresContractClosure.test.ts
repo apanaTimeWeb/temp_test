@@ -18,11 +18,11 @@ if (!moduleRoot) throw new Error('Could not locate canonical manager_finance mod
 const readSource = (relativePath: string) => readFileSync(join(moduleRoot, relativePath), 'utf8');
 
 describe('Finance contract-dependent interaction closure — finance_trust_scores', () => {
-  it('does not invent or call an external endpoint while the contract is missing', () => {
+  it('routes live backend operations through apiFetch and centralized url_config', () => {
     const api = readSource('api/manager_finance_trust_scores.api.ts');
-    expect(api).toContain("'CONTRACT_NOT_FOUND_IN_WEB_ZIP'");
-    expect(api).toMatch(/throw Object\.assign\(/);
-    expect(api).not.toMatch(/\b(?:apiFetch|fetch|axios)\s*\(/);
+    expect(api).toContain('MANAGER_FINANCE_TRUST_SCORES_API');
+    expect(api).toMatch(/\bapiFetch\s*</);
+    expect(api).not.toMatch(/['"]\/api\//);
   });
 
   it('marks the canonical page as sample/contract limited and keeps mutations disabled', () => {

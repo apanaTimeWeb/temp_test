@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 // RESPONSIBILITY: Render the members new admission admission personal section section of the components feature. It does not own backend persistence or cross-feature business logic.
 import { ManagerMembersNewAdmissionPersonalExtendedFields } from '@/app/frontend_manager/manager_members/members_new_admission/components/manager_members_new_admission_sections/ManagerMembersNewAdmissionPersonalExtendedFields';
 import type { ManagerMembersNewAdmissionAdmissionPersonalSectionProps } from '@/app/frontend_manager/manager_members/members_new_admission/types/ManagerMembersNewAdmissionComponentTypes';
@@ -47,12 +47,12 @@ export function ManagerMembersNewAdmissionAdmissionPersonalSection({
             {photoPreview ? (
               <Image src={photoPreview} alt="Member preview" fill unoptimized className="object-cover" />
             ) : (
-              <Camera size={26} className="text-secondary" />
+              <Camera size={26} className="text-text-secondary" />
             )}
           </div>
           <div className="flex-1 text-center sm:text-left">
             <p className="text-sm font-semibold text-primary">Member Photo / Avatar</p>
-            <p className="text-xs text-secondary mb-2">Upload a passport-size photo during registration (JPG, PNG, max 2MB)</p>
+            <p className="text-xs text-text-secondary mb-2">Upload a passport-size photo during registration (JPG, PNG, max 2MB)</p>
             <label className="mgr-btn-ghost mgr-btn-sm inline-flex items-center gap-2 cursor-pointer">
               <Camera size={14} />
               <span>{photoPreview ? 'Change Photo' : 'Upload Photo'}</span>
@@ -78,7 +78,7 @@ export function ManagerMembersNewAdmissionAdmissionPersonalSection({
                 placeholder={tManagerUi('enter_student_full_name')}
               />
             </div>
-            {errors.fullName && <p id="admission-full-name-error" className="mgr-error text-rose-600 dark:text-rose-400 text-xs mt-1" role="alert">{errors.fullName.message}</p>}
+            {errors.fullName && <p id="admission-full-name-error" className="mgr-error text-danger text-xs mt-1" role="alert">{errors.fullName.message}</p>}
           </div>
 
           {/* Phone Number */}
@@ -114,13 +114,13 @@ export function ManagerMembersNewAdmissionAdmissionPersonalSection({
                 placeholder="10-digit mobile number"
               />
             </div>
-            {errors.phone && <p id="admission-phone-error" className="mgr-error text-rose-600 dark:text-rose-400 text-xs mt-1" role="alert">{errors.phone.message}</p>}
+            {errors.phone && <p id="admission-phone-error" className="mgr-error text-danger text-xs mt-1" role="alert">{errors.phone.message}</p>}
           </div>
 
           {/* Email Address */}
           <div className="mgr-form-field">
             <label className="mgr-label" htmlFor="admission-email">
-              Email Address <span className="text-secondary font-normal text-xs">(Optional)</span>
+              Email Address <span className="text-text-secondary font-normal text-xs">(Optional)</span>
             </label>
             <div className="mgr-input-icon-wrap">
               <Mail size={18} strokeWidth={2} className="mgr-input-icon" />
@@ -134,7 +134,7 @@ export function ManagerMembersNewAdmissionAdmissionPersonalSection({
                 placeholder="student@example.com"
               />
             </div>
-            {errors.email && <p id="admission-email-error" className="mgr-error text-rose-600 dark:text-rose-400 text-xs mt-1" role="alert">{errors.email.message}</p>}
+            {errors.email && <p id="admission-email-error" className="mgr-error text-danger text-xs mt-1" role="alert">{errors.email.message}</p>}
           </div>
 
           <ManagerMembersNewAdmissionPersonalExtendedFields

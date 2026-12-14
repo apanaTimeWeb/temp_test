@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Define source-level test coverage for system health overview using declared fixtures/contracts.
 // FLOW: Test runner -> superadmin_system/system_health_overview/tests/SuperadminSystemHealthOverviewPreviewOnlyApiContract.test.ts -> assertions.
-import { SUPERADMINSYSTEMHEALTHOVERVIEW_API_CONTRACT_STATUS as contractStatus0 } from '../api/superadmin_system_health_overview.api';
-import { SUPERADMIN_SYSTEM_HEALTH_OVERVIEW_API } from '../config/superadmin_system_health_overview.url_config';
+import { SUPERADMINSYSTEMHEALTHOVERVIEW_API_CONTRACT_STATUS as contractStatus0 } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/api/superadmin_system_health_overview.api';
+import { SUPERADMIN_SYSTEM_HEALTH_OVERVIEW_API } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/config/superadmin_system_health_overview.url_config';
 import { describe, expect, it } from 'vitest';
 
 describe('superadmin_system/system_health_overview live API contract', () => {

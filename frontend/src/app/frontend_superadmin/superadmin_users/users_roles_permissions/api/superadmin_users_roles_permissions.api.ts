@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Define the typed API/query boundary for users roles permissions.
 // FLOW: Feature caller -> superadmin_users/users_roles_permissions/api/superadmin_users_roles_permissions.api.ts -> apiFetch -> backend controller.
 import { apiFetch, type ApiResponse } from '@/lib/api';
-import { SUPERADMIN_USERS_ROLES_PERMISSIONS_API } from '../config/superadmin_users_roles_permissions.url_config';
+import { SUPERADMIN_USERS_ROLES_PERMISSIONS_API } from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/config/superadmin_users_roles_permissions.url_config';
 
 export const SUPERADMIN_USERS_ROLES_PERMISSIONS_API_CONTRACT_STATUS = {
   status: 'VERIFIED',
@@ -25,21 +25,33 @@ export async function createRole(
   });
 }
 
-export async function updateRoleMatrix(payload: Record<string, unknown>): Promise<ApiResponse<unknown>> {
+export async function updateRoleMatrix(
+  payload: Record<string, unknown>,
+  idempotencyKey?: string,
+): Promise<ApiResponse<unknown>> {
   return apiFetch<unknown>(SUPERADMIN_USERS_ROLES_PERMISSIONS_API.UPDATE_MATRIX, {
     method: 'PUT',
+    headers: { 'Idempotency-Key': idempotencyKey ?? crypto.randomUUID() },
     body: JSON.stringify(payload),
   });
 }
 
-export async function deleteRole(roleKey: string): Promise<ApiResponse<unknown>> {
+export async function deleteRole(
+  roleKey: string,
+  idempotencyKey?: string,
+): Promise<ApiResponse<unknown>> {
   return apiFetch<unknown>(SUPERADMIN_USERS_ROLES_PERMISSIONS_API.DELETE_ROLE(roleKey), {
     method: 'DELETE',
+    headers: { 'Idempotency-Key': idempotencyKey ?? crypto.randomUUID() },
   });
 }
 
+export async function fetchSecurityAccountUsers(): Promise<ApiResponse<unknown>> {
+  return apiFetch<unknown>(SUPERADMIN_USERS_ROLES_PERMISSIONS_API.USERS_DIRECTORY);
+}
+
 export async function lockSecurityAccount(
-  payload: { targetUserId: string; lock: boolean; reason?: string },
+  payload: { userId: string; reason: string },
   idempotencyKey?: string,
 ): Promise<ApiResponse<unknown>> {
   return apiFetch<unknown>(SUPERADMIN_USERS_ROLES_PERMISSIONS_API.LOCK_ACCOUNT, {
@@ -50,7 +62,7 @@ export async function lockSecurityAccount(
 }
 
 export async function grantSecurityTempElevation(
-  payload: { targetUserId: string; permissionKey: string; durationHours: number; reason: string },
+  payload: { userId: string; elevatedRole: string; durationHours: number; justification: string },
   idempotencyKey?: string,
 ): Promise<ApiResponse<unknown>> {
   return apiFetch<unknown>(SUPERADMIN_USERS_ROLES_PERMISSIONS_API.TEMP_ELEVATION, {

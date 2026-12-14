@@ -105,7 +105,7 @@ export default function SuperadminSupportTicketsCreateModal({
 
   const modalContent = (
     <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md overflow-y-auto animate-in fade-in motion-safe:duration-200"
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md overflow-y-auto motion-safe:animate-in fade-in motion-safe:duration-200"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -115,20 +115,20 @@ export default function SuperadminSupportTicketsCreateModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="create-ticket-title"
-        className="w-full max-w-xl rounded-2xl border border-indigo-500/30 bg-white dark:bg-[#0a0d22] shadow-2xl shadow-slate-200/60 dark:shadow-indigo-950/80 flex flex-col max-h-[90vh] my-auto overflow-hidden text-slate-900 dark:text-white animate-in zoom-in-95 motion-safe:duration-200 ease-out"
+        className="w-full max-w-xl rounded-2xl border border-border bg-card shadow-card flex flex-col max-h-[90vh] my-auto overflow-hidden text-text-primary motion-safe:animate-in zoom-in-95 motion-safe:duration-200 ease-out"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header - Fixed at Top */}
-        <div className="flex items-center justify-between border-b border-indigo-500/20 p-4 sm:p-5 shrink-0 bg-white dark:bg-[#0c102a]">
+        <div className="flex items-center justify-between border-b border-border p-4 sm:p-5 shrink-0 bg-surface">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400 shrink-0">
+            <div className="h-10 w-10 rounded-xl bg-primary-subtle border border-primary-border flex items-center justify-center text-primary-text shrink-0">
               <Ticket size={20} />
             </div>
             <div>
               <h2 id="create-ticket-title" className="text-base sm:text-lg font-bold text-text-primary flex items-center gap-2">
                 Log Support Ticket
               </h2>
-              <p className="text-xs text-slate-600 dark:text-slate-400">
+              <p className="text-xs text-text-secondary">
                 Log a software issue, branch request, billing discrepancy, or security ticket for a Library Admin
               </p>
             </div>
@@ -136,7 +136,7 @@ export default function SuperadminSupportTicketsCreateModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
+            className="rounded-lg p-1.5 text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shrink-0"
             aria-label="Close dialog"
           >
             <X size={18} />
@@ -161,13 +161,13 @@ export default function SuperadminSupportTicketsCreateModal({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* Category / Ticket Type */}
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-semibold text-text-secondary mb-1.5">
                   Ticket Type (9 Categories)
                 </label>
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value as SuperadminSupportTicketCategory)}
-                  className="w-full rounded-xl border border-indigo-500/30 bg-white/90 dark:bg-slate-900/90 px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:border-indigo-400 focus:outline-none cursor-pointer"
+                  className="w-full rounded-xl border border-border bg-input px-3.5 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none cursor-pointer"
                 >
                   {SUPERADMIN_SUPPORT_TICKET_TYPES.map((type) => (
                     <option key={type} value={type}>
@@ -179,13 +179,13 @@ export default function SuperadminSupportTicketsCreateModal({
 
               {/* Priority */}
               <div>
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                <label className="block text-xs font-semibold text-text-secondary mb-1.5">
                   Priority Level
                 </label>
                 <select
                   value={priority}
                   onChange={(e) => setPriority(e.target.value as SuperadminSupportTicketPriority)}
-                  className="w-full rounded-xl border border-indigo-500/30 bg-white/90 dark:bg-slate-900/90 px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:border-indigo-400 focus:outline-none cursor-pointer"
+                  className="w-full rounded-xl border border-border bg-input px-3.5 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none cursor-pointer"
                 >
                   <option value="Urgent">Urgent - Complete Blocker / Outage</option>
                   <option value="High">High - Major Feature Blocked</option>
@@ -197,54 +197,54 @@ export default function SuperadminSupportTicketsCreateModal({
 
             {/* Subject */}
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5 flex items-center gap-1.5">
-                <FileText size={13} className="text-indigo-600 dark:text-indigo-400" />
+              <label className="block text-xs font-semibold text-text-secondary mb-1.5 flex items-center gap-1.5">
+                <FileText size={13} className="text-primary-text" />
                 <span>Ticket Subject</span>
-                <span className="text-rose-600 dark:text-rose-400">*</span>
+                <span className="text-danger-text">*</span>
               </label>
               <input maxLength={100}
                 type="text"
                 placeholder="e.g. Biometric QR scanner not connecting after power outage"
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
-                className={`w-full rounded-xl border bg-input px-3.5 py-2 text-xs text-text-primary placeholder:text-slate-500 focus:outline-none motion-safe:transition-all ${errors.subject ? 'border-rose-500 focus:border-rose-400' : 'border-indigo-500/30 focus:border-indigo-400'
+                className={`w-full rounded-xl border bg-input px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:outline-none motion-safe:transition-all ${errors.subject ? 'border-danger-border focus:border-danger-border' : 'border-border focus:border-border-focus'
                   }`}
               />
-              {errors.subject && <p className="text-[11px] text-rose-600 dark:text-rose-400 mt-1">{errors.subject}</p>}
+              {errors.subject && <p className="text-xs text-danger-text mt-1">{errors.subject}</p>}
             </div>
 
             {/* Description */}
             <div>
-              <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                Issue Details & Steps to Reproduce <span className="text-rose-600 dark:text-rose-400">*</span>
+              <label className="block text-xs font-semibold text-text-secondary mb-1.5">
+                Issue Details & Steps to Reproduce <span className="text-danger-text">*</span>
               </label>
               <textarea maxLength={1000}
                 rows={4}
                 placeholder="Describe the issue, device model, affected students/seats, and error messages..."
                 value={desc}
                 onChange={(e) => setDesc(e.target.value)}
-                className={`w-full rounded-xl border bg-input px-3.5 py-2 text-xs text-text-primary placeholder:text-slate-500 focus:outline-none motion-safe:transition-all resize-none min-h-[90px] ${
-                  errors.desc ? 'border-rose-500 focus:border-rose-400' : 'border-indigo-500/30 focus:border-indigo-400'
+                className={`w-full rounded-xl border bg-input px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:outline-none motion-safe:transition-all resize-none min-h-[90px] ${
+                  errors.desc ? 'border-danger-border focus:border-danger-border' : 'border-border focus:border-border-focus'
                 }`}
               />
-              {errors.desc && <p className="text-[11px] text-rose-600 dark:text-rose-400 mt-1">{errors.desc}</p>}
+              {errors.desc && <p className="text-xs text-danger-text mt-1">{errors.desc}</p>}
             </div>
           </div>
 
           {/* Actions - Fixed at Bottom */}
-          <div className="flex items-center justify-end gap-3 p-4 border-t border-indigo-500/20 bg-white dark:bg-[#070919] shrink-0">
+          <div className="flex items-center justify-end gap-3 p-4 border-t border-border bg-surface shrink-0">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer active:scale-[0.97]"
+              className="px-4 py-2 rounded-xl text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer active:scale-[0.97]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-gradient-to-r from-rose-600 via-pink-600 to-indigo-600 text-xs font-bold text-white hover:from-rose-500 hover:to-indigo-500 shadow-lg shadow-slate-200/60 dark:shadow-rose-950/40 hover:shadow-rose-500/30 motion-safe:transition-all motion-safe:duration-150 cursor-pointer active:scale-[0.97] group"
+              className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-primary text-xs font-bold text-on-primary hover:bg-primary shadow-card motion-safe:transition-all motion-safe:duration-150 cursor-pointer active:scale-[0.97] group"
             >
-              <Plus size={15} strokeWidth={2.5} className="group-hover:scale-110 transition-transform" />
+              <Plus size={15} strokeWidth={2.5} className="group-hover:scale-110 motion-safe:transition-transform" />
               <span>Create Ticket</span>
             </button>
           </div>

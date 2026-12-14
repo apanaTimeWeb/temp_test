@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_API_CONTRACT_STATUS } from '../api/superadmin_subscriptions_active_subscribers.api';
-import { SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_API } from '../config/superadmin_subscriptions_active_subscribers.url_config';
+import { SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_API_CONTRACT_STATUS } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/api/superadmin_subscriptions_active_subscribers.api';
+import { SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_API } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/config/superadmin_subscriptions_active_subscribers.url_config';
 
 describe('superadmin_subscriptions/subscriptions_active_subscribers live API contract', () => {
   it('exposes verified backend active-subscribers endpoints', () => {

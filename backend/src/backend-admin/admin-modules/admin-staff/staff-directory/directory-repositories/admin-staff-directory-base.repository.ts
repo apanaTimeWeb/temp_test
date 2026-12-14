@@ -1,7 +1,11 @@
 // RESPONSIBILITY: Parameterized SQL repository for admin_staff CRUD & branch verification.
 // FLOW: AdminStaffDirectoryRepository -> AdminStaffDirectoryRepositoryBase -> PostgreSQL (admin_staff, branches)
 
+import { randomUUID } from 'node:crypto';
+
 import { Injectable } from '@nestjs/common';
+
+import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 
 import {
   AdminStaffDirectoryConflictException,
@@ -27,30 +31,42 @@ export abstract class AdminStaffDirectoryRepositoryBase {
     branchId?: string,
     status?: string,
     roleLabel?: string,
-  ): Promise<AdminStaffDirectoryDomain[]> {
+    limit = 25,
+    offset = 0,
+  ): Promise<{ items: AdminStaffDirectoryDomain[]; total: number }> {
     const params: unknown[] = [libraryId];
-    let sql = `
-      SELECT s.*, b.name AS branch_name
-        FROM public.admin_staff s
-        LEFT JOIN public.branches b ON b.id = s.branch_id AND b.deleted_at IS NULL
-       WHERE s.library_id = $1::uuid AND s.deleted_at IS NULL
-    `;
+    let whereSql = ` WHERE s.library_id = $1::uuid AND s.deleted_at IS NULL`;
     if (branchId) {
       params.push(branchId);
-      sql += ` AND s.branch_id = $${params.length}::uuid`;
+      whereSql += ` AND s.branch_id = $${params.length}::uuid`;
     }
     if (status) {
       params.push(status);
-      sql += ` AND s.status = $${params.length}`;
+      whereSql += ` AND s.status = $${params.length}`;
     }
     if (roleLabel) {
       params.push(roleLabel);
-      sql += ` AND LOWER(s.role_label) = LOWER($${params.length})`;
+      whereSql += ` AND LOWER(s.role_label) = LOWER($${params.length})`;
     }
-    sql += ` ORDER BY s.created_at DESC`;
 
-    const rows = (await manager.query(sql, params)) as AdminStaffSqlRow[];
-    return rows.map(mapAdminStaffRowToDomain);
+    const countRows = (await manager.query(
+      `SELECT COUNT(*)::int AS total FROM public.admin_staff s${whereSql}`,
+      params,
+    )) as Array<{ total: number }>;
+    const total = Number(countRows[0]?.total ?? 0);
+
+    const limitIdx = params.length + 1;
+    const offsetIdx = params.length + 2;
+    const rows = (await manager.query(
+      `SELECT s.*, b.name AS branch_name
+         FROM public.admin_staff s
+         LEFT JOIN public.branches b ON b.id = s.branch_id AND b.library_id = s.library_id AND b.deleted_at IS NULL
+        ${whereSql}
+        ORDER BY s.created_at DESC
+        LIMIT $${limitIdx} OFFSET $${offsetIdx}`,
+      [...params, limit, offset],
+    )) as AdminStaffSqlRow[];
+    return { items: rows.map(mapAdminStaffRowToDomain), total };
   }
 
 
@@ -62,12 +78,77 @@ export abstract class AdminStaffDirectoryRepositoryBase {
     const rows = (await manager.query(
       `SELECT s.*, b.name AS branch_name
          FROM public.admin_staff s
-         LEFT JOIN public.branches b ON b.id = s.branch_id AND b.deleted_at IS NULL
+         LEFT JOIN public.branches b ON b.id = s.branch_id AND b.library_id = s.library_id AND b.deleted_at IS NULL
         WHERE s.library_id = $1::uuid AND s.id = $2::uuid AND ($3::uuid IS NULL OR s.branch_id = $3::uuid) AND s.deleted_at IS NULL`,
       [libraryId, id, branchId ?? null],
     )) as AdminStaffSqlRow[];
     if (rows.length === 0) throw new AdminStaffDirectoryNotFoundException();
     return mapAdminStaffRowToDomain(rows[0]!);
+  }
+
+  /**
+   * [Scope: MASTER_DB] Provisions a new platform user for staff login without overwriting existing users.
+   */
+  async provisionMasterUser(
+    manager: EntityManager,
+    input: {
+      libraryId: string;
+      name: string;
+      email: string;
+      username: string;
+      phone: string;
+      status: AdminStaffAccountStatus;
+      passwordHash: string;
+    },
+  ): Promise<string> {
+    const existing = (await manager.query(
+      `SELECT id::text AS id FROM public.users
+       WHERE deleted_at IS NULL AND (lower(email) = lower($1) OR lower(username) = lower($2))
+       LIMIT 1`,
+      [input.email, input.username],
+    )) as Array<{ id: string }>;
+    if (existing.length > 0) {
+      throw new AdminStaffDirectoryConflictException('A platform user with this email or username already exists');
+    }
+
+    const userRows = extractReturningRows(await manager.query(
+      `INSERT INTO public.users (id, display_name, email, username, phone, status, revision, password_hash, is_temporary_password)
+       VALUES ($1::uuid, $2, lower($3), $4, $5, $6, 0, $7, true)
+       RETURNING id::text AS id`,
+      [randomUUID(), input.name, input.email, input.username, input.phone, input.status, input.passwordHash],
+    )) as Array<{ id: string }>;
+
+    const masterUserId = userRows[0]?.id;
+    if (!masterUserId) {
+      throw new AdminStaffDirectoryConflictException('Failed to provision user account');
+    }
+
+    let roleRows = (await manager.query(
+      `SELECT id::text AS id FROM public.roles WHERE lower(name) = 'manager' AND deleted_at IS NULL LIMIT 1`,
+    )) as Array<{ id: string }>;
+    if (roleRows.length === 0) {
+      roleRows = extractReturningRows(await manager.query(
+        `INSERT INTO public.roles (id, name, description, revision)
+         VALUES ($1::uuid, 'manager', 'System manager role', 0)
+         ON CONFLICT DO NOTHING
+         RETURNING id::text AS id`,
+        [randomUUID()],
+      )) as Array<{ id: string }>;
+      if (roleRows.length === 0) {
+        roleRows = (await manager.query(
+          `SELECT id::text AS id FROM public.roles WHERE lower(name) = 'manager' AND deleted_at IS NULL LIMIT 1`,
+        )) as Array<{ id: string }>;
+      }
+    }
+    const roleId = roleRows[0]?.id;
+    if (roleId) {
+      await manager.query(
+        `INSERT INTO public.role_user_assignments (id, user_id, role_id, library_id)
+         VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid)`,
+        [randomUUID(), masterUserId, roleId, input.libraryId],
+      );
+    }
+    return masterUserId;
   }
 
 
@@ -108,7 +189,7 @@ export abstract class AdminStaffDirectoryRepositoryBase {
       throw new AdminStaffDirectoryConflictException('Username or email already exists for this gym');
     }
 
-    const rows = (await manager.query(
+    const rows = extractReturningRows(await manager.query(
       `INSERT INTO public.admin_staff (
         library_id, branch_id, master_user_id, branch_manager_assignment_id,
         staff_code, name, username, email, phone, role_label, status,

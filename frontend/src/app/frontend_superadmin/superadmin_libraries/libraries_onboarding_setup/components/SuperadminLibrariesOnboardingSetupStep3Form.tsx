@@ -9,9 +9,9 @@ import { seatsSchema } from '@/app/frontend_superadmin/superadmin_libraries/libr
 import type { SeatsData } from '@/app/frontend_superadmin/superadmin_libraries/libraries_onboarding_setup/types/SuperadminLibrariesOnboardingSetupTypes';
 import { useTranslations } from 'next-intl';
 const inputCls = (hasErr?: boolean) =>
-  `sa-input w-full rounded-xl border px-3.5 py-2.5 text-sm text-slate-900 dark:text-slate-100 placeholder:text-slate-500 motion-safe:transition-all focus:outline-none focus:ring-2 ${hasErr
-    ? 'border-rose-500/60 bg-rose-500/5 focus:border-rose-500 focus:ring-rose-500/20'
-    : 'border-indigo-500/30 bg-indigo-500/[0.07] focus:border-indigo-400 focus:ring-indigo-500/20'
+  `sa-input w-full rounded-xl border px-3.5 py-2.5 text-sm text-text-primary placeholder:text-text-secondary motion-safe:transition-all focus:outline-none focus:ring-2 ${hasErr
+    ? 'border-danger bg-danger-bg focus:border-danger focus:ring-focus-ring'
+    : 'border-border bg-input focus:border-border-focus focus:ring-focus-ring'
   }`;
 
 /**
@@ -44,7 +44,7 @@ export default function SuperadminLibrariesOnboardingSetupStep3Form({ onNext, in
 
   return (
     <form id="step3-form" onSubmit={handleSubmit(onNext)} noValidate className="space-y-5" data-testid="superadmin-superadmin-setup-wizard-overview-step3-form-form-line-37">
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="space-y-1.5">
           <label className="sa-wizard-field-label" htmlFor="superadmin-superadminsetupwizardstep3form-33-input">
             {tCopy("COPY.TOTAL_SEATS")} <span className="sa-wizard-field-required">*</span>

@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Autonomous NestJS sub-module definition for libraries-profile-configuration.
 // FLOW: superadmin domain aggregator module -> LibrariesProfileConfigurationModule -> controllers/providers
 
-import { Module } from '@nestjs/common';
+import { Module, NotFoundException } from '@nestjs/common';
 
 import { DataSource } from 'typeorm';
 
@@ -45,7 +45,7 @@ import type { LibraryProfileConfigurationDomainRecord } from '@/backend-superadm
               id: rows[0].id,
               fullName: rows[0].display_name,
               email: rows[0].email,
-              phone: rows[0].phone ?? '+919876543210',
+              phone: rows[0].phone ?? '',
               revision: rows[0].revision,
             };
           },
@@ -66,6 +66,9 @@ import type { LibraryProfileConfigurationDomainRecord } from '@/backend-superadm
                RETURNING id::text, display_name, email, phone, revision`,
               [actorId, p.fullName, p.email, p.phone],
             ));
+            if (rows.length === 0) {
+              throw new NotFoundException('LIBRARIES.PROFILE.NOT_FOUND');
+            }
             return {
               id: rows[0].id,
               fullName: rows[0].display_name,

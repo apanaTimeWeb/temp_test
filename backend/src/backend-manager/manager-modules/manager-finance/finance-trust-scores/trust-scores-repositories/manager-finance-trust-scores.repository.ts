@@ -14,11 +14,10 @@ import type { ManagerTrustScoresQueryDto } from '@/backend-manager/manager-modul
  */
 @Injectable()
 export class ManagerFinanceTrustScoresRepository {
-  async listTrustScores(
-    manager: EntityManager,
+  private buildWhere(
     libraryId: string,
     query: ManagerTrustScoresQueryDto,
-  ): Promise<ManagerFinanceTrustScoreDomain[]> {
+  ): { where: string; params: unknown[] } {
     const params: unknown[] = [libraryId];
     let where = `t.library_id = $1::uuid AND t.deleted_at IS NULL`;
     if (query.branchId) {
@@ -29,6 +28,29 @@ export class ManagerFinanceTrustScoresRepository {
       params.push(query.badge.trim().toUpperCase());
       where += ` AND t.badge = $${params.length}`;
     }
+    return { where, params };
+  }
+
+  async listTrustScores(
+    manager: EntityManager,
+    libraryId: string,
+    query: ManagerTrustScoresQueryDto,
+  ): Promise<{ items: ManagerFinanceTrustScoreDomain[]; total: number; page: number; limit: number }> {
+    const { where, params } = this.buildWhere(libraryId, query);
+    const page = Math.max(1, Number(query.page ?? 1));
+    const limit = Math.min(100, Math.max(1, Number(query.limit ?? 25)));
+    const offset = (page - 1) * limit;
+
+    const countRows = (await manager.query(
+      `SELECT COUNT(*)::int AS total
+         FROM public.manager_member_trust_scores t
+         JOIN public.admin_members m
+           ON m.id = t.member_id
+          AND m.library_id = t.library_id
+          AND m.deleted_at IS NULL
+        WHERE ${where}`,
+      params,
+    )) as Array<{ total: number }>;
 
     const rows = (await manager.query(
       `SELECT
@@ -38,13 +60,42 @@ export class ManagerFinanceTrustScoresRepository {
         t.times_changed AS "timesChanged", t.fulfilled_count AS "fulfilledCount",
         t.badge
        FROM public.manager_member_trust_scores t
-       JOIN public.admin_members m ON m.id = t.member_id AND m.deleted_at IS NULL
+       JOIN public.admin_members m
+         ON m.id = t.member_id
+        AND m.library_id = t.library_id
+        AND m.deleted_at IS NULL
       WHERE ${where}
-      ORDER BY t.trust_score DESC, m.name ASC`,
-      params,
+      ORDER BY t.trust_score DESC, m.name ASC
+      LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+      [...params, limit, offset],
     )) as ManagerFinanceTrustScoreDomain[];
 
-    return rows;
+    return { items: rows, total: countRows[0]?.total ?? 0, page, limit };
+  }
+
+  async listTrustScoresForExport(
+    manager: EntityManager,
+    libraryId: string,
+    query: ManagerTrustScoresQueryDto,
+  ): Promise<ManagerFinanceTrustScoreDomain[]> {
+    const { where, params } = this.buildWhere(libraryId, query);
+    return (await manager.query(
+      `SELECT
+        t.id, t.branch_id AS "branchId", t.member_id AS "memberId",
+        m.member_code AS "smartId", m.name AS "studentName", m.phone,
+        t.trust_score AS "trustScore", t.total_promises AS "totalPromises",
+        t.times_changed AS "timesChanged", t.fulfilled_count AS "fulfilledCount",
+        t.badge
+       FROM public.manager_member_trust_scores t
+       JOIN public.admin_members m
+         ON m.id = t.member_id
+        AND m.library_id = t.library_id
+        AND m.deleted_at IS NULL
+      WHERE ${where}
+      ORDER BY t.trust_score DESC, m.name ASC
+      LIMIT 5000`,
+      params,
+    )) as ManagerFinanceTrustScoreDomain[];
   }
 
   async getBySmartIdOrMemberId(
@@ -60,9 +111,13 @@ export class ManagerFinanceTrustScoresRepository {
         t.times_changed AS "timesChanged", t.fulfilled_count AS "fulfilledCount",
         t.badge
        FROM public.manager_member_trust_scores t
-       JOIN public.admin_members m ON m.id = t.member_id AND m.deleted_at IS NULL
+       JOIN public.admin_members m
+         ON m.id = t.member_id
+        AND m.library_id = t.library_id
+        AND m.deleted_at IS NULL
       WHERE t.library_id = $1::uuid AND t.deleted_at IS NULL
-        AND (LOWER(m.member_code) = LOWER($2) OR m.id::text = $2)`,
+        AND (LOWER(m.member_code) = LOWER($2) OR m.id::text = $2)
+      LIMIT 1`,
       [libraryId, smartId.trim()],
     )) as ManagerFinanceTrustScoreDomain[];
 

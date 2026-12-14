@@ -5,11 +5,12 @@ import { Module } from '@nestjs/common';
 
 import { SuperadminSecurityLoginSecurityQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-login-security/login-security-controllers/superadmin-security-login-security-query.controller.js';
 import { SuperadminSecurityLoginSecurityCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-login-security/login-security-controllers/superadmin-security-login-security-command.controller.js';
+import { SuperadminSecurityLoginSecurityReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-login-security/login-security-repositories/superadmin-security-login-security-read.repository.js';
 import { SuperadminSecurityLoginSecurityService } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-login-security/login-security-services/superadmin-security-login-security.service.js';
 
 @Module({
   controllers: [SuperadminSecurityLoginSecurityQueryController, SuperadminSecurityLoginSecurityCommandController],
-  providers: [SuperadminSecurityLoginSecurityService],
-  exports: [SuperadminSecurityLoginSecurityService],
+  providers: [SuperadminSecurityLoginSecurityReadRepository, SuperadminSecurityLoginSecurityService],
+  exports: [SuperadminSecurityLoginSecurityReadRepository, SuperadminSecurityLoginSecurityService],
 })
 export class SecurityLoginSecurityModule {}

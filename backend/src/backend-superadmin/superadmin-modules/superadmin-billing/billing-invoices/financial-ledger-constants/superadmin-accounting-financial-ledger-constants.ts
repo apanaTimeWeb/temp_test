@@ -1,0 +1,27 @@
+// RESPONSIBILITY: Centralized constants, permissions, limits, and error codes for accounting-financial-ledger (Rule 5, Rule 64).
+// FLOW: accounting-financial-ledger controllers/services/exceptions -> superadmin-accounting-financial-ledger-constants.ts
+
+export const SUPERADMIN_ACCOUNTING_FINANCIAL_LEDGER_ROUTE_PREFIX =
+  'superadmin/accounting/financial-ledger';
+
+export const SUPERADMIN_ACCOUNTING_FINANCIAL_LEDGER_PERMISSIONS = {
+  VIEW: 'superadmin.accounting.ledger.view',
+  POST: 'superadmin.accounting.ledger.post',
+} as const;
+
+export const SUPERADMIN_ACCOUNTING_FINANCIAL_LEDGER_LIMITS = {
+  DEFAULT_PAGE: 1,
+  DEFAULT_LIMIT: 20,
+  MAX_LIMIT: 100,
+} as const;
+
+export const SUPERADMIN_ACCOUNTING_FINANCIAL_LEDGER_ERRORS = {
+  FORBIDDEN: 'ACCOUNTING.LEDGER.FORBIDDEN',
+  VALIDATION_FAILED: 'ACCOUNTING.LEDGER.VALIDATION_FAILED',
+  IDEMPOTENCY_KEY_INVALID: 'ACCOUNTING.LEDGER.IDEMPOTENCY_KEY_INVALID',
+  SOURCE_UNVERIFIED: 'ACCOUNTING.LEDGER.SOURCE_UNVERIFIED',
+  CURRENCY_UNSUPPORTED: 'ACCOUNTING.LEDGER.CURRENCY_UNSUPPORTED',
+  LIBRARY_UNAVAILABLE: 'ACCOUNTING.LEDGER.LIBRARY_UNAVAILABLE',
+  TRANSACTION_REQUIRED: 'ACCOUNTING.LEDGER.TRANSACTION_REQUIRED',
+  QUERY_FAILED: 'ACCOUNTING.LEDGER.QUERY_FAILED',
+} as const;

@@ -6,18 +6,6 @@ import type {
 } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/types/SuperadminCommunicationNotificationCenterNotificationTypes';
 import { apiFetch, type ApiResponse } from '@/lib/api';
 import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
-import {
-  getFallbackAccounts,
-  getFallbackTemplates,
-  getFallbackUsage,
-  updateFallbackTemplate,
-} from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/api/superadmin_communication_notification_center.store';
-import { SUPERADMINCOMMUNICATIONNOTIFICATIONCENTER_API_CONTRACT_STATUS } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/api/superadmin_communication_notification_center.api';
-
-const shouldCallNetwork = () =>
-  SUPERADMINCOMMUNICATIONNOTIFICATIONCENTER_API_CONTRACT_STATUS.networkCallsEnabled;
-// normalized network check
 
 function normalizeTemplateRecord(raw: Record<string, unknown>): NotificationTemplate {
   const emptyVariant = (channel: 'EMAIL' | 'SMS' | 'WHATSAPP') => ({
@@ -48,120 +36,66 @@ function normalizeTemplateRecord(raw: Record<string, unknown>): NotificationTemp
 
 /** Fetch all 10 mandated notification templates */
 export async function fetchSuperadminNotificationTemplates(): Promise<ApiResponse<NotificationTemplate[]>> {
-  if (shouldCallNetwork()) {
-    try {
-      const res = await apiFetch<unknown>(SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_API.templates, {
-        method: 'GET',
-      });
-      const items = extractSuperadminArray(res);
-      if (items) {
-        return {
-          ...(res as ApiResponse<unknown>),
-          success: true,
-          data: items.map((item) => normalizeTemplateRecord((item ?? {}) as Record<string, unknown>)),
-        };
-      }
-      if (res && res.success && Array.isArray(res.data)) return res as ApiResponse<NotificationTemplate[]>;
-      
-    } catch (err) {
-    if (!isFrontendDemoModeEnabled()) throw err;
-      // Fallback to in-memory store
-    }
+  const res = await apiFetch<unknown>(SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_API.templates, {
+    method: 'GET',
+  });
+  const items = extractSuperadminArray(res);
+  if (items) {
+    return {
+      ...(res as ApiResponse<unknown>),
+      success: true,
+      data: items.map((item) => normalizeTemplateRecord((item ?? {}) as Record<string, unknown>)),
+    };
   }
-
-  return {
-    data: getFallbackTemplates(),
-    requestId: 'preview-templates',
-    success: true,
-    message: 'Templates loaded successfully',
-  };
+  if (res && res.success && Array.isArray(res.data)) return res as ApiResponse<NotificationTemplate[]>;
+  throw new Error((res as { message?: string })?.message || 'Failed to load notification templates');
 }
 
 /** Update a notification template with Idempotency-Key */
 export async function updateSuperadminNotificationTemplate(
   id: string,
   payload: Partial<NotificationTemplate>,
-  _idempotencyKey: string
+  idempotencyKey: string
 ): Promise<ApiResponse<NotificationTemplate>> {
-  if (shouldCallNetwork()) {
-    try {
-      const res = await apiFetch<NotificationTemplate>(SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_API.updateTemplate(id), {
-        method: 'PATCH',
-        headers: {
-          'Content-Type': 'application/json',
-          'Idempotency-Key': _idempotencyKey,
-        },
-        body: JSON.stringify({
-          id,
-          name: payload.name ?? id,
-          description: payload.description ?? 'Updated notification template',
-          defaultPriority: payload.defaultPriority ?? 'NORMAL',
-        }),
-      });
-      if (res && res.success && res.data) return res;
-    } catch (err) {
-    if (!isFrontendDemoModeEnabled()) throw err;
-      // Fallback to in-memory store
-    }
-  }
-
-  return {
-    data: updateFallbackTemplate(id, payload),
-    requestId: _idempotencyKey,
-    success: true,
-    message: 'Template updated successfully',
-  };
+  const res = await apiFetch<NotificationTemplate>(SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_API.updateTemplate(id), {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      'Idempotency-Key': idempotencyKey,
+    },
+    body: JSON.stringify({
+      id,
+      name: payload.name ?? id,
+      description: payload.description ?? 'Updated notification template',
+      defaultPriority: payload.defaultPriority ?? 'NORMAL',
+    }),
+  });
+  if (res && res.success && res.data) return res;
+  throw new Error((res as { message?: string })?.message || 'Failed to update notification template');
 }
 
 /** Fetch notification channel usage & delivery analytics */
 export async function fetchSuperadminNotificationUsage(): Promise<ApiResponse<NotificationUsageAnalytics>> {
-  if (shouldCallNetwork()) {
-    try {
-      const res = await apiFetch<NotificationUsageAnalytics>(SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_API.usage, {
-        method: 'GET',
-      });
-      if (res && res.success && res.data) return res;
-    } catch (err) {
-    if (!isFrontendDemoModeEnabled()) throw err;
-      // Fallback to in-memory store
-    }
-  }
-
-  return {
-    data: getFallbackUsage(),
-    requestId: 'preview-usage',
-    success: true,
-    message: 'Usage analytics loaded',
-  };
+  const res = await apiFetch<NotificationUsageAnalytics>(SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_API.usage, {
+    method: 'GET',
+  });
+  if (res && res.success && res.data) return res;
+  throw new Error((res as { message?: string })?.message || 'Failed to load notification usage analytics');
 }
 
 /** Fetch pre-configured library accounts for account-specific dispatch */
 export async function fetchSuperadminTargetAccounts(): Promise<ApiResponse<NotificationTargetAccount[]>> {
-  if (shouldCallNetwork()) {
-    try {
-      const res = await apiFetch<unknown>(SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_API.accounts, {
-        method: 'GET',
-      });
-      const items = extractSuperadminArray(res);
-      if (items) {
-        return {
-          ...(res as ApiResponse<unknown>),
-          success: true,
-          data: items as NotificationTargetAccount[],
-        };
-      }
-      if (res && res.success && Array.isArray(res.data)) return res as ApiResponse<NotificationTargetAccount[]>;
-      
-    } catch (err) {
-    if (!isFrontendDemoModeEnabled()) throw err;
-      // Fallback to in-memory store
-    }
+  const res = await apiFetch<unknown>(SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_API.accounts, {
+    method: 'GET',
+  });
+  const items = extractSuperadminArray(res);
+  if (items) {
+    return {
+      ...(res as ApiResponse<unknown>),
+      success: true,
+      data: items as NotificationTargetAccount[],
+    };
   }
-
-  return {
-    data: getFallbackAccounts(),
-    requestId: 'preview-accounts',
-    success: true,
-    message: 'Accounts loaded',
-  };
+  if (res && res.success && Array.isArray(res.data)) return res as ApiResponse<NotificationTargetAccount[]>;
+  throw new Error((res as { message?: string })?.message || 'Failed to load target accounts');
 }

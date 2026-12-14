@@ -6,4 +6,9 @@ export const MANAGER_SETTINGS_SECURITY_ROUTES = {
   history: '/frontend_manager/manager_settings/settings_security?tab=history',
 } as const;
 
+export const MANAGER_SETTINGS_SECURITY_API = {
+  SECURITY: '/api/v1/manager/settings/security',
+  PASSWORD: '/api/v1/manager/settings/security/password',
+} as const;
+
 export type ManagerSettingsSecurityRouteKey = keyof typeof MANAGER_SETTINGS_SECURITY_ROUTES;

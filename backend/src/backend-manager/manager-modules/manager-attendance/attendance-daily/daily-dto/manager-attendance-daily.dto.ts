@@ -5,6 +5,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
   ArrayMinSize,
   IsArray,
   IsBoolean,
@@ -13,6 +14,7 @@ import {
   IsOptional,
   IsString,
   IsUUID,
+  MaxLength,
   ValidateNested,
 } from 'class-validator';
 
@@ -40,6 +42,12 @@ export class ManagerAttendanceDailyQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsIn(MANAGER_ATTENDANCE_STATUSES)
   status?: string;
+
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
+  @IsOptional()
+  @IsString()
+  @IsIn(['json', 'rag'])
+  format?: 'json' | 'rag';
 }
 
 export class MarkManagerDailyAttendanceDto {
@@ -59,16 +67,19 @@ export class MarkManagerDailyAttendanceDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
+  @MaxLength(16)
   inTime?: string;
 
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
+  @MaxLength(16)
   outTime?: string;
 
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
+  @MaxLength(32)
   checkInMethod?: string;
 
   @ApiPropertyOptional()
@@ -79,6 +90,7 @@ export class MarkManagerDailyAttendanceDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
+  @MaxLength(500)
   leaveReason?: string;
 }
 
@@ -86,6 +98,7 @@ export class BulkMarkManagerDailyAttendanceDto {
   @ApiProperty({ type: [MarkManagerDailyAttendanceDto] })
   @IsArray()
   @ArrayMinSize(1)
+  @ArrayMaxSize(200)
   @ValidateNested({ each: true })
   @Type(() => MarkManagerDailyAttendanceDto)
   records!: MarkManagerDailyAttendanceDto[];

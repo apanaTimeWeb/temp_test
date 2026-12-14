@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { useSuperadminUsageOverviewStore } from '../state/useSuperadminUsageOverviewStore';
+import { useSuperadminUsageOverviewStore } from '@/app/frontend_superadmin/superadmin_usage/usage_overview/state/useSuperadminUsageOverviewStore';
 
 describe('useSuperadminUsageOverviewStore', () => {
   beforeEach(() => {

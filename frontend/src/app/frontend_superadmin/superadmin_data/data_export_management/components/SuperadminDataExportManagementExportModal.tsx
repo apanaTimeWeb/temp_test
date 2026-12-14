@@ -95,20 +95,20 @@ export function SuperadminDataExportManagementExportModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="export-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-xs"
     >
-      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl animate-in fade-in-0 zoom-in-95">
+      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-overlay border border-border shadow-dialog motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95">
         {/* Header */}
-        <div className="flex items-center justify-between p-5 border-b border-slate-100 dark:border-slate-800">
+        <div className="flex items-center justify-between p-5 border-b border-border">
           <div className="flex items-center gap-3">
-            <div className="p-2 rounded-lg bg-blue-100 text-blue-600 dark:bg-blue-900/50 dark:text-blue-400">
+            <div className="p-2 rounded-lg bg-info-bg text-info-text">
               <Download className="w-5 h-5" />
             </div>
             <div>
-              <h2 id="export-modal-title" className="text-base font-semibold text-slate-900 dark:text-white">
+              <h2 id="export-modal-title" className="text-base font-semibold text-text-primary">
                 Configure Data Export Job
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-text-secondary">
                 Generate an isolated tenant or branch export archive.
               </p>
             </div>
@@ -116,7 +116,8 @@ export function SuperadminDataExportManagementExportModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1 rounded-lg text-slate-600 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
+            aria-label="Close export modal"
+            className="p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
             <X className="w-5 h-5" />
           </button>
@@ -126,15 +127,15 @@ export function SuperadminDataExportManagementExportModal({
         <form onSubmit={handleSubmit(onSubmit)} className="p-5 space-y-4">
           {/* Scope Radio */}
           <div>
-            <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+            <label className="block text-xs font-medium text-text-primary mb-1.5">
               Export Scope *
             </label>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <label
                 className={`flex items-center gap-2 p-2.5 rounded-lg border text-xs cursor-pointer ${
                   currentScope === 'TENANT'
-                    ? 'border-blue-500 bg-blue-50/50 dark:bg-blue-950/20 text-blue-900 dark:text-blue-300 font-semibold'
-                    : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+                    ? 'border-border-focus bg-primary-subtle text-primary-text font-semibold'
+                    : 'border-border text-text-secondary hover:bg-surface-hover'
                 }`}
               >
                 <input type="radio" value="TENANT" {...register('scope')} className="sr-only" />
@@ -143,8 +144,8 @@ export function SuperadminDataExportManagementExportModal({
               <label
                 className={`flex items-center gap-2 p-2.5 rounded-lg border text-xs cursor-pointer ${
                   currentScope === 'BRANCH'
-                    ? 'border-violet-500 bg-violet-50/50 dark:bg-violet-950/20 text-violet-900 dark:text-violet-300 font-semibold'
-                    : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300'
+                    ? 'border-border-focus bg-purple-bg text-purple-text font-semibold'
+                    : 'border-border text-text-secondary hover:bg-surface-hover'
                 }`}
               >
                 <input type="radio" value="BRANCH" {...register('scope')} className="sr-only" />
@@ -155,12 +156,12 @@ export function SuperadminDataExportManagementExportModal({
 
           {/* Tenant Selector */}
           <div>
-            <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block text-xs font-medium text-text-primary mb-1">
               Target Library Tenant *
             </label>
             <select
               {...register('tenantId')}
-              className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 text-xs rounded-lg border border-border bg-input text-text-primary focus:outline-hidden focus:ring-2 focus:ring-focus-ring"
             >
               {tenants.map((t) => (
                 <option key={t.id} value={t.id}>
@@ -169,19 +170,19 @@ export function SuperadminDataExportManagementExportModal({
               ))}
             </select>
             {errors.tenantId && (
-              <span className="text-[11px] text-rose-500 mt-0.5 block">{errors.tenantId.message}</span>
+              <span className="text-xs text-danger-text mt-0.5 block">{errors.tenantId.message}</span>
             )}
           </div>
 
           {/* Branch Selector (if Scope == BRANCH) */}
           {currentScope === 'BRANCH' && (
             <div>
-              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+              <label className="block text-xs font-medium text-text-primary mb-1">
                 Target Branch *
               </label>
               <select
                 {...register('branchId')}
-                className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-violet-500"
+                className="w-full px-3 py-2 text-xs rounded-lg border border-border bg-input text-text-primary focus:outline-hidden focus:ring-2 focus:ring-focus-ring"
               >
                 <option value="">Select Branch...</option>
                 {filteredBranches.map((b) => (
@@ -191,19 +192,19 @@ export function SuperadminDataExportManagementExportModal({
                 ))}
               </select>
               {errors.branchId && (
-                <span className="text-[11px] text-rose-500 mt-0.5 block">{errors.branchId.message}</span>
+                <span className="text-xs text-danger-text mt-0.5 block">{errors.branchId.message}</span>
               )}
             </div>
           )}
 
           {/* Export Format */}
           <div>
-            <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block text-xs font-medium text-text-primary mb-1">
               Export Archive Format *
             </label>
             <select
               {...register('format')}
-              className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 text-xs rounded-lg border border-border bg-input text-text-primary focus:outline-hidden focus:ring-2 focus:ring-focus-ring"
             >
               <option value="ENCRYPTED_ZIP">Encrypted ZIP Archive (.zip)</option>
               <option value="JSON">Raw JSON Datasets (.json)</option>
@@ -214,20 +215,20 @@ export function SuperadminDataExportManagementExportModal({
 
           {/* Entities Checkboxes */}
           <div>
-            <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block text-xs font-medium text-text-primary mb-1">
               Data Entities to Include *
             </label>
             <Controller
               name="entities"
               control={control}
               render={({ field }) => (
-                <div className="grid grid-cols-2 gap-2 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                   {EXPORT_DATA_ENTITIES.map((entity) => {
                     const isChecked = field.value.includes(entity.id);
                     return (
                       <label
                         key={entity.id}
-                        className="flex items-center gap-2 p-2 rounded-lg border border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/30 text-slate-700 dark:text-slate-300 cursor-pointer"
+                        className="flex items-center gap-2 p-2 rounded-lg border border-border bg-surface text-text-primary cursor-pointer hover:bg-surface-hover"
                       >
                         <input
                           type="checkbox"
@@ -239,7 +240,7 @@ export function SuperadminDataExportManagementExportModal({
                               field.onChange(field.value.filter((id) => id !== entity.id));
                             }
                           }}
-                          className="rounded text-blue-600 focus:ring-blue-500"
+                          className="rounded text-primary-text focus:ring-focus-ring"
                         />
                         <span className="truncate">{entity.label}</span>
                       </label>
@@ -249,39 +250,39 @@ export function SuperadminDataExportManagementExportModal({
               )}
             />
             {errors.entities && (
-              <span className="text-[11px] text-rose-500 mt-0.5 block">{errors.entities.message}</span>
+              <span className="text-xs text-danger-text mt-0.5 block">{errors.entities.message}</span>
             )}
           </div>
 
           {/* Reason */}
           <div>
-            <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+            <label className="block text-xs font-medium text-text-primary mb-1">
               Audit Reason / Purpose *
             </label>
             <input maxLength={250}
               type="text"
               {...register('reason')}
               placeholder="e.g. Annual library accreditation compliance audit"
-              className="w-full px-3 py-2 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 text-xs rounded-lg border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-hidden focus:ring-2 focus:ring-focus-ring"
             />
             {errors.reason && (
-              <span className="text-[11px] text-rose-500 mt-0.5 block">{errors.reason.message}</span>
+              <span className="text-xs text-danger-text mt-0.5 block">{errors.reason.message}</span>
             )}
           </div>
 
           {/* Footer */}
-          <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2 pt-3 border-t border-border">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors"
+              className="w-full sm:w-auto px-4 py-2 text-xs font-medium text-text-primary bg-surface hover:bg-surface-hover border border-border rounded-lg motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 rounded-lg shadow-sm transition-colors"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-medium text-on-primary bg-primary hover:bg-primary-hover disabled:opacity-50 rounded-lg shadow-card motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               <Download className="w-3.5 h-3.5" />
               {isSubmitting ? 'Queueing Export...' : 'Generate Export Package'}

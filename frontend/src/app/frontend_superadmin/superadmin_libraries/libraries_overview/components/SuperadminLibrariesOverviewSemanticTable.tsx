@@ -63,23 +63,23 @@ export default function SuperadminLibrariesOverviewSemanticTable<T extends objec
   return (
     <div className={`w-full min-w-0 ${className}`} role="region" aria-label={tCopy('COPY.TABLE_ARIA_LABEL')} tabIndex={0}>
       {!hideFilter && (
-        <div className="flex items-center justify-end border-b border-border p-3 sm:p-4 bg-card/60">
-          <label className="relative flex items-center text-sm text-secondary">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-indigo-600 dark:text-indigo-400 pointer-events-none z-10" />
+        <div className="flex items-center justify-end border-b border-border p-3 sm:p-4 bg-card">
+          <label className="relative flex items-center text-sm text-text-secondary">
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none z-10" />
             <span className="sr-only">{tCopy('COPY.TABLE_FILTER_ROWS')}</span>
             <input maxLength={100}
               type="search"
               value={filterText}
               onChange={(event) => { setFilterText(event.currentTarget.value); setPage(0); onPageChange?.(0); }}
               placeholder="Search libraries..."
-              className="w-full sm:min-w-56 pl-9 pr-8 py-1.5 rounded-xl border border-indigo-500/25 bg-input text-xs text-primary placeholder:text-secondary focus:border-indigo-400 focus:ring-1 focus:ring-indigo-400 outline-none motion-safe:transition-all"
+              className="w-full sm:min-w-56 pl-9 pr-8 py-1.5 rounded-xl border border-border bg-input text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:ring-1 focus:ring-focus-ring outline-none motion-safe:transition-all"
               data-testid="superadmin-libraries-libraries-semantic-table-field-1"
             />
             {filterText && (
               <button
                 type="button"
                 onClick={() => { setFilterText(''); setPage(0); onPageChange?.(0); }}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-secondary hover:text-primary p-0.5"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary p-0.5"
                 title="Clear search"
               >
                 <X size={12} />
@@ -91,7 +91,7 @@ export default function SuperadminLibrariesOverviewSemanticTable<T extends objec
 
       <div className="w-full overflow-x-auto">
         <table className="sa-semantic-table w-full border-collapse text-left text-sm">
-        <thead className="bg-white dark:bg-[#0b0e25] border-b border-indigo-500/30 text-slate-700 dark:text-slate-300">
+        <thead className="bg-surface border-b border-border text-text-secondary">
           <tr>
             {columns.map((column, index) => {
               const field = column.field ?? `column-${index}`;
@@ -104,12 +104,12 @@ export default function SuperadminLibrariesOverviewSemanticTable<T extends objec
                   key={field}
                   scope="col"
                   aria-sort={canSort ? ariaSort : undefined}
-                  className={`border-b border-indigo-500/25 px-4 py-3.5 font-bold text-xs uppercase tracking-wider text-slate-700 dark:text-slate-300 whitespace-nowrap ${getColumnWidthClass(column.width, column.minWidth, field)}`}
+                  className={`border-b border-border px-4 py-3.5 font-bold text-xs uppercase tracking-wider text-text-secondary whitespace-nowrap ${getColumnWidthClass(column.width, column.minWidth, field)}`}
                 >
                   {canSort ? (
                     <button
                       type="button"
-                      className="inline-flex items-center gap-1.5 text-left hover:text-indigo-300 transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 text-left hover:text-primary-text motion-safe:transition-colors cursor-pointer"
                       onClick={() => {
                         setSort((current) => current?.field === field ? { field, direction: current.direction === 'asc' ? 'desc' : 'asc' } : { field, direction: 'asc' });
                         setPage(0);
@@ -119,7 +119,7 @@ export default function SuperadminLibrariesOverviewSemanticTable<T extends objec
                       data-testid={`superadmin-libraries-libraries-semantic-table-table-sort-by-2-${String(field)}`}
                     >
                       <span>{column.headerName ?? field}</span>
-                      <span className="text-indigo-600 dark:text-indigo-400 font-bold">{sort?.field === field ? (sort.direction === 'asc' ? ' ↑' : ' ↓') : ''}</span>
+                      <span className="text-primary-text font-bold">{sort?.field === field ? (sort.direction === 'asc' ? ' ↑' : ' ↓') : ''}</span>
                     </button>
                   ) : (
                     column.headerName ?? field
@@ -129,10 +129,10 @@ export default function SuperadminLibrariesOverviewSemanticTable<T extends objec
             })}
           </tr>
         </thead>
-        <tbody className="divide-y divide-indigo-500/10">
+        <tbody className="divide-y divide-border">
           {visibleRows.length === 0 ? (
             <tr>
-              <td colSpan={Math.max(1, columns.length)} className="px-4 py-12 text-center text-secondary">
+              <td colSpan={Math.max(1, columns.length)} className="px-4 py-12 text-center text-text-secondary">
                 <SuperadminLibrariesOverviewEmptyState filtered={(rowData?.length ?? 0) !== 0 && Boolean(filterText.trim())} />
               </td>
             </tr>
@@ -148,7 +148,7 @@ export default function SuperadminLibrariesOverviewSemanticTable<T extends objec
                   }
                 }}
                 tabIndex={onRowClick ? 0 : undefined}
-                className={`hover:bg-indigo-950/30 transition-colors ${onRowClick ? 'cursor-pointer' : ''} ${Object.entries(rowClassRules ?? {}).filter(([, matches]) => matches({ data: row })).map(([cName]) => cName).join(' ')}`}
+                className={`hover:bg-surface-hover motion-safe:transition-colors ${onRowClick ? 'cursor-pointer' : ''} ${Object.entries(rowClassRules ?? {}).filter(([, matches]) => matches({ data: row })).map(([cName]) => cName).join(' ')}`}
                 data-testid="superadmin-superadmin-libraries-overview-semantic-table-tr-line-43"
               >
                 {columns.map((column, index) => {
@@ -173,15 +173,15 @@ export default function SuperadminLibrariesOverviewSemanticTable<T extends objec
 
       {/* ── Rich Full-Featured Interactive Pagination ── */}
       {pagination && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3.5 border-t border-indigo-500/20 bg-white dark:bg-[#090b20] text-xs text-slate-700 dark:text-slate-300">
-          <div className="flex items-center gap-3">
-            <span className="font-medium text-slate-600 dark:text-slate-400">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3.5 border-t border-border bg-surface text-xs text-text-secondary">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="font-medium text-text-secondary">
               {sortedRows.length === 0
                 ? tCopy('COPY.TABLE_ROWS_ZERO')
                 : `Showing ${startRecord} to ${endRecord} of ${sortedRows.length} libraries`}
             </span>
             <div className="flex items-center gap-1.5 ml-2">
-              <span className="text-[11px] text-slate-600 dark:text-slate-400">Per page:</span>
+              <span className="text-xs text-text-secondary">Per page:</span>
               <select
                 aria-label="Rows per page"
                 value={currentPageSize}
@@ -191,7 +191,7 @@ export default function SuperadminLibrariesOverviewSemanticTable<T extends objec
                   setPage(0);
                   onPageChange?.(0);
                 }}
-                className="rounded-lg border border-indigo-500/30 bg-card px-2 py-1 text-xs text-slate-900 dark:text-white cursor-pointer focus:ring-1 focus:ring-indigo-400 outline-none"
+                className="rounded-lg border border-border bg-card px-2 py-1 text-xs text-text-primary cursor-pointer focus:ring-1 focus:ring-focus-ring outline-none"
               >
                 <option value={5}>5</option>
                 <option value={10}>10</option>
@@ -201,11 +201,11 @@ export default function SuperadminLibrariesOverviewSemanticTable<T extends objec
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center justify-center gap-1.5">
             {/* First Page */}
             <button
               type="button"
-              className="p-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-600/30 hover:text-white motion-safe:transition-all disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+              className="p-1.5 rounded-lg border border-border bg-primary-subtle text-primary-text hover:bg-primary hover:text-on-primary motion-safe:transition-all disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
               disabled={activePage === 0}
               onClick={() => { setPage(0); onPageChange?.(0); }}
               title="First page"
@@ -216,7 +216,7 @@ export default function SuperadminLibrariesOverviewSemanticTable<T extends objec
             {/* Previous Page */}
             <button
               type="button"
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-600/30 hover:text-white motion-safe:transition-all disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer font-medium"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-border bg-primary-subtle text-primary-text hover:bg-primary hover:text-on-primary motion-safe:transition-all disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer font-medium"
               disabled={activePage === 0}
               onClick={() => { const nextPage = Math.max(0, activePage - 1); setPage(nextPage); onPageChange?.(nextPage); }}
               data-testid="superadmin-libraries-libraries-semantic-table-table-previous-3"
@@ -233,8 +233,8 @@ export default function SuperadminLibrariesOverviewSemanticTable<T extends objec
                 onClick={() => { setPage(i); onPageChange?.(i); }}
                 className={`min-w-8 h-8 px-2 rounded-lg text-xs font-bold motion-safe:transition-all cursor-pointer ${
                   activePage === i
-                    ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/40 border border-indigo-400'
-                    : 'border border-indigo-500/20 bg-indigo-500/5 text-slate-700 dark:text-slate-300 hover:bg-indigo-500/20 hover:text-white'
+                    ? 'bg-primary text-on-primary shadow-card border border-border-focus'
+                    : 'border border-border bg-card text-text-secondary hover:bg-surface-hover hover:text-text-primary'
                 }`}
               >
                 {i + 1}
@@ -244,7 +244,7 @@ export default function SuperadminLibrariesOverviewSemanticTable<T extends objec
             {/* Next Page */}
             <button
               type="button"
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-600/30 hover:text-white motion-safe:transition-all disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer font-medium"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-border bg-primary-subtle text-primary-text hover:bg-primary hover:text-on-primary motion-safe:transition-all disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer font-medium"
               disabled={activePage + 1 >= pageCount}
               onClick={() => { const nextPage = Math.min(pageCount - 1, activePage + 1); setPage(nextPage); onPageChange?.(nextPage); }}
               data-testid="superadmin-libraries-libraries-semantic-table-table-next-4"
@@ -256,7 +256,7 @@ export default function SuperadminLibrariesOverviewSemanticTable<T extends objec
             {/* Last Page */}
             <button
               type="button"
-              className="p-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-600/30 hover:text-white motion-safe:transition-all disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+              className="p-1.5 rounded-lg border border-border bg-primary-subtle text-primary-text hover:bg-primary hover:text-on-primary motion-safe:transition-all disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
               disabled={activePage + 1 >= pageCount}
               onClick={() => { const last = Math.max(0, pageCount - 1); setPage(last); onPageChange?.(last); }}
               title="Last page"

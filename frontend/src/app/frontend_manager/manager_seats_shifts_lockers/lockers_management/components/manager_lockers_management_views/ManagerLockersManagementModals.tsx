@@ -5,7 +5,7 @@ import { ManagerLockersManagementAssignModal } from '@/app/frontend_manager/mana
 import { ManagerLockersManagementLostKeyModal } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/components/manager_lockers_management_views/ManagerLockersManagementLostKeyModal';
 import { ManagerLockersManagementStudentModal } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/components/manager_lockers_management_views/ManagerLockersManagementStudentModal';
 import { ManagerLockersManagementVacateModal } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/components/manager_lockers_management_views/ManagerLockersManagementVacateModal';
-import type { ManagerLockersManagementSampleLocker as Locker } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/config/manager_lockers_management.demo_data';
+import type { ManagerLockersManagementSampleLocker as Locker } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/types/ManagerLockersManagementTypes';
 import type { RefObject } from 'react';
 
 interface ManagerLockersManagementModalsProps {

@@ -34,8 +34,8 @@ export function ManagerAssetsRegisterCategorySelector({
 }) {
   return (
     <div>
-      <label className="text-xs font-semibold text-secondary flex items-center gap-1.5 mb-2">
-        <Package size={14} className="text-primary" />
+      <label className="text-xs font-semibold text-text-secondary flex items-center gap-1.5 mb-2">
+        <Package size={14} className="text-text-primary" />
         Asset Category *
       </label>
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -51,12 +51,12 @@ export function ManagerAssetsRegisterCategorySelector({
                 setValue('category', cat.id, { shouldValidate: true });
               }}
               className={`flex flex-col items-center justify-center p-2 rounded-xl border text-center motion-safe:transition-all cursor-pointer ${
-                isSelected ? `${cat.activeClass} font-bold` : 'border-border bg-surface-highlight hover:bg-surface-hover text-secondary hover:text-primary'
+                isSelected ? `${cat.activeClass} font-bold` : 'border-border bg-surface-highlight hover:bg-surface-hover text-text-secondary hover:text-text-primary'
               }`}
             >
               <Icon size={16} className="mb-1 shrink-0" />
               <span className="text-xs font-bold leading-tight">{cat.label}</span>
-              <span className={`text-[9px] mt-0.5 ${isSelected && cat.id === 'Furniture' ? 'text-black' : isSelected ? 'text-slate-900 dark:text-white opacity-80' : 'text-secondary'}`}>
+              <span className={`text-micro mt-0.5 ${isSelected && cat.id === 'Furniture' ? 'text-on-primary' : isSelected ? 'text-on-primary opacity-80' : 'text-text-secondary'}`}>
                 {cat.sub}
               </span>
             </button>
@@ -64,7 +64,7 @@ export function ManagerAssetsRegisterCategorySelector({
         })}
       </div>
       {errorMessage && (
-        <p id="asset-category-error" role="alert" className="text-danger text-[11px] mt-1 font-medium">
+        <p id="asset-category-error" role="alert" className="text-danger text-micro mt-1 font-medium">
           {errorMessage}
         </p>
       )}
@@ -83,7 +83,7 @@ export function ManagerAssetsRegisterStatusSelector({
 }) {
   return (
     <div>
-      <label className="text-xs font-semibold text-secondary block mb-2">Initial Operational Condition *</label>
+      <label className="text-xs font-semibold text-text-secondary block mb-2">Initial Operational Condition *</label>
       <div className="grid grid-cols-3 gap-2">
         {ASSET_STATUSES.map((st) => {
           const Icon = st.icon;
@@ -97,12 +97,12 @@ export function ManagerAssetsRegisterStatusSelector({
                 setValue('status', st.id, { shouldValidate: true });
               }}
               className={`flex flex-col items-center justify-center p-2 rounded-xl border text-center motion-safe:transition-all cursor-pointer ${
-                isSelected ? `${st.activeClass} font-bold` : 'border-border bg-surface-highlight hover:bg-surface-hover text-secondary hover:text-primary'
+                isSelected ? `${st.activeClass} font-bold` : 'border-border bg-surface-highlight hover:bg-surface-hover text-text-secondary hover:text-text-primary'
               }`}
             >
               <Icon size={15} className="mb-1 shrink-0" />
               <span className="text-xs font-bold leading-tight">{st.label}</span>
-              <span className={`text-[9px] mt-0.5 ${isSelected && st.id === 'maintenance' ? 'text-black' : isSelected ? 'text-slate-900 dark:text-white opacity-80' : 'text-secondary'}`}>
+              <span className={`text-micro mt-0.5 ${isSelected && st.id === 'maintenance' ? 'text-on-primary' : isSelected ? 'text-on-primary opacity-80' : 'text-text-secondary'}`}>
                 {st.sub}
               </span>
             </button>

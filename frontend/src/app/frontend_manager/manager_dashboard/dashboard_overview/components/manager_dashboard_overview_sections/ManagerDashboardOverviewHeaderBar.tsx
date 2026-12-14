@@ -1,29 +1,15 @@
 'use client';
+// RESPONSIBILITY: Render the dashboard overview header bar with quick actions, refresh control, and time-horizon filters.
 
-import { ButtonLoader } from '@/app/frontend_manager/components/ManagerLoader';
 import { MANAGER_DASHBOARD_OVERVIEW_ROUTES } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/config/manager_dashboard_overview.url_config';
-import { readBrowserStorageItem } from '@/lib/browserStorage';
-import { CalendarRange,Clock,IndianRupee,Plus,QrCode,RotateCw,TrendingUp,UserPlus,Users } from 'lucide-react';
+import { useManagerDashboardOverviewSessionProfile } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/hooks/useManagerDashboardOverviewSessionProfile';
+import type { ManagerDashboardOverviewHeaderBarProps } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/types/ManagerDashboardOverviewComponentTypes';
+import { displayValue } from '@/lib/display_value';
+import { CalendarRange, Clock, IndianRupee, Loader2, Plus, QrCode, RotateCw, TrendingUp, UserPlus, Users } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
 
-export type DashboardTimeRange = 'today' | 'this_week' | 'this_month' | 'custom';
-
-export interface ManagerDashboardOverviewHeaderBarProps {
-  currentDateStr: string;
-  isFetching: boolean;
-  onRefresh: () => void;
-  timeRange: DashboardTimeRange;
-  onTimeRangeChange: (range: DashboardTimeRange) => void;
-  customStartDate: string;
-  onCustomStartDateChange: (val: string) => void;
-  customEndDate: string;
-  onCustomEndDateChange: (val: string) => void;
-  branchName?: string;
-  liveHeadcount?: number;
-  totalCapacity?: number;
-}
+const PERCENT_SCALE = 100;
 
 export function ManagerDashboardOverviewHeaderBar({
   currentDateStr,
@@ -35,198 +21,156 @@ export function ManagerDashboardOverviewHeaderBar({
   onCustomStartDateChange,
   customEndDate,
   onCustomEndDateChange,
-  branchName,
-  liveHeadcount = 42,
-  totalCapacity = 60,
+  liveHeadcount,
+  totalCapacity,
 }: ManagerDashboardOverviewHeaderBarProps) {
   const tManagerUi = useTranslations('manager.manager_dashboard.ui');
-  const [managerName, setManagerName] = useState('Manager');
-  useEffect(() => {
-    try {
-      const stored = readBrowserStorageItem('user');
-      if (stored.available && stored.value) {
-        const parsed = JSON.parse(stored.value) as { displayName?: unknown; name?: unknown };
-        const resolved =
-          typeof parsed?.displayName === 'string' && parsed.displayName.trim()
-            ? parsed.displayName.trim()
-            : typeof parsed?.name === 'string' && parsed.name.trim()
-              ? parsed.name.trim()
-              : '';
-        if (resolved) setManagerName(resolved);
-      }
-    } catch {
-      // safe fallback
-    }
-  }, []);
-  const occupancyPct = Math.round((liveHeadcount / totalCapacity) * 100);
+  const sessionProfile = useManagerDashboardOverviewSessionProfile();
+  const managerName = sessionProfile.managerName || tManagerUi('manager_dashboard');
+
+  const hasCapacity = typeof liveHeadcount === 'number' && typeof totalCapacity === 'number' && totalCapacity > 0;
+  const occupancyPct = hasCapacity ? Math.round((liveHeadcount / totalCapacity) * PERCENT_SCALE) : 0;
 
   return (
-    <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card motion-safe:transition-all space-y-4">
+    <div className="rounded-xl border border-border bg-card p-5 sm:p-6 shadow-card motion-safe:transition-all motion-safe:duration-base space-y-4">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
-              Live Operations Active
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-badge font-semibold bg-success-bg text-success-text border border-border">
+              <span className="w-1.5 h-1.5 rounded-full bg-success motion-safe:animate-pulse" aria-hidden="true" />
+              {tManagerUi('live_operations_active')}
             </span>
-            {/* Real-Time Live Headcount Badge */}
-            <span
-              className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30"
-              title="Real-time inside library study hall"
-            >
-              <Users size={12} className="text-indigo-600 dark:text-indigo-400" />
-              <span>In Hall Now: <strong>{liveHeadcount}</strong> Students ({occupancyPct}% Full)</span>
-            </span>
+            {hasCapacity && (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-badge font-bold bg-primary-subtle text-primary-text border border-border">
+                <Users size={18} strokeWidth={2} className="text-primary-text" aria-hidden="true" />
+                <span>
+                  {tManagerUi('in_hall_now')}{' '}
+                  <strong>{tManagerUi('students_occupancy_full', { count: liveHeadcount, pct: occupancyPct })}</strong>
+                </span>
+              </span>
+            )}
+            {currentDateStr && (
+              <span className="text-caption text-text-secondary">{displayValue(currentDateStr)}</span>
+            )}
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
-            Daily Operations Overview
+          <h1 className="text-page-title font-extrabold tracking-tight text-text-primary">
+            {tManagerUi('daily_operations_overview')}
           </h1>
-          <p className="text-xs sm:text-sm text-muted-foreground">
-            Welcome back, {managerName} — real-time monitoring of study hall occupancy, student check-ins, and fee collections.
+          <p className="text-caption sm:text-body text-text-secondary">
+            {tManagerUi('welcome_back_subtitle', { name: managerName })}
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 shrink-0">
           <button
             type="button"
             onClick={onRefresh}
             disabled={isFetching}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-foreground hover:bg-surface-hover hover:border-primary motion-safe:transition-colors disabled:opacity-50 cursor-pointer shadow-xs"
-            title="Refresh dashboard KPIs"
+            className="inline-flex items-center justify-center gap-1.5 min-w-28 min-h-11 px-3 py-2 rounded-md border border-border bg-card text-caption font-semibold text-text-primary hover:bg-surface-hover hover:border-primary motion-safe:transition-colors motion-safe:duration-fast disabled:opacity-50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
-            {isFetching ? <ButtonLoader icon="layout-dashboard" /> : <RotateCw size={13} className="text-muted-foreground" />}
-            <span>{isFetching ? 'Refreshing...' : 'Refresh'}</span>
+            {isFetching ? (
+              <Loader2 size={18} strokeWidth={2} className="motion-safe:animate-spin" aria-hidden="true" />
+            ) : (
+              <RotateCw size={18} strokeWidth={2} className="text-text-secondary" aria-hidden="true" />
+            )}
+            <span>{isFetching ? tManagerUi('refreshing') : tManagerUi('refresh')}</span>
           </button>
           <Link
             href={MANAGER_DASHBOARD_OVERVIEW_ROUTES.REPORTS}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-white text-xs font-bold hover:bg-primary-hover shadow-xs motion-safe:transition-all hover:scale-[1.02] cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 min-h-11 px-4 py-2 rounded-md bg-primary text-on-primary text-caption font-bold hover:bg-primary-hover shadow-card motion-safe:transition-all motion-safe:duration-base cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
-            <TrendingUp size={14} />
+            <TrendingUp size={18} strokeWidth={2} aria-hidden="true" />
             <span>{tManagerUi('view_reports')}</span>
           </Link>
         </div>
       </div>
 
-      {/* One-Click Quick Action Buttons Strip */}
       <div className="pt-3 border-t border-border flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-          <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground mr-1">
-            Quick Actions:
+        <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2 w-full sm:w-auto">
+          <span className="text-caption font-bold uppercase tracking-wider text-text-secondary me-1">
+            {tManagerUi('quick_actions')}
           </span>
           <Link
-            href="/frontend_manager/manager_members/members_new_admission"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold shadow-sm shadow-slate-200/60 dark:shadow-indigo-950/40 motion-safe:transition-all hover:scale-[1.02] cursor-pointer"
+            href={MANAGER_DASHBOARD_OVERVIEW_ROUTES.NEW_ADMISSION}
+            className="inline-flex items-center justify-center gap-1.5 min-h-11 px-3 py-1.5 rounded-md bg-primary hover:bg-primary-hover text-on-primary text-caption font-bold shadow-card motion-safe:transition-all motion-safe:duration-fast cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
-            <UserPlus size={13} />
-            <span>+ New Admission</span>
+            <UserPlus size={18} strokeWidth={2} aria-hidden="true" />
+            <span>{tManagerUi('new_admission')}</span>
           </Link>
           <Link
-            href="/frontend_manager/manager_members/members_enquiries?view=add"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/30 hover:bg-sky-500/25 text-xs font-semibold motion-safe:transition-all cursor-pointer"
+            href={`${MANAGER_DASHBOARD_OVERVIEW_ROUTES.CRM_ENQUIRIES}?view=add`}
+            className="inline-flex items-center justify-center gap-1.5 min-h-11 px-3 py-1.5 rounded-md bg-info-bg text-info-text border border-border hover:bg-surface-hover text-caption font-semibold motion-safe:transition-all motion-safe:duration-fast cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
-            <Plus size={13} />
-            <span>+ New Enquiry</span>
+            <Plus size={18} strokeWidth={2} aria-hidden="true" />
+            <span>{tManagerUi('new_enquiry')}</span>
           </Link>
           <Link
             href={MANAGER_DASHBOARD_OVERVIEW_ROUTES.FINANCE_COLLECT_FEE}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 text-xs font-semibold motion-safe:transition-all cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 min-h-11 px-3 py-1.5 rounded-md bg-success-bg text-success-text border border-border hover:bg-surface-hover text-caption font-semibold motion-safe:transition-all motion-safe:duration-fast cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
-            <IndianRupee size={13} />
-            <span>Collect Fee</span>
+            <IndianRupee size={18} strokeWidth={2} aria-hidden="true" />
+            <span>{tManagerUi('collect_fee')}</span>
           </Link>
           <Link
             href={MANAGER_DASHBOARD_OVERVIEW_ROUTES.ENGAGEMENT_QR_SCANNER}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-500/15 text-purple-700 dark:text-purple-300 border border-purple-500/30 hover:bg-purple-500/25 text-xs font-semibold motion-safe:transition-all cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 min-h-11 px-3 py-1.5 rounded-md bg-purple-bg text-purple-text border border-border hover:bg-surface-hover text-caption font-semibold motion-safe:transition-all motion-safe:duration-fast cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
-            <QrCode size={13} />
-            <span>Scan QR / Attendance</span>
+            <QrCode size={18} strokeWidth={2} aria-hidden="true" />
+            <span>{tManagerUi('qr_scanner')}</span>
           </Link>
         </div>
       </div>
 
-      {/* Global Time Horizon Filter Bar */}
-      <div className="pt-3 border-t border-border flex flex-wrap items-center justify-between gap-3">
+      <div className="pt-3 border-t border-border flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
-          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-            <Clock size={13} className="text-primary" />
-            Time Horizon:
+          <span className="text-caption font-semibold uppercase tracking-wider text-text-secondary flex items-center gap-1.5">
+            <Clock size={18} strokeWidth={2} className="text-primary-text" aria-hidden="true" />
           </span>
-          <div className="inline-flex items-center rounded-xl bg-surface-highlight border border-border p-1 gap-1">
-            <button
-              type="button"
-              onClick={() => onTimeRangeChange('today')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold motion-safe:transition-all cursor-pointer ${
-                timeRange === 'today'
-                  ? 'bg-primary text-primary-foreground shadow-xs font-bold'
-                  : 'text-muted-foreground hover:text-foreground hover:bg-surface-hover'
-              }`}
-            >
-              Today
-            </button>
-            <button
-              type="button"
-              onClick={() => onTimeRangeChange('this_week')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold motion-safe:transition-all cursor-pointer ${
-                timeRange === 'this_week'
-                  ? 'bg-primary text-primary-foreground shadow-xs font-bold'
-                  : 'text-muted-foreground hover:text-foreground hover:bg-surface-hover'
-              }`}
-            >
-              This Week
-            </button>
-            <button
-              type="button"
-              onClick={() => onTimeRangeChange('this_month')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold motion-safe:transition-all cursor-pointer ${
-                timeRange === 'this_month'
-                  ? 'bg-primary text-primary-foreground shadow-xs font-bold'
-                  : 'text-muted-foreground hover:text-foreground hover:bg-surface-hover'
-              }`}
-            >
-              This Month
-            </button>
-            <button
-              type="button"
-              onClick={() => onTimeRangeChange('custom')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-semibold motion-safe:transition-all cursor-pointer flex items-center gap-1.5 ${
-                timeRange === 'custom'
-                  ? 'bg-primary text-primary-foreground shadow-xs font-bold'
-                  : 'text-muted-foreground hover:text-foreground hover:bg-surface-hover'
-              }`}
-            >
-              <CalendarRange size={13} />
-              <span>Custom Range</span>
-            </button>
+          <div className="inline-flex flex-wrap items-center rounded-md bg-surface-highlight border border-border p-1 gap-1">
+            {(
+              [
+                ['today', tManagerUi('period_today')],
+                ['this_week', tManagerUi('period_this_week')],
+                ['this_month', tManagerUi('period_this_month')],
+                ['custom', tManagerUi('period_custom')],
+              ] as const
+            ).map(([rangeKey, label]) => (
+              <button
+                key={rangeKey}
+                type="button"
+                onClick={() => onTimeRangeChange(rangeKey)}
+                className={`inline-flex items-center gap-1.5 min-h-10 px-3 py-1.5 rounded-sm text-caption font-semibold motion-safe:transition-all motion-safe:duration-fast cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
+                  timeRange === rangeKey
+                    ? 'bg-primary text-on-primary shadow-card font-bold'
+                    : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
+                }`}
+              >
+                {rangeKey === 'custom' && <CalendarRange size={18} strokeWidth={2} aria-hidden="true" />}
+                <span>{label}</span>
+              </button>
+            ))}
           </div>
         </div>
 
-        {timeRange === 'custom' ? (
-          <div className="flex items-center gap-2 bg-card border border-primary p-1.5 rounded-xl text-xs shadow-xs motion-safe:animate-in fade-in motion-safe:duration-base">
-            <span className="text-muted-foreground font-medium pl-1">From:</span>
-            <input maxLength={100}
+        {timeRange === 'custom' && (
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-card border border-border p-1.5 rounded-md text-caption shadow-card">
+            <input
               type="date"
+              aria-label="Start date"
               value={customStartDate}
               onChange={(e) => onCustomStartDateChange(e.target.value)}
-              className="rounded-lg bg-surface-highlight border border-border px-2 py-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+              className="rounded-sm bg-input border border-border-input px-2 py-1 text-caption text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             />
-            <span className="text-muted-foreground font-medium">To:</span>
-            <input maxLength={100}
+            <input
               type="date"
+              aria-label="End date"
               value={customEndDate}
               onChange={(e) => onCustomEndDateChange(e.target.value)}
-              className="rounded-lg bg-surface-highlight border border-border px-2 py-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
+              className="rounded-sm bg-input border border-border-input px-2 py-1 text-caption text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             />
-          </div>
-        ) : (
-          <div className="text-xs text-muted-foreground flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-primary" />
-            <span>
-              Showing {timeRange === 'today' ? "today's live operations" : timeRange === 'this_week' ? 'current week (7 days)' : 'current month (30 days)'}
-            </span>
           </div>
         )}
       </div>
     </div>
   );
 }
-

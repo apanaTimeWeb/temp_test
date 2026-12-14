@@ -1,7 +1,7 @@
 // components/SuperadminUsageQuotaRequestsTable.tsx
 // RESPONSIBILITY: Display interactive table of quota expansion requests with 1-click review action buttons.
 import React, { useState, useMemo } from 'react';
-import { SuperadminTablePagination } from '@/components/ui/table/SuperadminTablePagination';
+import { SuperadminTablePagination } from '@/app/frontend_superadmin/components/SuperadminTablePagination';
 import {
   Building2,
   HardDrive,
@@ -61,11 +61,11 @@ export function SuperadminUsageQuotaRequestsTable({
     return requests.slice(page * pageSize, (page + 1) * pageSize);
   }, [requests, page, pageSize]);
   return (
-    <div className="rounded-2xl border border-indigo-500/25 bg-white dark:bg-[#0a0d24]/90 overflow-hidden shadow-2xl backdrop-blur-xl">
+    <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-card">
       <div className="w-full overflow-x-auto">
         <table className="w-full text-left border-collapse text-xs">
           <thead>
-            <tr className="border-b border-indigo-500/20 bg-white dark:bg-[#060818]/90 text-slate-600 dark:text-slate-400 uppercase tracking-wider font-bold">
+            <tr className="border-b border-border bg-surface text-text-secondary uppercase tracking-wider font-bold">
               <th className="py-3.5 px-4 whitespace-nowrap">Library & Plan</th>
               <th className="py-3.5 px-4 whitespace-nowrap">Resource Type</th>
               <th className="py-3.5 px-4 whitespace-nowrap">Current → Requested</th>
@@ -75,21 +75,21 @@ export function SuperadminUsageQuotaRequestsTable({
               <th className="py-3.5 px-4 whitespace-nowrap text-right">SuperAdmin Action</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-indigo-500/15">
+          <tbody className="divide-y divide-border">
             {paginatedRequests.map((req) => {
               const resConfig = QUOTA_RESOURCE_TYPE_LABELS[req.resourceType];
               const statusConfig = QUOTA_STATUS_BADGES[req.status];
               const isPending = req.status === 'PENDING';
 
               return (
-                <tr key={req.id} className="hover:bg-indigo-500/[0.06] transition-colors group">
+                <tr key={req.id} className="hover:bg-surface-hover motion-safe:transition-colors group">
                   {/* Library & Plan */}
                   <td className="py-3.5 px-4">
-                    <div className="font-bold text-slate-900 dark:text-white group-hover:text-amber-300 transition-colors">
+                    <div className="font-bold text-text-primary group-hover:text-warning-text motion-safe:transition-colors">
                       {req.libraryName}
                     </div>
-                    <div className="text-[10px] text-slate-600 dark:text-slate-400 mt-0.5 flex items-center gap-1.5">
-                      <span className="px-2 py-0.5 rounded-full bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-indigo-500/25">
+                    <div className="text-xs text-text-secondary mt-0.5 flex items-center gap-1.5">
+                      <span className="px-2 py-0.5 rounded-full bg-surface text-text-primary border border-border">
                         {req.planName}
                       </span>
                     </div>
@@ -98,7 +98,7 @@ export function SuperadminUsageQuotaRequestsTable({
                   {/* Resource Type */}
                   <td className="py-3.5 px-4 whitespace-nowrap">
                     <span
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${resConfig.badgeClass}`}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${resConfig.badgeClass}`}
                     >
                       {getResourceIcon(req.resourceType)}
                       {resConfig.label}
@@ -108,46 +108,46 @@ export function SuperadminUsageQuotaRequestsTable({
                   {/* Current vs Requested Limit */}
                   <td className="py-3.5 px-4 whitespace-nowrap">
                     <div className="flex items-center gap-2 font-mono">
-                      <span className="text-slate-600 dark:text-slate-400 font-semibold">
+                      <span className="text-text-secondary font-semibold">
                         {req.currentLimit} {req.unit}
                       </span>
-                      <ArrowRight className="h-3 w-3 text-slate-500" />
-                      <span className="text-emerald-600 dark:text-emerald-400 font-bold">
+                      <ArrowRight className="h-3 w-3 text-text-secondary" />
+                      <span className="text-success-text font-bold">
                         {req.requestedLimit} {req.unit}
                       </span>
                     </div>
-                    <div className="text-[10px] text-slate-600 dark:text-slate-400 mt-0.5">
+                    <div className="text-xs text-text-secondary mt-0.5">
                       Used: {req.currentUsage} / {req.currentLimit}
                     </div>
                   </td>
 
                   {/* Business Justification */}
                   <td className="py-3.5 px-4 min-w-[220px] max-w-[320px]">
-                    <p className="text-slate-700 dark:text-slate-300 line-clamp-2 leading-relaxed">
+                    <p className="text-text-secondary line-clamp-2 leading-relaxed">
                       {req.businessJustification}
                     </p>
                     {req.reviewNotes && (
-                      <p className="text-[10px] text-emerald-600 dark:text-emerald-400 mt-1 flex items-center gap-1">
+                      <p className="text-xs text-success-text mt-1 flex items-center gap-1">
                         <CheckCircle2 className="h-2.5 w-2.5" /> {req.reviewNotes}
                       </p>
                     )}
                     {req.rejectionReason && (
-                      <p className="text-[10px] text-rose-600 dark:text-rose-400 mt-1 flex items-center gap-1">
+                      <p className="text-xs text-danger-text mt-1 flex items-center gap-1">
                         <XCircle className="h-2.5 w-2.5" /> {req.rejectionReason}
                       </p>
                     )}
                   </td>
 
                   {/* Submitted By */}
-                  <td className="py-3.5 px-4 whitespace-nowrap text-slate-700 dark:text-slate-300">
-                    <div className="font-semibold text-slate-900 dark:text-white">{req.submittedBy.name}</div>
-                    <div className="text-[10px] text-slate-600 dark:text-slate-400">{req.submittedBy.role}</div>
+                  <td className="py-3.5 px-4 whitespace-nowrap text-text-secondary">
+                    <div className="font-semibold text-text-primary">{req.submittedBy.name}</div>
+                    <div className="text-xs text-text-secondary">{req.submittedBy.role}</div>
                   </td>
 
                   {/* Status Badge */}
                   <td className="py-3.5 px-4 whitespace-nowrap">
                     <span
-                      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${statusConfig.badgeClass}`}
+                      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold border ${statusConfig.badgeClass}`}
                     >
                       {isPending && <Clock className="h-2.5 w-2.5 motion-safe:animate-pulse" />}
                       {statusConfig.label}
@@ -161,20 +161,20 @@ export function SuperadminUsageQuotaRequestsTable({
                         <button
                           type="button"
                           onClick={() => onApprove(req)}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/30 border border-emerald-500/40 text-[11px] font-bold motion-safe:transition-all cursor-pointer shadow-xs active:scale-95"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-success-bg text-success-text hover:bg-surface-hover border border-success-border text-xs font-bold motion-safe:transition-all cursor-pointer shadow-xs active:scale-95"
                         >
                           <CheckCircle2 className="h-3.5 w-3.5" /> Approve
                         </button>
                         <button
                           type="button"
                           onClick={() => onReject(req)}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-500/20 text-rose-700 dark:text-rose-300 hover:bg-rose-500/30 border border-rose-500/40 text-[11px] font-semibold motion-safe:transition-all cursor-pointer shadow-xs active:scale-95"
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-danger-bg text-danger-text hover:bg-surface-hover border border-danger-border text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs active:scale-95"
                         >
                           <XCircle className="h-3.5 w-3.5" /> Reject
                         </button>
                       </div>
                     ) : (
-                      <span className="text-[11px] text-slate-600 dark:text-slate-400 italic">Resolved</span>
+                      <span className="text-xs text-text-secondary italic">Resolved</span>
                     )}
                   </td>
                 </tr>

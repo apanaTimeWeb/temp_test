@@ -5,9 +5,9 @@ import { cleanup, act, renderHook } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { createElement, type PropsWithChildren } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import enMessages from '../locales/superadmin_settings_general_settings_library_configuration_en.json';
-import hiMessages from '../locales/superadmin_settings_general_settings_library_configuration_hi.json';
-import { useSuperadminSettingsGeneralSettingsLibraryConfigurationConfirm } from '../hooks/useSuperadminSettingsGeneralSettingsLibraryConfigurationConfirm.ts';
+import enMessages from '@/app/frontend_superadmin/superadmin_settings/settings_library_configuration/locales/superadmin_settings_general_settings_library_configuration_en.json';
+import hiMessages from '@/app/frontend_superadmin/superadmin_settings/settings_library_configuration/locales/superadmin_settings_general_settings_library_configuration_hi.json';
+import { useSuperadminSettingsGeneralSettingsLibraryConfigurationConfirm } from '@/app/frontend_superadmin/superadmin_settings/settings_library_configuration/hooks/useSuperadminSettingsGeneralSettingsLibraryConfigurationConfirm';
 
 const EN = enMessages as unknown as Record<string, { COPY: Record<string, unknown> }>;
 const HI = hiMessages as unknown as Record<string, { COPY: Record<string, unknown> }>;
@@ -16,7 +16,8 @@ afterEach(() => { cleanup(); document.body.innerHTML = ''; vi.restoreAllMocks();
 
 function renderConfirm(locale: 'en' | 'hi') {
   const messages = locale === 'hi' ? hiMessages : enMessages;
-  const wrapper = ({ children }: PropsWithChildren) => createElement(NextIntlClientProvider as any, { locale, messages, children });
+  const wrapper = ({ children }: PropsWithChildren) =>
+    createElement(NextIntlClientProvider, { locale, messages, children });
   return renderHook(() => useSuperadminSettingsGeneralSettingsLibraryConfigurationConfirm(), { wrapper });
 }
 

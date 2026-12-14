@@ -12,15 +12,15 @@ export default function SuperadminModuleNotFound() {
   const t = useTranslations('SUPERADMIN_SECURITY');
   return (
     <div className="flex min-h-[50vh] w-full items-center justify-center p-4">
-      <section className="w-full max-w-lg rounded-2xl border border-border/80 bg-card/80 p-6 sm:p-8 text-center backdrop-blur-md shadow-xl" role="status">
-        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-400">
+      <section className="w-full max-w-lg rounded-2xl border border-border bg-card p-6 sm:p-8 text-center shadow-xl" role="status">
+        <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-border bg-input text-secondary">
           <FileQuestion size={28} aria-hidden="true" />
         </div>
-        <h1 className="text-lg sm:text-xl font-bold text-text-primary">{t('COPY.MODULE_NOT_FOUND_TITLE')}</h1>
-        <p className="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">{t('COPY.MODULE_NOT_FOUND_MESSAGE')}</p>
+        <h1 className="text-lg sm:text-xl font-bold text-primary">{t('COPY.MODULE_NOT_FOUND_TITLE')}</h1>
+        <p className="mt-2 text-xs sm:text-sm text-secondary leading-relaxed">{t('COPY.MODULE_NOT_FOUND_MESSAGE')}</p>
         <div className="mt-6 flex justify-center">
           <Link
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 px-6 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-md shadow-indigo-500/25 motion-safe:transition-all hover:from-indigo-500 hover:to-indigo-600 active:scale-95 cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-xl bg-primary hover:bg-primary-hover px-6 py-2.5 text-xs sm:text-sm font-semibold text-on-primary shadow-md motion-safe:transition-all active:scale-95 cursor-pointer"
             href={SUPERADMIN_SECURITY_LOGIN_SECURITY_ROUTES.SUPERADMIN_SECURITY_LOGIN_SECURITY_URLS.DASHBOARD_OVERVIEW}
             data-testid="superadmin-security-login-security-not-found-dashboard-link"
           >

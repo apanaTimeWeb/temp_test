@@ -1,6 +1,6 @@
 'use client';
 
-import type { AdminBranchItem } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_constants/AdminBranchConstants';
+import type { AdminBranchItem } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminBranchConstants';
 import { Search } from 'lucide-react';
 
 interface AdminCommunicationNoticesBranchBarProps {

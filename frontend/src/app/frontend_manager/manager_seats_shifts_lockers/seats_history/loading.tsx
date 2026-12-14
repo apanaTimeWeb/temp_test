@@ -1,12 +1,6 @@
-import { ManagerPageLoader } from '@/app/frontend_manager/components/ManagerLoader';
+import { ManagerSeatsHistoryLoadingState } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_history/components/ManagerSeatsHistoryLoadingState';
 
 /** Feature-owned loading boundary for asynchronous page transitions. */
 export default function ManagerFeatureLoading() {
-  return (
-    <ManagerPageLoader
-      size="md"
-      icon="history"
-      variant="contra"
-    />
-  );
+  return <ManagerSeatsHistoryLoadingState />;
 }

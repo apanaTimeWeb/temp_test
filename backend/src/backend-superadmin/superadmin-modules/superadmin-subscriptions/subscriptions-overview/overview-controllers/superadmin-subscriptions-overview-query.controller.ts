@@ -1,13 +1,14 @@
 // RESPONSIBILITY: HTTP boundary of subscriptions-overview: serves GET /superadmin/subscriptions/overview, GET /superadmin/subscriptions/overview/summary, GET /superadmin/subscriptions/overview/:subscriptionId, GET /superadmin/subscriptions/overview/:subscriptionId/history; verifies the actor via guards and delegates to SuperadminSubscriptionsOverviewSubscriptionListQueryService, SuperadminSubscriptionsOverviewSubscriptionSummaryQueryService, SuperadminSubscriptionsOverviewSubscriptionHistoryService (no business logic or SQL).
 // FLOW: HTTP request -> SuperadminSubscriptionsOverviewQueryController -> SuperadminSubscriptionsOverviewSubscriptionListQueryService | SuperadminSubscriptionsOverviewSubscriptionSummaryQueryService | SuperadminSubscriptionsOverviewSubscriptionHistoryService -> response envelope
 
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Controller, Get, Param, Query, Req, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, Param, Query, Req, UseGuards, UsePipes } from '@nestjs/common';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
 import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
+import { SuperadminValidationPipe } from '@/backend-superadmin/superadmin-core/superadmin-pipes/superadmin-core-validation.pipe.js';
 
 import {
   SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS,
@@ -21,6 +22,8 @@ import type { SuperadminActorContext } from '@/backend-superadmin/superadmin-mod
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
+@UsePipes(new SuperadminValidationPipe())
+@ApiBearerAuth()
 @ApiTags('Superadmin - subscriptions-overview')
 @Controller([SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_ROUTE_PREFIX, `api/v1/${SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_ROUTE_PREFIX}`])
 export class SuperadminSubscriptionsOverviewQueryController {
@@ -31,6 +34,10 @@ export class SuperadminSubscriptionsOverviewQueryController {
   ) {}
 
   @ApiOperation({ summary: 'GET subscriptions-overview (root)' })
+  @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
+  @ApiResponse({ status: 200, description: 'Subscriptions listed.' })
+  @ApiResponse({ status: 401, description: 'Unauthorized.' })
+  @ApiResponse({ status: 403, description: 'Forbidden.' })
   @Get()
   list(
     @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
@@ -44,12 +51,15 @@ export class SuperadminSubscriptionsOverviewQueryController {
   }
 
   @ApiOperation({ summary: 'GET subscriptions-overview (summary)' })
+  @ApiResponse({ status: 200, description: 'Subscription summary retrieved.' })
   @Get('summary')
   summary(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
     return this.summaryQueryService.execute(this.extractActor(req));
   }
 
   @ApiOperation({ summary: 'GET subscriptions-overview (:subscriptionId)' })
+  @ApiResponse({ status: 200, description: 'Subscription detail retrieved.' })
+  @ApiResponse({ status: 404, description: 'Subscription not found.' })
   @Get(':subscriptionId')
   detail(
     @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
@@ -59,6 +69,8 @@ export class SuperadminSubscriptionsOverviewQueryController {
   }
 
   @ApiOperation({ summary: 'GET subscriptions-overview (:subscriptionId/history)' })
+  @ApiResponse({ status: 200, description: 'Subscription history retrieved.' })
+  @ApiResponse({ status: 404, description: 'Subscription not found.' })
   @Get(':subscriptionId/history')
   history(
     @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },

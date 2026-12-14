@@ -246,6 +246,19 @@
     "UNSAVED_CHANGES_TITLE": "Discard unsaved changes?",
     "UNSAVED_CHANGES_DESCRIPTION": "You have unsaved changes. Are you sure you want to leave? Your changes will be lost.",
     "UNSAVED_CHANGES_STAY": "Stay and continue editing",
-    "UNSAVED_CHANGES_LEAVE": "Discard changes"
+    "UNSAVED_CHANGES_LEAVE": "Discard changes",
+    "COMPLAINT_CREATED": "Complaint \"{title}\" submitted successfully.",
+    "COMPLAINT_STATUS_UPDATED": "Complaint status updated.",
+    "COMPLAINT_RESOLVED": "Complaint \"{title}\" marked resolved.",
+    "COMPLAINT_RETRY_SHORT": "Retry",
+    "COMPLAINT_SUPPORT_BADGE": "Student Support Desk",
+    "COMPLAINT_EXPORT_CSV_TOAST": "Exported {count} complaints to CSV",
+    "COMPLAINT_EXPORT_EXCEL_TOAST": "Exported {count} complaints to Excel (.xls)",
+    "ALL_BRANCHES_LABEL": "All Branches",
+    "COMPLAINT_MOBILE_CARD_LIST_ARIA": "Complaints cards",
+    "TABLE_BRANCH": "Branch",
+    "BUTTON_VIEW": "View",
+    "BUTTON_RESOLVE": "Resolve",
+    "COMPLAINT_SUBMIT": "Submit Complaint"
   }
 }

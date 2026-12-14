@@ -16,5 +16,6 @@ export const MANAGER_MEMBERS_GROUP_ADMISSION_API = {
   DETAIL: (id: string) => `/students/${encodeURIComponent(id)}`,
   GROUPS: '/api/v1/manager/members/group-admission',
   OPTIONS: '/api/v1/manager/members/new-admission/options',
+  BRANCH_INFO: '/api/v1/manager/settings/branch-info',
 } as const;
 

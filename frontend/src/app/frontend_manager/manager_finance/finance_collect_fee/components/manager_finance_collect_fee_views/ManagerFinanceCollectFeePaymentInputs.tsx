@@ -85,7 +85,7 @@ export default function ManagerFinanceCollectFeePaymentInputs({
             id="manager-collect-fee-payment-date"
             type="date"
             max={todayDateStr}
-            className={`fin-input w-full mt-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${isFuturePaymentDate ? 'border-danger' : ''}`}
+            className={`fin-input w-full mt-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${isFuturePaymentDate ? 'border-danger' : ''}`}
             value={paymentDate || todayDateStr}
             onChange={(e) => onPaymentDateChange(e.target.value)}
           />
@@ -101,7 +101,7 @@ export default function ManagerFinanceCollectFeePaymentInputs({
             <label className="fin-label" htmlFor="rbg4-managerfinancecollectfeepage-137">
               {labels.amountLabel} <span className="fin-text-danger">*</span>
             </label>
-            <span className="text-[10px] text-primary font-medium">
+            <span className="text-micro text-primary font-medium">
               {collectionType === 'dues'
                 ? 'Auto-filled Due'
                 : collectionType === 'monthly'
@@ -119,7 +119,7 @@ export default function ManagerFinanceCollectFeePaymentInputs({
               type="number"
               min="0.01"
               step="0.01"
-              className={`fin-input fin-input--pl8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${amountError || (amount !== '' && isAmountInvalid) ? 'border-danger' : ''}`}
+              className={`fin-input fin-input--pl8 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${amountError || (amount !== '' && isAmountInvalid) ? 'border-danger' : ''}`}
               placeholder="0.00"
               value={amount}
               aria-invalid={Boolean(amountError || (amount !== '' && isAmountInvalid))}
@@ -142,7 +142,7 @@ export default function ManagerFinanceCollectFeePaymentInputs({
 
       {selectedStudent && (studentDueMajor > 0 || total > 0) && (
         <div className="p-3 rounded-lg border text-xs space-y-1.5 motion-safe:transition-colors bg-card border-border">
-          <div className="flex justify-between items-center text-secondary">
+          <div className="flex justify-between items-center text-text-secondary">
             <span>
               Target Due / Fee:{' '}
               <span className="font-semibold text-danger">
@@ -154,19 +154,19 @@ export default function ManagerFinanceCollectFeePaymentInputs({
             </span>
           </div>
           {isPartialPayment && (
-            <div className="text-amber-700 dark:text-amber-400 font-medium flex items-center gap-1.5">
+            <div className="text-warning font-medium flex items-center gap-1.5">
               <AlertTriangle size={13} className="shrink-0" />
               <span>Partial Payment: Remaining balance due will be {formatCurrency(remainingDuePaise)}.</span>
             </div>
           )}
           {isFullPayment && (
-            <div className="text-emerald-700 dark:text-emerald-400 font-medium flex items-center gap-1.5">
+            <div className="text-success font-medium flex items-center gap-1.5">
               <CheckCircle size={13} className="shrink-0" />
               <span>Full Settlement: Total pending dues of {formatCurrency(studentDuePaise)} will be completely cleared.</span>
             </div>
           )}
           {isAdvancePayment && (
-            <div className="text-blue-700 dark:text-blue-400 font-medium">
+            <div className="text-info font-medium">
               {`Advance Payment: Outstanding dues cleared + ${formatCollectFeeInr(total - studentDueMajor)} credited to subsequent cycle.`}
             </div>
           )}
@@ -179,12 +179,12 @@ export default function ManagerFinanceCollectFeePaymentInputs({
             <span>
               {labels.transactionId} <span className="fin-text-danger">*</span>
             </span>
-            <span className="text-[10px] text-secondary">Mandatory for {mode.toUpperCase()}</span>
+            <span className="text-micro text-text-secondary">Mandatory for {mode.toUpperCase()}</span>
           </label>
           <input
             maxLength={30}
             id="rbg4-managerfinancecollectfeepage-155"
-            className={`fin-input w-full mt-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${isTxnIdMissing && (isSubmitted || txnId !== '') ? 'border-danger bg-red-500/5' : ''}`}
+            className={`fin-input w-full mt-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${isTxnIdMissing && (isSubmitted || txnId !== '') ? 'border-danger bg-danger' : ''}`}
             placeholder={
               mode === 'upi'
                 ? 'Enter UPI UTR / Txn Reference (e.g. 425123456789)'

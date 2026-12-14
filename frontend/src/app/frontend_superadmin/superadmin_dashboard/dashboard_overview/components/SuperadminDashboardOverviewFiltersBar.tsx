@@ -65,16 +65,16 @@ export default function SuperadminDashboardOverviewFiltersBar({
   return (
     <section
       aria-label="Dashboard Metric Filters"
-      className="w-full mb-6 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 bg-gradient-to-r from-white dark:from-[#0c1322] via-white dark:via-[#0f172a] to-slate-50 dark:to-[#0c1322] p-4 sm:p-5 shadow-xl backdrop-blur-md"
+      className="w-full mb-6 rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-card"
     >
       <div className="flex flex-col gap-4">
         {/* Top Row: Time Range Pills & Reset */}
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 border-b border-slate-200/60 dark:border-slate-800/60 pb-3.5">
-          <div className="flex items-center gap-2">
-            <div className="p-1.5 rounded-lg bg-indigo-500/15 border border-indigo-500/30 text-indigo-400">
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-3 border-b border-border pb-3.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="p-1.5 rounded-lg bg-primary-subtle border border-border text-primary-text">
               <Calendar size={15} />
             </div>
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Time Range:</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-text-secondary">Time Range:</span>
             <div className="flex items-center gap-1.5 flex-wrap">
               {TIME_RANGES.map((range) => {
                 const isActive = filters.timeRange === range.id;
@@ -85,8 +85,8 @@ export default function SuperadminDashboardOverviewFiltersBar({
                     onClick={() => onChange({ ...filters, timeRange: range.id })}
                     className={`px-3 py-1 rounded-lg text-xs font-semibold motion-safe:transition-all cursor-pointer ${
                       isActive
-                        ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30 ring-1 ring-indigo-400'
-                        : 'bg-slate-100/60 dark:bg-slate-800/60 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-300/50 dark:border-slate-700/50'
+                        ? 'bg-primary text-on-primary shadow-sm'
+                        : 'bg-surface text-text-secondary hover:text-text-primary hover:bg-surface-hover border border-border'
                     }`}
                   >
                     {range.label}
@@ -101,7 +101,7 @@ export default function SuperadminDashboardOverviewFiltersBar({
             <button
               type="button"
               onClick={onReset}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold text-rose-400 bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20 motion-safe:transition-all cursor-pointer self-end md:self-auto"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold text-danger-text bg-danger-bg border border-border hover:opacity-90 motion-safe:transition-all cursor-pointer self-end md:self-auto"
             >
               <RotateCcw size={12} />
               <span>Reset Filters</span>
@@ -113,8 +113,8 @@ export default function SuperadminDashboardOverviewFiltersBar({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {/* Account Filter */}
           <div className="relative">
-            <label htmlFor="filter-account" className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
-              <Building size={12} className="text-indigo-600 dark:text-indigo-400" />
+            <label htmlFor="filter-account" className="flex items-center gap-1.5 text-xs font-semibold text-text-secondary mb-1">
+              <Building size={12} className="text-primary-text" />
               <span>Account (Library)</span>
             </label>
             <SearchableCombobox
@@ -131,8 +131,8 @@ export default function SuperadminDashboardOverviewFiltersBar({
 
           {/* Branch Filter */}
           <div className="relative">
-            <label htmlFor="filter-branch" className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
-              <GitBranch size={12} className="text-cyan-600 dark:text-cyan-400" />
+            <label htmlFor="filter-branch" className="flex items-center gap-1.5 text-xs font-semibold text-text-secondary mb-1">
+              <GitBranch size={12} className="text-info-text" />
               <span>Branch</span>
             </label>
             <SearchableCombobox
@@ -149,8 +149,8 @@ export default function SuperadminDashboardOverviewFiltersBar({
 
           {/* Plan Filter */}
           <div className="relative">
-            <label htmlFor="filter-plan" className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
-              <Layers size={12} className="text-purple-600 dark:text-purple-400" />
+            <label htmlFor="filter-plan" className="flex items-center gap-1.5 text-xs font-semibold text-text-secondary mb-1">
+              <Layers size={12} className="text-purple-text" />
               <span>Plan Tier</span>
             </label>
             <SearchableCombobox
@@ -167,8 +167,8 @@ export default function SuperadminDashboardOverviewFiltersBar({
 
           {/* Status Filter */}
           <div className="relative">
-            <label htmlFor="filter-status" className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600 dark:text-slate-400 mb-1">
-              <ShieldAlert size={12} className="text-amber-600 dark:text-amber-400" />
+            <label htmlFor="filter-status" className="flex items-center gap-1.5 text-xs font-semibold text-text-secondary mb-1">
+              <ShieldAlert size={12} className="text-warning-text" />
               <span>Account Status</span>
             </label>
             <SearchableCombobox

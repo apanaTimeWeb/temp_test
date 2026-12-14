@@ -1,4 +1,4 @@
-import type { ADMIN_BLACKLIST_STATUS_VALUES } from '@/app/frontend_admin/admin_members/members_blacklist/config/admin_members_blacklist.url_config';
+import type { ADMIN_BLACKLIST_STATUS_VALUES } from '@/app/frontend_admin/admin_members/members_blacklist/constants/admin_members_blacklist.constants';
 import type { AdminBlacklistFormSchemaType } from '@/app/frontend_admin/admin_members/members_blacklist/schemas/AdminMembersBlacklistSchema';
 import type { DataGridColumn } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
 import type { ReactNode } from 'react';
@@ -50,7 +50,6 @@ export interface AdminBlacklistFormDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSubmit: (values: AdminBlacklistFormSchemaType) => void;
-  isDemoMode: boolean;
 }
 
 export interface AdminBlacklistRecordsSectionProps {

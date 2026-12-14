@@ -2,7 +2,7 @@
 // FLOW: Feature source -> superadmin_security/security_threats/types/SuperadminSecurityThreatsOperationsPanelsComponentTypes.ts -> shared local type contract -> component/API/hook consumers.
 /** Types for the reachable Audit & Threats preview panel. */
 export type SuperadminSecurityFailedLogin = {
-  id: number;
+  id: string | number;
   ip: string;
   user: string;
   time: string;
@@ -13,4 +13,5 @@ export type SuperadminSecurityFailedLogin = {
 export interface SuperadminSecurityOperationsPanelsProps {
   failedLogins: readonly SuperadminSecurityFailedLogin[];
   handleExportLogs: () => void;
+  onRefresh?: () => Promise<void> | void;
 }

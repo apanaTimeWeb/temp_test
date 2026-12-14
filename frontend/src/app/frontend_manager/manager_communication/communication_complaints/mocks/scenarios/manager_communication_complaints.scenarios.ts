@@ -1,0 +1,30 @@
+export const MANAGER_COMMUNICATION_COMPLAINTS_SCENARIOS = {
+  empty: [],
+  backendRows: [
+    {
+      id: 'cmp-1',
+      subject: 'AC cooling issue',
+      description: 'Reading Hall 2 AC needs servicing',
+      status: 'OPEN',
+      priority: 'URGENT',
+      studentName: 'Aarav Sharma',
+      studentPhone: '9876500001',
+      seatNumber: 'B-12',
+      createdAt: '2026-04-12T10:00:00.000Z',
+    },
+    {
+      id: 'cmp-2',
+      subject: 'Wi-Fi router drop',
+      description: 'Intermittent Wi-Fi near east desk',
+      status: 'RESOLVED',
+      priority: 'NORMAL',
+      studentName: 'Priya Verma',
+      studentPhone: '9876500002',
+      seatNumber: 'A-04',
+      createdAt: '2026-04-10T09:00:00.000Z',
+      resolvedBy: 'Branch Manager',
+      resolvedDate: '2026-04-11',
+      resolvedNote: 'Router restarted and firmware updated.',
+    },
+  ],
+} as const;

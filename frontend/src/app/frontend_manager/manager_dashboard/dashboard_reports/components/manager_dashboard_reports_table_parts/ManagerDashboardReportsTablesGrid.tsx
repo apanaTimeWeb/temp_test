@@ -1,6 +1,6 @@
 'use client';
 // RESPONSIBILITY: Render the dashboard reports tables grid component within the components feature. It does not own backend persistence or cross-feature business logic.
-import type { NativeColumn } from '@/app/frontend_manager/manager_dashboard/dashboard_reports/components/manager_dashboard_reports_table_parts/ManagerDashboardReportsNativeTable';
+import type { NativeColumn } from '@/app/frontend_manager/manager_dashboard/dashboard_reports/types/ManagerDashboardReportsComponentTypes';
 import { ManagerDashboardReportsTableCard } from '@/app/frontend_manager/manager_dashboard/dashboard_reports/components/manager_dashboard_reports_table_parts/ManagerDashboardReportsTableCard';
 import type {
 ManagerDashboardReportsConversionRow,
@@ -98,25 +98,25 @@ export function ManagerDashboardReportsTablesGrid({
 
   const profitabilityColumns = useMemo<NativeColumn<ManagerDashboardReportsShiftProfitabilityRow>[]>(
     () => [
-      { field: 'shift', headerName: 'Shift Tier', cellClass: 'mgr-cell-primary font-bold' },
-      { field: 'timing', headerName: 'Shift Hours', cellClass: 'mgr-cell-secondary font-mono' },
-      { field: 'studentsCount', headerName: 'Students Enrolled' },
+      { field: 'shift', headerName: tManagerUi('col_shift_tier'), cellClass: 'mgr-cell-primary font-bold' },
+      { field: 'timing', headerName: tManagerUi('col_shift_hours'), cellClass: 'mgr-cell-secondary font-mono' },
+      { field: 'studentsCount', headerName: tManagerUi('col_students_enrolled') },
       {
         field: 'monthlyRate',
-        headerName: 'Monthly Fee',
+        headerName: tManagerUi('col_monthly_fee'),
         cellRenderer: (p) => formatManagerDashboardReportsCurrency(Number(p.value)),
       },
       {
         field: 'grossRevenue',
-        headerName: 'Gross Monthly Revenue',
+        headerName: tManagerUi('col_gross_monthly_revenue'),
         cellClass: 'mgr-cell-success font-extrabold',
         cellRenderer: (p) => formatManagerDashboardReportsCurrency(Number(p.value)),
       },
       {
         field: 'collectionRate',
-        headerName: 'Collection Rate',
+        headerName: tManagerUi('col_collection_rate'),
         cellRenderer: (p) => (
-          <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+          <span className="font-semibold text-success-text">
             {String(p.value)}
           </span>
         ),
@@ -128,12 +128,12 @@ export function ManagerDashboardReportsTablesGrid({
           const val = String(p.value);
           const colorClass =
             val === 'High'
-              ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+              ? 'bg-success text-success border-success'
               : val === 'Good'
-              ? 'bg-sky-500/15 text-sky-600 dark:text-sky-400 border-sky-500/30'
-              : 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30';
+              ? 'bg-info text-info border-info'
+              : 'bg-warning text-warning border-warning';
           return (
-            <span className={`inline-block px-2 py-0.5 rounded-full text-[11px] font-bold border ${colorClass}`}>
+            <span className={`inline-block px-2 py-0.5 rounded-full text-micro font-bold border ${colorClass}`}>
               {val} Margin
             </span>
           );

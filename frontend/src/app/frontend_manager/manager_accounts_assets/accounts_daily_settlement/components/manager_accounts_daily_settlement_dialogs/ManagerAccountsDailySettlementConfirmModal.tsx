@@ -45,7 +45,7 @@ export function ManagerAccountsDailySettlementConfirmModal({
       aria-modal="true"
       aria-labelledby="settlement-confirm-title"
       aria-describedby="settlement-confirm-desc"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs motion-safe:animate-in fade-in motion-safe:duration-fast"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black backdrop-blur-xs motion-safe:animate-in fade-in motion-safe:duration-fast"
       onClick={(e) => {
         if (e.target === e.currentTarget) onCancel();
       }}
@@ -54,29 +54,29 @@ export function ManagerAccountsDailySettlementConfirmModal({
         <button
           type="button"
           onClick={onCancel}
-          className="absolute right-4 top-4 p-1.5 rounded-lg text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+          className="absolute right-4 top-4 p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
           aria-label="Close dialog"
         >
           <X size={18} />
         </button>
 
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-xl bg-warning text-warning dark:text-warning border border-warning flex items-center justify-center shrink-0">
             <AlertTriangle size={22} />
           </div>
           <div>
-            <h2 id="settlement-confirm-title" className="text-base font-bold text-primary">
+            <h2 id="settlement-confirm-title" className="text-base font-bold text-text-primary">
               Confirm Shift Settlement
             </h2>
-            <p className="text-xs text-secondary mt-0.5">
-              Shift: <span className="font-semibold text-primary">{shiftName}</span>
+            <p className="text-xs text-text-secondary mt-0.5">
+              Shift: <span className="font-semibold text-text-primary">{shiftName}</span>
             </p>
           </div>
         </div>
 
-        <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-secondary leading-relaxed">
+        <div className="p-3.5 rounded-xl bg-warning border border-warning text-xs text-text-secondary leading-relaxed">
           <p id="settlement-confirm-desc">
-            Are you sure you want to finalize and settle <strong className="text-primary font-semibold">{shiftName}</strong>?
+            Are you sure you want to finalize and settle <strong className="text-text-primary font-semibold">{shiftName}</strong>?
             This marks physical cash drawer verification as completed and closes register discrepancies for this shift. This session action cannot be undone.
           </p>
         </div>
@@ -85,7 +85,7 @@ export function ManagerAccountsDailySettlementConfirmModal({
           <button
             type="button"
             onClick={onCancel}
-            className="px-4 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shadow-xs"
+            className="px-4 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shadow-xs"
           >
             Cancel
           </button>
@@ -93,7 +93,7 @@ export function ManagerAccountsDailySettlementConfirmModal({
             ref={confirmBtnRef}
             type="button"
             onClick={onConfirm}
-            className="mds-btn-glow-emerald inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-on-success text-xs font-semibold shadow-sm motion-safe:transition-all cursor-pointer"
+            className="mds-btn-glow-emerald inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-success hover:bg-success text-on-success text-xs font-semibold shadow-sm motion-safe:transition-all cursor-pointer"
           >
             <CheckCircle2 size={14} />
             <span>Confirm Settlement</span>

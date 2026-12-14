@@ -25,13 +25,13 @@ export function ManagerSettingsHelpSupportTablePagination({
   if (totalRows <= 0) return null;
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-border px-4 py-3 text-sm text-secondary">
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-border px-4 py-3 text-sm text-text-secondary">
       <span>
         Showing {startItem}–{endItem} of {totalRows} results
       </span>
       <div className="flex items-center gap-4">
         <div className="flex items-center gap-1.5">
-          <label htmlFor="rows-per-page-settings-help-support" className="text-xs text-secondary whitespace-nowrap">
+          <label htmlFor="rows-per-page-settings-help-support" className="text-xs text-text-secondary whitespace-nowrap">
             Rows per page:
           </label>
           <select
@@ -41,7 +41,7 @@ export function ManagerSettingsHelpSupportTablePagination({
               setPageSize(Number(e.target.value));
               setPage(0);
             }}
-            className="rounded border border-border bg-surface px-2 py-1 text-xs text-primary"
+            className="rounded border border-border bg-surface px-2 py-1 text-xs text-text-primary"
           >
             <option value={10}>10</option>
             <option value={25}>25</option>
@@ -57,7 +57,7 @@ export function ManagerSettingsHelpSupportTablePagination({
           >
             Previous
           </button>
-          <span className="text-xs text-secondary px-1">
+          <span className="text-xs text-text-secondary px-1">
             Page {effectivePage + 1} of {pageCount}
           </span>
           <button

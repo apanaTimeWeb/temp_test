@@ -27,3 +27,9 @@ export type ReferralRow = {
   appliedDiscountAmount?: number;
   adjustedPlan?: string;
 };
+
+export interface ManagerMembersReferralBonusTenantScope {
+  tenantId?: string | null;
+  branchId?: string | null;
+  userId?: string | null;
+}

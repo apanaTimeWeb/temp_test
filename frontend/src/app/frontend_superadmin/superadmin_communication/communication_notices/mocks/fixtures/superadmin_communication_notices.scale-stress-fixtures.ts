@@ -4,7 +4,7 @@
  * Deterministic local stress tiers derived from this module's existing synthetic fixture source.
  * These are for isolated UI scale testing only; they do not represent backend data or API contracts.
  */
-import { SUPERADMIN_COMMUNICATION_NOTICE_FIXTURES as MODULE_SCALE_FIXTURE_SOURCE } from './SuperadminCommunicationNoticesNoticeMockFixtures';
+import { SUPERADMIN_COMMUNICATION_NOTICE_FIXTURES as MODULE_SCALE_FIXTURE_SOURCE } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/mocks/fixtures/SuperadminCommunicationNoticesNoticeMockFixtures';
 
 type FixtureRecord = Record<string, unknown>;
 const sourceRecords = MODULE_SCALE_FIXTURE_SOURCE as unknown as readonly FixtureRecord[];

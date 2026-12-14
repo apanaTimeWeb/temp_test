@@ -4,6 +4,7 @@
 const SUPERADMIN_LIBRARIES_SETTINGS_LIBRARY_CONFIGURATION_URLS = {
   PAGE: '/superadmin/superadmin_settings/settings_library_configuration',
   SCREEN: '/superadmin/superadmin_settings/settings_general?view=settings_library_configuration',
+  DASHBOARD_OVERVIEW: '/superadmin/superadmin_dashboard/dashboard_overview',
 } as const;
 
 /** Compatibility export retains the exact pre-migration public query-view values. */

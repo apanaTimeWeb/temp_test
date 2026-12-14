@@ -4,12 +4,11 @@ import AdminProfileEditForm from '@/app/frontend_admin/admin_settings/settings_p
 import AdminProfilePasswordForm from '@/app/frontend_admin/admin_settings/settings_profile/components/AdminSettingsProfilePasswordForm';
 import AdminSettingsProfileReadOnlyPanels from '@/app/frontend_admin/admin_settings/settings_profile/components/AdminSettingsProfileReadOnlyPanels';
 import AdminSettingsProfileUnsavedChangesDialog from '@/app/frontend_admin/admin_settings/settings_profile/components/AdminSettingsProfileUnsavedChangesDialog';
-import { fetchAdminProfile } from '@/app/frontend_admin/admin_settings/settings_profile/api/admin_settings_profile.api';
 import { ADMIN_PROFILE_NAVIGATION_ITEMS } from '@/app/frontend_admin/admin_settings/settings_profile/config/admin_settings_profile.url_config';
+import { useAdminSettingsProfileRecord } from '@/app/frontend_admin/admin_settings/settings_profile/hooks/useAdminSettingsProfileData';
 import useAdminSettingsProfileUnsavedChangesGuard from '@/app/frontend_admin/admin_settings/settings_profile/hooks/useAdminSettingsProfileUnsavedChangesGuard';
 import type { AdminProfileNavigationItem, AdminProfileTab } from '@/app/frontend_admin/admin_settings/settings_profile/types/AdminSettingsProfileTypes';
-import { ADMIN_ROUTES } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_constants/AdminApplicationRoutes';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
+import { ADMIN_ROUTES } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminApplicationRoutes';
 import { BellRing, Lock, ShieldAlert, User } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -17,20 +16,9 @@ import { useCallback, useEffect, useState } from 'react';
 
 export default function AdminSettingsProfileMain() {
   const t = useTranslations('ADMIN_PROFILE');
-  const isDemoMode = isFrontendDemoModeEnabled();
   const [profileDraftDirty, setProfileDraftDirty] = useState(false);
   const [pendingNavigationHref, setPendingNavigationHref] = useState<string | null>(null);
-  const [, setRemoteProfile] = useState<unknown>(null);
-
-  useEffect(() => {
-    let active = true;
-    void fetchAdminProfile().then((res) => {
-      if (active && res.success && res.data) {
-        setRemoteProfile(res.data);
-      }
-    }).catch(() => undefined);
-    return () => { active = false; };
-  }, []);
+  useAdminSettingsProfileRecord(true);
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();

@@ -4,7 +4,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Type } from 'class-transformer';
-import { IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Min } from 'class-validator';
+import { IsIn, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
@@ -14,12 +14,18 @@ export class ManagerFinanceRenewalsListQueryDto extends PaginationQueryDto {
   @IsUUID('4')
   branchId?: string;
 
-  @ApiPropertyOptional({ default: 14, minimum: 1 })
+  @ApiPropertyOptional({ default: 14, minimum: 1, maximum: 365 })
   @Type(() => Number)
   @IsOptional()
   @IsInt()
   @Min(1)
+  @Max(365)
   daysAhead?: number;
+
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
+  @IsOptional()
+  @IsIn(['json', 'rag'])
+  format?: 'json' | 'rag';
 }
 
 export class RenewManagerMemberDto {
@@ -27,26 +33,30 @@ export class RenewManagerMemberDto {
   @IsUUID('4')
   planId!: string;
 
-  @ApiProperty({ minimum: 1 })
+  @ApiProperty({ minimum: 1, maximum: 1000000000 })
   @Type(() => Number)
   @IsInt()
   @Min(1)
+  @Max(1000000000)
   amountPaidMinor!: number;
 
-  @ApiPropertyOptional({ minimum: 0 })
+  @ApiPropertyOptional({ minimum: 0, maximum: 1000000000 })
   @Type(() => Number)
   @IsOptional()
   @IsInt()
   @Min(0)
+  @Max(1000000000)
   discountMinor?: number;
 
-  @ApiProperty()
+  @ApiProperty({ maxLength: 32 })
   @IsString()
   @IsNotEmpty()
+  @MaxLength(32)
   paymentMode!: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 255 })
   @IsOptional()
   @IsString()
+  @MaxLength(255)
   remark?: string;
 }

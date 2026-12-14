@@ -9,6 +9,8 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 
+import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.utils.js';
+
 import { AdminLockersCreateDto, AdminLockersUpdateDto } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-dto/admin-lockers-matrix.dto.js';
 import {
   AdminLockersMatrixConflictException,
@@ -56,13 +58,39 @@ export class AdminLockersMatrixService {
    * @description Executes listLockers operation.
    * @returns Promise resolving to the operation result.
    */
-  async listLockers(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminLockersMatrixDomain[]>> {
+  async listLockers(
+    libraryId?: string,
+    branchId?: string,
+    status?: string,
+    page?: number,
+    limit?: number,
+    search?: string,
+  ): Promise<ApiSuccess<AdminLockersMatrixDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const { page: safePage, limit: safeLimit } = parseNumberedPage({
+      ...(page !== undefined ? { page } : {}),
+      limit: limit ?? 50,
+    });
     const ds = this.assertDb();
     try {
-      const items = await this.repository.listByLibraryId(ds.manager, validLibraryId, validBranchId);
-      return { success: true, message: 'ADMIN.LOCKERS_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      const { items, total } = await this.repository.listByLibraryId(
+        ds.manager,
+        validLibraryId,
+        validBranchId,
+        status?.trim() || undefined,
+        safePage,
+        safeLimit,
+        search?.trim() || undefined,
+      );
+      return {
+        success: true,
+        message: 'ADMIN.LOCKERS_LISTED',
+        data: items,
+        meta: buildPaginationMeta(total, safePage, safeLimit),
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw new AdminLockersMatrixTransactionFailedException();
@@ -120,21 +148,23 @@ export class AdminLockersMatrixService {
 
     const ds = this.assertDb();
     try {
-      const updated = await this.repository.updateLocker(
-        ds.manager,
-        validLibraryId,
-        validLockerId,
-        {
-          status: dto.status,
-          allottedMemberId: dto.allottedMemberId?.toLowerCase(),
-          allottedByManager: dto.allottedByManager?.trim(),
-          allottedDate: dto.allottedDate,
-          expiryDate: dto.expiryDate,
-        },
-        validBranchId,
-      );
-      if (!updated) throw new AdminLockersMatrixNotFoundException();
-      return { success: true, message: 'ADMIN.LOCKER_UPDATED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      return await ds.transaction(async (manager) => {
+        const updated = await this.repository.updateLocker(
+          manager,
+          validLibraryId,
+          validLockerId,
+          {
+            status: dto.status,
+            allottedMemberId: dto.allottedMemberId?.toLowerCase(),
+            allottedByManager: dto.allottedByManager?.trim(),
+            allottedDate: dto.allottedDate,
+            expiryDate: dto.expiryDate,
+          },
+          validBranchId,
+        );
+        if (!updated) throw new AdminLockersMatrixNotFoundException();
+        return { success: true, message: 'ADMIN.LOCKER_UPDATED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      });
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw new AdminLockersMatrixTransactionFailedException();

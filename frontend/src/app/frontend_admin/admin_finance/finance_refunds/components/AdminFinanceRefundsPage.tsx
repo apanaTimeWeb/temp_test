@@ -6,19 +6,20 @@ import { AdminFinanceRefundDisburseModal, type RefundDisbursementPayload } from 
 import { AdminFinanceRefundsKpiGrid } from '@/app/frontend_admin/admin_finance/finance_refunds/components/AdminFinanceRefundsKpiGrid';
 import { AdminFinanceRefundsTable } from '@/app/frontend_admin/admin_finance/finance_refunds/components/AdminFinanceRefundsTable';
 import { AdminFinanceRefundsTimeHorizonBar, type AdminFinanceRefundsTimeHorizon } from '@/app/frontend_admin/admin_finance/finance_refunds/components/AdminFinanceRefundsTimeHorizonBar';
-import { updateAdminFinanceRefundStatus } from '@/app/frontend_admin/admin_finance/finance_refunds/api/admin_finance_refunds_api';
-import useAdminFinanceRefundsQuery, { FALLBACK_REFUNDS } from '@/app/frontend_admin/admin_finance/finance_refunds/hooks/useAdminFinanceRefundsQuery';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
+import { useAdminFinanceRefundMutations } from '@/app/frontend_admin/admin_finance/finance_refunds/hooks/useAdminFinanceRefundMutations';
+import useAdminFinanceRefundsQuery from '@/app/frontend_admin/admin_finance/finance_refunds/hooks/useAdminFinanceRefundsQuery';
 import type { AdminFinanceRefund } from '@/app/frontend_admin/admin_finance/finance_refunds/types/AdminFinanceRefundsComponentTypes';
 import {
   exportAdminFinanceRefundsCsv,
   exportAdminFinanceRefundsExcel,
+} from '@/app/frontend_admin/admin_finance/finance_refunds/utils/adminFinanceRefundsCsvExcel';
+import {
   filterRefundsByScope,
   getRefundTimeRangeLabel,
   mapAdminFinanceRefund,
-} from '@/app/frontend_admin/admin_finance/finance_refunds/utils/adminFinanceRefundsExports';
-import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
-import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_hooks/useAdminApplicationInfrastructureUrlQueryState';
+} from '@/app/frontend_admin/admin_finance/finance_refunds/utils/adminFinanceRefundsScope';
+import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { Download, FileSpreadsheet, RotateCcw, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
@@ -32,23 +33,28 @@ export function AdminFinanceRefundsPage() {
     'all',
     { validValues: ['all', 'pending', 'approved', 'rejected', 'processed'] }
   );
-  const [search, setSearch] = useState('');
-  const [statusOverrides, setStatusOverrides] = useState<Record<string, AdminFinanceRefund['status']>>({});
-  const [refundDetailsOverrides, setRefundDetailsOverrides] = useState<Record<string, Partial<AdminFinanceRefund>>>({});
+  const [search, setSearch] = useAdminApplicationInfrastructureUrlQueryState<string>('search', '');
   const [detailModalRefund, setDetailModalRefund] = useState<AdminFinanceRefund | null>(null);
   const [disburseModalRefund, setDisburseModalRefund] = useState<AdminFinanceRefund | null>(null);
 
-  const [timeRange, setTimeRange] = useState<AdminFinanceRefundsTimeHorizon>('all');
+  const [timeRange, setTimeRange] = useAdminApplicationInfrastructureUrlQueryState<AdminFinanceRefundsTimeHorizon>(
+    'timeRange',
+    'all',
+    { validValues: ['all', 'today', 'this_week', 'this_month', 'custom'] },
+  );
   const [customStartDate, setCustomStartDate] = useState('');
   const [customEndDate, setCustomEndDate] = useState('');
   const timeRangeLabel = useMemo(() => getRefundTimeRangeLabel(timeRange), [timeRange]);
 
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const refundsQuery = useAdminFinanceRefundsQuery();
-  const rawRefundsData = useMemo(
-    () => (isDemoMode ? (refundsQuery.data && refundsQuery.data.length > 0 ? refundsQuery.data : FALLBACK_REFUNDS) : (refundsQuery.data ?? [])),
-    [isDemoMode, refundsQuery.data]
-  );
+  const refundsQuery = useAdminFinanceRefundsQuery({ branchId: selectedBranchId });
+  const {
+    statusOverrides,
+    refundDetailsOverrides,
+    handleApproveRefund,
+    handleRejectRefund,
+    handleConfirmDisburse: mutateConfirmDisburse,
+  } = useAdminFinanceRefundMutations();
+  const rawRefundsData = useMemo(() => refundsQuery.data ?? [], [refundsQuery.data]);
 
   const rawRefunds = useMemo(() => rawRefundsData.map(mapAdminFinanceRefund), [rawRefundsData]);
   const allRefunds = useMemo(
@@ -80,78 +86,22 @@ export function AdminFinanceRefundsPage() {
   const approvedCount = useMemo(() => timeFilteredRefunds.filter((r) => r.status === 'approved').length, [timeFilteredRefunds]);
   const rejectedCount = useMemo(() => timeFilteredRefunds.filter((r) => r.status === 'rejected').length, [timeFilteredRefunds]);
 
-  const handleApproveRefund = (refund: AdminFinanceRefund) => {
-    const idStr = String(refund.id);
-    if (!isDemoMode) {
-      void updateAdminFinanceRefundStatus(idStr, { status: 'APPROVED' })
-        .then(() => {
-          setStatusOverrides((prev) => ({ ...prev, [idStr]: 'approved' }));
-          void refundsQuery.refetch();
-          toast.success(`Refund approved for ${refund.studentName}`, { id: 'refund-approve-success' });
-        })
-        .catch((err) => {
-          toast.error(err instanceof Error ? err.message : 'Failed to approve refund', { id: 'refund-approve-error' });
-        });
-      return;
-    }
-    setStatusOverrides((prev) => ({ ...prev, [idStr]: 'approved' }));
-    toast.success(`Refund approved for ${refund.studentName}`, { id: 'refund-approve-success' });
-  };
-
-  const handleRejectRefund = (refund: AdminFinanceRefund) => {
-    const idStr = String(refund.id);
-    if (!isDemoMode) {
-      void updateAdminFinanceRefundStatus(idStr, { status: 'REJECTED', rejectionReason: 'Rejected by admin' })
-        .then(() => {
-          setStatusOverrides((prev) => ({ ...prev, [idStr]: 'rejected' }));
-          void refundsQuery.refetch();
-          toast.info(`Refund request rejected for ${refund.studentName}`, { id: 'refund-reject-info' });
-        })
-        .catch((err) => {
-          toast.error(err instanceof Error ? err.message : 'Failed to reject refund', { id: 'refund-reject-error' });
-        });
-      return;
-    }
-    setStatusOverrides((prev) => ({ ...prev, [idStr]: 'rejected' }));
-    toast.info(`Refund request rejected for ${refund.studentName}`, { id: 'refund-reject-info' });
-  };
-
   const handleConfirmDisburse = (refundId: string | number, payload: RefundDisbursementPayload) => {
     const idStr = String(refundId);
-    if (!isDemoMode) {
-      void updateAdminFinanceRefundStatus(idStr, { status: 'PROCESSED' })
-        .then(() => {
-          void refundsQuery.refetch();
-        })
-        .catch((err) => {
-          toast.error(err instanceof Error ? err.message : 'Failed to disburse refund', { id: 'refund-disburse-error' });
+    mutateConfirmDisburse(refundId, payload, () => {
+      const target = allRefunds.find((r) => String(r.id) === idStr);
+      if (target) {
+        setDetailModalRefund({
+          ...target,
+          status: 'processed',
+          paymentMethod: payload.paymentMethod,
+          transactionUtr: payload.transactionUtr,
+          beneficiaryAccount: payload.beneficiaryAccount,
+          receiptNumber: payload.receiptNumber,
+          disbursedAt: payload.disbursedAt,
         });
-    }
-    setStatusOverrides((prev) => ({ ...prev, [idStr]: 'processed' }));
-    setRefundDetailsOverrides((prev) => ({
-      ...prev,
-      [idStr]: {
-        status: 'processed',
-        paymentMethod: payload.paymentMethod,
-        transactionUtr: payload.transactionUtr,
-        beneficiaryAccount: payload.beneficiaryAccount,
-        receiptNumber: payload.receiptNumber,
-        disbursedAt: payload.disbursedAt,
-      },
-    }));
-
-    const target = allRefunds.find((r) => String(r.id) === idStr);
-    if (target) {
-      setDetailModalRefund({
-        ...target,
-        status: 'processed',
-        paymentMethod: payload.paymentMethod,
-        transactionUtr: payload.transactionUtr,
-        beneficiaryAccount: payload.beneficiaryAccount,
-        receiptNumber: payload.receiptNumber,
-        disbursedAt: payload.disbursedAt,
-      });
-    }
+      }
+    });
   };
 
   return (
@@ -159,7 +109,7 @@ export function AdminFinanceRefundsPage() {
       <div className="flex flex-col gap-1.5">
         <div className="flex flex-wrap items-center gap-2.5">
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-text-primary">{t('REFUND_TITLE')}</h1>
-          <span className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-2.5 py-0.5 text-[11px] font-mono text-text-secondary">
+          <span className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-2.5 py-0.5 text-micro font-mono text-text-secondary">
             Scope: <span className="text-primary font-semibold">{timeRangeLabel}</span>
           </span>
         </div>
@@ -195,14 +145,14 @@ export function AdminFinanceRefundsPage() {
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search student, smart ID, branch..."
             aria-label="Search refunds"
-            className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-primary"
+            className="min-h-11 w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-primary"
           />
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <label className="sr-only" htmlFor="finance-refund-status">{t('FILTER_REFUND_STATUS')}</label>
           <select
             id="finance-refund-status"
-            className="min-h-10 rounded-md border border-border bg-input px-3 py-2 text-body text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary w-40"
+            className="min-h-11 rounded-md border border-border bg-input px-3 py-2 text-body text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary w-40 cursor-pointer"
             value={statusFilter}
             onChange={(event) => setStatusFilter(event.target.value as 'all' | AdminFinanceRefund['status'])}
           >
@@ -216,7 +166,7 @@ export function AdminFinanceRefundsPage() {
             <button
               type="button"
               onClick={() => { setSearch(''); setStatusFilter('all'); setTimeRange('all'); }}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
             >
               <RotateCcw size={14} aria-hidden="true" />
               <span>Reset</span>
@@ -227,7 +177,7 @@ export function AdminFinanceRefundsPage() {
             <button
               type="button"
               onClick={() => exportAdminFinanceRefundsCsv(filtered, selectedBranch?.name)}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors shadow-card"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors shadow-card cursor-pointer"
               title="Export refunds to CSV"
             >
               <Download size={14} className="text-success-text" aria-hidden="true" />
@@ -236,7 +186,7 @@ export function AdminFinanceRefundsPage() {
             <button
               type="button"
               onClick={() => exportAdminFinanceRefundsExcel(filtered, selectedBranch?.name)}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors shadow-card"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors shadow-card cursor-pointer"
               title="Export refunds to Excel (.xls) for CA/Accountant"
             >
               <FileSpreadsheet size={14} className="text-success-text" aria-hidden="true" />

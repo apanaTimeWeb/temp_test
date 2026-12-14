@@ -41,14 +41,14 @@ export default function SuperadminUserSecurityControlsTab({
   return (
     <div className="space-y-3.5">
       {/* Account Lock Toggle */}
-      <div className="p-3.5 rounded-xl border border-indigo-500/20 bg-white/60 dark:bg-slate-900/60 space-y-2.5">
-        <div className="flex items-center justify-between">
+      <div className="p-3.5 rounded-xl border border-border bg-surface space-y-2.5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div>
-            <p className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-              {user.isLocked ? <Lock size={14} className="text-rose-600 dark:text-rose-400" /> : <Unlock size={14} className="text-emerald-600 dark:text-emerald-400" />}
+            <p className="font-bold text-foreground flex items-center gap-1.5">
+              {user.isLocked ? <Lock size={14} className="text-destructive" /> : <Unlock size={14} className="text-success" />}
               Account Access Lock
             </p>
-            <p className="text-slate-600 dark:text-slate-400 mt-0.5">Immediately blocks login and terminates active sessions.</p>
+            <p className="text-muted-foreground mt-0.5">Immediately blocks login and terminates active sessions.</p>
           </div>
           <button
             type="button"
@@ -61,8 +61,8 @@ export default function SuperadminUserSecurityControlsTab({
                 showFeedback('Account locked and all sessions terminated.');
               }
             }}
-            className={`px-3.5 py-1.5 rounded-lg font-bold motion-safe:transition-all cursor-pointer ${
-              user.isLocked ? 'bg-emerald-600 hover:bg-emerald-500 text-white' : 'bg-rose-600 hover:bg-rose-500 text-white'
+            className={`px-3.5 py-1.5 rounded-lg font-bold motion-safe:transition-all cursor-pointer shrink-0 ${
+              user.isLocked ? 'bg-success hover:bg-success/90 text-success-foreground' : 'bg-destructive hover:bg-destructive/90 text-destructive-foreground'
             }`}
           >
             {user.isLocked ? 'Unlock Account' : 'Lock Account'}
@@ -71,33 +71,33 @@ export default function SuperadminUserSecurityControlsTab({
       </div>
 
       {/* Password Reset */}
-      <div className="p-3.5 rounded-xl border border-indigo-500/20 bg-white/60 dark:bg-slate-900/60 flex items-center justify-between">
+      <div className="p-3.5 rounded-xl border border-border bg-surface flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div>
-          <p className="font-bold text-slate-900 dark:text-white">Trigger Secure Password Reset</p>
-          <p className="text-slate-600 dark:text-slate-400 mt-0.5">Dispatches a one-time invitation link to user email.</p>
+          <p className="font-bold text-foreground">Trigger Secure Password Reset</p>
+          <p className="text-muted-foreground mt-0.5">Dispatches a one-time invitation link to user email.</p>
         </div>
         <button
           type="button"
           onClick={handlePasswordReset}
-          className="px-3.5 py-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 hover:text-white hover:bg-indigo-600/30 font-bold cursor-pointer"
+          className="px-3.5 py-1.5 rounded-lg border border-primary bg-primary-subtle text-primary hover:bg-primary-subtle font-bold cursor-pointer shrink-0"
         >
           Send Reset Link
         </button>
       </div>
 
       {/* MFA Reset */}
-      <div className="p-3.5 rounded-xl border border-indigo-500/20 bg-white/60 dark:bg-slate-900/60 flex items-center justify-between">
+      <div className="p-3.5 rounded-xl border border-border bg-surface flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div>
-          <p className="font-bold text-slate-900 dark:text-white">MFA Security Reset</p>
-          <p className="text-slate-600 dark:text-slate-400 mt-0.5">Status: {user.mfaEnabled ? 'MFA Configured & Active' : 'MFA Not Enrolled'}</p>
+          <p className="font-bold text-foreground">MFA Security Reset</p>
+          <p className="text-muted-foreground mt-0.5">Status: {user.mfaEnabled ? 'MFA Configured & Active' : 'MFA Not Enrolled'}</p>
         </div>
         {showMfaConfirm ? (
-          <div className="flex items-center gap-2">
-            <span className="text-[11px] text-amber-700 dark:text-amber-300 font-semibold">Confirm MFA Reset?</span>
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-xs text-warning font-semibold">Confirm MFA Reset?</span>
             <button
               type="button"
               onClick={() => setShowMfaConfirm(false)}
-              className="px-2 py-1 text-[11px] rounded border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 cursor-pointer"
+              className="px-2 py-1 text-xs rounded border border-border text-muted-foreground hover:text-foreground cursor-pointer"
             >
               Cancel
             </button>
@@ -108,7 +108,7 @@ export default function SuperadminUserSecurityControlsTab({
                 setShowMfaConfirm(false);
                 showFeedback('MFA reset. User must re-enroll MFA on next login.');
               }}
-              className="px-2.5 py-1 text-[11px] rounded bg-amber-600 text-white font-bold cursor-pointer"
+              className="px-2.5 py-1 text-xs rounded bg-warning text-warning-foreground font-bold cursor-pointer"
             >
               Yes, Reset
             </button>
@@ -118,7 +118,7 @@ export default function SuperadminUserSecurityControlsTab({
             type="button"
             onClick={() => setShowMfaConfirm(true)}
             disabled={!user.mfaEnabled}
-            className="px-3.5 py-1.5 rounded-lg border border-amber-500/30 bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:text-white hover:bg-amber-600/30 font-bold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            className="px-3.5 py-1.5 rounded-lg border border-warning bg-warning-bg text-warning hover:bg-warning-bg font-bold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shrink-0"
           >
             Reset MFA Token
           </button>
@@ -126,15 +126,15 @@ export default function SuperadminUserSecurityControlsTab({
       </div>
 
       {/* Temporary Permissions Expiry */}
-      <form onSubmit={handleGrantTemp} className="p-3.5 rounded-xl border border-purple-500/30 bg-purple-50/20 dark:bg-purple-950/20 space-y-2.5">
-        <p className="font-bold text-purple-700 dark:text-purple-300">Grant Temporary Permissions with Auto-Expiry</p>
-        <div className="flex items-center gap-3">
-          <div className="w-1/3">
-            <label className="text-[11px] text-slate-600 dark:text-slate-400">Duration</label>
+      <form onSubmit={handleGrantTemp} className="p-3.5 rounded-xl border border-primary bg-primary-subtle space-y-2.5">
+        <p className="font-bold text-primary">Grant Temporary Permissions with Auto-Expiry</p>
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <div className="sm:w-1/3">
+            <label className="text-xs text-muted-foreground">Duration</label>
             <select
               value={tempDays}
               onChange={(e) => setTempDays(Number(e.target.value))}
-              className="w-full mt-1 rounded-lg border border-purple-500/30 bg-input p-1.5 text-xs text-slate-900 dark:text-white"
+              className="w-full mt-1 rounded-lg border border-border bg-input p-1.5 text-xs text-foreground"
             >
               <option value={1}>24 Hours</option>
               <option value={7}>7 Days</option>
@@ -143,20 +143,20 @@ export default function SuperadminUserSecurityControlsTab({
             </select>
           </div>
           <div className="flex-1">
-            <label className="text-[11px] text-slate-600 dark:text-slate-400">Audit Justification / Note</label>
+            <label className="text-xs text-muted-foreground">Audit Justification / Note</label>
             <input maxLength={250}
               type="text"
               placeholder="e.g. Interim duty cover during vacation"
               value={tempNote}
               onChange={(e) => setTempNote(e.target.value)}
-              className="w-full mt-1 rounded-lg border border-purple-500/30 bg-input p-1.5 text-xs text-slate-900 dark:text-white"
+              className="w-full mt-1 rounded-lg border border-border bg-input p-1.5 text-xs text-foreground"
             />
           </div>
         </div>
         <div className="flex justify-end pt-1">
           <button
             type="submit"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-bold cursor-pointer text-xs"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary hover:bg-primary text-primary-foreground font-bold cursor-pointer text-xs"
           >
             <Clock size={12} />
             <span>Apply Temporary Permission</span>

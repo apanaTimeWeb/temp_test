@@ -33,12 +33,12 @@ export default function SuperadminBranchesOverviewSuspendModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="suspend-modal-title"
-      className="fixed inset-0 z-40 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-40 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-sm motion-safe:animate-fade-in"
     >
       <div className="relative w-full max-w-md rounded-2xl border border-border bg-overlay text-foreground shadow-dialog p-6 space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-danger-bg text-danger border border-danger-border">
+            <div className="p-2.5 rounded-xl bg-danger-bg text-danger-text border border-border">
               <ShieldAlert size={20} />
             </div>
             <div>
@@ -51,13 +51,13 @@ export default function SuperadminBranchesOverviewSuspendModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-elevated transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-muted hover:text-foreground hover:bg-surface-elevated motion-safe:transition-colors cursor-pointer"
           >
             <X size={18} />
           </button>
         </div>
 
-        <div className="rounded-xl border border-danger-border bg-danger-bg p-3 text-xs text-danger">
+        <div className="rounded-xl border border-border bg-danger-bg p-3 text-xs text-danger-text">
           <strong>Isolated Suspension Rule:</strong> Suspending this branch blocks its members and manager access, but all other sibling branches under <em>{branch.libraryName}</em> will remain active.
         </div>
 
@@ -85,13 +85,13 @@ export default function SuperadminBranchesOverviewSuspendModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-border bg-surface text-xs font-semibold text-secondary hover:bg-surface-elevated transition-colors cursor-pointer"
+              className="px-4 py-2 rounded-xl border border-border bg-surface text-xs font-semibold text-secondary hover:bg-surface-elevated motion-safe:transition-colors cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-4 py-2 rounded-xl bg-danger hover:bg-danger text-white text-xs font-bold shadow-sm motion-safe:transition-all cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-danger hover:opacity-90 text-on-danger text-xs font-bold shadow-card motion-safe:transition-all cursor-pointer"
             >
               Confirm Suspension
             </button>

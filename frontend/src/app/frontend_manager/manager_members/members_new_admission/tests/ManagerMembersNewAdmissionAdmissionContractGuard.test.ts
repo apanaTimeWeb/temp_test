@@ -1,9 +1,9 @@
 import { fetchManagerNewAdmission,fetchManagerStudentById } from '@/app/frontend_manager/manager_members/members_new_admission/api/manager_members_new_admission.api';
-import { apiFetch } from '@/lib/api';
+import { apiFetch, type ApiResponse } from '@/lib/api';
 import { beforeEach,describe,expect,it,vi } from 'vitest';
 
 vi.mock('@/lib/api', () => ({ apiFetch: vi.fn() }));
-const apiFetchMock: any = vi.mocked(apiFetch);
+const apiFetchMock = vi.mocked(apiFetch as (...args: Parameters<typeof apiFetch>) => Promise<ApiResponse<unknown>>);
 const studentEnvelopeData = {"id": "student-1", "smartId": "SMART-001", "name": "Test Student", "phone": "9876543210", "shift": "Morning", "seat": "S-01", "status": "Active", "plan": "Monthly", "dueMinor": 0, "currency": "INR", "joined": "2026-10-01"} as const;
 
 import { existsSync,readFileSync } from 'node:fs';
@@ -36,7 +36,7 @@ describe('student admission contract guard', () => {
     expect(enrollment).toContain('admission-shift');
     expect(enrollment).toContain('admission-seat');
     expect(summary).toContain('pricingAvailable');
-    expect(summary).toContain('window.confirm');
+    expect(summary).not.toContain('window.confirm(');
     expect(readSource('components/manager_members_new_admission_forms/ManagerMembersNewAdmissionAdmissionForm.tsx')).toContain('useManagerMembersNewAdmissionUnsavedChangesGuard');
     expect(readSource('hooks/useManagerMembersNewAdmissionUnsavedChangesGuard.ts')).toContain('beforeunload');
     expect(readSource('hooks/useManagerMembersNewAdmissionUnsavedChangesGuard.ts')).toContain('pendingAnchor.click()');

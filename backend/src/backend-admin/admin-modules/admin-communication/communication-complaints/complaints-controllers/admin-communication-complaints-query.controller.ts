@@ -1,21 +1,17 @@
 // RESPONSIBILITY: Query & command controllers for member complaints (Rule 48).
 // FLOW: HTTP request -> AdminCommunicationComplaintsQueryController -> AdminCommunicationComplaintsService -> response envelope
 
-import { Body, Controller, Get, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata, UseGuards } from '@nestjs/common';
+import { ApiHeader, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
 import { AdminRole, Roles } from '@/backend-admin/admin-core/admin-decorators/admin-roles.decorator.js';
 import { AdminTenantId, AdminTenantScope, type AdminTenantContext, resolveAuthorizedBranchId } from '@/backend-admin/admin-core/admin-decorators/admin-tenant-context.decorator.js';
-import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 
 import { mapAdminCommunicationComplaintsListToRag } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-mappers/admin-communication-complaints-rag.mapper.js';
 import { ADMIN_COMMUNICATION_COMPLAINTS_RATE_TIER } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-constants/admin-communication-complaints.constants.js';
-import {
-  AdminCommunicationComplaintCreateDto,
-  AdminCommunicationComplaintUpdateStatusDto,
-} from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-dto/admin-communication-complaints.dto.js';
+import { AdminCommunicationComplaintsListQueryDto } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-dto/admin-communication-complaints.dto.js';
 import { AdminCommunicationComplaintsService } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-services/admin-communication-complaints.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -37,19 +33,25 @@ export class AdminCommunicationComplaintsQueryController {
   @ApiQuery({ name: 'status', required: false })
   @ApiQuery({ name: 'priority', required: false })
   @ApiQuery({ name: 'escalated', required: false })
+  @ApiQuery({ name: 'page', required: false, type: Number })
+  @ApiQuery({ name: 'limit', required: false, type: Number })
   @ApiQuery({ name: 'format', required: false })
   async listComplaints(
     @AdminTenantId() libraryId?: string,
     @AdminTenantScope() tenantContext?: AdminTenantContext,
-    @Query('branchId') branchId?: string,
-    @Query('status') status?: string,
-    @Query('priority') priority?: string,
-    @Query('escalated') escalated?: string,
-    @Query('format') format?: string,
+    @Query() query?: AdminCommunicationComplaintsListQueryDto,
   ): Promise<ApiSuccess<AdminCommunicationComplaintDomain[]> | unknown> {
-    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
-    const res = await this.service.listComplaints(libraryId, authorizedBranchId, status, priority, escalated);
-    if (format === 'rag') {
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, query?.branchId);
+    const res = await this.service.listComplaints(
+      libraryId,
+      authorizedBranchId,
+      query?.status,
+      query?.priority,
+      query?.escalated,
+      query?.page,
+      query?.limit,
+    );
+    if (query?.format === 'rag') {
       return mapAdminCommunicationComplaintsListToRag(res.data);
     }
     return res;

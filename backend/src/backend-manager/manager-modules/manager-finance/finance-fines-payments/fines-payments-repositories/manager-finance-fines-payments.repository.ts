@@ -39,6 +39,11 @@ export class ManagerFinanceFinesPaymentsRepository {
       where += ` AND f.status = $${params.length}`;
     }
 
+    const page = Math.max(1, query.page ?? 1);
+    const limit = Math.min(100, Math.max(1, query.limit ?? 20));
+    const offset = (page - 1) * limit;
+    params.push(limit, offset);
+
     const rows = (await manager.query(
       `SELECT
         f.id, f.branch_id AS "branchId", f.member_id AS "memberId",
@@ -49,9 +54,10 @@ export class ManagerFinanceFinesPaymentsRepository {
         f.due_date::text AS "dueDate", f.waive_reason AS "waiveReason",
         f.status, f.paid_at::text AS "paidAt"
        FROM public.manager_fines f
-       JOIN public.admin_members m ON m.id = f.member_id AND m.deleted_at IS NULL
+       JOIN public.admin_members m ON m.id = f.member_id AND m.library_id = f.library_id AND m.deleted_at IS NULL
       WHERE ${where}
-      ORDER BY f.created_at DESC`,
+      ORDER BY f.created_at DESC
+      LIMIT $${params.length - 1}::int OFFSET $${params.length}::int`,
       params,
     )) as ManagerFinanceFineDomain[];
 
@@ -63,8 +69,21 @@ export class ManagerFinanceFinesPaymentsRepository {
     libraryId: string,
     id: string,
   ): Promise<ManagerFinanceFineDomain> {
-    const list = await this.listFines(manager, libraryId, {});
-    const found = list.find((f) => f.id === id);
+    const rows = (await manager.query(
+      `SELECT
+        f.id, f.branch_id AS "branchId", f.member_id AS "memberId",
+        m.member_code AS "smartId", m.name AS "studentName",
+        f.payment_id AS "paymentId", f.fine_type AS "fineType",
+        f.amount_minor::int AS "amountMinor", f.waived_minor::int AS "waivedMinor",
+        f.currency, f.days_overdue AS "daysOverdue",
+        f.due_date::text AS "dueDate", f.waive_reason AS "waiveReason",
+        f.status, f.paid_at::text AS "paidAt"
+       FROM public.manager_fines f
+       JOIN public.admin_members m ON m.id = f.member_id AND m.library_id = f.library_id AND m.deleted_at IS NULL
+      WHERE f.library_id = $1::uuid AND f.id = $2::uuid AND f.deleted_at IS NULL`,
+      [libraryId, id],
+    )) as ManagerFinanceFineDomain[];
+    const found = rows[0];
     if (!found) throw new ManagerFinanceFinesPaymentsNotFoundException('Fine record not found');
     return found;
   }
@@ -88,8 +107,9 @@ export class ManagerFinanceFinesPaymentsRepository {
       throw new ManagerFinanceFinesPaymentsConflictException(`Fine is already ${fine.status}`);
     }
 
-    const waiveAmt = dto.waiveAmountMinor ?? Number(fine.amount_minor);
-    const newStatus = waiveAmt >= Number(fine.amount_minor) ? 'WAIVED' : 'PARTIAL';
+    const fineAmount = Number(fine.amount_minor);
+    const waiveAmt = Math.min(fineAmount, dto.waiveAmountMinor ?? fineAmount);
+    const newStatus = waiveAmt >= fineAmount ? 'WAIVED' : 'PARTIAL';
 
     await manager.query(
       `UPDATE public.manager_fines
@@ -145,7 +165,7 @@ export class ManagerFinanceFinesPaymentsRepository {
         paymentId,
         libraryId,
         fine.branch_id,
-        `RCP-FINE-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`,
+        `RCP-FINE-${Date.now()}-${randomUUID().slice(0, 6).toUpperCase()}`,
         fine.member_id,
         today,
         payable,

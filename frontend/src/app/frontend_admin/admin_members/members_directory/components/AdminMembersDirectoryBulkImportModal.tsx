@@ -205,7 +205,7 @@ export default function AdminMembersDirectoryBulkImportModal({
                     <p className="text-sm font-semibold text-text-primary">Click to browse or drag & drop CSV file</p>
                     <p className="text-xs text-text-secondary mt-1">Supports standard CSV exports from Excel, Google Sheets, or previous software</p>
                   </div>
-                  <div className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-[11px] text-text-secondary">
+                  <div className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-micro text-text-secondary">
                     <span>Standard UTF-8 CSV</span>
                     <span>•</span>
                     <span>Up to 500 rows</span>

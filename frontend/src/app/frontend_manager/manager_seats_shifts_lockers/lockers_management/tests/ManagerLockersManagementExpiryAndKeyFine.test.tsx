@@ -1,8 +1,8 @@
 import { fireEvent,render,screen } from '@testing-library/react';
 import { describe,expect,it,vi } from 'vitest';
-import { ManagerLockersManagementAssignModal } from '../components/manager_lockers_management_views/ManagerLockersManagementAssignModal';
-import { ManagerLockersManagementLostKeyModal } from '../components/manager_lockers_management_views/ManagerLockersManagementLostKeyModal';
-import type { ManagerLockersManagementSampleLocker as Locker } from '../mocks/manager_lockers_management_fixtures/ManagerLockersManagementSampleFixtures';
+import { ManagerLockersManagementLostKeyModal } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/components/manager_lockers_management_views/ManagerLockersManagementLostKeyModal';
+import { ManagerLockersManagementAssignModal } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/components/manager_lockers_management_views/ManagerLockersManagementAssignModal';
+import type { ManagerLockersManagementSampleLocker as Locker } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/mocks/manager_lockers_management_fixtures/ManagerLockersManagementSampleFixtures';
 
 describe('Lockers Management - Plan Expiry and Lost Key Fine Direct Flow', () => {
   const mockOccupiedLocker: Locker = {

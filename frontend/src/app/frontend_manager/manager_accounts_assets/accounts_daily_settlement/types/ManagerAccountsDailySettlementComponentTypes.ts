@@ -24,3 +24,17 @@ export type ManagerAccountsDailySettlementPageProps = {
 export type ManagerAccountsDailySettlementSortDirection = 'asc' | 'desc';
 
 export type ManagerAccountsDailySettlementCategoryTone = 'primary' | 'success' | 'warning' | 'danger' | 'info' | 'purple';
+
+export type Entry = {
+  id: number;
+  branchId?: string;
+  settlementDate?: string;
+  shift: string;
+  openingBalance: number;
+  cashCollected: number;
+  upiCollected: number;
+  expenses: number;
+  closingBalance: number;
+  settledBy: string;
+  status: 'pending' | 'settled';
+};

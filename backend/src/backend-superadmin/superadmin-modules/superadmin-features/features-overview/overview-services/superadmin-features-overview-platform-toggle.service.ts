@@ -3,12 +3,14 @@
 
 import { Injectable, Optional } from '@nestjs/common';
 
-import {
-  createFeaturesOverviewCoreStubs,
-  type FeaturesOverviewAuditPort,
-  type FeaturesOverviewOutboxPort,
+import type {
+  FeaturesOverviewAuditPort,
+  FeaturesOverviewOutboxPort,
 } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/contracts/core-contracts.stub.js';
-import { SUPERADMIN_FEATURES_OVERVIEW_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-constants/superadmin-features-overview-constants.js';
+import {
+  buildCanonicalModuleDefault,
+  SUPERADMIN_FEATURES_OVERVIEW_PERMISSIONS,
+} from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-constants/superadmin-features-overview-constants.js';
 import { SUPERADMIN_FEATURES_OVERVIEW_EVENTS } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-constants/superadmin-features-overview-events.constants.js';
 import { SuperadminFeaturesOverviewPlatformToggleSchema } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-dto/superadmin-features-overview-platform-toggle-request.dto.js';
 import {
@@ -30,8 +32,6 @@ import type {
  */
 @Injectable()
 export class SuperadminFeaturesOverviewPlatformToggleService {
-  private readonly stubs = createFeaturesOverviewCoreStubs();
-
   constructor(
     private readonly auth: SuperadminFeaturesOverviewAuthorizationService,
     private readonly repository: SuperadminFeaturesOverviewSearchRepository,
@@ -50,20 +50,12 @@ export class SuperadminFeaturesOverviewPlatformToggleService {
       throw new SuperadminFeaturesOverviewValidationException(parsed.error.message);
     }
 
-    const existing: PlatformModuleStateRecord = (await this.repository.findByIdAsync(parsed.data.moduleId)) ?? {
-      moduleId: parsed.data.moduleId,
-      key: parsed.data.moduleId,
-      name: parsed.data.moduleId,
-      description: 'Platform module toggle state',
-      category: 'core',
-      minPlanTier: 'Starter',
-      apiEndpoints: [],
-      platformDefault: true,
-      starterPlanAllowed: true,
-      professionalPlanAllowed: true,
-      enterprisePlanAllowed: true,
-      updatedAt: new Date().toISOString(),
-    };
+    const existing =
+      (await this.repository.findByIdAsync(parsed.data.moduleId)) ??
+      buildCanonicalModuleDefault(parsed.data.moduleId);
+    if (!existing) {
+      throw new SuperadminFeaturesOverviewNotFoundException(parsed.data.moduleId);
+    }
 
     const updated: PlatformModuleStateRecord = Object.freeze({
       ...existing,
@@ -82,17 +74,21 @@ export class SuperadminFeaturesOverviewPlatformToggleService {
 
     await this.repository.saveAsync(updated);
 
-    await (this.audit ?? this.stubs.audit).record({
-      actor,
-      operation: SUPERADMIN_FEATURES_OVERVIEW_EVENTS.PLATFORM_DEFAULT_TOGGLED,
-      resourceId: existing.moduleId,
-      payload: parsed.data,
-    });
-    await (this.outbox ?? this.stubs.outbox).publish(
-      SUPERADMIN_FEATURES_OVERVIEW_EVENTS.PLATFORM_DEFAULT_TOGGLED,
-      existing.moduleId,
-      parsed.data,
-    );
+    if (this.audit) {
+      await this.audit.record({
+        actor,
+        operation: SUPERADMIN_FEATURES_OVERVIEW_EVENTS.PLATFORM_DEFAULT_TOGGLED,
+        resourceId: existing.moduleId,
+        payload: parsed.data,
+      });
+    }
+    if (this.outbox) {
+      await this.outbox.publish(
+        SUPERADMIN_FEATURES_OVERVIEW_EVENTS.PLATFORM_DEFAULT_TOGGLED,
+        existing.moduleId,
+        parsed.data,
+      );
+    }
 
     return this.responseMapper.toCommandResponse({
       operation: 'platform_toggle',

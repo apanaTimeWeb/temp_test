@@ -72,7 +72,7 @@ export function AdminMembersDirectoryKpiGrid({ dummyMembers, demoRenewals }: Adm
             </div>
             <div className="relative z-10 mt-3 sm:mt-4 text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-text-primary tabular-nums">{kpi.value}</div>
             <div className="relative z-10 mt-3.5 pt-2.5 border-t border-border flex items-center gap-1.5">
-              <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold shadow-card ${kpi.badgeBg}`}>{kpi.trend}</span>
+              <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-micro font-bold shadow-card ${kpi.badgeBg}`}>{kpi.trend}</span>
             </div>
           </div>
         ))}

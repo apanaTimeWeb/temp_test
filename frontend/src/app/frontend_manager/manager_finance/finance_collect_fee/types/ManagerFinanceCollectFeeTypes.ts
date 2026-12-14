@@ -40,6 +40,12 @@ export interface ManagerFinanceCollectFeeReceiptPreviewProps {
   onCancel: () => void;
 }
 
+export interface ManagerFinanceCollectFeeTenantScope {
+  tenantId?: string | null;
+  branchId?: string | null;
+  userId?: string | null;
+}
+
 
 
 

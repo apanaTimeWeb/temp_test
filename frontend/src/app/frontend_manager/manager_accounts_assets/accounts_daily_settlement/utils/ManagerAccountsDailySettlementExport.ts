@@ -1,4 +1,4 @@
-import type { Entry } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/hooks/ManagerAccountsDailySettlementDemoRepository';
+import type { Entry } from '@/app/frontend_manager/manager_accounts_assets/accounts_daily_settlement/types/ManagerAccountsDailySettlementComponentTypes';
 
 const INR_FIXED_TWO = new Intl.NumberFormat('en-IN', {
   minimumFractionDigits: 2,

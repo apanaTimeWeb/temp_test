@@ -5,14 +5,18 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
   ArrayMinSize,
   IsArray,
+  IsIn,
   IsInt,
   IsNotEmpty,
   IsOptional,
   IsString,
   IsUUID,
   Matches,
+  Max,
+  MaxLength,
   Min,
   ValidateNested,
 } from 'class-validator';
@@ -20,9 +24,10 @@ import {
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
 export class GroupAdmissionMemberItemDto {
-  @ApiProperty()
+  @ApiProperty({ maxLength: 120 })
   @IsString()
   @IsNotEmpty()
+  @MaxLength(120)
   fullName!: string;
 
   @ApiProperty()
@@ -49,19 +54,22 @@ export class CreateManagerGroupAdmissionDto {
   @IsUUID('4')
   branchId!: string;
 
-  @ApiProperty()
+  @ApiProperty({ maxLength: 120 })
   @IsString()
   @IsNotEmpty()
+  @MaxLength(120)
   groupName!: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 160 })
   @IsOptional()
   @IsString()
+  @MaxLength(160)
   organizationName?: string;
 
-  @ApiProperty()
+  @ApiProperty({ maxLength: 120 })
   @IsString()
   @IsNotEmpty()
+  @MaxLength(120)
   coordinatorName!: string;
 
   @ApiProperty()
@@ -73,27 +81,31 @@ export class CreateManagerGroupAdmissionDto {
   @IsUUID('4')
   planId!: string;
 
-  @ApiPropertyOptional({ minimum: 0 })
+  @ApiPropertyOptional({ minimum: 0, maximum: 1000000000 })
   @Type(() => Number)
   @IsOptional()
   @IsInt()
   @Min(0)
+  @Max(1000000000)
   discountMinor?: number;
 
-  @ApiProperty({ minimum: 1 })
+  @ApiProperty({ minimum: 1, maximum: 1000000000 })
   @Type(() => Number)
   @IsInt()
   @Min(1)
+  @Max(1000000000)
   amountPaidMinor!: number;
 
-  @ApiProperty()
+  @ApiProperty({ maxLength: 32 })
   @IsString()
   @IsNotEmpty()
+  @MaxLength(32)
   paymentMode!: string;
 
   @ApiProperty({ type: [GroupAdmissionMemberItemDto] })
   @IsArray()
   @ArrayMinSize(1)
+  @ArrayMaxSize(100)
   @ValidateNested({ each: true })
   @Type(() => GroupAdmissionMemberItemDto)
   members!: GroupAdmissionMemberItemDto[];
@@ -104,4 +116,9 @@ export class ManagerGroupAdmissionListQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsUUID('4')
   branchId?: string;
+
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
+  @IsOptional()
+  @IsIn(['json', 'rag'])
+  format?: 'json' | 'rag';
 }

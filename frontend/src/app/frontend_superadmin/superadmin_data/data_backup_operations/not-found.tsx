@@ -17,7 +17,7 @@ export default function SuperadminDataBackupOperationsNotFound() {
       </div>
       <Link
         href={SUPERADMIN_DATA_BACKUP_OPERATIONS_ROUTES.root}
-        className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold bg-pink-600 hover:bg-pink-700 text-white transition-colors"
+        className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold bg-primary hover:bg-primary-hover text-on-primary motion-safe:transition-colors"
       >
         <ArrowLeft size={13} />
         <span>Return to Backup Operations</span>

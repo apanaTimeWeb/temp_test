@@ -11,6 +11,7 @@ import { AdminTenantId, AdminTenantScope, type AdminTenantContext, resolveAuthor
 
 import { mapAdminShiftsGapListToRag } from '@/backend-admin/admin-modules/admin-shifts/shifts-gap/gap-mappers/admin-shifts-gap-rag.mapper.js';
 import { ADMIN_SHIFTS_GAP_RATE_TIER } from '@/backend-admin/admin-modules/admin-shifts/shifts-gap/gap-constants/admin-shifts-gap.constants.js';
+import { AdminShiftsGapListQueryDto } from '@/backend-admin/admin-modules/admin-shifts/shifts-gap/gap-dto/admin-shifts-gap.dto.js';
 import { AdminShiftsGapService } from '@/backend-admin/admin-modules/admin-shifts/shifts-gap/gap-services/admin-shifts-gap.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -33,12 +34,11 @@ export class AdminShiftsGapQueryController {
   async getShiftGaps(
     @AdminTenantId() libraryId?: string,
     @AdminTenantScope() tenantContext?: AdminTenantContext,
-    @Query('branchId') branchId?: string,
-    @Query('format') format?: string,
+    @Query() query?: AdminShiftsGapListQueryDto,
   ): Promise<ApiSuccess<AdminShiftsGapItemDomain[]> | unknown> {
-    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
-    const res = await this.service.getShiftGaps(libraryId, authorizedBranchId);
-    if (format === 'rag') {
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, query?.branchId);
+    const res = await this.service.getShiftGaps(libraryId, authorizedBranchId, query);
+    if (query?.format === 'rag') {
       return mapAdminShiftsGapListToRag(res.data);
     }
     return res;

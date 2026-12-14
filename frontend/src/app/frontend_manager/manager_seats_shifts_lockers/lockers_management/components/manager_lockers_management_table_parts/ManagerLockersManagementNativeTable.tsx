@@ -43,7 +43,7 @@ export function ManagerLockersManagementNativeTable<T extends object>({ rows, co
     <div className="w-full ss-table-wrapper overflow-x-auto">
       <table className="ss-table w-full min-w-[640px]" aria-label={label}>
         <thead>
-          <tr className="border-b border-border bg-surface-highlight text-xs uppercase text-secondary font-semibold">
+          <tr className="border-b border-border bg-surface-highlight text-xs uppercase text-text-secondary font-semibold">
             {columns.map((column, index) => {
               const field = column.field == null ? undefined : String(column.field);
               const isActive = sortField === field;
@@ -58,18 +58,18 @@ export function ManagerLockersManagementNativeTable<T extends object>({ rows, co
                     <button
                       type="button"
                       onClick={() => changeSort(field)}
-                      className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1"
+                      className="group inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded px-1 -mx-1"
                       aria-label={`Sort by ${column.headerName ?? field}, currently ${isActive ? (sortDirection === 'asc' ? 'descending' : 'ascending') : 'unsorted'}`}
                     >
                       <span>{column.headerName}</span>
                       {isActive ? (
                         sortDirection === 'asc' ? (
-                          <ArrowUp size={14} className="text-primary font-bold shrink-0" aria-hidden="true" />
+                          <ArrowUp size={14} className="text-text-primary font-bold shrink-0" aria-hidden="true" />
                         ) : (
-                          <ArrowDown size={14} className="text-primary font-bold shrink-0" aria-hidden="true" />
+                          <ArrowDown size={14} className="text-text-primary font-bold shrink-0" aria-hidden="true" />
                         )
                       ) : (
-                        <ArrowUpDown size={14} className="text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-colors shrink-0" aria-hidden="true" />
+                        <ArrowUpDown size={14} className="text-text-secondary opacity-40 group-hover:opacity-100 motion-safe:transition-colors shrink-0" aria-hidden="true" />
                       )}
                     </button>
                   ) : (
@@ -97,13 +97,13 @@ export function ManagerLockersManagementNativeTable<T extends object>({ rows, co
         </tbody>
       </table>
 
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-border px-3 py-3 text-sm text-secondary">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-border px-3 py-3 text-sm text-text-secondary">
         <span>
           Showing {startItem}–{endItem} of {totalRows} results
         </span>
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-1.5">
-            <label htmlFor="rows-per-page-lockers" className="text-xs text-secondary whitespace-nowrap">
+            <label htmlFor="rows-per-page-lockers" className="text-xs text-text-secondary whitespace-nowrap">
               Rows per page:
             </label>
             <select
@@ -113,7 +113,7 @@ export function ManagerLockersManagementNativeTable<T extends object>({ rows, co
                 setPageSize(Number(e.target.value));
                 setPage(0);
               }}
-              className="rounded border border-border bg-surface px-2 py-1 text-xs text-primary"
+              className="rounded border border-border bg-surface px-2 py-1 text-xs text-text-primary"
             >
               <option value={10}>10</option>
               <option value={25}>25</option>
@@ -129,7 +129,7 @@ export function ManagerLockersManagementNativeTable<T extends object>({ rows, co
             >
               Previous
             </button>
-            <span className="text-xs text-secondary px-1">
+            <span className="text-xs text-text-secondary px-1">
               Page {effectivePage + 1} of {pageCount}
             </span>
             <button

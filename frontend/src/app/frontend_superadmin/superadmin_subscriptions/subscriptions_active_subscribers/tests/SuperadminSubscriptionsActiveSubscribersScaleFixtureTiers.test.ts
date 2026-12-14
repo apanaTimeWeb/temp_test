@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Define source-level test coverage for subscriptions active subscribers using declared fixtures/contracts; it does not claim host runtime execution.
 // FLOW: Test runner -> superadmin_subscriptions/subscriptions_active_subscribers/tests/SuperadminSubscriptionsActiveSubscribersScaleFixtureTiers.test.ts -> module-local test harness/fixtures -> assertions and regression evidence.
 import { describe, expect, it } from 'vitest';
-import { MOCK_SCALE_TIER_1_SMALL, MOCK_SCALE_TIER_2_STANDARD, MOCK_SCALE_TIER_3_STRESS } from '../mocks/fixtures/superadmin_subscriptions_active_subscribers.scale-stress-fixtures';
+import { MOCK_SCALE_TIER_1_SMALL, MOCK_SCALE_TIER_2_STANDARD, MOCK_SCALE_TIER_3_STRESS } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/mocks/fixtures/superadmin_subscriptions_active_subscribers.scale-stress-fixtures';
 
 describe('subscriptions_active_subscribers deterministic scale fixture tiers', () => {
   it('provides the required 10, 100, and 500 record tiers from local synthetic fixtures', () => {

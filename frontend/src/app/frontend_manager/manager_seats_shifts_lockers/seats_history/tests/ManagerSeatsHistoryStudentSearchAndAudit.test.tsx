@@ -1,7 +1,7 @@
 import { fireEvent,render,screen } from '@testing-library/react';
 import { describe,expect,it,vi } from 'vitest';
-import { ManagerSeatsHistoryAuditModal } from '../components/manager_seats_history_dialogs/ManagerSeatsHistoryAuditModal';
-import type { ManagerSeatsHistoryRow } from '../types/ManagerSeatsHistoryTypes';
+import { ManagerSeatsHistoryAuditModal } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_history/components/manager_seats_history_dialogs/ManagerSeatsHistoryAuditModal';
+import type { ManagerSeatsHistoryRow } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_history/types/ManagerSeatsHistoryTypes';
 
 describe('Seats History Search by Student Name and Incident Audit Tool', () => {
   const mockHistoryData: ManagerSeatsHistoryRow[] = [

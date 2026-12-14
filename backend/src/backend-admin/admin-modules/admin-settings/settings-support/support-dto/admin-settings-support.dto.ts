@@ -34,4 +34,21 @@ export class AdminSettingsSupportCreateTicketDto {
   declare priority?: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 }
 
-export class AdminSettingsSupportListQueryDto extends PaginationQueryDto {}
+export class AdminSettingsSupportDetailQueryDto {
+  @ApiPropertyOptional({ enum: ['rag'] })
+  @IsOptional()
+  @IsIn(['rag'])
+  declare format?: 'rag';
+}
+
+export class AdminSettingsSupportListQueryDto extends PaginationQueryDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  declare branchId?: string;
+
+  @ApiPropertyOptional({ enum: ['rag'] })
+  @IsOptional()
+  @IsIn(['rag'])
+  declare format?: 'rag';
+}

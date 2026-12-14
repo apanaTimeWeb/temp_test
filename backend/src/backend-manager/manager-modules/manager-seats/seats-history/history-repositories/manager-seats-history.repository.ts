@@ -29,7 +29,7 @@ export class ManagerSeatsHistoryRepository {
     manager: EntityManager,
     libraryId: string,
     query: ManagerSeatsHistoryQueryDto,
-  ): Promise<ManagerSeatsHistoryRowDomain[]> {
+  ): Promise<{ items: ManagerSeatsHistoryRowDomain[]; total: number; page: number; limit: number }> {
     const params: unknown[] = [libraryId];
     let where = `h.library_id = $1::uuid AND h.deleted_at IS NULL`;
     if (query.branchId) {
@@ -49,6 +49,19 @@ export class ManagerSeatsHistoryRepository {
       where += ` AND h.status = $${params.length}`;
     }
 
+    const page = Math.max(1, Number(query.page ?? 1));
+    const limit = Math.min(100, Math.max(1, Number(query.limit ?? 25)));
+    const offset = (page - 1) * limit;
+
+    const countRows = (await manager.query(
+      `SELECT COUNT(*)::int AS total
+         FROM public.manager_seat_allocation_history h
+         JOIN public.admin_seats s ON s.id = h.seat_id AND s.library_id = h.library_id AND s.deleted_at IS NULL
+         JOIN public.admin_members m ON m.id = h.member_id AND m.library_id = h.library_id AND m.deleted_at IS NULL
+        WHERE ${where}`,
+      params,
+    )) as Array<{ total: number }>;
+
     const rows = (await manager.query(
       `SELECT
         h.id,
@@ -62,25 +75,31 @@ export class ManagerSeatsHistoryRepository {
         h.reason,
         h.status
        FROM public.manager_seat_allocation_history h
-       JOIN public.admin_seats s ON s.id = h.seat_id AND s.deleted_at IS NULL
-       JOIN public.admin_members m ON m.id = h.member_id AND m.deleted_at IS NULL
-       LEFT JOIN public.admin_shifts sh ON sh.id = h.shift_id AND sh.deleted_at IS NULL
+       JOIN public.admin_seats s ON s.id = h.seat_id AND s.library_id = h.library_id AND s.deleted_at IS NULL
+       JOIN public.admin_members m ON m.id = h.member_id AND m.library_id = h.library_id AND m.deleted_at IS NULL
+       LEFT JOIN public.admin_shifts sh ON sh.id = h.shift_id AND sh.library_id = h.library_id AND sh.deleted_at IS NULL
       WHERE ${where}
-      ORDER BY h.occupied_from DESC, h.created_at DESC`,
-      params,
+      ORDER BY h.occupied_from DESC, h.created_at DESC
+      LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+      [...params, limit, offset],
     )) as SeatHistoryRow[];
 
-    return rows.map((row) => ({
-      id: row.id,
-      seatNo: row.seat_code,
-      studentName: row.member_name,
-      smartId: row.member_code,
-      shift: row.shift_name,
-      occupiedFrom: row.occupied_from,
-      occupiedTill: row.occupied_till ?? 'Present',
-      duration: row.duration_days ? `${row.duration_days} days` : '-',
-      reason: row.reason,
-      status: row.status,
-    }));
+    return {
+      items: rows.map((row) => ({
+        id: row.id,
+        seatNo: row.seat_code,
+        studentName: row.member_name,
+        smartId: row.member_code,
+        shift: row.shift_name,
+        occupiedFrom: row.occupied_from,
+        occupiedTill: row.occupied_till ?? 'Present',
+        duration: row.duration_days ? `${row.duration_days} days` : '-',
+        reason: row.reason,
+        status: row.status,
+      })),
+      total: countRows[0]?.total ?? 0,
+      page,
+      limit,
+    };
   }
 }

@@ -1,12 +1,19 @@
-import { MANAGER_BRANCH_INFO_DEMO_DRAFT } from '@/app/frontend_manager/manager_settings/settings_branch_info/config/manager_settings_branch_info.demo_data';
-import { managerBranchInfoDraftSchema,type ManagerSettingsBranchInfoDraft } from '@/app/frontend_manager/manager_settings/settings_branch_info/schemas/ManagerSettingsBranchInfoSchema';
+// DATA FLOW: settings_branch_info page -> this hook (TanStack Query v5 + RHF) -> settings_branch_info.api -> backend.
+
 import {
   fetchManagerBranchInfo,
   updateManagerBranchInfo,
 } from '@/app/frontend_manager/manager_settings/settings_branch_info/api/manager_settings_branch_info.api';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
+import { MANAGER_SETTINGS_BRANCH_INFO_QUERY_KEYS } from '@/app/frontend_manager/manager_settings/settings_branch_info/api/manager_settings_branch_info.query_keys';
+import { DEFAULT_BRANCH_CURRENCY } from '@/app/frontend_manager/manager_settings/settings_branch_info/constants/ManagerSettingsBranchInfoConstants';
+import {
+  managerBranchInfoDraftSchema,
+  type ManagerSettingsBranchInfoDraft,
+} from '@/app/frontend_manager/manager_settings/settings_branch_info/schemas/ManagerSettingsBranchInfoSchema';
+import { createIdempotencyKey } from '@/lib/api';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useEffect, useState } from 'react';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
@@ -25,7 +32,7 @@ const EMPTY_BRANCH_INFO_DRAFT: ManagerSettingsBranchInfoDraft = {
   totalFloors: '',
   totalShifts: '',
   timezone: '',
-  currency: 'INR (₹)',
+  currency: DEFAULT_BRANCH_CURRENCY,
   supportPhone: '',
   supportEmail: '',
   profileCreatedDate: '',
@@ -38,36 +45,59 @@ const EMPTY_BRANCH_INFO_DRAFT: ManagerSettingsBranchInfoDraft = {
 };
 
 /** Encapsulates the branch info form, live backend loading, and validation state. */
-export function useManagerBranchInfoForm() {
-  const isDemoMode = isFrontendDemoModeEnabled();
+export function useManagerBranchInfoForm(libraryId?: string) {
+  const queryClient = useQueryClient();
   const [isDraftValidated, setIsDraftValidated] = useState(false);
-  const { register, watch, handleSubmit, reset, formState: { errors, isDirty } } = useForm<ManagerSettingsBranchInfoDraft>({
+  const updateKeyRef = useRef<string | null>(null);
+
+  const {
+    register,
+    watch,
+    handleSubmit,
+    reset,
+    formState: { errors, isDirty },
+  } = useForm<ManagerSettingsBranchInfoDraft>({
     resolver: zodResolver(managerBranchInfoDraftSchema),
     mode: 'onBlur',
     reValidateMode: 'onChange',
-    defaultValues: isDemoMode ? MANAGER_BRANCH_INFO_DEMO_DRAFT : EMPTY_BRANCH_INFO_DRAFT,
+    defaultValues: EMPTY_BRANCH_INFO_DRAFT,
+  });
+
+  const query = useQuery({
+    queryKey: MANAGER_SETTINGS_BRANCH_INFO_QUERY_KEYS.detail(libraryId),
+    queryFn: async () => {
+      const res = await fetchManagerBranchInfo();
+      if (!res.success) {
+        throw new Error(res.message || 'Failed to load branch settings');
+      }
+      return res.data;
+    },
+    placeholderData: keepPreviousData,
   });
 
   useEffect(() => {
-    if (isDemoMode) return;
-    let active = true;
-    void fetchManagerBranchInfo()
-      .then((res) => {
-        if (!active || !res.success || !res.data || typeof res.data !== 'object') return;
-        reset({ ...EMPTY_BRANCH_INFO_DRAFT, ...res.data });
-      })
-      .catch(() => undefined);
-    return () => {
-      active = false;
-    };
-  }, [isDemoMode, reset]);
+    if (query.data && typeof query.data === 'object') {
+      reset({ ...EMPTY_BRANCH_INFO_DRAFT, ...query.data });
+    }
+  }, [query.data, reset]);
 
-  const branchData = watch();
-  const onValidateLocalDraft = handleSubmit(async (data) => {
-    if (!isDemoMode) {
-      try {
-        await updateManagerBranchInfo({
-          branchId: String((data as { branchId?: string }).branchId || '00000000-0000-4000-8000-000000000020'),
+  useEffect(() => {
+    if (query.isError && query.error) {
+      toast.error(
+        query.error instanceof Error ? query.error.message : 'Failed to load branch settings',
+        { id: 'branch-info-fetch-error' },
+      );
+    }
+  }, [query.isError, query.error]);
+
+  const updateMutation = useMutation({
+    mutationFn: async (data: ManagerSettingsBranchInfoDraft) => {
+      const key = updateKeyRef.current ?? createIdempotencyKey();
+      updateKeyRef.current = key;
+      const branchId = (data as { branchId?: string }).branchId ?? libraryId;
+      const res = await updateManagerBranchInfo(
+        {
+          ...(branchId ? { branchId } : {}),
           timingLabel: data.workingHours || undefined,
           supportPhone: data.supportPhone || undefined,
           supportEmail: data.supportEmail || undefined,
@@ -76,15 +106,45 @@ export function useManagerBranchInfoForm() {
           wifiSecurity: data.wifiSecurity || undefined,
           wifiFrequency: data.wifiFrequency || undefined,
           wifiInstructions: data.wifiInstructions || undefined,
-        });
-        toast.success('Branch settings updated successfully.');
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Failed to update branch settings');
-        return;
+        },
+        key,
+      );
+      if (!res.success) {
+        throw new Error(res.message || 'Failed to update branch settings');
       }
-    }
-    setIsDraftValidated(true);
+      return res.data;
+    },
+    onSuccess: () => {
+      updateKeyRef.current = null;
+      void queryClient.invalidateQueries({ queryKey: MANAGER_SETTINGS_BRANCH_INFO_QUERY_KEYS.all });
+      toast.success('Branch settings updated successfully.', { id: 'branch-info-save-success' });
+      setIsDraftValidated(true);
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : 'Failed to update branch settings', {
+        id: 'branch-info-save-error',
+      });
+    },
   });
 
-  return { register, errors, isDirty, isDraftValidated, branchData, onValidateLocalDraft };
+  const branchData = watch();
+  const onValidateLocalDraft = handleSubmit(async (data) => {
+    try {
+      updateKeyRef.current = createIdempotencyKey();
+      await updateMutation.mutateAsync(data);
+    } catch {
+      // Error surfaced via onError toast
+    }
+  });
+
+  return {
+    register,
+    errors,
+    isDirty,
+    isDraftValidated,
+    isLoading: query.isPending,
+    isSaving: updateMutation.isPending,
+    branchData,
+    onValidateLocalDraft,
+  };
 }

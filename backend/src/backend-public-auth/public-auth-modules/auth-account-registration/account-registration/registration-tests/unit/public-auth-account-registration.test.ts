@@ -126,3 +126,56 @@ test('auth-account-registration persists user & registration, binds idempotency 
     (err: unknown) => err instanceof PublicAuthRegistrationDatabaseUnavailableException,
   );
 });
+
+test('account registration maps concurrent PostgreSQL 23505 unique violations to 409 conflicts', async () => {
+  const makeRaceDataSource = (constraint: string): DataSource =>
+    ({
+      isInitialized: true,
+      manager: { query: async () => [] },
+      async transaction<T>(fn: (manager: { query: (sql: string) => Promise<unknown[]> }) => Promise<T>): Promise<T> {
+        return fn({
+          query: async (sql: string) => {
+            if (sql.includes('FROM public.roles')) {
+              return [{ id: '22222222-2222-2222-2222-222222222222' }];
+            }
+            if (sql.includes('INSERT INTO public.users')) {
+              const err = new Error('duplicate key value violates unique constraint') as Error & {
+                code: string;
+                constraint: string;
+              };
+              err.code = '23505';
+              err.constraint = constraint;
+              throw err;
+            }
+            return [];
+          },
+        });
+      },
+    }) as unknown as DataSource;
+
+  const racePayload = {
+    ownerName: 'Aarav Mehta',
+    libraryName: 'Takshila Central Library',
+    email: 'race@takshila.org',
+    phone: '+91 9876543210',
+    password: 'Password123',
+  };
+
+  await assert.rejects(
+    () =>
+      new PublicAuthAccountRegistrationService(makeRaceDataSource('uq_users_email')).register(
+        racePayload,
+        '44444444-4444-4444-8444-444444444444',
+      ),
+    (err: unknown) => err instanceof PublicAuthRegistrationEmailConflictException,
+  );
+
+  await assert.rejects(
+    () =>
+      new PublicAuthAccountRegistrationService(makeRaceDataSource('uq_users_phone')).register(
+        racePayload,
+        '55555555-5555-4555-8555-555555555555',
+      ),
+    (err: unknown) => err instanceof PublicAuthRegistrationPhoneConflictException,
+  );
+});

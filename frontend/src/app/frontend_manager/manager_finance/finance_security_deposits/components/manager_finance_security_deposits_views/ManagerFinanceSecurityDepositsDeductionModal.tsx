@@ -1,6 +1,6 @@
 'use client';
 
-import type { ManagerFinanceSecurityDepositsSampleDeposit } from '@/app/frontend_manager/manager_finance/finance_security_deposits/hooks/ManagerFinanceSecurityDepositsDemoRepository';
+import type { ManagerFinanceSecurityDepositsSampleDeposit } from '@/app/frontend_manager/manager_finance/finance_security_deposits/types/ManagerFinanceSecurityDepositsComponentTypes';
 import { formatDepositInr } from '@/app/frontend_manager/manager_finance/finance_security_deposits/utils/ManagerFinanceSecurityDepositsHelpers';
 import { CheckCircle, IndianRupee, Minus, X } from 'lucide-react';
 import React from 'react';
@@ -32,25 +32,25 @@ export default function ManagerFinanceSecurityDepositsDeductionModal({
         <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-2">
             <Minus size={18} className="text-danger" />
-            <h2 className="text-base font-bold text-primary">Add Deposit Deduction</h2>
+            <h2 className="text-base font-bold text-text-primary">Add Deposit Deduction</h2>
           </div>
-          <button type="button" onClick={onClose} className="text-secondary hover:text-primary">
+          <button type="button" onClick={onClose} className="text-text-secondary hover:text-text-primary">
             <X size={18} />
           </button>
         </div>
 
         <form onSubmit={onConfirmDeduction} className="space-y-3.5">
           <div className="p-3 bg-surface-highlight rounded-xl border border-border">
-            <p className="text-xs text-secondary">Student Name</p>
-            <p className="text-sm font-bold text-primary">{deductionTarget.studentName} ({deductionTarget.smartId})</p>
-            <p className="text-xs text-secondary mt-1">
+            <p className="text-xs text-text-secondary">Student Name</p>
+            <p className="text-sm font-bold text-text-primary">{deductionTarget.studentName} ({deductionTarget.smartId})</p>
+            <p className="text-xs text-text-secondary mt-1">
               Available Deposit:{' '}
               <strong>{formatDepositInr(deductionTarget.depositAmount - (deductionTarget.deductionAmount || 0))}</strong>
             </p>
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-primary block mb-1">Deduction Reason *</label>
+            <label className="text-xs font-semibold text-text-primary block mb-1">Deduction Reason *</label>
             <select
               className="mgr-select text-xs"
               value={deductionReason}
@@ -71,9 +71,9 @@ export default function ManagerFinanceSecurityDepositsDeductionModal({
           </div>
 
           <div>
-            <label className="text-xs font-semibold text-primary block mb-1">Deduction Amount (INR) *</label>
+            <label className="text-xs font-semibold text-text-primary block mb-1">Deduction Amount (INR) *</label>
             <div className="relative">
-              <IndianRupee size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-secondary" />
+              <IndianRupee size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" />
               <input type="number" min="0" required className="mgr-input pl-8 text-xs font-mono font-bold"
                 value={deductionAmount}
                 onChange={(e) => onDeductionAmountChange(e.target.value)}

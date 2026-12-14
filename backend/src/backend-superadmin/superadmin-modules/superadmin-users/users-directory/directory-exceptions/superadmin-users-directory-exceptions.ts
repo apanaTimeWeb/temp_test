@@ -5,6 +5,7 @@ import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
+  InternalServerErrorException,
   NotFoundException,
 } from '@nestjs/common';
 
@@ -28,6 +29,12 @@ export class SuperadminUsersDirectoryValidationException extends BadRequestExcep
 
 export class SuperadminUsersDirectoryConflictException extends ConflictException {
   constructor(message = 'USERS.DIRECTORY.CONFLICT') {
+    super(message);
+  }
+}
+
+export class SuperadminUsersDirectoryInternalException extends InternalServerErrorException {
+  constructor(message = 'USERS.DIRECTORY.INTERNAL_ERROR') {
     super(message);
   }
 }

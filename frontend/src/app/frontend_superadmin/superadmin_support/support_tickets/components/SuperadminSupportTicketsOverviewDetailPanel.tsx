@@ -45,34 +45,15 @@ export default function SuperadminSupportTicketsOverviewDetailPanel({
 
   const [messages, setMessages] = useState<SuperadminSupportTicketMessage[]>(() => {
     if (tkt.messages && tkt.messages.length > 0) return tkt.messages;
-    const initialMsgs: SuperadminSupportTicketMessage[] = [
-      { id: `msg-${tkt.id}-inbound`, sender: tkt.contact || tkt.tenant, role: 'tenant_admin', timestamp: `${tkt.age} ago`, text: tkt.desc },
+    if (!tkt.desc) return [];
+    return [
+      { id: `msg-${tkt.id}-inbound`, sender: tkt.contact || tkt.tenant, role: 'tenant_admin', timestamp: tkt.age, text: tkt.desc },
     ];
-    if (tkt.replies > 0 || tkt.status === 'In-Progress' || tkt.status === 'Resolved') {
-      initialMsgs.push({
-        id: `msg-${tkt.id}-staff`,
-        sender: tkt.assignee !== 'Unassigned' ? tkt.assignee : 'Support Staff',
-        role: 'support_agent',
-        timestamp: `${tkt.age} ago`,
-        text: tkt.status === 'Resolved'
-          ? 'The reported issue has been diagnosed, rectified, and validated on the cluster.'
-          : 'We are actively investigating this report with our technical team.',
-      });
-    }
-    return initialMsgs;
   });
 
-  const [internalNotes, setInternalNotes] = useState(() => tkt.internalNotes || [
-    { id: `note-${tkt.id}-default`, author: 'Platform Ops', timestamp: `${tkt.age} ago`, note: `Ticket opened with priority ${tkt.priority} under category ${tkt.category}. Initial triage completed.` },
-  ]);
+  const [internalNotes, setInternalNotes] = useState(() => tkt.internalNotes ?? []);
 
-  const [attachments, setAttachments] = useState<SuperadminSupportTicketAttachment[]>(() => {
-    if (tkt.attachmentsList && tkt.attachmentsList.length > 0) return tkt.attachmentsList;
-    if (tkt.hasAttachment) {
-      return [{ name: `${tkt.id.toLowerCase()}_diagnostic_evidence.pdf`, size: '1.2 MB', type: 'application/pdf', uploadedAt: `${tkt.age} ago` }];
-    }
-    return [];
-  });
+  const [attachments, setAttachments] = useState<SuperadminSupportTicketAttachment[]>(() => tkt.attachmentsList ?? []);
 
   const [escalation, setEscalation] = useState<SuperadminSupportTicketEscalation>(() => tkt.escalation || { isEscalated: tkt.status === 'Escalated' });
   const [resolution, setResolution] = useState<SuperadminSupportTicketResolution>(() => tkt.resolution || {});
@@ -82,12 +63,20 @@ export default function SuperadminSupportTicketsOverviewDetailPanel({
   const actions = useSuperadminSupportTicketsDetailActions({
     tkt,
     assignee,
+    priority,
+    messages,
+    internalNotes,
+    attachments,
+    escalation,
+    resolution,
+    timeLimitedAccess,
     setStatus,
     setPriority,
     setMessages,
     setEscalation,
     setResolution,
     setTimeLimitedAccess,
+    onSave,
   });
 
   useModalScrollLock(true);
@@ -157,35 +146,81 @@ export default function SuperadminSupportTicketsOverviewDetailPanel({
   const handleSendReply = () => {
     if (!replyText.trim()) return;
     if (isInternalNote) {
-      setInternalNotes((prev) => [
-        { id: `note-${Date.now()}`, author: assignee !== 'Unassigned' ? assignee : 'SuperAdmin Staff', timestamp: 'Just now', note: replyText.trim() },
-        ...prev,
-      ]);
+      const nextNotes = [
+        { id: `note-${Date.now()}`, author: assignee !== 'Unassigned' ? assignee : 'SuperAdmin Staff', timestamp: new Date().toISOString(), note: replyText.trim() },
+        ...internalNotes,
+      ];
+      setInternalNotes(nextNotes);
       setReplyText('');
       setOperationMessage('');
-      toast.success('Internal confidential note added to ticket history');
+      onSave({
+        ...tkt,
+        status,
+        assignee,
+        priority,
+        messages,
+        internalNotes: nextNotes,
+        attachmentsList: attachments,
+        escalation,
+        resolution,
+        timeLimitedAccess,
+      });
+      toast.success('Internal confidential note added to ticket history', { id: 'superadmin:support_tickets:internal-note-added' });
     } else {
-      setMessages((prev) => [
-        ...prev,
-        { id: `msg-${Date.now()}`, sender: assignee !== 'Unassigned' ? assignee : 'Support Staff', role: 'support_agent', timestamp: 'Just now', text: replyText.trim() },
-      ]);
+      const nextMessages: SuperadminSupportTicketMessage[] = [
+        ...messages,
+        { id: `msg-${Date.now()}`, sender: assignee !== 'Unassigned' ? assignee : 'Support Staff', role: 'support_agent', timestamp: new Date().toISOString(), text: replyText.trim() },
+      ];
+      setMessages(nextMessages);
       setReplyText('');
       setOperationMessage('');
-      toast.success(`Public reply dispatched to ${tkt.tenant}`);
+      onSave({
+        ...tkt,
+        status,
+        assignee,
+        priority,
+        messages: nextMessages,
+        replies: nextMessages.length,
+        internalNotes,
+        attachmentsList: attachments,
+        escalation,
+        resolution,
+        timeLimitedAccess,
+      });
+      toast.success(`Public reply dispatched to ${tkt.tenant}`, { id: 'superadmin:support_tickets:public-reply-sent' });
     }
   };
 
   const handleAddAttachment = () => {
     if (!newAttachmentName.trim()) {
-      toast.error('Please enter attachment file name');
+      toast.error('Please enter attachment file name', {
+        id: 'superadmin:support_tickets:attachment-name-required',
+      });
       return;
     }
-    setAttachments((prev) => [
-      ...prev,
-      { name: newAttachmentName.trim(), size: '380 KB', type: newAttachmentName.endsWith('.pdf') ? 'application/pdf' : 'image/png', uploadedAt: 'Just now' },
-    ]);
+    const attachedName = newAttachmentName.trim();
+    const nextAttachments: SuperadminSupportTicketAttachment[] = [
+      ...attachments,
+      { name: attachedName, size: '380 KB', type: attachedName.endsWith('.pdf') ? 'application/pdf' : 'image/png', uploadedAt: new Date().toISOString() },
+    ];
+    setAttachments(nextAttachments);
     setNewAttachmentName('');
-    toast.success(`Attached ${newAttachmentName.trim()} to ticket`);
+    onSave({
+      ...tkt,
+      status,
+      assignee,
+      priority,
+      messages,
+      internalNotes,
+      attachmentsList: nextAttachments,
+      hasAttachment: nextAttachments.length > 0,
+      escalation,
+      resolution,
+      timeLimitedAccess,
+    });
+    toast.success(`Attached ${attachedName} to ticket`, {
+      id: 'superadmin:support_tickets:attachment-added',
+    });
   };
 
   const panelContent = (
@@ -200,7 +235,7 @@ export default function SuperadminSupportTicketsOverviewDetailPanel({
         role="dialog"
         aria-modal="true"
         aria-labelledby="superadmin-support-ticket-detail-title"
-        className="sa-detail-panel-dvh bg-white dark:bg-[#0a0e27] border border-indigo-500/30 rounded-2xl shadow-2xl shadow-black/95 w-full max-w-5xl flex flex-col my-auto overflow-hidden text-slate-900 dark:text-slate-100 animate-in zoom-in-95 motion-safe:duration-200 ease-out"
+        className="sa-detail-panel-dvh bg-card border border-border rounded-2xl shadow-card w-full max-w-5xl flex flex-col my-auto overflow-hidden text-text-primary motion-safe:animate-in zoom-in-95 motion-safe:duration-200 ease-out"
         onClick={(e) => e.stopPropagation()}
         data-testid="superadmin-superadmin-support-tickets-overview-detail-panel-div-line-73"
       >

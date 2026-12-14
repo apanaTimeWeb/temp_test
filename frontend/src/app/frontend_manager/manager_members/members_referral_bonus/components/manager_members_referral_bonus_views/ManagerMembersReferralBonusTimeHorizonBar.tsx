@@ -34,7 +34,7 @@ export function ManagerMembersReferralBonusTimeHorizonBar({
     <div className="rounded-xl border border-border bg-card p-3 sm:p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
       <div className="flex items-center gap-2">
         <CalendarRange size={16} className="text-primary shrink-0" />
-        <span className="text-xs font-bold uppercase tracking-wider text-secondary">
+        <span className="text-xs font-bold uppercase tracking-wider text-text-secondary">
           Filter by Date:
         </span>
       </div>
@@ -47,8 +47,8 @@ export function ManagerMembersReferralBonusTimeHorizonBar({
               type="button"
               onClick={() => onChangeTimeHorizon(opt.id)}
               className={`min-h-8 px-3 py-1 text-xs font-medium rounded-lg motion-safe:transition-all ${timeHorizon === opt.id
-                ? 'bg-primary text-primary-foreground font-semibold shadow-sm'
-                : 'text-secondary hover:text-primary'
+                ? 'bg-primary text-on-primary font-semibold shadow-sm'
+                : 'text-text-secondary hover:text-primary'
                 }`}
             >
               {opt.label}
@@ -58,7 +58,7 @@ export function ManagerMembersReferralBonusTimeHorizonBar({
 
         {timeHorizon === 'custom' && (
           <div className="flex items-center gap-2 flex-wrap text-xs bg-muted p-1.5 rounded-lg border border-border">
-            <label className="flex items-center gap-1 text-secondary">
+            <label className="flex items-center gap-1 text-text-secondary">
               <span>From:</span>
               <input maxLength={100}
                 type="date"
@@ -67,7 +67,7 @@ export function ManagerMembersReferralBonusTimeHorizonBar({
                 className="px-2 py-1 bg-card border border-border rounded text-xs text-primary outline-none focus:border-primary"
               />
             </label>
-            <label className="flex items-center gap-1 text-secondary">
+            <label className="flex items-center gap-1 text-text-secondary">
               <span>To:</span>
               <input maxLength={100}
                 type="date"

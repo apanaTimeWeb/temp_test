@@ -9,6 +9,8 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 
+import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.utils.js';
+
 import { AdminFinanceRefundCreateDto, AdminFinanceRefundStatusDto } from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-dto/admin-finance-refunds.dto.js';
 import {
   AdminFinanceRefundsDatabaseUnavailableException,
@@ -51,13 +53,36 @@ export class AdminFinanceRefundsService {
    * @description Executes listRefunds operation.
    * @returns Promise resolving to the operation result.
    */
-  async listRefunds(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminFinanceRefundDomain[]>> {
+  async listRefunds(
+    libraryId?: string,
+    branchId?: string,
+    status?: string,
+    page?: number,
+    limit?: number,
+    search?: string,
+  ): Promise<ApiSuccess<AdminFinanceRefundDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const { page: safePage, limit: safeLimit } = parseNumberedPage({ ...(page !== undefined ? { page } : {}), ...(limit !== undefined ? { limit } : {}) });
     const ds = this.assertDb();
     try {
-      const items = await this.repository.listByLibraryId(ds.manager, validLibraryId, validBranchId);
-      return { success: true, message: 'ADMIN.FINANCE_REFUNDS_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      const { items, total } = await this.repository.listByLibraryId(
+        ds.manager,
+        validLibraryId,
+        validBranchId,
+        status?.trim() || undefined,
+        safePage,
+        safeLimit,
+        search?.trim() || undefined,
+      );
+      return {
+        success: true,
+        message: 'ADMIN.FINANCE_REFUNDS_LISTED',
+        data: items,
+        meta: buildPaginationMeta(total, safePage, safeLimit),
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw new AdminFinanceRefundsTransactionFailedException();

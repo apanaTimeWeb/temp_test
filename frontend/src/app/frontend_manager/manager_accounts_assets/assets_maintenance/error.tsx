@@ -1,20 +1,31 @@
 'use client';
-import { useTranslations } from 'next-intl';
 
 // RESPONSIBILITY: Renders the Next.js native error boundary for the manager_asset_maintenance module.
 // DATA FLOW: Next.js Router -> error.tsx
 
+import { AlertTriangle } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { useEffect } from 'react';
 
 export default function ErrorBoundary({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
-  const tManagerUi = useTranslations('manager.manager_asset_maintenance.errors');
-  // DEFERRED_TO_HOST_RUNTIME: the host observability adapter is not supplied.
-  // The boundary intentionally renders a generic localized fallback without leaking exception details.
-  void error;
+  const tErrors = useTranslations('manager.manager_asset_maintenance.errors');
+  useEffect(() => { void error; }, [error]);
+
   return (
-    <div className="flex flex-col items-center justify-center h-full p-8 text-center space-y-4">
-      <h2 className="text-xl font-semibold text-danger">{tManagerUi('MODULE_ERROR')}</h2>
-      <button type="button" onClick={() => reset()} className="px-4 py-2 bg-primary text-on-primary rounded-md">
-        {tManagerUi('RETRY')}
+    <div className="flex h-full min-h-64 flex-col items-center justify-center gap-4 p-8 text-center" role="alert">
+      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-danger-bg text-danger">
+        <AlertTriangle size={20} strokeWidth={2} aria-hidden="true" />
+      </div>
+      <div className="space-y-1">
+        <h2 className="text-xl font-semibold text-text-primary">{tErrors('MODULE_ERROR_TITLE')}</h2>
+        <p className="text-sm text-text-secondary">{tErrors('MODULE_ERROR')}</p>
+      </div>
+      <button
+        type="button"
+        onClick={() => reset()}
+        className="inline-flex min-h-11 items-center rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-on-primary motion-safe:transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+      >
+        {tErrors('RETRY')}
       </button>
     </div>
   );

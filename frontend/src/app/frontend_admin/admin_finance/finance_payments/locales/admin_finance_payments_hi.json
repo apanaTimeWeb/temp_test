@@ -453,6 +453,7 @@
     "UNKNOWN": "अज्ञात",
     "VIEW_RECEIPT": "रसीद {number} देखें",
     "VIEW_INVOICE": "इनवॉइस {number} देखें",
+    "EMAIL_MISSING": "इस रसीद के लिए विद्यार्थी का ईमेल उपलब्ध नहीं है।",
     "REFUND_TITLE": "रिफंड",
     "REFUND_SUBTITLE": "विद्यार्थियों के डिपॉज़िट रिफंड अनुरोधों की समीक्षा और प्रबंधन करें।",
     "TOTAL_REFUNDED": "कुल रिफंड",

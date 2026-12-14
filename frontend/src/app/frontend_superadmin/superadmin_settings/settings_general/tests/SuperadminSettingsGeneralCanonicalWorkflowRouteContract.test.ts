@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Define source-level test coverage for settings general using declared fixtures/contracts; it does not claim host runtime execution.
 // FLOW: Test runner -> superadmin_settings/settings_general/tests/SuperadminSettingsGeneralCanonicalWorkflowRouteContract.test.ts -> module-local test harness/fixtures -> assertions and regression evidence.
 import { describe, expect, it } from 'vitest';
-import { SUPERADMIN_SETTINGS_GENERAL_ROUTES as __SUPERADMIN_SETTINGS_GENERAL_ROUTES } from "../config/superadmin_settings_general.url_config";
+import { SUPERADMIN_SETTINGS_GENERAL_ROUTES as __SUPERADMIN_SETTINGS_GENERAL_ROUTES } from '@/app/frontend_superadmin/superadmin_settings/settings_general/config/superadmin_settings_general.url_config';
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';

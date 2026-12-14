@@ -193,7 +193,17 @@
     "EMPTY": "No referrals recorded yet.",
     "LISTED_STUDENTS": "{count} listed students",
     "EXPAND_STUDENTS": "Show referred students",
-    "COLLAPSE_STUDENTS": "Hide referred students"
+    "COLLAPSE_STUDENTS": "Hide referred students",
+    "ALL_BRANCHES": "All Branches",
+    "LOAD_FAILED": "Failed to load referral accounts. Please try again.",
+    "RETRY_BUTTON": "Retry",
+    "REDEEM_ID_MISSING": "Unable to resolve referral account ID.",
+    "REDEEM_SUCCESS": "Referral payout voucher issued.",
+    "REDEEM_FAILED": "Failed to issue referral voucher.",
+    "ACTIONS": "Actions",
+    "VOUCHER": "Voucher",
+    "REDEEM": "Redeem",
+    "SETTLED": "Settled"
   },
   "ADMIN_FINANCE_LATE_FEES": {
     "LIVE_UNAVAILABLE": "Live late-fee policy and overdue records are not connected. Sample data is hidden; policy changes are disabled.",

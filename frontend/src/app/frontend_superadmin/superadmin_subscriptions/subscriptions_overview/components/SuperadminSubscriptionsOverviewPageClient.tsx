@@ -1,28 +1,20 @@
 'use client';
 
-import { useState, useMemo, useCallback, useEffect } from 'react';
-import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
-import { createIdempotencyKey } from '@/lib/api';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
-import {
-  fetchSubscriptionsOverview,
-  createSubscription,
-  applySubscriptionAction,
-} from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/api/superadmin_subscriptions_overview.api';
-import { toast } from 'sonner';
+import { useMemo } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
-import { ShieldCheck, Building2, Package, CheckCircle, Clock, AlertTriangle, History, Edit, MessageSquare, Mail} from 'lucide-react';
+import SuperadminSubscriptionsOverviewListSkeleton from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/components/SuperadminSubscriptionsOverviewListSkeleton';
+import { ShieldCheck, Building2, Package, CheckCircle, Clock, AlertTriangle, History, Edit, MessageSquare, Mail, AlertCircle } from 'lucide-react';
 import SuperadminSubscriptionsOverviewSemanticTable, {
   type SemanticColumnDef,
   type SemanticCellParams,
 } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/components/SuperadminSubscriptionsOverviewSemanticTable';
-import { SUPERADMIN_SUBSCRIPTIONS_SAMPLE_SUBSCRIBERS } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/mocks/fixtures/SuperadminSubscriptionsOverviewMockFixtures';
 import { formatSuperadminSubscriptionsMajorPreviewCurrency } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/utils/SuperadminSubscriptionsOverviewFormatters';
 import type { SuperadminSubscriptionRecord, SuperadminSubscriptionPaymentStatus } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/types/SuperadminSubscriptionsOverviewTypes';
 import SuperadminSubscriptionsOverviewKpis from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/components/SuperadminSubscriptionsOverviewKpis';
 import SuperadminSubscriptionsOverviewHeader from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/components/SuperadminSubscriptionsOverviewHeader';
 import SuperadminSubscriptionsOverviewFilterBar from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/components/SuperadminSubscriptionsOverviewFilterBar';
 import SuperadminSubscriptionsOverviewModals from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/components/SuperadminSubscriptionsOverviewModals';
+import { useSuperadminSubscriptionsOverview } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/hooks/useSuperadminSubscriptionsOverview';
 import {
   downloadSuperadminSubscriptionsCsv,
   downloadSuperadminSubscriptionsExcel,
@@ -41,128 +33,28 @@ function getSuperadminInteractiveTestIdSuffix(value: unknown): string {
 export default function SuperadminSubscriptionsOverviewPageClient() {
   const locale = useLocale();
   const t = useTranslations('SUPERADMIN_SUBSCRIPTIONS');
-  const [subscribers, setSubscribers] = useState<SuperadminSubscriptionRecord[]>(() =>
-    isFrontendDemoModeEnabled() ? [...SUPERADMIN_SUBSCRIPTIONS_SAMPLE_SUBSCRIBERS] : [],
-  );
-
-  useEffect(() => {
-    let active = true;
-    void fetchSubscriptionsOverview().then((res) => {
-      const items = extractSuperadminArray(res);
-      if (active && items) {
-        setSubscribers(items as any);
-      }
-    }).catch((err) => {
-      if (!isFrontendDemoModeEnabled()) {
-        toast.error(err instanceof Error ? err.message : 'Failed to load subscriptions');
-      }
-    });
-    return () => { active = false; };
-  }, []);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [selectedSub, setSelectedSub] = useState<SuperadminSubscriptionRecord | null>(null);
-  const [isActionModalOpen, setIsActionModalOpen] = useState(false);
-  const [isNewModalOpen, setIsNewModalOpen] = useState(false);
-  const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
-
-  const showToast = useCallback((msg: string) => {
-    toast.message(msg, { id: 'superadmin:superadmin_subscriptions:SuperadminSubscriptionsOverviewPageClient:feedback' });
-  }, []);
-
-  const handleOpenAction = useCallback((sub: SuperadminSubscriptionRecord) => {
-    setSelectedSub(sub);
-    setIsActionModalOpen(true);
-  }, []);
-
-  const handleOpenHistory = useCallback((sub: SuperadminSubscriptionRecord) => {
-    setSelectedSub(sub);
-    setIsHistoryModalOpen(true);
-  }, []);
-
-  const handleSaveAction = useCallback((updated: SuperadminSubscriptionRecord) => {
-    setSubscribers((prev) => prev.map((s) => (s.id === updated.id ? updated : s)));
-    setIsActionModalOpen(false);
-    const statusMap: Record<string, string> = {
-      ACTIVE: 'Active',
-      TRIAL: 'Trial',
-      PAST_DUE: 'Past Due',
-      GRACE_PERIOD: 'Grace Period',
-      SUSPENDED: 'Suspended',
-      CANCELLED: 'Cancelled',
-      EXPIRED: 'Expired',
-    };
-    const rawStatus = String(updated.status ?? 'Active');
-    const normalizedStatus = statusMap[rawStatus.toUpperCase()] ?? rawStatus;
-    const rawCycle = String(updated.cycle ?? 'Monthly');
-    const normalizedCycle = rawCycle.toLowerCase() === 'yearly' ? 'Yearly' : 'Monthly';
-    const actionPayload: Record<string, unknown> = {
-      subscriptionId: updated.id,
-      plan: updated.plan || 'Starter',
-      cycle: normalizedCycle,
-      mrr: Math.max(0, Number(updated.mrr) || 0),
-      status: normalizedStatus,
-      gracePeriodDays: Math.min(60, Math.max(0, Math.round(Number(updated.gracePeriodDays) || 0))),
-      autoRenewal: Boolean(updated.autoRenewal),
-      ...(typeof updated.discountPercent === 'number'
-        ? { discountPercent: Math.min(100, Math.max(0, updated.discountPercent)) }
-        : {}),
-    };
-    void applySubscriptionAction(actionPayload, createIdempotencyKey())
-      .then(() => {
-        showToast(`Updated subscription lifecycle for ${updated.tenant}`);
-        return fetchSubscriptionsOverview().then((res) => {
-          const items = extractSuperadminArray(res);
-          if (items) setSubscribers(items as any);
-        });
-      })
-      .catch((err) => {
-        toast.error(err instanceof Error ? err.message : 'Failed to update subscription');
-        void fetchSubscriptionsOverview().then((res) => {
-          const items = extractSuperadminArray(res);
-          if (items) setSubscribers(items as any);
-        });
-      });
-  }, [showToast]);
-
-  const handleCreateSubscription = useCallback((newSub: SuperadminSubscriptionRecord) => {
-    setSubscribers((prev) => [newSub, ...prev]);
-    const createPayload = {
-      tenant: newSub.tenant,
-      email: newSub.email || 'billing@libraryos.io',
-      plan: newSub.plan,
-      cycle: newSub.cycle === 'Yearly' ? 'Yearly' : 'Monthly',
-      customPrice: Math.max(0, Number(newSub.mrr) || 0),
-      branchesCount: Math.max(1, Number(newSub.branchesCount) || 1),
-      isTrial: newSub.status === 'Trial',
-    };
-    void createSubscription(createPayload, createIdempotencyKey())
-      .then(() => {
-        showToast(`Provisioned new subscription for ${newSub.tenant}`);
-        return fetchSubscriptionsOverview().then((res) => {
-          const items = extractSuperadminArray(res);
-          if (items) setSubscribers(items as any);
-        });
-      })
-      .catch((err) => {
-        setSubscribers((prev) => prev.filter((s) => s.id !== newSub.id));
-        toast.error(err instanceof Error ? err.message : 'Failed to provision subscription');
-      });
-  }, [showToast]);
-
-  const filteredSubscribers = useMemo(() => {
-    return subscribers.filter((s) => {
-      if (statusFilter !== 'all' && s.status.toLowerCase() !== statusFilter.toLowerCase()) return false;
-      const q = searchQuery.trim().toLowerCase();
-      if (!q) return true;
-      return (
-        s.tenant.toLowerCase().includes(q) ||
-        s.plan.toLowerCase().includes(q) ||
-        (s.email && s.email.toLowerCase().includes(q)) ||
-        (s.phone && s.phone.includes(q))
-      );
-    });
-  }, [subscribers, statusFilter, searchQuery]);
+  const {
+    subscribers,
+    loading,
+    errorMessage,
+    filteredSubscribers,
+    searchQuery,
+    setSearchQuery,
+    statusFilter,
+    setStatusFilter,
+    selectedSub,
+    isActionModalOpen,
+    setIsActionModalOpen,
+    isNewModalOpen,
+    setIsNewModalOpen,
+    isHistoryModalOpen,
+    setIsHistoryModalOpen,
+    showToast,
+    handleOpenAction,
+    handleOpenHistory,
+    handleSaveAction,
+    handleCreateSubscription,
+  } = useSuperadminSubscriptionsOverview();
 
   const colDefs = useMemo<SemanticColumnDef[]>(() => [
     {
@@ -175,8 +67,8 @@ export default function SuperadminSubscriptionsOverviewPageClient() {
             <Building2 size={15} />
           </div>
           <div>
-            <span className="font-semibold text-slate-900 dark:text-slate-100">{String(p.value ?? '')}</span>
-            <div className="text-[11px] text-slate-600 dark:text-slate-400">{String(p.data?.email || p.data?.phone || 'Central Library Account')}</div>
+            <span className="font-semibold text-text-primary">{String(p.value ?? '')}</span>
+            <div className="text-xs text-text-secondary">{String(p.data?.email || p.data?.phone || 'Central Library Account')}</div>
           </div>
         </div>
       ),
@@ -191,7 +83,7 @@ export default function SuperadminSubscriptionsOverviewPageClient() {
             <Package size={11} className="text-indigo-600 dark:text-indigo-400" />
             {String(p.value ?? '')}
           </span>
-          <span className="text-[10px] text-slate-600 dark:text-slate-400">{String(p.data?.branchesCount ?? 1)} Branches Allowed</span>
+          <span className="text-xs text-text-secondary">{String(p.data?.branchesCount ?? 1)} Branches Allowed</span>
         </div>
       ),
     },
@@ -202,7 +94,7 @@ export default function SuperadminSubscriptionsOverviewPageClient() {
       cellRenderer: (p: SemanticCellParams) => (
         <div>
           <p className="text-sm font-bold text-emerald-600 dark:text-emerald-400">{formatSuperadminSubscriptionsMajorPreviewCurrency(Number(p.data?.mrr ?? 0), 'INR', locale)}</p>
-          <span className="inline-flex rounded bg-slate-100/80 dark:bg-slate-800/80 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 dark:text-slate-400">
+          <span className="inline-flex rounded bg-surface px-1.5 py-0.5 text-xs font-semibold text-text-secondary">
             {String(p.data?.cycle || 'Monthly')}
           </span>
         </div>
@@ -218,7 +110,7 @@ export default function SuperadminSubscriptionsOverviewPageClient() {
         const isWarning = val === 'Due Soon' || val === 'Trial' || val === 'Grace Period' || val === 'Past Due';
         return (
           <span
-            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold border ${
+            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold border ${
               isGood
                 ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-400'
                 : isWarning
@@ -254,37 +146,41 @@ export default function SuperadminSubscriptionsOverviewPageClient() {
             <button
               type="button"
               onClick={() => handleOpenHistory(sub)}
-              className="inline-flex items-center gap-1 rounded-lg border border-border/60 bg-slate-100/60 dark:bg-slate-800/60 px-2 py-1 text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-lg border border-border/60 bg-surface px-2 py-1 text-xs font-medium text-text-primary hover:bg-surface-hover cursor-pointer"
               title="View History & Audit Trail"
             >
               <History size={12} />
               <span>Audit</span>
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                const raw = sub.phone || '9876543210';
-                let digits = raw.replace(/\D/g, '');
-                if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
-                const phone = digits.length === 10 ? `91${digits}` : digits;
-                const msg = `Hello ${sub.tenant}, greetings from SaaS SuperAdmin regarding your ${sub.plan} subscription (${sub.status}).`;
-                const popup = window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
-                if (popup) popup.opener = null;
-                showToast(`Opened WhatsApp chat for ${sub.tenant}`);
-              }}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25 cursor-pointer"
-              title="Chat on WhatsApp"
-            >
-              <MessageSquare size={12} />
-            </button>
-            <button
-              type="button"
-              onClick={() => showToast(`Sent subscription renewal notification to ${sub.email || 'admin@' + sub.tenant.toLowerCase().replace(/\s+/g, '') + '.in'}`)}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-blue-500/30 bg-blue-500/15 text-blue-700 dark:text-blue-300 hover:bg-blue-500/25 cursor-pointer"
-              title="Email Subscription Notice"
-            >
-              <Mail size={12} />
-            </button>
+            {sub.phone && (
+              <button
+                type="button"
+                onClick={() => {
+                  const raw = sub.phone ?? '';
+                  let digits = raw.replace(/\D/g, '');
+                  if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
+                  const phone = digits.length === 10 ? `91${digits}` : digits;
+                  if (!phone) return;
+                  const msg = `Hello ${sub.tenant}, greetings from SaaS SuperAdmin regarding your ${sub.plan} subscription (${sub.status}).`;
+                  const popup = window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+                  if (popup) popup.opener = null;
+                  showToast(`Opened WhatsApp chat for ${sub.tenant}`);
+                }}
+                className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25 cursor-pointer"
+                title="Chat on WhatsApp"
+              >
+                <MessageSquare size={12} />
+              </button>
+            )}
+            {sub.email && (
+              <a
+                href={`mailto:${sub.email}?subject=${encodeURIComponent(`Smart Library SaaS Subscription Notice - ${sub.tenant}`)}&body=${encodeURIComponent(`Hello ${sub.tenant},\n\nRegarding your ${sub.plan} subscription (${sub.status}).\n`)}`}
+                className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-blue-500/30 bg-blue-500/15 text-blue-700 dark:text-blue-300 hover:bg-blue-500/25 cursor-pointer"
+                title="Email Subscription Notice"
+              >
+                <Mail size={12} />
+              </a>
+            )}
             
             {/* Kept disabled test id hook for compatibility */}
             <button
@@ -346,15 +242,30 @@ export default function SuperadminSubscriptionsOverviewPageClient() {
       />
 
       {/* Semantic Table */}
-      <div className="rounded-2xl border border-indigo-500/20 bg-white dark:bg-[#0c0f28]/95 shadow-md backdrop-blur-md overflow-hidden">
-        <SuperadminSubscriptionsOverviewSemanticTable
-          rowData={filteredSubscribers as unknown as readonly Record<string, unknown>[]}
-          columnDefs={colDefs}
-          pagination
-          paginationPageSize={10}
-          getRowId={({ data }) => String((data as Record<string, unknown>).id ?? (data as Record<string, unknown>).tenant)}
-        />
-      </div>
+      {loading && subscribers.length === 0 ? (
+        <SuperadminSubscriptionsOverviewListSkeleton />
+      ) : (
+        <>
+          {errorMessage && (
+            <div
+              className="flex items-start gap-3 rounded-2xl border border-danger bg-danger-bg p-4 text-sm text-danger-text"
+              role="alert"
+            >
+              <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
+              <p className="min-w-0 flex-1 leading-relaxed">{errorMessage}</p>
+            </div>
+          )}
+          <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
+            <SuperadminSubscriptionsOverviewSemanticTable
+              rowData={filteredSubscribers as unknown as readonly Record<string, unknown>[]}
+              columnDefs={colDefs}
+              pagination
+              paginationPageSize={10}
+              getRowId={({ data }) => String((data as Record<string, unknown>).id ?? (data as Record<string, unknown>).tenant)}
+            />
+          </div>
+        </>
+      )}
 
       {/* Action Modals */}
       <SuperadminSubscriptionsOverviewModals

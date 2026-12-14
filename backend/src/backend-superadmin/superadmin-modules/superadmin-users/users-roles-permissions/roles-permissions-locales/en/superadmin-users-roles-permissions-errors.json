@@ -1,1 +1,7 @@
-{}
+{
+  "USERS.ROLES.FORBIDDEN": "You do not have permission to manage roles and permissions.",
+  "USERS.ROLES.NOT_FOUND": "Requested role definition was not found.",
+  "USERS.ROLES.VALIDATION_FAILED": "Invalid role or permission matrix payload.",
+  "USERS.ROLES.CONFLICT": "A role with this key already exists.",
+  "USERS.ROLES.INTERNAL_ERROR": "Failed to process roles and permissions request."
+}

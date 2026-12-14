@@ -3,27 +3,31 @@
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { IsIn, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { IsIn, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
 
 export class ManagerAdmissionDocumentDto {
-  @ApiProperty()
+  @ApiProperty({ maxLength: 64 })
   @IsString()
   @IsNotEmpty()
+  @MaxLength(64)
   id!: string;
 
-  @ApiProperty()
+  @ApiProperty({ maxLength: 64 })
   @IsString()
   @IsNotEmpty()
+  @MaxLength(64)
   type!: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 64 })
   @IsOptional()
   @IsString()
+  @MaxLength(64)
   number?: string;
 
-  @ApiProperty()
+  @ApiProperty({ maxLength: 255 })
   @IsString()
   @IsNotEmpty()
+  @MaxLength(255)
   fileName!: string;
 
   @ApiPropertyOptional({ enum: ['Verified', 'Pending', 'Rejected'] })
@@ -31,8 +35,9 @@ export class ManagerAdmissionDocumentDto {
   @IsIn(['Verified', 'Pending', 'Rejected'])
   status?: 'Verified' | 'Pending' | 'Rejected';
 
-  @ApiProperty()
+  @ApiProperty({ maxLength: 64 })
   @IsString()
   @IsNotEmpty()
+  @MaxLength(64)
   uploadDate!: string;
 }

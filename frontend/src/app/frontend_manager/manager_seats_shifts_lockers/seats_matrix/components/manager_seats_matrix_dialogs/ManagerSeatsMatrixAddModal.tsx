@@ -58,7 +58,7 @@ export function ManagerSeatsMatrixAddModal({
         className="w-full max-w-md rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-2xl space-y-4"
         onClick={(e) => e.stopPropagation()}
       >
-        <h3 className="text-base sm:text-lg font-bold text-primary">Add New Library Desk / Seat</h3>
+        <h3 className="text-base sm:text-lg font-bold text-text-primary">Add New Library Desk / Seat</h3>
         {addFeedback && (
           <div className="p-3 bg-success-bg border border-success text-success text-xs font-semibold rounded-xl flex items-center gap-2">
             <CheckCircle size={16} className="text-success shrink-0" />
@@ -67,7 +67,7 @@ export function ManagerSeatsMatrixAddModal({
         )}
         <form onSubmit={handleCreateSeat} className="space-y-4 text-xs">
           <div>
-            <label htmlFor="new-seat-id" className="text-xs font-semibold text-secondary uppercase block mb-1">
+            <label htmlFor="new-seat-id" className="text-xs font-semibold text-text-secondary uppercase block mb-1">
               Seat Number / Code
             </label>
             <input maxLength={30}
@@ -77,19 +77,19 @@ export function ManagerSeatsMatrixAddModal({
               placeholder="e.g. A-21, B-05"
               value={newSeatLabel}
               onChange={(e) => setNewSeatLabel(e.target.value)}
-              className="mgr-input text-xs w-full h-9 rounded-xl border border-border bg-surface px-3 text-primary placeholder:text-secondary focus:outline-none focus:ring-1 focus:ring-primary"
+              className="mgr-input text-xs w-full h-9 rounded-xl border border-border bg-surface px-3 text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-1 focus:ring-primary"
               autoFocus
             />
           </div>
           <div>
-            <label htmlFor="new-seat-wing" className="text-xs font-semibold text-secondary uppercase block mb-1">
+            <label htmlFor="new-seat-wing" className="text-xs font-semibold text-text-secondary uppercase block mb-1">
               Floor / Reading Hall
             </label>
             <select
               id="new-seat-wing"
               value={newSeatWing}
               onChange={(e) => setNewSeatWing(e.target.value)}
-              className="mgr-select text-xs w-full h-9 rounded-xl border border-border bg-surface px-3 text-primary cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary"
+              className="mgr-select text-xs w-full h-9 rounded-xl border border-border bg-surface px-3 text-text-primary cursor-pointer focus:outline-none focus:ring-1 focus:ring-primary"
             >
               <option value="Ground Floor — AC Silent Reading Hall">Ground Floor — AC Silent Reading Hall</option>
               <option value="Ground Floor — Discussion & Group Area">Ground Floor — Discussion & Group Area</option>

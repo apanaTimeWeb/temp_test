@@ -77,14 +77,19 @@ export class ManagerAttendanceMonthlyHistoryRepository {
       memberWhere += ` AND LOWER(m.member_code) = LOWER($${params.length})`;
     }
 
+    const page = Math.max(1, query.page ?? 1);
+    const limit = Math.min(100, Math.max(1, query.limit ?? 20));
+    const offset = (page - 1) * limit;
+    params.push(limit, offset);
+
     const members = (await manager.query(
       `SELECT m.id, m.name, m.member_code, sh.name AS shift_name, s.seat_code
          FROM public.admin_members m
-         LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.deleted_at IS NULL
-         LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.deleted_at IS NULL
+         LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.deleted_at IS NULL
+         LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.library_id = m.library_id AND s.deleted_at IS NULL
         WHERE ${memberWhere}
         ORDER BY m.name ASC
-        LIMIT 100`,
+        LIMIT $${params.length - 1}::int OFFSET $${params.length}::int`,
       params,
     )) as MemberInfoRow[];
 

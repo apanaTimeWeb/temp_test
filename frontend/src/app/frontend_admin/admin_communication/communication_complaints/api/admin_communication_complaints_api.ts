@@ -1,29 +1,46 @@
 import { ADMIN_COMMUNICATION_COMPLAINTS_API } from '@/app/frontend_admin/admin_communication/communication_complaints/config/admin_communication_complaints.url_config';
-import { AdminCommunicationComplaintListSchema } from "@/app/frontend_admin/admin_communication/communication_complaints/schemas/AdminCommunicationComplaintsSchema";
-import { apiFetch, createIdempotencyKey } from "@/app/frontend_admin/lib/api";
-import { parseApiResponseData, normalizeArrayEnvelope } from "@/lib/apiSchema";
+import { AdminCommunicationComplaintListSchema } from '@/app/frontend_admin/admin_communication/communication_complaints/schemas/AdminCommunicationComplaintsSchema';
+import { apiFetch, createIdempotencyKey } from '@/app/frontend_admin/lib/api';
+import { normalizeArrayEnvelope, parseApiResponseData } from '@/lib/apiSchema';
 
-export async function fetchAdminCommunicationComplaints() {
-  const payload = await apiFetch<unknown>(ADMIN_COMMUNICATION_COMPLAINTS_API.COMPLAINTS);
+export async function fetchAdminCommunicationComplaints(params?: { branchId?: string; status?: string }) {
+  const qs = new URLSearchParams();
+  if (params?.branchId && params.branchId !== 'all' && params.branchId !== 'ALL') {
+    qs.set('branchId', params.branchId);
+  }
+  if (params?.status && params.status !== 'All') {
+    qs.set('status', params.status);
+  }
+  const url = qs.toString()
+    ? `${ADMIN_COMMUNICATION_COMPLAINTS_API.COMPLAINTS}?${qs.toString()}`
+    : ADMIN_COMMUNICATION_COMPLAINTS_API.COMPLAINTS;
+  const payload = await apiFetch<unknown>(url);
   return parseApiResponseData(normalizeArrayEnvelope(payload), AdminCommunicationComplaintListSchema);
 }
 
-export async function createAdminCommunicationComplaint(body: {
-  branchId: string;
-  subject: string;
-  description: string;
-  priority?: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
-  anonymous?: boolean;
-  memberId?: string;
-  category?: string;
-  seatNumber?: string;
-  studentPhone?: string;
-}) {
-  return apiFetch<unknown>(ADMIN_COMMUNICATION_COMPLAINTS_API.COMPLAINTS, {
+export async function createAdminCommunicationComplaint(
+  body: {
+    branchId: string;
+    subject: string;
+    description: string;
+    priority?: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+    anonymous?: boolean;
+    memberId?: string;
+    category?: string;
+    seatNumber?: string;
+    studentPhone?: string;
+  },
+  idempotencyKey?: string,
+) {
+  const res = await apiFetch<unknown>(ADMIN_COMMUNICATION_COMPLAINTS_API.COMPLAINTS, {
     method: 'POST',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify(body),
   });
+  if (res && typeof res === 'object' && 'success' in res && !(res as { success?: boolean }).success) {
+    throw new Error((res as { message?: string }).message || 'Failed to create complaint');
+  }
+  return res;
 }
 
 export async function updateAdminCommunicationComplaintStatus(
@@ -34,19 +51,15 @@ export async function updateAdminCommunicationComplaintStatus(
     resolvedBy?: string;
     resolvedNote?: string;
   },
+  idempotencyKey?: string,
 ) {
-  return apiFetch<unknown>(`${ADMIN_COMMUNICATION_COMPLAINTS_API.COMPLAINTS}/${encodeURIComponent(id)}/status`, {
+  const res = await apiFetch<unknown>(ADMIN_COMMUNICATION_COMPLAINTS_API.STATUS(id), {
     method: 'PATCH',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     body: JSON.stringify(body),
   });
+  if (res && typeof res === 'object' && 'success' in res && !(res as { success?: boolean }).success) {
+    throw new Error((res as { message?: string }).message || 'Failed to update complaint status');
+  }
+  return res;
 }
-
-/** Stable query-key namespace for admin_communication_complaints; declaration does not imply a live query is wired. */
-export const adminCommunicationComplaintsQueryKeys = {
-  all: ['admin_communication_complaints'] as const,
-  lists: () => [...adminCommunicationComplaintsQueryKeys.all, 'lists'] as const,
-  list: (filters: Readonly<Record<string, unknown>> = {}) => [...adminCommunicationComplaintsQueryKeys.lists(), filters] as const,
-  details: () => [...adminCommunicationComplaintsQueryKeys.all, 'details'] as const,
-  detail: (id: string) => [...adminCommunicationComplaintsQueryKeys.details(), id] as const,
-} as const;

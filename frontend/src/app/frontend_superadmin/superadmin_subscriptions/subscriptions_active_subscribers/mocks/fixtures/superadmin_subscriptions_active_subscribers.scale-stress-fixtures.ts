@@ -4,7 +4,7 @@
  * Deterministic local stress tiers derived from this module's existing synthetic fixture source.
  * These are for isolated UI scale testing only; they do not represent backend data or API contracts.
  */
-import { SUPERADMIN_SUBSCRIPTIONS_SAMPLE_SUBSCRIBERS as MODULE_SCALE_FIXTURE_SOURCE } from './SuperadminSubscriptionsActiveSubscribersMockFixtures';
+import { SUPERADMIN_SUBSCRIPTIONS_SAMPLE_SUBSCRIBERS as MODULE_SCALE_FIXTURE_SOURCE } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/mocks/fixtures/SuperadminSubscriptionsActiveSubscribersMockFixtures';
 
 type FixtureRecord = Record<string, unknown>;
 const sourceRecords = MODULE_SCALE_FIXTURE_SOURCE as unknown as readonly FixtureRecord[];

@@ -5,11 +5,10 @@ import { randomUUID } from 'node:crypto';
 
 import { Injectable, Optional } from '@nestjs/common';
 
-import {
-  createInMemoryCoreStubs,
-  type CoreAuditPort,
-  type CoreIdempotencyPort,
-  type CoreOutboxPort,
+import type {
+  CoreAuditPort,
+  CoreIdempotencyPort,
+  CoreOutboxPort,
 } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/contracts/core-contracts.stub.js';
 import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-constants/superadmin-subscriptions-overview-constants.js';
 import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_EVENTS } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-constants/superadmin-subscriptions-overview-events.constants.js';
@@ -35,8 +34,6 @@ import type {
  */
 @Injectable()
 export class SuperadminSubscriptionsOverviewSubscriptionCreateService {
-  private readonly stubs = createInMemoryCoreStubs();
-
   constructor(
     private readonly auth: SuperadminSubscriptionsOverviewAuthorizationService,
     private readonly repository: SuperadminSubscriptionsOverviewSearchRepository,
@@ -59,9 +56,7 @@ export class SuperadminSubscriptionsOverviewSubscriptionCreateService {
 
     const input = parsed.data;
     const key = idempotencyKey?.trim() || randomUUID();
-    const runner = this.idempotency ?? this.stubs.idempotency;
-
-    return runner.execute(key, 'subscriptions.overview.create', async () => {
+    const run = async (): Promise<SuperadminSubscriptionsOverviewCommandResponseDto> => {
       const now = new Date().toISOString();
       const status = input.isTrial ? 'TRIAL' : 'ACTIVE';
       const billingCycle = toStorageBillingCycle(input.cycle);
@@ -107,17 +102,21 @@ export class SuperadminSubscriptionsOverviewSubscriptionCreateService {
         occurredAt: now,
       });
 
-      await (this.audit ?? this.stubs.audit).record({
-        actor,
-        operation: SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_EVENTS.SUBSCRIPTION_CREATED,
-        resourceId: id,
-        payload: { tenant: input.tenant, plan: input.plan, status, mrr },
-      });
-      await (this.outbox ?? this.stubs.outbox).publish(
-        SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_EVENTS.SUBSCRIPTION_CREATED,
-        id,
-        { revision: 0, status },
-      );
+      if (this.audit) {
+        await this.audit.record({
+          actor,
+          operation: SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_EVENTS.SUBSCRIPTION_CREATED,
+          resourceId: id,
+          payload: { tenant: input.tenant, plan: input.plan, status, mrr },
+        });
+      }
+      if (this.outbox) {
+        await this.outbox.publish(
+          SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_EVENTS.SUBSCRIPTION_CREATED,
+          id,
+          { revision: 0, status },
+        );
+      }
 
       return this.responseMapper.toCommandResponse({
         operation: 'create',
@@ -125,6 +124,7 @@ export class SuperadminSubscriptionsOverviewSubscriptionCreateService {
         idempotencyKey: key,
         eventType: SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_EVENTS.SUBSCRIPTION_CREATED,
       });
-    });
+    };
+    return this.idempotency ? this.idempotency.execute(key, 'subscriptions.overview.create', run) : run();
   }
 }

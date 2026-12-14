@@ -10,8 +10,9 @@ import { AdminSettingsProfileHarness as Suite0_HarnessScenarioComponent } from "
 import { AdminSettingsProfileScenarioLabel as Suite0_AdminSettingsProfileScenarioLabel,AdminSettingsProfileScenarios as Suite0_HarnessScenarioList } from "@/app/frontend_admin/admin_settings/settings_profile/tests/harness/bootstrap";
 import adminSecurityEn from '@/app/frontend_admin/admin_settings/settings_security/locales/admin_settings_security_en.json';
 import adminSecurityHi from '@/app/frontend_admin/admin_settings/settings_security/locales/admin_settings_security_hi.json';
-import adminShellEn from '@/app/frontend_admin/application_infrastructure/application_infrastructure_locales/admin_shell_en.json';
-import adminShellHi from '@/app/frontend_admin/application_infrastructure/application_infrastructure_locales/admin_shell_hi.json';
+import adminShellEn from '@/app/frontend_admin/admin_navigation/navigation_shell/locales/admin_shell_en.json';
+import adminShellHi from '@/app/frontend_admin/admin_navigation/navigation_shell/locales/admin_shell_hi.json';
+import { QueryClient as Suite0_QueryClient, QueryClientProvider as Suite0_QueryClientProvider } from '@tanstack/react-query';
 import * as Suite0_HarnessTestingLibrary from "@testing-library/react";
 import { fireEvent as suite0_fireEvent,render as suite0_render,screen as suite0_screen,act as suite1_act,fireEvent as suite1_fireEvent,renderHook as suite1_renderHook } from "@testing-library/react";
 import { NextIntlClientProvider as Suite0_NextIntlClientProvider } from "next-intl";
@@ -73,7 +74,8 @@ suite0_describe("Consolidated: AdminSettingsProfileRegressionSuite", () => {
         const enMessages = { ...suite0_adminProfileEn, ...adminShellEn, ...adminSecurityEn };
         const hiMessages = { ...suite0_adminProfileHi, ...adminShellHi, ...adminSecurityHi };
         function renderProfile(locale: 'en' | 'hi' = 'en') {
-            return suite0_render(<Suite0_NextIntlClientProvider locale={locale} messages={locale === 'en' ? enMessages : hiMessages}><Suite0_AdminProfilePage /></Suite0_NextIntlClientProvider>);
+            const client = new Suite0_QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+            return suite0_render(<Suite0_QueryClientProvider client={client}><Suite0_NextIntlClientProvider locale={locale} messages={locale === 'en' ? enMessages : hiMessages}><Suite0_AdminProfilePage /></Suite0_NextIntlClientProvider></Suite0_QueryClientProvider>);
         }
         suite0_describe('Admin Profile responsive and truthful security panels', () => {
             suite0_it('renders all history fields in mobile cards and preserves a desktop semantic table', () => {
@@ -96,7 +98,8 @@ suite0_describe("Consolidated: AdminSettingsProfileRegressionSuite", () => {
                 const { rerender } = renderProfile('en');
                 suite0_fireEvent.click(suite0_screen.getByTestId('admin_profile-AdminProfilePage-navigation-security'));
                 suite0_expect(suite0_screen.getByText('Illustrative only — not verified live status')).toBeTruthy();
-                rerender(<Suite0_NextIntlClientProvider locale="hi" messages={hiMessages}><Suite0_AdminProfilePage /></Suite0_NextIntlClientProvider>);
+                const clientHi = new Suite0_QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+                rerender(<Suite0_QueryClientProvider client={clientHi}><Suite0_NextIntlClientProvider locale="hi" messages={hiMessages}><Suite0_AdminProfilePage /></Suite0_NextIntlClientProvider></Suite0_QueryClientProvider>);
                 suite0_fireEvent.click(suite0_screen.getByTestId('admin_profile-AdminProfilePage-navigation-security'));
                 suite0_expect(suite0_screen.getByText('केवल उदाहरण — वास्तविक स्थिति सत्यापित नहीं है')).toBeTruthy();
             });
@@ -173,7 +176,8 @@ suite0_describe('Profile locale namespace integrity', () => {
 
 suite0_describe('AdminProfilePasswordForm password visibility', () => {
   suite0_it('toggles each password field independently and uses localized accessible labels', () => {
-    suite0_render(<Suite0_NextIntlClientProvider locale="en" messages={suite0_adminProfileEn}><Suite0_AdminProfilePasswordForm onDirtyChange={() => undefined} /></Suite0_NextIntlClientProvider>);
+    const pwClient = new Suite0_QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+    suite0_render(<Suite0_QueryClientProvider client={pwClient}><Suite0_NextIntlClientProvider locale="en" messages={suite0_adminProfileEn}><Suite0_AdminProfilePasswordForm onDirtyChange={() => undefined} /></Suite0_NextIntlClientProvider></Suite0_QueryClientProvider>);
     const current = suite0_screen.getByLabelText('Current password') as HTMLInputElement;
     const next = suite0_screen.getByLabelText('New password') as HTMLInputElement;
     const confirm = suite0_screen.getByLabelText('Confirm new password') as HTMLInputElement;

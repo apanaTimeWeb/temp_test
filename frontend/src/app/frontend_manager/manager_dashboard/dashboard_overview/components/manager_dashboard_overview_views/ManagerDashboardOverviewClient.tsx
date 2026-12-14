@@ -1,9 +1,10 @@
 'use client';
+// RESPONSIBILITY: Orchestrate manager dashboard overview UI sections from live TanStack Query state and URL search params.
 
-import { ManagerDashboardOverviewContractBlockedError } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/api/manager_dashboard_overview.api';
-import { ManagerDashboardOverviewHeaderBar,type DashboardTimeRange } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/components/manager_dashboard_overview_sections/ManagerDashboardOverviewHeaderBar';
+import { ManagerDashboardOverviewHeaderBar } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/components/manager_dashboard_overview_sections/ManagerDashboardOverviewHeaderBar';
 import { ManagerDashboardOverviewKpiGrid } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/components/manager_dashboard_overview_sections/ManagerDashboardOverviewKpiGrid';
 import { ManagerDashboardOverviewRecentActivity } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/components/manager_dashboard_overview_sections/ManagerDashboardOverviewRecentActivity';
+import { ManagerDashboardOverviewErrorBoundary } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/components/manager_dashboard_overview_states/ManagerDashboardOverviewErrorBoundary';
 import { ManagerDashboardOverviewErrorState } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/components/manager_dashboard_overview_states/ManagerDashboardOverviewErrorState';
 import { ManagerDashboardOverviewLoadingState } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/components/manager_dashboard_overview_states/ManagerDashboardOverviewLoadingState';
 import { ManagerDashboardOverviewActionItems } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/components/manager_dashboard_overview_widgets/ManagerDashboardOverviewActionItems';
@@ -13,174 +14,210 @@ import { ManagerDashboardOverviewLiveShiftBar } from '@/app/frontend_manager/man
 import { ManagerDashboardOverviewOperationalAlerts } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/components/manager_dashboard_overview_widgets/ManagerDashboardOverviewOperationalAlerts';
 import { ManagerDashboardOverviewSeatMatrix } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/components/manager_dashboard_overview_widgets/ManagerDashboardOverviewSeatMatrix';
 import { MANAGER_DASHBOARD_OVERVIEW_ROUTES } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/config/manager_dashboard_overview.url_config';
-import { useManagerDashboardData } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/hooks/useManagerDashboardOverviewData';
+import {
+  ManagerDashboardOverviewContractBlockedError,
+  useManagerDashboardData,
+} from '@/app/frontend_manager/manager_dashboard/dashboard_overview/hooks/useManagerDashboardOverviewData';
+import { useManagerDashboardOverviewSessionProfile } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/hooks/useManagerDashboardOverviewSessionProfile';
+import type { ManagerDashboardOverviewTimeRange } from '@/app/frontend_manager/manager_dashboard/dashboard_overview/types/ManagerDashboardOverviewTypes';
+import { format } from 'date-fns';
 import { useTranslations } from 'next-intl';
-import { useSearchParams } from 'next/navigation';
-import { useEffect,useMemo,useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
-export type { DashboardTimeRange };
+const VALID_TIME_RANGES: readonly ManagerDashboardOverviewTimeRange[] = [
+  'today',
+  'this_week',
+  'this_month',
+  'custom',
+];
 
-/**
- * Dashboard composition boundary. It owns only orchestration; server state comes from TanStack Query and each visual section has its own component.
- */
+function parseTimeRange(raw: string | null): ManagerDashboardOverviewTimeRange {
+  if (raw && VALID_TIME_RANGES.includes(raw as ManagerDashboardOverviewTimeRange)) {
+    return raw as ManagerDashboardOverviewTimeRange;
+  }
+  return 'today';
+}
+
 export function ManagerDashboardOverviewClient() {
   const tManagerUi = useTranslations('manager.manager_dashboard.ui');
+  const router = useRouter();
   const searchParams = useSearchParams();
-  const branchParam = searchParams?.get('branch') || undefined;
-  const { data, isPending, isError, error, refetch, isFetching } = useManagerDashboardData();
-  const [currentDateStr, setCurrentDateStr] = useState<string>('');
-  const [timeRange, setTimeRange] = useState<DashboardTimeRange>('today');
-  const [customStartDate, setCustomStartDate] = useState<string>('2026-11-01');
-  const [customEndDate, setCustomEndDate] = useState<string>('2026-11-05');
+  const sessionProfile = useManagerDashboardOverviewSessionProfile();
 
+  const branchParam = searchParams?.get('branch') || undefined;
+  const timeRange = parseTimeRange(searchParams?.get('timeRange') ?? null);
+  const customStartDate = searchParams?.get('startDate') || '';
+  const customEndDate = searchParams?.get('endDate') || '';
+
+  const [currentDateStr, setCurrentDateStr] = useState<string>('');
+
+  // Dependency rationale: format client display date once after mount using date-fns to avoid SSR hydration mismatch.
   useEffect(() => {
-    const now = new Date();
-    setCurrentDateStr(
-      now.toLocaleDateString('en-IN', {
-        weekday: 'short',
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric',
-      })
-    );
+    setCurrentDateStr(format(new Date(), 'EEE, d MMM yyyy'));
   }, []);
+
+  const updateUrlParams = useCallback(
+    (updates: Record<string, string | undefined>) => {
+      const next = new URLSearchParams(searchParams?.toString() ?? '');
+      for (const [key, val] of Object.entries(updates)) {
+        if (val) next.set(key, val);
+        else next.delete(key);
+      }
+      const query = next.toString();
+      router.replace(query ? `${MANAGER_DASHBOARD_OVERVIEW_ROUTES.root}?${query}` : MANAGER_DASHBOARD_OVERVIEW_ROUTES.root);
+    },
+    [router, searchParams],
+  );
+
+  const handleTimeRangeChange = useCallback(
+    (nextRange: ManagerDashboardOverviewTimeRange) => {
+      if (nextRange === 'custom') {
+        const todayIso = format(new Date(), 'yyyy-MM-dd');
+        updateUrlParams({
+          timeRange: nextRange,
+          startDate: customStartDate || todayIso,
+          endDate: customEndDate || todayIso,
+        });
+        return;
+      }
+      updateUrlParams({ timeRange: nextRange, startDate: undefined, endDate: undefined });
+    },
+    [customEndDate, customStartDate, updateUrlParams],
+  );
+
+  const queryParams = useMemo(
+    () => ({
+      timeRange,
+      startDate: timeRange === 'custom' && customStartDate ? customStartDate : undefined,
+      endDate: timeRange === 'custom' && customEndDate ? customEndDate : undefined,
+      branchId: branchParam,
+    }),
+    [branchParam, customEndDate, customStartDate, timeRange],
+  );
+
+  const { data, isPending, isError, error, refetch, isFetching } = useManagerDashboardData(queryParams, {
+    tenantId: sessionProfile.tenantId,
+    branchId: sessionProfile.branchId,
+    userId: sessionProfile.userId,
+  });
 
   const timeRangeLabel = useMemo(() => {
     switch (timeRange) {
-      case 'today':
-        return 'Today';
       case 'this_week':
-        return 'This Week';
+        return tManagerUi('period_this_week');
       case 'this_month':
-        return 'This Month';
+        return tManagerUi('period_this_month');
       case 'custom':
-        return 'Custom';
+        return tManagerUi('period_custom');
       default:
-        return 'Today';
+        return tManagerUi('period_today');
     }
-  }, [timeRange]);
-
-  const adjustedKpiData = useMemo(() => {
-    if (!data?.kpiData) return [];
-    if (timeRange === 'this_week') {
-      return data.kpiData.map((kpi) => {
-        if (kpi.title.includes('Attendance')) {
-          return { ...kpi, value: 524, trend: '+14% vs last week' };
-        }
-        if (kpi.title.includes('Enquir') || kpi.title.includes('Inquir')) {
-          return { ...kpi, value: 29, trend: '+8 vs last week' };
-        }
-        return kpi;
-      });
-    }
-    if (timeRange === 'this_month') {
-      return data.kpiData.map((kpi) => {
-        if (kpi.title.includes('Attendance')) {
-          return { ...kpi, value: '1,840', trend: '82% monthly avg' };
-        }
-        if (kpi.title.includes('Enquir') || kpi.title.includes('Inquir')) {
-          return { ...kpi, value: 84, trend: '+22% this month' };
-        }
-        return kpi;
-      });
-    }
-    if (timeRange === 'custom') {
-      return data.kpiData.map((kpi) => {
-        if (kpi.title.includes('Attendance')) {
-          return { ...kpi, value: 382, trend: 'Custom range' };
-        }
-        if (kpi.title.includes('Enquir') || kpi.title.includes('Inquir')) {
-          return { ...kpi, value: 19, trend: 'Custom range' };
-        }
-        return kpi;
-      });
-    }
-    return data.kpiData;
-  }, [data?.kpiData, timeRange]);
+  }, [tManagerUi, timeRange]);
 
   if (isPending) return <ManagerDashboardOverviewLoadingState />;
-  if (isError && error instanceof ManagerDashboardOverviewContractBlockedError) return <ManagerDashboardOverviewErrorState message={tManagerUi('dashboard_data_unavailable')} />;
-  if (isError) return <ManagerDashboardOverviewErrorState message={tManagerUi('unable_to_load_dashboard_data')} onRetry={() => void refetch()} />;
+  if (isError && error instanceof ManagerDashboardOverviewContractBlockedError) {
+    return <ManagerDashboardOverviewErrorState message={tManagerUi('dashboard_data_unavailable')} />;
+  }
+  if (isError) {
+    return (
+      <ManagerDashboardOverviewErrorState
+        message={tManagerUi('unable_to_load_dashboard_data')}
+        onRetry={() => void refetch()}
+      />
+    );
+  }
   if (!data) return <ManagerDashboardOverviewErrorState message={tManagerUi('dashboard_data_unavailable')} />;
 
   return (
     <div className="mgr-page mgr-dashboard-theme space-y-6">
-      {/* Top Header Card with Meta Badges & Global Time Range Filter */}
       <ManagerDashboardOverviewHeaderBar
         currentDateStr={currentDateStr}
         isFetching={isFetching}
         onRefresh={() => void refetch()}
         timeRange={timeRange}
-        onTimeRangeChange={setTimeRange}
+        onTimeRangeChange={handleTimeRangeChange}
         customStartDate={customStartDate}
-        onCustomStartDateChange={setCustomStartDate}
+        onCustomStartDateChange={(val) => updateUrlParams({ startDate: val || undefined })}
         customEndDate={customEndDate}
-        onCustomEndDateChange={setCustomEndDate}
+        onCustomEndDateChange={(val) => updateUrlParams({ endDate: val || undefined })}
         branchName={branchParam}
-        liveHeadcount={38}
-        totalCapacity={60}
+        liveHeadcount={data.liveShift?.activeOccupancy}
+        totalCapacity={data.liveShift?.totalCapacity}
       />
 
-      {/* Real-Time Live Shift Floor Monitor Bar */}
-      <ManagerDashboardOverviewLiveShiftBar
-        currentShiftName="Afternoon Shift"
-        shiftTiming="02:00 PM – 08:00 PM"
-        timeRemaining="2h 15m remaining"
-        activeOccupancy={38}
-        totalCapacity={60}
-        overstayCount={3}
-        timeRangeLabel={timeRangeLabel}
-      />
+      <ManagerDashboardOverviewErrorBoundary>
+        <ManagerDashboardOverviewLiveShiftBar
+          currentShiftName={data.liveShift?.currentShiftName}
+          shiftTiming={data.liveShift?.shiftTiming}
+          timeRemaining={data.liveShift?.timeRemaining}
+          activeOccupancy={data.liveShift?.activeOccupancy}
+          totalCapacity={data.liveShift?.totalCapacity}
+          overstayCount={data.liveShift?.overstayCount}
+          floorBreakdown={data.liveShift?.floorBreakdown}
+          timeRangeLabel={timeRangeLabel}
+        />
+      </ManagerDashboardOverviewErrorBoundary>
 
-      {/* KPI Stat Cards Grid */}
-      <ManagerDashboardOverviewKpiGrid
-        kpiData={adjustedKpiData}
-        timeRange={timeRange}
-        timeRangeLabel={timeRangeLabel}
-      />
+      <ManagerDashboardOverviewErrorBoundary>
+        <ManagerDashboardOverviewKpiGrid
+          kpiData={data.kpiData}
+          timeRange={timeRange}
+          timeRangeLabel={timeRangeLabel}
+        />
+      </ManagerDashboardOverviewErrorBoundary>
 
-      {/* Enterprise Operational Row: Today's Cash Drawer + Floor & Ops Attention */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-6">
-          <ManagerDashboardOverviewCashDrawerCard
-            cashInDrawer={4200}
-            digitalCollections={18500}
-            totalCollections={22700}
-            settlementStatus="pending"
-            timeRangeLabel={timeRangeLabel}
-          />
+          <ManagerDashboardOverviewErrorBoundary>
+            <ManagerDashboardOverviewCashDrawerCard
+              cashInDrawerMinor={data.cashDrawer?.cashInDrawerMinor}
+              digitalCollectionsMinor={data.cashDrawer?.digitalCollectionsMinor}
+              totalCollectionsMinor={data.cashDrawer?.totalCollectionsMinor}
+              currency={data.cashDrawer?.currency}
+              settlementStatus={data.cashDrawer?.settlementStatus}
+              timeRangeLabel={timeRangeLabel}
+            />
+          </ManagerDashboardOverviewErrorBoundary>
         </div>
         <div className="lg:col-span-6">
-          <ManagerDashboardOverviewOperationalAlerts
-            dropoutRiskCount={4}
-            facilityTicketsCount={1}
-            hotLeadsCount={3}
-            timeRangeLabel={timeRangeLabel}
-          />
+          <ManagerDashboardOverviewErrorBoundary>
+            <ManagerDashboardOverviewOperationalAlerts
+              dropoutRiskCount={data.operationalAlerts?.dropoutRiskCount}
+              facilityTicketsCount={data.operationalAlerts?.facilityTicketsCount}
+              hotLeadsCount={data.operationalAlerts?.hotLeadsCount}
+              timeRangeLabel={timeRangeLabel}
+            />
+          </ManagerDashboardOverviewErrorBoundary>
         </div>
       </div>
 
-      {/* Mid Row: Seat Matrix + Action Items */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-7">
-          <ManagerDashboardOverviewSeatMatrix seatData={data.seatData} timeRangeLabel={timeRangeLabel} />
+          <ManagerDashboardOverviewErrorBoundary>
+            <ManagerDashboardOverviewSeatMatrix seatData={data.seatData} timeRangeLabel={timeRangeLabel} />
+          </ManagerDashboardOverviewErrorBoundary>
         </div>
         <div className="lg:col-span-5">
-          <ManagerDashboardOverviewActionItems items={data.actionItems} timeRangeLabel={timeRangeLabel} />
+          <ManagerDashboardOverviewErrorBoundary>
+            <ManagerDashboardOverviewActionItems items={data.actionItems} timeRangeLabel={timeRangeLabel} />
+          </ManagerDashboardOverviewErrorBoundary>
         </div>
       </div>
 
-      {/* Today's Birthday Celebrations */}
-      <ManagerDashboardOverviewBirthdayWidget />
+      <ManagerDashboardOverviewErrorBoundary>
+        <ManagerDashboardOverviewBirthdayWidget birthdays={data.birthdays} />
+      </ManagerDashboardOverviewErrorBoundary>
 
-      {/* Recent Activity: Admissions & Enquiries */}
-      <ManagerDashboardOverviewRecentActivity
-        admissions={data.recentAdmissions}
-        enquiries={data.recentEnquiries}
-        studentsHref={MANAGER_DASHBOARD_OVERVIEW_ROUTES.STUDENTS}
-        enquiriesHref={MANAGER_DASHBOARD_OVERVIEW_ROUTES.CRM_ENQUIRIES}
-        timeRangeLabel={timeRangeLabel}
-      />
+      <ManagerDashboardOverviewErrorBoundary>
+        <ManagerDashboardOverviewRecentActivity
+          admissions={data.recentAdmissions}
+          enquiries={data.recentEnquiries}
+          studentsHref={MANAGER_DASHBOARD_OVERVIEW_ROUTES.STUDENTS}
+          enquiriesHref={MANAGER_DASHBOARD_OVERVIEW_ROUTES.CRM_ENQUIRIES}
+          timeRangeLabel={timeRangeLabel}
+        />
+      </ManagerDashboardOverviewErrorBoundary>
     </div>
   );
 }

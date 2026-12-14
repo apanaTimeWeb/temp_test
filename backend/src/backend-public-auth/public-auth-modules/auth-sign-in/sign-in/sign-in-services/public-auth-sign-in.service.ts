@@ -91,7 +91,11 @@ export class PublicAuthSignInService {
     },
     jwtSecret?: string,
   ): string {
-    const secret = jwtSecret || 'library-os-local-dev-jwt-secret';
+    const resolvedSecret = jwtSecret?.trim() || process.env.JWT_SECRET?.trim() || process.env.PUBLIC_AUTH_JWT_SECRET?.trim();
+    if (!resolvedSecret && process.env.NODE_ENV === 'production') {
+      throw new PublicAuthSignInTransactionFailedException();
+    }
+    const secret = resolvedSecret || 'library-os-local-dev-jwt-secret';
     const nowSec = Math.floor(Date.now() / 1000);
     const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
     const claims: Record<string, unknown> = {
@@ -312,6 +316,13 @@ export class PublicAuthSignInService {
       });
     } catch (err) {
       if (err instanceof HttpException) throw err;
+      const pgErr = err as { code?: string; constraint?: string; detail?: string } | null;
+      if (pgErr?.code === '23505') {
+        const meta = `${pgErr.constraint ?? ''} ${pgErr.detail ?? ''}`.toLowerCase();
+        if (meta.includes('idempotency')) {
+          throw new PublicAuthSignInIdempotencyConflictException();
+        }
+      }
       throw new PublicAuthSignInTransactionFailedException();
     }
 

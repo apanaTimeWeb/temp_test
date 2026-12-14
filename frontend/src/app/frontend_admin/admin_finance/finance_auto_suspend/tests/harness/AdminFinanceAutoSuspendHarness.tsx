@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import {
-AdminFinanceAutoSuspendScenarioLabel,
-type AdminFinanceAutoSuspendScenario,
-} from './bootstrap';
+  AdminFinanceAutoSuspendScenarioLabel,
+  type AdminFinanceAutoSuspendScenario,
+} from '@/app/frontend_admin/admin_finance/finance_auto_suspend/tests/harness/bootstrap';
 
 export interface AdminFinanceAutoSuspendHarnessProps {
   children?: ReactNode;

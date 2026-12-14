@@ -2,17 +2,13 @@
 import AdminSettingsSecurityAuditTrailPanel from '@/app/frontend_admin/admin_settings/settings_security/components/AdminSettingsSecurityAuditTrailPanel';
 import AdminSecurityDeviceSessionsPanel from '@/app/frontend_admin/admin_settings/settings_security/components/AdminSettingsSecurityDeviceSessionsPanel';
 import AdminSecurityFailedLoginsPanel from '@/app/frontend_admin/admin_settings/settings_security/components/AdminSettingsSecurityFailedLoginsPanel';
-import { fetchAdminSecurityPolicy } from '@/app/frontend_admin/admin_settings/settings_security/api/admin_settings_security.api';
 import { ADMIN_SECURITY_EVENT_FILTERS,ADMIN_SECURITY_NAV_ITEMS } from '@/app/frontend_admin/admin_settings/settings_security/config/admin_settings_security.url_config';
-import useAdminSecurityTabState from '@/app/frontend_admin/admin_settings/settings_security/hooks/useAdminSettingsSecurityTabState';
-import { ADMIN_SECURITY_ACTIVE_SESSION_FIXTURES,ADMIN_SECURITY_BLOCKED_ACCOUNT_FIXTURES,ADMIN_SECURITY_EVENT_FIXTURES } from '@/app/frontend_admin/admin_settings/settings_security/config/admin_settings_security.demo_data';
+import useAdminSecurityTabState, { useAdminSecurityPolicySessions } from '@/app/frontend_admin/admin_settings/settings_security/hooks/useAdminSettingsSecurityTabState';
 import type { AdminSecurityEventFilter } from '@/app/frontend_admin/admin_settings/settings_security/types/AdminSettingsSecurityTypes';
 import { filterAdminSecurityEvents } from '@/app/frontend_admin/admin_settings/settings_security/utils/AdminSettingsSecurityEventUtils';
-import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_hooks/useAdminApplicationInfrastructureUrlQueryState';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
+import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { Lock,LogOut,MonitorSmartphone,Unlock,UserRoundCheck,UserRoundX } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
 // Responsibility: AdminSecurityPage presentation component owned by admin_security; responsibility folder: admin_security_components_views.
@@ -23,31 +19,17 @@ import { toast } from 'sonner';
 /** Renders exactly one tab panel and hides synthetic records unless explicit frontend demo mode is enabled. */
 export default function AdminSecurityPage() {
   const t = useTranslations('ADMIN_SECURITY');
-  const isDemoMode = isFrontendDemoModeEnabled();
   const [activeTab, setActiveTab] = useAdminSecurityTabState();
-  const [activeSessions, setActiveSessions] = useState(() => (isDemoMode ? [...ADMIN_SECURITY_ACTIVE_SESSION_FIXTURES] : []));
-
-  useEffect(() => {
-    let active = true;
-    void fetchAdminSecurityPolicy().then((res) => {
-      if (active && res.success && res.data && typeof res.data === 'object') {
-        const remote = res.data as { activeSessions?: typeof ADMIN_SECURITY_ACTIVE_SESSION_FIXTURES };
-        if (Array.isArray(remote.activeSessions) && remote.activeSessions.length > 0) {
-          setActiveSessions(remote.activeSessions);
-        }
-      }
-    }).catch(() => undefined);
-    return () => { active = false; };
-  }, []);
+  const [activeSessions, setActiveSessions] = useAdminSecurityPolicySessions();
   const [eventFilter, setEventFilter] = useAdminApplicationInfrastructureUrlQueryState<AdminSecurityEventFilter>('eventFilter', 'all', { validValues: ['all', 'password', 'account', '2fa', 'session'] });
-  const visibleSecurityEvents = filterAdminSecurityEvents(isDemoMode ? ADMIN_SECURITY_EVENT_FIXTURES : [], eventFilter);
+  const visibleSecurityEvents = filterAdminSecurityEvents([], eventFilter);
 
   const handleForceLogoutSession = (sessionId: string, nameKey: string, ip: string) => {
     setActiveSessions((prev) => prev.filter((s) => s.id !== sessionId));
     toast.success(`Session for ${t(nameKey)} (${ip}) revoked and logged out successfully`, { id: `admin-security-revoke-${sessionId}` });
   };
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-4 p-6">
+    <div className="mx-auto w-full max-w-7xl space-y-4 p-4 sm:p-6">
       <header><h1 className="text-page-title font-bold text-text-primary">{t('PAGE_TITLE')}</h1><p className="mt-1 text-sm text-text-secondary">{t('PAGE_SUBTITLE')}</p></header>
       <div className="grid gap-4 lg:grid-cols-[240px_minmax(0,1fr)]">
         <nav aria-label={t('NAV_LABEL')} className="admin-card flex gap-2 overflow-x-auto lg:flex-col">
@@ -72,7 +54,6 @@ export default function AdminSecurityPage() {
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h2 id="admin-security-active-sessions-title" className="text-section-title font-semibold text-text-primary">{t('ACTIVE_SESSIONS_TITLE')}</h2>
-                <p className="mt-1 text-sm text-text-secondary">{t('DEMO_DATA_NOTICE')}</p>
               </div>
               {activeSessions.filter((s) => !s.current).length > 0 && (
                 <button
@@ -82,7 +63,7 @@ export default function AdminSecurityPage() {
                     toast.success('All other active sessions have been terminated successfully', { id: 'admin-security-revoke-all-other' });
                   }}
                   data-testid="admin-security-revoke-all-other-sessions-btn"
-                  className="inline-flex items-center gap-2 rounded-xl border border-danger bg-danger-bg px-3.5 py-2 text-xs font-semibold text-danger-text hover:opacity-90 motion-safe:transition-opacity shadow-card"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-danger bg-danger-bg px-3.5 py-2 text-xs font-semibold text-danger-text hover:opacity-90 motion-safe:transition-opacity shadow-card"
                 >
                   <LogOut size={14} aria-hidden="true" />
                   <span>Terminate All Other Sessions</span>
@@ -98,7 +79,7 @@ export default function AdminSecurityPage() {
           {activeTab === 'blocked-users' && <AdminSecurityBlockedUsersPanel />}
           {activeTab === 'device-sessions' && <AdminSecurityDeviceSessionsPanel />}
           {activeTab === 'events' && <section className="admin-card p-6" aria-labelledby="security-events-title">
-            <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 id="security-events-title" className="text-section-title font-semibold text-text-primary">{t('EVENTS_TITLE')}</h2><p className="mt-1 text-sm text-text-secondary">{t('DEMO_DATA_NOTICE')}</p></div>
+            <div className="flex flex-wrap items-start justify-between gap-3"><div><h2 id="security-events-title" className="text-section-title font-semibold text-text-primary">{t('EVENTS_TITLE')}</h2></div>
               <div className="flex flex-wrap items-center gap-2"><label htmlFor="security-event-filter" className="text-sm text-text-secondary">{t('FILTER_EVENTS_LABEL')}</label><select id="security-event-filter" data-testid="admin_security-AdminSecurityEventsAuditPanel-control-001" className="admin-input min-h-11" value={eventFilter} onChange={(event) => setEventFilter(event.target.value as AdminSecurityEventFilter)}>{ADMIN_SECURITY_EVENT_FILTERS.map((option) => <option key={option.value} value={option.value}>{t(option.labelKey)}</option>)}</select></div>
             </div><div className="mt-4 space-y-3">{visibleSecurityEvents.length === 0 ? <p role="status" className="p-4 text-text-secondary">{t('EVENTS_EMPTY')}</p> : visibleSecurityEvents.map((event) => <article key={event.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card p-4"><div className="min-w-0"><p className={`font-semibold ${event.tone === 'info' ? 'text-info-text' : event.tone === 'danger' ? 'text-danger-text' : event.tone === 'success' ? 'text-success-text' : 'text-warning-text'}`}>{t(event.actionKey)}</p><p className="mt-1 text-sm text-text-primary">{t(event.userKey)}</p></div><p className="text-sm text-text-secondary">{t(event.timeKey)}</p></article>)}</div>
           </section>}
@@ -111,18 +92,24 @@ export default function AdminSecurityPage() {
 
 // RESPONSIBILITY: AdminSecurityBlockedUsersPanel component owned by admin_security; responsibility folder: admin_security_blocked_users_panel.
 
-/** Shows sample account states; lock/unlock is blocked until an approved account-management contract exists. */
+interface BlockedAccountItem {
+  id: string;
+  nameKey: string;
+  email: string;
+  status: 'locked' | 'active';
+  reasonKey: string;
+}
+
+/** Shows account lock states; lock/unlock requires an approved account-management contract. */
 export function AdminSecurityBlockedUsersPanel() {
   const t = useTranslations('ADMIN_SECURITY');
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const blockedUsers = isDemoMode ? ADMIN_SECURITY_BLOCKED_ACCOUNT_FIXTURES : [];
+  const blockedUsers: readonly BlockedAccountItem[] = [];
 
   return (
     <section className="admin-card p-6" aria-labelledby="admin-security-blocked-users-title">
       <h2 id="admin-security-blocked-users-title" className="text-section-title font-semibold text-text-primary">
         {t('BLOCKED_USERS_TITLE')}
       </h2>
-      <p className="mt-1 text-sm text-text-secondary">{t('DEMO_DATA_NOTICE')}</p>
       <div className="mt-4 space-y-3">
         {blockedUsers.map((user) => {
           const locked = user.status === 'locked';

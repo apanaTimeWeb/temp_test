@@ -7,7 +7,56 @@ import { fireEvent,render,screen,waitFor,within } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach,beforeEach,describe,expect,it,vi } from 'vitest';
 
-const { toastInfoMock, toastSuccessMock } = vi.hoisted(() => ({ toastInfoMock: vi.fn(), toastSuccessMock: vi.fn() }));
+const { toastInfoMock, toastSuccessMock, couponsState, fetchCouponsMock, createCouponMock, deleteCouponMock } = vi.hoisted(() => {
+  const initial: AdminCouponsCoupon[] = [
+    {
+      id: 'COUPON-DEMO-001',
+      code: 'DEMO10',
+      discount: 10,
+      type: 'Percent',
+      currencyCode: 'INR',
+      amountUnit: 'major',
+      usedCount: 0,
+      maxUses: 10,
+      expiry: '2027-10-13',
+      branchApplicability: 'All Branches',
+      status: 'Active',
+    },
+  ];
+  return {
+    toastInfoMock: vi.fn(),
+    toastSuccessMock: vi.fn(),
+    couponsState: { items: [...initial], initial },
+    fetchCouponsMock: vi.fn(async () => [...couponsState.items]),
+    createCouponMock: vi.fn(async (payload: { code: string; discountType: string; discountValue: number; maxUses: number; validUntil: string; branchApplicability?: string }) => {
+      const created: AdminCouponsCoupon = {
+        id: `COUPON-${Date.now()}`,
+        code: payload.code,
+        discount: payload.discountValue,
+        type: payload.discountType === 'PERCENT' ? 'Percent' : 'Flat',
+        currencyCode: 'INR',
+        amountUnit: 'major',
+        usedCount: 0,
+        maxUses: payload.maxUses,
+        expiry: payload.validUntil,
+        branchApplicability: payload.branchApplicability ?? 'All Branches',
+        status: 'Active',
+      };
+      couponsState.items = [created, ...couponsState.items];
+      return created;
+    }),
+    deleteCouponMock: vi.fn(async (id: string) => {
+      couponsState.items = couponsState.items.filter((item) => item.id !== id);
+    }),
+  };
+});
+
+vi.mock('@/app/frontend_admin/admin_members/members_coupons/api/admin_members_coupons_api', () => ({
+  fetchAdminCoupons: fetchCouponsMock,
+  createAdminCoupon: createCouponMock,
+  deleteAdminCoupon: deleteCouponMock,
+}));
+
 vi.mock('sonner', () => {
   const toast = { info: toastInfoMock, success: toastSuccessMock, error: vi.fn() };
   return {
@@ -18,11 +67,11 @@ vi.mock('sonner', () => {
 });
 
 vi.mock('@/app/frontend_admin/admin_members/members_coupons/components/AdminMembersCouponsOverviewSection', () => ({
-  default: ({ coupons, columns, onCreateCoupon, onValidateDraft, isDemoMode }: { coupons: AdminCouponsCoupon[]; columns: readonly DataGridColumn<AdminCouponsCoupon>[]; onCreateCoupon?: () => void; onValidateDraft?: () => void; isDemoMode?: boolean }) => {
+  default: ({ coupons, columns, onCreateCoupon, onValidateDraft }: { coupons: AdminCouponsCoupon[]; columns: readonly DataGridColumn<AdminCouponsCoupon>[]; onCreateCoupon?: () => void; onValidateDraft?: () => void }) => {
     const actionColumn = columns.find((column) => column.headerName === 'ACTIONS');
     return (
       <section aria-label="Coupon list">
-        <button type="button" disabled={!isDemoMode} onClick={onCreateCoupon}>Create Coupon</button>
+        <button type="button" onClick={onCreateCoupon}>Create Coupon</button>
         <button type="button" onClick={onValidateDraft}>Validate Draft</button>
         <ul>
           {coupons.map((coupon) => (
@@ -50,25 +99,25 @@ function renderPage() {
   return { ...view, queryClient };
 }
 
-function renderDialog(onOpenChange = vi.fn(), isDemoMode = false, intent: 'draft' | 'create' = 'draft', onCreateDemoCoupon = vi.fn()) {
+function renderDialog(onOpenChange = vi.fn(), intent: 'draft' | 'create' = 'draft', onCreateDemoCoupon = vi.fn()) {
   return render(
     <NextIntlClientProvider locale="en" messages={englishMessages}>
-      <AdminCouponsCreateDialog open isDemoMode={isDemoMode} intent={intent} onOpenChange={onOpenChange} onCreateDemoCoupon={onCreateDemoCoupon} />
+      <AdminCouponsCreateDialog open intent={intent} onOpenChange={onOpenChange} onCreateDemoCoupon={onCreateDemoCoupon} />
     </NextIntlClientProvider>,
   );
 }
 
 beforeEach(() => {
-  vi.stubEnv('NEXT_PUBLIC_FRONTEND_DEMO_MODE', 'true');
-});
-afterEach(() => {
-  vi.unstubAllEnvs();
+  couponsState.items = [...couponsState.initial];
   vi.clearAllMocks();
   toastInfoMock.mockClear();
   toastSuccessMock.mockClear();
 });
+afterEach(() => {
+  vi.clearAllMocks();
+});
 
-describe('AdminCouponsPage demo mutations', () => {
+describe('AdminCouponsPage live mutations', () => {
   it('creates a coupon and shows it in the same list after form submission', async () => {
     const { unmount, queryClient } = renderPage();
     try {
@@ -79,10 +128,11 @@ describe('AdminCouponsPage demo mutations', () => {
       fireEvent.change(within(dialog).getByLabelText('Discount Value'), { target: { value: '20' } });
       fireEvent.change(within(dialog).getByLabelText('Maximum Uses'), { target: { value: '12' } });
       fireEvent.change(within(dialog).getByLabelText('Expiry Date'), { target: { value: '2027-12-31' } });
-      fireEvent.click(within(dialog).getByRole('button', { name: 'Create Demo Coupon' }));
+      fireEvent.click(within(dialog).getByRole('button', { name: 'Create Coupon' }));
 
       expect(await screen.findByText('SAVE20')).toBeTruthy();
       expect(screen.getByText('DEMO10')).toBeTruthy();
+      expect(createCouponMock).toHaveBeenCalledTimes(1);
       expect(toastSuccessMock).toHaveBeenCalledWith('Demo coupon SAVE20 created in memory.', { id: 'admin-coupons-created' });
     } finally {
       unmount();
@@ -90,7 +140,7 @@ describe('AdminCouponsPage demo mutations', () => {
     }
   });
 
-  it('removes the selected demo coupon from the list after confirmation action', async () => {
+  it('removes the selected coupon from the list after confirmation action', async () => {
     const { unmount, queryClient } = renderPage();
     try {
       await screen.findByText('DEMO10');
@@ -99,6 +149,7 @@ describe('AdminCouponsPage demo mutations', () => {
       expect(screen.getByText('DEMO10')).toBeTruthy();
       fireEvent.click(within(confirmDialog).getByRole('button', { name: 'Remove Demo Coupon' }));
       await waitFor(() => expect(screen.queryByText('DEMO10')).toBeNull());
+      expect(deleteCouponMock).toHaveBeenCalledWith('COUPON-DEMO-001', expect.any(String));
       expect(toastSuccessMock).toHaveBeenCalledWith('Demo coupon DEMO10 removed from memory.', { id: 'admin-coupons-deleted' });
     } finally {
       unmount();
@@ -106,7 +157,7 @@ describe('AdminCouponsPage demo mutations', () => {
     }
   });
 
-  it('keeps the demo coupon when the delete confirmation is cancelled', async () => {
+  it('keeps the coupon when the delete confirmation is cancelled', async () => {
     const { unmount, queryClient } = renderPage();
     try {
       await screen.findByText('DEMO10');
@@ -115,22 +166,7 @@ describe('AdminCouponsPage demo mutations', () => {
       fireEvent.click(within(confirmDialog).getByRole('button', { name: 'Cancel' }));
       await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
       expect(screen.getByText('DEMO10')).toBeTruthy();
-      expect(toastSuccessMock).not.toHaveBeenCalledWith('Demo coupon DEMO10 removed from memory.', { id: 'admin-coupons-deleted' });
-    } finally {
-      unmount();
-      queryClient.clear();
-    }
-  });
-
-  it('keeps create/delete blocked outside explicit demo mode', async () => {
-    vi.stubEnv('NEXT_PUBLIC_FRONTEND_DEMO_MODE', 'false');
-    const { unmount, queryClient } = renderPage();
-    try {
-      const createButton = screen.getByRole('button', { name: 'Create Coupon' });
-      expect((createButton as HTMLButtonElement).disabled).toBe(true);
-      fireEvent.click(screen.getByRole('button', { name: 'Validate Draft' }));
-      const dialog = await screen.findByRole('dialog');
-      expect(within(dialog).getByRole('button', { name: 'Validate Draft' })).toBeTruthy();
+      expect(deleteCouponMock).not.toHaveBeenCalled();
     } finally {
       unmount();
       queryClient.clear();
@@ -164,15 +200,15 @@ describe('AdminCouponsCreateDialog validation and non-persistence', () => {
     await waitFor(() => expect(toastInfoMock).toHaveBeenCalledWith('Draft validation passed. No coupon was created or saved.', { id: 'admin-coupons-validate-draft' }));
   });
 
-  it('submits validated values to the demo mutation owner in create intent', async () => {
+  it('submits validated values to the mutation owner in create intent', async () => {
     const onCreateDemoCoupon = vi.fn();
     const onOpenChange = vi.fn();
-    renderDialog(onOpenChange, true, 'create', onCreateDemoCoupon);
+    renderDialog(onOpenChange, 'create', onCreateDemoCoupon);
     fireEvent.change(screen.getByLabelText('Coupon Code'), { target: { value: 'SAVE20' } });
     fireEvent.change(screen.getByLabelText('Discount Value'), { target: { value: '20' } });
     fireEvent.change(screen.getByLabelText('Maximum Uses'), { target: { value: '12' } });
     fireEvent.change(screen.getByLabelText('Expiry Date'), { target: { value: '2027-12-31' } });
-    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Create Demo Coupon' }));
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Create Coupon' }));
 
     await waitFor(() => expect(onCreateDemoCoupon).toHaveBeenCalledWith(expect.objectContaining({
       code: 'SAVE20', discount: 20, type: 'Flat', maxUses: 12, expiry: '2027-12-31',

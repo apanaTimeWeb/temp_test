@@ -1,11 +1,9 @@
 'use client';
 
-import { MANAGER_REFERRAL_DEMO_CANDIDATES } from '@/app/frontend_manager/manager_members/members_referral_bonus/config/manager_members_referral_bonus.demo_data';
+import { useManagerMembersReferralBonusCandidates } from '@/app/frontend_manager/manager_members/members_referral_bonus/hooks/useManagerMembersReferralBonusCandidates';
 import type { ReferralRow } from '@/app/frontend_manager/manager_members/members_referral_bonus/types/ManagerMembersReferralBonusComponentTypes';
 import { formatReferralInr } from '@/app/frontend_manager/manager_members/members_referral_bonus/utils/ManagerMembersReferralBonusRenewalAdjustment';
 import { SearchableCombobox,type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
-import { fetchManagerMembersDirectory } from '@/app/frontend_manager/manager_members/members_directory/api/manager_members_directory.api';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { AlertCircle,CheckCircle2,Gift,IndianRupee } from 'lucide-react';
 import { useEffect,useMemo,useState } from 'react';
 import { toast } from 'sonner';
@@ -37,46 +35,16 @@ export function ManagerMembersReferralBonusAddModal({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen, onClose]);
 
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const [liveCandidates, setLiveCandidates] = useState<Array<{ id: string; name: string; phone: string; seat?: string; status: string }>>([]);
-
-  useEffect(() => {
-    if (!isOpen || isDemoMode) return;
-    let active = true;
-    void fetchManagerMembersDirectory()
-      .then((res) => {
-        if (!active || !res.success || !res.data) return;
-        const rows = Array.isArray(res.data)
-          ? res.data
-          : typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-            ? ((res.data as { items: unknown[] }).items)
-            : [];
-        setLiveCandidates(
-          rows.map((raw) => {
-            const r = raw as Record<string, unknown>;
-            return {
-              id: String(r.memberCode ?? r.id ?? ''),
-              name: String(r.name ?? 'Member'),
-              phone: String(r.phone ?? ''),
-              seat: typeof r.seatCode === 'string' ? r.seatCode : typeof r.seat === 'string' ? r.seat : undefined,
-              status: String(r.status ?? 'Active'),
-            };
-          }),
-        );
-      })
-      .catch(() => undefined);
-    return () => { active = false; };
-  }, [isOpen, isDemoMode]);
+  const candidateStudents = useManagerMembersReferralBonusCandidates(isOpen);
 
   const studentOptions: ComboboxOption[] = useMemo(() => {
-    const source = isDemoMode ? MANAGER_REFERRAL_DEMO_CANDIDATES : liveCandidates;
-    return source.map((s) => ({
+    return candidateStudents.map((s) => ({
       value: `${s.name} (${s.id})`,
       label: `${s.name} (${s.id})`,
       subLabel: `Phone: ${s.phone} · Seat: ${s.seat || 'General'}`,
       badge: s.status,
     }));
-  }, [isDemoMode, liveCandidates]);
+  }, [candidateStudents]);
 
   if (!isOpen) return null;
 
@@ -131,7 +99,7 @@ export function ManagerMembersReferralBonusAddModal({
               <h3 id="referral-modal-title" className="text-base sm:text-lg font-bold text-primary">
                 Record New Student Referral
               </h3>
-              <p className="text-xs text-secondary">
+              <p className="text-xs text-text-secondary">
                 Assign referral reward credits to an enrolled library member
               </p>
             </div>
@@ -139,7 +107,7 @@ export function ManagerMembersReferralBonusAddModal({
         </div>
 
         {/* Info Banner */}
-        <div className="p-2.5 rounded-xl bg-surface-highlight border border-border text-[11px] text-secondary flex items-start gap-2 shrink-0">
+        <div className="p-2.5 rounded-xl bg-surface-highlight border border-border text-micro text-text-secondary flex items-start gap-2 shrink-0">
           <span className="text-primary font-bold">ℹ</span>
           <span>
             {"Referrals are automatically recorded when a new student declares their referrer on the New Admission Form. Use this form only for manual adjustments."}

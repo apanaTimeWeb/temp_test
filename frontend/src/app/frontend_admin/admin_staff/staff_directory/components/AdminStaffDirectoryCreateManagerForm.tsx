@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  ADMIN_STAFF_DIRECTORY_DEMO_BRANCH_OPTIONS,
   ADMIN_STAFF_DIRECTORY_INITIAL_STATUS_OPTIONS,
 } from '@/app/frontend_admin/admin_staff/staff_directory/config/admin_staff_directory.url_config';
 import useAdminStaffDirectoryUnsavedChangesGuard from '@/app/frontend_admin/admin_staff/staff_directory/hooks/useAdminStaffDirectoryUnsavedChangesGuard';
@@ -14,13 +13,12 @@ import {
   type ManagerAppointmentCreds,
   printManagerAppointmentLetter,
 } from '@/app/frontend_admin/admin_staff/staff_directory/utils/adminStaffDirectoryExports';
-import { useAdminBranch } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_components/AdminBranchProvider';
+import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
 import DialogFooter from '@/app/frontend_admin/components/ui/dialog/DialogFooter';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Camera, Check, Copy, MessageSquare, Printer, ShieldCheck, UserPlus } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -33,7 +31,6 @@ import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobo
 /** Validates and adds a user-entered manager to local demo state only; no credential is generated or delivered. */
 export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCreate }: AdminStaffDirectoryCreateManagerFormProps) {
   const t = useTranslations('ADMIN_STAFF_DIRECTORY');
-  const isDemoMode = isFrontendDemoModeEnabled();
   const router = useRouter();
   const { branches } = useAdminBranch();
   const [showDiscardDialog, setShowDiscardDialog] = useState(false);
@@ -73,9 +70,9 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
 
   return (
     <div className="admin-card p-8">
-      <h2 className="admin-shared-section-title">{isDemoMode ? t('FORM_TITLE') : 'Add New Manager'}</h2>
-      {(isDemoMode || !canCreate) && (
-        <p className="px-5 pb-3 text-sm text-warning-text" role="status">{canCreate ? t('FORM_DESCRIPTION') : t('CREATE_BLOCKED_TOAST')}</p>
+      <h2 className="admin-shared-section-title">Add New Manager</h2>
+      {!canCreate && (
+        <p className="px-5 pb-3 text-sm text-warning-text" role="status">{t('CREATE_BLOCKED_TOAST')}</p>
       )}
       <form
         data-testid="admin_staff_directory-AdminStaffDirectoryCreateManagerForm-form-001"
@@ -89,10 +86,10 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
               fullName: values.fullName.trim(), username: values.username.trim(),
               tempPassword, branchName, phone: values.phone.trim(), email: values.email.trim(),
             });
-            toast.success(t('DEMO_MANAGER_CREATED', { name: values.fullName.trim() }), { id: 'admin_staff-staff_directory-components-AdminStaffDirectoryCreateManagerForm-toast-44-1' });
+            toast.success(`Manager ${values.fullName.trim()} created`, { id: 'admin_staff-staff_directory-components-AdminStaffDirectoryCreateManagerForm-toast-44-1' });
             form.reset();
           } else if (result === 'duplicate') {
-            toast.error(t('DEMO_MANAGER_DUPLICATE'), { id: 'admin_staff-staff_directory-components-AdminStaffDirectoryCreateManagerForm-toast-44-2' });
+            toast.error('A staff member with this username or email already exists.', { id: 'admin_staff-staff_directory-components-AdminStaffDirectoryCreateManagerForm-toast-44-2' });
           } else {
             toast.info(t('CREATE_BLOCKED_TOAST'), { id: 'admin_staff-staff_directory-components-AdminStaffDirectoryCreateManagerForm-toast-44-3' });
           }
@@ -148,15 +145,7 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
             <SearchableCombobox
               id="admin-staff-users-branch"
               aria-label={t('BRANCH_ASSIGNMENT')}
-              options={(branches.length > 0
-                ? branches.map((branch): ComboboxOption => ({ value: branch.id, label: branch.name }))
-                : isDemoMode
-                  ? ADMIN_STAFF_DIRECTORY_DEMO_BRANCH_OPTIONS.map((branch): ComboboxOption => ({
-                      value: branch.id,
-                      label: branch.id === 'b1' ? t('BRANCH_DOWNTOWN') : t('BRANCH_WESTSIDE'),
-                    }))
-                  : []
-              )}
+              options={branches.map((branch): ComboboxOption => ({ value: branch.id, label: branch.name }))}
               value={form.watch('branchId')}
               onChange={(val) => form.setValue('branchId', val as AdminStaffDirectoryCreateManagerFormValues['branchId'], { shouldDirty: true, shouldValidate: true })}
               placeholder={t('SELECT_BRANCH')}
@@ -239,7 +228,7 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
                   </button>
                 </div>
               </div>
-              <div className="rounded-lg bg-warning-bg border border-warning p-2.5 text-[11px] text-warning-text">
+              <div className="rounded-lg bg-warning-bg border border-warning p-2.5 text-micro text-warning-text">
                 ⚠️ <strong>Security Mandatory:</strong> The manager will be required to change their password upon first logging in. All branch operations, cash balances, and student approvals will be permanently audited under this ID.
               </div>
             </div>

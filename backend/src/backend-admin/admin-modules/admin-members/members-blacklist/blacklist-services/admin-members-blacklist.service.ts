@@ -9,6 +9,8 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 
+import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.utils.js';
+
 import { AdminMembersBlacklistCreateDto } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-dto/admin-members-blacklist.dto.js';
 import {
   AdminMembersBlacklistDatabaseUnavailableException,
@@ -55,13 +57,36 @@ export class AdminMembersBlacklistService {
    * @description Executes listEntries operation.
    * @returns Promise resolving to the operation result.
    */
-  async listEntries(libraryId?: string, branchId?: string): Promise<ApiSuccess<AdminMembersBlacklistDomain[]>> {
+  async listEntries(
+    libraryId?: string,
+    branchId?: string,
+    status?: string,
+    page?: number,
+    limit?: number,
+    search?: string,
+  ): Promise<ApiSuccess<AdminMembersBlacklistDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const { page: safePage, limit: safeLimit } = parseNumberedPage({ ...(page !== undefined ? { page } : {}), ...(limit !== undefined ? { limit } : {}) });
     const ds = this.assertDb();
     try {
-      const items = await this.repository.listByLibraryId(ds.manager, validLibraryId, validBranchId);
-      return { success: true, message: 'ADMIN.BLACKLIST_LISTED', data: items, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      const { items, total } = await this.repository.listByLibraryId(
+        ds.manager,
+        validLibraryId,
+        validBranchId,
+        status?.trim() || undefined,
+        safePage,
+        safeLimit,
+        search?.trim() || undefined,
+      );
+      return {
+        success: true,
+        message: 'ADMIN.BLACKLIST_LISTED',
+        data: items,
+        meta: buildPaginationMeta(total, safePage, safeLimit),
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw new AdminMembersBlacklistTransactionFailedException();
@@ -127,9 +152,11 @@ export class AdminMembersBlacklistService {
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const updated = await this.repository.revokeBlacklistEntry(ds.manager, validLibraryId, validId, validBranchId);
-      if (!updated) throw new AdminMembersBlacklistNotFoundException();
-      return { success: true, message: 'ADMIN.BLACKLIST_REVOKED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      return await ds.transaction(async (manager) => {
+        const updated = await this.repository.revokeBlacklistEntry(manager, validLibraryId, validId, validBranchId);
+        if (!updated) throw new AdminMembersBlacklistNotFoundException();
+        return { success: true, message: 'ADMIN.BLACKLIST_REVOKED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      });
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw new AdminMembersBlacklistTransactionFailedException();

@@ -11,7 +11,11 @@ import { AdminTenantId, AdminTenantScope, type AdminTenantContext, resolveAuthor
 
 import { mapAdminSettingsSecurityListToRag } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-mappers/admin-settings-security-rag.mapper.js';
 import { ADMIN_SETTINGS_SECURITY_RATE_TIER } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-constants/admin-settings-security.constants.js';
-import { AdminSettingsSecurityPolicyResponseDto } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-dto/admin-settings-security.dto.js';
+import {
+  AdminSettingsSecurityListQueryDto,
+  AdminSettingsSecurityPolicyQueryDto,
+  AdminSettingsSecurityPolicyResponseDto,
+} from '@/backend-admin/admin-modules/admin-settings/settings-security/security-dto/admin-settings-security.dto.js';
 import { AdminSettingsSecurityService } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-services/admin-settings-security.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -36,10 +40,10 @@ export class AdminSettingsSecurityQueryController {
   @ApiQuery({ name: 'format', required: false })
   async getPolicy(
     @AdminTenantId() libraryId?: string,
-    @Query('format') format?: string,
+    @Query() query?: AdminSettingsSecurityPolicyQueryDto,
   ): Promise<ApiSuccess<AdminSettingsSecurityPolicyDomain> | unknown> {
     const res = await this.service.getPolicy(libraryId);
-    if (format === 'rag') {
+    if (query?.format === 'rag') {
       return mapAdminSettingsSecurityListToRag([res.data]);
     }
     return res;
@@ -54,9 +58,9 @@ export class AdminSettingsSecurityQueryController {
   listFraudAlerts(
     @AdminTenantId() libraryId?: string,
     @AdminTenantScope() tenantContext?: AdminTenantContext,
-    @Query('branchId') branchId?: string,
+    @Query() query?: AdminSettingsSecurityListQueryDto,
   ): Promise<ApiSuccess<AdminSettingsSecurityFraudAlertDomain[]>> {
-    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
-    return this.service.listFraudAlerts(libraryId, authorizedBranchId);
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, query?.branchId);
+    return this.service.listFraudAlerts(libraryId, authorizedBranchId, query);
   }
 }

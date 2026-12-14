@@ -25,7 +25,7 @@ export default function ManagerCommunicationNotificationCenterPage({
       icon: Bell,
       badge: '3',
       activeClass: 'mnc-tab--indigo',
-      activeIcon: 'text-indigo-600 dark:text-indigo-400',
+      activeIcon: 'text-text-primary',
       badgeActiveClass: 'mnc-tab-badge--indigo',
     },
     {
@@ -34,7 +34,7 @@ export default function ManagerCommunicationNotificationCenterPage({
       icon: Send,
       badge: 'Compose',
       activeClass: 'mnc-tab--emerald',
-      activeIcon: 'text-emerald-600 dark:text-emerald-400',
+      activeIcon: 'text-success',
       badgeActiveClass: 'mnc-tab-badge--emerald',
     },
     {
@@ -43,7 +43,7 @@ export default function ManagerCommunicationNotificationCenterPage({
       icon: History,
       badge: 'Logs',
       activeClass: 'mnc-tab--cyan',
-      activeIcon: 'text-cyan-600 dark:text-cyan-400',
+      activeIcon: 'text-info',
       badgeActiveClass: 'mnc-tab-badge--cyan',
     },
   ];
@@ -57,13 +57,13 @@ export default function ManagerCommunicationNotificationCenterPage({
       {/* Clean Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-primary tracking-tight flex items-center gap-2.5">
-            <span className="w-9 h-9 rounded-xl bg-primary-subtle border border-border text-primary flex items-center justify-center shrink-0">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-text-primary tracking-tight flex items-center gap-2.5">
+            <span className="w-9 h-9 rounded-xl bg-primary-subtle border border-border text-text-primary flex items-center justify-center shrink-0">
               <Bell size={20} />
             </span>
             <span>{tManagerUi('notification_center')}</span>
           </h1>
-          <p className="text-xs sm:text-sm text-secondary mt-1">
+          <p className="text-xs sm:text-sm text-text-secondary mt-1">
             {tManagerUi('review_sample_notification_history_and_draft_a_message_p_d184ad')}
           </p>
         </div>
@@ -95,20 +95,20 @@ export default function ManagerCommunicationNotificationCenterPage({
               className={`group inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap motion-safe:transition-all cursor-pointer border ${
                 isActive
                   ? `${tab.activeClass} font-bold`
-                  : 'bg-card/60 border-border text-secondary hover:text-primary hover:bg-card hover:border-border-focus'
+                  : 'bg-card border-border text-text-secondary hover:text-text-primary hover:bg-card hover:border-border-focus'
               }`}
             >
               <tab.icon
                 size={16}
-                className={isActive ? tab.activeIcon : 'text-secondary/70 group-hover:text-primary motion-safe:transition-colors'}
+                className={isActive ? tab.activeIcon : 'text-text-secondary group-hover:text-text-primary motion-safe:transition-colors'}
               />
               <span>{tManagerUi(tab.labelKey)}</span>
               {tab.badge && (
                 <span
-                  className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full border motion-safe:transition-colors ${
+                  className={`text-micro font-bold px-1.5 py-0.5 rounded-full border motion-safe:transition-colors ${
                     isActive
                       ? tab.badgeActiveClass
-                      : 'bg-surface border-border text-secondary group-hover:text-primary'
+                      : 'bg-surface border-border text-text-secondary group-hover:text-text-primary'
                   }`}
                 >
                   {tab.badge}

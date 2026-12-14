@@ -1,7 +1,7 @@
 'use client';
 
 import { ManagerFinanceSecurityDepositsEmptyState } from '@/app/frontend_manager/manager_finance/finance_security_deposits/components/manager_finance_security_deposits_empty_states/ManagerFinanceSecurityDepositsEmptyState';
-import type { ManagerFinanceSecurityDepositsSampleDeposit } from '@/app/frontend_manager/manager_finance/finance_security_deposits/hooks/ManagerFinanceSecurityDepositsDemoRepository';
+import type { ManagerFinanceSecurityDepositsSampleDeposit } from '@/app/frontend_manager/manager_finance/finance_security_deposits/types/ManagerFinanceSecurityDepositsComponentTypes';
 import { Minus,Undo2 } from 'lucide-react';
 import React from 'react';
 
@@ -61,7 +61,7 @@ export default function ManagerFinanceSecurityDepositsTable({
     <div className="w-full fin-card overflow-x-auto">
       <table className="w-full min-w-[950px]">
         <thead className="whitespace-nowrap">
-          <tr className="fin-table-header-row bg-surface-highlight text-xs uppercase text-secondary font-semibold">
+          <tr className="fin-table-header-row bg-surface-highlight text-xs uppercase text-text-secondary font-semibold">
             {renderSortableHeader('studentName', labels.student, 'left')}
             {renderSortableHeader('depositAmount', labels.depositInr, 'right')}
             {renderSortableHeader('status', labels.status, 'left')}
@@ -137,7 +137,7 @@ export default function ManagerFinanceSecurityDepositsTable({
       </table>
 
       {filtered.length > 0 && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-border px-4 py-3 text-xs sm:text-sm text-secondary">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-border px-4 py-3 text-xs sm:text-sm text-text-secondary">
           <span className="text-xs text-center sm:text-left">
             Showing {startItem}–{endItem} of {totalRows} deposit records
           </span>
@@ -146,7 +146,7 @@ export default function ManagerFinanceSecurityDepositsTable({
               type="button"
               disabled={effectivePage === 0}
               onClick={onPrevPage}
-              className="px-3 py-1.5 rounded-lg border border-border bg-card text-xs font-medium text-secondary hover:text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed motion-safe:transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-primary outline-none"
+              className="px-3 py-1.5 rounded-lg border border-border bg-card text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed motion-safe:transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-focus-ring outline-none"
             >
               Previous
             </button>
@@ -157,7 +157,7 @@ export default function ManagerFinanceSecurityDepositsTable({
               type="button"
               disabled={effectivePage >= pageCount - 1}
               onClick={onNextPage}
-              className="px-3 py-1.5 rounded-lg border border-border bg-card text-xs font-medium text-secondary hover:text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed motion-safe:transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-primary outline-none"
+              className="px-3 py-1.5 rounded-lg border border-border bg-card text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed motion-safe:transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-focus-ring outline-none"
             >
               Next
             </button>

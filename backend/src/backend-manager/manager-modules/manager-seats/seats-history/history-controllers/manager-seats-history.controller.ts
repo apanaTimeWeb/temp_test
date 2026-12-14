@@ -2,7 +2,7 @@
 // FLOW: HTTP request -> ManagerSeatsHistoryQueryController -> ManagerSeatsHistoryService -> response envelope
 
 import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata, UseGuards } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
@@ -18,6 +18,7 @@ import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerSeatsHistoryRowDomain } from '@/backend-manager/manager-modules/manager-seats/seats-history/history-domain/manager-seats-history.domain.js';
 
 @ApiTags('Manager Seats - History')
+@ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
 @Controller('api/v1/manager/seats/history')
@@ -28,11 +29,14 @@ export class ManagerSeatsHistoryQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_SEATS_HISTORY_RATE_TIER)
   @ApiOperation({ summary: 'List historical seat allocation, transfer, and release records' })
-  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
-  listHistory(
+  async listHistory(
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerSeatsHistoryQueryDto,
   ): Promise<ApiSuccess<ManagerSeatsHistoryRowDomain[]>> {
-    return this.service.listHistory(libraryId, query);
+    const result = await this.service.listHistory(libraryId, query);
+    if (query.format === 'rag') {
+      return mapManagerSeatsHistoryListToRag(result) as ApiSuccess<ManagerSeatsHistoryRowDomain[]>;
+    }
+    return result;
   }
 }

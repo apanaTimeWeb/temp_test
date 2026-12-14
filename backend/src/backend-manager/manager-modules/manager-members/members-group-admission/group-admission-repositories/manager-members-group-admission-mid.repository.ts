@@ -1,16 +1,9 @@
 // RESPONSIBILITY: Transactional SQL repository for group admissions (manager_admission_groups + linked admin_members, seats, subscriptions, payments).
 // FLOW: ManagerMembersGroupAdmissionRepository -> ManagerMembersGroupAdmissionRepositoryMid -> PostgreSQL
 
-import { randomUUID } from 'node:crypto';
-
-import { Injectable } from '@nestjs/common';
-
 import { buildSqlQuery1 } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-repositories/manager-members-group-admission-sql.helper.js';
-import { SQL_QUERY_1, SQL_QUERY_2, SQL_QUERY_3, SQL_QUERY_4, SQL_QUERY_5, SQL_QUERY_6, SQL_QUERY_7 } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-repositories/manager-members-group-admission-sql.constants.js';
-import {
-  ManagerGroupAdmissionConflictException,
-  ManagerGroupAdmissionNotFoundException,
-} from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-exceptions/manager-members-group-admission.exceptions.js';
+import { SQL_QUERY_1, SQL_QUERY_2 } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-repositories/manager-members-group-admission-sql.constants.js';
+import { ManagerGroupAdmissionNotFoundException } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-exceptions/manager-members-group-admission.exceptions.js';
 import { ManagerMembersGroupAdmissionRepositoryBase } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-repositories/manager-members-group-admission-base.repository.js';
 
 import type { EntityManager } from 'typeorm';
@@ -18,7 +11,7 @@ import type {
   ManagerGroupAdmissionDomain,
   ManagerGroupAdmissionMemberSummary,
 } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-domain/manager-members-group-admission.domain.js';
-import type { CreateManagerGroupAdmissionDto } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-dto/manager-members-group-admission.dto.js';
+import type { ManagerGroupAdmissionListQueryDto } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-dto/manager-members-group-admission.dto.js';
 
 interface GroupRow {
   id: string;
@@ -43,18 +36,29 @@ export abstract class ManagerMembersGroupAdmissionRepositoryMid extends ManagerM
   async listGroups(
     manager: EntityManager,
     libraryId: string,
-    branchId?: string,
-  ): Promise<ManagerGroupAdmissionDomain[]> {
+    query: ManagerGroupAdmissionListQueryDto,
+  ): Promise<{ items: ManagerGroupAdmissionDomain[]; total: number; page: number; limit: number }> {
     const params: unknown[] = [libraryId];
-    const branchFilter = branchId ? ` AND branch_id = $2::uuid` : '';
-    if (branchId) params.push(branchId);
+    const branchFilter = query.branchId ? ` AND branch_id = $2::uuid` : '';
+    if (query.branchId) params.push(query.branchId);
+
+    const page = Math.max(1, Number(query.page ?? 1));
+    const limit = Math.min(100, Math.max(1, Number(query.limit ?? 25)));
+    const offset = (page - 1) * limit;
+
+    const countRows = (await manager.query(
+      `SELECT COUNT(*)::int AS total
+         FROM public.manager_admission_groups
+        WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter}`,
+      params,
+    )) as Array<{ total: number }>;
 
     const rows = (await manager.query(
-      buildSqlQuery1(branchFilter),
-      params,
+      buildSqlQuery1(branchFilter, params.length + 1, params.length + 2),
+      [...params, limit, offset],
     )) as GroupRow[];
 
-    return rows.map((r) => this.mapGroup(r));
+    return { items: rows.map((r) => this.mapGroup(r)), total: countRows[0]?.total ?? 0, page, limit };
   }
 
 

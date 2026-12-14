@@ -2,7 +2,7 @@
 
 import { ADMIN_COMMUNICATION_WHATSAPP_TEMPLATE_MAX_CHARACTERS } from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/constants/AdminCommunicationWhatsappTemplatesConstants';
 import type { AdminCommunicationWhatsappTemplate } from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/types/AdminCommunicationWhatsappTemplatesWhatsappTemplateTypes';
-import { ADMIN_BRAND_CONFIG } from '@/app/frontend_admin/application_infrastructure/application_infrastructure_constants/AdminBrandConfig';
+import { ADMIN_BRAND_CONFIG } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminBrandConfig';
 import { CheckCheck, Clock, Copy, Edit2, Send, Server, ShieldCheck, Smartphone } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
@@ -61,17 +61,17 @@ export function AdminCommunicationWhatsappTemplatesCard({
               </h3>
               <div className="flex items-center gap-2 mt-0.5">
                 {template.category && (
-                  <span className="text-[10px] font-semibold text-success-text uppercase tracking-wider">
+                  <span className="text-xs font-semibold text-success-text uppercase tracking-wider">
                     {template.category}
                   </span>
                 )}
                 {isAutoApi ? (
-                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-info-text bg-info-bg border border-info px-1.5 py-0.5 rounded">
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-info-text bg-info-bg border border-info px-1.5 py-0.5 rounded">
                     <Server size={10} className="text-info-text" />
                     Server API (1x Auto)
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-success-text bg-success-bg border border-success px-1.5 py-0.5 rounded">
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-success-text bg-success-bg border border-success px-1.5 py-0.5 rounded">
                     <Smartphone size={10} className="text-success-text" />
                     WhatsApp Web (Free)
                   </span>
@@ -80,13 +80,13 @@ export function AdminCommunicationWhatsappTemplatesCard({
             </div>
           </div>
 
-          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-success-text bg-success-bg border border-success px-2 py-0.5 rounded-full shrink-0">
+          <span className="inline-flex items-center gap-1 text-xs font-semibold text-success-text bg-success-bg border border-success px-2 py-0.5 rounded-full shrink-0">
             Approved
           </span>
         </div>
 
         {template.triggerEvent && (
-          <div className="flex items-center gap-1.5 text-[11px] text-text-secondary">
+          <div className="flex items-center gap-1.5 text-xs text-text-secondary">
             <Clock size={12} className="text-text-secondary shrink-0" />
             <span className="truncate">Trigger: {template.triggerEvent}</span>
           </div>
@@ -95,7 +95,7 @@ export function AdminCommunicationWhatsappTemplatesCard({
 
       <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
         <div className="rounded-2xl border border-border bg-surface p-3.5 shadow-inner">
-          <div className="flex items-center justify-between pb-2 mb-2 border-b border-border text-[10px] text-text-secondary">
+          <div className="flex items-center justify-between pb-2 mb-2 border-b border-border text-xs text-text-secondary">
             <span className="font-semibold text-success-text flex items-center gap-1">
               <ShieldCheck size={12} />
               {ADMIN_BRAND_CONFIG.displayName || 'Smart Library'}
@@ -103,35 +103,35 @@ export function AdminCommunicationWhatsappTemplatesCard({
             <span className="font-mono text-text-secondary">Official Account</span>
           </div>
 
-          <div className="max-h-60 overflow-y-auto pr-1 text-[11.5px] leading-relaxed text-text-primary">
+          <div className="max-h-60 overflow-y-auto pr-1 text-xs leading-relaxed text-text-primary">
             <p className="whitespace-pre-wrap font-sans break-words">{templatePreview}</p>
-            <div className="mt-2 flex items-center justify-end gap-1 text-[9px] text-success-text">
+            <div className="mt-2 flex items-center justify-end gap-1 text-xs text-success-text">
               <span>10:42 AM</span>
               <CheckCheck size={13} className="text-info-text" />
             </div>
           </div>
         </div>
 
-        <div className="flex items-center justify-between text-[11px] text-text-secondary pt-1">
+        <div className="flex items-center justify-between text-xs text-text-secondary pt-1">
           <span className="font-mono text-text-secondary">
             {template.body.length} / {ADMIN_COMMUNICATION_WHATSAPP_TEMPLATE_MAX_CHARACTERS} chars
           </span>
-          <span className="text-[10px] px-1.5 py-0.5 rounded-md bg-surface border border-border font-mono text-info-text">
+          <span className="text-xs px-1.5 py-0.5 rounded-md bg-surface border border-border font-mono text-info-text">
             7 Tokens
           </span>
         </div>
       </div>
 
-      <div className="p-3 bg-surface border-t border-border flex items-center justify-between gap-2">
+      <div className="p-3 bg-surface border-t border-border flex flex-wrap items-center justify-between gap-2">
         <button
           type="button"
           onClick={() => onCopy(template.body, label)}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-card-hover motion-safe:transition-all cursor-pointer"
-          title="Copy raw template"
-          aria-label="Copy template"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-card-hover motion-safe:transition-all cursor-pointer"
+          title={t('WHATSAPP_COPY_TEMPLATE')}
+          aria-label={t('WHATSAPP_COPY_TEMPLATE')}
         >
           <Copy size={13} />
-          <span>Copy Template</span>
+          <span>{t('WHATSAPP_COPY_TEMPLATE')}</span>
         </button>
 
         <div className="flex items-center gap-2">
@@ -139,19 +139,19 @@ export function AdminCommunicationWhatsappTemplatesCard({
             type="button"
             data-testid={`admin_communication-edit-template-${template.id}`}
             onClick={() => onEdit(template)}
-            className="inline-flex items-center gap-1 rounded-xl border border-border bg-card px-2.5 py-1.5 text-xs font-semibold text-text-primary hover:bg-card-hover motion-safe:transition-all cursor-pointer"
-            title="Edit Template"
+            className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-card-hover motion-safe:transition-all cursor-pointer"
+            title={t('WHATSAPP_EDIT_TEMPLATE')}
           >
-            <Edit2 size={12} />
-            <span>Edit</span>
+            <Edit2 size={13} />
+            <span>{t('WHATSAPP_EDIT_SHORT')}</span>
           </button>
           <button
             type="button"
             onClick={() => onTest(template.id)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-success px-3.5 py-1.5 text-xs font-semibold text-on-primary shadow-sm hover:opacity-90 motion-safe:transition-all cursor-pointer"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-success px-3.5 py-1.5 text-xs font-semibold text-on-primary shadow-sm hover:opacity-90 motion-safe:transition-all cursor-pointer"
           >
-            <Send size={12} />
-            <span>Test Dispatch</span>
+            <Send size={13} />
+            <span>{t('WHATSAPP_TEST_DISPATCH')}</span>
           </button>
         </div>
       </div>

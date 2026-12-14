@@ -18,6 +18,16 @@ export interface ManagerMembersAlumniErrorBoundaryState {
 
 export type MembersAlumniDepositStatus = 'Refunded' | 'Settled' | 'Held' | 'No Deposit';
 
+export interface AlumniStudentOption {
+  id: string;
+  name: string;
+  phone: string;
+  seat?: string;
+  department?: string;
+  preparationFor?: string;
+  status: string;
+}
+
 export type MembersAlumniRow = {
   id: string;
   name: string;

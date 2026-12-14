@@ -87,7 +87,7 @@ export function AdminMembersEnquiriesHeaderKpis({
                 <span className="h-1.5 w-1.5 rounded-full bg-primary" />
                 <span>{totalLeads} Active Enquiries</span>
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-highlight px-2.5 py-0.5 text-[11px] font-mono text-text-secondary">
+              <span className="inline-flex items-center gap-1 rounded-full border border-border bg-surface-highlight px-2.5 py-0.5 text-micro font-mono text-text-secondary">
                 Range: <span className="text-primary font-semibold">{timeRangeLabel}</span>
               </span>
             </div>
@@ -96,29 +96,29 @@ export function AdminMembersEnquiriesHeaderKpis({
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2.5 rounded-xl border border-border bg-surface-highlight p-1.5">
-            <div className="flex items-center rounded-lg bg-card p-1 border border-border">
+            <div className="flex flex-wrap items-center gap-1 rounded-lg bg-card p-1 border border-border">
               {(['all', 'today', 'this_week', 'this_month', 'custom'] as const).map((r) => (
                 <button
                   key={r}
                   type="button"
                   onClick={() => onChangeTimeRange(r)}
-                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold motion-safe:transition-colors ${
+                  className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold motion-safe:transition-colors ${
                     timeRange === r ? 'bg-primary text-on-primary shadow-card' : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
                   }`}
                 >
                   {r === 'all' ? 'All Time' : r === 'today' ? 'Today' : r === 'this_week' ? 'This Week' : r === 'this_month' ? 'This Month' : (
                     <>
-                      <Calendar className="h-3 w-3" aria-hidden="true" /> Custom
+                      <Calendar className="h-3.5 w-3.5" aria-hidden="true" /> Custom
                     </>
                   )}
                 </button>
               ))}
             </div>
             {timeRange === 'custom' && (
-              <div className="flex items-center gap-1.5 text-xs">
-                <input maxLength={100} type="date" value={customStartDate} onChange={(e) => onChangeStartDate(e.target.value)} aria-label="Start date" className="rounded-lg border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-primary" />
+              <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                <input maxLength={100} type="date" value={customStartDate} onChange={(e) => onChangeStartDate(e.target.value)} aria-label="Start date" className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-2 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-primary" />
                 <span className="text-text-secondary">to</span>
-                <input maxLength={100} type="date" value={customEndDate} onChange={(e) => onChangeEndDate(e.target.value)} aria-label="End date" className="rounded-lg border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-primary" />
+                <input maxLength={100} type="date" value={customEndDate} onChange={(e) => onChangeEndDate(e.target.value)} aria-label="End date" className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-2 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-primary" />
               </div>
             )}
           </div>

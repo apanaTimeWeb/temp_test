@@ -8,7 +8,6 @@
   "consumedEvents": [],
   "mockCatalogImplemented": true,
   "offlineTestable": false,
-  "subModule": "finance-trust-scores",
   "maxContracts": 7,
   "contracts": []
 }

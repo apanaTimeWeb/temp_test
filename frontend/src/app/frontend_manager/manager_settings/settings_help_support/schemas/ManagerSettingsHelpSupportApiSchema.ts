@@ -1,0 +1,81 @@
+import type {
+  ManagerSettingsHelpSupportAnnouncement,
+  ManagerSettingsHelpSupportTicket,
+} from '@/app/frontend_manager/manager_settings/settings_help_support/types/ManagerSettingsHelpSupportTypes';
+import { z } from 'zod';
+
+const RawTicketSchema = z.object({
+  id: z.string(),
+  subject: z.string().optional().default(''),
+  category: z.string().optional().default('General'),
+  priority: z.string().optional().default('Medium'),
+  status: z.string().optional().default('Open'),
+  date: z.string().optional(),
+  createdAt: z.string().optional(),
+}).passthrough();
+
+const RawAnnouncementSchema = z.object({
+  id: z.string(),
+  tagKey: z.string().optional(),
+  colorClass: z.string().optional().default(''),
+  date: z.string().optional(),
+  createdAt: z.string().optional(),
+  titleKey: z.string().optional(),
+  title: z.string().optional(),
+  descriptionKey: z.string().optional(),
+  message: z.string().optional(),
+  priority: z.string().optional(),
+}).passthrough();
+
+function normalizeTicketPriority(raw: string): 'High' | 'Medium' | 'Low' {
+  const lower = raw.trim().toLowerCase();
+  if (lower === 'high' || lower === 'urgent') return 'High';
+  if (lower === 'low') return 'Low';
+  return 'Medium';
+}
+
+function normalizeTicketStatus(raw: string): 'Open' | 'Closed' {
+  const lower = raw.trim().toLowerCase();
+  if (lower === 'closed' || lower === 'resolved') return 'Closed';
+  return 'Open';
+}
+
+export const ManagerSettingsHelpSupportTicketsListSchema = z
+  .union([
+    z.array(RawTicketSchema),
+    z.object({ items: z.array(RawTicketSchema) }).passthrough(),
+  ])
+  .transform((payload): ManagerSettingsHelpSupportTicket[] => {
+    const rows = Array.isArray(payload) ? payload : payload.items;
+    return rows.map((r) => ({
+      id: r.id,
+      subject: r.subject,
+      category: r.category,
+      priority: normalizeTicketPriority(r.priority),
+      status: normalizeTicketStatus(r.status),
+      date: r.date ?? String(r.createdAt ?? '').slice(0, 10),
+    }));
+  });
+
+export const ManagerSettingsHelpSupportAnnouncementsListSchema = z
+  .union([
+    z.array(RawAnnouncementSchema),
+    z.object({ items: z.array(RawAnnouncementSchema) }).passthrough(),
+  ])
+  .transform((payload): ManagerSettingsHelpSupportAnnouncement[] => {
+    const rows = Array.isArray(payload) ? payload : payload.items;
+    return rows.map((r) => ({
+      id: r.id,
+      tagKey: r.tagKey ?? r.priority ?? 'Notice',
+      colorClass: r.colorClass,
+      date: r.date ?? String(r.createdAt ?? '').slice(0, 10),
+      titleKey: r.titleKey ?? r.title ?? '',
+      descriptionKey: r.descriptionKey ?? r.message ?? '',
+    }));
+  });
+
+export const ManagerSettingsHelpSupportTicketCreateResponseSchema = z
+  .object({
+    ticketNumber: z.string().optional(),
+  })
+  .passthrough();

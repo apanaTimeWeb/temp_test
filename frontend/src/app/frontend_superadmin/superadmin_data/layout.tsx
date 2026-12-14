@@ -131,7 +131,7 @@ export default function SuperadminDataLayout({ children }: { children: ReactNode
                   {/* Active Indicator Pulse Glow */}
                   {active && (
                     <span className="relative flex h-2 w-2 ml-1">
-                      <span className={`absolute inline-flex h-full w-full animate-ping rounded-full ${tab.dotColor} opacity-75`} />
+                      <span className={`absolute inline-flex h-full w-full motion-safe:animate-ping rounded-full ${tab.dotColor} opacity-75`} />
                       <span className={`relative inline-flex h-2 w-2 rounded-full ${tab.dotColor}`} />
                     </span>
                   )}

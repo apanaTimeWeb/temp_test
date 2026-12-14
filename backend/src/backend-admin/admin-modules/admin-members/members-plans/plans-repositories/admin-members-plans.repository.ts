@@ -20,19 +20,50 @@ export class AdminMembersPlansRepository {
   constructor(private readonly mapper: AdminMembersPlansMapper) {}
 
   /**
-   * [Scope: TENANT_DB] Lists membership plans for a tenant.
+   * [Scope: TENANT_DB] Lists membership plans for a tenant with pagination and filters.
    */
-  async listByLibraryId(manager: EntityManager, libraryId: string): Promise<AdminMembersPlanDomain[]> {
+  async listByLibraryId(
+    manager: EntityManager,
+    libraryId: string,
+    status?: string,
+    page = 1,
+    limit = 25,
+    search?: string,
+  ): Promise<{ items: AdminMembersPlanDomain[]; total: number }> {
+    const params: unknown[] = [libraryId];
+    let whereSql = ` WHERE library_id = $1::uuid AND deleted_at IS NULL`;
+    if (status) {
+      params.push(status);
+      whereSql += ` AND status = $${params.length}`;
+    }
+    if (search) {
+      params.push(`%${search}%`);
+      const idx = params.length;
+      whereSql += ` AND (name ILIKE $${idx} OR duration_label ILIKE $${idx})`;
+    }
+
+    const countRows = (await manager.query(
+      `SELECT COUNT(*)::text AS total FROM public.admin_membership_plans${whereSql}`,
+      params,
+    )) as Array<{ total: string }>;
+    const total = Number.parseInt(countRows[0]?.total ?? '0', 10) || 0;
+
+    const safeLimit = Math.min(Math.max(1, Math.trunc(limit)), 100);
+    const offset = (Math.max(1, Math.trunc(page)) - 1) * safeLimit;
+    const dataParams = [...params, safeLimit, offset];
+    const limitIdx = dataParams.length - 1;
+    const offsetIdx = dataParams.length;
+
     const rows = (await manager.query(
       `SELECT id::text AS id, library_id::text AS library_id, name, price_minor::text AS price_minor, currency,
               duration_label, duration_days, features, shift_rates_minor, multi_shift_discount,
               branch_applicability, status, created_at
-       FROM public.admin_membership_plans
-       WHERE library_id = $1::uuid AND deleted_at IS NULL
-       ORDER BY created_at DESC`,
-      [libraryId],
+       FROM public.admin_membership_plans${whereSql}
+       ORDER BY created_at DESC
+       LIMIT $${limitIdx} OFFSET $${offsetIdx}`,
+      dataParams,
     )) as AdminMembershipPlanDbRow[];
-    return rows.map((r) => this.mapper.toDomain(r));
+    return { items: rows.map((r) => this.mapper.toDomain(r)), total };
   }
 
   /**

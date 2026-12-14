@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Define source-level test coverage for security overview using declared fixtures/contracts.
 // FLOW: Test runner -> superadmin_security/security_overview/tests/SuperadminSecurityOverviewPreviewOnlyApiContract.test.ts -> assertions.
-import { SUPERADMINSECURITYOVERVIEW_API_CONTRACT_STATUS as contractStatus0 } from '../api/superadmin_security_overview.api';
-import { SUPERADMIN_SECURITY_OVERVIEW_API } from '../config/superadmin_security_overview.url_config';
+import { SUPERADMINSECURITYOVERVIEW_API_CONTRACT_STATUS as contractStatus0 } from '@/app/frontend_superadmin/superadmin_security/security_overview/api/superadmin_security_overview.api';
+import { SUPERADMIN_SECURITY_OVERVIEW_API } from '@/app/frontend_superadmin/superadmin_security/security_overview/config/superadmin_security_overview.url_config';
 import { describe, expect, it } from 'vitest';
 
 describe('superadmin_security/security_overview live API contract', () => {

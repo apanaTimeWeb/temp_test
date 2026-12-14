@@ -61,11 +61,20 @@ export class ManagerSeatsMatrixService {
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.getSeatMatrix(ds.manager, validLibraryId, query);
+      const { items, total, page, limit } = await this.repository.getSeatMatrix(ds.manager, validLibraryId, query);
+      const totalPages = Math.max(1, Math.ceil(total / limit));
       return {
         success: true,
         message: 'MANAGER.SEAT_MATRIX_LOADED',
-        data,
+        data: items,
+        meta: {
+          page,
+          limit,
+          total,
+          totalPages,
+          hasNextPage: page < totalPages,
+          hasPrevPage: page > 1,
+        },
         requestId: randomUUID(),
         statusCode: HttpStatus.OK,
       };
@@ -77,18 +86,30 @@ export class ManagerSeatsMatrixService {
 
   async listAllocations(
     libraryId: string | undefined,
-    branchId?: string,
+    query: ManagerSeatsMatrixQueryDto = {},
   ): Promise<ApiSuccess<ManagerSeatsAllocationRowDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const validBranchId = query.branchId?.trim() ? this.assertUuid(query.branchId, 'branchId') : undefined;
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.listAllocations(ds.manager, validLibraryId, validBranchId);
+      const { items, total, page, limit } = await this.repository.listAllocations(ds.manager, validLibraryId, {
+        ...query,
+        ...(validBranchId ? { branchId: validBranchId } : {}),
+      });
+      const totalPages = Math.max(1, Math.ceil(total / limit));
       return {
         success: true,
         message: 'MANAGER.SEAT_ALLOCATIONS_LISTED',
-        data,
+        data: items,
+        meta: {
+          page,
+          limit,
+          total,
+          totalPages,
+          hasNextPage: page < totalPages,
+          hasPrevPage: page > 1,
+        },
         requestId: randomUUID(),
         statusCode: HttpStatus.OK,
       };

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_API_CONTRACT_STATUS } from '../api/superadmin_libraries_profile_configuration.api';
-import { SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_API } from '../config/superadmin_libraries_profile_configuration.url_config';
+import { SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_API_CONTRACT_STATUS } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/api/superadmin_libraries_profile_configuration.api';
+import { SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_API } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/config/superadmin_libraries_profile_configuration.url_config';
 
 describe('superadmin_libraries/libraries_profile_configuration live API contract', () => {
   it('exposes verified backend profile endpoints', () => {

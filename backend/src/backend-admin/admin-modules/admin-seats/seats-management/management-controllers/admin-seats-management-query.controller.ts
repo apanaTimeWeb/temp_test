@@ -11,6 +11,7 @@ import { AdminTenantId, AdminTenantScope, type AdminTenantContext, resolveAuthor
 
 import { mapAdminSeatsManagementListToRag } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-mappers/admin-seats-management-rag.mapper.js';
 import { ADMIN_SEATS_MANAGEMENT_RATE_TIER } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-constants/admin-seats-management.constants.js';
+import { AdminSeatsManagementListQueryDto } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-dto/admin-seats-management.dto.js';
 import { AdminSeatsManagementService } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-services/admin-seats-management.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -29,16 +30,26 @@ export class AdminSeatsManagementQueryController {
   @ApiOperation({ summary: 'List physical seats for tenant/branch' })
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
+  @ApiQuery({ name: 'status', required: false })
   @ApiQuery({ name: 'format', required: false })
+  @ApiQuery({ name: 'page', required: false })
+  @ApiQuery({ name: 'limit', required: false })
+  @ApiQuery({ name: 'search', required: false })
   async listSeats(
     @AdminTenantId() libraryId?: string,
     @AdminTenantScope() tenantContext?: AdminTenantContext,
-    @Query('branchId') branchId?: string,
-    @Query('format') format?: string,
+    @Query() query: AdminSeatsManagementListQueryDto = new AdminSeatsManagementListQueryDto(),
   ): Promise<ApiSuccess<AdminSeatsManagementDomain[]> | unknown> {
-    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
-    const res = await this.service.listSeats(libraryId, authorizedBranchId);
-    if (format === 'rag') {
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, query.branchId);
+    const res = await this.service.listSeats(
+      libraryId,
+      authorizedBranchId,
+      query.status,
+      query.page,
+      query.limit,
+      query.search,
+    );
+    if (query.format === 'rag') {
       return mapAdminSeatsManagementListToRag(res.data);
     }
     return res;

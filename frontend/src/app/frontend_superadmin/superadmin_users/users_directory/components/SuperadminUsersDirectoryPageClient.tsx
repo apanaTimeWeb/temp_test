@@ -1,20 +1,12 @@
 'use client';
 
 import { toast } from 'sonner';
-import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 /** Responsibility: renders the superadmin_users overview route UI; the module Main remains a thin composition boundary. */
-/** Data-Flow: canonical route -> SuperadminUsersDirectoryPageClient -> feature-local sample fixtures and local UI state -> preview rendering; no persistence is claimed. */
-import { useCallback, useEffect, useState, useMemo } from 'react';
-import {
-  fetchUsersDirectory,
-  createDirectoryUser,
-  updateDirectoryUser,
-  updateDirectoryUserStatus,
-} from '@/app/frontend_superadmin/superadmin_users/users_directory/api/superadmin_users_directory.api';
+import { useCallback, useState, useMemo } from 'react';
 import type { SuperadminUserData, SuperadminUsersStatus } from '@/app/frontend_superadmin/superadmin_users/users_directory/types/SuperadminUsersDirectoryTypes';
 import type { SuperadminUsersFormValues } from '@/app/frontend_superadmin/superadmin_users/users_directory/schemas/SuperadminUsersDirectorySchema';
-import { SUPERADMIN_USERS_INITIAL_USERS, SUPERADMIN_USERS_ROLE_PERMISSIONS } from '@/app/frontend_superadmin/superadmin_users/users_directory/mocks/fixtures/SuperadminUsersDirectoryMockFixtures';
+import { SUPERADMIN_USERS_ROLE_PERMISSIONS } from '@/app/frontend_superadmin/superadmin_users/users_directory/constants/SuperadminUsersDirectoryConstants';
+import { useSuperadminUsersDirectoryData } from '@/app/frontend_superadmin/superadmin_users/users_directory/hooks/useSuperadminUsersDirectoryData';
 import SuperadminUsersDirectoryContent from '@/app/frontend_superadmin/superadmin_users/users_directory/components/SuperadminUsersDirectoryContent';
 import SuperadminUsersDirectoryModal from '@/app/frontend_superadmin/superadmin_users/users_directory/components/SuperadminUsersDirectoryModal';
 import SuperadminUsersBulkWhatsAppModal from '@/app/frontend_superadmin/superadmin_users/users_directory/components/SuperadminUsersBulkWhatsAppModal';
@@ -23,7 +15,8 @@ import {
   downloadSuperadminUsersExcel,
   printSuperadminUsersRoster,
 } from '@/app/frontend_superadmin/superadmin_users/users_directory/utils/SuperadminUsersDirectoryExportUtils';
-import { AlertTriangle } from 'lucide-react';
+import SuperadminUsersDirectoryListSkeleton from '@/app/frontend_superadmin/superadmin_users/users_directory/components/SuperadminUsersDirectoryListSkeleton';
+import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { SUPERADMIN_USERS_OVERVIEW_PAGE_CLIENT_COLUMNS } from '@/app/frontend_superadmin/superadmin_users/users_directory/constants/SuperadminUsersDirectoryStaticConstants';
 import { maskSensitiveData } from '@/app/frontend_superadmin/superadmin_users/users_directory/utils/SuperadminUsersDirectoryMaskSensitiveData';
@@ -34,24 +27,6 @@ export default function SuperadminUsersDirectoryPageClient() {
   const t = useTranslations('SUPERADMIN_USERS');
 
   const [activeTab] = useState<'All Users' | 'Roles & Permissions'>('All Users');
-  const [users, setUsers] = useState<SuperadminUserData[]>(() =>
-    isFrontendDemoModeEnabled() ? SUPERADMIN_USERS_INITIAL_USERS : [],
-  );
-
-  useEffect(() => {
-    let active = true;
-    void fetchUsersDirectory().then((res) => {
-      const items = extractSuperadminArray(res);
-      if (active && items) {
-        setUsers(items as any);
-      }
-    }).catch((err) => {
-      if (!isFrontendDemoModeEnabled()) {
-        toast.error(err instanceof Error ? err.message : 'Failed to load users directory');
-      }
-    });
-    return () => { active = false; };
-  }, []);
   const [showModal, setShowModal] = useState(false);
   const [showBulkWhatsApp, setShowBulkWhatsApp] = useState(false);
   const [editUser, setEditUser] = useState<SuperadminUserData | null>(null);
@@ -67,6 +42,8 @@ export default function SuperadminUsersDirectoryPageClient() {
     toast.message(msg, { id: 'superadmin:superadmin_users:SuperadminUsersDirectoryPageClient:feedback' });
   }, []);
 
+  const { users, isLoading, isError, errorMessage, refetch, saveUser, toggleUserStatus } = useSuperadminUsersDirectoryData(showToast);
+
   const handleOpenEdit = useCallback((user: SuperadminUserData) => {
     setEditUser(user);
     setShowModal(true);
@@ -74,72 +51,19 @@ export default function SuperadminUsersDirectoryPageClient() {
 
   const handleSave = useCallback(
     (formData: SuperadminUsersFormValues) => {
-      if (editUser) {
-        setUsers((prev) => prev.map((u) => (u.id === editUser.id ? { ...u, ...formData } : u)));
-        void updateDirectoryUser(editUser.id, {
-          name: formData.name,
-          username: formData.username,
-          email: formData.email,
-          role: formData.role,
-          branch: formData.branch,
-          twoFactor: Boolean(formData.twoFactor ?? false),
-        }).catch((err) => {
-          toast.error(err instanceof Error ? err.message : 'Failed to update user');
-        });
-        showToast(`User ${formData.name} updated successfully!`);
-      } else {
-        const newUser: SuperadminUserData = {
-          id: `usr-${Date.now()}`,
-          name: formData.name,
-          username: formData.username || formData.email.split('@')[0],
-          email: formData.email,
-          role: formData.role,
-          ...(formData.libraryId ? { libraryId: formData.libraryId } : {}),
-          branch: formData.branch || 'Headquarters Central',
-          twoFactor: formData.twoFactor ?? false,
-          status: 'Active',
-          lastLogin: 'Never',
-          phone: '+91 98765 43210',
-        };
-        setUsers((prev) => [newUser, ...prev]);
-        void createDirectoryUser({
-          name: formData.name,
-          username: formData.username || formData.email.split('@')[0],
-          email: formData.email,
-          role: formData.role,
-          ...(formData.libraryId ? { libraryId: formData.libraryId } : {}),
-          branch: formData.branch || 'Headquarters Central',
-          twoFactor: Boolean(formData.twoFactor ?? false),
-          ...(formData.password ? { password: formData.password } : {}),
-        })
-          .then(() =>
-            fetchUsersDirectory().then((res) => {
-              const items = extractSuperadminArray(res);
-              if (items) setUsers(items as any);
-            }),
-          )
-          .catch((err) => {
-            setUsers((prev) => prev.filter((u) => u.id !== newUser.id));
-            toast.error(err instanceof Error ? err.message : 'Failed to create user');
-          });
-        showToast(`User invitation created and sent to ${formData.email}!`);
-      }
-      setShowModal(false);
-      setEditUser(null);
+      saveUser(formData, editUser, () => {
+        setShowModal(false);
+        setEditUser(null);
+      });
     },
-    [editUser, showToast]
+    [editUser, saveUser],
   );
 
   const toggleStatus = useCallback(
     (id: string, current: SuperadminUsersStatus) => {
-      const nextStatus: SuperadminUsersStatus = current === 'Active' ? 'Suspended' : 'Active';
-      setUsers((prev) => prev.map((u) => (u.id === id ? { ...u, status: nextStatus } : u)));
-      void updateDirectoryUserStatus(id, nextStatus).catch((err) => {
-        toast.error(err instanceof Error ? err.message : 'Failed to update account status');
-      });
-      showToast(`Account status updated to ${nextStatus}.`);
+      toggleUserStatus(id, current);
     },
-    [showToast]
+    [toggleUserStatus],
   );
 
   const handleResetPassword = useCallback(
@@ -151,10 +75,14 @@ export default function SuperadminUsersDirectoryPageClient() {
 
   const handleQuickWhatsApp = useCallback(
     (user: SuperadminUserData) => {
-      const rawPhone = user.phone || '9876543210';
+      const rawPhone = user.phone?.trim() ?? '';
       let digits = rawPhone.replace(/\D/g, '');
       if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
       const phone = digits.length === 10 ? `91${digits}` : digits;
+      if (!phone) {
+        showToast(`No valid phone number on file for ${user.name}`);
+        return;
+      }
       const msg = `Hello ${user.name}, greetings from Smart Library SuperAdmin!`;
       const popup = window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
       if (popup) popup.opener = null;
@@ -276,13 +204,37 @@ export default function SuperadminUsersDirectoryPageClient() {
         onPrintRoster={handlePrintRoster}
       />
 
+      {isError && (
+        <div
+          role="alert"
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-xs text-destructive"
+        >
+          <div className="flex items-center gap-2">
+            <AlertTriangle size={16} className="shrink-0" aria-hidden="true" />
+            <span>{errorMessage || 'Failed to load users directory.'}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-lg border border-destructive/30 bg-card px-3 py-1.5 text-xs font-semibold text-destructive hover:bg-destructive/15 motion-safe:transition-colors cursor-pointer"
+          >
+            <RefreshCw size={12} aria-hidden="true" />
+            <span>Retry</span>
+          </button>
+        </div>
+      )}
+
       <div id="superadmin-users-tabpanel" tabIndex={0}>
-        <SuperadminUsersDirectoryContent
-          activeTab={activeTab}
-          users={filteredUsers}
-          userCols={userCols}
-          rolePermissions={SUPERADMIN_USERS_ROLE_PERMISSIONS}
-        />
+        {isLoading && users.length === 0 ? (
+          <SuperadminUsersDirectoryListSkeleton />
+        ) : (
+          <SuperadminUsersDirectoryContent
+            activeTab={activeTab}
+            users={filteredUsers}
+            userCols={userCols}
+            rolePermissions={SUPERADMIN_USERS_ROLE_PERMISSIONS}
+          />
+        )}
       </div>
 
       <SuperadminUsersDirectoryModal

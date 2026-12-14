@@ -8,6 +8,7 @@ export interface ManagerFinancePaymentPromisesRefund { id: string; studentName: 
 
 export type ManagerFinancePaymentPromisesPaymentPromiseSample = {
   id: number;
+  backendId?: string;
   studentName: string;
   smartId: string;
   phone?: string;
@@ -24,8 +25,8 @@ export interface ManagerFinancePaymentPromiseCandidate {
   id: string;
   name: string;
   seat?: string;
-  phone: string;
-  status: string;
+  phone?: string;
+  status?: string;
 }
 
 

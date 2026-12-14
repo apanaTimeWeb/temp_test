@@ -5,82 +5,22 @@ import { getLockerColumns } from '@/app/frontend_manager/manager_seats_shifts_lo
 import { ManagerLockersManagementGridView } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/components/manager_lockers_management_views/ManagerLockersManagementGridView';
 import { ManagerLockersManagementModals } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/components/manager_lockers_management_views/ManagerLockersManagementModals';
 import { ManagerLockersManagementToolbar } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/components/manager_lockers_management_views/ManagerLockersManagementToolbar';
-import {
-  MANAGER_LOCKERS_SAMPLE_DATA,
-  type ManagerLockersManagementSampleLocker as Locker,
-} from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/config/manager_lockers_management.demo_data';
+import type { ManagerLockersManagementSampleLocker as Locker } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/types/ManagerLockersManagementTypes';
 import { useManagerLockersDialogFocus } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/hooks/ManagerLockersManagementDialogFocus';
+import { useManagerLockersManagementData } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/hooks/useManagerLockersManagementData';
 import { managerSeatsLockerDraftSchema } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/schemas/ManagerLockersManagementDraftSchemas';
 import { sanitizeManagerLockersCsvCell } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/utils/ManagerLockersManagementCsv';
 import { formatManagerLockerInr } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/utils/ManagerLockersManagementCurrency';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertTriangle, DoorClosed, Download, LayoutGrid, List, Plus } from 'lucide-react';
-import {
-  allotManagerLocker,
-  fetchManagerLockers,
-  releaseManagerLocker,
-  reportManagerLockerLostKey,
-} from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/api/manager_lockers_management.api';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
 export function ManagerLockersManagementClient() {
   const tManagerUi = useTranslations('manager.manager_lockers.ui');
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const [lockers, setLockers] = useState<Locker[]>(() =>
-    isDemoMode ? [...MANAGER_LOCKERS_SAMPLE_DATA] : []
-  );
-
-  useEffect(() => {
-    if (isDemoMode) return;
-    let active = true;
-    void fetchManagerLockers()
-      .then((res) => {
-        if (!active || !res.success) return;
-        const rows = Array.isArray(res.data)
-          ? res.data
-          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-            ? ((res.data as { items: unknown[] }).items)
-            : [];
-        const mapped: Locker[] = rows.map((raw) => {
-          const r = raw as Record<string, unknown>;
-          const st = String(r.status ?? 'FREE').trim().toUpperCase();
-          const status: Locker['status'] =
-            st === 'OCCUPIED'
-              ? 'Occupied'
-              : st === 'EXPIRED'
-                ? 'Expired'
-                : st === 'MAINTENANCE' || st === 'REPAIR'
-                  ? 'Maintenance'
-                  : 'Free';
-          const lockerNo = String(r.lockerNumber ?? r.lockerCode ?? r.id ?? '');
-          const studentName = r.studentName ? String(r.studentName) : r.student ? String(r.student) : '';
-          return {
-            id: lockerNo,
-            lockerId: lockerNo,
-            status,
-            assignedTo: studentName,
-            studentId: r.smartId ? String(r.smartId) : r.memberCode ? String(r.memberCode) : '',
-            assignedSince: r.assignedSince ? String(r.assignedSince).slice(0, 10) : '',
-            student: studentName || undefined,
-            smartId: r.smartId ? String(r.smartId) : r.memberCode ? String(r.memberCode) : undefined,
-            keyNo: r.keyNumber ? String(r.keyNumber) : r.keyNo ? String(r.keyNo) : undefined,
-            deposit: r.depositMinor !== undefined ? Math.round(Number(r.depositMinor) / 100) : typeof r.deposit === 'number' ? r.deposit : undefined,
-            expiry: r.expiryDate ? String(r.expiryDate).slice(0, 10) : r.expiry ? String(r.expiry).slice(0, 10) : undefined,
-          };
-        });
-        setLockers(mapped);
-      })
-      .catch(() => {
-        if (active) setLockers([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, [isDemoMode]);
+  const { lockers, assignLocker, reportLostKey, vacateLocker, addLocalLocker } = useManagerLockersManagementData();
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
   const [selectedLockerStudent, setSelectedLockerStudent] = useState<Locker | null>(null);
   const [statusFilter, setStatusFilter] = useState('all');
@@ -116,34 +56,8 @@ export function ManagerLockersManagementClient() {
 
   const handleAssignLocker = async (studentName: string, studentId: string, keyNumber?: string, expiryDate?: string) => {
     if (!showAssign) return;
-    if (!isDemoMode) {
-      try {
-        await allotManagerLocker(showAssign.lockerId, {
-          memberId: studentId || showAssign.lockerId,
-          expiryDate: expiryDate || undefined,
-        });
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : `Failed to allot locker #${showAssign.lockerId}`);
-        return;
-      }
-    }
-    setLockers((prev) =>
-      prev.map((l) =>
-        l.lockerId === showAssign.lockerId
-          ? {
-              ...l,
-              status: 'Occupied' as const,
-              assignedTo: studentName,
-              studentId: studentId || `LIB-${Math.floor(100 + Math.random() * 900)}`,
-              assignedSince: new Date().toISOString().slice(0, 10),
-              keyNumber: keyNumber || l.keyNumber || `KEY-${showAssign.lockerId}`,
-              expiryDate: expiryDate || l.expiryDate,
-              lostKeyReported: false,
-              lostKeyFine: undefined,
-            }
-          : l
-      )
-    );
+    const ok = await assignLocker(showAssign.lockerId, studentName, studentId, keyNumber, expiryDate);
+    if (!ok) return;
     toast.success(`Locker #${showAssign.lockerId} successfully allotted to ${studentName}`, {
       id: `locker-assign-${showAssign.lockerId}`,
     });
@@ -151,23 +65,8 @@ export function ManagerLockersManagementClient() {
   };
 
   const handleConfirmLostKey = async (lockerId: string, fineAmount: number, _deductFromDeposit: boolean, vacateNow: boolean) => {
-    if (!isDemoMode) {
-      try {
-        await reportManagerLockerLostKey(lockerId, Math.max(0, Math.round(Number(fineAmount || 0) * 100)));
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : `Failed to report lost key for locker #${lockerId}`);
-        return;
-      }
-    }
-    setLockers((prev) =>
-      prev.map((l) => {
-        if (l.lockerId !== lockerId) return l;
-        if (vacateNow) {
-          return { ...l, status: 'Free' as const, assignedTo: '—', studentId: '—', assignedSince: '—', lostKeyReported: false, lostKeyFine: undefined };
-        }
-        return { ...l, lostKeyReported: true, lostKeyFine: fineAmount };
-      })
-    );
+    const ok = await reportLostKey(lockerId, fineAmount, vacateNow);
+    if (!ok) return;
     toast.success(
       vacateNow
         ? `Locker #${lockerId} vacated. ${formatManagerLockerInr(fineAmount)} lost key fine processed (Net refund: ${formatManagerLockerInr(500 - fineAmount)}).`
@@ -179,18 +78,9 @@ export function ManagerLockersManagementClient() {
 
   const handleConfirmVacateLocker = async () => {
     if (!freeTarget) return;
-    if (!isDemoMode) {
-      try {
-        await releaseManagerLocker(freeTarget.lockerId);
-      } catch (err) {
-        toast.error(err instanceof Error ? err.message : `Failed to release locker #${freeTarget.lockerId}`);
-        return;
-      }
-    }
+    const ok = await vacateLocker(freeTarget.lockerId);
+    if (!ok) return;
     const netRefund = keyStatus === 'lost' ? 350 : 500;
-    setLockers((prev) =>
-      prev.map((l) => (l.lockerId === freeTarget.lockerId ? { ...l, status: 'Free' as const, assignedTo: '-', assignedSince: '-' } : l))
-    );
     toast.success(tManagerUi('vacate_success_toast', { id: freeTarget.lockerId, amount: netRefund }), {
       id: `locker-vacate-${freeTarget.lockerId}`,
     });
@@ -210,7 +100,7 @@ export function ManagerLockersManagementClient() {
       return;
     }
     const newLocker: Locker = { id, lockerId: id, status: 'Free', assignedTo: '—', studentId: '—', assignedSince: '—' };
-    setLockers((prev) => [newLocker, ...prev]);
+    addLocalLocker(newLocker);
     toast.success(`Locker ${id} added successfully`, { id: `locker-add-ok-${id}` });
     setShowAddModal(false);
     reset({ lockerId: '' });
@@ -267,17 +157,17 @@ export function ManagerLockersManagementClient() {
         <div className="bg-card border border-border rounded-2xl p-4 sm:p-5 shadow-xs space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-3.5">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-primary-subtle text-primary flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-primary-subtle text-text-primary flex items-center justify-center shrink-0">
                 <DoorClosed size={20} />
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <h1 className="text-base sm:text-lg font-bold text-primary">Lockers Management</h1>
-                  <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-primary-subtle text-primary">
+                  <h1 className="text-base sm:text-lg font-bold text-text-primary">Lockers Management</h1>
+                  <span className="text-micro font-semibold px-2.5 py-0.5 rounded-full bg-primary-subtle text-text-primary">
                     {filtered.length} {filtered.length === 1 ? 'Locker' : 'Lockers'}
                   </span>
                 </div>
-                <p className="text-xs text-secondary mt-0.5">Manage locker allocations, key handovers, security deposits, and real-time availability</p>
+                <p className="text-xs text-text-secondary mt-0.5">Manage locker allocations, key handovers, security deposits, and real-time availability</p>
                 <p className="sr-only" role="status" data-testid="manager-seats-contract-warning">
                   {tManagerUi('sample_data_only_writes_are_disabled_until_the_verified_8ca5b6')}
                 </p>
@@ -286,10 +176,10 @@ export function ManagerLockersManagementClient() {
 
             <div className="flex items-center gap-2 flex-wrap">
               <div className="flex items-center p-1 rounded-xl bg-surface border border-border">
-                <button type="button" onClick={() => setViewMode('grid')} aria-pressed={viewMode === 'grid'} className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold motion-safe:transition-colors cursor-pointer ${viewMode === 'grid' ? 'bg-primary text-on-primary shadow-sm' : 'text-secondary hover:text-primary'}`}>
+                <button type="button" onClick={() => setViewMode('grid')} aria-pressed={viewMode === 'grid'} className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold motion-safe:transition-colors cursor-pointer ${viewMode === 'grid' ? 'bg-primary text-on-primary shadow-sm' : 'text-text-secondary hover:text-text-primary'}`}>
                   <LayoutGrid size={13} /> Grid View
                 </button>
-                <button type="button" onClick={() => setViewMode('table')} aria-pressed={viewMode === 'table'} className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold motion-safe:transition-colors cursor-pointer ${viewMode === 'table' ? 'bg-primary text-on-primary shadow-sm' : 'text-secondary hover:text-primary'}`}>
+                <button type="button" onClick={() => setViewMode('table')} aria-pressed={viewMode === 'table'} className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold motion-safe:transition-colors cursor-pointer ${viewMode === 'table' ? 'bg-primary text-on-primary shadow-sm' : 'text-text-secondary hover:text-text-primary'}`}>
                   <List size={13} /> Table View
                 </button>
               </div>
@@ -306,12 +196,12 @@ export function ManagerLockersManagementClient() {
           <ManagerLockersManagementToolbar lockers={lockers} statusFilter={statusFilter} setStatusFilter={setStatusFilter} mainTableSearch={mainTableSearch} setMainTableSearch={setMainTableSearch} tManagerUi={tManagerUi} />
 
           {expiredLockersCount > 0 && statusFilter !== 'Expired' && (
-            <div className="p-3.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 motion-safe:animate-in motion-safe:fade-in">
+            <div className="p-3.5 rounded-xl border border-warning-border bg-warning-bg text-warning text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 motion-safe:animate-in motion-safe:fade-in">
               <div className="flex items-center gap-2">
-                <AlertTriangle size={16} className="text-amber-600 dark:text-amber-400 shrink-0" />
+                <AlertTriangle size={16} className="text-warning shrink-0" />
                 <span><strong>{expiredLockersCount} Locker(s) with Expired Seat Plans:</strong> Student library tenures have ended, but physical keys are unreturned.</span>
               </div>
-              <button type="button" data-testid="manager-filter-expired-lockers-btn" onClick={() => setStatusFilter('Expired')} className="px-3 py-1 rounded-lg text-xs font-bold border border-amber-500/40 bg-amber-500/20 text-amber-700 dark:text-amber-300 hover:bg-amber-500/30 motion-safe:transition-colors cursor-pointer shrink-0">
+              <button type="button" data-testid="manager-filter-expired-lockers-btn" onClick={() => setStatusFilter('Expired')} className="px-3 py-1 rounded-lg text-xs font-bold border border-warning-border bg-warning-bg text-warning hover:opacity-80 motion-safe:transition-colors cursor-pointer shrink-0">
                 View Expired Lockers
               </button>
             </div>
@@ -341,30 +231,16 @@ export function ManagerLockersManagementClient() {
       </div>
 
       <ManagerLockersManagementModals
-        dialogRef={dialogRef}
-        showAddModal={showAddModal}
-        newLockerId={newLockerId}
-        addError={addError}
+        dialogRef={dialogRef} showAddModal={showAddModal} newLockerId={newLockerId} addError={addError}
         onLockerIdChange={(val) => setValue('lockerId', val, { shouldDirty: true, shouldValidate: true })}
-        onCloseAdd={() => setShowAddModal(false)}
-        onSubmitAdd={handleAddLocker}
-        showAssign={showAssign}
-        onCloseAssign={() => setShowAssign(null)}
-        onAssignLocker={handleAssignLocker}
-        freeTarget={freeTarget}
-        keyStatus={keyStatus}
-        setKeyStatus={setKeyStatus}
-        remarks={remarks}
-        setRemarks={setRemarks}
-        onCloseFree={() => setFreeTarget(null)}
-        onConfirmFree={handleConfirmVacateLocker}
-        selectedLockerStudent={selectedLockerStudent}
-        onCloseStudent={() => setSelectedLockerStudent(null)}
+        onCloseAdd={() => setShowAddModal(false)} onSubmitAdd={handleAddLocker}
+        showAssign={showAssign} onCloseAssign={() => setShowAssign(null)} onAssignLocker={handleAssignLocker}
+        freeTarget={freeTarget} keyStatus={keyStatus} setKeyStatus={setKeyStatus} remarks={remarks} setRemarks={setRemarks}
+        onCloseFree={() => setFreeTarget(null)} onConfirmFree={handleConfirmVacateLocker}
+        selectedLockerStudent={selectedLockerStudent} onCloseStudent={() => setSelectedLockerStudent(null)}
         onTriggerFreeFromStudent={(l) => { setSelectedLockerStudent(null); setFreeTarget(l); }}
         onTriggerLostKeyFromStudent={(l) => { setSelectedLockerStudent(null); setLostKeyTarget(l); }}
-        lostKeyTarget={lostKeyTarget}
-        onCloseLostKey={() => setLostKeyTarget(null)}
-        onConfirmLostKey={handleConfirmLostKey}
+        lostKeyTarget={lostKeyTarget} onCloseLostKey={() => setLostKeyTarget(null)} onConfirmLostKey={handleConfirmLostKey}
       />
 
       <div className="hidden" aria-hidden="true">

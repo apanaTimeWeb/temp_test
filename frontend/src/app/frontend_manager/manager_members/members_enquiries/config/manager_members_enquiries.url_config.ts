@@ -22,4 +22,7 @@ export const MANAGER_MEMBERS_ENQUIRIES_ROUTES = {
 export const MANAGER_MEMBERS_ENQUIRIES_API = {
   LIST: API_ROOT,
   DETAIL: (id: string) => `${API_ROOT}/${encodeURIComponent(id)}`,
+  STATUS: (id: string) => `${API_ROOT}/${encodeURIComponent(id)}/status`,
+  FOLLOW_UPS: (id: string) => `${API_ROOT}/${encodeURIComponent(id)}/follow-ups`,
+  BRANCH_INFO: '/api/v1/manager/settings/branch-info',
 } as const;

@@ -15,6 +15,8 @@ export const MANAGER_MEMBERS_NEW_ADMISSION_ROUTES = {
 export const MANAGER_MEMBERS_NEW_ADMISSION_API = {
   LIST: '/api/v1/manager/members/directory',
   OPTIONS: '/api/v1/manager/members/new-admission/options',
+  OPTIONS_FOR_BRANCH: (branchId: string) => `/api/v1/manager/members/new-admission/options?branchId=${encodeURIComponent(branchId)}`,
+  BRANCH_INFO: '/api/v1/manager/settings/branch-info',
   CREATE: '/api/v1/manager/members/new-admission',
   DETAIL: (id: string) => `/api/v1/manager/members/directory/${encodeURIComponent(id)}`,
 } as const;

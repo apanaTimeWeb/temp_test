@@ -50,12 +50,12 @@ export function ManagerSeatsMatrixToolbar({
     <div className="flex flex-col gap-4 p-4 rounded-2xl bg-card border border-border shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-primary-subtle text-primary flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-primary-subtle text-text-primary flex items-center justify-center">
             <Armchair size={20} />
           </div>
           <div>
-            <h1 className="text-base font-bold text-primary">Reading Hall Seat Matrix</h1>
-            <p className="text-xs text-secondary">Interactive Multi-Shift Vacancy & Student Allocation Grid</p>
+            <h1 className="text-base font-bold text-text-primary">Reading Hall Seat Matrix</h1>
+            <p className="text-xs text-text-secondary">Interactive Multi-Shift Vacancy & Student Allocation Grid</p>
           </div>
         </div>
 
@@ -66,7 +66,7 @@ export function ManagerSeatsMatrixToolbar({
               onClick={() => setViewMode('grid')}
               aria-pressed={viewMode === 'grid'}
               className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold motion-safe:transition-colors cursor-pointer ${
-                viewMode === 'grid' ? 'bg-primary text-on-primary shadow-sm' : 'text-secondary hover:text-primary'
+                viewMode === 'grid' ? 'bg-primary text-on-primary shadow-sm' : 'text-text-secondary hover:text-text-primary'
               }`}
             >
               <LayoutGrid size={13} /> ⊞ Grid
@@ -76,7 +76,7 @@ export function ManagerSeatsMatrixToolbar({
               onClick={() => setViewMode('table')}
               aria-pressed={viewMode === 'table'}
               className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold motion-safe:transition-colors cursor-pointer ${
-                viewMode === 'table' ? 'bg-primary text-on-primary shadow-sm' : 'text-secondary hover:text-primary'
+                viewMode === 'table' ? 'bg-primary text-on-primary shadow-sm' : 'text-text-secondary hover:text-text-primary'
               }`}
             >
               <List size={13} /> ☰ Table
@@ -86,7 +86,7 @@ export function ManagerSeatsMatrixToolbar({
           <button
             type="button"
             onClick={onExportCsv}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold py-1.5 px-3 rounded-xl border border-border bg-surface hover:bg-surface-hover text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold py-1.5 px-3 rounded-xl border border-border bg-surface hover:bg-surface-hover text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer"
           >
             <Download size={13} /> Export CSV
           </button>
@@ -95,7 +95,7 @@ export function ManagerSeatsMatrixToolbar({
             type="button"
             onClick={onOpenSwapModal}
             data-testid="manager-seat-matrix-swap-btn"
-            className="inline-flex items-center gap-1.5 text-xs font-bold py-1.5 px-3 rounded-xl border border-indigo-500/30 bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400 motion-safe:transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-bold py-1.5 px-3 rounded-xl border border-primary bg-primary-subtle hover:opacity-90 text-text-primary motion-safe:transition-colors cursor-pointer"
             title="Directly swap or relocate seats without vacating or losing data"
           >
             <ArrowLeftRight size={13} /> Swap Seats
@@ -113,7 +113,7 @@ export function ManagerSeatsMatrixToolbar({
 
       <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-3">
         <div className="mgr-input-icon-wrap relative flex-1 min-w-0 sm:min-w-[240px]">
-          <Search size={16} className="mgr-input-icon absolute left-3 top-1/2 -translate-y-1/2 text-primary pointer-events-none" />
+          <Search size={16} className="mgr-input-icon absolute left-3 top-1/2 -translate-y-1/2 text-text-primary pointer-events-none" />
           <input
             maxLength={100}
             type="search"
@@ -121,7 +121,7 @@ export function ManagerSeatsMatrixToolbar({
             placeholder={tManagerUi('search_by_seat_branch_or_student')}
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="mgr-input mgr-input-with-icon !pl-10 pr-9 text-xs w-full h-9 rounded-xl border border-border bg-surface text-primary placeholder:text-secondary focus:outline-none focus:ring-1 focus:ring-primary"
+            className="mgr-input mgr-input-with-icon !pl-10 pr-9 text-xs w-full h-9 rounded-xl border border-border bg-surface text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-1 focus:ring-primary"
           />
           {searchQuery && (
             <button
@@ -144,7 +144,7 @@ export function ManagerSeatsMatrixToolbar({
                 key={value}
                 onClick={() => onTabChange(value)}
                 className={`px-2.5 py-1 text-xs font-semibold rounded-lg motion-safe:transition-colors whitespace-nowrap cursor-pointer ${
-                  activeTab === value ? 'bg-card text-primary font-bold shadow-sm' : 'text-secondary hover:text-primary'
+                  activeTab === value ? 'bg-card text-text-primary font-bold shadow-sm' : 'text-text-secondary hover:text-text-primary'
                 }`}
               >
                 {tManagerUi(labelKey)}
@@ -156,7 +156,7 @@ export function ManagerSeatsMatrixToolbar({
             aria-label="Filter seats by status"
             value={statusFilter}
             onChange={(e) => onStatusChange(e.target.value)}
-            className="bg-surface text-primary text-xs font-semibold px-3 h-9 rounded-xl border border-border hover:border-primary focus:ring-1 focus:ring-primary motion-safe:transition-colors cursor-pointer shrink-0"
+            className="bg-surface text-text-primary text-xs font-semibold px-3 h-9 rounded-xl border border-border hover:border-primary focus:ring-1 focus:ring-primary motion-safe:transition-colors cursor-pointer shrink-0"
           >
             <option value="all">⚡ All Statuses</option>
             <option value="free">🟢 Available (Free)</option>
@@ -169,7 +169,7 @@ export function ManagerSeatsMatrixToolbar({
             aria-label="Filter seats by gender"
             value={genderFilter}
             onChange={(e) => onGenderChange(e.target.value as 'all' | 'Male' | 'Female')}
-            className="bg-surface text-primary text-xs font-semibold px-3 h-9 rounded-xl border border-border hover:border-primary focus:ring-1 focus:ring-primary motion-safe:transition-colors cursor-pointer shrink-0"
+            className="bg-surface text-text-primary text-xs font-semibold px-3 h-9 rounded-xl border border-border hover:border-primary focus:ring-1 focus:ring-primary motion-safe:transition-colors cursor-pointer shrink-0"
           >
             <option value="all">👥 All Genders</option>
             <option value="Male">👨 Male Students</option>
@@ -181,7 +181,7 @@ export function ManagerSeatsMatrixToolbar({
             data-testid="manager-seats-zone-filter"
             value={zoneFilter}
             onChange={(e) => onZoneChange(e.target.value)}
-            className="bg-surface text-primary text-xs font-semibold px-3 h-9 rounded-xl border border-border hover:border-primary focus:ring-1 focus:ring-primary motion-safe:transition-colors cursor-pointer shrink-0"
+            className="bg-surface text-text-primary text-xs font-semibold px-3 h-9 rounded-xl border border-border hover:border-primary focus:ring-1 focus:ring-primary motion-safe:transition-colors cursor-pointer shrink-0"
           >
             <option value="all">🏛️ All Zones / Halls</option>
             <option value="AC Hall A">❄️ AC Hall A</option>

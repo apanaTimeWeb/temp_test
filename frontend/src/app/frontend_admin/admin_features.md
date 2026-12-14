@@ -17,11 +17,11 @@ The active Admin role exposes eight primary business domains plus the role navig
 
 ## admin_seats_shifts_lockers
 
-- `seats_matrix` → `/admin/admin_seats_shifts_lockers/seats_matrix`
-- `seats_management` → `/admin/admin_seats_shifts_lockers/seats_management`
-- `shifts_management` → `/admin/admin_seats_shifts_lockers/shifts_management`
-- `shifts_gap` → `/admin/admin_seats_shifts_lockers/shifts_gap`
-- `lockers_matrix` → `/admin/admin_seats_shifts_lockers/lockers_matrix`
+- `seats_matrix` → `/admin/admin_seats/seats_matrix`
+- `seats_management` → `/admin/admin_seats/seats_management`
+- `shifts_management` → `/admin/admin_shifts/shifts_management`
+- `shifts_gap` → `/admin/admin_shifts/shifts_gap`
+- `lockers_matrix` → `/admin/admin_lockers/lockers_matrix`
 
 ## admin_finance
 
@@ -33,11 +33,11 @@ The active Admin role exposes eight primary business domains plus the role navig
 
 ## admin_accounts_assets
 
-- `accounts_daily_settlement` → `/admin/admin_accounts_assets/accounts_daily_settlement`
-- `accounts_expenses` → `/admin/admin_accounts_assets/accounts_expenses`
-- `accounts_financial_reports` → `/admin/admin_accounts_assets/accounts_financial_reports`
-- `accounts_seat_gap_report` → `/admin/admin_accounts_assets/accounts_seat_gap_report`
-- `assets_register` → `/admin/admin_accounts_assets/assets_register`
+- `accounts_daily_settlement` → `/admin/admin_accounting/accounts_daily_settlement`
+- `accounts_expenses` → `/admin/admin_accounting/accounts_expenses`
+- `accounts_financial_reports` → `/admin/admin_accounting/accounts_financial_reports`
+- `accounts_seat_gap_report` → `/admin/admin_accounting/accounts_seat_gap_report`
+- `assets_register` → `/admin/admin_assets/assets_register`
 
 ## admin_communication
 

@@ -31,20 +31,20 @@ export default function SuperadminDashboardOverviewRecentActivityAudit({
     switch (status) {
       case 'mfa_verified':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/40">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-success-bg text-success-text border border-border">
             <KeyRound size={10} />
             MFA OK
           </span>
         );
       case 'success':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-teal-500/20 text-teal-700 dark:text-teal-300 border border-teal-500/40">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-info-bg text-info-text border border-border">
             Success
           </span>
         );
       case 'failed':
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/40">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-danger-bg text-danger-text border border-border">
             <ShieldAlert size={10} />
             Blocked
           </span>
@@ -55,28 +55,28 @@ export default function SuperadminDashboardOverviewRecentActivityAudit({
   return (
     <section aria-label="Logins & SuperAdmin Audit Trail" className="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-6">
       {/* ─── Latest Admin Logins ─── */}
-      <div className="rounded-2xl border border-sky-500/30 bg-gradient-to-br from-white dark:from-[#0c1c2a]/80 via-white dark:via-[#0a1824] to-slate-50 dark:to-[#08141e]/80 p-5 shadow-lg backdrop-blur-md flex flex-col justify-between">
+      <div className="rounded-2xl border border-border bg-card p-5 shadow-card flex flex-col justify-between">
         <div>
           {/* Header */}
-          <div className="flex items-center justify-between pb-3.5 border-b border-sky-500/20">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-border">
             <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-xl bg-sky-500/20 border border-sky-500/30 text-sky-400">
+              <div className="p-2 rounded-xl bg-info-bg border border-border text-info-text">
                 <UserCheck size={18} />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <h3 className="text-sm font-bold text-text-primary flex items-center gap-2 flex-wrap">
                   <span>Latest Admin Logins</span>
-                  <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/20 text-sky-700 dark:text-sky-300 border border-sky-500/40">
+                  <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-info-bg text-info-text border border-border">
                     Live Stream
                   </span>
                 </h3>
-                <p className="text-xs text-slate-600 dark:text-slate-400">Authenticated sessions across tenant libraries</p>
+                <p className="text-xs text-text-secondary">Authenticated sessions across tenant libraries</p>
               </div>
             </div>
 
             <Link
               href={SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.SECURITY}
-              className="text-xs font-semibold text-sky-600 dark:text-sky-400 hover:text-sky-300 flex items-center gap-1 transition-colors"
+              className="text-xs font-semibold text-info-text hover:opacity-80 flex items-center gap-1 motion-safe:transition-colors"
             >
               <span>Security Log</span>
               <ArrowUpRight size={13} />
@@ -88,25 +88,25 @@ export default function SuperadminDashboardOverviewRecentActivityAudit({
             {adminLogins.map((item) => (
               <div
                 key={item.id}
-                className="p-3 rounded-xl border border-sky-500/15 bg-white/60 dark:bg-slate-900/60 hover:bg-slate-100 dark:hover:bg-slate-900/90 hover:border-sky-500/40 motion-safe:transition-all flex items-center justify-between gap-3"
+                className="p-3 rounded-xl border border-border bg-surface hover:bg-surface-hover hover:border-border-focus motion-safe:transition-all flex items-center justify-between gap-3"
               >
                 <div className="space-y-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-xs font-bold text-slate-900 dark:text-white">{item.adminName}</span>
-                    <span className="text-[11px] text-slate-600 dark:text-slate-400">({item.libraryName})</span>
+                    <span className="text-xs font-bold text-text-primary">{item.adminName}</span>
+                    <span className="text-xs text-text-secondary">({item.libraryName})</span>
                   </div>
-                  <div className="flex items-center gap-2 text-[11px] text-slate-600 dark:text-slate-400 flex-wrap">
-                    <span className="flex items-center gap-1 font-mono text-[10px] text-slate-700 dark:text-slate-300">
+                  <div className="flex items-center gap-2 text-xs text-text-secondary flex-wrap">
+                    <span className="flex items-center gap-1 font-mono text-xs text-text-primary">
                       {item.ipAddress}
                     </span>
                     <span>•</span>
                     <span className="flex items-center gap-1">
-                      <MapPin size={10} className="text-slate-600 dark:text-slate-400" />
+                      <MapPin size={10} className="text-text-secondary" />
                       {item.location}
                     </span>
                     <span>•</span>
                     <span className="flex items-center gap-1">
-                      <Laptop size={10} className="text-slate-600 dark:text-slate-400" />
+                      <Laptop size={10} className="text-text-secondary" />
                       {item.device}
                     </span>
                   </div>
@@ -114,7 +114,7 @@ export default function SuperadminDashboardOverviewRecentActivityAudit({
 
                 <div className="flex flex-col items-end gap-1 shrink-0">
                   {getLoginStatusBadge(item.status)}
-                  <span className="text-[10px] text-slate-600 dark:text-slate-400 flex items-center gap-0.5">
+                  <span className="text-xs text-text-secondary flex items-center gap-0.5">
                     <Clock size={9} />
                     {item.timestamp}
                   </span>
@@ -124,37 +124,37 @@ export default function SuperadminDashboardOverviewRecentActivityAudit({
           </div>
         </div>
 
-        <div className="mt-4 pt-3 border-t border-sky-500/15 flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-400">
+        <div className="mt-4 pt-3 border-t border-border flex flex-wrap items-center justify-between gap-2 text-xs text-text-secondary">
           <span>Active sessions auto-refreshed every 30s</span>
-          <Link href={SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.SECURITY} className="text-sky-600 dark:text-sky-400 hover:underline">
+          <Link href={SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.SECURITY} className="text-info-text hover:underline">
             Active Sessions ➔
           </Link>
         </div>
       </div>
 
       {/* ─── Recent SuperAdmin Activities (Audit Trail) ─── */}
-      <div className="rounded-2xl border border-indigo-500/30 bg-gradient-to-br from-white dark:from-[#121330]/80 via-white dark:via-[#101127] to-slate-50 dark:to-[#0d0e20]/80 p-5 shadow-lg backdrop-blur-md flex flex-col justify-between">
+      <div className="rounded-2xl border border-border bg-card p-5 shadow-card flex flex-col justify-between">
         <div>
           {/* Header */}
-          <div className="flex items-center justify-between pb-3.5 border-b border-indigo-500/20">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3.5 border-b border-border">
             <div className="flex items-center gap-2.5">
-              <div className="p-2 rounded-xl bg-indigo-500/20 border border-indigo-500/30 text-indigo-400">
+              <div className="p-2 rounded-xl bg-primary-subtle border border-border text-primary-text">
                 <History size={18} />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <h3 className="text-sm font-bold text-text-primary flex items-center gap-2 flex-wrap">
                   <span>Recent SuperAdmin Activities</span>
-                  <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-500/40">
+                  <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-primary-subtle text-primary-text border border-border">
                     Audit Log
                   </span>
                 </h3>
-                <p className="text-xs text-slate-600 dark:text-slate-400">Tamper-evident administrative root events</p>
+                <p className="text-xs text-text-secondary">Tamper-evident administrative root events</p>
               </div>
             </div>
 
             <Link
               href={SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.AUDIT_LOGS}
-              className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-300 flex items-center gap-1 transition-colors"
+              className="text-xs font-semibold text-primary-text hover:opacity-80 flex items-center gap-1 motion-safe:transition-colors"
             >
               <span>Full Audit</span>
               <ArrowUpRight size={13} />
@@ -166,25 +166,25 @@ export default function SuperadminDashboardOverviewRecentActivityAudit({
             {superadminActivities.map((act) => (
               <div
                 key={act.id}
-                className="p-3 rounded-xl border border-indigo-500/15 bg-white/60 dark:bg-slate-900/60 hover:bg-slate-100 dark:hover:bg-slate-900/90 hover:border-indigo-500/40 motion-safe:transition-all flex items-center justify-between gap-3"
+                className="p-3 rounded-xl border border-border bg-surface hover:bg-surface-hover hover:border-border-focus motion-safe:transition-all flex items-center justify-between gap-3"
               >
                 <div className="space-y-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-xs font-bold text-indigo-700 dark:text-indigo-300">{act.action}</span>
-                    <span className="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-indigo-500/15 text-indigo-700 dark:text-indigo-200 border border-indigo-500/30">
+                    <span className="text-xs font-bold text-primary-text">{act.action}</span>
+                    <span className="px-1.5 py-0.5 rounded-md text-xs font-semibold bg-primary-subtle text-primary-text border border-border">
                       {act.module}
                     </span>
                   </div>
-                  <p className="text-xs text-slate-700 dark:text-slate-300 truncate">
+                  <p className="text-xs text-text-secondary truncate">
                     {act.target}
                   </p>
-                  <p className="text-[10px] text-slate-600 dark:text-slate-400">
-                    By <strong className="text-slate-700 dark:text-slate-300">{act.actor}</strong> • IP: {act.ipAddress}
+                  <p className="text-xs text-text-secondary">
+                    By <strong className="text-text-primary">{act.actor}</strong> • IP: {act.ipAddress}
                   </p>
                 </div>
 
                 <div className="shrink-0 text-right">
-                  <span className="text-[11px] font-medium text-slate-600 dark:text-slate-400 flex items-center gap-1 justify-end">
+                  <span className="text-xs font-medium text-text-secondary flex items-center gap-1 justify-end">
                     <Clock size={10} />
                     {act.timestamp}
                   </span>
@@ -194,9 +194,9 @@ export default function SuperadminDashboardOverviewRecentActivityAudit({
           </div>
         </div>
 
-        <div className="mt-4 pt-3 border-t border-indigo-500/15 flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-400">
+        <div className="mt-4 pt-3 border-t border-border flex flex-wrap items-center justify-between gap-2 text-xs text-text-secondary">
           <span>Cryptographic hash verified on all records</span>
-          <Link href={SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.AUDIT_LOGS} className="text-indigo-600 dark:text-indigo-400 hover:underline">
+          <Link href={SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.AUDIT_LOGS} className="text-primary-text hover:underline">
             Export Audit Trail ➔
           </Link>
         </div>

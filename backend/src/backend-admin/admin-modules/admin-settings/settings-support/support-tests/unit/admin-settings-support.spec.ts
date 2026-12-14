@@ -6,6 +6,19 @@ import assert from 'node:assert/strict';
 import { ADMINSETTINGSSUPPORT_8_STATES } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-tests/fixtures/admin-settings-support-8states.fixture.js';
 import { createAdminSettingsSupportHarness } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-tests/harness/admin-settings-support.harness.js';
 import { mapAdminSettingsSupportListToRag } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-mappers/admin-settings-support-rag.mapper.js';
+import { AdminSettingsSupportReadRepository } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-repositories/admin-settings-support-read.repository.js';
+import { AdminSettingsSupportWriteRepository } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-repositories/admin-settings-support-write.repository.js';
+import { AdminSettingsSupportService } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-services/admin-settings-support.service.js';
+import {
+  AdminSettingsSupportNotFoundException,
+  AdminSettingsSupportValidationException,
+} from '@/backend-admin/admin-modules/admin-settings/settings-support/support-exceptions/admin-settings-support.exceptions.js';
+
+import type { DataSource, EntityManager } from 'typeorm';
+
+const LIB_ID = '11111111-1111-4111-8111-111111111111';
+const BRANCH_ID = '22222222-2222-4222-8222-222222222222';
+const TICKET_ID = '33333333-3333-4333-8333-333333333333';
 
 describe('AdminSettingsSupport unit suite', () => {
   it('provides all 8 canonical fixture states', () => {
@@ -20,6 +33,7 @@ describe('AdminSettingsSupport unit suite', () => {
     assert.equal(meta.hasNextPage, false);
     assert.equal(meta.hasPrevPage, true);
   });
+
   it('strips PII and returns RAG projection for ?format=rag', () => {
     const rag = mapAdminSettingsSupportListToRag(ADMINSETTINGSSUPPORT_8_STATES.populated.items) as Array<{ source: string; metadata: Record<string, unknown> }>;
     assert.equal(rag.length, 1);
@@ -27,4 +41,65 @@ describe('AdminSettingsSupport unit suite', () => {
     assert.equal('email' in rag[0].metadata, false);
   });
 
+  it('listTickets and getTicket enforce UUID/pagination validation and not-found', async () => {
+    const readRepo = {
+      listByLibraryId: async () => ({ items: [], total: 0 }),
+      findById: async () => null,
+    } as unknown as AdminSettingsSupportReadRepository;
+    const writeRepo = {} as AdminSettingsSupportWriteRepository;
+    const ds = { isInitialized: true, manager: {} } as unknown as DataSource;
+    const service = new AdminSettingsSupportService(ds, readRepo, writeRepo);
+
+    await assert.rejects(() => service.listTickets('bad'), AdminSettingsSupportValidationException);
+    await assert.rejects(() => service.listTickets(LIB_ID, BRANCH_ID, { page: 0 }), AdminSettingsSupportValidationException);
+
+    const listed = await service.listTickets(LIB_ID, BRANCH_ID, { page: 1, limit: 25 });
+    assert.equal(listed.success, true);
+    assert.equal(listed.meta?.total, 0);
+    assert.equal(listed.meta?.limit, 25);
+
+    await assert.rejects(() => service.getTicket(LIB_ID, TICKET_ID, BRANCH_ID), AdminSettingsSupportNotFoundException);
+  });
+
+  it('createTicket rejects blank subject/description, checks branch ownership, and creates ticket', async () => {
+    let branchOk = false;
+    const readRepo = {
+      branchExists: async () => branchOk,
+    } as unknown as AdminSettingsSupportReadRepository;
+    const writeRepo = {
+      createTicket: async (_m: EntityManager, input: Record<string, unknown>) => ({
+        id: TICKET_ID,
+        ...input,
+        ticketCode: 'SUP-12345',
+        status: 'OPEN',
+        repliesCount: 0,
+        superadminTicketId: null,
+        createdAt: new Date().toISOString(),
+      }),
+    } as unknown as AdminSettingsSupportWriteRepository;
+    const ds = {
+      isInitialized: true,
+      transaction: async <T>(fn: (m: EntityManager) => Promise<T>) => fn({} as EntityManager),
+    } as unknown as DataSource;
+    const service = new AdminSettingsSupportService(ds, readRepo, writeRepo);
+
+    await assert.rejects(
+      () => service.createTicket(LIB_ID, { branchId: BRANCH_ID, category: 'bug', subject: '   ', description: 'Valid description' }),
+      AdminSettingsSupportValidationException,
+    );
+    await assert.rejects(
+      () => service.createTicket(LIB_ID, { branchId: BRANCH_ID, category: 'bug', subject: 'Sync issue', description: 'Valid description' }),
+      AdminSettingsSupportNotFoundException,
+    );
+
+    branchOk = true;
+    const created = await service.createTicket(LIB_ID, {
+      branchId: BRANCH_ID,
+      category: 'bug',
+      subject: 'Sync issue',
+      description: 'Valid description',
+    });
+    assert.equal(created.success, true);
+    assert.equal(created.data.ticketCode, 'SUP-12345');
+  });
 });

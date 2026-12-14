@@ -4,7 +4,8 @@
 export const SQL_QUERY_1 = `SELECT id, branch_id, group_name, organization_name, coordinator_name, coordinator_phone,
               plan_id, member_count, discount_minor::text, total_fee_minor::text, currency, status
          FROM public.manager_admission_groups
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`;
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        LIMIT 1`;
 
 export const SQL_QUERY_2 = `SELECT id, member_code AS "smartId", name, phone, seat_id AS "seatId", shift_id AS "shiftId", status
          FROM public.admin_members

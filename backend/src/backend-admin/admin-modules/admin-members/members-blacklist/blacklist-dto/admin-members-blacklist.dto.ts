@@ -112,4 +112,25 @@ export class AdminMembersBlacklistCreateDto {
   declare incidentNotes?: string;
 }
 
-export class AdminMembersBlacklistListQueryDto extends PaginationQueryDto {}
+export class AdminMembersBlacklistListQueryDto extends PaginationQueryDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  declare branchId?: string;
+
+  @ApiPropertyOptional({ enum: ['BLACKLISTED', 'REVOKED', 'EXPIRED'] })
+  @IsOptional()
+  @IsIn(['BLACKLISTED', 'REVOKED', 'EXPIRED'])
+  declare status?: string;
+
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
+  @IsOptional()
+  @IsString()
+  @MaxLength(16)
+  declare format?: string;
+  @ApiPropertyOptional({ example: '' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  search?: string;
+}

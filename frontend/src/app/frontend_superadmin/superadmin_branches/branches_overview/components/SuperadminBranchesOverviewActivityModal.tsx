@@ -20,7 +20,7 @@ export default function SuperadminBranchesOverviewActivityModal({ branch, logs, 
         </button>
 
         <div className="flex items-center gap-3 pb-4 border-b border-border">
-          <div className="p-2.5 rounded-xl bg-purple-bg border border-purple-border text-purple">
+          <div className="p-2.5 rounded-xl bg-purple-bg border border-border text-purple-text">
             <Clock size={22} />
           </div>
           <div>
@@ -37,15 +37,15 @@ export default function SuperadminBranchesOverviewActivityModal({ branch, logs, 
           ) : (
             branchLogs.map((log) => (
               <div key={log.id} className="p-3.5 rounded-xl border border-border bg-card space-y-1 text-xs">
-                <div className="flex items-center justify-between text-[11px]">
-                  <span className="font-bold px-2 py-0.5 rounded bg-purple-bg text-purple border border-purple-border">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-bold px-2 py-0.5 rounded bg-purple-bg text-purple-text border border-border">
                     {log.action}
                   </span>
                   <span className="text-muted">{log.timestamp}</span>
                 </div>
                 <p className="font-medium text-foreground pt-1">{log.details}</p>
-                {log.reason && <p className="text-secondary italic text-[11px]">Reason: {log.reason}</p>}
-                <p className="text-[10px] text-muted flex items-center gap-1 pt-1">
+                {log.reason && <p className="text-secondary italic text-xs">Reason: {log.reason}</p>}
+                <p className="text-xs text-muted flex items-center gap-1 pt-1">
                   <ShieldCheck size={11} className="text-success" />
                   <span>Actor: {log.performedBy}</span>
                 </p>
@@ -58,7 +58,7 @@ export default function SuperadminBranchesOverviewActivityModal({ branch, logs, 
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2 rounded-xl bg-surface hover:bg-surface-elevated border border-border text-xs font-bold text-foreground transition-colors cursor-pointer"
+            className="px-5 py-2 rounded-xl bg-surface hover:bg-surface-elevated border border-border text-xs font-bold text-foreground motion-safe:transition-colors cursor-pointer"
           >
             Close Audit Logs
           </button>

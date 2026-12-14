@@ -9,7 +9,10 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 
-import { AdminSettingsSecurityPolicyUpsertDto } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-dto/admin-settings-security.dto.js';
+import {
+  AdminSettingsSecurityListQueryDto,
+  AdminSettingsSecurityPolicyUpsertDto,
+} from '@/backend-admin/admin-modules/admin-settings/settings-security/security-dto/admin-settings-security.dto.js';
 import {
   AdminSettingsSecurityDatabaseUnavailableException,
   AdminSettingsSecurityTransactionFailedException,
@@ -17,6 +20,7 @@ import {
 } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-exceptions/admin-settings-security.exceptions.js';
 import { AdminSettingsSecurityReadRepository } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-repositories/admin-settings-security-read.repository.js';
 import { AdminSettingsSecurityWriteRepository } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-repositories/admin-settings-security-write.repository.js';
+import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.utils.js';
 
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -133,16 +137,31 @@ export class AdminSettingsSecurityService {
   async listFraudAlerts(
     libraryId?: string,
     branchId?: string,
+    query?: AdminSettingsSecurityListQueryDto,
   ): Promise<ApiSuccess<AdminSettingsSecurityFraudAlertDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+
+    let page = 1;
+    let limit = 100;
+    let offset = 0;
+    try {
+      ({ page, limit, offset } = parseNumberedPage({
+        ...(query?.page !== undefined ? { page: query.page } : {}),
+        ...(query?.limit !== undefined ? { limit: query.limit } : {}),
+      }));
+    } catch {
+      throw new AdminSettingsSecurityValidationException('Invalid pagination parameters');
+    }
+
     const ds = this.assertDb();
     try {
-      const alerts = await this.readRepository.listFraudAlerts(ds.manager, validLibraryId, validBranchId);
+      const { items, total } = await this.readRepository.listFraudAlerts(ds.manager, validLibraryId, validBranchId, limit, offset);
       return {
         success: true,
         message: 'ADMIN.SETTINGS_SECURITY_FRAUD_ALERTS_LISTED',
-        data: alerts,
+        data: items,
+        meta: buildPaginationMeta(total, page, limit),
         requestId: randomUUID(),
         statusCode: HttpStatus.OK,
       };

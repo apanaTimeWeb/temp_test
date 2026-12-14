@@ -1,10 +1,11 @@
 // RESPONSIBILITY: HTTP boundary of libraries-overview: serves POST /superadmin/libraries/directory, PUT /superadmin/libraries/directory/:id, PUT /superadmin/libraries/directory/:id/status, PUT /superadmin/libraries/directory/:id/settings; verifies the actor via guards and delegates to CorePlatformRequestService, LibraryRuntime (no business logic or SQL).
 // FLOW: HTTP request -> LibraryDirectoryCommandController -> CorePlatformRequestService | LibraryRuntime -> response envelope
 
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Body, Controller, Header, Inject, InternalServerErrorException, Param, Post, Put, Req, Res, UseFilters, UseGuards } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { BadRequestException, Body, ConflictException, Controller, Header, HttpStatus, Inject, Param, Post, Put, Req, Res, UseFilters, UseGuards, UsePipes } from '@nestjs/common';
 
 import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
+import { SuperadminValidationPipe } from '@/backend-superadmin/superadmin-core/superadmin-pipes/superadmin-core-validation.pipe.js';
 import { CoreApiExceptionFilter } from '@/core/http/filters/core-api-exception.filter.js';
 import { CorePlatformRequestService, newRequestId } from '@/core/http/services/core-platform-request.service.js';
 import { CorePlatformJwtGuard } from '@/core/identity/guards/core-platform-jwt.guard.js';
@@ -18,9 +19,11 @@ type Request = { headers: Record<string, string|undefined>; socket: { remoteAddr
 type Response = { setHeader(key: string,value: string): void };
 
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
+@ApiBearerAuth()
 @ApiTags('Superadmin - libraries-overview')
 @Controller('api/v1/superadmin/libraries/directory')
 @UseGuards(CorePlatformJwtGuard)
+@UsePipes(new SuperadminValidationPipe())
 @UseFilters(CoreApiExceptionFilter)
 export class LibraryDirectoryCommandController {
   constructor(@Inject(CorePlatformRequestService) private readonly requests: CorePlatformRequestService,
@@ -29,9 +32,9 @@ export class LibraryDirectoryCommandController {
   private async execute(kind: DirectoryCommand['kind'], id: string|undefined, req: Request, body: unknown, res: Response) {
     const caller = await this.requests.authenticate(req.headers.authorization, req.socket.remoteAddress, newRequestId(), 'write');
     const primary = req.headers['idempotency-key'], alias = req.headers['x-idempotency-key'];
-    if (primary && alias && primary !== alias) throw new InternalServerErrorException('VALIDATION.DTO.FAILED');
+    if (primary && alias && primary !== alias) throw new BadRequestException('VALIDATION.DTO.FAILED');
     const key = primary ?? alias;
-    if (!key) throw new InternalServerErrorException('VALIDATION.DTO.FAILED');
+    if (!key) throw new BadRequestException('VALIDATION.DTO.FAILED');
     const command = parseDirectoryCommand(kind,id,req.headers['if-match'],body);
     const operations = await this.runtime.forRequest({token:caller.accessToken,ipAddress:caller.ipAddress,requestId:caller.requestId});
     try {
@@ -43,12 +46,15 @@ export class LibraryDirectoryCommandController {
       return envelope;
     } catch(error) {
       const db = error as {code?:string;constraint?:string};
-      if(db?.code==='23505' && db.constraint==='UQ_libraries_code') throw new InternalServerErrorException('LIBRARY.CODE.CONFLICT');
+      if(db?.code==='23505' && db.constraint==='UQ_libraries_code') throw new ConflictException('LIBRARY.CODE.CONFLICT');
       throw error;
     }
   }
 
   @ApiOperation({ summary: 'POST libraries-overview (root)' })
+  @ApiResponse({ status: HttpStatus.CREATED, description: 'Library created successfully.' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid library payload or idempotency key.' })
+  @ApiResponse({ status: HttpStatus.CONFLICT, description: 'Library code already exists.' })
   @Post()
   @Header('Cache-Control','no-store')
   create(@Req() req: Request,@Body() body: unknown,@Res({passthrough:true}) res: Response) {

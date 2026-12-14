@@ -11,10 +11,8 @@ import ManagerAccountsSeatGapReportTimeHorizonBar, {
   type ManagerSeatGapTimeHorizon,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/components/manager_accounts_seat_gap_report_views/ManagerAccountsSeatGapReportTimeHorizonBar';
 import { ManagerAccountsSeatGapReportToolbar } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/components/manager_accounts_seat_gap_report_views/ManagerAccountsSeatGapReportToolbar';
-import {
-  MANAGER_ACCOUNTING_SAMPLE_SEAT_GAPS,
-  type GapRow,
-} from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/hooks/ManagerAccountsSeatGapReportDemoRepository';
+import type { GapRow } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/types/ManagerAccountsSeatGapReportComponentTypes';
+import { useManagerSeatGapReportData } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/hooks/useManagerAccountsSeatGapReportData';
 import { useManagerSeatGapReportCurrencyFormatter } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/hooks/ManagerAccountsSeatGapReportFormattingHook';
 import type { ManagerAccountsSeatGapReportMainProps } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/types/ManagerAccountsSeatGapReportMainTypes';
 import {
@@ -22,44 +20,15 @@ import {
   filterGapRowsByTimeHorizon,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/utils/ManagerAccountsSeatGapReportHelpers';
 import { Download, Printer } from 'lucide-react';
-import { fetchManagerSeatGapReport } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/api/manager_accounts_seat_gap_report.api';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 export default function ManagerAccountsSeatGapReportPage({ view, id }: ManagerAccountsSeatGapReportMainProps) {
   const tManagerUi = useTranslations('manager.manager_seat_gap_report.ui');
-  const isDemoMode = isFrontendDemoModeEnabled();
   const locale = useLocale();
   const formatManagerSeatGapReportCurrency = useManagerSeatGapReportCurrencyFormatter();
-
-  const [gapList, setGapList] = useState<GapRow[]>(() =>
-    isDemoMode ? (MANAGER_ACCOUNTING_SAMPLE_SEAT_GAPS as GapRow[]) : []
-  );
-
-  useEffect(() => {
-    if (isDemoMode) return;
-    let active = true;
-    void fetchManagerSeatGapReport()
-      .then((res) => {
-        if (!active || !res.success) return;
-        const rows = Array.isArray(res.data)
-          ? res.data
-          : res.data && typeof res.data === 'object' && Array.isArray((res.data as { rows?: unknown }).rows)
-            ? ((res.data as { rows: unknown[] }).rows)
-            : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-              ? ((res.data as { items: unknown[] }).items)
-              : [];
-        setGapList(rows as GapRow[]);
-      })
-      .catch(() => {
-        if (active) setGapList([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, [isDemoMode]);
+  const { gapList, updateSeatStatus } = useManagerSeatGapReportData();
   const [timeHorizon, setTimeHorizon] = useState<ManagerSeatGapTimeHorizon>('all');
   const [customStartDate, setCustomStartDate] = useState('');
   const [customEndDate, setCustomEndDate] = useState('');
@@ -78,7 +47,7 @@ export default function ManagerAccountsSeatGapReportPage({ view, id }: ManagerAc
 
   const handleToggleSeatStatus = (seat: GapRow) => {
     const nextStatus = seat.status === 'vacant' ? 'maintenance' : 'vacant';
-    setGapList((prev) => prev.map((r) => (r.seatNo === seat.seatNo ? { ...r, status: nextStatus } : r)));
+    updateSeatStatus(seat.seatNo, nextStatus);
     if (selectedSeat && selectedSeat.seatNo === seat.seatNo) {
       setSelectedSeat({ ...selectedSeat, status: nextStatus });
     }
@@ -159,8 +128,8 @@ export default function ManagerAccountsSeatGapReportPage({ view, id }: ManagerAc
     <div className="space-y-6" data-route-view={view} data-route-id={id}>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-primary">{tManagerUi('seat_gap_report')}</h1>
-          <p className="text-xs sm:text-sm text-secondary mt-1">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text-primary">{tManagerUi('seat_gap_report')}</h1>
+          <p className="text-xs sm:text-sm text-text-secondary mt-1">
             Analyze vacant seat duration, vacancy revenue losses, and shift-wise gap distribution.
           </p>
         </div>
@@ -169,7 +138,7 @@ export default function ManagerAccountsSeatGapReportPage({ view, id }: ManagerAc
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shadow-xs"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shadow-xs"
             title="Print Seat Gap Report"
           >
             <Printer size={14} />
@@ -179,7 +148,7 @@ export default function ManagerAccountsSeatGapReportPage({ view, id }: ManagerAc
           <button
             type="button"
             onClick={handleExportCsv}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shadow-xs"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-card text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer shadow-xs"
             title="Export Seat Gap Report as CSV"
           >
             <Download size={14} />

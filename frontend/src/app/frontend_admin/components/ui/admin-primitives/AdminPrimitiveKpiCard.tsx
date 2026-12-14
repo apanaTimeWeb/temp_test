@@ -88,7 +88,7 @@ export function AdminSystemKpiCard({ title, value, subtitle, icon, trend, trendL
         {(subtitle || trend || trendLabel) && (
           <div className="mt-3.5 flex flex-wrap items-center gap-2 pt-2.5 border-t border-border text-xs">
             {(trend || trendLabel) && (
-              <span className={joinClasses('inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-bold text-[11px] shadow-xs', trendClass)}>
+              <span className={joinClasses('inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-bold text-micro shadow-xs', trendClass)}>
                 {trend && <TrendIcon size={12} aria-hidden="true" />}
                 {trendLabel && <span>{trendLabel}</span>}
               </span>

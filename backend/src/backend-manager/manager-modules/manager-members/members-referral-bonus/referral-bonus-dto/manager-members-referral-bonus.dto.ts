@@ -4,7 +4,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Type } from 'class-transformer';
-import { IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Min } from 'class-validator';
+import { IsIn, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
@@ -13,6 +13,11 @@ export class ManagerReferralBonusListQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsUUID('4')
   branchId?: string;
+
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
+  @IsOptional()
+  @IsIn(['json', 'rag'])
+  format?: 'json' | 'rag';
 }
 
 export class CreateManagerReferralBonusDto {
@@ -20,28 +25,32 @@ export class CreateManagerReferralBonusDto {
   @IsUUID('4')
   referrerMemberId!: string;
 
-  @ApiProperty()
+  @ApiProperty({ maxLength: 120 })
   @IsString()
   @IsNotEmpty()
+  @MaxLength(120)
   referredMemberName!: string;
 
-  @ApiProperty({ minimum: 1 })
+  @ApiProperty({ minimum: 1, maximum: 1000000000 })
   @Type(() => Number)
   @IsInt()
   @Min(1)
+  @Max(1000000000)
   bonusMinor!: number;
 }
 
 export class ApproveManagerReferralBonusDto {
-  @ApiPropertyOptional({ minimum: 1 })
+  @ApiPropertyOptional({ minimum: 1, maximum: 1000000000 })
   @Type(() => Number)
   @IsOptional()
   @IsInt()
   @Min(1)
+  @Max(1000000000)
   redeemAmountMinor?: number;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 32 })
   @IsOptional()
   @IsString()
+  @MaxLength(32)
   method?: string;
 }

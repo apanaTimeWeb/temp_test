@@ -9,6 +9,7 @@ import { UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decora
 
 interface AuthenticatedPlatformUser {
   role?: string;
+  roles?: readonly string[];
   permissions?: readonly string[];
   scope?: string;
 }
@@ -24,8 +25,15 @@ export class SuperadminPlatformScopeGuard implements CanActivate {
       throw new ForbiddenException('AUTH.PLATFORM_ACTOR.REQUIRED');
     }
 
-    const role = String(user.role ?? '').toUpperCase();
-    if (role !== UserRole.SUPERADMIN && role !== UserRole.PLATFORM_ADMIN) {
+    const candidateRoles = Array.isArray(user.roles)
+      ? user.roles.map((r) => String(r).toUpperCase())
+      : user.role
+        ? [String(user.role).toUpperCase()]
+        : [];
+    const hasPlatformRole = candidateRoles.some(
+      (role) => role === UserRole.SUPERADMIN || role === UserRole.PLATFORM_ADMIN,
+    );
+    if (!hasPlatformRole) {
       throw new ForbiddenException('AUTH.PLATFORM_SCOPE.FORBIDDEN');
     }
 
@@ -35,7 +43,10 @@ export class SuperadminPlatformScopeGuard implements CanActivate {
         context.getClass(),
       ]) ?? [];
 
-    if (requiredPermissions.length > 0 && Array.isArray(user.permissions)) {
+    if (requiredPermissions.length > 0) {
+      if (!Array.isArray(user.permissions)) {
+        throw new ForbiddenException('AUTH.PERMISSION.FORBIDDEN');
+      }
       const granted = new Set(user.permissions);
       const hasAll = requiredPermissions.every((perm) => granted.has(perm));
       if (!hasAll) {

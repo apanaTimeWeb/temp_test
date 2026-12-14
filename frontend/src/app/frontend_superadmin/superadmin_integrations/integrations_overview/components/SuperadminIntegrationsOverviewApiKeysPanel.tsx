@@ -60,22 +60,22 @@ export const SuperadminIntegrationsOverviewApiKeysPanel: React.FC<
 
   return (
     <div className="space-y-6" data-testid="superadmin-apikeys-panel">
-      {/* ── Section 1: Active API Keys ── */}
-      <div className="rounded-2xl border border-indigo-500/20 bg-gradient-to-br from-white dark:from-[#0c102b]/95 via-white dark:via-[#090d24]/95 to-slate-50 dark:to-[#050714]/95 p-5 space-y-4 shadow-xl backdrop-blur-md">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-indigo-500/20">
+      {/* Section 1: Active API Keys */}
+      <div className="rounded-2xl border border-border bg-card p-5 space-y-4 shadow-card">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
           <div>
             <h2 className="text-sm font-bold text-text-primary flex items-center gap-2">
-              <Key size={16} className="text-purple-600 dark:text-purple-400" />
+              <Key size={16} className="text-purple-text" />
               Machine & Platform API Keys
             </h2>
-            <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
+            <p className="text-xs text-text-secondary mt-0.5">
               Keys are securely stored as hashed credentials. Secret keys can be rotated or revoked with immediate effect.
             </p>
           </div>
           <button
             type="button"
             onClick={() => setIsGenerateModalOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 px-3.5 py-1.5 text-xs font-semibold text-white cursor-pointer transition-opacity min-w-32 justify-center shadow-md shadow-indigo-500/25"
+            className="w-full sm:w-auto inline-flex items-center gap-1.5 rounded-xl bg-primary hover:bg-primary-hover px-3.5 py-1.5 text-xs font-semibold text-on-primary cursor-pointer motion-safe:transition-colors min-w-32 justify-center shadow-card"
           >
             <Plus size={14} /> Generate API Key
           </button>
@@ -83,7 +83,7 @@ export const SuperadminIntegrationsOverviewApiKeysPanel: React.FC<
 
         <div className="space-y-3">
           {apiKeys.length === 0 ? (
-            <p className="text-xs text-slate-600 dark:text-slate-400 py-6 text-center">
+            <p className="text-xs text-text-secondary py-6 text-center">
               No API keys generated yet.
             </p>
           ) : (
@@ -102,14 +102,14 @@ export const SuperadminIntegrationsOverviewApiKeysPanel: React.FC<
         </div>
       </div>
 
-      {/* ── Section 2: Rate Limits & IP Firewall ── */}
+      {/* â”€â”€ Section 2: Rate Limits & IP Firewall â”€â”€ */}
       <SuperadminIntegrationsOverviewRateLimitForm
         rateLimits={rateLimits}
         onSaveRateLimits={onSaveRateLimits}
         isSavingLimits={isSavingLimits}
       />
 
-      {/* ── Modals ── */}
+      {/* â”€â”€ Modals â”€â”€ */}
       <SuperadminIntegrationsOverviewApiKeyGenerateModal
         isOpen={isGenerateModalOpen}
         onClose={() => setIsGenerateModalOpen(false)}

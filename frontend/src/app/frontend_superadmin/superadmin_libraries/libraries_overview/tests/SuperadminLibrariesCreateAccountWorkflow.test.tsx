@@ -12,6 +12,18 @@ const { toastMock } = vi.hoisted(() => {
   return { toastMock };
 });
 vi.mock('sonner', () => ({ default: toastMock, toast: toastMock, Toaster: () => null }));
+vi.mock('@/app/frontend_superadmin/superadmin_libraries/libraries_overview/api/superadmin_libraries_overview.api', async () => {
+  const { SUPERADMIN_LIBRARIES_INITIAL_FIXTURES } = await import('@/app/frontend_superadmin/superadmin_libraries/libraries_overview/mocks/fixtures/SuperadminLibrariesOverviewMockFixtures');
+  return {
+    fetchLibrariesDirectory: vi.fn(async () => ({ success: true, data: SUPERADMIN_LIBRARIES_INITIAL_FIXTURES })),
+    createLibraryDirectoryEntry: vi.fn(async () => ({ success: true, data: {} })),
+    updateLibraryDirectoryEntry: vi.fn(async () => ({ success: true, data: {} })),
+    updateLibraryStatus: vi.fn(async () => ({ success: true, data: {} })),
+    updateLibrarySettings: vi.fn(async () => ({ success: true, data: {} })),
+    fetchLibraryPlans: vi.fn(async () => ({ success: true, data: [] })),
+    fetchLibraryOrganization: vi.fn(async () => ({ success: true, data: {} })),
+  };
+});
 
 describe('SuperAdmin Library Account & Admin Panel Creation Workflow', () => {
   it('renders Create New Library Account CTA in overview page and opens modal', async () => {
@@ -21,7 +33,7 @@ describe('SuperAdmin Library Account & Admin Panel Creation Workflow', () => {
       </NextIntlClientProvider>
     );
 
-    const createBtn = screen.getByText('Create New Library Account');
+    const createBtn = await screen.findByText('Create New Library Account');
     expect(createBtn).toBeTruthy();
 
     await act(async () => {

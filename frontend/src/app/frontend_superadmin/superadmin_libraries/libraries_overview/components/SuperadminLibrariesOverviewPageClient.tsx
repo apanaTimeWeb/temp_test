@@ -23,10 +23,10 @@ import { downloadSuperadminLibrariesCsv, downloadSuperadminLibrariesExcel, print
 import { useTranslations, useLocale } from 'next-intl';
 
 const PLAN_STYLES: Record<string, string> = {
-  Enterprise: 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30',
-  Pro:        'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-500/30',
-  Starter:    'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30',
-  Basic:      'bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/30',
+  Enterprise: 'bg-purple-bg text-purple-text border-border',
+  Pro:        'bg-primary-subtle text-primary-text border-border',
+  Starter:    'bg-info-bg text-info-text border-border',
+  Basic:      'bg-surface text-text-secondary border-border',
 };
 
 function getSuperadminInteractiveTestIdSuffix(value: unknown): string {
@@ -170,20 +170,20 @@ export default function SuperadminLibrariesOverviewPageClient() {
         const initials = p.data?.name?.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase() || 'LB';
         return (
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-500/40 shrink-0">
+            <div className="w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs bg-primary-subtle text-primary-text border border-border shrink-0">
               {initials}
             </div>
             <div className="min-w-0">
-              <p className="font-semibold text-slate-900 dark:text-white text-sm truncate">{p.data?.name}</p>
+              <p className="font-semibold text-text-primary text-sm truncate">{p.data?.name}</p>
               <div className="flex items-center gap-2 mt-0.5">
-                <span className={`inline-flex items-center px-1.5 py-0.2 rounded text-[10px] font-bold border uppercase tracking-wider ${planCls}`}>{plan}</span>
-                <span className="text-[11px] text-slate-600 dark:text-slate-400 truncate">{p.data?.owner}</span>
+                <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-bold border uppercase tracking-wider ${planCls}`}>{plan}</span>
+                <span className="text-xs text-text-secondary truncate">{p.data?.owner}</span>
               </div>
               <div className="flex items-center gap-1.5 mt-1">
-                <span className={`px-1.5 py-0.2 rounded text-[9px] font-bold border uppercase tracking-wider ${p.data?.adminPanelEnabled ?? true ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30' : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30'}`}>
+                <span className={`px-1.5 py-0.5 rounded text-xs font-bold border uppercase tracking-wider ${p.data?.adminPanelEnabled ?? true ? 'bg-success-bg text-success-text border-border' : 'bg-warning-bg text-warning-text border-border'}`}>
                   {p.data?.adminPanelEnabled ?? true ? 'Admin: ON' : 'Admin: OFF'}
                 </span>
-                <button type="button" onClick={(e) => { e.stopPropagation(); if (p.data) setBranchModalLib(p.data); }} className="text-[10px] text-sky-600 dark:text-sky-400 hover:text-sky-300 hover:underline font-medium cursor-pointer">
+                <button type="button" onClick={(e) => { e.stopPropagation(); if (p.data) setBranchModalLib(p.data); }} className="text-xs text-info-text hover:underline font-medium cursor-pointer">
                   {p.data?.branchList?.length || p.data?.branches || 1} Branches
                 </button>
               </div>
@@ -198,7 +198,7 @@ export default function SuperadminLibrariesOverviewPageClient() {
       flex: 1.4,
       minWidth: 150,
       cellRenderer: (p: SemanticCellParams<SuperadminLibrariesLibrary>) => (
-        <div className="flex items-center gap-1.5 text-xs text-slate-700 dark:text-slate-300"><MapPin size={13} className="text-indigo-600 dark:text-indigo-400 shrink-0" /><span className="truncate">{p.data?.location}</span></div>
+        <div className="flex items-center gap-1.5 text-xs text-text-secondary"><MapPin size={13} className="text-primary-text shrink-0" /><span className="truncate">{p.data?.location}</span></div>
       ),
     },
     {
@@ -207,8 +207,8 @@ export default function SuperadminLibrariesOverviewPageClient() {
       minWidth: 140,
       cellRenderer: (p: SemanticCellParams<SuperadminLibrariesLibrary>) => (
         <div className="flex flex-col gap-0.5 justify-center">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-slate-900 dark:text-white"><Building size={12} className="text-indigo-600 dark:text-indigo-400 shrink-0" /><span>{p.data?.branches} Branches</span></div>
-          <div className="flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-400"><Users size={11} className="text-sky-600 dark:text-sky-400 shrink-0" /><span>{p.data?.students?.toLocaleString() ?? 0} Students</span></div>
+          <div className="flex items-center gap-1.5 text-xs font-bold text-text-primary"><Building size={12} className="text-primary-text shrink-0" /><span>{p.data?.branches} Branches</span></div>
+          <div className="flex items-center gap-1.5 text-xs text-text-secondary"><Users size={11} className="text-info-text shrink-0" /><span>{p.data?.students?.toLocaleString() ?? 0} Students</span></div>
         </div>
       ),
     },
@@ -218,7 +218,7 @@ export default function SuperadminLibrariesOverviewPageClient() {
       flex: 1.1,
       minWidth: 130,
       cellRenderer: (p: SemanticCellParams<SuperadminLibrariesLibrary>) => (
-        <div className="flex items-center gap-1 font-bold text-amber-700 dark:text-amber-300 text-xs sm:text-sm"><IndianRupee size={13} className="text-amber-600 dark:text-amber-400 shrink-0" /><span>{SuperadminLibrariesFormatMajorPreviewCurrency(p.data?.revenue ?? 0, 'INR', locale)}</span></div>
+        <div className="flex items-center gap-1 font-bold text-warning-text text-xs sm:text-sm"><IndianRupee size={13} className="text-warning-text shrink-0" /><span>{SuperadminLibrariesFormatMajorPreviewCurrency(p.data?.revenue ?? 0, 'INR', locale)}</span></div>
       ),
     },
     {
@@ -229,8 +229,8 @@ export default function SuperadminLibrariesOverviewPageClient() {
       cellRenderer: (p: SemanticCellParams<SuperadminLibrariesLibrary>) => {
         const isActive = String(p.data?.status ?? '').toUpperCase() === 'ACTIVE';
         return (
-          <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${isActive ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' : 'bg-amber-500/15 text-amber-400 border-amber-500/30'}`}>
-            <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-emerald-400 motion-safe:animate-pulse' : 'bg-amber-400'}`} />
+          <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${isActive ? 'bg-success-bg text-success-text border-border' : 'bg-warning-bg text-warning-text border-border'}`}>
+            <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-success motion-safe:animate-pulse' : 'bg-warning-text'}`} />
             <span>{isActive ? 'Active' : 'Maintenance'}</span>
           </span>
         );
@@ -268,12 +268,12 @@ export default function SuperadminLibrariesOverviewPageClient() {
 
   return (
     <div className="w-full max-w-full min-w-0 pb-10">
-      {error && <div className="mb-6 rounded-xl border border-rose-500/30 bg-rose-500/10 p-4 text-xs text-rose-700 dark:text-rose-200">{error}</div>}
+      {error && <div className="mb-6 rounded-xl border border-border bg-danger-bg p-4 text-xs text-danger-text">{error}</div>}
       <SuperadminLibrariesOverviewHeader onCreateNew={() => setIsCreateModalOpen(true)} onExportCsv={() => downloadSuperadminLibrariesCsv(filteredLibraries, 'libraries.csv')} onExportExcel={() => downloadSuperadminLibrariesExcel(filteredLibraries, 'libraries.xls')} onPrintRoster={() => printSuperadminLibrariesRoster(filteredLibraries, 'Registered Facilities')} />
       <SuperadminLibrariesCreateAccountModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onLibraryCreated={handleLibraryCreated} existingCodes={libraries.map((l) => l.id)} />
       <SuperadminLibrariesOverviewStatsCards totalCount={libraries.length} activeCount={activeCount} totalStudents={totalStudents} totalRevenue={totalRevenue} locale={locale} />
       <SuperadminLibrariesOverviewFilterBar searchQuery={searchQuery} setSearchQuery={setSearchQuery} planFilter={planFilter} setPlanFilter={setPlanFilter} statusFilter={statusFilter} setStatusFilter={setStatusFilter} hasActiveFilters={searchQuery !== '' || planFilter !== 'all' || statusFilter !== 'all'} onResetFilters={() => { setSearchQuery(''); setPlanFilter('all'); setStatusFilter('all'); }} onExportCsv={() => downloadSuperadminLibrariesCsv(filteredLibraries, 'libraries.csv')} onExportExcel={() => downloadSuperadminLibrariesExcel(filteredLibraries, 'libraries.xls')} onPrintRoster={() => printSuperadminLibrariesRoster(filteredLibraries, 'Registered Facilities')} filteredCount={filteredLibraries.length} totalCount={libraries.length} />
-      <section className="rounded-2xl border border-indigo-500/25 bg-white dark:bg-[#0c0f28]/95 shadow-md overflow-hidden">
+      <section className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
         <SuperadminLibrariesOverviewSemanticTable<SuperadminLibrariesLibrary>
           rowData={filteredLibraries}
           columnDefs={columnDefinitions}

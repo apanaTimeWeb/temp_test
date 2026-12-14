@@ -1,7 +1,6 @@
 'use client';
 
 import { ManagerSettingsSecurityTwoFactorSetup } from '@/app/frontend_manager/manager_settings/settings_security/components/ManagerSettingsSecurityTwoFactorSetup';
-import { INITIAL_BACKUP_CODES } from '@/app/frontend_manager/manager_settings/settings_security/constants/ManagerSettingsSecurityConstants';
 import type { ManagerTwoFactorConfig } from '@/app/frontend_manager/manager_settings/settings_security/types/ManagerSettingsSecurityTypes';
 import {
   generateSecurityQrMatrix,
@@ -34,7 +33,7 @@ export function ManagerSettingsSecurityTwoFactorPanel({
   const [verificationError, setVerificationError] = useState('');
   const [copiedSecret, setCopiedSecret] = useState(false);
   const [copiedCodes, setCopiedCodes] = useState(false);
-  const [backupCodes, setBackupCodes] = useState<string[]>(INITIAL_BACKUP_CODES);
+  const [backupCodes, setBackupCodes] = useState<string[]>([]);
   const [showDisableModal, setShowDisableModal] = useState(false);
   const secretTimerRef = useRef<number | null>(null);
   const codesTimerRef = useRef<number | null>(null);
@@ -122,27 +121,21 @@ export function ManagerSettingsSecurityTwoFactorPanel({
 
   return (
     <div className="max-w-2xl mx-auto space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-border bg-surface p-4">
         <div className="flex items-center gap-3">
           <div
             className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${
-              twoFactor.enabled
-                ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
-                : 'bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30'
+              twoFactor.enabled ? 'bg-success-bg text-success border border-success' : 'bg-warning-bg text-warning border border-warning'
             }`}
           >
             {twoFactor.enabled ? <ShieldCheck size={20} /> : <ShieldAlert size={20} />}
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-                {twoFactor.enabled ? 'Two-Factor Authentication is ON' : 'Two-Factor Authentication is OFF'}
-              </h3>
-            </div>
-            <p className="text-xs text-slate-600 dark:text-slate-400">
-              {twoFactor.enabled
-                ? 'Protected via Google / Microsoft Authenticator app.'
-                : 'Add a 6-digit TOTP code layer for login protection.'}
+            <h3 className="text-sm font-bold text-text-primary">
+              {twoFactor.enabled ? 'Two-Factor Authentication is ON' : 'Two-Factor Authentication is OFF'}
+            </h3>
+            <p className="text-xs text-text-secondary">
+              {twoFactor.enabled ? 'Protected via Google / Microsoft Authenticator app.' : 'Add a 6-digit TOTP code layer for login protection.'}
             </p>
           </div>
         </div>
@@ -150,26 +143,23 @@ export function ManagerSettingsSecurityTwoFactorPanel({
         <div className="shrink-0 self-start sm:self-auto">
           {twoFactor.enabled ? (
             <button
-              type="button"
-              onClick={() => setShowDisableModal(true)}
-              className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-300 hover:bg-rose-500/20 motion-safe:transition-all cursor-pointer"
+              type="button" onClick={() => setShowDisableModal(true)}
+              className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-danger bg-danger-bg text-danger hover:opacity-90 motion-safe:transition-all cursor-pointer"
             >
               Disable 2FA
             </button>
           ) : !isSettingUp ? (
             <button
-              type="button"
-              onClick={() => setIsSettingUp(true)}
-              className="inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 border border-indigo-500 text-white motion-safe:transition-all cursor-pointer shadow-md"
+              type="button" onClick={() => setIsSettingUp(true)}
+              className="inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-1.5 rounded-xl bg-primary hover:opacity-90 border border-primary text-text-primary-foreground motion-safe:transition-all cursor-pointer shadow-md"
             >
               <Smartphone size={13} />
               <span>Enable 2FA Now</span>
             </button>
           ) : (
             <button
-              type="button"
-              onClick={() => setIsSettingUp(false)}
-              className="text-xs font-medium px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white motion-safe:transition-all cursor-pointer"
+              type="button" onClick={() => setIsSettingUp(false)}
+              className="text-xs font-medium px-3 py-1.5 rounded-lg border border-border text-text-secondary hover:text-text-primary motion-safe:transition-all cursor-pointer"
             >
               Cancel
             </button>
@@ -179,43 +169,33 @@ export function ManagerSettingsSecurityTwoFactorPanel({
 
       {!twoFactor.enabled && isSettingUp && (
         <ManagerSettingsSecurityTwoFactorSetup
-          qrSvg={qrSvg}
-          secretKey={twoFactor.secretKey}
-          copiedSecret={copiedSecret}
-          onCopySecret={handleCopySecret}
-          verificationCode={verificationCode}
-          onVerificationCodeChange={(val) => {
-            setVerificationCode(val);
-            setVerificationError('');
-          }}
-          verificationError={verificationError}
-          onSubmitVerify={handleVerifyAndEnable}
+          qrSvg={qrSvg} secretKey={twoFactor.secretKey} copiedSecret={copiedSecret}
+          onCopySecret={handleCopySecret} verificationCode={verificationCode}
+          onVerificationCodeChange={(val) => { setVerificationCode(val); setVerificationError(''); }}
+          verificationError={verificationError} onSubmitVerify={handleVerifyAndEnable}
         />
       )}
 
       {twoFactor.enabled && (
         <div className="mgr-sec-panel-surface rounded-xl border p-4 sm:p-5 space-y-3">
-          <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2.5">
+          <div className="flex items-center justify-between border-b border-border pb-2.5">
             <div className="flex items-center gap-2">
-              <Lock size={15} className="text-emerald-600 dark:text-emerald-400" />
-              <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
+              <Lock size={15} className="text-success" />
+              <h4 className="text-xs sm:text-sm font-bold text-text-primary">
                 Emergency Backup Codes ({backupCodes.length})
               </h4>
             </div>
-
             <div className="flex items-center gap-1.5">
               <button
-                type="button"
-                onClick={handleCopyBackupCodes}
-                className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 motion-safe:transition-colors cursor-pointer"
+                type="button" onClick={handleCopyBackupCodes}
+                className="inline-flex items-center gap-1 text-micro font-semibold px-2.5 py-1 rounded-md border border-border bg-surface-highlight hover:bg-surface-hover text-text-primary motion-safe:transition-colors cursor-pointer"
               >
-                {copiedCodes ? <Check size={11} className="text-emerald-600 dark:text-emerald-400" /> : <Copy size={11} />}
+                {copiedCodes ? <Check size={11} className="text-success" /> : <Copy size={11} />}
                 <span>Copy All</span>
               </button>
               <button
-                type="button"
-                onClick={handleRegenerateCodes}
-                className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 motion-safe:transition-colors cursor-pointer"
+                type="button" onClick={handleRegenerateCodes}
+                className="inline-flex items-center gap-1 text-micro font-semibold px-2.5 py-1 rounded-md border border-border bg-surface-highlight hover:bg-surface-hover text-text-primary motion-safe:transition-colors cursor-pointer"
               >
                 <RefreshCw size={11} />
                 <span>Regenerate</span>
@@ -227,10 +207,10 @@ export function ManagerSettingsSecurityTwoFactorPanel({
             {backupCodes.map((code, index) => (
               <div
                 key={`backup-code-${code}`}
-                className="flex items-center justify-between rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-2.5 py-1.5 font-mono text-xs font-semibold text-slate-800 dark:text-slate-200"
+                className="flex items-center justify-between rounded-lg border border-border bg-surface px-2.5 py-1.5 font-mono text-xs font-semibold text-text-primary"
               >
                 <span>{code}</span>
-                <span className="text-[10px] text-slate-500">#{index + 1}</span>
+                <span className="text-micro text-text-secondary">#{index + 1}</span>
               </div>
             ))}
           </div>
@@ -240,25 +220,23 @@ export function ManagerSettingsSecurityTwoFactorPanel({
       {showDisableModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-xs p-4">
           <div className="mgr-sec-modal-surface w-full max-w-sm rounded-xl border p-5 space-y-4 shadow-xl">
-            <div className="flex items-center gap-2.5 text-rose-600 dark:text-rose-400">
+            <div className="flex items-center gap-2.5 text-danger">
               <AlertTriangle size={20} />
-              <h4 className="text-sm font-bold text-slate-900 dark:text-white">Disable Two-Factor Authentication?</h4>
+              <h4 className="text-sm font-bold text-text-primary">Disable Two-Factor Authentication?</h4>
             </div>
-            <p className="text-xs text-slate-700 dark:text-slate-300">
+            <p className="text-xs text-text-secondary">
               Your account will only require a password to sign in. Are you sure?
             </p>
             <div className="flex justify-end gap-2 pt-2">
               <button
-                type="button"
-                onClick={() => setShowDisableModal(false)}
-                className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                type="button" onClick={() => setShowDisableModal(false)}
+                className="px-3 py-1.5 rounded-lg border border-border text-xs text-text-primary hover:bg-surface-hover"
               >
                 Cancel
               </button>
               <button
-                type="button"
-                onClick={handleConfirmDisable}
-                className="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-bold text-white"
+                type="button" onClick={handleConfirmDisable}
+                className="px-3 py-1.5 rounded-lg bg-danger hover:opacity-90 text-xs font-bold text-on-danger"
               >
                 Yes, Disable
               </button>

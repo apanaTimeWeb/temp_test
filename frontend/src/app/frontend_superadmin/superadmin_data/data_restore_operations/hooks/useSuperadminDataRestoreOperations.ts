@@ -6,6 +6,7 @@
  */
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import { superadminDataRestoreOperationsKeys } from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/api/superadmin_data_restore_operations.query_keys';
 import {
   fetchRestoreOverview,
@@ -60,7 +61,11 @@ export function useSuperadminDataRestoreOperations() {
     onSuccess: (data) => {
       setActiveRestoreJobId(data.restoreJobId);
       closeRestoreModal();
+      toast.success('Restore operation queued for verification.');
       queryClient.invalidateQueries({ queryKey: superadminDataRestoreOperationsKeys.all });
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || 'Failed to execute restore operation.');
     },
   });
 
@@ -69,8 +74,12 @@ export function useSuperadminDataRestoreOperations() {
       triggerSandboxDrill(snapshotId, notes),
     onSuccess: () => {
       closeDrillModal();
+      toast.success('Sandbox disaster recovery drill triggered.');
       queryClient.invalidateQueries({ queryKey: superadminDataRestoreOperationsKeys.drills() });
       queryClient.invalidateQueries({ queryKey: superadminDataRestoreOperationsKeys.overview() });
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || 'Failed to trigger sandbox drill.');
     },
   });
 
