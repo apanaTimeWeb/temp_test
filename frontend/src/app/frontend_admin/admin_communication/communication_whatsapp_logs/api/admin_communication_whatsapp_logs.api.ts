@@ -20,8 +20,8 @@ export async function fetchAdminWhatsappLogs(params?: {
   if (params?.branchId && params.branchId !== 'all' && params.branchId !== 'ALL') {
     sp.set('branchId', params.branchId);
   }
-  if (params?.status && params.status !== 'All') {
-    sp.set('status', params.status);
+  if (params?.status && params.status.trim().toLowerCase() !== 'all') {
+    sp.set('status', params.status.trim().toUpperCase());
   }
   if (params?.messageType && params.messageType !== 'All') {
     sp.set('messageType', params.messageType);

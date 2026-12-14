@@ -30,7 +30,7 @@ function normalizeSeatMatrixEnvelope(rawPayload: unknown): unknown {
 }
 
 export async function fetchAdminSeatMatrixSeatMatrix(branchId?: string) {
-  const qs = branchId && branchId !== 'all' ? `?branchId=${encodeURIComponent(branchId)}` : '';
+  const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
   const payload = await apiFetch<unknown>(`${ADMIN_SEAT_MATRIX_URLS.SEAT_MATRIX}${qs}`);
   return parseApiResponseData(normalizeSeatMatrixEnvelope(payload), AdminSeatMatrixSeatListSchema);
 }

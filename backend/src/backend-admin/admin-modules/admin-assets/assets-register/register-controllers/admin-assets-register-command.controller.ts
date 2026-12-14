@@ -60,6 +60,8 @@ export class AdminAssetsRegisterCommandController {
     return this.service.updateAsset(libraryId, id, body, tenantContext?.branchId);
   }
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Unique idempotency key for safe retries' })
   @Patch(':id/amc')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_ASSETS_REGISTER_RATE_TIER)

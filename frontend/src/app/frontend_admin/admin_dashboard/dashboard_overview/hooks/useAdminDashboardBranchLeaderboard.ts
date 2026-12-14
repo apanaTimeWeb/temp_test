@@ -28,11 +28,11 @@ export interface BranchBenchmarkItem {
   profitDisplay?: number;
 }
 
-const API_RANGE_MAP: Record<AdminDashboardTimeRange, string> = {
-  today: 'today',
-  this_week: 'thisWeek',
+const API_RANGE_MAP: Record<AdminDashboardTimeRange, 'thisMonth' | 'last3Months' | 'thisYear'> = {
+  today: 'thisMonth',
+  this_week: 'thisMonth',
   this_month: 'thisMonth',
-  custom: 'custom',
+  custom: 'thisMonth',
 };
 
 export function useAdminDashboardBranchLeaderboard(timeRange?: AdminDashboardTimeRange) {

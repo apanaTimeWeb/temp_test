@@ -102,6 +102,8 @@ export class AdminStaffAttendanceCommandController {
     return this.service.createLeaveRequest(libraryId, scopedBody);
   }
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Unique idempotency key for safe retries' })
   @Patch('leaves/:id/decision')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_STAFF_ATTENDANCE_RATE_TIER)

@@ -44,6 +44,8 @@ export class AdminFinanceSecurityDepositsCommandController {
     return this.service.createDeposit(libraryId, payload, tenantContext?.actorId);
   }
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Unique idempotency key for safe retries' })
   @Patch(':id/settle')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_FINANCE_SECURITY_DEPOSITS_RATE_TIER)

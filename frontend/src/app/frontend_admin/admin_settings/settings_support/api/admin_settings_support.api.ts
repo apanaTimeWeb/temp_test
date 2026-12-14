@@ -2,7 +2,7 @@ import { ADMIN_SETTINGS_SUPPORT_API } from '@/app/frontend_admin/admin_settings/
 import { apiFetch } from '@/lib/api';
 
 export async function fetchAdminSupportTickets(branchId?: string) {
-  const qs = branchId && branchId !== 'all' ? `?branchId=${encodeURIComponent(branchId)}` : '';
+  const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
   return apiFetch<unknown>(`${ADMIN_SETTINGS_SUPPORT_API.LIST}${qs}`, { method: 'GET' });
 }
 

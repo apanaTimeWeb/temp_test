@@ -2,17 +2,17 @@ import { ADMIN_STAFF_ATTENDANCE_API } from '@/app/frontend_admin/admin_staff/sta
 import { apiFetch } from '@/lib/api';
 
 export async function fetchAdminStaffAttendance(branchId?: string) {
-  const qs = branchId && branchId !== 'all' ? `?branchId=${encodeURIComponent(branchId)}` : '';
+  const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
   return apiFetch<Array<Record<string, unknown>>>(`${ADMIN_STAFF_ATTENDANCE_API.LIST}${qs}`, { method: 'GET' });
 }
 
 export async function fetchAdminStaffRoster(branchId?: string) {
-  const qs = branchId && branchId !== 'all' ? `?branchId=${encodeURIComponent(branchId)}` : '';
+  const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
   return apiFetch<Array<Record<string, unknown>>>(`${ADMIN_STAFF_ATTENDANCE_API.ROSTER}${qs}`, { method: 'GET' });
 }
 
 export async function fetchAdminStaffLeaves(branchId?: string) {
-  const qs = branchId && branchId !== 'all' ? `?branchId=${encodeURIComponent(branchId)}` : '';
+  const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
   return apiFetch<Array<Record<string, unknown>>>(`${ADMIN_STAFF_ATTENDANCE_API.LEAVES}${qs}`, { method: 'GET' });
 }
 

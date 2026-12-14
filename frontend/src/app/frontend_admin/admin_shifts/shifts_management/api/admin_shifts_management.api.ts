@@ -2,7 +2,7 @@ import { ADMIN_SHIFTS_MANAGEMENT_API } from '@/app/frontend_admin/admin_shifts/s
 import { apiFetch } from '@/lib/api';
 
 export async function fetchAdminShifts(branchId?: string) {
-  const qs = branchId && branchId !== 'all' ? `?branchId=${encodeURIComponent(branchId)}` : '';
+  const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
   return apiFetch<unknown>(`${ADMIN_SHIFTS_MANAGEMENT_API.LIST}${qs}`, { method: 'GET' });
 }
 

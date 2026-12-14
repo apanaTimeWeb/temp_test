@@ -44,6 +44,8 @@ export class AdminAccountingExpensesCommandController {
     return this.service.createExpense(libraryId, payload);
   }
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Unique idempotency key for safe retries' })
   @Patch(':id/approval')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_ACCOUNTING_EXPENSES_RATE_TIER)

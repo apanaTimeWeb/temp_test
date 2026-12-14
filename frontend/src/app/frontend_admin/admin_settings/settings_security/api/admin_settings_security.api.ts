@@ -17,6 +17,6 @@ export async function upsertAdminSecurityPolicy(
 }
 
 export async function fetchAdminSecurityFraudAlerts(branchId?: string) {
-  const qs = branchId && branchId !== 'all' ? `?branchId=${encodeURIComponent(branchId)}` : '';
+  const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
   return apiFetch<unknown>(`${ADMIN_SETTINGS_SECURITY_API.FRAUD_ALERTS}${qs}`, { method: 'GET' });
 }

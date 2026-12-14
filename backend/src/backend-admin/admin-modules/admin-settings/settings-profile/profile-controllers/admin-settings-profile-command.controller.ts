@@ -42,6 +42,8 @@ export class AdminSettingsProfileCommandController {
     return this.service.updateProfile(libraryId, body);
   }
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Unique idempotency key for safe retries' })
   @Patch('password')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_SETTINGS_PROFILE_RATE_TIER)

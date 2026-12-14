@@ -44,6 +44,8 @@ export class AdminCommunicationComplaintsCommandController {
     return this.service.createComplaint(libraryId, scopedBody);
   }
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Unique idempotency key for safe retries' })
   @Patch(':id/status')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_COMMUNICATION_COMPLAINTS_RATE_TIER)

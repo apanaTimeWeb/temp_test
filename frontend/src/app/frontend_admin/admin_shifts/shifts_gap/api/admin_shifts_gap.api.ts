@@ -2,6 +2,6 @@ import { ADMIN_SHIFTS_GAP_API } from '@/app/frontend_admin/admin_shifts/shifts_g
 import { apiFetch } from '@/lib/api';
 
 export async function fetchAdminShiftsGap(branchId?: string) {
-  const qs = branchId && branchId !== 'all' ? `?branchId=${encodeURIComponent(branchId)}` : '';
+  const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
   return apiFetch<unknown>(`${ADMIN_SHIFTS_GAP_API.LIST}${qs}`, { method: 'GET' });
 }

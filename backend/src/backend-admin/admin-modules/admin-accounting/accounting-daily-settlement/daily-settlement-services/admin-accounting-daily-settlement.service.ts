@@ -76,6 +76,7 @@ export class AdminAccountingDailySettlementService {
         status: rawQuery?.status,
         startDate: rawQuery?.startDate?.slice(0, 10),
         endDate: rawQuery?.endDate?.slice(0, 10),
+        search: rawQuery?.search?.trim() || undefined,
       });
       return {
         success: true,

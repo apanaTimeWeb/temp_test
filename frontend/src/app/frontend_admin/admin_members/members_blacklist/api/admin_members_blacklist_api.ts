@@ -54,7 +54,7 @@ function mapBlacklistRecord(record: Record<string, unknown>): AdminBlacklistReco
 export async function fetchAdminBlacklist(branchId?: string): Promise<AdminBlacklistRecord[]> {
   const endpoint = ADMIN_MEMBERS_BLACKLIST_API.LIST;
   if (!endpoint) throw new AdminBlacklistApiContractMissingError();
-  const qs = branchId && branchId !== 'all' ? `?branchId=${encodeURIComponent(branchId)}` : '';
+  const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
   const raw = await apiFetch<unknown>(`${endpoint}${qs}`);
   if (raw && typeof raw === 'object' && 'success' in raw && (raw as { success?: boolean }).success === false) {
     const msg = (raw as { message?: unknown }).message;

@@ -2,7 +2,7 @@ import { ADMIN_SEATS_MANAGEMENT_API } from '@/app/frontend_admin/admin_seats/sea
 import { apiFetch } from '@/lib/api';
 
 export async function fetchAdminSeats(branchId?: string): Promise<Array<Record<string, unknown>>> {
-  const qs = branchId && branchId !== 'all' ? `?branchId=${encodeURIComponent(branchId)}` : '';
+  const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
   const res = await apiFetch<unknown>(`${ADMIN_SEATS_MANAGEMENT_API.LIST}${qs}`, { method: 'GET' });
   if (!res.success) {
     throw new Error(res.message || 'Failed to load seats');

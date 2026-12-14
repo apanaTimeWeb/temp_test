@@ -46,6 +46,7 @@ export abstract class AdminAssetsRegisterRepositoryBase {
     amcStatus?: string,
     page = 1,
     limit = 20,
+    search?: string,
   ): Promise<{ items: AdminAssetDomain[]; total: number }> {
     const params: unknown[] = [libraryId];
     let filterSql = '';
@@ -64,6 +65,11 @@ export abstract class AdminAssetsRegisterRepositoryBase {
     if (amcStatus) {
       params.push(amcStatus);
       filterSql += ` AND a.amc_status = $${params.length}`;
+    }
+    if (search) {
+      params.push(`%${search}%`);
+      const idx = `$${params.length}`;
+      filterSql += ` AND (a.name ILIKE ${idx} OR a.asset_tag ILIKE ${idx} OR a.serial_number ILIKE ${idx} OR a.vendor_name ILIKE ${idx})`;
     }
     const safePage = Number.isSafeInteger(page) && page >= 1 ? page : 1;
     const safeLimit = Number.isSafeInteger(limit) ? Math.min(100, Math.max(1, limit)) : 20;

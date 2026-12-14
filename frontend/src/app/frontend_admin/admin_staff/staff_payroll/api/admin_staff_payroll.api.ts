@@ -3,7 +3,7 @@ import { apiFetch } from '@/lib/api';
 
 export async function fetchAdminStaffPayroll(branchId?: string) {
   const params = new URLSearchParams();
-  if (branchId && branchId !== 'all') {
+  if (branchId && branchId !== 'all' && branchId !== 'ALL') {
     params.set('branchId', branchId);
   }
   const query = params.toString();

@@ -41,6 +41,8 @@ export class AdminFinancePaymentsCommandController {
     return this.service.createPayment(libraryId, payload, tenantContext?.actorId);
   }
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Unique idempotency key for safe retries' })
   @Patch(':id/reverse')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_FINANCE_PAYMENTS_RATE_TIER)

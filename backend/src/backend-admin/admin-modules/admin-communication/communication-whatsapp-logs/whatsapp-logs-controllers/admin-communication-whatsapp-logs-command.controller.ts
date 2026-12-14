@@ -44,6 +44,8 @@ export class AdminCommunicationWhatsappLogsCommandController {
     return this.service.createLog(libraryId, scopedBody);
   }
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Unique idempotency key for safe retries' })
   @Patch(':id/status')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_WA_LOGS_RATE_TIER)

@@ -52,8 +52,8 @@ export interface FetchAdminFinanceRefundsParams {
 
 export async function fetchAdminFinanceRefunds(params?: FetchAdminFinanceRefundsParams) {
   const qs = new URLSearchParams();
-  if (params?.branchId && params.branchId !== 'all') qs.set('branchId', params.branchId);
-  if (params?.status && params.status !== 'all') qs.set('status', params.status);
+  if (params?.branchId && params.branchId !== 'all' && params.branchId !== 'ALL') qs.set('branchId', params.branchId);
+  if (params?.status && params.status.trim().toLowerCase() !== 'all') qs.set('status', params.status.trim().toUpperCase());
   if (params?.search && params.search.trim()) qs.set('search', params.search.trim());
   const url = qs.toString()
     ? `${ADMIN_FINANCE_REFUNDS_API.LIST}?${qs.toString()}`

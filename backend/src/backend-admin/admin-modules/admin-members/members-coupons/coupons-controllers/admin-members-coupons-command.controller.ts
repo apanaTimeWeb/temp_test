@@ -38,6 +38,8 @@ export class AdminMembersCouponsCommandController {
     return this.service.createCoupon(libraryId, body);
   }
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Unique idempotency key for safe retries' })
   @Patch(':id')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_MEMBERS_COUPONS_RATE_TIER)
@@ -52,6 +54,8 @@ export class AdminMembersCouponsCommandController {
     return this.service.updateCoupon(libraryId, id, body);
   }
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Unique idempotency key for safe retries' })
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_MEMBERS_COUPONS_RATE_TIER)

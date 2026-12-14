@@ -24,6 +24,8 @@ import type { AdminFinanceAutoSuspendRuleDomain } from '@/backend-admin/admin-mo
 export class AdminFinanceAutoSuspendCommandController {
   constructor(private readonly service: AdminFinanceAutoSuspendService) {}
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Unique idempotency key for safe retries' })
   @Put('rules')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_FINANCE_AUTO_SUSPEND_RATE_TIER)

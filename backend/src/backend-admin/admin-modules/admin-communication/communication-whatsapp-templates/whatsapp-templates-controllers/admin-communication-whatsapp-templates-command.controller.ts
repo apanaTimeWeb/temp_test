@@ -41,6 +41,8 @@ export class AdminCommunicationWhatsappTemplatesCommandController {
     return this.service.createTemplate(libraryId, body);
   }
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Unique idempotency key for safe retries' })
   @Patch(':id')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_WA_TEMPLATES_RATE_TIER)
@@ -55,6 +57,8 @@ export class AdminCommunicationWhatsappTemplatesCommandController {
     return this.service.updateTemplate(libraryId, id, body);
   }
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Unique idempotency key for safe retries' })
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_WA_TEMPLATES_RATE_TIER)

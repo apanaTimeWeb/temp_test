@@ -64,6 +64,8 @@ export class AdminAccountingDailySettlementCommandController {
     return this.service.verifySettlement(libraryId, id, body, tenantContext?.branchId, tenantContext?.actorId);
   }
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Unique idempotency key for safe retries' })
   @Patch(':id/approve')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_ACCOUNTING_SETTLEMENT_RATE_TIER)
@@ -81,6 +83,8 @@ export class AdminAccountingDailySettlementCommandController {
     return this.service.verifySettlement(libraryId, id, { ...body, status: 'APPROVED' }, tenantContext?.branchId, tenantContext?.actorId);
   }
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Unique idempotency key for safe retries' })
   @Patch(':id/flag-discrepancy')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_ACCOUNTING_SETTLEMENT_RATE_TIER)

@@ -41,6 +41,8 @@ export class AdminCommunicationNotificationCenterCommandController {
     return this.service.createNotification(libraryId, scopedBody);
   }
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Unique idempotency key for safe retries' })
   @Patch('mark-all-read')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_NOTIFICATION_CENTER_RATE_TIER)
@@ -56,6 +58,8 @@ export class AdminCommunicationNotificationCenterCommandController {
     return this.service.markAllRead(libraryId, authorizedBranchId);
   }
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Unique idempotency key for safe retries' })
   @Patch(':id/read')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_NOTIFICATION_CENTER_RATE_TIER)

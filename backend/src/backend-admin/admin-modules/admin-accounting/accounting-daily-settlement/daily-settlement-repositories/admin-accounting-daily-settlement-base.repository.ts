@@ -56,23 +56,26 @@ export abstract class AdminAccountingDailySettlementRepositoryBase {
     manager: EntityManager,
     libraryId: string,
     branchId?: string,
-    filters?: { page?: number; limit?: number; status?: string; startDate?: string; endDate?: string },
+    filters?: { page?: number; limit?: number; status?: string; startDate?: string; endDate?: string; search?: string },
   ): Promise<{ items: AdminAccountingDailySettlementDomain[]; total: number }> {
     const page = filters?.page && filters.page >= 1 ? filters.page : 1;
     const limit = filters?.limit && filters.limit >= 1 && filters.limit <= 100 ? filters.limit : 20;
     const offset = (page - 1) * limit;
+    const searchPattern = filters?.search?.trim() ? `%${filters.search.trim()}%` : null;
     const params: unknown[] = [
       libraryId,
       branchId ?? null,
       filters?.status ?? null,
       filters?.startDate ?? null,
       filters?.endDate ?? null,
+      searchPattern,
     ];
     const whereClause = `WHERE library_id = $1::uuid
        AND ($2::uuid IS NULL OR branch_id = $2::uuid)
        AND ($3::text IS NULL OR status = $3::text)
        AND ($4::date IS NULL OR settlement_date >= $4::date)
        AND ($5::date IS NULL OR settlement_date <= $5::date)
+       AND ($6::text IS NULL OR manager_name ILIKE $6::text OR shift_name ILIKE $6::text OR bank_reference_number ILIKE $6::text)
        AND deleted_at IS NULL`;
 
     const countRows = (await manager.query(
@@ -91,7 +94,7 @@ export abstract class AdminAccountingDailySettlementRepositoryBase {
               status, resolution_action, approved_by, approved_at, created_at
        FROM public.admin_daily_settlements
        ${whereClause}
-       ORDER BY settlement_date DESC, created_at DESC LIMIT $6 OFFSET $7`,
+       ORDER BY settlement_date DESC, created_at DESC LIMIT $7 OFFSET $8`,
       [...params, limit, offset],
     )) as SettlementRow[];
     return { items: rows.map((r) => this.mapRow(r)), total };

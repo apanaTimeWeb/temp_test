@@ -38,6 +38,7 @@ export class AdminAssetsRegisterQueryController {
   @ApiQuery({ name: 'amcStatus', required: false })
   @ApiQuery({ name: 'page', required: false, type: Number })
   @ApiQuery({ name: 'limit', required: false, type: Number })
+  @ApiQuery({ name: 'search', required: false })
   @ApiQuery({ name: 'format', required: false })
   async listAssets(
     @AdminTenantId() libraryId?: string,
@@ -53,6 +54,7 @@ export class AdminAssetsRegisterQueryController {
       query?.amcStatus,
       query?.page,
       query?.limit,
+      query?.search,
     );
     if (query?.format === 'rag') {
       return mapAdminAssetsRegisterListToRag(res.data);

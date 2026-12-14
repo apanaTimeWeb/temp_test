@@ -63,7 +63,7 @@ function mapRowToEnquiry(row: Record<string, unknown>): Enquiry {
 }
 
 export async function fetchAdminEnquiries(branchId?: string): Promise<Enquiry[]> {
-  const qs = branchId && branchId !== 'all' ? `?branchId=${encodeURIComponent(branchId)}` : '';
+  const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
   const res = await apiFetch<unknown>(`${ADMIN_MEMBERS_ENQUIRIES_API.LIST}${qs}`, { method: 'GET' });
   if (!res.success) {
     throw new Error(res.message || 'Failed to load enquiries');

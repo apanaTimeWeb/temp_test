@@ -26,7 +26,7 @@ function normalizeLockersEnvelope(rawPayload: unknown): unknown {
 }
 
 export async function fetchAdminLockersLockers(branchId?: string) {
-  const qs = branchId && branchId !== 'all' ? `?branchId=${encodeURIComponent(branchId)}` : '';
+  const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
   const payload = await apiFetch<unknown>(`${ADMIN_LOCKERS_URLS.LOCKERS}${qs}`);
   return parseApiResponseData(normalizeLockersEnvelope(payload), AdminLockersLockerListSchema);
 }

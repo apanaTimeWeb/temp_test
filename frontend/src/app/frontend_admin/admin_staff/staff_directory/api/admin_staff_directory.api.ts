@@ -36,7 +36,7 @@ function normalizeStaffDirectoryEnvelope(rawPayload: unknown): unknown {
 
 /** Typed feature-owned transport boundary. Exact backend fields are constrained by the current supplied frontend scope. */
 export async function fetchAdminStaffDirectory(branchId?: string): Promise<AdminStaffDirectoryManager[]> {
-  const qs = branchId && branchId !== 'all' ? `?branchId=${encodeURIComponent(branchId)}` : '';
+  const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
   const rawPayload = await apiFetch<unknown>(`${ADMIN_STAFF_DIRECTORY_API.LIST}${qs}`);
   const payload = parseApiResponseData(normalizeStaffDirectoryEnvelope(rawPayload), AdminStaffDirectoryApiResponseSchema);
   return payload.map((manager) => ({ ...manager, id: String(manager.id) }));

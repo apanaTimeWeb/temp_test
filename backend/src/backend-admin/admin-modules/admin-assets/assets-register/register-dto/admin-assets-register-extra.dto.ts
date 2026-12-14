@@ -79,4 +79,10 @@ export class AdminAssetsRegisterListQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsIn(['json', 'rag'])
   declare format?: 'json' | 'rag';
+
+  @ApiPropertyOptional({ example: '' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  search?: string;
 }

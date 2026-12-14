@@ -3,12 +3,12 @@ import { apiFetch as appApiFetch } from '@/app/frontend_admin/lib/api';
 import { apiFetch } from '@/lib/api';
 
 export async function fetchAdminSettingsBranches(branchId?: string) {
-  const qs = branchId && branchId !== 'all' ? `?branchId=${encodeURIComponent(branchId)}` : '';
+  const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
   return appApiFetch<unknown>(`${ADMIN_SETTINGS_BRANCHES_API.LIST}${qs}`);
 }
 
 export async function fetchAdminSettingsBranchesEnvelope(branchId?: string) {
-  const qs = branchId && branchId !== 'all' ? `?branchId=${encodeURIComponent(branchId)}` : '';
+  const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
   return apiFetch<unknown>(`${ADMIN_SETTINGS_BRANCHES_API.LIST}${qs}`, { method: 'GET' });
 }
 

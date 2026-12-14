@@ -104,6 +104,28 @@ test('analytics-billing-reports RAG mapper formats compact markdown', () => {
     currency: 'INR',
     collectionEfficiencyPercent: 50,
     generatedAt: '2026-06-01T00:00:00.000Z',
+    kpis: {
+      totalRevenueMinor: 590000,
+      mrrMinor: 590000,
+      yrrMinor: 7080000,
+      pendingInvoicesCount: 0,
+      pendingAmountMinor: 0,
+      failedPaymentsCount: 0,
+      failedAmountMinor: 0,
+      refundsCount: 0,
+      refundAmountMinor: 0,
+      planWiseIncome: [],
+    },
+    revenueTrend: [],
+    items: [],
+    totalCount: 0,
+    filterOptions: {
+      libraries: [],
+      branches: [],
+      plans: [],
+      paymentStatuses: [],
+      admins: [],
+    },
   });
   assert.equal(rag.format, 'rag');
   assert.ok(rag.document.includes('# Superadmin Billing Analytics Report'));

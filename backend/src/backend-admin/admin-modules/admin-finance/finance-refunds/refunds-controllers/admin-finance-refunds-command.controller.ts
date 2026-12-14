@@ -41,6 +41,8 @@ export class AdminFinanceRefundsCommandController {
     return this.service.createRefund(libraryId, payload);
   }
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Unique idempotency key for safe retries' })
   @Patch(':id/status')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_FINANCE_REFUNDS_RATE_TIER)

@@ -65,6 +65,7 @@ export class AdminAssetsRegisterService {
     amcStatus?: string,
     page = 1,
     limit = 20,
+    search?: string,
   ): Promise<ApiSuccess<AdminAssetDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
@@ -81,6 +82,7 @@ export class AdminAssetsRegisterService {
         amcStatus?.trim() || undefined,
         safePage,
         safeLimit,
+        search?.trim() || undefined,
       );
       return {
         success: true,

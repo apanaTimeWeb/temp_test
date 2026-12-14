@@ -41,6 +41,8 @@ export class AdminLockersMatrixCommandController {
     return this.service.createLocker(libraryId, scopedBody);
   }
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Unique idempotency key for safe retries' })
   @Patch(':id')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_LOCKERS_MATRIX_RATE_TIER)

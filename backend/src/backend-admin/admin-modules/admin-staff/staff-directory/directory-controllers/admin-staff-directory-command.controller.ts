@@ -44,6 +44,8 @@ export class AdminStaffDirectoryCommandController {
     return this.service.createStaff(libraryId, payload);
   }
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
   @Patch(':id')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_STAFF_DIRECTORY_RATE_TIER)
@@ -61,6 +63,8 @@ export class AdminStaffDirectoryCommandController {
     return this.service.updateStaff(libraryId, id, payload, tenantContext?.branchId);
   }
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_STAFF_DIRECTORY_RATE_TIER)

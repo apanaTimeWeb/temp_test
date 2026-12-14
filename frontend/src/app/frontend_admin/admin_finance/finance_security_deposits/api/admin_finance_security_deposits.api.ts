@@ -14,7 +14,7 @@ function assertApiSuccess<T>(res: { success: boolean; data?: T; message?: string
 }
 
 export async function fetchAdminSecurityDeposits(branchId?: string) {
-  const qs = branchId && branchId !== 'all' ? `?branchId=${encodeURIComponent(branchId)}` : '';
+  const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
   const res = await apiFetch<unknown>(`${ADMIN_FINANCE_SECURITY_DEPOSITS_API.LIST}${qs}`, { method: 'GET' });
   const data = assertApiSuccess(res, 'Failed to load security deposits.');
   const rows = Array.isArray(data)

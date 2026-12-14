@@ -38,6 +38,8 @@ export class AdminMembersPlansCommandController {
     return this.service.createPlan(libraryId, body);
   }
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Unique idempotency key for safe retries' })
   @Patch(':id')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_MEMBERS_PLANS_RATE_TIER)
@@ -52,6 +54,8 @@ export class AdminMembersPlansCommandController {
     return this.service.updatePlan(libraryId, id, body);
   }
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Unique idempotency key for safe retries' })
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_MEMBERS_PLANS_RATE_TIER)

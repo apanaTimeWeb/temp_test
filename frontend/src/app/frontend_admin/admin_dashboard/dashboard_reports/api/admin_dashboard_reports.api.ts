@@ -30,7 +30,7 @@ export async function fetchAdminDashboardReportsAnalytics(params?: {
 }): Promise<AdminDashboardReportsAnalyticsApiRecord[]> {
   const qs = new URLSearchParams();
   if (params?.range) qs.set('range', params.range);
-  if (params?.branchId && params.branchId !== 'all') qs.set('branchId', params.branchId);
+  if (params?.branchId && params.branchId !== 'all' && params.branchId !== 'ALL') qs.set('branchId', params.branchId);
   const url = qs.toString()
     ? `${ADMIN_DASHBOARD_REPORTS_API.LIST}?${qs.toString()}`
     : ADMIN_DASHBOARD_REPORTS_API.LIST;

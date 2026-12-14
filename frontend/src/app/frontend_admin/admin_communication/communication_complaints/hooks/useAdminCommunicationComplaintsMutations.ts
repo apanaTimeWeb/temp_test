@@ -37,8 +37,8 @@ export function useAdminCommunicationComplaintsMutations() {
       clearKey(intent);
       return res;
     },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ADMIN_COMMUNICATION_QUERY_KEYS.all });
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ADMIN_COMMUNICATION_QUERY_KEYS.all });
     },
   });
 
@@ -58,8 +58,8 @@ export function useAdminCommunicationComplaintsMutations() {
       clearKey(intent);
       return res;
     },
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: ADMIN_COMMUNICATION_QUERY_KEYS.all });
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ADMIN_COMMUNICATION_QUERY_KEYS.all });
     },
   });
 
