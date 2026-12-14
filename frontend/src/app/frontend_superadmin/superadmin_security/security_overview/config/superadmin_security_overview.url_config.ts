@@ -15,6 +15,10 @@ export const SUPERADMIN_SECURITY_OVERVIEW_ROUTES = {
 
 export const SUPERADMIN_SECURITY_OVERVIEW_API = {
   GET: '/api/v1/superadmin/security/overview',
+  LIBRARIES: '/api/v1/superadmin/security/overview/libraries',
+  ISOLATION_PROBE: '/api/v1/superadmin/security/overview/isolation-probe',
+  ADMINS: '/api/v1/superadmin/security/overview/admins',
+  IMPERSONATION: '/api/v1/superadmin/security/overview/impersonation',
 } as const;
 
 /** Leaf-local navigation route map copied verbatim from this page client. Route values are source-observed and must not imply backend behavior. */
@@ -25,5 +29,5 @@ export const SUPERADMIN_NAVIGATION_ROUTES = {
   security_mfa: '/superadmin/superadmin_security/security_mfa',
   security_password_policy: '/superadmin/superadmin_security/security_password_policy',
   security_threats: '/superadmin/superadmin_security/security_threats',
-  audit_logs: '/superadmin/superadmin_system/system_audit_logs',
+  audit_logs: '/superadmin/superadmin_security/security_audit_logs',
 } as const;

@@ -8,15 +8,16 @@ import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSup
 import {
   fetchIpFirewallRules,
   createIpFirewallRule,
+  deleteIpFirewallRule,
 } from '@/app/frontend_superadmin/superadmin_security/security_ip_firewall/api/superadmin_security_ip_firewall.api';
+import {
+  exportIpFirewallRulesCsv,
+  normalizeIpFirewallRules,
+  resolveIpRuleAction,
+} from '@/app/frontend_superadmin/superadmin_security/security_ip_firewall/utils/SuperadminSecurityIpFirewallExport';
 import type { SuperadminSecurityOperationsPanelsProps } from '@/app/frontend_superadmin/superadmin_security/security_ip_firewall/types/SuperadminSecurityIpFirewallOperationsPanelsComponentTypes';
 
 export type SuperadminSecurityIpRuleRow = SuperadminSecurityOperationsPanelsProps['ipRules'][number];
-
-function resolveAction(rule: SuperadminSecurityIpRuleRow): string {
-  const rec = rule as unknown as { type?: unknown; action?: unknown };
-  return String(rec.type ?? rec.action ?? '').toUpperCase();
-}
 
 /**
  * Owns live IP firewall data loading, CIDR rule creation with idempotency keys,
@@ -28,6 +29,7 @@ export function useSuperadminSecurityIpFirewall() {
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [newIp, setNewIp] = useState('');
+  const [deletingIpId, setDeletingIpId] = useState<string | number | null>(null);
   const createKeyRef = useRef<string | null>(null);
 
   const loadRules = useCallback(async (signal?: { active: boolean }) => {
@@ -39,19 +41,8 @@ export function useSuperadminSecurityIpFirewall() {
         throw new Error(res.message || 'Failed to load IP firewall rules');
       }
       const items = extractSuperadminArray(res) ?? [];
-      const normalized = items.map((raw) => {
-        const rec = (raw ?? {}) as Record<string, unknown>;
-        const rawAction = String(rec.type ?? rec.action ?? 'BLOCK').toUpperCase();
-        return {
-          id: rec.id as number,
-          ip: String(rec.ip ?? rec.cidr ?? ''),
-          type: rawAction === 'ALLOW' || rawAction === 'ALLOWED' ? 'ALLOWED' : 'BLOCKED',
-          reason: String(rec.reason ?? ''),
-          date: String(rec.date ?? rec.createdAt ?? ''),
-        } as SuperadminSecurityIpRuleRow;
-      });
       if (!signal || signal.active) {
-        setIpRules(normalized);
+        setIpRules(normalizeIpFirewallRules(items));
       }
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Failed to load IP firewall rules';
@@ -112,46 +103,38 @@ export function useSuperadminSecurityIpFirewall() {
       });
   }, [loadRules, newIp]);
 
+  const handleDeleteIp = useCallback(
+    (id: string | number) => {
+      setDeletingIpId(id);
+      void deleteIpFirewallRule(id, createIdempotencyKey())
+        .then((res) => {
+          if (res && typeof res === 'object' && 'success' in res && !res.success) {
+            throw new Error(res.message || 'Failed to remove IP rule');
+          }
+          toast.success('IP firewall rule removed.', { id: 'superadmin:security_ip_firewall:delete-success' });
+          return loadRules();
+        })
+        .catch((err) => {
+          toast.error(err instanceof Error ? err.message : 'Failed to remove IP rule', {
+            id: 'superadmin:security_ip_firewall:delete-error',
+          });
+        })
+        .finally(() => {
+          setDeletingIpId(null);
+        });
+    },
+    [loadRules],
+  );
+
   const handleExportLogs = useCallback(() => {
-    const headers = ['id', 'ip', 'type', 'reason', 'date'];
-    const cell = (value: unknown) => {
-      const s = String(value ?? '');
-      return `"${(/^[=+\-@\t\r]/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`;
-    };
-    const csv = [
-      headers.map(cell).join(','),
-      ...ipRules.map((row) =>
-        [row.id, row.ip, resolveAction(row), row.reason, row.date].map(cell).join(','),
-      ),
-    ].join('\r\n');
-    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = 'superadmin_ip_firewall_rules.csv';
-    anchor.click();
-    URL.revokeObjectURL(url);
+    exportIpFirewallRulesCsv(ipRules);
   }, [ipRules]);
 
-  const blockedCount = useMemo(
-    () => ipRules.filter((r) => resolveAction(r).includes('BLOCK')).length,
-    [ipRules],
-  );
-  const allowedCount = useMemo(
-    () => ipRules.filter((r) => resolveAction(r).includes('ALLOW')).length,
-    [ipRules],
-  );
+  const blockedCount = useMemo(() => ipRules.filter((r) => resolveIpRuleAction(r).includes('BLOCK')).length, [ipRules]);
+  const allowedCount = useMemo(() => ipRules.filter((r) => resolveIpRuleAction(r).includes('ALLOW')).length, [ipRules]);
 
   return {
-    ipRules,
-    loading,
-    errorMessage,
-    newIp,
-    setNewIp,
-    blockedCount,
-    allowedCount,
-    handleAddIp,
-    handleForceLogout,
-    handleExportLogs,
-    showToast,
+    ipRules, loading, errorMessage, newIp, setNewIp, deletingIpId,
+    blockedCount, allowedCount, handleAddIp, handleDeleteIp, handleForceLogout, handleExportLogs, showToast,
   };
 }

@@ -5,7 +5,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { CalendarClock, Plus, AlertCircle, RefreshCw, History } from 'lucide-react';
-import { SUPERADMIN_NAVIGATION_ROUTES } from '@/app/frontend_superadmin/superadmin_navigation/navigation_shell/config/superadmin_navigation_routes';
+import { SUPERADMIN_DATA_BACKUP_OPERATIONS_ROUTES } from '@/app/frontend_superadmin/superadmin_data/data_backup_operations/config/superadmin_data_backup_operations.url_config';
 import { useSuperadminDataBackupOperations } from '@/app/frontend_superadmin/superadmin_data/data_backup_operations/hooks/useSuperadminDataBackupOperations';
 import { SuperadminDataBackupOperationsFullSnapshotCard } from '@/app/frontend_superadmin/superadmin_data/data_backup_operations/components/SuperadminDataBackupOperationsFullSnapshotCard';
 import { SuperadminDataBackupOperationsSchedulesTable } from '@/app/frontend_superadmin/superadmin_data/data_backup_operations/components/SuperadminDataBackupOperationsSchedulesTable';
@@ -83,7 +83,7 @@ export function SuperadminDataBackupOperationsMain() {
 
         <div className="flex flex-wrap items-center gap-2.5">
           <Link
-            href={SUPERADMIN_NAVIGATION_ROUTES.data_restore_operations}
+            href={SUPERADMIN_DATA_BACKUP_OPERATIONS_ROUTES.restore}
             className="group inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold border border-border bg-success-bg hover:opacity-90 text-success-text motion-safe:transition-all motion-safe:duration-300 shadow-sm motion-safe:active:scale-[0.97] cursor-pointer"
             data-testid="data_backup-view-history-btn"
           >

@@ -14,8 +14,9 @@ import { SUPERADMIN_BILLING_INVOICES_QUERY_KEYS } from '@/app/frontend_superadmi
 import type { SuperadminBillingInvoiceSample } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesTypes';
 
 function toCreateInvoicePayload(inv: SuperadminBillingInvoiceSample): Record<string, unknown> {
+  const shortSuffix = createIdempotencyKey().replace(/-/g, '').slice(0, 4).toUpperCase();
   return {
-    invoiceId: /^INV-2026-\d{4}$/.test(inv.id) ? inv.id : `INV-2026-${String(Math.floor(1000 + Math.random() * 9000))}`,
+    invoiceId: /^INV-2026-\d{4}$/.test(inv.id) ? inv.id : `INV-2026-${shortSuffix}`,
     tenant: inv.tenant,
     ...(inv.legalName ? { legalName: inv.legalName } : {}),
     ...(inv.billingAddress ? { billingAddress: inv.billingAddress } : {}),

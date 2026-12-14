@@ -64,50 +64,50 @@ export default function SuperadminRolePermissionEditorModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/85 backdrop-blur-sm p-4 overflow-y-auto">
-      <div className="relative w-full max-w-5xl rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-2xl text-foreground my-8 max-h-[90vh] flex flex-col">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4 overflow-y-auto">
+      <div className="relative w-full max-w-5xl rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-dialog text-text-primary my-8 max-h-[90vh] flex flex-col">
         {/* Header */}
-        <button type="button" onClick={onClose} className="absolute top-4 right-4 text-muted-foreground hover:text-foreground cursor-pointer">
+        <button type="button" onClick={onClose} className="absolute top-4 right-4 text-text-secondary hover:text-text-primary cursor-pointer">
           <X size={18} />
         </button>
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border shrink-0">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-primary-subtle border border-primary text-primary">
+            <div className="p-2.5 rounded-xl bg-primary-subtle border border-border text-primary-text">
               <ShieldCheck size={22} />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-lg font-bold text-foreground">Action-Level Permissions Editor</h2>
-                <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-primary-subtle text-primary border border-primary">
+                <h2 className="text-lg font-bold text-text-primary">Action-Level Permissions Editor</h2>
+                <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-primary-subtle text-primary-text border border-border">
                   {role.name}
                 </span>
               </div>
-              <p className="text-xs text-muted-foreground mt-0.5">{role.description} • Scope: {role.scope}</p>
+              <p className="text-xs text-text-secondary mt-0.5">{role.description} • Scope: {role.scope}</p>
             </div>
           </div>
 
           {/* Quick Presets */}
           <div className="flex items-center gap-2 text-xs flex-wrap">
-            <span className="text-muted-foreground font-semibold mr-1">Presets:</span>
+            <span className="text-text-secondary font-semibold mr-1">Presets:</span>
             <button
               type="button"
               onClick={() => handleApplyPreset('all')}
-              className="px-2.5 py-1 rounded-lg border border-primary bg-primary-subtle text-primary hover:bg-primary-subtle font-semibold cursor-pointer"
+              className="px-2.5 py-1 rounded-lg border border-border bg-primary-subtle text-primary-text hover:bg-surface-hover font-semibold cursor-pointer"
             >
               Select All
             </button>
             <button
               type="button"
               onClick={() => handleApplyPreset('view_only')}
-              className="px-2.5 py-1 rounded-lg border border-info bg-info-bg text-info hover:bg-info-bg font-semibold cursor-pointer"
+              className="px-2.5 py-1 rounded-lg border border-info bg-info-bg text-info-text hover:bg-surface-hover font-semibold cursor-pointer"
             >
               View Only
             </button>
             <button
               type="button"
               onClick={() => handleApplyPreset('clear')}
-              className="px-2.5 py-1 rounded-lg border border-border bg-muted text-foreground hover:bg-surface font-semibold cursor-pointer"
+              className="px-2.5 py-1 rounded-lg border border-border bg-surface text-text-primary hover:bg-surface-hover font-semibold cursor-pointer"
             >
               Clear All
             </button>
@@ -115,9 +115,9 @@ export default function SuperadminRolePermissionEditorModal({
         </div>
 
         {/* Matrix Scrollable Body */}
-        <div className="overflow-auto my-4 flex-1 border border-border rounded-xl bg-background">
+        <div className="overflow-auto my-4 flex-1 border border-border rounded-xl bg-page">
           <table className="w-full text-left text-xs border-collapse">
-            <thead className="bg-surface text-foreground sticky top-0 z-10 border-b border-border font-bold uppercase tracking-wider text-xs whitespace-nowrap">
+            <thead className="bg-surface text-text-primary sticky top-0 z-10 border-b border-border font-bold uppercase tracking-wider text-xs whitespace-nowrap">
               <tr>
                 <th scope="col" className="py-2.5 px-3 min-w-[180px]">Module / Service</th>
                 {PERMISSION_ACTIONS.map((a) => (
@@ -129,20 +129,20 @@ export default function SuperadminRolePermissionEditorModal({
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/50">
+            <tbody className="divide-y divide-border">
               {SYSTEM_MODULES.map((mod) => (
                 <tr key={mod.key} className="hover:bg-surface motion-safe:transition-colors">
                   {/* Module Name + Row Select Toggle */}
-                  <td className="py-2.5 px-3 font-semibold text-foreground">
+                  <td className="py-2.5 px-3 font-semibold text-text-primary">
                     <div className="flex items-center justify-between gap-2">
                       <div>
-                        <div className="text-xs text-foreground">{mod.label}</div>
-                        <div className="text-xs text-muted-foreground font-normal">{mod.category}</div>
+                        <div className="text-xs text-text-primary">{mod.label}</div>
+                        <div className="text-xs text-text-secondary font-normal">{mod.category}</div>
                       </div>
                       <button
                         type="button"
                         onClick={() => toggleEntireRow(mod.key)}
-                        className="text-xs text-primary hover:text-primary/80 underline shrink-0 cursor-pointer"
+                        className="text-xs text-primary-text hover:opacity-80 underline shrink-0 cursor-pointer"
                         title="Toggle all actions in this row"
                       >
                         All
@@ -160,12 +160,12 @@ export default function SuperadminRolePermissionEditorModal({
                           onClick={() => toggleCell(mod.key, act.key)}
                           className={`inline-flex items-center justify-center h-6 w-6 rounded-md motion-safe:transition-all cursor-pointer ${
                             isChecked
-                              ? 'bg-success-bg border border-success text-success hover:bg-success-bg'
-                              : 'bg-card border border-border text-transparent hover:border-primary'
+                              ? 'bg-success-bg border border-success text-success-text hover:bg-success-bg'
+                              : 'bg-card border border-border text-transparent hover:border-border-focus'
                           }`}
                           title={`${mod.label} - ${act.label}: ${isChecked ? 'Allowed' : 'Denied'}`}
                         >
-                          {isChecked ? <CheckSquare size={13} /> : <Square size={13} className="text-muted-foreground" />}
+                          {isChecked ? <CheckSquare size={13} /> : <Square size={13} className="text-text-secondary" />}
                         </button>
                       </td>
                     );
@@ -178,21 +178,21 @@ export default function SuperadminRolePermissionEditorModal({
 
         {/* Footer */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-border shrink-0">
-          <p className="text-xs text-muted-foreground">
+          <p className="text-xs text-text-secondary">
             Changes apply instantly to all active accounts assigned to <strong>{role.name}</strong>.
           </p>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
+              className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface cursor-pointer"
             >
               Cancel
             </button>
             <button
               type="button"
               onClick={handleSave}
-              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-primary hover:bg-primary text-xs font-bold text-primary-foreground shadow-md cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-primary hover:bg-primary-hover text-xs font-bold text-on-primary shadow-card cursor-pointer"
             >
               <Save size={14} />
               <span>Save Permissions Matrix</span>

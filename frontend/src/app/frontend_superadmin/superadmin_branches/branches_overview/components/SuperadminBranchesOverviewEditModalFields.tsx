@@ -85,7 +85,7 @@ export default function SuperadminBranchesOverviewEditModalFields({
               required
               value={city}
               onChange={(e) => setCity(e.target.value)}
-              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-foreground focus:border-primary outline-none"
+              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary focus:border-border-focus outline-none"
             />
           </div>
           <div>
@@ -109,7 +109,7 @@ export default function SuperadminBranchesOverviewEditModalFields({
               pattern="^[0-9]{6}$"
               value={pinCode}
               onChange={(e) => setPinCode(e.target.value.replace(/\D/g, ''))}
-              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-foreground font-mono focus:border-primary outline-none"
+              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary font-mono focus:border-border-focus outline-none"
             />
           </div>
         </div>
@@ -120,7 +120,7 @@ export default function SuperadminBranchesOverviewEditModalFields({
             type="text"
             value={address}
             onChange={(e) => setAddress(e.target.value)}
-            className="w-full rounded-xl border border-border bg-input p-2 text-xs text-foreground focus:border-primary outline-none"
+            className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary focus:border-border-focus outline-none"
           />
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -133,7 +133,7 @@ export default function SuperadminBranchesOverviewEditModalFields({
               pattern="^[0-9+\-\s()]{7,15}$"
               value={phone}
               onChange={(e) => setPhone(e.target.value.replace(/[^0-9+\-\s()]/g, ''))}
-              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-foreground focus:border-primary outline-none"
+              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary focus:border-border-focus outline-none"
             />
           </div>
           <div>
@@ -143,7 +143,7 @@ export default function SuperadminBranchesOverviewEditModalFields({
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-foreground focus:border-primary outline-none"
+              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary focus:border-border-focus outline-none"
             />
           </div>
         </div>
@@ -164,7 +164,7 @@ export default function SuperadminBranchesOverviewEditModalFields({
               required
               value={managerName}
               onChange={(e) => setManagerName(e.target.value)}
-              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-foreground focus:border-primary outline-none"
+              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary focus:border-border-focus outline-none"
             />
           </div>
           <div>
@@ -174,7 +174,7 @@ export default function SuperadminBranchesOverviewEditModalFields({
               type="email"
               value={managerEmail}
               onChange={(e) => setManagerEmail(e.target.value)}
-              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-foreground focus:border-primary outline-none"
+              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary focus:border-border-focus outline-none"
             />
           </div>
           <div>
@@ -186,7 +186,7 @@ export default function SuperadminBranchesOverviewEditModalFields({
               pattern="^[0-9+\-\s()]{7,15}$"
               value={managerPhone}
               onChange={(e) => setManagerPhone(e.target.value.replace(/[^0-9+\-\s()]/g, ''))}
-              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-foreground focus:border-primary outline-none"
+              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary focus:border-border-focus outline-none"
             />
           </div>
         </div>
@@ -195,8 +195,8 @@ export default function SuperadminBranchesOverviewEditModalFields({
       {/* Operations & Schedule */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="p-3 rounded-xl border border-border bg-card">
-          <label className="block text-xs font-semibold text-secondary mb-1 flex items-center gap-1">
-            <Armchair size={13} className="text-warning" />
+          <label className="block text-xs font-semibold text-text-secondary mb-1 flex items-center gap-1">
+            <Armchair size={13} className="text-warning-text" />
             <span>Seat Capacity</span>
           </label>
           <input
@@ -204,12 +204,12 @@ export default function SuperadminBranchesOverviewEditModalFields({
             min={10}
             value={capacity}
             onChange={(e) => setCapacity(Number(e.target.value))}
-            className="w-full rounded-xl border border-border bg-input p-2 text-xs text-foreground font-mono focus:border-primary outline-none"
+            className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary font-mono focus:border-border-focus outline-none"
           />
         </div>
         <div className="p-3 rounded-xl border border-border bg-card">
-          <label className="block text-xs font-semibold text-secondary mb-1 flex items-center gap-1">
-            <Clock size={13} className="text-primary" />
+          <label className="block text-xs font-semibold text-text-secondary mb-1 flex items-center gap-1">
+            <Clock size={13} className="text-primary-text" />
             <span>Working Hours</span>
           </label>
           <input
@@ -217,12 +217,12 @@ export default function SuperadminBranchesOverviewEditModalFields({
             type="text"
             value={workingHours}
             onChange={(e) => setWorkingHours(e.target.value)}
-            className="w-full rounded-xl border border-border bg-input p-2 text-xs text-foreground focus:border-primary outline-none"
+            className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary focus:border-border-focus outline-none"
           />
         </div>
         <div className="p-3 rounded-xl border border-border bg-card">
-          <label className="block text-xs font-semibold text-secondary mb-1 flex items-center gap-1">
-            <Calendar size={13} className="text-warning" />
+          <label className="block text-xs font-semibold text-text-secondary mb-1 flex items-center gap-1">
+            <Calendar size={13} className="text-warning-text" />
             <span>Weekly Holidays</span>
           </label>
           <input
@@ -230,15 +230,15 @@ export default function SuperadminBranchesOverviewEditModalFields({
             type="text"
             value={weeklyHolidays}
             onChange={(e) => setWeeklyHolidays(e.target.value)}
-            className="w-full rounded-xl border border-border bg-input p-2 text-xs text-foreground focus:border-primary outline-none"
+            className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary focus:border-border-focus outline-none"
           />
         </div>
       </div>
 
       {/* Module Entitlements Control */}
       <div className="p-3.5 rounded-xl border border-border bg-card space-y-2">
-        <p className="text-xs font-bold text-foreground flex items-center gap-1.5">
-          <ShieldCheck size={14} className="text-success" />
+        <p className="text-xs font-bold text-text-primary flex items-center gap-1.5">
+          <ShieldCheck size={14} className="text-success-text" />
           <span>Branch Operational Modules (SuperAdmin Entitlements)</span>
         </p>
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1">

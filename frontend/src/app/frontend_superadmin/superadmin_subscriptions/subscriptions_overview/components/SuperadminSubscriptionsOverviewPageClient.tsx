@@ -63,7 +63,7 @@ export default function SuperadminSubscriptionsOverviewPageClient() {
       flex: 2,
       cellRenderer: (p: SemanticCellParams) => (
         <div className="flex items-center gap-2.5 py-1">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-indigo-500/30 bg-indigo-500/10 text-indigo-400">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-primary-subtle text-primary-text">
             <Building2 size={15} />
           </div>
           <div>
@@ -79,8 +79,8 @@ export default function SuperadminSubscriptionsOverviewPageClient() {
       flex: 1.3,
       cellRenderer: (p: SemanticCellParams) => (
         <div className="flex flex-col gap-0.5">
-          <span className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-2 py-0.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300 w-fit">
-            <Package size={11} className="text-indigo-600 dark:text-indigo-400" />
+          <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-primary-subtle px-2 py-0.5 text-xs font-semibold text-primary-text w-fit">
+            <Package size={11} className="text-primary-text" />
             {String(p.value ?? '')}
           </span>
           <span className="text-xs text-text-secondary">{String(p.data?.branchesCount ?? 1)} Branches Allowed</span>
@@ -93,7 +93,7 @@ export default function SuperadminSubscriptionsOverviewPageClient() {
       flex: 1.2,
       cellRenderer: (p: SemanticCellParams) => (
         <div>
-          <p className="text-sm font-bold text-emerald-600 dark:text-emerald-400">{formatSuperadminSubscriptionsMajorPreviewCurrency(Number(p.data?.mrr ?? 0), 'INR', locale)}</p>
+          <p className="text-sm font-bold text-success-text">{formatSuperadminSubscriptionsMajorPreviewCurrency(Number(p.data?.mrr ?? 0), 'INR', locale)}</p>
           <span className="inline-flex rounded bg-surface px-1.5 py-0.5 text-xs font-semibold text-text-secondary">
             {String(p.data?.cycle || 'Monthly')}
           </span>
@@ -112,10 +112,10 @@ export default function SuperadminSubscriptionsOverviewPageClient() {
           <span
             className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold border ${
               isGood
-                ? 'border-emerald-500/30 bg-emerald-500/15 text-emerald-400'
+                ? 'border-success bg-success-bg text-success-text'
                 : isWarning
-                ? 'border-amber-500/30 bg-amber-500/15 text-amber-700 dark:text-amber-300'
-                : 'border-rose-500/30 bg-rose-500/15 text-rose-700 dark:text-rose-300'
+                ? 'border-warning bg-warning-bg text-warning-text'
+                : 'border-danger bg-danger-bg text-danger-text'
             }`}
           >
             {isGood ? <CheckCircle size={10} /> : isWarning ? <Clock size={10} /> : <AlertTriangle size={10} />}
@@ -137,7 +137,7 @@ export default function SuperadminSubscriptionsOverviewPageClient() {
             <button
               type="button"
               onClick={() => handleOpenAction(sub)}
-              className="inline-flex items-center gap-1 rounded-lg border border-indigo-500/30 bg-indigo-500/15 px-2 py-1 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/25 cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-lg border border-border bg-primary-subtle px-2 py-1 text-xs font-semibold text-primary-text hover:bg-surface-hover cursor-pointer"
               title="Manage Plan & Status"
             >
               <Edit size={12} />
@@ -166,7 +166,7 @@ export default function SuperadminSubscriptionsOverviewPageClient() {
                   if (popup) popup.opener = null;
                   showToast(`Opened WhatsApp chat for ${sub.tenant}`);
                 }}
-                className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/25 cursor-pointer"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-success bg-success-bg text-success-text hover:bg-surface-hover cursor-pointer"
                 title="Chat on WhatsApp"
               >
                 <MessageSquare size={12} />
@@ -175,7 +175,7 @@ export default function SuperadminSubscriptionsOverviewPageClient() {
             {sub.email && (
               <a
                 href={`mailto:${sub.email}?subject=${encodeURIComponent(`Smart Library SaaS Subscription Notice - ${sub.tenant}`)}&body=${encodeURIComponent(`Hello ${sub.tenant},\n\nRegarding your ${sub.plan} subscription (${sub.status}).\n`)}`}
-                className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-blue-500/30 bg-blue-500/15 text-blue-700 dark:text-blue-300 hover:bg-blue-500/25 cursor-pointer"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-info bg-info-bg text-info-text hover:bg-surface-hover cursor-pointer"
                 title="Email Subscription Notice"
               >
                 <Mail size={12} />
@@ -210,8 +210,8 @@ export default function SuperadminSubscriptionsOverviewPageClient() {
       <SuperadminSubscriptionsOverviewKpis subscribers={subscribers} locale={locale} />
 
       {/* Safety Policy Banner */}
-      <div className="rounded-xl border border-emerald-500/30 bg-emerald-50/20 dark:bg-emerald-950/20 p-3.5 text-xs text-emerald-700 dark:text-emerald-300 flex items-center gap-3">
-        <ShieldCheck size={18} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+      <div className="rounded-xl border border-success bg-success-bg p-3.5 text-xs text-success-text flex items-center gap-3">
+        <ShieldCheck size={18} className="text-success-text shrink-0" />
         <div>
           <span className="font-bold text-text-primary">Zero Data Deletion Guarantee: </span>
           Overdue renewals enter an automatic 7-day Grace Period. If expired, access transitions to Restricted Read-Only mode. Database records and data export rights are never deleted.

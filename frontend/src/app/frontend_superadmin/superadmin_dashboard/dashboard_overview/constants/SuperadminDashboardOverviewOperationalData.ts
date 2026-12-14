@@ -137,11 +137,3 @@ export const SUPERADMIN_DASHBOARD_INFRA_HEALTH: SuperadminDashboardInfrastructur
   backupStatus: 'success',
   failedJobsCount: 3,
 };
-
-// Re-export activity records for unified accessibility
-export {
-  SUPERADMIN_DASHBOARD_ADMIN_LOGINS,
-  SUPERADMIN_DASHBOARD_SUPERADMIN_ACTIVITIES,
-  SUPERADMIN_DASHBOARD_RECENT_BRANCHES,
-  SUPERADMIN_DASHBOARD_OPEN_TICKETS,
-} from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/constants/SuperadminDashboardOverviewOperationalActivityData';

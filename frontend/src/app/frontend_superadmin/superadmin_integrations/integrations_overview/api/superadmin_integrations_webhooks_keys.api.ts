@@ -4,7 +4,7 @@ import {
   normalizeApiKeyItem,
   normalizeWebhookItem,
   normalizeWebhookRetryItem,
-} from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/utils/superadmin_integrations_overviewNormalizers';
+} from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/utils/superadmin_integrations_webhooks_keysNormalizers';
 import { SUPERADMIN_INTEGRATIONS_OVERVIEW_API } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/config/superadmin_integrations_overview.url_config';
 import type {
   ApiKeyCreatePayload,

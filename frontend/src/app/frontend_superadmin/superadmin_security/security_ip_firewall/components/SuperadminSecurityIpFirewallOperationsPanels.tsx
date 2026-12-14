@@ -17,6 +17,8 @@ export default function SuperadminSecurityIpFirewallOperationsPanels({
   setNewIp,
   ipRules,
   handleAddIp,
+  handleDeleteIp,
+  deletingIpId,
 }: SuperadminSecurityOperationsPanelsProps) {
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
@@ -43,7 +45,7 @@ export default function SuperadminSecurityIpFirewallOperationsPanels({
             <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5">
               <input maxLength={250}
                 type="text"
-                aria-label={tCopy("COPY.IP_ADDRESS_TO_BLOCK_SAMPLE_PREVIEW_ONLY")}
+                aria-label="IP address or CIDR block to block"
                 placeholder={tCopy("COPY.IP_ADDRESS_E_G_192_168_1_1")}
                 className="w-full sm:w-64 rounded-xl border border-border bg-input px-3.5 py-2 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus focus:ring-2 focus:ring-focus-ring"
                 value={newIp}
@@ -103,11 +105,12 @@ export default function SuperadminSecurityIpFirewallOperationsPanels({
                         <td className="py-3.5 px-4 text-right whitespace-nowrap">
                           <button
                             type="button"
-                            disabled
-                            aria-label={tCopy("COPY.DELETE_IP_RULE_UNAVAILABLE_ARIA_LABEL", { ip: rule.ip })}
-                            title={tCopy("COPY.UNAVAILABLE_NO_VERIFIED_FIREWALL_API_CONTRACT_IS_SUPPLIED")}
-                            className="inline-flex items-center justify-center p-2 rounded-lg text-danger-text hover:bg-danger-bg opacity-60 cursor-not-allowed motion-safe:transition-all"
-                            data-testid={`superadmin-security-security-operations-panels-delete-ip-rule-unavailable-aria-label-3-${String(rule.id)}`}
+                            disabled={!handleDeleteIp || deletingIpId === rule.id}
+                            onClick={() => handleDeleteIp?.(rule.id)}
+                            aria-label={`Delete IP firewall rule ${rule.ip}`}
+                            title="Delete IP firewall rule"
+                            className="inline-flex items-center justify-center p-2 rounded-lg text-danger-text hover:bg-danger-bg cursor-pointer motion-safe:transition-all disabled:opacity-50"
+                            data-testid={`superadmin-security-ip-firewall-delete-btn-${String(rule.id)}`}
                           >
                             <Trash2 size={15} />
                           </button>

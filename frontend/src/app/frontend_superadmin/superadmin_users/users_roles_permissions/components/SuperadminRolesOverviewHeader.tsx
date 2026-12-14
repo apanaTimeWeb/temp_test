@@ -35,19 +35,19 @@ export default function SuperadminRolesOverviewHeader({
               <span className="w-1.5 h-1.5 rounded-full bg-success motion-safe:animate-pulse" />
               {totalRolesCount} System & Branch Roles
             </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-info-bg text-info border border-info shadow-xs">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-info-bg text-info-text border border-info shadow-xs">
               <ShieldCheck size={12} /> Multi-Tenant Scoped
             </span>
           </div>
 
           <div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-black tracking-tight text-foreground flex items-center gap-3">
-              <div className="p-2.5 rounded-2xl bg-primary-subtle border border-primary text-primary shadow-inner">
+            <h1 className="text-xl sm:text-2xl lg:text-3xl font-black tracking-tight text-text-primary flex items-center gap-3">
+              <div className="p-2.5 rounded-2xl bg-primary-subtle border border-border text-primary-text shadow-inner">
                 <ShieldCheck size={26} />
               </div>
               <span>Admin, Manager & Staff Permission Management</span>
             </h1>
-            <p className="text-xs sm:text-sm text-muted-foreground w-full leading-relaxed mt-1.5">
+            <p className="text-xs sm:text-sm text-text-secondary w-full leading-relaxed mt-1.5">
               SuperAdmin centralized role creation, granular 10-action module matrix, branch isolation rules, account lockouts, MFA resets, and real-time active session controls.
             </p>
           </div>
@@ -61,8 +61,8 @@ export default function SuperadminRolesOverviewHeader({
               onClick={() => setActiveTab('roles_matrix')}
               className={`flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold motion-safe:transition-all cursor-pointer whitespace-nowrap active:scale-95 ${
                 activeTab === 'roles_matrix'
-                  ? 'bg-primary text-primary-foreground shadow-md'
-                  : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                  ? 'bg-primary text-on-primary shadow-card'
+                  : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
               }`}
             >
               <Layers size={14} className="shrink-0" />
@@ -73,8 +73,8 @@ export default function SuperadminRolesOverviewHeader({
               onClick={() => setActiveTab('user_security')}
               className={`flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold motion-safe:transition-all cursor-pointer whitespace-nowrap active:scale-95 ${
                 activeTab === 'user_security'
-                  ? 'bg-primary text-primary-foreground shadow-md'
-                  : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                  ? 'bg-primary text-on-primary shadow-card'
+                  : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
               }`}
             >
               <KeyRound size={14} className="shrink-0" />
@@ -85,7 +85,7 @@ export default function SuperadminRolesOverviewHeader({
           <button
             type="button"
             onClick={onCreateRole}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary text-primary-foreground text-xs sm:text-sm font-extrabold shadow-lg motion-safe:transition-all hover:scale-[1.02] active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs sm:text-sm font-extrabold shadow-card motion-safe:transition-all motion-safe:hover:scale-[1.02] active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
           >
             <Plus size={16} className="shrink-0" />
             <span>Create New Role</span>

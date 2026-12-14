@@ -7,11 +7,17 @@ import SuperadminSystemHealthOverviewIntegrations from '@/app/frontend_superadmi
 import SuperadminSystemHealthOverviewServicesTable, { type ServiceNode } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthOverviewServicesTable';
 import { SuperadminSystemHealthOverviewSecurityMaintenanceCard } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthOverviewSecurityMaintenanceCard';
 import { SuperadminSystemHealthOverviewReleasesControlsCard } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthOverviewReleasesControlsCard';
+import type { SystemHealthActionType } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/api/superadmin_system_health_overview.api';
 
 interface DashboardSectionsProps {
   refreshTrigger?: number;
   remoteHealth?: Record<string, unknown> | null;
   onRefresh?: () => void;
+  onExecuteAction?: (payload: {
+    actionType: SystemHealthActionType;
+    targetId: string;
+    enabled?: boolean;
+  }) => Promise<unknown>;
 }
 
 const HEALTH_CATEGORIES = [
@@ -29,6 +35,7 @@ export default function SuperadminSystemHealthOverviewDashboardSections({
   refreshTrigger = 0,
   remoteHealth = null,
   onRefresh,
+  onExecuteAction,
 }: DashboardSectionsProps) {
   const remoteServices = Array.isArray(remoteHealth?.services) ? (remoteHealth.services as ServiceNode[]) : undefined;
   const remoteInfraNodes = Array.isArray(remoteHealth?.infraNodes)
@@ -101,12 +108,16 @@ export default function SuperadminSystemHealthOverviewDashboardSections({
 
       {/* 1. Network Metrics KPI Banner (API Response Times, Error Rate, Requests, Sockets) */}
       {(isVisible('server') || isVisible('queues')) && (
-        <SuperadminSystemHealthOverviewNetworkMetrics refreshTrigger={refreshTrigger} remoteHealth={remoteHealth} />
+        <SuperadminSystemHealthOverviewNetworkMetrics remoteHealth={remoteHealth} />
       )}
 
       {/* 2. Core Microservices Table (Application/Server Status, Latency, CPU, Memory) */}
       {(isVisible('server') || isVisible('database')) && (
-        <SuperadminSystemHealthOverviewServicesTable remoteServices={remoteServices} onRefresh={onRefresh} />
+        <SuperadminSystemHealthOverviewServicesTable
+          remoteServices={remoteServices}
+          onRefresh={onRefresh}
+          onExecuteAction={onExecuteAction}
+        />
       )}
 
       {/* 3. Compute & Database Capacity Infrastructure */}
@@ -115,6 +126,7 @@ export default function SuperadminSystemHealthOverviewDashboardSections({
           remoteInfraNodes={remoteInfraNodes}
           remoteDbNodes={remoteDbNodes}
           remoteTelemetry={remoteTelemetry}
+          onExecuteAction={onExecuteAction}
         />
       )}
 
@@ -123,6 +135,7 @@ export default function SuperadminSystemHealthOverviewDashboardSections({
         <SuperadminSystemHealthOverviewIntegrations
           remoteIntegrations={Array.isArray(remoteHealth?.integrations) ? remoteHealth.integrations : undefined}
           remoteCronJobs={Array.isArray(remoteHealth?.cronJobs) ? remoteHealth.cronJobs : undefined}
+          onExecuteAction={onExecuteAction}
         />
       )}
 
@@ -133,7 +146,7 @@ export default function SuperadminSystemHealthOverviewDashboardSections({
 
       {/* 6. Releases, Deployment History & Feature Controls */}
       {(isVisible('releases') || isVisible('server')) && (
-        <SuperadminSystemHealthOverviewReleasesControlsCard />
+        <SuperadminSystemHealthOverviewReleasesControlsCard onExecuteAction={onExecuteAction} />
       )}
     </div>
   );

@@ -202,4 +202,11 @@ export class SuperadminImportMigrationService {
     const csv = await repo.listErrorsCsvAsync(batchId);
     return { batchId, csv };
   }
+
+  async listLibraries(
+    actor: SuperadminImportActorContext,
+  ): Promise<ReadonlyArray<{ id: string; name: string; code: string; status: string }>> {
+    assertSuperadminActor(actor, 'superadmin.import.view', 'IMPORT.MIGRATION.FORBIDDEN');
+    return this.assertRepository().listLibrariesAsync();
+  }
 }

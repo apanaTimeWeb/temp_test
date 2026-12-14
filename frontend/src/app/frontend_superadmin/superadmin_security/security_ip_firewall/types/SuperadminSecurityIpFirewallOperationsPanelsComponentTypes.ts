@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Define compile-time types for security ip firewall; types alone do not validate runtime payloads.
 // FLOW: Feature source -> superadmin_security/security_ip_firewall/types/SuperadminSecurityIpFirewallOperationsPanelsComponentTypes.ts -> shared local type contract -> component/API/hook consumers.
 /** Component and local state types extracted from superadmin_security/superadmin_security_components/superadmin_security_overview_page/SuperadminSecurityIpFirewallOperationsPanels.tsx. */
-export type SuperadminSecurityIpRule = { id: number; ip: string; type: 'BLOCKED' | 'ALLOWED'; reason: string; date: string };
+export type SuperadminSecurityIpRule = { id: string | number; ip: string; type: 'BLOCKED' | 'ALLOWED'; reason: string; date: string };
 
 /**
  * Defines the public SuperadminSecurityApiKey contract for security ip firewall. Optionality and nullability follow the declared fields; no additional backend guarantees are implied.
@@ -57,6 +57,8 @@ export interface SuperadminSecurityOperationsPanelsProps {
   sessions: readonly SuperadminSecuritySession[];
   failedLogins: readonly SuperadminSecurityFailedLogin[];
   handleAddIp: () => void;
+  handleDeleteIp?: (id: string | number) => void;
+  deletingIpId?: string | number | null;
   handleForceLogout: (id: number) => void;
   handleExportLogs: () => void;
   showToast: (message: string) => void;

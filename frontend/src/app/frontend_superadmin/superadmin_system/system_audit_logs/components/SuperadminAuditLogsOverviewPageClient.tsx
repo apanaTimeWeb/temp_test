@@ -106,7 +106,7 @@ export default function SuperadminAuditLogsOverviewPageClient() {
     const objectUrl = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = objectUrl;
-    anchor.download = 'superadmin-audit-logs-SAMPLE.csv';
+    anchor.download = 'superadmin-audit-logs.csv';
     anchor.setAttribute('aria-label', t('COPY.DOWNLOAD_SAMPLE_CSV_ARIA_LABEL'));
     document.body.append(anchor);
     anchor.click();

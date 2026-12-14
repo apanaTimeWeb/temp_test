@@ -278,4 +278,26 @@ export class SuperadminBillingInvoicesSearchRepository {
       limit: filters.limit,
     };
   }
+
+  /** Lists non-deleted libraries from PostgreSQL for invoice tenant dropdowns. */
+  async listLibrariesAsync(): Promise<readonly Record<string, unknown>[]> {
+    const ds = this.assertDbOrTestHarness();
+    if (!ds) return [];
+    try {
+      const rows = (await ds.query(
+        `SELECT id::text AS id, code, name, city, state, address, postal_code, legal_business_name, contact_email, contact_phone, tax_registration_number, status FROM public.libraries WHERE deleted_at IS NULL ORDER BY name ASC LIMIT 100`,
+      )) as Array<Record<string, unknown>>;
+      return rows.map((r) => ({
+        id: String(r.id ?? ''), code: String(r.code ?? ''), name: String(r.name ?? ''),
+        legalName: String(r.legal_business_name ?? r.name ?? ''), legalBusinessName: String(r.legal_business_name ?? r.name ?? ''),
+        address: String(r.address ?? ''), billingAddress: String(r.address ?? ''),
+        city: String(r.city ?? ''), state: String(r.state ?? ''), postalCode: String(r.postal_code ?? ''),
+        gstin: String(r.tax_registration_number ?? ''), gst: String(r.tax_registration_number ?? ''),
+        email: String(r.contact_email ?? ''), phone: String(r.contact_phone ?? ''), status: String(r.status ?? 'ACTIVE'),
+      }));
+    } catch (error: unknown) {
+      if (error instanceof SuperadminBillingInvoicesInternalException) throw error;
+      throw new SuperadminBillingInvoicesInternalException('Failed to load libraries from PostgreSQL');
+    }
+  }
 }

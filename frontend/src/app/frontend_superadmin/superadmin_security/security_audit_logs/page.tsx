@@ -1,7 +1,7 @@
-// RESPONSIBILITY: Canonical route for Security & Audit Logs under Module 09; delegates presentation to SuperadminAuditLogsOverviewScreen.
+// RESPONSIBILITY: Canonical route for Security & Audit Logs under Module 09; delegates presentation to SuperadminSecurityAuditLogsScreen.
 import { Suspense } from 'react';
 import { getTranslations } from 'next-intl/server';
-import SuperadminAuditLogsOverviewScreen from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/components/SuperadminAuditLogsOverviewScreen';
+import { SuperadminSecurityAuditLogsScreen } from '@/app/frontend_superadmin/superadmin_security/security_audit_logs/components/SuperadminSecurityAuditLogsScreen';
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -17,7 +17,7 @@ export default async function SuperadminSecurityAuditLogsRoutePage({ searchParam
   return (
     <div className="min-w-0" data-feature-module="superadmin_security" data-feature-route="security_audit_logs">
       <Suspense fallback={<div className="rounded-xl border border-border bg-card p-6 text-text-secondary" role="status">{tCopy('COPY.MODULE_ROUTE_LOADING')}</div>}>
-        <SuperadminAuditLogsOverviewScreen id={id} />
+        <SuperadminSecurityAuditLogsScreen />
       </Suspense>
     </div>
   );

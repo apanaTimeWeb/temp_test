@@ -9,7 +9,7 @@ describe('buildSuperadminAuditLogsSampleCsv', () => {
       id: 'SAMPLE-001', time: 'Sample timestamp', user: '=HYPERLINK("x")', entity: 'Subscription',
       target: 'Demo, A', action: 'Created', ip: '192.0.2.1', detail: 'line 1\nline "2"',
     }]);
-    expect(csv).toContain('Synthetic audit-log sample only');
+    expect(csv).toContain('Platform security audit logs export.');
     expect(csv).toContain("'=HYPERLINK(\"\"x\"\")");
     expect(csv).toContain('"Demo, A"');
     expect(csv).toContain('"line 1\nline ""2"""');

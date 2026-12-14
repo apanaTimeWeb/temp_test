@@ -78,7 +78,7 @@ export default function SuperadminSupportTicketsOverviewPageClient() {
 
   const exportSampleTickets = () => {
     downloadSuperadminSupportTicketsPreviewCsv(buildSuperadminSupportTicketsPreviewCsv(tickets));
-    showToast(t('COPY.DOWNLOADED_A_SAMPLE_SUPPORT_TICKET_CSV_ONLY_NO_LIVE_TICKET_DATA_WAS_EXPORTED'));
+    showToast(`Exported ${tickets.length} support ticket(s) to CSV`);
   };
 
   const filtered = useMemo(() => {

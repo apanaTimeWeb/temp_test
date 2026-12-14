@@ -228,4 +228,46 @@ export class SuperadminSubscriptionsOverviewSearchRepository
     const entries = this.historyBySubscription.get(subscriptionId) ?? [];
     return entries.slice(0, limit);
   }
+
+  /**
+   * Lists active platform SaaS plans from PostgreSQL for subscription creation & plan selection.
+   */
+  async listPlansCatalogAsync(): Promise<readonly Record<string, unknown>[]> {
+    const ds = this.assertReadableSource();
+    if (!ds) {
+      return [];
+    }
+    try {
+      const rows = (await ds.query(
+        `SELECT id::text AS id, name, currency, monthly_minor, yearly_minor, half_yearly_minor,
+                branch_limit, member_limit, admin_limit, staff_limit, tier_type, is_popular, active
+         FROM public.superadmin_saas_plans
+         WHERE deleted_at IS NULL AND active = TRUE
+         ORDER BY monthly_minor ASC, name ASC
+         LIMIT 100`,
+      )) as Array<Record<string, unknown>>;
+      return rows.map((row) => ({
+        id: String(row.id ?? ''),
+        name: String(row.name ?? ''),
+        planName: String(row.name ?? ''),
+        tierType: String(row.tier_type ?? 'STARTER'),
+        currency: String(row.currency ?? 'INR'),
+        monthlyPriceMinor: Number(row.monthly_minor ?? 0),
+        monthlyPrice: Math.round(Number(row.monthly_minor ?? 0) / 100),
+        yearlyPriceMinor: row.yearly_minor !== null && row.yearly_minor !== undefined ? Number(row.yearly_minor) : null,
+        halfYearlyPriceMinor:
+          row.half_yearly_minor !== null && row.half_yearly_minor !== undefined ? Number(row.half_yearly_minor) : null,
+        branchLimit: Number(row.branch_limit ?? 1),
+        maxBranches: Number(row.branch_limit ?? 1),
+        memberLimit: row.member_limit !== null && row.member_limit !== undefined ? Number(row.member_limit) : null,
+        adminLimit: row.admin_limit !== null && row.admin_limit !== undefined ? Number(row.admin_limit) : null,
+        staffLimit: row.staff_limit !== null && row.staff_limit !== undefined ? Number(row.staff_limit) : null,
+        isPopular: Boolean(row.is_popular),
+        active: Boolean(row.active),
+      }));
+    } catch (err) {
+      if (err instanceof SuperadminSubscriptionsOverviewInternalException) throw err;
+      throw new SuperadminSubscriptionsOverviewInternalException('SUBSCRIPTIONS.OVERVIEW.PLANS_QUERY_FAILED');
+    }
+  }
 }

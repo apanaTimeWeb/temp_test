@@ -43,7 +43,7 @@ export function SuperadminUsageOverviewOverageBanner({
                 </span>
               </div>
               <p className="text-xs text-text-secondary leading-relaxed">
-                <span className="font-semibold text-text-primary underline">Patna Central Reading Rooms</span> has reached its plan limit of <strong>3/3 branches</strong>. Fourth branch creation was blocked. Library admin submitted an add-on branch request.
+                <strong>{exceededCount}</strong> library tenant{exceededCount === 1 ? ' has' : 's have'} reached assigned plan quota limits with automatic creation hard-stops active.{pendingRequestsCount > 0 ? ` ${pendingRequestsCount} add-on quota request${pendingRequestsCount === 1 ? ' awaits' : 's await'} SuperAdmin review.` : ''}
               </p>
             </div>
           </div>

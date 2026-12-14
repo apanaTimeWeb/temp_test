@@ -52,6 +52,14 @@ export class SuperadminBillingInvoicesQueryController {
     return this.failurePolicyService.getPolicy(resolveVerifiedSuperadminActor(req));
   }
 
+  @ApiOperation({ summary: 'GET billing-invoices (libraries)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Registered library tenants for platform tax invoice creation.' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient superadmin permissions.' })
+  @Get('libraries')
+  listLibraries(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
+    return this.listQuery.listLibraries(resolveVerifiedSuperadminActor(req));
+  }
+
   @ApiOperation({ summary: 'GET billing-invoices (:invoiceId)' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Invoice detail and ledger entries.' })
   @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Invoice not found.' })

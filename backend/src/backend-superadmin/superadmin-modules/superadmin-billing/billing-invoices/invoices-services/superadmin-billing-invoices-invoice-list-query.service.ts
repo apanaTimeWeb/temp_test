@@ -63,4 +63,13 @@ export class SuperadminBillingInvoicesInvoiceListQueryService {
     }
     return response;
   }
+
+  /** Returns active platform library tenants owned by the billing-invoices query boundary. */
+  async listLibraries(
+    actor: SuperadminBillingActorContext,
+  ): Promise<{ success: true; data: readonly Record<string, unknown>[]; message: string }> {
+    this.auth.assertAuthorized(actor, SUPERADMIN_BILLING_INVOICES_PERMISSIONS.VIEW);
+    const items = await this.repository.listLibrariesAsync();
+    return { success: true, data: items, message: 'OK' };
+  }
 }

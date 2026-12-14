@@ -19,6 +19,7 @@ export default function SuperadminLibrariesOverviewStatsCards({
   locale,
 }: SuperadminLibrariesOverviewStatsCardsProps) {
   const activePct = totalCount > 0 ? Math.round((activeCount / totalCount) * 100) : 0;
+  const activePctWidthClass = `sa-w-${Math.max(0, Math.min(100, activePct))}`;
   const avgStudents = totalCount > 0 ? Math.round(totalStudents / totalCount) : 0;
   const avgRevenue = totalCount > 0 ? Math.round(totalRevenue / totalCount) : 0;
 
@@ -43,7 +44,7 @@ export default function SuperadminLibrariesOverviewStatsCards({
           <div className="mt-4">
             <div className="flex items-center justify-between text-xs font-semibold text-text-secondary mb-1"><span>Active Share</span><span>{activePct}%</span></div>
             <div className="w-full h-1.5 bg-surface rounded-full overflow-hidden">
-              <div className="h-full rounded-full bg-primary" style={{ width: `${activePct}%` }} />
+              <div className={`h-full rounded-full bg-primary ${activePctWidthClass}`} />
             </div>
           </div>
         </div>
@@ -68,7 +69,7 @@ export default function SuperadminLibrariesOverviewStatsCards({
           <div className="mt-4">
             <div className="flex items-center justify-between text-xs font-semibold text-text-secondary mb-1"><span>Active Ratio</span><span>{activePct}%</span></div>
             <div className="w-full h-1.5 bg-surface rounded-full overflow-hidden">
-              <div className="h-full rounded-full bg-success" style={{ width: `${activePct}%` }} />
+              <div className={`h-full rounded-full bg-success ${activePctWidthClass}`} />
             </div>
           </div>
         </div>
@@ -93,7 +94,7 @@ export default function SuperadminLibrariesOverviewStatsCards({
           <div className="mt-4">
             <div className="flex items-center justify-between text-xs font-semibold text-text-secondary mb-1"><span>Active Libraries</span><span>{activeCount}/{totalCount}</span></div>
             <div className="w-full h-1.5 bg-surface rounded-full overflow-hidden">
-              <div className="h-full rounded-full bg-primary" style={{ width: `${activePct}%` }} />
+              <div className={`h-full rounded-full bg-primary ${activePctWidthClass}`} />
             </div>
           </div>
         </div>
@@ -120,7 +121,7 @@ export default function SuperadminLibrariesOverviewStatsCards({
           <div className="mt-4">
             <div className="flex items-center justify-between text-xs font-semibold text-text-secondary mb-1"><span>Active Share</span><span>{activePct}%</span></div>
             <div className="w-full h-1.5 bg-surface rounded-full overflow-hidden">
-              <div className="h-full rounded-full bg-primary" style={{ width: `${activePct}%` }} />
+              <div className={`h-full rounded-full bg-primary ${activePctWidthClass}`} />
             </div>
           </div>
         </div>

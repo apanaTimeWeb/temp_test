@@ -18,7 +18,7 @@ export const SUPERADMIN_USERS_ROLES_PERMISSIONS_API = {
   DELETE_ROLE: (roleKey: string) => `/api/v1/superadmin/users/roles-permissions/${encodeURIComponent(roleKey)}`,
   LOCK_ACCOUNT: '/api/v1/superadmin/users/security-accounts/lock',
   TEMP_ELEVATION: '/api/v1/superadmin/users/security-accounts/temp-elevation',
-  USERS_DIRECTORY: '/api/v1/superadmin/users/directory',
+  USERS_DIRECTORY: '/api/v1/superadmin/users/roles-permissions/users',
 } as const;
 
 export const SUPERADMIN_NAVIGATION_ROUTES = {

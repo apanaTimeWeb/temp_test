@@ -56,7 +56,7 @@ export default function SuperadminBranchesOverviewCloseSafetyModal({
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-2xl max-h-[90vh] overflow-hidden rounded-2xl border border-border bg-overlay p-6 shadow-dialog text-foreground flex flex-col motion-safe:animate-in zoom-in-95 motion-safe:duration-200 ease-out"
+        className="relative w-full max-w-2xl max-h-[90vh] overflow-hidden rounded-2xl border border-border bg-overlay p-6 shadow-dialog text-text-primary flex flex-col motion-safe:animate-in zoom-in-95 motion-safe:duration-200 ease-out"
         role="dialog"
         aria-modal="true"
         onClick={(e) => e.stopPropagation()}
@@ -64,7 +64,7 @@ export default function SuperadminBranchesOverviewCloseSafetyModal({
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 text-muted hover:text-foreground p-1 rounded-lg hover:bg-surface-elevated motion-safe:transition-colors cursor-pointer"
+          className="absolute top-4 right-4 text-text-secondary hover:text-text-primary p-1 rounded-lg hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
         >
           <X size={18} />
         </button>
@@ -75,15 +75,15 @@ export default function SuperadminBranchesOverviewCloseSafetyModal({
             <XCircle size={22} />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-foreground">Pre-Flight Branch Closure Check</h2>
-            <p className="text-xs text-secondary">Policy verification for {branch.name} ({branch.code})</p>
+            <h2 className="text-lg font-bold text-text-primary">Pre-Flight Branch Closure Check</h2>
+            <p className="text-xs text-text-secondary">Policy verification for {branch.name} ({branch.code})</p>
           </div>
         </div>
 
         <div className="my-4 space-y-4 max-h-[70vh] overflow-y-auto pr-1 text-xs">
           {/* Software, Admin & Manager Governance Summary */}
           <div className="p-3.5 rounded-xl border border-border bg-surface space-y-2">
-            <div className="flex items-center gap-2 text-foreground font-bold">
+            <div className="flex items-center gap-2 text-text-primary font-bold">
               <ShieldCheck size={16} className="text-primary" />
               <span>SuperAdmin Software Governance Scope</span>
             </div>
@@ -114,7 +114,7 @@ export default function SuperadminBranchesOverviewCloseSafetyModal({
               <div className="flex items-center gap-2.5">
                 <Users size={16} className="text-primary" />
                 <div>
-                  <p className="text-xs font-semibold text-foreground">Active Student Enrollments</p>
+                  <p className="text-xs font-semibold text-text-primary">Active Student Enrollments</p>
                   <p className="text-xs text-text-secondary">Student accounts will be archived; seat plans soft-closed</p>
                 </div>
               </div>
@@ -130,7 +130,7 @@ export default function SuperadminBranchesOverviewCloseSafetyModal({
               <div className="flex items-center gap-2.5">
                 <IndianRupee size={16} className={hasMemberDues ? 'text-danger' : 'text-success'} />
                 <div>
-                  <p className="text-xs font-semibold text-foreground">Unpaid Member Dues</p>
+                  <p className="text-xs font-semibold text-text-primary">Unpaid Member Dues</p>
                   <p className="text-xs text-text-secondary">All fees must be collected or formally waived by library admin</p>
                 </div>
               </div>
@@ -146,7 +146,7 @@ export default function SuperadminBranchesOverviewCloseSafetyModal({
               <div className="flex items-center gap-2.5">
                 <Wallet size={16} className="text-primary" />
                 <div>
-                  <p className="text-xs font-semibold text-foreground">Branch Petty Cash Balance</p>
+                  <p className="text-xs font-semibold text-text-primary">Branch Petty Cash Balance</p>
                   <p className="text-xs text-text-secondary">Will be transferred to parent Library Account</p>
                 </div>
               </div>
@@ -200,7 +200,7 @@ export default function SuperadminBranchesOverviewCloseSafetyModal({
               value={closingNotes}
               onChange={(e) => setClosingNotes(e.target.value)}
               placeholder="e.g. Lease expired, operations merged into central hub, management decision..."
-              className="w-full h-20 p-2.5 rounded-xl border border-border bg-input text-foreground placeholder:text-muted text-xs focus:outline-none focus:border-danger"
+              className="w-full h-20 p-2.5 rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary text-xs focus:outline-none focus:border-danger"
               required
             />
           </div>

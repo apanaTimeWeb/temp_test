@@ -105,14 +105,6 @@ export default function SuperadminSecurityOverviewPageClient() {
         </div>
       )}
 
-      {/* Notice Callout */}
-      <div className="flex items-start gap-3 rounded-2xl border border-warning bg-warning-bg p-4 text-sm text-warning-text" role="status">
-        <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
-        <p className="min-w-0 flex-1 leading-relaxed">
-          {t('COPY.SECURITY_POLICIES_SESSIONS_API_KEY_PREFIXES_FIREWALL_RULES_AND_THREAT_ROWS_ARE_SAMPLE_PREVIEW_DATA_THIS_SCREEN_DOES_NOT_ENFORCE_POLICIES_OR_TERMINATE_SESSIONS_WITHOUT_VERIFIED_HOST_SECURITY_API_CONTRACTS')}
-        </p>
-      </div>
-
       {/* Hero Header */}
       <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">

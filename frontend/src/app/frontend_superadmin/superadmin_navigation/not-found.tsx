@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Compass, ArrowLeft } from 'lucide-react';
+import { SUPERADMIN_NAVIGATION_SHELL_ROUTES } from '@/app/frontend_superadmin/superadmin_navigation/navigation_shell/config/superadmin_navigation_shell.url_config';
 
 export default function SuperadminNavigationRootNotFound() {
   return (
@@ -8,15 +9,15 @@ export default function SuperadminNavigationRootNotFound() {
         <Compass size={28} />
       </div>
       <div>
-        <h1 className="text-xl sm:text-2xl font-bold text-foreground">Navigation Route Not Found</h1>
-        <p className="mt-1.5 text-xs sm:text-sm text-secondary max-w-md mx-auto">
+        <h1 className="text-xl sm:text-2xl font-bold text-text-primary">Navigation Route Not Found</h1>
+        <p className="mt-1.5 text-xs sm:text-sm text-text-secondary max-w-md mx-auto">
           The requested navigation route could not be found. Return to Dashboard Overview.
         </p>
       </div>
       <div>
         <Link
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-bold text-xs sm:text-sm shadow-sm motion-safe:transition-all motion-safe:active:scale-95 cursor-pointer"
-          href="/superadmin/superadmin_dashboard/dashboard_overview"
+          href={SUPERADMIN_NAVIGATION_SHELL_ROUTES.SUPERADMIN_DASHBOARD_URLS.OVERVIEW}
         >
           <ArrowLeft size={16} />
           <span>Back to Dashboard</span>

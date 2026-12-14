@@ -89,4 +89,12 @@ export class SuperadminSecurityIpFirewallService {
     };
     return this.repo.saveAsync(rule);
   }
+
+  /**
+   * @description Soft-deletes a persisted IP firewall rule by id.
+   */
+  async removeRule(actor: { actorId: string; roleId: string; permissions: readonly string[] }, id: string) {
+    this.assertAuth(actor, 'superadmin.security.ip_firewall.manage');
+    return this.repo.deleteByIdAsync(id);
+  }
 }

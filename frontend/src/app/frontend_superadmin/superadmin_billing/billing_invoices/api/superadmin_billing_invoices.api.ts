@@ -32,6 +32,10 @@ export async function fetchPaymentFailurePolicy(): Promise<ApiResponse<unknown>>
   return apiFetch<unknown>(SUPERADMIN_BILLING_INVOICES_API.failurePolicy, { method: 'GET' });
 }
 
+export async function fetchBillingInvoiceLibraries(): Promise<ApiResponse<unknown[]>> {
+  return apiFetch<unknown[]>(SUPERADMIN_BILLING_INVOICES_API.libraries, { method: 'GET' });
+}
+
 export async function createBillingInvoice(payload: Record<string, unknown>, idempotencyKey: string): Promise<ApiResponse<unknown>> {
   return apiFetch<unknown>(SUPERADMIN_BILLING_INVOICES_API.create, {
     method: 'POST',

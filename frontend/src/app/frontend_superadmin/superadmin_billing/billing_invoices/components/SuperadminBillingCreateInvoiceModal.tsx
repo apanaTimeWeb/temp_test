@@ -3,21 +3,16 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { PlusCircle, X, Check, Building2 } from 'lucide-react';
-import type { SuperadminBillingInvoiceSample } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesTypes';
+import type {
+  LibraryTenantOption,
+  SuperadminBillingInvoiceSample,
+} from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesTypes';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
-import { apiFetch } from '@/lib/api';
-import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
-import { SUPERADMIN_BILLING_INVOICES_API } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/config/superadmin_billing_invoices.url_config';
-import {
-  CANONICAL_LIBRARY_TENANTS,
-  type LibraryTenantOption,
-} from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/constants/SuperadminBillingCanonicalTenants';
+import { useSuperadminBillingInvoiceLibraries } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/hooks/useSuperadminBillingInvoiceLibraries';
 import SuperadminBillingCreateInvoiceAddressSection from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/components/SuperadminBillingCreateInvoiceAddressSection';
 import SuperadminBillingCreateInvoiceTaxSection from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/components/SuperadminBillingCreateInvoiceTaxSection';
 import SuperadminBillingCreateInvoicePaymentControls from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/components/SuperadminBillingCreateInvoicePaymentControls';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
-
-export { CANONICAL_LIBRARY_TENANTS, type LibraryTenantOption };
 
 interface SuperadminBillingCreateInvoiceModalProps {
   isOpen: boolean;
@@ -33,7 +28,6 @@ export default function SuperadminBillingCreateInvoiceModal({
   nextInvoiceSequence,
 }: SuperadminBillingCreateInvoiceModalProps) {
   const [mounted, setMounted] = useState(false);
-  const [liveTenants, setLiveTenants] = useState<LibraryTenantOption[]>([]);
 
   const [invoiceId, setInvoiceId] = useState(`INV-2026-${String(nextInvoiceSequence).padStart(4, '0')}`);
   const [selectedLibraryOption, setSelectedLibraryOption] = useState<string>('');
@@ -56,41 +50,7 @@ export default function SuperadminBillingCreateInvoiceModal({
     setMounted(true);
   }, []);
 
-  useEffect(() => {
-    if (!isOpen) return;
-    let active = true;
-    void apiFetch<unknown>(`${SUPERADMIN_BILLING_INVOICES_API.libraries}?limit=100&page=1`)
-      .then((res) => {
-        if (!active) return;
-        const items = extractSuperadminArray(res) ?? [];
-        const mapped = items
-          .map((item): LibraryTenantOption | null => {
-            const rec = (item ?? {}) as Record<string, unknown>;
-            const name = String(rec.name ?? '').trim();
-            if (!name) return null;
-            const city = String(rec.city ?? rec.location ?? '').trim();
-            const state = String(rec.state ?? '').trim();
-            return {
-              name,
-              legalName: String(rec.legalName ?? rec.legalBusinessName ?? name),
-              gst: String(rec.gstin ?? rec.gst ?? ''),
-              billingAddress: String(rec.address ?? rec.billingAddress ?? ''),
-              cityStatePin: [city, state].filter(Boolean).join(', '),
-              email: String(rec.email ?? ''),
-              phone: String(rec.phone ?? rec.contactNumber ?? ''),
-              defaultTaxType: 'intra',
-            };
-          })
-          .filter((x): x is LibraryTenantOption => x !== null);
-        setLiveTenants(mapped);
-      })
-      .catch(() => {
-        if (active) setLiveTenants([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, [isOpen]);
+  const { tenants: liveTenants } = useSuperadminBillingInvoiceLibraries(Boolean(isOpen && mounted));
 
   useModalScrollLock(Boolean(isOpen && mounted));
 
@@ -151,8 +111,8 @@ export default function SuperadminBillingCreateInvoiceModal({
         id: invoiceId.trim(),
         tenant: tenant.trim(),
         legalName: legalName.trim() || tenant.trim(),
-        billingAddress: billingAddress.trim() || 'Central Office',
-        cityStatePin: cityStatePin.trim() || 'New Delhi - 110001',
+        billingAddress: billingAddress.trim(),
+        cityStatePin: cityStatePin.trim(),
         date: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
         dueDate: new Date(Date.now() + 10 * 86400000).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
         amount: totalAmount,
@@ -164,9 +124,9 @@ export default function SuperadminBillingCreateInvoiceModal({
         status,
         method,
         gateway: method === 'Card' ? 'Stripe' : 'Razorpay',
-        gst: gst.trim() || '09AAATC1234F1Z5',
-        email: email.trim() || 'billing@library.org',
-        phone: phone.trim() || '+91 98765 43210',
+        gst: gst.trim(),
+        email: email.trim(),
+        phone: phone.trim(),
         contact: 'Finance Manager',
         planName: `${billingCycle} Platform SaaS Subscription`,
         billingCycle,

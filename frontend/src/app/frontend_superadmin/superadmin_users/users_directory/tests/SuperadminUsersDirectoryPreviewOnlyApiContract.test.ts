@@ -18,9 +18,9 @@ describe('superadmin_users/users_directory live API contract', () => {
     expect(contractStatus0.networkCallsEnabled).toBe(true);
     expect(SUPERADMIN_USERS_DIRECTORY_API.LIST).toBe('/api/v1/superadmin/users/directory');
   });
-  it('masks email values before local preview CSV serialization', () => {
+  it('masks email values before live CSV export serialization', () => {
     expect(pageClient).toContain("column === 'email' ? maskSensitiveData");
-    expect(pageClient).toContain('DATA CLASSIFICATION: SAMPLE PREVIEW');
+    expect(pageClient).toContain('superadmin_users_export.csv');
     expect(pageClient).toContain('URL.createObjectURL');
     expect(pageClient).not.toMatch(/\bfetch\s*\(/);
     expect(pageClient).not.toContain('axios.');

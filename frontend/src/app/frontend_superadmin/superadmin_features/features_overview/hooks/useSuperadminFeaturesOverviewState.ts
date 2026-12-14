@@ -5,7 +5,7 @@ import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSup
 import { fetchPlatformModuleStates, fetchFeatureTenants, updatePlatformToggle } from '@/app/frontend_superadmin/superadmin_features/features_overview/api/superadmin_features_overview.api';
 import type { PlatformModuleState, ModuleDefinition, TenantModuleOverride, FeatureTenantOption } from '@/app/frontend_superadmin/superadmin_features/features_overview/types/superadmin_features_overview.types';
 import { ALL_16_LIBRARY_MODULES } from '@/app/frontend_superadmin/superadmin_features/features_overview/constants/superadmin_features_overview.constants';
-import { buildComputedFeatureModules, filterFeatureModules } from '@/app/frontend_superadmin/superadmin_features/features_overview/utils/superadmin_features_overview_utils';
+import { buildComputedFeatureModules, filterFeatureModules } from '@/app/frontend_superadmin/superadmin_features/features_overview/utils/superadmin_features_overview_filter_utils';
 import { useSuperadminFeaturesOverrides } from '@/app/frontend_superadmin/superadmin_features/features_overview/hooks/useSuperadminFeaturesOverrides';
 
 const DEFAULT_STATES = (): PlatformModuleState[] =>

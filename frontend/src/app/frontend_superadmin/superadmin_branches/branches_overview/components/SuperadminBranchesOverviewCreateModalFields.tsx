@@ -82,7 +82,7 @@ export default function SuperadminBranchesOverviewCreateModalFields({
               placeholder="e.g. New Delhi"
               value={city}
               onChange={(e) => onCityChange(e.target.value)}
-              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-foreground focus:border-primary outline-none"
+              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary focus:border-border-focus outline-none"
             />
           </div>
           <div>
@@ -107,7 +107,7 @@ export default function SuperadminBranchesOverviewCreateModalFields({
               placeholder="e.g. 110001"
               value={pinCode}
               onChange={(e) => setPinCode(e.target.value.replace(/\D/g, ''))}
-              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-foreground font-mono focus:border-primary outline-none"
+              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary font-mono focus:border-border-focus outline-none"
             />
           </div>
         </div>
@@ -119,7 +119,7 @@ export default function SuperadminBranchesOverviewCreateModalFields({
             placeholder="Plot/Floor, Road or Landmark..."
             value={address}
             onChange={(e) => setAddress(e.target.value)}
-            className="w-full rounded-xl border border-border bg-input p-2 text-xs text-foreground focus:border-primary outline-none"
+            className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary focus:border-border-focus outline-none"
           />
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -133,7 +133,7 @@ export default function SuperadminBranchesOverviewCreateModalFields({
               placeholder="+91 98765 43210"
               value={phone}
               onChange={(e) => setPhone(e.target.value.replace(/[^0-9+\-\s()]/g, ''))}
-              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-foreground focus:border-primary outline-none"
+              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary focus:border-border-focus outline-none"
             />
           </div>
           <div>
@@ -144,7 +144,7 @@ export default function SuperadminBranchesOverviewCreateModalFields({
               placeholder="branch@library.org"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-foreground focus:border-primary outline-none"
+              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary focus:border-border-focus outline-none"
             />
           </div>
         </div>
@@ -166,7 +166,7 @@ export default function SuperadminBranchesOverviewCreateModalFields({
               placeholder="e.g. Rohan Sharma"
               value={managerName}
               onChange={(e) => setManagerName(e.target.value)}
-              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-foreground focus:border-primary outline-none"
+              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary focus:border-border-focus outline-none"
             />
           </div>
           <div>
@@ -177,7 +177,7 @@ export default function SuperadminBranchesOverviewCreateModalFields({
               placeholder="rohan@library.org"
               value={managerEmail}
               onChange={(e) => setManagerEmail(e.target.value)}
-              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-foreground focus:border-primary outline-none"
+              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary focus:border-border-focus outline-none"
             />
           </div>
           <div>
@@ -190,7 +190,7 @@ export default function SuperadminBranchesOverviewCreateModalFields({
               placeholder="+91 98765 43210"
               value={managerPhone}
               onChange={(e) => setManagerPhone(e.target.value.replace(/[^0-9+\-\s()]/g, ''))}
-              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-foreground focus:border-primary outline-none"
+              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary focus:border-border-focus outline-none"
             />
           </div>
         </div>
@@ -199,8 +199,8 @@ export default function SuperadminBranchesOverviewCreateModalFields({
       {/* Operations & Schedule */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="p-3 rounded-xl border border-border bg-card">
-          <label className="block text-xs font-semibold text-secondary mb-1 flex items-center gap-1">
-            <Armchair size={13} className="text-warning" />
+          <label className="block text-xs font-semibold text-text-secondary mb-1 flex items-center gap-1">
+            <Armchair size={13} className="text-warning-text" />
             <span>Seat Capacity</span>
           </label>
           <input
@@ -208,12 +208,12 @@ export default function SuperadminBranchesOverviewCreateModalFields({
             min={10}
             value={capacity}
             onChange={(e) => setCapacity(Number(e.target.value))}
-            className="w-full rounded-xl border border-border bg-input p-2 text-xs text-foreground font-mono focus:border-primary outline-none"
+            className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary font-mono focus:border-border-focus outline-none"
           />
         </div>
         <div className="p-3 rounded-xl border border-border bg-card">
-          <label className="block text-xs font-semibold text-secondary mb-1 flex items-center gap-1">
-            <Clock size={13} className="text-primary" />
+          <label className="block text-xs font-semibold text-text-secondary mb-1 flex items-center gap-1">
+            <Clock size={13} className="text-primary-text" />
             <span>Working Hours</span>
           </label>
           <input
@@ -221,12 +221,12 @@ export default function SuperadminBranchesOverviewCreateModalFields({
             type="text"
             value={workingHours}
             onChange={(e) => setWorkingHours(e.target.value)}
-            className="w-full rounded-xl border border-border bg-input p-2 text-xs text-foreground focus:border-primary outline-none"
+            className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary focus:border-border-focus outline-none"
           />
         </div>
         <div className="p-3 rounded-xl border border-border bg-card">
-          <label className="block text-xs font-semibold text-secondary mb-1 flex items-center gap-1">
-            <Calendar size={13} className="text-warning" />
+          <label className="block text-xs font-semibold text-text-secondary mb-1 flex items-center gap-1">
+            <Calendar size={13} className="text-warning-text" />
             <span>Weekly Holidays</span>
           </label>
           <input
@@ -234,7 +234,7 @@ export default function SuperadminBranchesOverviewCreateModalFields({
             type="text"
             value={weeklyHolidays}
             onChange={(e) => setWeeklyHolidays(e.target.value)}
-            className="w-full rounded-xl border border-border bg-input p-2 text-xs text-foreground focus:border-primary outline-none"
+            className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary focus:border-border-focus outline-none"
           />
         </div>
       </div>

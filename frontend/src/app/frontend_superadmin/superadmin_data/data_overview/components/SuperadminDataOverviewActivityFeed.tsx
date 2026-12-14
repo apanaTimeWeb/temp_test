@@ -22,17 +22,17 @@ export function SuperadminDataOverviewActivityFeed({
   const getIconForType = (type: string) => {
     switch (type) {
       case 'BACKUP':
-        return <Clock size={14} className="text-pink-400" />;
+        return <Clock size={14} className="text-purple-text" />;
       case 'RESTORE':
-        return <RotateCcw size={14} className="text-emerald-600 dark:text-emerald-400" />;
+        return <RotateCcw size={14} className="text-success-text" />;
       case 'EXPORT':
-        return <ArrowUpFromLine size={14} className="text-sky-600 dark:text-sky-400" />;
+        return <ArrowUpFromLine size={14} className="text-info-text" />;
       case 'IMPORT':
-        return <ArrowDownToLine size={14} className="text-violet-600 dark:text-violet-400" />;
+        return <ArrowDownToLine size={14} className="text-primary-text" />;
       case 'ARCHIVE':
-        return <Archive size={14} className="text-amber-600 dark:text-amber-400" />;
+        return <Archive size={14} className="text-warning-text" />;
       default:
-        return <History size={14} className="text-muted-foreground" />;
+        return <History size={14} className="text-text-secondary" />;
     }
   };
 

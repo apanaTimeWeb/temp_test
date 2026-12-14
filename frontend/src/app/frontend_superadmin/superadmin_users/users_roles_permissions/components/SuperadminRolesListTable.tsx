@@ -66,7 +66,7 @@ export default function SuperadminRolesListTable({
             placeholder="Search roles by name or description..."
             value={searchQuery}
             onChange={(e) => { setSearchQuery(e.target.value); setPage(0); }}
-            className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-1 focus:ring-primary outline-none"
+            className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:ring-1 focus:ring-focus-ring outline-none"
           />
         </div>
 
@@ -83,8 +83,8 @@ export default function SuperadminRolesListTable({
               onClick={() => { setCategoryFilter(cat.id); setPage(0); }}
               className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap motion-safe:transition-all cursor-pointer ${
                 categoryFilter === cat.id
-                  ? 'bg-primary text-primary-foreground shadow-xs font-bold'
-                  : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                  ? 'bg-primary text-on-primary shadow-xs font-bold'
+                  : 'text-text-secondary hover:text-text-primary hover:bg-surface'
               }`}
             >
               {cat.label}
@@ -94,10 +94,10 @@ export default function SuperadminRolesListTable({
       </div>
 
       {/* Semantic Table */}
-      <div className="rounded-2xl border border-border bg-card shadow-md overflow-hidden">
+      <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
         <div className="w-full overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
-            <thead className="bg-surface text-foreground border-b border-border font-bold uppercase tracking-wider text-xs whitespace-nowrap">
+            <thead className="bg-surface text-text-primary border-b border-border font-bold uppercase tracking-wider text-xs whitespace-nowrap">
               <tr>
                 <th scope="col" className="py-3 px-4">Role Name & System Tag</th>
                 <th scope="col" className="py-3 px-4">Category</th>
@@ -108,10 +108,10 @@ export default function SuperadminRolesListTable({
                 <th scope="col" className="py-3 px-4 min-w-[200px] text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/50 text-foreground">
+            <tbody className="divide-y divide-border text-text-primary">
               {roles.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-muted-foreground">
+                  <td colSpan={7} className="py-12 text-center text-text-secondary">
                     No roles matched your search criteria.
                   </td>
                 </tr>
@@ -121,18 +121,18 @@ export default function SuperadminRolesListTable({
                     {/* Role Name */}
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-2">
-                        <div className="font-bold text-foreground text-sm">{role.name}</div>
+                        <div className="font-bold text-text-primary text-sm">{role.name}</div>
                         {role.isSystemRole ? (
-                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs bg-muted text-muted-foreground border border-border" title="System core role">
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs bg-surface text-text-secondary border border-border" title="System core role">
                             <Lock size={10} /> System
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs bg-warning-bg text-warning border border-warning">
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs bg-warning-bg text-warning-text border border-warning">
                             <Shield size={10} /> Custom
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">{role.description}</p>
+                      <p className="text-xs text-text-secondary line-clamp-1 mt-0.5">{role.description}</p>
                     </td>
 
                     {/* Category */}
@@ -143,8 +143,8 @@ export default function SuperadminRolesListTable({
 
                     {/* Users */}
                     <td className="py-3 px-4 whitespace-nowrap">
-                      <span className="inline-flex items-center gap-1 text-foreground font-semibold">
-                        <Users size={12} className="text-primary" />
+                      <span className="inline-flex items-center gap-1 text-text-primary font-semibold">
+                        <Users size={12} className="text-primary-text" />
                         {role.userCount} users
                       </span>
                     </td>
@@ -152,14 +152,14 @@ export default function SuperadminRolesListTable({
                     {/* Temporary Expiry */}
                     <td className="py-3 px-4 whitespace-nowrap">
                       {role.temporaryExpiryAllowed ? (
-                        <span className="text-success font-medium">Supported</span>
+                        <span className="text-success-text font-medium">Supported</span>
                       ) : (
-                        <span className="text-muted-foreground">Permanent Only</span>
+                        <span className="text-text-secondary">Permanent Only</span>
                       )}
                     </td>
 
                     {/* Updated At */}
-                    <td className="py-3 px-4 whitespace-nowrap font-mono text-muted-foreground">{role.updatedAt}</td>
+                    <td className="py-3 px-4 whitespace-nowrap font-mono text-text-secondary">{role.updatedAt}</td>
 
                     {/* Single-line Horizontal Actions */}
                     <td className="py-3 px-4 whitespace-nowrap text-right">
@@ -168,7 +168,7 @@ export default function SuperadminRolesListTable({
                         <button
                           type="button"
                           onClick={() => onEditPermissions(role)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-primary bg-primary-subtle text-primary hover:bg-primary-subtle motion-safe:transition-all font-semibold cursor-pointer shrink-0"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border bg-primary-subtle text-primary-text hover:bg-surface-hover motion-safe:transition-all font-semibold cursor-pointer shrink-0"
                           title="Open Action-Level Permission Matrix"
                         >
                           <Edit3 size={12} />
@@ -179,7 +179,7 @@ export default function SuperadminRolesListTable({
                         <button
                           type="button"
                           onClick={() => onDuplicateRole(role)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-info bg-info-bg text-info hover:bg-info-bg motion-safe:transition-all font-semibold cursor-pointer shrink-0"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-info bg-info-bg text-info-text hover:bg-surface-hover motion-safe:transition-all font-semibold cursor-pointer shrink-0"
                           title="Duplicate this role"
                         >
                           <Copy size={12} />
@@ -191,7 +191,7 @@ export default function SuperadminRolesListTable({
                           <button
                             type="button"
                             onClick={() => onDeleteRole(role.id)}
-                            className="inline-flex items-center justify-center h-7 w-7 rounded-lg border border-destructive/30 bg-destructive/15 text-destructive hover:bg-destructive/25 motion-safe:transition-all cursor-pointer shrink-0"
+                            className="inline-flex items-center justify-center h-7 w-7 rounded-lg border border-danger bg-danger-bg text-danger-text hover:bg-surface-hover motion-safe:transition-all cursor-pointer shrink-0"
                             title="Delete custom role"
                           >
                             <Trash2 size={12} />

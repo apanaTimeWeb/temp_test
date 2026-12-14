@@ -1,9 +1,24 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
+import { createIdempotencyKey } from '@/lib/api';
 import { logger } from '@/lib/logger';
-import { fetchSystemHealthOverview } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/api/superadmin_system_health_overview.api';
+import {
+  executeSystemHealthAction,
+  fetchSystemHealthOverview,
+  runSystemHealthDiagnostics,
+  type SystemHealthActionType,
+} from '@/app/frontend_superadmin/superadmin_system/system_health_overview/api/superadmin_system_health_overview.api';
+
+function unwrapHealthPayload(res: unknown): Record<string, unknown> | null {
+  if (!res || typeof res !== 'object' || Array.isArray(res)) return null;
+  const obj = res as Record<string, unknown>;
+  if (obj.data && typeof obj.data === 'object' && !Array.isArray(obj.data) && !('telemetry' in obj)) {
+    return obj.data as Record<string, unknown>;
+  }
+  return obj;
+}
 
 export function useSuperadminSystemHealthOverview() {
   const [autoRefreshInterval, setAutoRefreshInterval] = useState<number>(15);
@@ -26,12 +41,7 @@ export function useSuperadminSystemHealthOverview() {
           toast.error(message, { id: 'superadmin:system_health:load-error' });
           return;
         }
-        const obj = res as unknown as Record<string, unknown>;
-        const unwrapped =
-          obj.data && typeof obj.data === 'object' && !Array.isArray(obj.data) && !('telemetry' in obj)
-            ? (obj.data as Record<string, unknown>)
-            : obj;
-        setRemoteHealth(unwrapped);
+        setRemoteHealth(unwrapHealthPayload(res));
       })
       .catch((err) => {
         logger.error('SystemHealthOverviewFetchError', err);
@@ -64,6 +74,33 @@ export function useSuperadminSystemHealthOverview() {
     return () => clearInterval(interval);
   }, [autoRefreshInterval]);
 
+  const runDiagnostics = useCallback(async () => {
+    const res = await runSystemHealthDiagnostics(createIdempotencyKey());
+    if (!res.success || !res.data) {
+      throw new Error(res.message || 'Failed to run diagnostics');
+    }
+    return res.data;
+  }, []);
+
+  const executeAction = useCallback(
+    async (payload: { actionType: SystemHealthActionType; targetId: string; enabled?: boolean }) => {
+      const res = await executeSystemHealthAction(payload, createIdempotencyKey());
+      if (!res.success) {
+        const msg = res.message || 'Operational action failed';
+        toast.error(msg, { id: `superadmin:system_health:action-error:${payload.actionType}` });
+        throw new Error(msg);
+      }
+      if (res.data?.health) {
+        setRemoteHealth(res.data.health);
+        setLastUpdated(new Date());
+      } else {
+        handleRefresh();
+      }
+      return res.data;
+    },
+    [handleRefresh],
+  );
+
   return {
     autoRefreshInterval,
     setAutoRefreshInterval,
@@ -74,5 +111,7 @@ export function useSuperadminSystemHealthOverview() {
     error,
     remoteHealth,
     handleRefresh,
+    runDiagnostics,
+    executeAction,
   };
 }

@@ -10,25 +10,25 @@ import { SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES } from "@/app/frontend_superadmin/
 import { useTranslations } from 'next-intl';
 
 const PLAN_STYLES: Record<string, string> = {
-  Enterprise: 'bg-purple-bg text-purple border-border',
-  Pro:        'bg-info-bg text-info border-border',
-  Starter:    'bg-primary-subtle text-primary border-border',
-  Basic:      'bg-input text-secondary border-border',
+  Enterprise: 'bg-purple-bg text-purple-text border-border',
+  Pro:        'bg-info-bg text-info-text border-border',
+  Starter:    'bg-primary-subtle text-primary-text border-border',
+  Basic:      'bg-input text-text-secondary border-border',
 };
 
 const STATUS_STYLES: Record<string, { badge: string; dot?: string; label: string }> = {
   active: {
-    badge: 'bg-success-bg text-success border-border',
+    badge: 'bg-success-bg text-success-text border-border',
     dot: 'bg-success',
     label: 'Active',
   },
   setup: {
-    badge: 'bg-info-bg text-info border-border',
+    badge: 'bg-info-bg text-info-text border-border',
     dot: 'bg-info',
     label: 'In Setup',
   },
   inactive: {
-    badge: 'bg-danger-bg text-danger border-border',
+    badge: 'bg-danger-bg text-danger-text border-border',
     dot: 'bg-danger',
     label: 'Inactive',
   },

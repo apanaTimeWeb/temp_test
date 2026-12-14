@@ -11,6 +11,7 @@ import { SuperadminDataResilienceInternalException } from '@/backend-superadmin/
 import {
   type DataResiliencePostureRecord,
   type QuickBackupCommandRecord,
+  type RestoreDrillCommandRecord,
   SuperadminDataResilienceRepository,
 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-overview/posture-repositories/superadmin-data-resilience.repository.js';
 
@@ -87,5 +88,16 @@ export class SuperadminDataResilienceService {
       createdAt: new Date().toISOString(),
     };
     return this.assertRepository().queueQuickBackupAsync(entry);
+  }
+
+  /**
+   * Executes a PostgreSQL integrity & sandbox restore verification drill and persists the audit record.
+   */
+  async runRestoreDrill(actor: SuperadminDataResilienceActor): Promise<RestoreDrillCommandRecord> {
+    assertSuperadminActor(actor, 'superadmin.data_resilience.manage', 'DATA_RESILIENCE.FORBIDDEN');
+    return this.assertRepository().runRestoreDrillAsync({
+      drillId: randomUUID(),
+      actorId: actor.actorId,
+    });
   }
 }

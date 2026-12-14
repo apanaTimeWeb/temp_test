@@ -30,7 +30,7 @@ export const SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API = {
   create: '/api/v1/superadmin/subscriptions/overview',
   update: (subscriptionId: string) => `/api/v1/superadmin/subscriptions/overview/${subscriptionId}`,
   actions: '/api/v1/superadmin/subscriptions/overview/actions',
-  plansCatalog: '/api/v1/superadmin/plans/catalog',
+  plansCatalog: '/api/v1/superadmin/subscriptions/overview/plans',
 } as const;
 
 /** Leaf-local navigation route map copied verbatim from this page client. Route values are source-observed and must not imply backend behavior. */

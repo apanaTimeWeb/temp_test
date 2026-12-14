@@ -202,7 +202,12 @@ export default function SuperadminSettingsGeneralPageClient() {
           {/* Form Content Cards */}
           <div className="flex flex-col gap-6">
             {showSection('platform_regional') && <SuperadminSettingsGeneralPlatformRegionalCard />}
-            {showSection('platform_regional') && <SuperadminSettingsGeneralGstTaxCard />}
+            {showSection('platform_regional') && (
+              <SuperadminSettingsGeneralGstTaxCard
+                onSaveTaxProfile={() => void handleSubmit(onSubmit)()}
+                isSavingTax={updateSettings.isPending}
+              />
+            )}
             {showSection('branch_defaults') && <SuperadminSettingsGeneralBranchDefaultsCard />}
             {showSection('security_policies') && <SuperadminSettingsGeneralSecurityPoliciesCard />}
             {showSection('upload_restrictions') && <SuperadminSettingsGeneralUploadRestrictionsCard />}

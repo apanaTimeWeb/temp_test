@@ -24,7 +24,7 @@ export default function SuperadminUsersDirectoryContent({ activeTab, users, user
     }
   };
   return (
-    <div className="overflow-hidden rounded-2xl border border-border/80 bg-card/90 shadow-sm flex flex-col min-h-[480px]">
+    <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-card flex flex-col min-h-[480px]">
       {activeTab !== 'Roles & Permissions' ? (
         <div className="flex-1 w-full">
           <SuperadminUsersDirectorySemanticTable<SuperadminUserData>
@@ -43,41 +43,41 @@ export default function SuperadminUsersDirectoryContent({ activeTab, users, user
           <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h3 className="text-base font-bold text-text-primary">{t("COPY.ROLE_BASED_ACCESS_CONTROL_RBAC_MATRIX")}</h3>
-              <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">{t("COPY.DEFINE_WHICH_ROLES_HAVE_ACCESS_TO_SPECIFIC_SAAS_MODULES")}</p>
+              <p className="text-xs sm:text-sm text-text-secondary mt-0.5">{t("COPY.DEFINE_WHICH_ROLES_HAVE_ACCESS_TO_SPECIFIC_SAAS_MODULES")}</p>
             </div>
             <Link
               href={SUPERADMIN_NAVIGATION_ROUTES.users_roles_permissions}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary hover:bg-primary text-primary-foreground font-semibold text-xs sm:text-sm shadow-md motion-safe:transition-all cursor-pointer shrink-0"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs sm:text-sm shadow-card motion-safe:transition-all cursor-pointer shrink-0"
             >
               Open Full Roles Matrix →
             </Link>
           </div>
           
-          <div className="w-full border border-border/80 rounded-2xl overflow-x-auto bg-card/60">
+          <div className="w-full border border-border rounded-2xl overflow-x-auto bg-card">
             <table className="w-full text-left text-sm">
-              <thead className="bg-surface text-foreground whitespace-nowrap">
+              <thead className="bg-surface text-text-primary whitespace-nowrap">
                 <tr>
-                  <th className="py-3 px-4 font-semibold text-xs tracking-wider uppercase border-b border-border/80">{t("COPY.MODULE_FEATURE")}</th>
-                  <th className="py-3 px-4 font-bold text-xs tracking-wider uppercase border-b border-border/80 text-center text-primary">{t("COPY.SUPERADMIN")}</th>
-                  <th className="py-3 px-4 font-bold text-xs tracking-wider uppercase border-b border-border/80 text-center text-primary">{t("COPY.ADMIN_TENANT")}</th>
-                  <th className="py-3 px-4 font-bold text-xs tracking-wider uppercase border-b border-border/80 text-center text-info">{t("COPY.MANAGER")}</th>
+                  <th className="py-3 px-4 font-semibold text-xs tracking-wider uppercase border-b border-border">{t("COPY.MODULE_FEATURE")}</th>
+                  <th className="py-3 px-4 font-bold text-xs tracking-wider uppercase border-b border-border text-center text-primary-text">{t("COPY.SUPERADMIN")}</th>
+                  <th className="py-3 px-4 font-bold text-xs tracking-wider uppercase border-b border-border text-center text-primary-text">{t("COPY.ADMIN_TENANT")}</th>
+                  <th className="py-3 px-4 font-bold text-xs tracking-wider uppercase border-b border-border text-center text-info-text">{t("COPY.MANAGER")}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/40">
+              <tbody className="divide-y divide-border">
                 {rolePermissions.map((row) => (
                   <tr key={row.module} className="hover:bg-surface motion-safe:transition-colors">
-                    <td className="py-3.5 px-4 text-foreground font-medium">{getRolePermissionModuleLabel(row.module)}</td>
+                    <td className="py-3.5 px-4 text-text-primary font-medium">{getRolePermissionModuleLabel(row.module)}</td>
                     <td className="py-3.5 px-4 text-center">
                       <span className="sr-only">{t("COPY.SUPERADMIN_2")} {row.superadmin ? t('COPY.ALLOWED') : t('COPY.NOT_ALLOWED')}</span>
-                      {row.superadmin ? <CheckCircle aria-hidden="true" size={17} className="text-success mx-auto" /> : <X aria-hidden="true" size={16} className="text-muted-foreground mx-auto" />}
+                      {row.superadmin ? <CheckCircle aria-hidden="true" size={17} className="text-success-text mx-auto" /> : <X aria-hidden="true" size={16} className="text-text-secondary mx-auto" />}
                     </td>
                     <td className="py-3.5 px-4 text-center">
                       <span className="sr-only">{t("COPY.TENANT_ADMIN")} {row.admin ? t('COPY.ALLOWED') : t('COPY.NOT_ALLOWED')}</span>
-                      {row.admin ? <CheckCircle aria-hidden="true" size={17} className="text-success mx-auto" /> : <X aria-hidden="true" size={16} className="text-muted-foreground mx-auto" />}
+                      {row.admin ? <CheckCircle aria-hidden="true" size={17} className="text-success-text mx-auto" /> : <X aria-hidden="true" size={16} className="text-text-secondary mx-auto" />}
                     </td>
                     <td className="py-3.5 px-4 text-center">
                       <span className="sr-only">{t("COPY.MANAGER_2")} {row.manager ? t('COPY.ALLOWED') : t('COPY.NOT_ALLOWED')}</span>
-                      {row.manager ? <CheckCircle aria-hidden="true" size={17} className="text-success mx-auto" /> : <X aria-hidden="true" size={16} className="text-muted-foreground mx-auto" />}
+                      {row.manager ? <CheckCircle aria-hidden="true" size={17} className="text-success-text mx-auto" /> : <X aria-hidden="true" size={16} className="text-text-secondary mx-auto" />}
                     </td>
                   </tr>
                 ))}

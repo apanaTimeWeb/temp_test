@@ -1,6 +1,7 @@
 'use client';
 // RESPONSIBILITY: Master coordinator for Role & Permission Management (Module 04) adhering to WEB_FRONTEND_ARCHITECTURE_AND_DEVELOPMENT_RULES_V1 (< 300 lines).
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
+import { toast } from 'sonner';
 import { useSuperadminRolesPermissions } from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/hooks/useSuperadminRolesPermissions';
 import SuperadminRolesOverviewHeader from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/components/SuperadminRolesOverviewHeader';
 import SuperadminRolesKpiCards from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/components/SuperadminRolesKpiCards';
@@ -59,26 +60,9 @@ export default function SuperadminUsersRolesPermissionsPageClient({
   const [cloneTemplateId, setCloneTemplateId] = useState<string | undefined>(undefined);
   const [roleToDelete, setRoleToDelete] = useState<string | null>(null);
   const [selectedSecurityUser, setSelectedSecurityUser] = useState<UserSecurityAccount | null>(null);
-  const [toastMsg, setToastMsg] = useState<string | null>(null);
-  const toastTimerRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (toastTimerRef.current !== null) {
-        window.clearTimeout(toastTimerRef.current);
-      }
-    };
-  }, []);
 
   const showToast = (msg: string) => {
-    setToastMsg(msg);
-    if (toastTimerRef.current !== null) {
-      window.clearTimeout(toastTimerRef.current);
-    }
-    toastTimerRef.current = window.setTimeout(() => {
-      toastTimerRef.current = null;
-      setToastMsg(null);
-    }, 4000);
+    toast.success(msg, { id: 'superadmin:users_roles_permissions:feedback' });
   };
 
   const handleDuplicate = (role: RoleDefinition) => {
@@ -108,18 +92,6 @@ export default function SuperadminUsersRolesPermissionsPageClient({
 
   return (
     <div className="w-full max-w-full min-w-0 space-y-6 pb-12">
-      {/* Toast Notification */}
-      {toastMsg && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed top-5 right-5 z-50 rounded-xl border border-primary bg-card text-foreground px-4 py-3 shadow-xl flex items-center gap-2 backdrop-blur-md motion-safe:animate-fade-in"
-        >
-          <span className="w-2 h-2 rounded-full bg-primary motion-safe:animate-ping" />
-          <span className="text-sm font-semibold">{toastMsg}</span>
-        </div>
-      )}
-
       {/* Hero Header */}
       <SuperadminRolesOverviewHeader
         activeTab={activeTab}
@@ -138,7 +110,7 @@ export default function SuperadminUsersRolesPermissionsPageClient({
       {isError && (
         <div
           role="alert"
-          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-xs text-destructive"
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-danger bg-danger-bg px-4 py-3 text-xs text-danger-text"
         >
           <div className="flex items-center gap-2">
             <AlertTriangle size={16} className="shrink-0" aria-hidden="true" />
@@ -147,7 +119,7 @@ export default function SuperadminUsersRolesPermissionsPageClient({
           <button
             type="button"
             onClick={() => void refetch()}
-            className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-lg border border-destructive/30 bg-card px-3 py-1.5 text-xs font-semibold text-destructive hover:bg-destructive/15 motion-safe:transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
           >
             <RefreshCw size={12} aria-hidden="true" />
             <span>Retry</span>
@@ -229,24 +201,24 @@ export default function SuperadminUsersRolesPermissionsPageClient({
 
       {/* Delete Custom Role Confirmation Dialog */}
       {roleToDelete && (
-        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm p-4">
-          <div className="w-full max-w-sm rounded-2xl border border-destructive/30 bg-card p-6 text-foreground space-y-4 shadow-2xl">
-            <h3 className="text-base font-bold text-foreground">Delete Custom Role</h3>
-            <p className="text-xs text-muted-foreground">
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4">
+          <div className="w-full max-w-sm rounded-2xl border border-danger bg-card p-6 text-text-primary space-y-4 shadow-dialog">
+            <h3 className="text-base font-bold text-text-primary">Delete Custom Role</h3>
+            <p className="text-xs text-text-secondary">
               Are you sure you want to delete this custom role? This cannot be undone and will revoke custom permissions.
             </p>
             <div className="flex justify-end gap-2.5 pt-2">
               <button
                 type="button"
                 onClick={() => setRoleToDelete(null)}
-                className="px-4 py-2 rounded-xl border border-border bg-muted text-xs font-semibold text-foreground hover:bg-surface cursor-pointer"
+                className="px-4 py-2 rounded-xl border border-border bg-surface text-xs font-semibold text-text-primary hover:bg-surface-hover cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleConfirmDelete}
-                className="px-4 py-2 rounded-xl bg-destructive hover:bg-destructive/90 text-destructive-foreground text-xs font-bold shadow-md cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-danger hover:brightness-110 text-on-danger text-xs font-bold shadow-card cursor-pointer"
               >
                 Confirm Delete
               </button>

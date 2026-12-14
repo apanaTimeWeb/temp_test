@@ -120,7 +120,7 @@ export default function SuperadminSubscriptionsActiveSubscribersSemanticTable<T 
                 onClick={() => onRowClick?.(row)}
                 onKeyDown={(event) => { if (onRowClick && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); onRowClick(row); } }}
                 tabIndex={onRowClick ? 0 : undefined}
-                className={`motion-safe:transition-colors hover:bg-indigo-500/[0.04] ${Object.entries(rowClassRules ?? {}).filter(([, matches]) => matches({ data: row })).map(([className]) => className).join(' ')}`}
+                className={`motion-safe:transition-colors hover:bg-surface-hover ${Object.entries(rowClassRules ?? {}).filter(([, matches]) => matches({ data: row })).map(([className]) => className).join(' ')}`}
                 data-testid="superadmin-superadmin-subscriptions-overview-semantic-table-tr-line-43"
               >
                 {columns.map((column, index) => {
@@ -155,7 +155,7 @@ export default function SuperadminSubscriptionsActiveSubscribersSemanticTable<T 
           <div className="flex items-center gap-2">
             <button
               type="button"
-              className="inline-flex items-center gap-1 rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-3 py-1.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/20 disabled:cursor-not-allowed disabled:opacity-40 motion-safe:transition-all cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-xl border border-border bg-primary-subtle px-3 py-1.5 text-xs font-semibold text-primary-text hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-40 motion-safe:transition-all cursor-pointer"
               disabled={activePage === 0}
               onClick={() => { const nextPage = Math.max(0, activePage - 1); setPage(nextPage); onPageChange?.(nextPage); }}
               data-testid="superadmin-subscriptions-subscriptions-semantic-table-table-previous-3"
@@ -165,7 +165,7 @@ export default function SuperadminSubscriptionsActiveSubscribersSemanticTable<T 
             </button>
             <button
               type="button"
-              className="inline-flex items-center gap-1 rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-3 py-1.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/20 disabled:cursor-not-allowed disabled:opacity-40 motion-safe:transition-all cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-xl border border-border bg-primary-subtle px-3 py-1.5 text-xs font-semibold text-primary-text hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-40 motion-safe:transition-all cursor-pointer"
               disabled={activePage + 1 >= pageCount}
               onClick={() => { const nextPage = Math.min(pageCount - 1, activePage + 1); setPage(nextPage); onPageChange?.(nextPage); }}
               data-testid="superadmin-subscriptions-subscriptions-semantic-table-table-next-4"

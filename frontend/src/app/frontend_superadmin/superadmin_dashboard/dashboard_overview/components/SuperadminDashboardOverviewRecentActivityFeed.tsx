@@ -8,21 +8,21 @@ import { useTranslations } from 'next-intl';
 
 function getDotStyle(cls: string) {
   if (cls.includes('success') || cls.includes('emerald')) {
-    return 'bg-emerald-400 shadow-sm shadow-emerald-500/80';
+    return 'bg-success shadow-card';
   }
   if (cls.includes('danger') || cls.includes('error') || cls.includes('rose')) {
-    return 'bg-rose-400 shadow-sm shadow-rose-500/80';
+    return 'bg-danger shadow-card';
   }
   if (cls.includes('warning') || cls.includes('amber')) {
-    return 'bg-amber-400 shadow-sm shadow-amber-500/80';
+    return 'bg-warning shadow-card';
   }
   if (cls.includes('info') || cls.includes('sky')) {
-    return 'bg-sky-400 shadow-sm shadow-sky-500/80';
+    return 'bg-info shadow-card';
   }
   if (cls.includes('purple')) {
-    return 'bg-purple-400 shadow-sm shadow-purple-500/80';
+    return 'bg-purple-text shadow-card';
   }
-  return 'bg-indigo-400 shadow-sm shadow-indigo-500/80';
+  return 'bg-primary shadow-card';
 }
 
 /**

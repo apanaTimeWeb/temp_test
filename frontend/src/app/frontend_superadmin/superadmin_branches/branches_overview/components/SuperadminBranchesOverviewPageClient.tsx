@@ -88,7 +88,8 @@ export default function SuperadminBranchesOverviewPageClient() {
   };
 
   const handleDuplicate = async (b: SuperadminBranchRecord) => {
-    const newCode = `BR-CLONE-${Math.floor(100 + Math.random() * 900)}`;
+    const suffix = globalThis.crypto?.randomUUID?.().replace(/-/g, '').slice(0, 4).toUpperCase() || Date.now().toString(36).slice(-4).toUpperCase();
+    const newCode = `BR-CLONE-${suffix}`;
     const result = await createBranch({
       ...b,
       code: newCode,

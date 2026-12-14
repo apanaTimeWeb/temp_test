@@ -28,20 +28,20 @@ export default function SuperadminUserSecurityAccountsTable({
     <div className="rounded-2xl border border-border bg-card shadow-md overflow-hidden">
       <div className="p-4 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-sm sm:text-base font-bold text-foreground flex items-center gap-2">
-            <KeyRound size={16} className="text-primary" />
+          <h2 className="text-sm sm:text-base font-bold text-text-primary flex items-center gap-2">
+            <KeyRound size={16} className="text-primary-text" />
             <span>Admin & Staff Account Security Directory</span>
           </h2>
-          <p className="text-xs text-muted-foreground mt-0.5">Live session counts, account locks, MFA enrollment, and password controls.</p>
+          <p className="text-xs text-text-secondary mt-0.5">Live session counts, account locks, MFA enrollment, and password controls.</p>
         </div>
-        <span className="text-xs text-primary font-semibold px-2.5 py-1 rounded-lg bg-primary-subtle border border-primary shrink-0">
+        <span className="text-xs text-primary-text font-semibold px-2.5 py-1 rounded-lg bg-primary-subtle border border-border shrink-0">
           {users.length} Authorized Accounts
         </span>
       </div>
 
       <div className="w-full overflow-x-auto">
         <table className="w-full text-left text-xs border-collapse">
-          <thead className="bg-surface text-foreground border-b border-border font-bold uppercase tracking-wider text-xs whitespace-nowrap">
+          <thead className="bg-surface text-text-primary border-b border-border font-bold uppercase tracking-wider text-xs whitespace-nowrap">
             <tr>
               <th scope="col" className="py-3 px-4">User Identity</th>
               <th scope="col" className="py-3 px-4">Assigned Role</th>
@@ -53,24 +53,24 @@ export default function SuperadminUserSecurityAccountsTable({
               <th scope="col" className="py-3 px-4 min-w-[220px] text-right">Security Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-border/50 text-foreground">
+          <tbody className="divide-y divide-border text-text-primary">
             {paginatedUsers.map((user) => (
               <tr key={user.id} className="hover:bg-surface motion-safe:transition-colors">
                 {/* User Identity */}
                 <td className="py-3 px-4">
-                  <div className="font-bold text-foreground text-sm">{user.name}</div>
-                  <div className="text-xs text-muted-foreground">{user.email}</div>
-                  <div className="text-xs text-muted-foreground font-mono">{user.phone}</div>
+                  <div className="font-bold text-text-primary text-sm">{user.name}</div>
+                  <div className="text-xs text-text-secondary">{user.email}</div>
+                  <div className="text-xs text-text-secondary font-mono">{user.phone}</div>
                 </td>
 
                 {/* Role */}
                 <td className="py-3 px-4 whitespace-nowrap">
-                  <span className="inline-flex items-center gap-1 font-semibold text-primary">
+                  <span className="inline-flex items-center gap-1 font-semibold text-primary-text">
                     <ShieldCheck size={12} />
                     {user.roleName}
                   </span>
                   {user.hasTemporaryPermissions && (
-                    <div className="text-xs text-warning mt-0.5" title={user.temporaryPermissionExpiry}>
+                    <div className="text-xs text-warning-text mt-0.5" title={user.temporaryPermissionExpiry}>
                       ⚡ Temp Elevation Active
                     </div>
                   )}
@@ -80,11 +80,11 @@ export default function SuperadminUserSecurityAccountsTable({
                 <td className="py-3 px-4">
                   {user.libraryName ? (
                     <div>
-                      <div className="font-semibold text-foreground">{user.libraryName}</div>
-                      <div className="text-xs text-muted-foreground">{user.branchName || 'All Assigned Branches'}</div>
+                      <div className="font-semibold text-text-primary">{user.libraryName}</div>
+                      <div className="text-xs text-text-secondary">{user.branchName || 'All Assigned Branches'}</div>
                     </div>
                   ) : (
-                    <span className="text-primary font-semibold">Global Platform Internal</span>
+                    <span className="text-primary-text font-semibold">Global Platform Internal</span>
                   )}
                 </td>
 
@@ -92,8 +92,8 @@ export default function SuperadminUserSecurityAccountsTable({
                 <td className="py-3 px-4 whitespace-nowrap">
                   <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold ${
                     user.isLocked
-                      ? 'bg-destructive/15 text-destructive border border-destructive/30'
-                      : 'bg-success-bg text-success border border-success'
+                      ? 'bg-danger-bg text-danger-text border border-danger'
+                      : 'bg-success-bg text-success-text border border-success'
                   }`}>
                     {user.isLocked ? <Lock size={10} /> : <Unlock size={10} />}
                     {user.isLocked ? 'LOCKED' : 'ACTIVE'}
@@ -103,24 +103,24 @@ export default function SuperadminUserSecurityAccountsTable({
                 {/* MFA */}
                 <td className="py-3 px-4 whitespace-nowrap">
                   {user.mfaEnabled ? (
-                    <span className="text-success font-semibold">Enrolled & Verified</span>
+                    <span className="text-success-text font-semibold">Enrolled & Verified</span>
                   ) : (
-                    <span className="text-warning font-semibold">Pending Enrollment</span>
+                    <span className="text-warning-text font-semibold">Pending Enrollment</span>
                   )}
                 </td>
 
                 {/* Sessions */}
                 <td className="py-3 px-4 whitespace-nowrap">
-                  <span className="inline-flex items-center gap-1 text-foreground font-semibold">
-                    <Laptop size={12} className="text-primary" />
+                  <span className="inline-flex items-center gap-1 text-text-primary font-semibold">
+                    <Laptop size={12} className="text-primary-text" />
                     {user.activeSessions.length} live
                   </span>
                 </td>
 
                 {/* Last Active */}
-                <td className="py-3 px-4 whitespace-nowrap text-muted-foreground">
+                <td className="py-3 px-4 whitespace-nowrap text-text-secondary">
                   <div className="flex items-center gap-1.5">
-                    <Clock size={12} className="text-muted-foreground shrink-0" />
+                    <Clock size={12} className="text-text-secondary shrink-0" />
                     <span>{user.lastActive}</span>
                   </div>
                 </td>
@@ -132,7 +132,7 @@ export default function SuperadminUserSecurityAccountsTable({
                     <button
                       type="button"
                       onClick={() => onOpenSecurityModal(user)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-primary bg-primary-subtle text-primary hover:bg-primary-subtle font-semibold cursor-pointer shrink-0"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border bg-primary-subtle text-primary-text hover:bg-surface-hover font-semibold cursor-pointer shrink-0"
                       title="Manage Sessions, MFA & Temp Elevation"
                     >
                       <KeyRound size={12} />
@@ -145,8 +145,8 @@ export default function SuperadminUserSecurityAccountsTable({
                       onClick={() => onToggleLock(user.id)}
                       className={`inline-flex items-center justify-center h-7 w-7 rounded-lg border motion-safe:transition-all cursor-pointer shrink-0 ${
                         user.isLocked
-                          ? 'border-success bg-success-bg text-success hover:bg-success-bg'
-                          : 'border-destructive/30 bg-destructive/15 text-destructive hover:bg-destructive/25'
+                          ? 'border-success bg-success-bg text-success-text hover:bg-success-bg'
+                          : 'border-danger bg-danger-bg text-danger-text hover:bg-surface-hover'
                       }`}
                       title={user.isLocked ? 'Unlock Account' : 'Lock Account'}
                     >
@@ -157,7 +157,7 @@ export default function SuperadminUserSecurityAccountsTable({
                     <button
                       type="button"
                       onClick={() => onTriggerPasswordReset(user.id)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-info bg-info-bg text-info hover:bg-info-bg font-semibold cursor-pointer shrink-0"
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-info bg-info-bg text-info-text hover:bg-info-bg font-semibold cursor-pointer shrink-0"
                       title="Dispatch Password Reset Link"
                     >
                       <span>Reset PWD</span>

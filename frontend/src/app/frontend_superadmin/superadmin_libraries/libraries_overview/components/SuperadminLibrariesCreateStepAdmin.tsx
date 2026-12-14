@@ -25,10 +25,9 @@ export default function SuperadminLibrariesCreateStepAdmin({
 
   const handleGenerateTempPassword = () => {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
-    let randomPart = '';
-    for (let i = 0; i < 8; i++) {
-      randomPart += chars.charAt(Math.floor(Math.random() * chars.length));
-    }
+    const buf = new Uint32Array(8);
+    globalThis.crypto.getRandomValues(buf);
+    const randomPart = Array.from(buf, (n) => chars.charAt(n % chars.length)).join('');
     onChange({ ...data, tempPassword: `Lib@${randomPart}` });
     setShowPassword(true);
   };
@@ -43,11 +42,13 @@ export default function SuperadminLibrariesCreateStepAdmin({
       .split('@')[0]
       .toLowerCase()
       .replace(/[^a-z0-9_]/g, '');
+    const idSuffix =
+      globalThis.crypto?.randomUUID?.().replace(/-/g, '').slice(0, 4) ?? String(Date.now()).slice(-4);
     onChange({
       ...data,
       adminName: data.adminName || defaultOwner || '',
       adminEmail: data.adminEmail || defaultEmail || '',
-      loginId: derivedLoginId || `admin_${Math.floor(100 + Math.random() * 900)}`,
+      loginId: derivedLoginId || `admin_${idSuffix}`,
     });
   };
 

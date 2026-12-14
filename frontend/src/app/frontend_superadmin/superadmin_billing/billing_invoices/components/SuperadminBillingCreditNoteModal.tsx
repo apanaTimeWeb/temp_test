@@ -24,7 +24,8 @@ export default function SuperadminBillingCreditNoteModal({
 
   const handleIssue = (e: React.FormEvent) => {
     e.preventDefault();
-    const cnId = `CN-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+    const suffix = globalThis.crypto?.randomUUID?.().replace(/-/g, '').slice(0, 6).toUpperCase() || Date.now().toString(36).toUpperCase();
+    const cnId = `CN-2026-${suffix}`;
     onCreditNoteIssued(cnId, amount, reason);
     onClose();
   };

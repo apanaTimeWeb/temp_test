@@ -30,16 +30,16 @@ export default function SuperadminSubscriptionsOverviewFilterBar({
   const hasActiveFilters = searchQuery !== '' || statusFilter !== 'all';
 
   return (
-    <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3.5 rounded-2xl border border-indigo-500/25 bg-card shadow-md flex-wrap">
+    <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3.5 rounded-2xl border border-border bg-card shadow-card flex-wrap">
       {/* Search Input */}
       <div className="relative flex-1 min-w-[200px]">
-        <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-indigo-600 dark:text-indigo-400 pointer-events-none" />
+        <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none" />
         <input maxLength={100}
           type="search"
           placeholder="Search tenant, plan, contact..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full pl-9 pr-8 py-1.5 text-xs rounded-xl border border-indigo-500/30 bg-input text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-indigo-400"
+          className="w-full pl-9 pr-8 py-1.5 text-xs rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus"
         />
         {searchQuery && (
           <button type="button" onClick={() => setSearchQuery('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary">
@@ -53,7 +53,7 @@ export default function SuperadminSubscriptionsOverviewFilterBar({
         aria-label="Filter by subscription status"
         value={statusFilter}
         onChange={(e) => setStatusFilter(e.target.value)}
-        className="rounded-xl border border-indigo-500/30 bg-input px-3 py-1.5 text-xs text-text-primary focus:outline-none cursor-pointer"
+        className="rounded-xl border border-border bg-input px-3 py-1.5 text-xs text-text-primary focus:outline-none cursor-pointer"
       >
         <option value="all">All Subscription Statuses</option>
         <option value="Active">Active</option>
@@ -70,7 +70,7 @@ export default function SuperadminSubscriptionsOverviewFilterBar({
         <button
           type="button"
           onClick={onReset}
-          className="p-1.5 rounded-lg text-rose-400 hover:text-rose-200 bg-rose-500/10 border border-rose-500/30 cursor-pointer"
+          className="p-1.5 rounded-lg text-danger-text hover:bg-surface-hover bg-danger-bg border border-danger cursor-pointer"
           title="Reset filters"
         >
           <RotateCcw size={12} />
@@ -82,7 +82,7 @@ export default function SuperadminSubscriptionsOverviewFilterBar({
         <button
           type="button"
           onClick={onExportCsv}
-          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/20 text-xs font-semibold cursor-pointer"
+          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-border bg-primary-subtle text-primary-text hover:bg-surface-hover text-xs font-semibold cursor-pointer"
           title="Export filtered subscribers to CSV"
         >
           <Download size={12} />
@@ -91,7 +91,7 @@ export default function SuperadminSubscriptionsOverviewFilterBar({
         <button
           type="button"
           onClick={onExportExcel}
-          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 text-xs font-semibold cursor-pointer"
+          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-success bg-success-bg text-success-text hover:bg-surface-hover text-xs font-semibold cursor-pointer"
           title="Export filtered subscribers to Excel (.xls)"
         >
           <FileSpreadsheet size={12} />
@@ -100,7 +100,7 @@ export default function SuperadminSubscriptionsOverviewFilterBar({
         <button
           type="button"
           onClick={onPrint}
-          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-border/60 bg-surface text-text-primary hover:bg-surface-hover text-xs font-semibold cursor-pointer"
+          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-border bg-surface text-text-primary hover:bg-surface-hover text-xs font-semibold cursor-pointer"
           title="Print Subscriptions Report"
         >
           <Printer size={12} />

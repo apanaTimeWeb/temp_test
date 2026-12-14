@@ -65,8 +65,11 @@ export default function SuperadminSupportTicketsCreateModal({
 
     const targetHours = priority === 'Urgent' ? 2 : priority === 'High' ? 4 : priority === 'Medium' ? 12 : 24;
 
+    const ticketEntropy =
+      globalThis.crypto?.randomUUID?.().replace(/-/g, '').slice(0, 4).toUpperCase() ??
+      String(Date.now()).slice(-4);
     const newTicket: SuperadminSupportTicket = {
-      id: `TKT-${Math.floor(1000 + Math.random() * 9000)}`,
+      id: `TKT-${ticketEntropy}`,
       subject: subject.trim(),
       tenant: tenant.trim(),
       contact: contact.trim() || undefined,
@@ -105,7 +108,7 @@ export default function SuperadminSupportTicketsCreateModal({
 
   const modalContent = (
     <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md overflow-y-auto motion-safe:animate-in fade-in motion-safe:duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-overlay-backdrop backdrop-blur-md overflow-y-auto motion-safe:animate-in fade-in motion-safe:duration-base"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}

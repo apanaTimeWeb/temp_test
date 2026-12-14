@@ -37,18 +37,18 @@ export default function SuperadminSubscriptionsOverviewSemanticTable<T extends o
   return (
     <div className={`overflow-x-auto ${className}`} role="region" aria-label={tCopy('COPY.TABLE_ARIA_LABEL')} tabIndex={0}>
       {!hideFilter && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-indigo-500/20 p-3 bg-surface">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border p-3 bg-surface">
           <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider">
             {tCopy('COPY.SUBSCRIPTIONS')}
           </span>
           <div className="relative flex items-center">
-            <Search className="absolute left-3 h-4 w-4 text-indigo-600 dark:text-indigo-400 pointer-events-none" />
+            <Search className="absolute left-3 h-4 w-4 text-primary-text pointer-events-none" />
             <input maxLength={100}
               type="search"
               value={filterText}
               onChange={(event) => { setFilterText(event.currentTarget.value); setPage(0); onPageChange?.(0); }}
               placeholder={tCopy('COPY.TABLE_FILTER_ROWS')}
-              className="h-9 min-w-48 rounded-xl border border-indigo-500/25 bg-surface pl-9 pr-8 text-xs text-text-primary placeholder:text-text-secondary focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              className="h-9 min-w-48 rounded-xl border border-border bg-surface pl-9 pr-8 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-focus-ring"
               data-testid="superadmin-subscriptions-subscriptions-semantic-table-field-1"
             />
             {filterText && (
@@ -73,11 +73,11 @@ export default function SuperadminSubscriptionsOverviewSemanticTable<T extends o
               const canSort = column.sortable !== false && Boolean(column.field);
               const isSorted = sort?.field === field;
               return (
-                <th key={field} scope="col" className={`border-b border-indigo-500/20 px-4 py-3 font-semibold ${getColumnWidthClass(column.width, column.minWidth, field)}`}>
+                <th key={field} scope="col" className={`border-b border-border px-4 py-3 font-semibold ${getColumnWidthClass(column.width, column.minWidth, field)}`}>
                   {canSort ? (
                     <button
                       type="button"
-                      className="inline-flex items-center gap-1.5 text-left font-semibold text-text-primary hover:text-indigo-300 motion-safe:transition-colors"
+                      className="inline-flex items-center gap-1.5 text-left font-semibold text-text-primary hover:text-primary-text motion-safe:transition-colors"
                       onClick={() => {
                         setSort((current) => current?.field === field ? { field, direction: current.direction === 'asc' ? 'desc' : 'asc' } : { field, direction: 'asc' });
                         setPage(0);
@@ -89,9 +89,9 @@ export default function SuperadminSubscriptionsOverviewSemanticTable<T extends o
                       <span>{column.headerName ?? field}</span>
                       {isSorted ? (
                         sort.direction === 'asc' ? (
-                          <ArrowUp className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+                          <ArrowUp className="h-3.5 w-3.5 text-primary-text" />
                         ) : (
-                          <ArrowDown className="h-3.5 w-3.5 text-indigo-600 dark:text-indigo-400" />
+                          <ArrowDown className="h-3.5 w-3.5 text-primary-text" />
                         )
                       ) : (
                         <ArrowUpDown className="h-3.5 w-3.5 text-text-secondary opacity-60" />
@@ -105,7 +105,7 @@ export default function SuperadminSubscriptionsOverviewSemanticTable<T extends o
             })}
           </tr>
         </thead>
-        <tbody className="divide-y divide-indigo-500/10">
+        <tbody className="divide-y divide-border">
           {visibleRows.length === 0 ? (
             <tr>
               <td colSpan={Math.max(1, columns.length)} className="px-4 py-12 text-center text-text-secondary">
@@ -119,7 +119,7 @@ export default function SuperadminSubscriptionsOverviewSemanticTable<T extends o
                 onClick={() => onRowClick?.(row)}
                 onKeyDown={(event) => { if (onRowClick && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); onRowClick(row); } }}
                 tabIndex={onRowClick ? 0 : undefined}
-                className={`motion-safe:transition-colors hover:bg-indigo-500/[0.04] ${Object.entries(rowClassRules ?? {}).filter(([, matches]) => matches({ data: row })).map(([className]) => className).join(' ')}`}
+                className={`motion-safe:transition-colors hover:bg-surface-hover ${Object.entries(rowClassRules ?? {}).filter(([, matches]) => matches({ data: row })).map(([className]) => className).join(' ')}`}
                 data-testid="superadmin-superadmin-subscriptions-overview-semantic-table-tr-line-43"
               >
                 {columns.map((column, index) => {
@@ -141,7 +141,7 @@ export default function SuperadminSubscriptionsOverviewSemanticTable<T extends o
       </table>
       </div>
       {pagination && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-indigo-500/20 px-4 py-3 text-xs text-text-secondary bg-surface">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3 text-xs text-text-secondary bg-surface">
           <span>
             {sortedRows.length === 0
               ? tCopy('COPY.TABLE_ROWS_ZERO')
@@ -154,7 +154,7 @@ export default function SuperadminSubscriptionsOverviewSemanticTable<T extends o
           <div className="flex items-center gap-2">
             <button
               type="button"
-              className="inline-flex items-center gap-1 rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-3 py-1.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/20 disabled:cursor-not-allowed disabled:opacity-40 motion-safe:transition-all cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-xl border border-border bg-primary-subtle px-3 py-1.5 text-xs font-semibold text-primary-text hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-40 motion-safe:transition-all cursor-pointer"
               disabled={activePage === 0}
               onClick={() => { const nextPage = Math.max(0, activePage - 1); setPage(nextPage); onPageChange?.(nextPage); }}
               data-testid="superadmin-subscriptions-subscriptions-semantic-table-table-previous-3"
@@ -164,7 +164,7 @@ export default function SuperadminSubscriptionsOverviewSemanticTable<T extends o
             </button>
             <button
               type="button"
-              className="inline-flex items-center gap-1 rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-3 py-1.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/20 disabled:cursor-not-allowed disabled:opacity-40 motion-safe:transition-all cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-xl border border-border bg-primary-subtle px-3 py-1.5 text-xs font-semibold text-primary-text hover:bg-surface-hover disabled:cursor-not-allowed disabled:opacity-40 motion-safe:transition-all cursor-pointer"
               disabled={activePage + 1 >= pageCount}
               onClick={() => { const nextPage = Math.min(pageCount - 1, activePage + 1); setPage(nextPage); onPageChange?.(nextPage); }}
               data-testid="superadmin-subscriptions-subscriptions-semantic-table-table-next-4"

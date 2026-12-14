@@ -24,3 +24,13 @@ export async function createIpFirewallRule(
     body: JSON.stringify(payload),
   });
 }
+
+export async function deleteIpFirewallRule(
+  id: string | number,
+  idempotencyKey?: string,
+): Promise<ApiResponse<{ deleted: boolean; id: string }>> {
+  return apiFetch<{ deleted: boolean; id: string }>(SUPERADMIN_SECURITY_IP_FIREWALL_API.DELETE(id), {
+    method: 'DELETE',
+    headers: { 'Idempotency-Key': idempotencyKey ?? crypto.randomUUID() },
+  });
+}

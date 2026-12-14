@@ -42,12 +42,12 @@ export function useUsersDirectoryColumns({
           const name = p.value ?? '';
           return (
             <div className="flex items-center gap-2.5 h-full">
-              <div className="h-8 w-8 rounded-full bg-primary text-primary-foreground font-bold flex items-center justify-center text-xs shadow-sm ring-2 ring-primary shrink-0">
+              <div className="h-8 w-8 rounded-full bg-primary text-on-primary font-bold flex items-center justify-center text-xs shadow-sm ring-2 ring-primary shrink-0">
                 {name.charAt(0)}
               </div>
               <div className="flex flex-col leading-tight min-w-0">
                 <span className="font-semibold text-text-primary truncate">{name}</span>
-                <span className="text-xs text-muted-foreground font-normal truncate">{p.data?.username ?? ''}</span>
+                <span className="text-xs text-text-secondary font-normal truncate">{p.data?.username ?? ''}</span>
               </div>
             </div>
           );
@@ -64,14 +64,14 @@ export function useUsersDirectoryColumns({
           const phone = user?.phone;
           return (
             <div className="flex flex-col justify-center gap-1 leading-tight">
-              <span className="text-foreground text-xs sm:text-sm font-mono truncate">{maskSensitiveData(String(p.value ?? ''))}</span>
+              <span className="text-text-primary text-xs sm:text-sm font-mono truncate">{maskSensitiveData(String(p.value ?? ''))}</span>
               <div className="flex items-center gap-1.5 flex-wrap">
-                {phone && <span className="text-xs font-mono text-muted-foreground">{phone}</span>}
+                {phone && <span className="text-xs font-mono text-text-secondary">{phone}</span>}
                 <div className="flex items-center gap-1 ml-auto">
                   {user?.email && (
                     <a
                       href={`mailto:${user.email}?subject=${encodeURIComponent('Smart Library SaaS Access Notice')}&body=${encodeURIComponent(`Dear ${user.name},\n\n`)}`}
-                      className="p-1 rounded-md border border-primary bg-primary-subtle text-primary hover:bg-primary-subtle motion-safe:transition-colors"
+                      className="p-1 rounded-md border border-border bg-primary-subtle text-primary-text hover:bg-surface-hover motion-safe:transition-colors"
                       title={`Email ${user.name}`}
                       aria-label={`Email ${user.name}`}
                     >
@@ -82,7 +82,7 @@ export function useUsersDirectoryColumns({
                     <button
                       type="button"
                       onClick={() => handleQuickWhatsApp(user)}
-                      className="p-1 rounded-md border border-success bg-success-bg text-success hover:bg-success-bg motion-safe:transition-colors cursor-pointer"
+                      className="p-1 rounded-md border border-success bg-success-bg text-success-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
                       title={`WhatsApp chat with ${user.name}`}
                       aria-label={`WhatsApp chat with ${user.name}`}
                     >
@@ -104,10 +104,10 @@ export function useUsersDirectoryColumns({
           <span
             className={`px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
               p.value === 'SuperAdmin'
-                ? 'bg-primary-subtle text-primary border-primary'
+                ? 'bg-primary-subtle text-primary-text border-border'
                 : p.value === 'Admin'
-                ? 'bg-info-bg text-info border-info'
-                : 'bg-muted text-foreground border-border'
+                ? 'bg-info-bg text-info-text border-info'
+                : 'bg-surface text-text-primary border-border'
             }`}
           >
             {p.value === 'SuperAdmin' ? t('COPY.ROLE_SUPERADMIN_SYSTEM') : p.value === 'Admin' ? t('COPY.ROLE_ADMIN_TENANT_OWNER') : t('COPY.ROLE_MANAGER_STAFF')}
@@ -121,7 +121,7 @@ export function useUsersDirectoryColumns({
         minWidth: 130,
         cellClass: 'sa-cell-muted',
         cellRenderer: (p: ICellRendererParams<SuperadminUserData, string>) => (
-          <span className="text-foreground text-xs sm:text-sm font-medium">{p.value ?? ''}</span>
+          <span className="text-text-primary text-xs sm:text-sm font-medium">{p.value ?? ''}</span>
         ),
       },
       {
@@ -135,12 +135,12 @@ export function useUsersDirectoryColumns({
               {t('COPY.TWO_FACTOR_AUTHENTICATION')} {p.value ? t('COPY.TWO_FACTOR_ENABLED') : t('COPY.TWO_FACTOR_DISABLED')}
             </span>
             {p.value ? (
-              <span className="inline-flex items-center gap-1 text-success text-xs font-medium">
+              <span className="inline-flex items-center gap-1 text-success-text text-xs font-medium">
                 <ShieldCheck aria-hidden="true" size={16} />
                 <span>ON</span>
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 text-destructive text-xs font-medium">
+              <span className="inline-flex items-center gap-1 text-danger-text text-xs font-medium">
                 <ShieldAlert aria-hidden="true" size={16} />
                 <span>OFF</span>
               </span>
@@ -156,10 +156,10 @@ export function useUsersDirectoryColumns({
         cellRenderer: (p: ICellRendererParams<SuperadminUserData, string>) => (
           <span
             className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
-              p.value === 'Active' ? 'bg-success-bg text-success border-success' : 'bg-destructive/15 text-destructive border-destructive/30'
+              p.value === 'Active' ? 'bg-success-bg text-success-text border-success' : 'bg-danger-bg text-danger-text border-danger'
             }`}
           >
-            <span className={`h-1.5 w-1.5 rounded-full ${p.value === 'Active' ? 'bg-success motion-safe:animate-pulse' : 'bg-destructive'}`} />
+            <span className={`h-1.5 w-1.5 rounded-full ${p.value === 'Active' ? 'bg-success motion-safe:animate-pulse' : 'bg-danger'}`} />
             {p.value === 'Active' ? t('COPY.STATUS_ACTIVE') : t('COPY.STATUS_SUSPENDED')}
           </span>
         ),
@@ -171,7 +171,7 @@ export function useUsersDirectoryColumns({
         minWidth: 120,
         cellClass: 'sa-cell-muted-sm',
         cellRenderer: (p: ICellRendererParams<SuperadminUserData, string>) => (
-          <span className="text-muted-foreground text-xs">{p.value === 'Never' ? t('COPY.NEVER') : p.value ?? ''}</span>
+          <span className="text-text-secondary text-xs">{p.value === 'Never' ? t('COPY.NEVER') : p.value ?? ''}</span>
         ),
       },
       {

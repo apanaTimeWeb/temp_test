@@ -45,10 +45,10 @@ export default function SuperadminBranchesOverviewFilterBar({
           placeholder="Search by branch name, code, manager, city..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-full pl-9 pr-8 py-2 text-xs rounded-xl border border-border bg-input text-foreground placeholder:text-muted focus:border-primary focus:ring-1 focus:ring-primary outline-none"
+          className="w-full pl-9 pr-8 py-2 text-xs rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:ring-1 focus:ring-focus-ring outline-none"
         />
         {search && (
-          <button type="button" onClick={() => setSearch('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted hover:text-foreground">
+          <button type="button" onClick={() => setSearch('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary">
             <X size={12} />
           </button>
         )}
@@ -80,7 +80,7 @@ export default function SuperadminBranchesOverviewFilterBar({
         aria-label="Filter by Operating Status"
         value={statusFilter}
         onChange={(e) => setStatusFilter(e.target.value as 'all' | BranchOperatingStatus)}
-        className="rounded-xl border border-border bg-surface px-3 py-2 text-xs font-medium text-foreground hover:border-primary focus:ring-1 focus:ring-primary cursor-pointer"
+        className="rounded-xl border border-border bg-surface px-3 py-2 text-xs font-medium text-text-primary hover:border-border-focus focus:ring-1 focus:ring-focus-ring cursor-pointer"
       >
         <option value="all">All Statuses</option>
         <option value="active">Active Only</option>

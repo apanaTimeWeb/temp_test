@@ -221,19 +221,19 @@ export default function SuperadminSupportTicketsOverviewSemanticTable<T extends 
 
             {/* Page number buttons */}
             <div className="flex items-center gap-1">
-              {Array.from({ length: Math.min(5, pageCount) }).map((_, idx) => (
+              {Array.from({ length: Math.min(5, pageCount) }, (_, n) => n).map((pageNum) => (
                 <button
-                  key={idx}
+                  key={pageNum}
                   type="button"
                   onClick={() => {
-                    setPage(idx);
-                    onPageChange?.(idx);
+                    setPage(pageNum);
+                    onPageChange?.(pageNum);
                   }}
                   className={`w-7 h-7 rounded-lg text-xs font-semibold motion-safe:transition-all cursor-pointer active:scale-[0.97] ${
-                    activePage === idx ? 'bg-primary text-on-primary shadow-sm' : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
+                    activePage === pageNum ? 'bg-primary text-on-primary shadow-sm' : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
                   }`}
                 >
-                  {idx + 1}
+                  {pageNum + 1}
                 </button>
               ))}
             </div>

@@ -5,18 +5,11 @@
 import React from 'react';
 import { PieChart, HardDrive, CheckCircle2 } from 'lucide-react';
 import type { SuperadminDataOverviewStorageCategory } from '@/app/frontend_superadmin/superadmin_data/data_overview/types/superadmin_data_overview.types';
-import { formatGigabytes } from '@/app/frontend_superadmin/superadmin_data/data_overview/utils/superadmin_data_overview_formatters';
+import { formatGigabytes, getStorageSwatchClass } from '@/app/frontend_superadmin/superadmin_data/data_overview/utils/superadmin_data_overview_formatters';
 
 interface SuperadminDataOverviewStorageBreakdownProps {
   storage: SuperadminDataOverviewStorageCategory[] | undefined;
 }
-
-const STORAGE_SWATCH_CLASS_BY_HEX: Record<string, string> = {
-  '#ec4899': 'sa-swatch-pink',
-  '#38bdf8': 'sa-swatch-sky',
-  '#facc15': 'sa-swatch-yellow',
-  '#a855f7': 'sa-swatch-purple',
-};
 
 export function SuperadminDataOverviewStorageBreakdown({ storage }: SuperadminDataOverviewStorageBreakdownProps) {
   if (!storage || storage.length === 0) return null;
@@ -39,7 +32,7 @@ export function SuperadminDataOverviewStorageBreakdown({ storage }: SuperadminDa
       {/* Multi-segment visual bar */}
       <div className="w-full h-3 rounded-full bg-surface overflow-hidden flex">
         {storage.map((item) => {
-          const swatchClass = STORAGE_SWATCH_CLASS_BY_HEX[item.colorHex.toLowerCase()] ?? 'sa-swatch-default';
+          const swatchClass = getStorageSwatchClass(item.colorHex);
           const widthClass = `sa-w-${Math.max(0, Math.min(100, Math.round(item.percentage)))}`;
           return (
             <div
@@ -54,7 +47,7 @@ export function SuperadminDataOverviewStorageBreakdown({ storage }: SuperadminDa
       {/* Category Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
         {storage.map((item) => {
-          const swatchClass = STORAGE_SWATCH_CLASS_BY_HEX[item.colorHex.toLowerCase()] ?? 'sa-swatch-default';
+          const swatchClass = getStorageSwatchClass(item.colorHex);
           return (
             <div key={item.category} className="p-3 rounded-lg bg-surface border border-border">
               <div className="flex items-center gap-2">

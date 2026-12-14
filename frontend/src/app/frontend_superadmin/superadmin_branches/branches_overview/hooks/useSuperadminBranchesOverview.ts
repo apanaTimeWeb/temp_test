@@ -73,7 +73,7 @@ export function useSuperadminBranchesOverview() {
   const recordAudit = useCallback((log: Omit<BranchAuditLog, 'id' | 'timestamp'>) => {
     const newLog: BranchAuditLog = {
       ...log,
-      id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      id: `log-${globalThis.crypto?.randomUUID?.() ?? Date.now()}`,
       timestamp: new Date().toISOString().slice(0, 16).replace('T', ' '),
     };
     setAuditLogs((prev) => [newLog, ...prev]);

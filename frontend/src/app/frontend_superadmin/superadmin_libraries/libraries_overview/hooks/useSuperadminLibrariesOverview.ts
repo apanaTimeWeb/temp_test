@@ -8,6 +8,7 @@ import { createIdempotencyKey } from '@/lib/api';
 import {
   fetchLibrariesDirectory,
   createLibraryDirectoryEntry,
+  createLibraryAdminAccount,
   updateLibraryDirectoryEntry,
   updateLibraryStatus,
   updateLibrarySettings,
@@ -99,5 +100,17 @@ export function useSuperadminLibrariesOverview() {
     await refetch();
   }, [libraries, refetch]);
 
-  return { libraries, loading, error, createLibrary, updateLibrary, toggleStatus, refetch };
+  const provisionMainAdmin = useCallback(async (
+    libraryId: string,
+    adminAccount: { name: string; username: string; email: string; phone?: string; password?: string },
+  ) => {
+    const res = await createLibraryAdminAccount(libraryId, adminAccount, createIdempotencyKey());
+    if (!res.success) {
+      throw new Error(res.message || 'Failed to provision admin user');
+    }
+    await refetch();
+    return res;
+  }, [refetch]);
+
+  return { libraries, loading, error, createLibrary, provisionMainAdmin, updateLibrary, toggleStatus, refetch };
 }

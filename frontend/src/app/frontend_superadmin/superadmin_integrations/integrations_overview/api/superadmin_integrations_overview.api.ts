@@ -142,3 +142,42 @@ export {
   triggerWebhookRetry,
   updateRateLimits,
 } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/api/superadmin_integrations_webhooks_keys.api';
+
+export interface IntegrationsLibraryOption {
+  id: string;
+  name: string;
+  code: string;
+}
+
+export interface ApiGuardSimulationResult {
+  status: number;
+  allowed: boolean;
+  latencyMs: number;
+  curlCommand: string;
+  requestHeaders: Record<string, string>;
+  responsePayload: Record<string, unknown>;
+}
+
+export async function fetchIntegrationsLibraries(): Promise<ApiResponse<IntegrationsLibraryOption[]>> {
+  return apiFetch<IntegrationsLibraryOption[]>(SUPERADMIN_INTEGRATIONS_OVERVIEW_API.libraries, {
+    method: 'GET',
+  });
+}
+
+export async function runApiGuardProbe(
+  payload: {
+    libraryId?: string;
+    tenantName?: string;
+    endpoint: string;
+    method: 'GET' | 'POST' | 'PUT' | 'DELETE';
+    scenario: 'authorized' | 'feature_disabled' | 'rate_limit' | 'unauthorized' | 'ip_restricted';
+  },
+  idempotencyKey: string,
+): Promise<ApiResponse<ApiGuardSimulationResult>> {
+  return apiFetch<ApiGuardSimulationResult>(SUPERADMIN_INTEGRATIONS_OVERVIEW_API.apiGuardProbe, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+    body: JSON.stringify(payload),
+    idempotencyKey,
+  });
+}

@@ -9,6 +9,10 @@ import {
   grantSecurityTempElevation,
 } from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/api/superadmin_users_roles_permissions.api';
 import type { UserSecurityAccount } from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/types/SuperadminRolesPermissionsManagementTypes';
+import {
+  buildLockAuditLogEntry,
+  mapSecurityUserAccount,
+} from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/utils/SuperadminUserSecurityMappers';
 
 export function useSuperadminUserAccountsSecurity(
   initialAccounts: UserSecurityAccount[] = []
@@ -21,42 +25,23 @@ export function useSuperadminUserAccountsSecurity(
     let active = true;
     void fetchSecurityAccountUsers()
       .then((res) => {
-        if (!active || !res.success) return;
+        if (!active) return;
+        if (!res.success) {
+          toast.error(res.message || 'Failed to load user security accounts', {
+            id: 'superadmin:users_roles_permissions:users-load-error',
+          });
+          return;
+        }
         const items = extractSuperadminArray(res);
         if (!items) return;
-        const mapped: UserSecurityAccount[] = items.map((raw) => {
-          const r = (raw ?? {}) as Record<string, unknown>;
-          const statusStr = String(r.status ?? 'Active');
-          const roleName = String(r.role ?? r.roleName ?? 'User');
-          const roleCategory: UserSecurityAccount['roleCategory'] =
-            roleName.toLowerCase().includes('superadmin')
-              ? 'internal_platform'
-              : roleName.toLowerCase().includes('admin') || roleName.toLowerCase().includes('manager')
-                ? 'tenant_library'
-                : 'custom_staff';
-          return {
-            id: String(r.id ?? ''),
-            name: String(r.name ?? 'Unknown User'),
-            email: String(r.email ?? ''),
-            phone: String(r.phone ?? ''),
-            roleId: String(r.roleId ?? roleName.toLowerCase().replace(/[^a-z0-9]+/g, '_')),
-            roleName,
-            roleCategory,
-            ...(typeof r.libraryId === 'string' ? { libraryId: r.libraryId } : {}),
-            ...(typeof r.branch === 'string' ? { branchName: r.branch } : {}),
-            mfaEnabled: Boolean(r.twoFactor ?? r.mfaEnabled ?? false),
-            mfaVerified: Boolean(r.twoFactor ?? r.mfaVerified ?? false),
-            isLocked: statusStr.toLowerCase() === 'suspended' || statusStr.toLowerCase() === 'locked' || Boolean(r.isLocked),
-            lastActive: String(r.lastLogin ?? r.lastActive ?? 'Never'),
-            hasTemporaryPermissions: Boolean(r.hasTemporaryPermissions ?? false),
-            activeSessions: Array.isArray(r.activeSessions) ? (r.activeSessions as UserSecurityAccount['activeSessions']) : [],
-            loginHistory: Array.isArray(r.loginHistory) ? (r.loginHistory as UserSecurityAccount['loginHistory']) : [],
-          };
-        });
-        setUserAccounts(mapped);
+        setUserAccounts(items.map(mapSecurityUserAccount));
       })
-      .catch(() => {
-        // Hydrate silently if directory is unavailable; error toast is owned by directory view.
+      .catch((err) => {
+        if (active) {
+          toast.error(err instanceof Error ? err.message : 'Failed to load user security accounts', {
+            id: 'superadmin:users_roles_permissions:users-load-error',
+          });
+        }
       });
     return () => { active = false; };
   }, [initialAccounts.length]);
@@ -71,15 +56,7 @@ export function useSuperadminUserAccountsSecurity(
     setUserAccounts((prev) => prev.map((u) => {
       if (u.id !== userId) return u;
       const nextLocked = !u.isLocked;
-      const newLoginLog = {
-        id: `lh-${Date.now()}`,
-        timestamp: new Date().toISOString().slice(0, 16).replace('T', ' '),
-        ip: 'Internal Audit',
-        device: 'SuperAdmin Console',
-        browser: 'Security Gateway',
-        status: (nextLocked ? 'FAILED' : 'SUCCESS') as 'FAILED' | 'SUCCESS',
-        failureReason: nextLocked ? `Account locked by SuperAdmin: ${reason || 'Security precaution'}` : undefined,
-      };
+      const newLoginLog = buildLockAuditLogEntry(nextLocked, reason);
       return {
         ...u,
         isLocked: nextLocked,
@@ -156,27 +133,17 @@ export function useSuperadminUserAccountsSecurity(
     }));
     const justification = note.trim().length >= 5 ? note.trim() : 'Temporary administrative elevation';
     void grantSecurityTempElevation({
-      userId,
-      elevatedRole: 'SUPERADMIN_TEMP_ELEVATED',
-      durationHours: Math.max(1, Math.min(168, durationDays * 24)),
-      justification,
+      userId, elevatedRole: 'SUPERADMIN_TEMP_ELEVATED',
+      durationHours: Math.max(1, Math.min(168, durationDays * 24)), justification,
     }, getKey(`temp:${userId}:${durationDays}`)).then((res) => {
-      if (!res.success) {
-        toast.error(res.message || 'Failed to grant temporary elevation on server', { id: 'superadmin:superadmin_users:roles_permissions:temp_elevation_error' });
-      }
+      if (!res.success) toast.error(res.message || 'Failed to grant temporary elevation on server', { id: 'superadmin:superadmin_users:roles_permissions:temp_elevation_error' });
     }).catch((err) => {
       toast.error(err instanceof Error ? err.message : 'Failed to grant temporary elevation on server', { id: 'superadmin:superadmin_users:roles_permissions:temp_elevation_error' });
     });
   }, [getKey]);
 
   return {
-    userAccounts,
-    setUserAccounts,
-    toggleAccountLock,
-    triggerPasswordReset,
-    resetMfa,
-    revokeSession,
-    revokeAllSessions,
-    grantTemporaryPermission,
+    userAccounts, setUserAccounts, toggleAccountLock, triggerPasswordReset,
+    resetMfa, revokeSession, revokeAllSessions, grantTemporaryPermission,
   };
 }

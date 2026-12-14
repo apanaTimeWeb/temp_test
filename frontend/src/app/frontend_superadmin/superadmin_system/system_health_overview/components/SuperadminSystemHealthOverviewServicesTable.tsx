@@ -1,11 +1,12 @@
 'use client';
-import { useState, useMemo, useEffect, useRef } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Server, Search, RefreshCw, Filter } from 'lucide-react';
 import { toast } from 'sonner';
 import SuperadminSystemHealthOverviewInspectModal from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthOverviewInspectModal';
 import SuperadminSystemHealthOverviewRestartModal from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthOverviewRestartModal';
 import { SuperadminSystemHealthOverviewServicesTableRow } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthOverviewServicesTableRow';
 import { SuperadminSystemHealthOverviewServicesPagination } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthOverviewServicesPagination';
+import type { SystemHealthActionType } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/api/superadmin_system_health_overview.api';
 
 export interface ServiceNode {
   id: string;
@@ -24,9 +25,15 @@ const CATEGORIES = ['All', 'Database', 'Cache', 'Security', 'Compute', 'Integrat
 export default function SuperadminSystemHealthOverviewServicesTable({
   remoteServices,
   onRefresh,
+  onExecuteAction,
 }: {
   remoteServices?: ServiceNode[];
   onRefresh?: () => void;
+  onExecuteAction?: (payload: {
+    actionType: SystemHealthActionType;
+    targetId: string;
+    enabled?: boolean;
+  }) => Promise<unknown>;
 }) {
   const [services, setServices] = useState<ServiceNode[]>(() => remoteServices ?? []);
 
@@ -66,20 +73,6 @@ export default function SuperadminSystemHealthOverviewServicesTable({
     return filteredNodes.slice(start, start + pageSize);
   }, [filteredNodes, page, pageSize]);
 
-  const pingTimerRef = useRef<number | null>(null);
-  const pingAllTimerRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (pingTimerRef.current !== null) {
-        window.clearTimeout(pingTimerRef.current);
-      }
-      if (pingAllTimerRef.current !== null) {
-        window.clearTimeout(pingAllTimerRef.current);
-      }
-    };
-  }, []);
-
   const handlePing = (name: string, id?: string) => {
     const targetId = id || services.find((s) => s.name === name)?.id;
     if (targetId) setPingingId(targetId);
@@ -100,14 +93,11 @@ export default function SuperadminSystemHealthOverviewServicesTable({
     });
   };
 
-  const handleRestartComplete = (serviceId: string) => {
-    setServices((prev) =>
-      prev.map((s) =>
-        s.id === serviceId
-          ? { ...s, status: 'Healthy', cpu: Math.max(12, Math.floor(s.cpu * 0.7)), latency: '4.2ms' }
-          : s
-      )
-    );
+  const handleRestartComplete = async (serviceId: string) => {
+    if (onExecuteAction) {
+      await onExecuteAction({ actionType: 'restart_service', targetId: serviceId });
+    }
+    onRefresh?.();
   };
 
   return (

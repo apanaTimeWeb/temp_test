@@ -2,7 +2,7 @@
 // FLOW: HTTP request -> SuperadminSecurityIpFirewallCommandController -> SuperadminSecurityIpFirewallService -> response envelope
 
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { Body, Controller, Post, Req, UseGuards, UseInterceptors, UsePipes } from '@nestjs/common';
+import { Body, Controller, Delete, Param, Post, Req, UseGuards, UseInterceptors, UsePipes } from '@nestjs/common';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
@@ -35,5 +35,17 @@ export class SuperadminSecurityIpFirewallCommandController {
   @Post()
   add(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }, @Body() body: unknown) {
     return this.service.addRule(this.extractActor(req), body);
+  }
+
+  @UseInterceptors(SuperadminIdempotencyInterceptor)
+  @ApiOperation({ summary: 'DELETE security-ip-firewall (:id)' })
+  @ApiResponse({ status: 200, description: 'IP firewall rule removed.' })
+  @ApiResponse({ status: 404, description: 'IP firewall rule not found.' })
+  @Delete(':id')
+  remove(
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Param('id') id: string,
+  ) {
+    return this.service.removeRule(this.extractActor(req), id);
   }
 }

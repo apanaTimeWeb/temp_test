@@ -15,4 +15,6 @@ export const SUPERADMIN_SYSTEM_HEALTH_OVERVIEW_ROUTES = {
 
 export const SUPERADMIN_SYSTEM_HEALTH_OVERVIEW_API = {
   GET: '/api/v1/superadmin/system/health-overview',
+  DIAGNOSTICS: '/api/v1/superadmin/system/health-overview/diagnostics',
+  ACTIONS: '/api/v1/superadmin/system/health-overview/actions',
 } as const;

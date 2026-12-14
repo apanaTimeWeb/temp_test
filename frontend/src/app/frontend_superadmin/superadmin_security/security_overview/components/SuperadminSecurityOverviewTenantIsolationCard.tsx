@@ -1,60 +1,35 @@
 // components/SuperadminSecurityOverviewTenantIsolationCard.tsx
-// RESPONSIBILITY: Display Tenant Isolation invariants and provide an interactive Cross-Tenant Boundary Probe tool.
+// RESPONSIBILITY: Display Tenant Isolation invariants and provide a live backend-backed Cross-Tenant Boundary Probe tool.
 'use client';
 
-import { AlertTriangle, CheckCircle2, Play, ShieldAlert, ShieldCheck } from 'lucide-react';
-import React, { useEffect, useRef, useState } from 'react';
+import { AlertTriangle, CheckCircle2, Loader2, Play, ShieldAlert, ShieldCheck } from 'lucide-react';
+import React, { useState } from 'react';
+import { format, isValid, parseISO } from 'date-fns';
+import { useSuperadminSecurityIsolationProbe } from '@/app/frontend_superadmin/superadmin_security/security_overview/hooks/useSuperadminSecurityIsolationProbe';
+
+function formatProbeTime(ts: string): string {
+  const parsed = parseISO(ts);
+  return isValid(parsed) ? format(parsed, 'HH:mm:ss') : ts;
+}
 
 export const SuperadminSecurityOverviewTenantIsolationCard: React.FC = () => {
-  const [sourceTenant, setSourceTenant] = useState('TENANT_001');
-  const [targetTenant, setTargetTenant] = useState('TENANT_002');
   const [probeEndpoint, setProbeEndpoint] = useState('/api/v1/tenant/members/export');
-  const [probeResult, setProbeResult] = useState<{
-    status: number;
-    code: string;
-    message: string;
-    blocked: boolean;
-    timestamp: string;
-  } | null>(null);
-  const [isProbing, setIsProbing] = useState(false);
-  const probeTimerRef = useRef<number | null>(null);
+  const {
+    libraries,
+    isLoadingLibraries,
+    librariesError,
+    sourceTenant,
+    setSourceTenant,
+    targetTenant,
+    setTargetTenant,
+    runProbe,
+    isProbing,
+    probeError,
+    probeResult,
+  } = useSuperadminSecurityIsolationProbe();
 
-  useEffect(() => {
-    return () => {
-      if (probeTimerRef.current !== null) {
-        window.clearTimeout(probeTimerRef.current);
-      }
-    };
-  }, []);
-
-  const handleRunProbe = () => {
-    setIsProbing(true);
-    setProbeResult(null);
-    if (probeTimerRef.current !== null) {
-      window.clearTimeout(probeTimerRef.current);
-    }
-    probeTimerRef.current = window.setTimeout(() => {
-      probeTimerRef.current = null;
-      setIsProbing(false);
-      if (sourceTenant !== targetTenant) {
-        setProbeResult({
-          status: 403,
-          code: 'HTTP_403_TENANT_BOUNDARY_FORBIDDEN',
-          message: `Cross-Tenant Access Violation Blocked: Actor session belongs to ${sourceTenant}. Probe attempted access to ${targetTenant} records on endpoint ${probeEndpoint}. Request rejected at API Gateway & Database RLS boundary.`,
-          blocked: true,
-          timestamp: new Date().toLocaleTimeString(),
-        });
-      } else {
-        setProbeResult({
-          status: 200,
-          code: 'HTTP_200_AUTHORIZED_SAME_TENANT',
-          message: `Authorized Access: Actor belongs to ${sourceTenant} and queried own tenant scope.`,
-          blocked: false,
-          timestamp: new Date().toLocaleTimeString(),
-        });
-      }
-    }, 700);
-  };
+  const sourceOption = libraries.find((l) => l.id === sourceTenant);
+  const targetOption = libraries.find((l) => l.id === targetTenant);
 
   return (
     <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card space-y-4">
@@ -87,19 +62,25 @@ export const SuperadminSecurityOverviewTenantIsolationCard: React.FC = () => {
           Backend Authorization Law (Beyond Frontend UI Filters):
         </p>
         <p>
-          Frontend filters are purely cosmetic UX controls. Every single HTTP request passes through backend tenant isolation middleware. Even if an attacker manually modifies client URLs or query parameters (e.g. from <code className="font-mono text-purple-text">TENANT_001</code> to <code className="font-mono text-purple-text">TENANT_002</code>), the backend immediately rejects the request with HTTP 403 Forbidden.
+          Frontend filters are purely cosmetic UX controls. Every single HTTP request passes through backend tenant isolation middleware. Even if an attacker manually modifies client URLs or query parameters across registered library IDs, the backend immediately rejects cross-tenant requests with HTTP 403 Forbidden.
         </p>
       </div>
 
-      {/* Interactive Cross-Tenant Boundary Probe Simulator */}
+      {/* Interactive Cross-Tenant Boundary Probe Tool */}
       <div className="rounded-xl border border-border bg-surface p-4 space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
           <span className="text-xs font-bold text-text-primary flex items-center gap-1.5">
             <Play size={13} className="text-purple-text" />
-            Live Cross-Tenant Security Probe Simulator
+            Live Cross-Tenant Security Probe Verifier
           </span>
-          <span className="text-xs text-text-secondary">Test perimeter defense against URL manipulation</span>
+          <span className="text-xs text-text-secondary">Verify PostgreSQL perimeter isolation across active tenants</span>
         </div>
+
+        {librariesError && (
+          <div role="alert" className="rounded-xl border border-danger bg-danger-bg p-2.5 text-xs text-danger-text">
+            {librariesError}
+          </div>
+        )}
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
           <div>
@@ -108,11 +89,18 @@ export const SuperadminSecurityOverviewTenantIsolationCard: React.FC = () => {
               aria-label="Source Actor Session"
               value={sourceTenant}
               onChange={(e) => setSourceTenant(e.target.value)}
-              className="w-full rounded-xl border border-border bg-input px-3 py-2 text-text-primary font-mono focus:outline-none focus:border-border-focus"
+              disabled={isLoadingLibraries || libraries.length === 0}
+              className="w-full rounded-xl border border-border bg-input px-3 py-2 text-text-primary font-mono focus:outline-none focus:border-border-focus disabled:opacity-60"
             >
-              <option value="TENANT_001">TENANT_001 (Library A - Central)</option>
-              <option value="TENANT_002">TENANT_002 (Library B - Metro)</option>
-              <option value="TENANT_003">TENANT_003 (Library C - West Branch)</option>
+              {libraries.length === 0 ? (
+                <option value="">{isLoadingLibraries ? 'Loading libraries...' : 'No registered libraries'}</option>
+              ) : (
+                libraries.map((lib) => (
+                  <option key={lib.id} value={lib.id}>
+                    {lib.name}{lib.code ? ` (${lib.code})` : ''}
+                  </option>
+                ))
+              )}
             </select>
           </div>
 
@@ -122,11 +110,18 @@ export const SuperadminSecurityOverviewTenantIsolationCard: React.FC = () => {
               aria-label="Target Resource Attempted"
               value={targetTenant}
               onChange={(e) => setTargetTenant(e.target.value)}
-              className="w-full rounded-xl border border-border bg-input px-3 py-2 text-text-primary font-mono focus:outline-none focus:border-border-focus"
+              disabled={isLoadingLibraries || libraries.length === 0}
+              className="w-full rounded-xl border border-border bg-input px-3 py-2 text-text-primary font-mono focus:outline-none focus:border-border-focus disabled:opacity-60"
             >
-              <option value="TENANT_002">TENANT_002 (Library B - Metro)</option>
-              <option value="TENANT_001">TENANT_001 (Library A - Central)</option>
-              <option value="TENANT_003">TENANT_003 (Library C - West Branch)</option>
+              {libraries.length === 0 ? (
+                <option value="">{isLoadingLibraries ? 'Loading libraries...' : 'No registered libraries'}</option>
+              ) : (
+                libraries.map((lib) => (
+                  <option key={lib.id} value={lib.id}>
+                    {lib.name}{lib.code ? ` (${lib.code})` : ''}
+                  </option>
+                ))
+              )}
             </select>
           </div>
 
@@ -147,17 +142,26 @@ export const SuperadminSecurityOverviewTenantIsolationCard: React.FC = () => {
 
         <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <span className="text-xs text-text-secondary">
-            Tests whether {sourceTenant} can read or leak {targetTenant} records
+            {sourceOption && targetOption
+              ? `Tests whether ${sourceOption.name} can read ${targetOption.name} records`
+              : 'Select source and target library tenants to verify backend boundary'}
           </span>
           <button
             type="button"
-            onClick={handleRunProbe}
-            disabled={isProbing}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-card motion-safe:transition-all cursor-pointer min-w-36 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
+            onClick={() => runProbe(probeEndpoint)}
+            disabled={isProbing || !sourceTenant || !targetTenant}
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-card motion-safe:transition-all cursor-pointer min-w-40 active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            {isProbing ? 'Running Probe...' : 'Simulate API Attack'}
+            {isProbing && <Loader2 size={14} className="motion-safe:animate-spin" />}
+            <span>{isProbing ? 'Verifying Isolation...' : 'Verify Tenant Isolation'}</span>
           </button>
         </div>
+
+        {probeError && (
+          <div role="alert" className="rounded-xl border border-danger bg-danger-bg p-3 text-xs text-danger-text">
+            {probeError}
+          </div>
+        )}
 
         {probeResult && (
           <div
@@ -172,7 +176,7 @@ export const SuperadminSecurityOverviewTenantIsolationCard: React.FC = () => {
                 {probeResult.blocked ? <CheckCircle2 size={15} /> : <AlertTriangle size={15} />}
                 {probeResult.code} ({probeResult.status})
               </span>
-              <span className="text-xs text-text-secondary">{probeResult.timestamp}</span>
+              <span className="text-xs text-text-secondary">{formatProbeTime(probeResult.timestamp)}</span>
             </div>
             <p className="text-xs leading-relaxed">{probeResult.message}</p>
           </div>

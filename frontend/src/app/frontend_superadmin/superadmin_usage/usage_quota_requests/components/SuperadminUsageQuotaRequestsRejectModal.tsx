@@ -54,7 +54,7 @@ export function SuperadminUsageQuotaRequestsRejectModal({
   };
 
   return (
-    <div className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-background/80 backdrop-blur-md motion-safe:animate-in fade-in motion-safe:duration-200">
+    <div className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md motion-safe:animate-in fade-in motion-safe:duration-200">
       <div className="w-full max-w-md rounded-2xl border border-danger-border bg-card p-6 shadow-card space-y-4 max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border pb-3">

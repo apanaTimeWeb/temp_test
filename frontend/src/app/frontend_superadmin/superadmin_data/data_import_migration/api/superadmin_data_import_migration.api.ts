@@ -104,3 +104,27 @@ export async function rollbackImportBatch(
   if (!res.success) throw new Error(res.message);
   return res.data;
 }
+
+export interface ImportMigrationLibraryOption {
+  id: string;
+  name: string;
+  code: string;
+}
+
+export async function fetchImportMigrationLibraries(): Promise<ImportMigrationLibraryOption[]> {
+  const res = await apiFetch<unknown>(IMPORT_MIGRATION_URLS.LIBRARIES_LIST);
+  assertNotExplicitFailure(res);
+  const items = extractSuperadminArray(res) ?? [];
+  return items
+    .map((item) => {
+      const rec = (item ?? {}) as Record<string, unknown>;
+      const id = String(rec.id ?? '').trim();
+      if (!id) return null;
+      return {
+        id,
+        name: String(rec.name ?? 'Library'),
+        code: String(rec.code ?? ''),
+      };
+    })
+    .filter((t): t is ImportMigrationLibraryOption => t !== null);
+}

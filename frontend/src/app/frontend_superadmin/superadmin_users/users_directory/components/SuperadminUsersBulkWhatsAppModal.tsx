@@ -94,7 +94,7 @@ export default function SuperadminUsersBulkWhatsAppModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="superadmin-users-bulk-whatsapp-title"
@@ -102,18 +102,18 @@ export default function SuperadminUsersBulkWhatsAppModal({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="relative flex max-h-[90vh] w-full max-w-2xl flex-col rounded-2xl border border-border bg-card shadow-2xl overflow-hidden">
+      <div className="relative flex max-h-[90vh] w-full max-w-2xl flex-col rounded-2xl border border-border bg-card shadow-dialog overflow-hidden">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border px-6 py-4 bg-surface">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-success-bg text-success border border-success">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-success-bg text-success-text border border-success">
               <MessageSquare size={18} strokeWidth={2.2} />
             </div>
             <div>
-              <h2 id="superadmin-users-bulk-whatsapp-title" className="text-base font-bold text-foreground">
+              <h2 id="superadmin-users-bulk-whatsapp-title" className="text-base font-bold text-text-primary">
                 SuperAdmin Broadcast on WhatsApp
               </h2>
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-text-secondary">
                 Contact selected administrators & managers ({users.length} recipient{users.length === 1 ? '' : 's'})
               </p>
             </div>
@@ -121,7 +121,7 @@ export default function SuperadminUsersBulkWhatsAppModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted motion-safe:transition-colors cursor-pointer"
+            className="rounded-lg p-1.5 text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
             aria-label="Close WhatsApp dialog"
           >
             <X size={18} />
@@ -132,7 +132,7 @@ export default function SuperadminUsersBulkWhatsAppModal({
         <div className="flex-1 overflow-y-auto p-6 space-y-5 text-xs sm:text-sm">
           {/* Template Selection */}
           <div>
-            <label className="block text-xs font-semibold text-foreground mb-2 uppercase tracking-wider">
+            <label className="block text-xs font-semibold text-text-primary mb-2 uppercase tracking-wider">
               Select Message Template
             </label>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -143,8 +143,8 @@ export default function SuperadminUsersBulkWhatsAppModal({
                   onClick={() => setTemplate(t.text)}
                   className={`rounded-xl border p-2.5 text-left motion-safe:transition-all cursor-pointer ${
                     template === t.text
-                      ? 'border-success bg-success-bg text-success font-semibold shadow-sm'
-                      : 'border-border bg-surface text-muted-foreground hover:text-foreground hover:border-primary'
+                      ? 'border-success bg-success-bg text-success-text font-semibold shadow-sm'
+                      : 'border-border bg-surface text-text-secondary hover:text-text-primary hover:border-border-focus'
                   }`}
                 >
                   <p className="text-xs font-semibold truncate">{t.title}</p>
@@ -156,11 +156,11 @@ export default function SuperadminUsersBulkWhatsAppModal({
           {/* Message Textarea */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label htmlFor="superadmin-whatsapp-msg-editor" className="text-xs font-semibold text-foreground uppercase tracking-wider">
+              <label htmlFor="superadmin-whatsapp-msg-editor" className="text-xs font-semibold text-text-primary uppercase tracking-wider">
                 Message Content
               </label>
-              <span className="text-xs text-muted-foreground">
-                Variables: <code className="text-primary">{"{name}"}</code>, <code className="text-primary">{"{role}"}</code>, <code className="text-primary">{"{branch}"}</code>
+              <span className="text-xs text-text-secondary">
+                Variables: <code className="text-primary-text">{"{name}"}</code>, <code className="text-primary-text">{"{role}"}</code>, <code className="text-primary-text">{"{branch}"}</code>
               </span>
             </div>
             <textarea maxLength={1000}
@@ -168,7 +168,7 @@ export default function SuperadminUsersBulkWhatsAppModal({
               rows={4}
               value={template}
               onChange={(e) => setTemplate(e.target.value)}
-              className="w-full rounded-xl border border-border bg-background p-3 text-xs text-foreground placeholder:text-muted-foreground focus:border-success focus:outline-none focus:ring-1 focus:ring-success motion-safe:transition-colors"
+              className="w-full rounded-xl border border-border bg-input p-3 text-xs text-text-primary placeholder:text-text-secondary focus:border-success focus:outline-none focus:ring-1 focus:ring-success motion-safe:transition-colors"
               placeholder="Type your WhatsApp notification message here..."
             />
           </div>
@@ -176,10 +176,10 @@ export default function SuperadminUsersBulkWhatsAppModal({
           {/* Progress bar */}
           <div className="rounded-xl border border-border bg-surface p-3.5 space-y-2">
             <div className="flex items-center justify-between text-xs font-medium">
-              <span className="text-foreground">Dispatch Progress</span>
-              <span className="text-success font-bold">{openedIds.size} of {users.length} contacted ({progressPercent}%)</span>
+              <span className="text-text-primary">Dispatch Progress</span>
+              <span className="text-success-text font-bold">{openedIds.size} of {users.length} contacted ({progressPercent}%)</span>
             </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
+            <div className="h-2 w-full overflow-hidden rounded-full bg-surface-hover">
               <div
                 className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round(progressPercent)))} bg-success motion-safe:transition-all motion-safe:duration-300 rounded-full`}
               />
@@ -189,28 +189,28 @@ export default function SuperadminUsersBulkWhatsAppModal({
           {/* Recipients List */}
           <div>
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-semibold text-foreground uppercase tracking-wider">Recipients</span>
+              <span className="text-xs font-semibold text-text-primary uppercase tracking-wider">Recipients</span>
               <button
                 type="button"
                 onClick={handleOpenNextPending}
                 disabled={openedIds.size >= users.length}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-success bg-success-bg px-2.5 py-1 text-xs font-semibold text-success hover:bg-success-bg disabled:opacity-40 disabled:cursor-not-allowed motion-safe:transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-success bg-success-bg px-2.5 py-1 text-xs font-semibold text-success-text hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed motion-safe:transition-colors cursor-pointer"
               >
                 <Send size={12} /> Open Next Pending
               </button>
             </div>
-            <div className="max-h-52 overflow-y-auto space-y-1.5 rounded-xl border border-border bg-surface p-2 divide-y divide-border/50">
+            <div className="max-h-52 overflow-y-auto space-y-1.5 rounded-xl border border-border bg-surface p-2 divide-y divide-border">
               {users.map((u) => {
                 const isOpened = openedIds.has(u.id);
                 return (
-                  <div key={u.id} className="flex items-center justify-between p-2 hover:bg-surface rounded-lg motion-safe:transition-colors pt-2">
+                  <div key={u.id} className="flex items-center justify-between p-2 hover:bg-surface-hover rounded-lg motion-safe:transition-colors pt-2">
                     <div className="flex items-center gap-2 min-w-0">
-                      <div className="flex h-7 w-7 items-center justify-center rounded-full bg-primary-subtle text-primary text-xs font-bold shrink-0">
+                      <div className="flex h-7 w-7 items-center justify-center rounded-full bg-primary-subtle text-primary-text text-xs font-bold shrink-0">
                         {u.name.charAt(0)}
                       </div>
                       <div className="min-w-0">
-                        <p className="text-xs font-semibold text-foreground truncate">{u.name}</p>
-                        <p className="text-xs text-muted-foreground truncate">{u.email} · {u.role}</p>
+                        <p className="text-xs font-semibold text-text-primary truncate">{u.name}</p>
+                        <p className="text-xs text-text-secondary truncate">{u.email} · {u.role}</p>
                       </div>
                     </div>
                     <button
@@ -218,13 +218,13 @@ export default function SuperadminUsersBulkWhatsAppModal({
                       onClick={() => handleOpenChat(u)}
                       className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold motion-safe:transition-all cursor-pointer ${
                         isOpened
-                          ? 'border border-border bg-muted text-muted-foreground hover:text-foreground'
-                          : 'border border-success bg-success-bg text-success hover:bg-success-bg'
+                          ? 'border border-border bg-surface text-text-secondary hover:text-text-primary'
+                          : 'border border-success bg-success-bg text-success-text hover:bg-surface-hover'
                       }`}
                     >
                       {isOpened ? (
                         <>
-                          <CheckCircle2 size={12} className="text-success" />
+                          <CheckCircle2 size={12} className="text-success-text" />
                           <span>Sent</span>
                         </>
                       ) : (
@@ -243,13 +243,13 @@ export default function SuperadminUsersBulkWhatsAppModal({
 
         {/* Footer */}
         <div className="flex items-center justify-between border-t border-border px-6 py-3.5 bg-surface">
-          <span className="text-xs text-muted-foreground">
+          <span className="text-xs text-text-secondary">
             Messages open safely in WhatsApp Web or WhatsApp Desktop.
           </span>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-border bg-muted px-4 py-2 text-xs font-semibold text-foreground hover:bg-surface motion-safe:transition-colors cursor-pointer"
+            className="rounded-xl border border-border bg-surface-hover px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface motion-safe:transition-colors cursor-pointer"
           >
             Done
           </button>

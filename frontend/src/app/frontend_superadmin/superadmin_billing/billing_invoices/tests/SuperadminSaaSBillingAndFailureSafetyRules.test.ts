@@ -1,7 +1,9 @@
 // RESPONSIBILITY: Validate Platform SaaS Billing, Invoices, GST calculations, and Failure Safety Rules.
 import { describe, expect, it } from 'vitest';
-import { SUPERADMIN_BILLING_SAMPLE_INVOICES } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/mocks/fixtures/SuperadminBillingInvoicesSampleMockFixtures';
-import { CANONICAL_LIBRARY_TENANTS } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/components/SuperadminBillingCreateInvoiceModal';
+import {
+  CANONICAL_LIBRARY_TENANTS,
+  SUPERADMIN_BILLING_SAMPLE_INVOICES,
+} from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/mocks/fixtures/SuperadminBillingInvoicesSampleMockFixtures';
 
 describe('Superadmin SaaS Billing & Failure Safety Suite', () => {
   it('enforces sequential invoice format INV-2026-XXXX on platform records', () => {

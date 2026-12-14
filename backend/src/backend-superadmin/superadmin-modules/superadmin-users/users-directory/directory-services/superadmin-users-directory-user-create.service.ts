@@ -168,4 +168,16 @@ export class SuperadminUsersDirectoryUserCreateService {
       eventType: SUPERADMIN_USERS_DIRECTORY_EVENTS.USER_CREATED,
     });
   }
+
+  /**
+   * @description Lists registered platform libraries for user assignment dropdowns.
+   */
+  async listLibraries(
+    actor: UsersDirectoryActorContext,
+    search?: string,
+  ): Promise<{ success: true; data: ReadonlyArray<{ id: string; name: string; code: string; city: string }>; message: string }> {
+    this.auth.assertAuthorized(actor, SUPERADMIN_USERS_DIRECTORY_PERMISSIONS.VIEW);
+    const items = await this.repository.listLibrariesAsync(search);
+    return { success: true, data: items, message: 'OK' };
+  }
 }

@@ -57,6 +57,14 @@ export class SuperadminSubscriptionsOverviewQueryController {
     return this.summaryQueryService.execute(this.extractActor(req));
   }
 
+  @ApiOperation({ summary: 'GET subscriptions-overview (plans)' })
+  @ApiResponse({ status: 200, description: 'Available SaaS plans for subscription creation.' })
+  @ApiResponse({ status: 403, description: 'Forbidden.' })
+  @Get('plans')
+  plans(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
+    return this.listQueryService.listPlans(this.extractActor(req));
+  }
+
   @ApiOperation({ summary: 'GET subscriptions-overview (:subscriptionId)' })
   @ApiResponse({ status: 200, description: 'Subscription detail retrieved.' })
   @ApiResponse({ status: 404, description: 'Subscription not found.' })

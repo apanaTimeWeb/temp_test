@@ -1,0 +1,53 @@
+'use client';
+// RESPONSIBILITY: Query hook hydrating registered library tenants for billing_invoices creation modal.
+// DATA FLOW: superadmin_billing_invoices.api.ts -> useSuperadminBillingInvoiceLibraries.ts -> SuperadminBillingCreateInvoiceModal.tsx
+import { useQuery } from '@tanstack/react-query';
+import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import { fetchBillingInvoiceLibraries } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/api/superadmin_billing_invoices.api';
+import { SUPERADMIN_BILLING_INVOICES_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/api/superadmin_billing_invoices.query_keys';
+import type { LibraryTenantOption } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesTypes';
+
+function mapLibraryTenantOption(raw: unknown): LibraryTenantOption | null {
+  const rec = (raw ?? {}) as Record<string, unknown>;
+  const name = String(rec.name ?? '').trim();
+  if (!name) return null;
+  const city = String(rec.city ?? rec.location ?? '').trim();
+  const state = String(rec.state ?? '').trim();
+  const postalCode = String(rec.postalCode ?? '').trim();
+  const cityState = [city, state].filter(Boolean).join(', ');
+  const cityStatePin = cityState && postalCode ? `${cityState} - ${postalCode}` : cityState || postalCode;
+
+  return {
+    name,
+    legalName: String(rec.legalName ?? rec.legalBusinessName ?? name),
+    gst: String(rec.gstin ?? rec.gst ?? ''),
+    billingAddress: String(rec.address ?? rec.billingAddress ?? ''),
+    cityStatePin,
+    email: String(rec.email ?? ''),
+    phone: String(rec.phone ?? rec.contactNumber ?? ''),
+    defaultTaxType: 'intra',
+  };
+}
+
+/** Fetches registered library tenants from the billing-invoices backend lookup endpoint. */
+export function useSuperadminBillingInvoiceLibraries(enabled: boolean) {
+  const query = useQuery({
+    queryKey: SUPERADMIN_BILLING_INVOICES_QUERY_KEYS.libraries(),
+    enabled,
+    queryFn: async (): Promise<LibraryTenantOption[]> => {
+      const res = await fetchBillingInvoiceLibraries();
+      if (!res.success) {
+        throw new Error(res.message || 'Failed to load library tenants');
+      }
+      const items = extractSuperadminArray(res) ?? [];
+      return items.map(mapLibraryTenantOption).filter((x): x is LibraryTenantOption => x !== null);
+    },
+  });
+
+  return {
+    tenants: query.data ?? [],
+    isLoading: query.isPending,
+    isError: query.isError,
+    error: query.error,
+  };
+}

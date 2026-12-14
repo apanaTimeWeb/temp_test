@@ -82,7 +82,8 @@ export function SuperadminCommunicationNotificationCenterComposeModal() {
   };
 
   const onSubmit = async (values: DispatchNotificationSchema) => {
-    const idempotencyKey = `idemp-dispatch-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    const idempotencyKey =
+      globalThis.crypto?.randomUUID?.() ?? `idemp-dispatch-${Date.now()}`;
     try {
       await dispatchMutation.mutateAsync({ dto: values, idempotencyKey });
       reset();

@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
+import { toast } from 'sonner';
 import {
   X, ShieldAlert, KeyRound, Lock, CheckCircle2,
   Trash2, Globe, Monitor
@@ -31,47 +32,32 @@ export default function SuperadminUserSecurityAuditModal({
 }: SuperadminUserSecurityAuditModalProps) {
   const [activeTab, setActiveTab] = useState<'security_actions' | 'sessions' | 'login_history'>('security_actions');
   const [feedbackMsg, setFeedbackMsg] = useState<string | null>(null);
-  const feedbackTimerRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (feedbackTimerRef.current !== null) {
-        window.clearTimeout(feedbackTimerRef.current);
-      }
-    };
-  }, []);
 
   const showFeedback = (msg: string) => {
     setFeedbackMsg(msg);
-    if (feedbackTimerRef.current !== null) {
-      window.clearTimeout(feedbackTimerRef.current);
-    }
-    feedbackTimerRef.current = window.setTimeout(() => {
-      feedbackTimerRef.current = null;
-      setFeedbackMsg(null);
-    }, 3500);
+    toast.success(msg, { id: 'superadmin:users_roles:audit-feedback' });
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/85 backdrop-blur-sm p-4 overflow-y-auto">
-      <div className="relative w-full max-w-2xl rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-2xl text-foreground my-8 max-h-[90vh] flex flex-col">
-        <button type="button" onClick={onClose} className="absolute top-4 right-4 text-muted-foreground hover:text-foreground cursor-pointer">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4 overflow-y-auto">
+      <div className="relative w-full max-w-2xl rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-dialog text-text-primary my-8 max-h-[90vh] flex flex-col">
+        <button type="button" onClick={onClose} className="absolute top-4 right-4 text-text-secondary hover:text-text-primary cursor-pointer">
           <X size={18} />
         </button>
 
         {/* Profile Card Header */}
         <div className="flex items-center gap-3.5 pb-4 border-b border-border shrink-0">
-          <div className={`p-3 rounded-xl border ${user.isLocked ? 'border-destructive/40 bg-destructive/15 text-destructive' : 'border-primary bg-primary-subtle text-primary'}`}>
+          <div className={`p-3 rounded-xl border ${user.isLocked ? 'border-danger bg-danger-bg text-danger-text' : 'border-border bg-primary-subtle text-primary-text'}`}>
             {user.isLocked ? <Lock size={22} /> : <KeyRound size={22} />}
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-lg font-bold text-foreground">{user.name}</h2>
-              <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${user.isLocked ? 'bg-destructive/15 text-destructive border border-destructive/30' : 'bg-success-bg text-success border border-success'}`}>
+              <h2 className="text-lg font-bold text-text-primary">{user.name}</h2>
+              <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${user.isLocked ? 'bg-danger-bg text-danger-text border border-danger' : 'bg-success-bg text-success-text border border-success'}`}>
                 {user.isLocked ? 'ACCOUNT LOCKED' : 'ACTIVE'}
               </span>
             </div>
-            <p className="text-xs text-muted-foreground">{user.email} • {user.roleName} • Last Active: {user.lastActive}</p>
+            <p className="text-xs text-text-secondary">{user.email} • {user.roleName} • Last Active: {user.lastActive}</p>
           </div>
         </div>
 
@@ -87,21 +73,21 @@ export default function SuperadminUserSecurityAuditModal({
           <button
             type="button"
             onClick={() => setActiveTab('security_actions')}
-            className={`px-3 py-1.5 rounded-lg motion-safe:transition-all cursor-pointer whitespace-nowrap ${activeTab === 'security_actions' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+            className={`px-3 py-1.5 rounded-lg motion-safe:transition-all cursor-pointer whitespace-nowrap ${activeTab === 'security_actions' ? 'bg-primary text-on-primary' : 'text-text-secondary hover:text-text-primary'}`}
           >
             Security Controls
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('sessions')}
-            className={`px-3 py-1.5 rounded-lg motion-safe:transition-all cursor-pointer whitespace-nowrap ${activeTab === 'sessions' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+            className={`px-3 py-1.5 rounded-lg motion-safe:transition-all cursor-pointer whitespace-nowrap ${activeTab === 'sessions' ? 'bg-primary text-on-primary' : 'text-text-secondary hover:text-text-primary'}`}
           >
             Active Sessions ({user.activeSessions.length})
           </button>
           <button
             type="button"
             onClick={() => setActiveTab('login_history')}
-            className={`px-3 py-1.5 rounded-lg motion-safe:transition-all cursor-pointer whitespace-nowrap ${activeTab === 'login_history' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+            className={`px-3 py-1.5 rounded-lg motion-safe:transition-all cursor-pointer whitespace-nowrap ${activeTab === 'login_history' ? 'bg-primary text-on-primary' : 'text-text-secondary hover:text-text-primary'}`}
           >
             Login History ({user.loginHistory.length})
           </button>
@@ -123,7 +109,7 @@ export default function SuperadminUserSecurityAuditModal({
           {activeTab === 'sessions' && (
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <p className="text-muted-foreground">Terminating a session revokes the JWT token immediately.</p>
+                <p className="text-text-secondary">Terminating a session revokes the JWT token immediately.</p>
                 {user.activeSessions.length > 0 && (
                   <button
                     type="button"
@@ -131,7 +117,7 @@ export default function SuperadminUserSecurityAuditModal({
                       onRevokeAllSessions(user.id);
                       showFeedback('All active sessions revoked.');
                     }}
-                    className="inline-flex items-center gap-1 text-xs text-destructive hover:text-destructive/80 font-bold cursor-pointer"
+                    className="inline-flex items-center gap-1 text-xs text-danger-text hover:opacity-80 font-bold cursor-pointer"
                   >
                     <Trash2 size={12} />
                     <span>Terminate All Sessions</span>
@@ -141,7 +127,7 @@ export default function SuperadminUserSecurityAuditModal({
               {user.activeSessions.map((session) => (
                 <div key={session.sessionId} className="p-3 rounded-xl border border-border bg-surface flex items-center justify-between gap-2">
                   <div>
-                    <p className="font-semibold text-foreground flex items-center gap-2 flex-wrap">
+                    <p className="font-semibold text-text-primary flex items-center gap-2 flex-wrap">
                       <Monitor size={14} className="text-primary" />
                       {session.device} • {session.ip}
                       {session.isCurrent && (
@@ -150,7 +136,7 @@ export default function SuperadminUserSecurityAuditModal({
                         </span>
                       )}
                     </p>
-                    <p className="text-muted-foreground text-xs mt-0.5">{session.location} • Started {session.startedAt}</p>
+                    <p className="text-text-secondary text-xs mt-0.5">{session.location} • Started {session.startedAt}</p>
                   </div>
                   <button
                     type="button"
@@ -158,7 +144,7 @@ export default function SuperadminUserSecurityAuditModal({
                       onRevokeSession(user.id, session.sessionId);
                       showFeedback(`Session on ${session.device} terminated.`);
                     }}
-                    className="p-1.5 rounded-lg border border-destructive/30 text-destructive hover:bg-destructive/15 cursor-pointer"
+                    className="p-1.5 rounded-lg border border-danger text-danger-text hover:bg-danger-bg cursor-pointer"
                     title="Terminate Session"
                   >
                     <Trash2 size={13} />
@@ -173,21 +159,21 @@ export default function SuperadminUserSecurityAuditModal({
               {user.loginHistory.map((item) => (
                 <div key={item.id} className="p-2.5 rounded-xl border border-border bg-surface flex items-center justify-between gap-2 text-xs">
                   <div className="flex items-center gap-2.5">
-                    <Globe size={14} className="text-muted-foreground" />
+                    <Globe size={14} className="text-text-secondary" />
                     <div>
-                      <span className="font-medium text-foreground">{item.ip}</span> ({item.browser})
-                      <p className="text-muted-foreground">{item.device}</p>
+                      <span className="font-medium text-text-primary">{item.ip}</span> ({item.browser})
+                      <p className="text-text-secondary">{item.device}</p>
                     </div>
                   </div>
                   <div className="text-right">
                     <span className={`px-2 py-0.5 rounded text-xs font-bold ${
                       item.status === 'SUCCESS'
-                        ? 'bg-success-bg text-success'
-                        : 'bg-destructive/15 text-destructive'
+                        ? 'bg-success-bg text-success-text'
+                        : 'bg-danger-bg text-danger-text'
                     }`}>
                       {item.status}
                     </span>
-                    <p className="text-muted-foreground mt-0.5">{item.timestamp}</p>
+                    <p className="text-text-secondary mt-0.5">{item.timestamp}</p>
                   </div>
                 </div>
               ))}
@@ -200,7 +186,7 @@ export default function SuperadminUserSecurityAuditModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-1.5 rounded-xl border border-border bg-muted text-xs font-semibold text-foreground hover:bg-surface cursor-pointer"
+            className="px-4 py-1.5 rounded-xl border border-border bg-surface text-xs font-semibold text-text-primary hover:bg-surface-hover cursor-pointer"
           >
             Close
           </button>

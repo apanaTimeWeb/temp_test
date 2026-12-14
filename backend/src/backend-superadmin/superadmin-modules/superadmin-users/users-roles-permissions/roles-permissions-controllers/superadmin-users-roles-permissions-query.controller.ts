@@ -33,6 +33,14 @@ export class SuperadminUsersRolesPermissionsQueryController {
     return this.service.list(this.extractActor(req), format);
   }
 
+  @ApiOperation({ summary: 'GET users-roles-permissions (users)' })
+  @ApiResponse({ status: 200, description: 'Directory users lookup for role & account security governance.' })
+  @ApiResponse({ status: 403, description: 'Forbidden.' })
+  @Get('users')
+  listUsers(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
+    return this.service.listUsers(this.extractActor(req));
+  }
+
   private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
     return resolveVerifiedSuperadminActor(req);
   }

@@ -48,7 +48,10 @@ export function buildMfaPolicyPayload(next: MfaPolicyState): Record<string, unkn
 
 export function generateMfaRecoveryCodes(): string[] {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  const seg = () =>
-    Array.from({ length: 4 }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+  const seg = () => {
+    const buf = new Uint32Array(4);
+    globalThis.crypto.getRandomValues(buf);
+    return Array.from(buf, (n) => chars[n % chars.length]).join('');
+  };
   return Array.from({ length: 10 }, () => `${seg()}-${seg()}-${seg()}`);
 }

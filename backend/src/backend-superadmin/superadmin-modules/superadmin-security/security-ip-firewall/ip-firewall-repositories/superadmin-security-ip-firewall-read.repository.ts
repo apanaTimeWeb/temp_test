@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Fail-closed PostgreSQL persistence layer for superadmin IP firewall rules (Option B: schema via TypeORM migration).
 // FLOW: SuperadminSecurityIpFirewallService -> SuperadminSecurityIpFirewallReadRepository -> PostgreSQL (superadmin_security_ip_firewall_records)
 
-import { Injectable, Optional } from '@nestjs/common';
+import { Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import type { DataSource } from 'typeorm';
@@ -84,5 +84,40 @@ export class SuperadminSecurityIpFirewallReadRepository {
     }
     this.rules.set(record.id, record);
     return record;
+  }
+
+  /**
+   * @description Soft-deletes an IP firewall rule record from PostgreSQL.
+   */
+  async deleteByIdAsync(id: string): Promise<{ deleted: true; id: string }> {
+    const cleanId = id.trim();
+    const ds = this.assertReadableSource();
+    if (ds) {
+      try {
+        const rows = (await ds.query(
+          `UPDATE public.superadmin_security_ip_firewall_records
+           SET deleted_at = NOW(), updated_at = NOW()
+           WHERE id = $1 AND deleted_at IS NULL
+           RETURNING id`,
+          [cleanId],
+        )) as Array<{ id: string }>;
+        if (rows.length === 0) {
+          throw new NotFoundException('SECURITY.IP_FIREWALL.RULE_NOT_FOUND');
+        }
+        return { deleted: true, id: rows[0].id };
+      } catch (err) {
+        if (err instanceof NotFoundException || err instanceof SuperadminSecurityIpFirewallInternalException) {
+          throw err;
+        }
+        throw new SuperadminSecurityIpFirewallInternalException(
+          'SECURITY.IP_FIREWALL.DELETE_FAILED',
+          'Failed to delete IP firewall rule from PostgreSQL.',
+        );
+      }
+    }
+    if (!this.rules.delete(cleanId)) {
+      throw new NotFoundException('SECURITY.IP_FIREWALL.RULE_NOT_FOUND');
+    }
+    return { deleted: true, id: cleanId };
   }
 }

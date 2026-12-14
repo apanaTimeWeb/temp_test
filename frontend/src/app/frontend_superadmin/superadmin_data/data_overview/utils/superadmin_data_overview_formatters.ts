@@ -37,3 +37,18 @@ export function getStatusBadgeVariant(status: string): { bg: string; text: strin
       return { bg: 'bg-surface', text: 'text-text-secondary', label: status };
   }
 }
+
+const STORAGE_SWATCH_CLASS_BY_HEX: Record<string, string> = {
+  '#ec4899': 'sa-swatch-pink',
+  '#38bdf8': 'sa-swatch-sky',
+  '#facc15': 'sa-swatch-yellow',
+  '#a855f7': 'sa-swatch-purple',
+  '#6366f1': 'sa-swatch-default',
+  '#0ea5e9': 'sa-swatch-sky',
+  '#10b981': 'sa-swatch-default',
+  '#f59e0b': 'sa-swatch-yellow',
+};
+
+export function getStorageSwatchClass(colorHex: string): string {
+  return STORAGE_SWATCH_CLASS_BY_HEX[colorHex.toLowerCase()] ?? 'sa-swatch-default';
+}

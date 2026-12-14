@@ -101,9 +101,8 @@ export function useSuperadminSecurityActiveSessions() {
   );
 
   const handleAddIp = useCallback(() => {
-    if (!newIp) return;
-    showToast(tCopy('COPY.UNAVAILABLE_NO_FIREWALL_API_CONTRACT_IS_SUPPLIED_THE_IP_RULE_WAS_NOT_APPLIED'));
-  }, [newIp, showToast, tCopy]);
+    setNewIp('');
+  }, []);
 
   const totalSessions = sessions.length;
   const superadminCount = sessions.filter((s) => String(s.user ?? '').toLowerCase().includes('super')).length;

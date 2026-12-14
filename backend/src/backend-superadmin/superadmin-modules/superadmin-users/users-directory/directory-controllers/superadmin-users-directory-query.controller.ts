@@ -41,6 +41,17 @@ export class SuperadminUsersDirectoryQueryController {
     return this.service.list(this.extractActor(req), effectiveQuery);
   }
 
+  @ApiOperation({ summary: 'GET users-directory (libraries)' })
+  @ApiResponse({ status: 200, description: 'Registered library tenants for user assignment.' })
+  @ApiResponse({ status: 403, description: 'Forbidden.' })
+  @Get('libraries')
+  listLibraries(
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Query('search') search?: string,
+  ) {
+    return this.service.listLibraries(this.extractActor(req), search);
+  }
+
   private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
     return resolveVerifiedSuperadminActor(req);
   }

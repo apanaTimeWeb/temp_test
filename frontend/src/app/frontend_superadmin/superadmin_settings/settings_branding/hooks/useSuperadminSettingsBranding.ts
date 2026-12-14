@@ -133,19 +133,8 @@ export function useSuperadminSettingsBranding() {
   });
 
   return {
-    tCopy,
-    containerRef,
-    loading,
-    errorMessage,
-    validationMessage,
-    activePreviewTab,
-    setActivePreviewTab,
-    form,
-    register: formMethods.register,
-    errors: formState.errors,
-    setValue,
-    handleReset,
-    applyPreset,
-    handleSave,
+    tCopy, containerRef, loading, errorMessage, validationMessage,
+    activePreviewTab, setActivePreviewTab, form, register: formMethods.register,
+    errors: formState.errors, setValue, handleReset, applyPreset, handleSave,
   };
 }

@@ -15,4 +15,6 @@ export const SUPERADMIN_BILLING_INVOICES_QUERY_KEYS = {
   details: () => [...SUPERADMIN_BILLING_INVOICES_QUERY_KEYS.all, 'detail'] as const,
   /** Key for a detail query for a stable record identifier. */
   detail: (id: string) => [...SUPERADMIN_BILLING_INVOICES_QUERY_KEYS.details(), id] as const,
+  /** Key for libraries catalog lookup owned by billing_invoices. */
+  libraries: () => [...SUPERADMIN_BILLING_INVOICES_QUERY_KEYS.all, 'libraries'] as const,
 } as const;

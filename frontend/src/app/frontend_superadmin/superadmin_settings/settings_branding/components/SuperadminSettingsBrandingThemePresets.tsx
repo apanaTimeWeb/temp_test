@@ -1,14 +1,9 @@
 'use client';
 import type { FC } from 'react';
 import { SlidersHorizontal } from 'lucide-react';
+import { SUPERADMIN_SETTINGS_BRANDING_THEME_PRESETS } from '@/app/frontend_superadmin/superadmin_settings/settings_branding/constants/SuperadminSettingsBrandingStaticConstants';
 
-export const THEME_PRESETS = [
-  { name: 'Imperial Gold', primary: '#FACC15', accent: '#CA8A04', dot: 'bg-amber-400' },
-  { name: 'Royal Indigo', primary: '#6366F1', accent: '#4F46E5', dot: 'bg-indigo-500' },
-  { name: 'Emerald Mint', primary: '#10B981', accent: '#059669', dot: 'bg-emerald-500' },
-  { name: 'Crimson Rose', primary: '#F43F5E', accent: '#E11D48', dot: 'bg-rose-500' },
-  { name: 'Cyber Violet', primary: '#8B5CF6', accent: '#7C3AED', dot: 'bg-purple-500' },
-] as const;
+export const THEME_PRESETS = SUPERADMIN_SETTINGS_BRANDING_THEME_PRESETS;
 
 interface SuperadminSettingsBrandingThemePresetsProps {
   activePrimary?: string;

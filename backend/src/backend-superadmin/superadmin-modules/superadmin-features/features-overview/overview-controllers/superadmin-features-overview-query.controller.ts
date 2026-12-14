@@ -42,4 +42,14 @@ export class SuperadminFeaturesOverviewQueryController {
     const actor: FeaturesOverviewActorContext = resolveVerifiedSuperadminActor(req);
     return this.queryService.execute(actor, { ...query, ...(format ? { format } : {}) });
   }
+
+  @ApiOperation({ summary: 'GET features-overview (libraries)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Platform libraries and branches for feature override targeting.' })
+  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Authentication required.' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient permissions.' })
+  @Get('libraries')
+  listLibraries(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
+    const actor: FeaturesOverviewActorContext = resolveVerifiedSuperadminActor(req);
+    return this.queryService.listLibraries(actor);
+  }
 }

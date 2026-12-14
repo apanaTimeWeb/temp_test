@@ -9,6 +9,7 @@
 
 import React from 'react';
 import { useSuperadminDataImportMigration } from '@/app/frontend_superadmin/superadmin_data/data_import_migration/hooks/useSuperadminDataImportMigration';
+import type { DuplicateStrategy, PreflightValidatePayload } from '@/app/frontend_superadmin/superadmin_data/data_import_migration/types/superadmin_data_import_migration.types';
 import { SuperadminDataImportMigrationSkeleton } from '@/app/frontend_superadmin/superadmin_data/data_import_migration/components/SuperadminDataImportMigrationSkeleton';
 import { SuperadminDataImportMigrationUploadWizard } from '@/app/frontend_superadmin/superadmin_data/data_import_migration/components/SuperadminDataImportMigrationUploadWizard';
 import { SuperadminDataImportMigrationValidationCard } from '@/app/frontend_superadmin/superadmin_data/data_import_migration/components/SuperadminDataImportMigrationValidationCard';
@@ -17,10 +18,17 @@ import { SuperadminDataImportMigrationEmptyState } from '@/app/frontend_superadm
 import { AlertCircle, RotateCcw } from 'lucide-react';
 
 export function SuperadminDataImportMigrationMain() {
+  const [lastPreflightContext, setLastPreflightContext] = React.useState<{
+    tenantId: string;
+    duplicateStrategy: DuplicateStrategy;
+  } | null>(null);
+
   const {
     batches,
     isBatchesPending,
     batchesError,
+    libraries,
+    isLibrariesPending,
     activePreflightResult,
     runPreflight,
     isValidating,
@@ -33,6 +41,11 @@ export function SuperadminDataImportMigrationMain() {
     setFilterStatus,
     resetFilters,
   } = useSuperadminDataImportMigration();
+
+  const handleRunPreflight = (data: PreflightValidatePayload) => {
+    setLastPreflightContext({ tenantId: data.tenantId, duplicateStrategy: data.duplicateStrategy });
+    runPreflight(data);
+  };
 
   if (isBatchesPending) {
     return <SuperadminDataImportMigrationSkeleton />;
@@ -66,8 +79,10 @@ export function SuperadminDataImportMigrationMain() {
     <div className="space-y-6">
       {/* 1. Migration Ingestion Wizard (Feature 9) */}
       <SuperadminDataImportMigrationUploadWizard
-        onRunPreflight={runPreflight}
+        onRunPreflight={handleRunPreflight}
         isValidating={isValidating}
+        libraries={libraries}
+        isLibrariesPending={isLibrariesPending}
       />
 
       {/* 2. Pre-flight Dry-Run & Duplicate Validation Card (Feature 10) */}
@@ -77,9 +92,9 @@ export function SuperadminDataImportMigrationMain() {
           onCommit={(takeRollbackSnapshot) =>
             commitImport({
               preflightId: activePreflightResult.preflightId,
-              tenantId: 'tnt-delhi-central',
+              tenantId: lastPreflightContext?.tenantId ?? '',
               entityType: activePreflightResult.entityType,
-              duplicateStrategy: 'SKIP',
+              duplicateStrategy: lastPreflightContext?.duplicateStrategy ?? 'SKIP',
               takeRollbackSnapshot,
             })
           }

@@ -363,4 +363,44 @@ export class SuperadminUsersDirectorySearchRepository {
       }
     });
   }
+
+  /**
+   * Lists non-deleted platform libraries owned by the users-directory lookup boundary.
+   */
+  async listLibrariesAsync(search?: string): Promise<ReadonlyArray<{ id: string; name: string; code: string; city: string }>> {
+    if (!this.dataSource?.isInitialized) {
+      if (this.seeded) {
+        return [];
+      }
+      throw new SuperadminUsersDirectoryInternalException('USERS.DIRECTORY.DATASOURCE_UNAVAILABLE');
+    }
+    try {
+      const q = search?.trim() ?? '';
+      const params: unknown[] = [];
+      const whereSearch = q
+        ? (() => {
+            params.push(`%${q}%`);
+            return 'AND (name ILIKE $1 OR code ILIKE $1 OR city ILIKE $1)';
+          })()
+        : '';
+      const rows = (await this.dataSource.query(
+        `SELECT id::text AS id, name, code, COALESCE(city, '') AS city
+         FROM public.libraries
+         WHERE deleted_at IS NULL ${whereSearch}
+         ORDER BY name ASC
+         LIMIT 100`,
+        params,
+      )) as Array<{ id: unknown; name: unknown; code: unknown; city: unknown }>;
+      return rows.map((row) => ({
+        id: String(row.id ?? ''),
+        name: String(row.name ?? ''),
+        code: String(row.code ?? ''),
+        city: String(row.city ?? ''),
+      }));
+    } catch (error) {
+      throw new SuperadminUsersDirectoryInternalException(
+        `USERS.DIRECTORY.LIBRARIES_QUERY_FAILED:${error instanceof Error ? error.message : 'unknown'}`,
+      );
+    }
+  }
 }

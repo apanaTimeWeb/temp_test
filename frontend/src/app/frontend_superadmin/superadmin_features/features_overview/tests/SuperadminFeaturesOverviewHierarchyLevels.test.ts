@@ -3,9 +3,11 @@ import { describe, it, expect } from 'vitest';
 import {
   computeEffectiveAccess,
   isPlanEntitled,
+} from '@/app/frontend_superadmin/superadmin_features/features_overview/utils/superadmin_features_overview_utils';
+import {
   simulateApiGuardEvaluation,
   batchSimulateAllEndpoints,
-} from '@/app/frontend_superadmin/superadmin_features/features_overview/utils/superadmin_features_overview_utils';
+} from '@/app/frontend_superadmin/superadmin_features/features_overview/utils/superadmin_features_overview_simulation_utils';
 import { ALL_16_LIBRARY_MODULES } from '@/app/frontend_superadmin/superadmin_features/features_overview/constants/superadmin_features_overview.constants';
 import {
   INITIAL_PLATFORM_MODULE_STATES,

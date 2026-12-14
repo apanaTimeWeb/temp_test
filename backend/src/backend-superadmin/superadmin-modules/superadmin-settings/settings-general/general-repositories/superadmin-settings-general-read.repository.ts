@@ -26,6 +26,7 @@ export interface SuperadminSettingsGeneralRecord {
   readonly dataRetention: Record<string, unknown>;
   readonly subscriptionGrace: Record<string, unknown>;
   readonly apiConfig: Record<string, unknown>;
+  readonly gstTaxConfig?: Record<string, unknown>;
   readonly updatedAt: string;
 }
 

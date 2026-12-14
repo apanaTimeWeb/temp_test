@@ -1,6 +1,6 @@
 'use client';
 // RESPONSIBILITY: Superadmin Library Creation Modal matching Branch Creation Modal mechanics, backdrop-blur, portal mount, and scroll lock.
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { X, ChevronRight, ChevronLeft, Building2, UserCheck, GitBranch, Layers } from 'lucide-react';
 import SuperadminLibrariesCreateStepOrganization from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/components/SuperadminLibrariesCreateStepOrganization';
@@ -13,8 +13,8 @@ import {
   INITIAL_ORG_STATE,
   INITIAL_ADMIN_STATE,
   INITIAL_BRANCHES_STATE,
-  generateProvisioningPayload,
-} from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/utils/SuperadminLibrariesCreateAccountUtils';
+} from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/constants/SuperadminLibrariesCreateAccountConstants';
+import { generateProvisioningPayload } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/utils/SuperadminLibrariesCreateAccountUtils';
 
 import type {
   LibraryOrganizationDetails,
@@ -31,7 +31,7 @@ interface CreateAccountModalProps {
     newLibrary: SuperadminLibrariesLibrary,
     result: LibraryProvisioningResult,
     adminAccount?: LibraryMainAdminAccount,
-  ) => void;
+  ) => Promise<void> | void;
   existingCodes?: string[];
 }
 
@@ -70,15 +70,6 @@ export default function SuperadminLibrariesCreateAccountModal({
   const [org, setOrg] = useState<LibraryOrganizationDetails>(INITIAL_ORG_STATE);
   const [admin, setAdmin] = useState<LibraryMainAdminAccount>(INITIAL_ADMIN_STATE);
   const [branches, setBranches] = useState<LibraryBranchCreationItem[]>(INITIAL_BRANCHES_STATE);
-  const provisioningTimerRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (provisioningTimerRef.current !== null) {
-        window.clearTimeout(provisioningTimerRef.current);
-      }
-    };
-  }, []);
 
   if (!isOpen || !mounted) return null;
 
@@ -112,18 +103,15 @@ export default function SuperadminLibrariesCreateAccountModal({
     return true;
   };
 
-  const handleExecuteProvisioning = () => {
+  const handleExecuteProvisioning = async () => {
     setIsExecuting(true);
-    if (provisioningTimerRef.current !== null) {
-      window.clearTimeout(provisioningTimerRef.current);
-    }
-    provisioningTimerRef.current = window.setTimeout(() => {
-      provisioningTimerRef.current = null;
+    try {
       const { result, newLib } = generateProvisioningPayload(org, admin, branches);
+      await Promise.resolve(onLibraryCreated(newLib, result, admin));
       setProvisioningResult(result);
+    } finally {
       setIsExecuting(false);
-      onLibraryCreated(newLib, result, admin);
-    }, 900);
+    }
   };
 
   const modalContent = (
@@ -225,7 +213,7 @@ export default function SuperadminLibrariesCreateAccountModal({
               branches={branches}
               provisioningResult={provisioningResult}
               isExecuting={isExecuting}
-              onExecuteProvisioning={handleExecuteProvisioning}
+              onExecuteProvisioning={() => void handleExecuteProvisioning()}
               onDone={handleClose}
             />
           )}

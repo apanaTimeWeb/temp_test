@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, CheckCircle2, Send, ShieldAlert } from 'lucide-react';
+import { SUPERADMIN_BRANCHES_OVERVIEW_URLS } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/config/superadmin_branches_overview.url_config';
 import type { SuperadminLibraryOption } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/types/SuperadminBranchesOverviewTypes';
 
 interface SuperadminBranchesOverviewQuotaBlockBannerProps {
@@ -54,8 +55,8 @@ export default function SuperadminBranchesOverviewQuotaBlockBanner({
         <div className="flex flex-wrap items-center gap-2.5 pt-1 border-t border-border">
           {/* Upgrade Plan CTA */}
           <Link
-            href="/superadmin/superadmin_plans"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-warning text-black text-xs font-bold motion-safe:transition-all shadow-xs hover:bg-warning"
+            href={SUPERADMIN_BRANCHES_OVERVIEW_URLS.PLANS_CATALOG}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-warning text-on-warning text-xs font-bold motion-safe:transition-all shadow-xs hover:bg-warning"
           >
             Upgrade Plan <ArrowUpRight className="w-3.5 h-3.5" />
           </Link>
@@ -84,14 +85,14 @@ export default function SuperadminBranchesOverviewQuotaBlockBanner({
             value={requestNote}
             onChange={(e) => setRequestNote(e.target.value)}
             placeholder="e.g. Opening new branch in South Delhi campus next month with 120 seats capacity..."
-            className="w-full rounded-lg border border-border bg-input p-2 text-xs text-foreground placeholder:text-muted focus:border-primary outline-none"
+            className="w-full rounded-lg border border-border bg-input p-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus outline-none"
             required
           />
           <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => setShowRequestForm(false)}
-              className="px-3 py-1 rounded-lg text-xs text-muted hover:text-foreground"
+              className="px-3 py-1 rounded-lg text-xs text-text-secondary hover:text-text-primary"
             >
               Cancel
             </button>

@@ -117,3 +117,16 @@ export async function triggerSuperadminQuickBackup(
     body: JSON.stringify(payload),
   });
 }
+
+export async function runSuperadminRestoreDrill(
+  idempotencyKey: string
+): Promise<ApiResponse<{ drillId: string; snapshotId: string; status: string; checksumVerified: boolean; durationMs: number; tablesVerified: number }>> {
+  return apiFetch(SUPERADMIN_DATA_OVERVIEW_API.triggerRestoreDrill, {
+    method: 'POST',
+    idempotencyKey,
+    headers: {
+      'Content-Type': 'application/json',
+      'Idempotency-Key': idempotencyKey,
+    },
+  });
+}

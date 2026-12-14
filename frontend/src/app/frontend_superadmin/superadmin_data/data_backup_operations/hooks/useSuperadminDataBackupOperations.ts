@@ -1,6 +1,7 @@
 // hooks/useSuperadminDataBackupOperations.ts
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { createIdempotencyKey } from '@/lib/api';
 import { SUPERADMIN_DATA_BACKUP_OPERATIONS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_data/data_backup_operations/api/superadmin_data_backup_operations.query_keys';
 import {
   fetchSuperadminBackupSchedules,
@@ -40,7 +41,7 @@ export function useSuperadminDataBackupOperations() {
 
   const createScheduleMutation = useMutation({
     mutationFn: async (values: SuperadminBackupScheduleFormValues) => {
-      const idempotencyKey = `idemp-sched-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+      const idempotencyKey = createIdempotencyKey();
       const res = await createSuperadminBackupSchedule(values, idempotencyKey);
       if (!res.success) throw new Error(res.message);
       return res;
@@ -73,7 +74,7 @@ export function useSuperadminDataBackupOperations() {
 
   const fullBackupMutation = useMutation({
     mutationFn: async (values: SuperadminFullPlatformBackupFormValues) => {
-      const idempotencyKey = `idemp-full-${Date.now()}-${Math.random().toString(36).substring(2, 9)}`;
+      const idempotencyKey = createIdempotencyKey();
       const res = await triggerSuperadminFullPlatformBackup(values, idempotencyKey);
       if (!res.success) throw new Error(res.message);
       return res;

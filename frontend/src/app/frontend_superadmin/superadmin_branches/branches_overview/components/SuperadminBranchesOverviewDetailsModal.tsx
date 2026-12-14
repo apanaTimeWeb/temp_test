@@ -29,8 +29,8 @@ export default function SuperadminBranchesOverviewDetailsModal({ branch, onClose
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="relative w-full max-w-4xl rounded-2xl border border-border bg-overlay p-6 shadow-dialog text-foreground max-h-[90vh] overflow-hidden flex flex-col motion-safe:animate-in zoom-in-95 motion-safe:duration-200 ease-out">
-        <button type="button" onClick={onClose} className="absolute top-4 right-4 text-muted hover:text-foreground">
+      <div className="relative w-full max-w-4xl rounded-2xl border border-border bg-overlay p-6 shadow-dialog text-text-primary max-h-[90vh] overflow-hidden flex flex-col motion-safe:animate-in zoom-in-95 motion-safe:duration-200 ease-out">
+        <button type="button" onClick={onClose} className="absolute top-4 right-4 text-text-secondary hover:text-text-primary">
           <X size={18} />
         </button>
 
@@ -40,8 +40,8 @@ export default function SuperadminBranchesOverviewDetailsModal({ branch, onClose
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-lg font-bold text-foreground">{branch.name}</h2>
-              <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-primary-subtle text-primary border border-border">{branch.code}</span>
+              <h2 className="text-lg font-bold text-text-primary">{branch.name}</h2>
+              <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-primary-subtle text-primary-text border border-border">{branch.code}</span>
             </div>
             <p className="text-xs text-secondary">Parent Organization: {branch.libraryName} ({branch.libraryId})</p>
           </div>
@@ -71,7 +71,7 @@ export default function SuperadminBranchesOverviewDetailsModal({ branch, onClose
           {/* Location & Contact */}
           <div className="p-4 rounded-xl border border-border bg-card space-y-2 text-xs">
             <p className="text-xs font-bold text-primary flex items-center gap-1.5"><MapPin size={13} /> Location & Address</p>
-            <p className="text-foreground">{branch.address}, {branch.city}, {branch.state} - {branch.pinCode}</p>
+            <p className="text-text-primary">{branch.address}, {branch.city}, {branch.state} - {branch.pinCode}</p>
             <div className="flex flex-wrap items-center gap-4 text-text-secondary pt-1">
               <span className="flex items-center gap-1"><Phone size={12} />{branch.phone ? branch.phone.replace(/\d(?=\d{4})/g, '*') : '—'}</span>
               <span className="flex items-center gap-1"><Mail size={12} />{branch.email || '—'}</span>
@@ -82,13 +82,13 @@ export default function SuperadminBranchesOverviewDetailsModal({ branch, onClose
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             <div className="p-3.5 rounded-xl border border-border bg-card">
               <p className="font-bold text-info mb-1">Branch Manager</p>
-              <p className="font-semibold text-foreground">{branch.managerName}</p>
+              <p className="font-semibold text-text-primary">{branch.managerName}</p>
               <p className="text-text-secondary mt-0.5">{branch.managerEmail || '—'} • {branch.managerPhone ? branch.managerPhone.replace(/\d(?=\d{4})/g, '*') : '—'}</p>
               <p className="text-xs text-text-secondary mt-1">Has operational desk access strictly to this branch.</p>
             </div>
             <div className="p-3.5 rounded-xl border border-border bg-card">
-              <p className="font-bold text-primary mb-1">Authorized Library Admin</p>
-              <p className="font-semibold text-foreground">{branch.adminName}</p>
+              <p className="font-bold text-primary-text mb-1">Authorized Library Admin</p>
+              <p className="font-semibold text-text-primary">{branch.adminName}</p>
               <p className="text-secondary mt-0.5">{branch.adminEmail}</p>
               <p className="text-xs text-text-secondary mt-1">Supervises all branches under {branch.libraryName}.</p>
             </div>
@@ -96,16 +96,16 @@ export default function SuperadminBranchesOverviewDetailsModal({ branch, onClose
 
           {/* Operational Hours */}
           <div className="p-3.5 rounded-xl border border-border bg-card flex items-center justify-between text-xs">
-            <div className="flex items-center gap-2 text-secondary">
-              <Clock size={14} className="text-primary" />
-              <span>Working Hours: <strong className="text-foreground">{branch.workingHours || '08:00 AM - 10:00 PM'}</strong></span>
+            <div className="flex items-center gap-2 text-text-secondary">
+              <Clock size={14} className="text-primary-text" />
+              <span>Working Hours: <strong className="text-text-primary">{branch.workingHours || '08:00 AM - 10:00 PM'}</strong></span>
             </div>
-            <span className="text-muted">Holidays: {branch.weeklyHolidays || 'Sunday'}</span>
+            <span className="text-text-secondary">Holidays: {branch.weeklyHolidays || 'Sunday'}</span>
           </div>
 
           {/* Module Entitlements */}
           <div className="p-3.5 rounded-xl border border-border bg-card text-xs space-y-2">
-            <p className="font-bold text-foreground">Allowed Branch Operational Modules</p>
+            <p className="font-bold text-text-primary">Allowed Branch Operational Modules</p>
             <div className="flex flex-wrap gap-2">
               {Object.entries(branch.allowedModules || {}).map(([key, enabled]) => (
                 <span
@@ -125,7 +125,7 @@ export default function SuperadminBranchesOverviewDetailsModal({ branch, onClose
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2 rounded-xl bg-surface hover:bg-surface-elevated text-xs font-semibold text-secondary hover:text-foreground motion-safe:transition-colors cursor-pointer"
+            className="px-5 py-2 rounded-xl bg-surface hover:bg-surface-hover text-xs font-semibold text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer"
           >
             Close Details
           </button>

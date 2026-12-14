@@ -131,4 +131,35 @@ export class SuperadminUsersRolesPermissionsWriteRepository {
       );
     }
   }
+
+  /**
+   * @description Lists non-deleted directory user records for role & security account governance.
+   */
+  async listUsersAsync(): Promise<Record<string, unknown>[]> {
+    if (!this.dataSource?.isInitialized) {
+      if (this.seeded) {
+        return [];
+      }
+      throw new SuperadminUsersRolesPermissionsInternalException('USERS.ROLES.DATASOURCE_UNAVAILABLE');
+    }
+    try {
+      const rows = (await this.dataSource.query(
+        `SELECT id, username, email, payload
+         FROM public.superadmin_users_directory_records
+         WHERE deleted_at IS NULL
+         ORDER BY updated_at DESC
+         LIMIT 200`,
+      )) as Array<{ id: unknown; username: unknown; email: unknown; payload: Record<string, unknown> | null }>;
+      return rows.map((row) => ({
+        id: String(row.id ?? ''),
+        username: String(row.username ?? ''),
+        email: String(row.email ?? ''),
+        ...(row.payload && typeof row.payload === 'object' ? row.payload : {}),
+      }));
+    } catch (error) {
+      throw new SuperadminUsersRolesPermissionsInternalException(
+        `USERS.ROLES.USERS_QUERY_FAILED:${error instanceof Error ? error.message : 'unknown'}`,
+      );
+    }
+  }
 }

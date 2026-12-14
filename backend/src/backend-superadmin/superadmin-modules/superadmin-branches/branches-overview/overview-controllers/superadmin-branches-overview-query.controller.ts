@@ -11,6 +11,7 @@ import { SuperadminValidationPipe } from '@/backend-superadmin/superadmin-core/s
 import { CoreApiExceptionFilter } from '@/core/http/filters/core-api-exception.filter.js';
 
 import { SuperadminBranchesOverviewBranchDirectoryQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-branch-directory-query.service.js';
+import { SuperadminBranchesOverviewLibraryLookupQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-library-lookup-query.service.js';
 
 import type { StandalonePlatformActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/contracts/core-contracts.stub.js';
 
@@ -22,7 +23,10 @@ import type { StandalonePlatformActorContext } from '@/backend-superadmin/supera
 @UsePipes(new SuperadminValidationPipe())
 @UseFilters(CoreApiExceptionFilter)
 export class SuperadminBranchesOverviewQueryController {
-  constructor(private readonly queryService: SuperadminBranchesOverviewBranchDirectoryQueryService) {}
+  constructor(
+    private readonly queryService: SuperadminBranchesOverviewBranchDirectoryQueryService,
+    private readonly libraryLookupService: SuperadminBranchesOverviewLibraryLookupQueryService,
+  ) {}
 
   @ApiOperation({ summary: 'GET branches-overview (root)' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Paginated branch directory or RAG projection.' })
@@ -44,5 +48,14 @@ export class SuperadminBranchesOverviewQueryController {
       };
     }
     return this.queryService.listJson(ctx, query);
+  }
+
+  @ApiOperation({ summary: 'GET branches-overview (libraries)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Libraries quota lookup for branch creation and filtering.' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient superadmin permissions.' })
+  @Get('libraries')
+  async listLibraries(@Req() req: { user?: StandalonePlatformActorContext }): Promise<unknown> {
+    const ctx = req.user as StandalonePlatformActorContext;
+    return this.libraryLookupService.listLibraries(ctx);
   }
 }

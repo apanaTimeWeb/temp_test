@@ -1,11 +1,18 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
+import { format } from 'date-fns';
 import { X, Activity, CheckCircle2, Terminal, Download, RefreshCw, ShieldCheck, Database, Server, Wifi, Cpu, Layers } from 'lucide-react';
 import { toast } from 'sonner';
+import type { SystemHealthDiagnosticStepResult } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/api/superadmin_system_health_overview.api';
 
 interface DiagnosticsModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onRunDiagnostics?: () => Promise<{
+    steps: SystemHealthDiagnosticStepResult[];
+    completedAt: string;
+    totalDurationMs: number;
+  }>;
 }
 
 interface DiagnosticStep {
@@ -18,81 +25,93 @@ interface DiagnosticStep {
   details: string;
 }
 
+interface DiagnosticLogLine {
+  id: string;
+  text: string;
+}
+
 const INITIAL_STEPS: DiagnosticStep[] = [
-  { id: 'step-1', name: 'DNS & Global Edge Handshake', category: 'Network', icon: Wifi, status: 'pending', latency: '—', details: 'Resolving anycast routes across 4 regions...' },
-  { id: 'step-2', name: 'Primary DB Pool & Replication', category: 'Database', icon: Database, status: 'pending', latency: '—', details: 'Testing read-replica lag and connection leases...' },
-  { id: 'step-3', name: 'Redis Sentinel Quorum & Cache', category: 'Cache', icon: Layers, status: 'pending', latency: '—', details: 'Checking memory eviction buffer & heartbeat ping...' },
-  { id: 'step-4', name: 'Auth Token Gateway & JWT Keystore', category: 'Security', icon: ShieldCheck, status: 'pending', latency: '—', details: 'Verifying public key rotation & session validation...' },
-  { id: 'step-5', name: 'Worker Cluster & Queue Latency', category: 'Compute', icon: Cpu, status: 'pending', latency: '—', details: 'Measuring BullMQ consumer dispatch delay...' },
-  { id: 'step-6', name: 'Cloud Storage & CDN Read/Write', category: 'Storage', icon: Server, status: 'pending', latency: '—', details: 'Performing synthetic multipart upload and verification...' },
+  { id: 'step-1', name: 'DNS & Global Edge Handshake', category: 'Network', icon: Wifi, status: 'pending', latency: '—', details: 'Resolving active node telemetry handshake...' },
+  { id: 'step-2', name: 'Primary DB Pool & Replication', category: 'Database', icon: Database, status: 'pending', latency: '—', details: 'Checking PostgreSQL read/write latency and connection leases...' },
+  { id: 'step-3', name: 'Redis Sentinel Quorum & Cache', category: 'Cache', icon: Layers, status: 'pending', latency: '—', details: 'Checking cache responsiveness...' },
+  { id: 'step-4', name: 'Auth Token Gateway & JWT Keystore', category: 'Security', icon: ShieldCheck, status: 'pending', latency: '—', details: 'Verifying keystore and active session validation...' },
+  { id: 'step-5', name: 'Worker Cluster & Queue Latency', category: 'Compute', icon: Cpu, status: 'pending', latency: '—', details: 'Measuring runtime CPU and event-loop responsiveness...' },
+  { id: 'step-6', name: 'Cloud Storage & CDN Read/Write', category: 'Storage', icon: Server, status: 'pending', latency: '—', details: 'Checking storage probe & volume availability...' },
 ];
 
-export default function SuperadminSystemHealthOverviewDiagnosticsModal({ isOpen, onClose }: DiagnosticsModalProps) {
+export default function SuperadminSystemHealthOverviewDiagnosticsModal({
+  isOpen,
+  onClose,
+  onRunDiagnostics,
+}: DiagnosticsModalProps) {
   const [isRunning, setIsRunning] = useState(false);
-  const [currentStepIndex, setCurrentStepIndex] = useState(0);
+  const [completedCount, setCompletedCount] = useState(0);
   const [steps, setSteps] = useState<DiagnosticStep[]>(INITIAL_STEPS);
-  const [logs, setLogs] = useState<string[]>([]);
+  const [logs, setLogs] = useState<DiagnosticLogLine[]>([]);
 
-  const runDiagnostics = () => {
+  const executeScan = useCallback(async () => {
+    if (!onRunDiagnostics) return;
+    const startTs = format(new Date(), 'HH:mm:ss');
     setIsRunning(true);
-    setCurrentStepIndex(0);
-    setSteps(INITIAL_STEPS.map((s) => ({ ...s, status: 'pending', latency: '—' })));
-    setLogs([`[${new Date().toLocaleTimeString()}] Initializing autonomous full-stack telemetry diagnostics...`]);
-  };
+    setCompletedCount(0);
+    setSteps(INITIAL_STEPS.map((s) => ({ ...s, status: 'running', latency: '—' })));
+    setLogs([{ id: 'start', text: `[${startTs}] Requesting live full-stack diagnostic sweep from backend...` }]);
+
+    try {
+      const result = await onRunDiagnostics();
+      const completedTs = format(new Date(result.completedAt), 'HH:mm:ss');
+      const resultById = new Map(result.steps.map((s) => [s.id, s]));
+
+      setSteps(
+        INITIAL_STEPS.map((base, idx) => {
+          const matched = resultById.get(base.id) ?? result.steps[idx];
+          if (!matched) return { ...base, status: 'passed' };
+          return {
+            ...base,
+            name: matched.name || base.name,
+            category: matched.category || base.category,
+            status: matched.status === 'warning' ? 'warning' : 'passed',
+            latency: matched.latency,
+            details: matched.details,
+          };
+        }),
+      );
+      setCompletedCount(INITIAL_STEPS.length);
+      setLogs([
+        { id: 'start', text: `[${startTs}] Requesting live full-stack diagnostic sweep from backend...` },
+        ...result.steps.map((step) => ({
+          id: `step-${step.id}`,
+          text: `[${completedTs}] ${step.status === 'passed' ? 'SUCCESS' : 'WARN'}: ${step.name} (${step.latency}) - ${step.details}`,
+        })),
+        {
+          id: 'complete',
+          text: `[${completedTs}] COMPLETE: Diagnostic sweep finished in ${result.totalDurationMs}ms.`,
+        },
+      ]);
+      toast.success('Deep system diagnostics complete', {
+        id: 'superadmin:system_health:diagnostics-complete',
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Diagnostics execution failed';
+      setLogs((prev) => [...prev, { id: 'err', text: `[ERROR] ${message}` }]);
+      toast.error(message, { id: 'superadmin:system_health:diagnostics-error' });
+    } finally {
+      setIsRunning(false);
+    }
+  }, [onRunDiagnostics]);
 
   useEffect(() => {
     if (isOpen) {
-      runDiagnostics();
+      void executeScan();
     }
-  }, [isOpen]);
-
-  useEffect(() => {
-    if (!isRunning) return;
-
-    if (currentStepIndex < steps.length) {
-      const step = steps[currentStepIndex];
-      // Set current to running
-      setSteps((prev) =>
-        prev.map((s, idx) => (idx === currentStepIndex ? { ...s, status: 'running' } : s))
-      );
-
-      const latencies = ['11ms', '14ms', '2.4ms', '18ms', '32ms', '45ms'];
-      const currentLatency = latencies[currentStepIndex] || '15ms';
-
-      const timer = setTimeout(() => {
-        setSteps((prev) =>
-          prev.map((s, idx) =>
-            idx === currentStepIndex
-              ? { ...s, status: 'passed', latency: currentLatency }
-              : s
-          )
-        );
-        setLogs((prev) => [
-          ...prev,
-          `[${new Date().toLocaleTimeString()}] SUCCESS: ${step.name} verified nominal (${currentLatency}).`,
-        ]);
-        setCurrentStepIndex((prev) => prev + 1);
-      }, 550);
-
-      return () => clearTimeout(timer);
-    } else {
-      setIsRunning(false);
-      setLogs((prev) => [
-        ...prev,
-        `[${new Date().toLocaleTimeString()}] COMPLETE: All 6 cluster diagnostic layers verified with zero exceptions.`,
-      ]);
-      toast.success('Deep system diagnostics complete: 100% nominal score', {
-        id: 'superadmin:system_health:diagnostics-complete',
-      });
-    }
-  }, [isRunning, currentStepIndex, steps.length]);
+  }, [isOpen, executeScan]);
 
   if (!isOpen) return null;
 
-  const progressPct = Math.round((currentStepIndex / steps.length) * 100);
+  const progressPct = Math.round((completedCount / steps.length) * 100);
 
   const handleDownloadLog = () => {
-    const content = logs.join('\n');
+    const content = logs.map((l) => l.text).join('\n');
     const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -106,7 +125,7 @@ export default function SuperadminSystemHealthOverviewDiagnosticsModal({ isOpen,
   };
 
   return (
-    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md motion-safe:animate-in fade-in motion-safe:duration-200">
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md motion-safe:animate-in fade-in motion-safe:duration-base">
       <div className="relative w-full max-w-2xl rounded-2xl border border-border bg-card p-6 shadow-card text-text-primary flex flex-col max-h-[90vh]">
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-border">
@@ -135,7 +154,7 @@ export default function SuperadminSystemHealthOverviewDiagnosticsModal({ isOpen,
         <div className="py-4 border-b border-border">
           <div className="flex justify-between items-center text-xs font-semibold mb-2">
             <span className="text-text-secondary">
-              {isRunning ? `Verifying Layer ${Math.min(currentStepIndex + 1, steps.length)} of ${steps.length}...` : 'Diagnostic Scan Completed'}
+              {isRunning ? `Verifying ${steps.length} telemetry layers...` : 'Diagnostic Scan Completed'}
             </span>
             <span className="text-success-text font-mono">{progressPct}%</span>
           </div>
@@ -205,9 +224,9 @@ export default function SuperadminSystemHealthOverviewDiagnosticsModal({ isOpen,
             <Terminal size={12} />
             <span>Telemetry Diagnostic Console</span>
           </div>
-          {logs.map((log, idx) => (
-            <div key={idx} className={log.includes('SUCCESS') ? 'text-success-text' : log.includes('COMPLETE') ? 'text-primary-text font-bold' : 'text-text-secondary'}>
-              {log}
+          {logs.map((log) => (
+            <div key={log.id} className={log.text.includes('SUCCESS') ? 'text-success-text' : log.text.includes('COMPLETE') ? 'text-primary-text font-bold' : 'text-text-secondary'}>
+              {log.text}
             </div>
           ))}
         </div>
@@ -226,7 +245,7 @@ export default function SuperadminSystemHealthOverviewDiagnosticsModal({ isOpen,
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={runDiagnostics}
+              onClick={() => void executeScan()}
               disabled={isRunning}
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-success-border bg-success-bg hover:bg-surface-hover text-success-text text-xs font-semibold disabled:opacity-50 motion-safe:transition-all cursor-pointer"
             >

@@ -10,9 +10,7 @@ import React from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { UploadCloud, FileSpreadsheet, Play, ShieldAlert } from 'lucide-react';
-import { apiFetch } from '@/lib/api';
-import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
-import { IMPORT_MIGRATION_URLS } from '@/app/frontend_superadmin/superadmin_data/data_import_migration/config/superadmin_data_import_migration.url_config';
+import type { ImportMigrationLibraryOption } from '@/app/frontend_superadmin/superadmin_data/data_import_migration/api/superadmin_data_import_migration.api';
 import {
   PreflightValidateSchema,
   type PreflightValidateFormData,
@@ -26,39 +24,17 @@ import {
 interface UploadWizardProps {
   onRunPreflight: (data: PreflightValidateFormData) => void;
   isValidating: boolean;
+  libraries: readonly ImportMigrationLibraryOption[];
+  isLibrariesPending?: boolean;
 }
 
 export function SuperadminDataImportMigrationUploadWizard({
   onRunPreflight,
   isValidating,
+  libraries,
+  isLibrariesPending = false,
 }: UploadWizardProps) {
   const [selectedFile, setSelectedFile] = React.useState<File | null>(null);
-  const [tenants, setTenants] = React.useState<Array<{ id: string; name: string; code: string }>>([]);
-
-  React.useEffect(() => {
-    let active = true;
-    void apiFetch<unknown>(`${IMPORT_MIGRATION_URLS.LIBRARIES_LIST}?limit=100&page=1`)
-      .then((res) => {
-        if (!active) return;
-        const items = extractSuperadminArray(res) ?? [];
-        const mapped = items
-          .map((item) => {
-            const rec = (item ?? {}) as Record<string, unknown>;
-            const id = String(rec.id ?? '').trim();
-            const name = String(rec.name ?? '').trim();
-            const code = String(rec.code ?? '').trim();
-            return id && name ? { id, name, code } : null;
-          })
-          .filter((x): x is { id: string; name: string; code: string } => x !== null);
-        setTenants(mapped);
-      })
-      .catch(() => {
-        if (active) setTenants([]);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
 
   const {
     register,
@@ -68,7 +44,7 @@ export function SuperadminDataImportMigrationUploadWizard({
   } = useForm<PreflightValidateFormData>({
     resolver: zodResolver(PreflightValidateSchema),
     defaultValues: {
-      tenantId: 'tnt-delhi-central',
+      tenantId: '',
       entityType: 'PATRONS',
       duplicateStrategy: 'SKIP',
       fileName: '',
@@ -112,8 +88,8 @@ export function SuperadminDataImportMigrationUploadWizard({
               {...register('tenantId')}
               className="w-full px-3 py-2 text-xs rounded-lg border border-border bg-input text-text-primary focus:outline-hidden focus:ring-2 focus:ring-focus-ring"
             >
-              <option value="">{tenants.length === 0 ? 'Loading libraries...' : 'Select destination library...'}</option>
-              {tenants.map((t) => (
+              <option value="">{isLibrariesPending ? 'Loading libraries...' : 'Select destination library...'}</option>
+              {libraries.map((t) => (
                 <option key={t.id} value={t.id}>
                   {t.name}{t.code ? ` (${t.code})` : ''}
                 </option>

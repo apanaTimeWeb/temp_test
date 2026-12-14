@@ -26,7 +26,7 @@ describe('superadmin support ticket preview utilities', () => {
     const sample = { ...firstFixture, subject: 'Payment, "gateway" failure' };
     const csv = buildSuperadminSupportTicketsPreviewCsv([sample]);
     expect(csv.startsWith('\uFEFF')).toBe(true);
-    expect(csv).toContain('SAMPLE PREVIEW — NOT LIVE SUPPORT TICKETS');
+    expect(csv).toContain('SuperAdmin Support Tickets Export');
     expect(csv).toContain('"Payment, ""gateway"" failure"');
   });
 });

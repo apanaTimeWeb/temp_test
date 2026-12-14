@@ -107,3 +107,14 @@ export interface SuperadminCreditNote {
   reason: 'Cancellation' | 'Billing Error' | 'Goodwill Refund' | 'Plan Downgrade';
   status: 'Refunded' | 'Adjusted' | 'Pending';
 }
+
+export interface LibraryTenantOption {
+  name: string;
+  legalName: string;
+  gst: string;
+  billingAddress: string;
+  cityStatePin: string;
+  email: string;
+  phone: string;
+  defaultTaxType: 'intra' | 'inter';
+}

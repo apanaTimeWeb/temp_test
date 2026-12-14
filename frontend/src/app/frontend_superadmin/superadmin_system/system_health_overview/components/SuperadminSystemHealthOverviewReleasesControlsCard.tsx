@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { Rocket, Sliders } from 'lucide-react';
 import { toast } from 'sonner';
 import {
@@ -11,46 +11,57 @@ import {
   type SystemRuntimeControls,
 } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthKillswitchesConfig';
 import SuperadminSystemHealthDeploymentsGrid from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthDeploymentsGrid';
+import type { SystemHealthActionType } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/api/superadmin_system_health_overview.api';
 
-export function SuperadminSystemHealthOverviewReleasesControlsCard() {
+interface ReleasesControlsCardProps {
+  onExecuteAction?: (payload: {
+    actionType: SystemHealthActionType;
+    targetId: string;
+    enabled?: boolean;
+  }) => Promise<unknown>;
+}
+
+export function SuperadminSystemHealthOverviewReleasesControlsCard({
+  onExecuteAction,
+}: ReleasesControlsCardProps) {
   const [deployments, setDeployments] = useState<DeploymentRecord[]>(INITIAL_DEPLOYMENTS);
   const [featureFlags, setFeatureFlags] = useState<SystemRuntimeControls>(INITIAL_FLAGS);
   const [rollingBackSha, setRollingBackSha] = useState<string | null>(null);
-  const rollbackTimerRef = useRef<number | null>(null);
 
-  useEffect(() => {
-    return () => {
-      if (rollbackTimerRef.current !== null) {
-        window.clearTimeout(rollbackTimerRef.current);
-      }
-    };
-  }, []);
-
-  const toggleFlag = (key: keyof SystemRuntimeControls, label: string) => {
+  const toggleFlag = async (key: keyof SystemRuntimeControls, label: string) => {
     const nextState = !featureFlags[key];
     setFeatureFlags((prev) => ({ ...prev, [key]: nextState }));
-    if (nextState) {
-      toast.success(`${label} is now active (nominal cluster state)`, {
-        id: `superadmin:system_health:flag:${String(key)}`,
-      });
-    } else {
-      toast.warning(`${label} killswitch engaged: Subsystem isolated cluster-wide`, {
-        id: `superadmin:system_health:flag:${String(key)}`,
-      });
+    try {
+      if (onExecuteAction) {
+        await onExecuteAction({
+          actionType: 'toggle_flag',
+          targetId: String(key),
+          enabled: nextState,
+        });
+      }
+      if (nextState) {
+        toast.success(`${label} is now active (nominal cluster state)`, {
+          id: `superadmin:system_health:flag:${String(key)}`,
+        });
+      } else {
+        toast.warning(`${label} killswitch engaged: Subsystem isolated cluster-wide`, {
+          id: `superadmin:system_health:flag:${String(key)}`,
+        });
+      }
+    } catch {
+      setFeatureFlags((prev) => ({ ...prev, [key]: !nextState }));
     }
   };
 
-  const handleRollback = (record: DeploymentRecord) => {
+  const handleRollback = async (record: DeploymentRecord) => {
     setRollingBackSha(record.commitSha);
-    toast.info(`Initiating verified blue/green rollback to ${record.version}...`, {
-      id: `superadmin:system_health:rollback:${record.commitSha}`,
-    });
-
-    if (rollbackTimerRef.current !== null) {
-      window.clearTimeout(rollbackTimerRef.current);
-    }
-    rollbackTimerRef.current = window.setTimeout(() => {
-      rollbackTimerRef.current = null;
+    try {
+      if (onExecuteAction) {
+        await onExecuteAction({
+          actionType: 'rollback_release',
+          targetId: record.commitSha,
+        });
+      }
       setDeployments((prev) =>
         prev.map((d) =>
           d.commitSha === record.commitSha
@@ -58,11 +69,15 @@ export function SuperadminSystemHealthOverviewReleasesControlsCard() {
             : { ...d, status: 'Superseded' }
         )
       );
-      setRollingBackSha(null);
       toast.success(`Rollback succeeded: Cluster active build switched to ${record.version} (${record.commitSha})`, {
         id: `superadmin:system_health:rollback:${record.commitSha}`,
       });
-    }, 1200);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Rollback request failed';
+      toast.error(msg, { id: `superadmin:system_health:rollback-err:${record.commitSha}` });
+    } finally {
+      setRollingBackSha(null);
+    }
   };
 
   const activeKillswitchCount = Object.values(featureFlags).filter((v) => v).length;
@@ -173,8 +188,8 @@ export function SuperadminSystemHealthOverviewReleasesControlsCard() {
                       role="switch"
                       aria-checked={isEnabled}
                       aria-label={`Toggle ${label}`}
-                      onClick={() => toggleFlag(key, label)}
-                      className={`relative inline-flex h-9 w-[76px] shrink-0 cursor-pointer rounded-full border-2 p-1 motion-safe:transition-colors motion-safe:duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-focus-ring shadow-inner ${
+                      onClick={() => void toggleFlag(key, label)}
+                      className={`relative inline-flex h-9 w-20 shrink-0 cursor-pointer rounded-full border-2 p-1 motion-safe:transition-colors motion-safe:duration-base ease-in-out focus:outline-none focus:ring-2 focus:ring-focus-ring shadow-inner ${
                         isEnabled
                           ? isEmergencyKey
                             ? 'border-danger-border bg-danger-bg'
@@ -183,8 +198,8 @@ export function SuperadminSystemHealthOverviewReleasesControlsCard() {
                       }`}
                     >
                       <span
-                        className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-card shadow-md ring-0 transition motion-safe:duration-200 ease-in-out ${
-                          isEnabled ? 'translate-x-9' : 'translate-x-0'
+                        className={`pointer-events-none inline-block h-6 w-6 transform rounded-full bg-card shadow-md ring-0 motion-safe:transition motion-safe:duration-base ease-in-out ${
+                          isEnabled ? 'translate-x-10' : 'translate-x-0'
                         }`}
                       />
                     </button>

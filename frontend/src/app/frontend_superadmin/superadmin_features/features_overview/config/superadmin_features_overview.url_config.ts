@@ -11,5 +11,5 @@ export const SUPERADMIN_FEATURES_URL_CONFIG = Object.freeze({
     TENANT_OVERRIDE_DELETE: (overrideId: string) =>
       `/api/v1/superadmin/features/tenant-overrides/${encodeURIComponent(overrideId)}`,
   },
-  TENANTS_API: '/api/v1/superadmin/libraries/directory',
+  TENANTS_API: '/api/v1/superadmin/features/overview/libraries',
 });

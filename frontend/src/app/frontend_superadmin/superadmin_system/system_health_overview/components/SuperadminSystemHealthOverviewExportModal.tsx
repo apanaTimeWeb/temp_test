@@ -1,5 +1,6 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { format } from 'date-fns';
 import { X, Download, FileText, FileSpreadsheet, Printer, Check, Copy } from 'lucide-react';
 import { toast } from 'sonner';
 import type { ServiceNode } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthOverviewServicesTable';
@@ -16,30 +17,31 @@ interface ExportModalProps {
   onClose: () => void;
   telemetryData?: SystemHealthTelemetryData;
   services?: ServiceNode[];
+  snapshotTime?: Date;
 }
+
+const EMPTY_TELEMETRY: SystemHealthTelemetryData = {
+  rps: '—',
+  latency: '—',
+  errorRate: '—',
+  webSockets: '—',
+  uptime: '—',
+};
 
 export default function SuperadminSystemHealthOverviewExportModal({
   isOpen,
   onClose,
-  telemetryData = {
-    rps: '1,248 req/s',
-    latency: '38ms',
-    errorRate: '0.012%',
-    webSockets: '8,432',
-    uptime: '99.991%',
-  },
+  telemetryData = EMPTY_TELEMETRY,
   services = [],
+  snapshotTime,
 }: ExportModalProps) {
   const [copied, setCopied] = useState(false);
-  const copyTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
-    return () => {
-      if (copyTimerRef.current !== null) {
-        window.clearTimeout(copyTimerRef.current);
-      }
-    };
-  }, []);
+    if (!isOpen) {
+      setCopied(false);
+    }
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -55,18 +57,11 @@ export default function SuperadminSystemHealthOverviewExportModal({
 
   const handleCopyJSON = () => {
     const payload = buildSystemHealthSnapshotPayload(telemetryData, services);
-    navigator.clipboard.writeText(JSON.stringify(payload, null, 2));
+    void navigator.clipboard.writeText(JSON.stringify(payload, null, 2));
     setCopied(true);
     toast.success('Snapshot JSON copied to clipboard', {
       id: 'superadmin:system_health:copy-json',
     });
-    if (copyTimerRef.current !== null) {
-      window.clearTimeout(copyTimerRef.current);
-    }
-    copyTimerRef.current = window.setTimeout(() => {
-      copyTimerRef.current = null;
-      setCopied(false);
-    }, 2000);
   };
 
   const handlePrint = () => {
@@ -75,7 +70,7 @@ export default function SuperadminSystemHealthOverviewExportModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md motion-safe:animate-in fade-in motion-safe:duration-200">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md motion-safe:animate-in fade-in motion-safe:duration-base">
       <div className="relative w-full max-w-lg rounded-2xl border border-border bg-card p-6 shadow-card text-text-primary flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-border">
@@ -141,7 +136,7 @@ export default function SuperadminSystemHealthOverviewExportModal({
         <div className="p-3.5 rounded-xl border border-border bg-surface text-xs space-y-1.5 mb-4">
           <div className="flex justify-between text-text-secondary">
             <span>Snapshot Time:</span>
-            <span className="font-mono text-text-primary">{new Date().toLocaleString()}</span>
+            <span className="font-mono text-text-primary">{format(snapshotTime ?? new Date(), 'dd MMM yyyy, HH:mm:ss')}</span>
           </div>
           <div className="flex justify-between text-text-secondary">
             <span>Included Services:</span>

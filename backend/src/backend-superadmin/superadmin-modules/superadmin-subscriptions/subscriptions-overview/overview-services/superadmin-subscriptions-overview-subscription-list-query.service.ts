@@ -90,4 +90,15 @@ export class SuperadminSubscriptionsOverviewSubscriptionListQueryService {
     }
     return found;
   }
+
+  /** Returns active SaaS plans owned by subscriptions-overview for plan dropdown hydration. */
+  async listPlans(actor: SuperadminActorContext): Promise<{
+    success: true;
+    data: readonly Record<string, unknown>[];
+    message: string;
+  }> {
+    this.auth.assertAuthorized(actor, SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS.VIEW);
+    const data = await this.repository.listPlansCatalogAsync();
+    return { success: true, data, message: 'OK' };
+  }
 }

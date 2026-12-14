@@ -30,7 +30,7 @@ export function SuperadminSettingsGeneralDataRetentionCard() {
     >
       <div className="flex items-center justify-between border-b border-border pb-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-success-bg border border-success text-success-text">
             <Database size={20} aria-hidden="true" />
           </div>
           <div>
@@ -45,19 +45,19 @@ export function SuperadminSettingsGeneralDataRetentionCard() {
         <div className="flex items-center gap-2">
           <Link
             href={SUPERADMIN_SETTINGS_GENERAL_ROUTES.dataArchiveRetention}
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer no-underline"
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-success-bg hover:bg-surface-hover border border-success text-success-text text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer no-underline"
           >
             <span>Open Data Module 14</span>
             <ExternalLink size={12} />
           </Link>
-          <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+          <span className="rounded-full bg-success-bg border border-success px-3 py-1 text-xs font-semibold text-success-text">
             DPDP / GDPR Compliant
           </span>
         </div>
       </div>
 
       <div className="p-3.5 rounded-xl bg-surface border border-border flex items-start gap-3">
-        <Info className="text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" size={16} aria-hidden="true" />
+        <Info className="text-success-text shrink-0 mt-0.5" size={16} aria-hidden="true" />
         <p className="text-xs text-text-primary leading-relaxed">
           Historical records exceeding retention thresholds are automatically moved to cold S3 Glacier storage or permanently purged according to statutory requirements.
         </p>
@@ -68,10 +68,10 @@ export function SuperadminSettingsGeneralDataRetentionCard() {
         <div className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-4">
           <div className="flex items-center justify-between">
             <label htmlFor="settings-retention-member-logs" className="text-xs font-bold uppercase tracking-wider text-text-primary flex items-center gap-1.5">
-              <Archive size={13} className="text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+              <Archive size={13} className="text-primary-text" aria-hidden="true" />
               Member Access Logs Retention
             </label>
-            <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-lg">
+            <span className="text-xs font-bold text-success-text bg-success-bg border border-success px-2 py-0.5 rounded-lg">
               {memberLogsDays} Days
             </span>
           </div>
@@ -81,14 +81,14 @@ export function SuperadminSettingsGeneralDataRetentionCard() {
             min={7}
             max={3650}
             {...register('dataRetention.memberLogsRetentionDays', { valueAsNumber: true })}
-            className="w-full rounded-xl border border-indigo-500/25 bg-input px-3.5 py-2 text-xs sm:text-sm text-text-primary motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded-xl border border-border bg-input px-3.5 py-2 text-xs sm:text-sm text-text-primary motion-safe:transition-all focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
             data-testid="settings-retention-member-logs-input"
           />
           <span className="text-xs text-text-secondary">
             Session tokens, IP access timestamps, and route change history.
           </span>
           {errors.dataRetention?.memberLogsRetentionDays && (
-            <p className="text-xs text-rose-600 dark:text-rose-400" role="alert">
+            <p className="text-xs text-danger-text" role="alert">
               Value must be between 7 and 3,650 days.
             </p>
           )}
@@ -98,10 +98,10 @@ export function SuperadminSettingsGeneralDataRetentionCard() {
         <div className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-4">
           <div className="flex items-center justify-between">
             <label htmlFor="settings-retention-audit-logs" className="text-xs font-bold uppercase tracking-wider text-text-primary flex items-center gap-1.5">
-              <ShieldCheck size={13} className="text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+              <ShieldCheck size={13} className="text-success-text" aria-hidden="true" />
               SuperAdmin Audit Trail Retention
             </label>
-            <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-lg">
+            <span className="text-xs font-bold text-success-text bg-success-bg border border-success px-2 py-0.5 rounded-lg">
               {auditLogsYears} Years
             </span>
           </div>
@@ -111,14 +111,14 @@ export function SuperadminSettingsGeneralDataRetentionCard() {
             min={1}
             max={10}
             {...register('dataRetention.auditLogsRetentionYears', { valueAsNumber: true })}
-            className="w-full rounded-xl border border-indigo-500/25 bg-input px-3.5 py-2 text-xs sm:text-sm text-text-primary motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded-xl border border-border bg-input px-3.5 py-2 text-xs sm:text-sm text-text-primary motion-safe:transition-all focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
             data-testid="settings-retention-audit-logs-input"
           />
           <span className="text-xs text-text-secondary">
             Immutable admin activity, permission grants, and configuration changes.
           </span>
           {errors.dataRetention?.auditLogsRetentionYears && (
-            <p className="text-xs text-rose-600 dark:text-rose-400" role="alert">
+            <p className="text-xs text-danger-text" role="alert">
               Audit log retention must be between 1 and 10 years.
             </p>
           )}
@@ -128,10 +128,10 @@ export function SuperadminSettingsGeneralDataRetentionCard() {
         <div className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-4">
           <div className="flex items-center justify-between">
             <label htmlFor="settings-retention-punch-logs" className="text-xs font-bold uppercase tracking-wider text-text-primary flex items-center gap-1.5">
-              <Calendar size={13} className="text-amber-600 dark:text-amber-400" aria-hidden="true" />
+              <Calendar size={13} className="text-warning-text" aria-hidden="true" />
               Member Biometric & Punch Logs
             </label>
-            <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-lg">
+            <span className="text-xs font-bold text-success-text bg-success-bg border border-success px-2 py-0.5 rounded-lg">
               {punchLogsDays} Days
             </span>
           </div>
@@ -141,14 +141,14 @@ export function SuperadminSettingsGeneralDataRetentionCard() {
             min={30}
             max={1825}
             {...register('dataRetention.punchLogsRetentionDays', { valueAsNumber: true })}
-            className="w-full rounded-xl border border-indigo-500/25 bg-input px-3.5 py-2 text-xs sm:text-sm text-text-primary motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded-xl border border-border bg-input px-3.5 py-2 text-xs sm:text-sm text-text-primary motion-safe:transition-all focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
             data-testid="settings-retention-punch-logs-input"
           />
           <span className="text-xs text-text-secondary">
             Turnstile check-in/out records, slot occupancy counters, and QR scans.
           </span>
           {errors.dataRetention?.punchLogsRetentionDays && (
-            <p className="text-xs text-rose-600 dark:text-rose-400" role="alert">
+            <p className="text-xs text-danger-text" role="alert">
               Value must be between 30 and 1,825 days.
             </p>
           )}
@@ -158,10 +158,10 @@ export function SuperadminSettingsGeneralDataRetentionCard() {
         <div className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-4">
           <div className="flex items-center justify-between">
             <label htmlFor="settings-retention-trash" className="text-xs font-bold uppercase tracking-wider text-text-primary flex items-center gap-1.5">
-              <Trash2 size={13} className="text-rose-600 dark:text-rose-400" aria-hidden="true" />
+              <Trash2 size={13} className="text-danger-text" aria-hidden="true" />
               Soft-Deleted Records Auto-Purge
             </label>
-            <span className="text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 rounded-lg">
+            <span className="text-xs font-bold text-success-text bg-success-bg border border-success px-2 py-0.5 rounded-lg">
               {trashPurgeDays} Days
             </span>
           </div>
@@ -171,14 +171,14 @@ export function SuperadminSettingsGeneralDataRetentionCard() {
             min={1}
             max={90}
             {...register('dataRetention.autoPurgeTrashDays', { valueAsNumber: true })}
-            className="w-full rounded-xl border border-indigo-500/25 bg-input px-3.5 py-2 text-xs sm:text-sm text-text-primary motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded-xl border border-border bg-input px-3.5 py-2 text-xs sm:text-sm text-text-primary motion-safe:transition-all focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
             data-testid="settings-retention-trash-input"
           />
           <span className="text-xs text-text-secondary">
             Days deleted members, plans, and branches remain recoverable before hard deletion.
           </span>
           {errors.dataRetention?.autoPurgeTrashDays && (
-            <p className="text-xs text-rose-600 dark:text-rose-400" role="alert">
+            <p className="text-xs text-danger-text" role="alert">
               Trash retention must be between 1 and 90 days.
             </p>
           )}
@@ -192,7 +192,7 @@ export function SuperadminSettingsGeneralDataRetentionCard() {
           <select
             id="settings-retention-backup-schedule"
             {...register('dataRetention.autoBackupSchedule')}
-            className="w-full rounded-xl border border-indigo-500/25 bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary motion-safe:transition-all focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
             data-testid="settings-retention-backup-schedule-select"
           >
             {BACKUP_SCHEDULE_OPTIONS.map((opt) => (

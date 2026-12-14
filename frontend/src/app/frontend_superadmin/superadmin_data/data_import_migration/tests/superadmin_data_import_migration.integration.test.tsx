@@ -20,6 +20,7 @@ vi.mock(
   () => ({
     fetchImportOverview: vi.fn().mockResolvedValue(MOCK_IMPORT_OVERVIEW),
     fetchImportBatches: vi.fn().mockResolvedValue(MOCK_IMPORT_BATCHES),
+    fetchImportMigrationLibraries: vi.fn().mockResolvedValue([]),
     runPreflightValidation: vi.fn().mockResolvedValue(MOCK_PREFLIGHT_RESULT),
     commitImportBatch: vi.fn().mockResolvedValue(MOCK_IMPORT_BATCHES[0]),
     rollbackImportBatch: vi.fn().mockResolvedValue({ success: true, batchId: 'batch-1' }),

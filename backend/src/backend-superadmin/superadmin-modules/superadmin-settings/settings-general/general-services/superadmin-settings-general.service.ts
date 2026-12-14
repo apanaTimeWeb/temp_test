@@ -37,6 +37,7 @@ export const SuperadminSettingsGeneralFullSchema = z.object({
   dataRetention: z.record(z.string(), z.unknown()).optional(),
   subscriptionGrace: z.record(z.string(), z.unknown()).optional(),
   apiConfig: z.record(z.string(), z.unknown()).optional(),
+  gstTaxConfig: z.record(z.string(), z.unknown()).optional(),
 });
 
 export type SuperadminSettingsGeneralState = SuperadminSettingsGeneralRecord;
@@ -104,6 +105,22 @@ const DEFAULT_FULL_STATE: Omit<SuperadminSettingsGeneralState, 'updatedAt'> = {
     emailProvider: 'AWS SES',
     smsProvider: 'Twilio',
   },
+  gstTaxConfig: {
+    legalName: 'Smart Library Cloud Technologies India Pvt Ltd',
+    tradeName: 'Smart Library SaaS',
+    billingAddress: 'Tower B, Tech Innovation Hub, Outer Ring Road',
+    city: 'New Delhi',
+    state: 'Delhi',
+    stateCode: '07',
+    pinCode: '110001',
+    gstin: '07AAACS9988D1Z2',
+    sacCode: '998313',
+    cgstRate: 9,
+    sgstRate: 9,
+    igstRate: 18,
+    invoicePrefix: 'INV-2026-',
+    taxCalculationMode: 'exclusive',
+  },
 };
 
 /**
@@ -169,6 +186,7 @@ export class SuperadminSettingsGeneralService {
         dataRetention: nested.data.dataRetention ?? current.dataRetention,
         subscriptionGrace: nested.data.subscriptionGrace ?? current.subscriptionGrace,
         apiConfig: nested.data.apiConfig ?? current.apiConfig,
+        gstTaxConfig: nested.data.gstTaxConfig ?? current.gstTaxConfig ?? DEFAULT_FULL_STATE.gstTaxConfig,
         updatedAt: new Date().toISOString(),
       };
       return this.repo.saveGeneralAsync(nextState);

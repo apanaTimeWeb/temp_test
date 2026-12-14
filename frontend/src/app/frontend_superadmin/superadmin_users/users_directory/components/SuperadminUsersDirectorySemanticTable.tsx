@@ -36,27 +36,27 @@ export default function SuperadminUsersDirectorySemanticTable<T extends object>(
   const columns = (columnDefs ?? []).filter((column) => !column.hide);
 
   return (
-    <div className={`overflow-hidden rounded-2xl border border-border/80 bg-card/90 backdrop-blur-sm shadow-sm ${className}`} role="region" aria-label={tCopy('COPY.TABLE_ARIA_LABEL')} tabIndex={0}>
+    <div className={`overflow-hidden rounded-2xl border border-border bg-card backdrop-blur-sm shadow-card ${className}`} role="region" aria-label={tCopy('COPY.TABLE_ARIA_LABEL')} tabIndex={0}>
       {/* Search Header */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-4 border-b border-border/80 bg-surface">
-        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider hidden sm:inline">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-4 border-b border-border bg-surface">
+        <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider hidden sm:inline">
           {tCopy('COPY.TABLE_ARIA_LABEL')}
         </span>
         <div className="relative w-full sm:w-72">
-          <Search size={15} className="text-primary absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search size={15} className="text-primary-text absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input maxLength={100}
             type="search"
             value={filterText}
             onChange={(event) => { setFilterText(event.currentTarget.value); setPage(0); }}
             placeholder={tCopy('COPY.TABLE_FILTER_ROWS')}
-            className="w-full rounded-xl border border-border bg-background pl-9 pr-8 py-2 text-xs sm:text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+            className="w-full rounded-xl border border-border bg-input pl-9 pr-8 py-2 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-focus-ring"
             data-testid="superadmin-users-users-semantic-table-field-1"
           />
           {filterText && (
             <button
               type="button"
               onClick={() => { setFilterText(''); setPage(0); }}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary cursor-pointer"
               aria-label="Clear filter"
             >
               <X size={14} />
@@ -68,27 +68,27 @@ export default function SuperadminUsersDirectorySemanticTable<T extends object>(
       <div className="overflow-x-auto w-full">
         <div className="w-full overflow-x-auto">
           <table className="sa-semantic-table w-full border-collapse text-left text-sm">
-          <thead className="bg-surface text-foreground whitespace-nowrap">
+          <thead className="bg-surface text-text-primary whitespace-nowrap">
             <tr>
               {columns.map((column, index) => {
                 const field = column.field ?? `column-${index}`;
                 const canSort = column.sortable !== false && Boolean(column.field);
                 const isSorted = sort?.field === field;
                 return (
-                  <th key={field} scope="col" className={`border-b border-border/80 px-4 py-3 font-semibold text-xs tracking-wider uppercase text-foreground ${getColumnWidthClass(column.width, column.minWidth, field)}`}>
+                  <th key={field} scope="col" className={`border-b border-border px-4 py-3 font-semibold text-xs tracking-wider uppercase text-text-primary ${getColumnWidthClass(column.width, column.minWidth, field)}`}>
                     {canSort ? (
                       <button
                         type="button"
-                        className="inline-flex items-center gap-1.5 text-left font-semibold text-xs uppercase tracking-wider text-foreground hover:text-primary motion-safe:transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 text-left font-semibold text-xs uppercase tracking-wider text-text-primary hover:text-primary-text motion-safe:transition-colors cursor-pointer"
                         onClick={() => { setSort((current) => current?.field === field ? { field, direction: current.direction === 'asc' ? 'desc' : 'asc' } : { field, direction: 'asc' }); setPage(0); }}
                         aria-label={tCopy('COPY.TABLE_SORT_BY', { column: column.headerName ?? field })}
                         data-testid={`superadmin-users-users-semantic-table-table-sort-by-2-${String(field)}`}
                       >
                         <span>{column.headerName ?? field}</span>
                         {isSorted ? (
-                          sort.direction === 'asc' ? <ArrowUp size={13} className="text-primary" /> : <ArrowDown size={13} className="text-primary" />
+                          sort.direction === 'asc' ? <ArrowUp size={13} className="text-primary-text" /> : <ArrowDown size={13} className="text-primary-text" />
                         ) : (
-                          <ArrowUpDown size={12} className="text-muted-foreground hover:text-primary" />
+                          <ArrowUpDown size={12} className="text-text-secondary hover:text-primary-text" />
                         )}
                       </button>
                     ) : (
@@ -102,7 +102,7 @@ export default function SuperadminUsersDirectorySemanticTable<T extends object>(
           <tbody>
             {visibleRows.length === 0 ? (
               <tr>
-                <td colSpan={Math.max(1, columns.length)} className="px-4 py-12 text-center text-muted-foreground" role="status">
+                <td colSpan={Math.max(1, columns.length)} className="px-4 py-12 text-center text-text-secondary" role="status">
                   <SuperadminUsersDirectoryEmptyState filtered={(rowData?.length ?? 0) !== 0} />
                 </td>
               </tr>
@@ -110,7 +110,7 @@ export default function SuperadminUsersDirectorySemanticTable<T extends object>(
               visibleRows.map((row) => (
                 <tr
                   key={getRowId ? getRowId({ data: row }) : stableRowKey(row)}
-                  className={`border-b border-border/40 last:border-b-0 hover:bg-surface motion-safe:transition-colors ${Object.entries(rowClassRules ?? {}).filter(([, matches]) => matches({ data: row })).map(([className]) => className).join(' ')}`}
+                  className={`border-b border-border last:border-b-0 hover:bg-surface motion-safe:transition-colors ${Object.entries(rowClassRules ?? {}).filter(([, matches]) => matches({ data: row })).map(([className]) => className).join(' ')}`}
                 >
                   {columns.map((column, index) => {
                     const field = column.field ?? `column-${index}`;
@@ -133,7 +133,7 @@ export default function SuperadminUsersDirectorySemanticTable<T extends object>(
       </div>
 
       {pagination && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-border/80 bg-surface text-xs sm:text-sm text-muted-foreground">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-border bg-surface text-xs sm:text-sm text-text-secondary">
           <span>
             {sortedRows.length === 0
               ? tCopy('COPY.TABLE_ROWS_ZERO')

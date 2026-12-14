@@ -10,6 +10,7 @@ import { superadminDataImportMigrationKeys } from '@/app/frontend_superadmin/sup
 import {
   fetchImportOverview,
   fetchImportBatches,
+  fetchImportMigrationLibraries,
   runPreflightValidation,
   commitImportBatch,
   rollbackImportBatch,
@@ -45,6 +46,12 @@ export function useSuperadminDataImportMigration() {
     staleTime: 15 * 1000,
   });
 
+  const librariesQuery = useQuery({
+    queryKey: superadminDataImportMigrationKeys.libraries(),
+    queryFn: fetchImportMigrationLibraries,
+    staleTime: 60 * 1000,
+  });
+
   const preflightMutation = useMutation({
     mutationFn: (payload: PreflightValidatePayload) => runPreflightValidation(payload),
     onSuccess: (data) => {
@@ -77,6 +84,10 @@ export function useSuperadminDataImportMigration() {
     batches: batchesQuery.data ?? [],
     isBatchesPending: batchesQuery.isPending,
     batchesError: batchesQuery.error,
+
+    libraries: librariesQuery.data ?? [],
+    isLibrariesPending: librariesQuery.isPending,
+    librariesError: librariesQuery.error,
 
     runPreflight: preflightMutation.mutate,
     isValidating: preflightMutation.isPending,

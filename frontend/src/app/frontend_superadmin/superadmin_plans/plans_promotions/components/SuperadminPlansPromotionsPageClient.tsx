@@ -73,7 +73,7 @@ export default function SuperadminPlansPromotionsPageClient() {
   return (
     <div className="w-full max-w-full min-w-0 space-y-6">
       {/* Notice Banner */}
-      <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3.5 text-xs text-amber-700 dark:text-amber-300" role="status">
+      <div className="rounded-xl border border-warning bg-warning-bg p-3.5 text-xs text-warning-text" role="status">
         {tCopy("COPY.INVOICE_AND_PROMOTION_ENTRIES_ARE_LOCAL_DEMONSTRATION_DATA_PROMO_CHANGES_ARE_PREVIEWS_AND_ARE_NOT_LIVE_BILLING_CHANGES")}
       </div>
 

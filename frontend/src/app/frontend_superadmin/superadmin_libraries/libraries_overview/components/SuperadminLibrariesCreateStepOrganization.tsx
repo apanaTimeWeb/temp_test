@@ -23,8 +23,10 @@ export default function SuperadminLibrariesCreateStepOrganization({
 }: StepOrganizationProps) {
   const generateUniqueCode = () => {
     const cityPrefix = data.city ? data.city.slice(0, 3).toUpperCase() : 'LIB';
-    const randomNum = Math.floor(1000 + Math.random() * 9000);
-    const candidate = `${cityPrefix}-${randomNum}`;
+    const suffix =
+      globalThis.crypto?.randomUUID?.().replace(/-/g, '').slice(0, 4).toUpperCase() ??
+      String(Date.now()).slice(-4);
+    const candidate = `${cityPrefix}-${suffix}`;
     onChange({ ...data, libraryCode: candidate });
   };
 

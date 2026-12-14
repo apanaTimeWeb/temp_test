@@ -252,7 +252,7 @@ export default function SuperadminSecurityMfaPolicyPanels({
         <button
           type="button"
           onClick={handleSave}
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-success hover:bg-success/90 px-6 py-2.5 text-xs sm:text-sm font-bold text-on-primary shadow-card motion-safe:transition-all active:scale-[0.98] cursor-pointer"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-success hover:brightness-110 px-6 py-2.5 text-xs sm:text-sm font-bold text-on-success shadow-card motion-safe:transition-all active:scale-[0.98] cursor-pointer"
           data-testid="superadmin-mfa-save-policy-button"
         >
           <ShieldCheck size={16} />

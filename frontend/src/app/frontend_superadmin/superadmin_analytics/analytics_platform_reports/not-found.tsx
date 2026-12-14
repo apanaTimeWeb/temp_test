@@ -4,7 +4,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { Building2, ArrowLeft } from 'lucide-react';
-import { SUPERADMIN_NAVIGATION_ROUTES } from '@/app/frontend_superadmin/superadmin_navigation/navigation_shell/config/superadmin_navigation_routes';
+import { SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_ROUTES } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/config/superadmin_analytics_platform_reports.url_config';
 
 export default function SuperadminAnalyticsPlatformReportsNotFound() {
   return (
@@ -17,7 +17,7 @@ export default function SuperadminAnalyticsPlatformReportsNotFound() {
         <p className="mt-1 text-xs text-text-secondary">The requested platform report segment does not exist.</p>
       </div>
       <Link
-        href={SUPERADMIN_NAVIGATION_ROUTES.analytics_platform_reports}
+        href={SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_ROUTES.root}
         className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-primary text-on-primary hover:bg-primary-hover motion-safe:transition-all cursor-pointer"
       >
         <ArrowLeft size={14} />

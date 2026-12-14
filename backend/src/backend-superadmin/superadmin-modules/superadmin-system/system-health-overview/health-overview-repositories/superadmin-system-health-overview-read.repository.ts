@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Executes PostgreSQL health check and outbox lag queries for system-health-overview.
 // FLOW: SuperadminSystemHealthOverviewService -> SuperadminSystemHealthOverviewReadRepository -> PostgreSQL (outbox_events)
 
+import { randomUUID } from 'node:crypto';
+
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
@@ -53,5 +55,23 @@ export class SuperadminSystemHealthOverviewReadRepository {
       }
     }
     return { postgresMaster, outboxLagEvents, dbLatencyMs, dbConnections, dbSizeMb };
+  }
+
+  /**
+   * @description Persists an operational audit record in superadmin_security_audit_logs_records when DataSource is initialized.
+   */
+  async recordHealthOperationAsync(actorId: string, operation: string, resourceId: string): Promise<void> {
+    if (!this.dataSource?.isInitialized) return;
+    try {
+      await this.dataSource.query(
+        `INSERT INTO public.superadmin_security_audit_logs_records
+           (id, actor_id, operation, resource_type, resource_id, occurred_at)
+         VALUES ($1, $2, $3, 'SYSTEM_HEALTH', $4, NOW())
+         ON CONFLICT (id) DO NOTHING`,
+        [randomUUID(), actorId, operation, resourceId],
+      );
+    } catch {
+      // Optional audit persistence should not break telemetry probe checks
+    }
   }
 }

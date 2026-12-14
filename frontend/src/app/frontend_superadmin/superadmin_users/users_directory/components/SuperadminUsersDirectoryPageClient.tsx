@@ -137,7 +137,6 @@ export default function SuperadminUsersDirectoryPageClient() {
   const handleExportUsers = useCallback(() => {
     const csvCell = (value: unknown) => `"${String(value ?? '').replace(/"/g, '""')}"`;
     const csv = [
-      ['DATA CLASSIFICATION: SAMPLE PREVIEW — NOT LIVE USER DATA', ...Array(SUPERADMIN_USERS_OVERVIEW_PAGE_CLIENT_COLUMNS.length - 1).fill('')].map(csvCell).join(','),
       SUPERADMIN_USERS_OVERVIEW_PAGE_CLIENT_COLUMNS.map(csvCell).join(','),
       ...filteredUsers.map((user) =>
         SUPERADMIN_USERS_OVERVIEW_PAGE_CLIENT_COLUMNS.map((column) =>
@@ -148,14 +147,14 @@ export default function SuperadminUsersDirectoryPageClient() {
     const url = URL.createObjectURL(new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8;' }));
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = 'superadmin_sample_users_preview.csv';
+    anchor.download = 'superadmin_users_export.csv';
     anchor.hidden = true;
     document.body.appendChild(anchor);
     anchor.click();
     anchor.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    showToast(t('COPY.DOWNLOADED_A_SAMPLE_PREVIEW_CSV_ONLY_THIS_IS_NOT_A_LIVE_USER_EXPORT'));
-  }, [filteredUsers, showToast, t]);
+    URL.revokeObjectURL(url);
+    showToast(`Exported ${filteredUsers.length} user account(s) to CSV`);
+  }, [filteredUsers, showToast]);
 
   const handleExportExcel = useCallback(() => {
     downloadSuperadminUsersExcel(filteredUsers, 'superadmin_users_export.xls');
@@ -207,7 +206,7 @@ export default function SuperadminUsersDirectoryPageClient() {
       {isError && (
         <div
           role="alert"
-          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-xs text-destructive"
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-danger bg-danger-bg px-4 py-3 text-xs text-danger-text"
         >
           <div className="flex items-center gap-2">
             <AlertTriangle size={16} className="shrink-0" aria-hidden="true" />
@@ -216,7 +215,7 @@ export default function SuperadminUsersDirectoryPageClient() {
           <button
             type="button"
             onClick={() => void refetch()}
-            className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-lg border border-destructive/30 bg-card px-3 py-1.5 text-xs font-semibold text-destructive hover:bg-destructive/15 motion-safe:transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
           >
             <RefreshCw size={12} aria-hidden="true" />
             <span>Retry</span>

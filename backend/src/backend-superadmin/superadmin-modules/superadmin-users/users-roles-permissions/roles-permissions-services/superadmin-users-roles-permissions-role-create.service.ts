@@ -130,4 +130,13 @@ export class SuperadminUsersRolesPermissionsRoleCreateService {
     }
     return { deleted: true, roleKey: roleKey.trim() };
   }
+
+  /**
+   * @description Lists platform & library directory users for role security management.
+   */
+  async listUsers(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
+    this.assertAuth(actor, SUPERADMIN_USERS_ROLES_PERMISSIONS.VIEW);
+    const data = await this.repo.listUsersAsync();
+    return { success: true, data, message: 'OK' };
+  }
 }

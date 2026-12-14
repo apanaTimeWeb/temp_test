@@ -41,4 +41,50 @@ export class SuperadminSecurityOverviewService {
     assertSuperadminActor(actor, 'superadmin.security.overview.view', 'SECURITY.OVERVIEW.FORBIDDEN');
     return this.repo.getPostureAsync();
   }
+
+  /**
+   * @description Lists active registered library tenants for tenant isolation probe selection.
+   */
+  async listLibraries(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
+    assertSuperadminActor(actor, 'superadmin.security.overview.view', 'SECURITY.OVERVIEW.FORBIDDEN');
+    const data = await this.repo.listLibrariesAsync();
+    return { success: true, data, message: 'OK' };
+  }
+
+  /**
+   * @description Evaluates tenant isolation boundaries against registered PostgreSQL libraries.
+   */
+  async runIsolationProbe(
+    actor: { actorId: string; roleId: string; permissions: readonly string[] },
+    input: { sourceLibraryId: string; targetLibraryId: string; endpoint: string },
+  ) {
+    assertSuperadminActor(actor, 'superadmin.security.overview.view', 'SECURITY.OVERVIEW.FORBIDDEN');
+    const data = await this.repo.runIsolationProbeAsync(input);
+    return { success: true, data, message: data.message };
+  }
+
+  /**
+   * @description Lists active directory admin/manager accounts for audited impersonation governance.
+   */
+  async listAdminAccounts(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
+    assertSuperadminActor(actor, 'superadmin.security.overview.view', 'SECURITY.OVERVIEW.FORBIDDEN');
+    const data = await this.repo.listAdminAccountsAsync();
+    return { success: true, data, message: 'OK' };
+  }
+
+  /**
+   * @description Authorizes a time-limited admin impersonation session and writes an immutable security audit event.
+   */
+  async startImpersonationSession(
+    actor: { actorId: string; roleId: string; permissions: readonly string[] },
+    input: { targetEmail: string; durationMinutes: number; readOnly: boolean; reason: string },
+  ) {
+    assertSuperadminActor(actor, 'superadmin.security.overview.view', 'SECURITY.OVERVIEW.FORBIDDEN');
+    const data = await this.repo.startImpersonationSessionAsync(actor.actorId, input);
+    return {
+      success: true,
+      data,
+      message: `Audited impersonation session ${data.sessionId} authorized for ${data.targetEmail}`,
+    };
+  }
 }

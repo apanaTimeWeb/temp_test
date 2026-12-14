@@ -180,8 +180,8 @@ export default function SuperadminBillingInvoiceDetailModal({
                 </tr>
               </thead>
               <tbody className="divide-y divide-border text-text-primary">
-                {(invoice.items || [{ description: invoice.planName || 'Platform SaaS Subscription', quantity: 1, rate: subtotal, amount: subtotal, sacCode: '998313' }]).map((item, idx) => (
-                  <tr key={idx}>
+                {(invoice.items || [{ description: invoice.planName || 'Platform SaaS Subscription', quantity: 1, rate: subtotal, amount: subtotal, sacCode: '998313' }]).map((item) => (
+                  <tr key={`${item.description}-${item.sacCode || '998313'}-${item.quantity}`}>
                     <td className="p-2.5 font-medium">{item.description}</td>
                     <td className="p-2.5 text-center font-mono text-xs text-text-secondary">{item.sacCode || '998313'}</td>
                     <td className="p-2.5 text-center">{item.quantity}</td>

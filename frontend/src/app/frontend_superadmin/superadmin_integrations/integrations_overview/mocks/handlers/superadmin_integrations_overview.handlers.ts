@@ -139,7 +139,7 @@ export const superadminIntegrationsOverviewHandlers = [
 
   http.post(SUPERADMIN_INTEGRATIONS_OVERVIEW_API.apiKeyCreate, async ({ request }) => {
     const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
-    const plainSecret = `pk_live_${Math.random().toString(36).substring(2, 10)}${Math.random().toString(36).substring(2, 15)}`;
+    const plainSecret = `pk_live_${crypto.randomUUID().replace(/-/g, '').slice(0, 21)}`;
     const newKey = {
       id: `key_${Date.now()}`,
       name: String(body.name ?? 'New API Key'),
@@ -161,7 +161,7 @@ export const superadminIntegrationsOverviewHandlers = [
   }),
 
   http.post(SUPERADMIN_INTEGRATIONS_OVERVIEW_API.apiKeyRotate(':id'), ({ params }) => {
-    const plainSecret = `pk_live_rotated_${Math.random().toString(36).substring(2, 15)}`;
+    const plainSecret = `pk_live_rotated_${crypto.randomUUID().replace(/-/g, '').slice(0, 14)}`;
     const rotatedKey = {
       ...MOCK_API_KEYS[0],
       id: String(params.id),

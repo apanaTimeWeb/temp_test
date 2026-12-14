@@ -327,4 +327,30 @@ export class SuperadminImportMigrationStoreRepository {
       );
     }
   }
+
+  /** Lists non-deleted platform libraries for migration tenant selection. */
+  async listLibrariesAsync(): Promise<ReadonlyArray<{ id: string; name: string; code: string; status: string }>> {
+    const ds = this.assertDataSource();
+    try {
+      const rows = (await ds.query(
+        `SELECT id::text AS id, name, code, status
+         FROM public.libraries
+         WHERE deleted_at IS NULL
+         ORDER BY name ASC
+         LIMIT 200`,
+      )) as Array<{ id: unknown; name: unknown; code: unknown; status: unknown }>;
+      return rows.map((row) => ({
+        id: String(row.id ?? ''),
+        name: String(row.name ?? ''),
+        code: String(row.code ?? ''),
+        status: String(row.status ?? 'ACTIVE'),
+      }));
+    } catch (error) {
+      if (error instanceof SuperadminImportMigrationInternalException) throw error;
+      throw new SuperadminImportMigrationInternalException(
+        'IMPORT.MIGRATION.LIBRARIES_QUERY_FAILED',
+        'Failed to query platform libraries from PostgreSQL.',
+      );
+    }
+  }
 }

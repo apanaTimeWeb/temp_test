@@ -44,11 +44,11 @@ export default function SuperadminUserSecurityControlsTab({
       <div className="p-3.5 rounded-xl border border-border bg-surface space-y-2.5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div>
-            <p className="font-bold text-foreground flex items-center gap-1.5">
-              {user.isLocked ? <Lock size={14} className="text-destructive" /> : <Unlock size={14} className="text-success" />}
+            <p className="font-bold text-text-primary flex items-center gap-1.5">
+              {user.isLocked ? <Lock size={14} className="text-danger-text" /> : <Unlock size={14} className="text-success-text" />}
               Account Access Lock
             </p>
-            <p className="text-muted-foreground mt-0.5">Immediately blocks login and terminates active sessions.</p>
+            <p className="text-text-secondary mt-0.5">Immediately blocks login and terminates active sessions.</p>
           </div>
           <button
             type="button"
@@ -62,7 +62,7 @@ export default function SuperadminUserSecurityControlsTab({
               }
             }}
             className={`px-3.5 py-1.5 rounded-lg font-bold motion-safe:transition-all cursor-pointer shrink-0 ${
-              user.isLocked ? 'bg-success hover:bg-success/90 text-success-foreground' : 'bg-destructive hover:bg-destructive/90 text-destructive-foreground'
+              user.isLocked ? 'bg-success hover:brightness-110 text-on-success' : 'bg-danger hover:brightness-110 text-on-danger'
             }`}
           >
             {user.isLocked ? 'Unlock Account' : 'Lock Account'}
@@ -73,13 +73,13 @@ export default function SuperadminUserSecurityControlsTab({
       {/* Password Reset */}
       <div className="p-3.5 rounded-xl border border-border bg-surface flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div>
-          <p className="font-bold text-foreground">Trigger Secure Password Reset</p>
-          <p className="text-muted-foreground mt-0.5">Dispatches a one-time invitation link to user email.</p>
+          <p className="font-bold text-text-primary">Trigger Secure Password Reset</p>
+          <p className="text-text-secondary mt-0.5">Dispatches a one-time invitation link to user email.</p>
         </div>
         <button
           type="button"
           onClick={handlePasswordReset}
-          className="px-3.5 py-1.5 rounded-lg border border-primary bg-primary-subtle text-primary hover:bg-primary-subtle font-bold cursor-pointer shrink-0"
+          className="px-3.5 py-1.5 rounded-lg border border-border bg-primary-subtle text-primary-text hover:bg-surface-hover font-bold cursor-pointer shrink-0"
         >
           Send Reset Link
         </button>
@@ -88,16 +88,16 @@ export default function SuperadminUserSecurityControlsTab({
       {/* MFA Reset */}
       <div className="p-3.5 rounded-xl border border-border bg-surface flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div>
-          <p className="font-bold text-foreground">MFA Security Reset</p>
-          <p className="text-muted-foreground mt-0.5">Status: {user.mfaEnabled ? 'MFA Configured & Active' : 'MFA Not Enrolled'}</p>
+          <p className="font-bold text-text-primary">MFA Security Reset</p>
+          <p className="text-text-secondary mt-0.5">Status: {user.mfaEnabled ? 'MFA Configured & Active' : 'MFA Not Enrolled'}</p>
         </div>
         {showMfaConfirm ? (
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-xs text-warning font-semibold">Confirm MFA Reset?</span>
+            <span className="text-xs text-warning-text font-semibold">Confirm MFA Reset?</span>
             <button
               type="button"
               onClick={() => setShowMfaConfirm(false)}
-              className="px-2 py-1 text-xs rounded border border-border text-muted-foreground hover:text-foreground cursor-pointer"
+              className="px-2 py-1 text-xs rounded border border-border text-text-secondary hover:text-text-primary cursor-pointer"
             >
               Cancel
             </button>
@@ -108,7 +108,7 @@ export default function SuperadminUserSecurityControlsTab({
                 setShowMfaConfirm(false);
                 showFeedback('MFA reset. User must re-enroll MFA on next login.');
               }}
-              className="px-2.5 py-1 text-xs rounded bg-warning text-warning-foreground font-bold cursor-pointer"
+              className="px-2.5 py-1 text-xs rounded bg-warning text-on-warning font-bold cursor-pointer"
             >
               Yes, Reset
             </button>
@@ -118,7 +118,7 @@ export default function SuperadminUserSecurityControlsTab({
             type="button"
             onClick={() => setShowMfaConfirm(true)}
             disabled={!user.mfaEnabled}
-            className="px-3.5 py-1.5 rounded-lg border border-warning bg-warning-bg text-warning hover:bg-warning-bg font-bold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shrink-0"
+            className="px-3.5 py-1.5 rounded-lg border border-warning bg-warning-bg text-warning-text hover:bg-warning-bg font-bold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shrink-0"
           >
             Reset MFA Token
           </button>
@@ -126,15 +126,15 @@ export default function SuperadminUserSecurityControlsTab({
       </div>
 
       {/* Temporary Permissions Expiry */}
-      <form onSubmit={handleGrantTemp} className="p-3.5 rounded-xl border border-primary bg-primary-subtle space-y-2.5">
-        <p className="font-bold text-primary">Grant Temporary Permissions with Auto-Expiry</p>
+      <form onSubmit={handleGrantTemp} className="p-3.5 rounded-xl border border-border bg-primary-subtle space-y-2.5">
+        <p className="font-bold text-primary-text">Grant Temporary Permissions with Auto-Expiry</p>
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
           <div className="sm:w-1/3">
-            <label className="text-xs text-muted-foreground">Duration</label>
+            <label className="text-xs text-text-secondary">Duration</label>
             <select
               value={tempDays}
               onChange={(e) => setTempDays(Number(e.target.value))}
-              className="w-full mt-1 rounded-lg border border-border bg-input p-1.5 text-xs text-foreground"
+              className="w-full mt-1 rounded-lg border border-border bg-input p-1.5 text-xs text-text-primary"
             >
               <option value={1}>24 Hours</option>
               <option value={7}>7 Days</option>
@@ -143,20 +143,20 @@ export default function SuperadminUserSecurityControlsTab({
             </select>
           </div>
           <div className="flex-1">
-            <label className="text-xs text-muted-foreground">Audit Justification / Note</label>
+            <label className="text-xs text-text-secondary">Audit Justification / Note</label>
             <input maxLength={250}
               type="text"
               placeholder="e.g. Interim duty cover during vacation"
               value={tempNote}
               onChange={(e) => setTempNote(e.target.value)}
-              className="w-full mt-1 rounded-lg border border-border bg-input p-1.5 text-xs text-foreground"
+              className="w-full mt-1 rounded-lg border border-border bg-input p-1.5 text-xs text-text-primary"
             />
           </div>
         </div>
         <div className="flex justify-end pt-1">
           <button
             type="submit"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary hover:bg-primary text-primary-foreground font-bold cursor-pointer text-xs"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary hover:bg-primary-hover text-on-primary font-bold cursor-pointer text-xs"
           >
             <Clock size={12} />
             <span>Apply Temporary Permission</span>

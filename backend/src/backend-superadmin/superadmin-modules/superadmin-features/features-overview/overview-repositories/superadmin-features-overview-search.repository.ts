@@ -179,4 +179,74 @@ export class SuperadminFeaturesOverviewSearchRepository {
       return true;
     });
   }
+
+  /**
+   * Lists registered platform libraries and their active branches for tenant feature override targeting.
+   */
+  async listTenantsAsync(): Promise<
+    ReadonlyArray<{
+      id: string;
+      name: string;
+      code: string;
+      planTier: string;
+      branches: ReadonlyArray<{ id: string; name: string; code: string }>;
+    }>
+  > {
+    const ds = this.assertReadableSource();
+    if (!ds) {
+      return [];
+    }
+    try {
+      const libs = (await ds.query(
+        `SELECT l.id::text AS id, l.name, l.code, COALESCE(p.tier_type, p.name, 'Starter') AS plan_tier
+         FROM public.libraries l
+         LEFT JOIN LATERAL (
+           SELECT s.plan_id
+           FROM public.superadmin_saas_subscriptions s
+           WHERE s.library_id = l.id
+             AND s.deleted_at IS NULL
+             AND s.status IN ('TRIAL', 'ACTIVE', 'PAST_DUE', 'GRACE_PERIOD', 'SUSPENDED')
+           ORDER BY s.updated_at DESC
+           LIMIT 1
+         ) sub ON TRUE
+         LEFT JOIN public.superadmin_saas_plans p ON p.id = sub.plan_id AND p.deleted_at IS NULL
+         WHERE l.deleted_at IS NULL
+         ORDER BY l.name ASC
+         LIMIT 200`,
+      )) as Array<{ id: unknown; name: unknown; code: unknown; plan_tier: unknown }>;
+
+      const branches = (await ds.query(
+        `SELECT id::text AS id, library_id::text AS library_id, name, code
+         FROM public.branches
+         WHERE deleted_at IS NULL AND status != 'closed'
+         ORDER BY name ASC`,
+      )) as Array<{ id: unknown; library_id: unknown; name: unknown; code: unknown }>;
+
+      const branchMap = new Map<string, Array<{ id: string; name: string; code: string }>>();
+      for (const b of branches) {
+        const lid = String(b.library_id ?? '');
+        if (!lid) continue;
+        const list = branchMap.get(lid) ?? [];
+        list.push({ id: String(b.id ?? ''), name: String(b.name ?? ''), code: String(b.code ?? '') });
+        branchMap.set(lid, list);
+      }
+
+      return libs.map((lib) => {
+        const id = String(lib.id ?? '');
+        return {
+          id,
+          name: String(lib.name ?? ''),
+          code: String(lib.code ?? ''),
+          planTier: String(lib.plan_tier ?? 'Starter'),
+          branches: branchMap.get(id) ?? [],
+        };
+      });
+    } catch (error: unknown) {
+      if (error instanceof SuperadminFeaturesOverviewInternalException) throw error;
+      throw new SuperadminFeaturesOverviewInternalException(
+        'FEATURES.OVERVIEW.TENANTS_QUERY_FAILED',
+        'Failed to query platform libraries from PostgreSQL.',
+      );
+    }
+  }
 }

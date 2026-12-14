@@ -28,7 +28,7 @@ export function SuperadminSettingsGeneralSubscriptionGraceCard() {
     >
       <div className="flex items-center justify-between border-b border-border pb-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-warning-bg border border-warning text-warning-text">
             <CreditCard size={20} aria-hidden="true" />
           </div>
           <div>
@@ -43,12 +43,12 @@ export function SuperadminSettingsGeneralSubscriptionGraceCard() {
         <div className="flex items-center gap-2">
           <Link
             href={SUPERADMIN_SETTINGS_GENERAL_ROUTES.plansPricingCatalog}
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer no-underline"
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-warning-bg hover:bg-surface-hover border border-warning text-warning-text text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer no-underline"
           >
             <span>Open Plans Module 05</span>
             <ExternalLink size={12} />
           </Link>
-          <span className="rounded-full bg-amber-500/15 border border-amber-500/30 px-3 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300">
+          <span className="rounded-full bg-warning-bg border border-warning px-3 py-1 text-xs font-semibold text-warning-text">
             Billing Automation
           </span>
         </div>
@@ -59,10 +59,10 @@ export function SuperadminSettingsGeneralSubscriptionGraceCard() {
         <div className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-4">
           <div className="flex items-center justify-between">
             <label htmlFor="settings-sub-trial-days" className="text-xs font-bold uppercase tracking-wider text-text-primary flex items-center gap-1.5">
-              <Clock size={13} className="text-amber-600 dark:text-amber-400" aria-hidden="true" />
+              <Clock size={13} className="text-warning-text" aria-hidden="true" />
               Default Free Trial Duration
             </label>
-            <span className="text-xs font-bold text-amber-700 dark:text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 rounded-lg">
+            <span className="text-xs font-bold text-warning-text bg-warning-bg border border-warning px-2 py-0.5 rounded-lg">
               {trialDays} Days
             </span>
           </div>
@@ -72,14 +72,14 @@ export function SuperadminSettingsGeneralSubscriptionGraceCard() {
             min={0}
             max={90}
             {...register('subscriptionGrace.defaultTrialDays', { valueAsNumber: true })}
-            className="w-full rounded-xl border border-indigo-500/25 bg-input px-3.5 py-2 text-xs sm:text-sm text-text-primary motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded-xl border border-border bg-input px-3.5 py-2 text-xs sm:text-sm text-text-primary motion-safe:transition-all focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
             data-testid="settings-sub-trial-days-input"
           />
           <span className="text-xs text-text-secondary">
             Complimentary access allocated to newly registered library branches upon onboarding.
           </span>
           {errors.subscriptionGrace?.defaultTrialDays && (
-            <p className="text-xs text-rose-600 dark:text-rose-400" role="alert">
+            <p className="text-xs text-danger-text" role="alert">
               Trial duration must be between 0 and 90 days.
             </p>
           )}
@@ -89,10 +89,10 @@ export function SuperadminSettingsGeneralSubscriptionGraceCard() {
         <div className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-4">
           <div className="flex items-center justify-between">
             <label htmlFor="settings-sub-grace-days" className="text-xs font-bold uppercase tracking-wider text-text-primary flex items-center gap-1.5">
-              <Clock size={13} className="text-amber-600 dark:text-amber-400" aria-hidden="true" />
+              <Clock size={13} className="text-warning-text" aria-hidden="true" />
               Overdue Grace Period
             </label>
-            <span className="text-xs font-bold text-amber-700 dark:text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 rounded-lg">
+            <span className="text-xs font-bold text-warning-text bg-warning-bg border border-warning px-2 py-0.5 rounded-lg">
               {graceDays} Days
             </span>
           </div>
@@ -102,14 +102,14 @@ export function SuperadminSettingsGeneralSubscriptionGraceCard() {
             min={0}
             max={60}
             {...register('subscriptionGrace.paymentGracePeriodDays', { valueAsNumber: true })}
-            className="w-full rounded-xl border border-indigo-500/25 bg-input px-3.5 py-2 text-xs sm:text-sm text-text-primary motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded-xl border border-border bg-input px-3.5 py-2 text-xs sm:text-sm text-text-primary motion-safe:transition-all focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
             data-testid="settings-sub-grace-days-input"
           />
           <span className="text-xs text-text-secondary">
             Days a tenant remains functional after invoice generation before automated suspension.
           </span>
           {errors.subscriptionGrace?.paymentGracePeriodDays && (
-            <p className="text-xs text-rose-600 dark:text-rose-400" role="alert">
+            <p className="text-xs text-danger-text" role="alert">
               Grace period must be between 0 and 60 days.
             </p>
           )}
@@ -119,10 +119,10 @@ export function SuperadminSettingsGeneralSubscriptionGraceCard() {
         <div className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-4">
           <div className="flex items-center justify-between">
             <label htmlFor="settings-sub-reminder-days" className="text-xs font-bold uppercase tracking-wider text-text-primary flex items-center gap-1.5">
-              <Bell size={13} className="text-amber-600 dark:text-amber-400" aria-hidden="true" />
+              <Bell size={13} className="text-warning-text" aria-hidden="true" />
               Renewal Reminder Lead
             </label>
-            <span className="text-xs font-bold text-amber-700 dark:text-amber-300 bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 rounded-lg">
+            <span className="text-xs font-bold text-warning-text bg-warning-bg border border-warning px-2 py-0.5 rounded-lg">
               {reminderDays} Days
             </span>
           </div>
@@ -132,14 +132,14 @@ export function SuperadminSettingsGeneralSubscriptionGraceCard() {
             min={1}
             max={30}
             {...register('subscriptionGrace.reminderTriggerDaysBefore', { valueAsNumber: true })}
-            className="w-full rounded-xl border border-indigo-500/25 bg-input px-3.5 py-2 text-xs sm:text-sm text-text-primary motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded-xl border border-border bg-input px-3.5 py-2 text-xs sm:text-sm text-text-primary motion-safe:transition-all focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
             data-testid="settings-sub-reminder-days-input"
           />
           <span className="text-xs text-text-secondary">
             Days prior to subscription end date when automated payment notices start dispatching.
           </span>
           {errors.subscriptionGrace?.reminderTriggerDaysBefore && (
-            <p className="text-xs text-rose-600 dark:text-rose-400" role="alert">
+            <p className="text-xs text-danger-text" role="alert">
               Lead time must be between 1 and 30 days.
             </p>
           )}
@@ -151,7 +151,7 @@ export function SuperadminSettingsGeneralSubscriptionGraceCard() {
         {/* Auto-Suspend Overdue */}
         <div className="flex items-center justify-between p-3.5 rounded-xl border border-border bg-surface">
           <div className="flex items-start gap-3">
-            <AlertOctagon className="text-rose-600 dark:text-rose-400 mt-0.5" size={18} aria-hidden="true" />
+            <AlertOctagon className="text-danger-text mt-0.5" size={18} aria-hidden="true" />
             <div>
               <span className="text-xs font-bold text-text-primary block">
                 Automatic Tenant Suspension After Grace Expiration
@@ -165,7 +165,7 @@ export function SuperadminSettingsGeneralSubscriptionGraceCard() {
             type="checkbox"
             id="settings-sub-auto-suspend"
             {...register('subscriptionGrace.autoSuspendOverdue')}
-            className="h-4 w-4 rounded-md border-indigo-500/40 bg-input text-amber-600 dark:text-amber-400 accent-amber-500 cursor-pointer"
+            className="h-4 w-4 rounded-md border-border bg-input text-warning-text accent-warning cursor-pointer"
             data-testid="settings-sub-auto-suspend-input"
           />
         </div>
@@ -173,7 +173,7 @@ export function SuperadminSettingsGeneralSubscriptionGraceCard() {
         {/* Read-Only During Grace */}
         <div className="flex items-center justify-between p-3.5 rounded-xl border border-border bg-surface">
           <div className="flex items-start gap-3">
-            <Clock className="text-indigo-600 dark:text-indigo-400 mt-0.5" size={18} aria-hidden="true" />
+            <Clock className="text-primary-text mt-0.5" size={18} aria-hidden="true" />
             <div>
               <span className="text-xs font-bold text-text-primary block">
                 Restrict to Read-Only Mode During Grace Period
@@ -187,7 +187,7 @@ export function SuperadminSettingsGeneralSubscriptionGraceCard() {
             type="checkbox"
             id="settings-sub-readonly-grace"
             {...register('subscriptionGrace.readOnlyDuringGrace')}
-            className="h-4 w-4 rounded-md border-indigo-500/40 bg-input text-amber-600 dark:text-amber-400 accent-amber-500 cursor-pointer"
+            className="h-4 w-4 rounded-md border-border bg-input text-warning-text accent-warning cursor-pointer"
             data-testid="settings-sub-readonly-grace-input"
           />
         </div>
@@ -195,7 +195,7 @@ export function SuperadminSettingsGeneralSubscriptionGraceCard() {
         {/* Prorate Plan Upgrades */}
         <div className="flex items-center justify-between p-3.5 rounded-xl border border-border bg-surface">
           <div className="flex items-start gap-3">
-            <CheckCircle2 className="text-emerald-600 dark:text-emerald-400 mt-0.5" size={18} aria-hidden="true" />
+            <CheckCircle2 className="text-success-text mt-0.5" size={18} aria-hidden="true" />
             <div>
               <span className="text-xs font-bold text-text-primary block">
                 Prorate Subscription Upgrades & Add-ons
@@ -209,7 +209,7 @@ export function SuperadminSettingsGeneralSubscriptionGraceCard() {
             type="checkbox"
             id="settings-sub-prorate-upgrades"
             {...register('subscriptionGrace.proratePlanUpgrades')}
-            className="h-4 w-4 rounded-md border-indigo-500/40 bg-input text-amber-600 dark:text-amber-400 accent-amber-500 cursor-pointer"
+            className="h-4 w-4 rounded-md border-border bg-input text-warning-text accent-warning cursor-pointer"
             data-testid="settings-sub-prorate-upgrades-input"
           />
         </div>

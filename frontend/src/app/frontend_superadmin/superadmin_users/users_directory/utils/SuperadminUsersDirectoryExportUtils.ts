@@ -10,10 +10,8 @@ function quoteCsvCell(value: unknown): string {
 
 /** Builds client-side CSV for SuperAdmin users. */
 export function buildSuperadminUsersCsv(users: readonly SuperadminUserData[]): string {
-  const columns: (keyof SuperadminUserData | 'phone')[] = ['id', 'name', 'username', 'email', 'role', 'branch', 'status', 'twoFactor', 'lastLogin'];
   const headerLabels = ['User ID', 'Full Name', 'Username', 'Email', 'Role', 'Branch/Tenant', 'Status', '2FA Enabled', 'Last Login'];
   const rows = [
-    ['DATA CLASSIFICATION: SAMPLE PREVIEW — NOT LIVE USER DATA', ...Array(columns.length - 1).fill('')].map(quoteCsvCell).join(','),
     headerLabels.map(quoteCsvCell).join(','),
     ...users.map((user) => [
       user.id,
