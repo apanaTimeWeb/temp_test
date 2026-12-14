@@ -35,7 +35,7 @@ export function useSuperadminBillingRevenueReportsData() {
 
   const loadReports = useCallback(async () => {
     const res = await fetchBillingOutstandingReports();
-    if (!res.success) {
+    if (res && typeof res === 'object' && 'success' in res && res.success === false) {
       throw new Error(res.error || res.message || 'Failed to load outstanding revenue report');
     }
     const envelopeData = (res as {

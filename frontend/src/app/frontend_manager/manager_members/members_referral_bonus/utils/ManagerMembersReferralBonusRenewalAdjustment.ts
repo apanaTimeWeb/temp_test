@@ -26,11 +26,11 @@ export function parseReferrerInfo(referrerStr: string): ReferrerParsedDetails {
   const smartId = match && match[2] ? match[2].trim() : '';
   return {
     name,
-    smartId: smartId || 'LIB-MEMBER',
-    phone: '9876543210',
-    seat: 'Reserved Desk',
-    currentPlan: '12 Hrs Full Day AC',
-    monthlyFee: 1800,
+    smartId: smartId || '',
+    phone: '',
+    seat: '',
+    currentPlan: '',
+    monthlyFee: 0,
     nextRenewalDate: new Date(Date.now() + 15 * 86400000).toISOString().slice(0, 10),
   };
 }

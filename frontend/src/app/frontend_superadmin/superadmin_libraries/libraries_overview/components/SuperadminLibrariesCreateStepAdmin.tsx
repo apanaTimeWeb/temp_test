@@ -99,10 +99,12 @@ export default function SuperadminLibrariesCreateStepAdmin({
           </label>
           <input maxLength={15}
             type="tel"
+            inputMode="tel"
+            pattern="^[0-9+\-\s()]{7,15}$"
             required
             placeholder="+91 98765 43210"
             value={data.mobileNumber}
-            onChange={(e) => onChange({ ...data, mobileNumber: e.target.value })}
+            onChange={(e) => onChange({ ...data, mobileNumber: e.target.value.replace(/[^0-9+\-\s()]/g, '') })}
             className={INPUT_CLS}
           />
         </div>

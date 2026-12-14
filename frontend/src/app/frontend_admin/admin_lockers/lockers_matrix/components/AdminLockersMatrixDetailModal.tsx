@@ -172,9 +172,11 @@ export function AdminLockersMatrixDetailModal({
                     id="locker-alloc-phone"
                     maxLength={15}
                     type="tel"
+                    inputMode="tel"
+                    pattern="^[0-9+\-\s()]{7,15}$"
                     placeholder="9876543210"
                     value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
+                    onChange={(e) => setPhone(e.target.value.replace(/[^0-9+\-\s()]/g, ''))}
                     className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary font-mono focus:border-border-focus focus:outline-none"
                   />
                 </div>

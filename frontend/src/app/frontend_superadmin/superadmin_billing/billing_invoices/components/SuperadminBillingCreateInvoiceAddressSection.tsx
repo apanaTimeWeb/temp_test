@@ -96,9 +96,11 @@ export default function SuperadminBillingCreateInvoiceAddressSection({
           <label className="block font-semibold text-text-secondary mb-1">Billing Contact Phone</label>
           <input maxLength={15}
             type="tel"
+            inputMode="tel"
+            pattern="^[0-9+\-\s()]{7,15}$"
             placeholder="e.g. +91 98765 43210"
             value={phone}
-            onChange={(e) => setPhone(e.target.value)}
+            onChange={(e) => setPhone(e.target.value.replace(/[^0-9+\-\s()]/g, ''))}
             className="w-full rounded-xl border border-border bg-input px-3 py-2 text-text-primary focus:outline-none focus:border-border-focus"
           />
         </div>

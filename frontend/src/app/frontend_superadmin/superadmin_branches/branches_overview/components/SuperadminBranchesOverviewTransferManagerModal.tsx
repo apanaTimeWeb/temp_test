@@ -86,8 +86,10 @@ export default function SuperadminBranchesOverviewTransferManagerModal({
             <input
               maxLength={15}
               type="tel"
+              inputMode="tel"
+              pattern="^[0-9+\-\s()]{7,15}$"
               value={phone}
-              onChange={(e) => setPhone(e.target.value)}
+              onChange={(e) => setPhone(e.target.value.replace(/[^0-9+\-\s()]/g, ''))}
               className="w-full rounded-xl border border-border bg-input p-2 text-xs text-foreground focus:border-primary outline-none"
             />
           </div>

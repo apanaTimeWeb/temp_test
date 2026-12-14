@@ -122,10 +122,10 @@ export function SuperadminUsageOverviewTable({
                   {/* 7. Communication (SMS & WhatsApp) */}
                   <td className="py-3.5 px-4 whitespace-nowrap text-text-secondary">
                     <div>
-                      <span className="text-text-primary font-semibold">{lib.smsUsage.current.toLocaleString()}</span> / {lib.smsUsage.limit.toLocaleString()} SMS
+                      <span className="text-text-primary font-semibold">{(lib.smsUsage?.current ?? 0).toLocaleString()}</span> / {(lib.smsUsage?.limit ?? 0).toLocaleString()} SMS
                     </div>
                     <div className="text-xs text-text-secondary flex items-center gap-1 mt-0.5">
-                      <MessageSquare className="h-2.5 w-2.5" /> {lib.whatsappUsage.current.toLocaleString()} / {lib.whatsappUsage.limit.toLocaleString()} WA
+                      <MessageSquare className="h-2.5 w-2.5" /> {(lib.whatsappUsage?.current ?? 0).toLocaleString()} / {(lib.whatsappUsage?.limit ?? 0).toLocaleString()} WA
                     </div>
                   </td>
 

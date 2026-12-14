@@ -147,12 +147,14 @@ export default function ManagerCommunicationComplaintsAddModal({
             <div>
               <label className="font-semibold text-text-primary block mb-1">Student WhatsApp Phone</label>
               <input
-                maxLength={100}
-                type="text"
+                maxLength={15}
+                type="tel"
+                inputMode="tel"
+                pattern="^[0-9+\-\s()]{7,15}$"
                 className="mgr-input text-xs font-mono"
                 placeholder="e.g. 9876543210"
                 value={studentPhone}
-                onChange={(e) => setStudentPhone(e.target.value)}
+                onChange={(e) => setStudentPhone(e.target.value.replace(/[^0-9+\-\s()]/g, ''))}
               />
             </div>
           </div>

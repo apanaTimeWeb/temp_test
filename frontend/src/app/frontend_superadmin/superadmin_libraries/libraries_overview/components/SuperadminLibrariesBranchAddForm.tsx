@@ -148,11 +148,13 @@ export default function SuperadminLibrariesBranchAddForm({
         </div>
         <div>
           <label className={LABEL_CLS}>Manager Phone</label>
-          <input maxLength={100}
-            type="text"
+          <input maxLength={15}
+            type="tel"
+            inputMode="tel"
+            pattern="^[0-9+\-\s()]{7,15}$"
             placeholder="e.g. +91 98765 43210"
             value={managerPhone}
-            onChange={(e) => setManagerPhone(e.target.value)}
+            onChange={(e) => setManagerPhone(e.target.value.replace(/[^0-9+\-\s()]/g, ''))}
             className={INPUT_CLS}
           />
         </div>

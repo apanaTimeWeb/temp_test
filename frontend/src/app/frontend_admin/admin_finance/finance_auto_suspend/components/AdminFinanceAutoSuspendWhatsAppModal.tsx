@@ -106,8 +106,10 @@ export function AdminFinanceAutoSuspendWhatsAppModal({
               maxLength={15}
               id="admin-wa-phone-input"
               type="tel"
+              inputMode="tel"
+              pattern="^[0-9+\-\s()]{7,15}$"
               value={phone}
-              onChange={(e) => setPhone(e.target.value)}
+              onChange={(e) => setPhone(e.target.value.replace(/[^0-9+\-\s()]/g, ''))}
               placeholder="9876543210"
               className="w-full pl-12 pr-4 py-2 text-sm rounded-xl border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-primary"
             />

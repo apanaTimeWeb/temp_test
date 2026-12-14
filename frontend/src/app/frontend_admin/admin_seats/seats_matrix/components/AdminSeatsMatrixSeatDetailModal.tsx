@@ -159,8 +159,9 @@ export function AdminSeatsMatrixSeatDetailModal({
                   type="tel"
                   maxLength={15}
                   inputMode="tel"
+                  pattern="^[0-9+\-\s()]{7,15}$"
                   value={assignPhone}
-                  onChange={(e) => setAssignPhone(e.target.value)}
+                  onChange={(e) => setAssignPhone(e.target.value.replace(/[^0-9+\-\s()]/g, ''))}
                   placeholder="9876543210"
                   className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary focus:border-border-focus focus:outline-none font-mono"
                 />
