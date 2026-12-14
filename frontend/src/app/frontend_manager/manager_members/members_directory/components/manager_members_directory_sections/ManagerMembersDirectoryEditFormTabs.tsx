@@ -1,7 +1,10 @@
-﻿'use client';
+'use client';
 // RESPONSIBILITY: Tab field views for editing member profile attributes with multi-shift support and seat/locker dropdowns.
 
+import { useEffect, useState } from 'react';
 import type { ManagerMembersDirectoryRecord } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
+import { MANAGER_MEMBERS_DIRECTORY_API } from '@/app/frontend_manager/manager_members/members_directory/config/manager_members_directory.url_config';
+import { apiFetch } from '@/lib/api';
 import { Check } from 'lucide-react';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
@@ -29,6 +32,28 @@ const GOALS = ['UPSC Civil Services', 'State PSC', 'SSC CGL / CHSL', 'Banking / 
 const INPUT_CLS = 'mgr-input w-full focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 outline-none';
 
 export function ManagerMembersDirectoryEditFormTabs({ activeTab, formData, onChange, errorId }: ManagerMembersDirectoryEditFormTabsProps) {
+  const [livePlans, setLivePlans] = useState<string[]>([]);
+
+  useEffect(() => {
+    let active = true;
+    void apiFetch<unknown>(MANAGER_MEMBERS_DIRECTORY_API.OPTIONS)
+      .then((res) => {
+        if (!active || !res || typeof res !== 'object') return;
+        const obj = res as { data?: { plans?: Array<{ name?: string; title?: string }> }; plans?: Array<{ name?: string; title?: string }> };
+        const rawPlans = obj.data?.plans ?? obj.plans ?? [];
+        const names = rawPlans
+          .map((p) => String(p?.name ?? p?.title ?? '').trim())
+          .filter(Boolean);
+        setLivePlans(Array.from(new Set(names)));
+      })
+      .catch(() => {
+        if (active) setLivePlans([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   if (activeTab === 'personal') {
     return (
       <div className="space-y-3.5">
@@ -234,7 +259,12 @@ export function ManagerMembersDirectoryEditFormTabs({ activeTab, formData, onCha
         <div>
           <label htmlFor="edit-member-plan" className="block text-xs font-semibold text-text-secondary mb-1">Membership Plan</label>
           <select id="edit-member-plan" className={INPUT_CLS} value={formData.type} onChange={(e) => onChange('type', e.target.value)}>
-            <option value="Basic">Basic</option><option value="Pro">Pro</option><option value="Enterprise">Enterprise</option>
+            {formData.type && !livePlans.includes(formData.type) && (
+              <option value={formData.type}>{formData.type}</option>
+            )}
+            {livePlans.map((planName) => (
+              <option key={planName} value={planName}>{planName}</option>
+            ))}
           </select>
         </div>
         <div>

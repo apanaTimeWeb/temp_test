@@ -1,10 +1,13 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { PlusCircle, X, Check, Building2 } from 'lucide-react';
 import type { SuperadminBillingInvoiceSample } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesTypes';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
+import { apiFetch } from '@/lib/api';
+import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import { SUPERADMIN_BILLING_INVOICES_API } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/config/superadmin_billing_invoices.url_config';
 import {
   CANONICAL_LIBRARY_TENANTS,
   type LibraryTenantOption,
@@ -30,28 +33,64 @@ export default function SuperadminBillingCreateInvoiceModal({
   nextInvoiceSequence,
 }: SuperadminBillingCreateInvoiceModalProps) {
   const [mounted, setMounted] = useState(false);
-  const defaultLib = CANONICAL_LIBRARY_TENANTS[0];
+  const [liveTenants, setLiveTenants] = useState<LibraryTenantOption[]>([]);
 
   const [invoiceId, setInvoiceId] = useState(`INV-2026-${String(nextInvoiceSequence).padStart(4, '0')}`);
-  const [selectedLibraryOption, setSelectedLibraryOption] = useState<string>(defaultLib.name);
-  const [tenant, setTenant] = useState(defaultLib.name);
-  const [legalName, setLegalName] = useState(defaultLib.legalName);
-  const [billingAddress, setBillingAddress] = useState(defaultLib.billingAddress);
-  const [cityStatePin, setCityStatePin] = useState(defaultLib.cityStatePin);
-  const [gst, setGst] = useState(defaultLib.gst);
-  const [taxType, setTaxType] = useState<'intra' | 'inter'>(defaultLib.defaultTaxType);
+  const [selectedLibraryOption, setSelectedLibraryOption] = useState<string>('');
+  const [tenant, setTenant] = useState('');
+  const [legalName, setLegalName] = useState('');
+  const [billingAddress, setBillingAddress] = useState('');
+  const [cityStatePin, setCityStatePin] = useState('');
+  const [gst, setGst] = useState('');
+  const [taxType, setTaxType] = useState<'intra' | 'inter'>('intra');
   const [subtotal, setSubtotal] = useState(15000);
   const [discount, setDiscount] = useState(0);
   const [method, setMethod] = useState('UPI');
   const [status, setStatus] = useState<'Paid' | 'Pending' | 'Overdue'>('Paid');
   const [billingCycle, setBillingCycle] = useState<'Monthly' | 'Annual'>('Annual');
-  const [email, setEmail] = useState(defaultLib.email);
-  const [phone, setPhone] = useState(defaultLib.phone);
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
 
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let active = true;
+    void apiFetch<unknown>(`${SUPERADMIN_BILLING_INVOICES_API.libraries}?limit=100&page=1`)
+      .then((res) => {
+        if (!active) return;
+        const items = extractSuperadminArray(res) ?? [];
+        const mapped = items
+          .map((item): LibraryTenantOption | null => {
+            const rec = (item ?? {}) as Record<string, unknown>;
+            const name = String(rec.name ?? '').trim();
+            if (!name) return null;
+            const city = String(rec.city ?? rec.location ?? '').trim();
+            const state = String(rec.state ?? '').trim();
+            return {
+              name,
+              legalName: String(rec.legalName ?? rec.legalBusinessName ?? name),
+              gst: String(rec.gstin ?? rec.gst ?? ''),
+              billingAddress: String(rec.address ?? rec.billingAddress ?? ''),
+              cityStatePin: [city, state].filter(Boolean).join(', '),
+              email: String(rec.email ?? ''),
+              phone: String(rec.phone ?? rec.contactNumber ?? ''),
+              defaultTaxType: 'intra',
+            };
+          })
+          .filter((x): x is LibraryTenantOption => x !== null);
+        setLiveTenants(mapped);
+      })
+      .catch(() => {
+        if (active) setLiveTenants([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isOpen]);
 
   useModalScrollLock(Boolean(isOpen && mounted));
 
@@ -70,7 +109,7 @@ export default function SuperadminBillingCreateInvoiceModal({
       setEmail('');
       setPhone('');
     } else {
-      const match = CANONICAL_LIBRARY_TENANTS.find((lib) => lib.name === selectedName);
+      const match = liveTenants.find((lib) => lib.name === selectedName);
       if (match) {
         setTenant(match.name);
         setLegalName(match.legalName);
@@ -198,10 +237,10 @@ export default function SuperadminBillingCreateInvoiceModal({
                 </label>
                 <SearchableCombobox
                   options={[
-                    ...CANONICAL_LIBRARY_TENANTS.map((lib): ComboboxOption => ({
+                    ...liveTenants.map((lib): ComboboxOption => ({
                       value: lib.name,
                       label: lib.name,
-                      subLabel: lib.cityStatePin.split(',')[0],
+                      subLabel: lib.cityStatePin ? lib.cityStatePin.split(',')[0] : undefined,
                     })),
                     { value: '__custom__', label: '➕ Other / Custom Library...' },
                   ]}

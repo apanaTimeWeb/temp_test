@@ -3,6 +3,8 @@
 import { useState, useEffect } from 'react';
 import { Package, X, ShieldAlert, Check, Calendar, PlayCircle, PauseCircle, XCircle, Gift } from 'lucide-react';
 import type { SuperadminSubscriptionRecord, SuperadminSubscriptionPaymentStatus } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/types/SuperadminSubscriptionsOverviewTypes';
+import { fetchSubscriptionPlansCatalog } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/api/superadmin_subscriptions_overview.api';
+import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 
 interface SuperadminSubscriptionsOverviewActionModalProps {
   subscription: SuperadminSubscriptionRecord | null;
@@ -25,6 +27,36 @@ export default function SuperadminSubscriptionsOverviewActionModal({
   const [customPrice, setCustomPrice] = useState(2999);
   const [discountPercent, setDiscountPercent] = useState(0);
   const [renewalDate, setRenewalDate] = useState('2026-12-01');
+  const [planCatalog, setPlanCatalog] = useState<Array<{ name: string; price: number }>>([]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let active = true;
+    void fetchSubscriptionPlansCatalog()
+      .then((res) => {
+        if (!active) return;
+        const raw = extractSuperadminArray(res) ?? [];
+        const mapped = raw
+          .map((item) => {
+            const rec = (item ?? {}) as Record<string, unknown>;
+            const name = String(rec.name ?? rec.planName ?? rec.title ?? '').trim();
+            if (!name) return null;
+            const price =
+              typeof rec.monthlyPriceMinor === 'number'
+                ? Math.round(rec.monthlyPriceMinor / 100)
+                : Number(rec.monthlyPrice ?? rec.price ?? 0);
+            return { name, price: Number.isFinite(price) ? price : 0 };
+          })
+          .filter((p): p is { name: string; price: number } => p !== null);
+        setPlanCatalog(mapped);
+      })
+      .catch(() => {
+        if (active) setPlanCatalog([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isOpen]);
 
   useEffect(() => {
     if (subscription) {
@@ -144,18 +176,19 @@ export default function SuperadminSubscriptionsOverviewActionModal({
               value={selectedPlan}
               onChange={(e) => {
                 setSelectedPlan(e.target.value);
-                if (e.target.value === 'Starter') setCustomPrice(999);
-                if (e.target.value === 'Standard') setCustomPrice(1999);
-                if (e.target.value === 'Professional') setCustomPrice(2999);
-                if (e.target.value === 'Enterprise') setCustomPrice(4999);
+                const found = planCatalog.find((p) => p.name === e.target.value);
+                if (found) setCustomPrice(found.price);
               }}
               className="w-full rounded-xl border border-indigo-500/25 bg-input px-3 py-1.5 text-text-primary"
             >
-              <option value="Free Tier">Free Community Tier (₹0/mo)</option>
-              <option value="Starter">Starter Plan (1 Branch · ₹999/mo)</option>
-              <option value="Standard">Standard Plan (2 Branches · ₹1,999/mo)</option>
-              <option value="Professional">Professional Plan (3 Branches · ₹2,999/mo)</option>
-              <option value="Enterprise">Enterprise Cloud (10+ Branches · ₹4,999/mo)</option>
+              {selectedPlan && !planCatalog.some((p) => p.name === selectedPlan) && (
+                <option value={selectedPlan}>{selectedPlan}</option>
+              )}
+              {planCatalog.map((p) => (
+                <option key={p.name} value={p.name}>
+                  {p.name} (₹{p.price.toLocaleString('en-IN')}/mo)
+                </option>
+              ))}
             </select>
           </div>
 

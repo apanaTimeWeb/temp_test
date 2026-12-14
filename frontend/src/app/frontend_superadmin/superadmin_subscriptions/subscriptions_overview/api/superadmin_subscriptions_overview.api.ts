@@ -28,6 +28,10 @@ export async function fetchSubscriptionsSummary(): Promise<ApiResponse<unknown>>
   return apiFetch<unknown>(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API.summary, { method: 'GET' });
 }
 
+export async function fetchSubscriptionPlansCatalog(): Promise<ApiResponse<unknown[]>> {
+  return apiFetch<unknown[]>(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API.plansCatalog, { method: 'GET' });
+}
+
 export async function fetchSubscriptionDetail(subscriptionId: string): Promise<ApiResponse<unknown>> {
   return apiFetch<unknown>(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API.detail(subscriptionId), { method: 'GET' });
 }

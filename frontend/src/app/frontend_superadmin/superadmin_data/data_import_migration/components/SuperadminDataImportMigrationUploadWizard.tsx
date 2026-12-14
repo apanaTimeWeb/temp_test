@@ -10,6 +10,9 @@ import React from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { UploadCloud, FileSpreadsheet, Play, ShieldAlert } from 'lucide-react';
+import { apiFetch } from '@/lib/api';
+import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import { IMPORT_MIGRATION_URLS } from '@/app/frontend_superadmin/superadmin_data/data_import_migration/config/superadmin_data_import_migration.url_config';
 import {
   PreflightValidateSchema,
   type PreflightValidateFormData,
@@ -30,6 +33,32 @@ export function SuperadminDataImportMigrationUploadWizard({
   isValidating,
 }: UploadWizardProps) {
   const [selectedFile, setSelectedFile] = React.useState<File | null>(null);
+  const [tenants, setTenants] = React.useState<Array<{ id: string; name: string; code: string }>>([]);
+
+  React.useEffect(() => {
+    let active = true;
+    void apiFetch<unknown>(`${IMPORT_MIGRATION_URLS.LIBRARIES_LIST}?limit=100&page=1`)
+      .then((res) => {
+        if (!active) return;
+        const items = extractSuperadminArray(res) ?? [];
+        const mapped = items
+          .map((item) => {
+            const rec = (item ?? {}) as Record<string, unknown>;
+            const id = String(rec.id ?? '').trim();
+            const name = String(rec.name ?? '').trim();
+            const code = String(rec.code ?? '').trim();
+            return id && name ? { id, name, code } : null;
+          })
+          .filter((x): x is { id: string; name: string; code: string } => x !== null);
+        setTenants(mapped);
+      })
+      .catch(() => {
+        if (active) setTenants([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const {
     register,
@@ -83,9 +112,12 @@ export function SuperadminDataImportMigrationUploadWizard({
               {...register('tenantId')}
               className="w-full px-3 py-2 text-xs rounded-lg border border-border bg-input text-text-primary focus:outline-hidden focus:ring-2 focus:ring-focus-ring"
             >
-              <option value="tnt-delhi-central">Delhi Central Library (DCL-01)</option>
-              <option value="tnt-mumbai-suburb">Mumbai Metro Library Network (MML-02)</option>
-              <option value="tnt-bangalore-tech">Bengaluru Digital Learning Vault (BDL-03)</option>
+              <option value="">{tenants.length === 0 ? 'Loading libraries...' : 'Select destination library...'}</option>
+              {tenants.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}{t.code ? ` (${t.code})` : ''}
+                </option>
+              ))}
             </select>
             {errors.tenantId && (
               <span className="text-xs text-danger-text mt-0.5 block">{errors.tenantId.message}</span>

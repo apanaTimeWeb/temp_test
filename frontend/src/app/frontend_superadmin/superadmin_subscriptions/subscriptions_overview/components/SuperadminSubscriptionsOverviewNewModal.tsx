@@ -1,9 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PlusCircle, X, Check } from 'lucide-react';
 import type { SuperadminSubscriptionRecord } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/types/SuperadminSubscriptionsOverviewTypes';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
+import { fetchSubscriptionPlansCatalog } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/api/superadmin_subscriptions_overview.api';
+import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 
 interface SuperadminSubscriptionsOverviewNewModalProps {
   isOpen: boolean;
@@ -18,12 +20,57 @@ export default function SuperadminSubscriptionsOverviewNewModal({
 }: SuperadminSubscriptionsOverviewNewModalProps) {
   const [tenantName, setTenantName] = useState('');
   const [adminEmail, setAdminEmail] = useState('');
-  const [selectedPlan, setSelectedPlan] = useState('Professional');
+  const [planCatalog, setPlanCatalog] = useState<Array<{ name: string; price: number; branches: number }>>([]);
+  const [plansLoading, setPlansLoading] = useState(false);
+  const [selectedPlan, setSelectedPlan] = useState('');
   const [cycle, setCycle] = useState<'Monthly' | 'Yearly'>('Monthly');
   const [isTrial, setIsTrial] = useState(false);
-  const [customPrice, setCustomPrice] = useState(2999);
+  const [customPrice, setCustomPrice] = useState(0);
   const [couponCode, setCouponCode] = useState('');
-  const [branchesCount, setBranchesCount] = useState(3);
+  const [branchesCount, setBranchesCount] = useState(1);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let active = true;
+    setPlansLoading(true);
+    void fetchSubscriptionPlansCatalog()
+      .then((res) => {
+        if (!active) return;
+        const raw = extractSuperadminArray(res) ?? [];
+        const mapped = raw
+          .map((item) => {
+            const rec = (item ?? {}) as Record<string, unknown>;
+            const name = String(rec.name ?? rec.planName ?? rec.title ?? '').trim();
+            if (!name) return null;
+            const price =
+              typeof rec.monthlyPriceMinor === 'number'
+                ? Math.round(rec.monthlyPriceMinor / 100)
+                : Number(rec.monthlyPrice ?? rec.price ?? 0);
+            const branches = Number(rec.maxBranches ?? rec.branchLimit ?? rec.branches ?? 1);
+            return {
+              name,
+              price: Number.isFinite(price) ? price : 0,
+              branches: Number.isFinite(branches) && branches > 0 ? branches : 1,
+            };
+          })
+          .filter((p): p is { name: string; price: number; branches: number } => p !== null);
+        setPlanCatalog(mapped);
+        if (mapped.length > 0) {
+          setSelectedPlan((prev) => prev || mapped[0].name);
+          setCustomPrice((prev) => (prev > 0 ? prev : mapped[0].price));
+          setBranchesCount((prev) => (prev > 1 ? prev : mapped[0].branches));
+        }
+      })
+      .catch(() => {
+        if (active) setPlanCatalog([]);
+      })
+      .finally(() => {
+        if (active) setPlansLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -114,22 +161,22 @@ export default function SuperadminSubscriptionsOverviewNewModal({
             <div>
               <label className="block font-semibold text-text-primary mb-1">Select SaaS Plan</label>
               <SearchableCombobox
-                options={[
-                  { value: 'Free Tier', label: 'Free Community Tier (₹0/mo)' },
-                  { value: 'Starter', label: 'Starter (1 Branch · ₹999/mo)' },
-                  { value: 'Professional', label: 'Professional (3 Branches · ₹2,999/mo)' },
-                  { value: 'Enterprise', label: 'Enterprise (10 Branches · ₹4,999/mo)' },
-                ]}
+                options={planCatalog.map<ComboboxOption>((p) => ({
+                  value: p.name,
+                  label: `${p.name} (${p.branches} ${p.branches === 1 ? 'Branch' : 'Branches'} · ₹${p.price.toLocaleString('en-IN')}/mo)`,
+                }))}
                 value={selectedPlan}
                 onChange={(val) => {
                   setSelectedPlan(val);
-                  if (val === 'Free Tier') { setCustomPrice(0); setBranchesCount(1); }
-                  if (val === 'Starter') { setCustomPrice(999); setBranchesCount(1); }
-                  if (val === 'Professional') { setCustomPrice(2999); setBranchesCount(3); }
-                  if (val === 'Enterprise') { setCustomPrice(4999); setBranchesCount(10); }
+                  const found = planCatalog.find((p) => p.name === val);
+                  if (found) {
+                    setCustomPrice(found.price);
+                    setBranchesCount(found.branches);
+                  }
                 }}
-                placeholder="Select SaaS Plan..."
+                placeholder={plansLoading ? 'Loading SaaS plans...' : planCatalog.length === 0 ? 'No SaaS plans found' : 'Select SaaS Plan...'}
                 searchPlaceholder="Search plan..."
+                disabled={plansLoading}
                 clearable={false}
                 countLabel="plans"
               />
