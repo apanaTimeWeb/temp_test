@@ -11,7 +11,6 @@
   "consumedEvents": [],
   "mockCatalogImplemented": true,
   "offlineTestable": false,
-  "subModule": "seats-matrix",
   "maxContracts": 7,
   "contracts": []
 }

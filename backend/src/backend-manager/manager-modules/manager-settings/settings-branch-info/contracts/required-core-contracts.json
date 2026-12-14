@@ -8,7 +8,6 @@
   "consumedEvents": [],
   "mockCatalogImplemented": true,
   "offlineTestable": false,
-  "subModule": "settings-branch-info",
   "maxContracts": 7,
   "contracts": []
 }

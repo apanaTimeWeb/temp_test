@@ -8,7 +8,6 @@
   "consumedEvents": [],
   "mockCatalogImplemented": true,
   "offlineTestable": false,
-  "subModule": "communication-notification-center",
   "maxContracts": 7,
   "contracts": []
 }

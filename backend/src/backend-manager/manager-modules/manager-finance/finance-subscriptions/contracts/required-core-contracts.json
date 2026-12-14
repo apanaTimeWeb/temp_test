@@ -10,7 +10,6 @@
   "consumedEvents": [],
   "mockCatalogImplemented": true,
   "offlineTestable": false,
-  "subModule": "finance-subscriptions",
   "maxContracts": 7,
   "contracts": []
 }
