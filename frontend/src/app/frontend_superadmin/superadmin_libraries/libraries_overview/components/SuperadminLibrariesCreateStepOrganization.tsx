@@ -156,8 +156,14 @@ export default function SuperadminLibrariesCreateStepOrganization({
             placeholder="admin@apexlibrary.in"
             value={data.emailAddress}
             onChange={(e) => onChange({ ...data, emailAddress: e.target.value })}
+            aria-invalid={Boolean(data.emailAddress.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.emailAddress.trim()))}
             className={INPUT_CLS}
           />
+          {data.emailAddress.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.emailAddress.trim()) && (
+            <p className="text-xs text-danger-text mt-1 font-medium" role="alert">
+              Enter a valid email address (e.g. name@domain.com).
+            </p>
+          )}
         </div>
       </div>
 

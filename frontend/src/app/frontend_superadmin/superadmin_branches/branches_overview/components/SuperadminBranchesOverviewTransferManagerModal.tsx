@@ -27,6 +27,10 @@ export default function SuperadminBranchesOverviewTransferManagerModal({
       setError('Please provide the new manager name, email, and transfer reason.');
       return;
     }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError('Please enter a valid manager email address (e.g. name@domain.com).');
+      return;
+    }
     onConfirmTransfer(branch.id, { name: name.trim(), email: email.trim(), phone: phone.trim() }, reason.trim());
     onClose();
   };

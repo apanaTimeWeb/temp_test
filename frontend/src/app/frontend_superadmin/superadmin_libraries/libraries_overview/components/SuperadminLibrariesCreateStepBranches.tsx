@@ -194,8 +194,14 @@ export default function SuperadminLibrariesCreateStepBranches({
                 placeholder="branch1@apexlibrary.in"
                 value={currentBranch.branchEmail}
                 onChange={(e) => updateCurrent({ branchEmail: e.target.value })}
+                aria-invalid={Boolean(currentBranch.branchEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(currentBranch.branchEmail.trim()))}
                 className={INPUT_CLS}
               />
+              {currentBranch.branchEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(currentBranch.branchEmail.trim()) && (
+                <p className="text-xs text-danger-text mt-1 font-medium" role="alert">
+                  Enter a valid email address (e.g. branch@domain.com).
+                </p>
+              )}
             </div>
             <div>
               <label className={LABEL_CLS}>Branch Manager</label>

@@ -85,8 +85,14 @@ export default function SuperadminLibrariesCreateStepAdmin({
             placeholder="admin@apexlibrary.in"
             value={data.adminEmail}
             onChange={(e) => onChange({ ...data, adminEmail: e.target.value })}
+            aria-invalid={Boolean(data.adminEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.adminEmail.trim()))}
             className={INPUT_CLS}
           />
+          {data.adminEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.adminEmail.trim()) && (
+            <p className="text-xs text-danger-text mt-1 font-medium" role="alert">
+              Enter a valid email address (e.g. name@domain.com).
+            </p>
+          )}
         </div>
       </div>
 

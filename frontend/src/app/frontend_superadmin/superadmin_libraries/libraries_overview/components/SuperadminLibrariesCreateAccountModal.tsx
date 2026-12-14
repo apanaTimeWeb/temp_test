@@ -78,10 +78,33 @@ export default function SuperadminLibrariesCreateAccountModal({
 
   if (!isOpen || !mounted) return null;
 
+  const isValidEmail = (val: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val.trim());
+
   const canGoNext = () => {
-    if (step === 1) return Boolean(org.libraryName.trim() && org.libraryCode.trim());
-    if (step === 2) return Boolean(admin.adminName.trim() && admin.adminEmail.trim() && admin.loginId.trim());
-    if (step === 3) return branches.length > 0 && branches.every((b) => Boolean(b.branchName.trim()));
+    if (step === 1) {
+      return Boolean(
+        org.libraryName.trim() &&
+          org.libraryCode.trim() &&
+          (!org.emailAddress.trim() || isValidEmail(org.emailAddress)),
+      );
+    }
+    if (step === 2) {
+      return Boolean(
+        admin.adminName.trim() &&
+          isValidEmail(admin.adminEmail) &&
+          admin.loginId.trim(),
+      );
+    }
+    if (step === 3) {
+      return (
+        branches.length > 0 &&
+        branches.every(
+          (b) =>
+            Boolean(b.branchName.trim()) &&
+            (!b.branchEmail.trim() || isValidEmail(b.branchEmail)),
+        )
+      );
+    }
     return true;
   };
 
