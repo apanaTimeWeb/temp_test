@@ -85,3 +85,16 @@ export async function updateLibrarySettings(
     headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey, 'If-Match': `"${ifMatchRevision}"` },
   });
 }
+
+export async function createLibraryAdminAccount(
+  libraryId: string,
+  payload: Record<string, unknown>,
+  idempotencyKey: string,
+): Promise<ApiResponse<unknown>> {
+  return apiFetch<ApiResponse<unknown>>(SUPERADMIN_LIBRARIES_OVERVIEW_API.createAdminAccount(libraryId), {
+    method: 'POST',
+    body: JSON.stringify(payload),
+    idempotencyKey,
+    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+  });
+}

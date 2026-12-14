@@ -81,4 +81,32 @@ export class LibraryDirectoryCommandController {
   setSettings(@Param('id') id: string,@Req() req: Request,@Body() body: unknown,@Res({passthrough:true}) res: Response) {
     return this.execute('settings',id,req,body,res);
   }
+
+  @ApiOperation({ summary: 'POST libraries-overview (:id/admin-account)' })
+  @ApiResponse({ status: HttpStatus.CREATED, description: 'Main Library Admin account provisioned.' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid admin payload or idempotency key.' })
+  @ApiResponse({ status: HttpStatus.CONFLICT, description: 'Admin username or email already exists.' })
+  @Post(':id/admin-account')
+  @Header('Cache-Control','no-store')
+  async createAdminAccount(
+    @Param('id') id: string,
+    @Req() req: Request,
+    @Body() body: unknown,
+    @Res({passthrough:true}) res: Response,
+  ) {
+    const caller = await this.requests.authenticate(req.headers.authorization, req.socket.remoteAddress, newRequestId(), 'write');
+    const primary = req.headers['idempotency-key'], alias = req.headers['x-idempotency-key'];
+    if (primary && alias && primary !== alias) throw new BadRequestException('VALIDATION.DTO.FAILED');
+    const key = primary ?? alias;
+    if (!key) throw new BadRequestException('VALIDATION.DTO.FAILED');
+    const operations = await this.runtime.forRequest({ token: caller.accessToken, ipAddress: caller.ipAddress, requestId: caller.requestId });
+    const receipt = await operations.createAdminAccount(id, key, body);
+    res.setHeader('X-Request-Id', caller.requestId);
+    return {
+      success: true,
+      message: 'Main Library Admin account provisioned',
+      requestId: caller.requestId,
+      data: receipt,
+    };
+  }
 }

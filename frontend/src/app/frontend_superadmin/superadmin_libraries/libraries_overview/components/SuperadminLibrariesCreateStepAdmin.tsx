@@ -1,6 +1,7 @@
 'use client';
 /** Responsibility: Step B of Library Creation Wizard; provisions the main library admin account with zero-knowledge invitation tokens and mandatory MFA. */
-import { CheckCircle2, UserCheck, ShieldCheck, Mail, Phone, Lock, KeyRound } from 'lucide-react';
+import { useState } from 'react';
+import { CheckCircle2, UserCheck, ShieldCheck, Mail, Phone, KeyRound, Eye, EyeOff, RefreshCw } from 'lucide-react';
 import type { LibraryMainAdminAccount } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes';
 
 interface StepAdminProps {
@@ -20,6 +21,17 @@ export default function SuperadminLibrariesCreateStepAdmin({
   defaultEmail,
   defaultOwner,
 }: StepAdminProps) {
+  const [showPassword, setShowPassword] = useState(false);
+
+  const handleGenerateTempPassword = () => {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+    let randomPart = '';
+    for (let i = 0; i < 8; i++) {
+      randomPart += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+    onChange({ ...data, tempPassword: `Lib@${randomPart}` });
+    setShowPassword(true);
+  };
   const handleAutoFillFromOwner = () => {
     if (!data.adminName && defaultOwner) {
       data.adminName = defaultOwner;
@@ -152,6 +164,45 @@ export default function SuperadminLibrariesCreateStepAdmin({
             <option value="Suspended">Suspended</option>
           </select>
         </div>
+      </div>
+
+      {/* Row 4: Temporary Password */}
+      <div>
+        <div className="flex items-center justify-between mb-1">
+          <label className="flex items-center gap-1 text-xs font-semibold text-text-secondary">
+            <KeyRound size={11} className="text-purple-text" />
+            <span>Temporary Password</span>
+          </label>
+          <button
+            type="button"
+            onClick={handleGenerateTempPassword}
+            className="inline-flex items-center gap-1 text-xs font-bold text-primary-text hover:underline cursor-pointer"
+          >
+            <RefreshCw size={11} />
+            <span>Generate Password</span>
+          </button>
+        </div>
+        <div className="relative">
+          <input
+            maxLength={64}
+            type={showPassword ? 'text' : 'password'}
+            placeholder="Optional: set initial temporary password (min 8 chars)"
+            value={data.tempPassword ?? ''}
+            onChange={(e) => onChange({ ...data, tempPassword: e.target.value })}
+            className={`${INPUT_CLS} pr-10 font-mono`}
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword((prev) => !prev)}
+            aria-label={showPassword ? 'Hide password' : 'Show password'}
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary p-1 cursor-pointer"
+          >
+            {showPassword ? <EyeOff size={14} /> : <Eye size={14} />}
+          </button>
+        </div>
+        <p className="text-xs text-text-secondary mt-1">
+          When set, the Main Admin account is created immediately in Users Directory and forced to reset this password on first login.
+        </p>
       </div>
 
       {/* Security Architecture Recommendation Callout */}

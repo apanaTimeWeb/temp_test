@@ -36,6 +36,7 @@ export const INITIAL_ADMIN_STATE: LibraryMainAdminAccount = {
   adminEmail: '',
   mobileNumber: '',
   loginId: '',
+  tempPassword: '',
   role: 'Library Admin',
   passwordSetupMethod: 'secure_invitation_link',
   mfaEnforced: true,

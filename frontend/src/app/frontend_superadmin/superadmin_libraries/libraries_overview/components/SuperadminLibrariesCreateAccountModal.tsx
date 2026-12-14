@@ -27,7 +27,11 @@ import type { SuperadminLibrariesLibrary } from '@/app/frontend_superadmin/super
 interface CreateAccountModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onLibraryCreated: (newLibrary: SuperadminLibrariesLibrary, result: LibraryProvisioningResult) => void;
+  onLibraryCreated: (
+    newLibrary: SuperadminLibrariesLibrary,
+    result: LibraryProvisioningResult,
+    adminAccount?: LibraryMainAdminAccount,
+  ) => void;
   existingCodes?: string[];
 }
 
@@ -118,7 +122,7 @@ export default function SuperadminLibrariesCreateAccountModal({
       const { result, newLib } = generateProvisioningPayload(org, admin, branches);
       setProvisioningResult(result);
       setIsExecuting(false);
-      onLibraryCreated(newLib, result);
+      onLibraryCreated(newLib, result, admin);
     }, 900);
   };
 

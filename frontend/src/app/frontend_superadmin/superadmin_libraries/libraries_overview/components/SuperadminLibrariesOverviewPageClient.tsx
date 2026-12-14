@@ -15,7 +15,12 @@ import SuperadminLibrariesImpersonateModal from '@/app/frontend_superadmin/super
 import SuperadminLibrariesOverviewActionButtons from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/components/SuperadminLibrariesOverviewActionButtons';
 import SuperadminLibrariesOverviewStatsCards from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/components/SuperadminLibrariesOverviewStatsCards';
 import SuperadminLibrariesOverviewFilterBar from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/components/SuperadminLibrariesOverviewFilterBar';
-import type { LibraryProvisioningResult } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes';
+import type {
+  LibraryMainAdminAccount,
+  LibraryProvisioningResult,
+} from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes';
+import { createLibraryAdminAccount } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/api/superadmin_libraries_overview.api';
+import { createIdempotencyKey } from '@/lib/api';
 import type { SuperadminLibrariesLibrary, SuperadminLibrariesPanelMode, SuperadminBranchRecord } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesOverviewTypes';
 import { SUPERADMIN_LIBRARIES_TOASTS } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/constants/SuperadminLibrariesOverviewConstants';
 import { SuperadminLibrariesFormatMajorPreviewCurrency } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/utils/SuperadminLibrariesOverviewFormattingUtilities';
@@ -90,13 +95,42 @@ export default function SuperadminLibrariesOverviewPageClient() {
     showToast(`Manager modules updated for "${cur.name}"!`);
   }, [libraries, showToast, updateLibrary]);
 
-  const handleLibraryCreated = useCallback((newLib: SuperadminLibrariesLibrary, res: LibraryProvisioningResult) => {
+  const handleLibraryCreated = useCallback((
+    newLib: SuperadminLibrariesLibrary,
+    res: LibraryProvisioningResult,
+    adminAccount?: LibraryMainAdminAccount,
+  ) => {
     void createLibrary({
       code: res.libraryCode || newLib.id,
       name: newLib.name,
       city: newLib.location || 'New Delhi',
     })
-      .then(() => {
+      .then(async (createdRes) => {
+        const createdObj = (createdRes as { data?: { id?: string }; id?: string } | null);
+        const createdLibraryId = createdObj?.data?.id ?? createdObj?.id;
+        if (createdLibraryId && adminAccount?.adminName?.trim() && adminAccount?.adminEmail?.trim() && adminAccount?.loginId?.trim()) {
+          try {
+            await createLibraryAdminAccount(
+              createdLibraryId,
+              {
+                name: adminAccount.adminName.trim(),
+                username: adminAccount.loginId.trim(),
+                email: adminAccount.adminEmail.trim(),
+                ...(adminAccount.mobileNumber?.trim() ? { phone: adminAccount.mobileNumber.trim() } : {}),
+                ...(adminAccount.tempPassword?.trim() ? { password: adminAccount.tempPassword.trim() } : {}),
+              },
+              createIdempotencyKey(),
+            );
+            showToast(`Library "${newLib.name}" and Admin "${adminAccount.adminName.trim()}" provisioned successfully!`);
+            return;
+          } catch (adminErr: unknown) {
+            showToast(
+              `Library "${newLib.name}" created, but Admin creation failed: ${adminErr instanceof Error ? adminErr.message : 'Unknown error'}`,
+              true,
+            );
+            return;
+          }
+        }
         showToast(`Library "${newLib.name}" provisioned with Tenant ID "${res.tenantId}" and ${res.branchesCreatedCount} branch(es)!`);
       })
       .catch((err: unknown) => {
