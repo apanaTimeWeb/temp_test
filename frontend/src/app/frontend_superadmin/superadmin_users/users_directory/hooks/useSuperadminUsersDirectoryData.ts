@@ -20,15 +20,22 @@ export function useSuperadminUsersDirectoryData(showToast: (msg: string) => void
     try {
       const res = await fetchUsersDirectory();
       if (isMounted && !isMounted()) return;
-      if (!res.success) {
-        const msg = res.message || 'Failed to load users directory';
+      const items = extractSuperadminArray(res);
+      if (res && typeof res === 'object' && 'success' in res && res.success === false) {
+        const msg = (res as { message?: string }).message || 'Failed to load users directory';
         setIsError(true);
         setErrorMessage(msg);
         toast.error(msg, { id: 'superadmin:superadmin_users:users_directory:load_error' });
         return;
       }
-      const items = extractSuperadminArray(res);
-      if (items) setUsers(items as SuperadminUserData[]);
+      if (!items) {
+        const msg = (res as { message?: string } | null)?.message || 'Failed to load users directory';
+        setIsError(true);
+        setErrorMessage(msg);
+        toast.error(msg, { id: 'superadmin:superadmin_users:users_directory:load_error' });
+        return;
+      }
+      setUsers(items as SuperadminUserData[]);
     } catch (err) {
       if (isMounted && !isMounted()) return;
       const msg = err instanceof Error ? err.message : 'Failed to load users directory';
