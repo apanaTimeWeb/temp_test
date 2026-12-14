@@ -53,6 +53,15 @@ export class SuperadminSettingsBrandingService {
     assertSuperadminActor(actor, 'superadmin.settings.branding.view', 'SETTINGS.BRANDING.FORBIDDEN');
     const state = await this.repo.getBrandingAsync();
     if (!state) {
+      if (this.repo.hasLiveDatabase()) {
+        return this.repo.saveBrandingAsync({
+          libraryName: 'Library OS',
+          tagline: 'Multi-Branch Study Library Management System',
+          primaryColor: '#4f46e5',
+          accentColor: '#0ea5e9',
+          updatedAt: new Date().toISOString(),
+        });
+      }
       throw new SuperadminSettingsBrandingNotFoundException(
         'SETTINGS.BRANDING.NOT_FOUND',
         'No branding settings have been configured yet.',

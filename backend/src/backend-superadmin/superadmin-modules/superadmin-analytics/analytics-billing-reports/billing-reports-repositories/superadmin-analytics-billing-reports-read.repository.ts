@@ -253,8 +253,8 @@ export class SuperadminAnalyticsBillingReportsReadRepository {
              COALESCE(SUM(i.amount_minor) FILTER (WHERE UPPER(COALESCE(i.payment_status, 'PENDING')) IN ('PENDING', 'OVERDUE')), 0)::text AS pending_minor,
              COUNT(*) FILTER (WHERE UPPER(COALESCE(i.payment_status, '')) = 'FAILED')::int AS failed_count,
              COALESCE(SUM(i.amount_minor) FILTER (WHERE UPPER(COALESCE(i.payment_status, '')) = 'FAILED'), 0)::text AS failed_minor,
-             (SELECT COUNT(*)::int FROM public.superadmin_billing_credit_notes cn WHERE cn.deleted_at IS NULL AND ($1::uuid IS NULL OR cn.library_id = $1::uuid)) AS refunds_count,
-             (SELECT COALESCE(SUM(cn.amount_minor), 0)::text FROM public.superadmin_billing_credit_notes cn WHERE cn.deleted_at IS NULL AND ($1::uuid IS NULL OR cn.library_id = $1::uuid)) AS refund_minor
+             (SELECT COUNT(*)::int FROM public.superadmin_billing_credit_notes cn WHERE ($1::uuid IS NULL OR cn.library_id = $1::uuid)) AS refunds_count,
+             (SELECT COALESCE(SUM(cn.amount_minor), 0)::text FROM public.superadmin_billing_credit_notes cn WHERE ($1::uuid IS NULL OR cn.library_id = $1::uuid)) AS refund_minor
            FROM public.superadmin_billing_invoices i
            LEFT JOIN public.libraries l ON l.id = i.library_id AND l.deleted_at IS NULL
            LEFT JOIN public.superadmin_saas_subscriptions s ON s.id = i.subscription_id AND s.deleted_at IS NULL
@@ -262,7 +262,7 @@ export class SuperadminAnalyticsBillingReportsReadRepository {
            LEFT JOIN LATERAL (
              SELECT provider_reference
              FROM public.superadmin_billing_payment_receipts r
-             WHERE r.invoice_id = i.id AND r.deleted_at IS NULL
+             WHERE r.invoice_id = i.id
              ORDER BY r.occurred_at DESC
              LIMIT 1
            ) pr ON true
@@ -282,7 +282,7 @@ export class SuperadminAnalyticsBillingReportsReadRepository {
            LEFT JOIN LATERAL (
              SELECT provider_reference
              FROM public.superadmin_billing_payment_receipts r
-             WHERE r.invoice_id = i.id AND r.deleted_at IS NULL
+             WHERE r.invoice_id = i.id
              ORDER BY r.occurred_at DESC
              LIMIT 1
            ) pr ON true
@@ -304,7 +304,7 @@ export class SuperadminAnalyticsBillingReportsReadRepository {
            LEFT JOIN LATERAL (
              SELECT provider_reference
              FROM public.superadmin_billing_payment_receipts r
-             WHERE r.invoice_id = i.id AND r.deleted_at IS NULL
+             WHERE r.invoice_id = i.id
              ORDER BY r.occurred_at DESC
              LIMIT 1
            ) pr ON true
@@ -323,7 +323,7 @@ export class SuperadminAnalyticsBillingReportsReadRepository {
            LEFT JOIN LATERAL (
              SELECT provider_reference
              FROM public.superadmin_billing_payment_receipts r
-             WHERE r.invoice_id = i.id AND r.deleted_at IS NULL
+             WHERE r.invoice_id = i.id
              ORDER BY r.occurred_at DESC
              LIMIT 1
            ) pr ON true
@@ -354,7 +354,7 @@ export class SuperadminAnalyticsBillingReportsReadRepository {
            LEFT JOIN LATERAL (
              SELECT payment_method, provider_reference, occurred_at
              FROM public.superadmin_billing_payment_receipts r
-             WHERE r.invoice_id = i.id AND r.deleted_at IS NULL
+             WHERE r.invoice_id = i.id
              ORDER BY r.occurred_at DESC
              LIMIT 1
            ) pr ON true

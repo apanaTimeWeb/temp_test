@@ -69,6 +69,28 @@ export class SuperadminSettingsLibraryConfigurationService {
     assertSuperadminActor(actor, 'superadmin.settings.library_config.view', 'SETTINGS.LIBRARY_CONFIG.FORBIDDEN');
     const defaults = await this.repo.getDefaultsAsync();
     if (!defaults) {
+      if (this.repo.hasLiveDatabase()) {
+        return this.repo.saveDefaultsAsync({
+          appName: 'Library OS',
+          primaryColor: '#4f46e5',
+          secondaryColor: '#0ea5e9',
+          gracePeriod: 3,
+          penaltyPerDay: 20,
+          enableLateFees: true,
+          daysBefore: 7,
+          enableAutoSuspend: true,
+          enableAutoRestore: true,
+          upiId: 'libraryos@upi',
+          acceptCash: true,
+          acceptUpi: true,
+          acceptCard: true,
+          acceptBank: true,
+          libraryName: 'Library OS',
+          libraryTimezone: 'Asia/Kolkata',
+          libraryCurrency: 'INR (₹)',
+          updatedAt: new Date().toISOString(),
+        });
+      }
       throw new SuperadminSettingsLibraryConfigurationNotFoundException(
         'SETTINGS.LIBRARY_CONFIG.NOT_FOUND',
         'No library configuration defaults have been configured yet.',

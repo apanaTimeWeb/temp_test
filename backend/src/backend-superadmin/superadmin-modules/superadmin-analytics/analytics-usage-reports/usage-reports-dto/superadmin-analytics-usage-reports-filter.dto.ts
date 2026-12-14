@@ -52,8 +52,22 @@ export class SuperadminAnalyticsUsageReportsFilterDto {
     enum: ['today', 'last_7_days', 'last_30_days', 'last_90_days', 'this_year', 'all_time'],
   })
   @IsOptional()
-  @IsIn(['today', 'last_7_days', 'last_30_days', 'last_90_days', 'this_year', 'all_time'])
-  dateRange?: 'today' | 'last_7_days' | 'last_30_days' | 'last_90_days' | 'this_year' | 'all_time';
+  @IsIn([
+    'today',
+    'last_7_days',
+    'last_30_days',
+    'last_90_days',
+    'this_year',
+    'all_time',
+    'TODAY',
+    'THIS_WEEK',
+    'THIS_MONTH',
+    'THIS_YEAR',
+    'LAST_30_DAYS',
+    'LAST_90_DAYS',
+    'ALL_TIME',
+  ])
+  dateRange?: string;
 
   @ApiPropertyOptional({ description: 'Search query by library name, code, or owner email' })
   @IsOptional()

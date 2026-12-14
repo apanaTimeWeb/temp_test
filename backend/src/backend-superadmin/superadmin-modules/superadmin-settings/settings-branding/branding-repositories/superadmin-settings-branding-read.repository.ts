@@ -38,6 +38,10 @@ export class SuperadminSettingsBrandingReadRepository {
     );
   }
 
+  hasLiveDatabase(): boolean {
+    return Boolean(this.dataSource?.isInitialized);
+  }
+
   /**
    * @description Seeds branding settings strictly for offline unit test harnesses.
    */

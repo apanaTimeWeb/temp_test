@@ -6,15 +6,15 @@ import { z } from 'zod';
 
 const RawSeatGapRowSchema = z.object({
   seatId: z.union([z.string(), z.number()]).optional(),
-  seatCode: z.string().optional(),
-  floorLabel: z.string().optional(),
-  shiftName: z.string().optional(),
+  seatCode: z.string().nullable().optional(),
+  floorLabel: z.string().nullable().optional(),
+  shiftName: z.string().nullable().optional(),
   lastOccupiedDate: z.string().nullable().optional(),
   gapDays: z.coerce.number().finite().optional(),
   estimatedDailyRateMinor: z.coerce.number().finite().optional(),
   revenueLossMinor: z.coerce.number().finite().optional(),
-  status: z.string().optional(),
-  branchName: z.string().optional(),
+  status: z.string().nullable().optional(),
+  branchName: z.string().nullable().optional(),
 }).passthrough();
 
 const RawSeatGapPayloadSchema = z.object({

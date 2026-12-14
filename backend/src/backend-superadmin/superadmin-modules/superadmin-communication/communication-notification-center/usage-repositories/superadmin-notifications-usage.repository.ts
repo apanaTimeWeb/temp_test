@@ -241,12 +241,12 @@ export class SuperadminNotificationsUsageRepository {
         ) as Promise<Array<{ date: string; email: number; sms: number; whatsapp: number; failures: number }>>,
 
         ds.query(
-          `SELECT id::text AS id, channel, payload, sent_at
+          `SELECT id::text AS id, channel, recipient, status, sent_at
            FROM public.superadmin_notifications_delivery_logs_records
            WHERE deleted_at IS NULL AND status IN ('FAILED', 'BOUNCED')
            ORDER BY sent_at DESC
            LIMIT 10`,
-        ) as Promise<Array<{ id: string; channel: string; payload?: Record<string, unknown>; sent_at: string }>>,
+        ) as Promise<Array<{ id: string; channel: string; recipient?: string; status?: string; sent_at: string }>>,
 
         ds.query(
           `SELECT COUNT(*)::int AS cnt FROM public.superadmin_notifications_templates_records WHERE deleted_at IS NULL`,
@@ -293,15 +293,14 @@ export class SuperadminNotificationsUsageRepository {
           failures: Number(d.failures ?? 0),
         })),
         recentFailures: failureRows.map((f) => {
-          const p = f.payload ?? {};
           const ch = f.channel === 'SMS' || f.channel === 'WHATSAPP' ? f.channel : 'EMAIL';
           return {
             id: f.id,
-            category: String(p.category ?? 'SYSTEM_OUTAGE_NOTIFICATION'),
+            category: 'SYSTEM_OUTAGE_NOTIFICATION',
             channel: ch as 'EMAIL' | 'SMS' | 'WHATSAPP',
-            recipientName: String(p.recipientName ?? p.recipient ?? 'Recipient'),
-            targetAccountName: p.targetAccountName ? String(p.targetAccountName) : undefined,
-            failureReason: String(p.failureReason ?? 'Delivery failed'),
+            recipientName: String(f.recipient ?? 'Recipient'),
+            targetAccountName: undefined,
+            failureReason: String(f.status ?? 'Delivery failed'),
             timestamp: f.sent_at ? new Date(f.sent_at).toISOString() : new Date().toISOString(),
             retryable: true,
           };

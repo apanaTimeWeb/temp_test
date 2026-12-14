@@ -14,11 +14,13 @@
 - [ ] Browser `localStorage` cleared before starting fresh cross-portal login tests.
 
 ## Strict Pass/Fail Gates (Enforced on Every Step)
-1. **Network Gate:** Zero unexpected `4xx`/`5xx` responses (`400 VALIDATION.DTO.FAILED`, `401`, `403`, `404`, `500 SYSTEM.REQUEST.FAILED`, `501 CONTRACT_NOT_FOUND_IN_WEB_ZIP`).
-2. **Console Gate:** Zero uncaught JS exceptions, `TypeError`s, or `IntlError: MISSING_MESSAGE`.
-3. **Reload Persistence Gate:** Every `POST` / `PUT` / `PATCH` / `DELETE` mutation must be verified after a **full page reload** (`F5`) — never pass based on optimistic UI state alone.
-4. **Currency & Identity Gate:** Monetary amounts must match minor-unit conversion (`₹1,500` → `₹1,500.00`); header/profile/logout modal must display the real authenticated Manager name, email, and branch (never hardcoded `"Ram"`, `"manager@library.com"`, or `"Main Branch"`).
-5. **Live Copy Gate:** No stale `"demo only"`, `"contract not supplied"`, or `"host mutation contract"` blockers in active live flows.
+1. **Network & Silent UI/Envelope Gate:** Zero unexpected `4xx`/`5xx` responses (`400 VALIDATION.DTO.FAILED`, `401`, `403`, `404`, `500 SYSTEM.REQUEST.FAILED`, `501 CONTRACT_NOT_FOUND_IN_WEB_ZIP`), AND even when HTTP returns `200`/`304`, verify `document.querySelectorAll('[role="alert"]')` and error toasts (`[data-sonner-toast]`) show **zero** `"Failed to load..."`, `"Unexpected response..."`, or `"Service Error"` banners.
+2. **Console & Null-Safety Gate:** Zero uncaught JS exceptions, `TypeError`s (including `.toLowerCase()` or `.toLocaleString()` on nullable fields during search/render), or `IntlError: MISSING_MESSAGE` — **re-check console after opening every modal and submitting every mutation**, not just on initial page load.
+3. **Reload Persistence & Clean `isDirty` Reset Gate:** Every `POST` / `PUT` / `PATCH` / `DELETE` mutation must be verified after a **full page reload** (`F5`) — confirm no spurious `beforeunload` ("unsaved changes") prompt fires after saving, and the saved value/row renders from PostgreSQL (never reverting to client defaults).
+4. **Search, Filter, Sort, Combobox & Pagination Gate:** On every list/table screen, test search typing (including rows with nullable fields), `SearchableCombobox` open/search/select/clear, shift/status filters, and Next/Prev pagination.
+5. **Negative & Boundary Validation Gate:** On every form/modal, test empty required submits, invalid formats (bad phone, email, negative/zero fee/expense/fine amount, mismatched passwords), and duplicate/unavailable seat/locker conflicts (`400`/`409`) — verify inline/toast errors surface cleanly without crashing.
+6. **Currency & Identity Gate:** Monetary amounts must match minor-unit conversion (`₹1,500` → `₹1,500.00`); header/profile/logout modal must display the real authenticated Manager name, email, and branch (never hardcoded `"Ram"`, `"manager@library.com"`, or `"Main Branch"`).
+7. **Live Copy Gate:** No stale `"demo only"`, `"contract not supplied"`, or `"host mutation contract"` blockers in active live flows.
 
 ---
 
@@ -54,7 +56,7 @@
 |---|---|---|---|---|---|
 | 1.1 | **Branch Info** | `/frontend_manager/manager_settings/settings_branch_info` | `GET` / `PATCH /api/v1/manager/settings/branch-info` | Verify `Main Campus` details (from Admin `settings_branches`) load (`200 OK`). Update operational info if editable and reload to verify persistence. | [ ] |
 | 1.2 | **Security Settings** | `/frontend_manager/manager_settings/settings_security` | `GET /api/v1/manager/settings/security`<br>`PATCH /api/v1/manager/settings/security` | Verify `200 OK`, session/security controls render cleanly, update policy if applicable. | [ ] |
-| 1.3 | **Help & Support** | `/frontend_manager/manager_settings/settings_help_support` | `GET /api/v1/manager/settings/help-support/tickets`<br>`POST /api/v1/manager/settings/help-support/tickets` | View announcements/system status, submit a branch support ticket (`201`), test pagination, and reload to confirm persistence. | [ ] |
+| 1.3 | **Help & Support** | `/frontend_manager/manager_settings/settings_help_support` | `GET /api/v1/manager/settings/help-support/tickets`<br>`POST /api/v1/manager/settings/help-support/tickets` | **Negative:** Submit empty ticket subject/description → inline errors block submit. **Positive:** View announcements/system status, submit a branch support ticket (`POST 201`), test pagination, and hard-reload to confirm persistence. | [ ] |
 
 ---
 
@@ -73,7 +75,7 @@
 | Step | Submodule / Screen | Frontend URL | Backend Endpoint | What to Test & Expected Result | Status |
 |---|---|---|---|---|---|
 | 3.1 | **Enquiries (CRM)** | `/frontend_manager/manager_members/members_enquiries` | `GET` / `POST /api/v1/manager/members/enquiries`<br>`PATCH /api/v1/manager/members/enquiries/:id/status`<br>`POST /api/v1/manager/members/enquiries/:id/follow-ups` | Verify Admin/Manager enquiries load (`200 OK`), create a walk-in enquiry, log follow-up, update status, test pagination/filters, reload to verify persistence. | [ ] |
-| 3.2 | **New Admission (Single Member)** | `/frontend_manager/manager_members/members_new_admission` | `GET /api/v1/manager/members/new-admission/options`<br>`POST /api/v1/manager/members/new-admission` | Enroll a student (e.g. `Rohan Mehta`) selecting Admin-created **Plan (`Full Day AC`)**, **Shift (`Morning`)**, **Seat (`2`)**, optional **Coupon (`E2E20`)**, and payment mode (`201 Created`). | [ ] |
+| 3.2 | **New Admission (Single Member)** | `/frontend_manager/manager_members/members_new_admission` | `GET /api/v1/manager/members/new-admission/options`<br>`POST /api/v1/manager/members/new-admission` | **Negative:** Submit with missing required student name/phone or invalid phone/email → validation blocks submit. **Positive:** Enroll a student (e.g. `Rohan Mehta`) selecting Admin-created **Plan (`Full Day AC`)**, **Shift (`Morning`)**, **Seat (`2`)**, optional **Coupon (`E2E20`)**, and payment mode (`201 Created`), then verify student appears in `members_directory` after reload. | [ ] |
 | 3.3 | **Group Admission** | `/frontend_manager/manager_members/members_group_admission` | `GET` / `POST /api/v1/manager/members/group-admission` | Enroll a 2+ member group batch (`201 Created`), reload to verify persistence. | [ ] |
 | 3.4 | **Members Directory** | `/frontend_manager/manager_members/members_directory` | `GET /api/v1/manager/members/directory`<br>`PATCH /api/v1/manager/members/directory/:id`<br>`PATCH /api/v1/manager/members/directory/:id/status` | Verify `Rohan Mehta` & group members appear (`200 OK`), edit member profile/status, test pagination/filters & CSV export (`export-csv`). | [ ] |
 | 3.5 | **ID Card Generator** | `/frontend_manager/manager_members/members_id_card_generator` | `GET` / `POST /api/v1/manager/members/id-cards`<br>`PATCH /api/v1/manager/members/id-cards/:id/print` | Generate and mark printed an ID card for `Rohan Mehta`, test pagination, reload to verify persistence. | [ ] |
@@ -97,7 +99,7 @@
 
 | Step | Submodule / Screen | Frontend URL | Backend Endpoint | What to Test & Expected Result | Status |
 |---|---|---|---|---|---|
-| 5.1 | **Collect Fee** | `/frontend_manager/manager_finance/finance_collect_fee` | `GET /api/v1/manager/finance/collect-fee/lookup`<br>`POST /api/v1/manager/finance/collect-fee` | Lookup `Rohan Mehta`, collect monthly fee (`₹1,500`, UPI/Cash) (`201 Created`). | [ ] |
+| 5.1 | **Collect Fee** | `/frontend_manager/manager_finance/finance_collect_fee` | `GET /api/v1/manager/finance/collect-fee/lookup`<br>`POST /api/v1/manager/finance/collect-fee` | **Negative:** Submit `amount <= 0` or missing member → blocked cleanly. **Positive:** Lookup `Rohan Mehta`, collect monthly fee (`₹1,500`, UPI/Cash) (`201 Created`) and verify receipt/persistence. | [ ] |
 | 5.2 | **Renewals** | `/frontend_manager/manager_finance/finance_renewals` | `GET /api/v1/manager/finance/renewals`<br>`POST /api/v1/manager/finance/renewals/:id/reminder`<br>`POST /api/v1/manager/finance/renewals/:id/renew` | View due renewals, trigger reminder or renew a subscription (`200`/`201`), test pagination & CSV export (`export-csv`). | [ ] |
 | 5.3 | **Subscriptions** | `/frontend_manager/manager_finance/finance_subscriptions` | `GET /api/v1/manager/finance/subscriptions`<br>`PATCH /api/v1/manager/finance/subscriptions/:id/cancel` | Inspect active subscriptions (`200 OK`), test detail view, cancel modal, pagination & CSV export (`export-csv`). | [ ] |
 | 5.4 | **Payment Promises** | `/frontend_manager/manager_finance/finance_payment_promises` | `GET` / `POST /api/v1/manager/finance/payment-promises`<br>`PATCH /api/v1/manager/finance/payment-promises/:id`<br>`POST /api/v1/manager/finance/payment-promises/:id/mark-paid` | Create a payment promise, mark paid (`200`/`201`), test pagination & CSV export (`export-csv`), reload to confirm persistence. | [ ] |
@@ -112,8 +114,8 @@
 
 | Step | Submodule / Screen | Frontend URL | Backend Endpoint | What to Test & Expected Result | Status |
 |---|---|---|---|---|---|
-| 6.1 | **Daily Settlement** | `/frontend_manager/manager_accounts_assets/accounts_daily_settlement` | `GET /api/v1/manager/accounts/daily-settlements`<br>`GET /api/v1/manager/accounts/daily-settlements/kpis`<br>`POST /api/v1/manager/accounts/daily-settlements/:shift/settle` | Submit daily shift cash handover (`201 Created`) reflecting Phase 5.1 fee collection, test pagination & CSV export (`export-csv`), reload to confirm persistence. | [ ] |
-| 6.2 | **Branch Expenses** | `/frontend_manager/manager_accounts_assets/accounts_expenses` | `GET` / `POST /api/v1/manager/accounts/expenses`<br>`DELETE /api/v1/manager/accounts/expenses/:id` | Record a branch expense (`201 Created`), test pagination & CSV export (`export-csv`), reload to verify persistence. | [ ] |
+| 6.1 | **Daily Settlement** | `/frontend_manager/manager_accounts_assets/accounts_daily_settlement` | `GET /api/v1/manager/accounts/daily-settlements`<br>`GET /api/v1/manager/accounts/daily-settlements/kpis`<br>`POST /api/v1/manager/accounts/daily-settlements/:shift/settle` | **Negative:** Negative handover cash amount blocked. **Positive:** Submit daily shift cash handover (`201 Created`) reflecting Phase 5.1 fee collection, test pagination & CSV export (`export-csv`), hard-reload to confirm persistence. | [ ] |
+| 6.2 | **Branch Expenses** | `/frontend_manager/manager_accounts_assets/accounts_expenses` | `GET` / `POST /api/v1/manager/accounts/expenses`<br>`DELETE /api/v1/manager/accounts/expenses/:id` | **Negative:** Empty title or `amount <= 0` blocked. **Positive:** Record a branch expense (`201 Created`), test pagination & CSV export (`export-csv`), hard-reload to verify persistence. | [ ] |
 | 6.3 | **Seat Gap Report** | `/frontend_manager/manager_accounts_assets/accounts_seat_gap_report` | `GET /api/v1/manager/accounts/seat-gap-report` | Verify `200 OK`, pagination & CSV export (`export-csv`) reflecting occupied vs vacant seats from Phase 2–3. | [ ] |
 | 6.4 | **Assets Register** | `/frontend_manager/manager_accounts_assets/assets_register` | `GET` / `POST /api/v1/manager/assets/register`<br>`PATCH /api/v1/manager/assets/register/:id` | Verify Admin-created asset (`Dell Monitor`) appears (`200 OK`), add/update an asset (`201`), test pagination & CSV export (`export-csv`). | [ ] |
 | 6.5 | **Assets Maintenance** | `/frontend_manager/manager_accounts_assets/assets_maintenance` | `GET` / `POST /api/v1/manager/assets/maintenance`<br>`PATCH /api/v1/manager/assets/maintenance/:id/status` | Log a maintenance ticket for `Dell Monitor` (`201`), mark fixed (`200 OK`), test pagination & CSV export (`export-csv`), reload to confirm persistence. | [ ] |
@@ -129,7 +131,8 @@
 | 7.3 | **WhatsApp Templates** | `/frontend_manager/manager_communication/communication_whatsapp_templates` | `GET /api/v1/manager/communication/whatsapp-templates`<br>`GET /api/v1/manager/communication/whatsapp-templates/:id/preview` | Verify Admin templates appear (`200 OK`), test template preview & pagination. | [ ] |
 | 7.4 | **WhatsApp Logs** | `/frontend_manager/manager_communication/communication_whatsapp_logs` | `GET /api/v1/manager/communication/whatsapp-logs`<br>`POST /api/v1/manager/communication/whatsapp-logs/:id/resend` | Verify `200 OK`, filters, pagination, CSV export (`export-csv`), log inspection & resend action work. | [ ] |
 | 7.5 | **Manager Reports** | `/frontend_manager/manager_dashboard/dashboard_reports` | `GET /api/v1/manager/reports` | Verify `200 OK`, switch date ranges, verify Phase 3–6 metrics. | [ ] |
-| 7.6 | **Final Manager Dashboard Overview** | `/frontend_manager/manager_dashboard/dashboard_overview` | `GET /api/v1/manager/dashboard/overview` | Confirm KPIs, occupancy, recent activity, and quick stats match Phases 2–7. | [ ] |
+| 7.6 | **Final Manager Dashboard Overview** | `/frontend_manager/manager_dashboard/dashboard_overview` | `GET /api/v1/manager/dashboard/overview` | Confirm KPIs, occupancy, recent activity, and quick stats match Phases 2–7 with zero `[role="alert"]` banners. | [ ] |
+| 7.7 | **Full Logout & Auth Guard** | Header Profile Menu → **Log out** → `/auth/login` | `ManagerNavigationSidebarLogoutModal.tsx` | Open profile menu → click **Log out** → confirm logout modal → verify redirect to `/auth/login` and session cleared; navigate to `/manager/manager_dashboard/dashboard_overview` → verify backend returns `401 Unauthorized` (no protected data leaked). | [ ] |
 
 ---
 
@@ -140,7 +143,7 @@
 | 8.1 | `/admin/admin_members/members_directory` | Members enrolled in Manager Phase 3.2–3.3 (`Rohan Mehta` & group) appear live in Admin directory. | [ ] |
 | 8.2 | `/admin/admin_finance/finance_payments` | Fee collected in Manager Phase 5.1 appears in Admin Payments ledger. | [ ] |
 | 8.3 | `/admin/admin_accounting/accounts_daily_settlement` | Cash settlement submitted in Manager Phase 6.1 appears in Admin Pending Approval queue; approve it. | [ ] |
-| 8.4 | `/admin/admin_accounting/accounts_expenses` & `admin_communication/communication_complaints` | Branch expense (Phase 6.2) and complaint (Phase 7.1) appear in Admin. | [ ] |
+| 8.4 | `/admin/admin_accounting/accounts_expenses` & `admin_communication/communication_complaints` | Branch expense (Phase 6.2) appears in Admin **Pending Approvals** → click **Approve & Release** (or **Reject**) (`PATCH .../approval [200]`), hard-reload to confirm status persists; complaint (Phase 7.1) appears in Admin → click **Resolve** (`PATCH .../status [200]`) and verify status persists. | [ ] |
 | 8.5 | `/admin/admin_dashboard/dashboard_overview` | Admin KPIs (Active Members, Occupied Seats, Monthly Revenue) reflect all Manager operations. | [ ] |
 
 ---

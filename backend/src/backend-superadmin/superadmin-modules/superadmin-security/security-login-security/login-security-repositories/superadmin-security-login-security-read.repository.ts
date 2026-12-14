@@ -38,6 +38,10 @@ export class SuperadminSecurityLoginSecurityReadRepository {
     );
   }
 
+  hasLiveDatabase(): boolean {
+    return Boolean(this.dataSource);
+  }
+
   /**
    * @description Seeds login security policy strictly for offline unit test harnesses.
    */

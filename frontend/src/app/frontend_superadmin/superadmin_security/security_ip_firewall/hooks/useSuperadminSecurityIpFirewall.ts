@@ -35,7 +35,7 @@ export function useSuperadminSecurityIpFirewall() {
     setErrorMessage(null);
     try {
       const res = await fetchIpFirewallRules();
-      if (!res.success) {
+      if (res && typeof res === 'object' && 'success' in res && !res.success) {
         throw new Error(res.message || 'Failed to load IP firewall rules');
       }
       const items = extractSuperadminArray(res) ?? [];
@@ -95,7 +95,7 @@ export function useSuperadminSecurityIpFirewall() {
       key,
     )
       .then((res) => {
-        if (!res.success) {
+        if (res && typeof res === 'object' && 'success' in res && !res.success) {
           throw new Error(res.message || 'Failed to save IP rule');
         }
         createKeyRef.current = null;

@@ -34,7 +34,7 @@ export function useSuperadminSecurityOverview() {
     setErrorMessage(null);
     void fetchSecurityOverview()
       .then((res) => {
-        if (!res.success) {
+        if (res && typeof res === 'object' && 'success' in res && !res.success) {
           throw new Error(res.message || 'Failed to load security overview');
         }
         const payloadObj = extractSuperadminObject(res);
@@ -79,7 +79,7 @@ export function useSuperadminSecurityOverview() {
     toast.message('Initiating security threat scan across all clusters...', { id: 'threat-scan' });
     try {
       const res = await fetchSecurityOverview();
-      if (!res.success) {
+      if (res && typeof res === 'object' && 'success' in res && !res.success) {
         throw new Error(res.message || 'Security threat scan failed');
       }
       const payloadObj = extractSuperadminObject(res) as (SecurityOverviewPayload & { activeThreatsCount?: number }) | null;

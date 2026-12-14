@@ -26,7 +26,7 @@ export async function fetchPlatformReportsOverview(
   const res = await apiFetch<PlatformReportsOverviewData>(
     `${SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_API.getOverview}?${query.toString()}`
   );
-  if (res && typeof res.success === 'boolean') {
+  if (res && typeof res === 'object' && 'success' in res && typeof res.success === 'boolean') {
     if (!res.success) {
       throw new Error(res.message || 'Failed to fetch platform reports overview');
     }
@@ -38,6 +38,13 @@ export async function fetchPlatformReportsOverview(
       return { ...res, data: parsed.data };
     }
     return res;
+  }
+  if (res && typeof res === 'object') {
+    const parsed = platformReportsOverviewSchema.safeParse(res);
+    if (!parsed.success) {
+      throw new Error(`Invalid platform reports response contract: ${parsed.error.issues[0]?.message ?? 'schema mismatch'}`);
+    }
+    return { success: true, message: '', data: parsed.data, requestId: '' };
   }
   throw new Error('Unexpected response from platform reports endpoint');
 }
@@ -58,7 +65,7 @@ export async function requestPlatformReportExport(params: {
       body: JSON.stringify(params),
     }
   );
-  if (res && typeof res.success === 'boolean') {
+  if (res && typeof res === 'object' && 'success' in res && typeof res.success === 'boolean') {
     if (!res.success) {
       throw new Error(res.message || 'Failed to export platform report');
     }
@@ -70,6 +77,13 @@ export async function requestPlatformReportExport(params: {
       return { ...res, data: parsed.data };
     }
     return res;
+  }
+  if (res && typeof res === 'object') {
+    const parsed = platformReportExportResponseSchema.safeParse(res);
+    if (!parsed.success) {
+      throw new Error(`Invalid platform report export response: ${parsed.error.issues[0]?.message ?? 'schema mismatch'}`);
+    }
+    return { success: true, message: '', data: parsed.data, requestId: '' };
   }
   throw new Error('Unexpected response from export endpoint');
 }

@@ -24,7 +24,7 @@ export function useSuperadminSystemAuditLogs() {
     try {
       const res = await fetchSystemAuditLogs();
       if (signal && !signal.active) return;
-      if (!res.success) {
+      if (res && typeof res === 'object' && 'success' in res && !res.success) {
         const message = res.message || (showToastOnSuccess ? 'Failed to refresh audit logs' : 'Failed to load system audit logs');
         setError(message);
         toast.error(message, {

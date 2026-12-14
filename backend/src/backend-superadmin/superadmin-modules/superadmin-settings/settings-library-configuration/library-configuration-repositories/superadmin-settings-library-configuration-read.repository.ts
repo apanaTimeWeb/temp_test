@@ -52,6 +52,10 @@ export class SuperadminSettingsLibraryConfigurationReadRepository {
     );
   }
 
+  hasLiveDatabase(): boolean {
+    return Boolean(this.dataSource?.isInitialized);
+  }
+
   /**
    * @description Seeds library configuration defaults strictly for offline unit test harnesses.
    */

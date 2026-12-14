@@ -26,7 +26,7 @@ export async function fetchBillingReportsOverview(
   const res = await apiFetch<BillingReportsOverviewData>(
     `${SUPERADMIN_ANALYTICS_BILLING_REPORTS_API.getOverview}?${query.toString()}`
   );
-  if (res && typeof res.success === 'boolean') {
+  if (res && typeof res === 'object' && 'success' in res && typeof res.success === 'boolean') {
     if (!res.success) {
       throw new Error(res.message || 'Failed to fetch billing reports overview');
     }
@@ -38,6 +38,13 @@ export async function fetchBillingReportsOverview(
       return { ...res, data: parsed.data };
     }
     return res;
+  }
+  if (res && typeof res === 'object') {
+    const parsed = billingReportsOverviewSchema.safeParse(res);
+    if (!parsed.success) {
+      throw new Error(`Invalid billing reports response contract: ${parsed.error.issues[0]?.message ?? 'schema mismatch'}`);
+    }
+    return { success: true, message: '', data: parsed.data, requestId: '' };
   }
   throw new Error('Unexpected response from billing reports endpoint');
 }
@@ -58,7 +65,7 @@ export async function requestBillingReportExport(params: {
       body: JSON.stringify(params),
     }
   );
-  if (res && typeof res.success === 'boolean') {
+  if (res && typeof res === 'object' && 'success' in res && typeof res.success === 'boolean') {
     if (!res.success) {
       throw new Error(res.message || 'Failed to export billing report');
     }
@@ -70,6 +77,13 @@ export async function requestBillingReportExport(params: {
       return { ...res, data: parsed.data };
     }
     return res;
+  }
+  if (res && typeof res === 'object') {
+    const parsed = billingReportExportResponseSchema.safeParse(res);
+    if (!parsed.success) {
+      throw new Error(`Invalid billing report export response: ${parsed.error.issues[0]?.message ?? 'schema mismatch'}`);
+    }
+    return { success: true, message: '', data: parsed.data, requestId: '' };
   }
   throw new Error('Unexpected response from export endpoint');
 }

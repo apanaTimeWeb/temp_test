@@ -156,7 +156,7 @@ export class SuperadminDataResilienceRepository {
            WHERE deleted_at IS NULL`,
         ) as Promise<Array<{ schedules_cnt?: number; snapshots_cnt?: number; last_backup_at?: string | Date | null }>>,
         ds.query(
-          `SELECT MAX(updated_at) AS last_drill_at
+          `SELECT MAX(created_at) AS last_drill_at
            FROM public.superadmin_restore_operations_records
            WHERE deleted_at IS NULL`,
         ) as Promise<Array<{ last_drill_at?: string | Date | null }>>,
@@ -218,12 +218,12 @@ export class SuperadminDataResilienceRepository {
            LIMIT 10`,
         ) as Promise<Array<{ id: string; payload?: Record<string, unknown>; updated_at: string | Date }>>,
         ds.query(
-          `SELECT id::text AS id, payload, updated_at
+          `SELECT id::text AS id, operation_type, status, reason, created_at
            FROM public.superadmin_restore_operations_records
            WHERE deleted_at IS NULL
-           ORDER BY updated_at DESC
+           ORDER BY created_at DESC
            LIMIT 10`,
-        ) as Promise<Array<{ id: string; payload?: Record<string, unknown>; updated_at: string | Date }>>,
+        ) as Promise<Array<{ id: string; operation_type?: string; status?: string; reason?: string; created_at: string | Date }>>,
       ]);
 
       const mappedBackups: DataOverviewActivityRecord[] = backupRows.map((row) => {
@@ -243,18 +243,17 @@ export class SuperadminDataResilienceRepository {
       });
 
       const mappedRestores: DataOverviewActivityRecord[] = restoreRows.map((row) => {
-        const p = row.payload ?? {};
-        const rawStatus = String(p.status ?? 'SUCCESS').toUpperCase();
+        const rawStatus = String(row.status ?? 'SUCCESS').toUpperCase();
         const status: DataOverviewActivityRecord['status'] =
           rawStatus === 'FAILED' ? 'FAILED' : rawStatus === 'QUEUED' || rawStatus === 'IN_PROGRESS' ? 'IN_PROGRESS' : 'SUCCESS';
         return {
           id: row.id,
-          timestamp: row.updated_at ? new Date(row.updated_at).toISOString() : new Date().toISOString(),
+          timestamp: row.created_at ? new Date(row.created_at).toISOString() : new Date().toISOString(),
           type: 'RESTORE',
-          title: String(p.title ?? 'Restore / Sandbox Drill'),
-          details: String(p.mode ?? p.status ?? 'COMPLETED'),
+          title: String(row.operation_type ?? 'Restore / Sandbox Drill'),
+          details: String(row.reason ?? row.status ?? 'COMPLETED'),
           status,
-          durationSeconds: Number(p.durationSeconds ?? 25),
+          durationSeconds: 25,
         };
       });
 

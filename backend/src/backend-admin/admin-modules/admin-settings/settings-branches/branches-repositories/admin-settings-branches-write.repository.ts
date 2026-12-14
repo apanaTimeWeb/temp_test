@@ -27,7 +27,7 @@ export class AdminSettingsBranchesWriteRepository {
     const rows = extractReturningRows(await manager.query(
       `INSERT INTO public.admin_branch_settings
         (id, library_id, branch_id, manager_name, timing_label, total_capacity, status)
-       VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, COALESCE($6, 0), COALESCE($7, 'ACTIVE'))
+       VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, COALESCE($6, 0), COALESCE($7, 'ACTIVE')::public.admin_branch_settings_status_enum)
        ON CONFLICT (library_id, branch_id)
        DO UPDATE SET
          deleted_at = NULL,

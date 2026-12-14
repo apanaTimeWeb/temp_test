@@ -131,6 +131,12 @@ export class SuperadminSettingsGeneralService {
     assertSuperadminActor(actor, 'superadmin.settings.general.view', 'SETTINGS.GENERAL.FORBIDDEN');
     const state = await this.repo.getGeneralAsync();
     if (!state) {
+      if (this.repo.hasLiveDatabase()) {
+        return this.repo.saveGeneralAsync({
+          ...DEFAULT_FULL_STATE,
+          updatedAt: new Date().toISOString(),
+        });
+      }
       throw new SuperadminSettingsGeneralNotFoundException(
         'SETTINGS.GENERAL.NOT_FOUND',
         'No general settings have been configured yet.',

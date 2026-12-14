@@ -50,7 +50,7 @@ export function useSuperadminSecurityPasswordPolicy() {
     setErrorMessage(null);
     void fetchPasswordPolicy()
       .then((res) => {
-        if (!res.success) {
+        if (res && typeof res === 'object' && 'success' in res && !res.success) {
           throw new Error(res.message || 'Failed to load password policy');
         }
         const payloadObj = extractSuperadminObject(res);
@@ -89,7 +89,7 @@ export function useSuperadminSecurityPasswordPolicy() {
           },
           key,
         );
-        if (!res.success) {
+        if (res && typeof res === 'object' && 'success' in res && !res.success) {
           throw new Error(res.message || 'Failed to update password policy');
         }
         saveKeyRef.current = null;

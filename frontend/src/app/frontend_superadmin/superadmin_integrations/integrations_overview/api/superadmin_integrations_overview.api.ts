@@ -115,7 +115,7 @@ export async function updatePlanEntitlement(
     }),
     idempotencyKey,
   });
-  if (!res.success) {
+  if (res && typeof res === 'object' && 'success' in res && !res.success) {
     return res as ApiResponse<PlanEntitlementItem>;
   }
   const raw = (res && typeof res === 'object' && 'data' in res ? (res as { data?: unknown }).data : res) as Record<string, unknown> | undefined;

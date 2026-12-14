@@ -27,7 +27,7 @@ export function useSuperadminSecurityActiveSessions() {
     setErrorMessage(null);
     try {
       const res = await fetchActiveSessions();
-      if (!res.success) {
+      if (res && typeof res === 'object' && 'success' in res && !res.success) {
         throw new Error(res.message || 'Failed to load active sessions');
       }
       const items = extractSuperadminArray(res) ?? [];
@@ -81,13 +81,13 @@ export function useSuperadminSecurityActiveSessions() {
       setSessions((prev) => prev.filter((s) => String(s.id) !== String(id)));
       void revokeActiveSession(String(id), createIdempotencyKey())
         .then((res) => {
-          if (res.success) {
-            showToast(`Session #${id} revoked.`);
-          } else {
+          if (res && typeof res === 'object' && 'success' in res && !res.success) {
             if (removed) setSessions((prev) => [removed, ...prev]);
             toast.error(res.message || tCopy('COPY.SESSION_TERMINATION_UNAVAILABLE', { id }), {
               id: `superadmin:security_active_sessions:revoke-error:${id}`,
             });
+          } else {
+            showToast(`Session #${id} revoked.`);
           }
         })
         .catch((err) => {

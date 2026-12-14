@@ -51,6 +51,10 @@ export class SuperadminSettingsGeneralReadRepository {
     );
   }
 
+  hasLiveDatabase(): boolean {
+    return Boolean(this.dataSource?.isInitialized);
+  }
+
   /**
    * @description Seeds general settings strictly for offline unit test harnesses.
    */

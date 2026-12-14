@@ -28,8 +28,15 @@ export function useSuperadminUsageQuotaRequestsQueries() {
     queryKey: SUPERADMIN_USAGE_QUOTA_REQUESTS_QUERY_KEYS.list(filters),
     queryFn: async () => {
       const res = await fetchQuotaRequestsList(filters);
-      if (res.success && res.data) return (extractSuperadminArray(res) ?? res.data) as QuotaUpgradeRequestRecord[];
-      throw new Error((!res.success ? res.message : undefined) || 'Unexpected response from usage API');
+      if (res && typeof res === 'object' && 'success' in res && !res.success) {
+        throw new Error(res.message || 'Unexpected response from usage API');
+      }
+      const arr = extractSuperadminArray(res);
+      if (arr) return arr as QuotaUpgradeRequestRecord[];
+      if (res && typeof res === 'object' && 'data' in res && Array.isArray(res.data)) {
+        return res.data as QuotaUpgradeRequestRecord[];
+      }
+      throw new Error('Unexpected response from usage API');
     },
     staleTime: 30000,
   });
@@ -38,8 +45,13 @@ export function useSuperadminUsageQuotaRequestsQueries() {
     queryKey: SUPERADMIN_USAGE_QUOTA_REQUESTS_QUERY_KEYS.kpis(),
     queryFn: async () => {
       const res = await fetchQuotaRequestsKpis();
-      if (res.success && res.data) return res.data;
-      throw new Error((!res.success ? res.message : undefined) || 'Unexpected response from usage API');
+      if (res && typeof res === 'object' && 'success' in res) {
+        if (!res.success) throw new Error(res.message || 'Unexpected response from usage API');
+        if (res.data) return res.data;
+      } else if (res && typeof res === 'object') {
+        return res as unknown as NonNullable<Awaited<ReturnType<typeof fetchQuotaRequestsKpis>>['data']>;
+      }
+      throw new Error('Unexpected response from usage API');
     },
     staleTime: 60000,
   });

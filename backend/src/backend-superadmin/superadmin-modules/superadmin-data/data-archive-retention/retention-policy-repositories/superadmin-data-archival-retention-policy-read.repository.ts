@@ -155,8 +155,8 @@ export class SuperadminDataArchivalRetentionPolicyReadRepository {
            ar.storage_tier,
            ar.size_bytes::bigint AS size_bytes,
            ar.archived_at,
-           ar.purge_eligible_at,
-           ar.status,
+           ar.purge_scheduled_at AS purge_eligible_at,
+           'ARCHIVED' AS status,
            COALESCE((act.payload->>'legalHold')::boolean, false) AS is_legal_hold
          FROM public.superadmin_archive_records ar
          LEFT JOIN public.superadmin_data_archival_policies_records act
@@ -205,7 +205,7 @@ export class SuperadminDataArchivalRetentionPolicyReadRepository {
           `SELECT COUNT(*)::int AS cnt FROM public.superadmin_data_archival_policies_records WHERE deleted_at IS NULL AND id LIKE 'rule:%'`,
         ) as Promise<Array<{ cnt?: number }>>,
         ds.query(
-          `SELECT COUNT(*)::int AS cnt FROM public.superadmin_legal_holds WHERE deleted_at IS NULL AND released_at IS NULL`,
+          `SELECT COUNT(*)::int AS cnt FROM public.superadmin_legal_holds WHERE action = 'HOLD'`,
         ) as Promise<Array<{ cnt?: number }>>,
       ]);
 

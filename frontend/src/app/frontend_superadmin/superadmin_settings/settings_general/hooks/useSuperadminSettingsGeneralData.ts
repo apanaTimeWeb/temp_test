@@ -11,7 +11,7 @@ export function useSuperadminSettingsGeneralData() {
     queryKey: SUPERADMIN_SETTINGS_GENERAL_QUERY_KEYS.all,
     queryFn: async () => {
       const response = await fetchSuperadminSettingsGeneral();
-      if (!response.success) {
+      if (response && typeof response === 'object' && 'success' in response && !response.success) {
         throw new Error(response.message || 'Failed to load global settings');
       }
       const settingsObj = extractSuperadminObject<SuperadminSettingsFormValues>(response);

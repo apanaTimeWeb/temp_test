@@ -18,4 +18,9 @@ export class ManagerDashboardOverviewQueryDto extends PaginationQueryDto {
   @IsString()
   @IsIn(['json', 'rag'])
   format?: 'json' | 'rag';
+
+  @ApiPropertyOptional({ description: 'Optional time range selector (today, week, month, all).' })
+  @IsOptional()
+  @IsString()
+  timeRange?: string;
 }

@@ -13,53 +13,66 @@ import type { SuperadminDataQuickBackupPayload } from '@/app/frontend_superadmin
 
 export async function fetchSuperadminDataOverviewMetrics(): Promise<ApiResponse<SuperadminDataOverviewMetrics>> {
   const res = await apiFetch<unknown>(SUPERADMIN_DATA_OVERVIEW_API.getOverviewMetrics);
-  if (res && !res.success) {
+  if (res && typeof res === 'object' && 'success' in res && !(res as { success?: boolean }).success) {
     return res as ApiResponse<SuperadminDataOverviewMetrics>;
   }
-  if (res && res.data && typeof res.data === 'object') {
-    const d = res.data as Record<string, unknown>;
-    if ('platformDrScore' in d || 'totalStorageUsedGb' in d || 'totalStorageGb' in d) {
-      return res as ApiResponse<SuperadminDataOverviewMetrics>;
-    }
+  const raw = (res && typeof res === 'object' && 'data' in res ? (res as { data?: unknown }).data : res) as Record<string, unknown> | undefined;
+  if (raw && typeof raw === 'object' && ('platformDrScore' in raw || 'totalStorageUsedGb' in raw || 'totalStorageGb' in raw)) {
+    return {
+      success: true,
+      message: '',
+      data: raw as unknown as SuperadminDataOverviewMetrics,
+      requestId: '',
+    };
   }
   throw new Error('Unexpected response from data overview metrics endpoint');
 }
 
 export async function fetchSuperadminDataOverviewRpoRto(): Promise<ApiResponse<SuperadminDataOverviewRpoRtoStatus>> {
   const res = await apiFetch<unknown>(SUPERADMIN_DATA_OVERVIEW_API.getRpoRtoStatus);
-  if (res && !res.success) {
+  if (res && typeof res === 'object' && 'success' in res && !(res as { success?: boolean }).success) {
     return res as ApiResponse<SuperadminDataOverviewRpoRtoStatus>;
   }
-  if (res && res.data && typeof res.data === 'object') {
-    const d = res.data as Record<string, unknown>;
-    if ('targetRpoMinutes' in d || 'rpoTargetMinutes' in d) {
-      return res as ApiResponse<SuperadminDataOverviewRpoRtoStatus>;
-    }
+  const raw = (res && typeof res === 'object' && 'data' in res ? (res as { data?: unknown }).data : res) as Record<string, unknown> | undefined;
+  if (raw && typeof raw === 'object' && ('targetRpoMinutes' in raw || 'rpoTargetMinutes' in raw)) {
+    return {
+      success: true,
+      message: '',
+      data: raw as unknown as SuperadminDataOverviewRpoRtoStatus,
+      requestId: '',
+    };
   }
   throw new Error('Unexpected response from RPO/RTO status endpoint');
 }
 
 export async function fetchSuperadminDataOverviewActivity(): Promise<ApiResponse<SuperadminDataOverviewActivityItem[]>> {
   const res = await apiFetch<unknown>(SUPERADMIN_DATA_OVERVIEW_API.getRecentActivity);
-  if (res && !res.success) {
+  if (res && typeof res === 'object' && 'success' in res && !(res as { success?: boolean }).success) {
     return res as ApiResponse<SuperadminDataOverviewActivityItem[]>;
   }
   const items = extractSuperadminArray(res);
   if (items) {
     return {
-      ...(res as ApiResponse<unknown>),
       success: true,
+      message: '',
       data: items as SuperadminDataOverviewActivityItem[],
+      requestId: '',
     };
   }
-  if (res && res.data && Array.isArray(res.data)) {
-    return res as ApiResponse<SuperadminDataOverviewActivityItem[]>;
-  }
-  if (res && res.success) {
+  if (res && typeof res === 'object' && Array.isArray((res as { data?: unknown }).data)) {
     return {
-      ...(res as ApiResponse<unknown>),
       success: true,
+      message: '',
+      data: (res as { data: SuperadminDataOverviewActivityItem[] }).data,
+      requestId: '',
+    };
+  }
+  if (res && typeof res === 'object' && (res as { success?: boolean }).success) {
+    return {
+      success: true,
+      message: '',
       data: [],
+      requestId: '',
     };
   }
   throw new Error('Unexpected response from recent activity endpoint');
@@ -67,7 +80,7 @@ export async function fetchSuperadminDataOverviewActivity(): Promise<ApiResponse
 
 export async function fetchSuperadminDataOverviewStorage(): Promise<ApiResponse<SuperadminDataOverviewStorageCategory[]>> {
   const res = await apiFetch<unknown>(SUPERADMIN_DATA_OVERVIEW_API.getStorageBreakdown);
-  if (res && !res.success) {
+  if (res && typeof res === 'object' && 'success' in res && !(res as { success?: boolean }).success) {
     return res as ApiResponse<SuperadminDataOverviewStorageCategory[]>;
   }
   const items = extractSuperadminArray(res);

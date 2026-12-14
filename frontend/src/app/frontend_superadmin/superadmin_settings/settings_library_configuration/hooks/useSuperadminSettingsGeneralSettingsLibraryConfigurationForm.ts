@@ -49,13 +49,15 @@ export function useSuperadminSettingsGeneralSettingsLibraryConfigurationForm() {
 
   // Effect contract: initialize theme tokens and load live library configuration settings; cleanup prevents stale resets.
   useEffect(() => {
-    setValue('primaryColor', readToken('--branding-primary-default'), { shouldValidate: true });
-    setValue('secondaryColor', readToken('--branding-accent-default'), { shouldValidate: true });
+    const defaultPrimary = readToken('--branding-primary-default');
+    const defaultSecondary = readToken('--branding-accent-default');
+    if (defaultPrimary) setValue('primaryColor', defaultPrimary, { shouldValidate: true });
+    if (defaultSecondary) setValue('secondaryColor', defaultSecondary, { shouldValidate: true });
     let active = true;
     void fetchLibraryConfigurationSettings()
       .then((res) => {
         if (!active) return;
-        if (!res.success) {
+        if (res && typeof res === 'object' && 'success' in res && !res.success) {
           toast.error(res.message || 'Failed to load library configuration', {
             id: 'superadmin:settings_library_configuration:load-error',
           });
@@ -87,7 +89,7 @@ export function useSuperadminSettingsGeneralSettingsLibraryConfigurationForm() {
     saveKeyRef.current = key;
     void updateLibraryConfigurationSettings(cleanPayload, key)
       .then((res) => {
-        if (!res.success) {
+        if (res && typeof res === 'object' && 'success' in res && !res.success) {
           toast.error(res.message || 'Operation failed', {
             id: 'superadmin:settings_library_configuration:save-error',
           });

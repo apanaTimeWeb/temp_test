@@ -72,7 +72,7 @@ export abstract class AdminAccountingDailySettlementRepositoryBase {
     ];
     const whereClause = `WHERE library_id = $1::uuid
        AND ($2::uuid IS NULL OR branch_id = $2::uuid)
-       AND ($3::text IS NULL OR status = $3::text)
+       AND ($3::text IS NULL OR status::text = $3::text)
        AND ($4::date IS NULL OR settlement_date >= $4::date)
        AND ($5::date IS NULL OR settlement_date <= $5::date)
        AND ($6::text IS NULL OR manager_name ILIKE $6::text OR shift_name ILIKE $6::text OR bank_reference_number ILIKE $6::text)

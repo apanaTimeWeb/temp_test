@@ -22,6 +22,21 @@ export interface SecurityAnalyticsActorContext {
   readonly permissions: readonly string[];
 }
 
+export type SecurityAnalyticsDateRange =
+  | 'today'
+  | 'last_7_days'
+  | 'last_30_days'
+  | 'last_90_days'
+  | 'this_year'
+  | 'all_time'
+  | 'TODAY'
+  | 'THIS_WEEK'
+  | 'THIS_MONTH'
+  | 'THIS_YEAR'
+  | 'LAST_30_DAYS'
+  | 'LAST_90_DAYS'
+  | 'ALL_TIME';
+
 export interface SecurityAnalyticsFilterInput {
   readonly libraryId?: string;
   readonly branchId?: string;
@@ -29,7 +44,7 @@ export interface SecurityAnalyticsFilterInput {
   readonly status?: string;
   readonly adminId?: string;
   readonly paymentStatus?: string;
-  readonly dateRange?: 'today' | 'last_7_days' | 'last_30_days' | 'last_90_days' | 'this_year' | 'all_time';
+  readonly dateRange?: SecurityAnalyticsDateRange;
   readonly searchQuery?: string;
   readonly page?: number;
   readonly limit?: number;
@@ -76,21 +91,28 @@ function resolveDateBounds(filter: SecurityAnalyticsFilterInput): { startDate?: 
   }
   const now = new Date();
   switch (filter.dateRange) {
+    case 'TODAY':
     case 'today': {
       const start = new Date(now);
       start.setUTCHours(0, 0, 0, 0);
       return { startDate: start.toISOString(), endDate: now.toISOString() };
     }
+    case 'THIS_WEEK':
     case 'last_7_days':
       return { startDate: new Date(now.getTime() - 7 * 86_400_000).toISOString(), endDate: now.toISOString() };
+    case 'THIS_MONTH':
+    case 'LAST_30_DAYS':
     case 'last_30_days':
       return { startDate: new Date(now.getTime() - 30 * 86_400_000).toISOString(), endDate: now.toISOString() };
+    case 'LAST_90_DAYS':
     case 'last_90_days':
       return { startDate: new Date(now.getTime() - 90 * 86_400_000).toISOString(), endDate: now.toISOString() };
+    case 'THIS_YEAR':
     case 'this_year': {
       const start = new Date(Date.UTC(now.getUTCFullYear(), 0, 1, 0, 0, 0, 0));
       return { startDate: start.toISOString(), endDate: now.toISOString() };
     }
+    case 'ALL_TIME':
     case 'all_time':
     default:
       return {};

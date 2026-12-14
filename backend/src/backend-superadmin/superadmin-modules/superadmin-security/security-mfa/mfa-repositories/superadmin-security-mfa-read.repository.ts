@@ -38,6 +38,10 @@ export class SuperadminSecurityMfaReadRepository {
     );
   }
 
+  hasLiveDatabase(): boolean {
+    return Boolean(this.dataSource);
+  }
+
   /**
    * @description Seeds MFA policy strictly for offline unit test harnesses.
    */

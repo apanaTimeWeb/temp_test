@@ -18,11 +18,14 @@ import type {
 
 export async function fetchRestoreOverview(): Promise<RestoreOperationsOverview> {
   const res = await apiFetch<unknown>(RESTORE_OPERATIONS_URLS.OVERVIEW);
-  if (!res.success) {
-    throw new Error(res.message || 'Failed to load restore overview');
-  }
-  if (res.data) {
-    return res.data as RestoreOperationsOverview;
+  if (res && typeof res === 'object' && 'success' in res) {
+    const env = res as { success?: boolean; message?: string; data?: RestoreOperationsOverview };
+    if (!env.success) {
+      throw new Error(env.message || 'Failed to load restore overview');
+    }
+    if (env.data) return env.data;
+  } else if (res && typeof res === 'object') {
+    return res as RestoreOperationsOverview;
   }
   throw new Error('Unexpected response from restore overview endpoint');
 }
@@ -40,26 +43,26 @@ export async function fetchBackupSnapshots(filters?: {
   const endpoint = `${RESTORE_OPERATIONS_URLS.SNAPSHOTS_LIST}${qs ? `?${qs}` : ''}`;
 
   const res = await apiFetch<unknown>(endpoint);
-  if (!res.success) {
-    throw new Error(res.message || 'Failed to load backup snapshots');
+  if (res && typeof res === 'object' && 'success' in res && !(res as { success?: boolean }).success) {
+    throw new Error((res as { message?: string }).message || 'Failed to load backup snapshots');
   }
-  if (res.data) {
-    const items = extractSuperadminArray(res);
-    if (items) return items as BackupSnapshotRecord[];
-    if (Array.isArray(res.data)) return res.data as BackupSnapshotRecord[];
+  const items = extractSuperadminArray(res);
+  if (items) return items as BackupSnapshotRecord[];
+  if (res && typeof res === 'object' && Array.isArray((res as { data?: unknown }).data)) {
+    return (res as { data: BackupSnapshotRecord[] }).data;
   }
   return [];
 }
 
 export async function fetchDrillHistory(): Promise<RestoreDrillRecord[]> {
   const res = await apiFetch<unknown>(RESTORE_OPERATIONS_URLS.DRILLS_LIST);
-  if (!res.success) {
-    throw new Error(res.message || 'Failed to load drill history');
+  if (res && typeof res === 'object' && 'success' in res && !(res as { success?: boolean }).success) {
+    throw new Error((res as { message?: string }).message || 'Failed to load drill history');
   }
-  if (res.data) {
-    const items = extractSuperadminArray(res);
-    if (items) return items as RestoreDrillRecord[];
-    if (Array.isArray(res.data)) return res.data as RestoreDrillRecord[];
+  const items = extractSuperadminArray(res);
+  if (items) return items as RestoreDrillRecord[];
+  if (res && typeof res === 'object' && Array.isArray((res as { data?: unknown }).data)) {
+    return (res as { data: RestoreDrillRecord[] }).data;
   }
   return [];
 }
@@ -76,10 +79,13 @@ export async function executeRestore(
     },
     body: JSON.stringify(payload),
   });
-  if (!res.success) {
-    throw new Error(res.message || 'Request failed');
+  if (res && typeof res === 'object' && 'success' in res) {
+    const env = res as unknown as { success?: boolean; message?: string; data?: RestoreExecutionResponse };
+    if (!env.success) throw new Error(env.message || 'Request failed');
+    if (env.data) return env.data;
+  } else if (res && typeof res === 'object') {
+    return res;
   }
-  if (res.data) return res.data;
   throw new Error('Unexpected response from endpoint');
 }
 
@@ -93,9 +99,12 @@ export async function triggerSandboxDrill(snapshotId: string, notes: string): Pr
     },
     body: JSON.stringify({ snapshotId, notes }),
   });
-  if (!res.success) {
-    throw new Error(res.message || 'Request failed');
+  if (res && typeof res === 'object' && 'success' in res) {
+    const env = res as unknown as { success?: boolean; message?: string; data?: RestoreDrillRecord };
+    if (!env.success) throw new Error(env.message || 'Request failed');
+    if (env.data) return env.data;
+  } else if (res && typeof res === 'object') {
+    return res;
   }
-  if (res.data) return res.data;
   throw new Error('Unexpected response from endpoint');
 }

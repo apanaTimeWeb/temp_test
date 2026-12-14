@@ -25,7 +25,7 @@ export function useSuperadminSecurityThreats() {
     setErrorMessage(null);
     try {
       const res = await fetchSecurityThreats();
-      if (!res.success) {
+      if (res && typeof res === 'object' && 'success' in res && !res.success) {
         throw new Error(res.message || 'Failed to load security threats');
       }
       const items = extractSuperadminArray(res) ?? [];

@@ -38,11 +38,11 @@ export function filterBranchesByTerm(
     if (status !== 'all' && b.status !== status) return false;
     if (!term) return true;
     return (
-      b.name.toLowerCase().includes(term) ||
-      b.code.toLowerCase().includes(term) ||
-      b.city.toLowerCase().includes(term) ||
-      b.libraryName.toLowerCase().includes(term) ||
-      b.managerName.toLowerCase().includes(term)
+      (b.name ?? '').toLowerCase().includes(term) ||
+      (b.code ?? '').toLowerCase().includes(term) ||
+      (b.city ?? '').toLowerCase().includes(term) ||
+      (b.libraryName ?? '').toLowerCase().includes(term) ||
+      (b.managerName ?? '').toLowerCase().includes(term)
     );
   });
 }

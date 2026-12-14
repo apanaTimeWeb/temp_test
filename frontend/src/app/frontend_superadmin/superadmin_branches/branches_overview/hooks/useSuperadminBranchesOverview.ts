@@ -88,13 +88,14 @@ export function useSuperadminBranchesOverview() {
 
   const filteredBranches = useMemo(() => {
     return branches.filter((b) => {
+      const term = search.trim().toLowerCase();
       const matchSearch =
-        !search.trim() ||
-        b.name.toLowerCase().includes(search.toLowerCase()) ||
-        b.code.toLowerCase().includes(search.toLowerCase()) ||
-        b.city.toLowerCase().includes(search.toLowerCase()) ||
-        b.libraryName.toLowerCase().includes(search.toLowerCase()) ||
-        b.managerName.toLowerCase().includes(search.toLowerCase());
+        !term ||
+        (b.name ?? '').toLowerCase().includes(term) ||
+        (b.code ?? '').toLowerCase().includes(term) ||
+        (b.city ?? '').toLowerCase().includes(term) ||
+        (b.libraryName ?? '').toLowerCase().includes(term) ||
+        (b.managerName ?? '').toLowerCase().includes(term);
       const matchLibrary = selectedLibraryId === 'all' || b.libraryId === selectedLibraryId;
       const matchStatus = statusFilter === 'all' || b.status === statusFilter;
       return matchSearch && matchStatus && matchLibrary;

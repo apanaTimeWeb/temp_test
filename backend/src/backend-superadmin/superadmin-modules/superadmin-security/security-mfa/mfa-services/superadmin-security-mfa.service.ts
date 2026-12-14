@@ -51,6 +51,15 @@ export class SuperadminSecurityMfaService {
     assertSuperadminActor(actor, 'superadmin.security.mfa.view', 'SECURITY.MFA.FORBIDDEN');
     const policy = await this.repo.getPolicyAsync();
     if (!policy) {
+      if (this.repo.hasLiveDatabase()) {
+        return this.repo.savePolicyAsync({
+          enforcedForSuperadmin: true,
+          enforcedForLibraryAdmin: false,
+          allowedMethods: ['TOTP', 'EMAIL_OTP'],
+          graceLogins: 2,
+          updatedAt: new Date().toISOString(),
+        });
+      }
       throw new SuperadminSecurityMfaNotFoundException(
         'SECURITY.MFA.NOT_FOUND',
         'No MFA policy has been configured yet.',

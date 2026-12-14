@@ -50,7 +50,7 @@ export function useSuperadminSecurityLoginSecurity() {
     setErrorMessage(null);
     void fetchLoginSecurityPolicy()
       .then((res) => {
-        if (!res.success) {
+        if (res && typeof res === 'object' && 'success' in res && !res.success) {
           throw new Error(res.message || 'Failed to load login security policy');
         }
         const payloadObj = extractSuperadminObject(res);
@@ -93,7 +93,7 @@ export function useSuperadminSecurityLoginSecurity() {
           },
           key,
         );
-        if (!res.success) {
+        if (res && typeof res === 'object' && 'success' in res && !res.success) {
           throw new Error(res.message || 'Failed to update login security policy');
         }
         saveKeyRef.current = null;

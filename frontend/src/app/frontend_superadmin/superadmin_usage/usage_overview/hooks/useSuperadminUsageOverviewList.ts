@@ -30,8 +30,15 @@ export function useSuperadminUsageOverviewList() {
     queryKey: SUPERADMIN_USAGE_OVERVIEW_QUERY_KEYS.list(queryFilters),
     queryFn: async () => {
       const res = await fetchUsageOverviewList(queryFilters);
-      if (res.success && res.data) return (extractSuperadminArray(res) ?? res.data) as LibraryUsageRecord[];
-      throw new Error((!res.success ? res.message : undefined) || 'Unexpected response from usage API');
+      if (res && typeof res === 'object' && 'success' in res && !res.success) {
+        throw new Error(res.message || 'Unexpected response from usage API');
+      }
+      const arr = extractSuperadminArray(res);
+      if (arr) return arr as LibraryUsageRecord[];
+      if (res && typeof res === 'object' && 'data' in res && Array.isArray(res.data)) {
+        return res.data as LibraryUsageRecord[];
+      }
+      throw new Error('Unexpected response from usage API');
     },
     staleTime: 30000,
   });
@@ -40,8 +47,13 @@ export function useSuperadminUsageOverviewList() {
     queryKey: SUPERADMIN_USAGE_OVERVIEW_QUERY_KEYS.summary(),
     queryFn: async () => {
       const res = await fetchSystemUsageSummary();
-      if (res.success && res.data) return res.data;
-      throw new Error((!res.success ? res.message : undefined) || 'Unexpected response from usage API');
+      if (res && typeof res === 'object' && 'success' in res) {
+        if (!res.success) throw new Error(res.message || 'Unexpected response from usage API');
+        if (res.data) return res.data;
+      } else if (res && typeof res === 'object') {
+        return res as unknown as NonNullable<Awaited<ReturnType<typeof fetchSystemUsageSummary>>['data']>;
+      }
+      throw new Error('Unexpected response from usage API');
     },
     staleTime: 60000,
   });

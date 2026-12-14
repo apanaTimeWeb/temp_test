@@ -120,7 +120,7 @@ export class AdminAccountingExpensesRepository {
     ];
     const whereClause = `WHERE library_id = $1::uuid
        AND ($2::uuid IS NULL OR branch_id = $2::uuid)
-       AND ($3::text IS NULL OR status = $3::text)
+       AND ($3::text IS NULL OR status::text = $3::text)
        AND ($4::uuid IS NULL OR category_id = $4::uuid)
        AND ($5::date IS NULL OR expense_date >= $5::date)
        AND ($6::date IS NULL OR expense_date <= $6::date)

@@ -36,7 +36,9 @@ export function useSuperadminSecurityMfa() {
     setErrorMessage(null);
     void fetchMfaPolicy()
       .then((res) => {
-        if (!res.success) throw new Error(res.message || 'Failed to load MFA policy');
+        if (res && typeof res === 'object' && 'success' in res && !res.success) {
+          throw new Error(res.message || 'Failed to load MFA policy');
+        }
         const payloadObj = extractSuperadminObject(res);
         if (active && payloadObj) setTwoFA((prev) => mapMfaPolicyResponse(prev, payloadObj));
       })
@@ -56,7 +58,9 @@ export function useSuperadminSecurityMfa() {
     updateKeyRef.current = key;
     try {
       const res = await updateMfaPolicy(buildMfaPolicyPayload(next), key);
-      if (!res.success) throw new Error(res.message || 'Failed to update MFA policy');
+      if (res && typeof res === 'object' && 'success' in res && !res.success) {
+        throw new Error(res.message || 'Failed to update MFA policy');
+      }
       updateKeyRef.current = null;
       return true;
     } catch (err) {

@@ -48,14 +48,18 @@ export function useSuperadminSettingsBranding() {
   const form = watch();
 
   useEffect(() => {
-    setValue('primaryColor', readToken('--branding-primary-default'), { shouldValidate: true });
-    setValue('accentColor', readToken('--branding-accent-default'), { shouldValidate: true });
+    const defaultPrimary = readToken('--branding-primary-default');
+    const defaultAccent = readToken('--branding-accent-default');
+    if (defaultPrimary) setValue('primaryColor', defaultPrimary, { shouldValidate: true });
+    if (defaultAccent) setValue('accentColor', defaultAccent, { shouldValidate: true });
     let active = true;
     setLoading(true);
     setErrorMessage(null);
     void fetchBrandingSettings()
       .then((res) => {
-        if (!res.success) throw new Error(res.message || 'Failed to load branding settings');
+        if (res && typeof res === 'object' && 'success' in res && !res.success) {
+          throw new Error(res.message || 'Failed to load branding settings');
+        }
         const payloadObj = extractSuperadminObject(res);
         if (active && payloadObj) {
           reset({
@@ -114,7 +118,9 @@ export function useSuperadminSettingsBranding() {
         },
         key,
       );
-      if (!res.success) throw new Error(res.message || 'Failed to save branding settings');
+      if (res && typeof res === 'object' && 'success' in res && !res.success) {
+        throw new Error(res.message || 'Failed to save branding settings');
+      }
       saveKeyRef.current = null;
       reset(data);
       setValidationMessage('Branding settings saved successfully.');

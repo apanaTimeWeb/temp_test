@@ -18,10 +18,18 @@ import { SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS } from '@/app/frontend_superadmin
 
 async function assertSuccess<T>(promise: Promise<ApiResponse<T>>): Promise<ApiResponse<T>> {
   const res = await promise;
-  if (!res.success) {
-    throw new Error(res.message || 'Failed to load integration data');
+  if (res && typeof res === 'object' && 'success' in res) {
+    if (!res.success) {
+      throw new Error(res.message || 'Failed to load integration data');
+    }
+    return res;
   }
-  return res;
+  return {
+    success: true,
+    message: '',
+    data: res as unknown as T,
+    requestId: '',
+  };
 }
 
 export function useSuperadminIntegrationsQueries() {

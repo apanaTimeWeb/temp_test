@@ -51,6 +51,15 @@ export class SuperadminSecurityLoginSecurityService {
     assertSuperadminActor(actor, 'superadmin.security.login.view', 'SECURITY.LOGIN.FORBIDDEN');
     const policy = await this.repo.getPolicyAsync();
     if (!policy) {
+      if (this.repo.hasLiveDatabase()) {
+        return this.repo.savePolicyAsync({
+          maxFailed: 5,
+          lockDuration: 15,
+          sessionTimeout: 60,
+          forceLogout: false,
+          updatedAt: new Date().toISOString(),
+        });
+      }
       throw new SuperadminSecurityLoginSecurityNotFoundException(
         'SECURITY.LOGIN.NOT_FOUND',
         'No login security policy has been configured yet.',

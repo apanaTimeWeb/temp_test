@@ -51,6 +51,15 @@ export class SuperadminSecurityPasswordPolicyService {
     assertSuperadminActor(actor, 'superadmin.security.password_policy.view', 'SECURITY.PASSWORD_POLICY.FORBIDDEN');
     const policy = await this.repo.getPolicyAsync();
     if (!policy) {
+      if (this.repo.hasLiveDatabase()) {
+        return this.repo.savePolicyAsync({
+          upper: true,
+          symbol: true,
+          length: 12,
+          expiry: 90,
+          updatedAt: new Date().toISOString(),
+        });
+      }
       throw new SuperadminSecurityPasswordPolicyNotFoundException(
         'SECURITY.PASSWORD_POLICY.NOT_FOUND',
         'No password policy has been configured yet.',

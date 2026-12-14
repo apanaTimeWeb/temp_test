@@ -38,6 +38,10 @@ export class SuperadminSecurityPasswordPolicyReadRepository {
     );
   }
 
+  hasLiveDatabase(): boolean {
+    return Boolean(this.dataSource);
+  }
+
   /**
    * @description Seeds password policy strictly for offline unit test harnesses.
    */

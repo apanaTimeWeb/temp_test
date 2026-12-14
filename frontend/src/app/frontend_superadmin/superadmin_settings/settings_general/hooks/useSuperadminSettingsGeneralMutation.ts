@@ -21,14 +21,17 @@ export function useSuperadminSettingsGeneralMutation() {
       const key = saveKeyRef.current ?? createIdempotencyKey();
       saveKeyRef.current = key;
       const res = await updateSuperadminSettingsGeneral(payload, key);
-      if (!res.success) throw new Error(res.message || 'Failed to save global settings');
+      if (res && typeof res === 'object' && 'success' in res && !res.success) {
+        throw new Error(res.message || 'Failed to save global settings');
+      }
       return res;
     },
     onSuccess: (response, variables) => {
       saveKeyRef.current = null;
-      queryClient.setQueryData(SUPERADMIN_SETTINGS_GENERAL_QUERY_KEYS.all, response.data ?? variables);
+      const nextData = (response && typeof response === 'object' && 'data' in response ? response.data : response) ?? variables;
+      queryClient.setQueryData(SUPERADMIN_SETTINGS_GENERAL_QUERY_KEYS.all, nextData);
       void queryClient.invalidateQueries({ queryKey: SUPERADMIN_SETTINGS_GENERAL_QUERY_KEYS.all });
-      toast.success(response.message || 'Global settings saved successfully', { id: 'superadmin-settings-save-success' });
+      toast.success((response && typeof response === 'object' && 'message' in response ? response.message : undefined) || 'Global settings saved successfully', { id: 'superadmin-settings-save-success' });
     },
     onError: (error: Error) => {
       toast.error(error.message || 'Failed to save global settings', { id: 'superadmin-settings-save-error' });
@@ -40,7 +43,9 @@ export function useSuperadminSettingsGeneralMutation() {
       const key = resetKeyRef.current ?? createIdempotencyKey();
       resetKeyRef.current = key;
       const res = await resetSuperadminSettingsGeneral(key);
-      if (!res.success) throw new Error(res.message || 'Failed to reset settings');
+      if (res && typeof res === 'object' && 'success' in res && !res.success) {
+        throw new Error(res.message || 'Failed to reset settings');
+      }
       return res;
     },
     onSuccess: () => {

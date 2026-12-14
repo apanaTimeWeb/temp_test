@@ -1,5 +1,17 @@
 {
   "ADMIN_ACCOUNTING": {
+    "EXPENSES": {
+      "RETRY": "Retry",
+      "RANGE_ALL_TIME": "All Time",
+      "RANGE_TODAY": "Today",
+      "RANGE_THIS_WEEK": "This Week",
+      "RANGE_THIS_MONTH": "This Month",
+      "RANGE_LAST_MONTH": "Last Month",
+      "RANGE_CUSTOM": "Custom Range"
+    },
+    "SEAT_GAP": {
+      "RETRY": "Retry"
+    },
     "ASSETS": {
       "LIVE_UNAVAILABLE": "Live asset records are not connected. Sample rows are hidden outside explicit development demo mode; asset changes are disabled.",
       "TITLE": "Asset Manager",
@@ -183,6 +195,18 @@
       "VALIDATION_BUDGET_NONNEGATIVE": "Budget cannot be negative."
     },
     "EXPENSES": {
+      "RETRY": "Retry",
+      "LOAD_FAILED": "Failed to load expenses",
+      "LOADING_ARIA": "Loading expenses",
+      "MOBILE_CARD_LIST_ARIA": "Expenses list",
+      "VIEW_SHORT": "View",
+      "CREATE_SUCCESS": "Expense recorded successfully.",
+      "RANGE_ALL_TIME": "All Time",
+      "RANGE_TODAY": "Today",
+      "RANGE_THIS_WEEK": "This Week",
+      "RANGE_THIS_MONTH": "This Month",
+      "RANGE_LAST_MONTH": "Last Month",
+      "RANGE_CUSTOM": "Custom Range",
       "LIVE_UNAVAILABLE": "Live expense records are not connected. Sample rows are hidden outside explicit development demo mode; add/delete operations are disabled.",
       "TITLE": "Expense Ledger",
       "SUBTITLE": "Track all library operational expenses.",
@@ -361,6 +385,16 @@
     "ERROR_BOUNDARY_RETRY": "Try again"
   },
   "ADMIN_COMMUNICATION": {
+    "COMPLAINT_SUPPORT_BADGE": "Support",
+    "COMPLAINT_MOBILE_CARD_LIST_ARIA": "Complaints list",
+    "TABLE_BRANCH": "Branch",
+    "BUTTON_VIEW": "View",
+    "BUTTON_RESOLVE": "Resolve",
+    "NOTICE_OFFICIAL_BADGE": "Official",
+    "NOTICE_EMERGENCY_BROADCAST_BTN": "Emergency Broadcast",
+    "NOTICE_ALL_BRANCHES": "All Branches",
+    "NOTICE_MOBILE_CARD_LIST_ARIA": "Notices list",
+    "NOTICE_COLUMN_TARGET_BRANCH": "Target Branch",
     "BREADCRUMB_COMMUNICATION": "Communication",
     "NOTIFICATION_CENTER_TITLE": "Notification Center",
     "NOTIFICATION_CENTER_LIVE_UNAVAILABLE": "Live notifications are not connected to a verified API contract. Sample alerts are hidden.",
@@ -611,6 +645,10 @@
   },
   "ADMIN_DASHBOARD": {
     "PAGE_TITLE": "Dashboard",
+    "MEMBERS_TOTAL_SUB": "Across all active branches",
+    "SEATS_OCCUPIED_SUB": "Current seat utilization",
+    "LOAD_FAILED": "Failed to load dashboard overview",
+    "LEADERBOARD_MOBILE_CARDS_ARIA": "Branch leaderboard cards",
     "PAYMENTS_TITLE": "Recent Payments",
     "PAYMENTS_DESCRIPTION": "Recent records from the validated dashboard response",
     "VIEW_REPORT": "View Report",
@@ -797,6 +835,12 @@
     "DEMO_PROFILE_TOOLTIP": "Demo profile; authenticated identity is not connected",
     "DASHBOARD": "Dashboard",
     "REPORTS": "Reports",
+    "ACCOUNTING": "Accounting",
+    "ASSETS": "Assets",
+    "DOMAIN_SHIFTS_SECTIONS": "Shifts Management",
+    "DOMAIN_SEATS_SECTIONS": "Seats & Matrix",
+    "DOMAIN_LOCKERS_SECTIONS": "Lockers Matrix",
+    "DOMAIN_ACCOUNTING_SECTIONS": "Accounting & Reports",
     "CRM_STUDENTS": "CRM & Students",
     "ENQUIRIES": "Enquiries",
     "MEMBERS": "Members",
@@ -1325,6 +1369,15 @@
     "VIEW": "View"
   },
   "ADMIN_FINANCE_AUTO_SUSPEND": {
+    "GRACE_UPDATED_SUCCESS": "Grace period updated successfully.",
+    "LOADING_LABEL": "Loading auto-suspend policy",
+    "GRACE_PERIOD": "Grace Period",
+    "DAYS_UNIT": "days",
+    "TOGGLE_GRACE": "Toggle Grace",
+    "RUN_AUTO_SUSPEND": "Run Auto-Suspend",
+    "STUDENTS_UNIT": "students",
+    "RESTORED_UNIT": "restored",
+    "OVERRIDES_UNIT": "overrides",
     "LIVE_UNAVAILABLE": "Live auto-suspend data is not connected. Sample records are disabled; save and restore actions remain blocked until the backend contract is supplied.",
     "TITLE": "Auto-Suspend Policy",
     "SUBTITLE": "Manage automatic suspension and student restoration.",
@@ -2650,6 +2703,12 @@
     "CANCEL": "Cancel",
     "DASHBOARD": "Dashboard",
     "REPORTS": "Reports",
+    "ACCOUNTING": "Accounting",
+    "ASSETS": "Assets",
+    "DOMAIN_SHIFTS_SECTIONS": "Shifts Management",
+    "DOMAIN_SEATS_SECTIONS": "Seats & Matrix",
+    "DOMAIN_LOCKERS_SECTIONS": "Lockers Matrix",
+    "DOMAIN_ACCOUNTING_SECTIONS": "Accounting & Reports",
     "CRM_STUDENTS": "CRM & Students",
     "ENQUIRIES": "Enquiries",
     "MEMBERS": "Members",
@@ -5843,6 +5902,14 @@
     "ERROR_BOUNDARY_RETRY": "Try again"
   },
   "ADMIN_ACCOUNTS_DAILY_SETTLEMENT": {
+    "RETRY": "Retry",
+    "DATE_ALL": "All Dates",
+    "DATE_TODAY": "Today",
+    "DATE_YESTERDAY": "Yesterday",
+    "DATE_PICK": "Pick Date",
+    "PRINT_SUMMARY": "Print Summary",
+    "BREADCRUMB": "Daily Settlement",
+    "RECORDS_COUNT": "records",
     "TITLE": "Daily Cash Settlement & Handover Audit",
     "SUBTITLE": "Review, verify, and approve branch manager end-of-shift cash handovers, bank deposits, and drawer reconciliation.",
     "LIVE_UNAVAILABLE": "Running in demonstration mode. Live backend sync is simulated.",
@@ -5933,6 +6000,14 @@
     }
   },
   "ADMIN_ASSETS_REGISTER": {
+    "LOAD_FAILED": "Failed to load assets register",
+    "BADGE_TRACKING": "Tracking",
+    "ACTIONS": {
+      "EXPORT_CSV_TITLE": "Export CSV",
+      "EXPORT_CSV": "Export CSV",
+      "EXPORT_EXCEL_TITLE": "Export Excel",
+      "EXPORT_EXCEL": "Export Excel"
+    },
     "TITLE": "Asset Register & AMC Maintenance Lifecycle",
     "SUBTITLE": "Govern high-value physical library infrastructure, warranty coverage, vendor AMC contracts, and preventative servicing schedules.",
     "LIVE_UNAVAILABLE": "Running in demonstration mode. Live backend sync is simulated.",

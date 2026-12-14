@@ -21,7 +21,10 @@ export class SuperadminBillingOutstandingRevenueReportsCommandService {
     private readonly writeRepository: SuperadminBillingOutstandingRevenueReportsWriteRepository,
   ) {}
 
-  async applyLateFee(actor: unknown, rawInput: unknown): Promise<AppliedLateFeeRecord> {
+  async applyLateFee(
+    actor: Parameters<typeof assertSuperadminActor>[0],
+    rawInput: unknown,
+  ): Promise<AppliedLateFeeRecord> {
     try {
       assertSuperadminActor(actor, 'BILLING_INVOICES_UPDATE');
     } catch {
