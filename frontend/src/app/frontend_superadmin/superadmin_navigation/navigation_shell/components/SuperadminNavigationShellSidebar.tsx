@@ -5,9 +5,9 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { SUPERADMIN_16_MODULES } from '@/app/frontend_superadmin/superadmin_navigation/navigation_shell/constants/SuperadminNavigationShellItems';
 import { useTranslations } from 'next-intl';
-import { BookOpen, ChevronDown, ChevronsDownUp, ChevronsUpDown, ShieldCheck } from 'lucide-react';
+import { BookOpen, ChevronDown, ChevronsDownUp, ChevronsUpDown, Search, ShieldCheck, X } from 'lucide-react';
 import { SUPERADMIN_NAVIGATION_ROUTES } from '@/app/frontend_superadmin/superadmin_navigation/navigation_shell/config/superadmin_navigation_routes';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 export default function SuperadminNavigationShellSidebar({ open = false, mobileViewport = false }: SuperadminNavigationSidebarProps) {
   const t = useTranslations('SUPERADMIN_SHELL');
@@ -25,6 +25,28 @@ export default function SuperadminNavigationShellSidebar({ open = false, mobileV
   });
 
   const [allExpanded, setAllExpanded] = useState(true);
+  const [sidebarQuery, setSidebarQuery] = useState('');
+
+  const normalizedQuery = sidebarQuery.trim().toLowerCase();
+  const filteredModules = useMemo(() => {
+    if (!normalizedQuery) return SUPERADMIN_16_MODULES;
+    return SUPERADMIN_16_MODULES.reduce<typeof SUPERADMIN_16_MODULES>((acc, mod) => {
+      const modMatch =
+        mod.label.toLowerCase().includes(normalizedQuery) ||
+        mod.code.toLowerCase().includes(normalizedQuery) ||
+        mod.description.toLowerCase().includes(normalizedQuery);
+      const matchingSubs = (mod.subItems ?? []).filter((sub) =>
+        sub.label.toLowerCase().includes(normalizedQuery),
+      );
+      if (modMatch || matchingSubs.length > 0) {
+        acc.push({
+          ...mod,
+          subItems: modMatch ? mod.subItems : matchingSubs,
+        });
+      }
+      return acc;
+    }, []);
+  }, [normalizedQuery]);
 
   // Auto-expand module when navigating to it
   useEffect(() => {
@@ -99,27 +121,55 @@ export default function SuperadminNavigationShellSidebar({ open = false, mobileV
           </Link>
         </div>
 
-        {/* Compact Expand/Collapse Action Row */}
-        <div className="px-3.5 py-1.5 flex items-center justify-end bg-surface border-t border-border">
-          <button
-            type="button"
-            onClick={toggleAll}
-            className="flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-semibold text-primary-text hover:bg-surface-hover border border-border motion-safe:transition-all cursor-pointer"
-            title={allExpanded ? 'Collapse all sub-modules' : 'Expand all sub-modules'}
-            aria-label={allExpanded ? 'Collapse all sub-modules' : 'Expand all sub-modules'}
-          >
-            {allExpanded ? (
-              <>
-                <ChevronsDownUp size={10} />
-                <span>Collapse</span>
-              </>
-            ) : (
-              <>
-                <ChevronsUpDown size={10} />
-                <span>Expand All</span>
-              </>
+        {/* Compact Sidebar Search & Expand/Collapse Action Row */}
+        <div className="px-3 py-2 space-y-2 bg-surface border-t border-border">
+          <div className="relative">
+            <Search
+              size={14}
+              className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-text-secondary"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={sidebarQuery}
+              onChange={(e) => setSidebarQuery(e.target.value)}
+              placeholder="Search modules..."
+              aria-label="Search sidebar modules"
+              data-testid="superadmin-sidebar-search-input"
+              className="w-full min-h-9 rounded-lg border border-border bg-input pl-8 pr-7 py-1.5 text-xs text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            />
+            {sidebarQuery.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setSidebarQuery('')}
+                aria-label="Clear sidebar search"
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer"
+              >
+                <X size={12} aria-hidden="true" />
+              </button>
             )}
-          </button>
+          </div>
+          <div className="flex items-center justify-end">
+            <button
+              type="button"
+              onClick={toggleAll}
+              className="flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-semibold text-primary-text hover:bg-surface-hover border border-border motion-safe:transition-all cursor-pointer"
+              title={allExpanded ? 'Collapse all sub-modules' : 'Expand all sub-modules'}
+              aria-label={allExpanded ? 'Collapse all sub-modules' : 'Expand all sub-modules'}
+            >
+              {allExpanded ? (
+                <>
+                  <ChevronsDownUp size={10} />
+                  <span>Collapse</span>
+                </>
+              ) : (
+                <>
+                  <ChevronsUpDown size={10} />
+                  <span>Expand All</span>
+                </>
+              )}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -129,10 +179,15 @@ export default function SuperadminNavigationShellSidebar({ open = false, mobileV
         className="sa-sidebar-nav"
         aria-label={t('COPY.SUPER_ADMIN_PRIMARY_NAVIGATION')}
       >
-        {SUPERADMIN_16_MODULES.map((item) => {
+        {filteredModules.length === 0 ? (
+          <div className="px-3 py-6 text-center text-xs text-text-secondary" role="status">
+            No matching modules found.
+          </div>
+        ) : (
+          filteredModules.map((item) => {
           const basePath = item.href.split('?')[0];
           const isModuleActive = pathname === basePath || pathname.startsWith(basePath + '/');
-          const isExpanded = expanded[item.id] ?? false;
+          const isExpanded = normalizedQuery ? true : (expanded[item.id] ?? false);
           const Icon = item.icon;
           const labelKey = item.labelKey;
 
@@ -239,7 +294,8 @@ export default function SuperadminNavigationShellSidebar({ open = false, mobileV
               )}
             </div>
           );
-        })}
+        })
+        )}
       </nav>
 
       {/* ─── Bottom Status / Profile Bar ─── */}
