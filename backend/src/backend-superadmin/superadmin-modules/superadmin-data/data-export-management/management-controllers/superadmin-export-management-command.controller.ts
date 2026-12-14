@@ -1,7 +1,7 @@
 // RESPONSIBILITY: HTTP boundary of export-management: serves POST /superadmin/export/management, POST /superadmin/export/management/trigger, POST /superadmin/export/management/jobs/:id/cancel; verifies the actor via guards and delegates to SuperadminExportManagementService (no business logic or SQL).
 // FLOW: HTTP request -> SuperadminExportManagementCommandController -> SuperadminExportManagementService -> response envelope
 
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Body, Controller, HttpStatus, Param, Post, Req, UseGuards, UseInterceptors, UsePipes } from '@nestjs/common';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
@@ -16,6 +16,7 @@ import { SuperadminExportManagementService } from '@/backend-superadmin/superadm
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @UsePipes(new SuperadminValidationPipe())
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
+@ApiBearerAuth()
 @ApiTags('Superadmin - export-management')
 @Controller(['superadmin/export/management', 'api/v1/superadmin/export/management', 'superadmin/data/exports', 'api/v1/superadmin/data/exports'])
 export class SuperadminExportManagementCommandController {

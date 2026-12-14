@@ -1,7 +1,7 @@
 // RESPONSIBILITY: HTTP boundary of libraries-overview: serves POST /superadmin/libraries/directory, PUT /superadmin/libraries/directory/:id, PUT /superadmin/libraries/directory/:id/status, PUT /superadmin/libraries/directory/:id/settings; verifies the actor via guards and delegates to CorePlatformRequestService, LibraryRuntime (no business logic or SQL).
 // FLOW: HTTP request -> LibraryDirectoryCommandController -> CorePlatformRequestService | LibraryRuntime -> response envelope
 
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { BadRequestException, Body, ConflictException, Controller, Header, HttpStatus, Inject, Param, Post, Put, Req, Res, UseFilters, UseGuards, UsePipes } from '@nestjs/common';
 
 import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
@@ -19,6 +19,7 @@ type Request = { headers: Record<string, string|undefined>; socket: { remoteAddr
 type Response = { setHeader(key: string,value: string): void };
 
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
+@ApiBearerAuth()
 @ApiTags('Superadmin - libraries-overview')
 @Controller('api/v1/superadmin/libraries/directory')
 @UseGuards(CorePlatformJwtGuard)

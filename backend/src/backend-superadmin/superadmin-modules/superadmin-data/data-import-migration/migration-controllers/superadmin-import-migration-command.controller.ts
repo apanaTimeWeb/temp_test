@@ -1,7 +1,7 @@
 // RESPONSIBILITY: HTTP boundary of import-migration: serves POST /superadmin/import/migration, POST /superadmin/import/migration/validate, POST /superadmin/import/migration/commit, POST /superadmin/import/migration/batches/:batchId/rollback; verifies the actor via guards and delegates to SuperadminImportMigrationService (no business logic or SQL).
 // FLOW: HTTP request -> SuperadminImportMigrationCommandController -> SuperadminImportMigrationService -> response envelope
 
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Body, Controller, HttpStatus, Param, Post, Req, UseGuards, UseInterceptors, UsePipes } from '@nestjs/common';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
@@ -16,6 +16,7 @@ import { SuperadminImportMigrationService } from '@/backend-superadmin/superadmi
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @UsePipes(new SuperadminValidationPipe())
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
+@ApiBearerAuth()
 @ApiTags('Superadmin - import-migration')
 @Controller(['superadmin/import/migration', 'api/v1/superadmin/import/migration', 'superadmin/data/imports', 'api/v1/superadmin/data/imports'])
 export class SuperadminImportMigrationCommandController {

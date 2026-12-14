@@ -2,7 +2,7 @@
 // FLOW: HTTP request -> SuperadminJwtAuthGuard -> SuperadminRolesGuard -> SuperadminIdempotencyInterceptor -> SuperadminValidationPipe -> SuperadminBackupOperationsCommandController
 
 import { Body, Controller, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Req, UseGuards, UseInterceptors, UsePipes } from '@nestjs/common';
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
@@ -21,6 +21,7 @@ import { SuperadminBackupOperationsService } from '@/backend-superadmin/superadm
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
 @UsePipes(new SuperadminValidationPipe())
+@ApiBearerAuth()
 @ApiTags('Superadmin - backup-operations')
 @Controller([...SUPERADMIN_BACKUP_OPERATIONS_ROUTE_PREFIXES])
 export class SuperadminBackupOperationsCommandController {

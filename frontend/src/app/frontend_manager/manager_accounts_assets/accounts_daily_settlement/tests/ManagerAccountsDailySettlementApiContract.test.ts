@@ -102,4 +102,55 @@ describe('manager_accounts_daily_settlement.api contracts', () => {
     const csv = await exportManagerDailySettlementsReport('2026-04-12');
     expect(csv.success).toBe(true);
   });
+
+  it('normalizes canonical backend *Minor fields and SUBMITTED status', async () => {
+    mockApiFetch.mockResolvedValueOnce({
+      success: true,
+      message: 'MANAGER.DAILY_SETTLEMENTS_LISTED',
+      requestId: 'req-be-1',
+      data: [
+        {
+          id: '11111111-1111-4111-8111-111111111111',
+          branchId: '22222222-2222-4222-8222-222222222222',
+          settlementDate: '2026-04-12',
+          shiftName: 'Evening',
+          openingCashMinor: 50000,
+          cashCollectedMinor: 250000,
+          upiCollectedMinor: 120000,
+          expensesPaidMinor: 15000,
+          expectedClosingCashMinor: 285000,
+          managerName: 'Asha Rao',
+          status: 'SUBMITTED',
+        },
+      ],
+    });
+    const listRes = await fetchManagerDailySettlements('2026-04-12');
+    expect(listRes.success).toBe(true);
+    if (listRes.success) {
+      expect(listRes.data[0].shift).toBe('Evening');
+      expect(listRes.data[0].cashCollected).toBe(250000);
+      expect(listRes.data[0].closingBalance).toBe(285000);
+      expect(listRes.data[0].settledBy).toBe('Asha Rao');
+      expect(listRes.data[0].branchId).toBe('22222222-2222-4222-8222-222222222222');
+      expect(listRes.data[0].status).toBe('settled');
+    }
+
+    mockApiFetch.mockResolvedValueOnce({
+      success: true,
+      message: 'MANAGER.DAILY_SETTLEMENT_KPIS_LOADED',
+      requestId: 'req-be-2',
+      data: {
+        totalCashCollectedMinor: 250000,
+        totalUpiCollectedMinor: 120000,
+        totalExpensesMinor: 15000,
+        netExpectedCashMinor: 235000,
+      },
+    });
+    const kpiRes = await fetchManagerDailySettlementKpis('2026-04-12');
+    expect(kpiRes.success).toBe(true);
+    if (kpiRes.success) {
+      expect(kpiRes.data.totalCashCollected).toBe(250000);
+      expect(kpiRes.data.netClosingBalance).toBe(235000);
+    }
+  });
 });

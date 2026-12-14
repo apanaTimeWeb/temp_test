@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import {
   ShieldAlert, ShieldCheck, RefreshCw, X,
@@ -19,18 +19,10 @@ export default function SuperadminPaymentFailureRulesModal({ isOpen, onClose }: 
   const [mounted, setMounted] = useState(false);
   const [graceDays, setGraceDays] = useState(7);
   const [maxRetries, setMaxRetries] = useState(3);
-  const [isVerifyingWebhook, setIsVerifyingWebhook] = useState(false);
-  const [isSimulatingIdempotency, setIsSimulatingIdempotency] = useState(false);
-  const verifyTimerRef = useRef<number | null>(null);
-  const idempTimerRef = useRef<number | null>(null);
-  const { policy, savePolicy, isSavingPolicy } = useSuperadminPaymentFailurePolicy(Boolean(isOpen && mounted));
+  const { policy, refetchPolicy, isFetchingPolicy, savePolicy, isSavingPolicy } = useSuperadminPaymentFailurePolicy(Boolean(isOpen && mounted));
 
   useEffect(() => {
     setMounted(true);
-    return () => {
-      if (verifyTimerRef.current !== null) window.clearTimeout(verifyTimerRef.current);
-      if (idempTimerRef.current !== null) window.clearTimeout(idempTimerRef.current);
-    };
   }, []);
 
   useEffect(() => {
@@ -44,26 +36,29 @@ export default function SuperadminPaymentFailureRulesModal({ isOpen, onClose }: 
 
   if (!isOpen || !mounted) return null;
 
-  const handleTestWebhookReverify = () => {
-    setIsVerifyingWebhook(true);
-    if (verifyTimerRef.current !== null) window.clearTimeout(verifyTimerRef.current);
-    verifyTimerRef.current = window.setTimeout(() => {
-      setIsVerifyingWebhook(false);
-      toast.success('Gateway Webhook Status: Polled Razorpay & Stripe API. 2 delayed transactions reconciled successfully without duplicates.', {
+  const handleSyncPolicy = async () => {
+    const result = await refetchPolicy();
+    if (result.isError) {
+      toast.error(result.error instanceof Error ? result.error.message : 'Failed to refresh payment failure policy', {
         id: 'superadmin:billing_invoices:webhook-reverify',
       });
-    }, 1200);
+      return;
+    }
+    toast.success('Synchronized live payment failure policy from backend.', {
+      id: 'superadmin:billing_invoices:webhook-reverify',
+    });
   };
 
-  const handleTestIdempotency = () => {
-    setIsSimulatingIdempotency(true);
-    if (idempTimerRef.current !== null) window.clearTimeout(idempTimerRef.current);
-    idempTimerRef.current = window.setTimeout(() => {
-      setIsSimulatingIdempotency(false);
-      toast.info('Idempotency Check Passed: Repeated webhook callback with idempotency_key=pay_evt_8831 dropped safely. Zero double billing.', {
+  const handleValidateBounds = () => {
+    if (graceDays < 3 || graceDays > 30 || maxRetries < 1 || maxRetries > 5) {
+      toast.error('Policy bounds invalid: Grace Buffer must be 3-30 days and Max Retries 1-5.', {
         id: 'superadmin:billing_invoices:idempotency-check',
       });
-    }, 1000);
+      return;
+    }
+    toast.info(`Policy configuration valid (Grace: ${graceDays}d, Max Retries: ${maxRetries}). Click Save & Close to persist.`, {
+      id: 'superadmin:billing_invoices:idempotency-check',
+    });
   };
 
   const conditions = [
@@ -230,21 +225,20 @@ export default function SuperadminPaymentFailureRulesModal({ isOpen, onClose }: 
           <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
             <button
               type="button"
-              disabled={isVerifyingWebhook}
-              onClick={handleTestWebhookReverify}
+              disabled={isFetchingPolicy}
+              onClick={() => void handleSyncPolicy()}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-primary-subtle text-primary-text hover:bg-surface-hover font-semibold motion-safe:active:scale-95 cursor-pointer disabled:opacity-50 motion-safe:transition-all"
             >
-              <RefreshCw size={12} className={isVerifyingWebhook ? 'motion-safe:animate-spin' : ''} />
-              <span>{isVerifyingWebhook ? 'Re-verifying...' : 'Re-verify Webhook'}</span>
+              <RefreshCw size={12} className={isFetchingPolicy ? 'motion-safe:animate-spin' : ''} />
+              <span>{isFetchingPolicy ? 'Syncing...' : 'Sync Policy'}</span>
             </button>
             <button
               type="button"
-              disabled={isSimulatingIdempotency}
-              onClick={handleTestIdempotency}
+              onClick={handleValidateBounds}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-success-bg text-success-text hover:opacity-90 font-semibold motion-safe:active:scale-95 cursor-pointer disabled:opacity-50 motion-safe:transition-all"
             >
               <Check size={12} />
-              <span>Test Idempotency</span>
+              <span>Validate Rules</span>
             </button>
             <button
               type="button"

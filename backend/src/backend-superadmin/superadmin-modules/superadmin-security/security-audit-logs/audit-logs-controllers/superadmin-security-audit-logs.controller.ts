@@ -1,7 +1,7 @@
 // RESPONSIBILITY: HTTP boundary of security-audit-logs: serves GET /superadmin/security/audit-logs; verifies the actor via guards and delegates to SuperadminSecurityAuditLogsService (no business logic or SQL).
 // FLOW: HTTP request -> SuperadminSecurityAuditLogsController -> SuperadminSecurityAuditLogsService -> response envelope
 
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Controller, Get, Query, Req, UseGuards, UsePipes, ValidationPipe } from '@nestjs/common';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
@@ -15,6 +15,7 @@ import { SuperadminSecurityAuditLogsService } from '@/backend-superadmin/superad
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
 @UsePipes(new ValidationPipe({ transform: true, whitelist: true, forbidNonWhitelisted: true }))
+@ApiBearerAuth()
 @ApiTags('Superadmin - security-audit-logs')
 @Controller(['superadmin/security/audit-logs', 'api/v1/superadmin/security/audit-logs'])
 export class SuperadminSecurityAuditLogsController {

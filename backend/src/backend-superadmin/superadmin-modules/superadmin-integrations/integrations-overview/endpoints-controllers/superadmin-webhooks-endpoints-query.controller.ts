@@ -1,7 +1,7 @@
 // RESPONSIBILITY: HTTP boundary of webhooks-endpoints: serves GET /superadmin/webhooks/endpoints; verifies the actor via guards and delegates to SuperadminWebhooksEndpointsService (no business logic or SQL).
 // FLOW: HTTP request -> SuperadminWebhooksEndpointsQueryController -> SuperadminWebhooksEndpointsService -> response envelope
 
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Controller, Get, Query, Req, UseGuards } from '@nestjs/common';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
@@ -13,6 +13,7 @@ import { SuperadminWebhooksEndpointsService } from '@/backend-superadmin/superad
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
+@ApiBearerAuth()
 @ApiTags('Superadmin - webhooks-endpoints')
 @Controller(['superadmin/webhooks/endpoints', 'api/v1/superadmin/webhooks/endpoints', 'superadmin/integrations/webhooks', 'api/v1/superadmin/integrations/webhooks'])
 export class SuperadminWebhooksEndpointsQueryController {

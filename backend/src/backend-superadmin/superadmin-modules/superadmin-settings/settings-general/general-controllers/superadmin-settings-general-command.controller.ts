@@ -1,19 +1,22 @@
 // RESPONSIBILITY: HTTP boundary of settings-general: serves PUT /superadmin/settings/general, PATCH /superadmin/settings/general, POST /superadmin/settings/general/reset; verifies the actor via guards and delegates to SuperadminSettingsGeneralService (no business logic or SQL).
 // FLOW: HTTP request -> SuperadminSettingsGeneralCommandController -> SuperadminSettingsGeneralService -> response envelope
 
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { Body, Controller, Patch, Post, Put, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Patch, Post, Put, Req, UseGuards, UseInterceptors, UsePipes } from '@nestjs/common';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
 import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import { SuperadminIdempotencyInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-idempotency.interceptor.js';
+import { SuperadminValidationPipe } from '@/backend-superadmin/superadmin-core/superadmin-pipes/superadmin-core-validation.pipe.js';
 
 import { SuperadminSettingsGeneralService } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-services/superadmin-settings-general.service.js';
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
+@UsePipes(new SuperadminValidationPipe())
+@ApiBearerAuth()
 @ApiTags('Superadmin - settings-general')
 @Controller(['superadmin/settings/general', 'api/v1/superadmin/settings/general'])
 export class SuperadminSettingsGeneralCommandController {

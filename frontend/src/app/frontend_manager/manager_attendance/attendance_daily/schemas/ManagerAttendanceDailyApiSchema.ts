@@ -24,6 +24,9 @@ export const ManagerAttendanceDailyListApiSchema = z.union([
   z.object({ items: z.array(ManagerAttendanceDailyRecordItemSchema) }).passthrough(),
 ]);
 
-export const ManagerAttendanceDailyBulkMarkResponseSchema = z.object({
-  updatedCount: z.number().optional(),
-}).passthrough();
+export const ManagerAttendanceDailyBulkMarkResponseSchema = z.union([
+  z.array(ManagerAttendanceDailyRecordItemSchema),
+  z.object({
+    updatedCount: z.number().optional(),
+  }).passthrough(),
+]);

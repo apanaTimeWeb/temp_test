@@ -8,19 +8,37 @@ const RawTicketSchema = z.object({
   id: z.string(),
   subject: z.string().optional().default(''),
   category: z.string().optional().default('General'),
-  priority: z.enum(['High', 'Medium', 'Low']).optional().default('Medium'),
-  status: z.enum(['Open', 'Closed']).optional().default('Open'),
-  date: z.string().optional().default(''),
+  priority: z.string().optional().default('Medium'),
+  status: z.string().optional().default('Open'),
+  date: z.string().optional(),
+  createdAt: z.string().optional(),
 }).passthrough();
 
 const RawAnnouncementSchema = z.object({
   id: z.string(),
-  tagKey: z.string().optional().default(''),
+  tagKey: z.string().optional(),
   colorClass: z.string().optional().default(''),
-  date: z.string().optional().default(''),
-  titleKey: z.string().optional().default(''),
-  descriptionKey: z.string().optional().default(''),
+  date: z.string().optional(),
+  createdAt: z.string().optional(),
+  titleKey: z.string().optional(),
+  title: z.string().optional(),
+  descriptionKey: z.string().optional(),
+  message: z.string().optional(),
+  priority: z.string().optional(),
 }).passthrough();
+
+function normalizeTicketPriority(raw: string): 'High' | 'Medium' | 'Low' {
+  const lower = raw.trim().toLowerCase();
+  if (lower === 'high' || lower === 'urgent') return 'High';
+  if (lower === 'low') return 'Low';
+  return 'Medium';
+}
+
+function normalizeTicketStatus(raw: string): 'Open' | 'Closed' {
+  const lower = raw.trim().toLowerCase();
+  if (lower === 'closed' || lower === 'resolved') return 'Closed';
+  return 'Open';
+}
 
 export const ManagerSettingsHelpSupportTicketsListSchema = z
   .union([
@@ -33,9 +51,9 @@ export const ManagerSettingsHelpSupportTicketsListSchema = z
       id: r.id,
       subject: r.subject,
       category: r.category,
-      priority: r.priority,
-      status: r.status,
-      date: r.date,
+      priority: normalizeTicketPriority(r.priority),
+      status: normalizeTicketStatus(r.status),
+      date: r.date ?? String(r.createdAt ?? '').slice(0, 10),
     }));
   });
 
@@ -48,11 +66,11 @@ export const ManagerSettingsHelpSupportAnnouncementsListSchema = z
     const rows = Array.isArray(payload) ? payload : payload.items;
     return rows.map((r) => ({
       id: r.id,
-      tagKey: r.tagKey,
+      tagKey: r.tagKey ?? r.priority ?? 'Notice',
       colorClass: r.colorClass,
-      date: r.date,
-      titleKey: r.titleKey,
-      descriptionKey: r.descriptionKey,
+      date: r.date ?? String(r.createdAt ?? '').slice(0, 10),
+      titleKey: r.titleKey ?? r.title ?? '',
+      descriptionKey: r.descriptionKey ?? r.message ?? '',
     }));
   });
 

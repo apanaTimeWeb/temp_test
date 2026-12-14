@@ -23,7 +23,7 @@ import {
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/utils/ManagerAccountsExpensesHelpers';
 import { Plus, Printer, RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 export type ManagerExpensesTimeHorizon = 'all' | 'today' | 'this_week' | 'this_month' | 'custom';
@@ -39,7 +39,7 @@ const TIME_HORIZON_OPTIONS: Array<{ id: ManagerExpensesTimeHorizon; label: strin
 export default function ManagerAccountsExpensesPage({ view, id }: ManagerAccountsExpensesMainProps) {
   const tManagerUi = useTranslations('manager.manager_expenses.ui');
   const formatManagerExpensesCurrency = useManagerExpensesCurrencyFormatter();
-  const { expenses, addExpense, removeExpense } = useManagerAccountsExpensesData();
+  const { expenses, addExpense, removeExpense, syncExpenses } = useManagerAccountsExpensesData();
   const [catFilter, setCatFilter] = useState('all');
   const [modeFilter, setModeFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -50,20 +50,19 @@ export default function ManagerAccountsExpensesPage({ view, id }: ManagerAccount
   const [timeHorizon, setTimeHorizon] = useState<ManagerExpensesTimeHorizon>('all');
   const [customStartDate, setCustomStartDate] = useState('');
   const [customEndDate, setCustomEndDate] = useState('');
-  const syncTimerRef = useRef<number | null>(null);
 
-  useEffect(() => () => {
-    if (syncTimerRef.current !== null) window.clearTimeout(syncTimerRef.current);
-  }, []);
-
-  const handleSyncExpenses = () => {
+  const handleSyncExpenses = async () => {
     setIsSyncing(true);
-    if (syncTimerRef.current !== null) window.clearTimeout(syncTimerRef.current);
-    syncTimerRef.current = window.setTimeout(() => {
-      syncTimerRef.current = null;
-      setIsSyncing(false);
+    try {
+      await syncExpenses();
       toast.success('Expense ledger synced with general ledger', { id: 'manager-expenses-sync' });
-    }, 600);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to sync expense ledger', {
+        id: 'manager-expenses-sync',
+      });
+    } finally {
+      setIsSyncing(false);
+    }
   };
 
   const visible = useMemo(

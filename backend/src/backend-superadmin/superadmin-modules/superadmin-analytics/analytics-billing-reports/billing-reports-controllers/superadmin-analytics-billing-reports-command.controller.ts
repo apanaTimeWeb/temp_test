@@ -2,7 +2,7 @@
 // FLOW: HTTP request -> SuperadminValidationPipe -> SuperadminAnalyticsBillingReportsCommandController -> SuperadminAnalyticsBillingReportsService -> response envelope
 
 import { Body, Controller, HttpStatus, Post, Req, UseGuards, UseInterceptors, UsePipes } from '@nestjs/common';
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import {
@@ -35,6 +35,7 @@ import {
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
 @UsePipes(new SuperadminValidationPipe())
+@ApiBearerAuth()
 @ApiTags('Superadmin - analytics-billing-reports')
 @Controller([
   `api/v1/${SUPERADMIN_ANALYTICS_BILLING_REPORTS_ROUTE_PREFIX}`,

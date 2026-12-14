@@ -25,6 +25,7 @@ function normalizeExpense(r: z.infer<typeof RawExpenseSchema>, idx: number): Exp
   const numId = typeof r.id === 'number' ? r.id : Number.parseInt(String(r.id).replace(/\D/g, ''), 10);
   return {
     id: Number.isFinite(numId) && numId > 0 ? numId : idx + 1,
+    backendId: String(r.id),
     date: String(r.expenseDate ?? r.date ?? '').slice(0, 10),
     category: r.categoryName ?? r.category ?? 'Other',
     description: r.description,

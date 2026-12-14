@@ -49,7 +49,7 @@ export function useManagerFinanceAutoSuspendData(libraryId?: string) {
 
   const restoreMutation = useMutation({
     mutationFn: async (student: SuspendedStudent) => {
-      const idStr = String(student.id);
+      const idStr = student.backendId ?? String(student.id);
       if (!restoreKeyRef.current || restoreKeyRef.current.id !== idStr) {
         restoreKeyRef.current = { id: idStr, key: createIdempotencyKey() };
       }

@@ -8,6 +8,7 @@ export interface ManagerFinancePaymentPromisesRefund { id: string; studentName: 
 
 export type ManagerFinancePaymentPromisesPaymentPromiseSample = {
   id: number;
+  backendId?: string;
   studentName: string;
   smartId: string;
   phone?: string;

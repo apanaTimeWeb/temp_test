@@ -33,8 +33,15 @@ export function useManagerSettingsSecurityData(libraryId?: string) {
   }, []);
 
   const applySecurityData = useCallback((d: Record<string, unknown>) => {
+    const policy = d.policy && typeof d.policy === 'object' ? (d.policy as Record<string, unknown>) : null;
+    const mfaRequired =
+      typeof d.mfaRequired === 'boolean'
+        ? d.mfaRequired
+        : typeof policy?.mfaRequired === 'boolean'
+          ? policy.mfaRequired
+          : undefined;
     if (d.profile && typeof d.profile === 'object') setProfile((prev) => ({ ...prev, ...(d.profile as Partial<ManagerProfileInfo>) }));
-    if (typeof d.mfaRequired === 'boolean') setTwoFactor((prev) => ({ ...prev, enabled: Boolean(d.mfaRequired) }));
+    if (typeof mfaRequired === 'boolean') setTwoFactor((prev) => ({ ...prev, enabled: Boolean(mfaRequired) }));
     if (d.twoFactor && typeof d.twoFactor === 'object') setTwoFactor((prev) => ({ ...prev, ...(d.twoFactor as Partial<ManagerTwoFactorConfig>) }));
     if (Array.isArray(d.activeSessions)) setActiveSessions(d.activeSessions as ManagerActiveSession[]);
     if (Array.isArray(d.loginHistory)) setLoginHistory(d.loginHistory as ManagerLoginHistoryEntry[]);

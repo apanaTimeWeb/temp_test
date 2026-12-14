@@ -2,7 +2,7 @@
 // FLOW: HTTP request -> SuperadminJwtAuthGuard -> SuperadminRolesGuard -> SuperadminIdempotencyInterceptor -> SuperadminValidationPipe -> SuperadminBillingOutstandingRevenueReportsCommandController
 
 import { Body, Controller, HttpStatus, Post, Req, UseGuards, UseInterceptors, UsePipes } from '@nestjs/common';
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
@@ -20,6 +20,7 @@ import { SuperadminBillingOutstandingRevenueReportsCommandService } from '@/back
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
 @UsePipes(new SuperadminValidationPipe())
 @UseInterceptors(SuperadminIdempotencyInterceptor)
+@ApiBearerAuth()
 @ApiTags('Superadmin - billing-outstanding-revenue-reports')
 @Controller([
   SUPERADMIN_BILLING_OUTSTANDING_REPORTS_ROUTE_PREFIX,

@@ -1,7 +1,7 @@
 // RESPONSIBILITY: HTTP boundary of features-overview: serves POST /superadmin/features/overview/toggle, PUT /superadmin/features/overview/plan-entitlements, POST /superadmin/features/overview/simulate-guard; verifies the actor via guards and delegates to SuperadminFeaturesOverviewPlatformToggleService, SuperadminFeaturesOverviewPlanEntitlementUpdateService, SuperadminFeaturesOverviewApiGuardSimulationService (no business logic or SQL).
 // FLOW: HTTP request -> SuperadminFeaturesOverviewCommandController -> SuperadminFeaturesOverviewPlatformToggleService | SuperadminFeaturesOverviewPlanEntitlementUpdateService | SuperadminFeaturesOverviewApiGuardSimulationService -> response envelope
 
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Body, Controller, HttpStatus, Post, Put, Req, UseGuards, UseInterceptors, UsePipes } from '@nestjs/common';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
@@ -21,6 +21,7 @@ import { SuperadminFeaturesOverviewPlatformToggleService } from '@/backend-super
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @UsePipes(new SuperadminValidationPipe())
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
+@ApiBearerAuth()
 @ApiTags('Superadmin - features-overview')
 @Controller([SUPERADMIN_FEATURES_OVERVIEW_ROUTE_PREFIX, `api/v1/${SUPERADMIN_FEATURES_OVERVIEW_ROUTE_PREFIX}`])
 export class SuperadminFeaturesOverviewCommandController {

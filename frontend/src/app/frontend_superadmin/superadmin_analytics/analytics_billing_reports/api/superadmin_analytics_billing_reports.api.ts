@@ -3,6 +3,10 @@
 
 import { apiFetch, type ApiResponse } from '@/lib/api';
 import { SUPERADMIN_ANALYTICS_BILLING_REPORTS_API } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/config/superadmin_analytics_billing_reports.url_config';
+import {
+  billingReportExportResponseSchema,
+  billingReportsOverviewSchema,
+} from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/schemas/superadmin_analytics_billing_reports.schemas';
 import type {
   BillingReportsOverviewData,
   SuperadminAnalyticsBillingReportsFilters,
@@ -19,17 +23,23 @@ export async function fetchBillingReportsOverview(
     }
   });
 
-  try {
-    const res = await apiFetch<BillingReportsOverviewData>(
-      `${SUPERADMIN_ANALYTICS_BILLING_REPORTS_API.getOverview}?${query.toString()}`
-    );
-    if (res && typeof res.success === 'boolean') {
-      return res;
+  const res = await apiFetch<BillingReportsOverviewData>(
+    `${SUPERADMIN_ANALYTICS_BILLING_REPORTS_API.getOverview}?${query.toString()}`
+  );
+  if (res && typeof res.success === 'boolean') {
+    if (!res.success) {
+      throw new Error(res.message || 'Failed to fetch billing reports overview');
     }
-    throw new Error('Unexpected response from billing reports endpoint');
-  } catch (err) {
-    throw err;
+    if (res.data !== undefined) {
+      const parsed = billingReportsOverviewSchema.safeParse(res.data);
+      if (!parsed.success) {
+        throw new Error(`Invalid billing reports response contract: ${parsed.error.issues[0]?.message ?? 'schema mismatch'}`);
+      }
+      return { ...res, data: parsed.data };
+    }
+    return res;
   }
+  throw new Error('Unexpected response from billing reports endpoint');
 }
 
 export async function requestBillingReportExport(params: {
@@ -37,26 +47,29 @@ export async function requestBillingReportExport(params: {
   filters: SuperadminAnalyticsBillingReportsFilters;
   idempotencyKey: string;
 }): Promise<ApiResponse<{ downloadUrl?: string; message: string }>> {
-  try {
-    const res = await apiFetch<{ downloadUrl?: string; message: string }>(
-      SUPERADMIN_ANALYTICS_BILLING_REPORTS_API.exportReport,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Idempotency-Key': params.idempotencyKey,
-        },
-        body: JSON.stringify(params),
-      }
-    );
-    if (res && typeof res.success === 'boolean') {
-      if (!res.success) {
-        throw new Error(res.message || 'Failed to export billing report');
-      }
-      return res;
+  const res = await apiFetch<{ downloadUrl?: string; message: string }>(
+    SUPERADMIN_ANALYTICS_BILLING_REPORTS_API.exportReport,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Idempotency-Key': params.idempotencyKey,
+      },
+      body: JSON.stringify(params),
     }
-    throw new Error('Unexpected response from export endpoint');
-  } catch (err) {
-    throw err;
+  );
+  if (res && typeof res.success === 'boolean') {
+    if (!res.success) {
+      throw new Error(res.message || 'Failed to export billing report');
+    }
+    if (res.data !== undefined) {
+      const parsed = billingReportExportResponseSchema.safeParse(res.data);
+      if (!parsed.success) {
+        throw new Error(`Invalid billing report export response: ${parsed.error.issues[0]?.message ?? 'schema mismatch'}`);
+      }
+      return { ...res, data: parsed.data };
+    }
+    return res;
   }
+  throw new Error('Unexpected response from export endpoint');
 }

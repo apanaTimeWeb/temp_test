@@ -2,7 +2,7 @@
 // FLOW: HTTP request -> SuperadminJwtAuthGuard -> SuperadminRolesGuard -> SuperadminIdempotencyInterceptor -> SuperadminValidationPipe -> SuperadminDataArchivalRetentionPolicyCommandController
 
 import { Body, Controller, HttpStatus, Param, Patch, Post, Put, Req, UseGuards, UseInterceptors, UsePipes } from '@nestjs/common';
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
@@ -17,6 +17,7 @@ import { SuperadminDataArchivalRetentionPolicyService } from '@/backend-superadm
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
 @UsePipes(new SuperadminValidationPipe())
 @UseInterceptors(SuperadminIdempotencyInterceptor)
+@ApiBearerAuth()
 @ApiTags('Superadmin - data-archival-retention-policy')
 @Controller([
   'superadmin/data-archival/retention-policy',

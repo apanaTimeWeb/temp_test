@@ -60,6 +60,7 @@ export function useManagerAccountsExpensesData(libraryId?: string) {
           amountMinor: Math.max(1, Math.round(vars.newExpense.amount)),
           mode: String(vars.newExpense.mode ?? 'CASH').toUpperCase(),
           paidBy: vars.newExpense.paidBy,
+          isPettyCashRequest: vars.newExpense.source === 'petty_cash',
         },
         createKeyRef.current,
       );
@@ -77,7 +78,8 @@ export function useManagerAccountsExpensesData(libraryId?: string) {
 
   const deleteMutation = useMutation({
     mutationFn: async (idToDelete: number) => {
-      const idStr = String(idToDelete);
+      const target = expenses.find((e) => e.id === idToDelete);
+      const idStr = target?.backendId ?? String(idToDelete);
       if (!deleteKeyRef.current || deleteKeyRef.current.id !== idStr) {
         deleteKeyRef.current = { id: idStr, key: createIdempotencyKey() };
       }
@@ -121,10 +123,18 @@ export function useManagerAccountsExpensesData(libraryId?: string) {
     [deleteMutation],
   );
 
+  const syncExpenses = useCallback(async (): Promise<void> => {
+    const res = await listQuery.refetch();
+    if (res.isError) {
+      throw res.error;
+    }
+  }, [listQuery]);
+
   return {
     expenses,
     addExpense,
     removeExpense,
+    syncExpenses,
     isLoading: listQuery.isLoading,
     isFetching: listQuery.isFetching,
     isCreating: addMutation.isPending,

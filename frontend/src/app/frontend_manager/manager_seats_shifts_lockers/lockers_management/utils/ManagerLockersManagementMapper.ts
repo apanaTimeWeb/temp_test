@@ -23,6 +23,7 @@ export function mapManagerLockerRow(raw: unknown): Locker {
   const studentName = r.studentName ? String(r.studentName) : r.student ? String(r.student) : '';
   return {
     id: lockerNo,
+    ...(r.id != null ? { backendId: String(r.id) } : {}),
     lockerId: lockerNo,
     status,
     assignedTo: studentName,

@@ -34,13 +34,13 @@ export async function fetchManagerAssetsMaintenance(): Promise<ApiResponse<Maint
 }
 
 export async function fetchManagerMaintenanceAssets(): Promise<
-  ApiResponse<Array<{ name: string; category: string; location: string; status: string }>>
+  ApiResponse<Array<{ id?: string; name: string; category: string; location: string; status: string }>>
 > {
   const res = await apiFetch<unknown>(MANAGER_ASSETS_MAINTENANCE_API.ASSETS_LIST, { method: 'GET' });
   if (!res.success) return res;
   const parsed = ManagerMaintenanceAssetsOptionsSchema.safeParse(res.data);
   if (!parsed.success) {
-    return invalidContractResponse<Array<{ name: string; category: string; location: string; status: string }>>(
+    return invalidContractResponse<Array<{ id?: string; name: string; category: string; location: string; status: string }>>(
       res.requestId,
     );
   }

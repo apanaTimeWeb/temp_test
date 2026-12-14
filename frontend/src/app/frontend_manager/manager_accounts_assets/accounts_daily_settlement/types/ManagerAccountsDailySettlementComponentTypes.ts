@@ -27,6 +27,8 @@ export type ManagerAccountsDailySettlementCategoryTone = 'primary' | 'success' |
 
 export type Entry = {
   id: number;
+  branchId?: string;
+  settlementDate?: string;
   shift: string;
   openingBalance: number;
   cashCollected: number;

@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Nest CQRS query routes for libraries-profile-configuration (Rule 48 & Rule 117).
 // FLOW: HTTP request -> SuperadminLibrariesProfileConfigurationQueryController -> SuperadminLibrariesProfileConfigurationLibraryProfileQueryService -> response envelope
 
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Controller, Get, HttpStatus, Query, Req, UseGuards, UseFilters, UsePipes } from '@nestjs/common';
 
 import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
@@ -15,6 +15,7 @@ import { SuperadminLibrariesProfileConfigurationLibraryProfileQueryService } fro
 import type { StandalonePlatformActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/contracts/core-contracts.stub.js';
 
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
+@ApiBearerAuth()
 @ApiTags('Superadmin - libraries-profile-configuration')
 @Controller('api/v1/superadmin/libraries/profile')
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)

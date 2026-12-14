@@ -1,7 +1,7 @@
 // RESPONSIBILITY: HTTP boundary of features-tenant-overrides: serves GET /superadmin/features/tenant-overrides; verifies the actor via guards and delegates to SuperadminFeaturesTenantOverridesQueryService (no business logic or SQL).
 // FLOW: HTTP request -> SuperadminFeaturesTenantOverridesQueryController -> SuperadminFeaturesTenantOverridesQueryService -> response envelope
 
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Controller, Get, HttpStatus, Query, Req, UseGuards, UsePipes } from '@nestjs/common';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
@@ -19,6 +19,7 @@ import { SuperadminFeaturesTenantOverridesQueryService } from '@/backend-superad
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @UsePipes(new SuperadminValidationPipe())
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
+@ApiBearerAuth()
 @ApiTags('Superadmin - features-tenant-overrides')
 @Controller([SUPERADMIN_FEATURES_TENANT_OVERRIDES_ROUTE_PREFIX, `api/v1/${SUPERADMIN_FEATURES_TENANT_OVERRIDES_ROUTE_PREFIX}`])
 export class SuperadminFeaturesTenantOverridesQueryController {

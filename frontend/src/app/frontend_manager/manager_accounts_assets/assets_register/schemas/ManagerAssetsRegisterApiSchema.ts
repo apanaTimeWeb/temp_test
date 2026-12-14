@@ -31,6 +31,7 @@ function normalizeAsset(row: z.infer<typeof RawAssetSchema>, idx: number): Manag
   return {
     ...(row as unknown as ManagerAssetsRegisterAsset),
     id: Number.isFinite(numId) && numId > 0 ? numId : idx + 1,
+    backendId: String(row.id),
     name: row.name,
     category: row.category,
     purchaseDate: row.purchaseDate,

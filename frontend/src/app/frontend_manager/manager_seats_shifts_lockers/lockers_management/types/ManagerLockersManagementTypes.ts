@@ -10,6 +10,7 @@ export interface ManagerLockersManagementSeatHistoryRow { seatNo: string; studen
 
 export interface ManagerLockersManagementSampleLocker {
   id: string;
+  backendId?: string;
   lockerId: string;
   status: 'Free' | 'Occupied' | 'Maintenance' | 'Expired';
   assignedTo: string;

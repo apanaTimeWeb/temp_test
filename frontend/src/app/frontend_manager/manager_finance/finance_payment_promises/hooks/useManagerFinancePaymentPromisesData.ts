@@ -41,7 +41,7 @@ export function useManagerFinancePaymentPromisesData(_todayDateStr: string, libr
 
   const markPaidMutation = useMutation({
     mutationFn: async (promise: ManagerFinancePaymentPromisesPaymentPromiseSample) => {
-      const idStr = String(promise.id);
+      const idStr = promise.backendId ?? String(promise.id);
       if (!markPaidKeyRef.current || markPaidKeyRef.current.id !== idStr) {
         markPaidKeyRef.current = { id: idStr, key: createIdempotencyKey() };
       }

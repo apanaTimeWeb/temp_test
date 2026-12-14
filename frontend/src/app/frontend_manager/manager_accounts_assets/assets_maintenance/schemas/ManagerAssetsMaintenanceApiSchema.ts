@@ -19,6 +19,7 @@ const RawMaintenanceLogSchema = z.object({
 }).passthrough();
 
 const RawAssetOptionSchema = z.object({
+  id: z.union([z.string(), z.number()]).optional(),
   name: z.string().optional().default('Asset'),
   category: z.string().optional().default('Equipment'),
   location: z.string().optional(),
@@ -38,6 +39,7 @@ function normalizeLog(row: z.infer<typeof RawMaintenanceLogSchema>, idx: number)
   return {
     ...(row as unknown as MaintenanceLogItem),
     id: Number.isFinite(numId) && numId > 0 ? numId : idx + 1,
+    backendId: String(row.id),
     assetName: row.assetName,
     issue: row.issue,
     reportedDate: row.reportedDate,
@@ -70,6 +72,7 @@ export const ManagerMaintenanceAssetsOptionsSchema = z
   .transform((payload) => {
     const rows = Array.isArray(payload) ? payload : payload.items;
     return rows.map((r) => ({
+      ...(r.id != null ? { id: String(r.id) } : {}),
       name: r.name,
       category: r.category,
       location: r.locationWithinBranch ?? r.location ?? 'Main Hall',

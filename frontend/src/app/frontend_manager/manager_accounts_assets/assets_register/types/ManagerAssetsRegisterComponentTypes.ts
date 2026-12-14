@@ -12,6 +12,7 @@ export type ManagerAssetsRegisterCategoryTone = 'primary' | 'success' | 'warning
 
 export type ManagerAssetsRegisterAsset = {
   id: number;
+  backendId?: string;
   name: string;
   category: string;
   purchaseDate: string;

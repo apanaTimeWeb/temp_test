@@ -39,7 +39,7 @@ export function useManagerFinanceSecurityDepositsData(libraryId?: string) {
 
   const refundMutation = useMutation({
     mutationFn: async (vars: { target: ManagerFinanceSecurityDepositsSampleDeposit; paymentMode: string }) => {
-      const idStr = String(vars.target.id);
+      const idStr = vars.target.backendId ?? String(vars.target.id);
       if (!refundKeyRef.current || refundKeyRef.current.id !== idStr) {
         refundKeyRef.current = { id: idStr, key: createIdempotencyKey() };
       }
@@ -55,7 +55,7 @@ export function useManagerFinanceSecurityDepositsData(libraryId?: string) {
 
   const deductMutation = useMutation({
     mutationFn: async (vars: { target: ManagerFinanceSecurityDepositsSampleDeposit; amountMajor: number; reasonText: string }) => {
-      const idStr = String(vars.target.id);
+      const idStr = vars.target.backendId ?? String(vars.target.id);
       if (!deductKeyRef.current || deductKeyRef.current.id !== idStr) {
         deductKeyRef.current = { id: idStr, key: createIdempotencyKey() };
       }

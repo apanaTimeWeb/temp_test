@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Nest CQRS query routes; delegates all logic to the owner boundary.
 // FLOW: HTTP request -> SuperadminPlansPricingCatalogQueryController -> SuperadminPlansPricingCatalogHttpBoundary -> response envelope
 
-import { ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Controller, Get, Inject, Param, Query, Req, Res, UseFilters, UseGuards } from '@nestjs/common';
 
 import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
@@ -13,6 +13,7 @@ import {SuperadminPlansPricingCatalogHttpBoundary} from '@/backend-superadmin/su
 type Request={headers:Record<string,unknown>;socket:{remoteAddress?:string}};
 type Response={setHeader(name:string,value:string):void;status(code:number):{json(body:unknown):void;send(body:string):void}};
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
+@ApiBearerAuth()
 @ApiTags('Superadmin - plans-pricing-catalog')
 @Controller('api/v1/superadmin/plans/catalog')
 @UseGuards(CorePlatformJwtGuard)

@@ -25,8 +25,9 @@ function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
 }
 
 export async function fetchManagerDailySettlements(date: string): Promise<ApiResponse<Entry[]>> {
+  const qs = date.trim() ? `?date=${encodeURIComponent(date)}` : '';
   const res = await apiFetch<unknown>(
-    `${MANAGER_ACCOUNTS_DAILY_SETTLEMENT_API.LIST}?date=${encodeURIComponent(date)}`,
+    `${MANAGER_ACCOUNTS_DAILY_SETTLEMENT_API.LIST}${qs}`,
     { method: 'GET' },
   );
   if (!res.success) return res;
@@ -40,8 +41,9 @@ export async function fetchManagerDailySettlements(date: string): Promise<ApiRes
 export async function fetchManagerDailySettlementKpis(
   date: string,
 ): Promise<ApiResponse<ManagerDailySettlementKpis>> {
+  const qs = date.trim() ? `?date=${encodeURIComponent(date)}` : '';
   const res = await apiFetch<unknown>(
-    `${MANAGER_ACCOUNTS_DAILY_SETTLEMENT_API.KPIS}?date=${encodeURIComponent(date)}`,
+    `${MANAGER_ACCOUNTS_DAILY_SETTLEMENT_API.KPIS}${qs}`,
     { method: 'GET' },
   );
   if (!res.success) return res;
@@ -54,7 +56,14 @@ export async function fetchManagerDailySettlementKpis(
 
 export async function settleManagerDailyShift(
   shift: string,
-  body: { branchId?: string; settlementDate: string; actualHandoverCashMinor: number },
+  body: {
+    branchId?: string;
+    settlementDate: string;
+    actualHandoverCashMinor: number;
+    openingCashMinor?: number;
+    managerName?: string;
+    managerNotes?: string;
+  },
   idempotencyKey: string,
 ): Promise<ApiResponse<Entry>> {
   const res = await apiFetch<unknown>(MANAGER_ACCOUNTS_DAILY_SETTLEMENT_API.SETTLE(shift), {
@@ -73,8 +82,9 @@ export async function settleManagerDailyShift(
 export async function exportManagerDailySettlementsReport(
   date: string,
 ): Promise<ApiResponse<ManagerDailySettlementExportCsvResult>> {
+  const qs = date.trim() ? `?date=${encodeURIComponent(date)}` : '';
   const res = await apiFetch<unknown>(
-    `${MANAGER_ACCOUNTS_DAILY_SETTLEMENT_API.EXPORT_CSV}?date=${encodeURIComponent(date)}`,
+    `${MANAGER_ACCOUNTS_DAILY_SETTLEMENT_API.EXPORT_CSV}${qs}`,
     { method: 'GET' },
   );
   if (!res.success) return res;

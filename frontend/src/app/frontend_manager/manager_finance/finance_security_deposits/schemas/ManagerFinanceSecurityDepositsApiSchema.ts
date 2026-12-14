@@ -28,6 +28,7 @@ function normalizeRow(row: z.infer<typeof RawSecurityDepositSchema>, fallbackInd
   const id = Number.isFinite(numericId) && numericId > 0 ? numericId : fallbackIndex + 1;
   return {
     id,
+    backendId: String(row.id),
     studentName: row.studentName,
     smartId: row.smartId,
     depositAmount: row.depositAmount ?? row.depositAmountMinor ?? 0,

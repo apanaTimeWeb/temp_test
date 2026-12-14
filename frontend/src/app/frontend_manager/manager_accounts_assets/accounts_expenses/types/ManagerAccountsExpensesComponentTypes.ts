@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 
 export type ManagerAccountsExpensesExpenseSample = {
   id: number;
+  backendId?: string;
   date: string;
   category: string;
   description: string;

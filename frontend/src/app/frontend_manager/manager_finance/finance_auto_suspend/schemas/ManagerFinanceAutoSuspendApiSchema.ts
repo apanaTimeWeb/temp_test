@@ -31,6 +31,7 @@ function normalizeRow(row: z.infer<typeof RawAutoSuspendRowSchema>, fallbackInde
   const id = Number.isFinite(numericId) && numericId > 0 ? numericId : fallbackIndex + 1;
   return {
     id,
+    backendId: String(row.id),
     studentId: row.studentId ?? id,
     studentName: row.studentName,
     smartId: row.smartId,

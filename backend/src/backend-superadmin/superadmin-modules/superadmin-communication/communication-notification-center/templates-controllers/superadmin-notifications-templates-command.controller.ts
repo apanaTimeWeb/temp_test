@@ -1,7 +1,7 @@
 // RESPONSIBILITY: HTTP boundary of notifications-templates: serves PUT /superadmin/notifications/templates, PUT /superadmin/notifications/templates/:id, PATCH /superadmin/notifications/templates/:id; verifies the actor via guards and delegates to SuperadminNotificationsTemplatesService (no business logic or SQL).
 // FLOW: HTTP request -> SuperadminNotificationsTemplatesCommandController -> SuperadminNotificationsTemplatesService -> response envelope
 
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Body, Controller, HttpStatus, Param, Patch, Put, Req, UseGuards, UseInterceptors, UsePipes } from '@nestjs/common';
 
 import { SuperadminIdempotencyInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-idempotency.interceptor.js';
@@ -16,6 +16,7 @@ import { SuperadminNotificationsTemplatesService } from '@/backend-superadmin/su
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @UsePipes(new SuperadminValidationPipe())
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
+@ApiBearerAuth()
 @ApiTags('Superadmin - notifications-templates')
 @Controller(['superadmin/notifications/templates', 'api/v1/superadmin/notifications/templates', 'superadmin/communication/templates', 'api/v1/superadmin/communication/templates'])
 @UseInterceptors(SuperadminIdempotencyInterceptor)

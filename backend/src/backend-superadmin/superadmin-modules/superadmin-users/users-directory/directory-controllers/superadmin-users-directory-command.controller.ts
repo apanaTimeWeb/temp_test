@@ -1,14 +1,15 @@
 // RESPONSIBILITY: HTTP boundary of users-directory: serves POST /superadmin/users/directory, POST /superadmin/users/directory/whatsapp-dispatch; verifies the actor via guards and delegates to SuperadminUsersDirectoryUserCreateService, SuperadminUsersDirectoryBulkWhatsappDispatchService (no business logic or SQL).
 // FLOW: HTTP request -> SuperadminUsersDirectoryCommandController -> SuperadminUsersDirectoryUserCreateService | SuperadminUsersDirectoryBulkWhatsappDispatchService -> response envelope
 
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { Body, Controller, Param, Patch, Post, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Param, Patch, Post, Req, UseGuards, UseInterceptors, UsePipes } from '@nestjs/common';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
 import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import { SuperadminIdempotencyInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-idempotency.interceptor.js';
+import { SuperadminValidationPipe } from '@/backend-superadmin/superadmin-core/superadmin-pipes/superadmin-core-validation.pipe.js';
 
 import {
   SUPERADMIN_USERS_DIRECTORY_PERMISSIONS,
@@ -21,6 +22,8 @@ import type { UsersDirectoryActorContext } from '@/backend-superadmin/superadmin
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
+@UsePipes(new SuperadminValidationPipe())
+@ApiBearerAuth()
 @ApiTags('Superadmin - users-directory')
 @Controller([SUPERADMIN_USERS_DIRECTORY_ROUTE_PREFIX, `api/v1/${SUPERADMIN_USERS_DIRECTORY_ROUTE_PREFIX}`])
 export class SuperadminUsersDirectoryCommandController {

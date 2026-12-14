@@ -32,11 +32,22 @@ export function useManagerLockersManagementData(libraryId?: string) {
     }
   }, [query.isError, query.error]);
 
+  const resolveLockerUuid = useCallback(
+    (lockerId: string) => {
+      const target = (query.data ?? []).find(
+        (l) => l.id === lockerId || l.lockerId === lockerId || l.backendId === lockerId,
+      );
+      return target?.backendId ?? lockerId;
+    },
+    [query.data],
+  );
+
   const assignMutation = useMutation({
     mutationFn: async (vars: { lockerId: string; studentId: string; expiryDate?: string }) => {
+      const resolvedId = resolveLockerUuid(vars.lockerId);
       const key = assignKeyRef.current ?? createIdempotencyKey();
       assignKeyRef.current = key;
-      const res = await allotManagerLocker(vars.lockerId, { memberId: vars.studentId || vars.lockerId, expiryDate: vars.expiryDate || undefined }, key);
+      const res = await allotManagerLocker(resolvedId, { memberId: vars.studentId || resolvedId, expiryDate: vars.expiryDate || undefined }, key);
       if (!res.success) throw new Error(res.message || `Failed to allot locker #${vars.lockerId}`);
       return res.data;
     },
@@ -46,9 +57,10 @@ export function useManagerLockersManagementData(libraryId?: string) {
 
   const lostKeyMutation = useMutation({
     mutationFn: async (vars: { lockerId: string; fineAmount: number }) => {
+      const resolvedId = resolveLockerUuid(vars.lockerId);
       const key = lostKeyRef.current ?? createIdempotencyKey();
       lostKeyRef.current = key;
-      const res = await reportManagerLockerLostKey(vars.lockerId, Math.max(0, Math.round(Number(vars.fineAmount || 0) * 100)), key);
+      const res = await reportManagerLockerLostKey(resolvedId, Math.max(0, Math.round(Number(vars.fineAmount || 0) * 100)), key);
       if (!res.success) throw new Error(res.message || `Failed to report lost key for locker #${vars.lockerId}`);
       return res.data;
     },
@@ -58,9 +70,10 @@ export function useManagerLockersManagementData(libraryId?: string) {
 
   const vacateMutation = useMutation({
     mutationFn: async (lockerId: string) => {
+      const resolvedId = resolveLockerUuid(lockerId);
       const key = vacateKeyRef.current ?? createIdempotencyKey();
       vacateKeyRef.current = key;
-      const res = await releaseManagerLocker(lockerId, key);
+      const res = await releaseManagerLocker(resolvedId, key);
       if (!res.success) throw new Error(res.message || `Failed to release locker #${lockerId}`);
       return res.data;
     },

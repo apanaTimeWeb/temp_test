@@ -1,7 +1,7 @@
 // RESPONSIBILITY: HTTP boundary of notifications-templates: serves GET /superadmin/notifications/templates; verifies the actor via guards and delegates to SuperadminNotificationsTemplatesService (no business logic or SQL).
 // FLOW: HTTP request -> SuperadminNotificationsTemplatesQueryController -> SuperadminNotificationsTemplatesService -> response envelope
 
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Controller, Get, HttpStatus, Query, Req, UseGuards, UsePipes } from '@nestjs/common';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
@@ -16,6 +16,7 @@ import { SuperadminNotificationsTemplatesService } from '@/backend-superadmin/su
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @UsePipes(new SuperadminValidationPipe())
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
+@ApiBearerAuth()
 @ApiTags('Superadmin - notifications-templates')
 @Controller(['superadmin/notifications/templates', 'api/v1/superadmin/notifications/templates', 'superadmin/communication/templates', 'api/v1/superadmin/communication/templates'])
 export class SuperadminNotificationsTemplatesQueryController {

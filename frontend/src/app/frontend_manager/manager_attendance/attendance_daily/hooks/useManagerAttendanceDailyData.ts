@@ -118,8 +118,8 @@ export function useManagerAttendanceDailyData(date: string, scope: ManagerAttend
         memberId: s.id,
         date,
         status: String(s.status || '').toUpperCase().replace(/\s+/g, '_'),
-        ...(s.inTime ? { inTime: s.inTime } : {}),
-        ...(s.outTime ? { outTime: s.outTime } : {}),
+        ...(s.inTime && s.inTime !== '—' ? { inTime: s.inTime } : {}),
+        ...(s.outTime && s.outTime !== '—' ? { outTime: s.outTime } : {}),
       }))
       .filter((r) => validStatuses.has(r.status));
     if (records.length === 0) {

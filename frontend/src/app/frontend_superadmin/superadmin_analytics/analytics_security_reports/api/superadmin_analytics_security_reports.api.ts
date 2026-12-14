@@ -3,6 +3,10 @@
 
 import { apiFetch, type ApiResponse } from '@/lib/api';
 import { SUPERADMIN_ANALYTICS_SECURITY_REPORTS_API } from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/config/superadmin_analytics_security_reports.url_config';
+import {
+  securityReportExportResponseSchema,
+  securityReportsOverviewSchema,
+} from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/schemas/superadmin_analytics_security_reports.schemas';
 import type {
   SecurityReportsOverviewData,
   SuperadminAnalyticsSecurityReportsFilters,
@@ -23,13 +27,27 @@ export async function fetchSecurityReportsOverview(
     `${SUPERADMIN_ANALYTICS_SECURITY_REPORTS_API.getOverview}?${query.toString()}`
   );
   if (res && typeof res.success === 'boolean') {
+    if (!res.success) {
+      throw new Error(res.message || 'Failed to fetch security reports overview');
+    }
+    if (res.data !== undefined) {
+      const parsed = securityReportsOverviewSchema.safeParse(res.data);
+      if (!parsed.success) {
+        throw new Error(`Invalid security reports response contract: ${parsed.error.issues[0]?.message ?? 'schema mismatch'}`);
+      }
+      return { ...res, data: parsed.data };
+    }
     return res;
   }
   if (res && typeof res === 'object') {
+    const parsed = securityReportsOverviewSchema.safeParse(res);
+    if (!parsed.success) {
+      throw new Error(`Invalid security reports response contract: ${parsed.error.issues[0]?.message ?? 'schema mismatch'}`);
+    }
     return {
       success: true,
       message: 'OK',
-      data: res as unknown as SecurityReportsOverviewData,
+      data: parsed.data,
       requestId: 'req-security-reports',
     };
   }
@@ -56,13 +74,24 @@ export async function requestSecurityReportExport(params: {
     if (!res.success) {
       throw new Error(res.message || 'Failed to export security report');
     }
+    if (res.data !== undefined) {
+      const parsed = securityReportExportResponseSchema.safeParse(res.data);
+      if (!parsed.success) {
+        throw new Error(`Invalid security report export response: ${parsed.error.issues[0]?.message ?? 'schema mismatch'}`);
+      }
+      return { ...res, data: parsed.data };
+    }
     return res;
   }
   if (res && typeof res === 'object') {
+    const parsed = securityReportExportResponseSchema.safeParse(res);
+    if (!parsed.success) {
+      throw new Error(`Invalid security report export response: ${parsed.error.issues[0]?.message ?? 'schema mismatch'}`);
+    }
     return {
       success: true,
       message: 'OK',
-      data: res as unknown as { downloadUrl?: string; message: string },
+      data: parsed.data,
       requestId: 'req-sec-exp-001',
     };
   }

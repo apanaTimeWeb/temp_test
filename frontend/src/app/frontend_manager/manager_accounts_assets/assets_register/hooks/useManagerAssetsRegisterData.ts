@@ -63,7 +63,7 @@ export function useManagerAssetsRegisterData(libraryId?: string) {
       const key = statusKeyRef.current ?? createIdempotencyKey();
       statusKeyRef.current = key;
       const nextStatus: ManagerAssetsRegisterAsset['status'] = targetAsset.status === 'active' ? 'maintenance' : 'active';
-      const res = await updateManagerAssetStatus(String(targetAsset.id), nextStatus === 'active' ? 'WORKING' : 'MAINTENANCE', key);
+      const res = await updateManagerAssetStatus(targetAsset.backendId ?? String(targetAsset.id), nextStatus === 'active' ? 'WORKING' : 'MAINTENANCE', key);
       if (!res.success) throw new Error(res.message || 'Failed to update asset status');
       return { targetAsset, nextStatus };
     },
@@ -81,7 +81,7 @@ export function useManagerAssetsRegisterData(libraryId?: string) {
     mutationFn: async (target: ManagerAssetsRegisterAsset) => {
       const key = deleteKeyRef.current ?? createIdempotencyKey();
       deleteKeyRef.current = key;
-      const res = await deleteManagerAsset(String(target.id), key);
+      const res = await deleteManagerAsset(target.backendId ?? String(target.id), key);
       if (!res.success) throw new Error(res.message || 'Failed to delete asset');
       return target;
     },

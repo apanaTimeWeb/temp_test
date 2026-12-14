@@ -29,6 +29,7 @@ function normalizeRow(row: z.infer<typeof RawPaymentPromiseSchema>, fallbackInde
   const id = Number.isFinite(numericId) && numericId > 0 ? numericId : fallbackIndex + 1;
   return {
     id,
+    backendId: String(row.id),
     studentName: row.studentName,
     smartId: row.smartId,
     phone: row.phone,

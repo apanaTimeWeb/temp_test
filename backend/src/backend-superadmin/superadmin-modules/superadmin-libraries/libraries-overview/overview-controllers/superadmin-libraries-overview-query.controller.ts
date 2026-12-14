@@ -1,7 +1,7 @@
 // RESPONSIBILITY: HTTP boundary of libraries-overview: serves GET /superadmin/libraries/directory/plans, GET /superadmin/libraries/directory/:libraryId/organization, GET /superadmin/libraries/directory; verifies the actor via guards and delegates to LibraryDirectoryQueryService (no business logic or SQL).
 // FLOW: HTTP request -> LibraryDirectoryQueryController -> LibraryDirectoryQueryService -> response envelope
 
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 // Serve a bounded library directory page through the platform authentication and error contracts.
 import { Controller, Get, Header, HttpStatus, Inject, Param, Query, Req, Res, UseFilters, UseGuards, UsePipes } from '@nestjs/common';
 
@@ -19,6 +19,7 @@ type DirectoryRequest = { headers: { authorization?: string }; socket: { remoteA
 type DirectoryResponse = { setHeader(key: string, value: string): void };
 
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
+@ApiBearerAuth()
 @ApiTags('Superadmin - libraries-overview')
 @Controller(['api/v1/superadmin/libraries/directory', 'api/v1/superadmin/libraries'])
 @UseGuards(CorePlatformJwtGuard)

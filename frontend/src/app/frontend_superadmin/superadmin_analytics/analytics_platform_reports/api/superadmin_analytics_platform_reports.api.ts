@@ -3,6 +3,10 @@
 
 import { apiFetch, type ApiResponse } from '@/lib/api';
 import { SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_API } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/config/superadmin_analytics_platform_reports.url_config';
+import {
+  platformReportExportResponseSchema,
+  platformReportsOverviewSchema,
+} from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/schemas/superadmin_analytics_platform_reports.schemas';
 import type {
   PlatformReportsOverviewData,
   SuperadminAnalyticsPlatformReportsFilters,
@@ -19,17 +23,23 @@ export async function fetchPlatformReportsOverview(
     }
   });
 
-  try {
-    const res = await apiFetch<PlatformReportsOverviewData>(
-      `${SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_API.getOverview}?${query.toString()}`
-    );
-    if (res && typeof res.success === 'boolean') {
-      return res;
+  const res = await apiFetch<PlatformReportsOverviewData>(
+    `${SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_API.getOverview}?${query.toString()}`
+  );
+  if (res && typeof res.success === 'boolean') {
+    if (!res.success) {
+      throw new Error(res.message || 'Failed to fetch platform reports overview');
     }
-    throw new Error('Unexpected response from platform reports endpoint');
-  } catch (err) {
-    throw err;
+    if (res.data !== undefined) {
+      const parsed = platformReportsOverviewSchema.safeParse(res.data);
+      if (!parsed.success) {
+        throw new Error(`Invalid platform reports response contract: ${parsed.error.issues[0]?.message ?? 'schema mismatch'}`);
+      }
+      return { ...res, data: parsed.data };
+    }
+    return res;
   }
+  throw new Error('Unexpected response from platform reports endpoint');
 }
 
 export async function requestPlatformReportExport(params: {
@@ -37,26 +47,29 @@ export async function requestPlatformReportExport(params: {
   filters: SuperadminAnalyticsPlatformReportsFilters;
   idempotencyKey: string;
 }): Promise<ApiResponse<{ downloadUrl?: string; message: string }>> {
-  try {
-    const res = await apiFetch<{ downloadUrl?: string; message: string }>(
-      SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_API.exportReport,
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Idempotency-Key': params.idempotencyKey,
-        },
-        body: JSON.stringify(params),
-      }
-    );
-    if (res && typeof res.success === 'boolean') {
-      if (!res.success) {
-        throw new Error(res.message || 'Failed to export platform report');
-      }
-      return res;
+  const res = await apiFetch<{ downloadUrl?: string; message: string }>(
+    SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_API.exportReport,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Idempotency-Key': params.idempotencyKey,
+      },
+      body: JSON.stringify(params),
     }
-    throw new Error('Unexpected response from export endpoint');
-  } catch (err) {
-    throw err;
+  );
+  if (res && typeof res.success === 'boolean') {
+    if (!res.success) {
+      throw new Error(res.message || 'Failed to export platform report');
+    }
+    if (res.data !== undefined) {
+      const parsed = platformReportExportResponseSchema.safeParse(res.data);
+      if (!parsed.success) {
+        throw new Error(`Invalid platform report export response: ${parsed.error.issues[0]?.message ?? 'schema mismatch'}`);
+      }
+      return { ...res, data: parsed.data };
+    }
+    return res;
   }
+  throw new Error('Unexpected response from export endpoint');
 }

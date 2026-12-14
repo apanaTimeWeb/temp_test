@@ -70,6 +70,8 @@ export function useSuperadminPaymentFailurePolicy(enabled: boolean) {
 
   return {
     policy: policyQuery.data,
+    refetchPolicy: policyQuery.refetch,
+    isFetchingPolicy: policyQuery.isFetching,
     savePolicy,
     isSavingPolicy: saveMutation.isPending,
   };

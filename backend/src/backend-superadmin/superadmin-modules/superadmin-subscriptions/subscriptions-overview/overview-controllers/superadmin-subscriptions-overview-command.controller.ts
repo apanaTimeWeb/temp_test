@@ -1,10 +1,11 @@
 // RESPONSIBILITY: HTTP boundary of subscriptions-overview: serves POST /superadmin/subscriptions/overview, PATCH /superadmin/subscriptions/overview/:subscriptionId, POST /superadmin/subscriptions/overview/actions; verifies the actor via guards and delegates to SuperadminSubscriptionsOverviewSubscriptionCreateService, SuperadminSubscriptionsOverviewSubscriptionUpdateService, SuperadminSubscriptionsOverviewSubscriptionActionService (no business logic or SQL).
 // FLOW: HTTP request -> SuperadminSubscriptionsOverviewCommandController -> SuperadminSubscriptionsOverviewSubscriptionCreateService | SuperadminSubscriptionsOverviewSubscriptionUpdateService | SuperadminSubscriptionsOverviewSubscriptionActionService -> response envelope
 
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { Body, Controller, Param, Patch, Post, Req, UseGuards, UseInterceptors } from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Param, Patch, Post, Req, UseGuards, UseInterceptors, UsePipes } from '@nestjs/common';
 
 import { SuperadminIdempotencyInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-idempotency.interceptor.js';
+import { SuperadminValidationPipe } from '@/backend-superadmin/superadmin-core/superadmin-pipes/superadmin-core-validation.pipe.js';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
@@ -23,6 +24,8 @@ import type { SuperadminActorContext } from '@/backend-superadmin/superadmin-mod
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
+@UsePipes(new SuperadminValidationPipe())
+@ApiBearerAuth()
 @ApiTags('Superadmin - subscriptions-overview')
 @UseInterceptors(SuperadminIdempotencyInterceptor)
 @Controller([SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_ROUTE_PREFIX, `api/v1/${SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_ROUTE_PREFIX}`])

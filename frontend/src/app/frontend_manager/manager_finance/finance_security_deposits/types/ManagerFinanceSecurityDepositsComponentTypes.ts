@@ -18,6 +18,7 @@ export type ManagerFinanceSecurityDepositsPageProps = {
 
 export type ManagerFinanceSecurityDepositsSampleDeposit = {
   id: number;
+  backendId?: string;
   studentName: string;
   smartId: string;
   depositAmount: number;

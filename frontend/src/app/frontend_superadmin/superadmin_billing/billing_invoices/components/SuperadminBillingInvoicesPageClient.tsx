@@ -49,30 +49,10 @@ export default function SuperadminBillingInvoicesPageClient({ initialFilter }: {
   const handleOpenDetail = useCallback((inv: SuperadminBillingInvoiceSample) => { setSelectedInvoice(inv); setIsDetailOpen(true); }, []);
 
   const handleRunAutoInvoice = () => {
-    const autoInv: SuperadminBillingInvoiceSample = {
-      id: `INV-2026-${1000 + invoices.length + 1}`,
-      tenant: 'Takshashila Study Hall',
-      legalName: 'Takshashila Learning Foundation',
-      billingAddress: '77 Heritage Circle, Patna, Bihar',
-      cityStatePin: 'Patna, Bihar - 800001',
-      date: '22 Nov, 2026',
-      dueDate: '02 Dec, 2026',
-      amount: 4999,
-      subtotal: 4236.44,
-      cgst: 0,
-      sgst: 0,
-      igst: 762.56,
-      status: 'Pending',
-      method: 'UPI',
-      gateway: 'Razorpay',
-      gst: '10AAATT9876K1Z1',
-      phone: '+91 94310 99881',
-      email: 'accounts@takshashila.in',
-      planName: 'Professional Plan (Monthly Recurring)',
-      billingCycle: 'Monthly',
-      items: [{ description: 'Monthly SaaS Recurring Subscription', quantity: 1, rate: 4236.44, amount: 4236.44, sacCode: '998313' }],
-    };
-    handleCreateInvoice(autoInv);
+    toast.info('Select a tenant and plan to generate a recurring billing invoice.', {
+      id: 'superadmin:billing_invoices:auto-invoice-prompt',
+    });
+    setIsCreateOpen(true);
   };
 
   const filteredInvoices = useMemo(() => {

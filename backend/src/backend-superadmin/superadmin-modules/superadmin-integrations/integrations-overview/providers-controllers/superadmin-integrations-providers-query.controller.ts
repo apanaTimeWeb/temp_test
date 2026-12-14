@@ -1,7 +1,7 @@
 // RESPONSIBILITY: HTTP boundary of integrations-providers: serves GET /superadmin/integrations/providers; verifies the actor via guards and delegates to SuperadminIntegrationsProvidersService (no business logic or SQL).
 // FLOW: HTTP request -> SuperadminIntegrationsProvidersQueryController -> SuperadminIntegrationsProvidersService -> response envelope
 
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Controller, Get, HttpStatus, Query, Req, UseGuards, UsePipes } from '@nestjs/common';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
@@ -16,6 +16,7 @@ import { SuperadminIntegrationsProvidersService } from '@/backend-superadmin/sup
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @UsePipes(new SuperadminValidationPipe())
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
+@ApiBearerAuth()
 @ApiTags('Superadmin - integrations-providers')
 @Controller(['superadmin/integrations/providers', 'api/v1/superadmin/integrations/providers', 'superadmin/integrations/gateways', 'api/v1/superadmin/integrations/gateways'])
 export class SuperadminIntegrationsProvidersQueryController {

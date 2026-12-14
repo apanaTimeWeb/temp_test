@@ -62,7 +62,7 @@ export function useManagerAssetsMaintenanceData(libraryId?: string) {
 
   const statusMutation = useMutation({
     mutationFn: async (vars: { logItem: MaintenanceLogItem; nextStatus: string }) => {
-      const idStr = String(vars.logItem.id);
+      const idStr = vars.logItem.backendId ?? String(vars.logItem.id);
       if (!statusKeyRef.current || statusKeyRef.current.id !== idStr) {
         statusKeyRef.current = { id: idStr, key: createIdempotencyKey() };
       }

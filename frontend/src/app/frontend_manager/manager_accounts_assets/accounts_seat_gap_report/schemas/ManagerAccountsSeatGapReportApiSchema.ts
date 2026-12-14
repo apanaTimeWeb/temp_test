@@ -9,10 +9,16 @@ const RawGapRowSchema = z.object({
   seatCode: z.string().optional(),
   shift: z.string().optional(),
   shiftName: z.string().optional(),
+  timing: z.string().optional(),
   floor: z.string().optional().default('Main Hall'),
   lastOccupied: z.string().optional().default(''),
-  gapDays: z.coerce.number().optional().default(0),
+  gapDays: z.coerce.number().optional(),
+  vacantSeats: z.coerce.number().optional(),
+  occupiedSeats: z.coerce.number().optional(),
+  totalCapacity: z.coerce.number().optional(),
+  occupancyPct: z.coerce.number().optional(),
   revenueLoss: z.coerce.number().optional(),
+  revenueGapMinor: z.coerce.number().optional(),
   potentialRevenueMinor: z.coerce.number().optional(),
   status: z.string().optional().default('vacant'),
 }).passthrough();
@@ -31,13 +37,19 @@ const RawLeadSchema = z.object({
 }).passthrough();
 
 function normalizeGapRow(row: z.infer<typeof RawGapRowSchema>): GapRow {
+  const shiftLabel = row.shift ?? row.shiftName ?? 'Morning';
+  const fallbackSeatNo = row.timing ? `${shiftLabel} (${row.timing})` : shiftLabel;
+  const fallbackOccupied =
+    row.totalCapacity != null
+      ? `${row.occupiedSeats ?? 0}/${row.totalCapacity} (${row.occupancyPct ?? 0}%)`
+      : '';
   return {
-    seatNo: row.seatNo ?? row.seatCode ?? '',
-    shift: row.shift ?? row.shiftName ?? 'Morning',
+    seatNo: row.seatNo ?? row.seatCode ?? fallbackSeatNo,
+    shift: shiftLabel,
     floor: row.floor,
-    lastOccupied: row.lastOccupied,
-    gapDays: row.gapDays,
-    revenueLoss: row.revenueLoss ?? row.potentialRevenueMinor ?? 0,
+    lastOccupied: row.lastOccupied || fallbackOccupied,
+    gapDays: row.gapDays ?? row.vacantSeats ?? 0,
+    revenueLoss: row.revenueLoss ?? row.revenueGapMinor ?? row.potentialRevenueMinor ?? 0,
     status: row.status.trim().toLowerCase() === 'maintenance' ? 'maintenance' : 'vacant',
   };
 }

@@ -20,6 +20,8 @@ export type MaintenanceType = 'preventive' | 'breakdown' | 'inspection';
 
 export interface MaintenanceLogItem {
   id: number;
+  backendId?: string;
+  assetId?: string;
   assetName: string;
   issue: string;
   reportedDate: string;
