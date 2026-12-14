@@ -3,7 +3,7 @@
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { IsOptional, IsString, IsUUID } from 'class-validator';
+import { IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
@@ -17,6 +17,11 @@ export class ManagerIdCardListQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsUUID('4')
   memberId?: string;
+
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
+  @IsOptional()
+  @IsIn(['json', 'rag'])
+  format?: 'json' | 'rag';
 }
 
 export class GenerateManagerIdCardDto {
@@ -24,8 +29,9 @@ export class GenerateManagerIdCardDto {
   @IsUUID('4')
   memberId!: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 64 })
   @IsOptional()
   @IsString()
+  @MaxLength(64)
   templateCode?: string;
 }

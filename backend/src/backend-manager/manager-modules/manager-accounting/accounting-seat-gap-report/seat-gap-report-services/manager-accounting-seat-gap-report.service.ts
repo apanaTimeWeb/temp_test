@@ -49,13 +49,14 @@ export class ManagerAccountingSeatGapReportService {
   async getReport(
     libraryId?: string,
     branchId?: string,
+    pagination?: { page?: number; limit?: number },
   ): Promise<ApiSuccess<ManagerSeatGapReportRowDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.getSeatGapReport(ds.manager, validLibraryId, validBranchId);
+      const data = await this.repository.getSeatGapReport(ds.manager, validLibraryId, validBranchId, pagination);
       return {
         success: true,
         message: 'MANAGER.SEAT_GAP_REPORT_LOADED',

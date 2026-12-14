@@ -5,36 +5,12 @@ import { randomUUID } from 'node:crypto';
 
 import { Injectable } from '@nestjs/common';
 
-import {
-  ManagerLockersManagementConflictException,
-  ManagerLockersManagementNotFoundException,
-} from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-exceptions/manager-lockers-management.exceptions.js';
+import { ManagerLockersManagementNotFoundException } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-exceptions/manager-lockers-management.exceptions.js';
 import { ManagerLockersManagementRepositoryBase } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-repositories/manager-lockers-management-base.repository.js';
 
 import type { EntityManager } from 'typeorm';
-import type {
-  ManagerLockerCellStatus,
-  ManagerLockerItemDomain,
-} from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-domain/manager-lockers-management.domain.js';
-import type {
-  AllotManagerLockerDto,
-  ManagerLockersListQueryDto,
-  ReportLostLockerKeyDto,
-} from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-dto/manager-lockers-management.dto.js';
-
-interface LockerRow {
-  uuid: string;
-  locker_code: string;
-  status: string;
-  student_name: string | null;
-  smart_id: string | null;
-  seat_number: string | null;
-  key_number: string | null;
-  allotted_date: string | null;
-  expiry_date: string | null;
-  lost_key_reported: boolean;
-  lost_key_fine_minor: string;
-}
+import type { ManagerLockerItemDomain } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-domain/manager-lockers-management.domain.js';
+import type { ReportLostLockerKeyDto } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-dto/manager-lockers-management.dto.js';
 
 /**
  * [Scope: TENANT_DB] manager-lockers-management.repository implementation.
@@ -76,10 +52,7 @@ export class ManagerLockersManagementRepository extends ManagerLockersManagement
       );
     }
 
-    const list = await this.listLockers(manager, libraryId, { branchId: locker.branch_id });
-    const updated = list.find((l) => l.uuid === lockerId);
-    if (!updated) throw new ManagerLockersManagementNotFoundException('Locker not found');
-    return updated;
+    return this.getById(manager, libraryId, lockerId);
   }
 
 
@@ -118,9 +91,6 @@ export class ManagerLockersManagementRepository extends ManagerLockersManagement
       );
     }
 
-    const list = await this.listLockers(manager, libraryId, { branchId: locker.branch_id });
-    const updated = list.find((l) => l.uuid === lockerId);
-    if (!updated) throw new ManagerLockersManagementNotFoundException('Locker not found');
-    return updated;
+    return this.getById(manager, libraryId, lockerId);
   }
 }

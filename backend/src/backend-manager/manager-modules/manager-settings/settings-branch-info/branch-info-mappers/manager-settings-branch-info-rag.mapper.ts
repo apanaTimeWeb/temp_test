@@ -10,7 +10,7 @@ export interface ManagerSettingsBranchInfoRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'email', 'supportEmail', 'phone', 'supportPhone', 'mobile', 'password', 'wifiPassword', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
 ]);
 
 export function mapManagerSettingsBranchInfoToRag(item: unknown, index = 0): ManagerSettingsBranchInfoRagDocument {

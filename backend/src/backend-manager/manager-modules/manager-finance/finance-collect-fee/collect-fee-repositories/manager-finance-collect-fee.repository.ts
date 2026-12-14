@@ -39,6 +39,11 @@ export class ManagerFinanceCollectFeeRepository {
       where += ` AND (m.name ILIKE $${params.length} OR m.phone ILIKE $${params.length} OR m.member_code ILIKE $${params.length})`;
     }
 
+    const page = Math.max(1, query.page ?? 1);
+    const limit = Math.min(100, Math.max(1, query.limit ?? 25));
+    const offset = (page - 1) * limit;
+    params.push(limit, offset);
+
     const rows = (await manager.query(
       `SELECT
         m.id, m.member_code AS "smartId", m.name, m.phone, m.branch_id AS "branchId",
@@ -47,10 +52,10 @@ export class ManagerFinanceCollectFeeRepository {
         COALESCE(m.total_paid_minor, 0)::int AS "totalPaidMinor",
         m.currency, m.fee_status AS "feeStatus"
        FROM public.admin_members m
-       LEFT JOIN public.admin_membership_plans p ON p.id = m.plan_id AND p.deleted_at IS NULL
+       LEFT JOIN public.admin_membership_plans p ON p.id = m.plan_id AND p.library_id = m.library_id AND p.deleted_at IS NULL
       WHERE ${where}
       ORDER BY m.due_fee_minor DESC, m.name ASC
-      LIMIT 25`,
+      LIMIT $${params.length - 1}::int OFFSET $${params.length}::int`,
       params,
     )) as ManagerCollectFeeLookupItemDomain[];
 
@@ -70,7 +75,7 @@ export class ManagerFinanceCollectFeeRepository {
         COALESCE(m.due_fee_minor, 0)::int AS "dueFeeMinor",
         m.currency, m.expiry_date::text AS "expiryDate"
        FROM public.admin_members m
-       LEFT JOIN public.admin_membership_plans p ON p.id = m.plan_id AND p.deleted_at IS NULL
+       LEFT JOIN public.admin_membership_plans p ON p.id = m.plan_id AND p.library_id = m.library_id AND p.deleted_at IS NULL
       WHERE m.library_id = $1::uuid AND m.id = $2::uuid AND m.deleted_at IS NULL`,
       [libraryId, studentId],
     )) as ManagerCollectFeeStudentPlanDomain[];
@@ -96,7 +101,7 @@ export class ManagerFinanceCollectFeeRepository {
     if (!member) throw new ManagerFinanceCollectFeeNotFoundException('Member not found');
 
     const paymentId = randomUUID();
-    const receiptNumber = `RCP-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`;
+    const receiptNumber = `RCP-${Date.now()}-${randomUUID().slice(0, 6).toUpperCase()}`;
     const paymentDate = new Date().toISOString().slice(0, 10);
     const lateFeeMinor = dto.lateFeeMinor ?? 0;
     const currency = member.currency || 'INR';
@@ -127,7 +132,8 @@ export class ManagerFinanceCollectFeeRepository {
       ],
     );
 
-    const currentDue = Number(member.due_fee_minor ?? 0);
+    const parsedDue = Number(member.due_fee_minor ?? 0);
+    const currentDue = Number.isFinite(parsedDue) ? parsedDue : 0;
     const remainingDue = Math.max(0, currentDue - dto.amountMinor);
     const feeStatus = remainingDue === 0 ? 'PAID' : 'DUE';
 
@@ -146,11 +152,12 @@ export class ManagerFinanceCollectFeeRepository {
           SET paid_amount_minor = paid_amount_minor + $3::bigint,
               due_amount_minor = GREATEST(0, due_amount_minor - $3::bigint),
               updated_at = NOW()
-        WHERE id = (
-          SELECT id FROM public.manager_member_subscriptions
-           WHERE library_id = $1::uuid AND member_id = $2::uuid AND status = 'ACTIVE' AND deleted_at IS NULL
-           ORDER BY created_at DESC LIMIT 1
-        )`,
+        WHERE library_id = $1::uuid
+          AND id = (
+            SELECT id FROM public.manager_member_subscriptions
+             WHERE library_id = $1::uuid AND member_id = $2::uuid AND status = 'ACTIVE' AND deleted_at IS NULL
+             ORDER BY created_at DESC LIMIT 1
+          )`,
       [libraryId, member.id, dto.amountMinor],
     );
 

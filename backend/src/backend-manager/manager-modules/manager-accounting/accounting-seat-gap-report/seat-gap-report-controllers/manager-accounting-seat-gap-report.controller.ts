@@ -2,7 +2,7 @@
 // FLOW: HTTP request -> ManagerAccountingSeatGapReportQueryController -> ManagerAccountingSeatGapReportService -> response envelope
 
 import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata, UseGuards } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
@@ -18,6 +18,7 @@ import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerSeatGapReportRowDomain } from '@/backend-manager/manager-modules/manager-accounting/accounting-seat-gap-report/seat-gap-report-domain/manager-accounting-seat-gap-report.domain.js';
 
 @ApiTags('Manager Accounting - Seat Gap Report')
+@ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
 @Controller('api/v1/manager/accounts/seat-gap-report')
@@ -28,19 +29,21 @@ export class ManagerAccountingSeatGapReportQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_SEAT_GAP_RATE_TIER)
   @ApiOperation({ summary: 'Get shift-wise seat capacity vs occupancy revenue gap report' })
-  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
-  getReport(
+  async getReport(
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerSeatGapReportQueryDto,
-  ): Promise<ApiSuccess<ManagerSeatGapReportRowDomain[]>> {
-    return this.service.getReport(libraryId, query.branchId);
+  ): Promise<ApiSuccess<ManagerSeatGapReportRowDomain[]> | unknown> {
+    const res = await this.service.getReport(libraryId, query.branchId, query);
+    if (query.format === 'rag') {
+      return mapManagerAccountingSeatGapReportListToRag(res.data);
+    }
+    return res;
   }
 
   @Get('export-csv')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_SEAT_GAP_RATE_TIER)
   @ApiOperation({ summary: 'Export seat gap revenue report as CSV' })
-  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   exportCsv(
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerSeatGapReportQueryDto,

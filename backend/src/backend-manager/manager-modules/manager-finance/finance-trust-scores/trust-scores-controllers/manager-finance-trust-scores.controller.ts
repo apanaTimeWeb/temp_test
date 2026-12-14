@@ -2,7 +2,7 @@
 // FLOW: HTTP request -> ManagerFinanceTrustScoresQueryController -> ManagerFinanceTrustScoresService -> response envelope
 
 import { Controller, Get, HttpCode, HttpStatus, Param, Query, SetMetadata, UseGuards } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
@@ -18,6 +18,7 @@ import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerFinanceTrustScoreDomain } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-domain/manager-finance-trust-scores.domain.js';
 
 @ApiTags('Manager Finance - Trust Scores')
+@ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
 @Controller('api/v1/manager/finance/trust-scores')
@@ -28,19 +29,21 @@ export class ManagerFinanceTrustScoresQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_TRUST_SCORES_RATE_TIER)
   @ApiOperation({ summary: 'List member trust scores and reliability badges' })
-  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
-  listTrustScores(
+  async listTrustScores(
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerTrustScoresQueryDto,
   ): Promise<ApiSuccess<ManagerFinanceTrustScoreDomain[]>> {
-    return this.service.listTrustScores(libraryId, query);
+    const result = await this.service.listTrustScores(libraryId, query);
+    if (query.format === 'rag') {
+      return mapManagerFinanceTrustScoresListToRag(result) as ApiSuccess<ManagerFinanceTrustScoreDomain[]>;
+    }
+    return result;
   }
 
   @Get('export-csv')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_TRUST_SCORES_RATE_TIER)
   @ApiOperation({ summary: 'Export member trust scores as CSV' })
-  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   exportCsv(
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerTrustScoresQueryDto,
@@ -52,7 +55,6 @@ export class ManagerFinanceTrustScoresQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_TRUST_SCORES_RATE_TIER)
   @ApiOperation({ summary: 'Get trust score detail by smartId or member UUID' })
-  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   getBySmartId(
     @ManagerTenantId() libraryId: string | undefined,
     @Param('smartId') smartId: string,

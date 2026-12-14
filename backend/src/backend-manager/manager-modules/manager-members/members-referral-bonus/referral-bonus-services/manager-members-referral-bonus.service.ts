@@ -19,6 +19,7 @@ import type { ManagerReferralBonusDomain } from '@/backend-manager/manager-modul
 import type {
   ApproveManagerReferralBonusDto,
   CreateManagerReferralBonusDto,
+  ManagerReferralBonusListQueryDto,
 } from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-dto/manager-members-referral-bonus.dto.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -54,17 +55,32 @@ export class ManagerMembersReferralBonusService {
    * @description Executes listReferrals operation.
    * @returns Promise resolving to the operation result.
    */
-  async listReferrals(libraryId?: string, branchId?: string): Promise<ApiSuccess<ManagerReferralBonusDomain[]>> {
+  async listReferrals(
+    libraryId?: string,
+    query: ManagerReferralBonusListQueryDto = {},
+  ): Promise<ApiSuccess<ManagerReferralBonusDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const validBranchId = query.branchId?.trim() ? this.assertUuid(query.branchId, 'branchId') : undefined;
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.listReferrals(ds.manager, validLibraryId, validBranchId);
+      const { items, total, page, limit } = await this.repository.listReferrals(ds.manager, validLibraryId, {
+        ...query,
+        ...(validBranchId ? { branchId: validBranchId } : {}),
+      });
+      const totalPages = Math.max(1, Math.ceil(total / limit));
       return {
         success: true,
         message: 'MANAGER.REFERRAL_BONUS_LISTED',
-        data,
+        data: items,
+        meta: {
+          page,
+          limit,
+          total,
+          totalPages,
+          hasNextPage: page < totalPages,
+          hasPrevPage: page > 1,
+        },
         requestId: randomUUID(),
         statusCode: HttpStatus.OK,
       };
@@ -76,14 +92,17 @@ export class ManagerMembersReferralBonusService {
 
   async exportCsv(
     libraryId?: string,
-    branchId?: string,
+    query: ManagerReferralBonusListQueryDto = {},
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const validBranchId = query.branchId?.trim() ? this.assertUuid(query.branchId, 'branchId') : undefined;
     const ds = this.assertDb();
 
     try {
-      const rows = await this.repository.listReferrals(ds.manager, validLibraryId, validBranchId);
+      const rows = await this.repository.listReferralsForExport(ds.manager, validLibraryId, {
+        ...query,
+        ...(validBranchId ? { branchId: validBranchId } : {}),
+      });
       const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
       const header = ['Referrer', 'Referred', 'Date', 'Status', 'Bonus', 'Method'].join(',');
       const lines = rows.map((r) =>

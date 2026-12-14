@@ -20,11 +20,10 @@ import type {
  */
 @Injectable()
 export class ManagerFinancePaymentPromisesRepository {
-  async listPromises(
-    manager: EntityManager,
+  private buildWhere(
     libraryId: string,
     query: ManagerPaymentPromisesQueryDto,
-  ): Promise<ManagerFinancePaymentPromiseDomain[]> {
+  ): { where: string; params: unknown[] } {
     const params: unknown[] = [libraryId];
     let where = `p.library_id = $1::uuid AND p.deleted_at IS NULL`;
     if (query.branchId) {
@@ -35,6 +34,29 @@ export class ManagerFinancePaymentPromisesRepository {
       params.push(query.status.trim().toUpperCase());
       where += ` AND p.status = $${params.length}`;
     }
+    return { where, params };
+  }
+
+  async listPromises(
+    manager: EntityManager,
+    libraryId: string,
+    query: ManagerPaymentPromisesQueryDto,
+  ): Promise<{ items: ManagerFinancePaymentPromiseDomain[]; total: number; page: number; limit: number }> {
+    const { where, params } = this.buildWhere(libraryId, query);
+    const page = Math.max(1, Number(query.page ?? 1));
+    const limit = Math.min(100, Math.max(1, Number(query.limit ?? 25)));
+    const offset = (page - 1) * limit;
+
+    const countRows = (await manager.query(
+      `SELECT COUNT(*)::int AS total
+         FROM public.manager_payment_promises p
+         JOIN public.admin_members m
+           ON m.id = p.member_id
+          AND m.library_id = p.library_id
+          AND m.deleted_at IS NULL
+        WHERE ${where}`,
+      params,
+    )) as Array<{ total: number }>;
 
     const rows = (await manager.query(
       `SELECT
@@ -45,13 +67,43 @@ export class ManagerFinancePaymentPromisesRepository {
         p.times_changed AS "timesChanged", p.status,
         p.fulfilled_date::text AS "fulfilledDate", p.notes
        FROM public.manager_payment_promises p
-       JOIN public.admin_members m ON m.id = p.member_id AND m.deleted_at IS NULL
+       JOIN public.admin_members m
+         ON m.id = p.member_id
+        AND m.library_id = p.library_id
+        AND m.deleted_at IS NULL
       WHERE ${where}
-      ORDER BY p.expected_date ASC, p.created_at DESC`,
-      params,
+      ORDER BY p.expected_date ASC, p.created_at DESC
+      LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+      [...params, limit, offset],
     )) as ManagerFinancePaymentPromiseDomain[];
 
-    return rows;
+    return { items: rows, total: countRows[0]?.total ?? 0, page, limit };
+  }
+
+  async listPromisesForExport(
+    manager: EntityManager,
+    libraryId: string,
+    query: ManagerPaymentPromisesQueryDto,
+  ): Promise<ManagerFinancePaymentPromiseDomain[]> {
+    const { where, params } = this.buildWhere(libraryId, query);
+    return (await manager.query(
+      `SELECT
+        p.id, p.branch_id AS "branchId", p.member_id AS "memberId",
+        m.member_code AS "smartId", m.name AS "studentName", m.phone,
+        p.promised_amount_minor::int AS "promisedAmountMinor",
+        p.currency, p.expected_date::text AS "expectedDate",
+        p.times_changed AS "timesChanged", p.status,
+        p.fulfilled_date::text AS "fulfilledDate", p.notes
+       FROM public.manager_payment_promises p
+       JOIN public.admin_members m
+         ON m.id = p.member_id
+        AND m.library_id = p.library_id
+        AND m.deleted_at IS NULL
+      WHERE ${where}
+      ORDER BY p.expected_date ASC, p.created_at DESC
+      LIMIT 5000`,
+      params,
+    )) as ManagerFinancePaymentPromiseDomain[];
   }
 
   private async getById(
@@ -59,10 +111,27 @@ export class ManagerFinancePaymentPromisesRepository {
     libraryId: string,
     id: string,
   ): Promise<ManagerFinancePaymentPromiseDomain> {
-    const list = await this.listPromises(manager, libraryId, {});
-    const found = list.find((p) => p.id === id);
-    if (!found) throw new ManagerFinancePaymentPromisesNotFoundException('Payment promise not found');
-    return found;
+    const rows = (await manager.query(
+      `SELECT
+        p.id, p.branch_id AS "branchId", p.member_id AS "memberId",
+        m.member_code AS "smartId", m.name AS "studentName", m.phone,
+        p.promised_amount_minor::int AS "promisedAmountMinor",
+        p.currency, p.expected_date::text AS "expectedDate",
+        p.times_changed AS "timesChanged", p.status,
+        p.fulfilled_date::text AS "fulfilledDate", p.notes
+       FROM public.manager_payment_promises p
+       JOIN public.admin_members m
+         ON m.id = p.member_id
+        AND m.library_id = p.library_id
+        AND m.deleted_at IS NULL
+      WHERE p.library_id = $1::uuid
+        AND p.id = $2::uuid
+        AND p.deleted_at IS NULL
+      LIMIT 1`,
+      [libraryId, id],
+    )) as ManagerFinancePaymentPromiseDomain[];
+    if (!rows[0]) throw new ManagerFinancePaymentPromisesNotFoundException('Payment promise not found');
+    return rows[0];
   }
 
   async createPromise(
@@ -179,7 +248,7 @@ export class ManagerFinancePaymentPromisesRepository {
         randomUUID(),
         libraryId,
         promise.branch_id,
-        `RCP-PTP-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`,
+        `RCP-PTP-${Date.now()}-${randomUUID().slice(0, 6).toUpperCase()}`,
         promise.member_id,
         today,
         Number(promise.promised_amount_minor),

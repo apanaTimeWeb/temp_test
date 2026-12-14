@@ -35,6 +35,11 @@ export class ManagerAccountingExpensesRepository {
       where += ` AND status = $${params.length}`;
     }
 
+    const page = Math.max(1, query.page ?? 1);
+    const limit = Math.min(100, Math.max(1, query.limit ?? 20));
+    const offset = (page - 1) * limit;
+    params.push(limit, offset);
+
     const rows = (await manager.query(
       `SELECT
         id, branch_id AS "branchId", expense_date::text AS "expenseDate",
@@ -46,7 +51,8 @@ export class ManagerAccountingExpensesRepository {
         requested_by AS "requestedBy", status, notes
        FROM public.admin_expenses
       WHERE ${where}
-      ORDER BY expense_date DESC, created_at DESC`,
+      ORDER BY expense_date DESC, created_at DESC
+      LIMIT $${params.length - 1}::int OFFSET $${params.length}::int`,
       params,
     )) as ManagerAccountingExpenseDomain[];
 
@@ -91,8 +97,20 @@ export class ManagerAccountingExpensesRepository {
       ],
     );
 
-    const list = await this.listExpenses(manager, libraryId, { branchId: dto.branchId });
-    const created = list.find((e) => e.id === id);
+    const createdRows = (await manager.query(
+      `SELECT
+        id, branch_id AS "branchId", expense_date::text AS "expenseDate",
+        category_id AS "categoryId", category_name AS "categoryName",
+        description, amount_minor::int AS "amountMinor", currency,
+        paid_by AS "paidBy", mode, vendor_name AS "vendorName",
+        voucher_no AS "voucherNo", receipt_url AS "receiptUrl",
+        is_petty_cash_request AS "isPettyCashRequest",
+        requested_by AS "requestedBy", status, notes
+       FROM public.admin_expenses
+      WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, id],
+    )) as ManagerAccountingExpenseDomain[];
+    const created = createdRows[0];
     if (!created) throw new ManagerAccountingExpensesNotFoundException('Created expense not found');
     return created;
   }

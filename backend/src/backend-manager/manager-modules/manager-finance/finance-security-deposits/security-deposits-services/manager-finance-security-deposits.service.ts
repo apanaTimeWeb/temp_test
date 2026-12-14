@@ -59,11 +59,20 @@ export class ManagerFinanceSecurityDepositsService {
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.listDeposits(ds.manager, validLibraryId, query);
+      const { items, total, page, limit } = await this.repository.listDeposits(ds.manager, validLibraryId, query);
+      const totalPages = Math.max(1, Math.ceil(total / limit));
       return {
         success: true,
         message: 'MANAGER.SECURITY_DEPOSITS_LISTED',
-        data,
+        data: items,
+        meta: {
+          page,
+          limit,
+          total,
+          totalPages,
+          hasNextPage: page < totalPages,
+          hasPrevPage: page > 1,
+        },
         requestId: randomUUID(),
         statusCode: HttpStatus.OK,
       };
@@ -81,7 +90,7 @@ export class ManagerFinanceSecurityDepositsService {
     const ds = this.assertDb();
 
     try {
-      const rows = await this.repository.listDeposits(ds.manager, validLibraryId, query);
+      const rows = await this.repository.listDepositsForExport(ds.manager, validLibraryId, query);
       const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
       const header = ['Smart ID', 'Name', 'Deposit', 'Deduction', 'Refundable', 'Seat', 'Status'].join(',');
       const lines = rows.map((r) =>

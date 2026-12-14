@@ -24,11 +24,10 @@ import type {
  */
 @Injectable()
 export class ManagerFinanceSecurityDepositsRepository {
-  async listDeposits(
-    manager: EntityManager,
+  private buildWhere(
     libraryId: string,
     query: ManagerSecurityDepositsQueryDto,
-  ): Promise<ManagerFinanceSecurityDepositDomain[]> {
+  ): { where: string; params: unknown[] } {
     const params: unknown[] = [libraryId];
     let where = `d.library_id = $1::uuid AND d.deleted_at IS NULL`;
     if (query.branchId) {
@@ -39,6 +38,29 @@ export class ManagerFinanceSecurityDepositsRepository {
       params.push(query.status.trim().toUpperCase());
       where += ` AND d.status = $${params.length}`;
     }
+    return { where, params };
+  }
+
+  async listDeposits(
+    manager: EntityManager,
+    libraryId: string,
+    query: ManagerSecurityDepositsQueryDto,
+  ): Promise<{ items: ManagerFinanceSecurityDepositDomain[]; total: number; page: number; limit: number }> {
+    const { where, params } = this.buildWhere(libraryId, query);
+    const page = Math.max(1, Number(query.page ?? 1));
+    const limit = Math.min(100, Math.max(1, Number(query.limit ?? 25)));
+    const offset = (page - 1) * limit;
+
+    const countRows = (await manager.query(
+      `SELECT COUNT(*)::int AS total
+         FROM public.admin_security_deposits d
+         JOIN public.admin_members m
+           ON m.id = d.member_id
+          AND m.library_id = d.library_id
+          AND m.deleted_at IS NULL
+        WHERE ${where}`,
+      params,
+    )) as Array<{ total: number }>;
 
     const rows = (await manager.query(
       `SELECT
@@ -52,13 +74,46 @@ export class ManagerFinanceSecurityDepositsRepository {
         d.refunded_date::text AS "refundedDate",
         d.seat_code AS "seatCode", d.status
        FROM public.admin_security_deposits d
-       JOIN public.admin_members m ON m.id = d.member_id AND m.deleted_at IS NULL
+       JOIN public.admin_members m
+         ON m.id = d.member_id
+        AND m.library_id = d.library_id
+        AND m.deleted_at IS NULL
       WHERE ${where}
-      ORDER BY d.created_at DESC`,
-      params,
+      ORDER BY d.created_at DESC
+      LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+      [...params, limit, offset],
     )) as ManagerFinanceSecurityDepositDomain[];
 
-    return rows;
+    return { items: rows, total: countRows[0]?.total ?? 0, page, limit };
+  }
+
+  async listDepositsForExport(
+    manager: EntityManager,
+    libraryId: string,
+    query: ManagerSecurityDepositsQueryDto,
+  ): Promise<ManagerFinanceSecurityDepositDomain[]> {
+    const { where, params } = this.buildWhere(libraryId, query);
+    return (await manager.query(
+      `SELECT
+        d.id, d.branch_id AS "branchId", d.member_id AS "memberId",
+        m.member_code AS "smartId", m.name AS "studentName",
+        d.deposit_amount_minor::int AS "depositAmountMinor",
+        d.deduction_amount_minor::int AS "deductionAmountMinor",
+        GREATEST(0, d.deposit_amount_minor - d.deduction_amount_minor)::int AS "refundableMinor",
+        d.currency, d.deduction_reason AS "deductionReason",
+        d.collected_date::text AS "collectedDate",
+        d.refunded_date::text AS "refundedDate",
+        d.seat_code AS "seatCode", d.status
+       FROM public.admin_security_deposits d
+       JOIN public.admin_members m
+         ON m.id = d.member_id
+        AND m.library_id = d.library_id
+        AND m.deleted_at IS NULL
+      WHERE ${where}
+      ORDER BY d.created_at DESC
+      LIMIT 5000`,
+      params,
+    )) as ManagerFinanceSecurityDepositDomain[];
   }
 
   private async getById(
@@ -66,10 +121,30 @@ export class ManagerFinanceSecurityDepositsRepository {
     libraryId: string,
     id: string,
   ): Promise<ManagerFinanceSecurityDepositDomain> {
-    const list = await this.listDeposits(manager, libraryId, {});
-    const found = list.find((d) => d.id === id);
-    if (!found) throw new ManagerFinanceSecurityDepositsNotFoundException('Security deposit record not found');
-    return found;
+    const rows = (await manager.query(
+      `SELECT
+        d.id, d.branch_id AS "branchId", d.member_id AS "memberId",
+        m.member_code AS "smartId", m.name AS "studentName",
+        d.deposit_amount_minor::int AS "depositAmountMinor",
+        d.deduction_amount_minor::int AS "deductionAmountMinor",
+        GREATEST(0, d.deposit_amount_minor - d.deduction_amount_minor)::int AS "refundableMinor",
+        d.currency, d.deduction_reason AS "deductionReason",
+        d.collected_date::text AS "collectedDate",
+        d.refunded_date::text AS "refundedDate",
+        d.seat_code AS "seatCode", d.status
+       FROM public.admin_security_deposits d
+       JOIN public.admin_members m
+         ON m.id = d.member_id
+        AND m.library_id = d.library_id
+        AND m.deleted_at IS NULL
+      WHERE d.library_id = $1::uuid
+        AND d.id = $2::uuid
+        AND d.deleted_at IS NULL
+      LIMIT 1`,
+      [libraryId, id],
+    )) as ManagerFinanceSecurityDepositDomain[];
+    if (!rows[0]) throw new ManagerFinanceSecurityDepositsNotFoundException('Security deposit record not found');
+    return rows[0];
   }
 
   async deductDeposit(
@@ -162,7 +237,7 @@ export class ManagerFinanceSecurityDepositsRepository {
           randomUUID(),
           libraryId,
           dep.branch_id,
-          `RFD-DEP-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`,
+          `RFD-DEP-${Date.now()}-${randomUUID().slice(0, 6).toUpperCase()}`,
           dep.member_id,
           dep.id,
           refundable,

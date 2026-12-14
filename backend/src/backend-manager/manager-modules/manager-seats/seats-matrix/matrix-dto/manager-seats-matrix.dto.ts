@@ -4,7 +4,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Type } from 'class-transformer';
-import { IsInt, IsOptional, IsString, IsUUID, Min } from 'class-validator';
+import { IsIn, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
@@ -18,6 +18,11 @@ export class ManagerSeatsMatrixQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsUUID('4')
   shiftId?: string;
+
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
+  @IsOptional()
+  @IsIn(['json', 'rag'])
+  format?: 'json' | 'rag';
 }
 
 export class AllocateManagerSeatDto {
@@ -37,15 +42,17 @@ export class AllocateManagerSeatDto {
   @IsUUID('4')
   shiftId!: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 255 })
   @IsOptional()
   @IsString()
+  @MaxLength(255)
   reason?: string;
 
-  @ApiPropertyOptional({ minimum: 1 })
+  @ApiPropertyOptional({ minimum: 1, maximum: 3650 })
   @Type(() => Number)
   @IsOptional()
   @IsInt()
   @Min(1)
+  @Max(3650)
   durationDays?: number;
 }

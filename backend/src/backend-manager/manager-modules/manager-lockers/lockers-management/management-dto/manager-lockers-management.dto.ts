@@ -4,7 +4,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Type } from 'class-transformer';
-import { IsDateString, IsInt, IsOptional, IsString, IsUUID, Min } from 'class-validator';
+import { IsDateString, IsIn, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
@@ -17,7 +17,13 @@ export class ManagerLockersListQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
+  @MaxLength(32)
   status?: string;
+
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
+  @IsOptional()
+  @IsIn(['json', 'rag'])
+  format?: 'json' | 'rag';
 }
 
 export class AllotManagerLockerDto {
@@ -30,9 +36,10 @@ export class AllotManagerLockerDto {
   @IsUUID('4')
   allottedByStaffId?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 120 })
   @IsOptional()
   @IsString()
+  @MaxLength(120)
   allottedByManager?: string;
 
   @ApiPropertyOptional()
@@ -42,14 +49,16 @@ export class AllotManagerLockerDto {
 }
 
 export class ReportLostLockerKeyDto {
-  @ApiProperty({ minimum: 0 })
+  @ApiProperty({ minimum: 0, maximum: 1000000000 })
   @Type(() => Number)
   @IsInt()
   @Min(0)
+  @Max(1000000000)
   fineMinor!: number;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 255 })
   @IsOptional()
   @IsString()
+  @MaxLength(255)
   notes?: string;
 }

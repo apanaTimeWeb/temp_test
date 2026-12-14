@@ -6,13 +6,11 @@ import { randomUUID } from 'node:crypto';
 
 import { Injectable } from '@nestjs/common';
 
-import { buildSqlQuery1 } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-repositories/manager-members-group-admission-sql.helper.js';
-import { SQL_QUERY_1, SQL_QUERY_2, SQL_QUERY_3, SQL_QUERY_4, SQL_QUERY_5, SQL_QUERY_6, SQL_QUERY_7 } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-repositories/manager-members-group-admission-sql.constants.js';
+import { SQL_QUERY_3, SQL_QUERY_4, SQL_QUERY_5, SQL_QUERY_6, SQL_QUERY_7 } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-repositories/manager-members-group-admission-sql.constants.js';
 import {
   ManagerGroupAdmissionConflictException,
   ManagerGroupAdmissionNotFoundException,
 } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-exceptions/manager-members-group-admission.exceptions.js';
-import { ManagerMembersGroupAdmissionRepositoryBase } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-repositories/manager-members-group-admission-base.repository.js';
 import { ManagerMembersGroupAdmissionRepositoryMid } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-repositories/manager-members-group-admission-mid.repository.js';
 
 import type { EntityManager } from 'typeorm';
@@ -80,7 +78,7 @@ export class ManagerMembersGroupAdmissionRepository extends ManagerMembersGroupA
     const currency = plan.currency || 'INR';
     const joinDate = new Date().toISOString().slice(0, 10);
     const expiryDt = new Date();
-    expiryDt.setDate(expiryDt.getDate() + (plan.duration_days || 30));
+    expiryDt.setUTCDate(expiryDt.getUTCDate() + (plan.duration_days || 30));
     const expiryDate = expiryDt.toISOString().slice(0, 10);
 
     const insertedGroupRows = (await manager.query(
@@ -106,7 +104,7 @@ export class ManagerMembersGroupAdmissionRepository extends ManagerMembersGroupA
 
     for (const item of dto.members) {
       const memberId = randomUUID();
-      const memberCode = `SM-${Math.floor(100000 + Math.random() * 900000)}`;
+      const memberCode = `SM-${randomUUID().replace(/-/g, '').slice(0, 6).toUpperCase()}`;
 
       await manager.query(
         SQL_QUERY_5,
@@ -187,7 +185,7 @@ export class ManagerMembersGroupAdmissionRepository extends ManagerMembersGroupA
           randomUUID(),
           libraryId,
           dto.branchId,
-          `RCP-GRP-${Date.now()}`,
+          `RCP-GRP-${Date.now()}-${randomUUID().slice(0, 6).toUpperCase()}`,
           enrolledMembers[0].id,
           joinDate,
           dto.amountPaidMinor,

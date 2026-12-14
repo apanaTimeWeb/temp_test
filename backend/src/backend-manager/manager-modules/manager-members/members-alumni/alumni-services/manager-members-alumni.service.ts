@@ -16,7 +16,10 @@ import { ManagerMembersAlumniRepository } from '@/backend-manager/manager-module
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerMembersAlumniDomain } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-domain/manager-members-alumni.domain.js';
-import type { CreateManagerAlumniRecordDto } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-dto/manager-members-alumni.dto.js';
+import type {
+  CreateManagerAlumniRecordDto,
+  ManagerMembersAlumniListQueryDto,
+} from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-dto/manager-members-alumni.dto.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -51,17 +54,32 @@ export class ManagerMembersAlumniService {
    * @description Executes listAlumni operation.
    * @returns Promise resolving to the operation result.
    */
-  async listAlumni(libraryId?: string, branchId?: string): Promise<ApiSuccess<ManagerMembersAlumniDomain[]>> {
+  async listAlumni(
+    libraryId?: string,
+    query: ManagerMembersAlumniListQueryDto = {},
+  ): Promise<ApiSuccess<ManagerMembersAlumniDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const validBranchId = query.branchId?.trim() ? this.assertUuid(query.branchId, 'branchId') : undefined;
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.listAlumni(ds.manager, validLibraryId, validBranchId);
+      const { items, total, page, limit } = await this.repository.listAlumni(ds.manager, validLibraryId, {
+        ...query,
+        ...(validBranchId ? { branchId: validBranchId } : {}),
+      });
+      const totalPages = Math.max(1, Math.ceil(total / limit));
       return {
         success: true,
         message: 'MANAGER.ALUMNI_LISTED',
-        data,
+        data: items,
+        meta: {
+          page,
+          limit,
+          total,
+          totalPages,
+          hasNextPage: page < totalPages,
+          hasPrevPage: page > 1,
+        },
         requestId: randomUUID(),
         statusCode: HttpStatus.OK,
       };

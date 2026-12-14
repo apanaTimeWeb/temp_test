@@ -36,6 +36,11 @@ export class ManagerCommunicationComplaintsRepository {
       where += ` AND c.status = $${params.length}`;
     }
 
+    const page = Math.max(1, query.page ?? 1);
+    const limit = Math.min(100, Math.max(1, query.limit ?? 20));
+    const offset = (page - 1) * limit;
+    params.push(limit, offset);
+
     const rows = (await manager.query(
       `SELECT
         c.id, c.branch_id AS "branchId", c.member_id AS "memberId",
@@ -43,17 +48,45 @@ export class ManagerCommunicationComplaintsRepository {
         CASE WHEN c.anonymous THEN NULL ELSE m.member_code END AS "smartId",
         c.anonymous, c.subject, c.description, c.status, c.priority, c.category,
         c.is_escalated_to_hq AS "isEscalatedToHq", c.seat_number AS "seatNumber",
-        c.student_phone AS "studentPhone", c.resolved_by AS "resolvedBy",
+        CASE WHEN c.anonymous THEN NULL ELSE c.student_phone END AS "studentPhone",
+        c.resolved_by AS "resolvedBy",
         c.resolved_date::text AS "resolvedDate", c.resolved_note AS "resolvedNote",
         c.created_at::text AS "createdAt"
        FROM public.admin_complaints c
-       LEFT JOIN public.admin_members m ON m.id = c.member_id AND m.deleted_at IS NULL
+       LEFT JOIN public.admin_members m ON m.id = c.member_id AND m.library_id = c.library_id AND m.deleted_at IS NULL
       WHERE ${where}
-      ORDER BY c.created_at DESC`,
+      ORDER BY c.created_at DESC
+      LIMIT $${params.length - 1}::int OFFSET $${params.length}::int`,
       params,
     )) as ManagerCommunicationComplaintDomain[];
 
     return rows;
+  }
+
+  private async findComplaintById(
+    manager: EntityManager,
+    libraryId: string,
+    id: string,
+  ): Promise<ManagerCommunicationComplaintDomain> {
+    const rows = (await manager.query(
+      `SELECT
+        c.id, c.branch_id AS "branchId", c.member_id AS "memberId",
+        CASE WHEN c.anonymous THEN 'Anonymous' ELSE m.name END AS "studentName",
+        CASE WHEN c.anonymous THEN NULL ELSE m.member_code END AS "smartId",
+        c.anonymous, c.subject, c.description, c.status, c.priority, c.category,
+        c.is_escalated_to_hq AS "isEscalatedToHq", c.seat_number AS "seatNumber",
+        CASE WHEN c.anonymous THEN NULL ELSE c.student_phone END AS "studentPhone",
+        c.resolved_by AS "resolvedBy",
+        c.resolved_date::text AS "resolvedDate", c.resolved_note AS "resolvedNote",
+        c.created_at::text AS "createdAt"
+       FROM public.admin_complaints c
+       LEFT JOIN public.admin_members m ON m.id = c.member_id AND m.library_id = c.library_id AND m.deleted_at IS NULL
+      WHERE c.library_id = $1::uuid AND c.id = $2::uuid AND c.deleted_at IS NULL`,
+      [libraryId, id],
+    )) as ManagerCommunicationComplaintDomain[];
+    const row = rows[0];
+    if (!row) throw new ManagerCommunicationComplaintsNotFoundException('Complaint not found');
+    return row;
   }
 
   async createComplaint(
@@ -81,8 +114,7 @@ export class ManagerCommunicationComplaintsRepository {
       ],
     );
 
-    const list = await this.listComplaints(manager, libraryId, { branchId: dto.branchId });
-    return list.find((c) => c.id === id)!;
+    return this.findComplaintById(manager, libraryId, id);
   }
 
   async resolveComplaint(
@@ -107,7 +139,6 @@ export class ManagerCommunicationComplaintsRepository {
     const updated = (Array.isArray(updatedRaw[0]) ? updatedRaw[0] : updatedRaw) as Array<{ branch_id: string }>;
 
     if (!updated[0]) throw new ManagerCommunicationComplaintsNotFoundException('Complaint not found');
-    const list = await this.listComplaints(manager, libraryId, { branchId: updated[0].branch_id });
-    return list.find((c) => c.id === id)!;
+    return this.findComplaintById(manager, libraryId, id);
   }
 }

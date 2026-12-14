@@ -49,13 +49,14 @@ export class ManagerCommunicationNotificationCenterService {
   async listNotifications(
     libraryId?: string,
     branchId?: string,
+    pagination?: { page?: number; limit?: number },
   ): Promise<ApiSuccess<ManagerNotificationDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.listNotifications(ds.manager, validLibraryId, validBranchId);
+      const data = await this.repository.listNotifications(ds.manager, validLibraryId, validBranchId, pagination);
       return {
         success: true,
         message: 'MANAGER.NOTIFICATIONS_LISTED',

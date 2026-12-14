@@ -55,11 +55,20 @@ export class ManagerFinanceSubscriptionsService {
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.listSubscriptions(ds.manager, validLibraryId, query);
+      const { items, total, page, limit } = await this.repository.listSubscriptions(ds.manager, validLibraryId, query);
+      const totalPages = Math.max(1, Math.ceil(total / limit));
       return {
         success: true,
         message: 'MANAGER.SUBSCRIPTIONS_LISTED',
-        data,
+        data: items,
+        meta: {
+          page,
+          limit,
+          total,
+          totalPages,
+          hasNextPage: page < totalPages,
+          hasPrevPage: page > 1,
+        },
         requestId: randomUUID(),
         statusCode: HttpStatus.OK,
       };
@@ -77,7 +86,7 @@ export class ManagerFinanceSubscriptionsService {
     const ds = this.assertDb();
 
     try {
-      const rows = await this.repository.listSubscriptions(ds.manager, validLibraryId, query);
+      const rows = await this.repository.listSubscriptionsForExport(ds.manager, validLibraryId, query);
       const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
       const header = ['Smart ID', 'Name', 'Plan', 'Shift', 'Start Date', 'End Date', 'Total', 'Paid', 'Due', 'Status'].join(',');
       const lines = rows.map((r) =>

@@ -36,6 +36,11 @@ export class ManagerAssetsRegisterRepository {
       where += ` AND status = $${params.length}`;
     }
 
+    const page = Math.max(1, query.page ?? 1);
+    const limit = Math.min(100, Math.max(1, query.limit ?? 20));
+    const offset = (page - 1) * limit;
+    params.push(limit, offset);
+
     const rows = (await manager.query(
       `SELECT
         id, branch_id AS "branchId", asset_code AS "assetCode", name, category,
@@ -48,11 +53,36 @@ export class ManagerAssetsRegisterRepository {
         amc_status AS "amcStatus", status, serial_number AS "serialNumber", notes
        FROM public.admin_assets
       WHERE ${where}
-      ORDER BY created_at DESC`,
+      ORDER BY created_at DESC
+      LIMIT $${params.length - 1}::int OFFSET $${params.length}::int`,
       params,
     )) as ManagerAssetRegisterDomain[];
 
     return rows;
+  }
+
+  private async findAssetById(
+    manager: EntityManager,
+    libraryId: string,
+    id: string,
+  ): Promise<ManagerAssetRegisterDomain> {
+    const rows = (await manager.query(
+      `SELECT
+        id, branch_id AS "branchId", asset_code AS "assetCode", name, category,
+        location_within_branch AS "locationWithinBranch",
+        purchase_date::text AS "purchaseDate",
+        purchase_cost_minor::int AS "purchaseCostMinor",
+        current_book_value_minor::int AS "currentBookValueMinor",
+        currency, vendor_name AS "vendorName",
+        warranty_expiry_date::text AS "warrantyExpiryDate",
+        amc_status AS "amcStatus", status, serial_number AS "serialNumber", notes
+       FROM public.admin_assets
+      WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, id],
+    )) as ManagerAssetRegisterDomain[];
+    const row = rows[0];
+    if (!row) throw new ManagerAssetsRegisterNotFoundException('Asset not found');
+    return row;
   }
 
   async createAsset(
@@ -61,7 +91,7 @@ export class ManagerAssetsRegisterRepository {
     dto: CreateManagerAssetDto,
   ): Promise<ManagerAssetRegisterDomain> {
     const id = randomUUID();
-    const assetCode = `AST-${Math.floor(10000 + Math.random() * 90000)}`;
+    const assetCode = `AST-${randomUUID().slice(0, 6).toUpperCase()}`;
     const purchaseDate = dto.purchaseDate ? dto.purchaseDate.slice(0, 10) : new Date().toISOString().slice(0, 10);
 
     await manager.query(
@@ -90,10 +120,7 @@ export class ManagerAssetsRegisterRepository {
       ],
     );
 
-    const list = await this.listAssets(manager, libraryId, { branchId: dto.branchId });
-    const created = list.find((a) => a.id === id);
-    if (!created) throw new ManagerAssetsRegisterNotFoundException('Created asset not found');
-    return created;
+    return this.findAssetById(manager, libraryId, id);
   }
 
   async updateAsset(
@@ -123,8 +150,7 @@ export class ManagerAssetsRegisterRepository {
     const updated = (Array.isArray(updatedRaw[0]) ? updatedRaw[0] : updatedRaw) as Array<{ branch_id: string }>;
 
     if (!updated[0]) throw new ManagerAssetsRegisterNotFoundException('Asset not found');
-    const list = await this.listAssets(manager, libraryId, { branchId: updated[0].branch_id });
-    return list.find((a) => a.id === id)!;
+    return this.findAssetById(manager, libraryId, id);
   }
 
   async softDeleteAsset(

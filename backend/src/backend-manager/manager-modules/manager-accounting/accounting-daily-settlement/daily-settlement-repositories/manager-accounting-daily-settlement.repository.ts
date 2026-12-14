@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto';
 
 import { Injectable } from '@nestjs/common';
 
+import { ManagerAccountingDailySettlementNotFoundException } from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-exceptions/manager-accounting-daily-settlement.exceptions.js';
 import { ManagerAccountingDailySettlementRepositoryBase } from '@/backend-manager/manager-modules/manager-accounting/accounting-daily-settlement/daily-settlement-repositories/manager-accounting-daily-settlement-base.repository.js';
 
 import type { EntityManager } from 'typeorm';
@@ -72,7 +73,7 @@ export class ManagerAccountingDailySettlementRepository extends ManagerAccountin
         [
           libraryId,
           id,
-          dto.managerId ?? randomUUID(),
+          dto.managerId ?? null,
           dto.managerName?.trim() ?? null,
           opening,
           kpis.totalCashCollectedMinor,
@@ -107,7 +108,7 @@ export class ManagerAccountingDailySettlementRepository extends ManagerAccountin
           dto.branchId,
           settlementDate,
           shiftName.trim(),
-          dto.managerId ?? randomUUID(),
+          dto.managerId ?? null,
           dto.managerName?.trim() || 'Branch Manager',
           opening,
           kpis.totalCashCollectedMinor,
@@ -124,7 +125,19 @@ export class ManagerAccountingDailySettlementRepository extends ManagerAccountin
       );
     }
 
-    const list = await this.listSettlements(manager, libraryId, { branchId: dto.branchId, date: settlementDate });
-    return list.find((s) => s.id === id)!;
+    const saved = await this.repositoryGetById(manager, libraryId, id);
+    return saved;
+  }
+
+  private async repositoryGetById(
+    manager: EntityManager,
+    libraryId: string,
+    id: string,
+  ): Promise<ManagerDailySettlementDomain> {
+    const saved = await this.getSettlementById(manager, libraryId, id);
+    if (!saved) {
+      throw new ManagerAccountingDailySettlementNotFoundException(`Settlement ${id} could not be reloaded after persistence.`);
+    }
+    return saved;
   }
 }

@@ -15,6 +15,7 @@ import type { ManagerReferralBonusDomain } from '@/backend-manager/manager-modul
 import type {
   ApproveManagerReferralBonusDto,
   CreateManagerReferralBonusDto,
+  ManagerReferralBonusListQueryDto,
 } from '@/backend-manager/manager-modules/manager-members/members-referral-bonus/referral-bonus-dto/manager-members-referral-bonus.dto.js';
 
 interface ReferralRow {
@@ -59,17 +60,39 @@ export class ManagerMembersReferralBonusRepository {
     };
   }
 
+  private buildWhere(
+    libraryId: string,
+    query: ManagerReferralBonusListQueryDto,
+  ): { where: string; params: unknown[] } {
+    const params: unknown[] = [libraryId];
+    let where = `r.library_id = $1::uuid AND r.deleted_at IS NULL`;
+    if (query.branchId) {
+      params.push(query.branchId);
+      where += ` AND r.branch_id = $${params.length}::uuid`;
+    }
+    return { where, params };
+  }
+
   async listReferrals(
     manager: EntityManager,
     libraryId: string,
-    branchId?: string,
-  ): Promise<ManagerReferralBonusDomain[]> {
-    const params: unknown[] = [libraryId];
-    let where = `r.library_id = $1::uuid AND r.deleted_at IS NULL`;
-    if (branchId) {
-      params.push(branchId);
-      where += ` AND r.branch_id = $${params.length}::uuid`;
-    }
+    query: ManagerReferralBonusListQueryDto,
+  ): Promise<{ items: ManagerReferralBonusDomain[]; total: number; page: number; limit: number }> {
+    const { where, params } = this.buildWhere(libraryId, query);
+    const page = Math.max(1, Number(query.page ?? 1));
+    const limit = Math.min(100, Math.max(1, Number(query.limit ?? 25)));
+    const offset = (page - 1) * limit;
+
+    const countRows = (await manager.query(
+      `SELECT COUNT(*)::int AS total
+         FROM public.admin_referrals r
+         JOIN public.admin_members m
+           ON m.id = r.referrer_member_id
+          AND m.library_id = r.library_id
+          AND m.deleted_at IS NULL
+        WHERE ${where}`,
+      params,
+    )) as Array<{ total: number }>;
 
     const rows = (await manager.query(
       `SELECT
@@ -80,13 +103,72 @@ export class ManagerMembersReferralBonusRepository {
           WHERE v.library_id = r.library_id AND v.referral_id = r.id AND v.deleted_at IS NULL
           ORDER BY v.created_at DESC LIMIT 1) AS latest_mode
        FROM public.admin_referrals r
-       JOIN public.admin_members m ON m.id = r.referrer_member_id AND m.deleted_at IS NULL
+       JOIN public.admin_members m
+         ON m.id = r.referrer_member_id
+        AND m.library_id = r.library_id
+        AND m.deleted_at IS NULL
       WHERE ${where}
-      ORDER BY r.created_at DESC`,
+      ORDER BY r.created_at DESC
+      LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+      [...params, limit, offset],
+    )) as ReferralRow[];
+
+    return { items: rows.map((r) => this.mapRow(r)), total: countRows[0]?.total ?? 0, page, limit };
+  }
+
+  async listReferralsForExport(
+    manager: EntityManager,
+    libraryId: string,
+    query: ManagerReferralBonusListQueryDto,
+  ): Promise<ManagerReferralBonusDomain[]> {
+    const { where, params } = this.buildWhere(libraryId, query);
+    const rows = (await manager.query(
+      `SELECT
+        r.id, r.branch_id, r.referrer_member_id, m.name AS referrer_name,
+        r.referred_member_names, r.bonus_earned_minor::text,
+        r.redeemed_minor::text, r.balance_minor::text, r.currency, r.created_at::text,
+        (SELECT v.mode FROM public.admin_referral_payout_vouchers v
+          WHERE v.library_id = r.library_id AND v.referral_id = r.id AND v.deleted_at IS NULL
+          ORDER BY v.created_at DESC LIMIT 1) AS latest_mode
+       FROM public.admin_referrals r
+       JOIN public.admin_members m
+         ON m.id = r.referrer_member_id
+        AND m.library_id = r.library_id
+        AND m.deleted_at IS NULL
+      WHERE ${where}
+      ORDER BY r.created_at DESC
+      LIMIT 5000`,
       params,
     )) as ReferralRow[];
 
     return rows.map((r) => this.mapRow(r));
+  }
+
+  private async getById(
+    manager: EntityManager,
+    libraryId: string,
+    referralId: string,
+  ): Promise<ManagerReferralBonusDomain> {
+    const rows = (await manager.query(
+      `SELECT
+        r.id, r.branch_id, r.referrer_member_id, m.name AS referrer_name,
+        r.referred_member_names, r.bonus_earned_minor::text,
+        r.redeemed_minor::text, r.balance_minor::text, r.currency, r.created_at::text,
+        (SELECT v.mode FROM public.admin_referral_payout_vouchers v
+          WHERE v.library_id = r.library_id AND v.referral_id = r.id AND v.deleted_at IS NULL
+          ORDER BY v.created_at DESC LIMIT 1) AS latest_mode
+       FROM public.admin_referrals r
+       JOIN public.admin_members m
+         ON m.id = r.referrer_member_id
+        AND m.library_id = r.library_id
+        AND m.deleted_at IS NULL
+      WHERE r.library_id = $1::uuid AND r.id = $2::uuid AND r.deleted_at IS NULL
+      LIMIT 1`,
+      [libraryId, referralId],
+    )) as ReferralRow[];
+
+    if (!rows[0]) throw new ManagerMembersReferralBonusNotFoundException('Referral record not found');
+    return this.mapRow(rows[0]);
   }
 
   async createReferralBonus(
@@ -128,10 +210,7 @@ export class ManagerMembersReferralBonusRepository {
       [libraryId, member.id, Math.round(dto.bonusMinor / 100)],
     );
 
-    const list = await this.listReferrals(manager, libraryId, member.branch_id);
-    const created = list.find((r) => r.id === id);
-    if (!created) throw new ManagerMembersReferralBonusNotFoundException('Created referral record not found');
-    return created;
+    return this.getById(manager, libraryId, id);
   }
 
   async approveReferralBonus(
@@ -191,9 +270,6 @@ export class ManagerMembersReferralBonusRepository {
       ],
     );
 
-    const list = await this.listReferrals(manager, libraryId, ref.branch_id);
-    const updated = list.find((r) => r.id === referralId);
-    if (!updated) throw new ManagerMembersReferralBonusNotFoundException('Referral record not found');
-    return updated;
+    return this.getById(manager, libraryId, referralId);
   }
 }

@@ -26,7 +26,11 @@ export class ManagerSettingsHelpSupportRepository {
     manager: EntityManager,
     libraryId: string,
     query: ManagerHelpSupportQueryDto,
-  ): Promise<ManagerSupportTicketDomain[]> {
+  ): Promise<{ items: ManagerSupportTicketDomain[]; total: number; page: number; limit: number }> {
+    const page = Math.max(1, Number(query.page ?? 1));
+    const limit = Math.min(100, Math.max(1, Number(query.limit ?? 20)));
+    const offset = (page - 1) * limit;
+
     const params: unknown[] = [libraryId];
     let where = `library_id = $1::uuid AND deleted_at IS NULL`;
     if (query.branchId) {
@@ -38,6 +42,11 @@ export class ManagerSettingsHelpSupportRepository {
       where += ` AND status = $${params.length}`;
     }
 
+    const countRows = (await manager.query(
+      `SELECT COUNT(*)::int AS total FROM public.admin_support_tickets WHERE ${where}`,
+      params,
+    )) as Array<{ total: number }>;
+
     const rows = (await manager.query(
       `SELECT
         id, branch_id AS "branchId", ticket_code AS "ticketCode",
@@ -45,11 +54,12 @@ export class ManagerSettingsHelpSupportRepository {
         priority, status, created_at::text AS "createdAt"
        FROM public.admin_support_tickets
       WHERE ${where}
-      ORDER BY created_at DESC`,
-      params,
+      ORDER BY created_at DESC
+      LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+      [...params, limit, offset],
     )) as ManagerSupportTicketDomain[];
 
-    return rows;
+    return { items: rows, total: Number(countRows[0]?.total ?? 0), page, limit };
   }
 
   async getTicketById(
@@ -63,7 +73,8 @@ export class ManagerSettingsHelpSupportRepository {
         category, subject, description, replies_count AS "repliesCount",
         priority, status, created_at::text AS "createdAt"
        FROM public.admin_support_tickets
-      WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+      LIMIT 1`,
       [libraryId, id],
     )) as ManagerSupportTicketDomain[];
 
@@ -77,7 +88,7 @@ export class ManagerSettingsHelpSupportRepository {
     dto: CreateManagerSupportTicketDto,
   ): Promise<ManagerSupportTicketDomain> {
     const id = randomUUID();
-    const ticketCode = `TKT-${Math.floor(10000 + Math.random() * 90000)}`;
+    const ticketCode = `TKT-${randomUUID().slice(0, 8).toUpperCase()}`;
 
     await manager.query(
       `INSERT INTO public.admin_support_tickets (
@@ -101,22 +112,31 @@ export class ManagerSettingsHelpSupportRepository {
   async listAnnouncements(
     manager: EntityManager,
     libraryId: string,
-    branchId?: string,
-  ): Promise<ManagerSupportAnnouncementDomain[]> {
+    query: ManagerHelpSupportQueryDto,
+  ): Promise<{ items: ManagerSupportAnnouncementDomain[]; total: number; page: number; limit: number }> {
+    const page = Math.max(1, Number(query.page ?? 1));
+    const limit = Math.min(100, Math.max(1, Number(query.limit ?? 20)));
+    const offset = (page - 1) * limit;
+
     const params: unknown[] = [libraryId];
-    const branchFilter = branchId ? ` AND branch_id = $2::uuid` : '';
-    if (branchId) params.push(branchId);
+    const branchFilter = query.branchId ? ` AND branch_id = $2::uuid` : '';
+    if (query.branchId) params.push(query.branchId);
+
+    const where = `library_id = $1::uuid AND deleted_at IS NULL AND (valid_till IS NULL OR valid_till >= CURRENT_DATE)${branchFilter}`;
+    const countRows = (await manager.query(
+      `SELECT COUNT(*)::int AS total FROM public.admin_notices WHERE ${where}`,
+      params,
+    )) as Array<{ total: number }>;
 
     const rows = (await manager.query(
       `SELECT id, title, message, priority, created_at::text AS "createdAt"
          FROM public.admin_notices
-        WHERE library_id = $1::uuid AND deleted_at IS NULL
-          AND (valid_till IS NULL OR valid_till >= CURRENT_DATE)${branchFilter}
+        WHERE ${where}
         ORDER BY created_at DESC
-        LIMIT 20`,
-      params,
+        LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+      [...params, limit, offset],
     )) as ManagerSupportAnnouncementDomain[];
 
-    return rows;
+    return { items: rows, total: Number(countRows[0]?.total ?? 0), page, limit };
   }
 }

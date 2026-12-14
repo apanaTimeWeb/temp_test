@@ -3,7 +3,7 @@
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { IsDateString, IsIn, IsNotEmpty, IsOptional, IsString, IsUUID, Matches, MinLength } from 'class-validator';
+import { IsDateString, IsIn, IsOptional, IsString, IsUUID, Matches, MaxLength, MinLength } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
@@ -19,6 +19,11 @@ export class ManagerEnquiriesListQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsIn(MANAGER_MEMBERS_ENQUIRY_STATUSES)
   status?: string;
+
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
+  @IsOptional()
+  @IsIn(['json', 'rag'])
+  format?: 'json' | 'rag';
 }
 
 export class CreateManagerEnquiryDto {
@@ -26,9 +31,10 @@ export class CreateManagerEnquiryDto {
   @IsUUID('4')
   branchId!: string;
 
-  @ApiProperty()
+  @ApiProperty({ maxLength: 120 })
   @IsString()
   @MinLength(2)
+  @MaxLength(120)
   name!: string;
 
   @ApiProperty()
@@ -36,24 +42,28 @@ export class CreateManagerEnquiryDto {
   @Matches(/^\d{10}$/, { message: 'Enter a valid 10-digit mobile number' })
   phone!: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 64 })
   @IsOptional()
   @IsString()
+  @MaxLength(64)
   preferredShift?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 64 })
   @IsOptional()
   @IsString()
+  @MaxLength(64)
   source?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 120 })
   @IsOptional()
   @IsString()
+  @MaxLength(120)
   handledBy?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 500 })
   @IsOptional()
   @IsString()
+  @MaxLength(500)
   notes?: string;
 }
 
@@ -62,14 +72,16 @@ export class AddManagerEnquiryFollowUpDto {
   @IsDateString()
   date!: string;
 
-  @ApiProperty()
+  @ApiProperty({ maxLength: 500 })
   @IsString()
   @MinLength(3)
+  @MaxLength(500)
   remark!: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 120 })
   @IsOptional()
   @IsString()
+  @MaxLength(120)
   byStaffName?: string;
 }
 
@@ -78,8 +90,9 @@ export class UpdateManagerEnquiryStatusDto {
   @IsIn(MANAGER_MEMBERS_ENQUIRY_STATUSES)
   status!: (typeof MANAGER_MEMBERS_ENQUIRY_STATUSES)[number];
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 255 })
   @IsOptional()
   @IsString()
+  @MaxLength(255)
   reason?: string;
 }

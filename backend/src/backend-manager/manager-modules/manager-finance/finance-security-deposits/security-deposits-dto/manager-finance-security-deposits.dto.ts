@@ -4,7 +4,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Type } from 'class-transformer';
-import { IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Min } from 'class-validator';
+import { IsIn, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
@@ -17,30 +17,40 @@ export class ManagerSecurityDepositsQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional()
   @IsOptional()
   @IsString()
+  @MaxLength(32)
   status?: string;
+
+  @ApiPropertyOptional({ enum: ['json', 'rag'] })
+  @IsOptional()
+  @IsIn(['json', 'rag'])
+  format?: 'json' | 'rag';
 }
 
 export class RefundManagerSecurityDepositDto {
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 32 })
   @IsOptional()
   @IsString()
+  @MaxLength(32)
   mode?: string;
 
-  @ApiPropertyOptional()
+  @ApiPropertyOptional({ maxLength: 255 })
   @IsOptional()
   @IsString()
+  @MaxLength(255)
   reason?: string;
 }
 
 export class DeductManagerSecurityDepositDto {
-  @ApiProperty({ minimum: 1 })
+  @ApiProperty({ minimum: 1, maximum: 1000000000 })
   @Type(() => Number)
   @IsInt()
   @Min(1)
+  @Max(1000000000)
   deductionAmountMinor!: number;
 
-  @ApiProperty()
+  @ApiProperty({ maxLength: 255 })
   @IsString()
   @IsNotEmpty()
+  @MaxLength(255)
   reason!: string;
 }

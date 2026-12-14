@@ -16,7 +16,10 @@ import { ManagerMembersGroupAdmissionRepository } from '@/backend-manager/manage
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerGroupAdmissionDomain } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-domain/manager-members-group-admission.domain.js';
-import type { CreateManagerGroupAdmissionDto } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-dto/manager-members-group-admission.dto.js';
+import type {
+  CreateManagerGroupAdmissionDto,
+  ManagerGroupAdmissionListQueryDto,
+} from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-dto/manager-members-group-admission.dto.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -51,17 +54,32 @@ export class ManagerMembersGroupAdmissionService {
    * @description Executes listGroups operation.
    * @returns Promise resolving to the operation result.
    */
-  async listGroups(libraryId?: string, branchId?: string): Promise<ApiSuccess<ManagerGroupAdmissionDomain[]>> {
+  async listGroups(
+    libraryId?: string,
+    query: ManagerGroupAdmissionListQueryDto = {},
+  ): Promise<ApiSuccess<ManagerGroupAdmissionDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const validBranchId = query.branchId?.trim() ? this.assertUuid(query.branchId, 'branchId') : undefined;
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.listGroups(ds.manager, validLibraryId, validBranchId);
+      const { items, total, page, limit } = await this.repository.listGroups(ds.manager, validLibraryId, {
+        ...query,
+        ...(validBranchId ? { branchId: validBranchId } : {}),
+      });
+      const totalPages = Math.max(1, Math.ceil(total / limit));
       return {
         success: true,
         message: 'MANAGER.GROUP_ADMISSIONS_LISTED',
-        data,
+        data: items,
+        meta: {
+          page,
+          limit,
+          total,
+          totalPages,
+          hasNextPage: page < totalPages,
+          hasPrevPage: page > 1,
+        },
         requestId: randomUUID(),
         statusCode: HttpStatus.OK,
       };

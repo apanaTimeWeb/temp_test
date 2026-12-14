@@ -60,11 +60,20 @@ export class ManagerMembersEnquiriesService {
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.listEnquiries(ds.manager, validLibraryId, query);
+      const { items, total, page, limit } = await this.repository.listEnquiries(ds.manager, validLibraryId, query);
+      const totalPages = Math.max(1, Math.ceil(total / limit));
       return {
         success: true,
         message: 'MANAGER.ENQUIRIES_LISTED',
-        data,
+        data: items,
+        meta: {
+          page,
+          limit,
+          total,
+          totalPages,
+          hasNextPage: page < totalPages,
+          hasPrevPage: page > 1,
+        },
         requestId: randomUUID(),
         statusCode: HttpStatus.OK,
       };

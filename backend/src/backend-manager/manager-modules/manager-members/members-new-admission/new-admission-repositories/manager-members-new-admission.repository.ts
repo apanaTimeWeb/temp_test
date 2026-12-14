@@ -13,10 +13,7 @@ import {
 import { ManagerMembersNewAdmissionRepositoryBase } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission-base.repository.js';
 
 import type { EntityManager } from 'typeorm';
-import type {
-  ManagerNewAdmissionMemberDomain,
-  ManagerNewAdmissionOptionsDomain,
-} from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-domain/manager-members-new-admission.domain.js';
+import type { ManagerNewAdmissionMemberDomain } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-domain/manager-members-new-admission.domain.js';
 import type { CreateManagerNewAdmissionDto } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-dto/manager-members-new-admission.dto.js';
 import type { PlanLookupRow, SeatLookupRow, LockerLookupRow, InsertedMemberRow } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission-rows.types.js';
 
@@ -61,11 +58,11 @@ export class ManagerMembersNewAdmissionRepository extends ManagerMembersNewAdmis
     }
     const dueMinor = dto.dueFeeMinor ?? 0;
     const feeStatus = dueMinor > 0 ? 'DUE' : 'PAID';
-    const memberCode = `SM-${Math.floor(100000 + Math.random() * 900000)}`;
+    const memberCode = `SM-${randomUUID().replace(/-/g, '').slice(0, 6).toUpperCase()}`;
     const memberId = randomUUID();
     const joinDate = new Date().toISOString().slice(0, 10);
     const expiryDt = new Date();
-    expiryDt.setDate(expiryDt.getDate() + (plan.duration_days || 30));
+    expiryDt.setUTCDate(expiryDt.getUTCDate() + (plan.duration_days || 30));
     const expiryDate = expiryDt.toISOString().slice(0, 10);
     const insertedRows = (await manager.query(
       SQL_QUERY_3,
@@ -155,7 +152,7 @@ export class ManagerMembersNewAdmissionRepository extends ManagerMembersNewAdmis
         randomUUID(),
         libraryId,
         dto.branchId,
-        `RCP-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`,
+        `RCP-${Date.now()}-${randomUUID().slice(0, 6).toUpperCase()}`,
         memberId,
         joinDate,
         dto.amountPaidMinor,

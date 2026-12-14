@@ -2,7 +2,7 @@
 // FLOW: HTTP request -> ManagerDashboardReportsQueryController -> ManagerDashboardReportsService -> response envelope
 
 import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata, UseGuards } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
@@ -18,6 +18,7 @@ import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerDashboardReportsDomain } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-reports/reports-domain/manager-dashboard-reports.domain.js';
 
 @ApiTags('Manager Dashboard - Reports')
+@ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
 @Controller(['api/v1/manager/reports', 'api/v1/manager/dashboard/reports'])
@@ -28,11 +29,14 @@ export class ManagerDashboardReportsQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_DASHBOARD_REPORTS_RATE_TIER)
   @ApiOperation({ summary: 'Get Manager dashboard analytics reports (occupancy, growth, attendance, absentees, conversions, maintenance, shift profitability)' })
-  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
-  getReports(
+  async getReports(
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerDashboardReportsQueryDto,
-  ): Promise<ApiSuccess<ManagerDashboardReportsDomain>> {
-    return this.service.getReports(libraryId, query.branchId, query.range);
+  ): Promise<ApiSuccess<ManagerDashboardReportsDomain> | unknown> {
+    const res = await this.service.getReports(libraryId, query.branchId, query.range);
+    if (query.format === 'rag') {
+      return mapManagerDashboardReportsListToRag([res.data]);
+    }
+    return res;
   }
 }

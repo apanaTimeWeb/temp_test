@@ -59,11 +59,20 @@ export class ManagerFinancePaymentPromisesService {
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.listPromises(ds.manager, validLibraryId, query);
+      const { items, total, page, limit } = await this.repository.listPromises(ds.manager, validLibraryId, query);
+      const totalPages = Math.max(1, Math.ceil(total / limit));
       return {
         success: true,
         message: 'MANAGER.PAYMENT_PROMISES_LISTED',
-        data,
+        data: items,
+        meta: {
+          page,
+          limit,
+          total,
+          totalPages,
+          hasNextPage: page < totalPages,
+          hasPrevPage: page > 1,
+        },
         requestId: randomUUID(),
         statusCode: HttpStatus.OK,
       };
@@ -81,7 +90,7 @@ export class ManagerFinancePaymentPromisesService {
     const ds = this.assertDb();
 
     try {
-      const rows = await this.repository.listPromises(ds.manager, validLibraryId, query);
+      const rows = await this.repository.listPromisesForExport(ds.manager, validLibraryId, query);
       const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
       const header = ['Smart ID', 'Name', 'Phone', 'Promised Amount', 'Expected Date', 'Times Changed', 'Status'].join(',');
       const lines = rows.map((r) =>

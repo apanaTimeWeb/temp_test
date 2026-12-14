@@ -141,15 +141,7 @@ export class ManagerSettingsSecurityService {
     const ds = this.assertDb();
     try {
       return await ds.transaction(async (manager) => {
-        const rows = (await manager.query(
-          `SELECT id::text AS id, password_hash
-           FROM public.users
-           WHERE id = $1::uuid AND deleted_at IS NULL
-           FOR UPDATE`,
-          [trimmedUserId],
-        )) as Array<{ id: string; password_hash: string | null }>;
-
-        const user = rows[0];
+        const user = await this.repository.lockUserForPasswordUpdate(manager, trimmedUserId);
         if (!user || !user.password_hash || !verifyScryptPassword(parsed.data.currentPassword, user.password_hash)) {
           throw new ManagerSettingsSecurityValidationException('Current password is incorrect');
         }
@@ -158,18 +150,7 @@ export class ManagerSettingsSecurityService {
         const derived = scryptSync(parsed.data.newPassword, salt, 64).toString('hex');
         const newHash = `${salt}:${derived}`;
 
-        await manager.query(
-          `ALTER TABLE public.users ADD COLUMN IF NOT EXISTS is_temporary_password BOOLEAN NOT NULL DEFAULT false`,
-        );
-        await manager.query(
-          `UPDATE public.users
-           SET password_hash = $1,
-               is_temporary_password = false,
-               revision = revision + 1,
-               updated_at = CURRENT_TIMESTAMP
-           WHERE id = $2::uuid`,
-          [newHash, trimmedUserId],
-        );
+        await this.repository.updateUserPassword(manager, trimmedUserId, newHash);
 
         return {
           success: true,

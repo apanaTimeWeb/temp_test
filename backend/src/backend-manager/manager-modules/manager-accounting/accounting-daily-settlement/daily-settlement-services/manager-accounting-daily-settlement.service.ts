@@ -58,14 +58,27 @@ export class ManagerAccountingDailySettlementService {
     query: ManagerDailySettlementQueryDto,
   ): Promise<ApiSuccess<ManagerDailySettlementDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = query.branchId?.trim() ? this.assertUuid(query.branchId, 'branchId') : undefined;
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.listSettlements(ds.manager, validLibraryId, query);
+      const result = await this.repository.listSettlements(ds.manager, validLibraryId, {
+        ...query,
+        branchId: validBranchId,
+      });
+      const totalPages = Math.max(1, Math.ceil(result.total / result.limit));
       return {
         success: true,
         message: 'MANAGER.DAILY_SETTLEMENTS_LISTED',
-        data,
+        data: result.items,
+        meta: {
+          total: result.total,
+          page: result.page,
+          limit: result.limit,
+          totalPages,
+          hasNextPage: result.page < totalPages,
+          hasPrevPage: result.page > 1,
+        },
         requestId: randomUUID(),
         statusCode: HttpStatus.OK,
       };
@@ -102,10 +115,15 @@ export class ManagerAccountingDailySettlementService {
     query: ManagerDailySettlementQueryDto,
   ): Promise<ApiSuccess<{ filename: string; csv: string; count: number }>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = query.branchId?.trim() ? this.assertUuid(query.branchId, 'branchId') : undefined;
     const ds = this.assertDb();
 
     try {
-      const rows = await this.repository.listSettlements(ds.manager, validLibraryId, query);
+      const result = await this.repository.listSettlements(ds.manager, validLibraryId, {
+        ...query,
+        branchId: validBranchId,
+      });
+      const rows = result.items;
       const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
       const header = ['Date', 'Shift', 'Manager', 'Cash Collected', 'UPI Collected', 'Expenses', 'Expected', 'Handover', 'Difference', 'Status'].join(',');
       const lines = rows.map((r) =>
@@ -145,13 +163,14 @@ export class ManagerAccountingDailySettlementService {
     dto: SettleManagerShiftDto,
   ): Promise<ApiSuccess<ManagerDailySettlementDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
-    if (!shift?.trim()) {
-      throw new ManagerAccountingDailySettlementValidationException('shift is required');
+    const trimmedShift = shift?.trim();
+    if (!trimmedShift || trimmedShift.length > 64) {
+      throw new ManagerAccountingDailySettlementValidationException('Valid shift name (1-64 chars) is required');
     }
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.settleShift(em, validLibraryId, shift, dto));
+      const data = await ds.transaction((em) => this.repository.settleShift(em, validLibraryId, trimmedShift, dto));
       return {
         success: true,
         message: 'MANAGER.SHIFT_SETTLED',

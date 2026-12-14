@@ -17,10 +17,16 @@ export class ManagerCommunicationNotificationCenterRepository {
     manager: EntityManager,
     libraryId: string,
     branchId?: string,
+    pagination?: { page?: number; limit?: number },
   ): Promise<ManagerNotificationDomain[]> {
     const params: unknown[] = [libraryId];
     const branchFilter = branchId ? ` AND branch_id = $2::uuid` : '';
     if (branchId) params.push(branchId);
+
+    const page = Math.max(1, pagination?.page ?? 1);
+    const limit = Math.min(100, Math.max(1, pagination?.limit ?? 50));
+    const offset = (page - 1) * limit;
+    params.push(limit, offset);
 
     const rows = (await manager.query(
       `SELECT
@@ -29,7 +35,7 @@ export class ManagerCommunicationNotificationCenterRepository {
        FROM public.admin_notifications
       WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter}
       ORDER BY created_at DESC
-      LIMIT 50`,
+      LIMIT $${params.length - 1}::int OFFSET $${params.length}::int`,
       params,
     )) as ManagerNotificationDomain[];
 
@@ -45,14 +51,14 @@ export class ManagerCommunicationNotificationCenterRepository {
       `UPDATE public.admin_notifications
           SET is_read = true, updated_at = NOW()
         WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
-        RETURNING branch_id`,
+        RETURNING id, branch_id AS "branchId", title, message, category, priority,
+                  icon, action_link AS "actionLink", is_read AS "isRead", created_at::text AS "createdAt"`,
       [libraryId, id],
     );
-    const updated = (Array.isArray(updatedRaw[0]) ? updatedRaw[0] : updatedRaw) as Array<{ branch_id: string }>;
+    const updated = (Array.isArray(updatedRaw[0]) ? updatedRaw[0] : updatedRaw) as ManagerNotificationDomain[];
 
     if (!updated[0]) throw new ManagerCommunicationNotificationNotFoundException('Notification not found');
-    const list = await this.listNotifications(manager, libraryId, updated[0].branch_id);
-    return list.find((n) => n.id === id)!;
+    return updated[0];
   }
 
   async clearAll(
@@ -67,7 +73,7 @@ export class ManagerCommunicationNotificationCenterRepository {
     await manager.query(
       `UPDATE public.admin_notifications
           SET is_read = true, updated_at = NOW()
-        WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter}`,
+        WHERE library_id = $1::uuid AND deleted_at IS NULL AND is_read = false${branchFilter}`,
       params,
     );
 

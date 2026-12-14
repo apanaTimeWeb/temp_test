@@ -39,6 +39,11 @@ export class ManagerAttendanceAbsenteeReportRepository {
       where += ` AND m.branch_id = $${params.length}::uuid`;
     }
 
+    const page = Math.max(1, query.page ?? 1);
+    const limit = Math.min(100, Math.max(1, query.limit ?? 20));
+    const offset = (page - 1) * limit;
+    params.push(limit, offset);
+
     const rows = (await manager.query(
       `SELECT
         m.id AS member_id,
@@ -60,9 +65,10 @@ export class ManagerAttendanceAbsenteeReportRepository {
            ORDER BY a.attendance_date DESC LIMIT 1
         ), false) AS parent_notified
        FROM public.admin_members m
-       LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.deleted_at IS NULL
+       LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.deleted_at IS NULL
       WHERE ${where}
-      ORDER BY m.consecutive_absent_days DESC, m.name ASC`,
+      ORDER BY m.consecutive_absent_days DESC, m.name ASC
+      LIMIT $${params.length - 1}::int OFFSET $${params.length}::int`,
       params,
     )) as AbsenteeRow[];
 
@@ -95,27 +101,46 @@ export class ManagerAttendanceAbsenteeReportRepository {
     await manager.query(
       `UPDATE public.manager_member_attendances
           SET parent_notified = true, updated_at = NOW()
-        WHERE id = (
-          SELECT id FROM public.manager_member_attendances
-           WHERE library_id = $1::uuid AND member_id = $2::uuid AND status = 'ABSENT' AND deleted_at IS NULL
-           ORDER BY attendance_date DESC LIMIT 1
-        )`,
+        WHERE library_id = $1::uuid
+          AND id = (
+            SELECT id FROM public.manager_member_attendances
+             WHERE library_id = $1::uuid AND member_id = $2::uuid AND status = 'ABSENT' AND deleted_at IS NULL
+             ORDER BY attendance_date DESC LIMIT 1
+          )`,
       [libraryId, memberId],
     );
 
-    const list = await this.listAbsentees(manager, libraryId, { branchId: memberRows[0].branch_id, minDays: 1 });
-    const found = list.find((r) => r.memberId === memberId);
-    if (found) return found;
+    const detailRows = (await manager.query(
+      `SELECT
+        m.id AS member_id,
+        m.branch_id,
+        m.name,
+        m.member_code,
+        sh.name AS shift_name,
+        COALESCE(m.consecutive_absent_days, 0)::int AS consecutive_absent_days,
+        (SELECT MAX(a.attendance_date)::text
+           FROM public.manager_member_attendances a
+          WHERE a.library_id = m.library_id AND a.member_id = m.id AND a.deleted_at IS NULL
+            AND a.status::text IN ('PRESENT', 'CHECKED_IN', 'CHECKED_OUT', 'LATE')) AS last_seen,
+        m.parent_phone,
+        true AS parent_notified
+       FROM public.admin_members m
+       LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.deleted_at IS NULL
+      WHERE m.library_id = $1::uuid AND m.id = $2::uuid AND m.deleted_at IS NULL`,
+      [libraryId, memberId],
+    )) as AbsenteeRow[];
+    const r = detailRows[0];
+    if (!r) throw new ManagerAttendanceAbsenteeReportNotFoundException('Member not found');
 
     return {
-      memberId,
-      branchId: memberRows[0].branch_id,
-      name: '',
-      smartId: '',
-      shift: 'Full Day',
-      daysAbsent: 0,
-      lastSeen: 'N/A',
-      parentPhone: null,
+      memberId: r.member_id,
+      branchId: r.branch_id,
+      name: r.name,
+      smartId: r.member_code,
+      shift: r.shift_name ?? 'Full Day',
+      daysAbsent: r.consecutive_absent_days,
+      lastSeen: r.last_seen ?? 'N/A',
+      parentPhone: r.parent_phone,
       parentNotified: true,
     };
   }

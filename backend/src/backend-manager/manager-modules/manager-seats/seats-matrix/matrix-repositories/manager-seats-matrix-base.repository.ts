@@ -3,8 +3,6 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { Injectable } from '@nestjs/common';
-
 import { buildSqlQuery1, buildSqlQuery2 } from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-repositories/manager-seats-matrix-base-sql.helper.js';
 import {
   ManagerSeatsMatrixConflictException,
@@ -70,8 +68,8 @@ export abstract class ManagerSeatsMatrixRepositoryBase {
   async getSeatMatrix(
     manager: EntityManager,
     libraryId: string,
-    filters: { branchId?: string; shiftId?: string },
-  ): Promise<ManagerSeatMatrixItemDomain[]> {
+    filters: { branchId?: string; shiftId?: string; page?: number; limit?: number },
+  ): Promise<{ items: ManagerSeatMatrixItemDomain[]; total: number; page: number; limit: number }> {
     const params: unknown[] = [libraryId];
     let where = `s.library_id = $1::uuid AND s.deleted_at IS NULL`;
     if (filters.branchId) {
@@ -82,11 +80,50 @@ export abstract class ManagerSeatsMatrixRepositoryBase {
       params.push(filters.shiftId);
       where += ` AND s.shift_id = $${params.length}::uuid`;
     }
-    const rows = (await manager.query(
-      buildSqlQuery1(where),
+    const page = Math.max(1, Number(filters.page ?? 1));
+    const limit = Math.min(500, Math.max(1, Number(filters.limit ?? 100)));
+    const offset = (page - 1) * limit;
+
+    const countRows = (await manager.query(
+      `SELECT COUNT(*)::int AS total FROM public.admin_seats s WHERE ${where}`,
       params,
+    )) as Array<{ total: number }>;
+
+    const rows = (await manager.query(
+      buildSqlQuery1(where, params.length + 1, params.length + 2),
+      [...params, limit, offset],
     )) as SeatMatrixRow[];
-    return rows.map((row) => ({
+
+    return {
+      items: rows.map((row) => ({
+        uuid: row.uuid,
+        id: row.seat_code,
+        status: this.mapSeatStatus(row.status, Boolean(row.is_expiring)),
+        ...(row.student_name ? { student: row.student_name } : {}),
+        ...(row.student_gender === 'Male' || row.student_gender === 'Female' ? { studentGender: row.student_gender } : {}),
+        ...(row.smart_id ? { smartId: row.smart_id } : {}),
+        ...(row.shift_name ? { shift: row.shift_name } : {}),
+        ...(row.expiry_date ? { expiry: row.expiry_date } : {}),
+        ...(row.zone_label ? { wing: row.zone_label } : {}),
+      })),
+      total: countRows[0]?.total ?? 0,
+      page,
+      limit,
+    };
+  }
+
+  protected async getSeatMatrixItemById(
+    manager: EntityManager,
+    libraryId: string,
+    seatId: string,
+  ): Promise<ManagerSeatMatrixItemDomain> {
+    const rows = (await manager.query(
+      buildSqlQuery1(`s.library_id = $1::uuid AND s.id = $2::uuid AND s.deleted_at IS NULL`),
+      [libraryId, seatId],
+    )) as SeatMatrixRow[];
+    const row = rows[0];
+    if (!row) throw new ManagerSeatsMatrixNotFoundException('Seat not found');
+    return {
       uuid: row.uuid,
       id: row.seat_code,
       status: this.mapSeatStatus(row.status, Boolean(row.is_expiring)),
@@ -96,36 +133,55 @@ export abstract class ManagerSeatsMatrixRepositoryBase {
       ...(row.shift_name ? { shift: row.shift_name } : {}),
       ...(row.expiry_date ? { expiry: row.expiry_date } : {}),
       ...(row.zone_label ? { wing: row.zone_label } : {}),
-    }));
+    };
   }
+
   async listAllocations(
     manager: EntityManager,
     libraryId: string,
-    branchId?: string,
-  ): Promise<ManagerSeatsAllocationRowDomain[]> {
+    filters: { branchId?: string; page?: number; limit?: number },
+  ): Promise<{ items: ManagerSeatsAllocationRowDomain[]; total: number; page: number; limit: number }> {
     const params: unknown[] = [libraryId];
     let where = `m.library_id = $1::uuid AND m.deleted_at IS NULL AND m.seat_id IS NOT NULL`;
-    if (branchId) {
-      params.push(branchId);
+    if (filters.branchId) {
+      params.push(filters.branchId);
       where += ` AND m.branch_id = $${params.length}::uuid`;
     }
-    const rows = (await manager.query(
-      buildSqlQuery2(where),
+    const page = Math.max(1, Number(filters.page ?? 1));
+    const limit = Math.min(100, Math.max(1, Number(filters.limit ?? 25)));
+    const offset = (page - 1) * limit;
+
+    const countRows = (await manager.query(
+      `SELECT COUNT(*)::int AS total
+         FROM public.admin_members m
+         JOIN public.admin_seats s ON s.id = m.seat_id AND s.library_id = m.library_id AND s.deleted_at IS NULL
+        WHERE ${where}`,
       params,
+    )) as Array<{ total: number }>;
+
+    const rows = (await manager.query(
+      buildSqlQuery2(where, params.length + 1, params.length + 2),
+      [...params, limit, offset],
     )) as AllocationRow[];
-    return rows.map((row) => ({
-      id: row.id,
-      studentName: row.student_name,
-      smartId: row.smart_id,
-      seatNo: row.seat_no,
-      shift: row.shift_name,
-      customSlots: '-',
-      lockerNo: row.locker_no ?? '-',
-      validFrom: row.valid_from,
-      validTill: row.valid_till ?? '',
-      daysLeft: row.days_left,
-      status: this.mapAllocationStatus(row.member_status),
-    }));
+
+    return {
+      items: rows.map((row) => ({
+        id: row.id,
+        studentName: row.student_name,
+        smartId: row.smart_id,
+        seatNo: row.seat_no,
+        shift: row.shift_name,
+        customSlots: '-',
+        lockerNo: row.locker_no ?? '-',
+        validFrom: row.valid_from,
+        validTill: row.valid_till ?? '',
+        daysLeft: row.days_left,
+        status: this.mapAllocationStatus(row.member_status),
+      })),
+      total: countRows[0]?.total ?? 0,
+      page,
+      limit,
+    };
   }
   async allocateSeat(
     manager: EntityManager,
@@ -192,9 +248,6 @@ export abstract class ManagerSeatsMatrixRepositoryBase {
         dto.reason?.trim() || 'Seat Change',
       ],
     );
-    const matrix = await this.getSeatMatrix(manager, libraryId, { branchId: dto.branchId });
-    const item = matrix.find((s) => s.uuid === dto.seatId);
-    if (!item) throw new ManagerSeatsMatrixNotFoundException('Allocated seat not found');
-    return item;
+    return this.getSeatMatrixItemById(manager, libraryId, dto.seatId);
   }
 }

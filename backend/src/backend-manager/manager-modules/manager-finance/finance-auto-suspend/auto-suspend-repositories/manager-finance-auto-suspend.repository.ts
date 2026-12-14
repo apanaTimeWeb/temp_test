@@ -32,6 +32,11 @@ export class ManagerFinanceAutoSuspendRepository {
       statusFilter = ` AND m.status = $${params.length}`;
     }
 
+    const page = Math.max(1, query.page ?? 1);
+    const limit = Math.min(100, Math.max(1, query.limit ?? 20));
+    const offset = (page - 1) * limit;
+    params.push(limit, offset);
+
     const rows = (await manager.query(
       `SELECT
         m.id, m.branch_id AS "branchId", m.member_code AS "smartId",
@@ -47,9 +52,10 @@ export class ManagerFinanceAutoSuspendRepository {
           ELSE 'Membership Expired'
         END AS reason
        FROM public.admin_members m
-       LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.deleted_at IS NULL
+       LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.library_id = m.library_id AND s.deleted_at IS NULL
       WHERE m.library_id = $1::uuid AND m.deleted_at IS NULL${branchFilter}${statusFilter}
-      ORDER BY m.due_fee_minor DESC, m.consecutive_absent_days DESC`,
+      ORDER BY m.due_fee_minor DESC, m.consecutive_absent_days DESC
+      LIMIT $${params.length - 1}::int OFFSET $${params.length}::int`,
       params,
     )) as ManagerFinanceAutoSuspendItemDomain[];
 
@@ -71,7 +77,7 @@ export class ManagerFinanceAutoSuspendRepository {
         m.expiry_date::text AS "expiryDate",
         CASE WHEN m.status = 'SUSPENDED' THEN 'Suspended' ELSE 'Active' END AS reason
        FROM public.admin_members m
-       LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.deleted_at IS NULL
+       LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.library_id = m.library_id AND s.deleted_at IS NULL
       WHERE m.library_id = $1::uuid AND m.id = $2::uuid AND m.deleted_at IS NULL`,
       [libraryId, id],
     )) as ManagerFinanceAutoSuspendItemDomain[];

@@ -2,7 +2,7 @@
 // FLOW: HTTP request -> ManagerDashboardOverviewQueryController -> ManagerDashboardOverviewService -> response envelope
 
 import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata, UseGuards } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manager-roles.guard.js';
@@ -18,6 +18,7 @@ import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerDashboardOverviewDomain } from '@/backend-manager/manager-modules/manager-dashboard/dashboard-overview/overview-domain/manager-dashboard-overview.domain.js';
 
 @ApiTags('Manager Dashboard - Overview')
+@ApiBearerAuth()
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(ManagerRole.MANAGER, ManagerRole.BRANCH_MANAGER, ManagerRole.ADMIN)
 @Controller(['api/v1/manager/dashboard/overview', 'api/v1/manager/overview', 'api/v1/manager/dashboard'])
@@ -28,19 +29,21 @@ export class ManagerDashboardOverviewQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_DASHBOARD_OVERVIEW_RATE_TIER)
   @ApiOperation({ summary: 'Get Manager dashboard overview (KPIs, seat map, action items, recent admissions & enquiries)' })
-  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
-  getOverview(
+  async getOverview(
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerDashboardOverviewQueryDto,
-  ): Promise<ApiSuccess<ManagerDashboardOverviewDomain>> {
-    return this.service.getOverview(libraryId, query.branchId);
+  ): Promise<ApiSuccess<ManagerDashboardOverviewDomain> | unknown> {
+    const res = await this.service.getOverview(libraryId, query.branchId);
+    if (query.format === 'rag') {
+      return mapManagerDashboardOverviewListToRag([res.data]);
+    }
+    return res;
   }
 
   @Get('kpis')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_DASHBOARD_OVERVIEW_RATE_TIER)
   @ApiOperation({ summary: 'Get Manager dashboard KPI cards' })
-  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   getKpis(
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerDashboardOverviewQueryDto,
@@ -52,7 +55,6 @@ export class ManagerDashboardOverviewQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_DASHBOARD_OVERVIEW_RATE_TIER)
   @ApiOperation({ summary: 'Get Manager dashboard recent admissions and enquiries' })
-  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   getRecentActivity(
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerDashboardOverviewQueryDto,
@@ -64,7 +66,6 @@ export class ManagerDashboardOverviewQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_DASHBOARD_OVERVIEW_RATE_TIER)
   @ApiOperation({ summary: 'Get Manager dashboard seat occupancy summary' })
-  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   getOccupancySummary(
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerDashboardOverviewQueryDto,
@@ -76,7 +77,6 @@ export class ManagerDashboardOverviewQueryController {
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_DASHBOARD_OVERVIEW_RATE_TIER)
   @ApiOperation({ summary: 'Get Manager dashboard quick action stats' })
-  @ApiHeader({ name: 'x-library-id', required: true, description: 'Library (Tenant) UUID' })
   getQuickStats(
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerDashboardOverviewQueryDto,
