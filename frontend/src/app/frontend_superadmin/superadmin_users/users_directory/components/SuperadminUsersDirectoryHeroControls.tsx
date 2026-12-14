@@ -150,7 +150,7 @@ export default function SuperadminUsersDirectoryHeroControls({
             <span className="text-2xl sm:text-3xl font-extrabold text-text-primary tabular-nums">{users.length}</span>
             <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-success">
               <TrendingUp size={12} />
-              +8%
+              {users.length > 0 ? `${Math.round((activeCount / users.length) * 100)}% Active` : '0% Active'}
             </span>
           </div>
           <div className="mt-3 h-1.5 w-full rounded-full bg-primary-subtle overflow-hidden">

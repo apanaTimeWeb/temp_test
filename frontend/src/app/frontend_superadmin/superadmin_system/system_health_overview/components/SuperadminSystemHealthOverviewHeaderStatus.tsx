@@ -190,8 +190,14 @@ export default function SuperadminSystemHealthOverviewHeaderStatus({
             {t("COPY.GLOBAL_UPTIME_30_DAYS")}
           </p>
           <div className="text-3xl font-extrabold text-success-text tracking-tight font-mono flex items-center sm:justify-end gap-1.5">
-            <span>99.991%</span>
-            <span className="text-xs text-success-text font-sans font-medium">(Nominal)</span>
+            <span>
+              {services.length > 0
+                ? `${((services.filter((s) => s.status === 'Healthy').length / services.length) * 100).toFixed(1)}%`
+                : '—'}
+            </span>
+            <span className="text-xs text-success-text font-sans font-medium">
+              ({services.filter((s) => s.status === 'Healthy').length}/{services.length} Healthy)
+            </span>
           </div>
         </div>
       </section>
