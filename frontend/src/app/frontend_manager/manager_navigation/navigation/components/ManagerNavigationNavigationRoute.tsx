@@ -17,7 +17,9 @@ export function ManagerNavigationRoute({ children }: ManagerNavigationRouteProps
 
   const isManagerNavigationRoute =
     pathname === MANAGER_NAVIGATION_NAVIGATION_ROUTES.ROOT ||
-    pathname.startsWith(`${MANAGER_NAVIGATION_NAVIGATION_ROUTES.ROOT}/`);
+    pathname.startsWith(`${MANAGER_NAVIGATION_NAVIGATION_ROUTES.ROOT}/`) ||
+    pathname === MANAGER_NAVIGATION_NAVIGATION_ROUTES.PUBLIC_ROOT ||
+    pathname.startsWith(`${MANAGER_NAVIGATION_NAVIGATION_ROUTES.PUBLIC_ROOT}/`);
   if (!isManagerNavigationRoute) return <>{children}</>;
 
   return (
