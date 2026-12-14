@@ -18,6 +18,10 @@ export default function SuperadminLibrariesOverviewStatsCards({
   totalRevenue,
   locale,
 }: SuperadminLibrariesOverviewStatsCardsProps) {
+  const activePct = totalCount > 0 ? Math.round((activeCount / totalCount) * 100) : 0;
+  const avgStudents = totalCount > 0 ? Math.round(totalStudents / totalCount) : 0;
+  const avgRevenue = totalCount > 0 ? Math.round(totalRevenue / totalCount) : 0;
+
   return (
     <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 lg:gap-6 mb-6" aria-label="Libraries Statistics">
       {/* Card 1: Total Registered Libraries */}
@@ -33,13 +37,13 @@ export default function SuperadminLibrariesOverviewStatsCards({
           <div className="mt-3.5 flex items-center gap-2.5 flex-wrap">
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-success-bg text-success-text border border-border shadow-xs">
               <TrendingUp size={12} className="text-success-text" />
-              <span>+12 this month</span>
+              <span>{totalCount.toLocaleString()} Registered</span>
             </span>
           </div>
           <div className="mt-4">
-            <div className="flex items-center justify-between text-xs font-semibold text-text-secondary mb-1"><span>Target Progress</span><span>86%</span></div>
+            <div className="flex items-center justify-between text-xs font-semibold text-text-secondary mb-1"><span>Active Share</span><span>{activePct}%</span></div>
             <div className="w-full h-1.5 bg-surface rounded-full overflow-hidden">
-              <div className="h-full rounded-full bg-primary w-[86%]" />
+              <div className="h-full rounded-full bg-primary" style={{ width: `${activePct}%` }} />
             </div>
           </div>
         </div>
@@ -62,9 +66,9 @@ export default function SuperadminLibrariesOverviewStatsCards({
             </span>
           </div>
           <div className="mt-4">
-            <div className="flex items-center justify-between text-xs font-semibold text-text-secondary mb-1"><span>System SLA</span><span>99.8%</span></div>
+            <div className="flex items-center justify-between text-xs font-semibold text-text-secondary mb-1"><span>Active Ratio</span><span>{activePct}%</span></div>
             <div className="w-full h-1.5 bg-surface rounded-full overflow-hidden">
-              <div className="h-full rounded-full bg-success w-[99%]" />
+              <div className="h-full rounded-full bg-success" style={{ width: `${activePct}%` }} />
             </div>
           </div>
         </div>
@@ -83,13 +87,13 @@ export default function SuperadminLibrariesOverviewStatsCards({
           <div className="mt-3.5 flex items-center gap-2.5 flex-wrap">
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-success-bg text-success-text border border-border shadow-xs">
               <TrendingUp size={12} className="text-success-text" />
-              <span>+1,420 this week</span>
+              <span>{avgStudents.toLocaleString()} avg / library</span>
             </span>
           </div>
           <div className="mt-4">
-            <div className="flex items-center justify-between text-xs font-semibold text-text-secondary mb-1"><span>Seat Utilization</span><span>82%</span></div>
+            <div className="flex items-center justify-between text-xs font-semibold text-text-secondary mb-1"><span>Active Libraries</span><span>{activeCount}/{totalCount}</span></div>
             <div className="w-full h-1.5 bg-surface rounded-full overflow-hidden">
-              <div className="h-full rounded-full bg-primary w-[82%]" />
+              <div className="h-full rounded-full bg-primary" style={{ width: `${activePct}%` }} />
             </div>
           </div>
         </div>
@@ -110,13 +114,13 @@ export default function SuperadminLibrariesOverviewStatsCards({
           <div className="mt-3.5 flex items-center gap-2.5 flex-wrap">
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-success-bg text-success-text border border-border shadow-xs">
               <TrendingUp size={12} className="text-success-text" />
-              <span>+18.4% MoM</span>
+              <span>{SuperadminLibrariesFormatMajorPreviewCurrency(avgRevenue, 'INR', locale)} avg / lib</span>
             </span>
           </div>
           <div className="mt-4">
-            <div className="flex items-center justify-between text-xs font-semibold text-text-secondary mb-1"><span>Target</span><span>92%</span></div>
+            <div className="flex items-center justify-between text-xs font-semibold text-text-secondary mb-1"><span>Active Share</span><span>{activePct}%</span></div>
             <div className="w-full h-1.5 bg-surface rounded-full overflow-hidden">
-              <div className="h-full rounded-full bg-primary w-[92%]" />
+              <div className="h-full rounded-full bg-primary" style={{ width: `${activePct}%` }} />
             </div>
           </div>
         </div>
