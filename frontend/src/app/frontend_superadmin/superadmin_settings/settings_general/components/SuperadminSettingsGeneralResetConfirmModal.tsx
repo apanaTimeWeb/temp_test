@@ -45,11 +45,11 @@ export function SuperadminSettingsGeneralResetConfirmModal({
     >
       <div
         ref={modalRef}
-        className="rounded-2xl border border-danger/30 bg-card max-w-md w-full p-6 shadow-dialog flex flex-col gap-5 text-text-primary"
+        className="rounded-2xl border border-danger bg-card max-w-md w-full p-6 shadow-dialog flex flex-col gap-5 text-text-primary"
       >
         <div className="flex items-start justify-between border-b border-border pb-4">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-danger-bg border border-danger/30 text-danger-text">
+            <div className="p-2.5 rounded-xl bg-danger-bg border border-danger text-danger-text">
               <AlertTriangle size={24} aria-hidden="true" />
             </div>
             <div>
@@ -90,7 +90,7 @@ export function SuperadminSettingsGeneralResetConfirmModal({
             type="button"
             onClick={onConfirm}
             disabled={isPending}
-            className="px-4 py-2 rounded-xl border border-danger/40 bg-danger hover:bg-danger/90 text-xs font-bold text-on-danger shadow-card inline-flex items-center gap-2 motion-safe:transition-all cursor-pointer"
+            className="px-4 py-2 rounded-xl border border-danger bg-danger hover:bg-danger text-xs font-bold text-on-danger shadow-card inline-flex items-center gap-2 motion-safe:transition-all cursor-pointer"
             data-testid="settings-reset-modal-confirm-btn"
           >
             <RotateCcw size={14} className={isPending ? 'motion-safe:animate-spin' : ''} aria-hidden="true" />

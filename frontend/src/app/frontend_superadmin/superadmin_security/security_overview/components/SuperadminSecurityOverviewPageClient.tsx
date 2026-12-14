@@ -47,10 +47,10 @@ export default function SuperadminSecurityOverviewPageClient() {
       theme: 'rose',
       bgGlow: 'bg-card',
       borderColor: 'border-border',
-      iconBoxBg: 'bg-danger-bg border border-danger/30 text-danger-text',
+      iconBoxBg: 'bg-danger-bg border border-danger text-danger-text',
       barColor: 'bg-danger',
       badge: 'Critical Threshold',
-      badgeClass: 'bg-danger-bg text-danger-text border-danger/25',
+      badgeClass: 'bg-danger-bg text-danger-text border-danger',
     },
     {
       id: 'active-sessions',
@@ -60,10 +60,10 @@ export default function SuperadminSecurityOverviewPageClient() {
       theme: 'emerald',
       bgGlow: 'bg-card',
       borderColor: 'border-border',
-      iconBoxBg: 'bg-success-bg border border-success/30 text-success-text',
+      iconBoxBg: 'bg-success-bg border border-success text-success-text',
       barColor: 'bg-success',
       badge: 'Live Monitored',
-      badgeClass: 'bg-success-bg text-success-text border-success/25',
+      badgeClass: 'bg-success-bg text-success-text border-success',
     },
     {
       id: 'compliance-score',
@@ -97,7 +97,7 @@ export default function SuperadminSecurityOverviewPageClient() {
     <div className="w-full max-w-full min-w-0 space-y-6 pb-12">
       {errorMessage && (
         <div
-          className="flex items-start gap-3 rounded-2xl border border-danger/30 bg-danger-bg p-4 text-sm text-danger-text"
+          className="flex items-start gap-3 rounded-2xl border border-danger bg-danger-bg p-4 text-sm text-danger-text"
           role="alert"
         >
           <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
@@ -106,7 +106,7 @@ export default function SuperadminSecurityOverviewPageClient() {
       )}
 
       {/* Notice Callout */}
-      <div className="flex items-start gap-3 rounded-2xl border border-warning/25 bg-warning-bg p-4 text-sm text-warning-text" role="status">
+      <div className="flex items-start gap-3 rounded-2xl border border-warning bg-warning-bg p-4 text-sm text-warning-text" role="status">
         <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
         <p className="min-w-0 flex-1 leading-relaxed">
           {t('COPY.SECURITY_POLICIES_SESSIONS_API_KEY_PREFIXES_FIREWALL_RULES_AND_THREAT_ROWS_ARE_SAMPLE_PREVIEW_DATA_THIS_SCREEN_DOES_NOT_ENFORCE_POLICIES_OR_TERMINATE_SESSIONS_WITHOUT_VERIFIED_HOST_SECURITY_API_CONTRACTS')}
@@ -124,7 +124,7 @@ export default function SuperadminSecurityOverviewPageClient() {
               <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text-primary">
                 {t('COPY.SECURITY_CENTER')}
               </h1>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-success/30 bg-success-bg px-3 py-1 text-xs font-semibold text-success-text">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-success bg-success-bg px-3 py-1 text-xs font-semibold text-success-text">
                 <span className="h-1.5 w-1.5 rounded-full bg-success motion-safe:animate-pulse" />
                 Security Engine Active
               </span>

@@ -82,7 +82,7 @@ export default function SuperadminLibrariesOverviewHeader({
           >
             <Building2 size={16} className="text-on-primary" />
             <span>Create New Library Account</span>
-            <span className="hidden sm:inline-block px-1.5 py-0.5 rounded text-xs font-bold bg-surface/20 text-on-primary">
+            <span className="hidden sm:inline-block px-1.5 py-0.5 rounded text-xs font-bold bg-surface text-on-primary">
               SuperAdmin Only
             </span>
           </button>

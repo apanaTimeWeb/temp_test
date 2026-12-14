@@ -55,7 +55,7 @@ export default function SuperadminLibrariesBranchManagerModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="branch-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-overlay-backdrop backdrop-blur-sm animate-in fade-in motion-safe:duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-overlay-backdrop backdrop-blur-sm motion-safe:animate-in fade-in motion-safe:duration-200"
     >
       <div className="relative w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl border border-border bg-card text-text-primary shadow-dialog overflow-hidden">
         {/* Header */}

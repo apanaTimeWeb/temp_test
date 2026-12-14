@@ -73,13 +73,13 @@ export default function SuperadminRolePermissionEditorModal({
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border shrink-0">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-primary/15 border border-primary/30 text-primary">
+            <div className="p-2.5 rounded-xl bg-primary-subtle border border-primary text-primary">
               <ShieldCheck size={22} />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="text-lg font-bold text-foreground">Action-Level Permissions Editor</h2>
-                <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/30">
+                <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-primary-subtle text-primary border border-primary">
                   {role.name}
                 </span>
               </div>
@@ -93,21 +93,21 @@ export default function SuperadminRolePermissionEditorModal({
             <button
               type="button"
               onClick={() => handleApplyPreset('all')}
-              className="px-2.5 py-1 rounded-lg border border-primary/30 bg-primary/10 text-primary hover:bg-primary/20 font-semibold cursor-pointer"
+              className="px-2.5 py-1 rounded-lg border border-primary bg-primary-subtle text-primary hover:bg-primary-subtle font-semibold cursor-pointer"
             >
               Select All
             </button>
             <button
               type="button"
               onClick={() => handleApplyPreset('view_only')}
-              className="px-2.5 py-1 rounded-lg border border-info/30 bg-info/10 text-info hover:bg-info/20 font-semibold cursor-pointer"
+              className="px-2.5 py-1 rounded-lg border border-info bg-info-bg text-info hover:bg-info-bg font-semibold cursor-pointer"
             >
               View Only
             </button>
             <button
               type="button"
               onClick={() => handleApplyPreset('clear')}
-              className="px-2.5 py-1 rounded-lg border border-border bg-muted text-foreground hover:bg-muted/80 font-semibold cursor-pointer"
+              className="px-2.5 py-1 rounded-lg border border-border bg-muted text-foreground hover:bg-surface font-semibold cursor-pointer"
             >
               Clear All
             </button>
@@ -117,7 +117,7 @@ export default function SuperadminRolePermissionEditorModal({
         {/* Matrix Scrollable Body */}
         <div className="overflow-auto my-4 flex-1 border border-border rounded-xl bg-background">
           <table className="w-full text-left text-xs border-collapse">
-            <thead className="bg-muted/60 text-foreground sticky top-0 z-10 border-b border-border font-bold uppercase tracking-wider text-xs whitespace-nowrap">
+            <thead className="bg-surface text-foreground sticky top-0 z-10 border-b border-border font-bold uppercase tracking-wider text-xs whitespace-nowrap">
               <tr>
                 <th scope="col" className="py-2.5 px-3 min-w-[180px]">Module / Service</th>
                 {PERMISSION_ACTIONS.map((a) => (
@@ -131,7 +131,7 @@ export default function SuperadminRolePermissionEditorModal({
             </thead>
             <tbody className="divide-y divide-border/50">
               {SYSTEM_MODULES.map((mod) => (
-                <tr key={mod.key} className="hover:bg-muted/40 motion-safe:transition-colors">
+                <tr key={mod.key} className="hover:bg-surface motion-safe:transition-colors">
                   {/* Module Name + Row Select Toggle */}
                   <td className="py-2.5 px-3 font-semibold text-foreground">
                     <div className="flex items-center justify-between gap-2">
@@ -160,8 +160,8 @@ export default function SuperadminRolePermissionEditorModal({
                           onClick={() => toggleCell(mod.key, act.key)}
                           className={`inline-flex items-center justify-center h-6 w-6 rounded-md motion-safe:transition-all cursor-pointer ${
                             isChecked
-                              ? 'bg-success/20 border border-success/50 text-success hover:bg-success/30'
-                              : 'bg-card border border-border text-transparent hover:border-primary/50'
+                              ? 'bg-success-bg border border-success text-success hover:bg-success-bg'
+                              : 'bg-card border border-border text-transparent hover:border-primary'
                           }`}
                           title={`${mod.label} - ${act.label}: ${isChecked ? 'Allowed' : 'Denied'}`}
                         >
@@ -192,7 +192,7 @@ export default function SuperadminRolePermissionEditorModal({
             <button
               type="button"
               onClick={handleSave}
-              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-primary hover:bg-primary/90 text-xs font-bold text-primary-foreground shadow-md cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-5 py-2 rounded-xl bg-primary hover:bg-primary text-xs font-bold text-primary-foreground shadow-md cursor-pointer"
             >
               <Save size={14} />
               <span>Save Permissions Matrix</span>

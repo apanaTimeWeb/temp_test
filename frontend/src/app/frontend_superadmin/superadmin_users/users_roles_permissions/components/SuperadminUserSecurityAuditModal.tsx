@@ -61,13 +61,13 @@ export default function SuperadminUserSecurityAuditModal({
 
         {/* Profile Card Header */}
         <div className="flex items-center gap-3.5 pb-4 border-b border-border shrink-0">
-          <div className={`p-3 rounded-xl border ${user.isLocked ? 'border-destructive/40 bg-destructive/15 text-destructive' : 'border-primary/40 bg-primary/15 text-primary'}`}>
+          <div className={`p-3 rounded-xl border ${user.isLocked ? 'border-destructive/40 bg-destructive/15 text-destructive' : 'border-primary bg-primary-subtle text-primary'}`}>
             {user.isLocked ? <Lock size={22} /> : <KeyRound size={22} />}
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <h2 className="text-lg font-bold text-foreground">{user.name}</h2>
-              <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${user.isLocked ? 'bg-destructive/15 text-destructive border border-destructive/30' : 'bg-success/15 text-success border border-success/30'}`}>
+              <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${user.isLocked ? 'bg-destructive/15 text-destructive border border-destructive/30' : 'bg-success-bg text-success border border-success'}`}>
                 {user.isLocked ? 'ACCOUNT LOCKED' : 'ACTIVE'}
               </span>
             </div>
@@ -76,7 +76,7 @@ export default function SuperadminUserSecurityAuditModal({
         </div>
 
         {feedbackMsg && (
-          <div role="status" className="my-3 p-2.5 rounded-xl border border-success/30 bg-success/10 text-xs text-success flex items-center gap-2">
+          <div role="status" className="my-3 p-2.5 rounded-xl border border-success bg-success-bg text-xs text-success flex items-center gap-2">
             <CheckCircle2 size={14} className="shrink-0" />
             <span>{feedbackMsg}</span>
           </div>
@@ -139,13 +139,13 @@ export default function SuperadminUserSecurityAuditModal({
                 )}
               </div>
               {user.activeSessions.map((session) => (
-                <div key={session.sessionId} className="p-3 rounded-xl border border-border bg-muted/40 flex items-center justify-between gap-2">
+                <div key={session.sessionId} className="p-3 rounded-xl border border-border bg-surface flex items-center justify-between gap-2">
                   <div>
                     <p className="font-semibold text-foreground flex items-center gap-2 flex-wrap">
                       <Monitor size={14} className="text-primary" />
                       {session.device} • {session.ip}
                       {session.isCurrent && (
-                        <span className="text-xs bg-success/15 text-success px-1.5 py-0.5 rounded border border-success/30">
+                        <span className="text-xs bg-success-bg text-success px-1.5 py-0.5 rounded border border-success">
                           Current Device
                         </span>
                       )}
@@ -171,7 +171,7 @@ export default function SuperadminUserSecurityAuditModal({
           {activeTab === 'login_history' && (
             <div className="space-y-2">
               {user.loginHistory.map((item) => (
-                <div key={item.id} className="p-2.5 rounded-xl border border-border bg-muted/30 flex items-center justify-between gap-2 text-xs">
+                <div key={item.id} className="p-2.5 rounded-xl border border-border bg-surface flex items-center justify-between gap-2 text-xs">
                   <div className="flex items-center gap-2.5">
                     <Globe size={14} className="text-muted-foreground" />
                     <div>
@@ -182,7 +182,7 @@ export default function SuperadminUserSecurityAuditModal({
                   <div className="text-right">
                     <span className={`px-2 py-0.5 rounded text-xs font-bold ${
                       item.status === 'SUCCESS'
-                        ? 'bg-success/15 text-success'
+                        ? 'bg-success-bg text-success'
                         : 'bg-destructive/15 text-destructive'
                     }`}>
                       {item.status}
@@ -200,7 +200,7 @@ export default function SuperadminUserSecurityAuditModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-1.5 rounded-xl border border-border bg-muted text-xs font-semibold text-foreground hover:bg-muted/80 cursor-pointer"
+            className="px-4 py-1.5 rounded-xl border border-border bg-muted text-xs font-semibold text-foreground hover:bg-surface cursor-pointer"
           >
             Close
           </button>

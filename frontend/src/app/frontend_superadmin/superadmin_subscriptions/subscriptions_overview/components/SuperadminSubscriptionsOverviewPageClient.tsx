@@ -248,7 +248,7 @@ export default function SuperadminSubscriptionsOverviewPageClient() {
         <>
           {errorMessage && (
             <div
-              className="flex items-start gap-3 rounded-2xl border border-danger/30 bg-danger-bg p-4 text-sm text-danger-text"
+              className="flex items-start gap-3 rounded-2xl border border-danger bg-danger-bg p-4 text-sm text-danger-text"
               role="alert"
             >
               <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />

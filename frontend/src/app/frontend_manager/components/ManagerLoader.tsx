@@ -25,10 +25,10 @@ export function ManagerLoader({ size = 'md', label, className = '' }: ManagerLoa
   );
 }
 
-export function ManagerPageLoader(props: ManagerLoaderProps) {
+export function ManagerPageLoader({ size, label, className }: ManagerLoaderProps) {
   return (
     <div className="flex min-h-48 w-full items-center justify-center p-6">
-      <ManagerLoader {...props} />
+      <ManagerLoader size={size} label={label} className={className} />
     </div>
   );
 }

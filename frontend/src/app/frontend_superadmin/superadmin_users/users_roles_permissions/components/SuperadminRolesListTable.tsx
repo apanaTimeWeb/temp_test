@@ -35,11 +35,11 @@ export default function SuperadminRolesListTable({
   const getCategoryBadge = (category: RoleDefinition['roleCategory']) => {
     switch (category) {
       case 'internal_platform':
-        return <span className="px-2 py-0.5 rounded text-xs font-bold bg-primary/15 text-primary border border-primary/30">Platform Internal</span>;
+        return <span className="px-2 py-0.5 rounded text-xs font-bold bg-primary-subtle text-primary border border-primary">Platform Internal</span>;
       case 'tenant_library':
-        return <span className="px-2 py-0.5 rounded text-xs font-bold bg-info/15 text-info border border-info/30">Tenant / Library</span>;
+        return <span className="px-2 py-0.5 rounded text-xs font-bold bg-info-bg text-info border border-info">Tenant / Library</span>;
       case 'custom_staff':
-        return <span className="px-2 py-0.5 rounded text-xs font-bold bg-success/15 text-success border border-success/30">Custom Staff</span>;
+        return <span className="px-2 py-0.5 rounded text-xs font-bold bg-success-bg text-success border border-success">Custom Staff</span>;
     }
   };
 
@@ -97,7 +97,7 @@ export default function SuperadminRolesListTable({
       <div className="rounded-2xl border border-border bg-card shadow-md overflow-hidden">
         <div className="w-full overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
-            <thead className="bg-muted/60 text-foreground border-b border-border font-bold uppercase tracking-wider text-xs whitespace-nowrap">
+            <thead className="bg-surface text-foreground border-b border-border font-bold uppercase tracking-wider text-xs whitespace-nowrap">
               <tr>
                 <th scope="col" className="py-3 px-4">Role Name & System Tag</th>
                 <th scope="col" className="py-3 px-4">Category</th>
@@ -117,7 +117,7 @@ export default function SuperadminRolesListTable({
                 </tr>
               ) : (
                 paginatedRoles.map((role) => (
-                  <tr key={role.id} className="hover:bg-muted/40 motion-safe:transition-colors">
+                  <tr key={role.id} className="hover:bg-surface motion-safe:transition-colors">
                     {/* Role Name */}
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-2">
@@ -127,7 +127,7 @@ export default function SuperadminRolesListTable({
                             <Lock size={10} /> System
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs bg-warning/15 text-warning border border-warning/30">
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs bg-warning-bg text-warning border border-warning">
                             <Shield size={10} /> Custom
                           </span>
                         )}
@@ -168,7 +168,7 @@ export default function SuperadminRolesListTable({
                         <button
                           type="button"
                           onClick={() => onEditPermissions(role)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-primary/30 bg-primary/15 text-primary hover:bg-primary/25 motion-safe:transition-all font-semibold cursor-pointer shrink-0"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-primary bg-primary-subtle text-primary hover:bg-primary-subtle motion-safe:transition-all font-semibold cursor-pointer shrink-0"
                           title="Open Action-Level Permission Matrix"
                         >
                           <Edit3 size={12} />
@@ -179,7 +179,7 @@ export default function SuperadminRolesListTable({
                         <button
                           type="button"
                           onClick={() => onDuplicateRole(role)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-info/30 bg-info/15 text-info hover:bg-info/25 motion-safe:transition-all font-semibold cursor-pointer shrink-0"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-info bg-info-bg text-info hover:bg-info-bg motion-safe:transition-all font-semibold cursor-pointer shrink-0"
                           title="Duplicate this role"
                         >
                           <Copy size={12} />

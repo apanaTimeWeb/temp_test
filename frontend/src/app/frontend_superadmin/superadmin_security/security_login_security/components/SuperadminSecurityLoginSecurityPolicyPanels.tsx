@@ -52,7 +52,7 @@ export default function SuperadminSecurityLoginSecurityPolicyPanels({
             Defend administrative and staff portals against credential stuffing, brute-force attacks, and session hijacking.
           </p>
         </div>
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-warning/30 bg-warning-bg px-3 py-1 text-xs font-semibold text-warning-text shrink-0 self-start sm:self-auto">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-warning bg-warning-bg px-3 py-1 text-xs font-semibold text-warning-text shrink-0 self-start sm:self-auto">
           <Zap size={13} /> Active Brute-Force Shields
         </span>
       </div>

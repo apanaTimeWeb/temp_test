@@ -272,7 +272,7 @@ export default function SuperadminSupportTicketsDetailHeader({
 
             <button
               type="button"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-primary hover:bg-primary/90 px-3 py-1 text-xs font-bold text-on-primary shadow-card motion-safe:transition-all cursor-pointer active:scale-[0.97] shrink-0"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-primary hover:bg-primary px-3 py-1 text-xs font-bold text-on-primary shadow-card motion-safe:transition-all cursor-pointer active:scale-[0.97] shrink-0"
               onClick={onSavePreview}
               data-testid="superadmin-support-tickets-support-tickets-detail-apply-local-preview-changes-4"
             >

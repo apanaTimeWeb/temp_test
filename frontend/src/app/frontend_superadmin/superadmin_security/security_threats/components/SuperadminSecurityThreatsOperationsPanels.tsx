@@ -92,7 +92,7 @@ export default function SuperadminSecurityThreatsOperationsPanels({ failedLogins
             type="button"
             onClick={handleRefresh}
             disabled={isRefreshing}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-danger/30 bg-danger-bg text-danger-text hover:bg-danger/20 text-xs font-semibold cursor-pointer motion-safe:transition-all disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-danger bg-danger-bg text-danger-text hover:bg-danger-bg text-xs font-semibold cursor-pointer motion-safe:transition-all disabled:opacity-50"
             title="Refresh threat telemetry"
           >
             <RotateCw size={13} className={isRefreshing ? 'motion-safe:animate-spin' : ''} />
@@ -100,7 +100,7 @@ export default function SuperadminSecurityThreatsOperationsPanels({ failedLogins
           </button>
 
           <button
-            className="inline-flex items-center gap-1.5 rounded-xl bg-danger hover:bg-danger/90 px-3.5 py-2 text-xs font-bold text-on-danger shadow-card motion-safe:transition-all active:scale-[0.98] cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-danger hover:bg-danger px-3.5 py-2 text-xs font-bold text-on-danger shadow-card motion-safe:transition-all active:scale-[0.98] cursor-pointer"
             type="button"
             onClick={handleExportLogs}
             data-testid="superadmin-security-security-operations-panels-export-sample-logs-csv-9"
@@ -165,7 +165,7 @@ export default function SuperadminSecurityThreatsOperationsPanels({ failedLogins
           <button
             type="button"
             onClick={handleResetFilters}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-danger/30 bg-danger-bg text-danger-text hover:bg-danger/20 text-xs font-semibold cursor-pointer motion-safe:transition-all"
+            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-danger bg-danger-bg text-danger-text hover:bg-danger-bg text-xs font-semibold cursor-pointer motion-safe:transition-all"
             title="Clear all filters"
           >
             <RotateCcw size={12} />
@@ -173,7 +173,7 @@ export default function SuperadminSecurityThreatsOperationsPanels({ failedLogins
           </button>
         )}
 
-        <span className="text-xs text-danger-text font-medium px-2.5 py-1 rounded-lg bg-danger-bg border border-danger/30 sm:ml-auto">
+        <span className="text-xs text-danger-text font-medium px-2.5 py-1 rounded-lg bg-danger-bg border border-danger sm:ml-auto">
           {filteredLogins.length} of {failedLogins.length} incidents
         </span>
       </div>
@@ -185,13 +185,13 @@ export default function SuperadminSecurityThreatsOperationsPanels({ failedLogins
             className="group relative rounded-2xl border border-border bg-surface p-4 sm:p-5 motion-safe:transition-all motion-safe:duration-200 hover:border-border-focus shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4"
           >
             <div className="flex items-center gap-3.5 min-w-0">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-danger/30 bg-danger-bg text-danger-text">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-danger bg-danger-bg text-danger-text">
                 <ShieldX size={22} aria-hidden="true" />
               </div>
               <div className="min-w-0">
                 <h4 className="text-sm font-bold text-text-primary font-mono flex flex-wrap items-center gap-2">
                   <span className="text-text-primary motion-safe:transition-colors">{f.ip}</span>
-                  <span className="text-xs font-semibold text-danger-text bg-danger-bg px-2.5 py-0.5 rounded border border-danger/30 shadow-xs">
+                  <span className="text-xs font-semibold text-danger-text bg-danger-bg px-2.5 py-0.5 rounded border border-danger shadow-xs">
                     Flagged Source
                   </span>
                 </h4>
@@ -202,7 +202,7 @@ export default function SuperadminSecurityThreatsOperationsPanels({ failedLogins
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5 shrink-0 self-start sm:self-auto md:self-center">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-danger/30 bg-danger-bg px-3 py-1 text-xs font-semibold text-danger-text shadow-xs">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-danger bg-danger-bg px-3 py-1 text-xs font-semibold text-danger-text shadow-xs">
                 <AlertTriangle size={12} />
                 <span>{tCopy(`COPY.${f.reason}`)}</span>
               </span>

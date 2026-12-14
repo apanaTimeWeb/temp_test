@@ -49,7 +49,7 @@ export default function SuperadminSettingsBrandingPageClient() {
     <div className="w-full max-w-full min-w-0 space-y-8 pb-12">
       {errorMessage && (
         <div
-          className="flex items-start gap-3 rounded-2xl border border-danger/30 bg-danger-bg p-4 text-sm text-danger-text"
+          className="flex items-start gap-3 rounded-2xl border border-danger bg-danger-bg p-4 text-sm text-danger-text"
           role="alert"
         >
           <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
@@ -191,7 +191,7 @@ export default function SuperadminSettingsBrandingPageClient() {
               </form>
 
               {validationMessage && (
-                <div className="rounded-xl border border-warning/30 bg-warning-bg p-3.5 text-xs text-warning-text flex items-start gap-2.5 shadow-sm" role="status">
+                <div className="rounded-xl border border-warning bg-warning-bg p-3.5 text-xs text-warning-text flex items-start gap-2.5 shadow-sm" role="status">
                   <CheckCircle2 size={16} className="shrink-0 mt-0.5" />
                   <span>{validationMessage}</span>
                 </div>

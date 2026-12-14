@@ -94,10 +94,10 @@ export function AdminStaffPayrollPage() {
           aria-busy="true"
           className="space-y-3 rounded-2xl border border-border bg-card p-6"
         >
-          <div className="h-5 w-48 animate-pulse rounded bg-surface" />
-          <div className="h-12 w-full animate-pulse rounded bg-surface" />
-          <div className="h-12 w-full animate-pulse rounded bg-surface" />
-          <div className="h-12 w-full animate-pulse rounded bg-surface" />
+          <div className="h-5 w-48 motion-safe:animate-pulse rounded bg-surface" />
+          <div className="h-12 w-full motion-safe:animate-pulse rounded bg-surface" />
+          <div className="h-12 w-full motion-safe:animate-pulse rounded bg-surface" />
+          <div className="h-12 w-full motion-safe:animate-pulse rounded bg-surface" />
         </div>
       ) : (
         <AdminStaffPayrollTable

@@ -104,7 +104,7 @@ export default function SuperadminSubscriptionsBulkWhatsAppModal({
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border px-6 py-4 bg-surface">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-success-bg text-success-text border border-success/30">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-success-bg text-success-text border border-success">
               <MessageSquare size={18} strokeWidth={2.2} />
             </div>
             <div className="min-w-0">
@@ -141,7 +141,7 @@ export default function SuperadminSubscriptionsBulkWhatsAppModal({
                   onClick={() => setTemplate(t.text)}
                   className={`rounded-xl border p-2.5 text-left motion-safe:transition-all cursor-pointer ${
                     template === t.text
-                      ? 'border-success/50 bg-success-bg text-success-text font-semibold shadow-sm'
+                      ? 'border-success bg-success-bg text-success-text font-semibold shadow-sm'
                       : 'border-border bg-surface text-text-secondary hover:text-text-primary hover:border-border-focus'
                   }`}
                 >
@@ -194,7 +194,7 @@ export default function SuperadminSubscriptionsBulkWhatsAppModal({
                 type="button"
                 onClick={handleOpenNextPending}
                 disabled={openedIds.size >= subscribers.length}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-success/40 bg-success-bg px-3 py-1 text-xs font-semibold text-success-text hover:bg-success/20 motion-safe:transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-success bg-success-bg px-3 py-1 text-xs font-semibold text-success-text hover:bg-success-bg motion-safe:transition-all disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
               >
                 <span>Launch Next Uncontacted</span>
                 <ExternalLink size={12} />
@@ -209,7 +209,7 @@ export default function SuperadminSubscriptionsBulkWhatsAppModal({
                     key={sub.id}
                     className={`flex items-center justify-between gap-2 p-2.5 rounded-xl border motion-safe:transition-all ${
                       isSent
-                        ? 'border-success/30 bg-success-bg text-text-secondary'
+                        ? 'border-success bg-success-bg text-text-secondary'
                         : 'border-border bg-surface hover:border-border-focus text-text-primary'
                     }`}
                   >
@@ -222,10 +222,10 @@ export default function SuperadminSubscriptionsBulkWhatsAppModal({
                           </span>
                           <span className={`text-xs px-1.5 py-0.5 rounded-md font-semibold ${
                             sub.status === 'Paid'
-                              ? 'bg-success-bg text-success-text border border-success/30'
+                              ? 'bg-success-bg text-success-text border border-success'
                               : sub.status === 'Due Soon'
-                              ? 'bg-warning-bg text-warning-text border border-warning/30'
-                              : 'bg-danger-bg text-danger-text border border-danger/30'
+                              ? 'bg-warning-bg text-warning-text border border-warning'
+                              : 'bg-danger-bg text-danger-text border border-danger'
                           }`}>
                             {sub.status}
                           </span>
@@ -241,7 +241,7 @@ export default function SuperadminSubscriptionsBulkWhatsAppModal({
                       onClick={() => handleOpenChat(sub)}
                       className={`shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold motion-safe:transition-all cursor-pointer ${
                         isSent
-                          ? 'bg-success-bg text-success-text border border-success/40'
+                          ? 'bg-success-bg text-success-text border border-success'
                           : 'bg-card hover:bg-success hover:text-on-primary text-text-primary border border-border'
                       }`}
                     >

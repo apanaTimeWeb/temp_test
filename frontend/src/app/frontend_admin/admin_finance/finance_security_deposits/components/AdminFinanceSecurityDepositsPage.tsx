@@ -239,8 +239,8 @@ export function AdminFinanceSecurityDepositsPage() {
       {isLoading ? (
         <div role="status" aria-busy="true" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <span className="sr-only">{t('LOADING_LABEL')}</span>
-          {[0, 1, 2, 3].map((idx) => (
-            <div key={idx} className="min-h-32 rounded-2xl border border-border bg-skeleton-base motion-safe:animate-pulse" />
+          {['kpi-1', 'kpi-2', 'kpi-3', 'kpi-4'].map((slot) => (
+            <div key={slot} className="min-h-32 rounded-2xl border border-border bg-skeleton-base motion-safe:animate-pulse" />
           ))}
         </div>
       ) : (

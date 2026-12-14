@@ -32,10 +32,10 @@ export default function SuperadminSecurityLoginSecurityLockedAccountsTable({
     return lockedAccounts.slice(page * pageSize, (page + 1) * pageSize);
   }, [lockedAccounts, page, pageSize]);
   return (
-    <div className="p-5 sm:p-6 border border-danger/30 bg-surface rounded-2xl shadow-card space-y-4">
+    <div className="p-5 sm:p-6 border border-danger bg-surface rounded-2xl shadow-card space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-3">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="p-2 rounded-xl bg-danger-bg border border-danger/30 text-danger-text shrink-0">
+          <div className="p-2 rounded-xl bg-danger-bg border border-danger text-danger-text shrink-0">
             <UserX size={18} />
           </div>
           <div className="min-w-0">
@@ -47,7 +47,7 @@ export default function SuperadminSecurityLoginSecurityLockedAccountsTable({
             </p>
           </div>
         </div>
-        <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-danger-bg border border-danger/30 text-danger-text shrink-0 self-start sm:self-auto">
+        <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-danger-bg border border-danger text-danger-text shrink-0 self-start sm:self-auto">
           {lockedAccounts.length} Accounts Currently Locked
         </span>
       </div>
@@ -90,14 +90,14 @@ export default function SuperadminSecurityLoginSecurityLockedAccountsTable({
                       <button
                         type="button"
                         onClick={() => onUnlockAccount(acc.id, acc.email)}
-                        className="px-3 py-1 rounded-lg border border-success/30 bg-success-bg hover:bg-success/20 text-xs font-semibold text-success-text active:scale-95 motion-safe:transition-all cursor-pointer shadow-xs"
+                        className="px-3 py-1 rounded-lg border border-success bg-success-bg hover:bg-success-bg text-xs font-semibold text-success-text active:scale-95 motion-safe:transition-all cursor-pointer shadow-xs"
                       >
                         Unlock
                       </button>
                       <button
                         type="button"
                         onClick={() => onSendRecoveryLink(acc.email)}
-                        className="inline-flex items-center gap-1 px-3 py-1 rounded-lg border border-border bg-primary-subtle hover:bg-primary/20 text-xs font-semibold text-primary-text active:scale-95 motion-safe:transition-all cursor-pointer shadow-xs"
+                        className="inline-flex items-center gap-1 px-3 py-1 rounded-lg border border-border bg-primary-subtle hover:bg-primary-subtle text-xs font-semibold text-primary-text active:scale-95 motion-safe:transition-all cursor-pointer shadow-xs"
                       >
                         <Send size={11} />
                         <span>Send Link</span>

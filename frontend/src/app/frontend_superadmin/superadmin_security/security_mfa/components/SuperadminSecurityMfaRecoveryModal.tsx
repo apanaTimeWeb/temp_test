@@ -62,10 +62,10 @@ export default function SuperadminSecurityMfaRecoveryModal({
       aria-modal="true"
       aria-labelledby="recovery-codes-title"
     >
-      <div className="w-full max-w-lg rounded-2xl border border-warning/30 bg-card p-5 sm:p-6 shadow-dialog space-y-4 motion-safe:animate-scale-in">
+      <div className="w-full max-w-lg rounded-2xl border border-warning bg-card p-5 sm:p-6 shadow-dialog space-y-4 motion-safe:animate-scale-in">
         <div className="flex items-start justify-between border-b border-border pb-3">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-warning-bg border border-warning/30 text-warning-text">
+            <div className="p-2 rounded-xl bg-warning-bg border border-warning text-warning-text">
               <Lock size={18} />
             </div>
             <div>
@@ -85,7 +85,7 @@ export default function SuperadminSecurityMfaRecoveryModal({
           </button>
         </div>
 
-        <div className="rounded-xl border border-danger/30 bg-danger-bg p-3 flex items-start gap-2.5 text-xs text-danger-text">
+        <div className="rounded-xl border border-danger bg-danger-bg p-3 flex items-start gap-2.5 text-xs text-danger-text">
           <AlertTriangle size={15} className="shrink-0 mt-0.5" />
           <p>
             Treat these recovery codes like physical keys. Store them in an offline password manager or physical vault.
@@ -107,7 +107,7 @@ export default function SuperadminSecurityMfaRecoveryModal({
             <button
               type="button"
               onClick={handleCopyCodes}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-primary-subtle hover:bg-primary/20 text-xs font-semibold text-primary-text active:scale-95 motion-safe:transition-all cursor-pointer shadow-xs"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-primary-subtle hover:bg-primary-subtle text-xs font-semibold text-primary-text active:scale-95 motion-safe:transition-all cursor-pointer shadow-xs"
             >
               {copiedCodes ? <Check size={13} className="text-success-text" /> : <Copy size={13} />}
               <span>{copiedCodes ? 'Copied!' : 'Copy All'}</span>

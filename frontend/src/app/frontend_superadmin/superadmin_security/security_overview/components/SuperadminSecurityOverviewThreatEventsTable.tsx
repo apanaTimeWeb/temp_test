@@ -80,7 +80,7 @@ export const SuperadminSecurityOverviewThreatEventsTable: React.FC<
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-6 border-b border-border bg-surface">
         <div className="min-w-0">
           <h2 className="text-sm sm:text-base font-bold text-text-primary flex items-center gap-2.5">
-            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-danger-bg border border-danger/30 text-danger-text">
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-danger-bg border border-danger text-danger-text">
               <ShieldAlert size={16} />
             </div>
             <span>Live Security Threat Telemetry &amp; Intrusion Log</span>
@@ -184,9 +184,9 @@ export const SuperadminSecurityOverviewThreatEventsTable: React.FC<
                     <span
                       className={`px-2.5 py-0.5 rounded-full text-xs font-bold border ${
                         e.severity === 'Critical'
-                          ? 'bg-danger-bg text-danger-text border-danger/30'
+                          ? 'bg-danger-bg text-danger-text border-danger'
                           : e.severity === 'High'
-                          ? 'bg-warning-bg text-warning-text border-warning/30'
+                          ? 'bg-warning-bg text-warning-text border-warning'
                           : e.severity === 'Medium'
                           ? 'bg-info-bg text-info-text border-border'
                           : 'bg-surface text-text-secondary border-border'
@@ -196,7 +196,7 @@ export const SuperadminSecurityOverviewThreatEventsTable: React.FC<
                     </span>
                   </td>
                   <td className="px-5 py-3.5 text-right whitespace-nowrap">
-                    <span className="inline-flex items-center gap-1.5 font-semibold text-xs text-success-text bg-success-bg px-2.5 py-1 rounded-full border border-success/25">
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-xs text-success-text bg-success-bg px-2.5 py-1 rounded-full border border-success">
                       <CheckCircle size={12} />
                       <span>{e.actionTaken}</span>
                     </span>

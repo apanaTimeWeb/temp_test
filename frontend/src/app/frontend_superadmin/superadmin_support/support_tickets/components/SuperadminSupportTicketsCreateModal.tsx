@@ -242,7 +242,7 @@ export default function SuperadminSupportTicketsCreateModal({
             </button>
             <button
               type="submit"
-              className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-primary text-xs font-bold text-on-primary hover:bg-primary/90 shadow-card motion-safe:transition-all motion-safe:duration-150 cursor-pointer active:scale-[0.97] group"
+              className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-primary text-xs font-bold text-on-primary hover:bg-primary shadow-card motion-safe:transition-all motion-safe:duration-150 cursor-pointer active:scale-[0.97] group"
             >
               <Plus size={15} strokeWidth={2.5} className="group-hover:scale-110 motion-safe:transition-transform" />
               <span>Create Ticket</span>

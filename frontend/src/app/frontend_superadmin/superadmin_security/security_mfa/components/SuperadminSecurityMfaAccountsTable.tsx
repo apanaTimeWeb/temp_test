@@ -96,7 +96,7 @@ export default function SuperadminSecurityMfaAccountsTable({
                     <span
                       className={`inline-flex px-2 py-0.5 rounded-full text-xs font-bold ${
                         isSuper
-                          ? 'bg-danger-bg border border-danger/30 text-danger-text'
+                          ? 'bg-danger-bg border border-danger text-danger-text'
                           : 'bg-primary-subtle border border-border text-primary-text'
                       }`}
                     >
@@ -110,10 +110,10 @@ export default function SuperadminSecurityMfaAccountsTable({
                     <span
                       className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold ${
                         isEnforced
-                          ? 'bg-success-bg text-success-text border border-success/25'
+                          ? 'bg-success-bg text-success-text border border-success'
                           : acc.status === 'Active'
                           ? 'bg-info-bg text-info-text border border-border'
-                          : 'bg-warning-bg text-warning-text border border-warning/25'
+                          : 'bg-warning-bg text-warning-text border border-warning'
                       }`}
                     >
                       {isEnforced ? <CheckCircle2 size={11} /> : <Clock size={11} />}

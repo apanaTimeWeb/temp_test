@@ -141,7 +141,7 @@ export default function SuperadminSupportTicketsConversationThread({
             </button>
             <button
               type="button"
-              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold motion-safe:transition-all shadow-md active:scale-[0.97] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${isInternalNote ? 'bg-warning-bg border border-warning-border text-warning-text hover:bg-surface-hover' : 'bg-primary hover:bg-primary/90 text-on-primary'}`}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold motion-safe:transition-all shadow-md active:scale-[0.97] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${isInternalNote ? 'bg-warning-bg border border-warning-border text-warning-text hover:bg-surface-hover' : 'bg-primary hover:bg-primary text-on-primary'}`}
               onClick={handleSendReply}
               disabled={!replyText.trim()}
               data-testid="superadmin-support-tickets-support-tickets-detail-add-note-9"

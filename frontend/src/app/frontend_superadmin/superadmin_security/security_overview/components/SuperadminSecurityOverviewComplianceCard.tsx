@@ -61,7 +61,7 @@ export const SuperadminSecurityOverviewComplianceCard: React.FC = () => {
           <div className="min-w-0">
             <h2 className="text-sm sm:text-base font-bold text-text-primary flex flex-wrap items-center gap-2">
               <span>ISO 27001 Compliance &amp; Data Security Controls</span>
-              <span className="text-xs px-2.5 py-0.5 rounded-full bg-success-bg text-success-text border border-success/30 font-semibold">
+              <span className="text-xs px-2.5 py-0.5 rounded-full bg-success-bg text-success-text border border-success font-semibold">
                 Score: 96 / 100
               </span>
             </h2>

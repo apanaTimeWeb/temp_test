@@ -122,9 +122,9 @@ export default function SuperadminSubscriptionsActiveSubscribersPageClient() {
         const isDue = val === 'Due Soon';
         return (
           <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-badge font-semibold border ${
-            isPaid ? 'border-success/30 bg-success-bg text-success-text' :
-            isDue ? 'border-warning/30 bg-warning-bg text-warning-text' :
-            'border-danger/30 bg-danger-bg text-danger-text'
+            isPaid ? 'border-success bg-success-bg text-success-text' :
+            isDue ? 'border-warning bg-warning-bg text-warning-text' :
+            'border-danger bg-danger-bg text-danger-text'
           }`}>
             <span className={`h-1.5 w-1.5 rounded-full ${isPaid ? 'bg-success' : isDue ? 'bg-warning' : 'bg-danger'}`} />
             {val}
@@ -163,7 +163,7 @@ export default function SuperadminSubscriptionsActiveSubscribersPageClient() {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => showToast(`Opening WhatsApp Web for ${sub.tenant} (Zero API Cost)`)}
-                className="inline-flex min-h-8 min-w-8 items-center justify-center rounded-lg border border-success/30 bg-success-bg text-success-text hover:bg-success hover:text-on-primary motion-safe:transition-all shadow-xs cursor-pointer"
+                className="inline-flex min-h-8 min-w-8 items-center justify-center rounded-lg border border-success bg-success-bg text-success-text hover:bg-success hover:text-on-primary motion-safe:transition-all shadow-xs cursor-pointer"
                 title={`WhatsApp ${sub.tenant} (Free Web)`}
                 aria-label={`WhatsApp ${sub.tenant}`}
                 data-testid={`superadmin-subscriptions-active-subscribers-whatsapp-${testIdSuffix}`}
@@ -196,7 +196,7 @@ export default function SuperadminSubscriptionsActiveSubscribersPageClient() {
     <div className="w-full max-w-full min-w-0 space-y-6">
       {errorMessage && (
         <div
-          className="flex items-start gap-3 rounded-2xl border border-danger/30 bg-danger-bg p-4 text-sm text-danger-text"
+          className="flex items-start gap-3 rounded-2xl border border-danger bg-danger-bg p-4 text-sm text-danger-text"
           role="alert"
         >
           <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
@@ -216,7 +216,7 @@ export default function SuperadminSubscriptionsActiveSubscribersPageClient() {
                 <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text-primary">
                   {t('COPY.SAAS_SUBSCRIPTIONS')}
                 </h1>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-success/30 bg-success-bg px-2.5 py-0.5 text-badge font-semibold text-success-text">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-success bg-success-bg px-2.5 py-0.5 text-badge font-semibold text-success-text">
                   <span className="h-2 w-2 rounded-full bg-success motion-safe:animate-pulse" />
                   Live Active Subscribers
                 </span>

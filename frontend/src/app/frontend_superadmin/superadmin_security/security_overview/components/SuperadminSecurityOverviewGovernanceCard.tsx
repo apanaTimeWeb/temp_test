@@ -64,13 +64,13 @@ export const SuperadminSecurityOverviewGovernanceCard: React.FC = () => {
     <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-warning-bg text-warning-text border border-warning/30">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-warning-bg text-warning-text border border-warning">
             <Shield size={20} />
           </div>
           <div className="min-w-0">
             <h2 className="text-sm sm:text-base font-bold text-text-primary flex flex-wrap items-center gap-2">
               <span>SuperAdmin Governance &amp; Four-Eyes Safeguards</span>
-              <span className="text-xs px-2.5 py-0.5 rounded-full bg-warning-bg text-warning-text border border-warning/30 font-semibold">
+              <span className="text-xs px-2.5 py-0.5 rounded-full bg-warning-bg text-warning-text border border-warning font-semibold">
                 Controlled Authority Protocol
               </span>
             </h2>
@@ -79,7 +79,7 @@ export const SuperadminSecurityOverviewGovernanceCard: React.FC = () => {
             </p>
           </div>
         </div>
-        <span className="text-xs font-mono px-3 py-1 rounded-xl bg-warning-bg text-warning-text border border-warning/20 shrink-0 self-start sm:self-auto">
+        <span className="text-xs font-mono px-3 py-1 rounded-xl bg-warning-bg text-warning-text border border-warning shrink-0 self-start sm:self-auto">
           Zero-Lockout Invariant: Enforced
         </span>
       </div>
@@ -145,7 +145,7 @@ export const SuperadminSecurityOverviewGovernanceCard: React.FC = () => {
                   <span className="font-mono font-semibold text-text-primary text-xs block truncate">{acc.email}</span>
                   <span className="text-xs text-text-secondary">FP: {acc.keyFingerprint}</span>
                 </div>
-                <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-success-bg text-success-text border border-success/30 shrink-0">
+                <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-success-bg text-success-text border border-success shrink-0">
                   {acc.status}
                 </span>
               </div>

@@ -12,9 +12,9 @@ export default function SuperadminLibrariesRootError({ error, reset }: DomainErr
   return (
     <div
       role="alert"
-      className="mx-auto my-12 max-w-lg rounded-2xl border border-danger/30 bg-danger-bg p-6 text-center shadow-card backdrop-blur-md"
+      className="mx-auto my-12 max-w-lg rounded-2xl border border-danger bg-danger-bg p-6 text-center shadow-card backdrop-blur-md"
     >
-      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-danger-bg text-danger border border-danger/30">
+      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-danger-bg text-danger border border-danger">
         <AlertTriangle size={24} />
       </div>
       <h3 className="mt-4 text-base font-bold text-text-primary">Libraries Domain Error</h3>

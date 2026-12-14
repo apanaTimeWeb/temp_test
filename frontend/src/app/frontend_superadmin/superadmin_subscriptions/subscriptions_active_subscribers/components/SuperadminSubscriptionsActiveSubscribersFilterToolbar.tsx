@@ -105,7 +105,7 @@ export function SuperadminSubscriptionsActiveSubscribersFilterToolbar({
         <button
           type="button"
           onClick={onResetFilters}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-danger/30 bg-danger-bg text-danger-text hover:bg-danger/20 text-xs font-semibold cursor-pointer motion-safe:transition-all w-full sm:w-auto justify-center"
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-danger bg-danger-bg text-danger-text hover:bg-danger-bg text-xs font-semibold cursor-pointer motion-safe:transition-all w-full sm:w-auto justify-center"
         >
           <RotateCcw size={12} />
           <span>Reset</span>
@@ -119,7 +119,7 @@ export function SuperadminSubscriptionsActiveSubscribersFilterToolbar({
             type="button"
             onClick={onBulkWhatsApp}
             disabled={(filteredCount ?? 0) === 0}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-success/30 bg-success-bg hover:bg-success/20 text-xs font-semibold text-success-text motion-safe:transition-all cursor-pointer shadow-xs disabled:opacity-40 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-success bg-success-bg hover:bg-success-bg text-xs font-semibold text-success-text motion-safe:transition-all cursor-pointer shadow-xs disabled:opacity-40 disabled:cursor-not-allowed"
             title="Broadcast WhatsApp to filtered subscribers"
           >
             <MessageSquare size={13} />
@@ -140,7 +140,7 @@ export function SuperadminSubscriptionsActiveSubscribersFilterToolbar({
         <button
           type="button"
           onClick={onExportExcel}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-success/30 bg-success-bg hover:bg-success/20 text-xs font-semibold text-success-text motion-safe:transition-all cursor-pointer shadow-xs"
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-success bg-success-bg hover:bg-success-bg text-xs font-semibold text-success-text motion-safe:transition-all cursor-pointer shadow-xs"
           title="Export Active Subscribers as Excel (.xls)"
         >
           <FileSpreadsheet size={13} />

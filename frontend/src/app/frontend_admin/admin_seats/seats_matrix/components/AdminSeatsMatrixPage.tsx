@@ -140,7 +140,14 @@ export function AdminSeatMatrixSeatMatrixPage() {
         onPrintRoster={() => printSeatMatrixRosterHtml(visible, activeBranchFilter, stats)}
       />
 
-      <AdminSeatsMatrixKpiGrid {...stats} activeBranchFilter={activeBranchFilter} />
+      <AdminSeatsMatrixKpiGrid
+        total={stats.total}
+        free={stats.free}
+        occupied={stats.occupied}
+        expiringOrMaint={stats.expiringOrMaint}
+        occupancyRate={stats.occupancyRate}
+        activeBranchFilter={activeBranchFilter}
+      />
 
       <div className="rounded-2xl border border-border bg-card p-4 shadow-card space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">

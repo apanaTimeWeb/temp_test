@@ -54,7 +54,7 @@ export default function SuperadminSecurityIpFirewallOperationsPanels({
                 type="button"
                 disabled={!newIp.trim()}
                 onClick={handleAddIp}
-                className="inline-flex items-center justify-center gap-2 rounded-xl border border-danger/30 bg-danger-bg hover:bg-danger/20 px-4 py-2 text-xs sm:text-sm font-semibold text-danger-text shadow-xs motion-safe:transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-danger bg-danger-bg hover:bg-danger-bg px-4 py-2 text-xs sm:text-sm font-semibold text-danger-text shadow-xs motion-safe:transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 data-testid="superadmin-security-security-operations-panels-unavailable-no-verified-firewall-api-contract-is-supplied-2"
               >
                 <Ban size={15} />
@@ -90,8 +90,8 @@ export default function SuperadminSecurityIpFirewallOperationsPanels({
                           <span
                             className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${
                               isBlocked
-                                ? 'border-danger/30 bg-danger-bg text-danger-text'
-                                : 'border-success/30 bg-success-bg text-success-text'
+                                ? 'border-danger bg-danger-bg text-danger-text'
+                                : 'border-success bg-success-bg text-success-text'
                             }`}
                           >
                             <span className={`h-1.5 w-1.5 rounded-full ${isBlocked ? 'bg-danger' : 'bg-success'}`} />

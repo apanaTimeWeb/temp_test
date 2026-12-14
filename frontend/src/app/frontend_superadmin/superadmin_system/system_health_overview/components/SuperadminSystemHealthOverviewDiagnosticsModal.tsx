@@ -236,7 +236,7 @@ export default function SuperadminSystemHealthOverviewDiagnosticsModal({ isOpen,
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-1.5 rounded-xl bg-primary hover:bg-primary/90 text-on-primary text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-sm"
+              className="px-4 py-1.5 rounded-xl bg-primary hover:bg-primary text-on-primary text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-sm"
             >
               Done
             </button>

@@ -56,7 +56,7 @@ export default function SuperadminLibrariesBranchAddForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="rounded-xl border border-border bg-card p-4 space-y-3.5 animate-in fade-in motion-safe:duration-150">
+    <form onSubmit={handleSubmit} className="rounded-xl border border-border bg-card p-4 space-y-3.5 motion-safe:animate-in fade-in motion-safe:duration-150">
       <div className="flex items-center justify-between pb-2 border-b border-border">
         <h4 className="text-xs font-bold uppercase tracking-wider text-primary-text">New Branch Details</h4>
         <button

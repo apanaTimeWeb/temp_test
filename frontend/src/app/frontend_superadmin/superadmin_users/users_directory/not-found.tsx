@@ -12,7 +12,7 @@ export default function SuperadminModuleNotFound() {
   const t = useTranslations('SUPERADMIN_USERS');
   return (
     <section className="mx-auto w-full max-w-xl rounded-2xl border border-border bg-card backdrop-blur-md p-8 text-center shadow-xl my-10 space-y-4" role="status">
-      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/15 border border-primary/30 text-primary mx-auto shadow-md">
+      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-subtle border border-primary text-primary mx-auto shadow-md">
         <FileQuestion size={28} />
       </div>
       <div>

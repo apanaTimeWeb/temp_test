@@ -232,7 +232,13 @@ export function AdminFinancePaymentsPage() {
         </div>
       </div>
 
-      <AdminFinancePaymentsKpiGrid {...kpiStats} timeRangeLabel={timeRangeLabel} />
+      <AdminFinancePaymentsKpiGrid
+        totalCollected={kpiStats.totalCollected}
+        validCount={kpiStats.validCount}
+        digitalShare={kpiStats.digitalShare}
+        totalLateFee={kpiStats.totalLateFee}
+        timeRangeLabel={timeRangeLabel}
+      />
 
       <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-3 shadow-card">
         <div className="relative flex-1 min-w-[200px] max-w-sm">

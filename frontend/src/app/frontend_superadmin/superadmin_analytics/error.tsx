@@ -12,7 +12,7 @@ export default function SuperadminAnalyticsRootError({
 }) {
   return (
     <div className="flex min-h-[400px] flex-col items-center justify-center p-6 text-center">
-      <div className="w-full max-w-md rounded-xl border border-danger/30 bg-card p-6 backdrop-blur">
+      <div className="w-full max-w-md rounded-xl border border-danger bg-card p-6 backdrop-blur">
         <h2 className="text-xl font-bold text-danger">Analytics Domain Error</h2>
         <p className="mt-2 text-sm text-text-secondary">
           An error occurred in the Superadmin Analytics workspace.

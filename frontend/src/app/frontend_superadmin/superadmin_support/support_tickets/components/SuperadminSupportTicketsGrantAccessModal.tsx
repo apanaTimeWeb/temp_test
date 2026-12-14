@@ -115,7 +115,7 @@ export default function SuperadminSupportTicketsGrantAccessModal({
           <button
             type="button"
             onClick={onGrantAccessSubmit}
-            className="px-4 py-1.5 rounded-xl bg-primary hover:bg-primary/90 text-xs font-bold text-on-primary shadow-md cursor-pointer active:scale-[0.97]"
+            className="px-4 py-1.5 rounded-xl bg-primary hover:bg-primary text-xs font-bold text-on-primary shadow-md cursor-pointer active:scale-[0.97]"
           >
             {t('COPY.GRANT_ACCESS')}
           </button>

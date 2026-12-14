@@ -113,7 +113,7 @@ export default function SuperadminUsersRolesPermissionsPageClient({
         <div
           role="status"
           aria-live="polite"
-          className="fixed top-5 right-5 z-50 rounded-xl border border-primary/40 bg-card text-foreground px-4 py-3 shadow-xl flex items-center gap-2 backdrop-blur-md motion-safe:animate-fade-in"
+          className="fixed top-5 right-5 z-50 rounded-xl border border-primary bg-card text-foreground px-4 py-3 shadow-xl flex items-center gap-2 backdrop-blur-md motion-safe:animate-fade-in"
         >
           <span className="w-2 h-2 rounded-full bg-primary motion-safe:animate-ping" />
           <span className="text-sm font-semibold">{toastMsg}</span>
@@ -239,7 +239,7 @@ export default function SuperadminUsersRolesPermissionsPageClient({
               <button
                 type="button"
                 onClick={() => setRoleToDelete(null)}
-                className="px-4 py-2 rounded-xl border border-border bg-muted text-xs font-semibold text-foreground hover:bg-muted/80 cursor-pointer"
+                className="px-4 py-2 rounded-xl border border-border bg-muted text-xs font-semibold text-foreground hover:bg-surface cursor-pointer"
               >
                 Cancel
               </button>

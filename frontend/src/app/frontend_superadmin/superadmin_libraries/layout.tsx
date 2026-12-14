@@ -147,7 +147,7 @@ export default function DomainLayout({ children }: { children: ReactNode }) {
                         <Icon size={18} />
                       </div>
                       <span
-                        className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${
+                        className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-bold uppercase tracking-wider border ${
                           active
                             ? theme.activeBadge
                             : 'bg-slate-100/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 border-slate-300/60 dark:border-slate-700/60'
@@ -173,14 +173,14 @@ export default function DomainLayout({ children }: { children: ReactNode }) {
                   {/* Title & Description */}
                   <div>
                     <h3
-                      className={`text-sm sm:text-base font-bold tracking-tight transition-colors ${
+                      className={`text-sm sm:text-base font-bold tracking-tight motion-safe:transition-colors ${
                         active ? theme.activeTitle : 'text-slate-800 dark:text-slate-200 group-hover:text-slate-900 dark:group-hover:text-white'
                       }`}
                     >
                       {t(route.labelKey)}
                     </h3>
                     <p
-                      className={`text-xs mt-0.5 transition-colors line-clamp-1 ${
+                      className={`text-xs mt-0.5 motion-safe:transition-colors line-clamp-1 ${
                         active ? 'text-slate-700 dark:text-slate-300 font-medium' : 'text-slate-600 dark:text-slate-400 group-hover:text-slate-300'
                       }`}
                     >

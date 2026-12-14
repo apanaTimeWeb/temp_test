@@ -70,7 +70,7 @@ export default function SuperadminRoleCreateModal({
         </button>
 
         <div className="flex items-center gap-3 pb-4 border-b border-border">
-          <div className="p-2.5 rounded-xl bg-primary/15 border border-primary/30 text-primary">
+          <div className="p-2.5 rounded-xl bg-primary-subtle border border-primary text-primary">
             <ShieldPlus size={22} />
           </div>
           <div>
@@ -169,7 +169,7 @@ export default function SuperadminRoleCreateModal({
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-xl bg-primary hover:bg-primary/90 text-xs font-bold text-primary-foreground shadow-md cursor-pointer"
+              className="px-5 py-2 rounded-xl bg-primary hover:bg-primary text-xs font-bold text-primary-foreground shadow-md cursor-pointer"
             >
               Create Role
             </button>

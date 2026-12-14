@@ -21,7 +21,7 @@ export default function SuperadminUsersRolesPermissionsErrorFallback({ reset }: 
   const t = useTranslations('SUPERADMIN_USERS');
   return (
     <section className="mx-auto w-full max-w-xl rounded-2xl border border-border bg-card backdrop-blur-md p-8 text-center shadow-xl my-10 space-y-4" role="alert" data-testid="superadmin_users_roles_permissions-users_roles_permissions-error-fallback">
-      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-danger-bg border border-danger/30 text-danger mx-auto shadow-md">
+      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-danger-bg border border-danger text-danger mx-auto shadow-md">
         <AlertCircle size={28} />
       </div>
       <div>

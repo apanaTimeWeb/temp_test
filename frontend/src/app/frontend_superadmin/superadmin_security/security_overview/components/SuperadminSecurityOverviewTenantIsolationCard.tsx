@@ -60,13 +60,13 @@ export const SuperadminSecurityOverviewTenantIsolationCard: React.FC = () => {
     <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-danger-bg text-danger-text border border-danger/30">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-danger-bg text-danger-text border border-danger">
             <ShieldAlert size={20} />
           </div>
           <div className="min-w-0">
             <h2 className="text-sm sm:text-base font-bold text-text-primary flex flex-wrap items-center gap-2">
               <span>Tenant &amp; Branch Isolation Monitor</span>
-              <span className="text-xs px-2.5 py-0.5 rounded-full bg-danger-bg text-danger-text border border-danger/30 font-semibold">
+              <span className="text-xs px-2.5 py-0.5 rounded-full bg-danger-bg text-danger-text border border-danger font-semibold">
                 Zero Cross-Tenant Leakage Invariant
               </span>
             </h2>
@@ -75,7 +75,7 @@ export const SuperadminSecurityOverviewTenantIsolationCard: React.FC = () => {
             </p>
           </div>
         </div>
-        <span className="text-xs font-mono px-3 py-1 rounded-xl bg-success-bg text-success-text border border-success/30 shrink-0 self-start sm:self-auto">
+        <span className="text-xs font-mono px-3 py-1 rounded-xl bg-success-bg text-success-text border border-success shrink-0 self-start sm:self-auto">
           Enforcement: 100% Active
         </span>
       </div>
@@ -163,8 +163,8 @@ export const SuperadminSecurityOverviewTenantIsolationCard: React.FC = () => {
           <div
             className={`rounded-xl border p-3 text-xs space-y-1.5 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-150 ${
               probeResult.blocked
-                ? 'border-success/40 bg-success-bg text-success-text'
-                : 'border-warning/40 bg-warning-bg text-warning-text'
+                ? 'border-success bg-success-bg text-success-text'
+                : 'border-warning bg-warning-bg text-warning-text'
             }`}
           >
             <div className="flex items-center justify-between font-mono font-bold">

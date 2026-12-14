@@ -44,9 +44,9 @@ export default function SuperadminUsageLayout({ children }: { children: ReactNod
       icon: Gauge,
       theme: {
         activeCard:
-          'border-sky-500/70 bg-gradient-to-br from-sky-50/80 dark:from-sky-950/80 via-white dark:via-[#0a0d24] to-blue-100/70 dark:to-blue-950/60 shadow-lg shadow-sky-500/20 ring-1 ring-sky-400/30',
+          'border-sky-500/70 bg-gradient-to-br from-sky-50/80 dark:from-sky-950/80 via-white dark:via-slate-950 to-blue-100/70 dark:to-blue-950/60 shadow-lg shadow-sky-500/20 ring-1 ring-sky-400/30',
         inactiveCard:
-          'border-indigo-500/20 bg-white dark:bg-[#0a0d24]/70 hover:border-sky-500/40 hover:bg-sky-950/20 hover:shadow-md hover:shadow-sky-500/10',
+          'border-indigo-500/20 bg-white dark:bg-slate-950/70 hover:border-sky-500/40 hover:bg-sky-950/20 hover:shadow-md hover:shadow-sky-500/10',
         activeIconTile:
           'bg-gradient-to-br from-sky-500 via-blue-500 to-cyan-400 text-white shadow-md shadow-sky-500/40',
         inactiveIconTile:
@@ -65,9 +65,9 @@ export default function SuperadminUsageLayout({ children }: { children: ReactNod
       icon: GitBranch,
       theme: {
         activeCard:
-          'border-amber-500/70 bg-gradient-to-br from-amber-50/80 dark:from-amber-950/80 via-white dark:via-[#0a0d24] to-yellow-950/60 shadow-lg shadow-amber-500/20 ring-1 ring-amber-400/30',
+          'border-amber-500/70 bg-gradient-to-br from-amber-50/80 dark:from-amber-950/80 via-white dark:via-slate-950 to-yellow-950/60 shadow-lg shadow-amber-500/20 ring-1 ring-amber-400/30',
         inactiveCard:
-          'border-indigo-500/20 bg-white dark:bg-[#0a0d24]/70 hover:border-amber-500/40 hover:bg-amber-950/20 hover:shadow-md hover:shadow-amber-500/10',
+          'border-indigo-500/20 bg-white dark:bg-slate-950/70 hover:border-amber-500/40 hover:bg-amber-950/20 hover:shadow-md hover:shadow-amber-500/10',
         activeIconTile:
           'bg-gradient-to-br from-amber-400 via-yellow-500 to-orange-500 text-white shadow-md shadow-amber-500/40',
         inactiveIconTile:
@@ -82,7 +82,7 @@ export default function SuperadminUsageLayout({ children }: { children: ReactNod
   return (
     <div className="w-full max-w-full min-w-0 space-y-6">
       {/* ── Secondary Navigation Header Tabs ── */}
-      <div className="relative rounded-2xl border border-indigo-500/25 bg-white dark:bg-[#0a0d24]/90 backdrop-blur-xl p-4 sm:p-5 shadow-2xl shadow-slate-200/60 dark:shadow-indigo-950/40">
+      <div className="relative rounded-2xl border border-indigo-500/25 bg-white dark:bg-slate-950/90 backdrop-blur-xl p-4 sm:p-5 shadow-2xl shadow-slate-200/60 dark:shadow-indigo-950/40">
         <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between border-b border-indigo-500/20 pb-3">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 shadow-md shadow-sky-500/30 text-white">
@@ -91,7 +91,7 @@ export default function SuperadminUsageLayout({ children }: { children: ReactNod
             <div>
               <h1 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
                 Usage & Limit Monitoring
-                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 flex items-center gap-1 shadow-xs">
+                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 flex items-center gap-1 shadow-xs">
                   <ShieldCheck className="h-3 w-3" /> Zero Silent Extra Billing Guarantee
                 </span>
               </h1>
@@ -130,7 +130,7 @@ export default function SuperadminUsageLayout({ children }: { children: ReactNod
                         {route.label}
                       </span>
                       <span
-                        className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] font-semibold ${
+                        className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs font-semibold ${
                           isActive ? route.theme.activeBadge : 'border-indigo-500/20 bg-white/80 dark:bg-slate-900/80 text-slate-600 dark:text-slate-400'
                         }`}
                       >
@@ -138,7 +138,7 @@ export default function SuperadminUsageLayout({ children }: { children: ReactNod
                         {route.badge}
                       </span>
                     </div>
-                    <p className="text-[11px] text-slate-600 dark:text-slate-400 truncate mt-0.5">{route.description}</p>
+                    <p className="text-xs text-slate-600 dark:text-slate-400 truncate mt-0.5">{route.description}</p>
                   </div>
                 </div>
               </Link>

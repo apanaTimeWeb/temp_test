@@ -68,7 +68,7 @@ export default function AdminCommunicationComplaintAddModal({ form, onClose, onS
           <div className="mt-6 flex flex-wrap justify-end gap-2.5 border-border pt-3">
             <button type="button" data-testid="admin_communication-page-control-005" onClick={requestClose} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-ui font-medium text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-colors motion-safe:duration-base">{t('BUTTON_CANCEL')}</button>
             <button type="submit" disabled={form.formState.isSubmitting} data-testid="admin_communication-page-control-006" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-primary bg-primary px-4 py-2 text-body font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-colors motion-safe:duration-base disabled:cursor-not-allowed disabled:opacity-50">
-              {form.formState.isSubmitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+              {form.formState.isSubmitting && <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" />}
               {isDemoMode ? t('COMPLAINT_SUBMIT_DEMO') : t('COMPLAINT_SUBMIT')}
             </button>
           </div>

@@ -112,7 +112,7 @@ export default function SuperadminAuditLogsOverviewToolbar({
 
         <button
           type="button"
-          className="sa-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary hover:bg-primary/90 text-on-primary text-xs font-bold shadow-card motion-safe:transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed active:scale-[0.98]"
+          className="sa-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary hover:bg-primary text-on-primary text-xs font-bold shadow-card motion-safe:transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed active:scale-[0.98]"
           onClick={onExportCsv}
           disabled={filteredCount === 0}
           data-testid="superadmin-audit-logs-audit-logs-overview-export-sample-csv-5"

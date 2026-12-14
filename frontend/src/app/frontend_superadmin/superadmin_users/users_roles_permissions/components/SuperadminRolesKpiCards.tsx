@@ -18,11 +18,11 @@ export default function SuperadminRolesKpiCards({ roles, userAccounts }: Superad
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4" aria-label="Role and Security Metrics">
       {/* 1. Total Roles */}
-      <div className="group relative overflow-hidden rounded-2xl border border-primary/30 bg-card p-5 shadow-lg motion-safe:transition-all motion-safe:duration-200 hover:scale-[1.01] hover:border-primary/50 min-h-[136px] flex flex-col justify-between">
-        <div className="pointer-events-none absolute -right-6 -bottom-6 h-20 w-20 rounded-full bg-primary/10 blur-xl motion-safe:transition-all group-hover:bg-primary/20" />
+      <div className="group relative overflow-hidden rounded-2xl border border-primary bg-card p-5 shadow-lg motion-safe:transition-all motion-safe:duration-200 hover:scale-[1.01] hover:border-primary min-h-[136px] flex flex-col justify-between">
+        <div className="pointer-events-none absolute -right-6 -bottom-6 h-20 w-20 rounded-full bg-primary-subtle blur-xl motion-safe:transition-all group-hover:bg-primary-subtle" />
         <div className="flex items-center justify-between text-foreground gap-2">
           <span className="text-xs font-bold uppercase tracking-wider text-primary">Total Roles</span>
-          <div className="h-8 w-8 rounded-xl bg-primary/15 border border-primary/30 text-primary flex items-center justify-center shadow-inner shrink-0">
+          <div className="h-8 w-8 rounded-xl bg-primary-subtle border border-primary text-primary flex items-center justify-center shadow-inner shrink-0">
             <Shield size={16} />
           </div>
         </div>
@@ -33,11 +33,11 @@ export default function SuperadminRolesKpiCards({ roles, userAccounts }: Superad
       </div>
 
       {/* 2. Platform Internal Roles */}
-      <div className="group relative overflow-hidden rounded-2xl border border-primary/30 bg-card p-5 shadow-lg motion-safe:transition-all motion-safe:duration-200 hover:scale-[1.01] hover:border-primary/50 min-h-[136px] flex flex-col justify-between">
-        <div className="pointer-events-none absolute -right-6 -bottom-6 h-20 w-20 rounded-full bg-primary/10 blur-xl motion-safe:transition-all group-hover:bg-primary/20" />
+      <div className="group relative overflow-hidden rounded-2xl border border-primary bg-card p-5 shadow-lg motion-safe:transition-all motion-safe:duration-200 hover:scale-[1.01] hover:border-primary min-h-[136px] flex flex-col justify-between">
+        <div className="pointer-events-none absolute -right-6 -bottom-6 h-20 w-20 rounded-full bg-primary-subtle blur-xl motion-safe:transition-all group-hover:bg-primary-subtle" />
         <div className="flex items-center justify-between text-foreground gap-2">
           <span className="text-xs font-bold uppercase tracking-wider text-primary">Platform Internal</span>
-          <div className="h-8 w-8 rounded-xl bg-primary/15 border border-primary/30 text-primary flex items-center justify-center shadow-inner shrink-0">
+          <div className="h-8 w-8 rounded-xl bg-primary-subtle border border-primary text-primary flex items-center justify-center shadow-inner shrink-0">
             <Crown size={16} />
           </div>
         </div>
@@ -48,11 +48,11 @@ export default function SuperadminRolesKpiCards({ roles, userAccounts }: Superad
       </div>
 
       {/* 3. Tenant & Branch Roles */}
-      <div className="group relative overflow-hidden rounded-2xl border border-info/30 bg-card p-5 shadow-lg motion-safe:transition-all motion-safe:duration-200 hover:scale-[1.01] hover:border-info/50 min-h-[136px] flex flex-col justify-between">
-        <div className="pointer-events-none absolute -right-6 -bottom-6 h-20 w-20 rounded-full bg-info/10 blur-xl motion-safe:transition-all group-hover:bg-info/20" />
+      <div className="group relative overflow-hidden rounded-2xl border border-info bg-card p-5 shadow-lg motion-safe:transition-all motion-safe:duration-200 hover:scale-[1.01] hover:border-info min-h-[136px] flex flex-col justify-between">
+        <div className="pointer-events-none absolute -right-6 -bottom-6 h-20 w-20 rounded-full bg-info-bg blur-xl motion-safe:transition-all group-hover:bg-info-bg" />
         <div className="flex items-center justify-between text-foreground gap-2">
           <span className="text-xs font-bold uppercase tracking-wider text-info">Tenant & Branch</span>
-          <div className="h-8 w-8 rounded-xl bg-info/15 border border-info/30 text-info flex items-center justify-center shadow-inner shrink-0">
+          <div className="h-8 w-8 rounded-xl bg-info-bg border border-info text-info flex items-center justify-center shadow-inner shrink-0">
             <Building2 size={16} />
           </div>
         </div>
@@ -63,11 +63,11 @@ export default function SuperadminRolesKpiCards({ roles, userAccounts }: Superad
       </div>
 
       {/* 4. Active Staff Accounts */}
-      <div className="group relative overflow-hidden rounded-2xl border border-success/30 bg-card p-5 shadow-lg motion-safe:transition-all motion-safe:duration-200 hover:scale-[1.01] hover:border-success/50 min-h-[136px] flex flex-col justify-between">
-        <div className="pointer-events-none absolute -right-6 -bottom-6 h-20 w-20 rounded-full bg-success/10 blur-xl motion-safe:transition-all group-hover:bg-success/20" />
+      <div className="group relative overflow-hidden rounded-2xl border border-success bg-card p-5 shadow-lg motion-safe:transition-all motion-safe:duration-200 hover:scale-[1.01] hover:border-success min-h-[136px] flex flex-col justify-between">
+        <div className="pointer-events-none absolute -right-6 -bottom-6 h-20 w-20 rounded-full bg-success-bg blur-xl motion-safe:transition-all group-hover:bg-success-bg" />
         <div className="flex items-center justify-between text-foreground gap-2">
           <span className="text-xs font-bold uppercase tracking-wider text-success">Staff Accounts</span>
-          <div className="h-8 w-8 rounded-xl bg-success/15 border border-success/30 text-success flex items-center justify-center shadow-inner shrink-0">
+          <div className="h-8 w-8 rounded-xl bg-success-bg border border-success text-success flex items-center justify-center shadow-inner shrink-0">
             <Users size={16} />
           </div>
         </div>

@@ -24,7 +24,7 @@ export function SuperadminSubscriptionsActiveSubscribersKpis({
       <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-card">
         <div className="flex items-center justify-between">
           <span className="text-xs font-semibold uppercase tracking-wider text-success-text">Active Pipeline MRR</span>
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-success/30 bg-success-bg text-success-text">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-success bg-success-bg text-success-text">
             <TrendingUp className="h-4 w-4" />
           </div>
         </div>
@@ -32,7 +32,7 @@ export function SuperadminSubscriptionsActiveSubscribersKpis({
           {formatSuperadminSubscriptionsMajorPreviewCurrency(totalMrr, 'INR', locale)}
         </div>
         <div className="mt-3 flex items-center justify-between">
-          <span className="inline-flex items-center gap-1 rounded-md bg-success-bg px-2 py-0.5 text-xs font-medium text-success-text border border-success/20">
+          <span className="inline-flex items-center gap-1 rounded-md bg-success-bg px-2 py-0.5 text-xs font-medium text-success-text border border-success">
             Recurring Active
           </span>
           <span className="text-xs text-text-secondary">100% Verified</span>
@@ -68,7 +68,7 @@ export function SuperadminSubscriptionsActiveSubscribersKpis({
       <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-card">
         <div className="flex items-center justify-between">
           <span className="text-xs font-semibold uppercase tracking-wider text-warning-text">Due Soon</span>
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-warning/30 bg-warning-bg text-warning-text">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-warning bg-warning-bg text-warning-text">
             <Clock className="h-4 w-4" />
           </div>
         </div>
@@ -76,7 +76,7 @@ export function SuperadminSubscriptionsActiveSubscribersKpis({
           {dueCount}
         </div>
         <div className="mt-3 flex items-center justify-between">
-          <span className="inline-flex items-center gap-1 rounded-md bg-warning-bg px-2 py-0.5 text-xs font-medium text-warning-text border border-warning/20">
+          <span className="inline-flex items-center gap-1 rounded-md bg-warning-bg px-2 py-0.5 text-xs font-medium text-warning-text border border-warning">
             Payment Pending
           </span>
           <span className="text-xs text-text-secondary">7 Days</span>
@@ -90,7 +90,7 @@ export function SuperadminSubscriptionsActiveSubscribersKpis({
       <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-card">
         <div className="flex items-center justify-between">
           <span className="text-xs font-semibold uppercase tracking-wider text-danger-text">Overdue / Suspended</span>
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-danger/30 bg-danger-bg text-danger-text">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-danger bg-danger-bg text-danger-text">
             <AlertCircle className="h-4 w-4" />
           </div>
         </div>
@@ -98,7 +98,7 @@ export function SuperadminSubscriptionsActiveSubscribersKpis({
           {overdueCount}
         </div>
         <div className="mt-3 flex items-center justify-between">
-          <span className="inline-flex items-center gap-1 rounded-md bg-danger-bg px-2 py-0.5 text-xs font-medium text-danger-text border border-danger/20">
+          <span className="inline-flex items-center gap-1 rounded-md bg-danger-bg px-2 py-0.5 text-xs font-medium text-danger-text border border-danger">
             Action Required
           </span>
           <span className="text-xs text-text-secondary">Grace Expired</span>

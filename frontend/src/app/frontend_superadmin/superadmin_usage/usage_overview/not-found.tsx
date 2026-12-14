@@ -6,7 +6,7 @@ import { SUPERADMIN_USAGE_OVERVIEW_ROUTES } from '@/app/frontend_superadmin/supe
 export default function SuperadminUsageOverviewNotFound() {
   return (
     <div className="flex min-h-[360px] flex-col items-center justify-center rounded-2xl border border-border bg-card p-8 text-center backdrop-blur-xl">
-      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/15 text-primary border border-primary/30 shadow-lg">
+      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-subtle text-primary border border-primary shadow-lg">
         <Gauge className="h-7 w-7" />
       </div>
       <h2 className="mt-4 text-base font-bold text-primary">Resource Metrics Profile Not Found</h2>

@@ -94,23 +94,23 @@ export default function SuperadminSecurityPasswordStrengthEvaluator() {
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-2 text-xs">
-              <div className={`flex items-center gap-1.5 p-2 rounded-lg border ${strengthAnalysis.isLongEnough ? 'border-success/30 bg-success-bg text-success-text' : 'border-border bg-card text-text-secondary'}`}>
+              <div className={`flex items-center gap-1.5 p-2 rounded-lg border ${strengthAnalysis.isLongEnough ? 'border-success bg-success-bg text-success-text' : 'border-border bg-card text-text-secondary'}`}>
                 {strengthAnalysis.isLongEnough ? <CheckCircle2 size={13} /> : <XCircle size={13} />}
                 <span>14+ Chars</span>
               </div>
-              <div className={`flex items-center gap-1.5 p-2 rounded-lg border ${strengthAnalysis.hasUpper ? 'border-success/30 bg-success-bg text-success-text' : 'border-border bg-card text-text-secondary'}`}>
+              <div className={`flex items-center gap-1.5 p-2 rounded-lg border ${strengthAnalysis.hasUpper ? 'border-success bg-success-bg text-success-text' : 'border-border bg-card text-text-secondary'}`}>
                 {strengthAnalysis.hasUpper ? <CheckCircle2 size={13} /> : <XCircle size={13} />}
                 <span>Uppercase</span>
               </div>
-              <div className={`flex items-center gap-1.5 p-2 rounded-lg border ${strengthAnalysis.hasLower ? 'border-success/30 bg-success-bg text-success-text' : 'border-border bg-card text-text-secondary'}`}>
+              <div className={`flex items-center gap-1.5 p-2 rounded-lg border ${strengthAnalysis.hasLower ? 'border-success bg-success-bg text-success-text' : 'border-border bg-card text-text-secondary'}`}>
                 {strengthAnalysis.hasLower ? <CheckCircle2 size={13} /> : <XCircle size={13} />}
                 <span>Lowercase</span>
               </div>
-              <div className={`flex items-center gap-1.5 p-2 rounded-lg border ${strengthAnalysis.hasNumber ? 'border-success/30 bg-success-bg text-success-text' : 'border-border bg-card text-text-secondary'}`}>
+              <div className={`flex items-center gap-1.5 p-2 rounded-lg border ${strengthAnalysis.hasNumber ? 'border-success bg-success-bg text-success-text' : 'border-border bg-card text-text-secondary'}`}>
                 {strengthAnalysis.hasNumber ? <CheckCircle2 size={13} /> : <XCircle size={13} />}
                 <span>Numbers</span>
               </div>
-              <div className={`flex items-center gap-1.5 p-2 rounded-lg border ${strengthAnalysis.hasSymbol ? 'border-success/30 bg-success-bg text-success-text' : 'border-border bg-card text-text-secondary'}`}>
+              <div className={`flex items-center gap-1.5 p-2 rounded-lg border ${strengthAnalysis.hasSymbol ? 'border-success bg-success-bg text-success-text' : 'border-border bg-card text-text-secondary'}`}>
                 {strengthAnalysis.hasSymbol ? <CheckCircle2 size={13} /> : <XCircle size={13} />}
                 <span>Symbols</span>
               </div>

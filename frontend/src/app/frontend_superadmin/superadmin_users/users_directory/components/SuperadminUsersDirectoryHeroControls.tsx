@@ -70,13 +70,13 @@ export default function SuperadminUsersDirectoryHeroControls({
       {/* Hero Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-card/90 border border-border/80 shadow-sm backdrop-blur-sm">
         <div className="flex items-center gap-3.5">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/15 border border-primary/30 text-primary shadow-sm">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-subtle border border-primary text-primary shadow-sm">
             <Users size={24} />
           </div>
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-xl sm:text-2xl font-bold text-text-primary tracking-tight">{t('COPY.USERS_ACCESS_CONTROL')}</h1>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success/15 text-success border border-success/30">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success border border-success">
                 <span className="h-1.5 w-1.5 rounded-full bg-success motion-safe:animate-pulse" />
                 <span>RBAC Active</span>
               </span>
@@ -89,7 +89,7 @@ export default function SuperadminUsersDirectoryHeroControls({
           <button
             type="button"
             onClick={onOpenInvite}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs sm:text-sm font-semibold motion-safe:transition-all cursor-pointer shadow-sm"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary hover:bg-primary text-primary-foreground text-xs sm:text-sm font-semibold motion-safe:transition-all cursor-pointer shadow-sm"
             title="Invite or provision new admin/staff user"
             data-testid="superadmin-users-invite-user-btn"
           >
@@ -100,14 +100,14 @@ export default function SuperadminUsersDirectoryHeroControls({
             type="button"
             onClick={onOpenBulkWhatsApp}
             disabled={filteredUsers.length === 0}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-success/30 bg-success/15 text-success hover:bg-success/25 text-xs sm:text-sm font-semibold motion-safe:transition-all cursor-pointer shadow-sm disabled:opacity-40 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-success bg-success-bg text-success hover:bg-success-bg text-xs sm:text-sm font-semibold motion-safe:transition-all cursor-pointer shadow-sm disabled:opacity-40 disabled:cursor-not-allowed"
             title="Broadcast WhatsApp message to users"
           >
             <MessageSquare size={14} />
             <span>Bulk WhatsApp ({filteredUsers.length})</span>
           </button>
           <button
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-muted/50 text-foreground hover:bg-muted text-xs sm:text-sm font-semibold motion-safe:transition-all cursor-pointer shadow-sm"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-surface text-foreground hover:bg-muted text-xs sm:text-sm font-semibold motion-safe:transition-all cursor-pointer shadow-sm"
             onClick={onExportCsv}
             type="button"
             title="Export filtered users as CSV"
@@ -117,7 +117,7 @@ export default function SuperadminUsersDirectoryHeroControls({
             <span>CSV</span>
           </button>
           <button
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-primary/30 bg-primary/10 text-primary hover:bg-primary/20 text-xs sm:text-sm font-semibold motion-safe:transition-all cursor-pointer shadow-sm"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-primary bg-primary-subtle text-primary hover:bg-primary-subtle text-xs sm:text-sm font-semibold motion-safe:transition-all cursor-pointer shadow-sm"
             onClick={onExportExcel}
             type="button"
             title="Export filtered users as Excel (.xls)"
@@ -126,7 +126,7 @@ export default function SuperadminUsersDirectoryHeroControls({
             <span>Excel</span>
           </button>
           <button
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-info/30 bg-info/10 text-info hover:bg-info/20 text-xs sm:text-sm font-semibold motion-safe:transition-all cursor-pointer shadow-sm"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-info bg-info-bg text-info hover:bg-info-bg text-xs sm:text-sm font-semibold motion-safe:transition-all cursor-pointer shadow-sm"
             onClick={onPrintRoster}
             type="button"
             title="Print user directory roster"
@@ -139,10 +139,10 @@ export default function SuperadminUsersDirectoryHeroControls({
 
       {/* 3 KPI Cards */}
       <section className="grid grid-cols-1 sm:grid-cols-3 gap-4" aria-label={t('COPY.USERS_OVERVIEW_SUMMARY')}>
-        <div className="relative overflow-hidden rounded-2xl border border-primary/30 bg-card p-5 shadow-sm motion-safe:transition-all hover:border-primary/50">
+        <div className="relative overflow-hidden rounded-2xl border border-primary bg-card p-5 shadow-sm motion-safe:transition-all hover:border-primary">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-primary uppercase tracking-wider">{t('COPY.TABLE_COLUMN_USER')}</span>
-            <div className="p-2.5 rounded-xl bg-primary/15 border border-primary/30 text-primary">
+            <div className="p-2.5 rounded-xl bg-primary-subtle border border-primary text-primary">
               <Users size={18} />
             </div>
           </div>
@@ -153,34 +153,34 @@ export default function SuperadminUsersDirectoryHeroControls({
               +8%
             </span>
           </div>
-          <div className="mt-3 h-1.5 w-full rounded-full bg-primary/15 overflow-hidden">
+          <div className="mt-3 h-1.5 w-full rounded-full bg-primary-subtle overflow-hidden">
             <div className="h-full sa-w-85 bg-primary rounded-full" />
           </div>
         </div>
 
-        <div className="relative overflow-hidden rounded-2xl border border-success/30 bg-card p-5 shadow-sm motion-safe:transition-all hover:border-success/50">
+        <div className="relative overflow-hidden rounded-2xl border border-success bg-card p-5 shadow-sm motion-safe:transition-all hover:border-success">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-success uppercase tracking-wider">{t('COPY.ACTIVE_USER_COUNT')}</span>
-            <div className="p-2.5 rounded-xl bg-success/15 border border-success/30 text-success">
+            <div className="p-2.5 rounded-xl bg-success-bg border border-success text-success">
               <CheckCircle size={18} />
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
             <span className="text-2xl sm:text-3xl font-extrabold text-text-primary tabular-nums">{activeCount}</span>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-success/20 text-success">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold bg-success-bg text-success">
               <span className="h-1.5 w-1.5 rounded-full bg-success motion-safe:animate-pulse" />
               Live
             </span>
           </div>
-          <div className="mt-3 h-1.5 w-full rounded-full bg-success/15 overflow-hidden">
+          <div className="mt-3 h-1.5 w-full rounded-full bg-success-bg overflow-hidden">
             <div className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round((activeCount / Math.max(1, users.length)) * 100)))} bg-success rounded-full`} />
           </div>
         </div>
 
-        <div className="relative overflow-hidden rounded-2xl border border-info/30 bg-card p-5 shadow-sm motion-safe:transition-all hover:border-info/50">
+        <div className="relative overflow-hidden rounded-2xl border border-info bg-card p-5 shadow-sm motion-safe:transition-all hover:border-info">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-info uppercase tracking-wider">{t('COPY.TWO_FACTOR_ENABLED_COUNT')}</span>
-            <div className="p-2.5 rounded-xl bg-info/15 border border-info/30 text-info">
+            <div className="p-2.5 rounded-xl bg-info-bg border border-info text-info">
               <ShieldCheck size={18} />
             </div>
           </div>
@@ -190,7 +190,7 @@ export default function SuperadminUsersDirectoryHeroControls({
               {Math.round((twoFactorCount / Math.max(1, users.length)) * 100)}% Enforced
             </span>
           </div>
-          <div className="mt-3 h-1.5 w-full rounded-full bg-info/15 overflow-hidden">
+          <div className="mt-3 h-1.5 w-full rounded-full bg-info-bg overflow-hidden">
             <div className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round((twoFactorCount / Math.max(1, users.length)) * 100)))} bg-info rounded-full`} />
           </div>
         </div>

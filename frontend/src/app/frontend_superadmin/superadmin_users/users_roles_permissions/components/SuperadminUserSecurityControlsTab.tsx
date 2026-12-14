@@ -41,7 +41,7 @@ export default function SuperadminUserSecurityControlsTab({
   return (
     <div className="space-y-3.5">
       {/* Account Lock Toggle */}
-      <div className="p-3.5 rounded-xl border border-border bg-muted/40 space-y-2.5">
+      <div className="p-3.5 rounded-xl border border-border bg-surface space-y-2.5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div>
             <p className="font-bold text-foreground flex items-center gap-1.5">
@@ -71,7 +71,7 @@ export default function SuperadminUserSecurityControlsTab({
       </div>
 
       {/* Password Reset */}
-      <div className="p-3.5 rounded-xl border border-border bg-muted/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+      <div className="p-3.5 rounded-xl border border-border bg-surface flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div>
           <p className="font-bold text-foreground">Trigger Secure Password Reset</p>
           <p className="text-muted-foreground mt-0.5">Dispatches a one-time invitation link to user email.</p>
@@ -79,14 +79,14 @@ export default function SuperadminUserSecurityControlsTab({
         <button
           type="button"
           onClick={handlePasswordReset}
-          className="px-3.5 py-1.5 rounded-lg border border-primary/30 bg-primary/15 text-primary hover:bg-primary/25 font-bold cursor-pointer shrink-0"
+          className="px-3.5 py-1.5 rounded-lg border border-primary bg-primary-subtle text-primary hover:bg-primary-subtle font-bold cursor-pointer shrink-0"
         >
           Send Reset Link
         </button>
       </div>
 
       {/* MFA Reset */}
-      <div className="p-3.5 rounded-xl border border-border bg-muted/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+      <div className="p-3.5 rounded-xl border border-border bg-surface flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div>
           <p className="font-bold text-foreground">MFA Security Reset</p>
           <p className="text-muted-foreground mt-0.5">Status: {user.mfaEnabled ? 'MFA Configured & Active' : 'MFA Not Enrolled'}</p>
@@ -118,7 +118,7 @@ export default function SuperadminUserSecurityControlsTab({
             type="button"
             onClick={() => setShowMfaConfirm(true)}
             disabled={!user.mfaEnabled}
-            className="px-3.5 py-1.5 rounded-lg border border-warning/30 bg-warning/15 text-warning hover:bg-warning/25 font-bold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shrink-0"
+            className="px-3.5 py-1.5 rounded-lg border border-warning bg-warning-bg text-warning hover:bg-warning-bg font-bold disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shrink-0"
           >
             Reset MFA Token
           </button>
@@ -126,7 +126,7 @@ export default function SuperadminUserSecurityControlsTab({
       </div>
 
       {/* Temporary Permissions Expiry */}
-      <form onSubmit={handleGrantTemp} className="p-3.5 rounded-xl border border-primary/30 bg-primary/5 space-y-2.5">
+      <form onSubmit={handleGrantTemp} className="p-3.5 rounded-xl border border-primary bg-primary-subtle space-y-2.5">
         <p className="font-bold text-primary">Grant Temporary Permissions with Auto-Expiry</p>
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
           <div className="sm:w-1/3">
@@ -156,7 +156,7 @@ export default function SuperadminUserSecurityControlsTab({
         <div className="flex justify-end pt-1">
           <button
             type="submit"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-bold cursor-pointer text-xs"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary hover:bg-primary text-primary-foreground font-bold cursor-pointer text-xs"
           >
             <Clock size={12} />
             <span>Apply Temporary Permission</span>

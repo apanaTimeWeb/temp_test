@@ -104,9 +104,9 @@ export default function SuperadminUsersBulkWhatsAppModal({
     >
       <div className="relative flex max-h-[90vh] w-full max-w-2xl flex-col rounded-2xl border border-border bg-card shadow-2xl overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-border px-6 py-4 bg-muted/40">
+        <div className="flex items-center justify-between border-b border-border px-6 py-4 bg-surface">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-success/15 text-success border border-success/30">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-success-bg text-success border border-success">
               <MessageSquare size={18} strokeWidth={2.2} />
             </div>
             <div>
@@ -143,8 +143,8 @@ export default function SuperadminUsersBulkWhatsAppModal({
                   onClick={() => setTemplate(t.text)}
                   className={`rounded-xl border p-2.5 text-left motion-safe:transition-all cursor-pointer ${
                     template === t.text
-                      ? 'border-success/50 bg-success/15 text-success font-semibold shadow-sm'
-                      : 'border-border bg-muted/40 text-muted-foreground hover:text-foreground hover:border-primary/40'
+                      ? 'border-success bg-success-bg text-success font-semibold shadow-sm'
+                      : 'border-border bg-surface text-muted-foreground hover:text-foreground hover:border-primary'
                   }`}
                 >
                   <p className="text-xs font-semibold truncate">{t.title}</p>
@@ -174,7 +174,7 @@ export default function SuperadminUsersBulkWhatsAppModal({
           </div>
 
           {/* Progress bar */}
-          <div className="rounded-xl border border-border bg-muted/40 p-3.5 space-y-2">
+          <div className="rounded-xl border border-border bg-surface p-3.5 space-y-2">
             <div className="flex items-center justify-between text-xs font-medium">
               <span className="text-foreground">Dispatch Progress</span>
               <span className="text-success font-bold">{openedIds.size} of {users.length} contacted ({progressPercent}%)</span>
@@ -194,18 +194,18 @@ export default function SuperadminUsersBulkWhatsAppModal({
                 type="button"
                 onClick={handleOpenNextPending}
                 disabled={openedIds.size >= users.length}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-success/30 bg-success/15 px-2.5 py-1 text-xs font-semibold text-success hover:bg-success/25 disabled:opacity-40 disabled:cursor-not-allowed motion-safe:transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-success bg-success-bg px-2.5 py-1 text-xs font-semibold text-success hover:bg-success-bg disabled:opacity-40 disabled:cursor-not-allowed motion-safe:transition-colors cursor-pointer"
               >
                 <Send size={12} /> Open Next Pending
               </button>
             </div>
-            <div className="max-h-52 overflow-y-auto space-y-1.5 rounded-xl border border-border bg-muted/30 p-2 divide-y divide-border/50">
+            <div className="max-h-52 overflow-y-auto space-y-1.5 rounded-xl border border-border bg-surface p-2 divide-y divide-border/50">
               {users.map((u) => {
                 const isOpened = openedIds.has(u.id);
                 return (
-                  <div key={u.id} className="flex items-center justify-between p-2 hover:bg-muted/60 rounded-lg motion-safe:transition-colors pt-2">
+                  <div key={u.id} className="flex items-center justify-between p-2 hover:bg-surface rounded-lg motion-safe:transition-colors pt-2">
                     <div className="flex items-center gap-2 min-w-0">
-                      <div className="flex h-7 w-7 items-center justify-center rounded-full bg-primary/15 text-primary text-xs font-bold shrink-0">
+                      <div className="flex h-7 w-7 items-center justify-center rounded-full bg-primary-subtle text-primary text-xs font-bold shrink-0">
                         {u.name.charAt(0)}
                       </div>
                       <div className="min-w-0">
@@ -219,7 +219,7 @@ export default function SuperadminUsersBulkWhatsAppModal({
                       className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold motion-safe:transition-all cursor-pointer ${
                         isOpened
                           ? 'border border-border bg-muted text-muted-foreground hover:text-foreground'
-                          : 'border border-success/30 bg-success/15 text-success hover:bg-success/25'
+                          : 'border border-success bg-success-bg text-success hover:bg-success-bg'
                       }`}
                     >
                       {isOpened ? (
@@ -242,14 +242,14 @@ export default function SuperadminUsersBulkWhatsAppModal({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between border-t border-border px-6 py-3.5 bg-muted/40">
+        <div className="flex items-center justify-between border-t border-border px-6 py-3.5 bg-surface">
           <span className="text-xs text-muted-foreground">
             Messages open safely in WhatsApp Web or WhatsApp Desktop.
           </span>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-border bg-muted px-4 py-2 text-xs font-semibold text-foreground hover:bg-muted/80 motion-safe:transition-colors cursor-pointer"
+            className="rounded-xl border border-border bg-muted px-4 py-2 text-xs font-semibold text-foreground hover:bg-surface motion-safe:transition-colors cursor-pointer"
           >
             Done
           </button>

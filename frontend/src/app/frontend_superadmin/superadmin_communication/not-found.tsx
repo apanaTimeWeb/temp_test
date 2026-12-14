@@ -5,7 +5,7 @@ import { SUPERADMIN_COMMUNICATION_NOTICES_ROUTES } from '@/app/frontend_superadm
 export default function SuperadminCommunicationRootNotFound() {
   return (
     <section className="mx-auto w-full max-w-2xl rounded-2xl border border-border bg-card p-8 text-center shadow-card my-12 space-y-4" role="status">
-      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-subtle border border-primary/20 text-primary mx-auto shadow-sm">
+      <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-subtle border border-primary text-primary mx-auto shadow-sm">
         <Bell size={28} />
       </div>
       <div>

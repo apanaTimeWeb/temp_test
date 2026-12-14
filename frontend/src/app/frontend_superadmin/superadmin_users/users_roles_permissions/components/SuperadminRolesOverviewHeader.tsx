@@ -20,29 +20,29 @@ export default function SuperadminRolesOverviewHeader({
   return (
     <div className="relative w-full overflow-hidden rounded-2xl sm:rounded-3xl border border-border bg-card p-5 sm:p-6 lg:p-7 shadow-xl backdrop-blur-md">
       {/* Ambient background glows */}
-      <div className="pointer-events-none absolute -right-12 -top-12 h-64 w-64 rounded-full bg-primary/10 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-12 left-16 h-48 w-48 rounded-full bg-primary/10 blur-3xl" />
+      <div className="pointer-events-none absolute -right-12 -top-12 h-64 w-64 rounded-full bg-primary-subtle blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-12 left-16 h-48 w-48 rounded-full bg-primary-subtle blur-3xl" />
 
       <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
         <div className="space-y-2.5">
           {/* Badge Chips */}
           <div className="flex items-center gap-2 flex-wrap text-xs">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-primary/15 text-primary border border-primary/30 shadow-xs">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-primary-subtle text-primary border border-primary shadow-xs">
               <ShieldCheck size={13} />
               Granular Action-Level RBAC
             </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-success/15 text-success border border-success/30 shadow-xs">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-success-bg text-success border border-success shadow-xs">
               <span className="w-1.5 h-1.5 rounded-full bg-success motion-safe:animate-pulse" />
               {totalRolesCount} System & Branch Roles
             </span>
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-info/15 text-info border border-info/30 shadow-xs">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-info-bg text-info border border-info shadow-xs">
               <ShieldCheck size={12} /> Multi-Tenant Scoped
             </span>
           </div>
 
           <div>
             <h1 className="text-xl sm:text-2xl lg:text-3xl font-black tracking-tight text-foreground flex items-center gap-3">
-              <div className="p-2.5 rounded-2xl bg-primary/15 border border-primary/30 text-primary shadow-inner">
+              <div className="p-2.5 rounded-2xl bg-primary-subtle border border-primary text-primary shadow-inner">
                 <ShieldCheck size={26} />
               </div>
               <span>Admin, Manager & Staff Permission Management</span>
@@ -55,7 +55,7 @@ export default function SuperadminRolesOverviewHeader({
 
         {/* CTA & Tab Toggle */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 shrink-0">
-          <div className="flex items-center gap-1 p-1.5 rounded-2xl bg-muted/60 border border-border shadow-inner overflow-x-auto">
+          <div className="flex items-center gap-1 p-1.5 rounded-2xl bg-surface border border-border shadow-inner overflow-x-auto">
             <button
               type="button"
               onClick={() => setActiveTab('roles_matrix')}
@@ -85,7 +85,7 @@ export default function SuperadminRolesOverviewHeader({
           <button
             type="button"
             onClick={onCreateRole}
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs sm:text-sm font-extrabold shadow-lg motion-safe:transition-all hover:scale-[1.02] active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary text-primary-foreground text-xs sm:text-sm font-extrabold shadow-lg motion-safe:transition-all hover:scale-[1.02] active:scale-95 cursor-pointer whitespace-nowrap shrink-0"
           >
             <Plus size={16} className="shrink-0" />
             <span>Create New Role</span>

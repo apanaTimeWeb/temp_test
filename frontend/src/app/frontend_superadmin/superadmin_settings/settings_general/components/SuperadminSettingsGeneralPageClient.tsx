@@ -117,7 +117,7 @@ export default function SuperadminSettingsGeneralPageClient() {
           <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="space-y-1.5 min-w-0">
-                <div className="inline-flex items-center gap-2 rounded-full border border-warning/30 bg-warning-bg px-3 py-1 text-xs font-semibold text-warning-text">
+                <div className="inline-flex items-center gap-2 rounded-full border border-warning bg-warning-bg px-3 py-1 text-xs font-semibold text-warning-text">
                   <Settings size={13} />
                   <span>Global Configuration &amp; Governance Hub</span>
                 </div>
@@ -143,7 +143,7 @@ export default function SuperadminSettingsGeneralPageClient() {
                   type="button"
                   onClick={() => setIsResetOpen(true)}
                   disabled={resetSettings.isPending}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-danger/30 bg-danger-bg hover:bg-danger hover:text-on-danger text-danger-text text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-danger bg-danger-bg hover:bg-danger hover:text-on-danger text-danger-text text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer disabled:opacity-50"
                   data-testid="settings-top-reset-btn"
                 >
                   <RotateCcw size={14} aria-hidden="true" />

@@ -47,7 +47,7 @@ export default function SuperadminUsersDirectoryContent({ activeTab, users, user
             </div>
             <Link
               href={SUPERADMIN_NAVIGATION_ROUTES.users_roles_permissions}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs sm:text-sm shadow-md motion-safe:transition-all cursor-pointer shrink-0"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary hover:bg-primary text-primary-foreground font-semibold text-xs sm:text-sm shadow-md motion-safe:transition-all cursor-pointer shrink-0"
             >
               Open Full Roles Matrix →
             </Link>
@@ -55,7 +55,7 @@ export default function SuperadminUsersDirectoryContent({ activeTab, users, user
           
           <div className="w-full border border-border/80 rounded-2xl overflow-x-auto bg-card/60">
             <table className="w-full text-left text-sm">
-              <thead className="bg-muted/60 text-foreground whitespace-nowrap">
+              <thead className="bg-surface text-foreground whitespace-nowrap">
                 <tr>
                   <th className="py-3 px-4 font-semibold text-xs tracking-wider uppercase border-b border-border/80">{t("COPY.MODULE_FEATURE")}</th>
                   <th className="py-3 px-4 font-bold text-xs tracking-wider uppercase border-b border-border/80 text-center text-primary">{t("COPY.SUPERADMIN")}</th>
@@ -65,7 +65,7 @@ export default function SuperadminUsersDirectoryContent({ activeTab, users, user
               </thead>
               <tbody className="divide-y divide-border/40">
                 {rolePermissions.map((row) => (
-                  <tr key={row.module} className="hover:bg-muted/40 motion-safe:transition-colors">
+                  <tr key={row.module} className="hover:bg-surface motion-safe:transition-colors">
                     <td className="py-3.5 px-4 text-foreground font-medium">{getRolePermissionModuleLabel(row.module)}</td>
                     <td className="py-3.5 px-4 text-center">
                       <span className="sr-only">{t("COPY.SUPERADMIN_2")} {row.superadmin ? t('COPY.ALLOWED') : t('COPY.NOT_ALLOWED')}</span>

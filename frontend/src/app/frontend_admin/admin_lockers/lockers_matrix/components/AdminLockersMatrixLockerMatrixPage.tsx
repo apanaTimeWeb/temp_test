@@ -192,7 +192,13 @@ export function AdminLockersLockerMatrixPage() {
         </div>
       </div>
 
-      <AdminLockersLockerMatrixStats {...stats} />
+      <AdminLockersLockerMatrixStats
+        total={stats.total}
+        free={stats.free}
+        occupied={stats.occupied}
+        maintenance={stats.maintenance}
+        unknown={stats.unknown}
+      />
 
       <div className="flex flex-col gap-3.5 rounded-2xl border border-border bg-card p-4 shadow-card">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">

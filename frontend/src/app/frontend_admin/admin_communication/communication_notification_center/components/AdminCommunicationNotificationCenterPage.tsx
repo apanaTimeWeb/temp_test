@@ -173,7 +173,7 @@ export function AdminCommunicationNotificationCenterPage() {
           className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-card px-3.5 text-xs font-semibold text-text-primary hover:bg-card-hover hover:border-primary motion-safe:transition-all disabled:cursor-not-allowed disabled:opacity-40 self-start sm:self-auto shadow-xs cursor-pointer"
           disabled={unread === 0 || isMarkingAll}
         >
-          {isMarkingAll ? <Loader2 size={15} className="animate-spin" aria-hidden="true" /> : <CheckCheck size={15} strokeWidth={2} aria-hidden="true" />}
+          {isMarkingAll ? <Loader2 size={15} className="motion-safe:animate-spin" aria-hidden="true" /> : <CheckCheck size={15} strokeWidth={2} aria-hidden="true" />}
           <span>{t('NOTIFICATION_CENTER_MARK_ALL_READ')}</span>
         </button>
       </div>

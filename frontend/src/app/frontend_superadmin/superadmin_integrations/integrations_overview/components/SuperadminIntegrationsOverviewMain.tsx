@@ -95,7 +95,7 @@ export const SuperadminIntegrationsOverviewMain: React.FC = () => {
   return (
     <div className="space-y-6" data-testid="superadmin-integrations-main">
       {/* ── Hero Header: Cyber-Luxury Dark Theme ── */}
-      <div className="rounded-2xl border border-indigo-500/25 bg-gradient-to-br from-white dark:from-[#180a2b]/90 via-white dark:via-[#0a0d24] to-slate-50 dark:to-[#060810] p-5 sm:p-6 shadow-xl relative overflow-hidden">
+      <div className="rounded-2xl border border-indigo-500/25 bg-gradient-to-br from-white dark:from-purple-950/90 via-white dark:via-slate-950 to-slate-50 dark:to-slate-950 p-5 sm:p-6 shadow-xl relative overflow-hidden">
         <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-purple-500/10 blur-2xl" />
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 relative z-10">
           <div className="flex items-start sm:items-center gap-3.5">

@@ -57,11 +57,11 @@ export function SuperadminUsageQuotaRequestsApproveModal({
 
   return (
     <div className="fixed inset-0 z-[150] flex items-center justify-center p-4 bg-background/80 backdrop-blur-md motion-safe:animate-in fade-in motion-safe:duration-200">
-      <div className="w-full max-w-lg rounded-2xl border border-success/30 bg-card p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+      <div className="w-full max-w-lg rounded-2xl border border-success bg-card p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-border pb-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-success/15 text-success border border-success/30 shadow-xs">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-success-bg text-success border border-success shadow-xs">
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
@@ -79,7 +79,7 @@ export function SuperadminUsageQuotaRequestsApproveModal({
         </div>
 
         {/* Request Context Card */}
-        <div className="rounded-xl border border-border bg-muted/40 p-3.5 space-y-2 text-xs">
+        <div className="rounded-xl border border-border bg-surface p-3.5 space-y-2 text-xs">
           <div className="flex items-center justify-between gap-2">
             <span className="text-muted-foreground">Current Plan Tier:</span>
             <span className="font-semibold text-foreground">{request.planName}</span>

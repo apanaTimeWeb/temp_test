@@ -151,7 +151,7 @@ export function SuperadminUsersDirectoryModalAssignmentFields({
         </div>
       )}
 
-      <div className="mt-4 p-4 border border-border rounded-xl bg-muted/40 flex items-center justify-between gap-3">
+      <div className="mt-4 p-4 border border-border rounded-xl bg-surface flex items-center justify-between gap-3">
         <div>
           <h3 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
             <ShieldCheck size={16} aria-hidden="true" className="text-success" /> {t('COPY.ENFORCE_2FA')}

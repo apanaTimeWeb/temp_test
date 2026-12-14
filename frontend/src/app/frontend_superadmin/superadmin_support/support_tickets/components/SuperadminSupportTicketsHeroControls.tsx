@@ -59,9 +59,9 @@ export default function SuperadminSupportTicketsHeroControls({
             <button
               type="button"
               onClick={onOpenCreate}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-xs font-bold text-on-primary shadow-card hover:bg-primary/90 motion-safe:transition-all motion-safe:duration-200 active:scale-[0.97] cursor-pointer whitespace-nowrap shrink-0 group"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-xs font-bold text-on-primary shadow-card hover:bg-primary motion-safe:transition-all motion-safe:duration-200 active:scale-[0.97] cursor-pointer whitespace-nowrap shrink-0 group"
             >
-              <div className="p-1 rounded-lg bg-surface/20 text-on-primary group-hover:scale-110 motion-safe:transition-transform">
+              <div className="p-1 rounded-lg bg-surface text-on-primary group-hover:scale-110 motion-safe:transition-transform">
                 <Ticket size={14} strokeWidth={2.4} />
               </div>
               <span>Create Support Ticket</span>

@@ -177,7 +177,7 @@ export function SuperadminDataImportMigrationUploadWizard({
             disabled={!selectedFile || isValidating}
             className="w-full sm:w-auto group inline-flex items-center justify-center gap-2.5 px-5 py-2.5 text-xs font-semibold text-on-primary bg-primary hover:bg-primary-hover disabled:opacity-50 rounded-xl shadow-card motion-safe:hover:scale-[1.01] motion-safe:active:scale-[0.98] motion-safe:transition-all motion-safe:duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
-            <span className="p-1 rounded-md bg-surface/20 text-on-primary border border-border/30 motion-safe:group-hover:scale-110 motion-safe:transition-transform">
+            <span className="p-1 rounded-md bg-surface text-on-primary border border-border/30 motion-safe:group-hover:scale-110 motion-safe:transition-transform">
               <Play className="w-3.5 h-3.5 fill-current" />
             </span>
             <span>{isValidating ? 'Validating Dry Run...' : 'Run Pre-flight Dry Run'}</span>

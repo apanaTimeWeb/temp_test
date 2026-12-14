@@ -94,7 +94,7 @@ export default function SuperadminSupportTicketsDetailTabs({
             <button
               type="button"
               onClick={onAddAttachment}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary hover:bg-primary/90 text-xs font-bold text-on-primary motion-safe:transition-all cursor-pointer shrink-0"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary hover:bg-primary text-xs font-bold text-on-primary motion-safe:transition-all cursor-pointer shrink-0"
             >
               <Plus size={14} />
               <span>{t('COPY.UPLOAD_ATTACHMENT')}</span>

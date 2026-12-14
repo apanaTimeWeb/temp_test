@@ -38,7 +38,7 @@ export default function SuperadminUsersDirectorySemanticTable<T extends object>(
   return (
     <div className={`overflow-hidden rounded-2xl border border-border/80 bg-card/90 backdrop-blur-sm shadow-sm ${className}`} role="region" aria-label={tCopy('COPY.TABLE_ARIA_LABEL')} tabIndex={0}>
       {/* Search Header */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-4 border-b border-border/80 bg-muted/40">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-4 border-b border-border/80 bg-surface">
         <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider hidden sm:inline">
           {tCopy('COPY.TABLE_ARIA_LABEL')}
         </span>
@@ -68,7 +68,7 @@ export default function SuperadminUsersDirectorySemanticTable<T extends object>(
       <div className="overflow-x-auto w-full">
         <div className="w-full overflow-x-auto">
           <table className="sa-semantic-table w-full border-collapse text-left text-sm">
-          <thead className="bg-muted/60 text-foreground whitespace-nowrap">
+          <thead className="bg-surface text-foreground whitespace-nowrap">
             <tr>
               {columns.map((column, index) => {
                 const field = column.field ?? `column-${index}`;
@@ -110,7 +110,7 @@ export default function SuperadminUsersDirectorySemanticTable<T extends object>(
               visibleRows.map((row) => (
                 <tr
                   key={getRowId ? getRowId({ data: row }) : stableRowKey(row)}
-                  className={`border-b border-border/40 last:border-b-0 hover:bg-muted/40 motion-safe:transition-colors ${Object.entries(rowClassRules ?? {}).filter(([, matches]) => matches({ data: row })).map(([className]) => className).join(' ')}`}
+                  className={`border-b border-border/40 last:border-b-0 hover:bg-surface motion-safe:transition-colors ${Object.entries(rowClassRules ?? {}).filter(([, matches]) => matches({ data: row })).map(([className]) => className).join(' ')}`}
                 >
                   {columns.map((column, index) => {
                     const field = column.field ?? `column-${index}`;
@@ -133,7 +133,7 @@ export default function SuperadminUsersDirectorySemanticTable<T extends object>(
       </div>
 
       {pagination && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-border/80 bg-muted/40 text-xs sm:text-sm text-muted-foreground">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-border/80 bg-surface text-xs sm:text-sm text-muted-foreground">
           <span>
             {sortedRows.length === 0
               ? tCopy('COPY.TABLE_ROWS_ZERO')
@@ -142,7 +142,7 @@ export default function SuperadminUsersDirectorySemanticTable<T extends object>(
           <div className="flex items-center gap-2">
             <button
               type="button"
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-primary/30 bg-primary/10 text-primary hover:bg-primary/20 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-primary bg-primary-subtle text-primary hover:bg-primary-subtle disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer"
               disabled={page === 0}
               onClick={() => setPage((current) => Math.max(0, current - 1))}
               data-testid="superadmin-users-users-semantic-table-table-previous-3"
@@ -152,7 +152,7 @@ export default function SuperadminUsersDirectorySemanticTable<T extends object>(
             </button>
             <button
               type="button"
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-primary/30 bg-primary/10 text-primary hover:bg-primary/20 disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-primary bg-primary-subtle text-primary hover:bg-primary-subtle disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer"
               disabled={page + 1 >= pageCount}
               onClick={() => setPage((current) => Math.min(pageCount - 1, current + 1))}
               data-testid="superadmin-users-users-semantic-table-table-next-4"

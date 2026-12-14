@@ -255,15 +255,24 @@ export function SuperadminPageLoader({
   message,
   className = '',
   label = 'Loading Superadmin Workspace...',
-  ...props
+  size,
+  icon,
+  variant,
+  screenReaderText,
 }: SuperadminPageLoaderProps) {
   return (
     <div
       className={`min-h-[60vh] flex flex-col items-center justify-center w-full gap-4 p-8 ${className}`.trim()}
     >
-      <SuperadminLoader label={label} {...props} />
+      <SuperadminLoader
+        label={label}
+        size={size}
+        icon={icon}
+        variant={variant}
+        screenReaderText={screenReaderText}
+      />
       {message && (
-        <p className="text-sm font-medium text-slate-400 tracking-wide animate-pulse">
+        <p className="text-sm font-medium text-slate-400 tracking-wide motion-safe:animate-pulse">
           {message}
         </p>
       )}

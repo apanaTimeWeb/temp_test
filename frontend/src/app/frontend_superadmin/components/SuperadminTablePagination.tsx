@@ -36,7 +36,7 @@ export function SuperadminTablePagination({
         </span>
         {onPageSizeChange && (
           <div className="flex items-center gap-1.5 ml-2">
-            <span className="text-[11px] text-slate-500">Rows:</span>
+            <span className="text-xs text-slate-500">Rows:</span>
             <select
               value={pageSize}
               onChange={(e) => {
@@ -58,7 +58,7 @@ export function SuperadminTablePagination({
       <div className="flex items-center gap-2">
         <button
           type="button"
-          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-300 hover:bg-indigo-500/20 disabled:opacity-30 disabled:cursor-not-allowed text-xs font-semibold transition-all cursor-pointer"
+          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-300 hover:bg-indigo-500/20 disabled:opacity-30 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer"
           disabled={effectivePage <= 0}
           onClick={() => onPageChange(Math.max(0, effectivePage - 1))}
         >
@@ -72,7 +72,7 @@ export function SuperadminTablePagination({
 
         <button
           type="button"
-          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-300 hover:bg-indigo-500/20 disabled:opacity-30 disabled:cursor-not-allowed text-xs font-semibold transition-all cursor-pointer"
+          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 text-indigo-300 hover:bg-indigo-500/20 disabled:opacity-30 disabled:cursor-not-allowed text-xs font-semibold motion-safe:transition-all cursor-pointer"
           disabled={effectivePage >= totalPages - 1}
           onClick={() => onPageChange(Math.min(totalPages - 1, effectivePage + 1))}
         >
