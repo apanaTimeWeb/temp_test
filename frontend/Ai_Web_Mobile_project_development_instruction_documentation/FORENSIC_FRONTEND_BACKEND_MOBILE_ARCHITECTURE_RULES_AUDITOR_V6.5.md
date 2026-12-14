@@ -3174,6 +3174,7 @@ When BOTH frontend and backend implementations are supplied in the audit scope, 
 5. **Auth Contract (Cross-Verification):** Frontend Route/Button permissions (e.g., `SUPERADMIN_MEMBERS_EDIT`) perfectly match the Backend Endpoint Guard (e.g., `@Roles('MEMBER_EDIT')`).
 6. **Environment Contract:** Frontend API base URL and prefixes (e.g., `NEXT_PUBLIC_API_URL=/api/v1`) perfectly match the Backend exposed route prefix (e.g., `API_PREFIX=/api/v1`).
 7. **Generated Contract Drift (API Spec Source of Truth):** If generated clients/SDKs are used, they must be 3-way verified: `OpenAPI/Swagger Spec` ↔ `Backend DTO` ↔ `Frontend SDK/Consumer`. Any drift between the source of truth and the generated output must be flagged.
+8. **1-to-1 Submodule URL Ownership Parity & Query Ceiling Symmetry:** Verify each frontend sub-module's `[ROLE]_[SUBMODULE]_API` targets ONLY endpoints owned by its 1:1 paired backend sub-module controller (never hardcoding a sibling backend sub-module's HTTP route inside `url_config.ts` to orchestrate an owned workflow — flag as `CROSS_SUBMODULE_HTTP_COUPLING` / `CROSS-STACK-CONTRACT-FAILURE`). Verify query `limit`, sort fields, and filter enums sent by frontend hooks stay within backend `@Max`/allowlist constraints (zero silent `400 ValidationPipe` failures on default loads/dropdowns), and verify every JSON endpoint wraps responses in canonical `ApiSuccess<T>` so frontend `if (!res.success)` checks never misfire.
 
 If any of these do not match, flag as `CROSS-STACK-CONTRACT-FAILURE`. Do NOT attempt to fix either side.
 
@@ -3241,7 +3242,7 @@ If the target is Web (Next.js App Router / React / TypeScript / Tailwind CSS), i
 
 ### 9. MSW Fixture & Mock Completeness (Rule 75, 75A-75D)
 - Module-owned mocks in `mocks/` (fixtures and handlers).
-- Rule 59 & Rule 75D Envelope Symmetry: `ApiSuccess<T>` (`success: true`, `data`, `message`, `requestId`, optional `statusCode?`) and `ApiFailure` (`success: false`, `data: null`, **mandatory `error: string`**, `errorCode`, `statusCode`, `requestId`) MUST match Backend V1 across TypeScript stubs, Zod schemas, and MSW handlers. MSW handlers and fixtures must cover 100% of UI data dependencies (columns, KPIs, charts, dropdowns, filters, search, sort, pagination, empty, and error states). Minimal mocks or bare non-envelope data = IMMEDIATE FAIL.
+- Rule 59 & Rule 75D Envelope Symmetry: `ApiSuccess<T>` (`success: true`, `data`, `message`, `requestId`, optional `statusCode?`) and `ApiFailure` (`success: false`, `data: null`, **mandatory `error: string`**, `errorCode`, `statusCode`, `requestId`) MUST match Backend V1 across TypeScript stubs, Zod schemas, and MSW handlers. MSW handlers and fixtures must cover 100% of UI data dependencies (columns, KPIs, charts, dropdowns, filters, search, sort, pagination, empty, and error states). Minimal mocks or bare non-envelope data = IMMEDIATE FAIL. Also verify live production UI contains zero hardcoded catalog/entity `<select>` or `<SearchableCombobox>` arrays, zero unbacked KPI trend `%` / SLA subtitles, and zero prefilled demo values in Create-form initial state (`placeholder` hints only).
 
 ### 10. Multi-Currency Monetary Contract (Rule 80, Extended Rule 20)
 - Backend sends monetary amounts as **integers in smallest units** (cents/paise).
@@ -3270,7 +3271,7 @@ If the target is Web (Next.js App Router / React / TypeScript / Tailwind CSS), i
 - `[role]_[submodule]_theme_contract.md` listing all consumed semantic design tokens.
 - `config/[role]_[submodule].url_config.ts` exporting exactly two typed contracts:
   1. `[ROLE]_[SUBMODULE]_ROUTES` (browser navigation paths)
-  2. `[ROLE]_[SUBMODULE]_API` (backend API endpoint paths)
+  2. `[ROLE]_[SUBMODULE]_API` (backend API endpoint paths — strictly scoped to 1:1 paired backend sub-module endpoints; sibling sub-module HTTP routes inside `_API` = `CROSS_SUBMODULE_HTTP_COUPLING` failure)
   All string literals MUST use `as const`. Navigation shell/sidebar MUST import ONLY `_ROUTES`, never `_API`. `_API` MUST NOT be imported outside the owning feature module.
 
 ---
@@ -3537,6 +3538,12 @@ Check whether failed submission is recoverable.
 Check whether repeated submission can trigger unintended duplicate mutation where relevant.
 
 Check whether success feedback corresponds to actual success.
+
+Also explicitly verify across forms and multi-step wizards:
+- intermediate `"Next"` / `"Continue"` (`type="button"`) step buttons enforce active-step Zod / strict regex validation (valid `@`+domain email, sanitized phone/PIN lengths, companion `tempPassword` where user accounts are provisioned) rather than truthiness `.trim()` checks;
+- `tel`/phone and PIN/OTP fields strip non-digit characters cleanly on change alongside strict schema validation;
+- Create/Onboarding forms start cleanly empty (`""`) with `placeholder` examples rather than prefilled demo strings;
+- rendered Light (`:root`) and Dark (`.dark`) themes maintain readable foreground/background contrast across forms, modals, drawers, and sidebars.
 
 ---
 

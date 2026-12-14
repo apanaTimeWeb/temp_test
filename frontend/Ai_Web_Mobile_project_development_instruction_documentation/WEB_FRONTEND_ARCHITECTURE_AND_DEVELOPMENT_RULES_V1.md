@@ -859,6 +859,7 @@ To guarantee that any AI agent or human engineer can repair or expand a feature 
      - Creating a sub-module or sidebar item for a single action, form, or modal (e.g. `crm_enquiry_add/`, `crm_enquiry_edit/`, `accounting_asset_maintenance_add/`, `member_add/`) is an immediate **P0 ARCHITECTURE FAILURE (NANO-MODULE VIOLATION)**.
      - Creation forms, edit drawers, detail slide-outs, and wizard steps MUST live strictly INSIDE their parent sub-module (`components/` as modals/drawers or child route `create/page.tsx`), NEVER as independent sub-modules or sidebar links.
    - **Grouping multiple distinct sidebar destinations into a single mega-folder (e.g., merging `manager_finance` and `manager_expenses`, or `admin_billing` and `admin_plans`) is STRICTLY FORBIDDEN.**
+   - **Role-Plane Responsibility Boundary (No Cross-Role Workflow Bleed):** Platform/control-plane roles (`frontend_superadmin`) MUST restrict workflows to tenant lifecycle, SaaS plans/subscriptions, global users, and platform governance — NEVER embedding tenant-operational resource configuration (e.g., branch seat maps, shift schedules, locker grids, member plans owned by `frontend_admin` / `frontend_manager`) inside superadmin onboarding unless explicitly mandated by verified product contracts.
    - **Creating ad-hoc top-level folders outside the owning feature for sub-views or detail pages is STRICTLY FORBIDDEN.** All sub-screens and secondary workflows must be owned by that feature module according to the Sub-View Routing Decision Matrix below.
 
 ### Deterministic 3-Question AI Domain Grouping Decision Tree
@@ -1646,6 +1647,11 @@ For example:
 - Gym records, member records, invoice records, analytics results, etc. are server/API data even when mocked.
 - Mocked server data MUST therefore live in the module's mock/fixture layer, not in component constants.
 
+**Strict Production Bans on Hardcoded Dropdowns, Unbacked KPI Deltas & Prefilled Create Defaults:**
+1. **Zero Hardcoded Catalog / Entity Dropdowns:** Options representing database entities or backend catalogs (e.g., SaaS plan tiers, libraries/gyms, branches, shifts, member plans, users, roles) MUST NEVER be hardcoded in `constants/`, modal JSX arrays, `<select>` elements, or `<SearchableCombobox>` lists — fetch them from live backend endpoints with loading, empty, and error states.
+2. **Zero Hardcoded KPI Trend Deltas / SLA Percentages:** KPI delta pills (`+8%`, `+18.4% MoM`), subtitle metrics, or SLA figures (`99.991%`) MUST map directly to backend response fields; omit unbacked trend badges or pass `null` through `displayValue()` rather than rendering static fake percentages.
+3. **Zero Prefilled Demo Defaults on Create / Onboarding Forms:** Create-form `defaultValues` and initial `useState` MUST start cleanly empty (`''` / `null` / explicit false defaults) paired with descriptive `placeholder` hints — NEVER prefilled demo strings (`"Central Library"`, `"9876543210"`, `"demo@example.com"`). Prefilled values belong ONLY in Edit mode hydrated from a fetched backend record.
+
 4. **Theme Independence & Portability Contract (No Inline Colors & No Opacity Modifiers)**: 
 Remove all hardcoded Tailwind color utilities from the JSX. Map all CSS variables (e.g., `--bg-card`, `--text-primary`) as named tokens so you can use standard Tailwind classes like `bg-card`, `text-text-primary`, `text-primary-text` (accessible WCAG AA accent text), or `text-primary` (decorative/large accents >= 3:1) **without** arbitrary bracket values. **The canonical pattern is: define variables in `globals.css`, map them as tokens in Tailwind v4 via `@theme inline { ... }` directly in `globals.css`, and use semantic Tailwind class names (e.g., `bg-card`, `text-text-primary`, `text-primary-text`) in JSX. Never use `bg-[var(--bg-card)]` or raw hex `bg-[#1A1A2E]` directly in JSX.**
 **CRITICAL:** Do NOT use opacity modifiers on semantic backgrounds (e.g., NEVER use `bg-success/10` or `bg-danger/5`). These destroy WCAG contrast and Dark/Light mode scaling. Instead, use the exact semantic variant, such as `bg-success-bg` or `bg-danger-bg`. Furthermore, anytime you use a solid background like `bg-success`, you MUST explicitly pair it with `text-on-success` so it doesn't default to unreadable text.
@@ -1984,6 +1990,7 @@ Only two module URL exports are permitted from `config/[role]_[submodule].url_co
 
 **Rules:**
 - Replace `[ROLE]_[SUBMODULE]`, `[role]`, `[domain]`, and `[capability]` with the actual values.
+- **Strict 1-to-1 Backend Submodule Endpoint Ownership (Zero Cross-Submodule HTTP Coupling):** Every endpoint declared inside `[ROLE]_[SUBMODULE]_API` MUST resolve strictly to this frontend sub-module's 1:1 paired backend sub-module controller (`/api/v1/[role]/[domain]/[capability]/...`, or explicitly documented platform-wide shared lookup contracts). Placing a sibling backend sub-module's route string into `[ROLE]_[SUBMODULE]_API` (e.g., hardcoding `/api/v1/superadmin/users/directory` inside `superadmin_libraries_overview.url_config.ts` to orchestrate admin creation during library onboarding) is **STRICTLY FORBIDDEN**; composite/multi-step flows owned by this UI sub-module MUST invoke a dedicated workflow endpoint exposed by its paired backend sub-module (e.g., `POST /api/v1/superadmin/libraries/directory/:id/admin-account`).
 - Add/remove endpoint entries to match the actual backend contract.
 - All string literals MUST use `as const` for type safety.
 - Dynamic segments use a function form (e.g., `detail: (id: string) => ...`).
@@ -2966,6 +2973,8 @@ Validation rules:
 - Display field validation errors inline below fields.
 - Display backend response `message` for server-level errors as per Rule 14.
 - Never show raw API error objects to users.
+- **Multi-Step Wizard Step-Gate Validation:** Whenever a multi-step wizard advances steps via `type="button"` `"Next"` / `"Continue"` buttons (`onClick` rather than `<form onSubmit>`), step progression (`canGoNext()` / `handleNextStep()`) MUST validate the active step's fields via the Zod schema / `form.trigger(stepFields)` or strict RFC/regex format validators (valid email with `@` + domain, exact phone digits, numeric PIN length, required credential fields such as temporary password on companion account provisioning) and render inline field errors before advancing. Truthiness-only `.trim().length > 0` checks are **STRICTLY FORBIDDEN**.
+- **Phone / PIN / OTP Input Sanitization:** Text inputs representing phone numbers, postal PIN codes, or OTPs MUST strip disallowed non-digit characters on change (`replace(/\D/g, '').slice(0, maxLength)` — permitting leading `+` only when documented for E.164 international format) alongside Zod format validation so non-numeric characters cannot enter form state.
 
 Submission rules:
 - Disable submit button while the request is pending.
@@ -3498,6 +3507,7 @@ export interface PaginationMeta {
 The backend OpenAPI contract, generated frontend transport types (`@/generated/openapi/*`), module Zod schemas, MSW fixtures, and API clients MUST conform strictly to this discriminated union contract.
 - `success: true` MUST always contain valid `data` and `requestId` (and MAY include optional `statusCode`).
 - `success: false` MUST always contain `data: null`, a mandatory `error` category, a stable machine-readable `errorCode`, numeric `statusCode`, and `requestId`.
+- Backend controllers MUST wrap every JSON endpoint via the canonical response envelope so `if (!res.success)` checks in frontend query/mutation hooks never misfire on unwrapped `2xx` payloads.
 This eliminates ambiguous null/error states and guarantees type narrowing in client code.
 
 60. **Centralized Auth Interception, Single-Flight Refresh & Cache Teardown (No Direct `router.push('/login')`)**:
@@ -3713,14 +3723,14 @@ Tailwind does not automatically make things responsive. Every component must be 
 - **Persistent Mobile Table Actions**: Table action buttons (Edit, Delete, etc.) MUST NOT use `opacity-0` globally to hide behind hover states, as mobile devices have no mouse hover. You must use `opacity-100 lg:opacity-0 lg:group-hover:opacity-100` so actions are permanently visible on touch devices.
 - **Dropdown Auto-Close**: Any custom filter dropdown menu MUST automatically close (`setShowFilter(false)`) immediately after the user makes a selection.
 
-65. **Hardened Numeric Inputs (Prevent Negative/Invalid Inputs)**:
-Never use a naked `<input type="number">` for quantities, prices, or ages without explicit validation. Enforce numeric constraints primarily through form/schema validation and `min`/`max`/`step`. Use key filtering only when the business rule explicitly forbids characters and the filtering does not block valid required input.
+65. **Hardened Numeric, Phone & PIN Inputs (Prevent Non-Numeric/Invalid Inputs)**:
+Never use a naked `<input type="number">` for quantities, prices, or ages without explicit validation, nor leave `<input type="tel">` or PIN/OTP inputs unsanitized. Enforce numeric constraints through Zod + `min`/`max`/`step` on number inputs, and sanitize digit-only text inputs (`tel`, phone numbers, PIN codes, OTPs) on change (`replace(/\D/g, '')` with length bounds unless documented E.164 international `+` applies) so non-digit characters are rejected immediately.
 
 66. **Optimistic UI Reconciliation with Authoritative Server Response (No Undefined Rows)**:
 When an optimistic update is used, the TanStack Query cache MUST be reconciled with the authoritative backend response after success. Do not permanently retain the optimistic form payload as server data. Failing to replace the optimistic row in the Query cache with `res.data` upon success will result in "undefined" columns and broken subsequent edit/delete actions.
 
-67. **Explicit API Parameter Propagation (Filters & Pagination)**:
-Never assume UI state magically filters backend data. Custom hooks (`use[Role][Submodule][Name]`) MUST explicitly extract all relevant values (e.g., `debouncedSearch`, `page`, `limit`, `statusFilter`) from state or URL query parameters, construct a `params` object, and pass it directly to the API wrapper. If you forget to pass `params` to the API call, the UI search box will appear broken to the user.
+67. **Explicit API Parameter Propagation & Query Ceiling Parity (Filters, Lookups & Pagination)**:
+Never assume UI state magically filters backend data. Custom hooks (`use[Role][Submodule][Name]`) MUST explicitly extract all relevant values (e.g., `debouncedSearch`, `page`, `limit`, `statusFilter`) from state or URL query parameters, construct a `params` object, and pass it directly to the API wrapper. Every sent `limit` page size, lookup limit, sort key, and filter enum value MUST stay within the paired backend DTO's `@Max` / enum allowlist so default page loads and dropdown fetches never fail `ValidationPipe` with `400 Bad Request`. If you forget to pass `params` (or send invalid bounds) to the API call, lists and dropdowns fail or appear broken to the user.
 
 68. **Table Header & Column Alignment Integrity**:
 You MUST ensure that the length of the headers array (e.g., `TABLE_HEADERS`) EXACTLY matches the number of rendered `<td>` columns in the `<tbody>` row. This includes custom `<td>`s for avatars, checkboxes, or badges. Any empty state `colSpan` values (e.g., `colSpan={9}`) MUST also statically or dynamically match this exact column count. Mismatched columns will completely break the table alignment across all rows.
@@ -4029,13 +4039,13 @@ For every rendered table:
 ### KPI and Chart Completeness Rule
 
 For every KPI or chart:
-- Every displayed metric MUST have a defined response source.
-- Every chart series MUST have mocked values.
-- Every chart axis used by the UI MUST have corresponding mock data.
+- Every displayed metric, trend percentage (`+8%`, `+18.4% MoM`), subtitle delta, or SLA figure (`99.99%`) MUST have a defined API response source (or live backend endpoint) — never hardcode static trend deltas or mock numbers inside JSX. Unbacked trend pills must be omitted or passed through `displayValue(null)`.
+- Every chart series MUST have backend/mocked values.
+- Every chart axis used by the UI MUST have corresponding backend/mock data.
 - Empty datasets MUST be explicitly handled.
-- Loading, success, empty, and error states MUST all be testable with MSW.
+- Loading, success, empty, and error states MUST all be testable with MSW and connected cleanly to live backend endpoints.
 
-A chart MUST NOT render because static values were embedded directly inside the component.
+A chart or KPI card MUST NOT render hardcoded business metrics or fake growth badges directly inside the component.
 
 ### Filter / Search / Pagination Rule
 
@@ -4054,9 +4064,9 @@ The AI MUST NOT implement a visually interactive filter that always returns the 
 ### Dropdown / Relationship Rule
 
 For dropdowns and relational fields:
-- If the options are backend-driven, mock them through an API endpoint/MSW handler.
-- If they are truly static UI constants, keep them in the feature-specific constants architecture defined by Rule 3B. Do not duplicate backend-driven options inside component constants.
-- When one entity references another entity, the mock response MUST provide the relationship data required by the UI.
+- If the options represent backend entities or catalogs (SaaS plans, libraries/gyms, branches, shifts, member plans, users), ALWAYS load them from an authoritative backend lookup/list endpoint (and back them with MSW handlers during mock-first development) — NEVER hardcode static arrays in modal JSX, `<select>`, `<SearchableCombobox>`, or `constants/`.
+- Only truly static UI presentation choices (unrelated to DB entities) belong in feature-specific constants per Rule 3B. Do not duplicate backend-driven options inside component constants.
+- When one entity references another entity, the API/mock response MUST provide the relationship data required by the UI.
 
 ```text
 Gym
@@ -5176,7 +5186,7 @@ Every project MUST have a `globals.css` (or equivalent canonical theme styleshee
 | **Gate 3** | CSS Token Mapping Verified | `globals.css` / `@theme inline` mapping verified — all semantic tokens produce valid Tailwind classes | **STOP.** Broken styles in light/dark mode |
 | **Gate 4** | Zero Hardcoded Colors | Grep JSX for hex `#`, `rgb(`, raw Tailwind colors (`bg-red-500`), or arbitrary CSS var brackets | **STOP.** Hardcoded color = REJECTED DELIVERY |
 | **Gate 5** | Zero Forbidden Opacity Modifiers | Grep JSX for `bg-success/10`, `bg-danger/5`, etc. Only semantic background tokens permitted | **STOP.** Contrast/theme violation |
-| **Gate 6** | Centralized URL Config Present | `config/[role]_[submodule].url_config.ts` present, exports `[ROLE]_[SUBMODULE]_ROUTES` and `[ROLE]_[SUBMODULE]_API` with real paths (zero placeholders) | **STOP.** Missing config = REJECTED DELIVERY |
+| **Gate 6** | Centralized URL Config Present & 1:1 Endpoint Ownership | `config/[role]_[submodule].url_config.ts` present, exports `[ROLE]_[SUBMODULE]_ROUTES` and `[ROLE]_[SUBMODULE]_API` with real 1:1 paired backend sub-module paths (zero sibling-submodule HTTP endpoint smuggling, zero placeholders) | **STOP.** Missing config or cross-submodule HTTP coupling = REJECTED DELIVERY |
 | **Gate 7** | Feature Map Non-Generic | `[role]_[submodule]_features.md` complete with real endpoints, flows, component tree, and Module Run, Mock & Test Harness (no TBDs) | **STOP.** Generic doc = INCOMPLETE MODULE |
 | **Gate 8** | TanStack Query v5 Compliance | Verify `isPending` used (no `isLoading`), no deprecated callbacks in `useQuery` | **STOP.** Broken server state / crash |
 | **Gate 9** | React Hook Form v7 Compliance | Verify `zodResolver` used, schemas co-located, zero Yup/Joi resolvers | **STOP.** Broken form validation |
@@ -5204,13 +5214,14 @@ Every project MUST have a `globals.css` (or equivalent canonical theme styleshee
 - [ ] **Feature Map Freshness:** `[role]_[submodule]_features.md` contains all 22 canonical sections, real endpoints, data requirements table, component tree, permissions, and Section 20 Standalone Harness without placeholder text. — *STOP if generic or outdated.*
 - [ ] **Forbidden Patterns Enforced:** `[role]_[submodule]_forbidden.md` present and specific to this sub-module. — *STOP if missing.*
 - [ ] **Theme Contract Verified:** `[role]_[submodule]_theme_contract.md` lists all consumed design tokens. — *STOP if missing.*
-- [ ] **URL Centralization Verified:** `config/[role]_[submodule].url_config.ts` present and consumed by all API and navigation call sites. — *STOP if raw URL in JSX/hooks.*
+- [ ] **URL Centralization & 1:1 Endpoint Ownership Verified:** `config/[role]_[submodule].url_config.ts` present, consumed by all API and navigation call sites, and contains ONLY 1:1 paired backend sub-module endpoints (zero sibling-submodule HTTP endpoint smuggling). — *STOP if raw URL in JSX/hooks or sibling endpoint in `_API`.*
 
 ### 2. State & Data Contract Gate
 - [ ] **Server State via TanStack Query v5:** Uses `isPending`, namespaced query keys (Rule 8), no deprecated v4 APIs. — *STOP if `isLoading` on mutation.*
 - [ ] **Client UI State via Module Zustand Store:** Module-scoped Zustand store for shared client UI state; zero API response data stored in Zustand as primary source. — *STOP if cache duplicated in store.*
 - [ ] **Optimistic Mutation Reconciliation:** All mutations invalidate queries or reconcile Query cache with authoritative `res.data`. — *STOP if optimistic data retained permanently.*
-- [ ] **MSW Fixture Completeness (Rule 75D):** MSW fixtures and handlers cover every UI field, table column, KPI, chart series, and filter. — *STOP if minimal mock causes empty table columns.*
+- [ ] **Live API & MSW Completeness (Rules 3B.1, 75D):** Zero hardcoded entity/catalog dropdown arrays, zero unbacked KPI trend `%` subtitles, zero prefilled create-form demo defaults, and MSW/backend contracts cover every UI field, column, KPI, chart, and filter. — *STOP if static demo data replaces API contracts.*
+- [ ] **Wizard Step Validation & Input Sanitization (Rules 15B, 65):** Multi-step wizard `"Next"` buttons validate the active step schema (`trigger` / strict email `@` + domain, phone/PIN digits) rather than `.trim()` truthiness, and phone/PIN inputs sanitize invalid characters. — *STOP if invalid input slips past wizard steps.*
 - [ ] **En-Dash Nullable Display (Rule 78):** All nullable/optional fields rendered via `displayValue()`. Zero blank table cells. — *STOP if raw null renders blank.*
 
 ### 3. Security & Safety Gate

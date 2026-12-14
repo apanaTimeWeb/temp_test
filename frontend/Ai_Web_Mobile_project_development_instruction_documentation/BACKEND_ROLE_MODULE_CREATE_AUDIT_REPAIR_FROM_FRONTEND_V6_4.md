@@ -4656,7 +4656,7 @@ Verify later:
 * empty result;
 * query limits.
 
-Never classify a relational or domain value as static merely because it is currently hardcoded in the frontend.
+Never classify a relational or domain value as static merely because it is currently hardcoded in the frontend. Scan `<select>`, `<SearchableCombobox>`, and modal initial-option arrays specifically for hardcoded SaaS plans, libraries/gyms, branches, shifts, or user lists; classify all DB-backed dropdowns as `RELATIONAL_LOOKUP` or `REMOTE_SEARCHABLE_LOOKUP` so the backend exposes real lookup endpoints.
 
 ---
 
@@ -4701,7 +4701,7 @@ However, when hardcoded data represents a business object that the user can:
 * approve;
 * display as real database content;
 
-treat it as strong evidence of a backend capability requirement.
+treat it as strong evidence of a backend capability requirement. Explicitly flag hardcoded KPI trend deltas (`+8%`, `+18.4% MoM`), SLA percentages (`99.99%`), and prefilled create-form demo values (`"Central Library"`, `"9876543210"`, `"demo@..."`) — verify the backend exposes authoritative KPI trend/summary DTO fields so the UI never fabricates metrics, and log prefilled create-form defaults in `FRONTEND_CHANGE_REQUIRED.md` if frontend code is read-only.
 
 ---
 
@@ -5013,10 +5013,14 @@ SHARED_BACKEND_DEPENDENCY
 GLOBAL_INFRASTRUCTURE_ENDPOINT
 EXTERNAL_SERVICE_ENDPOINT
 OUTSIDE_SUPPLIED_SCOPE
+CROSS_SUBMODULE_HTTP_COUPLING
 MISSING_BACKEND
 ```
 
-If the endpoint belongs outside the supplied backend ZIP:
+**Anti-Cross-Submodule HTTP Coupling Guard (V1 Rule 0A.2 #4 & Rule 38):**
+If a frontend autonomous sub-module calls a sibling backend sub-module's HTTP endpoint to perform a multi-step provisioning or composite action belonging to the frontend sub-module's own flow (e.g., `libraries_overview` calling `/api/v1/superadmin/users/directory` to create the library's main admin account), **DO NOT** passively accept it as `SHARED_BACKEND_DEPENDENCY`. Classify it as `CROSS_SUBMODULE_HTTP_COUPLING`, expose a dedicated endpoint inside the paired target backend sub-module controller (e.g., `POST /api/v1/superadmin/libraries/directory/:id/admin-account`) backed by its own local orchestrator/repository/outbox (and complete credential fields such as `tempPassword`), and record the frontend `url_config.ts` update in `FRONTEND_CHANGE_REQUIRED.md` (when frontend is not in write scope).
+
+If the endpoint belongs outside the supplied backend ZIP (and is genuinely shared infrastructure or an external cross-role reference rather than `CROSS_SUBMODULE_HTTP_COUPLING`):
 
 DO NOT automatically report:
 
@@ -5065,7 +5069,8 @@ For EVERY backend endpoint in the supplied target scope:
 * classify it as user-facing/internal/background/webhook/shared/future/orphaned;
 * verify documentation;
 * verify registration;
-* verify tests where applicable.
+* verify tests where applicable;
+* verify strict 1-to-1 HTTP ownership (the frontend sub-module's `url_config.ts` calls ONLY its paired backend sub-module endpoints, never a sibling backend sub-module's CRUD route).
 
 Never automatically classify every unused backend endpoint as broken.
 
@@ -5283,6 +5288,10 @@ country requires state
 ```
 
 when those rules are relevant to the actual frontend behavior.
+
+Also cross-verify **Input Format & Query Ceiling Symmetry (`ValidationPipe`)**:
+* verify strict email, digits-only phone/PIN length, and password/tempPassword constraints match frontend validators;
+* verify list/lookup query DTO `@Min`/`@Max` bounds (`limit`, `page`, filter enums, sort fields) accept every default page-size and dropdown fetch limit sent by the frontend (so default UI loads never fail `ValidationPipe` with silent `400 Bad Request`).
 
 ---
 
@@ -6986,7 +6995,8 @@ Verify:
   - *Violation Finding:* If an entity/API is placed in the wrong domain context → emit `FINDING: BOUNDED_CONTEXT_AFFINITY_VIOLATION`.
 - **Zero Domain Count Lock (No Rigid Hardcoding):** The number of domain containers per role is determined purely by the business domain bounded contexts of that role. There is **NO hardcoded number or artificial ceiling** (neither 5, nor 6–10, nor any fixed count). The AI MUST NOT force-merge or artificially split domains to satisfy an arbitrary numeric range.
 - **Frontend Semantic Name Preservation:** Frontend feature/module semantic name is preserved; backend feature folder mirrors frontend semantic name in kebab-case.
-- **Route Naming Mirrors Domain Grouping:** Canonical route namespace follows `/api/v1/{role}/{module}/...` for role-scoped endpoints and `/api/v1/{module}/...` for public/shared endpoints (V1 Rule 38 — avoid redundant domain+submodule stuttering unless explicitly required by the frozen frontend contract).
+- **Route Naming Mirrors Domain Grouping (Strict 1-to-1 Endpoint Ownership):** Canonical route namespace follows `/api/v1/{role}/{module}/...` for role-scoped endpoints and `/api/v1/{module}/...` for public/shared endpoints (V1 Rule 38 — avoid redundant domain+submodule stuttering unless explicitly required by the frozen frontend contract). Every endpoint owned by a frontend sub-module workflow MUST live inside its paired backend sub-module controller rather than forcing cross-submodule HTTP calls to a sibling sub-module.
+- **Role-Plane Ownership Boundary:** Platform/control-plane modules (`backend-superadmin` / `MASTER_DB`) must not absorb tenant-operational facility workflows (branch seats, shifts, lockers, member plans owned by `backend-admin` / `backend-manager` in `TENANT_DB`).
 - **No Silent Rename:** No silent semantic renames (e.g., `auth` → `identity`). Casing changes only per framework conventions.
 
 
@@ -10424,7 +10434,7 @@ Before producing the final verdict, verify:
 [ ] Frontend MSW/stub response parity checked
 [ ] Backend Frozen API Contract checked where present
 [ ] Every requirement compared with backend capability
-[ ] Every endpoint checked
+[ ] Every endpoint checked (including strict 1-to-1 backend sub-module HTTP ownership — zero cross-submodule HTTP coupling)
 [ ] Every request field checked
 [ ] Every response field checked
 [ ] Response shape checked
