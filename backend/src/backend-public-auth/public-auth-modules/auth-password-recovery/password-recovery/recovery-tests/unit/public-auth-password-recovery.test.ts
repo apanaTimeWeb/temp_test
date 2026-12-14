@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { PublicAuthPasswordRecoveryIdempotencyConflictException } from '@/backend-public-auth/public-auth-modules/auth-password-recovery/password-recovery/recovery-exceptions/public-auth-password-recovery.exceptions.js';
 import { PublicAuthPasswordRecoveryService } from '@/backend-public-auth/public-auth-modules/auth-password-recovery/password-recovery/recovery-services/public-auth-password-recovery.service.js';
 
 import type { DataSource } from 'typeorm';
@@ -62,4 +63,35 @@ test('auth-password-recovery persists OTP + outbox handoff only for matched user
   assert.equal(known.message, unknown.message);
   assert.equal(insertedOtps.length, 1);
   assert.equal(outbox.some((e) => e.eventType === 'AUTH.PASSWORD_RECOVERY.OTP_ISSUED'), true);
+
+  await assert.rejects(
+    () => service.requestRecovery({ identity: 'other@unknown.org' }, key2),
+    (err: unknown) => err instanceof PublicAuthPasswordRecoveryIdempotencyConflictException,
+  );
+});
+
+test('auth-password-recovery maps concurrent 23505 idempotency violation to 409', async () => {
+  const raceDs = {
+    isInitialized: true,
+    manager: { query: async () => [] },
+    async transaction<T>(fn: (manager: { query: (sql: string) => Promise<unknown[]> }) => Promise<T>): Promise<T> {
+      return fn({
+        query: async (sql: string) => {
+          if (sql.includes('INSERT INTO public.idempotency_keys')) {
+            const err = new Error('duplicate key') as Error & { code: string; constraint: string };
+            err.code = '23505';
+            err.constraint = 'uq_idempotency_keys_key';
+            throw err;
+          }
+          return [];
+        },
+      });
+    },
+  } as unknown as DataSource;
+
+  const svc = new PublicAuthPasswordRecoveryService(raceDs);
+  await assert.rejects(
+    () => svc.requestRecovery({ identity: 'owner@takshila.org' }, '33333333-3333-4333-8333-333333333333'),
+    (err: unknown) => err instanceof PublicAuthPasswordRecoveryIdempotencyConflictException,
+  );
 });

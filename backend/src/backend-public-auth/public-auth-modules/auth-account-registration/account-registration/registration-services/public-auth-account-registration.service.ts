@@ -217,6 +217,13 @@ export class PublicAuthAccountRegistrationService {
       });
     } catch (err) {
       if (err instanceof HttpException) throw err;
+      const pgErr = err as { code?: string; constraint?: string; detail?: string } | null;
+      if (pgErr?.code === '23505') {
+        const meta = `${pgErr.constraint ?? ''} ${pgErr.detail ?? ''}`.toLowerCase();
+        if (meta.includes('email')) throw new PublicAuthRegistrationEmailConflictException();
+        if (meta.includes('phone')) throw new PublicAuthRegistrationPhoneConflictException();
+        if (meta.includes('idempotency')) throw new PublicAuthRegistrationIdempotencyConflictException();
+      }
       throw new PublicAuthRegistrationTransactionFailedException();
     }
   }
