@@ -125,7 +125,8 @@
     "test:remaining-phase1-invitation-session": "node --import ./src/core/runtime/register-at-alias.mjs --experimental-transform-types --test src/core/identity/tests/core-phase1-invitation-session.test.ts",
     "test:remaining-phase1-security-workflows": "node --import ./src/core/runtime/register-at-alias.mjs --experimental-transform-types --test src/core/identity/tests/core-identity-security-history.test.ts src/backend-superadmin/superadmin-modules/superadmin-users/users-security-accounts/security-accounts-tests/unit/superadmin-users-security-accounts-runtime.test.ts",
     "audit:entity-inventory": "node src/core/database/tests/platform-entity-inventory-audit.mjs",
-    "test:entity-inventory": "node --test src/core/database/tests/platform-entity-inventory-audit.test.mjs"
+    "test:entity-inventory": "node --test src/core/database/tests/platform-entity-inventory-audit.test.mjs",
+    "test:admin": "node -e \"const fs=require('fs'),path=require('path'),{spawnSync}=require('child_process');const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(d,e.name)):[path.join(d,e.name)]);const specs=walk('src/backend-admin/admin-modules').filter(f=>f.endsWith('.spec.ts'));const r=spawnSync('npx',['--yes','tsx','--test',...specs],{stdio:'inherit',shell:true});process.exit(r.status??1);\""
   },
   "dependencies": {
     "@nestjs/common": "11.2.12",

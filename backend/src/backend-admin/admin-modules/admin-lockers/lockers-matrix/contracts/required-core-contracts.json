@@ -8,7 +8,6 @@
   "consumedEvents": [],
   "mockCatalogImplemented": true,
   "offlineTestable": false,
-  "subModule": "lockers-matrix",
   "maxContracts": 7,
   "contracts": []
 }

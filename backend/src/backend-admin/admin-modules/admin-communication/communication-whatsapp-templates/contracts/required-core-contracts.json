@@ -12,7 +12,6 @@
   "consumedEvents": [],
   "mockCatalogImplemented": true,
   "offlineTestable": false,
-  "subModule": "communication-whatsapp-templates",
   "maxContracts": 7,
   "contracts": []
 }
