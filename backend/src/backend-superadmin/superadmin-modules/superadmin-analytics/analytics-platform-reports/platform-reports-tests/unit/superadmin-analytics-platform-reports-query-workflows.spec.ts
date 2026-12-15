@@ -88,6 +88,28 @@ test('analytics-platform-reports RAG mapper formats compact markdown', () => {
     netRetentionPercent: 80,
     churnRatePercent: 20,
     generatedAt: '2026-06-01T00:00:00.000Z',
+    kpis: {
+      totalLibraries: 10,
+      totalBranches: 15,
+      activeAccounts: 8,
+      activeAccountsRate: 80,
+      growthRate: 12,
+      accountCreations: 3,
+      accountCancellations: 2,
+      churnRate: 20,
+    },
+    growthTimeline: [],
+    statusDistribution: [],
+    items: [],
+    totalCount: 0,
+    filterOptions: {
+      libraries: [],
+      branches: [],
+      plans: [],
+      statuses: [],
+      paymentStatuses: [],
+      admins: [],
+    },
   });
   assert.equal(rag.format, 'rag');
   assert.ok(rag.document.includes('# Superadmin Platform Analytics Report'));

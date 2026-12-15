@@ -89,6 +89,28 @@ test('analytics-security-reports RAG mapper formats compact markdown', () => {
     blockedAttempts24h: 12,
     mfaAdoptionPercent: 75,
     generatedAt: '2026-06-01T00:00:00.000Z',
+    kpis: {
+      totalLogins: 100,
+      failedLogins: 12,
+      lockedAccounts: 1,
+      permissionChanges: 2,
+      dataExports: 0,
+      suspiciousActivities: 1,
+      threatDistribution: [],
+    },
+    auditTrends: [],
+    items: [],
+    totalCount: 0,
+    page: 1,
+    limit: 20,
+    filterOptions: {
+      libraries: [],
+      branches: [],
+      plans: [],
+      statuses: [],
+      paymentStatuses: [],
+      admins: [],
+    },
   });
   assert.equal(rag.format, 'rag');
   assert.ok(rag.document.includes('# Superadmin Security Analytics Report'));

@@ -53,8 +53,14 @@ test('analytics-billing-reports read repository queries amount_minor and payment
 test('analytics-billing-reports service computes BIGINT metrics, rejects inverted dates, enforces RBAC, and awaits exportReport', async () => {
   const repo = new SuperadminAnalyticsBillingReportsReadRepository({
     isInitialized: true,
-    async query() {
-      return [{ paid_minor: '590000', total_minor: '1180000' }];
+    async query(sql: string) {
+      if (sql.includes('paid_minor')) {
+        return [{ paid_minor: '590000', total_minor: '1180000' }];
+      }
+      if (sql.includes('COUNT(*)::int AS total_count')) {
+        return [{ total_count: 0 }];
+      }
+      return [];
     },
   } as never);
   const service = new SuperadminAnalyticsBillingReportsService(repo);
@@ -72,8 +78,14 @@ test('analytics-billing-reports service computes BIGINT metrics, rejects inverte
   const emptyService = new SuperadminAnalyticsBillingReportsService(
     new SuperadminAnalyticsBillingReportsReadRepository({
       isInitialized: true,
-      async query() {
-        return [{ paid_minor: '0', total_minor: '0' }];
+      async query(sql: string) {
+        if (sql.includes('paid_minor')) {
+          return [{ paid_minor: '0', total_minor: '0' }];
+        }
+        if (sql.includes('COUNT(*)::int AS total_count')) {
+          return [{ total_count: 0 }];
+        }
+        return [];
       },
     } as never),
   );
