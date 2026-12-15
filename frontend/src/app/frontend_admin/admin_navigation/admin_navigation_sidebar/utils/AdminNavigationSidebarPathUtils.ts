@@ -1,7 +1,5 @@
-import {
-ADMIN_SIDEBAR_NAV,
-type AdminNavigationGroup,
-} from '@/app/frontend_admin/admin_navigation/admin_navigation_sidebar/config/admin_navigation_sidebar_navigation_constants';
+import { ADMIN_SIDEBAR_NAV } from '@/app/frontend_admin/admin_navigation/admin_navigation_sidebar/config/admin_navigation_sidebar_navigation_constants';
+import type { AdminNavigationGroup } from '@/app/frontend_admin/admin_navigation/admin_navigation_sidebar/types/AdminNavigationSidebarTypes';
 import type { LucideIcon } from 'lucide-react';
 
 export const ALL_HREFS = ADMIN_SIDEBAR_NAV.filter(

@@ -150,7 +150,7 @@ export default function AdminMembersPlansFormDialog({ open, editingPlan, onClose
             <label htmlFor="admin-plan-name" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1.5">
               {t('PLAN_NAME')} <span className="text-danger-text">*</span>
             </label>
-            <input maxLength={30} id="admin-plan-name" required className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-primary" aria-invalid={Boolean(errors.name)} {...register('name')} placeholder={t('NAME_PLACEHOLDER')} />
+            <input maxLength={120} id="admin-plan-name" required className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-primary" aria-invalid={Boolean(errors.name)} {...register('name')} placeholder={t('NAME_PLACEHOLDER')} />
             {errors.name && <p className="mt-1 text-xs text-danger-text" role="alert">{getValidationMessage(errors.name.message)}</p>}
           </div>
 
@@ -221,7 +221,7 @@ export default function AdminMembersPlansFormDialog({ open, editingPlan, onClose
 
           <div>
             <label htmlFor="admin-plan-duration" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1.5">{t('DURATION')} Label <span className="text-danger-text">*</span></label>
-            <input maxLength={30} id="admin-plan-duration" required className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-primary" aria-invalid={Boolean(errors.duration)} {...register('duration')} placeholder={t('DURATION_PLACEHOLDER')} />
+            <input maxLength={60} id="admin-plan-duration" required className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-primary" aria-invalid={Boolean(errors.duration)} {...register('duration')} placeholder={t('DURATION_PLACEHOLDER')} />
             {errors.duration && <p className="mt-1 text-xs text-danger-text" role="alert">{getValidationMessage(errors.duration.message)}</p>}
           </div>
 

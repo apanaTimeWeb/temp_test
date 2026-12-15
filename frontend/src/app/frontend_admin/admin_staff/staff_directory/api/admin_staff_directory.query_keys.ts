@@ -22,4 +22,10 @@ export const ADMIN_STAFF_DIRECTORY_QUERY_KEYS = {
   details: () => [...ADMIN_STAFF_DIRECTORY_QUERY_KEYS.all, 'detail'] as const,
   detail: (resourceId: string, scope?: AdminStaffDirectoryQueryScope) =>
     [...ADMIN_STAFF_DIRECTORY_QUERY_KEYS.details(), normalizeScope(scope), resourceId] as const,
+  sessions: (scope?: AdminStaffDirectoryQueryScope, staffId?: string) =>
+    [...ADMIN_STAFF_DIRECTORY_QUERY_KEYS.all, 'sessions', normalizeScope(scope), staffId ?? null] as const,
+  history: (scope?: AdminStaffDirectoryQueryScope, staffId?: string) =>
+    [...ADMIN_STAFF_DIRECTORY_QUERY_KEYS.all, 'history', normalizeScope(scope), staffId ?? null] as const,
+  activity: (scope?: AdminStaffDirectoryQueryScope, staffId?: string) =>
+    [...ADMIN_STAFF_DIRECTORY_QUERY_KEYS.all, 'activity', normalizeScope(scope), staffId ?? null] as const,
 } as const;

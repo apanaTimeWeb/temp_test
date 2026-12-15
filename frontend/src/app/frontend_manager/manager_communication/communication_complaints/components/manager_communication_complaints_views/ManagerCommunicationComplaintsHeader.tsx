@@ -47,7 +47,7 @@ export function ManagerCommunicationComplaintsHeader({
           <button
             type="button"
             onClick={onOpenAddModal}
-            className="mgr-btn-primary inline-flex items-center gap-2 text-xs sm:text-sm font-semibold py-2 px-4 rounded-xl shadow-md cursor-pointer motion-safe:transition-all bg-primary text-text-primary-foreground hover:opacity-95"
+            className="mgr-btn-primary inline-flex items-center gap-2 text-xs sm:text-sm font-semibold py-2 px-4 rounded-xl shadow-md cursor-pointer motion-safe:transition-all bg-primary text-on-primary hover:opacity-95"
           >
             <MessageSquarePlus size={16} />
             <span>Lodge Complaint</span>

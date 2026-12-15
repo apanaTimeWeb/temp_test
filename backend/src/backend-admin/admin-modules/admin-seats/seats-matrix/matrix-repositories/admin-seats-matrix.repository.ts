@@ -1,7 +1,9 @@
 // RESPONSIBILITY: Repository for real-time seat matrix joining admin_seats, admin_members, and admin_shifts (Rule 7).
 // FLOW: AdminSeatsMatrixService -> AdminSeatsMatrixRepository -> PostgreSQL (admin_seats, admin_members, admin_shifts)
 
-import { Injectable } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+
+import { ConflictException, Injectable, InternalServerErrorException } from '@nestjs/common';
 
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 
@@ -112,5 +114,40 @@ export class AdminSeatsMatrixRepository {
       [libraryId, seatId, status, branchId ?? null],
     )) as Array<{ id: string }>;
     return Boolean(rows[0]);
+  }
+
+  /**
+   * [Scope: TENANT_DB] Creates a seat directly from the seat matrix view.
+   */
+  async createSeat(
+    manager: EntityManager,
+    libraryId: string,
+    branchId: string,
+    seatCode: string,
+    zoneLabel: string | null,
+  ): Promise<{ id: string; libraryId: string; branchId: string; seatCode: string; zoneLabel: string | null; status: string }> {
+    try {
+      const rows = (await manager.query(
+        `INSERT INTO public.admin_seats (id, library_id, branch_id, seat_code, zone_label, status, revision)
+         VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, 'FREE', 0)
+         RETURNING id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, seat_code, zone_label, status`,
+        [randomUUID(), libraryId, branchId, seatCode, zoneLabel],
+      )) as Array<{ id: string; library_id: string; branch_id: string; seat_code: string; zone_label: string | null; status: string }>;
+      const row = rows[0];
+      if (!row) throw new InternalServerErrorException('SEAT_MATRIX_CREATE_EMPTY_RESULT');
+      return {
+        id: row.id,
+        libraryId: row.library_id,
+        branchId: row.branch_id,
+        seatCode: row.seat_code,
+        zoneLabel: row.zone_label,
+        status: row.status,
+      };
+    } catch (err) {
+      if ((err as { code?: string })?.code === '23505') {
+        throw new ConflictException('Seat code already exists in this branch');
+      }
+      throw err;
+    }
   }
 }

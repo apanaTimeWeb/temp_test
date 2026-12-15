@@ -121,7 +121,7 @@ export function ManagerSettingsHelpSupportTicketForm({ onCancel }: ManagerSettin
           </div>
           <div className="relative">
             <input
-              maxLength={30}
+              maxLength={120}
               id="manager-ticket-subject"
               type="text"
               required

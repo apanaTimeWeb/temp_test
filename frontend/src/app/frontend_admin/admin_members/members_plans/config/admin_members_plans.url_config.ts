@@ -23,7 +23,11 @@ export const ADMIN_PLANS_URLS = {
 export const ADMIN_MEMBERS_PLANS_ROUTES = { ROOT: ADMIN_PLANS_ROOT, DETAIL: ADMIN_PLANS_DETAIL } as const;
 
 /** Canonical API contract. Null values remain unavailable when no endpoint is verified. */
-export const ADMIN_MEMBERS_PLANS_API = { LIST: ADMIN_PLANS_API_LIST, DETAIL: ADMIN_PLANS_API_DETAIL } as const;
+export const ADMIN_MEMBERS_PLANS_API = {
+  LIST: ADMIN_PLANS_API_LIST,
+  DETAIL: ADMIN_PLANS_API_DETAIL,
+  PRICING_RULES: '/api/v1/admin/members/plans/pricing-rules',
+} as const;
 
 /** Compatibility constant retained for existing route consumers; its value is unchanged. */
 export const ADMIN_MEMBERS_PLANS_CANONICAL_ROUTE = '/admin/admin_members/members_plans' as const;

@@ -30,47 +30,47 @@
   box-shadow: 0 0 16px rgba(16, 185, 129, 0.45);
   background-color: var(--color-success);
   border-color: var(--color-success);
-  color: var(--color-text-primary);
+  color: var(--color-on-success);
 }
 
 .mm-pill-urgent-active {
   box-shadow: 0 0 16px rgba(245, 158, 11, 0.45);
   background-color: var(--color-warning);
   border-color: var(--color-warning);
-  color: var(--color-text-on-primary);
+  color: var(--color-on-warning);
 }
 
 .mm-pill-emergency-active {
   box-shadow: 0 0 16px rgba(239, 68, 68, 0.45);
   background-color: var(--color-danger);
   border-color: var(--color-danger);
-  color: var(--color-text-primary);
+  color: var(--color-on-danger);
 }
 
 .mm-pill-preventive-active {
   box-shadow: 0 0 16px rgba(14, 165, 233, 0.45);
   background-color: var(--color-info);
   border-color: var(--color-info);
-  color: var(--color-text-primary);
+  color: var(--color-on-info);
 }
 
 .mm-pill-breakdown-active {
   box-shadow: 0 0 16px rgba(168, 85, 247, 0.45);
   background-color: var(--color-purple-text);
   border-color: var(--color-purple-text);
-  color: var(--color-text-primary);
+  color: var(--color-on-primary);
 }
 
 .mm-pill-inspection-active {
   box-shadow: 0 0 16px rgba(20, 184, 166, 0.45);
   background-color: var(--color-info);
   border-color: var(--color-info-text);
-  color: var(--color-text-primary);
+  color: var(--color-on-info);
 }
 
 .mm-pill-indigo-active {
   box-shadow: 0 0 16px rgba(99, 102, 241, 0.45);
   background-color: var(--color-primary);
   border-color: var(--color-primary);
-  color: var(--color-text-primary);
+  color: var(--color-on-primary);
 }

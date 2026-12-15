@@ -2257,4 +2257,16 @@
   box-shadow: 0 0 8px var(--color-warning);
 }
 
+.mgr-idcard-xs {
+  font-size: 7.5px;
+}
+
+.mgr-idcard-2xs {
+  font-size: 6.5px;
+}
+
+.mgr-idcard-micro {
+  font-size: 5.5px;
+}
+
 

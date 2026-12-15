@@ -96,7 +96,7 @@ export function createManagerAbsenteeReportAbsenteeColumns(
               <button
                 type="button"
                 onClick={() => onAlertWhatsApp?.(item)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg bg-success-bg hover:bg-success-bg text-white shadow-xs motion-safe:transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg bg-success hover:opacity-90 text-on-success shadow-xs motion-safe:transition-colors cursor-pointer"
                 title={`Send WhatsApp alert to ${item.name}'s parent`}
               >
                 <MessageSquare size={12} className="mr-0.5" /> WhatsApp

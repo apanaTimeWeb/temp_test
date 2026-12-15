@@ -85,7 +85,7 @@ export function ManagerMembersIdCardBulkDispatchModal({
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-surface">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-success text-white flex items-center justify-center shadow-sm">
+            <div className="w-10 h-10 rounded-xl bg-success text-on-success flex items-center justify-center shadow-sm">
               <MessageSquare size={20} />
             </div>
             <div>
@@ -93,7 +93,7 @@ export function ManagerMembersIdCardBulkDispatchModal({
                 <h2 id="bulk-id-card-title" className="text-base font-bold text-text-primary">
                   Bulk ID Card WhatsApp Dispatch
                 </h2>
-                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-success text-white">
+                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-success text-on-success">
                   {students.length} Students in Queue
                 </span>
               </div>
@@ -174,7 +174,7 @@ export function ManagerMembersIdCardBulkDispatchModal({
 
                   <div className="shrink-0">
                     {isOpened ? (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-success text-white shadow-sm">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-success text-on-success shadow-sm">
                         <CheckCircle2 size={13} />
                         <span>Opened</span>
                       </span>
@@ -183,7 +183,7 @@ export function ManagerMembersIdCardBulkDispatchModal({
                         type="button"
                         onClick={() => handleSendSingle(student)}
                         data-testid="manager-id-card-bulk-send-btn"
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-success hover:opacity-90 text-white shadow-sm motion-safe:transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-success hover:opacity-90 text-on-success shadow-sm motion-safe:transition-colors cursor-pointer"
                         title={`Send ID Card to ${student.name}`}
                       >
                         <Send size={12} />
@@ -226,7 +226,7 @@ export function ManagerMembersIdCardBulkDispatchModal({
               <button
                 type="button"
                 onClick={onComplete}
-                className="px-4 py-2 rounded-xl text-xs font-bold bg-success hover:opacity-90 text-white shadow-sm motion-safe:transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-xl text-xs font-bold bg-success hover:opacity-90 text-on-success shadow-sm motion-safe:transition-colors cursor-pointer"
               >
                 All Done & Clear Selection
               </button>

@@ -40,7 +40,7 @@ export function ManagerFinancePaymentPromisesDesktopRowActions({
         <button
           type="button"
           onClick={() => onMarkPaid(p)}
-          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg bg-success hover:opacity-90 text-text-primary-foreground shadow-xs motion-safe:transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-focus-ring outline-none"
+          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg bg-success hover:opacity-90 text-on-success shadow-xs motion-safe:transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-focus-ring outline-none"
           title="Mark payment promise as cleared"
         >
           <CheckCircle size={11} /> Mark Paid

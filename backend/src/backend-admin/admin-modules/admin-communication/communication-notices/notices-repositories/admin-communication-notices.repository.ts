@@ -13,6 +13,7 @@ import { type AdminNoticeSqlRow, mapAdminNoticeRow } from '@/backend-admin/admin
 
 import type { EntityManager } from 'typeorm';
 import type {
+  AdminCommunicationNoticeBroadcastDomain,
   AdminCommunicationNoticeDomain,
   AdminNoticePriorityType,
 } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-domain/admin-communication-notices.domain.js';
@@ -113,5 +114,99 @@ export class AdminCommunicationNoticesRepository {
     )) as Array<{ id: string }>;
     if (rows.length === 0) throw new AdminCommunicationNoticesNotFoundException();
     return { id: rows[0]!.id };
+  }
+
+  async updateNotice(
+    manager: EntityManager,
+    input: {
+      libraryId: string;
+      id: string;
+      branchId?: string;
+      title?: string;
+      message?: string;
+      validTill?: string;
+      priority?: AdminNoticePriorityType;
+      channels?: string[];
+      scopedBranchId?: string;
+    },
+  ): Promise<AdminCommunicationNoticeDomain> {
+    if (input.branchId) {
+      const branchCheck = (await manager.query(
+        `SELECT id FROM public.branches WHERE id = $1::uuid AND library_id = $2::uuid AND deleted_at IS NULL`,
+        [input.branchId, input.libraryId],
+      )) as Array<{ id: string }>;
+      if (branchCheck.length === 0) {
+        throw new AdminCommunicationNoticesValidationException('Referenced branchId does not exist for this library');
+      }
+    }
+
+    const rows = extractReturningRows(await manager.query(
+      `UPDATE public.admin_notices
+       SET branch_id = COALESCE($4::uuid, branch_id),
+           title = COALESCE($5, title),
+           message = COALESCE($6, message),
+           valid_till = COALESCE($7::date, valid_till),
+           priority = COALESCE($8, priority),
+           channels = COALESCE($9::jsonb, channels),
+           revision = revision + 1,
+           updated_at = NOW()
+       WHERE library_id = $1::uuid
+         AND id = $2::uuid
+         AND ($3::uuid IS NULL OR branch_id = $3::uuid)
+         AND deleted_at IS NULL
+       RETURNING *`,
+      [
+        input.libraryId,
+        input.id,
+        input.scopedBranchId ?? null,
+        input.branchId ?? null,
+        input.title ?? null,
+        input.message ?? null,
+        input.validTill ?? null,
+        input.priority ?? null,
+        input.channels ? JSON.stringify(input.channels) : null,
+      ],
+    )) as AdminNoticeSqlRow[];
+    if (!rows[0]) throw new AdminCommunicationNoticesNotFoundException();
+    return mapAdminNoticeRow(rows[0]);
+  }
+
+  async broadcastNotice(
+    manager: EntityManager,
+    libraryId: string,
+    id: string,
+    scopedBranchId?: string,
+  ): Promise<AdminCommunicationNoticeBroadcastDomain> {
+    const rows = extractReturningRows(await manager.query(
+      `UPDATE public.admin_notices
+       SET revision = revision + 1,
+           updated_at = NOW()
+       WHERE library_id = $1::uuid
+         AND id = $2::uuid
+         AND ($3::uuid IS NULL OR branch_id = $3::uuid)
+         AND deleted_at IS NULL
+       RETURNING id::text AS id, branch_id::text AS branch_id, title, channels, updated_at`,
+      [libraryId, id, scopedBranchId ?? null],
+    )) as Array<{ id: string; branch_id: string; title: string; channels: string[] | null; updated_at: Date | string }>;
+    if (!rows[0]) throw new AdminCommunicationNoticesNotFoundException();
+
+    const recipientRows = (await manager.query(
+      `SELECT COUNT(*)::int AS total
+       FROM public.admin_members
+       WHERE library_id = $1::uuid
+         AND ($2::uuid IS NULL OR branch_id = $2::uuid)
+         AND status = 'ACTIVE'
+         AND deleted_at IS NULL`,
+      [libraryId, scopedBranchId ?? rows[0].branch_id],
+    )) as Array<{ total?: number }>;
+
+    const rawUpdated = rows[0].updated_at;
+    return {
+      id: rows[0].id,
+      title: rows[0].title,
+      recipientCount: Number(recipientRows[0]?.total ?? 0),
+      channels: Array.isArray(rows[0].channels) ? rows[0].channels : ['WHATSAPP'],
+      broadcastedAt: rawUpdated instanceof Date ? rawUpdated.toISOString() : String(rawUpdated),
+    };
   }
 }

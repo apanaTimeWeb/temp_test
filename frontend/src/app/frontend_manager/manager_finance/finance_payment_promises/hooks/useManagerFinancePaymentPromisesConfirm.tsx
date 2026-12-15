@@ -49,7 +49,7 @@ export function useManagerFinancePaymentPromisesConfirm() {
         aria-labelledby={titleId}
         className="w-full max-w-md rounded-xl border border-border bg-overlay p-6 shadow-dialog space-y-4"
       >
-        <h2 id={titleId} className="text-base font-bold text-foreground">
+        <h2 id={titleId} className="text-base font-bold text-text-primary">
           {pending.message}
         </h2>
         <p className="text-xs text-text-secondary">

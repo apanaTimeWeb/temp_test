@@ -28,7 +28,7 @@ export function ManagerSettingsBranchInfoWifiCard({
     <div className="mgr-branch-wifi-surface rounded-xl border p-4 space-y-3.5 shadow-md relative overflow-hidden">
       <div className="absolute top-0 right-0 w-36 h-36 bg-warning rounded-full blur-2xl pointer-events-none" />
 
-      <div className="flex items-center justify-between border-b border-border-default pb-2.5 relative z-10">
+      <div className="flex items-center justify-between border-b border-border pb-2.5 relative z-10">
         <div className="flex items-center gap-2">
           <div className="w-7 h-7 rounded-lg bg-warning-bg text-warning flex items-center justify-center shrink-0 border border-warning-border">
             <Wifi size={14} />
@@ -37,7 +37,7 @@ export function ManagerSettingsBranchInfoWifiCard({
             <h3 className="text-xs font-bold text-text-primary uppercase tracking-wider flex items-center gap-1.5">
               <span>{t('student_wifi_connect', 'Student Wi-Fi Connect')}</span>
             </h3>
-            <span className="text-micro text-text-muted block">
+            <span className="text-micro text-text-secondary block">
               {t('wifi_qr_code', 'Front Desk QR Code Standee')}
             </span>
           </div>
@@ -63,7 +63,7 @@ export function ManagerSettingsBranchInfoWifiCard({
             <path d={pageQrSvg.path} className="fill-black" />
           </svg>
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <div className="w-5 h-5 rounded-md bg-card border border-border-default shadow-xs flex items-center justify-center text-text-primary">
+            <div className="w-5 h-5 rounded-md bg-card border border-border shadow-xs flex items-center justify-center text-text-primary">
               <Wifi size={10} />
             </div>
           </div>
@@ -93,16 +93,16 @@ export function ManagerSettingsBranchInfoWifiCard({
             </span>
           </div>
 
-          <div className="p-2 rounded-lg bg-card border border-border-default">
+          <div className="p-2 rounded-lg bg-card border border-border">
             <div className="flex items-center justify-between">
-              <span className="text-micro text-text-muted font-medium">
+              <span className="text-micro text-text-secondary font-medium">
                 {t('wifi_password', 'Password')}
               </span>
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => setShowPagePassword(!showPagePassword)}
-                  className="text-text-muted hover:text-text-primary cursor-pointer p-0.5"
+                  className="text-text-secondary hover:text-text-primary cursor-pointer p-0.5"
                   title={showPagePassword ? 'Hide password' : 'Show password'}
                 >
                   {showPagePassword ? <EyeOff size={11} /> : <Eye size={11} />}
@@ -110,7 +110,7 @@ export function ManagerSettingsBranchInfoWifiCard({
                 <button
                   type="button"
                   onClick={() => onCopy(wifiConfig.password, 'Wi-Fi Password', 'card_pwd')}
-                  className="text-text-muted hover:text-warning cursor-pointer p-0.5"
+                  className="text-text-secondary hover:text-warning cursor-pointer p-0.5"
                   title="Copy Password"
                 >
                   {copiedKey === 'card_pwd' ? <Check size={11} className="text-success" /> : <Copy size={11} />}
@@ -124,7 +124,7 @@ export function ManagerSettingsBranchInfoWifiCard({
         </div>
       </div>
 
-      <div className="flex items-center gap-2 pt-1 border-t border-border-default relative z-10">
+      <div className="flex items-center gap-2 pt-1 border-t border-border relative z-10">
         <button
           type="button"
           onClick={onOpenModal}
@@ -136,7 +136,7 @@ export function ManagerSettingsBranchInfoWifiCard({
         <button
           type="button"
           onClick={onOpenModal}
-          className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-surface hover:bg-surface-hover text-text-primary border border-border-default font-semibold text-xs motion-safe:transition-all cursor-pointer"
+          className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-surface hover:bg-surface-hover text-text-primary border border-border font-semibold text-xs motion-safe:transition-all cursor-pointer"
           title="Open full standee view & scan instructions"
         >
           <QrCode size={13} className="text-info" />

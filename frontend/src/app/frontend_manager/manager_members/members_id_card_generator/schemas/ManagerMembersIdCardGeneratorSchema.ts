@@ -16,6 +16,14 @@ export const ManagerStudentSchema = z.object({
   locker: z.string().optional(),
   expiryDate: z.string().optional(),
   branch: z.string().optional(),
+  college: z.string().optional(),
+  wifiSsid: z.string().optional(),
+  wifiPassword: z.string().optional(),
+  helpdeskPhone: z.string().optional(),
+  emergencyPhone: z.string().optional(),
+  cardId: z.string().optional(),
+  cardNumber: z.string().optional(),
+  printCount: z.number().int().nonnegative().optional(),
   avatar: z.string().url().optional(),
 });
 

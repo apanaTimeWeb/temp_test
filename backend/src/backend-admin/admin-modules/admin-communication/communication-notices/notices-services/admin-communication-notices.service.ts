@@ -11,7 +11,10 @@ import { validateSync } from 'class-validator';
 
 import { buildPaginationMeta } from '@/core/utils/pagination.utils.js';
 
-import { AdminCommunicationNoticeCreateDto } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-dto/admin-communication-notices.dto.js';
+import {
+  AdminCommunicationNoticeCreateDto,
+  AdminCommunicationNoticeUpdateDto,
+} from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-dto/admin-communication-notices.dto.js';
 import {
   AdminCommunicationNoticesDatabaseUnavailableException,
   AdminCommunicationNoticesTransactionFailedException,
@@ -21,7 +24,10 @@ import { AdminCommunicationNoticesRepository } from '@/backend-admin/admin-modul
 
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { AdminCommunicationNoticeDomain } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-domain/admin-communication-notices.domain.js';
+import type {
+  AdminCommunicationNoticeBroadcastDomain,
+  AdminCommunicationNoticeDomain,
+} from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-domain/admin-communication-notices.domain.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -133,6 +139,65 @@ export class AdminCommunicationNoticesService {
     try {
       const deleted = await this.repository.softDeleteNotice(ds.manager, validLibraryId, validId, validBranchId);
       return { success: true, message: 'ADMIN.NOTICE_DELETED', data: deleted, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminCommunicationNoticesTransactionFailedException();
+    }
+  }
+
+  async updateNotice(
+    libraryId: string | undefined,
+    id: string,
+    rawInput: unknown,
+    scopedBranchId?: string,
+  ): Promise<ApiSuccess<AdminCommunicationNoticeDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validId = this.assertUuid(id, 'id');
+    const validScopedBranch = scopedBranchId?.trim() ? this.assertUuid(scopedBranchId, 'branchId') : undefined;
+    if (!rawInput || typeof rawInput !== 'object') {
+      throw new AdminCommunicationNoticesValidationException('Invalid notice update payload');
+    }
+    const dto = plainToInstance(AdminCommunicationNoticeUpdateDto, rawInput);
+    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
+    if (errors.length > 0) throw new AdminCommunicationNoticesValidationException('Validation failed');
+
+    const title = dto.title !== undefined ? dto.title.trim() : undefined;
+    const message = dto.message !== undefined ? dto.message.trim() : undefined;
+    if (title !== undefined && !title) throw new AdminCommunicationNoticesValidationException('title cannot be blank');
+    if (message !== undefined && !message) throw new AdminCommunicationNoticesValidationException('message cannot be blank');
+
+    const ds = this.assertDb();
+    try {
+      const updated = await this.repository.updateNotice(ds.manager, {
+        libraryId: validLibraryId,
+        id: validId,
+        branchId: dto.branchId?.toLowerCase(),
+        title,
+        message,
+        validTill: dto.validTill?.slice(0, 10),
+        priority: dto.priority,
+        channels: dto.channels?.map((c) => c.trim()).filter(Boolean),
+        scopedBranchId: validScopedBranch,
+      });
+      return { success: true, message: 'ADMIN.NOTICE_UPDATED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminCommunicationNoticesTransactionFailedException();
+    }
+  }
+
+  async broadcastNotice(
+    libraryId: string | undefined,
+    id: string,
+    scopedBranchId?: string,
+  ): Promise<ApiSuccess<AdminCommunicationNoticeBroadcastDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validId = this.assertUuid(id, 'id');
+    const validScopedBranch = scopedBranchId?.trim() ? this.assertUuid(scopedBranchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+    try {
+      const result = await this.repository.broadcastNotice(ds.manager, validLibraryId, validId, validScopedBranch);
+      return { success: true, message: 'ADMIN.NOTICE_BROADCASTED', data: result, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw new AdminCommunicationNoticesTransactionFailedException();

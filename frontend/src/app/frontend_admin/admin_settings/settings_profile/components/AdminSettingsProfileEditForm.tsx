@@ -1,10 +1,8 @@
 'use client';
 // RESPONSIBILITY: AdminProfileEditForm component owned by admin_profile; responsibility folder: admin_profile_forms.
 
-import {
-  useAdminSettingsProfileMutations,
-  useAdminSettingsProfileRecord,
-} from '@/app/frontend_admin/admin_settings/settings_profile/hooks/useAdminSettingsProfileData';
+import { useAdminSettingsProfileRecord } from '@/app/frontend_admin/admin_settings/settings_profile/hooks/useAdminSettingsProfileData';
+import { useAdminSettingsProfileMutations } from '@/app/frontend_admin/admin_settings/settings_profile/hooks/useAdminSettingsProfileMutations';
 import { AdminProfileEditSchema,getAdminProfileValidationMessageKey,type AdminProfileEditFormValues } from '@/app/frontend_admin/admin_settings/settings_profile/schemas/AdminSettingsProfileSchema';
 import type { AdminSettingsProfileFormProps } from '@/app/frontend_admin/admin_settings/settings_profile/types/AdminSettingsProfileTypes';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -101,7 +99,7 @@ export default function AdminProfileEditForm({ onDirtyChange }: AdminSettingsPro
               <span className="text-danger-text" aria-hidden="true">*</span>
             </div>
             <div className="relative">
-              <input maxLength={30}
+              <input maxLength={120}
                 id="admin-profile-edit-name"
                 type="text"
                 autoComplete="name"
@@ -171,7 +169,7 @@ export default function AdminProfileEditForm({ onDirtyChange }: AdminSettingsPro
             </span>
           </div>
           <div className="relative">
-            <input maxLength={30}
+            <input maxLength={254}
               id="admin-profile-edit-email"
               type="email"
               autoComplete="email"

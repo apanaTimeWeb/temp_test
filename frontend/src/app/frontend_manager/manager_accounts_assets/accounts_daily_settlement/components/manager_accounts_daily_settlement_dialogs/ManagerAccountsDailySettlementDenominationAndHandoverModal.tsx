@@ -158,7 +158,7 @@ export function ManagerAccountsDailySettlementDenominationAndHandoverModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="denomination-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black backdrop-blur-xs motion-safe:animate-in fade-in motion-safe:duration-fast overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-overlay-backdrop backdrop-blur-xs motion-safe:animate-in fade-in motion-safe:duration-fast overflow-y-auto"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -166,7 +166,7 @@ export function ManagerAccountsDailySettlementDenominationAndHandoverModal({
       <div className="relative w-full max-w-3xl rounded-2xl border border-border bg-card shadow-2xl overflow-hidden my-4">
         <div className="flex items-center justify-between p-4 sm:p-5 border-b border-border bg-surface-highlight">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-success text-success dark:text-success border border-success flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-success-bg text-success-text border border-success-border flex items-center justify-center shrink-0">
               <Coins size={20} />
             </div>
             <div>
@@ -174,7 +174,7 @@ export function ManagerAccountsDailySettlementDenominationAndHandoverModal({
                 <h2 id="denomination-modal-title" className="text-base font-bold text-text-primary">
                   Currency Denomination Counter & Owner Handover
                 </h2>
-                <span className="text-micro px-2 py-0.5 rounded-full font-bold uppercase bg-success text-success dark:text-success border border-success">
+                <span className="text-micro px-2 py-0.5 rounded-full font-bold uppercase bg-success-bg text-success-text border border-success-border">
                   {entry?.shift || 'Daily Shift'}
                 </span>
               </div>
@@ -218,7 +218,7 @@ export function ManagerAccountsDailySettlementDenominationAndHandoverModal({
             <button
               type="button"
               onClick={handleCopyWhatsApp}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-micro font-semibold bg-success hover:bg-success text-success dark:text-success border border-success motion-safe:transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-micro font-semibold bg-success hover:opacity-90 text-on-success border border-success motion-safe:transition-all cursor-pointer"
             >
               {copied ? <Check size={12} /> : <Copy size={12} />}
               <span>{copied ? 'Copied' : 'WhatsApp Summary'}</span>

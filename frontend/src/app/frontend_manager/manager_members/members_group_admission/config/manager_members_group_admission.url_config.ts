@@ -12,10 +12,10 @@ export const MANAGER_MEMBERS_GROUP_ADMISSION_ROUTES = {
   EDIT: (id: string) => `/frontend_manager/manager_members/members_directory?${new URLSearchParams({ view: 'edit', id }).toString()}`,
 } as const;
 export const MANAGER_MEMBERS_GROUP_ADMISSION_API = {
-  LIST: '/students',
-  DETAIL: (id: string) => `/students/${encodeURIComponent(id)}`,
+  LIST: '/api/v1/manager/members/group-admission',
+  DETAIL: (id: string) => `/api/v1/manager/members/group-admission/${encodeURIComponent(id)}`,
   GROUPS: '/api/v1/manager/members/group-admission',
-  OPTIONS: '/api/v1/manager/members/new-admission/options',
-  BRANCH_INFO: '/api/v1/manager/settings/branch-info',
+  OPTIONS: '/api/v1/manager/members/group-admission/options',
+  BRANCH_INFO: '/api/v1/manager/members/group-admission/branch-context',
 } as const;
 

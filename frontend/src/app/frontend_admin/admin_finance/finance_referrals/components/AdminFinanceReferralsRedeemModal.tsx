@@ -46,9 +46,9 @@ export function AdminFinanceReferralsRedeemModal({
     if (referrer) {
       const maxRupees = Math.round(referrer.balance / 100);
       setAmountRupees(maxRupees);
-      setCreditNoteNo(`CR-REF-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`);
-      setUtrNumber(`41${Math.floor(1000000000 + Math.random() * 9000000000)}`);
-      setStudentUpi(`${referrer.name.toLowerCase().replace(/\s+/g, '')}@okaxis`);
+      setCreditNoteNo(`CR-REF-${new Date().getFullYear()}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`);
+      setUtrNumber('');
+      setStudentUpi('');
       setNotes(
         mode === 'fee_adjustment'
           ? 'Credit note generated to adjust against upcoming desk subscription invoice'

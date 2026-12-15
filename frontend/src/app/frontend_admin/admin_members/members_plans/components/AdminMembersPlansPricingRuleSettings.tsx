@@ -1,14 +1,16 @@
 'use client';
 
 import {
+  useAdminPricingRules,
+  useAdminPricingRulesMutation,
+} from '@/app/frontend_admin/admin_members/members_plans/hooks/useAdminMembersPlansMain';
+import {
   formatAdminMembersPlansInr,
   getAdminMembersPlansCurrencySymbol,
 } from '@/app/frontend_admin/admin_members/members_plans/utils/formatAdminMembersPlansInr';
-import {
-  getLibraryPricingConfig,
-  type LibraryPricingConfig,
-} from '@/app/frontend_admin/admin_members/members_plans/utils/AdminMembersPlansPricingEngine';
-import { Armchair, Layers, Lock, Percent } from 'lucide-react';
+import type { LibraryPricingConfig } from '@/app/frontend_admin/admin_members/members_plans/types/AdminMembersPlansComponentTypes';
+import { getLibraryPricingConfig } from '@/app/frontend_admin/admin_members/members_plans/utils/AdminMembersPlansPricingEngine';
+import { Armchair, Layers, Loader2, Lock, Percent } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
@@ -17,23 +19,43 @@ export function AdminMembersPlansPricingRuleSettings() {
   const t = useTranslations('ADMIN_PLANS');
   const locale = useLocale();
   const currencySymbol = getAdminMembersPlansCurrencySymbol(locale);
-  const [config, setConfig] = useState<LibraryPricingConfig>(() => getLibraryPricingConfig());
+  const pricingQuery = useAdminPricingRules(true);
+  const saveMutation = useAdminPricingRulesMutation();
+  const [localFallback, setLocalFallback] = useState<LibraryPricingConfig>(() => getLibraryPricingConfig());
+  const config = pricingQuery.data ?? localFallback;
   const [isEditing, setIsEditing] = useState(false);
   const [draftConfig, setDraftConfig] = useState<LibraryPricingConfig>(config);
 
   useEffect(() => {
+    if (!isEditing) {
+      setDraftConfig(config);
+    }
+  }, [config, isEditing]);
+
+  useEffect(() => {
     const handleUpdate = () => {
       const current = getLibraryPricingConfig();
-      setConfig(current);
-      setDraftConfig(current);
+      setLocalFallback(current);
+      if (!isEditing) setDraftConfig(current);
     };
     window.addEventListener('library_pricing_updated', handleUpdate);
     return () => window.removeEventListener('library_pricing_updated', handleUpdate);
-  }, []);
+  }, [isEditing]);
 
   const handleSave = () => {
-    toast.info(t('PERSISTENCE_BLOCKED'), { id: 'admin-plans-pricing-rules-blocked' });
-    setIsEditing(false);
+    saveMutation.mutate(draftConfig, {
+      onSuccess: (saved) => {
+        setLocalFallback(saved);
+        setDraftConfig(saved);
+        setIsEditing(false);
+        toast.success('Pricing rules saved successfully.', { id: 'admin-plans-pricing-rules-saved' });
+      },
+      onError: (err) => {
+        toast.error(err instanceof Error ? err.message : 'Failed to save pricing rules.', {
+          id: 'admin-plans-pricing-rules-error',
+        });
+      },
+    });
   };
 
   const handleCancel = () => {
@@ -72,10 +94,12 @@ export function AdminMembersPlansPricingRuleSettings() {
               </button>
               <button
                 type="button"
+                disabled={saveMutation.isPending}
                 onClick={handleSave}
-                className="inline-flex min-h-11 items-center rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-on-primary hover:bg-primary-hover shadow-card motion-safe:transition-colors"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-3.5 py-2 text-xs font-semibold text-on-primary hover:bg-primary-hover shadow-card disabled:opacity-50 motion-safe:transition-colors"
               >
-                Save Pricing Rules
+                {saveMutation.isPending && <Loader2 size={14} className="motion-safe:animate-spin" aria-hidden="true" />}
+                <span>{saveMutation.isPending ? 'Saving...' : 'Save Pricing Rules'}</span>
               </button>
             </>
           ) : (
@@ -111,7 +135,7 @@ export function AdminMembersPlansPricingRuleSettings() {
                     max="90"
                     value={tier.discountPercent}
                     onChange={(e) => {
-                      const val = Number(e.target.value) || 0;
+                      const val = Math.max(0, Math.min(90, Number(e.target.value) || 0));
                       const nextTiers = [...draftConfig.durationTiers];
                       const targetTier = nextTiers[idx];
                       if (targetTier) {
@@ -158,7 +182,7 @@ export function AdminMembersPlansPricingRuleSettings() {
                 min="0"
                 step="50"
                 value={draftConfig.lockerMonthlyFee}
-                onChange={(e) => setDraftConfig({ ...draftConfig, lockerMonthlyFee: Number(e.target.value) || 0 })}
+                onChange={(e) => setDraftConfig({ ...draftConfig, lockerMonthlyFee: Math.max(0, Number(e.target.value) || 0) })}
                 className="w-20 rounded-lg border border-border bg-input px-2 py-1 text-right text-xs font-bold text-text-primary focus:outline-none focus:border-border-focus"
               />
             </div>
@@ -185,7 +209,7 @@ export function AdminMembersPlansPricingRuleSettings() {
                 min="0"
                 step="50"
                 value={draftConfig.reservedSeatMonthlyFee}
-                onChange={(e) => setDraftConfig({ ...draftConfig, reservedSeatMonthlyFee: Number(e.target.value) || 0 })}
+                onChange={(e) => setDraftConfig({ ...draftConfig, reservedSeatMonthlyFee: Math.max(0, Number(e.target.value) || 0) })}
                 className="w-20 rounded-lg border border-border bg-input px-2 py-1 text-right text-xs font-bold text-text-primary focus:outline-none focus:border-border-focus"
               />
             </div>
@@ -211,7 +235,7 @@ export function AdminMembersPlansPricingRuleSettings() {
                 min="0"
                 max="50"
                 value={draftConfig.multiShiftDiscountPercent}
-                onChange={(e) => setDraftConfig({ ...draftConfig, multiShiftDiscountPercent: Number(e.target.value) || 0 })}
+                onChange={(e) => setDraftConfig({ ...draftConfig, multiShiftDiscountPercent: Math.max(0, Math.min(50, Number(e.target.value) || 0)) })}
                 className="w-16 rounded-lg border border-border bg-input px-2 py-1 text-right text-xs font-bold text-text-primary focus:outline-none focus:border-border-focus"
               />
               <span className="text-xs text-text-secondary">%</span>

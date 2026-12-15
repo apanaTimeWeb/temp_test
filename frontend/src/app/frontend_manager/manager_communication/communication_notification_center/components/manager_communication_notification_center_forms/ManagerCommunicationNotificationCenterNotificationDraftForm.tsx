@@ -230,7 +230,7 @@ export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
 
           <button
             type="submit"
-            className="mgr-btn-primary inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-semibold h-11 px-8 rounded-xl shadow-md cursor-pointer motion-safe:transition-all w-full sm:w-auto bg-primary text-text-primary-foreground hover:opacity-95"
+            className="mgr-btn-primary inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-semibold h-11 px-8 rounded-xl shadow-md cursor-pointer motion-safe:transition-all w-full sm:w-auto bg-primary text-on-primary hover:opacity-95"
           >
             <Send size={15} aria-hidden="true" />
             <span>Send Notification</span>

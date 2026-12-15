@@ -26,7 +26,10 @@ import { AdminMembersDirectoryRepository } from '@/backend-admin/admin-modules/a
 
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { AdminMembersDirectoryDomain } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-domain/admin-members-directory.domain.js';
+import type {
+  AdminMembersDirectoryDomain,
+  AdminMemberLedgerDomain,
+} from '@/backend-admin/admin-modules/admin-members/members-directory/directory-domain/admin-members-directory.domain.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -106,6 +109,21 @@ export class AdminMembersDirectoryService {
       const item = await this.repository.findById(ds.manager, validLibraryId, validMemberId, validBranchId);
       if (!item) throw new AdminMembersDirectoryNotFoundException();
       return { success: true, message: 'ADMIN.MEMBER_RETRIEVED', data: item, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminMembersDirectoryTransactionFailedException();
+    }
+  }
+
+  async getMemberLedger(libraryId: string | undefined, memberId: string, branchId?: string): Promise<ApiSuccess<AdminMemberLedgerDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validMemberId = this.assertUuid(memberId, 'memberId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+    try {
+      const ledger = await this.repository.getMemberLedger(ds.manager, validLibraryId, validMemberId, validBranchId);
+      if (!ledger) throw new AdminMembersDirectoryNotFoundException();
+      return { success: true, message: 'ADMIN.MEMBER_LEDGER_RETRIEVED', data: ledger, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw new AdminMembersDirectoryTransactionFailedException();

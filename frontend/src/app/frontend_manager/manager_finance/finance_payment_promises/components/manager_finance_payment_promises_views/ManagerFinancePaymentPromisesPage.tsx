@@ -196,7 +196,7 @@ export default function ManagerFinancePaymentPromisesPage(_routeQuery: ManagerFi
       <div className="flex flex-wrap items-center gap-2.5 p-3 rounded-xl bg-surface border border-border">
         <div className="relative w-full sm:w-72">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
-          <input maxLength={30} id="promises-search-input" name="searchQuery" type="text" placeholder="Search student name or Smart ID..." className="mgr-input !pl-10 !pr-9 text-xs w-full focus-visible:ring-2 focus-visible:ring-focus-ring outline-none" value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setPage(0); }} />
+          <input maxLength={100} id="promises-search-input" name="searchQuery" type="text" placeholder="Search student name or Smart ID..." className="mgr-input !pl-10 !pr-9 text-xs w-full focus-visible:ring-2 focus-visible:ring-focus-ring outline-none" value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setPage(0); }} />
           {searchQuery && (
             <button type="button" onClick={() => { setSearchQuery(''); setPage(0); }} className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary p-0.5 rounded cursor-pointer" title="Clear search">
               <X size={13} />

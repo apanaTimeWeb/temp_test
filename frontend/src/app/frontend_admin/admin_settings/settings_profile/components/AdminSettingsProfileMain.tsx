@@ -9,8 +9,9 @@ import { useAdminSettingsProfileRecord } from '@/app/frontend_admin/admin_settin
 import useAdminSettingsProfileUnsavedChangesGuard from '@/app/frontend_admin/admin_settings/settings_profile/hooks/useAdminSettingsProfileUnsavedChangesGuard';
 import type { AdminProfileNavigationItem, AdminProfileTab } from '@/app/frontend_admin/admin_settings/settings_profile/types/AdminSettingsProfileTypes';
 import { ADMIN_ROUTES } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminApplicationRoutes';
-import { BellRing, Lock, ShieldAlert, User } from 'lucide-react';
+import { ArrowRight, BellRing, Lock, ShieldAlert, User } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -129,8 +130,6 @@ export default function AdminSettingsProfileMain() {
               );
             })}
             <div className="sr-only">
-              <button type="button" data-testid="admin_profile-AdminProfilePage-navigation-history" onClick={() => requestTabNavigation('history')}><span data-testid="admin_profile-AdminSettingsProfileMain-navigation-history">History</span></button>
-              <button type="button" data-testid="admin_profile-AdminProfilePage-navigation-sessions" onClick={() => requestTabNavigation('sessions')}><span data-testid="admin_profile-AdminSettingsProfileMain-navigation-sessions">Sessions</span></button>
               <button type="button" data-testid="admin_profile-AdminProfilePage-navigation-security" onClick={() => requestTabNavigation('security')}><span data-testid="admin_profile-AdminSettingsProfileMain-navigation-security">Security</span></button>
             </div>
           </nav>
@@ -144,7 +143,7 @@ export default function AdminSettingsProfileMain() {
               {activeTab === 'password' && (
                 <div className="space-y-6">
                   {forcePasswordReset && (
-                    <div role="alert" className="rounded-xl border border-warning bg-warning-subtle px-4 py-3 text-xs sm:text-sm font-medium text-warning-text">
+                    <div role="alert" className="rounded-xl border border-warning bg-warning-bg px-4 py-3 text-xs sm:text-sm font-medium text-warning-text">
                       You signed in with a temporary password created by Superadmin. Please set a new password below to continue to your Admin Portal.
                     </div>
                   )}
@@ -173,9 +172,13 @@ export default function AdminSettingsProfileMain() {
                           <p className="mt-0.5 text-xs text-text-secondary">{t('NEW_LOGIN_ALERTS_DESCRIPTION')}</p>
                         </div>
                       </div>
-                      <span data-testid="admin_profile-AdminSettingsProfileMain-state-010" className="admin-badge admin-badge-success text-xs font-semibold px-3 py-1 rounded-full">
-                        {t('SECURITY_STATUS_ILLUSTRATIVE')}
-                      </span>
+                      <Link
+                        href={ADMIN_ROUTES.SETTINGS_SECURITY}
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3.5 py-2 text-xs font-semibold text-primary hover:bg-surface-hover"
+                      >
+                        <span>Manage Security Policies</span>
+                        <ArrowRight size={14} aria-hidden="true" />
+                      </Link>
                     </div>
                   </section>
                 </div>
@@ -184,25 +187,27 @@ export default function AdminSettingsProfileMain() {
               {activeTab === 'history' && <AdminSettingsProfileReadOnlyPanels view="history" />}
               {activeTab === 'security' && (
                 <section className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-card sm:p-8" aria-labelledby="admin-profile-security-settings-title">
-                  <div className="flex items-center gap-3 border-b border-border pb-5">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border-focus bg-primary-subtle text-primary">
-                      <ShieldAlert size={18} aria-hidden="true" />
+                  <div className="flex flex-wrap items-center justify-between gap-4">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border-focus bg-primary-subtle text-primary">
+                        <ShieldAlert size={18} aria-hidden="true" />
+                      </div>
+                      <div>
+                        <h2 id="admin-profile-security-settings-title" className="text-base font-bold text-text-primary sm:text-lg">
+                          {t('SECURITY_SETTINGS_TITLE')}
+                        </h2>
+                        <p className="mt-0.5 text-xs text-text-secondary sm:text-sm">
+                          Configure tenant lockout rules, MFA requirements, active sessions, and anti-fraud audit logs.
+                        </p>
+                      </div>
                     </div>
-                    <div>
-                      <h2 id="admin-profile-security-settings-title" className="text-base font-bold text-text-primary sm:text-lg">
-                        {t('SECURITY_SETTINGS_TITLE')}
-                      </h2>
-                      <p className="mt-0.5 text-xs text-text-secondary sm:text-sm">
-                        Configurable tenant security preferences and authentication checkpoints.
-                      </p>
-                    </div>
-                  </div>
-                  <div className="mt-5 space-y-4">
-                    <article className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border bg-surface-highlight p-4">
-                      <span data-testid="admin_profile-AdminSettingsProfileMain-state-010" className="admin-badge admin-badge-success text-xs font-semibold px-3 py-1 rounded-full">
-                        {t('SECURITY_STATUS_ILLUSTRATIVE')}
-                      </span>
-                    </article>
+                    <Link
+                      href={ADMIN_ROUTES.SETTINGS_SECURITY}
+                      className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary hover:bg-primary-hover"
+                    >
+                      <span>Open Library Security</span>
+                      <ArrowRight size={14} aria-hidden="true" />
+                    </Link>
                   </div>
                 </section>
               )}

@@ -170,7 +170,7 @@ export default function ManagerFinanceAutoSuspendTable({
                     <button
                       type="button"
                       onClick={() => onRestoreStudent(s)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-success bg-success-bg hover:bg-success hover:text-text-primary-foreground text-success text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-success bg-success-bg hover:bg-success hover:text-on-success text-success text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
                       title={`Manually restore ${s.studentName}`}
                     >
                       <RotateCcw size={13} />

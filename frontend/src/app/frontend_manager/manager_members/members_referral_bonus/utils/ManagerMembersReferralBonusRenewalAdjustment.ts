@@ -20,17 +20,31 @@ export function parseBonusNumber(bonus: string | number): number {
   return isNaN(num) ? 500 : Math.round(num);
 }
 
-export function parseReferrerInfo(referrerStr: string): ReferrerParsedDetails {
+export interface ReferrerCandidateLookup {
+  id: string;
+  name: string;
+  phone?: string;
+  seat?: string;
+  monthlyFee?: number;
+}
+
+export function parseReferrerInfo(
+  referrerStr: string,
+  candidates: ReadonlyArray<ReferrerCandidateLookup> = [],
+): ReferrerParsedDetails {
   const match = (referrerStr || '').match(/^(.*?)\s*(?:\((.*?)\))?$/);
   const name = match && match[1] ? match[1].trim() : (referrerStr || '').trim();
   const smartId = match && match[2] ? match[2].trim() : '';
+  const candidate = candidates.find(
+    (c) => (smartId && c.id === smartId) || (name && c.name.toLowerCase() === name.toLowerCase()),
+  );
   return {
     name,
-    smartId: smartId || '',
-    phone: '',
-    seat: '',
-    currentPlan: '',
-    monthlyFee: 0,
+    smartId: smartId || candidate?.id || '',
+    phone: candidate?.phone ?? '',
+    seat: candidate?.seat ?? '',
+    currentPlan: candidate ? 'Monthly Plan' : '',
+    monthlyFee: candidate ? (candidate.monthlyFee ?? 1800) : 0,
     nextRenewalDate: new Date(Date.now() + 15 * 86400000).toISOString().slice(0, 10),
   };
 }

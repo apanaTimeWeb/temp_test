@@ -25,7 +25,7 @@ export type { IdCardPlanTheme };
 export function ManagerMembersIdCardGeneratorIdCardClient() {
   const tManagerUi = useTranslations('manager.manager_id_card_generator.ui');
   const { formatDate } = useManagerIdCardGeneratorFormatting();
-  const { data: students = [], isPending, isError, isFetching, refetch } = useManagerIdCardGenerator();
+  const { data: students = [], isPending, isError, isFetching, refetch, recordPrintActivity } = useManagerIdCardGenerator();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -87,9 +87,9 @@ export function ManagerMembersIdCardGeneratorIdCardClient() {
 
   const getStudentCardData = useMemo(() => (s: ManagerStudent): IdCardData => ({
     name: s.name, smartId: s.smartId, phone: s.phone, shift: s.shift, seat: s.seat, locker: s.locker || '',
-    plan: s.plan, status: s.status, joinDate: formatDate(s.joined), expiryDate: (s as ManagerStudent & { expiryDate?: string }).expiryDate,
-    branch: s.branch || 'Central Library', college: (s as ManagerStudent & { college?: string }).college,
-    wifiSsid: 'Central_Library_5G', wifiPassword: 'Study@Silent2026', emergencyPhone: '+91 98765 00000', helpdeskPhone: '+91 98765 43210',
+    plan: s.plan, status: s.status, joinDate: formatDate(s.joined), expiryDate: s.expiryDate,
+    branch: s.branch || '', college: s.college,
+    wifiSsid: s.wifiSsid, wifiPassword: s.wifiPassword, emergencyPhone: s.emergencyPhone, helpdeskPhone: s.helpdeskPhone,
   }), [formatDate]);
 
   const cardData: IdCardData | null = useMemo(() => (selected ? getStudentCardData(selected) : null), [selected, getStudentCardData]);
@@ -125,7 +125,7 @@ export function ManagerMembersIdCardGeneratorIdCardClient() {
             <h2 className="mgr-section-title"><IdCard size={18} strokeWidth={2} /> {tManagerUi('select_student')}</h2>
             <div className="flex flex-wrap items-center gap-2">
               {filtered.length > 0 && (
-                <button type="button" onClick={() => setIsBulkModalOpen(true)} data-testid="manager-id-card-bulk-whatsapp-btn" className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-success hover:opacity-90 text-white shadow-sm motion-safe:transition-colors cursor-pointer" title="Send ID cards via WhatsApp to all filtered students">
+                <button type="button" onClick={() => setIsBulkModalOpen(true)} data-testid="manager-id-card-bulk-whatsapp-btn" className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-success hover:opacity-90 text-on-success shadow-sm motion-safe:transition-colors cursor-pointer" title="Send ID cards via WhatsApp to all filtered students">
                   <MessageSquare size={13} /><span>Bulk WhatsApp ({filtered.length})</span>
                 </button>
               )}
@@ -136,7 +136,7 @@ export function ManagerMembersIdCardGeneratorIdCardClient() {
             <div className="mgr-input-icon-wrap flex-1 mb-2">
               <Search size={16} strokeWidth={2} className="mgr-input-icon" />
               <label className="sr-only" htmlFor="manager-id-card-search">{tManagerUi('search_students')}</label>
-              <input maxLength={30} id="manager-id-card-search" className="mgr-input mgr-input-with-icon text-xs py-1.5" placeholder={tManagerUi('search_name_smart_id_phone')} value={search} onChange={(event) => setSearch(event.target.value)} />
+              <input maxLength={100} id="manager-id-card-search" className="mgr-input mgr-input-with-icon text-xs py-1.5" placeholder={tManagerUi('search_name_smart_id_phone')} value={search} onChange={(event) => setSearch(event.target.value)} />
             </div>
 
             <div className="grid grid-cols-1 xs:grid-cols-2 gap-2 mb-3">
@@ -226,7 +226,7 @@ export function ManagerMembersIdCardGeneratorIdCardClient() {
 
               <div className="w-full no-print mt-3 flex items-center justify-center sm:justify-end gap-2.5 flex-wrap">
                 <button type="button" onClick={handleShareWhatsApp} data-testid="manager-students-id-card-whatsapp-share" title="Share ID Card via WhatsApp" aria-label="Share ID Card via WhatsApp" className="mgr-btn-compact-wa"><MessageSquare size={13} strokeWidth={2} /><span>Share via WhatsApp</span></button>
-                <button type="button" onClick={() => window.print()} title={tManagerUi('print_id_card')} aria-label={tManagerUi('print_id_card')} className="mgr-btn-compact-print" data-testid="manager-students-id-card-print">
+                <button type="button" onClick={() => { if (selected) recordPrintActivity({ memberId: selected.id, cardId: selected.cardId }); window.print(); }} title={tManagerUi('print_id_card')} aria-label={tManagerUi('print_id_card')} className="mgr-btn-compact-print" data-testid="manager-students-id-card-print">
                   <Printer size={13} strokeWidth={2} /><span>{bulkSelectedIds.length > 1 ? `Print ${bulkSelectedIds.length} Cards` : `${tManagerUi('print_id_card')} (PVC)`}</span>
                 </button>
               </div>

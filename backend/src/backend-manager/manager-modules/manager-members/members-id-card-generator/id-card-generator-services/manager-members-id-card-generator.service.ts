@@ -126,4 +126,30 @@ export class ManagerMembersIdCardGeneratorService {
       throw new ManagerMembersIdCardTransactionFailedException();
     }
   }
+
+  async listCandidates(libraryId?: string, branchId?: string) {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+    try {
+      const data = await this.repository.listCandidates(ds.manager, validLibraryId, validBranchId);
+      return { success: true as const, message: 'MANAGER.ID_CARD_CANDIDATES_LISTED', data, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerMembersIdCardTransactionFailedException();
+    }
+  }
+
+  async getCandidateById(libraryId: string | undefined, id: string) {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validId = this.assertUuid(id, 'id');
+    const ds = this.assertDb();
+    try {
+      const data = await this.repository.getCandidateById(ds.manager, validLibraryId, validId);
+      return { success: true as const, message: 'MANAGER.ID_CARD_CANDIDATE_LOADED', data, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerMembersIdCardTransactionFailedException();
+    }
+  }
 }

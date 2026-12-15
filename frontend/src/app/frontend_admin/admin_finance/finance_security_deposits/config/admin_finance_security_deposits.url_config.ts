@@ -1,5 +1,5 @@
 export const ADMIN_FINANCE_SECURITY_DEPOSITS_ROUTES = {
-  ROOT: '/admin/finance/security-deposits',
+  ROOT: '/admin/admin_finance/finance_security_deposits',
 } as const;
 
 export const ADMIN_FINANCE_SECURITY_DEPOSITS_API = {

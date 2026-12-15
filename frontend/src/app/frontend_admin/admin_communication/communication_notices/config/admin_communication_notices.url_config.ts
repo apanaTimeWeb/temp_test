@@ -19,6 +19,8 @@ export const ADMIN_COMMUNICATION_NOTICES_ROUTES = {
 export const ADMIN_COMMUNICATION_NOTICES_API = {
   LIST: '/api/v1/admin/communication/notices',
   CREATE: '/api/v1/admin/communication/notices',
+  UPDATE: (id: string) => `/api/v1/admin/communication/notices/${encodeURIComponent(id)}`,
+  BROADCAST: (id: string) => `/api/v1/admin/communication/notices/${encodeURIComponent(id)}/broadcast`,
   DELETE: (id: string) => `/api/v1/admin/communication/notices/${encodeURIComponent(id)}`,
 } as const;
 

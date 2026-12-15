@@ -25,7 +25,10 @@ import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.
 
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { AdminSettingsSupportTicketDomain } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-domain/admin-settings-support.domain.js';
+import type {
+  AdminSettingsSupportAnnouncementDomain,
+  AdminSettingsSupportTicketDomain,
+} from '@/backend-admin/admin-modules/admin-settings/settings-support/support-domain/admin-settings-support.domain.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -169,6 +172,24 @@ export class AdminSettingsSupportService {
           statusCode: HttpStatus.CREATED,
         };
       });
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminSettingsSupportTransactionFailedException();
+    }
+  }
+
+  async listAnnouncements(libraryId?: string): Promise<ApiSuccess<AdminSettingsSupportAnnouncementDomain[]>> {
+    this.assertUuid(libraryId, 'libraryId');
+    const ds = this.assertDb();
+    try {
+      const items = await this.readRepository.listAnnouncements(ds.manager, 25);
+      return {
+        success: true,
+        message: 'ADMIN.SETTINGS_SUPPORT_ANNOUNCEMENTS_LISTED',
+        data: items,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw new AdminSettingsSupportTransactionFailedException();

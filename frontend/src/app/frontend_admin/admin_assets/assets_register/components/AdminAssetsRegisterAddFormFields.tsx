@@ -72,10 +72,10 @@ export function AdminAssetsRegisterAddFormFields({
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 text-xs">
         {/* Tag / Code */}
         <div className="space-y-1">
-          <label htmlFor="modal-asset-code" className="font-semibold text-foreground">
+          <label htmlFor="modal-asset-code" className="font-semibold text-text-primary">
             {tModal('ASSET_CODE_LABEL')} *
           </label>
-          <input maxLength={30}
+          <input maxLength={40}
             id="modal-asset-code"
             type="text"
             required
@@ -88,10 +88,10 @@ export function AdminAssetsRegisterAddFormFields({
 
         {/* Name */}
         <div className="space-y-1">
-          <label htmlFor="modal-asset-name" className="font-semibold text-foreground">
+          <label htmlFor="modal-asset-name" className="font-semibold text-text-primary">
             {tModal('NAME_LABEL')} *
           </label>
-          <input maxLength={30}
+          <input maxLength={120}
             id="modal-asset-name"
             type="text"
             required
@@ -104,7 +104,7 @@ export function AdminAssetsRegisterAddFormFields({
 
         {/* Category */}
         <div className="space-y-1">
-          <label htmlFor="modal-asset-cat" className="font-semibold text-foreground">
+          <label htmlFor="modal-asset-cat" className="font-semibold text-text-primary">
             {tModal('CATEGORY_LABEL')} *
           </label>
           <SearchableCombobox
@@ -124,7 +124,7 @@ export function AdminAssetsRegisterAddFormFields({
 
         {/* Branch */}
         <div className="space-y-1">
-          <label htmlFor="modal-asset-branch" className="font-semibold text-foreground">
+          <label htmlFor="modal-asset-branch" className="font-semibold text-text-primary">
             {tModal('BRANCH_LABEL')} *
           </label>
           <SearchableCombobox
@@ -144,10 +144,10 @@ export function AdminAssetsRegisterAddFormFields({
 
         {/* Location in Branch */}
         <div className="space-y-1">
-          <label htmlFor="modal-asset-loc" className="font-semibold text-foreground">
+          <label htmlFor="modal-asset-loc" className="font-semibold text-text-primary">
             {tModal('LOCATION_LABEL')} *
           </label>
-          <input maxLength={30}
+          <input maxLength={120}
             id="modal-asset-loc"
             type="text"
             required
@@ -160,10 +160,10 @@ export function AdminAssetsRegisterAddFormFields({
 
         {/* Purchase Cost */}
         <div className="space-y-1">
-          <label htmlFor="modal-asset-cost" className="font-semibold text-foreground">
+          <label htmlFor="modal-asset-cost" className="font-semibold text-text-primary">
             {tModal('PURCHASE_COST_LABEL')} *
           </label>
-          <input maxLength={30}
+          <input
             id="modal-asset-cost"
             type="number"
             step="any"
@@ -178,10 +178,10 @@ export function AdminAssetsRegisterAddFormFields({
 
         {/* Purchase Date */}
         <div className="space-y-1">
-          <label htmlFor="modal-asset-pdate" className="font-semibold text-foreground">
+          <label htmlFor="modal-asset-pdate" className="font-semibold text-text-primary">
             {tModal('PURCHASE_DATE_LABEL')} *
           </label>
-          <input maxLength={30}
+          <input
             id="modal-asset-pdate"
             type="date"
             required
@@ -193,10 +193,10 @@ export function AdminAssetsRegisterAddFormFields({
 
         {/* Warranty Expiry Date */}
         <div className="space-y-1">
-          <label htmlFor="modal-asset-wdate" className="font-semibold text-foreground">
+          <label htmlFor="modal-asset-wdate" className="font-semibold text-text-primary">
             {tModal('WARRANTY_EXPIRY_LABEL')} *
           </label>
-          <input maxLength={30}
+          <input
             id="modal-asset-wdate"
             type="date"
             required
@@ -208,10 +208,10 @@ export function AdminAssetsRegisterAddFormFields({
 
         {/* Vendor Name */}
         <div className="space-y-1">
-          <label htmlFor="modal-asset-vname" className="font-semibold text-foreground">
+          <label htmlFor="modal-asset-vname" className="font-semibold text-text-primary">
             {tModal('VENDOR_NAME_LABEL')} *
           </label>
-          <input maxLength={30}
+          <input maxLength={120}
             id="modal-asset-vname"
             type="text"
             required
@@ -224,10 +224,10 @@ export function AdminAssetsRegisterAddFormFields({
 
         {/* Vendor Contact */}
         <div className="space-y-1">
-          <label htmlFor="modal-asset-vcontact" className="font-semibold text-foreground">
+          <label htmlFor="modal-asset-vcontact" className="font-semibold text-text-primary">
             {tModal('VENDOR_CONTACT_LABEL')} *
           </label>
-          <input maxLength={30}
+          <input maxLength={60}
             id="modal-asset-vcontact"
             type="text"
             required
@@ -240,7 +240,7 @@ export function AdminAssetsRegisterAddFormFields({
 
         {/* Initial AMC status */}
         <div className="space-y-1">
-          <label htmlFor="modal-asset-amcstatus" className="font-semibold text-foreground">
+          <label htmlFor="modal-asset-amcstatus" className="font-semibold text-text-primary">
             {tModal('AMC_STATUS_LABEL')} *
           </label>
           <select
@@ -259,10 +259,10 @@ export function AdminAssetsRegisterAddFormFields({
 
         {/* Serial Number */}
         <div className="space-y-1">
-          <label htmlFor="modal-asset-serial" className="font-semibold text-foreground">
+          <label htmlFor="modal-asset-serial" className="font-semibold text-text-primary">
             {tModal('SERIAL_LABEL')}
           </label>
-          <input maxLength={30}
+          <input maxLength={60}
             id="modal-asset-serial"
             type="text"
             value={serialNumber}
@@ -275,7 +275,7 @@ export function AdminAssetsRegisterAddFormFields({
 
       {/* Notes */}
       <div className="space-y-1 text-xs">
-        <label htmlFor="modal-asset-notes" className="font-semibold text-foreground">
+        <label htmlFor="modal-asset-notes" className="font-semibold text-text-primary">
           {tModal('NOTES_LABEL')}
         </label>
         <textarea maxLength={1000}

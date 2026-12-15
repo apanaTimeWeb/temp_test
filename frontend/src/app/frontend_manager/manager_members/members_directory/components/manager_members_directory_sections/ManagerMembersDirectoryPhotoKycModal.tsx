@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { ManagerMembersDirectoryDocLightbox } from '@/app/frontend_manager/manager_members/members_directory/components/manager_members_directory_sections/ManagerMembersDirectoryDocLightbox';
 import type { ManagerMembersDirectoryRecord } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
@@ -17,7 +17,6 @@ ShieldCheck,
 X,
 ZoomIn
 } from 'lucide-react';
-import Image from 'next/image';
 import { useEffect,useState } from 'react';
 
 export interface ManagerMembersDirectoryPhotoKycModalProps {
@@ -59,7 +58,8 @@ export function ManagerMembersDirectoryPhotoKycModal({
 
   if (!isOpen || !member) return null;
 
-  const mockPhotoUrl = `https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&h=400&q=80`;
+  const initials = member.name.split(' ').filter(Boolean).map((n) => n[0]).join('').slice(0, 2).toUpperCase() || 'MB';
+  const documents = member.documents ?? [];
 
   return (
     <div
@@ -117,17 +117,11 @@ export function ManagerMembersDirectoryPhotoKycModal({
             {/* Student Photo Column */}
             <div className="sm:col-span-5 flex flex-col items-center justify-center text-center space-y-2">
               <div
-                className="relative group w-32 h-36 rounded-xl border-2 border-primary overflow-hidden shadow-sm bg-surface-zebra flex items-center justify-center cursor-pointer"
+                className="relative group w-32 h-36 rounded-xl border-2 border-primary overflow-hidden shadow-sm bg-primary-subtle flex items-center justify-center cursor-pointer"
                 onClick={() => setIsZoomed(true)}
-                title="Click to Zoom Photo"
+                title="Click to View Pass"
               >
-                <Image
-                  src={mockPhotoUrl}
-                  alt={member.name}
-                  fill
-                  unoptimized
-                  className="object-cover group-hover:scale-105 motion-safe:transition-transform motion-safe:duration-base"
-                />
+                <span className="text-3xl font-black text-primary tracking-wider">{initials}</span>
                 <div className="absolute inset-0 bg-overlay-backdrop opacity-0 group-hover:opacity-100 flex items-center justify-center motion-safe:transition-opacity text-on-primary gap-1 font-semibold text-micro">
                   <ZoomIn size={14} /> Zoom
                 </div>
@@ -180,7 +174,7 @@ export function ManagerMembersDirectoryPhotoKycModal({
                   <Calendar size={14} /> Plan Expiry:
                 </span>
                 <span className="font-semibold text-primary">
-                  {member.expiryDate || '31 Dec 2026'} ({member.type} Plan)
+                  {member.expiryDate || '—'} ({member.type} Plan)
                 </span>
               </div>
             </div>
@@ -188,29 +182,37 @@ export function ManagerMembersDirectoryPhotoKycModal({
 
           {/* KYC Documents Section */}
           <div className="space-y-2">
-            <h3 className="font-bold text-primary flex items-center gap-1.5 text-xs uppercase tracking-wider text-text-secondary">
-              <FileText size={14} className="text-primary" /> Verified KYC Documents (2 Attached)
+            <h3 className="font-bold flex items-center gap-1.5 text-xs uppercase tracking-wider text-text-secondary">
+              <FileText size={14} className="text-primary" /> Verified KYC Documents ({documents.length} Attached)
             </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="p-3 rounded-xl border border-border bg-card flex items-center justify-between hover:border-primary motion-safe:transition-colors">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-surface flex items-center justify-center text-primary">
-                    <FileText size={16} />
+            {documents.length > 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {documents.map((doc) => (
+                  <div key={doc.id} className="p-3 rounded-xl border border-border bg-card flex items-center justify-between hover:border-primary motion-safe:transition-colors">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-8 h-8 rounded-lg bg-surface flex items-center justify-center text-primary shrink-0">
+                        <FileText size={16} />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-semibold text-primary truncate">{doc.type}</p>
+                        <p className="text-micro text-text-secondary truncate">{doc.number ?? doc.fileName} · {doc.status}</p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedDocPreview(`${doc.type} (${doc.number ?? doc.fileName})`)}
+                      className="px-2 py-1 rounded-lg border border-border hover:bg-surface text-text-secondary hover:text-primary motion-safe:transition-colors shrink-0"
+                    >
+                      Preview
+                    </button>
                   </div>
-                  <div>
-                    <p className="font-semibold text-primary">Aadhaar Card (Front/Back)</p>
-                    <p className="text-micro text-text-secondary">â€¢â€¢â€¢â€¢ â€¢â€¢â€¢â€¢ 4821 Â· PDF</p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedDocPreview('Aadhaar Card (Verified Document #4821)')}
-                  className="px-2 py-1 rounded-lg border border-border hover:bg-surface text-text-secondary hover:text-primary motion-safe:transition-colors"
-                >
-                  Preview
-                </button>
+                ))}
               </div>
-            </div>
+            ) : (
+              <p className="text-xs text-text-secondary rounded-xl border border-dashed border-border bg-surface p-4 text-center">
+                No KYC documents uploaded yet.
+              </p>
+            )}
           </div>
         </div>
 
@@ -246,7 +248,7 @@ export function ManagerMembersDirectoryPhotoKycModal({
       {/* Lightboxes */}
       <ManagerMembersDirectoryDocLightbox
         isZoomed={isZoomed} setIsZoomed={setIsZoomed} selectedDocPreview={selectedDocPreview} setSelectedDocPreview={setSelectedDocPreview}
-        mockPhotoUrl={mockPhotoUrl} memberName={member.name} memberId={member.id} memberJoinDate={member.joinDate}
+        memberName={member.name} memberId={member.id} memberJoinDate={member.joinDate}
       />
     </div>
   );

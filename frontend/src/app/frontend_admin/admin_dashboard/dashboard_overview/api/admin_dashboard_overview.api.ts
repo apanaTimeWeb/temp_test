@@ -51,7 +51,7 @@ export async function fetchAdminDashboardOverview(branchId?: string): Promise<Ad
 }
 
 export async function fetchAdminDashboardBranchSummary(range = 'thisMonth'): Promise<AdminDashboardBranchSummaryPayload> {
-  const res = await apiFetch<unknown>(`${ADMIN_DASHBOARD_OVERVIEW_API.REPORTS}?range=${encodeURIComponent(range)}`, { method: 'GET' });
+  const res = await apiFetch<unknown>(`${ADMIN_DASHBOARD_OVERVIEW_API.BRANCH_SUMMARY}?range=${encodeURIComponent(range)}`, { method: 'GET' });
   if (!res.success) {
     throw new Error(res.message || 'Failed to load branch leaderboard');
   }

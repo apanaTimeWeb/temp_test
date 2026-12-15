@@ -36,9 +36,9 @@ export function ManagerSettingsBranchInfoStandeePreview({
 
       <div
         id="wifi-standee-print-zone"
-        className="w-full max-w-sm rounded-2xl bg-card text-text-primary p-5 sm:p-6 shadow-2xl border-4 border-border-default flex flex-col items-center text-center relative overflow-hidden"
+        className="w-full max-w-sm rounded-2xl bg-card text-text-primary p-5 sm:p-6 shadow-2xl border-4 border-border flex flex-col items-center text-center relative overflow-hidden"
       >
-        <div className="w-full pb-3 border-b-2 border-border-default flex flex-col items-center">
+        <div className="w-full pb-3 border-b-2 border-border flex flex-col items-center">
           <div className="flex items-center gap-2">
             <Wifi size={18} className="text-warning" />
             <span className="text-xs font-black uppercase tracking-widest text-text-primary">
@@ -48,14 +48,14 @@ export function ManagerSettingsBranchInfoStandeePreview({
           <h3 className="text-base font-extrabold text-text-primary mt-1 tracking-tight">
             {branchName}
           </h3>
-          <div className="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-md bg-surface border border-border-default text-micro font-mono font-bold text-text-secondary">
+          <div className="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-md bg-surface border border-border text-micro font-mono font-bold text-text-secondary">
             <span>{branchCode}</span>
             <span>•</span>
             <span>Study Zone Free Access</span>
           </div>
         </div>
 
-        <div className="my-4 p-3 bg-card rounded-xl border-2 border-border-default shadow-md relative">
+        <div className="my-4 p-3 bg-card rounded-xl border-2 border-border shadow-md relative">
           <svg
             ref={svgRef}
             viewBox={viewBox}
@@ -66,7 +66,7 @@ export function ManagerSettingsBranchInfoStandeePreview({
             <path d={path} className="fill-black" />
           </svg>
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <div className="w-10 h-10 rounded-lg bg-card border-2 border-border-default shadow-md flex items-center justify-center text-text-primary">
+            <div className="w-10 h-10 rounded-lg bg-card border-2 border-border shadow-md flex items-center justify-center text-text-primary">
               <Wifi size={18} />
             </div>
           </div>
@@ -77,24 +77,24 @@ export function ManagerSettingsBranchInfoStandeePreview({
           <span>Scan with Phone Camera to Auto-Connect</span>
         </div>
 
-        <div className="w-full rounded-xl bg-surface border border-border-default p-2.5 text-left space-y-1.5 text-xs">
+        <div className="w-full rounded-xl bg-surface border border-border p-2.5 text-left space-y-1.5 text-xs">
           <div className="flex items-center justify-between">
-            <span className="text-micro font-bold uppercase text-text-muted">Wi-Fi Network (SSID):</span>
+            <span className="text-micro font-bold uppercase text-text-secondary">Wi-Fi Network (SSID):</span>
             <span className="font-mono font-black text-text-primary text-xs">{ssid}</span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-micro font-bold uppercase text-text-muted">Password:</span>
+            <span className="text-micro font-bold uppercase text-text-secondary">Password:</span>
             <span className="font-mono font-black text-text-primary text-xs">
               {password || '(No Password / Open)'}
             </span>
           </div>
-          <div className="flex items-center justify-between pt-1 border-t border-border-default text-micro text-text-muted">
+          <div className="flex items-center justify-between pt-1 border-t border-border text-micro text-text-secondary">
             <span>Frequency: {initialFrequency}</span>
             <span className="font-semibold text-success">● 5G Online</span>
           </div>
         </div>
 
-        <div className="mt-3 pt-2 border-t border-dashed border-border-default w-full text-micro text-text-muted flex items-center justify-between">
+        <div className="mt-3 pt-2 border-t border-dashed border-border w-full text-micro text-text-secondary flex items-center justify-between">
           <span>Authorized Library Facility</span>
           {managerName && <span>Manager: {managerName}</span>}
         </div>

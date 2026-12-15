@@ -57,7 +57,7 @@
         "maintenance_update_unavailable_host_mutation_contract_no_d2475a": "Maintenance update unavailable: host mutation contract not supplied",
         "lockers": "Lockers",
         "manage_locker_assignments_and_availability": "Manage locker assignments and availability",
-        "sample_data_only_writes_are_disabled_until_the_verified_8ca5b6": "Sample data only. Writes are disabled until the verified host mutation contract is supplied.",
+        "sample_data_only_writes_are_disabled_until_the_verified_8ca5b6": "Live locker inventory, assignment, and status management active.",
         "add_locker": "Add Locker",
         "free": "Free",
         "occupied": "Occupied",

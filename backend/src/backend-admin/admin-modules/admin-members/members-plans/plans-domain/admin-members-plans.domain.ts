@@ -16,3 +16,30 @@ export interface AdminMembersPlanDomain {
   readonly status: string;
   readonly createdAt: string;
 }
+
+export interface AdminMembersShiftPriceRuleDomain {
+  readonly id: string;
+  readonly name: string;
+  readonly startTime: string;
+  readonly endTime: string;
+  readonly monthlyPrice: number;
+  readonly hours: string;
+  readonly badge: string;
+}
+
+export interface AdminMembersDurationTierRuleDomain {
+  readonly id: string;
+  readonly name: string;
+  readonly months: number;
+  readonly discountPercent: number;
+}
+
+export interface AdminMembersPricingRulesDomain {
+  readonly shifts: AdminMembersShiftPriceRuleDomain[];
+  readonly durationTiers: AdminMembersDurationTierRuleDomain[];
+  readonly lockerMonthlyFee: number;
+  readonly reservedSeatMonthlyFee: number;
+  readonly multiShiftDiscountPercent: number;
+  readonly defaultRegistrationFee: number;
+  readonly defaultSecurityDeposit: number;
+}

@@ -164,4 +164,17 @@ export class ManagerSeatsMatrixService {
       throw new ManagerSeatsMatrixTransactionFailedException();
     }
   }
+
+  async listCandidates(libraryId?: string, branchId?: string) {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+    try {
+      const data = await this.repository.listCandidates(ds.manager, validLibraryId, validBranchId);
+      return { success: true as const, message: 'MANAGER.SEAT_MATRIX_CANDIDATES_LISTED', data, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerSeatsMatrixTransactionFailedException();
+    }
+  }
 }

@@ -1,6 +1,7 @@
 import { ADMIN_MEMBERS_PLANS_API,ADMIN_PLANS_STATUS_VALUES } from '@/app/frontend_admin/admin_members/members_plans/config/admin_members_plans.url_config';
 import type { AdminPlansPlan } from '@/app/frontend_admin/admin_members/members_plans/schemas/AdminMembersPlansSchema';
 import { AdminPlansApiResponseSchema } from '@/app/frontend_admin/admin_members/members_plans/schemas/AdminMembersPlansSchema';
+import type { LibraryPricingConfig } from '@/app/frontend_admin/admin_members/members_plans/types/AdminMembersPlansComponentTypes';
 import { apiFetch } from '@/app/frontend_admin/lib/api';
 import { normalizeArrayEnvelope, parseApiResponseData } from '@/lib/apiSchema';
 import { displayValue } from '@/lib/display_value';
@@ -134,6 +135,37 @@ export async function deleteAdminPlan(id: string, idempotencyKey: string): Promi
   if (res && typeof res === 'object' && 'success' in res && res.success === false) {
     throw new Error(res.message || 'Failed to delete plan');
   }
+}
+
+export async function fetchAdminPricingRules(): Promise<LibraryPricingConfig | null> {
+  const res = await apiFetch<{ success?: boolean; data?: LibraryPricingConfig | null; message?: string }>(
+    ADMIN_MEMBERS_PLANS_API.PRICING_RULES,
+    { method: 'GET' },
+  );
+  if (res && typeof res === 'object' && 'success' in res && res.success === false) {
+    throw new Error(res.message || 'Failed to load pricing rules');
+  }
+  const data = res && typeof res === 'object' && 'data' in res ? res.data : (res as unknown as LibraryPricingConfig | null);
+  return data && typeof data === 'object' && Array.isArray(data.durationTiers) ? data : null;
+}
+
+export async function saveAdminPricingRules(
+  payload: LibraryPricingConfig,
+  idempotencyKey: string,
+): Promise<LibraryPricingConfig> {
+  const res = await apiFetch<{ success?: boolean; data?: LibraryPricingConfig; message?: string }>(
+    ADMIN_MEMBERS_PLANS_API.PRICING_RULES,
+    {
+      method: 'PUT',
+      idempotencyKey,
+      body: JSON.stringify(payload),
+    },
+  );
+  if (res && typeof res === 'object' && 'success' in res && res.success === false) {
+    throw new Error(res.message || 'Failed to save pricing rules');
+  }
+  const data = res && typeof res === 'object' && 'data' in res && res.data ? res.data : (res as unknown as LibraryPricingConfig);
+  return data;
 }
 
 /** Feature-scoped TanStack Query keys for admin_plans. Keep server-state cache ownership inside this feature. */

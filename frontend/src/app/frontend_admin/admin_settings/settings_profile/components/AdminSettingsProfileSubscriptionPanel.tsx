@@ -2,8 +2,14 @@
 
 // RESPONSIBILITY: AdminSettingsProfileSubscriptionPanel component owned by admin_settings/settings_profile.
 
-import { useAdminSettingsProfileRecord } from '@/app/frontend_admin/admin_settings/settings_profile/hooks/useAdminSettingsProfileData';
+import { ADMIN_SETTINGS_PROFILE_ROUTES } from '@/app/frontend_admin/admin_settings/settings_profile/config/admin_settings_profile.url_config';
+import {
+  useAdminSettingsProfileRecord,
+  useAdminSettingsProfileSubscription,
+} from '@/app/frontend_admin/admin_settings/settings_profile/hooks/useAdminSettingsProfileData';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { displayValue } from '@/lib/display_value';
+import { format } from 'date-fns';
 import {
   Armchair,
   Building2,
@@ -17,49 +23,98 @@ import {
   Users,
   Zap,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useLocale } from 'next-intl';
+import Link from 'next/link';
 import { toast } from 'sonner';
 
+function formatQuotaNote(used: number, total: number, noun: string): string {
+  if (total <= 0) return `${used} active ${noun}`;
+  const remaining = Math.max(0, total - used);
+  return remaining > 0 ? `${remaining.toLocaleString()} ${noun} remaining` : 'Allocation fully utilized';
+}
+
+function formatSubscriptionAmount(minorStr: string | null | undefined, currency: string, locale: string): string {
+  if (!minorStr || !/^\d+$/.test(minorStr)) return '—';
+  const amount = Number(minorStr) / 100;
+  return new Intl.NumberFormat(locale === 'hi' ? 'hi-IN' : 'en-IN', {
+    style: 'currency',
+    currency: currency || 'INR',
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
+
 export function AdminSettingsProfileSubscriptionPanel() {
+  const locale = useLocale();
   const { branches } = useAdminBranch();
-  const [sub, setSub] = useState({
-    planName: 'Active Tenant Plan',
-    provider: 'Smart Library Cloud Platform',
-    priceFormatted: '—',
-    expiryDate: '—',
-    daysRemaining: 0,
-    licenseKey: '—',
-    slaUptime: '99.9% Uptime SLA',
-    billingCycle: 'Active',
-    quotas: {
-      branches: { used: branches.length, total: Math.max(branches.length, 1) },
-      seats: { used: 0, total: 0 },
-      messages: { used: 0, total: 0 },
-      staff: { used: 0, total: 0 },
-    },
-  });
-
   const profile = useAdminSettingsProfileRecord(true);
+  const { subscription, isLoading, isError, reload } = useAdminSettingsProfileSubscription(true);
 
-  useEffect(() => {
-    if (!profile) return;
-    const statusStr = String(profile.saasSubscriptionStatus ?? 'ACTIVE');
-    setSub((prev) => ({
-      ...prev,
-      planName: profile.saasPlanId ? `Plan (${String(profile.saasPlanId).slice(0, 8)})` : 'Library Subscription',
-      licenseKey: String(profile.licenseKey ?? '—'),
-      billingCycle: statusStr,
-      quotas: {
-        ...prev.quotas,
-        branches: { used: branches.length, total: Math.max(branches.length, 1) },
-      },
-    }));
-  }, [branches.length, profile]);
+  const planName =
+    subscription?.planName ??
+    (profile?.saasPlanId ? `Plan (${String(profile.saasPlanId).slice(0, 8)})` : 'Library Subscription');
+  const provider = subscription?.provider ?? 'Smart Library Cloud Platform';
+  const licenseKey = displayValue(subscription?.licenseKey ?? profile?.licenseKey);
+  const status = displayValue(subscription?.status ?? profile?.saasSubscriptionStatus ?? 'ACTIVE');
+  const billingCycle = displayValue(subscription?.billingCycle ?? 'MONTHLY');
+  const priceFormatted = formatSubscriptionAmount(
+    subscription?.recurringAmountMinor,
+    subscription?.currency ?? String(profile?.currencyCode ?? 'INR'),
+    locale,
+  );
+  const expiryDate = subscription?.expiresAt ? format(new Date(subscription.expiresAt), 'dd MMM yyyy') : '—';
+  const daysRemaining = subscription?.daysRemaining ?? 0;
+  const supportLevel = subscription?.supportLevel ?? 'STANDARD';
+  const features = subscription?.features ?? ['Seat & Shift Matrix', 'Role-Based Access Control', 'Reports & CSV Export'];
 
-  const { quotas } = sub;
+  const quotas = subscription?.quotas ?? {
+    branches: { used: branches.length, total: Math.max(branches.length, 1) },
+    seats: { used: 0, total: 0 },
+    messages: { used: 0, total: 0 },
+    staff: { used: 0, total: 0 },
+  };
+
+  const handleDownloadStatement = () => {
+    const csvLines = [
+      'Field,Value',
+      `Plan,"${planName.replace(/"/g, '""')}"`,
+      `Provider,"${provider}"`,
+      `License Key,"${licenseKey}"`,
+      `Status,"${status}"`,
+      `Billing Cycle,"${billingCycle}"`,
+      `Fee,"${priceFormatted}"`,
+      `Expires At,"${expiryDate}"`,
+      `Branches Used,${quotas.branches.used}/${quotas.branches.total}`,
+      `Seats Used,${quotas.seats.used}/${quotas.seats.total}`,
+      `Staff Accounts,${quotas.staff.used}/${quotas.staff.total}`,
+      `Messages Sent,${quotas.messages.used}/${quotas.messages.total}`,
+    ];
+    if (typeof window !== 'undefined' && typeof URL.createObjectURL === 'function') {
+      const blob = new Blob([`\uFEFF${csvLines.join('\r\n')}`], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = 'subscription-license-statement.csv';
+      anchor.click();
+      URL.revokeObjectURL(url);
+    }
+    toast.success('Subscription statement downloaded.', { id: 'admin-profile-download-invoice' });
+  };
 
   return (
     <div className="space-y-6" data-testid="admin-superadmin-plan-section">
+      {isError && (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
+          <span>Unable to load live SaaS subscription usage quotas.</span>
+          <button
+            type="button"
+            onClick={() => { void reload(); }}
+            className="min-h-11 rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
       <section
         className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 shadow-card sm:p-8"
         aria-labelledby="superadmin-saas-plan-title"
@@ -78,25 +133,23 @@ export function AdminSettingsProfileSubscriptionPanel() {
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-success bg-success-bg px-2.5 py-0.5 text-xs font-semibold text-success-text">
                   <span className="h-1.5 w-1.5 rounded-full bg-success motion-safe:animate-pulse" />
-                  Active Plan • Auto-Renew Enabled
+                  {status}{subscription?.autoRenewal ? ' • Auto-Renew' : ''}
                 </span>
               </div>
               <h2 id="superadmin-saas-plan-title" className="text-xl sm:text-2xl font-extrabold text-text-primary">
-                {sub.planName}
+                {isLoading && !subscription ? 'Loading Subscription...' : planName}
               </h2>
               <p className="text-xs sm:text-sm text-text-secondary">
-                Issued by <strong className="text-primary font-semibold">{sub.provider}</strong>
+                Issued by <strong className="text-primary font-semibold">{provider}</strong>
               </p>
             </div>
           </div>
 
           <div className="flex flex-col sm:items-end gap-1 shrink-0 rounded-xl bg-surface-highlight border border-border p-3.5">
             <span className="text-xs text-text-secondary font-medium">Subscription Fee</span>
-            <span className="text-lg sm:text-xl font-extrabold text-text-primary font-mono">
-              {sub.priceFormatted}
-            </span>
+            <span className="text-lg sm:text-xl font-extrabold text-text-primary font-mono">{priceFormatted}</span>
             <span className="text-micro font-medium text-warning-text flex items-center gap-1">
-              <Clock size={12} aria-hidden="true" /> Valid till {sub.expiryDate} ({sub.daysRemaining} days left)
+              <Clock size={12} aria-hidden="true" /> Valid till {expiryDate} ({daysRemaining} days left)
             </span>
           </div>
         </div>
@@ -108,7 +161,7 @@ export function AdminSettingsProfileSubscriptionPanel() {
             </div>
             <div className="min-w-0">
               <p className="text-micro text-text-secondary uppercase font-semibold">License Key</p>
-              <p className="text-xs font-mono font-bold text-text-primary truncate">{sub.licenseKey}</p>
+              <p className="text-xs font-mono font-bold text-text-primary truncate">{licenseKey}</p>
             </div>
           </div>
 
@@ -117,8 +170,8 @@ export function AdminSettingsProfileSubscriptionPanel() {
               <CheckCircle2 size={18} aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <p className="text-micro text-text-secondary uppercase font-semibold">SLA Guarantee</p>
-              <p className="text-xs font-semibold text-text-primary truncate">{sub.slaUptime}</p>
+              <p className="text-micro text-text-secondary uppercase font-semibold">Support Tier</p>
+              <p className="text-xs font-semibold text-text-primary truncate">{supportLevel} Support</p>
             </div>
           </div>
 
@@ -128,7 +181,7 @@ export function AdminSettingsProfileSubscriptionPanel() {
             </div>
             <div className="min-w-0">
               <p className="text-micro text-text-secondary uppercase font-semibold">Billing Mode</p>
-              <p className="text-xs font-semibold text-text-primary truncate">{sub.billingCycle} • Active</p>
+              <p className="text-xs font-semibold text-text-primary truncate">{billingCycle} • {status}</p>
             </div>
           </div>
         </div>
@@ -136,15 +189,15 @@ export function AdminSettingsProfileSubscriptionPanel() {
         <div className="relative mt-6">
           <h3 className="text-xs font-bold uppercase tracking-wider text-text-secondary mb-3 flex items-center gap-2">
             <Layers size={14} className="text-primary" aria-hidden="true" />
-            Resource Usage & Quotas
+            Resource Usage &amp; Quotas
           </h3>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
             {[
-              { label: 'Branch Licenses', Icon: Building2, used: quotas.branches.used, total: quotas.branches.total, note: '2 branch slots available', fmt: `${quotas.branches.used}/${quotas.branches.total}`, accent: 'text-primary' },
-              { label: 'Total Seats Allotted', Icon: Armchair, used: quotas.seats.used, total: quotas.seats.total, note: '120 seats headroom', fmt: `${quotas.seats.used}/${quotas.seats.total}`, accent: 'text-info-text' },
-              { label: 'WhatsApp / SMS API', Icon: MessageSquare, used: quotas.messages.used, total: quotas.messages.total, note: '1,550 messages remaining', fmt: `${quotas.messages.used.toLocaleString()}/${quotas.messages.total.toLocaleString()}`, accent: 'text-success-text' },
-              { label: 'Staff & Managers', Icon: Users, used: quotas.staff.used, total: quotas.staff.total, note: '8 account slots open', fmt: `${quotas.staff.used}/${quotas.staff.total}`, accent: 'text-purple' },
+              { label: 'Branch Licenses', Icon: Building2, used: quotas.branches.used, total: quotas.branches.total, note: formatQuotaNote(quotas.branches.used, quotas.branches.total, 'branch slots'), fmt: `${quotas.branches.used}/${quotas.branches.total}`, accent: 'text-primary' },
+              { label: 'Total Seats Allotted', Icon: Armchair, used: quotas.seats.used, total: quotas.seats.total, note: formatQuotaNote(quotas.seats.used, quotas.seats.total, 'seats'), fmt: `${quotas.seats.used}/${quotas.seats.total}`, accent: 'text-info-text' },
+              { label: 'WhatsApp / SMS API', Icon: MessageSquare, used: quotas.messages.used, total: quotas.messages.total, note: formatQuotaNote(quotas.messages.used, quotas.messages.total, 'messages'), fmt: `${quotas.messages.used.toLocaleString()}/${quotas.messages.total.toLocaleString()}`, accent: 'text-success-text' },
+              { label: 'Staff & Managers', Icon: Users, used: quotas.staff.used, total: quotas.staff.total, note: formatQuotaNote(quotas.staff.used, quotas.staff.total, 'account slots'), fmt: `${quotas.staff.used}/${quotas.staff.total}`, accent: 'text-purple' },
             ].map((q) => (
               <div key={q.label} className="rounded-xl border border-border bg-surface-highlight p-4 flex flex-col justify-between">
                 <div>
@@ -170,7 +223,7 @@ export function AdminSettingsProfileSubscriptionPanel() {
             Included Platform Capabilities
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            {(['Multi-Branch Management', 'Seat & Shift Matrix', 'Automated Fee Reminders', 'Role-Based Access Control'] as const).map((feat) => (
+            {features.map((feat) => (
               <div key={feat} className="flex items-center gap-2 text-xs text-text-secondary bg-surface-highlight border border-border rounded-lg px-3 py-2">
                 <CheckCircle2 size={14} className="text-success-text shrink-0" aria-hidden="true" />
                 <span>{feat}</span>
@@ -181,25 +234,24 @@ export function AdminSettingsProfileSubscriptionPanel() {
 
         <div className="relative mt-6 pt-5 border-t border-border flex flex-wrap items-center justify-between gap-3">
           <div className="text-xs text-text-secondary">
-            Manage multi-branch scaling and license renewals via SuperAdmin.
+            Manage multi-branch scaling and license renewals via SuperAdmin Support.
           </div>
           <div className="flex items-center gap-2.5">
             <button
               type="button"
-              onClick={() => toast.success('Downloading SuperAdmin SaaS Invoice #INV-2026-092...', { id: 'admin-profile-download-invoice' })}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary bg-card hover:bg-surface-hover border border-border rounded-xl motion-safe:transition-colors cursor-pointer shadow-card"
+              onClick={handleDownloadStatement}
+              className="inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary bg-card hover:bg-surface-hover border border-border rounded-xl motion-safe:transition-colors cursor-pointer shadow-card"
             >
               <FileText size={14} aria-hidden="true" />
-              <span>Download Invoice</span>
+              <span>Download Statement</span>
             </button>
-            <button
-              type="button"
-              onClick={() => toast.success('Upgrade request sent to SuperAdmin! Our team will contact you shortly.', { id: 'admin-profile-upgrade-request' })}
-              className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-on-primary bg-primary hover:bg-primary-hover rounded-xl shadow-card motion-safe:transition-colors cursor-pointer"
+            <Link
+              href={ADMIN_SETTINGS_PROFILE_ROUTES.SUBSCRIPTION_SUPPORT}
+              className="inline-flex min-h-11 items-center gap-1.5 px-4 py-2 text-xs font-bold text-on-primary bg-primary hover:bg-primary-hover rounded-xl shadow-card motion-safe:transition-colors"
             >
               <Crown size={14} aria-hidden="true" />
               <span>Contact SuperAdmin to Upgrade</span>
-            </button>
+            </Link>
           </div>
         </div>
       </section>

@@ -125,11 +125,11 @@ export function ManagerFinanceCollectFeeReceiptPreview({
               <p className="fin-receipt-total-amount">{total > 0 ? formatCurrency(toMinorUnits(total)) : formatCurrency(0)}</p>
             </div>
             {balanceRemaining !== undefined && balanceRemaining > 0 ? (
-              <div className="bg-warning border border-warning rounded px-2.5 py-1.5 my-2 text-center text-xs text-warning font-medium">
+              <div className="bg-warning-bg border border-warning-border rounded px-2.5 py-1.5 my-2 text-center text-xs text-warning-text font-medium">
                 Partial Payment · Balance Due: {formatCurrency(balanceRemaining)}
               </div>
             ) : selectedStudent && total > 0 ? (
-              <div className="bg-success border border-success rounded px-2.5 py-1.5 my-2 text-center text-xs text-success font-medium">
+              <div className="bg-success-bg border border-success-border rounded px-2.5 py-1.5 my-2 text-center text-xs text-success-text font-medium">
                 ✓ Full Paid for Billing Period
               </div>
             ) : null}

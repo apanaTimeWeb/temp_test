@@ -52,7 +52,7 @@ export function AdminAccountsExpensesFilterSection({
             className={`whitespace-nowrap pb-2.5 px-3 text-xs sm:text-sm font-medium border-b-2 motion-safe:transition-colors ${
               statusFilter === 'all'
                 ? 'border-primary text-primary font-semibold'
-                : 'border-transparent text-muted-foreground hover:text-foreground'
+                : 'border-transparent text-text-secondary hover:text-text-primary'
             }`}
           >
             {t('TABS_ALL')}
@@ -63,7 +63,7 @@ export function AdminAccountsExpensesFilterSection({
             className={`whitespace-nowrap pb-2.5 px-3 text-xs sm:text-sm font-medium border-b-2 motion-safe:transition-colors ${
               statusFilter === 'PENDING_APPROVAL'
                 ? 'border-primary text-primary font-semibold'
-                : 'border-transparent text-muted-foreground hover:text-foreground'
+                : 'border-transparent text-text-secondary hover:text-text-primary'
             }`}
           >
             <span className="inline-flex items-center gap-1.5">
@@ -82,7 +82,7 @@ export function AdminAccountsExpensesFilterSection({
             className={`whitespace-nowrap pb-2.5 px-3 text-xs sm:text-sm font-medium border-b-2 motion-safe:transition-colors ${
               statusFilter === 'APPROVED'
                 ? 'border-primary text-primary font-semibold'
-                : 'border-transparent text-muted-foreground hover:text-foreground'
+                : 'border-transparent text-text-secondary hover:text-text-primary'
             }`}
           >
             <span className="inline-flex items-center gap-1.5">
@@ -96,11 +96,11 @@ export function AdminAccountsExpensesFilterSection({
             className={`whitespace-nowrap pb-2.5 px-3 text-xs sm:text-sm font-medium border-b-2 motion-safe:transition-colors ${
               statusFilter === 'REJECTED'
                 ? 'border-primary text-primary font-semibold'
-                : 'border-transparent text-muted-foreground hover:text-foreground'
+                : 'border-transparent text-text-secondary hover:text-text-primary'
             }`}
           >
             <span className="inline-flex items-center gap-1.5">
-              <XCircle className="h-3.5 w-3.5 text-destructive" />
+              <XCircle className="h-3.5 w-3.5 text-danger-text" />
               <span>{t('TABS_REJECTED')}</span>
             </span>
           </button>
@@ -119,14 +119,14 @@ export function AdminAccountsExpensesFilterSection({
                 <label htmlFor="admin-expense-search" className="sr-only">
                   Search Expenses
                 </label>
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-text-secondary pointer-events-none" />
                 <input maxLength={250}
                   id="admin-expense-search"
                   type="text"
                   placeholder="Search expense description, payee..."
                   value={searchQuery}
                   onChange={(e) => onSearchChange(e.target.value)}
-                  className="w-full rounded-md border border-border bg-input pl-9 pr-3 py-2 text-sm text-text-primary placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary min-h-11"
+                  className="w-full rounded-md border border-border bg-input pl-9 pr-3 py-2 text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary min-h-11"
                 />
               </div>
             )}
@@ -178,7 +178,7 @@ export function AdminAccountsExpensesFilterSection({
                         onChange={(e) => onCustomStartDateChange?.(e.target.value)}
                         className="min-h-11 rounded-md border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       />
-                      <span className="text-xs text-muted-foreground">to</span>
+                      <span className="text-xs text-text-secondary">to</span>
                       <input maxLength={100}
                         type="date"
                         aria-label="End date filter"

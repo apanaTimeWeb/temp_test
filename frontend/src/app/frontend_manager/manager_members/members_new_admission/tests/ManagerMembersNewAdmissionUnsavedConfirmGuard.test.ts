@@ -11,7 +11,7 @@ describe('unsaved draft confirmation guard', () => {
     expect(formSource).toContain('useManager');
     expect(hookSource).toContain('role="alertdialog"');
     expect(hookSource).toContain('aria-labelledby={titleId}');
-    expect(hookSource).toContain('<h2 id={titleId} className="text-lg font-semibold text-foreground">{pending.message}</h2>');
+    expect(hookSource).toContain('<h2 id={titleId} className="text-lg font-semibold text-text-primary">{pending.message}</h2>');
     expect(hookSource).not.toContain('{pending.cancelLabel}</h2>');
   });
 });

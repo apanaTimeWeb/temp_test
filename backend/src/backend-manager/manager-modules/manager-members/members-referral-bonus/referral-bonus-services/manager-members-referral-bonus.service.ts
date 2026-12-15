@@ -170,4 +170,17 @@ export class ManagerMembersReferralBonusService {
       throw new ManagerMembersReferralBonusTransactionFailedException();
     }
   }
+
+  async listMemberOptions(libraryId?: string, branchId?: string) {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+    try {
+      const data = await this.repository.listMemberOptions(ds.manager, validLibraryId, validBranchId);
+      return { success: true as const, message: 'MANAGER.REFERRAL_MEMBER_OPTIONS_LISTED', data, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerMembersReferralBonusTransactionFailedException();
+    }
+  }
 }

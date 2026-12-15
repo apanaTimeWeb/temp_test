@@ -270,22 +270,12 @@ export function AdminCommunicationWhatsappLogsPage() {
                   <div className="flex items-center justify-between gap-2 border-t border-border pt-2 text-xs">
                     <span className="font-mono text-text-secondary">{displayValue(log.dateTime)}</span>
                     <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => setViewLog(log)}
-                        className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-text-primary hover:bg-surface-hover"
-                      >
-                        <Eye size={14} aria-hidden="true" />
-                        <span>{t('WHATSAPP_VIEW_SHORT')}</span>
+                      <button type="button" onClick={() => setViewLog(log)} className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-text-primary hover:bg-surface-hover">
+                        <Eye size={14} aria-hidden="true" /><span>{t('WHATSAPP_VIEW_SHORT')}</span>
                       </button>
                       {log.status === 'Failed' && (
-                        <button
-                          type="button"
-                          onClick={() => handleRetry(log.id)}
-                          className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-warning bg-warning-bg px-3 text-xs font-semibold text-warning-text hover:opacity-90"
-                        >
-                          <RotateCcw size={14} aria-hidden="true" />
-                          <span>{t('WHATSAPP_RETRY_BTN')}</span>
+                        <button type="button" onClick={() => handleRetry(log.id)} className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-warning bg-warning-bg px-3 text-xs font-semibold text-warning-text hover:opacity-90">
+                          <RotateCcw size={14} aria-hidden="true" /><span>{t('WHATSAPP_RETRY_BTN')}</span>
                         </button>
                       )}
                     </div>

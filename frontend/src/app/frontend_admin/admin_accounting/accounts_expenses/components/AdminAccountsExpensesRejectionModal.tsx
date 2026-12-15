@@ -70,19 +70,19 @@ export function AdminAccountsExpensesRejectionModal({
         <form onSubmit={submitForm} className="space-y-4">
           <DialogHeader>
             <div className="flex items-center gap-2">
-              <AlertTriangle className="h-5 w-5 text-destructive" />
+              <AlertTriangle className="h-5 w-5 text-danger-text" />
               <DialogTitle>{t('REJECT_TITLE')}</DialogTitle>
             </div>
             <DialogDescription>{t('REJECT_DESCRIPTION')}</DialogDescription>
           </DialogHeader>
 
-          <div className="rounded-lg border border-border bg-muted p-3 text-xs space-y-1">
-            <p className="font-semibold text-foreground">{expense.description}</p>
-            <p className="text-muted-foreground">{t('BRANCH')}: {displayValue(expense.branchName)}</p>
+          <div className="rounded-lg border border-border bg-surface-highlight p-3 text-xs space-y-1">
+            <p className="font-semibold text-text-primary">{expense.description}</p>
+            <p className="text-text-secondary">{t('BRANCH')}: {displayValue(expense.branchName)}</p>
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="rejection-reason" className="block text-xs font-semibold text-foreground">
+            <label htmlFor="rejection-reason" className="block text-xs font-semibold text-text-primary">
               {t('REJECTION_REASON')}
             </label>
             <textarea
@@ -94,9 +94,9 @@ export function AdminAccountsExpensesRejectionModal({
               aria-describedby={errors.reason ? 'rejection-reason-error' : undefined}
               {...register('reason')}
               placeholder={t('REJECTION_REASON_PLACEHOLDER')}
-              className="w-full rounded-md border border-border bg-card px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="w-full rounded-md border border-border bg-card px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             />
-            {errors.reason?.message && <p id="rejection-reason-error" role="alert" className="text-xs text-destructive font-medium">{errors.reason.message}</p>}
+            {errors.reason?.message && <p id="rejection-reason-error" role="alert" className="text-xs text-danger-text font-medium">{errors.reason.message}</p>}
           </div>
 
           <DialogFooter className="gap-2 pt-2">
@@ -104,7 +104,7 @@ export function AdminAccountsExpensesRejectionModal({
               type="button"
               disabled={isSubmitting}
               onClick={onCancel}
-              className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-foreground hover:bg-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60"
+              className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-text-primary hover:bg-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60"
             >
               {t('CANCEL')}
             </button>

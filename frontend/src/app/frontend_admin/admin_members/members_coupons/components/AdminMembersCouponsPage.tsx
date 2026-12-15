@@ -25,7 +25,7 @@ import type {
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import type { DataGridCellParams, DataGridColumn } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
 import { displayValue } from '@/lib/display_value';
-import { Building2, Trash2 } from 'lucide-react';
+import { Building2, Power, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useMemo, useState } from 'react';
 import { Toaster, toast } from 'sonner';
@@ -41,7 +41,7 @@ export default function AdminCouponsPage() {
   const [dialogIntent, setDialogIntent] = useState<AdminCouponsCreateDialogIntent>('draft');
   const [couponToDelete, setCouponToDelete] = useState<AdminCouponsCoupon | null>(null);
   const couponsQuery = useAdminCouponsListQuery();
-  const { createMutation, deleteMutation } = useAdminCouponsMutations();
+  const { createMutation, updateMutation, deleteMutation } = useAdminCouponsMutations();
   const coupons = couponsQuery.data ?? [];
   const { selectedBranch, isAllBranches } = useAdminBranch();
 
@@ -175,22 +175,49 @@ export default function AdminCouponsPage() {
     },
     {
       headerName: t('COLUMN_ACTIONS'),
-      minWidth: 115,
+      minWidth: 135,
       sortable: false,
-      cellRenderer: ({ data }) => (
-        <button
-          type="button"
-          title={t('DEMO_DELETE_COUPON_TITLE', { code: data.code })}
-          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-text-secondary hover:text-danger-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:text-text-disabled"
-          aria-describedby="admin-coupons-mutation-note"
-          aria-label={t('DELETE_DEMO_COUPON_LABEL', { code: data.code })}
-          onClick={() => setCouponToDelete(data)}
-        >
-          <Trash2 size={18} strokeWidth={2} aria-hidden="true" />
-        </button>
-      ),
+      cellRenderer: ({ data }) => {
+        const nextApiStatus = data.status === 'Active' ? 'DISABLED' : 'ACTIVE';
+        return (
+          <div className="flex items-center justify-end gap-1">
+            <button
+              type="button"
+              title={data.status === 'Active' ? `Disable ${data.code}` : `Activate ${data.code}`}
+              aria-label={data.status === 'Active' ? `Disable coupon ${data.code}` : `Activate coupon ${data.code}`}
+              disabled={updateMutation.isPending}
+              onClick={() => {
+                updateMutation.mutate(
+                  { id: data.id, payload: { status: nextApiStatus } },
+                  {
+                    onSuccess: () => {
+                      toast.success(`Coupon ${data.code} updated to ${nextApiStatus}.`, { id: 'admin-coupons-toggled' });
+                    },
+                    onError: (err) => {
+                      toast.error(err instanceof Error ? err.message : 'Failed to update coupon status', { id: 'admin-coupons-toggle-error' });
+                    },
+                  },
+                );
+              }}
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-text-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
+            >
+              <Power size={17} strokeWidth={2} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              title={t('DEMO_DELETE_COUPON_TITLE', { code: data.code })}
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-text-secondary hover:text-danger-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:text-text-disabled"
+              aria-describedby="admin-coupons-mutation-note"
+              aria-label={t('DELETE_DEMO_COUPON_LABEL', { code: data.code })}
+              onClick={() => setCouponToDelete(data)}
+            >
+              <Trash2 size={18} strokeWidth={2} aria-hidden="true" />
+            </button>
+          </div>
+        );
+      },
     },
-  ], [locale, t]);
+  ], [locale, t, updateMutation]);
 
   return (
     <>

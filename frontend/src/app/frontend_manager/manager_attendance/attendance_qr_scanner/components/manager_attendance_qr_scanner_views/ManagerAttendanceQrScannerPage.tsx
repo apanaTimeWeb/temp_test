@@ -125,7 +125,7 @@ export default function ManagerAttendanceQrScannerPage({
               <div className="relative">
                 <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" />
                 <input
-                  maxLength={30}
+                  maxLength={100}
                   id="manual-scan-input"
                   type="text"
                   placeholder="e.g. LIB-001, Rahul Sharma, 9876543210..."

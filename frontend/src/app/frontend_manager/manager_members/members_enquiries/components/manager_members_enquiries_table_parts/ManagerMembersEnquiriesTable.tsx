@@ -78,10 +78,10 @@ export function ManagerMembersEnquiriesTable({
       <div className="menq-surface-card rounded-2xl border p-12 text-center shadow-xl">
         <PhoneCall size={44} className="text-primary mx-auto mb-4 opacity-80" />
         <p className="text-text-primary font-bold text-lg mb-2">{tManagerUi('no_enquiries_found')}</p>
-        <p className="text-text-muted text-sm mb-6">{tManagerUi('try_a_different_search_or_status_filter')}</p>
+        <p className="text-text-secondary text-sm mb-6">{tManagerUi('try_a_different_search_or_status_filter')}</p>
         <button
           type="button"
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-white font-bold text-sm shadow-lg motion-safe:transition-all cursor-pointer"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-bold text-sm shadow-lg motion-safe:transition-all cursor-pointer"
           onClick={() => router.push(MANAGER_MEMBERS_ENQUIRIES_ROUTES.ADD)}
         >
           <Plus size={16} /> {tManagerUi('add_enquiry')}
@@ -115,7 +115,7 @@ export function ManagerMembersEnquiriesTable({
               <ArrowDown size={14} className="text-primary font-bold shrink-0" aria-hidden="true" />
             )
           ) : (
-            <ArrowUpDown size={14} className="text-text-muted opacity-50 group-hover:opacity-100 motion-safe:transition-colors shrink-0" aria-hidden="true" />
+            <ArrowUpDown size={14} className="text-text-secondary opacity-50 group-hover:opacity-100 motion-safe:transition-colors shrink-0" aria-hidden="true" />
           )}
         </button>
       </th>

@@ -1,18 +1,23 @@
 'use client';
 
 import { AdminMembersEnquiriesFollowUpTimeline } from '@/app/frontend_admin/admin_members/members_enquiries/components/AdminMembersEnquiriesFollowUpTimeline';
-import { ADMIN_ENQUIRIES_URLS } from '@/app/frontend_admin/admin_members/members_enquiries/config/admin_members_enquiries.url_config';
+import { ADMIN_ENQUIRIES_ENQUIRY_STATUS_VALUES, ADMIN_ENQUIRIES_URLS } from '@/app/frontend_admin/admin_members/members_enquiries/config/admin_members_enquiries.url_config';
 import useAdminEnquiriesEnquiryDetailPage from '@/app/frontend_admin/admin_members/members_enquiries/hooks/useAdminMembersEnquiriesEnquiryDetailPage';
+import type { EnquiryStatus } from '@/app/frontend_admin/admin_members/members_enquiries/schemas/AdminMembersEnquiriesSchema';
 import type { AdminEnquiriesEnquiryDetailPageViewProps } from '@/app/frontend_admin/admin_members/members_enquiries/types/AdminMembersEnquiriesComponentTypes';
 import { formatAdminEnquiriesDate, getInitials, maskPhone } from '@/app/frontend_admin/admin_members/members_enquiries/utils/AdminMembersEnquiriesTextUtils';
-import { AlertCircle, ArrowLeft, Building2, CalendarDays, CheckCircle2, Clock, ExternalLink, MessageSquare, Pencil, Phone, ShieldCheck, Tag, UserCheck } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Building2, CalendarDays, CheckCircle2, Clock, ExternalLink, Loader2, MessageSquare, Pencil, Phone, ShieldCheck, Tag, UserCheck } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
+import { useState } from 'react';
 import { Toaster } from 'sonner';
 
 export default function AdminEnquiriesEnquiryDetailPageView({ params }: AdminEnquiriesEnquiryDetailPageViewProps) {
   const t = useTranslations('ADMIN_ENQUIRIES');
   const locale = useLocale();
   const model = useAdminEnquiriesEnquiryDetailPage(params);
+  const [showFollowUpForm, setShowFollowUpForm] = useState(false);
+  const [followUpDate, setFollowUpDate] = useState(() => new Date(Date.now() + 86_400_000).toISOString().slice(0, 10));
+  const [followUpRemark, setFollowUpRemark] = useState('');
 
   const statusLabel = (status: string) => {
     const keys: Record<string, string> = { New: 'STATUS_NEW', Visited: 'STATUS_VISITED', Interested: 'STATUS_INTERESTED', Converted: 'STATUS_CONVERTED', Lost: 'STATUS_LOST' };
@@ -139,40 +144,84 @@ export default function AdminEnquiriesEnquiryDetailPageView({ params }: AdminEnq
 
             <div className="mt-5 space-y-4">
               <div data-testid="admin_enquiries-AdminEnquiriesEnquiryDetailPageView-state-005" className="rounded-xl border border-border bg-surface-highlight p-4">
-                <span className="text-micro font-semibold uppercase tracking-wider text-text-secondary">Current Lifecycle Stage</span>
-                <div className="mt-2.5 flex items-center justify-between gap-2 p-2.5 rounded-lg border border-border bg-card">
-                  <span className="text-sm font-bold text-text-primary">{statusLabel(currentStatus)}</span>
-                  <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${statusBadgeCls}`}>Active Stage</span>
+                <label htmlFor="admin-enquiry-stage-select" className="text-micro font-semibold uppercase tracking-wider text-text-secondary block">
+                  Current Lifecycle Stage
+                </label>
+                <div className="mt-2.5 flex items-center justify-between gap-2">
+                  <select
+                    id="admin-enquiry-stage-select"
+                    data-testid="admin_enquiries-AdminEnquiriesEnquiryDetailPageView-control-006"
+                    className="min-h-11 flex-1 rounded-lg border border-border bg-card px-3 py-2 text-sm font-semibold text-text-primary focus:border-border-focus focus:outline-none"
+                    value={currentStatus}
+                    disabled={model.isUpdatingStatus}
+                    onChange={(e) => { void model.updateStatus(e.target.value as EnquiryStatus); }}
+                    aria-label={t('VIEW_CURRENT_STATUS')}
+                  >
+                    {ADMIN_ENQUIRIES_ENQUIRY_STATUS_VALUES.map((st) => (
+                      <option key={st} value={st} className="bg-card text-text-primary">{statusLabel(st)}</option>
+                    ))}
+                  </select>
+                  <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold ${statusBadgeCls}`}>
+                    {model.isUpdatingStatus ? 'Saving...' : 'Stage'}
+                  </span>
                 </div>
-                <select data-testid="admin_enquiries-AdminEnquiriesEnquiryDetailPageView-control-006" className="hidden" value={currentStatus} disabled aria-label={t('VIEW_CURRENT_STATUS')}>
-                  <option value={currentStatus}>{statusLabel(currentStatus)}</option>
-                </select>
-                <p className="text-micro text-text-secondary mt-2">Status changes are performed by assigned Branch Managers through the CRM operational interface.</p>
               </div>
 
-              <div className="rounded-xl border border-border bg-surface-highlight p-4">
-                <span className="text-micro font-semibold uppercase tracking-wider text-text-secondary">Follow-up SLA Health</span>
-                <div className="mt-2.5">
+              <div className="rounded-xl border border-border bg-surface-highlight p-4 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-micro font-semibold uppercase tracking-wider text-text-secondary">Follow-up SLA Health</span>
+                  <button
+                    type="button"
+                    data-testid="admin_enquiries-AdminEnquiriesEnquiryDetailPageView-control-007"
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-border-focus bg-primary-subtle px-2.5 py-1 text-xs font-semibold text-primary hover:opacity-90"
+                    onClick={() => setShowFollowUpForm((v) => !v)}
+                    aria-label={t('VIEW_EDIT_FOLLOWUP')}
+                  >
+                    <Pencil size={13} aria-hidden="true" />
+                    <span>{showFollowUpForm ? 'Close' : 'Add Follow-Up'}</span>
+                  </button>
+                </div>
+                <div className="mt-1">
                   {enquiry.isOverdue ? (
                     <div className="flex items-start gap-2.5 p-3 rounded-lg border border-danger bg-danger-bg text-danger-text">
                       <AlertCircle size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
-                      <div><p className="text-xs font-bold">Overdue by Branch Manager</p><p className="text-micro mt-0.5">Manager follow-up deadline was missed.</p></div>
+                      <div><p className="text-xs font-bold">Overdue Follow-Up</p><p className="text-micro mt-0.5">Scheduled follow-up date has passed.</p></div>
                     </div>
                   ) : enquiry.isToday ? (
                     <div className="flex items-start gap-2.5 p-3 rounded-lg border border-warning bg-warning-bg text-warning-text">
                       <Clock size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
-                      <div><p className="text-xs font-bold">Due Today</p><p className="text-micro mt-0.5">Manager is scheduled to contact this prospect today.</p></div>
+                      <div><p className="text-xs font-bold">Due Today</p><p className="text-micro mt-0.5">Scheduled to contact this prospect today.</p></div>
                     </div>
                   ) : (
                     <div className="flex items-start gap-2.5 p-3 rounded-lg border border-success bg-success-bg text-success-text">
                       <CheckCircle2 size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
-                      <div><p className="text-xs font-bold">On Schedule</p><p className="text-micro mt-0.5">Interaction scheduled according to branch workflow.</p></div>
+                      <div><p className="text-xs font-bold">On Schedule</p><p className="text-micro mt-0.5">Follow-up scheduled in pipeline.</p></div>
                     </div>
                   )}
                 </div>
-                <button type="button" data-testid="admin_enquiries-AdminEnquiriesEnquiryDetailPageView-control-007" className="hidden" title={t('VIEW_FOLLOWUP_BLOCKED')} aria-label={t('VIEW_EDIT_FOLLOWUP')} disabled>
-                  <Pencil size={18} aria-hidden="true" />
-                </button>
+                {showFollowUpForm && (
+                  <form
+                    className="space-y-2.5 border-t border-border pt-3"
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      if (!followUpRemark.trim()) return;
+                      await model.addFollowUp({
+                        followUpDate,
+                        remark: followUpRemark.trim(),
+                        byStaff: enquiry.handledBy || 'Admin',
+                      });
+                      setFollowUpRemark('');
+                      setShowFollowUpForm(false);
+                    }}
+                  >
+                    <input type="date" required value={followUpDate} onChange={(e) => setFollowUpDate(e.target.value)} className="w-full rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs text-text-primary" aria-label="Next follow-up date" />
+                    <textarea rows={2} maxLength={300} required placeholder="Enter call / visit follow-up note..." value={followUpRemark} onChange={(e) => setFollowUpRemark(e.target.value)} className="w-full rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs text-text-primary placeholder:text-text-secondary" />
+                    <button type="submit" disabled={model.isAddingFollowUp || !followUpRemark.trim()} className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-on-primary disabled:opacity-50">
+                      {model.isAddingFollowUp && <Loader2 size={13} className="motion-safe:animate-spin" aria-hidden="true" />}
+                      <span>{model.isAddingFollowUp ? 'Saving...' : 'Save Follow-Up Note'}</span>
+                    </button>
+                  </form>
+                )}
               </div>
             </div>
           </div>

@@ -57,7 +57,7 @@ export function AdminLockersMatrixDetailModal({
   useEffect(() => {
     if (locker) {
       setStudentName('');
-      setSmartId(`SL-${locker.id}-${Math.floor(1000 + Math.random() * 9000)}`);
+      setSmartId(`SL-${locker.id}-${crypto.randomUUID().slice(0, 4).toUpperCase()}`);
       setPhone('');
       setShift(SHIFT_OPTIONS[0]);
       setMonthlyFee(300);

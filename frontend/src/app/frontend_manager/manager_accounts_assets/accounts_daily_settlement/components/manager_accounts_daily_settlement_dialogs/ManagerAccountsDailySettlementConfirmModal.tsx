@@ -45,7 +45,7 @@ export function ManagerAccountsDailySettlementConfirmModal({
       aria-modal="true"
       aria-labelledby="settlement-confirm-title"
       aria-describedby="settlement-confirm-desc"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black backdrop-blur-xs motion-safe:animate-in fade-in motion-safe:duration-fast"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-xs motion-safe:animate-in fade-in motion-safe:duration-fast"
       onClick={(e) => {
         if (e.target === e.currentTarget) onCancel();
       }}
@@ -61,7 +61,7 @@ export function ManagerAccountsDailySettlementConfirmModal({
         </button>
 
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-xl bg-warning text-warning dark:text-warning border border-warning flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-xl bg-warning-bg text-warning-text border border-warning-border flex items-center justify-center shrink-0">
             <AlertTriangle size={22} />
           </div>
           <div>

@@ -220,19 +220,7 @@ export function AdminLockersLockerMatrixPage() {
 
           <div className="flex flex-wrap items-center gap-2">
             {(['all', 'free', 'occupied', 'maintenance'] as const).map((filter) => (
-              <button
-                key={filter}
-                type="button"
-                onClick={() => {
-                  setStatusFilter(filter);
-                  syncUrlParams({ status: filter });
-                }}
-                className={`min-h-11 rounded-lg px-3 py-1 text-xs font-semibold motion-safe:transition-colors cursor-pointer ${
-                  statusFilter === filter
-                    ? 'bg-primary text-on-primary shadow-card'
-                    : 'border border-border bg-surface-highlight text-text-secondary hover:text-text-primary hover:bg-surface-hover'
-                }`}
-              >
+              <button key={filter} type="button" onClick={() => { setStatusFilter(filter); syncUrlParams({ status: filter }); }} className={`min-h-11 rounded-lg px-3 py-1 text-xs font-semibold motion-safe:transition-colors cursor-pointer ${statusFilter === filter ? 'bg-primary text-on-primary shadow-card' : 'border border-border bg-surface-highlight text-text-secondary hover:text-text-primary hover:bg-surface-hover'}`}>
                 {filter === 'all' ? 'All Lockers' : filter === 'free' ? 'Available Free' : filter === 'occupied' ? 'Occupied' : 'Maintenance'}
               </button>
             ))}
@@ -256,34 +244,16 @@ export function AdminLockersLockerMatrixPage() {
         ) : errorMessage ? (
           <div className="py-16 text-center">
             <p className="mb-3 text-danger-text font-semibold">{errorMessage}</p>
-            <button
-              type="button"
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors cursor-pointer"
-              onClick={() => { void lockerMatrixQuery.refetch(); }}
-            >
-              {t('retry')}
-            </button>
+            <button type="button" className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors cursor-pointer" onClick={() => { void lockerMatrixQuery.refetch(); }}>{t('retry')}</button>
           </div>
         ) : visibleLockers.length === 0 ? (
           <div className="py-16 text-center text-text-secondary">{t('noLockersFound')}</div>
         ) : (
-          <AdminLockersMatrixDisplayViews
-            viewMode={viewMode}
-            visibleLockers={visibleLockers}
-            selectedBranchName={selectedBranch?.name}
-            onSelectLocker={setSelectedLocker}
-          />
+          <AdminLockersMatrixDisplayViews viewMode={viewMode} visibleLockers={visibleLockers} selectedBranchName={selectedBranch?.name} onSelectLocker={setSelectedLocker} />
         )}
       </div>
 
-      <AdminLockersMatrixDetailModal
-        locker={selectedLocker}
-        branchName={selectedBranch?.name}
-        onClose={() => setSelectedLocker(null)}
-        onAllocate={handleAllocate}
-        onVacate={handleVacate}
-        onSetMaintenance={handleSetMaintenance}
-      />
+      <AdminLockersMatrixDetailModal locker={selectedLocker} branchName={selectedBranch?.name} onClose={() => setSelectedLocker(null)} onAllocate={handleAllocate} onVacate={handleVacate} onSetMaintenance={handleSetMaintenance} />
 
       <div className="rounded-xl border border-border bg-card p-4">
         <div className="flex items-center gap-2 text-sm font-semibold text-text-primary">
@@ -295,12 +265,7 @@ export function AdminLockersLockerMatrixPage() {
         </p>
       </div>
 
-      <AdminLockersMatrixSettingsModal
-        isOpen={isSettingsOpen}
-        onClose={() => setIsSettingsOpen(false)}
-        currentPolicy={pricingPolicy}
-        onSavePolicy={(updated) => setPricingPolicy(updated)}
-      />
+      <AdminLockersMatrixSettingsModal isOpen={isSettingsOpen} onClose={() => setIsSettingsOpen(false)} currentPolicy={pricingPolicy} onSavePolicy={(updated) => setPricingPolicy(updated)} />
     </div>
   );
 }

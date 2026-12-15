@@ -31,11 +31,11 @@ describe('manager navigation styling boundary', () => {
   });
 
   it('uses documented semantic tokens for status foregrounds and info/purple surfaces', () => {
-    expect(shellCss).toContain('--mgr-success: theme(--color-success)');
-    expect(shellCss).toContain('--mgr-warning: theme(--color-warning)');
-    expect(shellCss).toContain('--mgr-danger: theme(--color-danger)');
-    expect(shellCss).toContain('--mgr-info-bg: theme(--color-info-bg)');
-    expect(shellCss).toContain('theme(--color-purple-text)');
+    expect(shellCss).toContain('--mgr-success: var(--color-success)');
+    expect(shellCss).toContain('--mgr-warning: var(--color-warning)');
+    expect(shellCss).toContain('--mgr-danger: var(--color-danger)');
+    expect(shellCss).toContain('--mgr-info-bg: var(--color-info-bg)');
+    expect(shellCss).toContain('var(--color-purple-text)');
     expect(shellCss).not.toContain('var(--icon-bg-info)');
     expect(shellCss).not.toContain('var(--purple)');
   });

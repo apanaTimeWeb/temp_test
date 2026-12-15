@@ -86,7 +86,7 @@ export default function ManagerFinanceCollectFeePostPaymentModal({
     >
       <div className="w-full max-w-md rounded-2xl border border-success bg-card p-6 shadow-2xl space-y-5 motion-safe:animate-in zoom-in-95 motion-safe:duration-base">
         <div className="flex flex-col items-center text-center space-y-2">
-          <div className="w-14 h-14 rounded-full bg-success border-2 border-success flex items-center justify-center text-success">
+          <div className="w-14 h-14 rounded-full bg-success-bg border-2 border-success flex items-center justify-center text-success">
             <CheckCircle2 size={32} className="stroke-[2.5]" />
           </div>
           <h2 id="post-payment-title" className="text-xl font-black tracking-tight text-primary">
@@ -95,13 +95,13 @@ export default function ManagerFinanceCollectFeePostPaymentModal({
           <p className="text-xs text-text-secondary font-medium">
             Receipt voucher issued and recorded in financial ledgers.
           </p>
-          <div className="inline-flex items-center gap-1.5 text-micro font-semibold text-success bg-success px-3 py-1 rounded-full border border-success">
+          <div className="inline-flex items-center gap-1.5 text-micro font-semibold text-success-text bg-success-bg px-3 py-1 rounded-full border border-success-border">
             <span className="w-1.5 h-1.5 rounded-full bg-success motion-safe:animate-pulse" />
             <span>System API: Auto-dispatched 1x Receipt SMS &amp; WhatsApp to student</span>
           </div>
         </div>
 
-        <div className="rounded-xl border border-border bg-muted p-4 space-y-3 text-xs">
+        <div className="rounded-xl border border-border bg-surface-highlight p-4 space-y-3 text-xs">
           <div className="flex justify-between items-center pb-2 border-b border-border">
             <span className="text-text-secondary font-medium">Receipt Number:</span>
             <span className="font-mono font-bold text-primary bg-surface px-2 py-0.5 rounded border border-border">
@@ -169,7 +169,7 @@ export default function ManagerFinanceCollectFeePostPaymentModal({
             type="button"
             onClick={onClose}
             data-testid="manager-finance-post-payment-done"
-            className="w-full inline-flex items-center justify-center gap-1.5 py-2 px-4 rounded-xl text-xs font-medium text-text-secondary hover:text-primary hover:bg-muted motion-safe:transition-colors cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-1.5 py-2 px-4 rounded-xl text-xs font-medium text-text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
           >
             <span>Done / Next Student</span>
             <ArrowRight size={14} />

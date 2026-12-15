@@ -134,7 +134,7 @@ export function AdminEnquiriesAddPage() {
                   {t('FULL_NAME')}
                 </label>
                 <input
-                  maxLength={30}
+                  maxLength={120}
                   id="enq-name"
                   type="text"
                   placeholder={t('NAME_PLACEHOLDER')}

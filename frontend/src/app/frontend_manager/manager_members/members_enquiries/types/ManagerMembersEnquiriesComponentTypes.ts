@@ -17,8 +17,8 @@ export interface ManagerMembersEnquiriesFollowUpFormPanelProps {
   title: string;
   dateLabel: string;
   remarkLabel: string;
-  unavailableTitle: string;
-  submitLabel: string;
+  unavailableTitle?: string;
+  submitLabel?: string;
   nextFollowUpLabel: string;
   nextFollowUpStatus: string;
   nextFollowUpStatusClassName: string;
@@ -96,9 +96,12 @@ export interface ManagerMembersEnquiriesEnquiryActionsPanelProps {
   status: ManagerMembersEnquiriesEnquiryStatus;
   statusOptions: readonly ManagerMembersEnquiriesEnquiryStatus[];
   statusLabels: Record<ManagerMembersEnquiriesEnquiryStatus, string>;
-  unavailableMessage: string;
+  unavailableMessage?: string;
   currentStatusLabel: string;
-  updateUnavailableLabel: string;
+  updateUnavailableLabel?: string;
+  updateLabel?: string;
+  onChangeStatus?: (nextStatus: ManagerMembersEnquiriesEnquiryStatus) => void;
+  isUpdatingStatus?: boolean;
   actionsLabel: string;
   onConvert: () => void;
   alreadyConvertedLabel: string;

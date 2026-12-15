@@ -12,12 +12,21 @@ import {
 } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-exceptions/admin-staff-directory.exceptions.js';
 import { type AdminStaffSqlRow, mapAdminStaffRowToDomain } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-mappers/admin-staff-directory.mapper.js';
 import { AdminStaffDirectoryRepositoryBase } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-repositories/admin-staff-directory-base.repository.js';
+import {
+  queryStaffActivity,
+  queryStaffLoginHistory,
+  queryStaffSessions,
+  revokeStaffSessionInDb,
+} from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-repositories/admin-staff-directory-audit-queries.repository.js';
 
 import type { EntityManager } from 'typeorm';
 import type {
   AdminStaffAccountStatus,
+  AdminStaffActivityDomain,
   AdminStaffBankDetailsDomain,
   AdminStaffDirectoryDomain,
+  AdminStaffLoginHistoryDomain,
+  AdminStaffSessionDomain,
 } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-domain/admin-staff-directory.domain.js';
 
 /**
@@ -102,5 +111,42 @@ export class AdminStaffDirectoryRepository extends AdminStaffDirectoryRepository
     )) as Array<{ id: string }>;
     if (rows.length === 0) throw new AdminStaffDirectoryNotFoundException();
     return { id: rows[0]!.id };
+  }
+
+  listSessions(
+    manager: EntityManager,
+    libraryId: string,
+    branchId: string | undefined,
+    staffId: string | undefined,
+    limit: number,
+    offset: number,
+  ): Promise<{ items: AdminStaffSessionDomain[]; total: number }> {
+    return queryStaffSessions(manager, libraryId, branchId, staffId, limit, offset);
+  }
+
+  revokeSession(manager: EntityManager, libraryId: string, sessionId: string, branchId?: string): Promise<{ id: string }> {
+    return revokeStaffSessionInDb(manager, libraryId, sessionId, branchId);
+  }
+
+  listLoginHistory(
+    manager: EntityManager,
+    libraryId: string,
+    branchId: string | undefined,
+    staffId: string | undefined,
+    limit: number,
+    offset: number,
+  ): Promise<{ items: AdminStaffLoginHistoryDomain[]; total: number }> {
+    return queryStaffLoginHistory(manager, libraryId, branchId, staffId, limit, offset);
+  }
+
+  listActivity(
+    manager: EntityManager,
+    libraryId: string,
+    branchId: string | undefined,
+    staffId: string | undefined,
+    limit: number,
+    offset: number,
+  ): Promise<{ items: AdminStaffActivityDomain[]; total: number }> {
+    return queryStaffActivity(manager, libraryId, branchId, staffId, limit, offset);
   }
 }

@@ -40,7 +40,7 @@ export function ManagerAttendanceQrKioskUnlockModal({
           Enter Manager PIN to unlock tablet and exit kiosk mode (Default: 1234).
         </p>
         <input
-          maxLength={30}
+          maxLength={32}
           id="manager-kiosk-unlock-pin"
           type="password"
           placeholder="Enter PIN (1234)"

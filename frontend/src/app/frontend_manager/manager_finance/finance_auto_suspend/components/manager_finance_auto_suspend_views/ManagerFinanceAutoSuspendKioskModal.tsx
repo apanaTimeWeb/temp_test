@@ -93,7 +93,7 @@ export default function ManagerFinanceAutoSuspendKioskModal({
           <button
             type="button"
             onClick={onClose}
-            className="text-text-secondary hover:text-text-primary p-1 rounded-lg hover:bg-surface-muted"
+            className="text-text-secondary hover:text-text-primary p-1 rounded-lg hover:bg-surface-hover"
           >
             <X size={18} />
           </button>
@@ -146,7 +146,7 @@ export default function ManagerFinanceAutoSuspendKioskModal({
         {/* Turnstile Screen Display */}
         <div className="rounded-2xl border border-border overflow-hidden shadow-inner">
           {scanResult === 'idle' && (
-            <div className="p-10 flex flex-col items-center justify-center text-center space-y-3 bg-surface-muted">
+            <div className="p-10 flex flex-col items-center justify-center text-center space-y-3 bg-surface-highlight">
               <div className="w-16 h-16 rounded-full bg-surface border border-border flex items-center justify-center text-text-secondary">
                 <QrCode size={32} />
               </div>
@@ -160,13 +160,13 @@ export default function ManagerFinanceAutoSuspendKioskModal({
           {scanResult === 'denied' && (
             <div
               data-testid="kiosk-access-denied-screen"
-              className="p-8 flex flex-col items-center justify-center text-center space-y-4 bg-danger text-text-primary-foreground motion-safe:animate-pulse"
+              className="p-8 flex flex-col items-center justify-center text-center space-y-4 bg-danger text-on-danger motion-safe:animate-pulse"
             >
-              <div className="w-20 h-20 rounded-full bg-card border-4 border-primary-foreground flex items-center justify-center text-text-primary-foreground shadow-lg">
+              <div className="w-20 h-20 rounded-full bg-card border-4 border-danger-border flex items-center justify-center text-danger shadow-lg">
                 <AlertOctagon size={48} className="stroke-[2.5]" />
               </div>
               <div className="space-y-1">
-                <h3 className="text-2xl font-black tracking-wider uppercase text-text-primary-foreground drop-shadow">
+                <h3 className="text-2xl font-black tracking-wider uppercase text-on-danger drop-shadow">
                   ACCESS DENIED - CONTACT DESK
                 </h3>
                 <p className="text-xs font-semibold text-on-danger">
@@ -175,7 +175,7 @@ export default function ManagerFinanceAutoSuspendKioskModal({
               </div>
 
               {scannedStudent && (
-                <div className="w-full bg-overlay-backdrop rounded-xl p-3 space-y-1 text-xs text-left text-text-primary-foreground border border-border">
+                <div className="w-full bg-overlay-backdrop rounded-xl p-3 space-y-1 text-xs text-left text-on-primary border border-border">
                   <div className="flex justify-between">
                     <span>Student:</span>
                     <span className="font-bold">{scannedStudent.studentName} ({scannedStudent.smartId})</span>
@@ -197,7 +197,7 @@ export default function ManagerFinanceAutoSuspendKioskModal({
                 </div>
               )}
 
-              <div className="flex items-center gap-2 text-xs font-bold text-text-primary-foreground bg-card px-3 py-1.5 rounded-full">
+              <div className="flex items-center gap-2 text-xs font-bold text-danger bg-card px-3 py-1.5 rounded-full">
                 <Volume2 size={14} className="motion-safe:animate-bounce" />
                 <span>Audio Alert Buzzer Ringing At Entrance</span>
               </div>
@@ -207,20 +207,20 @@ export default function ManagerFinanceAutoSuspendKioskModal({
           {scanResult === 'granted' && (
             <div
               data-testid="kiosk-access-granted-screen"
-              className="p-8 flex flex-col items-center justify-center text-center space-y-4 bg-success text-text-primary-foreground"
+              className="p-8 flex flex-col items-center justify-center text-center space-y-4 bg-success text-on-success"
             >
-              <div className="w-20 h-20 rounded-full bg-card border-4 border-primary-foreground flex items-center justify-center text-text-primary-foreground shadow-lg">
+              <div className="w-20 h-20 rounded-full bg-card border-4 border-success-border flex items-center justify-center text-success shadow-lg">
                 <CheckCircle2 size={48} className="stroke-[2.5]" />
               </div>
               <div className="space-y-1">
-                <h3 className="text-2xl font-black tracking-wider uppercase text-text-primary-foreground">
+                <h3 className="text-2xl font-black tracking-wider uppercase text-on-success">
                   ACCESS GRANTED - WELCOME
                 </h3>
-                <p className="text-xs font-semibold text-on-danger">
+                <p className="text-xs font-semibold text-on-success">
                   Membership Active • Turnstile Unlocked
                 </p>
               </div>
-              <div className="flex items-center gap-2 text-xs font-bold text-text-primary-foreground bg-card px-3 py-1.5 rounded-full">
+              <div className="flex items-center gap-2 text-xs font-bold text-success bg-card px-3 py-1.5 rounded-full">
                 <Unlock size={14} />
                 <span>Turnstile Gate Flap Opened</span>
               </div>

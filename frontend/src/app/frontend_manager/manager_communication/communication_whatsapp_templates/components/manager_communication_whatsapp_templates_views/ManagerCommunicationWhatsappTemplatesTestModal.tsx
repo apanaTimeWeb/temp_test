@@ -112,7 +112,7 @@ export function ManagerCommunicationWhatsappTemplatesTestModal({
           <button
             type="button"
             onClick={onSendTest}
-            className="inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold h-10 px-5 rounded-xl bg-success hover:bg-success-bg text-text-primary-foreground shadow-md cursor-pointer motion-safe:transition-colors w-full sm:w-auto"
+            className="inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold h-10 px-5 rounded-xl bg-success hover:opacity-90 text-on-success shadow-md cursor-pointer motion-safe:transition-colors w-full sm:w-auto"
           >
             <Send size={14} />
             <span>{tManagerUi('send_test')}</span>

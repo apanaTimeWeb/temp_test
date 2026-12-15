@@ -110,13 +110,13 @@ export default function ManagerSettingsBranchInfoPage() {
 
   return (
     <div className="mgr-page-animate relative pb-8 space-y-4 max-w-7xl mx-auto">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-1 border-b border-border-default">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-1 border-b border-border">
         <div>
           <h1 className="text-xl sm:text-2xl font-black text-text-primary flex items-center gap-2.5 tracking-tight">
             <Building2 className="text-warning shrink-0" size={24} />
             <span>{t('branch_information', 'Branch Information')}</span>
           </h1>
-          <p className="text-xs text-text-muted mt-0.5">
+          <p className="text-xs text-text-secondary mt-0.5">
             {t('branch_info_subtitle', 'View branch details, seating capacity, operating shifts, and contact information.')}
           </p>
         </div>
@@ -135,7 +135,7 @@ export default function ManagerSettingsBranchInfoPage() {
           <button
             type="button"
             onClick={copyAllBranchDetails}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-surface hover:bg-surface-hover text-text-primary border border-border-default hover:border-warning-border motion-safe:transition-all cursor-pointer shadow-xs"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-surface hover:bg-surface-hover text-text-primary border border-border hover:border-warning-border motion-safe:transition-all cursor-pointer shadow-xs"
             title="Copy complete branch profile to clipboard"
           >
             <Share2 size={13} className="text-warning" />

@@ -100,7 +100,7 @@ export function AdminStaffAttendanceLeavesSection({ leaveRequests, onAction }: L
     CASUAL: 'bg-info-bg text-info-text border-border',
     SICK: 'bg-warning-bg text-warning-text border-border',
     VACATION: 'bg-primary-subtle text-primary border-border',
-    UNPAID: 'bg-muted text-text-secondary border-border',
+    UNPAID: 'bg-surface-highlight text-text-secondary border-border',
   };
 
   const statusStyles = {
@@ -151,7 +151,7 @@ export function AdminStaffAttendanceLeavesSection({ leaveRequests, onAction }: L
                 <button
                   type="button"
                   onClick={() => onAction(req.id, 'REJECT')}
-                  className="flex-1 inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-destructive-bg bg-destructive-bg px-3 text-xs font-semibold text-destructive hover:opacity-90 motion-safe:transition-colors"
+                  className="flex-1 inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-danger bg-danger-bg px-3 text-xs font-semibold text-danger-text hover:opacity-90 motion-safe:transition-colors"
                 >
                   <X size={14} />
                   {t('ACTION_REJECT_LEAVE')}
@@ -216,7 +216,7 @@ export function AdminStaffAttendanceLeavesSection({ leaveRequests, onAction }: L
                       <button
                         type="button"
                         onClick={() => onAction(req.id, 'REJECT')}
-                        className="inline-flex min-h-8 items-center gap-1 rounded-md border border-destructive-bg bg-destructive-bg px-2 text-xs font-semibold text-destructive hover:opacity-90 motion-safe:transition-colors"
+                        className="inline-flex min-h-8 items-center gap-1 rounded-md border border-danger bg-danger-bg px-2 text-xs font-semibold text-danger-text hover:opacity-90 motion-safe:transition-colors"
                       >
                         <X size={13} />
                         {t('ACTION_REJECT_LEAVE')}

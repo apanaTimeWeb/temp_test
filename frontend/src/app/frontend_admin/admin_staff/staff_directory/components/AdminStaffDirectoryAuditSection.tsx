@@ -1,48 +1,45 @@
 'use client';
-// RESPONSIBILITY: AdminStaffDirectoryAuditSection component owned by admin_staff_directory; responsibility folder: admin_staff_directory_audit_section.
+// RESPONSIBILITY: Renders live staff activity logs and routes session/history tabs to dedicated components.
 
+import { AdminStaffDirectoryAuditHistoryView } from '@/app/frontend_admin/admin_staff/staff_directory/components/AdminStaffDirectoryAuditHistoryView';
+import { AdminStaffDirectoryAuditSessionsView } from '@/app/frontend_admin/admin_staff/staff_directory/components/AdminStaffDirectoryAuditSessionsView';
+import { useAdminStaffActivity } from '@/app/frontend_admin/admin_staff/staff_directory/hooks/useAdminStaffDirectoryAudit';
 import type { AdminStaffDirectoryAuditSectionProps } from '@/app/frontend_admin/admin_staff/staff_directory/types/AdminStaffDirectoryComponentTypes';
+import { formatAdminStaffTimestamp } from '@/app/frontend_admin/admin_staff/staff_directory/utils/AdminStaffDirectoryDisplayUtils';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
 import { Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useMemo,useState } from 'react';
-import { AdminStaffDirectoryAuditHistoryView } from '@/app/frontend_admin/admin_staff/staff_directory/components/AdminStaffDirectoryAuditHistoryView';
-import { AdminStaffDirectoryAuditSessionsView } from '@/app/frontend_admin/admin_staff/staff_directory/components/AdminStaffDirectoryAuditSessionsView';
+import { useMemo, useState } from 'react';
 
-interface StaffActivityItem {
-  managerName: string;
-  timeKey: string;
-  actionKey: string;
-}
-
-/** Renders staff audit/activity panels. */
-export default function AdminStaffDirectoryAuditSection({ tab }: AdminStaffDirectoryAuditSectionProps) {
+export default function AdminStaffDirectoryAuditSection({ tab, staffId }: AdminStaffDirectoryAuditSectionProps) {
   const t = useTranslations('ADMIN_STAFF_DIRECTORY');
-
+  const { activity, isLoading, isError, refetch } = useAdminStaffActivity(staffId);
   const [activitySearchQuery, setActivitySearchQuery] = useState('');
   const [activityPage, setActivityPage] = useState(0);
   const [activityPageSize, setActivityPageSize] = useState(10);
 
   const filteredActivity = useMemo(() => {
-    const source: readonly StaffActivityItem[] = [];
-    if (!activitySearchQuery.trim()) return source;
     const q = activitySearchQuery.toLowerCase().trim();
-    return source.filter(
-      (a) => a.managerName.toLowerCase().includes(q) || a.actionKey.toLowerCase().includes(q)
+    if (!q) return activity;
+    return activity.filter(
+      (a) =>
+        a.actorName.toLowerCase().includes(q) ||
+        a.operation.toLowerCase().includes(q) ||
+        (a.detail ?? '').toLowerCase().includes(q),
     );
-  }, [activitySearchQuery]);
+  }, [activity, activitySearchQuery]);
 
   const paginatedActivity = useMemo(
     () => filteredActivity.slice(activityPage * activityPageSize, (activityPage + 1) * activityPageSize),
-    [filteredActivity, activityPage, activityPageSize]
+    [filteredActivity, activityPage, activityPageSize],
   );
 
   if (tab === 'sessions') {
-    return <AdminStaffDirectoryAuditSessionsView />;
+    return <AdminStaffDirectoryAuditSessionsView staffId={staffId} />;
   }
 
   if (tab === 'history') {
-    return <AdminStaffDirectoryAuditHistoryView />;
+    return <AdminStaffDirectoryAuditHistoryView staffId={staffId} />;
   }
 
   return (
@@ -50,8 +47,9 @@ export default function AdminStaffDirectoryAuditSection({ tab }: AdminStaffDirec
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-4 border-b border-border">
         <h2 className="text-lg font-semibold text-text-primary">{t('ACTIVITY_TITLE')}</h2>
         <div className="relative min-w-[220px] max-w-sm">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" />
-          <input maxLength={100}
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" aria-hidden="true" />
+          <input
+            maxLength={100}
             type="text"
             value={activitySearchQuery}
             onChange={(e) => {
@@ -63,21 +61,34 @@ export default function AdminStaffDirectoryAuditSection({ tab }: AdminStaffDirec
           />
         </div>
       </div>
+
+      {isError && (
+        <div role="alert" className="m-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-danger bg-danger-bg p-3 text-sm text-danger-text">
+          <span>Unable to load staff activity logs.</span>
+          <button type="button" onClick={() => { void refetch(); }} className="admin-btn-outline min-h-11">
+            {t('RETRY_LOAD')}
+          </button>
+        </div>
+      )}
+
       <div className="divide-y divide-border">
-        {paginatedActivity.length === 0 ? (
+        {isLoading && paginatedActivity.length === 0 ? (
+          <p className="p-6 text-center text-sm text-text-secondary">Loading activity logs...</p>
+        ) : paginatedActivity.length === 0 ? (
           <p className="p-6 text-center text-sm text-text-secondary">No activity logs found.</p>
         ) : (
-          paginatedActivity.map((activity) => (
-            <article key={`${activity.managerName}-${activity.timeKey}`} className="flex flex-col sm:flex-row sm:items-center justify-between p-4 hover:bg-surface-hover motion-safe:transition-colors gap-2">
+          paginatedActivity.map((item) => (
+            <article key={item.id} className="flex flex-col sm:flex-row sm:items-center justify-between p-4 hover:bg-surface-hover motion-safe:transition-colors gap-2">
               <div>
-                <p className="font-medium text-text-primary">{activity.managerName}</p>
-                <p className="text-sm text-text-secondary">{t(activity.actionKey)}</p>
+                <p className="font-medium text-text-primary">{item.actorName}</p>
+                <p className="text-sm text-text-secondary">{item.detail || item.operation} ({item.outcome})</p>
               </div>
-              <time className="text-xs text-text-tertiary shrink-0">{t(activity.timeKey)}</time>
+              <time className="text-xs text-text-tertiary shrink-0">{formatAdminStaffTimestamp(item.occurredAt)}</time>
             </article>
           ))
         )}
       </div>
+
       {filteredActivity.length > 0 && (
         <AdminTablePagination
           page={activityPage}

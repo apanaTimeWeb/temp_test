@@ -1,27 +1,34 @@
 'use client';
-// Responsibility: AdminStaffDirectoryAuditSessionsView component owned by admin_staff_directory.
+// RESPONSIBILITY: Renders active staff/manager login sessions and revokes selected sessions via live API.
 
+import { useAdminStaffSessions } from '@/app/frontend_admin/admin_staff/staff_directory/hooks/useAdminStaffDirectoryAudit';
+import type { AdminStaffSessionRecord } from '@/app/frontend_admin/admin_staff/staff_directory/types/AdminStaffDirectoryComponentTypes';
+import { formatAdminStaffTimestamp } from '@/app/frontend_admin/admin_staff/staff_directory/utils/AdminStaffDirectoryDisplayUtils';
+import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
+import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
+import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
+import DialogFooter from '@/app/frontend_admin/components/ui/dialog/DialogFooter';
+import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
-import { ArrowDown,ArrowUp,ArrowUpDown,Search } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useMemo,useState } from 'react';
+import { useMemo, useState } from 'react';
 
-type SessionSortField = 'managerName' | 'operatingSystem' | 'ipAddress' | 'timeKey';
+type SessionSortField = 'managerName' | 'operatingSystem' | 'ipAddress' | 'lastSeenAt';
 
-interface StaffSessionItem {
-  managerName: string;
-  operatingSystem: string;
-  ipAddress: string;
-  timeKey: string;
+interface AdminStaffDirectoryAuditSessionsViewProps {
+  readonly staffId?: string;
 }
 
-export function AdminStaffDirectoryAuditSessionsView() {
+export function AdminStaffDirectoryAuditSessionsView({ staffId }: AdminStaffDirectoryAuditSessionsViewProps = {}) {
   const t = useTranslations('ADMIN_STAFF_DIRECTORY');
+  const { sessions, isLoading, isError, refetch, revokeSession, isRevoking } = useAdminStaffSessions(staffId);
   const [sessionSortField, setSessionSortField] = useState<SessionSortField | null>(null);
   const [sessionSortDirection, setSessionSortDirection] = useState<'asc' | 'desc'>('asc');
   const [sessionSearchQuery, setSessionSearchQuery] = useState('');
   const [sessionsPage, setSessionsPage] = useState(0);
   const [sessionsPageSize, setSessionsPageSize] = useState(10);
+  const [pendingRevoke, setPendingRevoke] = useState<AdminStaffSessionRecord | null>(null);
 
   const toggleSessionSort = (field: SessionSortField) => {
     setSessionsPage(0);
@@ -34,38 +41,30 @@ export function AdminStaffDirectoryAuditSessionsView() {
   };
 
   const filteredSessions = useMemo(() => {
-    const source: readonly StaffSessionItem[] = [];
-    if (!sessionSearchQuery.trim()) return source;
     const q = sessionSearchQuery.toLowerCase().trim();
-    return source.filter(
+    if (!q) return sessions;
+    return sessions.filter(
       (s) =>
         s.managerName.toLowerCase().includes(q) ||
         s.operatingSystem.toLowerCase().includes(q) ||
-        s.ipAddress.toLowerCase().includes(q)
+        s.ipAddress.toLowerCase().includes(q),
     );
-  }, [sessionSearchQuery]);
+  }, [sessions, sessionSearchQuery]);
 
   const sortedSessions = useMemo(() => {
     if (!sessionSortField) return filteredSessions;
     return [...filteredSessions].sort((a, b) => {
-      const aVal = a[sessionSortField];
-      const bVal = b[sessionSortField];
-      const cmp = aVal.localeCompare(bVal, undefined, { numeric: true, sensitivity: 'base' });
+      const cmp = a[sessionSortField].localeCompare(b[sessionSortField], undefined, { numeric: true, sensitivity: 'base' });
       return sessionSortDirection === 'asc' ? cmp : -cmp;
     });
   }, [filteredSessions, sessionSortField, sessionSortDirection]);
 
   const paginatedSessions = useMemo(
     () => sortedSessions.slice(sessionsPage * sessionsPageSize, (sessionsPage + 1) * sessionsPageSize),
-    [sortedSessions, sessionsPage, sessionsPageSize]
+    [sortedSessions, sessionsPage, sessionsPageSize],
   );
 
-  const renderSortableHeader = (
-    label: string,
-    active: boolean,
-    direction: 'asc' | 'desc',
-    onToggle: () => void
-  ) => (
+  const renderSortableHeader = (label: string, active: boolean, direction: 'asc' | 'desc', onToggle: () => void) => (
     <th scope="col" aria-sort={active ? (direction === 'asc' ? 'ascending' : 'descending') : undefined} className="p-3 whitespace-nowrap">
       <button
         type="button"
@@ -92,8 +91,9 @@ export function AdminStaffDirectoryAuditSessionsView() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-4 border-b border-border">
         <h2 className="text-lg font-semibold text-text-primary">{t('SESSION_TITLE')}</h2>
         <div className="relative min-w-[220px] max-w-sm">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" />
-          <input maxLength={100}
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" aria-hidden="true" />
+          <input
+            maxLength={100}
             type="text"
             value={sessionSearchQuery}
             onChange={(e) => {
@@ -105,6 +105,16 @@ export function AdminStaffDirectoryAuditSessionsView() {
           />
         </div>
       </div>
+
+      {isError && (
+        <div role="alert" className="m-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-danger bg-danger-bg p-3 text-sm text-danger-text">
+          <span>Unable to load active sessions.</span>
+          <button type="button" onClick={() => { void refetch(); }} className="admin-btn-outline min-h-11">
+            {t('RETRY_LOAD')}
+          </button>
+        </div>
+      )}
+
       <div className="w-full overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead>
@@ -112,12 +122,18 @@ export function AdminStaffDirectoryAuditSessionsView() {
               {renderSortableHeader(t('SESSION_COLUMN_MANAGER'), sessionSortField === 'managerName', sessionSortDirection, () => toggleSessionSort('managerName'))}
               {renderSortableHeader(t('SESSION_COLUMN_DEVICE'), sessionSortField === 'operatingSystem', sessionSortDirection, () => toggleSessionSort('operatingSystem'))}
               {renderSortableHeader(t('SESSION_COLUMN_IP'), sessionSortField === 'ipAddress', sessionSortDirection, () => toggleSessionSort('ipAddress'))}
-              {renderSortableHeader(t('SESSION_COLUMN_LAST_ACTIVE'), sessionSortField === 'timeKey', sessionSortDirection, () => toggleSessionSort('timeKey'))}
+              {renderSortableHeader(t('SESSION_COLUMN_LAST_ACTIVE'), sessionSortField === 'lastSeenAt', sessionSortDirection, () => toggleSessionSort('lastSeenAt'))}
               <th scope="col" className="p-3 text-right">{t('SESSION_COLUMN_ACTION')}</th>
             </tr>
           </thead>
           <tbody>
-            {paginatedSessions.length === 0 ? (
+            {isLoading && paginatedSessions.length === 0 ? (
+              <tr>
+                <td colSpan={5} className="p-6 text-center text-sm text-text-secondary">
+                  Loading active sessions...
+                </td>
+              </tr>
+            ) : paginatedSessions.length === 0 ? (
               <tr>
                 <td colSpan={5} className="p-6 text-center text-sm text-text-secondary">
                   No active sessions found.
@@ -125,13 +141,20 @@ export function AdminStaffDirectoryAuditSessionsView() {
               </tr>
             ) : (
               paginatedSessions.map((session) => (
-                <tr key={session.managerName} className="h-12 border-b border-border text-text-primary motion-safe:transition-colors hover:bg-surface-hover even:bg-surface-zebra">
+                <tr key={session.id} className="h-12 border-b border-border text-text-primary motion-safe:transition-colors hover:bg-surface-hover even:bg-surface-zebra">
                   <th scope="row" className="p-3 font-medium text-text-primary">{session.managerName}</th>
                   <td className="p-3">{session.operatingSystem}</td>
-                  <td className="p-3">{session.ipAddress}</td>
-                  <td className="p-3">{t(session.timeKey)}</td>
+                  <td className="p-3 font-mono text-xs">{session.ipAddress}</td>
+                  <td className="p-3">{formatAdminStaffTimestamp(session.lastSeenAt)}</td>
                   <td className="p-3 text-right">
-                    <button type="button" disabled title={t('ROW_ACTIONS_BLOCKED')} className="min-h-11 cursor-not-allowed rounded-md px-3 text-text-disabled">{t('SESSION_REVOKE')}</button>
+                    <button
+                      type="button"
+                      disabled={isRevoking}
+                      onClick={() => setPendingRevoke(session)}
+                      className="min-h-11 rounded-md border border-danger bg-danger-bg px-3 py-1.5 text-xs font-semibold text-danger-text hover:opacity-90 disabled:opacity-50"
+                    >
+                      {t('SESSION_REVOKE')}
+                    </button>
                   </td>
                 </tr>
               ))
@@ -139,6 +162,7 @@ export function AdminStaffDirectoryAuditSessionsView() {
           </tbody>
         </table>
       </div>
+
       {sortedSessions.length > 0 && (
         <AdminTablePagination
           page={sessionsPage}
@@ -151,9 +175,38 @@ export function AdminStaffDirectoryAuditSessionsView() {
           }}
         />
       )}
+
+      <Dialog open={Boolean(pendingRevoke)} onOpenChange={(open) => { if (!open) setPendingRevoke(null); }}>
+        <DialogContent className="space-y-4">
+          <DialogTitle>Revoke Staff Session</DialogTitle>
+          <DialogDescription>
+            {pendingRevoke ? `Revoke the active session for ${pendingRevoke.managerName} on ${pendingRevoke.operatingSystem}? They will be signed out.` : ''}
+          </DialogDescription>
+          <DialogFooter>
+            <button
+              type="button"
+              onClick={() => setPendingRevoke(null)}
+              className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-text-primary"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              disabled={isRevoking}
+              onClick={async () => {
+                if (!pendingRevoke) return;
+                await revokeSession(pendingRevoke.id);
+                setPendingRevoke(null);
+              }}
+              className="min-h-11 rounded-md bg-danger px-4 py-2 text-sm font-semibold text-on-primary disabled:opacity-50"
+            >
+              {isRevoking ? 'Revoking...' : t('SESSION_REVOKE')}
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }
 
 export default AdminStaffDirectoryAuditSessionsView;
-

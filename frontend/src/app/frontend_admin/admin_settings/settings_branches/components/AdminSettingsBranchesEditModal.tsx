@@ -17,8 +17,20 @@ const BranchEditSchema = z.object({
   name: z.string().trim().min(1, 'Branch name is required').max(100),
   code: z.string().trim().min(1, 'Branch code is required').max(30),
   manager: z.string().max(100),
-  phone: z.string().max(15),
-  email: z.string().max(120),
+  phone: z
+    .string()
+    .trim()
+    .max(20)
+    .refine((value) => {
+      if (!value) return true;
+      const digits = value.replace(/\D/g, '');
+      return digits.length >= 8 && digits.length <= 15 && /^[+()\d.\s-]+$/.test(value);
+    }, 'Enter a valid phone number (8–15 digits)'),
+  email: z
+    .string()
+    .trim()
+    .max(254)
+    .refine((value) => !value || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value), 'Enter a valid email address'),
   address: z.string().trim().max(1000).optional().default(''),
   timing: z.string().max(100),
   totalCapacity: z.coerce.number().min(1).max(1000),
@@ -145,7 +157,21 @@ export function AdminSettingsBranchesEditModal({
               <label htmlFor="admin-branch-edit-phone" className="mb-1 block text-xs font-semibold uppercase tracking-wider text-text-secondary">
                 Contact Phone Number
               </label>
-              <input id="admin-branch-edit-phone" maxLength={15} type="tel" {...register('phone')} className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary" placeholder="e.g. +91 9876543210" />
+              <input
+                id="admin-branch-edit-phone"
+                maxLength={20}
+                type="tel"
+                inputMode="tel"
+                {...register('phone', {
+                  onChange: (e) => {
+                    e.target.value = e.target.value.replace(/[^0-9+\-\s()]/g, '');
+                  },
+                })}
+                aria-invalid={Boolean(errors.phone)}
+                className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary"
+                placeholder="e.g. +91 9876543210"
+              />
+              {errors.phone && <p role="alert" className="mt-1 text-xs text-danger-text">{errors.phone.message}</p>}
             </div>
 
             <div>

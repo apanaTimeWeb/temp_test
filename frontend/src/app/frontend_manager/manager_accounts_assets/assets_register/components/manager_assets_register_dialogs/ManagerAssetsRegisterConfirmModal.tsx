@@ -46,7 +46,7 @@ export function ManagerAssetsRegisterConfirmModal({
       aria-modal="true"
       aria-labelledby="asset-register-confirm-title"
       aria-describedby="asset-register-confirm-desc"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black backdrop-blur-xs motion-safe:animate-in fade-in motion-safe:duration-fast"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-xs motion-safe:animate-in fade-in motion-safe:duration-fast"
       onClick={(e) => {
         if (e.target === e.currentTarget) onCancel();
       }}

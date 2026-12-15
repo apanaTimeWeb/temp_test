@@ -17,11 +17,8 @@ export const MANAGER_LOCKERS_MANAGEMENT_ROUTES = {
 } as const;
 
 export const MANAGER_LOCKERS_MANAGEMENT_API = {
-  ALLOCATIONS: '/api/v1/manager/seats/matrix/allocations',
-  HISTORY: '/api/v1/manager/seats/history',
   LOCKERS: '/api/v1/manager/lockers',
   LOCKER_ALLOT: (lockerId: string) => `/api/v1/manager/lockers/${encodeURIComponent(lockerId)}/allot`,
   LOCKER_REPORT_LOST_KEY: (lockerId: string) => `/api/v1/manager/lockers/${encodeURIComponent(lockerId)}/report-lost-key`,
   LOCKER_RELEASE: (lockerId: string) => `/api/v1/manager/lockers/${encodeURIComponent(lockerId)}/release`,
-  SEAT_MATRIX: '/api/v1/manager/seats/matrix',
 } as const;

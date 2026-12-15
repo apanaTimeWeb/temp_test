@@ -377,17 +377,16 @@ describe("Consolidated from AdminMembersDirectorySecondaryViewsRegressionSuite.t
                 suite1_expect((recordedButtons[0] as HTMLButtonElement).disabled).toBe(true);
                 suite1_expect(suite1_screen.getAllByRole('button', { name: 'रिमाइंडर भेजें' }).length).toBeGreaterThan(0);
             });
-            suite1_it('keeps the unavailable import template disabled rather than presenting a fake download action', () => {
-                suite1_vi.stubEnv('NEXT_PUBLIC_FRONTEND_DEMO_MODE', 'true');
+            suite1_it('renders enabled CSV bulk import trigger and template download button on the import tab', () => {
                 function TestImport() {
                     const model = suite1_useAdminMembersDirectoryMain();
                     return <Suite0_AdminMembersDirectorySecondaryViews model={{ ...model, activeTab: 'import' }} />;
                 }
-                renderWithQueryClient(<Suite0_NextIntlClientProvider locale="hi" messages={suite0_adminMembersHi}><TestImport /></Suite0_NextIntlClientProvider>);
-                suite1_expect(suite1_screen.getByRole('status').textContent).toContain('उपलब्ध नहीं');
-                const downloadButton = suite1_screen.getByRole('button', { name: 'टेम्पलेट फ़ाइल डाउनलोड करें' }) as HTMLButtonElement;
-                suite1_expect(downloadButton.disabled).toBe(true);
-                suite1_expect(downloadButton.title).toContain('उपलब्ध नहीं');
+                renderWithQueryClient(<Suite0_NextIntlClientProvider locale="en" messages={suite0_adminMembersEn}><TestImport /></Suite0_NextIntlClientProvider>);
+                const templateButton = suite1_screen.getByRole('button', { name: suite0_adminMembersEn.ADMIN_MEMBERS.IMPORT_TEMPLATE }) as HTMLButtonElement;
+                suite1_expect(templateButton.disabled).toBe(false);
+                const importButton = suite1_screen.getByRole('button', { name: suite0_adminMembersEn.ADMIN_MEMBERS.BULK_IMPORT_CSV }) as HTMLButtonElement;
+                suite1_expect(importButton.disabled).toBe(false);
             });
             suite1_it('renders document and export controls in Hindi', () => {
                 renderLocalized('hi', <><Suite1_AdminMembersDirectoryDataToolsView mode="documents" members={sampleMembers} /><Suite1_AdminMembersDirectoryDataToolsView mode="export" members={sampleMembers} /></>);

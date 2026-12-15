@@ -140,7 +140,7 @@ export function AdminSeatsMatrixSeatDetailModal({
                 Student Full Name <span className="text-danger-text">*</span>
               </label>
               <input
-                maxLength={30}
+                maxLength={120}
                 id="admin-seat-student"
                 type="text"
                 required
@@ -169,7 +169,7 @@ export function AdminSeatsMatrixSeatDetailModal({
               <div className="space-y-1.5">
                 <label className="block text-xs font-semibold uppercase tracking-wider text-text-secondary" htmlFor="admin-seat-smartid">Smart ID / Card</label>
                 <input
-                  maxLength={30}
+                  maxLength={60}
                   id="admin-seat-smartid"
                   type="text"
                   value={assignSmartId}

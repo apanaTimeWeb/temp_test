@@ -40,7 +40,7 @@ export function ManagerLockersManagementAssignModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black backdrop-blur-xs p-4 motion-safe:animate-in motion-safe:fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-xs p-4 motion-safe:animate-in motion-safe:fade-in"
       role="dialog"
       aria-modal="true"
       aria-labelledby="ss-locker-assign-title"
@@ -119,7 +119,7 @@ export function ManagerLockersManagementAssignModal({
               <div className="relative">
                 <Key size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-text-secondary" />
                 <input
-                  maxLength={30}
+                  maxLength={50}
                   id="assign-key-number"
                   data-testid="manager-assign-key-number-input"
                   type="text"
@@ -138,7 +138,6 @@ export function ManagerLockersManagementAssignModal({
                 Linked Plan Expiry Date
               </label>
               <input
-                maxLength={30}
                 id="assign-expiry-date"
                 data-testid="manager-assign-expiry-date-input"
                 type="date"

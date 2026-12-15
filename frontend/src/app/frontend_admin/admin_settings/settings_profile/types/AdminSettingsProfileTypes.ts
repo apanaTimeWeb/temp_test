@@ -22,3 +22,51 @@ export interface AdminSettingsProfileFormProps { onDirtyChange: (isDirty: boolea
 export interface AdminSettingsProfileUnsavedChangesDialogProps { open: boolean; onOpenChange: (open: boolean) => void; onStay: () => void; onLeave: () => void }
 export type AdminSettingsProfileReadOnlyView = 'profile' | 'subscription' | 'history' | 'sessions';
 export interface AdminSettingsProfileReadOnlyPanelsProps { view: AdminSettingsProfileReadOnlyView }
+
+export interface AdminProfileSessionRecord {
+  id: string;
+  device: string;
+  browser: string | null;
+  location: string | null;
+  ipAddress: string | null;
+  lastSeenAt: string;
+  startedAt: string | null;
+  current: boolean;
+}
+
+export interface AdminProfileLoginHistoryRecord {
+  id: string;
+  occurredAt: string;
+  ipAddress: string | null;
+  device: string | null;
+  browser: string | null;
+  status: 'SUCCESS' | 'FAILED';
+  failureReason: string | null;
+}
+
+export interface AdminProfileQuotaUsage {
+  used: number;
+  total: number;
+}
+
+export interface AdminProfileSubscriptionSummary {
+  planName: string;
+  provider: string;
+  billingCycle: string;
+  status: string;
+  currency: string;
+  recurringAmountMinor: string | null;
+  startsAt: string | null;
+  expiresAt: string | null;
+  daysRemaining: number;
+  autoRenewal: boolean;
+  licenseKey: string | null;
+  supportLevel: string;
+  features: string[];
+  quotas: {
+    branches: AdminProfileQuotaUsage;
+    seats: AdminProfileQuotaUsage;
+    messages: AdminProfileQuotaUsage;
+    staff: AdminProfileQuotaUsage;
+  };
+}

@@ -176,4 +176,25 @@ export class ManagerMembersEnquiriesService {
       throw new ManagerMembersEnquiriesTransactionFailedException();
     }
   }
+
+  async getBranchContext(
+    libraryId: string | undefined,
+  ): Promise<ApiSuccess<{ branchId: string | null }>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const ds = this.assertDb();
+
+    try {
+      const data = await this.repository.getBranchContext(ds.manager, validLibraryId);
+      return {
+        success: true,
+        message: 'MANAGER.ENQUIRIES_BRANCH_CONTEXT',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerMembersEnquiriesTransactionFailedException();
+    }
+  }
 }

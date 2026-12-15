@@ -200,4 +200,25 @@ export class ManagerMembersAlumniRepository {
 
     return this.getById(manager, libraryId, alumniId);
   }
+
+  async listActiveMembers(
+    manager: EntityManager,
+    libraryId: string,
+    branchId?: string,
+  ): Promise<Array<{ id: string; memberCode: string; name: string; phone: string; department: string | null; status: string }>> {
+    const params: unknown[] = [libraryId];
+    let where = `library_id = $1::uuid AND deleted_at IS NULL AND status IN ('ACTIVE', 'SUSPENDED')`;
+    if (branchId) {
+      params.push(branchId);
+      where += ` AND branch_id = $${params.length}::uuid`;
+    }
+    return (await manager.query(
+      `SELECT id, member_code AS "memberCode", name, phone, department, status
+         FROM public.admin_members
+        WHERE ${where}
+        ORDER BY name ASC
+        LIMIT 200`,
+      params,
+    )) as Array<{ id: string; memberCode: string; name: string; phone: string; department: string | null; status: string }>;
+  }
 }

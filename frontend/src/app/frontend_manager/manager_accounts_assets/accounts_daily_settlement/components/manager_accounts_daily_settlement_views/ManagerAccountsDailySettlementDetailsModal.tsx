@@ -54,7 +54,7 @@ export function ManagerAccountsDailySettlementDetailsModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="settlement-details-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black backdrop-blur-xs motion-safe:animate-in fade-in motion-safe:duration-fast"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-xs motion-safe:animate-in fade-in motion-safe:duration-fast"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -66,8 +66,8 @@ export function ManagerAccountsDailySettlementDetailsModal({
             <div
               className={`w-11 h-11 rounded-xl border flex items-center justify-center shrink-0 ${
                 isSettled
-                  ? 'bg-success text-success dark:text-success border-success'
-                  : 'bg-warning text-warning dark:text-warning border-warning'
+                  ? 'bg-success-bg text-success-text border-success-border'
+                  : 'bg-warning-bg text-warning-text border-warning-border'
               }`}
             >
               <Scale size={22} />
@@ -80,8 +80,8 @@ export function ManagerAccountsDailySettlementDetailsModal({
                 <span
                   className={`text-micro px-2 py-0.5 rounded-full font-bold uppercase border ${
                     isSettled
-                      ? 'bg-success text-success dark:text-success border-success'
-                      : 'bg-warning text-warning dark:text-warning border-warning'
+                      ? 'bg-success-bg text-success-text border-success-border'
+                      : 'bg-warning-bg text-warning-text border-warning-border'
                   }`}
                 >
                   {isSettled ? 'Verified & Closed' : 'Pending Verification'}
@@ -108,8 +108,8 @@ export function ManagerAccountsDailySettlementDetailsModal({
           <span
             className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${
               isSettled
-                ? 'bg-success text-success dark:text-success border border-success'
-                : 'bg-warning text-warning dark:text-warning border border-warning'
+                ? 'bg-success-bg text-success-text border border-success-border'
+                : 'bg-warning-bg text-warning-text border border-warning-border'
             }`}
           >
             {isSettled ? (

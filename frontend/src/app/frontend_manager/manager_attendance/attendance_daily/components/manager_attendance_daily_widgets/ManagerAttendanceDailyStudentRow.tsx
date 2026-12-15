@@ -19,7 +19,7 @@ export function ManagerAttendanceDailyStudentRow({ student, onStatusChange, onFi
         <div className="eng-att-name flex items-center gap-2">
           <span>{student.name}</span>
           {isOverstay && (
-            <span className="px-2 py-0.5 rounded-full text-micro font-extrabold uppercase bg-danger-bg text-white motion-safe:animate-pulse">
+            <span className="px-2 py-0.5 rounded-full text-micro font-extrabold uppercase bg-danger text-on-danger motion-safe:animate-pulse">
               Overstay Alert
             </span>
           )}
@@ -95,7 +95,7 @@ export function ManagerAttendanceDailyStudentRow({ student, onStatusChange, onFi
             <button
               type="button"
               onClick={() => onEvictOverstay(student)}
-              className="ml-auto px-2.5 py-1 text-micro font-bold rounded-lg bg-danger-bg hover:bg-danger-bg text-white shadow-xs motion-safe:transition-all cursor-pointer whitespace-nowrap"
+              className="ml-auto px-2.5 py-1 text-micro font-bold rounded-lg bg-danger hover:opacity-90 text-on-danger shadow-xs motion-safe:transition-all cursor-pointer whitespace-nowrap"
               title={`Notify ${student.name} to vacate seat for incoming shift`}
             >
               Evict / Vacate Seat

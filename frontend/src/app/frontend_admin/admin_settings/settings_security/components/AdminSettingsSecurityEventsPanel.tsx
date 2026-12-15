@@ -1,0 +1,106 @@
+'use client';
+// RESPONSIBILITY: Displays live immutable security audit events for the tenant with URL-synced category filter.
+// DATA FLOW: AdminSettingsSecurityPage -> useAdminSecurityEventsQuery -> GET /api/v1/admin/settings/security/events.
+
+import { ADMIN_SECURITY_EVENT_FILTERS } from '@/app/frontend_admin/admin_settings/settings_security/config/admin_settings_security.url_config';
+import { useAdminSecurityEventsQuery } from '@/app/frontend_admin/admin_settings/settings_security/hooks/useAdminSettingsSecurityPanels';
+import type { AdminSecurityEventFilter } from '@/app/frontend_admin/admin_settings/settings_security/types/AdminSettingsSecurityTypes';
+import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
+import { displayValue } from '@/lib/display_value';
+import { format } from 'date-fns';
+import { useTranslations } from 'next-intl';
+
+function formatEventDate(value?: string): string {
+  if (!value) return '—';
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? displayValue(value) : format(d, 'dd MMM yyyy, hh:mm a');
+}
+
+export default function AdminSettingsSecurityEventsPanel() {
+  const t = useTranslations('ADMIN_SECURITY');
+  const [eventFilter, setEventFilter] = useAdminApplicationInfrastructureUrlQueryState<AdminSecurityEventFilter>(
+    'eventFilter',
+    'all',
+    { validValues: ['all', 'password', 'account', '2fa', 'session'] },
+  );
+  const { events, isLoading, isError, error, reload } = useAdminSecurityEventsQuery(eventFilter);
+
+  return (
+    <section className="admin-card p-6" aria-labelledby="security-events-title">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 id="security-events-title" className="text-section-title font-semibold text-text-primary">
+            {t('EVENTS_TITLE')}
+          </h2>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <label htmlFor="security-event-filter" className="text-sm text-text-secondary">
+            {t('FILTER_EVENTS_LABEL')}
+          </label>
+          <select
+            id="security-event-filter"
+            data-testid="admin_security-AdminSecurityEventsAuditPanel-control-001"
+            className="admin-input min-h-11"
+            value={eventFilter}
+            onChange={(event) => setEventFilter(event.target.value as AdminSecurityEventFilter)}
+          >
+            {ADMIN_SECURITY_EVENT_FILTERS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {t(option.labelKey)}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {isError && (
+        <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
+          <span>{error instanceof Error ? error.message : 'Failed to load security events'}</span>
+          <button type="button" onClick={() => void reload()} className="inline-flex min-h-11 items-center rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover">
+            Retry
+          </button>
+        </div>
+      )}
+
+      <div className="mt-4 space-y-3">
+        {isLoading && events.length === 0 ? (
+          <p role="status" className="p-4 text-sm text-text-secondary">Loading security events...</p>
+        ) : events.length === 0 ? (
+          <p role="status" className="p-4 text-text-secondary">
+            No security audit events found for this filter.
+          </p>
+        ) : (
+          events.map((event) => {
+            const toneClass =
+              event.tone === 'info'
+                ? 'text-info-text'
+                : event.tone === 'danger'
+                  ? 'text-danger-text'
+                  : event.tone === 'success'
+                    ? 'text-success-text'
+                    : 'text-warning-text';
+            const headline = event.operation ?? (event.actionKey ? t(event.actionKey) : 'SECURITY_EVENT');
+            const actorLabel = event.actorEmail
+              ? `${displayValue(event.actorName)} (${event.actorEmail})`
+              : displayValue(event.actorName ?? (event.userKey ? t(event.userKey) : 'System'));
+            return (
+              <article key={event.id} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card p-4">
+                <div className="min-w-0">
+                  <p className={`font-semibold ${toneClass}`}>{headline}</p>
+                  <p className="mt-1 text-sm text-text-primary">
+                    {actorLabel}
+                    {event.reason ? ` · ${event.reason}` : ''}
+                  </p>
+                </div>
+                <div className="text-right">
+                  <p className="text-sm text-text-secondary">{formatEventDate(event.occurredAt)}</p>
+                  {event.ipAddress && <p className="font-mono text-xs text-text-secondary">{event.ipAddress}</p>}
+                </div>
+              </article>
+            );
+          })
+        )}
+      </div>
+    </section>
+  );
+}

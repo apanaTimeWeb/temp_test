@@ -9,11 +9,15 @@ import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/nor
 
 import {
   AdminSettingsSecurityMapper,
+  type AdminSecurityManagedUserDbRow,
   type AdminSecurityPolicyDbRow,
 } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-mappers/admin-settings-security.mapper.js';
 
 import type { EntityManager } from 'typeorm';
-import type { AdminSettingsSecurityPolicyDomain } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-domain/admin-settings-security.domain.js';
+import type {
+  AdminSettingsSecurityManagedUserDomain,
+  AdminSettingsSecurityPolicyDomain,
+} from '@/backend-admin/admin-modules/admin-settings/settings-security/security-domain/admin-settings-security.domain.js';
 
 @Injectable()
 export class AdminSettingsSecurityWriteRepository {
@@ -60,5 +64,130 @@ export class AdminSettingsSecurityWriteRepository {
       throw new InternalServerErrorException('SECURITY_POLICY_UPSERT_EMPTY_RESULT');
     }
     return this.mapper.toPolicyDomain(rows[0]);
+  }
+
+  /**
+   * [Scope: MASTER_DB] Revokes a single active session belonging to the tenant library.
+   */
+  async revokeSession(manager: EntityManager, libraryId: string, sessionId: string): Promise<{ id: string } | null> {
+    const rows = extractReturningRows(await manager.query(
+      `UPDATE public.user_sessions s
+       SET status = 'REVOKED',
+           revoked_at = NOW(),
+           updated_at = NOW(),
+           revision = s.revision + 1
+       WHERE s.id = $2::uuid
+         AND s.deleted_at IS NULL
+         AND s.revoked_at IS NULL
+         AND EXISTS (
+           SELECT 1 FROM public.role_user_assignments rua
+           WHERE rua.user_id = s.user_id AND rua.library_id = $1::uuid AND rua.deleted_at IS NULL
+         )
+       RETURNING s.id::text AS id`,
+      [libraryId, sessionId],
+    )) as Array<{ id: string }>;
+    return rows[0] ?? null;
+  }
+
+  /**
+   * [Scope: MASTER_DB] Revokes all active sessions for the tenant library except the optional current session.
+   */
+  async revokeOtherSessions(
+    manager: EntityManager,
+    libraryId: string,
+    exceptSessionId?: string,
+  ): Promise<{ revokedCount: number }> {
+    const params: unknown[] = [libraryId];
+    let exceptSql = '';
+    if (exceptSessionId) {
+      params.push(exceptSessionId);
+      exceptSql = ` AND s.id <> $${params.length}::uuid`;
+    }
+    const rows = extractReturningRows(await manager.query(
+      `UPDATE public.user_sessions s
+       SET status = 'REVOKED',
+           revoked_at = NOW(),
+           updated_at = NOW(),
+           revision = s.revision + 1
+       WHERE s.deleted_at IS NULL
+         AND s.revoked_at IS NULL
+         AND LOWER(s.status) = 'active'
+         AND EXISTS (
+           SELECT 1 FROM public.role_user_assignments rua
+           WHERE rua.user_id = s.user_id AND rua.library_id = $1::uuid AND rua.deleted_at IS NULL
+         )${exceptSql}
+       RETURNING s.id::text AS id`,
+      params,
+    )) as Array<{ id: string }>;
+    return { revokedCount: rows.length };
+  }
+
+  /**
+   * [Scope: MASTER_DB] Locks or unlocks a user account scoped to the tenant library and appends an audit record.
+   */
+  async updateUserLockStatus(
+    manager: EntityManager,
+    input: {
+      libraryId: string;
+      targetUserId: string;
+      status: 'ACTIVE' | 'LOCKED';
+      reason?: string;
+      actorId?: string;
+    },
+  ): Promise<AdminSettingsSecurityManagedUserDomain | null> {
+    const cleanReason = input.reason?.trim() || (input.status === 'LOCKED' ? 'Locked by administrator' : null);
+    const rows = extractReturningRows(await manager.query(
+      `UPDATE public.users u
+       SET status = $3,
+           locked_at = CASE WHEN $3 = 'LOCKED' THEN NOW() ELSE NULL END,
+           lock_reason = CASE WHEN $3 = 'LOCKED' THEN $4 ELSE NULL END,
+           updated_at = NOW(),
+           revision = u.revision + 1
+       WHERE u.id = $2::uuid
+         AND u.deleted_at IS NULL
+         AND EXISTS (
+           SELECT 1 FROM public.role_user_assignments rua
+           WHERE rua.user_id = u.id AND rua.library_id = $1::uuid AND rua.deleted_at IS NULL
+         )
+       RETURNING u.id::text AS id, u.display_name, u.email, u.status, u.locked_at, u.lock_reason,
+                 COALESCE(
+                   (SELECT r.name
+                    FROM public.role_user_assignments rua2
+                    INNER JOIN public.roles r ON r.id = rua2.role_id AND r.deleted_at IS NULL
+                    WHERE rua2.user_id = u.id AND rua2.library_id = $1::uuid AND rua2.deleted_at IS NULL
+                    ORDER BY rua2.created_at DESC
+                    LIMIT 1),
+                   'Staff'
+                 ) AS user_role`,
+      [input.libraryId, input.targetUserId, input.status, cleanReason],
+    )) as AdminSecurityManagedUserDbRow[];
+
+    if (!rows[0]) return null;
+
+    if (input.status === 'LOCKED') {
+      await manager.query(
+        `UPDATE public.user_sessions
+         SET status = 'REVOKED', revoked_at = NOW(), updated_at = NOW(), revision = revision + 1
+         WHERE user_id = $1::uuid AND deleted_at IS NULL AND revoked_at IS NULL`,
+        [input.targetUserId],
+      );
+    }
+
+    await manager.query(
+      `INSERT INTO public.audit_logs
+        (id, actor_id, operation, occurred_at, outcome, resource_type, resource_id, request_id, reason, library_id)
+       VALUES ($1::uuid, $2::uuid, $3, NOW(), 'SUCCESS', 'USER_ACCOUNT', $4, $5::uuid, $6, $7::uuid)`,
+      [
+        randomUUID(),
+        input.actorId ?? null,
+        input.status === 'LOCKED' ? 'ACCOUNT_LOCKED' : 'ACCOUNT_UNLOCKED',
+        input.targetUserId,
+        randomUUID(),
+        cleanReason,
+        input.libraryId,
+      ],
+    );
+
+    return this.mapper.toManagedUserDomain(rows[0]);
   }
 }

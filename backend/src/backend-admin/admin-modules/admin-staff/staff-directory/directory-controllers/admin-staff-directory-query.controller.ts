@@ -11,11 +11,19 @@ import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminT
 
 import { mapAdminStaffDirectoryListToRag } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-mappers/admin-staff-directory-rag.mapper.js';
 import { ADMIN_STAFF_DIRECTORY_RATE_TIER } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-constants/admin-staff-directory.constants.js';
-import { AdminStaffDirectoryListQueryDto } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-dto/admin-staff-directory-extra.dto.js';
+import {
+  AdminStaffDirectoryAuditQueryDto,
+  AdminStaffDirectoryListQueryDto,
+} from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-dto/admin-staff-directory-extra.dto.js';
 import { AdminStaffDirectoryService } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-services/admin-staff-directory.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { AdminStaffDirectoryDomain } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-domain/admin-staff-directory.domain.js';
+import type {
+  AdminStaffActivityDomain,
+  AdminStaffDirectoryDomain,
+  AdminStaffLoginHistoryDomain,
+  AdminStaffSessionDomain,
+} from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-domain/admin-staff-directory.domain.js';
 
 @ApiTags('Admin Staff - Directory')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -46,6 +54,45 @@ export class AdminStaffDirectoryQueryController {
       query,
     );
     return query?.format === 'rag' ? mapAdminStaffDirectoryListToRag(res.data) : res;
+  }
+
+  @Get('sessions')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_STAFF_DIRECTORY_RATE_TIER)
+  @ApiOperation({ summary: 'List active sessions for branch staff & managers' })
+  @ApiHeader({ name: 'x-library-id', required: true })
+  listSessions(
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
+    @AdminTenantId() libraryId?: string,
+    @Query() query?: AdminStaffDirectoryAuditQueryDto,
+  ): Promise<ApiSuccess<AdminStaffSessionDomain[]>> {
+    return this.service.listSessions(libraryId, resolveAuthorizedBranchId(tenantContext, query?.branchId), query);
+  }
+
+  @Get('history')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_STAFF_DIRECTORY_RATE_TIER)
+  @ApiOperation({ summary: 'List login history for branch staff & managers' })
+  @ApiHeader({ name: 'x-library-id', required: true })
+  listLoginHistory(
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
+    @AdminTenantId() libraryId?: string,
+    @Query() query?: AdminStaffDirectoryAuditQueryDto,
+  ): Promise<ApiSuccess<AdminStaffLoginHistoryDomain[]>> {
+    return this.service.listLoginHistory(libraryId, resolveAuthorizedBranchId(tenantContext, query?.branchId), query);
+  }
+
+  @Get('activity')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_STAFF_DIRECTORY_RATE_TIER)
+  @ApiOperation({ summary: 'List audit activity for branch staff & managers' })
+  @ApiHeader({ name: 'x-library-id', required: true })
+  listActivity(
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
+    @AdminTenantId() libraryId?: string,
+    @Query() query?: AdminStaffDirectoryAuditQueryDto,
+  ): Promise<ApiSuccess<AdminStaffActivityDomain[]>> {
+    return this.service.listActivity(libraryId, resolveAuthorizedBranchId(tenantContext, query?.branchId), query);
   }
 
   @Get(':id')

@@ -59,7 +59,7 @@ export function AdminStaffAttendancePage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 rounded-xl border border-border bg-surface p-2 shadow-sm">
-            <div className="flex flex-wrap items-center rounded-lg bg-surface-muted p-1 border border-border">
+            <div className="flex flex-wrap items-center rounded-lg bg-surface-highlight p-1 border border-border">
               <button
                 type="button"
                 onClick={() => handleDateModeChange('today')}

@@ -97,7 +97,7 @@ export function ManagerMembersReferralBonusKpis({
                 <span suppressHydrationWarning className={`text-2xl sm:text-3xl font-extrabold tracking-tight font-sans ${kpi.valueColor}`}>{kpi.value}</span>
                 <span className={`text-micro font-bold tracking-wider uppercase px-2 py-0.5 rounded-full whitespace-nowrap ${kpi.badgeStyle}`}>{kpi.badge}</span>
               </div>
-              <p className={`mt-1 text-xs truncate ${isSelected ? 'text-text-primary font-medium' : 'text-text-muted'}`}>{kpi.subtext}</p>
+              <p className={`mt-1 text-xs truncate ${isSelected ? 'text-text-primary font-medium' : 'text-text-secondary'}`}>{kpi.subtext}</p>
             </div>
           </button>
         );

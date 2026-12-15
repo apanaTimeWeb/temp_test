@@ -41,9 +41,9 @@ export function AdminFinanceRefundDisburseModal({
   useEffect(() => {
     if (refund) {
       setChannel('UPI');
-      setUtrNumber(`41${Math.floor(1000000000 + Math.random() * 9000000000)}`);
+      setUtrNumber('');
       setReceiptNo(`RCT-REF-${new Date().getFullYear()}-${refund.id}`);
-      setBeneficiary(`${refund.studentName.toLowerCase().replace(/\s+/g, '')}@okaxis`);
+      setBeneficiary('');
       setNotes('Security deposit refund after library seat & key clearance');
       setError(null);
     }
@@ -181,7 +181,7 @@ export function AdminFinanceRefundDisburseModal({
                 <span className="text-micro text-text-secondary font-mono">12-Digit Banking Ref</span>
               </div>
               <input
-                maxLength={30}
+                maxLength={64}
                 id="refund-utr"
                 type="text"
                 required
@@ -202,7 +202,7 @@ export function AdminFinanceRefundDisburseModal({
                 {channel === 'UPI' ? 'Beneficiary UPI ID' : channel === 'BANK' ? 'Account Number / IFSC' : 'Handed Over To'}
               </label>
               <input
-                maxLength={30}
+                maxLength={100}
                 id="refund-beneficiary"
                 type="text"
                 value={beneficiary}
@@ -217,7 +217,7 @@ export function AdminFinanceRefundDisburseModal({
                 Official Receipt Number
               </label>
               <input
-                maxLength={30}
+                maxLength={64}
                 id="refund-receipt-no"
                 type="text"
                 value={receiptNo}

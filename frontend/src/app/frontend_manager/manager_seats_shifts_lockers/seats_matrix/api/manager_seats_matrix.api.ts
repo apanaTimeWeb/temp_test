@@ -1,6 +1,6 @@
 import { MANAGER_SEATS_MATRIX_API } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/config/manager_seats_matrix.url_config';
-import type { LockerData,ManagerSeatsMatrixAllocationRow,ManagerSeatsMatrixSeatHistoryRow,SeatData } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
-import { normalizeManagerLockerMatrixStatus,normalizeManagerSeatMatrixStatus } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixMatrixStatus';
+import type { ManagerSeatsMatrixAllocationRow, RegisteredStudentCandidate, SeatData, ShiftType } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
+import { normalizeManagerSeatMatrixStatus } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixMatrixStatus';
 import { normalizeManagerSeatsAllocationStatus } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixStatusNormalization';
 import { apiFetch } from '@/lib/api';
 
@@ -96,12 +96,6 @@ export async function fetchManagerSeatsMatrix(): Promise<SeatData[]> {
     };
   });
 }
-export async function fetchManagerSeatMatrixLockerMatrix(): Promise<LockerData[]> {
-  const raw = await fetchValidatedRecords(MANAGER_SEATS_MATRIX_API.LOCKERS);
-  return raw.map((item) => {
-    return { uuid: optionalString(item, 'uuid', 'id'), id: requiredString(item, 'lockerNumber', 'lockerCode', 'id').replace(/^L-/, ''), status: normalizeManagerLockerMatrixStatus(item.status, item), student: optionalString(item, 'studentName'), smartId: optionalString(item, 'smartId'), location: optionalString(item, 'location') };
-  });
-}
 export async function fetchManagerSeatMatrixAllocations(): Promise<ManagerSeatsMatrixAllocationRow[]> {
   const raw = await fetchValidatedRecords(MANAGER_SEATS_MATRIX_API.ALLOCATIONS);
   return raw.map((item) => ({
@@ -112,11 +106,24 @@ export async function fetchManagerSeatMatrixAllocations(): Promise<ManagerSeatsM
     daysLeft: requiredFiniteNumber(item, 'daysLeft'), status: statusLabel(item.status) as ManagerSeatsMatrixAllocationRow['status'],
   }));
 }
-export async function fetchManagerSeatMatrixSeatHistory(): Promise<ManagerSeatsMatrixSeatHistoryRow[]> {
-  const raw = await fetchValidatedRecords(MANAGER_SEATS_MATRIX_API.HISTORY);
+
+const VALID_SHIFTS: readonly ShiftType[] = ['Morning', 'Afternoon', 'Evening', 'Night', 'Full Day'];
+function normalizeCandidateShift(raw?: string): ShiftType {
+  if (!raw) return 'Morning';
+  const match = VALID_SHIFTS.find((s) => raw.toLowerCase().includes(s.toLowerCase()));
+  return match ?? 'Morning';
+}
+
+export async function fetchManagerSeatMatrixCandidates(): Promise<RegisteredStudentCandidate[]> {
+  const raw = await fetchValidatedRecords(MANAGER_SEATS_MATRIX_API.CANDIDATES);
   return raw.map((item) => ({
-    seatNo: requiredString(item, 'seatNo', 'seatNumber'), studentName: requiredString(item, 'studentName', 'student'), smartId: requiredString(item, 'smartId', 'studentId'), shift: requiredString(item, 'shift'),
-    occupiedFrom: requiredString(item, 'occupiedFrom', 'startDate'), occupiedTill: requiredString(item, 'occupiedTill', 'endDate'), duration: optionalString(item, 'duration') ?? '—',
-    reason: (item.reason === 'Admission' || item.reason === 'Seat Change' || item.reason === 'Shift Change' ? item.reason : typeof item.reason === 'string' && item.reason.trim() ? item.reason : 'unknown') as ManagerSeatsMatrixSeatHistoryRow['reason'],
+    id: requiredString(item, 'id'),
+    name: requiredString(item, 'name'),
+    smartId: optionalString(item, 'smartId') ?? optionalString(item, 'id') ?? '',
+    phone: optionalString(item, 'phone') ?? '',
+    preferredShift: normalizeCandidateShift(optionalString(item, 'preferredShift')),
+    exam: optionalString(item, 'exam') ?? 'General Studies',
+    gender: optionalString(item, 'gender') === 'Female' ? 'Female' : 'Male',
+    photoUrl: optionalString(item, 'photoUrl'),
   }));
 }

@@ -14,7 +14,10 @@ import {
 import { AdminMembersDirectoryRepositoryBase } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-repositories/admin-members-directory-base.repository.js';
 
 import type { EntityManager } from 'typeorm';
-import type { AdminMembersDirectoryDomain } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-domain/admin-members-directory.domain.js';
+import type {
+  AdminMembersDirectoryDomain,
+  AdminMemberLedgerDomain,
+} from '@/backend-admin/admin-modules/admin-members/members-directory/directory-domain/admin-members-directory.domain.js';
 
 @Injectable()
 export class AdminMembersDirectoryRepository extends AdminMembersDirectoryRepositoryBase {
@@ -101,5 +104,95 @@ export class AdminMembersDirectoryRepository extends AdminMembersDirectoryReposi
       [libraryId, memberId, branchId ?? null],
     )) as Array<{ id: string }>;
     return Boolean(rows[0]);
+  }
+
+  async getMemberLedger(
+    manager: EntityManager,
+    libraryId: string,
+    memberId: string,
+    branchId?: string,
+  ): Promise<AdminMemberLedgerDomain | null> {
+    const member = await this.findById(manager, libraryId, memberId, branchId);
+    if (!member) return null;
+
+    const payments = (await manager
+      .query(
+        `SELECT id::text AS id, receipt_number, payment_date::text AS payment_date,
+                amount_minor::text AS amount_minor, late_fee_minor::text AS late_fee_minor,
+                currency, mode, txn_id, status, remark
+           FROM public.admin_payments
+          WHERE library_id = $1::uuid AND member_id = $2::uuid AND deleted_at IS NULL
+          ORDER BY payment_date DESC, created_at DESC
+          LIMIT 50`,
+        [libraryId, memberId],
+      )
+      .catch(() => [])) as Array<{
+      id: string;
+      receipt_number: string;
+      payment_date: string;
+      amount_minor: string;
+      late_fee_minor: string;
+      currency: string;
+      mode: string;
+      txn_id: string | null;
+      status: string;
+      remark: string | null;
+    }>;
+
+    const incidents = (await manager
+      .query(
+        `SELECT id::text AS id, COALESCE(created_at, now())::text AS occurred_at,
+                COALESCE(reason, 'Blacklist / Discipline Flag') AS reason, status
+           FROM public.admin_member_blacklist
+          WHERE library_id = $1::uuid AND member_id = $2::uuid AND deleted_at IS NULL
+          ORDER BY created_at DESC
+          LIMIT 25`,
+        [libraryId, memberId],
+      )
+      .catch(() => [])) as Array<{ id: string; occurred_at: string; reason: string; status: string }>;
+
+    const auditRows = (await manager
+      .query(
+        `SELECT id::text AS id, operation, outcome, detail, occurred_at::text AS occurred_at
+           FROM public.audit_logs
+          WHERE library_id = $1::uuid AND resource_id = $2::text
+          ORDER BY occurred_at DESC
+          LIMIT 30`,
+        [libraryId, memberId],
+      )
+      .catch(() => [])) as Array<{ id: string; operation: string; outcome: string; detail: string | null; occurred_at: string }>;
+
+    return {
+      memberId: member.id,
+      totalPaidMinor: member.totalPaidMinor,
+      dueFeeMinor: member.dueFeeMinor,
+      currency: member.currency,
+      payments: payments.map((p) => ({
+        id: p.id,
+        receiptNumber: p.receipt_number,
+        date: p.payment_date,
+        amountMinor: p.amount_minor,
+        lateFeeMinor: p.late_fee_minor,
+        currency: p.currency,
+        mode: p.mode,
+        ref: p.txn_id,
+        status: p.status,
+        remark: p.remark,
+      })),
+      incidents: incidents.map((inc) => ({
+        id: inc.id,
+        occurredAt: inc.occurred_at,
+        item: 'Membership Conduct / Compliance',
+        reason: inc.reason,
+        status: inc.status,
+      })),
+      activities: auditRows.map((a) => ({
+        id: a.id,
+        occurredAt: a.occurred_at,
+        category: a.operation.toLowerCase().includes('pay') ? ('billing' as const) : ('admin' as const),
+        title: a.operation,
+        description: a.detail ?? `${a.operation} (${a.outcome})`,
+      })),
+    };
   }
 }

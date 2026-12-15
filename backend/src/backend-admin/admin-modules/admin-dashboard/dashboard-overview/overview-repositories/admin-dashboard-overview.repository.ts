@@ -100,4 +100,66 @@ export class AdminDashboardOverviewRepository {
       currency: 'INR',
     };
   }
+
+  /**
+   * [Scope: TENANT_DB] Computes per-branch member, seat occupancy, and revenue summary for dashboard leaderboard.
+   */
+  async getBranchSummary(
+    manager: EntityManager,
+    libraryId: string,
+    range: 'thisMonth' | 'last3Months' | 'thisYear' = 'thisMonth',
+    branchId?: string,
+  ): Promise<
+    Array<{
+      branchId: string;
+      branchName: string;
+      activeMembers: number;
+      occupiedSeats: number;
+      totalSeats: number;
+      revenueMinor: string;
+    }>
+  > {
+    const startExpr =
+      range === 'last3Months'
+        ? `(date_trunc('month', CURRENT_DATE) - INTERVAL '2 months')::date`
+        : range === 'thisYear'
+          ? `date_trunc('year', CURRENT_DATE)::date`
+          : `date_trunc('month', CURRENT_DATE)::date`;
+    const params: unknown[] = [libraryId];
+    let branchFilter = '';
+    if (branchId) {
+      params.push(branchId);
+      branchFilter = ` AND b.id = $${params.length}::uuid`;
+    }
+
+    const rows = (await manager.query(
+      `SELECT b.id::text AS branch_id,
+              b.name AS branch_name,
+              (SELECT COUNT(*)::int FROM public.admin_members m WHERE m.library_id = $1::uuid AND m.branch_id = b.id AND m.deleted_at IS NULL AND m.status::text = 'ACTIVE') AS active_members,
+              (SELECT COUNT(*)::int FROM public.admin_seats s WHERE s.library_id = $1::uuid AND s.branch_id = b.id AND s.deleted_at IS NULL AND s.status::text IN ('OCCUPIED', 'EXPIRING')) AS occupied_seats,
+              (SELECT COUNT(*)::int FROM public.admin_seats s WHERE s.library_id = $1::uuid AND s.branch_id = b.id AND s.deleted_at IS NULL) AS total_seats,
+              (SELECT COALESCE(SUM(p.amount_minor + COALESCE(p.late_fee_minor, 0)), 0)::text FROM public.admin_payments p WHERE p.library_id = $1::uuid AND p.branch_id = b.id AND p.deleted_at IS NULL AND p.status::text IN ('PAID', 'COMPLETED', 'SUCCESS', 'VERIFIED', 'SETTLED') AND p.payment_date >= ${startExpr}) AS revenue_minor
+         FROM public.branches b
+        WHERE b.library_id = $1::uuid AND b.deleted_at IS NULL${branchFilter}
+        ORDER BY b.name ASC
+        LIMIT 500`,
+      params,
+    )) as Array<{
+      branch_id: string;
+      branch_name: string;
+      active_members: number;
+      occupied_seats: number;
+      total_seats: number;
+      revenue_minor: string;
+    }>;
+
+    return rows.map((r) => ({
+      branchId: r.branch_id,
+      branchName: r.branch_name,
+      activeMembers: r.active_members,
+      occupiedSeats: r.occupied_seats,
+      totalSeats: r.total_seats,
+      revenueMinor: r.revenue_minor,
+    }));
+  }
 }

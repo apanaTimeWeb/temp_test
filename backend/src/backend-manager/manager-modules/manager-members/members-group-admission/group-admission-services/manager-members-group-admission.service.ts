@@ -134,4 +134,29 @@ export class ManagerMembersGroupAdmissionService {
       throw new ManagerGroupAdmissionTransactionFailedException();
     }
   }
+
+  async getBranchContext(libraryId?: string): Promise<ApiSuccess<{ branchId: string | null }>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const ds = this.assertDb();
+    try {
+      const data = await this.repository.getBranchContext(ds.manager, validLibraryId);
+      return { success: true, message: 'MANAGER.GROUP_ADMISSION_BRANCH_CONTEXT', data, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerGroupAdmissionTransactionFailedException();
+    }
+  }
+
+  async getGroupOptions(libraryId?: string, branchId?: string) {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+    try {
+      const data = await this.repository.getGroupOptions(ds.manager, validLibraryId, validBranchId);
+      return { success: true as const, message: 'MANAGER.GROUP_ADMISSION_OPTIONS_LOADED', data, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerGroupAdmissionTransactionFailedException();
+    }
+  }
 }

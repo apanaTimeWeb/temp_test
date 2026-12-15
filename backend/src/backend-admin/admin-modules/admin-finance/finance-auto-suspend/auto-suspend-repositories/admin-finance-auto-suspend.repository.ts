@@ -121,4 +121,112 @@ export class AdminFinanceAutoSuspendRepository {
 
     return updated.length;
   }
+
+  /**
+   * [Scope: TENANT_DB] Lists currently suspended members owned by auto-suspend workflow.
+   */
+  async listSuspendedMembers(
+    manager: EntityManager,
+    libraryId: string,
+    branchId?: string,
+    page = 1,
+    limit = 50,
+  ): Promise<{
+    items: Array<{
+      id: string;
+      name: string;
+      memberCode: string | null;
+      phone: string | null;
+      branchName: string | null;
+      seatNumber: string | null;
+      shiftName: string | null;
+      duesAmount: number;
+      daysOverdue: number;
+      status: string;
+      createdAt: string;
+      updatedAt: string;
+    }>;
+    total: number;
+  }> {
+    const countRows = (await manager.query(
+      `SELECT COUNT(*)::int AS total
+         FROM public.admin_members
+        WHERE library_id = $1::uuid AND ($2::uuid IS NULL OR branch_id = $2::uuid)
+          AND status::text = 'SUSPENDED' AND deleted_at IS NULL`,
+      [libraryId, branchId ?? null],
+    )) as Array<{ total: number }>;
+    const total = Number(countRows[0]?.total ?? 0);
+
+    const safeLimit = Math.min(Math.max(1, Math.trunc(limit)), 100);
+    const offset = (Math.max(1, Math.trunc(page)) - 1) * safeLimit;
+    const rows = (await manager.query(
+      `SELECT m.id::text AS id, m.name, m.member_code, m.phone,
+              b.name AS branch_name, s.seat_code AS seat_number, sh.name AS shift_name,
+              m.due_fee_minor::text AS due_fee_minor,
+              GREATEST(0, COALESCE((CURRENT_DATE - m.expiry_date)::int, 0), COALESCE(m.consecutive_absent_days, 0))::int AS days_overdue,
+              m.status::text AS status, m.created_at, m.updated_at
+         FROM public.admin_members m
+         LEFT JOIN public.branches b ON b.id = m.branch_id AND b.library_id = m.library_id AND b.deleted_at IS NULL
+         LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.library_id = m.library_id AND s.deleted_at IS NULL
+         LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.deleted_at IS NULL
+        WHERE m.library_id = $1::uuid AND ($2::uuid IS NULL OR m.branch_id = $2::uuid)
+          AND m.status::text = 'SUSPENDED' AND m.deleted_at IS NULL
+        ORDER BY m.updated_at DESC
+        LIMIT $3 OFFSET $4`,
+      [libraryId, branchId ?? null, safeLimit, offset],
+    )) as Array<{
+      id: string;
+      name: string;
+      member_code: string | null;
+      phone: string | null;
+      branch_name: string | null;
+      seat_number: string | null;
+      shift_name: string | null;
+      due_fee_minor: string;
+      days_overdue: number;
+      status: string;
+      created_at: Date | string;
+      updated_at: Date | string;
+    }>;
+
+    return {
+      total,
+      items: rows.map((r) => ({
+        id: r.id,
+        name: r.name,
+        memberCode: r.member_code,
+        phone: r.phone,
+        branchName: r.branch_name,
+        seatNumber: r.seat_number,
+        shiftName: r.shift_name,
+        duesAmount: Math.round((Number(r.due_fee_minor ?? '0') || 0) / 100),
+        daysOverdue: Number(r.days_overdue ?? 0),
+        status: r.status,
+        createdAt: r.created_at instanceof Date ? r.created_at.toISOString() : String(r.created_at),
+        updatedAt: r.updated_at instanceof Date ? r.updated_at.toISOString() : String(r.updated_at),
+      })),
+    };
+  }
+
+  /**
+   * [Scope: TENANT_DB] Restores a suspended member back to ACTIVE access.
+   */
+  async restoreSuspendedMember(
+    manager: EntityManager,
+    libraryId: string,
+    memberId: string,
+    branchId?: string,
+  ): Promise<{ id: string; status: string } | null> {
+    const rows = extractReturningRows(await manager.query(
+      `UPDATE public.admin_members
+       SET status = 'ACTIVE',
+           consecutive_absent_days = 0,
+           revision = revision + 1,
+           updated_at = CURRENT_TIMESTAMP
+       WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
+       RETURNING id::text AS id, status::text AS status`,
+      [libraryId, memberId, branchId ?? null],
+    )) as Array<{ id: string; status: string }>;
+    return rows[0] ?? null;
+  }
 }

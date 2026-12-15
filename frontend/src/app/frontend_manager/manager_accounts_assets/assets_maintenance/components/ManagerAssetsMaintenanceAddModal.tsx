@@ -114,7 +114,7 @@ export function ManagerAssetsMaintenanceAddModal({ isOpen, onClose, onAddOrder }
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black backdrop-blur-xs p-4 motion-safe:animate-in fade-in motion-safe:duration-fast"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-xs p-4 motion-safe:animate-in fade-in motion-safe:duration-fast"
       role="dialog"
       aria-modal="true"
       aria-labelledby="add-maintenance-title"
@@ -200,7 +200,7 @@ export function ManagerAssetsMaintenanceAddModal({ isOpen, onClose, onAddOrder }
                 <Building2 size={13} className="text-text-primary" />
                 Assigned Vendor (Optional)
               </label>
-              <input maxLength={30} id="maintenance-vendor" type="text" placeholder="e.g. Daikin Care Services" className="mgr-input w-full text-xs" {...register('vendor')} />
+              <input maxLength={100} id="maintenance-vendor" type="text" placeholder="e.g. Daikin Care Services" className="mgr-input w-full text-xs" {...register('vendor')} />
             </div>
             <div>
               <label htmlFor="maintenance-cost" className="text-xs font-semibold text-text-secondary flex items-center gap-1.5 mb-1">
@@ -208,7 +208,6 @@ export function ManagerAssetsMaintenanceAddModal({ isOpen, onClose, onAddOrder }
                 {`Estimated Cost (${MAINTENANCE_CURRENCY_SYMBOL}) (Optional)`}
               </label>
               <input
-                maxLength={30}
                 id="maintenance-cost"
                 type="number"
                 min="0"
@@ -241,7 +240,6 @@ export function ManagerAssetsMaintenanceAddModal({ isOpen, onClose, onAddOrder }
               Scheduled Date *
             </label>
             <input
-              maxLength={30}
               id="maintenance-scheduledDate"
               type="date"
               className={`mgr-input w-full text-xs ${errors.scheduledDate ? 'border-danger' : ''}`}

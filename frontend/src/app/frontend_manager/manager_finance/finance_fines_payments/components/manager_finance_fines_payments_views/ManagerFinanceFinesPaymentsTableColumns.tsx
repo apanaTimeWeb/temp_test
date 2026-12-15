@@ -156,7 +156,7 @@ export function buildReceiptsCols({
             <button
               type="button"
               onClick={() => onSelectReceipt(row)}
-              className="p-1.5 rounded-lg border border-border bg-card hover:bg-primary hover:text-text-primary-foreground hover:border-primary text-text-secondary motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
+              className="p-1.5 rounded-lg border border-border bg-card hover:bg-primary hover:text-on-primary hover:border-primary text-text-secondary motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
               title="View Receipt Details"
             >
               <Eye size={14} />
@@ -172,7 +172,7 @@ export function buildReceiptsCols({
             <button
               type="button"
               onClick={() => onShareWhatsApp(row)}
-              className="p-1.5 rounded-lg border border-success bg-success-bg hover:bg-success hover:text-text-primary-foreground hover:border-success text-success motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
+              className="p-1.5 rounded-lg border border-success bg-success-bg hover:bg-success hover:text-on-success hover:border-success text-success motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
               title="Share via WhatsApp"
             >
               <MessageSquare size={14} />
@@ -180,7 +180,7 @@ export function buildReceiptsCols({
             <button
               type="button"
               onClick={() => onShareEmail(row)}
-              className="p-1.5 rounded-lg border border-accent bg-accent-subtle hover:bg-accent hover:text-text-primary-foreground hover:border-accent text-accent motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
+              className="p-1.5 rounded-lg border border-accent bg-accent-subtle hover:bg-accent hover:text-on-primary hover:border-accent text-accent motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
               title="Share via Email"
             >
               <Mail size={14} />
@@ -188,7 +188,7 @@ export function buildReceiptsCols({
             <button
               type="button"
               onClick={() => onShareSms(row)}
-              className="p-1.5 rounded-lg border border-info bg-info-bg hover:bg-info hover:text-text-primary-foreground hover:border-info text-info motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
+              className="p-1.5 rounded-lg border border-info bg-info-bg hover:bg-info hover:text-on-info hover:border-info text-info motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
               title="Share via SMS"
             >
               <Smartphone size={14} />

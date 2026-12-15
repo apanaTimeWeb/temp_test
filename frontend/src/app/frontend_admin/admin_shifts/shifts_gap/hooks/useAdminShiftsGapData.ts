@@ -2,7 +2,10 @@
 
 import { ADMIN_SHIFTS_GAP_QUERY_KEYS } from '@/app/frontend_admin/admin_shifts/shifts_gap/api/admin_shifts_gap.query_keys';
 import { fetchAdminShiftsGap } from '@/app/frontend_admin/admin_shifts/shifts_gap/api/admin_shifts_gap.api';
-import type { AdminShiftsShiftGapFixture } from '@/app/frontend_admin/admin_shifts/shifts_gap/types/AdminShiftsGapTypes';
+import type {
+  AdminShiftsShiftGapFixture,
+  ShiftGapAuditRecord,
+} from '@/app/frontend_admin/admin_shifts/shifts_gap/types/AdminShiftsGapTypes';
 import { displayValue } from '@/lib/display_value';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
@@ -12,6 +15,12 @@ function parseHour(timeStr: string, fallback: number): number {
   return Number.isFinite(h) ? h : fallback;
 }
 
+function buildGapRecommendation(gapPercent: number): string {
+  if (gapPercent > 40) return 'Consider bundled off-peak passes or flexible hourly packs to fill high idle capacity.';
+  if (gapPercent > 20) return 'Run targeted renewal or referral discounts for this shift window.';
+  return 'Utilization is healthy; monitor waitlist before adjusting pricing.';
+}
+
 function mapShiftGapRow(raw: unknown): AdminShiftsShiftGapFixture {
   const r = raw as Record<string, unknown>;
   const startH = parseHour(String(r.startTime ?? '6'), 6);
@@ -19,13 +28,42 @@ function mapShiftGapRow(raw: unknown): AdminShiftsShiftGapFixture {
   const capacity = Number(r.capacity ?? 0);
   const occupied = Number(r.occupiedSeats ?? 0);
   const vacant = Math.max(0, Number(r.vacantSeats ?? capacity - occupied));
+  const monthlyRupeesPerSeat = Math.round(Number(r.monthlyPriceMinor ?? 0) / 100);
+  const dailyLoss = Math.round((vacant * monthlyRupeesPerSeat) / 30);
   return {
     id: String(r.shiftId ?? ''),
     name: displayValue(r.shiftName),
     occupied,
     capacity,
     booked: occupied > 0 ? [{ startH, endH, label: `${occupied} occupied` }] : [],
-    gaps: vacant > 0 ? [{ startH, endH, seats: vacant, revLoss: vacant * 600 }] : [],
+    gaps: vacant > 0 ? [{ startH, endH, seats: vacant, revLoss: dailyLoss }] : [],
+  };
+}
+
+function mapShiftGapAuditRow(raw: unknown): ShiftGapAuditRecord {
+  const r = raw as Record<string, unknown>;
+  const capacity = Math.max(0, Number(r.capacity ?? 0));
+  const occupied = Math.max(0, Number(r.occupiedSeats ?? 0));
+  const vacant = Math.max(0, Number(r.vacantSeats ?? capacity - occupied));
+  const gapPercent = capacity > 0 ? Math.min(100, Math.round((vacant / capacity) * 100)) : 0;
+  const monthlyRupeesPerSeat = Math.round(Number(r.monthlyPriceMinor ?? 0) / 100);
+  const monthlyLeakage = vacant * monthlyRupeesPerSeat;
+  const dailyGapLoss = Math.round(monthlyLeakage / 30);
+  const startTime = displayValue(r.startTime);
+  const endTime = displayValue(r.endTime);
+
+  return {
+    id: String(r.shiftId ?? ''),
+    branchName: displayValue(r.branchName),
+    shiftName: displayValue(r.shiftName),
+    timings: `${startTime} – ${endTime}`,
+    totalSeats: capacity,
+    assignedSeats: occupied,
+    gapSeats: vacant,
+    gapPercent,
+    dailyGapLoss,
+    monthlyLeakage,
+    recommendation: buildGapRecommendation(gapPercent),
   };
 }
 
@@ -33,18 +71,22 @@ export function useAdminShiftsGapData(selectedBranchId: string | undefined) {
   const gapsQuery = useQuery({
     queryKey: ADMIN_SHIFTS_GAP_QUERY_KEYS.list({ branchId: selectedBranchId }),
     placeholderData: keepPreviousData,
-    queryFn: async (): Promise<AdminShiftsShiftGapFixture[]> => {
+    queryFn: async () => {
       const res = await fetchAdminShiftsGap(selectedBranchId);
       if (!res.success) {
         throw new Error(res.message || 'Failed to load shift gap analytics');
       }
       const rows = Array.isArray(res.data) ? res.data : [];
-      return rows.map(mapShiftGapRow);
+      return {
+        gaps: rows.map(mapShiftGapRow),
+        auditRecords: rows.map(mapShiftGapAuditRow),
+      };
     },
   });
 
   return {
-    gaps: gapsQuery.data ?? [],
+    gaps: gapsQuery.data?.gaps ?? [],
+    auditRecords: gapsQuery.data?.auditRecords ?? [],
     isLoading: gapsQuery.isLoading,
     isError: gapsQuery.isError,
     error: gapsQuery.error,

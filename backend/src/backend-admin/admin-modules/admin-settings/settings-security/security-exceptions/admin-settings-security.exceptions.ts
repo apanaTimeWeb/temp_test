@@ -12,6 +12,13 @@ export class AdminSettingsSecurityValidationException extends HttpException {
   }
 }
 
+export class AdminSettingsSecurityNotFoundException extends HttpException {
+  readonly errorCode = ADMIN_SETTINGS_SECURITY_ERRORS.NOT_FOUND.errorCode;
+  constructor(detail = 'ADMIN.SETTINGS_SECURITY.NOT_FOUND') {
+    super({ error: ADMIN_SETTINGS_SECURITY_ERRORS.NOT_FOUND.error, errorCode: ADMIN_SETTINGS_SECURITY_ERRORS.NOT_FOUND.errorCode, message: detail }, HttpStatus.NOT_FOUND);
+  }
+}
+
 export class AdminSettingsSecurityDatabaseUnavailableException extends HttpException {
   readonly errorCode = ADMIN_SETTINGS_SECURITY_ERRORS.DATABASE_UNAVAILABLE.errorCode;
   constructor() {

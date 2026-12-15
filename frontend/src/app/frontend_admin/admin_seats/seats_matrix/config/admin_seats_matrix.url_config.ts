@@ -19,7 +19,7 @@ export const ADMIN_SEAT_MATRIX_URLS = {
   ROOT: ADMIN_SEAT_MATRIX_ROOT,
   SEAT_MATRIX: ADMIN_SEAT_MATRIX_API_SEAT_MATRIX,
   SEAT_STATUS: (seatId: string) => `${ADMIN_SEAT_MATRIX_API_SEAT_MATRIX}/${encodeURIComponent(seatId)}/status`,
-  SEATS: '/api/v1/admin/seats',
+  SEATS: '/api/v1/admin/seats_shifts_lockers/seat-matrix/seats',
 } as const;
 
 export const ADMIN_SEAT_MATRIX_STATUS = {

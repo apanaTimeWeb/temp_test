@@ -52,4 +52,34 @@ export class ManagerSeatsMatrixRepository extends ManagerSeatsMatrixRepositoryBa
 
     return this.getSeatMatrixItemById(manager, libraryId, seatId);
   }
+
+  async listCandidates(
+    manager: EntityManager,
+    libraryId: string,
+    branchId?: string,
+  ) {
+    const params: unknown[] = branchId ? [libraryId, branchId] : [libraryId];
+    const branchClause = branchId ? ' AND m.branch_id = $2::uuid' : '';
+    return (await manager.query(
+      `SELECT
+        m.id, m.name, m.member_code AS "smartId", m.phone,
+        COALESCE(m.gender, 'Male') AS gender,
+        COALESCE(m.department, m.category, 'General Studies') AS exam,
+        COALESCE(sh.name, 'Morning') AS "preferredShift"
+       FROM public.admin_members m
+       LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.deleted_at IS NULL
+      WHERE m.library_id = $1::uuid AND m.deleted_at IS NULL AND m.status = 'ACTIVE'${branchClause}
+      ORDER BY m.name ASC
+      LIMIT 200`,
+      params,
+    )) as Array<{
+      id: string;
+      name: string;
+      smartId: string;
+      phone: string;
+      gender: string;
+      exam: string;
+      preferredShift: string;
+    }>;
+  }
 }

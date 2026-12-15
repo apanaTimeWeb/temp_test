@@ -99,43 +99,43 @@ export function AdminAccountsDailySettlementApprovalModal({
             <DialogDescription>{t('DESCRIPTION')}</DialogDescription>
           </DialogHeader>
 
-          <div className="rounded-lg border border-border bg-muted p-3.5 text-xs space-y-2">
+          <div className="rounded-lg border border-border bg-surface-highlight p-3.5 text-xs space-y-2">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div>
-                <span className="text-muted-foreground">{t('BRANCH')}:</span>
-                <p className="font-semibold text-foreground">{displayValue(record.branchName)}</p>
+                <span className="text-text-secondary">{t('BRANCH')}:</span>
+                <p className="font-semibold text-text-primary">{displayValue(record.branchName)}</p>
               </div>
               <div>
-                <span className="text-muted-foreground">{t('MANAGER')}:</span>
-                <p className="font-semibold text-foreground">{displayValue(record.managerName)}</p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 border-t border-border pt-2">
-              <div>
-                <span className="text-muted-foreground">{formatSettlementDate(record.date)}</span>
-                <p className="text-foreground">{displayValue(record.shiftName)}</p>
-              </div>
-              <div>
-                <span className="text-muted-foreground">{t('BANK_REF')}:</span>
-                <p className="font-mono text-foreground">{displayValue(record.bankReferenceNumber)}</p>
+                <span className="text-text-secondary">{t('MANAGER')}:</span>
+                <p className="font-semibold text-text-primary">{displayValue(record.managerName)}</p>
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 border-t border-border pt-2">
               <div>
-                <span className="text-muted-foreground">{t('EXPECTED')}:</span>
-                <p className="font-mono text-foreground font-medium">{formatPaiseToRupees(record.expectedClosingCash)}</p>
+                <span className="text-text-secondary">{formatSettlementDate(record.date)}</span>
+                <p className="text-text-primary">{displayValue(record.shiftName)}</p>
               </div>
               <div>
-                <span className="text-muted-foreground">{t('ACTUAL')}:</span>
-                <p className="font-mono text-foreground font-semibold">{formatPaiseToRupees(record.actualHandoverCash)}</p>
+                <span className="text-text-secondary">{t('BANK_REF')}:</span>
+                <p className="font-mono text-text-primary">{displayValue(record.bankReferenceNumber)}</p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 border-t border-border pt-2">
+              <div>
+                <span className="text-text-secondary">{t('EXPECTED')}:</span>
+                <p className="font-mono text-text-primary font-medium">{formatPaiseToRupees(record.expectedClosingCash)}</p>
+              </div>
+              <div>
+                <span className="text-text-secondary">{t('ACTUAL')}:</span>
+                <p className="font-mono text-text-primary font-semibold">{formatPaiseToRupees(record.actualHandoverCash)}</p>
               </div>
             </div>
 
             {record.bankDepositSlipUrl ? (
               <div className="border-t border-border pt-2 flex items-center justify-between">
-                <span className="text-muted-foreground">{t('BANK_REF')}:</span>
+                <span className="text-text-secondary">{t('BANK_REF')}:</span>
                 <a
                   href={record.bankDepositSlipUrl}
                   target="_blank"
@@ -147,12 +147,12 @@ export function AdminAccountsDailySettlementApprovalModal({
                 </a>
               </div>
             ) : (
-              <p className="border-t border-border pt-2 text-muted-foreground italic">{t('NO_SLIP')}</p>
+              <p className="border-t border-border pt-2 text-text-secondary italic">{t('NO_SLIP')}</p>
             )}
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="verified-cash-input" className="block text-sm font-medium text-foreground">
+            <label htmlFor="verified-cash-input" className="block text-sm font-medium text-text-primary">
               {t('VERIFIED_AMOUNT_LABEL')}
             </label>
             <input
@@ -163,7 +163,7 @@ export function AdminAccountsDailySettlementApprovalModal({
               aria-invalid={errors.verifiedRupees ? 'true' : 'false'}
               aria-describedby={errors.verifiedRupees ? 'verified-cash-error' : undefined}
               {...register('verifiedRupees')}
-              className="w-full min-h-11 rounded-md border border-border-input bg-input px-3 py-2 text-sm text-foreground font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="w-full min-h-11 rounded-md border border-border-input bg-input px-3 py-2 text-sm text-text-primary font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             />
             {errors.verifiedRupees && (
               <p id="verified-cash-error" role="alert" className="text-xs text-danger-text">
@@ -173,7 +173,7 @@ export function AdminAccountsDailySettlementApprovalModal({
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="approval-notes-input" className="block text-sm font-medium text-foreground">
+            <label htmlFor="approval-notes-input" className="block text-sm font-medium text-text-primary">
               {t('ADMIN_NOTES_LABEL')}
             </label>
             <textarea
@@ -184,7 +184,7 @@ export function AdminAccountsDailySettlementApprovalModal({
               aria-invalid={errors.adminNotes ? 'true' : 'false'}
               aria-describedby={errors.adminNotes ? 'approval-notes-error' : undefined}
               {...register('adminNotes')}
-              className="w-full rounded-md border border-border-input bg-input px-3 py-2 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              className="w-full rounded-md border border-border-input bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             />
             {errors.adminNotes && (
               <p id="approval-notes-error" role="alert" className="text-xs text-danger-text">
@@ -198,7 +198,7 @@ export function AdminAccountsDailySettlementApprovalModal({
               type="button"
               onClick={onClose}
               disabled={busy}
-              className="min-h-11 rounded-md border border-border px-4 py-2 text-sm font-medium text-foreground hover:bg-surface-hover disabled:opacity-50"
+              className="min-h-11 rounded-md border border-border px-4 py-2 text-sm font-medium text-text-primary hover:bg-surface-hover disabled:opacity-50"
             >
               {t('CANCEL')}
             </button>

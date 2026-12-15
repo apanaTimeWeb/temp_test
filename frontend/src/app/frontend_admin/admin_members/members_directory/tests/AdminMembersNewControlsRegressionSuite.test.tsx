@@ -3,6 +3,7 @@ import AdminMembersDirectoryDataToolsView from '@/app/frontend_admin/admin_membe
 import { AdminMembersDirectoryMemberDetailCard } from '@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectoryMemberDetailCard';
 import { ADMIN_MEMBERS_FIXTURES } from '@/app/frontend_admin/admin_members/members_directory/mocks/fixtures/AdminMembersDirectoryFixtures';
 import adminMembersMessages from '@/app/frontend_admin/admin_members/members_directory/locales/admin_members_directory_en.json';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -75,13 +76,16 @@ describe('Admin Members Directory - Newly Added Controls Regression Suite', () =
   describe('Fee Waiver & Special Concession Governance', () => {
     it('allows Admin to grant special fee waiver and displays concession credit in payment ledger', () => {
       const sampleMember = ADMIN_MEMBERS_FIXTURES[0];
+      const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
       render(
-        <NextIntlClientProvider locale="en" messages={adminMembersMessages}>
-          <AdminMembersDirectoryMemberDetailCard
-            member={sampleMember}
-            detailTab="paymentHistory"
-          />
-        </NextIntlClientProvider>,
+        <QueryClientProvider client={queryClient}>
+          <NextIntlClientProvider locale="en" messages={adminMembersMessages}>
+            <AdminMembersDirectoryMemberDetailCard
+              member={sampleMember}
+              detailTab="paymentHistory"
+            />
+          </NextIntlClientProvider>
+        </QueryClientProvider>,
       );
 
       expect(screen.getByText(/Admin Exclusive Authority: Fee Concessions & Waivers/i)).toBeTruthy();

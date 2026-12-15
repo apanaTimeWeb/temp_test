@@ -40,6 +40,17 @@ export class ManagerAccountingSeatGapReportQueryController {
     return res;
   }
 
+  @Get('matching-leads')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_SEAT_GAP_RATE_TIER)
+  @ApiOperation({ summary: 'List active waitlist enquiries matching vacant seat capacity gaps' })
+  listMatchingLeads(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Query() query: ManagerSeatGapReportQueryDto,
+  ) {
+    return this.service.listMatchingLeads(libraryId, query.branchId, query);
+  }
+
   @Get('export-csv')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_SEAT_GAP_RATE_TIER)

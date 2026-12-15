@@ -10,6 +10,7 @@ import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 
 import {
+  AdminSeatsMatrixCreateSeatDto,
   AdminSeatsMatrixListQueryDto,
   AdminSeatsMatrixStatusUpdateDto,
 } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-dto/admin-seats-matrix.dto.js';
@@ -125,6 +126,38 @@ export class AdminSeatsMatrixService {
         data: { id: validSeatId, status: dto.status },
         requestId: randomUUID(),
         statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminSeatsMatrixQueryFailedException();
+    }
+  }
+
+  /**
+   * @description Creates a seat owned by the seats-matrix module.
+   */
+  async createSeat(
+    libraryId: string | undefined,
+    rawInput: unknown,
+    authorizedBranchId?: string,
+  ): Promise<ApiSuccess<{ id: string; libraryId: string; branchId: string; seatCode: string; zoneLabel: string | null; status: string }>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    if (!rawInput || typeof rawInput !== 'object') throw new AdminSeatsMatrixValidationException('Invalid seat payload');
+    const dto = plainToInstance(AdminSeatsMatrixCreateSeatDto, rawInput);
+    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
+    if (errors.length > 0) throw new AdminSeatsMatrixValidationException('Invalid seat details');
+    const targetBranchId = this.assertUuid(authorizedBranchId ?? dto.branchId, 'branchId');
+    const ds = this.assertDb();
+    try {
+      const created = await ds.transaction((manager) =>
+        this.repository.createSeat(manager, validLibraryId, targetBranchId, dto.seatCode.trim(), dto.zoneLabel?.trim() || null),
+      );
+      return {
+        success: true,
+        message: 'ADMIN.SEAT_CREATED',
+        data: created,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.CREATED,
       };
     } catch (err) {
       if (err instanceof HttpException) throw err;

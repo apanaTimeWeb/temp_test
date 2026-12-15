@@ -10,11 +10,14 @@ import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 
 import {
+  AdminSettingsSecurityEventsQueryDto,
   AdminSettingsSecurityListQueryDto,
   AdminSettingsSecurityPolicyUpsertDto,
+  AdminSettingsSecurityUpdateUserStatusDto,
 } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-dto/admin-settings-security.dto.js';
 import {
   AdminSettingsSecurityDatabaseUnavailableException,
+  AdminSettingsSecurityNotFoundException,
   AdminSettingsSecurityTransactionFailedException,
   AdminSettingsSecurityValidationException,
 } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-exceptions/admin-settings-security.exceptions.js';
@@ -25,8 +28,12 @@ import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type {
+  AdminSettingsSecurityEventDomain,
+  AdminSettingsSecurityFailedLoginDomain,
   AdminSettingsSecurityFraudAlertDomain,
+  AdminSettingsSecurityManagedUserDomain,
   AdminSettingsSecurityPolicyDomain,
+  AdminSettingsSecuritySessionDomain,
 } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-domain/admin-settings-security.domain.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -160,6 +167,198 @@ export class AdminSettingsSecurityService {
       return {
         success: true,
         message: 'ADMIN.SETTINGS_SECURITY_FRAUD_ALERTS_LISTED',
+        data: items,
+        meta: buildPaginationMeta(total, page, limit),
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminSettingsSecurityTransactionFailedException();
+    }
+  }
+
+  private resolvePage(query?: { page?: number; limit?: number }): { page: number; limit: number; offset: number } {
+    try {
+      return parseNumberedPage({
+        ...(query?.page !== undefined ? { page: query.page } : {}),
+        ...(query?.limit !== undefined ? { limit: query.limit } : {}),
+      });
+    } catch {
+      throw new AdminSettingsSecurityValidationException('Invalid pagination parameters');
+    }
+  }
+
+  async listSessions(
+    libraryId?: string,
+    currentSessionId?: string,
+    query?: AdminSettingsSecurityListQueryDto,
+  ): Promise<ApiSuccess<AdminSettingsSecuritySessionDomain[]>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const { page, limit, offset } = this.resolvePage(query);
+    const ds = this.assertDb();
+    try {
+      const { items, total } = await this.readRepository.listActiveSessions(ds.manager, validLibraryId, currentSessionId, limit, offset);
+      return {
+        success: true,
+        message: 'ADMIN.SETTINGS_SECURITY_SESSIONS_LISTED',
+        data: items,
+        meta: buildPaginationMeta(total, page, limit),
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminSettingsSecurityTransactionFailedException();
+    }
+  }
+
+  async revokeSession(libraryId: string | undefined, sessionId: string): Promise<ApiSuccess<{ id: string }>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validSessionId = this.assertUuid(sessionId, 'sessionId');
+    const ds = this.assertDb();
+    try {
+      const revoked = await this.writeRepository.revokeSession(ds.manager, validLibraryId, validSessionId);
+      if (!revoked) {
+        throw new AdminSettingsSecurityNotFoundException('Active session not found');
+      }
+      return {
+        success: true,
+        message: 'ADMIN.SETTINGS_SECURITY_SESSION_REVOKED',
+        data: revoked,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminSettingsSecurityTransactionFailedException();
+    }
+  }
+
+  async revokeOtherSessions(libraryId: string | undefined, exceptSessionId?: string): Promise<ApiSuccess<{ revokedCount: number }>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validExcept = exceptSessionId?.trim() && UUID_RE.test(exceptSessionId.trim()) ? exceptSessionId.trim().toLowerCase() : undefined;
+    const ds = this.assertDb();
+    try {
+      const result = await this.writeRepository.revokeOtherSessions(ds.manager, validLibraryId, validExcept);
+      return {
+        success: true,
+        message: 'ADMIN.SETTINGS_SECURITY_SESSIONS_REVOKED',
+        data: result,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminSettingsSecurityTransactionFailedException();
+    }
+  }
+
+  async listFailedLogins(
+    libraryId?: string,
+    query?: AdminSettingsSecurityListQueryDto,
+  ): Promise<ApiSuccess<AdminSettingsSecurityFailedLoginDomain[]>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const { page, limit, offset } = this.resolvePage(query);
+    const ds = this.assertDb();
+    try {
+      const { items, total } = await this.readRepository.listFailedLogins(ds.manager, validLibraryId, limit, offset);
+      return {
+        success: true,
+        message: 'ADMIN.SETTINGS_SECURITY_FAILED_LOGINS_LISTED',
+        data: items,
+        meta: buildPaginationMeta(total, page, limit),
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminSettingsSecurityTransactionFailedException();
+    }
+  }
+
+  async listManagedUsers(
+    libraryId?: string,
+    query?: AdminSettingsSecurityListQueryDto,
+  ): Promise<ApiSuccess<AdminSettingsSecurityManagedUserDomain[]>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const { page, limit, offset } = this.resolvePage(query);
+    const ds = this.assertDb();
+    try {
+      const { items, total } = await this.readRepository.listManagedUsers(ds.manager, validLibraryId, limit, offset);
+      return {
+        success: true,
+        message: 'ADMIN.SETTINGS_SECURITY_USERS_LISTED',
+        data: items,
+        meta: buildPaginationMeta(total, page, limit),
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminSettingsSecurityTransactionFailedException();
+    }
+  }
+
+  async updateUserStatus(
+    libraryId: string | undefined,
+    targetUserId: string,
+    actorId: string | undefined,
+    rawInput: unknown,
+  ): Promise<ApiSuccess<AdminSettingsSecurityManagedUserDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validUserId = this.assertUuid(targetUserId, 'userId');
+    const validActorId = actorId?.trim() && UUID_RE.test(actorId.trim()) ? actorId.trim().toLowerCase() : undefined;
+    if (!rawInput || typeof rawInput !== 'object') {
+      throw new AdminSettingsSecurityValidationException('Invalid account status payload');
+    }
+    const dto = plainToInstance(AdminSettingsSecurityUpdateUserStatusDto, rawInput);
+    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
+    if (errors.length > 0) {
+      const fieldErrors: Record<string, string[]> = {};
+      for (const err of errors) fieldErrors[err.property] = Object.values(err.constraints ?? {});
+      throw new AdminSettingsSecurityValidationException('Validation failed', fieldErrors);
+    }
+
+    const ds = this.assertDb();
+    try {
+      return await ds.transaction(async (manager) => {
+        const updated = await this.writeRepository.updateUserLockStatus(manager, {
+          libraryId: validLibraryId,
+          targetUserId: validUserId,
+          status: dto.status,
+          reason: dto.reason,
+          actorId: validActorId,
+        });
+        if (!updated) {
+          throw new AdminSettingsSecurityNotFoundException('User account not found in this tenant');
+        }
+        return {
+          success: true,
+          message: 'ADMIN.SETTINGS_SECURITY_USER_STATUS_UPDATED',
+          data: updated,
+          requestId: randomUUID(),
+          statusCode: HttpStatus.OK,
+        };
+      });
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminSettingsSecurityTransactionFailedException();
+    }
+  }
+
+  async listEvents(
+    libraryId?: string,
+    query?: AdminSettingsSecurityEventsQueryDto,
+  ): Promise<ApiSuccess<AdminSettingsSecurityEventDomain[]>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const { page, limit, offset } = this.resolvePage(query);
+    const ds = this.assertDb();
+    try {
+      const { items, total } = await this.readRepository.listSecurityEvents(ds.manager, validLibraryId, query?.category, limit, offset);
+      return {
+        success: true,
+        message: 'ADMIN.SETTINGS_SECURITY_EVENTS_LISTED',
         data: items,
         meta: buildPaginationMeta(total, page, limit),
         requestId: randomUUID(),

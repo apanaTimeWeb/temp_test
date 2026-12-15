@@ -46,4 +46,25 @@ export class AdminFinanceAutoSuspendQueryController {
     );
     return query.format === 'rag' ? mapAdminFinanceAutoSuspendListToRag(res.data) : res;
   }
+
+  @Get('members')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_FINANCE_AUTO_SUSPEND_RATE_TIER)
+  @ApiOperation({ summary: 'List suspended members under auto-suspend management' })
+  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiQuery({ name: 'branchId', required: false })
+  @ApiQuery({ name: 'page', required: false })
+  @ApiQuery({ name: 'limit', required: false })
+  listSuspendedMembers(
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
+    @AdminTenantId() libraryId?: string,
+    @Query() query: AdminFinanceAutoSuspendListQueryDto = new AdminFinanceAutoSuspendListQueryDto(),
+  ): Promise<ApiSuccess<unknown[]>> {
+    return this.service.listSuspendedMembers(
+      libraryId,
+      resolveAuthorizedBranchId(tenantContext, query.branchId),
+      query.page,
+      query.limit,
+    );
+  }
 }

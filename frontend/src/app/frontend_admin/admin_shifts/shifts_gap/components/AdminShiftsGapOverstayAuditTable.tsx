@@ -16,7 +16,11 @@ function getBranchBadgeClass(branch: string) {
   return 'border-info bg-info-bg text-info-text';
 }
 
-export function AdminShiftsGapOverstayAuditTable() {
+interface AdminShiftsGapOverstayAuditTableProps {
+  readonly records?: readonly ShiftGapAuditRecord[];
+}
+
+export function AdminShiftsGapOverstayAuditTable({ records = [] }: AdminShiftsGapOverstayAuditTableProps) {
   const t = useTranslations('ADMIN_SHIFTS');
   const locale = useLocale();
   const { selectedBranch, isAllBranches } = useAdminBranch();
@@ -34,8 +38,7 @@ export function AdminShiftsGapOverstayAuditTable() {
   }, [selectedBranch, isAllBranches]);
 
   const filteredRecords = useMemo(() => {
-    const source: readonly ShiftGapAuditRecord[] = [];
-    return source.filter((r) => {
+    return records.filter((r) => {
       const matchBranch = branchFilter === 'ALL' || r.branchName.toLowerCase().includes(branchFilter.toLowerCase());
       const q = searchQuery.trim().toLowerCase();
       const matchSearch =
@@ -45,7 +48,7 @@ export function AdminShiftsGapOverstayAuditTable() {
         r.recommendation.toLowerCase().includes(q);
       return matchBranch && matchSearch;
     });
-  }, [branchFilter, searchQuery]);
+  }, [records, branchFilter, searchQuery]);
 
   const paginated = useMemo(() => {
     return filteredRecords.slice(page * pageSize, (page + 1) * pageSize);

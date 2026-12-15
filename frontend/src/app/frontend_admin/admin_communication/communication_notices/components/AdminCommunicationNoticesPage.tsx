@@ -7,6 +7,7 @@ import { buildAdminCommunicationNoticeColumns } from '@/app/frontend_admin/admin
 import { AdminCommunicationNoticesConfirmDialogs } from '@/app/frontend_admin/admin_communication/communication_notices/components/AdminCommunicationNoticesConfirmDialogs';
 import { AdminCommunicationNoticesEmergencyBanner } from '@/app/frontend_admin/admin_communication/communication_notices/components/AdminCommunicationNoticesEmergencyBanner';
 import { AdminCommunicationNoticesKpiGrid } from '@/app/frontend_admin/admin_communication/communication_notices/components/AdminCommunicationNoticesKpiGrid';
+import { AdminCommunicationNoticesMobileCards } from '@/app/frontend_admin/admin_communication/communication_notices/components/AdminCommunicationNoticesMobileCards';
 import { useAdminCommunicationNoticesMutations } from '@/app/frontend_admin/admin_communication/communication_notices/hooks/useAdminCommunicationNoticesMutations';
 import useAdminCommunicationNoticesQuery from '@/app/frontend_admin/admin_communication/communication_notices/hooks/useAdminCommunicationNoticesQuery';
 import useAdminCommunicationNoticesUnsavedChangesGuard from '@/app/frontend_admin/admin_communication/communication_notices/hooks/useAdminCommunicationNoticesUnsavedChangesGuard';
@@ -14,11 +15,11 @@ import { createAdminCommunicationNoticeSchema, type AdminCommunicationNoticeForm
 import type { Notice } from '@/app/frontend_admin/admin_communication/communication_notices/types/AdminCommunicationNoticesComponentTypes';
 import { mapApiNoticesToUi } from '@/app/frontend_admin/admin_communication/communication_notices/utils/AdminCommunicationNoticesDateUtils';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
-import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { DataGrid } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
+import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { displayValue } from '@/lib/display_value';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AlertTriangle, Edit2, Plus, Radio, Trash2 } from 'lucide-react';
+import { AlertTriangle, Plus, Radio } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -26,15 +27,24 @@ import { useForm } from 'react-hook-form';
 
 export { AdminCommunicationEmptyState };
 
-const BLANK_NOTICE_DEFAULTS: AdminCommunicationNoticeFormValues = {
-  title: '',
-  message: '',
-  validTill: '',
-  targetBranch: 'All Branches',
-  sendWhatsApp: false,
-  sendEmail: false,
-  sendSms: false,
-};
+const BLANK_NOTICE_DEFAULTS: AdminCommunicationNoticeFormValues = { title: '', message: '', validTill: '', targetBranch: 'All Branches', sendWhatsApp: false, sendEmail: false, sendSms: false };
+
+function buildNoticePayload(values: AdminCommunicationNoticeFormValues, branchId: string, isEmergencyMode: boolean) {
+  const channels: Array<'WHATSAPP' | 'EMAIL' | 'SMS'> = [];
+  if (values.sendWhatsApp) channels.push('WHATSAPP');
+  if (values.sendEmail) channels.push('EMAIL');
+  if (values.sendSms) channels.push('SMS');
+  const isEmerg = isEmergencyMode || values.isEmergency || values.priority === 'EMERGENCY';
+  const priority = isEmerg ? 'EMERGENCY' : (values.priority || 'STANDARD');
+  return {
+    branchId,
+    title: values.title.trim(),
+    message: values.message.trim(),
+    validTill: values.validTill,
+    priority: (isEmerg ? 'URGENT' : priority === 'URGENT' ? 'IMPORTANT' : 'STANDARD') as 'URGENT' | 'IMPORTANT' | 'STANDARD',
+    channels: channels.length > 0 ? channels : ['WHATSAPP'],
+  };
+}
 
 export function AdminCommunicationNoticesPage() {
   const [urlTablePage0, setUrlTablePage0] = useAdminApplicationInfrastructureUrlQueryState<number>('admin-communication-admin-communication-notices-page-1-page', 0);
@@ -44,12 +54,9 @@ export function AdminCommunicationNoticesPage() {
   const searchParams = useSearchParams();
   const { branches, selectedBranch, isAllBranches } = useAdminBranch();
 
-  const branchScope = useMemo(() => ({
-    libraryId: (selectedBranch as { libraryId?: string } | null)?.libraryId ?? null,
-    branchId: !isAllBranches && selectedBranch?.id ? selectedBranch.id : null,
-  }), [selectedBranch, isAllBranches]);
+  const branchScope = useMemo(() => ({ libraryId: (selectedBranch as { libraryId?: string } | null)?.libraryId ?? null, branchId: !isAllBranches && selectedBranch?.id ? selectedBranch.id : null }), [selectedBranch, isAllBranches]);
   const noticesQuery = useAdminCommunicationNoticesQuery(true, branchScope);
-  const { createNotice, deleteNotice } = useAdminCommunicationNoticesMutations();
+  const { isMutating, createNotice, updateNotice, broadcastNotice, deleteNotice } = useAdminCommunicationNoticesMutations();
   const notices = useMemo<Notice[]>(() => mapApiNoticesToUi(noticesQuery.data ?? []), [noticesQuery.data]);
 
   const [isEmergencyMode, setIsEmergencyMode] = useState(false);
@@ -64,38 +71,17 @@ export function AdminCommunicationNoticesPage() {
   const [toast, setToast] = useState('');
   const toastTimeoutRef = useRef<number | null>(null);
 
-  useEffect(() => {
-    const timer = setTimeout(() => setDebouncedSearch(search), 300);
-    return () => clearTimeout(timer);
-  }, [search]);
-
+  useEffect(() => { const timer = setTimeout(() => setDebouncedSearch(search), 300); return () => clearTimeout(timer); }, [search]);
   useEffect(() => {
     const next = new URLSearchParams(searchParams.toString());
     if (debouncedSearch.trim()) next.set('q', debouncedSearch.trim()); else next.delete('q');
     const nextStr = next.toString();
-    const curStr = searchParams.toString();
-    if (nextStr !== curStr) {
-      router.replace(nextStr ? `${pathname}?${nextStr}` : pathname, { scroll: false });
-    }
+    if (nextStr !== searchParams.toString()) router.replace(nextStr ? `${pathname}?${nextStr}` : pathname, { scroll: false });
   }, [debouncedSearch, pathname, router, searchParams]);
-
   useEffect(() => () => { if (toastTimeoutRef.current !== null) window.clearTimeout(toastTimeoutRef.current); }, []);
 
-  const noticeSchema = useMemo(
-    () => createAdminCommunicationNoticeSchema({
-      noticeTitleRequired: t('VALIDATION_NOTICE_TITLE_REQUIRED'),
-      noticeMessageRequired: t('VALIDATION_NOTICE_MESSAGE_REQUIRED'),
-      noticeDateInvalid: t('VALIDATION_NOTICE_DATE_INVALID'),
-    }),
-    [t]
-  );
-
-  const noticeForm = useForm<AdminCommunicationNoticeFormValues>({
-    resolver: zodResolver(noticeSchema),
-    defaultValues: BLANK_NOTICE_DEFAULTS,
-    mode: 'onBlur',
-  });
-
+  const noticeSchema = useMemo(() => createAdminCommunicationNoticeSchema({ noticeTitleRequired: t('VALIDATION_NOTICE_TITLE_REQUIRED'), noticeMessageRequired: t('VALIDATION_NOTICE_MESSAGE_REQUIRED'), noticeDateInvalid: t('VALIDATION_NOTICE_DATE_INVALID') }), [t]);
+  const noticeForm = useForm<AdminCommunicationNoticeFormValues>({ resolver: zodResolver(noticeSchema), defaultValues: BLANK_NOTICE_DEFAULTS, mode: 'onBlur' });
   const handleBlockedNavigation = useCallback((href: string) => { setPendingHref(href); setShowDiscardDialog(true); }, []);
   useAdminCommunicationNoticesUnsavedChangesGuard(showAdd && noticeForm.formState.isDirty, handleBlockedNavigation, noticeForm.formState.isSubmitting);
 
@@ -108,9 +94,6 @@ export function AdminCommunicationNoticesPage() {
     setEditItem(null); setShowAdd(false); setPendingHref(null); setShowDiscardDialog(false); setIsEmergencyMode(false);
     if (destination) router.push(destination);
   };
-
-  const isLoading = noticesQuery.isPending;
-  const errorMessage = noticesQuery.isError ? t('NOTICE_UNKNOWN_ERROR') : null;
 
   const showToast = (message: string) => {
     if (toastTimeoutRef.current !== null) window.clearTimeout(toastTimeoutRef.current);
@@ -142,50 +125,43 @@ export function AdminCommunicationNoticesPage() {
     const isEmerg = n.priority === 'EMERGENCY' || n.isEmergency || false;
     setIsEmergencyMode(isEmerg);
     noticeForm.reset({
-      title: n.title,
-      message: n.message,
-      validTill: n.validTill,
-      targetBranch: n.targetBranch || 'All Branches',
-      sendWhatsApp: n.channels?.includes('whatsapp') ?? true,
-      sendEmail: n.channels?.includes('email') ?? false,
-      sendSms: n.channels?.includes('sms') ?? false,
-      priority: n.priority ?? (isEmerg ? 'EMERGENCY' : 'STANDARD'),
-      isEmergency: isEmerg,
+      title: n.title, message: n.message, validTill: n.validTill, targetBranch: n.targetBranch || 'All Branches',
+      sendWhatsApp: n.channels?.includes('whatsapp') ?? true, sendEmail: n.channels?.includes('email') ?? false, sendSms: n.channels?.includes('sms') ?? false,
+      priority: n.priority ?? (isEmerg ? 'EMERGENCY' : 'STANDARD'), isEmergency: isEmerg,
     });
     setEditItem(n); setShowAdd(true);
   }, [noticeForm]);
 
   const handleSave = async (values: AdminCommunicationNoticeFormValues) => {
-    const validTill = values.validTill;
     const targetBranch = values.targetBranch?.trim() || 'All Branches';
-    const channels: Array<'whatsapp' | 'email' | 'sms'> = [];
-    if (values.sendWhatsApp) channels.push('whatsapp');
-    if (values.sendEmail) channels.push('email');
-    if (values.sendSms) channels.push('sms');
-    const isEmerg = isEmergencyMode || values.isEmergency || values.priority === 'EMERGENCY';
-    const priority = isEmerg ? 'EMERGENCY' : (values.priority || 'STANDARD');
-
+    const matchedBranch = branches.find((b) => b.name.toLowerCase() === targetBranch.toLowerCase());
+    const targetBranchId = matchedBranch?.id ?? selectedBranch?.id ?? branches[0]?.id;
+    if (!targetBranchId) { showToast('Please select a target branch before posting a notice.'); return; }
     try {
-      const matchedBranch = branches.find((b) => b.name.toLowerCase() === targetBranch.toLowerCase());
-      const targetBranchId = matchedBranch?.id ?? selectedBranch?.id ?? branches[0]?.id;
-      if (!targetBranchId) {
-        showToast(t('NOTICE_CREATE_BLOCKED_TOAST'));
-        return;
+      const payload = buildNoticePayload(values, targetBranchId, isEmergencyMode);
+      if (editItem) {
+        await updateNotice({ id: editItem.id, body: payload });
+        await noticesQuery.refetch();
+        showToast(`Notice "${payload.title}" updated successfully.`);
+      } else {
+        await createNotice(payload);
+        await noticesQuery.refetch();
+        showToast(t('NOTICE_CREATED', { title: payload.title }));
       }
-      await createNotice({
-        branchId: targetBranchId,
-        title: values.title.trim(),
-        message: values.message.trim(),
-        validTill,
-        priority: isEmerg ? 'URGENT' : priority === 'URGENT' ? 'IMPORTANT' : 'STANDARD',
-        channels: channels.length > 0 ? channels.map((c) => c.toUpperCase()) : ['WHATSAPP'],
-      });
-      await noticesQuery.refetch();
-      showToast(t('NOTICE_CREATED', { title: values.title.trim() }));
-      setShowAdd(false); setEditItem(null); setIsEmergencyMode(false);
-      noticeForm.reset(BLANK_NOTICE_DEFAULTS);
+      setShowAdd(false); setEditItem(null); setIsEmergencyMode(false); noticeForm.reset(BLANK_NOTICE_DEFAULTS);
     } catch (err) {
-      showToast(err instanceof Error ? err.message : t('NOTICE_CREATE_BLOCKED_TOAST'));
+      showToast(err instanceof Error ? err.message : 'Unable to save notice');
+    }
+  };
+
+  const handleBroadcastNotice = async (target: Notice | null) => {
+    if (!target) return;
+    try {
+      const res = await broadcastNotice(target.id);
+      showToast(`Broadcast dispatched for "${target.title}" to ${res?.data?.recipientCount ?? 0} active member(s).`);
+      setBroadcastItem(null);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Unable to broadcast notice');
     }
   };
 
@@ -201,36 +177,24 @@ export function AdminCommunicationNoticesPage() {
     }
   };
 
-  const activeEmergencyNotice = useMemo(
-    () => notices.find((n) => (n.priority === 'EMERGENCY' || n.isEmergency) && n.status === 'Active'),
-    [notices]
-  );
-
+  const activeEmergencyNotice = useMemo(() => notices.find((n) => (n.priority === 'EMERGENCY' || n.isEmergency) && n.status === 'Active'), [notices]);
   const filteredNotices = useMemo(() => {
-    let list = notices;
-    if (!isAllBranches && selectedBranch) {
-      list = list.filter((n) => !n.targetBranch || n.targetBranch === 'All Branches' || n.targetBranch.toLowerCase().includes(selectedBranch.name.toLowerCase()));
-    }
+    const branchList = !isAllBranches && selectedBranch
+      ? notices.filter((n) => !n.targetBranch || n.targetBranch === 'All Branches' || n.targetBranch.toLowerCase().includes(selectedBranch.name.toLowerCase()))
+      : notices;
     const q = debouncedSearch.trim().toLowerCase();
-    if (!q) return list;
-    return list.filter((n) => n.title.toLowerCase().includes(q) || n.message.toLowerCase().includes(q) || (n.targetBranch ? n.targetBranch.toLowerCase().includes(q) : false) || (n.postedBy ? n.postedBy.toLowerCase().includes(q) : false));
+    return q ? branchList.filter((n) => n.title.toLowerCase().includes(q) || n.message.toLowerCase().includes(q) || (n.targetBranch?.toLowerCase().includes(q) ?? false) || (n.postedBy?.toLowerCase().includes(q) ?? false)) : branchList;
   }, [isAllBranches, selectedBranch, notices, debouncedSearch]);
 
-  const colDefs = useMemo(
-    () => buildAdminCommunicationNoticeColumns({ t, isDemoMode: false, onEdit: openEdit, onBroadcast: setBroadcastItem, onDelete: setDeleteItem }),
-    [t, openEdit]
-  );
+  const colDefs = useMemo(() => buildAdminCommunicationNoticeColumns({ t, isDemoMode: false, onEdit: openEdit, onBroadcast: setBroadcastItem, onDelete: setDeleteItem }), [t, openEdit]);
+  const errorMessage = noticesQuery.isError ? t('NOTICE_UNKNOWN_ERROR') : null;
 
   return (
     <div className="min-h-screen bg-page p-6 md:p-8">
-      {toast && (
-        <div className="relative">
-          <div className="fixed bottom-6 right-6 z-50 rounded-xl border border-border bg-card px-4 py-3 text-ui font-semibold text-text-primary shadow-toast" role="status" aria-live="polite" aria-atomic="true">{toast}</div>
-        </div>
-      )}
+      {toast && <div className="relative"><div className="fixed bottom-6 right-6 z-50 rounded-xl border border-border bg-card px-4 py-3 text-ui font-semibold text-text-primary shadow-toast" role="status" aria-live="polite" aria-atomic="true">{toast}</div></div>}
 
       <AdminCommunicationNoticeModal showAdd={showAdd} showDiscardDialog={showDiscardDialog} editItem={editItem} noticeForm={noticeForm} isDemoMode={false} branches={branches} isEmergencyMode={isEmergencyMode} onRequestClose={requestCloseForm} onDiscard={discardFormDraft} onStay={() => { setShowDiscardDialog(false); setPendingHref(null); }} onSave={handleSave} />
-      <AdminCommunicationNoticesConfirmDialogs deleteItem={deleteItem} broadcastItem={broadcastItem} isDemoMode={false} onCloseDelete={() => setDeleteItem(null)} onConfirmDelete={handleDelete} onCloseBroadcast={() => setBroadcastItem(null)} onConfirmBroadcast={() => showToast(t('NOTICE_BROADCAST_BLOCKED_TOAST'))} />
+      <AdminCommunicationNoticesConfirmDialogs deleteItem={deleteItem} broadcastItem={broadcastItem} isMutating={isMutating} onCloseDelete={() => setDeleteItem(null)} onConfirmDelete={() => void handleDelete()} onCloseBroadcast={() => setBroadcastItem(null)} onConfirmBroadcast={() => void handleBroadcastNotice(broadcastItem)} />
 
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-2">
@@ -242,12 +206,7 @@ export function AdminCommunicationNoticesPage() {
           <p className="text-sm text-text-secondary">{t('NOTICE_PAGE_SUBTITLE')}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            data-testid="admin_communication-emergency-broadcast-btn"
-            onClick={openEmergencyBroadcast}
-            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-danger px-4 py-2.5 font-semibold text-on-primary shadow-lg hover:opacity-90 border border-danger motion-safe:transition-all"
-          >
+          <button type="button" data-testid="admin_communication-emergency-broadcast-btn" onClick={openEmergencyBroadcast} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-danger px-4 py-2.5 font-semibold text-on-primary shadow-lg hover:opacity-90 border border-danger motion-safe:transition-all">
             <AlertTriangle size={18} strokeWidth={2} className="motion-safe:animate-pulse" />
             <span>{t('NOTICE_EMERGENCY_BROADCAST_BTN')}</span>
           </button>
@@ -257,26 +216,12 @@ export function AdminCommunicationNoticesPage() {
         </div>
       </div>
 
-      {activeEmergencyNotice && (
-        <AdminCommunicationNoticesEmergencyBanner
-          title={activeEmergencyNotice.title}
-          message={activeEmergencyNotice.message}
-          targetBranch={activeEmergencyNotice.targetBranch}
-          onRebroadcast={() => showToast('🚨 Re-broadcasting emergency notice to ALL students across network branches via WhatsApp & SMS...')}
-        />
-      )}
-
-      <AdminCommunicationNoticesKpiGrid
-        totalCount={filteredNotices.length}
-        activeCount={filteredNotices.filter((n) => n.status === 'Active').length}
-        expiredCount={filteredNotices.filter((n) => n.status === 'Expired').length}
-        targetScopeLabel={isAllBranches ? t('NOTICE_ALL_BRANCHES') : displayValue(selectedBranch?.name, t('NOTICE_SINGLE_BRANCH'))}
-      />
-
+      {activeEmergencyNotice && <AdminCommunicationNoticesEmergencyBanner title={activeEmergencyNotice.title} message={activeEmergencyNotice.message} targetBranch={activeEmergencyNotice.targetBranch} onRebroadcast={() => void handleBroadcastNotice(activeEmergencyNotice)} />}
+      <AdminCommunicationNoticesKpiGrid totalCount={filteredNotices.length} activeCount={filteredNotices.filter((n) => n.status === 'Active').length} expiredCount={filteredNotices.filter((n) => n.status === 'Expired').length} targetScopeLabel={isAllBranches ? t('NOTICE_ALL_BRANCHES') : displayValue(selectedBranch?.name, t('NOTICE_SINGLE_BRANCH'))} />
       <AdminCommunicationNoticesBranchBar search={search} onSearchChange={setSearch} />
 
       <div className="rounded-xl border border-border bg-card overflow-hidden p-4">
-        {isLoading ? (
+        {noticesQuery.isPending ? (
           <div className="py-12 text-center text-text-secondary" role="status">{t('NOTICE_LOADING')}</div>
         ) : errorMessage ? (
           <div className="py-12 text-center">
@@ -292,45 +237,7 @@ export function AdminCommunicationNoticesPage() {
           </div>
         ) : (
           <>
-            <div className="space-y-3 md:hidden" aria-label={t('NOTICE_MOBILE_CARD_LIST_ARIA')}>
-              {filteredNotices.map((notice) => {
-                const isEmerg = notice.priority === 'EMERGENCY' || notice.isEmergency;
-                return (
-                  <article key={notice.id} className="rounded-xl border border-border bg-surface-highlight/40 p-4 space-y-2.5">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <p className={`text-sm font-bold break-words ${isEmerg ? 'text-danger-text' : 'text-text-primary'}`}>{notice.title}</p>
-                        <p className="mt-0.5 text-xs text-text-secondary">
-                          {displayValue(notice.targetBranch, t('NOTICE_ALL_BRANCHES'))} · {notice.validTill}
-                        </p>
-                      </div>
-                      <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${notice.status === 'Active' ? 'border-success bg-success-bg text-success-text' : 'border-border bg-card text-text-secondary'}`}>
-                        {notice.status === 'Active' ? t('NOTICE_STATUS_ACTIVE') : t('NOTICE_STATUS_EXPIRED')}
-                      </span>
-                    </div>
-                    <p className="text-xs text-text-secondary line-clamp-2">{notice.message}</p>
-                    <div className="flex items-center justify-end gap-1.5 border-t border-border pt-2">
-                      <button
-                        type="button"
-                        onClick={() => openEdit(notice)}
-                        aria-label={t('NOTICE_ROW_EDIT_ARIA', { title: notice.title })}
-                        className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card text-primary hover:bg-surface-hover"
-                      >
-                        <Edit2 size={16} aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setDeleteItem(notice)}
-                        aria-label={t('NOTICE_ROW_DELETE_ARIA', { title: notice.title })}
-                        className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-danger bg-danger-bg text-danger-text hover:opacity-90"
-                      >
-                        <Trash2 size={16} aria-hidden="true" />
-                      </button>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
+            <AdminCommunicationNoticesMobileCards notices={filteredNotices} onEdit={openEdit} onBroadcast={setBroadcastItem} onDelete={setDeleteItem} />
             <div className="hidden md:block min-w-0 overflow-x-auto rounded-lg border border-border bg-card h-96">
               <DataGrid rowData={filteredNotices} columnDefs={colDefs} rowHeight={56} pagination={true} pageSize={10} page={urlTablePage0} onPageChange={setUrlTablePage0} />
             </div>

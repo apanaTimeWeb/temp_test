@@ -53,7 +53,7 @@ export function ManagerAttendanceMonthlyHistoryCalendarGrid({
   if (activeView === 'calendar') {
     return (
       <div className="border border-border rounded-xl bg-card overflow-hidden">
-        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-1.5 p-3 sm:p-4 bg-muted">
+        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-1.5 p-3 sm:p-4 bg-surface-highlight">
           {dailyLogs.map((log) => {
             const isFilteredOut = statusFilter !== 'all' && log.status !== statusFilter;
             return (
@@ -92,7 +92,7 @@ export function ManagerAttendanceMonthlyHistoryCalendarGrid({
     <div className="w-full border border-border rounded-xl bg-card overflow-x-auto">
       <table className="w-full text-left text-xs border-collapse">
         <thead className="whitespace-nowrap">
-          <tr className="bg-muted text-text-secondary uppercase tracking-wider text-micro border-b border-border">
+          <tr className="bg-surface-highlight text-text-secondary uppercase tracking-wider text-micro border-b border-border">
             <th className="py-2.5 px-3 font-semibold">Date & Day</th>
             <th className="py-2.5 px-3 font-semibold">Status</th>
             <th className="py-2.5 px-3 font-semibold">In Time</th>

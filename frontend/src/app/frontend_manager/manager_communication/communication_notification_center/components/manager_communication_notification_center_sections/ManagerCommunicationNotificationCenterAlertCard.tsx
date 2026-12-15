@@ -119,7 +119,7 @@ export function ManagerCommunicationNotificationCenterAlertCard({
                   id: `manager-notif-resolve-${notification.id}`,
                 });
               }}
-              className="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1 rounded-lg bg-primary text-text-primary-foreground hover:opacity-95 cursor-pointer shadow-xs"
+              className="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1 rounded-lg bg-primary text-on-primary hover:opacity-95 cursor-pointer shadow-xs"
             >
               <Check size={12} />
               <span>Take Action</span>

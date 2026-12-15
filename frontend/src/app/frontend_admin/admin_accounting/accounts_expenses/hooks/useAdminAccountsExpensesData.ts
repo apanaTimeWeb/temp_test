@@ -27,7 +27,6 @@ export function useAdminAccountsExpensesData(filters?: {
   const t = useTranslations('ADMIN_ACCOUNTING.EXPENSES');
   const queryClient = useQueryClient();
   const { selectedBranch, isAllBranches, branches } = useAdminBranch();
-
   const branchId = !isAllBranches && selectedBranch?.id ? selectedBranch.id : undefined;
   const libraryId = (selectedBranch as { libraryId?: string } | null)?.libraryId ?? null;
   const scope = useMemo(() => ({ libraryId, branchId: branchId ?? null }), [libraryId, branchId]);
@@ -49,14 +48,7 @@ export function useAdminAccountsExpensesData(filters?: {
       startDate: filters?.startDate,
       endDate: filters?.endDate,
     }),
-    queryFn: () =>
-      fetchAdminExpenses({
-        branchId,
-        status: filters?.status,
-        startDate: filters?.startDate,
-        endDate: filters?.endDate,
-        limit: 100,
-      }),
+    queryFn: () => fetchAdminExpenses({ branchId, status: filters?.status, startDate: filters?.startDate, endDate: filters?.endDate, limit: 100 }),
     placeholderData: keepPreviousData,
   });
 
@@ -66,36 +58,22 @@ export function useAdminAccountsExpensesData(filters?: {
   const createMutation = useMutation({
     mutationFn: ({ payload, idempotencyKey }: { payload: CreateAdminExpenseInput; idempotencyKey: string }) =>
       createAdminExpense(payload, idempotencyKey),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: adminAccountsExpensesQueryKeys.all(scope) });
-    },
+    onSuccess: async () => { await queryClient.invalidateQueries({ queryKey: adminAccountsExpensesQueryKeys.all(scope) }); },
   });
 
   const approvalMutation = useMutation({
-    mutationFn: ({
-      backendId,
-      body,
-      idempotencyKey,
-    }: {
-      backendId: string;
-      body: { status: 'APPROVED' | 'REJECTED'; rejectionReason?: string };
-      idempotencyKey: string;
-    }) => updateAdminExpenseApproval(backendId, body, idempotencyKey),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: adminAccountsExpensesQueryKeys.all(scope) });
-    },
+    mutationFn: ({ backendId, body, idempotencyKey }: { backendId: string; body: { status: 'APPROVED' | 'REJECTED'; rejectionReason?: string }; idempotencyKey: string }) =>
+      updateAdminExpenseApproval(backendId, body, idempotencyKey),
+    onSuccess: async () => { await queryClient.invalidateQueries({ queryKey: adminAccountsExpensesQueryKeys.all(scope) }); },
   });
 
   const handleAddExpense = async (expense: AdminAccountingExpense): Promise<boolean> => {
-    const matchedBranch = branches.find((b) => b.name === expense.branchName) ?? selectedBranch ?? branches[0];
-    const resolvedBranchId = matchedBranch?.id;
+    const resolvedBranchId = (branches.find((b) => b.name === expense.branchName) ?? selectedBranch ?? branches[0])?.id;
     if (!resolvedBranchId) {
       toast.error(t('BRANCH_REQUIRED_ERROR'), { id: 'admin-accounts-expenses-create-error' });
       return false;
     }
-
     const intent = `create:${expense.date}:${expense.description}:${expense.amount}`;
-    const idempotencyKey = getKey(intent);
     try {
       await createMutation.mutateAsync({
         payload: {
@@ -110,60 +88,35 @@ export function useAdminAccountsExpensesData(filters?: {
           notes: expense.notes,
           isPettyCashRequest: expense.isPettyCashRequest,
         },
-        idempotencyKey,
+        idempotencyKey: getKey(intent),
       });
       clearKey(intent);
       toast.success(t('CREATE_SUCCESS'), { id: 'admin-accounts-expenses-create-success' });
       return true;
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : t('CREATE_FAILED'), {
-        id: 'admin-accounts-expenses-create-error',
-      });
+      toast.error(err instanceof Error ? err.message : t('CREATE_FAILED'), { id: 'admin-accounts-expenses-create-error' });
       return false;
     }
   };
 
-  const handleDelete = () => {
-    toast.info(t('DELETE_BLOCKED'), { id: 'admin-accounts-expenses-delete-blocked' });
-  };
-
-  const handleApproveExpense = async (expenseId: number, onSuccess: () => void) => {
+  const runApproval = async (status: 'APPROVED' | 'REJECTED', expenseId: number, onSuccess: () => void, rejectionReason?: string) => {
     const target = expenses.find((e) => e.id === expenseId);
     const backendId = target?.backendId ?? backendIdsByRowId[expenseId] ?? String(expenseId);
-    const intent = `approve:${backendId}`;
+    const intent = `${status.toLowerCase()}:${backendId}`;
     try {
       await approvalMutation.mutateAsync({
         backendId,
-        body: { status: 'APPROVED' },
+        body: status === 'REJECTED' ? { status, rejectionReason } : { status },
         idempotencyKey: getKey(intent),
       });
       clearKey(intent);
       onSuccess();
-      toast.success(t('APPROVE_SUCCESS'), { id: `admin-expense-approved-${expenseId}` });
+      if (status === 'APPROVED') toast.success(t('APPROVE_SUCCESS'), { id: `admin-expense-approved-${expenseId}` });
+      else toast.info(t('REJECT_SUCCESS'), { id: `admin-expense-rejected-${expenseId}` });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : t('APPROVE_FAILED'), {
-        id: 'admin-accounts-expenses-approve-error',
-      });
-    }
-  };
-
-  const handleRejectExpense = async (expenseId: number, reason: string, onSuccess: () => void) => {
-    const target = expenses.find((e) => e.id === expenseId);
-    const backendId = target?.backendId ?? backendIdsByRowId[expenseId] ?? String(expenseId);
-    const intent = `reject:${backendId}`;
-    try {
-      await approvalMutation.mutateAsync({
-        backendId,
-        body: { status: 'REJECTED', rejectionReason: reason },
-        idempotencyKey: getKey(intent),
-      });
-      clearKey(intent);
-      onSuccess();
-      toast.info(t('REJECT_SUCCESS'), { id: `admin-expense-rejected-${expenseId}` });
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : t('REJECT_FAILED'), {
-        id: 'admin-accounts-expenses-reject-error',
-      });
+      const failKey = status === 'APPROVED' ? 'APPROVE_FAILED' : 'REJECT_FAILED';
+      const toastId = status === 'APPROVED' ? 'admin-accounts-expenses-approve-error' : 'admin-accounts-expenses-reject-error';
+      toast.error(err instanceof Error ? err.message : t(failKey), { id: toastId });
     }
   };
 
@@ -178,8 +131,8 @@ export function useAdminAccountsExpensesData(filters?: {
     isAllBranches,
     isApprovingOrRejecting: approvalMutation.isPending,
     handleAddExpense,
-    handleDelete,
-    handleApproveExpense,
-    handleRejectExpense,
+    handleDelete: () => toast.info(t('DELETE_BLOCKED'), { id: 'admin-accounts-expenses-delete-blocked' }),
+    handleApproveExpense: (expenseId: number, onSuccess: () => void) => runApproval('APPROVED', expenseId, onSuccess),
+    handleRejectExpense: (expenseId: number, reason: string, onSuccess: () => void) => runApproval('REJECTED', expenseId, onSuccess, reason),
   };
 }

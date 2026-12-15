@@ -71,8 +71,8 @@ export function ManagerSettingsBranchInfoHero({
                 {branchData.libraryType || 'Private Study Hub'}
               </span>
 
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-surface text-text-secondary font-medium border border-border-default">
-                <Calendar size={11} className="text-text-muted" />
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-surface text-text-secondary font-medium border border-border">
+                <Calendar size={11} className="text-text-secondary" />
                 Est. {branchData.establishmentDate || '2021'}
               </span>
 
@@ -89,11 +89,11 @@ export function ManagerSettingsBranchInfoHero({
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-card border border-border-default text-micro shrink-0 self-start md:self-auto">
+        <div className="flex items-center gap-2.5 px-3 py-2 rounded-lg bg-card border border-border text-micro shrink-0 self-start md:self-auto">
           <ShieldCheck size={16} className="text-success shrink-0" />
           <div className="leading-tight">
             <span className="text-text-primary font-semibold block">Central Master Record</span>
-            <span className="text-text-muted text-micro block">Governed by SuperAdmin</span>
+            <span className="text-text-secondary text-micro block">Governed by SuperAdmin</span>
           </div>
         </div>
       </div>

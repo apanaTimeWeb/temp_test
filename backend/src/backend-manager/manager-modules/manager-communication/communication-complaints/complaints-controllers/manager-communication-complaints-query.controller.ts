@@ -39,4 +39,15 @@ export class ManagerCommunicationComplaintsQueryController {
     }
     return res;
   }
+
+  @Get('member-options')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_COMPLAINTS_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'List branch member options for logging complaints' })
+  listMemberOptions(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Query() query: ManagerComplaintsQueryDto,
+  ) {
+    return this.service.listMemberOptions(libraryId, query.branchId);
+  }
 }

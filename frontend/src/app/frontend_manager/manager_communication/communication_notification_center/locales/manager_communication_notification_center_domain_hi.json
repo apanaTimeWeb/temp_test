@@ -63,7 +63,7 @@
         "sms": "SMS",
         "whatsapp": "WhatsApp",
         "notification_center": "सूचना केंद्र",
-        "review_sample_notification_history_and_draft_a_message_p_d184ad": "नमूना सूचना इतिहास देखें और संदेश का प्रारूप पूर्वावलोकन तैयार करें।",
+        "review_sample_notification_history_and_draft_a_message_p_d184ad": "सूचना इतिहास देखें और सदस्यों के लिए संदेश तैयार करें।",
         "notification_history_is_sample_data_sending_messages_tri_40ef96": "सूचना केंद्र की सभी सूचियाँ, संख्याएँ और समय-सारिणियाँ केवल पूर्वावलोकन हैं—वर्तमान सिस्टम स्थिति नहीं। सत्यापित होस्ट कॉन्ट्रैक्ट मिलने तक संदेश भेजना, अलर्ट ट्रिगर करना और डिलीवरी स्थिति दर्ज करना बंद रहेगा。",
         "send_member_notification": "सदस्य को सूचना भेजें",
         "manually_trigger_alerts_or_custom_messages_to_specific_l_3244a3": "पुस्तकालय के चुने हुए सदस्यों के लिए अलर्ट या कस्टम संदेश मैन्युअल रूप से शुरू करें।",

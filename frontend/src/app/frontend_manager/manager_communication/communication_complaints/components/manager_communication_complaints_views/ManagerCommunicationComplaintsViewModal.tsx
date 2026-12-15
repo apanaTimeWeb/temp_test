@@ -201,7 +201,7 @@ export function ManagerCommunicationComplaintsViewModal({
             <button
               type="button"
               onClick={handleWhatsAppStudent}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-success hover:bg-success-bg text-text-primary-foreground shadow-xs motion-safe:transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-success hover:opacity-90 text-on-success shadow-xs motion-safe:transition-colors cursor-pointer"
               title="Send resolution update via WhatsApp"
             >
               <MessageSquare size={13} />

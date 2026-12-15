@@ -4,6 +4,7 @@ import { ManagerSeatsMatrixModals } from '@/app/frontend_manager/manager_seats_s
 import { ManagerSeatsMatrixGridView } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/components/manager_seats_matrix_views/ManagerSeatsMatrixGridView';
 import { ManagerSeatsMatrixTableView, type SeatSortField } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/components/manager_seats_matrix_views/ManagerSeatsMatrixTableView';
 import { ManagerSeatsMatrixToolbar } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/components/manager_seats_matrix_views/ManagerSeatsMatrixToolbar';
+import { useManagerSeatsMatrixCandidates } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/hooks/useManagerSeatsMatrixCandidates';
 import { useManagerSeatsMatrix } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/hooks/useManagerSeatsMatrixSeatMatrix';
 import type { SeatData } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
 import { sanitizeManagerSeatMatrixCsvCell } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/utils/ManagerSeatsMatrixCsv';
@@ -39,6 +40,7 @@ export function ManagerSeatsMatrixClient() {
     addSeat,
     swapSeats,
   } = useManagerSeatsMatrix();
+  const { data: candidates = [] } = useManagerSeatsMatrixCandidates();
 
   const router = useRouter();
   const [profileSeat, setProfileSeat] = useState<SeatData | null>(null);
@@ -231,7 +233,7 @@ export function ManagerSeatsMatrixClient() {
       )}
 
       <ManagerSeatsMatrixModals
-        visible={visible} selectedSeat={selectedSeat} setSelectedSeat={setSelectedSeat}
+        visible={visible} candidates={candidates} selectedSeat={selectedSeat} setSelectedSeat={setSelectedSeat}
         updateSeat={updateSeat} addSeat={addSeat} isAddModalOpen={isAddModalOpen}
         setIsAddModalOpen={setIsAddModalOpen} isSwapModalOpen={isSwapModalOpen}
         setIsSwapModalOpen={setIsSwapModalOpen} swapSourceSeat={swapSourceSeat}

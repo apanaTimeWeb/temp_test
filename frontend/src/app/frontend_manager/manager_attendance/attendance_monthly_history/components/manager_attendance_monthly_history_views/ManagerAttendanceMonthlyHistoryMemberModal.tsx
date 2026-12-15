@@ -122,7 +122,7 @@ export function ManagerAttendanceMonthlyHistoryMemberModal({
           </button>
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-muted p-2.5 rounded-xl border border-border">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface-highlight p-2.5 rounded-xl border border-border">
           <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none pb-1 sm:pb-0">
             <span className="text-xs font-bold text-text-secondary mr-1 shrink-0 flex items-center gap-1">
               <Calendar size={13} className="text-primary" /> Month:
@@ -183,7 +183,7 @@ export function ManagerAttendanceMonthlyHistoryMemberModal({
               >
                 {summary.attendanceRate}%
               </div>
-              <div className="w-full bg-muted rounded-full h-1.5 mt-2 overflow-hidden border border-border">
+              <div className="w-full bg-surface-highlight rounded-full h-1.5 mt-2 overflow-hidden border border-border">
                 <div
                   className={`h-full rounded-full mgr-dynamic-width-${Math.min(100, Math.max(0, Math.round(summary.attendanceRate)))} ${
                     summary.attendanceRate >= 85
@@ -226,7 +226,7 @@ export function ManagerAttendanceMonthlyHistoryMemberModal({
         </div>
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
-          <div className="inline-flex bg-muted p-1 rounded-xl border border-border self-start">
+          <div className="inline-flex bg-surface-highlight p-1 rounded-xl border border-border self-start">
             <button
               type="button"
               onClick={() => setActiveView('calendar')}

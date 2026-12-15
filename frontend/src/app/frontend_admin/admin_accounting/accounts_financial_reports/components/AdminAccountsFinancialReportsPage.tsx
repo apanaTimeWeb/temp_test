@@ -184,7 +184,6 @@ export function AdminAccountsFinancialReportsPage() {
           <div className="flex flex-wrap items-center gap-2">
             <label htmlFor="custom-report-start" className="sr-only">{t('START_DATE_SR')}</label>
             <input
-              maxLength={30}
               id="custom-report-start"
               type="date"
               aria-label={t('START_DATE_ARIA')}
@@ -195,7 +194,6 @@ export function AdminAccountsFinancialReportsPage() {
             <span className="text-xs text-text-secondary">{t('RANGE_TO')}</span>
             <label htmlFor="custom-report-end" className="sr-only">{t('END_DATE_SR')}</label>
             <input
-              maxLength={30}
               id="custom-report-end"
               type="date"
               aria-label={t('END_DATE_ARIA')}

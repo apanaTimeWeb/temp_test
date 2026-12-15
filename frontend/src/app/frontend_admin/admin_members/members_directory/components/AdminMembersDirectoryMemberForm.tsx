@@ -122,12 +122,12 @@ export default function AdminMembersDirectoryMemberForm({ model }: AdminMembersD
             className="admin-input font-mono"
             type="tel"
             autoComplete="tel"
-            maxLength={10}
-            placeholder="10-digit mobile"
+            maxLength={15}
+            placeholder="Mobile number"
             aria-invalid={Boolean(errors.phone)}
             {...register('phone', {
               onChange: (e) => {
-                e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
+                e.target.value = e.target.value.replace(/\D/g, '').slice(0, 15);
               },
             })}
           />

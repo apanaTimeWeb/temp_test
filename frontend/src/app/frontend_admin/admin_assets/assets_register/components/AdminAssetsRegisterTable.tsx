@@ -245,25 +245,14 @@ export function AdminAssetsRegisterTable({ records, onManageAmc, onViewDetail, o
                     </div>
                   </td>
                   <td className="px-4 py-3.5 text-center whitespace-nowrap">
-                    {asset.amcStatus === 'ACTIVE_AMC' && (
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-success bg-success-bg px-2.5 py-1 text-xs font-semibold text-success-text shadow-card">
-                        <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        <span>{t('AMC_STATUS.ACTIVE_AMC')}</span>
+                    {asset.amcStatus === 'NOT_APPLICABLE' ? (
+                      <span className="text-text-secondary text-xs">—</span>
+                    ) : (
+                      <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold shadow-card ${asset.amcStatus === 'ACTIVE_AMC' ? 'border-success bg-success-bg text-success-text' : asset.amcStatus === 'UNDER_WARRANTY' ? 'border-info bg-info-bg text-info-text' : 'border-danger bg-danger-bg text-danger-text'}`}>
+                        {asset.amcStatus === 'EXPIRED_NO_AMC' ? <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" /> : <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                        <span>{t(`AMC_STATUS.${asset.amcStatus}`)}</span>
                       </span>
                     )}
-                    {asset.amcStatus === 'UNDER_WARRANTY' && (
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-info bg-info-bg px-2.5 py-1 text-xs font-semibold text-info-text shadow-card">
-                        <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        <span>{t('AMC_STATUS.UNDER_WARRANTY')}</span>
-                      </span>
-                    )}
-                    {asset.amcStatus === 'EXPIRED_NO_AMC' && (
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-danger bg-danger-bg px-2.5 py-1 text-xs font-semibold text-danger-text shadow-card">
-                        <AlertTriangle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        <span>{t('AMC_STATUS.EXPIRED_NO_AMC')}</span>
-                      </span>
-                    )}
-                    {asset.amcStatus === 'NOT_APPLICABLE' && <span className="text-text-secondary text-xs">—</span>}
                   </td>
                   <td className="px-4 py-3.5 whitespace-nowrap min-w-[160px]">
                     <p className="font-bold text-text-primary text-xs">{asset.vendorName}</p>
@@ -277,22 +266,10 @@ export function AdminAssetsRegisterTable({ records, onManageAmc, onViewDetail, o
                   </td>
                   <td className="px-4 py-3.5 text-center whitespace-nowrap">
                     <div className="inline-flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => onViewDetail && onViewDetail(asset)}
-                        title={t('ACTIONS.VIEW_CARD')}
-                        aria-label={`${t('ACTIONS.VIEW_CARD')} for ${asset.name}`}
-                        className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card p-1.5 text-primary hover:bg-surface-hover hover:border-border-focus motion-safe:transition-colors shadow-card"
-                      >
+                      <button type="button" onClick={() => onViewDetail && onViewDetail(asset)} title={t('ACTIONS.VIEW_CARD')} aria-label={`${t('ACTIONS.VIEW_CARD')} for ${asset.name}`} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card p-1.5 text-primary hover:bg-surface-hover hover:border-border-focus motion-safe:transition-colors shadow-card">
                         <Eye className="h-4 w-4" aria-hidden="true" />
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => onManageAmc(asset)}
-                        title={t('ACTIONS.MANAGE_AMC')}
-                        aria-label={`${t('ACTIONS.MANAGE_AMC')} for ${asset.name}`}
-                        className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card p-1.5 text-warning-text hover:bg-surface-hover hover:border-warning motion-safe:transition-colors shadow-card"
-                      >
+                      <button type="button" onClick={() => onManageAmc(asset)} title={t('ACTIONS.MANAGE_AMC')} aria-label={`${t('ACTIONS.MANAGE_AMC')} for ${asset.name}`} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card p-1.5 text-warning-text hover:bg-surface-hover hover:border-warning motion-safe:transition-colors shadow-card">
                         <Wrench size={16} aria-hidden="true" />
                       </button>
                     </div>

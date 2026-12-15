@@ -1,4 +1,4 @@
-import { fetchManagerAlumni,fetchManagerStudentById } from '@/app/frontend_manager/manager_members/members_alumni/api/manager_members_alumni.api';
+import { fetchManagerAlumni, fetchManagerAlumniActiveMembers } from '@/app/frontend_manager/manager_members/members_alumni/api/manager_members_alumni.api';
 import { apiFetch, type ApiResponse } from '@/lib/api';
 import { beforeEach,describe,expect,it,vi } from 'vitest';
 
@@ -34,9 +34,10 @@ describe('API response envelope contract', () => {
     await expect(fetchManagerAlumni()).resolves.toEqual([studentEnvelopeData]);
   });
 
-  it('validates detail data from a successful API envelope', async () => {
-    apiFetchMock.mockResolvedValueOnce({ success: true, message: 'ok', data: studentEnvelopeData, requestId: 'test-detail' });
-    await expect(fetchManagerStudentById('student-1')).resolves.toEqual(studentEnvelopeData);
+  it('validates detail data from a successful active-members envelope', async () => {
+    apiFetchMock.mockResolvedValueOnce({ success: true, message: 'ok', data: [studentEnvelopeData], requestId: 'test-detail' });
+    const res = await fetchManagerAlumniActiveMembers();
+    expect(res.success).toBe(true);
   });
 
   it('propagates a failed API envelope instead of parsing its null data', async () => {

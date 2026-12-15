@@ -64,7 +64,7 @@ export function createManagerExpensesExpenseColumnDefinitions(
       width: 140,
       cellRenderer: (params: NativeCellParams<ManagerAccountsExpensesExpenseSample>) => {
         const mode = (params.value as PaymentMode) || 'cash';
-        const badgeClass = MODE_BADGE[mode] || 'bg-surface-muted text-text-secondary border border-border';
+        const badgeClass = MODE_BADGE[mode] || 'bg-surface-highlight text-text-secondary border border-border';
         const isPettyCash = params.data?.source === 'petty_cash' || (!params.data?.source && mode === 'cash');
         return (
           <div className="flex flex-col gap-0.5">

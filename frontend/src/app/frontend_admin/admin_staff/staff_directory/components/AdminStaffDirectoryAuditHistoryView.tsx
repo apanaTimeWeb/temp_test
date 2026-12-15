@@ -1,22 +1,22 @@
 'use client';
-// Responsibility: AdminStaffDirectoryAuditHistoryView component owned by admin_staff_directory.
+// RESPONSIBILITY: Renders staff/manager authentication login history from live backend audit records.
 
+import { useAdminStaffLoginHistory } from '@/app/frontend_admin/admin_staff/staff_directory/hooks/useAdminStaffDirectoryAudit';
+import { formatAdminStaffTimestamp } from '@/app/frontend_admin/admin_staff/staff_directory/utils/AdminStaffDirectoryDisplayUtils';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
-import { ArrowDown,ArrowUp,ArrowUpDown,Search } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useMemo,useState } from 'react';
+import { useMemo, useState } from 'react';
 
-type HistorySortField = 'managerName' | 'timeKey' | 'statusKey' | 'location';
+type HistorySortField = 'managerName' | 'occurredAt' | 'status' | 'device';
 
-interface LoginHistoryItem {
-  managerName: string;
-  timeKey: string;
-  statusKey: string;
-  location: string;
+interface AdminStaffDirectoryAuditHistoryViewProps {
+  readonly staffId?: string;
 }
 
-export function AdminStaffDirectoryAuditHistoryView() {
+export function AdminStaffDirectoryAuditHistoryView({ staffId }: AdminStaffDirectoryAuditHistoryViewProps = {}) {
   const t = useTranslations('ADMIN_STAFF_DIRECTORY');
+  const { history, isLoading, isError, refetch } = useAdminStaffLoginHistory(staffId);
   const [historySortField, setHistorySortField] = useState<HistorySortField | null>(null);
   const [historySortDirection, setHistorySortDirection] = useState<'asc' | 'desc'>('asc');
   const [historySearchQuery, setHistorySearchQuery] = useState('');
@@ -26,39 +26,38 @@ export function AdminStaffDirectoryAuditHistoryView() {
   const toggleHistorySort = (field: HistorySortField) => {
     setHistoryPage(0);
     if (historySortField === field) setHistorySortDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'));
-    else { setHistorySortField(field); setHistorySortDirection('asc'); }
+    else {
+      setHistorySortField(field);
+      setHistorySortDirection('asc');
+    }
   };
 
   const filteredHistory = useMemo(() => {
-    const source: readonly LoginHistoryItem[] = [];
-    if (!historySearchQuery.trim()) return source;
     const q = historySearchQuery.toLowerCase().trim();
-    return source.filter(
-      (h) => h.managerName.toLowerCase().includes(q) || h.location.toLowerCase().includes(q)
+    if (!q) return history;
+    return history.filter(
+      (h) =>
+        h.managerName.toLowerCase().includes(q) ||
+        h.device.toLowerCase().includes(q) ||
+        h.ipAddress.toLowerCase().includes(q) ||
+        h.status.toLowerCase().includes(q),
     );
-  }, [historySearchQuery]);
+  }, [history, historySearchQuery]);
 
   const sortedHistory = useMemo(() => {
     if (!historySortField) return filteredHistory;
     return [...filteredHistory].sort((a, b) => {
-      const aVal = a[historySortField];
-      const bVal = b[historySortField];
-      const cmp = aVal.localeCompare(bVal, undefined, { numeric: true, sensitivity: 'base' });
+      const cmp = a[historySortField].localeCompare(b[historySortField], undefined, { numeric: true, sensitivity: 'base' });
       return historySortDirection === 'asc' ? cmp : -cmp;
     });
   }, [filteredHistory, historySortField, historySortDirection]);
 
   const paginatedHistory = useMemo(
     () => sortedHistory.slice(historyPage * historyPageSize, (historyPage + 1) * historyPageSize),
-    [sortedHistory, historyPage, historyPageSize]
+    [sortedHistory, historyPage, historyPageSize],
   );
 
-  const renderSortableHeader = (
-    label: string,
-    active: boolean,
-    direction: 'asc' | 'desc',
-    onToggle: () => void
-  ) => (
+  const renderSortableHeader = (label: string, active: boolean, direction: 'asc' | 'desc', onToggle: () => void) => (
     <th scope="col" aria-sort={active ? (direction === 'asc' ? 'ascending' : 'descending') : undefined} className="p-3 whitespace-nowrap">
       <button
         type="button"
@@ -85,8 +84,9 @@ export function AdminStaffDirectoryAuditHistoryView() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-4 border-b border-border">
         <h2 className="text-lg font-semibold text-text-primary">{t('HISTORY_TITLE')}</h2>
         <div className="relative min-w-[220px] max-w-sm">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" />
-          <input maxLength={100}
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" aria-hidden="true" />
+          <input
+            maxLength={100}
             type="text"
             value={historySearchQuery}
             onChange={(e) => {
@@ -98,34 +98,55 @@ export function AdminStaffDirectoryAuditHistoryView() {
           />
         </div>
       </div>
+
+      {isError && (
+        <div role="alert" className="m-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-danger bg-danger-bg p-3 text-sm text-danger-text">
+          <span>Unable to load login history.</span>
+          <button type="button" onClick={() => { void refetch(); }} className="admin-btn-outline min-h-11">
+            {t('RETRY_LOAD')}
+          </button>
+        </div>
+      )}
+
       <div className="w-full overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead>
             <tr className="h-12 bg-surface uppercase text-xs text-text-secondary font-semibold border-b border-border">
               {renderSortableHeader(t('HISTORY_COLUMN_MANAGER'), historySortField === 'managerName', historySortDirection, () => toggleHistorySort('managerName'))}
-              {renderSortableHeader(t('HISTORY_COLUMN_DATETIME'), historySortField === 'timeKey', historySortDirection, () => toggleHistorySort('timeKey'))}
-              {renderSortableHeader(t('HISTORY_COLUMN_STATUS'), historySortField === 'statusKey', historySortDirection, () => toggleHistorySort('statusKey'))}
-              {renderSortableHeader(t('HISTORY_COLUMN_LOCATION'), historySortField === 'location', historySortDirection, () => toggleHistorySort('location'))}
+              {renderSortableHeader(t('HISTORY_COLUMN_DATETIME'), historySortField === 'occurredAt', historySortDirection, () => toggleHistorySort('occurredAt'))}
+              {renderSortableHeader(t('HISTORY_COLUMN_STATUS'), historySortField === 'status', historySortDirection, () => toggleHistorySort('status'))}
+              {renderSortableHeader(t('SESSION_COLUMN_DEVICE'), historySortField === 'device', historySortDirection, () => toggleHistorySort('device'))}
             </tr>
           </thead>
           <tbody>
-            {paginatedHistory.length === 0 ? (
+            {isLoading && paginatedHistory.length === 0 ? (
+              <tr>
+                <td colSpan={4} className="p-6 text-center text-sm text-text-secondary">
+                  Loading login history...
+                </td>
+              </tr>
+            ) : paginatedHistory.length === 0 ? (
               <tr>
                 <td colSpan={4} className="p-6 text-center text-sm text-text-secondary">
                   No login history records found.
                 </td>
               </tr>
             ) : (
-              paginatedHistory.map((entry) => (
-                <tr key={`${entry.managerName}-${entry.timeKey}`} className="h-12 border-b border-border text-text-primary motion-safe:transition-colors hover:bg-surface-hover even:bg-surface-zebra">
-                  <th scope="row" className="p-3 font-medium text-text-primary">{entry.managerName}</th>
-                  <td className="p-3">{t(entry.timeKey)}</td>
-                  <td className="p-3">
-                    <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${entry.statusKey === 'STATUS_SUCCESS' ? 'bg-success-bg text-success-text' : 'bg-danger-bg text-danger-text'}`}>{t(entry.statusKey)}</span>
-                  </td>
-                  <td className="p-3">{entry.location}</td>
-                </tr>
-              ))
+              paginatedHistory.map((entry) => {
+                const isSuccess = entry.status.toUpperCase() === 'SUCCESS';
+                return (
+                  <tr key={entry.id} className="h-12 border-b border-border text-text-primary motion-safe:transition-colors hover:bg-surface-hover even:bg-surface-zebra">
+                    <th scope="row" className="p-3 font-medium text-text-primary">{entry.managerName}</th>
+                    <td className="p-3">{formatAdminStaffTimestamp(entry.occurredAt)}</td>
+                    <td className="p-3">
+                      <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${isSuccess ? 'bg-success-bg text-success-text' : 'bg-danger-bg text-danger-text'}`}>
+                        {isSuccess ? t('STATUS_SUCCESS') : (entry.failureReason ?? t('STATUS_FAILED'))}
+                      </span>
+                    </td>
+                    <td className="p-3 text-xs text-text-secondary">{entry.device} · {entry.ipAddress}</td>
+                  </tr>
+                );
+              })
             )}
           </tbody>
         </table>
@@ -147,4 +168,3 @@ export function AdminStaffDirectoryAuditHistoryView() {
 }
 
 export default AdminStaffDirectoryAuditHistoryView;
-

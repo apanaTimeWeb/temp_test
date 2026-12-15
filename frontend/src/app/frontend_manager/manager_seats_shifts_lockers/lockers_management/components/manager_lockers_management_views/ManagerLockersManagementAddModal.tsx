@@ -31,7 +31,7 @@ export function ManagerLockersManagementAddModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black backdrop-blur-xs p-4 motion-safe:animate-in fade-in"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-xs p-4 motion-safe:animate-in fade-in"
       role="dialog"
       aria-modal="true"
       aria-labelledby="ss-locker-add-title"
@@ -81,7 +81,7 @@ export function ManagerLockersManagementAddModal({
               <div className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none">
                 <Key size={15} />
               </div>
-              <input maxLength={30}
+              <input maxLength={50}
                 id="rbg4-managerseatsshiftslockerslockersclient-153"
                 autoFocus
                 className={`mgr-input !pl-10 pr-3 text-xs w-full uppercase font-mono tracking-wider h-9 rounded-xl border border-border bg-surface text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-1 focus:ring-primary ${

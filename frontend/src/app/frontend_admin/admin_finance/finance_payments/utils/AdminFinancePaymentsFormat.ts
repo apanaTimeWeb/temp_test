@@ -67,3 +67,34 @@ export function formatDate(dateStr: string): string {
   if (Number.isNaN(date.getTime())) return '';
   return format(date, 'PP', { locale: getAdminFinanceDateFnsLocale() });
 }
+
+export function matchesAdminFinancePaymentDateRange(
+  dateValue: string | undefined,
+  timeRange: 'all' | 'today' | 'this_week' | 'this_month' | 'custom',
+  customStartDate: string,
+  customEndDate: string,
+): boolean {
+  if (timeRange === 'all' || !dateValue) return true;
+  const payDate = new Date(dateValue);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  if (timeRange === 'today') {
+    const todayEnd = new Date(today);
+    todayEnd.setHours(23, 59, 59, 999);
+    return payDate >= today && payDate <= todayEnd;
+  }
+  if (timeRange === 'this_week') {
+    const weekStart = new Date(today);
+    weekStart.setDate(today.getDate() - today.getDay());
+    return payDate >= weekStart;
+  }
+  if (timeRange === 'this_month') return payDate >= new Date(today.getFullYear(), today.getMonth(), 1);
+  if (customStartDate && payDate < new Date(customStartDate)) return false;
+  if (customEndDate) {
+    const end = new Date(customEndDate);
+    end.setHours(23, 59, 59, 999);
+    if (payDate > end) return false;
+  }
+  return true;
+}
+

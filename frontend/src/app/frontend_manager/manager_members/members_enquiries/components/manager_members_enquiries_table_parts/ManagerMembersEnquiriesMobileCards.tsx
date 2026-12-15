@@ -71,7 +71,7 @@ export function ManagerMembersEnquiriesMobileCards({
         );
       default:
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-semibold bg-surface text-text-secondary border border-border-default">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-semibold bg-surface text-text-secondary border border-border">
             {label}
           </span>
         );
@@ -149,26 +149,26 @@ export function ManagerMembersEnquiriesMobileCards({
               </button>
             </div>
 
-            <div className="crm-mobile-enquiry-meta text-xs text-text-secondary grid grid-cols-2 gap-2.5 py-2.5 border-t border-b border-border-default my-2">
+            <div className="crm-mobile-enquiry-meta text-xs text-text-secondary grid grid-cols-2 gap-2.5 py-2.5 border-t border-b border-border my-2">
               <div>
-                <span className="text-text-muted text-micro uppercase font-semibold block mb-1">{tManagerUi('shift')}</span>
+                <span className="text-text-secondary text-micro uppercase font-semibold block mb-1">{tManagerUi('shift')}</span>
                 {renderShiftBadge(enq.shift)}
               </div>
               <div>
-                <span className="text-text-muted text-micro uppercase font-semibold block mb-1">{tManagerUi('status')}</span>
+                <span className="text-text-secondary text-micro uppercase font-semibold block mb-1">{tManagerUi('status')}</span>
                 {renderStatusBadge(enq.status, enq.lostReason)}
               </div>
               <div>
-                <span className="text-text-muted text-micro uppercase font-semibold block mb-1">{tManagerUi('handled_by')}</span>
+                <span className="text-text-secondary text-micro uppercase font-semibold block mb-1">{tManagerUi('handled_by')}</span>
                 <span className="inline-flex items-center gap-1 text-text-primary">
                   <User size={12} className="text-primary" />
                   {enq.handledBy === 'Unassigned' ? tManagerUi('unassigned') : enq.handledBy}
                 </span>
               </div>
               <div>
-                <span className="text-text-muted text-micro uppercase font-semibold block mb-1">{tManagerUi('date_added')}</span>
+                <span className="text-text-secondary text-micro uppercase font-semibold block mb-1">{tManagerUi('date_added')}</span>
                 <span className="inline-flex items-center gap-1 text-text-primary">
-                  <Calendar size={12} className="text-text-muted" />
+                  <Calendar size={12} className="text-text-secondary" />
                   {formatManagerEnquiriesDisplayDate(enq.addedDate, locale, { today: tManagerUi('today'), yesterday: tManagerUi('yesterday') })}
                 </span>
               </div>

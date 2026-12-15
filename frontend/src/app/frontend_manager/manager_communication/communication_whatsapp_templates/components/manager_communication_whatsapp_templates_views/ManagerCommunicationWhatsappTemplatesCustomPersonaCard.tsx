@@ -4,7 +4,7 @@ import type { StudentSampleProfile } from '@/app/frontend_manager/manager_commun
 import {
   createDefaultCustomProfile,
   CUSTOM_AMOUNT_PLACEHOLDER,
-} from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/utils/ManagerCommunicationWhatsappTemplatesPreviewHelpers';
+} from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/constants/ManagerCommunicationWhatsappTemplatesPreviewConstants';
 import { Armchair, BookOpen, Calendar, IndianRupee, MapPin, RotateCcw, SlidersHorizontal, User } from 'lucide-react';
 import React from 'react';
 

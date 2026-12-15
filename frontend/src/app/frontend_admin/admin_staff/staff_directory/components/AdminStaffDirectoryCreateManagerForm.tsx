@@ -105,12 +105,12 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
         <div className="admin-shared-card-grid">
           <div>
             <label htmlFor="admin-staff-users-full-name" className="admin-label">{t('FULL_NAME')}</label>
-            <input maxLength={30} id="admin-staff-users-full-name" type="text" autoComplete="name" className="admin-input" required placeholder={t('FULL_NAME_PLACEHOLDER')} {...form.register('fullName')} aria-invalid={Boolean(errors.fullName)} aria-describedby={errors.fullName ? 'admin-staff-users-full-name-error' : undefined} />
+            <input maxLength={120} id="admin-staff-users-full-name" type="text" autoComplete="name" className="admin-input" required placeholder={t('FULL_NAME_PLACEHOLDER')} {...form.register('fullName')} aria-invalid={Boolean(errors.fullName)} aria-describedby={errors.fullName ? 'admin-staff-users-full-name-error' : undefined} />
             {errors.fullName && <p id="admin-staff-users-full-name-error" className="admin-error" role="alert">{errors.fullName.message}</p>}
           </div>
           <div>
             <label htmlFor="admin-staff-users-username" className="admin-label">{t('USERNAME')}</label>
-            <input maxLength={30} id="admin-staff-users-username" type="text" autoComplete="username" className="admin-input" required placeholder={t('USERNAME_PLACEHOLDER')} {...form.register('username')} aria-invalid={Boolean(errors.username)} aria-describedby={errors.username ? 'admin-staff-users-username-error' : undefined} />
+            <input maxLength={60} id="admin-staff-users-username" type="text" autoComplete="username" className="admin-input" required placeholder={t('USERNAME_PLACEHOLDER')} {...form.register('username')} aria-invalid={Boolean(errors.username)} aria-describedby={errors.username ? 'admin-staff-users-username-error' : undefined} />
             {errors.username && <p id="admin-staff-users-username-error" className="admin-error" role="alert">{errors.username.message}</p>}
           </div>
         </div>
@@ -118,15 +118,15 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
         <div className="admin-shared-card-grid">
           <div>
             <label htmlFor="admin-staff-users-email" className="admin-label">{t('EMAIL')}</label>
-            <input maxLength={30} id="admin-staff-users-email" type="email" autoComplete="email" className="admin-input" required placeholder={t('EMAIL_PLACEHOLDER')} {...form.register('email')} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'admin-staff-users-email-error' : undefined} />
+            <input maxLength={254} id="admin-staff-users-email" type="email" autoComplete="email" className="admin-input" required placeholder={t('EMAIL_PLACEHOLDER')} {...form.register('email')} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'admin-staff-users-email-error' : undefined} />
             {errors.email && <p id="admin-staff-users-email-error" className="admin-error" role="alert">{errors.email.message}</p>}
           </div>
           <div>
             <label htmlFor="admin-staff-users-phone" className="admin-label">{t('PHONE')}</label>
             <input
-              id="admin-staff-users-phone" type="tel" inputMode="tel" autoComplete="tel" maxLength={10}
+              id="admin-staff-users-phone" type="tel" inputMode="tel" autoComplete="tel" maxLength={15}
               className="admin-input font-mono" required placeholder={t('PHONE_PLACEHOLDER')}
-              {...form.register('phone', { onChange: (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10); } })}
+              {...form.register('phone', { onChange: (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 15); } })}
               aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? 'admin-staff-users-phone-error' : undefined}
             />
             {errors.phone && <p id="admin-staff-users-phone-error" className="admin-error" role="alert">{errors.phone.message}</p>}
@@ -193,7 +193,7 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
           </DialogDescription>
 
           {createdManagerCreds && (
-            <div className="space-y-3 rounded-xl border border-border bg-surface-muted p-4 text-xs">
+            <div className="space-y-3 rounded-xl border border-border bg-surface-highlight p-4 text-xs">
               <div className="flex justify-between border-b border-border pb-2">
                 <span className="text-text-secondary">Appointed Manager:</span>
                 <span className="font-semibold text-text-primary">{createdManagerCreds.fullName}</span>

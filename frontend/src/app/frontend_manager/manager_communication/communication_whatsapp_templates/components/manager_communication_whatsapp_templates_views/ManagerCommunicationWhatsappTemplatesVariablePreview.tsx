@@ -3,15 +3,19 @@
 import { TOKEN_BADGE_MAP } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/components/manager_communication_whatsapp_templates_views/ManagerCommunicationWhatsappTemplatesConfig';
 import { ManagerCommunicationWhatsappTemplatesCustomPersonaCard } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/components/manager_communication_whatsapp_templates_views/ManagerCommunicationWhatsappTemplatesCustomPersonaCard';
 import { ManagerCommunicationWhatsappTemplatesPreviewDiagnostics } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/components/manager_communication_whatsapp_templates_views/ManagerCommunicationWhatsappTemplatesPreviewDiagnostics';
-import type { StudentSampleProfile } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/types/ManagerCommunicationWhatsappTemplatesComponentTypes';
 import {
-  analyzeVariables,
   createDefaultCustomProfile,
   DEFAULT_SAMPLE_PROFILES,
   KNOWN_VARIABLE_ALIASES,
-  renderTemplatePreviewText,
   STANDARD_VARIABLES,
-  type VariableDiagnostics,
+} from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/constants/ManagerCommunicationWhatsappTemplatesPreviewConstants';
+import type {
+  StudentSampleProfile,
+  VariableDiagnostics,
+} from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/types/ManagerCommunicationWhatsappTemplatesComponentTypes';
+import {
+  analyzeVariables,
+  renderTemplatePreviewText,
 } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/utils/ManagerCommunicationWhatsappTemplatesPreviewHelpers';
 import { AlertCircle, AlertTriangle, Check, CheckCheck, CheckCircle2, Copy, Eye, SlidersHorizontal, User } from 'lucide-react';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -140,7 +144,7 @@ export const ManagerCommunicationWhatsappTemplatesVariablePreview: React.FC<
             type="button"
             onClick={() => setHighlightVariables(!highlightVariables)}
             className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border motion-safe:transition-colors cursor-pointer ${
-              highlightVariables ? 'bg-primary text-text-primary-foreground border-primary' : 'bg-card hover:bg-surface-hover text-text-secondary border-border'
+              highlightVariables ? 'bg-primary text-on-primary border-primary' : 'bg-card hover:bg-surface-hover text-text-secondary border-border'
             }`}
             title="Toggle variable replacement highlighting"
           >
@@ -211,13 +215,13 @@ export const ManagerCommunicationWhatsappTemplatesVariablePreview: React.FC<
       <div className="rounded-2xl border border-border mwt-wa-canvas overflow-hidden shadow-md">
         <div className="mwt-wa-header px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-success flex items-center justify-center text-text-primary-foreground font-bold text-xs shadow-xs">
+            <div className="w-9 h-9 rounded-full bg-success flex items-center justify-center text-on-success font-bold text-xs shadow-xs">
               LO
             </div>
             <div>
               <div className="flex items-center gap-1.5">
                 <span className="text-xs sm:text-sm font-semibold text-text-primary">Library OS Official</span>
-                <span className="w-3.5 h-3.5 rounded-full bg-success text-text-primary-foreground flex items-center justify-center text-micro font-bold" title="Verified Business">
+                <span className="w-3.5 h-3.5 rounded-full bg-success text-on-success flex items-center justify-center text-micro font-bold" title="Verified Business">
                   ✓
                 </span>
               </div>

@@ -1,4 +1,7 @@
-import type { AdminFinanceDemoReferrer } from '@/app/frontend_admin/admin_finance/finance_referrals/types/AdminFinanceReferralsTypes';
+import type {
+  AdminFinanceDemoReferrer,
+  ReferralPayoutVoucher,
+} from '@/app/frontend_admin/admin_finance/finance_referrals/types/AdminFinanceReferralsTypes';
 import { displayValue } from '@/lib/display_value';
 
 export function mapReferrerRow(
@@ -22,3 +25,34 @@ export function mapReferrerRow(
     branch: typeof r.branchName === 'string' && r.branchName.trim().length > 0 ? r.branchName : selectedBranchName,
   };
 }
+
+export function buildReferralPayoutVoucher(input: {
+  voucherId: string;
+  referrerId: number;
+  target: AdminFinanceDemoReferrer | undefined;
+  selectedBranchName: string | undefined;
+  amountMinor: number;
+  mode: 'fee_adjustment' | 'cash_upi';
+  notes: string;
+  authorizedBy: string;
+  subChannel?: string;
+  utrReference?: string;
+  invoiceCreditNote?: string;
+}): ReferralPayoutVoucher {
+  return {
+    voucherId: input.voucherId,
+    referrerId: input.referrerId,
+    studentName: displayValue(input.target?.name ?? null),
+    smartId: displayValue(input.target?.smartId ?? null),
+    branch: displayValue(input.target?.branch ?? input.selectedBranchName ?? null),
+    amountMinor: input.amountMinor,
+    mode: input.mode,
+    subChannel: input.subChannel,
+    utrReference: input.utrReference,
+    invoiceCreditNote: input.invoiceCreditNote,
+    disbursedAt: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+    authorizedBy: input.authorizedBy,
+    notes: input.notes,
+  };
+}
+

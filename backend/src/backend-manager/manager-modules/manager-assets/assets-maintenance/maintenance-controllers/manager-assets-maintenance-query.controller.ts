@@ -40,6 +40,17 @@ export class ManagerAssetsMaintenanceQueryController {
     return res;
   }
 
+  @Get('asset-options')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_ASSETS_MAINTENANCE_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'List branch asset options for creating maintenance tickets' })
+  listAssetOptions(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Query() query: ManagerAssetsMaintenanceQueryDto,
+  ) {
+    return this.service.listAssetOptions(libraryId, query.branchId);
+  }
+
   @Get('export-csv')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_ASSETS_MAINTENANCE_RATE_TIERS.READ)

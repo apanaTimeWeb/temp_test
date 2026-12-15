@@ -111,7 +111,7 @@ export function ManagerLockersManagementLostKeyModal({
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-text-secondary">
                 {getManagerLockerCurrencySymbol()}
               </span>
-              <input maxLength={30}
+              <input
                 id="lost-key-fine-input"
                 data-testid="manager-lost-key-fine-input"
                 type="number"
@@ -198,7 +198,7 @@ export function ManagerLockersManagementLostKeyModal({
             <button
               type="submit"
               data-testid="manager-confirm-lost-key-fine-btn"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-danger text-white hover:opacity-90 shadow-sm motion-safe:transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-danger text-on-danger hover:opacity-90 shadow-sm motion-safe:transition-all cursor-pointer"
             >
               <KeyRound size={14} />
               <span>Apply Fine & Confirm</span>

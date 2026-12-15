@@ -60,4 +60,42 @@ export class AdminDashboardOverviewService {
       throw new AdminDashboardOverviewTransactionFailedException();
     }
   }
+
+  /**
+   * @description Executes getBranchSummary operation owned by dashboard-overview.
+   */
+  async getBranchSummary(
+    libraryId?: string,
+    range?: string,
+    branchId?: string,
+  ): Promise<
+    ApiSuccess<{
+      branchSummary: Array<{
+        branchId: string;
+        branchName: string;
+        activeMembers: number;
+        occupiedSeats: number;
+        totalSeats: number;
+        revenueMinor: string;
+      }>;
+    }>
+  > {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const safeRange = range === 'last3Months' || range === 'thisYear' ? range : 'thisMonth';
+    const ds = this.assertDb();
+    try {
+      const branchSummary = await this.repository.getBranchSummary(ds.manager, validLibraryId, safeRange, validBranchId);
+      return {
+        success: true,
+        message: 'ADMIN.DASHBOARD_BRANCH_SUMMARY_RETRIEVED',
+        data: { branchSummary },
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminDashboardOverviewTransactionFailedException();
+    }
+  }
 }

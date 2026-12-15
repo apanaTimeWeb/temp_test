@@ -69,7 +69,7 @@ export function ManagerMembersNewAdmissionAdmissionPersonalSection({
             </label>
             <div className="mgr-input-icon-wrap">
               <User size={18} strokeWidth={2} className="mgr-input-icon" />
-              <input maxLength={30}
+              <input maxLength={100}
                 id="admission-full-name"
                 {...register('fullName')}
                 className={`mgr-input mgr-input-with-icon${errors.fullName ? ' mgr-input-error' : ''}`}
@@ -124,7 +124,7 @@ export function ManagerMembersNewAdmissionAdmissionPersonalSection({
             </label>
             <div className="mgr-input-icon-wrap">
               <Mail size={18} strokeWidth={2} className="mgr-input-icon" />
-              <input maxLength={30}
+              <input maxLength={160}
                 id="admission-email"
                 {...register('email')}
                 type="email"

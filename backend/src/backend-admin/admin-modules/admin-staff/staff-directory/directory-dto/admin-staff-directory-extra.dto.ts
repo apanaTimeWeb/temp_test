@@ -88,3 +88,15 @@ export class AdminStaffDirectoryListQueryDto extends PaginationQueryDto {
   @IsIn(['json', 'rag'])
   format?: 'json' | 'rag';
 }
+
+export class AdminStaffDirectoryAuditQueryDto extends PaginationQueryDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  branchId?: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  staffId?: string;
+}

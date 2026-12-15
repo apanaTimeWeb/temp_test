@@ -221,12 +221,7 @@ export function AdminCommunicationWhatsappTemplatesPage() {
           <p className="mt-1 text-xs text-text-secondary">{t('WHATSAPP_TEMPLATES_SUBTITLE')}</p>
         </div>
 
-        <button
-          type="button"
-          data-testid="admin_communication-add-template-btn"
-          onClick={openCreateTemplate}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-success px-3.5 py-2 text-xs font-semibold text-on-primary shadow-lg hover:opacity-90 motion-safe:transition-all cursor-pointer self-start sm:self-auto"
-        >
+        <button type="button" data-testid="admin_communication-add-template-btn" onClick={openCreateTemplate} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-success px-3.5 py-2 text-xs font-semibold text-on-primary shadow-lg hover:opacity-90 motion-safe:transition-all cursor-pointer self-start sm:self-auto">
           <Plus size={16} />
           <span>{t('WHATSAPP_NEW_TEMPLATE_BTN')}</span>
         </button>
@@ -237,64 +232,28 @@ export function AdminCommunicationWhatsappTemplatesPage() {
         <span><strong>{t('WHATSAPP_COST_PROTECTION_TITLE')}</strong> {t('WHATSAPP_COST_PROTECTION_TEMPLATE_DESC')}</span>
       </div>
 
-      <AdminCommunicationWhatsappTemplatesKpiGrid
-        templateCount={templates.length}
-        categoryCount={categories.length}
-        variableCount={ADMIN_COMMUNICATION_WHATSAPP_TEMPLATE_VARIABLES.length}
-      />
+      <AdminCommunicationWhatsappTemplatesKpiGrid templateCount={templates.length} categoryCount={categories.length} variableCount={ADMIN_COMMUNICATION_WHATSAPP_TEMPLATE_VARIABLES.length} />
 
       <div className="rounded-2xl border border-border bg-card p-4 shadow-md space-y-3">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => setSelectedCategory('ALL')}
-              className={`min-h-11 rounded-xl px-3 py-1.5 text-xs font-semibold motion-safe:transition-all ${
-                selectedCategory === 'ALL' ? 'bg-success-bg border border-success text-success-text' : 'bg-surface border border-border text-text-secondary hover:text-text-primary hover:bg-card-hover'
-              }`}
-            >
-              {t('WHATSAPP_ALL_CATEGORIES', { count: templates.length })}
-            </button>
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setSelectedCategory(cat)}
-                className={`min-h-11 rounded-xl px-3 py-1.5 text-xs font-semibold motion-safe:transition-all ${
-                  selectedCategory === cat ? 'bg-success-bg border border-success text-success-text' : 'bg-surface border border-border text-text-secondary hover:text-text-primary hover:bg-card-hover'
-                }`}
-              >
-                {cat}
+            {(['ALL', ...categories] as const).map((cat) => (
+              <button key={cat} type="button" onClick={() => setSelectedCategory(cat)} className={`min-h-11 rounded-xl px-3 py-1.5 text-xs font-semibold motion-safe:transition-all ${selectedCategory === cat ? 'bg-success-bg border border-success text-success-text' : 'bg-surface border border-border text-text-secondary hover:text-text-primary hover:bg-card-hover'}`}>
+                {cat === 'ALL' ? t('WHATSAPP_ALL_CATEGORIES', { count: templates.length }) : cat}
               </button>
             ))}
           </div>
 
           <div className="relative min-w-[240px]">
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" />
-            <input
-              maxLength={100}
-              type="text"
-              placeholder={t('WHATSAPP_SEARCH_TEMPLATES_PLACEHOLDER')}
-              aria-label={t('WHATSAPP_SEARCH_TEMPLATES_ARIA')}
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="min-h-11 w-full rounded-xl border border-border bg-input pl-8 pr-3 py-1.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none"
-            />
+            <input maxLength={100} type="text" placeholder={t('WHATSAPP_SEARCH_TEMPLATES_PLACEHOLDER')} aria-label={t('WHATSAPP_SEARCH_TEMPLATES_ARIA')} value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="min-h-11 w-full rounded-xl border border-border bg-input pl-8 pr-3 py-1.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none" />
           </div>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {filteredTemplates.map((template) => (
-          <AdminCommunicationWhatsappTemplatesCard
-            key={template.id}
-            template={template}
-            isSelected={activeId === template.id}
-            onCopy={copyTemplateToClipboard}
-            onEdit={openEditTemplate}
-            onTest={(id) => { setActiveId(id); setShowTest(true); }}
-            formatPreview={formatPreview}
-          />
+          <AdminCommunicationWhatsappTemplatesCard key={template.id} template={template} isSelected={activeId === template.id} onCopy={copyTemplateToClipboard} onEdit={openEditTemplate} onTest={(id) => { setActiveId(id); setShowTest(true); }} formatPreview={formatPreview} />
         ))}
       </div>
     </div>

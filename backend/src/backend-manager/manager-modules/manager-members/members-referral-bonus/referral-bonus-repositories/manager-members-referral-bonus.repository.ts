@@ -272,4 +272,17 @@ export class ManagerMembersReferralBonusRepository {
 
     return this.getById(manager, libraryId, referralId);
   }
+
+  async listMemberOptions(manager: EntityManager, libraryId: string, branchId?: string) {
+    const params: unknown[] = branchId ? [libraryId, branchId] : [libraryId];
+    const branchClause = branchId ? ' AND m.branch_id = $2::uuid' : '';
+    return (await manager.query(
+      `SELECT m.id, m.member_code AS "memberCode", m.name, m.phone, s.seat_code AS "seatCode", m.status
+         FROM public.admin_members m
+         LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.library_id = m.library_id AND s.deleted_at IS NULL
+        WHERE m.library_id = $1::uuid AND m.deleted_at IS NULL${branchClause}
+        ORDER BY m.name ASC LIMIT 200`,
+      params,
+    )) as Array<{ id: string; memberCode: string; name: string; phone: string; seatCode: string | null; status: string }>;
+  }
 }

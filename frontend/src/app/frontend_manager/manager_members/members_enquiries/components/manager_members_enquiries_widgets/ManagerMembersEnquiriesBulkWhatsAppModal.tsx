@@ -120,7 +120,7 @@ export function ManagerMembersEnquiriesBulkWhatsAppModal({
         </div>
 
         {/* Message Template Editor & Presets */}
-        <div className="p-6 border-b border-border space-y-3 bg-muted">
+        <div className="p-6 border-b border-border space-y-3 bg-surface-highlight">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <label
               htmlFor="bulk-whatsapp-template-input"
@@ -213,7 +213,7 @@ export function ManagerMembersEnquiriesBulkWhatsAppModal({
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-4 bg-muted border-t border-border flex items-center justify-between gap-3">
+        <div className="px-6 py-4 bg-surface-highlight border-t border-border flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={onClose}

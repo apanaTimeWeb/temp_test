@@ -24,6 +24,14 @@ export interface StudentSampleProfile {
   seat: string;
 }
 
+export interface VariableDiagnostics {
+  totalTokens: number;
+  validTokens: string[];
+  aliasTokens: { token: string; suggested: string }[];
+  unknownTokens: string[];
+  isAllValid: boolean;
+}
+
 // RESPONSIBILITY: Render the ManagerCommunicationWhatsappTemplates feature view and preserve route query context.
 // DATA FLOW: Next.js searchParams -> route page -> Main props -> feature view.
 export type ManagerCommunicationWhatsappTemplatesRouteQueryProps = {

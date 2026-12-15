@@ -1,89 +1,17 @@
 'use client';
 
-// Responsibility: AdminSupportPage presentation component owned by admin_support; responsibility folder: admin_support_components_views.
+// Responsibility: AdminSupportPage presentation component owned by admin_support.
 
+import AdminSettingsSupportAnnouncementsPanel from '@/app/frontend_admin/admin_settings/settings_support/components/AdminSettingsSupportAnnouncementsPanel';
 import AdminSupportTicketsPanel from '@/app/frontend_admin/admin_settings/settings_support/components/AdminSettingsSupportTicketsPanel';
 import { ADMIN_SUPPORT_NAVIGATION_ITEMS } from '@/app/frontend_admin/admin_settings/settings_support/config/admin_settings_support.url_config';
 import useAdminSupportTabState from '@/app/frontend_admin/admin_settings/settings_support/hooks/useAdminSettingsSupportTabState';
-import { BellRing, Headphones, Info, LifeBuoy, ShieldCheck } from 'lucide-react';
+import { Headphones, LifeBuoy, ShieldCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 export default function AdminSupportPage() {
   const t = useTranslations('ADMIN_SUPPORT');
   const [activeTab, setActiveTab] = useAdminSupportTabState();
-
-  const renderUnavailableState = (section: 'tickets' | 'announcements') => {
-    const titleKey =
-      section === 'tickets' ? 'UNAVAILABLE_TICKETS_TITLE' : 'UNAVAILABLE_ANNOUNCEMENTS_TITLE';
-    const descriptionKey =
-      section === 'tickets' ? 'UNAVAILABLE_TICKETS_DESCRIPTION' : 'UNAVAILABLE_ANNOUNCEMENTS_DESCRIPTION';
-    return (
-      <section
-        className="rounded-2xl border border-border bg-card p-6 shadow-card"
-        role="status"
-        aria-live="polite"
-      >
-        <div className="flex items-start gap-3.5">
-          <div className="p-2.5 rounded-xl border shrink-0 bg-warning-bg border-warning text-warning-text">
-            <Info size={20} strokeWidth={2} aria-hidden="true" />
-          </div>
-          <div className="min-w-0">
-            <h2 className="text-base font-bold text-text-primary">{t(titleKey)}</h2>
-            <p className="mt-1.5 text-xs text-text-secondary leading-relaxed">{t(descriptionKey)}</p>
-          </div>
-        </div>
-      </section>
-    );
-  };
-
-  const announcementsPanel = (
-    <section
-      className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card space-y-5"
-      aria-labelledby="admin-support-announcements-title"
-    >
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-border pb-4">
-        <div>
-          <h2
-            id="admin-support-announcements-title"
-            className="text-lg font-bold text-text-primary flex items-center gap-2"
-          >
-            <BellRing size={18} className="text-warning-text" aria-hidden="true" />
-            <span>{t('ANNOUNCEMENTS_TITLE')}</span>
-          </h2>
-          <p className="text-xs text-text-secondary mt-0.5">
-            Platform maintenance notices and verified operational bulletins
-          </p>
-        </div>
-        <span className="self-start sm:self-auto text-micro font-mono font-semibold px-2.5 py-1 rounded-full bg-surface-highlight border border-border text-text-secondary">
-          0 Active Bulletins
-        </span>
-      </div>
-
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {([] as readonly { titleKey: string; dateKey: string; contentKey: string }[]).map((announcement) => (
-          <article
-            key={announcement.titleKey}
-            className="flex flex-col justify-between rounded-xl border border-border bg-surface-highlight p-4 motion-safe:transition-colors hover:border-border-focus hover:bg-surface-hover space-y-3"
-          >
-            <div className="space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-micro font-mono font-semibold px-2 py-0.5 rounded-full bg-primary-subtle border border-border-focus text-primary">
-                  {t(announcement.dateKey)}
-                </span>
-                <span className="h-2 w-2 rounded-full bg-success" aria-hidden="true" />
-              </div>
-              <h3 className="font-bold text-sm text-text-primary">{t(announcement.titleKey)}</h3>
-              <p className="text-xs text-text-secondary leading-relaxed">{t(announcement.contentKey)}</p>
-            </div>
-            <div className="pt-2.5 border-t border-border flex items-center justify-between text-micro text-text-secondary">
-              <span>Operational Bulletin</span>
-              <span className="text-success-text font-semibold flex items-center gap-1">Verified</span>
-            </div>
-          </article>
-        ))}
-      </div>
-    </section>
-  );
 
   return (
     <div className="min-w-0 space-y-6">
@@ -130,7 +58,7 @@ export default function AdminSupportPage() {
               aria-current={selected ? 'page' : undefined}
               aria-pressed={selected}
               onClick={() => setActiveTab(item.id)}
-              className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold motion-safe:transition-colors cursor-pointer border ${
+              className={`flex min-h-11 items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold motion-safe:transition-colors cursor-pointer border ${
                 selected
                   ? 'bg-primary text-on-primary shadow-card border-border-focus'
                   : 'bg-card border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover'
@@ -150,7 +78,7 @@ export default function AdminSupportPage() {
 
       <div className="min-w-0" aria-live="polite">
         {activeTab === 'tickets' && <AdminSupportTicketsPanel />}
-        {activeTab === 'announcements' && renderUnavailableState('announcements')}
+        {activeTab === 'announcements' && <AdminSettingsSupportAnnouncementsPanel />}
       </div>
     </div>
   );

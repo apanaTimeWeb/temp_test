@@ -5,7 +5,7 @@ import {
   updateManagerBranchInfo,
 } from '@/app/frontend_manager/manager_settings/settings_branch_info/api/manager_settings_branch_info.api';
 import { MANAGER_SETTINGS_BRANCH_INFO_QUERY_KEYS } from '@/app/frontend_manager/manager_settings/settings_branch_info/api/manager_settings_branch_info.query_keys';
-import { DEFAULT_BRANCH_CURRENCY } from '@/app/frontend_manager/manager_settings/settings_branch_info/constants/ManagerSettingsBranchInfoConstants';
+import { EMPTY_BRANCH_INFO_DRAFT } from '@/app/frontend_manager/manager_settings/settings_branch_info/constants/ManagerSettingsBranchInfoConstants';
 import {
   managerBranchInfoDraftSchema,
   type ManagerSettingsBranchInfoDraft,
@@ -16,33 +16,6 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
-
-const EMPTY_BRANCH_INFO_DRAFT: ManagerSettingsBranchInfoDraft = {
-  branchName: '',
-  branchCode: '',
-  address: '',
-  phone: '',
-  email: '',
-  managerName: '',
-  workingHours: '',
-  libraryLogo: '',
-  establishmentDate: '',
-  libraryType: '',
-  totalSeatingCapacity: '',
-  totalFloors: '',
-  totalShifts: '',
-  timezone: '',
-  currency: DEFAULT_BRANCH_CURRENCY,
-  supportPhone: '',
-  supportEmail: '',
-  profileCreatedDate: '',
-  lastUpdatedDate: '',
-  wifiSsid: '',
-  wifiPassword: '',
-  wifiSecurity: 'WPA',
-  wifiFrequency: '',
-  wifiInstructions: '',
-};
 
 /** Encapsulates the branch info form, live backend loading, and validation state. */
 export function useManagerBranchInfoForm(libraryId?: string) {

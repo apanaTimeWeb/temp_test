@@ -13,7 +13,10 @@ import {
   AdminStaffDirectoryCreateDto,
   AdminStaffDirectoryUpdateDto,
 } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-dto/admin-staff-directory.dto.js';
-import { AdminStaffDirectoryListQueryDto } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-dto/admin-staff-directory-extra.dto.js';
+import {
+  AdminStaffDirectoryAuditQueryDto,
+  AdminStaffDirectoryListQueryDto,
+} from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-dto/admin-staff-directory-extra.dto.js';
 import {
   AdminStaffDirectoryDatabaseUnavailableException,
   AdminStaffDirectoryTransactionFailedException,
@@ -24,7 +27,12 @@ import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.
 
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { AdminStaffDirectoryDomain } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-domain/admin-staff-directory.domain.js';
+import type {
+  AdminStaffActivityDomain,
+  AdminStaffDirectoryDomain,
+  AdminStaffLoginHistoryDomain,
+  AdminStaffSessionDomain,
+} from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-domain/admin-staff-directory.domain.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -240,5 +248,68 @@ export class AdminStaffDirectoryService {
       if (err instanceof HttpException) throw err;
       throw new AdminStaffDirectoryTransactionFailedException();
     }
+  }
+
+  private async runAuditList<T>(
+    libraryId: string | undefined,
+    branchId: string | undefined,
+    query: AdminStaffDirectoryAuditQueryDto | undefined,
+    message: string,
+    fetcher: (lib: string, branch: string | undefined, staff: string | undefined, limit: number, offset: number) => Promise<{ items: T[]; total: number }>,
+  ): Promise<ApiSuccess<T[]>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const validStaffId = query?.staffId?.trim() ? this.assertUuid(query.staffId, 'staffId') : undefined;
+    let page = 1;
+    let limit = 50;
+    let offset = 0;
+    try {
+      ({ page, limit, offset } = parseNumberedPage({
+        ...(query?.page !== undefined ? { page: query.page } : {}),
+        ...(query?.limit !== undefined ? { limit: query.limit } : {}),
+      }));
+    } catch {
+      throw new AdminStaffDirectoryValidationException('Invalid pagination parameters');
+    }
+    this.assertDb();
+    try {
+      const { items, total } = await fetcher(validLibraryId, validBranchId, validStaffId, limit, offset);
+      return { success: true, message, data: items, meta: buildPaginationMeta(total, page, limit), requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminStaffDirectoryTransactionFailedException();
+    }
+  }
+
+  listSessions(libraryId?: string, branchId?: string, query?: AdminStaffDirectoryAuditQueryDto): Promise<ApiSuccess<AdminStaffSessionDomain[]>> {
+    return this.runAuditList(libraryId, branchId, query, 'ADMIN.STAFF_SESSIONS_LISTED', (lib, br, stf, limit, offset) =>
+      this.repository.listSessions(this.assertDb().manager, lib, br, stf, limit, offset),
+    );
+  }
+
+  async revokeSession(libraryId: string | undefined, sessionId: string, branchId?: string): Promise<ApiSuccess<{ id: string }>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validSessionId = this.assertUuid(sessionId, 'sessionId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+    try {
+      const revoked = await this.repository.revokeSession(ds.manager, validLibraryId, validSessionId, validBranchId);
+      return { success: true, message: 'ADMIN.STAFF_SESSION_REVOKED', data: revoked, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminStaffDirectoryTransactionFailedException();
+    }
+  }
+
+  listLoginHistory(libraryId?: string, branchId?: string, query?: AdminStaffDirectoryAuditQueryDto): Promise<ApiSuccess<AdminStaffLoginHistoryDomain[]>> {
+    return this.runAuditList(libraryId, branchId, query, 'ADMIN.STAFF_LOGIN_HISTORY_LISTED', (lib, br, stf, limit, offset) =>
+      this.repository.listLoginHistory(this.assertDb().manager, lib, br, stf, limit, offset),
+    );
+  }
+
+  listActivity(libraryId?: string, branchId?: string, query?: AdminStaffDirectoryAuditQueryDto): Promise<ApiSuccess<AdminStaffActivityDomain[]>> {
+    return this.runAuditList(libraryId, branchId, query, 'ADMIN.STAFF_ACTIVITY_LISTED', (lib, br, stf, limit, offset) =>
+      this.repository.listActivity(this.assertDb().manager, lib, br, stf, limit, offset),
+    );
   }
 }

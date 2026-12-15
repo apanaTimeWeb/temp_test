@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Query & command controllers for auto-suspend (Rule 48).
 // FLOW: HTTP request -> AdminFinanceAutoSuspendCommandController -> AdminFinanceAutoSuspendService -> response envelope
 
-import { Body, Controller, HttpCode, HttpStatus, Param, Post, Put, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Param, Patch, Post, Put, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
@@ -56,5 +56,21 @@ export class AdminFinanceAutoSuspendCommandController {
   ): Promise<ApiSuccess<{ suspendedCount: number }>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId) ?? branchId;
     return this.service.executeRun(libraryId, authorizedBranchId);
+  }
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @Patch('members/:memberId/restore')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_FINANCE_AUTO_SUSPEND_RATE_TIER)
+  @ApiOperation({ summary: 'Restore a suspended member back to ACTIVE access' })
+  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiParam({ name: 'memberId', format: 'uuid' })
+  restoreMember(
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
+    @AdminTenantId() libraryId: string | undefined,
+    @Param('memberId') memberId: string,
+  ): Promise<ApiSuccess<{ id: string; status: string }>> {
+    return this.service.restoreMember(libraryId, memberId, tenantContext?.branchId);
   }
 }

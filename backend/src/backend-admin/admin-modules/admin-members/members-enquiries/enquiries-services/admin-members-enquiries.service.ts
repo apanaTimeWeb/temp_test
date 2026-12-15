@@ -236,4 +236,29 @@ export class AdminMembersEnquiriesService {
       throw new AdminMembersEnquiriesTransactionFailedException();
     }
   }
+
+  /**
+   * @description Lists active staff counselors owned by CRM enquiries workflow.
+   */
+  async listStaffOptions(
+    libraryId?: string,
+    branchId?: string,
+  ): Promise<ApiSuccess<Array<{ id: string; name: string; roleLabel: string }>>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+    try {
+      const items = await this.repository.listStaffOptions(ds.manager, validLibraryId, validBranchId);
+      return {
+        success: true,
+        message: 'ADMIN.ENQUIRY_STAFF_LISTED',
+        data: items,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminMembersEnquiriesTransactionFailedException();
+    }
+  }
 }

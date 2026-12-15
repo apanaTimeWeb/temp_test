@@ -37,6 +37,44 @@ export async function createAdminCommunicationNotice(
   return res;
 }
 
+export async function updateAdminCommunicationNotice(
+  id: string,
+  body: {
+    branchId?: string;
+    title?: string;
+    message?: string;
+    validTill?: string;
+    priority?: 'STANDARD' | 'IMPORTANT' | 'URGENT';
+    channels?: string[];
+  },
+  idempotencyKey?: string,
+) {
+  const res = await apiFetch<unknown>(ADMIN_COMMUNICATION_NOTICES_API.UPDATE(id), {
+    method: 'PATCH',
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+    body: JSON.stringify(body),
+  });
+  if (res && typeof res === 'object' && 'success' in res && !(res as { success?: boolean }).success) {
+    throw new Error((res as { message?: string }).message || 'Failed to update notice');
+  }
+  return res;
+}
+
+export async function broadcastAdminCommunicationNotice(id: string, idempotencyKey?: string) {
+  const res = await apiFetch<{
+    success?: boolean;
+    message?: string;
+    data?: { id: string; title: string; recipientCount: number; channels: readonly string[]; broadcastedAt: string };
+  }>(ADMIN_COMMUNICATION_NOTICES_API.BROADCAST(id), {
+    method: 'POST',
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+  });
+  if (res && typeof res === 'object' && 'success' in res && !(res as { success?: boolean }).success) {
+    throw new Error((res as { message?: string }).message || 'Failed to broadcast notice');
+  }
+  return res;
+}
+
 export async function deleteAdminCommunicationNotice(id: string, idempotencyKey?: string) {
   const res = await apiFetch<unknown>(ADMIN_COMMUNICATION_NOTICES_API.DELETE(id), {
     method: 'DELETE',

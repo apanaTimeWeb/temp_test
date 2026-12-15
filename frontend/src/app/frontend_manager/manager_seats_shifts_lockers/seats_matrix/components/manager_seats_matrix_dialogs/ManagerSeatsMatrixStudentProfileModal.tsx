@@ -3,8 +3,7 @@
 import { ManagerSeatsMatrixStudentPhotoLightbox } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/components/manager_seats_matrix_dialogs/ManagerSeatsMatrixStudentPhotoLightbox';
 import { ManagerSeatsMatrixStudentProfileBento } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/components/manager_seats_matrix_dialogs/ManagerSeatsMatrixStudentProfileBento';
 import { MANAGER_SEATS_MATRIX_ROUTES } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/config/manager_seats_matrix.url_config';
-import { REGISTERED_STUDENT_CANDIDATES } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/constants/ManagerSeatsMatrixConstants';
-import type { SeatData } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
+import type { RegisteredStudentCandidate, SeatData } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
 import { CheckCircle2, ExternalLink, GraduationCap, MessageCircle, ShieldCheck, X, ZoomIn } from 'lucide-react';
 import Image from 'next/image';
 import { useEffect, useState } from 'react';
@@ -12,6 +11,7 @@ import { useEffect, useState } from 'react';
 export interface ManagerSeatsMatrixStudentProfileModalProps {
   isOpen: boolean;
   seat: SeatData | null;
+  candidates?: RegisteredStudentCandidate[];
   onClose: () => void;
   onNavigateToDirectory?: (smartId: string) => void;
 }
@@ -19,6 +19,7 @@ export interface ManagerSeatsMatrixStudentProfileModalProps {
 export function ManagerSeatsMatrixStudentProfileModal({
   isOpen,
   seat,
+  candidates = [],
   onClose,
   onNavigateToDirectory,
 }: ManagerSeatsMatrixStudentProfileModalProps) {
@@ -50,7 +51,7 @@ export function ManagerSeatsMatrixStudentProfileModal({
   const isExpiring = seat.status === 'expiring';
   const statusLabel = isExpiring ? 'Expiring Soon' : 'Active Member';
 
-  const candidate = REGISTERED_STUDENT_CANDIDATES.find(
+  const candidate = candidates.find(
     (c) =>
       c.name.toLowerCase() === studentName.toLowerCase() ||
       (seat.smartId && c.smartId.toLowerCase() === seat.smartId.toLowerCase())
@@ -68,14 +69,11 @@ export function ManagerSeatsMatrixStudentProfileModal({
   };
   const shiftDisplay = shiftTimingMap[shift] || `${shift} Shift`;
 
-  const seedNum = seatId.replace(/\D/g, '') || '12';
-  const rawPhone = `98${seedNum.padStart(2, '7')}452190`;
-  const maskedPhone = `+91 ${rawPhone.slice(0, 2)}••• ••${rawPhone.slice(-3)}`;
+  const rawPhone = (candidate?.phone ?? '').replace(/\D/g, '');
+  const maskedPhone = rawPhone.length >= 5 ? `+91 ${rawPhone.slice(0, 2)}••• ••${rawPhone.slice(-3)}` : '—';
 
-  const mockPhotoUrl =
-    gender === 'Female'
-      ? 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&h=400&q=80'
-      : 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?auto=format&fit=crop&w=400&h=400&q=80';
+  const photoUrl = candidate?.photoUrl;
+  const initials = studentName.split(' ').filter(Boolean).map((p) => p[0]).join('').slice(0, 2).toUpperCase() || 'ST';
 
   return (
     <>
@@ -121,23 +119,27 @@ export function ManagerSeatsMatrixStudentProfileModal({
             </div>
 
             <div className="flex items-center gap-4">
-              <div
-                className="relative group w-20 h-22 sm:w-22 sm:h-24 rounded-2xl border-2 border-primary overflow-hidden shadow-md bg-surface shrink-0 cursor-pointer"
-                onClick={() => setIsZoomed(true)}
-                title="Click to zoom student photo"
-              >
-                <Image
-                  src={mockPhotoUrl}
-                  alt={studentName}
-                  fill
-                  unoptimized
-                  sizes="96px"
-                  className="object-cover group-hover:scale-105 motion-safe:transition-transform motion-safe:duration-base"
-                />
-                <div className="absolute inset-0 bg-overlay-backdrop opacity-0 group-hover:opacity-100 flex items-center justify-center motion-safe:transition-opacity text-text-primary text-micro font-semibold gap-1">
-                  <ZoomIn size={13} /> Zoom
+                <div
+                  className="relative group w-20 h-22 sm:w-22 sm:h-24 rounded-2xl border-2 border-primary overflow-hidden shadow-md bg-primary-subtle shrink-0 cursor-pointer flex items-center justify-center"
+                  onClick={() => setIsZoomed(true)}
+                  title="Click to zoom student profile"
+                >
+                  {photoUrl ? (
+                    <Image
+                      src={photoUrl}
+                      alt={studentName}
+                      fill
+                      unoptimized
+                      sizes="96px"
+                      className="object-cover group-hover:scale-105 motion-safe:transition-transform motion-safe:duration-base"
+                    />
+                  ) : (
+                    <span className="text-xl font-black text-primary tracking-wider">{initials}</span>
+                  )}
+                  <div className="absolute inset-0 bg-overlay-backdrop opacity-0 group-hover:opacity-100 flex items-center justify-center motion-safe:transition-opacity text-on-primary text-micro font-semibold gap-1">
+                    <ZoomIn size={13} /> Zoom
+                  </div>
                 </div>
-              </div>
 
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
@@ -174,14 +176,20 @@ export function ManagerSeatsMatrixStudentProfileModal({
             />
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-border">
-              <a
-                href={`https://wa.me/91${rawPhone}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-success-bg text-success border border-success-border hover:opacity-90 motion-safe:transition-all cursor-pointer"
-              >
-                <MessageCircle size={14} /> Send WhatsApp
-              </a>
+              {rawPhone ? (
+                <a
+                  href={`https://wa.me/91${rawPhone}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-success-bg text-success border border-success-border hover:opacity-90 motion-safe:transition-all cursor-pointer"
+                >
+                  <MessageCircle size={14} /> Send WhatsApp
+                </a>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-surface text-text-disabled border border-border">
+                  <MessageCircle size={14} /> Phone Not Available
+                </span>
+              )}
 
               <div className="flex items-center gap-2">
                 <button
@@ -201,7 +209,7 @@ export function ManagerSeatsMatrixStudentProfileModal({
                       window.location.href = MANAGER_SEATS_MATRIX_ROUTES.STUDENTS_FILTER_BY_SMART_ID(smartId);
                     }
                   }}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-white text-xs font-bold shadow-sm motion-safe:transition-all cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-sm motion-safe:transition-all cursor-pointer"
                 >
                   <ExternalLink size={13} /> View in Directory
                 </button>
@@ -213,7 +221,7 @@ export function ManagerSeatsMatrixStudentProfileModal({
 
       {isZoomed && (
         <ManagerSeatsMatrixStudentPhotoLightbox
-          photoUrl={mockPhotoUrl}
+          photoUrl={photoUrl}
           studentName={studentName}
           smartId={smartId}
           onClose={() => setIsZoomed(false)}

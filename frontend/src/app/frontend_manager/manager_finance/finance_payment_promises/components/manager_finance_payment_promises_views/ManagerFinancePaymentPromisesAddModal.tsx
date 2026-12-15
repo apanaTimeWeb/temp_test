@@ -96,7 +96,7 @@ export function ManagerFinancePaymentPromisesAddModal({
     const newPromise: ManagerFinancePaymentPromisesPaymentPromiseSample = {
       id: Date.now(),
       studentName: studentName.trim(),
-      smartId: smartId || `LIB-${Math.floor(100 + Math.random() * 900)}`,
+      smartId: smartId || `LIB-${crypto.randomUUID().slice(0, 6).toUpperCase()}`,
       promisedAmount: sanitizedAmountMinor,
       expectedDate: expectedDate || new Date().toISOString().slice(0, 10),
       daysUntilDue: 7,
@@ -173,7 +173,7 @@ export function ManagerFinancePaymentPromisesAddModal({
               </label>
               <div className="relative">
                 <IndianRupee size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" />
-                <input maxLength={30}
+                <input
                   id="add-promised-amount"
                   name="promisedAmount"
                   type="number"
@@ -199,7 +199,7 @@ export function ManagerFinancePaymentPromisesAddModal({
               <label htmlFor="add-expected-date" className="text-xs font-semibold text-text-primary block mb-1">
                 Expected Date *
               </label>
-              <input maxLength={30}
+              <input
                 id="add-expected-date"
                 name="expectedDate"
                 type="date"
@@ -247,7 +247,7 @@ export function ManagerFinancePaymentPromisesAddModal({
             <button
               type="submit"
               disabled={!studentName.trim() || !amount.trim()}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover text-text-primary-foreground shadow-xs motion-safe:transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover text-on-primary shadow-xs motion-safe:transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             >
               <CheckCircle size={14} /> Record Commitment
             </button>

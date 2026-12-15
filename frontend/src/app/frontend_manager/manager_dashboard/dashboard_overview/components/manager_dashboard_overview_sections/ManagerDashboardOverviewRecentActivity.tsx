@@ -86,14 +86,14 @@ export function ManagerDashboardOverviewRecentActivity({
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <h2 className="text-base sm:text-lg font-bold text-foreground">
+                  <h2 className="text-base sm:text-lg font-bold text-text-primary">
                     {tManagerUi('recent_new_admissions')}
                   </h2>
                   <span className="text-micro font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-surface-highlight text-primary border border-border">
                     [{activeScopeBadge}]
                   </span>
                 </div>
-                <p className="text-xs text-muted-foreground">Latest member registrations • Scope: {activeScopeBadge}</p>
+                <p className="text-xs text-text-secondary">Latest member registrations • Scope: {activeScopeBadge}</p>
               </div>
             </div>
 
@@ -117,7 +117,7 @@ export function ManagerDashboardOverviewRecentActivity({
             <div className="w-full mgr-table-wrapper overflow-x-auto">
               <table className="mgr-activity-table mgr-table w-full table-fixed text-left text-xs">
                 <thead className="whitespace-nowrap">
-                  <tr className="border-b border-border text-muted-foreground uppercase text-micro font-semibold tracking-wider">
+                  <tr className="border-b border-border text-text-secondary uppercase text-micro font-semibold tracking-wider">
                     <th scope="col" className="w-5/12 pb-2.5">{tManagerUi('name')}</th>
                     <th scope="col" className="w-4/12 pb-2.5">{tManagerUi('smart_id')}</th>
                     <th scope="col" className="w-3/12 pb-2.5 text-right">{tManagerUi('shift')}</th>
@@ -126,7 +126,7 @@ export function ManagerDashboardOverviewRecentActivity({
                 <tbody className="divide-y divide-border">
                   {admissions.map((row) => (
                     <tr key={row.smartId} className="hover:bg-surface-hover motion-safe:transition-colors">
-                      <td className="w-5/12 py-3 truncate font-semibold text-foreground">
+                      <td className="w-5/12 py-3 truncate font-semibold text-text-primary">
                         <div className="flex items-center gap-2">
                           <div className="w-6 h-6 rounded-full bg-warning-bg text-warning-text font-bold text-micro flex items-center justify-center shrink-0">
                             {row.name.charAt(0)}
@@ -135,7 +135,7 @@ export function ManagerDashboardOverviewRecentActivity({
                         </div>
                       </td>
                       <td className="w-4/12 py-3">
-                        <span className="mgr-table-id font-mono text-micro font-semibold px-2 py-0.5 rounded bg-muted text-foreground">
+                        <span className="mgr-table-id font-mono text-micro font-semibold px-2 py-0.5 rounded bg-surface-highlight text-text-primary">
                           {row.smartId || '—'}
                         </span>
                       </td>
@@ -163,14 +163,14 @@ export function ManagerDashboardOverviewRecentActivity({
               </div>
               <div>
                 <div className="flex items-center gap-2">
-                  <h2 className="text-base sm:text-lg font-bold text-foreground">
+                  <h2 className="text-base sm:text-lg font-bold text-text-primary">
                     {tManagerUi('recent_enquiries')}
                   </h2>
                   <span className="text-micro font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-surface-highlight text-primary border border-border">
                     [{activeScopeBadge}]
                   </span>
                 </div>
-                <p className="text-xs text-muted-foreground">Prospects inquiring for seats • Scope: {activeScopeBadge}</p>
+                <p className="text-xs text-text-secondary">Prospects inquiring for seats • Scope: {activeScopeBadge}</p>
               </div>
             </div>
 
@@ -194,7 +194,7 @@ export function ManagerDashboardOverviewRecentActivity({
             <div className="w-full mgr-table-wrapper overflow-x-auto">
               <table className="mgr-activity-table mgr-table w-full table-fixed text-left text-xs">
                 <thead className="whitespace-nowrap">
-                  <tr className="border-b border-border text-muted-foreground uppercase text-micro font-semibold tracking-wider">
+                  <tr className="border-b border-border text-text-secondary uppercase text-micro font-semibold tracking-wider">
                     <th scope="col" className="w-5/12 pb-2.5">{tManagerUi('name')}</th>
                     <th scope="col" className="w-4/12 pb-2.5">{tManagerUi('phone')}</th>
                     <th scope="col" className="w-3/12 pb-2.5 text-right">{tManagerUi('status')}</th>
@@ -203,7 +203,7 @@ export function ManagerDashboardOverviewRecentActivity({
                 <tbody className="divide-y divide-border">
                   {enquiries.map((row, index) => (
                     <tr key={enquiryKeys[index]} className="hover:bg-surface-hover motion-safe:transition-colors">
-                      <td className="w-5/12 py-3 truncate font-semibold text-foreground">
+                      <td className="w-5/12 py-3 truncate font-semibold text-text-primary">
                         <div className="flex items-center gap-2">
                           <div className="w-6 h-6 rounded-full bg-info-bg text-info font-bold text-micro flex items-center justify-center shrink-0">
                             {row.name.charAt(0)}
@@ -211,7 +211,7 @@ export function ManagerDashboardOverviewRecentActivity({
                           <span className="truncate">{row.name}</span>
                         </div>
                       </td>
-                      <td className="w-4/12 py-3 font-mono text-micro text-muted-foreground">
+                      <td className="w-4/12 py-3 font-mono text-micro text-text-secondary">
                         <span className="inline-flex items-center gap-1">
                           <Phone size={10} className="text-primary" />
                           {maskManagerDashboardPhone(row.phone)}

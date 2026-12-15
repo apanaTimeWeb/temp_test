@@ -108,3 +108,28 @@ export async function exportManagerMembersDirectoryReport(
   if (!parsed.success) return invalidContractResponse(res.requestId);
   return { ...res, data: parsed.data };
 }
+
+export interface ManagerMembersDirectoryEditOptionsResult {
+  plans: Array<{ id?: string; name: string; priceMinor?: number; durationDays?: number }>;
+  shifts?: Array<{ id?: string; name: string }>;
+  availableSeats?: Array<{ id?: string; seatCode: string }>;
+  availableLockers?: Array<{ id?: string; lockerCode: string }>;
+}
+
+/** Fetches active branch edit options (plans, shifts, seats, lockers) from the directory endpoint. */
+export async function fetchManagerMembersDirectoryEditOptions(): Promise<
+  ApiResponse<ManagerMembersDirectoryEditOptionsResult>
+> {
+  const res = await apiFetch<unknown>(MANAGER_MEMBERS_DIRECTORY_API.OPTIONS, { method: 'GET' });
+  if (!res.success) return res;
+  const obj = (res.data ?? {}) as ManagerMembersDirectoryEditOptionsResult;
+  return {
+    ...res,
+    data: {
+      plans: Array.isArray(obj.plans) ? obj.plans : [],
+      ...(Array.isArray(obj.shifts) ? { shifts: obj.shifts } : {}),
+      ...(Array.isArray(obj.availableSeats) ? { availableSeats: obj.availableSeats } : {}),
+      ...(Array.isArray(obj.availableLockers) ? { availableLockers: obj.availableLockers } : {}),
+    },
+  };
+}

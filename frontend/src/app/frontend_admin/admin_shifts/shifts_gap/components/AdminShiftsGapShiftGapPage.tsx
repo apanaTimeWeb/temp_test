@@ -20,7 +20,7 @@ export function AdminShiftsShiftGapPage() {
   const t = useTranslations('ADMIN_SHIFTS');
   const locale = useLocale();
   const { selectedBranchId } = useAdminBranch();
-  const { gaps: sourceGaps, isLoading, isError, error, refetch } = useAdminShiftsGapData(selectedBranchId);
+  const { gaps: sourceGaps, auditRecords, isLoading, isError, error, refetch } = useAdminShiftsGapData(selectedBranchId);
   const [shiftFilter, setShiftFilter] = useAdminApplicationInfrastructureUrlQueryState<string>('shiftFilter', 'All', {
     validValues: ['All', 'Morning', 'Afternoon', 'Evening', 'Night', 'Full Day'],
   });
@@ -235,7 +235,7 @@ export function AdminShiftsShiftGapPage() {
         })}
       </div>
 
-      <AdminShiftsGapOverstayAuditTable />
+      <AdminShiftsGapOverstayAuditTable records={auditRecords} />
     </div>
   );
 }

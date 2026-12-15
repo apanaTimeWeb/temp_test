@@ -42,6 +42,16 @@ describe('Manager Members Directory Audit Regression Tests', () => {
       }
     });
 
+    it('should reject phone numbers containing letters', () => {
+      const invalid = {
+        name: 'Aarav Sharma',
+        phone: '98765abcde',
+        email: 'aarav@example.com',
+        expiryDate: '2026-12-31',
+      };
+      expect(memberEditSchema.safeParse(invalid).success).toBe(false);
+    });
+
     it('should allow empty email as optional', () => {
       const valid = {
         name: 'Aarav Sharma',

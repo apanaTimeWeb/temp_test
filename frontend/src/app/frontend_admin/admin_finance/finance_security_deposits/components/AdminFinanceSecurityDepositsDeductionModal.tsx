@@ -104,7 +104,6 @@ export function AdminFinanceSecurityDepositsDeductionModal({
                 aria-hidden="true"
               />
               <input
-                maxLength={30}
                 id="deduction-amount-input"
                 type="number"
                 min="1"

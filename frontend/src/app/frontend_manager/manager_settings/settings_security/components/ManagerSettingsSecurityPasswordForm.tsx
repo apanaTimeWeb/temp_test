@@ -124,7 +124,7 @@ export function ManagerSettingsSecurityPasswordForm() {
           </label>
           <div className="relative">
             <input
-              maxLength={30} id="currentPassword" name="currentPassword"
+              maxLength={128} id="currentPassword" name="currentPassword"
               type={showCurrent ? 'text' : 'password'} value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
               placeholder="Enter current password" autoComplete="current-password" required
@@ -146,7 +146,7 @@ export function ManagerSettingsSecurityPasswordForm() {
           </label>
           <div className="relative">
             <input
-              maxLength={30} id="newPassword" name="newPassword"
+              maxLength={128} id="newPassword" name="newPassword"
               type={showNew ? 'text' : 'password'} value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="Minimum 8 characters with symbol & number" autoComplete="new-password" required
@@ -169,7 +169,7 @@ export function ManagerSettingsSecurityPasswordForm() {
           </label>
           <div className="relative">
             <input
-              maxLength={30} id="confirmPassword" name="confirmPassword"
+              maxLength={128} id="confirmPassword" name="confirmPassword"
               type={showConfirm ? 'text' : 'password'} value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Re-enter new password" autoComplete="new-password" required
@@ -196,7 +196,7 @@ export function ManagerSettingsSecurityPasswordForm() {
           <button
             type="submit"
             disabled={isSubmitting || !checks.length || !checks.matches}
-            className="inline-flex items-center gap-2 rounded-xl bg-primary hover:opacity-90 border border-primary disabled:opacity-50 disabled:cursor-not-allowed px-4 py-2 text-xs font-bold text-text-primary-foreground motion-safe:transition-all cursor-pointer shadow-md"
+            className="inline-flex items-center gap-2 rounded-xl bg-primary hover:opacity-90 border border-primary disabled:opacity-50 disabled:cursor-not-allowed px-4 py-2 text-xs font-bold text-on-primary motion-safe:transition-all cursor-pointer shadow-md"
           >
             {isSubmitting ? <ButtonLoader icon="key-round" /> : <ShieldCheck size={14} />}
             {isSubmitting ? 'Updating...' : 'Update Password'}

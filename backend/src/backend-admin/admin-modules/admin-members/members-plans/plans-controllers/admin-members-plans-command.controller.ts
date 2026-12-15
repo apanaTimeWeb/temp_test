@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Query & command controllers for membership plans (Rule 48).
 // FLOW: HTTP request -> AdminMembersPlansCommandController -> AdminMembersPlansService -> response envelope
 
-import { Body, Controller, Delete, HttpCode, HttpStatus, Param, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, HttpCode, HttpStatus, Param, Patch, Post, Put, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
@@ -11,11 +11,14 @@ import { AdminTenantId } from '@/backend-admin/admin-core/admin-decorators/admin
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 
 import { ADMIN_MEMBERS_PLANS_RATE_TIER } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-constants/admin-members-plans.constants.js';
-import { AdminMembersPlanCreateDto, AdminMembersPlanUpdateDto } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-dto/admin-members-plans.dto.js';
+import { AdminMembersPlanCreateDto, AdminMembersPlanUpdateDto, AdminMembersPricingRulesUpsertDto } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-dto/admin-members-plans.dto.js';
 import { AdminMembersPlansService } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-services/admin-members-plans.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { AdminMembersPlanDomain } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-domain/admin-members-plans.domain.js';
+import type {
+  AdminMembersPlanDomain,
+  AdminMembersPricingRulesDomain,
+} from '@/backend-admin/admin-modules/admin-members/members-plans/plans-domain/admin-members-plans.domain.js';
 
 @ApiTags('Admin Members - Plans')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -23,6 +26,20 @@ import type { AdminMembersPlanDomain } from '@/backend-admin/admin-modules/admin
 @Controller('api/v1/admin/members/plans')
 export class AdminMembersPlansCommandController {
   constructor(private readonly service: AdminMembersPlansService) {}
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @Put('pricing-rules')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_MEMBERS_PLANS_RATE_TIER)
+  @ApiOperation({ summary: 'Upsert tenant pricing rules (shift multipliers, tenure discounts, add-on fees)' })
+  @ApiHeader({ name: 'x-library-id', required: true })
+  upsertPricingRules(
+    @AdminTenantId() libraryId: string | undefined,
+    @Body() body: AdminMembersPricingRulesUpsertDto,
+  ): Promise<ApiSuccess<AdminMembersPricingRulesDomain>> {
+    return this.service.upsertPricingRules(libraryId, body);
+  }
 
   @UseInterceptors(IdempotencyInterceptor)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })

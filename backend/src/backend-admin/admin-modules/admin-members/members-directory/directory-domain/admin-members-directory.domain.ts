@@ -27,3 +27,36 @@ export interface AdminMembersDirectoryDomain {
   readonly consecutiveAbsentDays: number;
   readonly createdAt: string;
 }
+
+export interface AdminMemberLedgerDomain {
+  readonly memberId: string;
+  readonly totalPaidMinor: string;
+  readonly dueFeeMinor: string;
+  readonly currency: string;
+  readonly payments: Array<{
+    readonly id: string;
+    readonly receiptNumber: string;
+    readonly date: string;
+    readonly amountMinor: string;
+    readonly lateFeeMinor: string;
+    readonly currency: string;
+    readonly mode: string;
+    readonly ref: string | null;
+    readonly status: string;
+    readonly remark: string | null;
+  }>;
+  readonly incidents: Array<{
+    readonly id: string;
+    readonly occurredAt: string;
+    readonly item: string;
+    readonly reason: string;
+    readonly status: string;
+  }>;
+  readonly activities: Array<{
+    readonly id: string;
+    readonly occurredAt: string;
+    readonly category: 'access' | 'billing' | 'admin';
+    readonly title: string;
+    readonly description: string;
+  }>;
+}

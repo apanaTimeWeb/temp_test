@@ -1,5 +1,5 @@
 import type { AdminMembersStatus } from '@/app/frontend_admin/admin_members/members_directory/config/admin_members_directory.url_config';
-import { ADMIN_MEMBERS_API_LIST } from '@/app/frontend_admin/admin_members/members_directory/config/admin_members_directory.url_config';
+import { ADMIN_MEMBERS_API_LEDGER, ADMIN_MEMBERS_API_LIST } from '@/app/frontend_admin/admin_members/members_directory/config/admin_members_directory.url_config';
 import type { AdminMembersMember } from '@/app/frontend_admin/admin_members/members_directory/schemas/AdminMembersDirectorySchema';
 import { apiFetch } from '@/lib/api';
 import { displayValue } from '@/lib/display_value';
@@ -107,4 +107,45 @@ export async function deleteAdminDirectoryMember(id: string, idempotencyKey: str
   if (!res.success) {
     throw new Error(res.message || 'Failed to delete member');
   }
+}
+
+export interface AdminMemberLedgerResponse {
+  memberId: string;
+  totalPaidMinor: string;
+  dueFeeMinor: string;
+  currency: string;
+  payments: Array<{
+    id: string;
+    receiptNumber: string;
+    date: string;
+    amountMinor: string;
+    lateFeeMinor: string;
+    currency: string;
+    mode: string;
+    ref: string | null;
+    status: string;
+    remark: string | null;
+  }>;
+  incidents: Array<{
+    id: string;
+    occurredAt: string;
+    item: string;
+    reason: string;
+    status: string;
+  }>;
+  activities: Array<{
+    id: string;
+    occurredAt: string;
+    category: 'access' | 'billing' | 'admin';
+    title: string;
+    description: string;
+  }>;
+}
+
+export async function fetchAdminMemberLedger(id: string): Promise<AdminMemberLedgerResponse> {
+  const res = await apiFetch<AdminMemberLedgerResponse>(ADMIN_MEMBERS_API_LEDGER(id), { method: 'GET' });
+  if (!res.success || !res.data) {
+    throw new Error(res.message || 'Failed to load member ledger');
+  }
+  return res.data;
 }

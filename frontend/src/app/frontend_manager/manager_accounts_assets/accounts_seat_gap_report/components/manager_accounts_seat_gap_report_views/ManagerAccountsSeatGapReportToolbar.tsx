@@ -73,9 +73,9 @@ export function ManagerAccountsSeatGapReportToolbar({
                   className={`text-micro px-1.5 py-0.5 rounded-full font-bold motion-safe:transition-colors ${
                     isActive
                       ? tab.id === 'Afternoon'
-                        ? 'bg-black text-black'
+                        ? 'bg-card text-warning-text'
                         : 'bg-card text-text-secondary dark:text-on-primary'
-                      : 'bg-surface-muted text-text-secondary'
+                      : 'bg-surface-highlight text-text-secondary'
                   }`}
                 >
                   {tab.count}

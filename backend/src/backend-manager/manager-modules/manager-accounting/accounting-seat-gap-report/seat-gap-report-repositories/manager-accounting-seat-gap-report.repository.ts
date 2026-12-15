@@ -85,4 +85,53 @@ export class ManagerAccountingSeatGapReportRepository {
       };
     });
   }
+
+  async listMatchingLeads(
+    manager: EntityManager,
+    libraryId: string,
+    branchId?: string,
+    pagination?: { page?: number; limit?: number },
+  ): Promise<Array<{
+    id: string;
+    name: string;
+    phone: string;
+    preferredShift: string;
+    status: string;
+    enquiryDate: string | null;
+    createdAt: string;
+  }>> {
+    const params: unknown[] = [libraryId];
+    let branchFilter = '';
+    if (branchId) {
+      params.push(branchId);
+      branchFilter = ` AND branch_id = $${params.length}::uuid`;
+    }
+    const page = Math.max(1, pagination?.page ?? 1);
+    const limit = Math.min(100, Math.max(1, pagination?.limit ?? 50));
+    const offset = (page - 1) * limit;
+    params.push(limit, offset);
+
+    return (await manager.query(
+      `SELECT
+        id, name, phone,
+        COALESCE(preferred_shift, 'Morning') AS "preferredShift",
+        status,
+        enquiry_date::text AS "enquiryDate",
+        created_at::text AS "createdAt"
+       FROM public.admin_enquiries
+      WHERE library_id = $1::uuid AND deleted_at IS NULL
+        AND status IN ('NEW', 'VISITED', 'FOLLOW_UP')${branchFilter}
+      ORDER BY created_at DESC
+      LIMIT $${params.length - 1}::int OFFSET $${params.length}::int`,
+      params,
+    )) as Array<{
+      id: string;
+      name: string;
+      phone: string;
+      preferredShift: string;
+      status: string;
+      enquiryDate: string | null;
+      createdAt: string;
+    }>;
+  }
 }

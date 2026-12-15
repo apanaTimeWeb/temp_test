@@ -242,11 +242,11 @@
         "net": "Net",
         "no_settlement_entries_for_this_date": "No settlement entries for this date.",
         "expense_categories": "Expense Categories",
-        "review_sample_budget_allocation_per_expense_category": "Review sample budget allocation per expense category.",
+        "review_sample_budget_allocation_per_expense_category": "Review budget allocation per expense category.",
         "category_values_are_sample_data_add_delete_operations_ar_4a5b81": "Category values are sample data. Add/delete operations are disabled until verified backend mutation contracts are supplied.",
         "add_unavailable_verified_backend_mutation_contract_not_s_e46a6e": "Add unavailable: verified backend mutation contract not supplied",
         "add_unavailable": "Add unavailable",
-        "delete_unavailable_verified_backend_mutation_contract_no_e31d2b": "Delete unavailable: verified backend mutation contract not supplied",
+        "delete_unavailable_verified_backend_mutation_contract_no_e31d2b": "Delete expense entry",
         "delete_unavailable": "Delete unavailable",
         "spent": "Spent:",
         "budget": "Budget:",
@@ -1071,7 +1071,10 @@
         "GENERIC_TITLE": "Something went wrong",
         "GENERIC_BODY": "An unexpected error occurred. Please try again.",
         "RETRY": "Retry",
-        "MODULE_ERROR": "The module encountered an unexpected problem."
+        "MODULE_ERROR": "The module encountered an unexpected problem.",
+        "LOAD_FAILED": "Unable to load absentee report. Please try again.",
+        "NOTIFY_FAILED": "Unable to send parent alert. Please try again.",
+        "BULK_ALERT_FAILED": "Unable to queue bulk absentee alerts. Please try again."
       }
     },
     "manager_attendance": {
@@ -1215,7 +1218,9 @@
         "GENERIC_TITLE": "Something went wrong",
         "GENERIC_BODY": "An unexpected error occurred. Please try again.",
         "RETRY": "Retry",
-        "MODULE_ERROR": "The module encountered an unexpected problem."
+        "MODULE_ERROR": "The module encountered an unexpected problem.",
+        "LOAD_FAILED": "Unable to load daily attendance. Please try again.",
+        "SAVE_FAILED": "Unable to save daily attendance. Please try again."
       }
     },
     "manager_holiday_calendar": {
@@ -1473,7 +1478,8 @@
         "GENERIC_TITLE": "Something went wrong",
         "GENERIC_BODY": "An unexpected error occurred. Please try again.",
         "RETRY": "Retry",
-        "MODULE_ERROR": "The module encountered an unexpected problem."
+        "MODULE_ERROR": "The module encountered an unexpected problem.",
+        "SCAN_FAILED": "Unable to reach QR scanner service. Please try again."
       }
     },
     "manager_complaints": {
@@ -1959,7 +1965,7 @@
         "sms": "SMS",
         "whatsapp": "WhatsApp",
         "notification_center": "Notification Center",
-        "review_sample_notification_history_and_draft_a_message_p_d184ad": "Review sample notification history and draft a message preview.",
+        "review_sample_notification_history_and_draft_a_message_p_d184ad": "Review notification history and compose member alerts.",
         "notification_history_is_sample_data_sending_messages_tri_40ef96": "All notification-center lists, counts, and schedules are preview-only—not current system state. Sending messages, triggering alerts, and recording delivery status remain disabled until verified host contracts are supplied.",
         "send_member_notification": "Send Member Notification",
         "manually_trigger_alerts_or_custom_messages_to_specific_l_3244a3": "Manually trigger alerts or custom messages to specific library members.",
@@ -2532,9 +2538,9 @@
       "ui": {
         "live_operations_active": "Live Operations Active",
         "daily_operations_overview": "Daily Operations Overview",
-        "welcome_back_subtitle": "Welcome back — branch operations summary",
+        "welcome_back_subtitle": "Welcome back, {name} — real-time monitoring of study hall occupancy, student check-ins, and fee collections.",
         "refresh": "Refresh",
-        "quick_actions": "Quick Actions",
+        "quick_actions": "Quick Actions:",
         "new_admission": "New Admission",
         "new_enquiry": "New Enquiry",
         "collect_fee": "Collect Fee",
@@ -2544,28 +2550,28 @@
         "period_custom": "Custom",
         "period_today": "Today",
         "current_shift": "Current Shift",
-        "shift_data_unavailable": "Shift data unavailable",
+        "shift_data_unavailable": "Live shift telemetry unavailable",
         "view_details": "View Details",
-        "cash_drawer_title": "Cash Drawer",
-        "cash_drawer_subtitle": "Today's counter cash summary",
-        "cash_drawer_unavailable": "Cash drawer unavailable",
-        "ops_attention_title": "Operations Attention",
-        "ops_attention_subtitle": "Items needing action",
-        "ops_unavailable": "Operations data unavailable",
-        "seat_matrix_subtitle": "Live seat occupancy by zone",
+        "cash_drawer_title": "Today's Cash Drawer",
+        "cash_drawer_subtitle": "Register #1 • Counter Balance",
+        "cash_drawer_unavailable": "Cash drawer summary unavailable",
+        "ops_attention_title": "Floor & Ops Attention",
+        "ops_attention_subtitle": "Urgent operational interventions",
+        "ops_unavailable": "Operational alerts unavailable",
+        "seat_matrix_subtitle": "Current shift snapshot • Click seat to inspect allocated student",
         "full_matrix": "Full Matrix",
-        "action_items_subtitle": "Pending follow-ups & renewals",
-        "action_desc_fees_due": "Members with overdue fees",
+        "action_items_subtitle": "High-priority operational workflows",
+        "action_desc_fees_due": "Outstanding membership fees",
         "action_priority_urgent": "Urgent",
-        "action_desc_renewals": "Memberships expiring soon",
+        "action_desc_renewals": "Plans ending in 48 hours",
         "action_priority_expiring": "Expiring",
-        "action_desc_enquiries": "Pending CRM follow-ups",
+        "action_desc_enquiries": "Walk-ins & online leads",
         "action_priority_follow_up": "Follow Up",
-        "birthdays_title": "Birthdays",
-        "birthdays_celebrating_count": "{count} celebrating",
-        "birthdays_subtitle": "Members celebrating today",
-        "birthdays_empty": "No birthdays today",
-        "loading_dashboard": "Loading dashboard…",
+        "birthdays_title": "Today's Birthday Celebrations",
+        "birthdays_celebrating_count": "{count} Celebrating Today",
+        "birthdays_subtitle": "Send personalized WhatsApp birthday greetings to members today.",
+        "birthdays_empty": "No member birthdays scheduled today.",
+        "loading_dashboard": "Loading manager dashboard overview",
         "loading_this_section": "Loading this section…",
         "my_action_items": "My Action Items",
         "renew": "Renew",
@@ -2622,28 +2628,64 @@
         "no_action_items_available": "No action items are available.",
         "no_recent_admissions_available": "No recent admissions are available.",
         "no_recent_enquiries_available": "No recent enquiries are available.",
-        "open_students_filtered_by_seat_named": "Open students filtered by seat {seat}"
+        "open_students_filtered_by_seat_named": "Open students filtered by seat {seat}",
+        "in_hall_now": "In Hall Now:",
+        "students_occupancy_full": "{count} Students ({pct}% Full)",
+        "refreshing": "Refreshing...",
+        "no_action_items_pending": "No pending action items.",
+        "kpi_renewals_due": "Renewals Due",
+        "kpi_attendance_period": "Attendance ({period})",
+        "kpi_enquiries_period": "New Enquiries ({period})",
+        "live_active": "Live Active",
+        "live_in_hall": "Live In Hall",
+        "occupied_pct": "({pct}% Occupied)",
+        "overstay_alerts": "{count} Overstay Alerts",
+        "cash_drawer_reconciled": "Reconciled",
+        "cash_drawer_pending": "Pending Handover",
+        "cash_drawer_physical_cash": "Physical Cash",
+        "cash_drawer_in_register": "In register drawer",
+        "cash_drawer_upi_online": "UPI & Online",
+        "cash_drawer_instant_inflow": "Instant gateway inflow",
+        "cash_drawer_total_inflow": "Total Inflow Recorded:",
+        "ops_action_items_count": "{count} Action Items",
+        "ops_consecutive_absentees": "{count} Consecutive Absentees",
+        "ops_dropout_risk": "Dropout Risk",
+        "ops_dropout_desc": "Absent for 3+ consecutive days. Follow up with member.",
+        "ops_facility_tickets": "{count} Facility & Noise Tickets",
+        "ops_pending_ops": "Pending Ops",
+        "ops_facility_desc": "Active maintenance and floor discipline tickets.",
+        "ops_hot_leads": "{count} Hot Enquiry Leads",
+        "ops_follow_up": "Follow Up",
+        "ops_hot_leads_desc": "Walk-ins and leads awaiting callback.",
+        "birthdays_send_wish": "Send WhatsApp Wish",
+        "birthdays_wished": "Wished",
+        "birthdays_wish_sent": "Birthday greeting dispatched to {name}!",
+        "action_desc_default": "Manager daily task",
+        "action_priority_pending": "Pending"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
         "GENERIC_BODY": "An unexpected error occurred. Please try again.",
         "RETRY": "Retry",
         "MODULE_ERROR": "The module encountered an unexpected problem.",
-        "MODULE_ERROR_TITLE": "Dashboard Error"
+        "MODULE_ERROR_TITLE": "Dashboard Error",
+        "network": "Connection failed. Please check your internet.",
+        "timeout": "Request timed out. Please try again.",
+        "unexpected": "An unexpected error occurred."
       }
     },
     "manager_reports": {
       "ui": {
         "live_analytics_active": "Live Analytics Active",
-        "reports_page_title": "Manager Reports",
-        "reports_page_subtitle": "Branch analytics & operational performance",
+        "reports_page_title": "Branch Performance & Reports",
+        "reports_page_subtitle": "Shift-wise attendance trends, student retention, and branch operational performance.",
         "refresh": "Refresh",
         "export_csv": "Export CSV",
         "print_export_pdf": "Print / Export PDF",
         "custom_range": "Custom Range",
-        "analyzing_scope": "Analyzing Scope",
-        "analytics_trajectories_title": "Analytics & Trajectories",
-        "active_scope": "Active Scope",
+        "analyzing_scope": "Analyzing all shifts and modules for {scope}",
+        "analytics_trajectories_title": "Analytics & Trend Trajectories",
+        "active_scope": "Active Scope: {scope}",
         "col_shift_tier": "Shift Tier",
         "col_shift_hours": "Shift Hours",
         "col_students_enrolled": "Students Enrolled",
@@ -2655,7 +2697,7 @@
         "daily_attendance_trend": "Daily Attendance Trend",
         "complaints_status": "Complaints Status",
         "student_growth_trend": "Student Growth Trend",
-        "loading_reports": "Loading reports...",
+        "loading_reports": "Loading branch performance reports",
         "unable_to_load_reports": "Unable to load reports.",
         "retry": "Retry",
         "manager_reports": "Manager › Reports",
@@ -2715,13 +2757,21 @@
         "reports_api_contract_not_supplied": "The reports API contract has not been supplied. Report data is unavailable.",
         "previous_page": "Previous page",
         "next_page": "Next page",
-        "pagination_range": "Showing {start}–{end} of {total}"
+        "pagination_range": "Showing {start}–{end} of {total}",
+        "refreshing": "Refreshing...",
+        "date_from": "From:",
+        "date_to": "To:",
+        "rows_per_page": "Rows per page:",
+        "page_of": "Page {page} of {total}"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
         "GENERIC_BODY": "An unexpected error occurred. Please try again.",
         "RETRY": "Retry",
-        "MODULE_ERROR": "The module encountered an unexpected problem."
+        "MODULE_ERROR": "The module encountered an unexpected problem.",
+        "network": "Connection failed. Please check your internet.",
+        "timeout": "Request timed out. Please try again.",
+        "unexpected": "An unexpected error occurred."
       }
     },
     "manager_auto_suspend": {
@@ -3644,7 +3694,9 @@
         "GENERIC_BODY": "An unexpected error occurred. Please try again.",
         "RETRY": "Retry",
         "MODULE_ERROR": "The module encountered an unexpected problem.",
-        "MODULE_ERROR_TITLE": "Finance module error"
+        "MODULE_ERROR_TITLE": "Finance module error",
+        "LOAD_FAILED": "Unable to load students. Please try again.",
+        "SUBMIT_FAILED": "Unable to collect fee. Please try again."
       }
     },
     "manager_fines_payments": {
@@ -8720,7 +8772,8 @@
         "GENERIC_BODY": "An unexpected error occurred. Please try again.",
         "RETRY": "Retry",
         "MODULE_ERROR": "The module encountered an unexpected problem.",
-        "MODULE_ERROR_TITLE": "Finance module error"
+        "MODULE_ERROR_TITLE": "Finance module error",
+        "LOAD_FAILED": "Unable to load subscriptions. Please try again."
       }
     },
     "manager_trust_scores": {
@@ -9459,7 +9512,9 @@
         "GENERIC_BODY": "An unexpected error occurred. Please try again.",
         "RETRY": "Retry",
         "MODULE_ERROR": "The module encountered an unexpected problem.",
-        "MODULE_ERROR_TITLE": "Student Module Error"
+        "MODULE_ERROR_TITLE": "Student Module Error",
+        "LOAD_FAILED": "Unable to load alumni records. Please try again.",
+        "CREATE_FAILED": "Unable to archive alumni record. Please try again."
       }
     },
     "manager_member_directory": {
@@ -9559,13 +9614,40 @@
         "download": "Download",
         "points": "Points",
         "member_status_blocked": "Blocked",
-        "member_status_on_leave": "On Leave"
+        "member_status_on_leave": "On Leave",
+        "action_fee": "Fee",
+        "action_whatsapp": "WhatsApp",
+        "action_view": "View",
+        "action_collect_fee": "Collect Fee",
+        "action_resume_membership": "Resume Membership",
+        "action_freeze_leave": "Freeze / Apply Leave",
+        "action_edit_profile": "Edit Profile",
+        "action_convert_alumni": "Convert to Alumni",
+        "back_to_all_members": "Back to All Members",
+        "seat_prefix": "Seat",
+        "general_study": "General",
+        "shift_morning": "Morning",
+        "edit_member_profile": "Edit Member Profile",
+        "save_changes": "Save Changes",
+        "saving": "Saving...",
+        "cancel": "Cancel",
+        "discard_changes_title": "Discard unsaved changes?",
+        "discard_changes_body": "You have unsaved changes. Are you sure you want to close without saving?",
+        "keep_editing": "Keep Editing",
+        "discard_changes": "Discard",
+        "export_success": "Directory exported successfully.",
+        "profile_updated": "Member profile updated successfully.",
+        "member_frozen": "Membership paused and status updated.",
+        "member_resumed": "Membership resumed and status set to Active."
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
         "GENERIC_BODY": "An unexpected error occurred. Please try again.",
         "RETRY": "Retry",
-        "MODULE_ERROR": "The module encountered an unexpected problem."
+        "MODULE_ERROR": "The module encountered an unexpected problem.",
+        "LOAD_FAILED": "Unable to load members directory. Please try again.",
+        "UPDATE_FAILED": "Unable to update member record. Please try again.",
+        "EXPORT_FAILED": "Unable to export members directory CSV. Please try again."
       }
     },
     "manager_document_vault": {
@@ -10029,7 +10111,10 @@
         "GENERIC_BODY": "An unexpected error occurred. Please try again.",
         "RETRY": "Retry",
         "MODULE_ERROR": "The module encountered an unexpected problem.",
-        "MODULE_ERROR_TITLE": "Student Module Error"
+        "MODULE_ERROR_TITLE": "Student Module Error",
+        "LOAD_FAILED": "Unable to load group admission data. Please try again.",
+        "OPTIONS_INSUFFICIENT": "Insufficient branch options: need branch, plan, shift, and enough free seats.",
+        "CREATE_FAILED": "Unable to create group admission batch. Please try again."
       }
     },
     "manager_id_card_generator": {
@@ -10585,7 +10670,10 @@
         "GENERIC_BODY": "An unexpected error occurred. Please try again.",
         "RETRY": "Retry",
         "MODULE_ERROR": "The module encountered an unexpected problem.",
-        "MODULE_ERROR_TITLE": "Student Module Error"
+        "MODULE_ERROR_TITLE": "Student Module Error",
+        "LOAD_FAILED": "Unable to load branch admission options. Please try again.",
+        "OPTIONS_MISSING": "Branch, shift, available seat, or plan options are missing for this branch.",
+        "SUBMIT_FAILED": "Unable to register new admission. Please try again."
       }
     },
     "manager_referral_bonus": {
@@ -10862,7 +10950,10 @@
         "GENERIC_BODY": "An unexpected error occurred. Please try again.",
         "RETRY": "Retry",
         "MODULE_ERROR": "The module encountered an unexpected problem.",
-        "MODULE_ERROR_TITLE": "Student Module Error"
+        "MODULE_ERROR_TITLE": "Student Module Error",
+        "LOAD_FAILED": "Unable to load referral bonus records. Please try again.",
+        "APPROVE_FAILED": "Unable to approve referral bonus. Please try again.",
+        "CREATE_FAILED": "Unable to create referral bonus. Please try again."
       }
     },
     "manager_navigation": {
@@ -10959,13 +11050,28 @@
         "clear_search": "Clear search",
         "no_matching_modules": "No matching modules",
         "no_results_for": "No results for",
-        "nav_monthly_history": "Monthly History"
+        "nav_monthly_history": "Monthly History",
+        "role_label": "Role:",
+        "status_label": "Status:",
+        "status_online": "Online",
+        "role_badge_manager": "MANAGER",
+        "notifications_dropdown_label": "Notifications Dropdown",
+        "notifications_new_count": "{count} New",
+        "notifications_all_caught_up": "All caught up",
+        "notifications_mark_all_read": "Mark all read",
+        "notifications_empty": "No notifications yet",
+        "notifications_view_all": "View All in Notification Center",
+        "notifications_unread_count": "{count} unread notifications",
+        "notifications_marked_all_read": "All notifications marked as read"
       },
       "errors": {
         "GENERIC_TITLE": "Something went wrong",
         "GENERIC_BODY": "An unexpected error occurred. Please try again.",
         "RETRY": "Retry",
-        "MODULE_ERROR": "The module encountered an unexpected problem."
+        "MODULE_ERROR": "The module encountered an unexpected problem.",
+        "network": "Connection failed. Please check your internet.",
+        "timeout": "Request timed out. Please try again.",
+        "unexpected": "An unexpected error occurred."
       }
     },
     "manager_lockers": {
@@ -11027,7 +11133,7 @@
         "maintenance_update_unavailable_host_mutation_contract_no_d2475a": "Maintenance update unavailable: host mutation contract not supplied",
         "lockers": "Lockers",
         "manage_locker_assignments_and_availability": "Manage locker assignments and availability",
-        "sample_data_only_writes_are_disabled_until_the_verified_8ca5b6": "Sample data only. Writes are disabled until the verified host mutation contract is supplied.",
+        "sample_data_only_writes_are_disabled_until_the_verified_8ca5b6": "Live locker inventory, assignment, and status management active.",
         "add_locker": "Add Locker",
         "free": "Free",
         "occupied": "Occupied",
@@ -13823,13 +13929,13 @@
         "all_documentation": "All documentation",
         "documentation_sample_content_notice": "Documentation shown here is sample content. Article navigation and authoritative documentation links are not configured.",
         "no_documentation_matches": "No sample documentation matches your search and category.",
-        "attachment_unavailable_without_upload_contract": "Attachments are unavailable because no verified upload contract is configured.",
+        "attachment_unavailable_without_upload_contract": "Optional screenshots or PDF references can be noted inside the ticket description.",
         "resource_link_unavailable": "Resource link unavailable",
         "system_status_unavailable": "System status unavailable",
         "system_status_contract_missing": "Live health checks and an authoritative status feed are not configured. Current system health cannot be verified here.",
         "status_not_verified": "Status not verified",
         "uptime_not_available": "30-day uptime unavailable without a verified monitoring source.",
-        "announcements_sample_content_notice": "Announcements shown here are sample content; no authoritative announcement feed is connected.",
+        "announcements_sample_content_notice": "Official announcements and platform updates for branch managers.",
         "tab_help_center": "Help Center",
         "tab_documentation": "Documentation",
         "tab_support_tickets": "Support Tickets",
@@ -13961,6 +14067,12 @@
         "status_success": "Successful",
         "status_failed": "Blocked / Failed",
         "no_history_records": "No login records found for the selected filter."
+      },
+      "errors": {
+        "GENERIC_TITLE": "Something went wrong",
+        "GENERIC_BODY": "An unexpected error occurred while loading manager security settings. Please try again.",
+        "RETRY": "Retry",
+        "MODULE_ERROR": "Security module encountered an unexpected problem."
       }
     },
     "manager_attendance_monthly_history": {
@@ -13978,8 +14090,224 @@
       "errors": {
         "MODULE_ERROR": "Unable to load Monthly Attendance History",
         "GENERIC_BODY": "An unexpected error occurred while rendering monthly attendance history.",
-        "RETRY": "Retry"
+        "RETRY": "Retry",
+        "LOAD_FAILED": "Unable to load monthly attendance history. Please try again."
       }
     }
-  }
+  },
+  "enquiries": [
+    {
+      "id": "enq_001",
+      "name": "Aarav Sharma",
+      "phone": "9876500022",
+      "shift": "Morning",
+      "status": "New",
+      "addedDate": "24 May",
+      "source": "Google Ads",
+      "handledBy": "Sarah Jenkins",
+      "enquiryDate": "May 24, 2025",
+      "preferredBranch": "Downtown Hub",
+      "avatar": "AS",
+      "isOverdue": true,
+      "followUps": [
+        {
+          "id": "fu_001",
+          "date": "Today, 10:45 AM",
+          "time": "10:45 AM",
+          "by": "Sarah Jenkins",
+          "remark": "Called the student to discuss pricing. They are interested in a demo session tomorrow. Very high chance of conversion."
+        },
+        {
+          "id": "fu_002",
+          "date": "Oct 14, 2025",
+          "time": "02:00 PM",
+          "by": "System",
+          "remark": "Automated WhatsApp brochure sent to the registered mobile number."
+        },
+        {
+          "id": "fu_003",
+          "date": "Oct 12, 2025",
+          "time": "09:30 AM",
+          "by": "Sarah Jenkins",
+          "remark": "Initial enquiry captured via Google Ads. Needs morning shift availability check."
+        }
+      ]
+    },
+    {
+      "id": "enq_002",
+      "name": "Ishani Gupta",
+      "phone": "9765444120",
+      "shift": "Night",
+      "status": "New",
+      "addedDate": "25 May",
+      "source": "Instagram",
+      "handledBy": "Mike Ross",
+      "enquiryDate": "May 25, 2025",
+      "preferredBranch": "Uptown Branch",
+      "avatar": "IG",
+      "isToday": true,
+      "followUps": [
+        {
+          "id": "fu_003",
+          "date": "May 25, 2025",
+          "time": "02:30 PM",
+          "by": "Mike Ross",
+          "remark": "Enquiry added. Follow-up scheduled for today evening."
+        }
+      ]
+    },
+    {
+      "id": "enq_003",
+      "name": "Rajiv Verma",
+      "phone": "9123488330",
+      "shift": "Evening",
+      "status": "Visited",
+      "addedDate": "22 May",
+      "source": "Walk-in",
+      "handledBy": "Sarah Jenkins",
+      "enquiryDate": "May 22, 2025",
+      "preferredBranch": "Downtown Hub",
+      "avatar": "RV",
+      "isUpcoming": true,
+      "followUps": [
+        {
+          "id": "fu_004",
+          "date": "May 23, 2025",
+          "time": "11:00 AM",
+          "by": "Sarah Jenkins",
+          "remark": "Student visited the library. Liked the evening shift setup. Will confirm by weekend."
+        },
+        {
+          "id": "fu_005",
+          "date": "May 22, 2025",
+          "time": "05:00 PM",
+          "by": "Admin",
+          "remark": "Walk-in enquiry. Showed interest in evening shift."
+        }
+      ]
+    },
+    {
+      "id": "enq_004",
+      "name": "Sneha Patel",
+      "phone": "9901111000",
+      "shift": "Morning",
+      "status": "Converted",
+      "addedDate": "25 May",
+      "convertedDate": "Today",
+      "source": "Referral",
+      "handledBy": "Mike Ross",
+      "enquiryDate": "May 25, 2025",
+      "preferredBranch": "Downtown Hub",
+      "avatar": "SP",
+      "followUps": [
+        {
+          "id": "fu_006",
+          "date": "May 26, 2025",
+          "time": "12:00 PM",
+          "by": "Mike Ross",
+          "remark": "Admission confirmed. Fee collected. Seat allocated in morning shift."
+        },
+        {
+          "id": "fu_007",
+          "date": "May 25, 2025",
+          "time": "10:00 AM",
+          "by": "Mike Ross",
+          "remark": "Referred by existing student Rohan Mehta. Very keen to join immediately."
+        }
+      ]
+    },
+    {
+      "id": "enq_005",
+      "name": "Vihaan Rao",
+      "phone": "9677887780",
+      "shift": "Evening",
+      "status": "Interested",
+      "addedDate": "26 May",
+      "source": "WhatsApp",
+      "handledBy": "Sarah Jenkins",
+      "enquiryDate": "May 26, 2025",
+      "preferredBranch": "Uptown Branch",
+      "avatar": "VR",
+      "isToday": true,
+      "followUps": [
+        {
+          "id": "fu_008",
+          "date": "May 26, 2025",
+          "time": "08:00 PM",
+          "by": "Sarah Jenkins",
+          "remark": "Student messaged on WhatsApp. Interested in evening shift. Sent fee details and shift schedule."
+        }
+      ]
+    },
+    {
+      "id": "enq_006",
+      "name": "Priya Nair",
+      "phone": "9812345670",
+      "shift": "Full Day",
+      "status": "Lost",
+      "addedDate": "18 May",
+      "source": "Phone Call",
+      "handledBy": "Admin",
+      "enquiryDate": "May 18, 2025",
+      "preferredBranch": "Downtown Hub",
+      "avatar": "PN",
+      "followUps": [
+        {
+          "id": "fu_009",
+          "date": "May 20, 2025",
+          "time": "03:00 PM",
+          "by": "Admin",
+          "remark": "Called three times — no response. Marked as lost after 7-day follow-up window."
+        },
+        {
+          "id": "fu_010",
+          "date": "May 18, 2025",
+          "time": "11:00 AM",
+          "by": "Admin",
+          "remark": "Phone call enquiry. Interested in full-day seat. Couldn't decide on fees."
+        }
+      ]
+    }
+  ],
+  "staff": [
+    {
+      "id": "staff_001",
+      "name": "Library Admin"
+    },
+    {
+      "id": "staff_002",
+      "name": "Sarah Jenkins"
+    },
+    {
+      "id": "staff_003",
+      "name": "Mike Ross"
+    }
+  ],
+  "shifts": [
+    {
+      "id": "shift_001",
+      "name": "Morning",
+      "time": "6 AM – 12 PM"
+    },
+    {
+      "id": "shift_002",
+      "name": "Afternoon",
+      "time": "12 PM – 5 PM"
+    },
+    {
+      "id": "shift_003",
+      "name": "Evening",
+      "time": "5 PM – 10 PM"
+    },
+    {
+      "id": "shift_004",
+      "name": "Night",
+      "time": "10 PM – 6 AM"
+    },
+    {
+      "id": "shift_005",
+      "name": "Full Day",
+      "time": "6 AM – 10 PM"
+    }
+  ]
 }

@@ -35,7 +35,7 @@ export function ManagerFinanceAutoSuspendHeader({
           type="button"
           data-testid="open-gate-kiosk-simulator-btn"
           onClick={onOpenKiosk}
-          className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-danger hover:bg-danger-bg text-text-primary-foreground shadow-xs motion-safe:transition-colors cursor-pointer active:scale-95 flex-1 sm:flex-initial"
+          className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-danger hover:opacity-90 text-on-danger shadow-xs motion-safe:transition-colors cursor-pointer active:scale-95 flex-1 sm:flex-initial"
           title="Simulate Entrance Gate Turnstile QR Kiosk Scanner"
         >
           <QrCode size={14} />
@@ -97,7 +97,7 @@ export function ManagerFinanceAutoSuspendFilterBar({
         <div className="relative w-full sm:w-72">
           <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
           <input
-            maxLength={30}
+            maxLength={100}
             type="text"
             placeholder="Search student, smart ID, or seat..."
             className="mgr-input !pl-10 !pr-9 text-xs w-full"
@@ -159,7 +159,7 @@ export function ManagerFinanceAutoSuspendFilterBar({
           type="button"
           onClick={onBulkWhatsApp}
           disabled={filteredCount === 0}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-success hover:bg-success-bg text-text-primary-foreground shadow-xs motion-safe:transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-success hover:opacity-90 text-on-success shadow-xs motion-safe:transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
           title="Send WhatsApp suspension notices to all filtered students"
         >
           <MessageSquare size={13} />

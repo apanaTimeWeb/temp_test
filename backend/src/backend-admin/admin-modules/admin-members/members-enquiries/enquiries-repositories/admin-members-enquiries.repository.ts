@@ -206,4 +206,30 @@ export class AdminMembersEnquiriesRepository {
     if (!rows[0]) throw new InternalServerErrorException('FOLLOWUP_INSERT_EMPTY_RESULT');
     return this.mapper.toFollowUpDomain(rows[0]);
   }
+
+  /**
+   * [Scope: TENANT_DB] Lists active branch staff options for CRM enquiry assignment.
+   */
+  async listStaffOptions(
+    manager: EntityManager,
+    libraryId: string,
+    branchId?: string,
+  ): Promise<Array<{ id: string; name: string; roleLabel: string }>> {
+    const params: unknown[] = [libraryId];
+    let branchFilter = '';
+    if (branchId) {
+      params.push(branchId);
+      branchFilter = ` AND branch_id = $${params.length}::uuid`;
+    }
+    const rows = (await manager.query(
+      `SELECT id::text AS id, name, role_label
+         FROM public.admin_staff
+        WHERE library_id = $1::uuid AND deleted_at IS NULL AND status = 'ACTIVE'${branchFilter}
+        ORDER BY name ASC
+        LIMIT 200`,
+      params,
+    )) as Array<{ id: string; name: string; role_label: string }>;
+
+    return rows.map((r) => ({ id: r.id, name: r.name, roleLabel: r.role_label }));
+  }
 }

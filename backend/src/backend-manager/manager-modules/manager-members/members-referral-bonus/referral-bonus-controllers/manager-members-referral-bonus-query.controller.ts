@@ -40,6 +40,17 @@ export class ManagerMembersReferralBonusQueryController {
     return result;
   }
 
+  @Get('member-options')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_MEMBERS_REFERRAL_BONUS_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'List branch members eligible for referral credits' })
+  listMemberOptions(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Query() query: ManagerReferralBonusListQueryDto,
+  ) {
+    return this.service.listMemberOptions(libraryId, query.branchId);
+  }
+
   @Get('export-csv')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_MEMBERS_REFERRAL_BONUS_RATE_TIERS.READ)

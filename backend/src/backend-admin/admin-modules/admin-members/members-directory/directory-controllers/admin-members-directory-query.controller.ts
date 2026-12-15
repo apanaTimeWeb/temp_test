@@ -15,7 +15,10 @@ import { AdminMembersDirectoryListQueryDto } from '@/backend-admin/admin-modules
 import { AdminMembersDirectoryService } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-services/admin-members-directory.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { AdminMembersDirectoryDomain } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-domain/admin-members-directory.domain.js';
+import type {
+  AdminMembersDirectoryDomain,
+  AdminMemberLedgerDomain,
+} from '@/backend-admin/admin-modules/admin-members/members-directory/directory-domain/admin-members-directory.domain.js';
 
 @ApiTags('Admin Members - Directory')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -49,6 +52,20 @@ export class AdminMembersDirectoryQueryController {
       query.search,
     );
     return query.format === 'rag' ? mapAdminMembersDirectoryListToRag(res.data) : res;
+  }
+
+  @Get(':id/ledger')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_MEMBERS_DIRECTORY_RATE_TIER)
+  @ApiOperation({ summary: 'Get member payment, incident, and audit ledger' })
+  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  getMemberLedger(
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
+    @AdminTenantId() libraryId: string | undefined,
+    @Param('id') id: string,
+  ): Promise<ApiSuccess<AdminMemberLedgerDomain>> {
+    return this.service.getMemberLedger(libraryId, id, tenantContext?.branchId);
   }
 
   @Get(':id')

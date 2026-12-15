@@ -39,6 +39,7 @@ export async function fetchManagerIdCardGenerator(): Promise<ManagerStudent[]> {
             : rawStatus === 'blocked'
               ? 'Blocked'
               : 'Active';
+      const optStr = (val: unknown) => (typeof val === 'string' && val.trim() ? val.trim() : undefined);
       return {
         ...r,
         id: String(r.id ?? ''),
@@ -52,6 +53,17 @@ export async function fetchManagerIdCardGenerator(): Promise<ManagerStudent[]> {
         dueMinor: typeof r.dueMinor === 'number' ? Math.trunc(r.dueMinor) : 0,
         currency: String(r.currency ?? 'INR'),
         joined: String(r.joined ?? r.joinDate ?? ''),
+        locker: optStr(r.locker),
+        expiryDate: optStr(r.expiryDate),
+        branch: optStr(r.branch),
+        college: optStr(r.college),
+        wifiSsid: optStr(r.wifiSsid),
+        wifiPassword: optStr(r.wifiPassword),
+        helpdeskPhone: optStr(r.helpdeskPhone),
+        emergencyPhone: optStr(r.emergencyPhone),
+        cardId: optStr(r.cardId),
+        cardNumber: optStr(r.cardNumber),
+        printCount: typeof r.printCount === 'number' ? Math.trunc(r.printCount) : undefined,
       };
     });
     return ManagerMembersIdCardGeneratorListResponseSchema.parse(normalized);
@@ -68,4 +80,22 @@ export async function fetchManagerStudentById(id: string): Promise<ManagerStuden
     return ManagerStudentDetailResponseSchema.parse(response.data);
   }
   throw new Error('Unable to load the selected student.');
+}
+
+export async function generateManagerIdCard(
+  body: { memberId: string; templateCode?: string },
+  idempotencyKey: string,
+) {
+  return apiFetch<unknown>(MANAGER_MEMBERS_ID_CARD_GENERATOR_API.ISSUE, {
+    method: 'POST',
+    idempotencyKey,
+    body: JSON.stringify(body),
+  });
+}
+
+export async function recordManagerIdCardPrint(cardId: string, idempotencyKey: string) {
+  return apiFetch<unknown>(MANAGER_MEMBERS_ID_CARD_GENERATOR_API.RECORD_PRINT(cardId), {
+    method: 'PATCH',
+    idempotencyKey,
+  });
 }

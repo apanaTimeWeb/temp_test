@@ -87,7 +87,7 @@ export default function ManagerFinanceCollectFeeCollectionTypeCard({
               aria-checked={isSelected}
               onClick={() => onApplyCollectionType(opt.id)}
               className={`p-3 rounded-xl border text-left motion-safe:transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
-                isSelected ? 'border-primary bg-primary-subtle shadow-sm ring-1 ring-focus-ring' : 'border-border bg-card hover:bg-muted'
+                isSelected ? 'border-primary bg-primary-subtle shadow-sm ring-1 ring-focus-ring' : 'border-border bg-card hover:bg-surface-hover'
               }`}
             >
               <div className="flex items-center justify-between gap-1">
@@ -106,7 +106,7 @@ export default function ManagerFinanceCollectFeeCollectionTypeCard({
         })}
       </div>
 
-      <div className="text-xs p-3 rounded-lg border bg-muted border-border space-y-1">
+      <div className="text-xs p-3 rounded-lg border bg-surface-highlight border-border space-y-1">
         {collectionType === 'dues' &&
           (studentDueMajor > 0 ? (
             <div className="text-success font-medium flex items-center gap-1.5">
@@ -172,7 +172,7 @@ export default function ManagerFinanceCollectFeeCollectionTypeCard({
                   className={`text-xs px-2 py-0.5 rounded border motion-safe:transition-colors cursor-pointer ${
                     amount === String(chipVal)
                       ? 'bg-primary text-on-primary font-semibold border-primary'
-                      : 'bg-card border-border hover:bg-muted text-text-primary'
+                      : 'bg-card border-border hover:bg-surface-hover text-text-primary'
                   }`}
                 >
                   {formatCollectFeeInr(chipVal)}

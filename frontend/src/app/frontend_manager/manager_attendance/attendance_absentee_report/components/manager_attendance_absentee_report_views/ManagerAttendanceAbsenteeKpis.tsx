@@ -38,7 +38,7 @@ export function ManagerAttendanceAbsenteeKpis({
             </div>
           </div>
           <div className="mt-3">
-            <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white font-mono">
+            <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-text-primary font-mono">
               {totalFiltered}
             </div>
             <p className="mt-1 text-xs text-text-secondary">

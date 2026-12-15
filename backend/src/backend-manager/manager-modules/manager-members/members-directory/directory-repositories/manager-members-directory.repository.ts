@@ -260,4 +260,18 @@ export class ManagerMembersDirectoryRepository {
 
     return this.getMemberById(manager, libraryId, memberId);
   }
+
+  async getEditOptions(
+    manager: EntityManager,
+    libraryId: string,
+    branchId?: string,
+  ): Promise<{ plans: Array<{ id: string; name: string; priceMinor: number; durationDays: number }>; shifts: Array<{ id: string; name: string }>; availableSeats: Array<{ id: string; seatCode: string }>; availableLockers: Array<{ id: string; lockerCode: string }> }> {
+    const branchParams: unknown[] = branchId ? [libraryId, branchId] : [libraryId];
+    const branchClause = branchId ? ' AND branch_id = $2::uuid' : '';
+    const plans = (await manager.query(`SELECT id, name, price_minor::int AS "priceMinor", duration_days AS "durationDays" FROM public.admin_membership_plans WHERE library_id = $1::uuid AND deleted_at IS NULL AND status = 'ACTIVE' ORDER BY price_minor ASC LIMIT 100`, [libraryId])) as Array<{ id: string; name: string; priceMinor: number; durationDays: number }>;
+    const shifts = (await manager.query(`SELECT id, name FROM public.admin_shifts WHERE library_id = $1::uuid AND deleted_at IS NULL AND active = true${branchClause} ORDER BY start_time ASC LIMIT 100`, branchParams)) as Array<{ id: string; name: string }>;
+    const availableSeats = (await manager.query(`SELECT id, seat_code AS "seatCode" FROM public.admin_seats WHERE library_id = $1::uuid AND deleted_at IS NULL${branchClause} ORDER BY seat_code ASC LIMIT 500`, branchParams)) as Array<{ id: string; seatCode: string }>;
+    const availableLockers = (await manager.query(`SELECT id, locker_code AS "lockerCode" FROM public.admin_lockers WHERE library_id = $1::uuid AND deleted_at IS NULL${branchClause} ORDER BY locker_code ASC LIMIT 500`, branchParams)) as Array<{ id: string; lockerCode: string }>;
+    return { plans, shifts, availableSeats, availableLockers };
+  }
 }

@@ -214,7 +214,7 @@ export function AdminShiftsManagementAddModal({
             <label htmlFor="shift-name-input" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1">
               Shift Title <span className="text-danger-text">*</span>
             </label>
-            <input maxLength={30} id="shift-name-input" type="text" required placeholder="e.g. Morning Dedicated Slot / Evening Batch" value={name} onChange={(e) => setName(e.target.value)} className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none" />
+            <input maxLength={80} id="shift-name-input" type="text" required placeholder="e.g. Morning Dedicated Slot / Evening Batch" value={name} onChange={(e) => setName(e.target.value)} className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none" />
           </div>
 
           <div className="grid grid-cols-2 gap-3">

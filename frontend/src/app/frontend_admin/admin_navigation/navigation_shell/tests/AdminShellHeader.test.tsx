@@ -1,8 +1,14 @@
 import { AdminBranchProvider } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
-import { DEFAULT_ADMIN_BRANCHES } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminBranchConstants';
+import type { AdminBranchItem } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminBranchConstants';
 import { AdminShellHeader } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminShellHeader';
 import { fireEvent,render,screen,within } from '@testing-library/react';
 import { describe,expect,it,vi } from 'vitest';
+
+const TEST_BRANCHES: readonly AdminBranchItem[] = [
+  { id: 'BR-001', name: 'Downtown Central', code: 'DT-CEN', city: 'City Center', status: 'Active', isMain: true },
+  { id: 'BR-002', name: 'Westside Branch', code: 'WS-BR', city: 'Westside', status: 'Suspended' },
+  { id: 'BR-003', name: 'North Hub', code: 'NH-01', city: 'North Campus', status: 'Active' },
+];
 
 const translations: Record<string, string> = {
   OPEN_MENU: 'Open menu',
@@ -54,7 +60,7 @@ vi.mock('sonner', () => ({ default: toastMock, toast: toastMock, Toaster: () => 
 describe('AdminShellHeader branch selector contract', () => {
   it('renders an active global branch selector with all configured branches', () => {
     render(
-      <AdminBranchProvider initialBranches={DEFAULT_ADMIN_BRANCHES}>
+      <AdminBranchProvider initialBranches={TEST_BRANCHES}>
         <AdminShellHeader />
       </AdminBranchProvider>,
     );
@@ -118,7 +124,7 @@ describe('AdminShellHeader logout modal viewport centering contract', () => {
 
   it('closes logout dialog on Escape key press', () => {
     render(
-      <AdminBranchProvider initialBranches={DEFAULT_ADMIN_BRANCHES}>
+      <AdminBranchProvider initialBranches={TEST_BRANCHES}>
         <AdminShellHeader />
       </AdminBranchProvider>,
     );
@@ -135,8 +141,21 @@ describe('AdminShellHeader logout modal viewport centering contract', () => {
 
   it('toggles notifications popover on bell button click and closes on Escape', () => {
     render(
-      <AdminBranchProvider initialBranches={DEFAULT_ADMIN_BRANCHES}>
-        <AdminShellHeader />
+      <AdminBranchProvider initialBranches={TEST_BRANCHES}>
+        <AdminShellHeader
+          initialNotifications={[
+            {
+              id: 'notif-test-1',
+              title: 'Renewal Alert',
+              description: 'Subscription expiring soon',
+              time: '5m ago',
+              category: 'Finance',
+              priority: 'high',
+              read: false,
+              branch: 'Downtown Central',
+            },
+          ]}
+        />
       </AdminBranchProvider>,
     );
 

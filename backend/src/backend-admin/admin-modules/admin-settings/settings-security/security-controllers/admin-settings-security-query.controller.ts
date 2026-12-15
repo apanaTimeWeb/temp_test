@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Query controller for admin security policy & fraud alerts (Rule 48).
 // FLOW: HTTP request -> AdminSettingsSecurityQueryController -> AdminSettingsSecurityService -> response envelope
 
-import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata, UseGuards } from '@nestjs/common';
+import { Controller, Get, HttpCode, HttpStatus, Query, Req, SetMetadata, UseGuards } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
@@ -12,6 +12,7 @@ import { AdminTenantId, AdminTenantScope, type AdminTenantContext, resolveAuthor
 import { mapAdminSettingsSecurityListToRag } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-mappers/admin-settings-security-rag.mapper.js';
 import { ADMIN_SETTINGS_SECURITY_RATE_TIER } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-constants/admin-settings-security.constants.js';
 import {
+  AdminSettingsSecurityEventsQueryDto,
   AdminSettingsSecurityListQueryDto,
   AdminSettingsSecurityPolicyQueryDto,
   AdminSettingsSecurityPolicyResponseDto,
@@ -20,8 +21,12 @@ import { AdminSettingsSecurityService } from '@/backend-admin/admin-modules/admi
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type {
+  AdminSettingsSecurityEventDomain,
+  AdminSettingsSecurityFailedLoginDomain,
   AdminSettingsSecurityFraudAlertDomain,
+  AdminSettingsSecurityManagedUserDomain,
   AdminSettingsSecurityPolicyDomain,
+  AdminSettingsSecuritySessionDomain,
 } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-domain/admin-settings-security.domain.js';
 
 @ApiTags('Admin Settings - Security')
@@ -62,5 +67,56 @@ export class AdminSettingsSecurityQueryController {
   ): Promise<ApiSuccess<AdminSettingsSecurityFraudAlertDomain[]>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, query?.branchId);
     return this.service.listFraudAlerts(libraryId, authorizedBranchId, query);
+  }
+
+  @Get('sessions')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_SETTINGS_SECURITY_RATE_TIER)
+  @ApiOperation({ summary: 'List active staff/admin sessions scoped to tenant' })
+  @ApiHeader({ name: 'x-library-id', required: true })
+  listSessions(
+    @AdminTenantId() libraryId?: string,
+    @Req() req?: { user?: { sessionId?: unknown; sid?: unknown } },
+    @Query() query?: AdminSettingsSecurityListQueryDto,
+  ): Promise<ApiSuccess<AdminSettingsSecuritySessionDomain[]>> {
+    const rawSid = req?.user?.sessionId ?? req?.user?.sid;
+    const currentSessionId = typeof rawSid === 'string' ? rawSid : undefined;
+    return this.service.listSessions(libraryId, currentSessionId, query);
+  }
+
+  @Get('failed-logins')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_SETTINGS_SECURITY_RATE_TIER)
+  @ApiOperation({ summary: 'List failed login attempts scoped to tenant' })
+  @ApiHeader({ name: 'x-library-id', required: true })
+  listFailedLogins(
+    @AdminTenantId() libraryId?: string,
+    @Query() query?: AdminSettingsSecurityListQueryDto,
+  ): Promise<ApiSuccess<AdminSettingsSecurityFailedLoginDomain[]>> {
+    return this.service.listFailedLogins(libraryId, query);
+  }
+
+  @Get('users')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_SETTINGS_SECURITY_RATE_TIER)
+  @ApiOperation({ summary: 'List tenant staff accounts with lock status' })
+  @ApiHeader({ name: 'x-library-id', required: true })
+  listManagedUsers(
+    @AdminTenantId() libraryId?: string,
+    @Query() query?: AdminSettingsSecurityListQueryDto,
+  ): Promise<ApiSuccess<AdminSettingsSecurityManagedUserDomain[]>> {
+    return this.service.listManagedUsers(libraryId, query);
+  }
+
+  @Get('events')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_SETTINGS_SECURITY_RATE_TIER)
+  @ApiOperation({ summary: 'List security audit events for tenant' })
+  @ApiHeader({ name: 'x-library-id', required: true })
+  listEvents(
+    @AdminTenantId() libraryId?: string,
+    @Query() query?: AdminSettingsSecurityEventsQueryDto,
+  ): Promise<ApiSuccess<AdminSettingsSecurityEventDomain[]>> {
+    return this.service.listEvents(libraryId, query);
   }
 }

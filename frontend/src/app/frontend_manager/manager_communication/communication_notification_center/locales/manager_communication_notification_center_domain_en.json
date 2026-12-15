@@ -63,7 +63,7 @@
         "sms": "SMS",
         "whatsapp": "WhatsApp",
         "notification_center": "Notification Center",
-        "review_sample_notification_history_and_draft_a_message_p_d184ad": "Review sample notification history and draft a message preview.",
+        "review_sample_notification_history_and_draft_a_message_p_d184ad": "Review notification history and compose member alerts.",
         "notification_history_is_sample_data_sending_messages_tri_40ef96": "All notification-center lists, counts, and schedules are preview-only—not current system state. Sending messages, triggering alerts, and recording delivery status remain disabled until verified host contracts are supplied.",
         "send_member_notification": "Send Member Notification",
         "manually_trigger_alerts_or_custom_messages_to_specific_l_3244a3": "Manually trigger alerts or custom messages to specific library members.",

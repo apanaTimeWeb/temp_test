@@ -223,7 +223,7 @@ export default function ManagerAccountsDailySettlementPage({ view, id }: Manager
                   setShiftFilter('all');
                   setTimeHorizon('all');
                 }}
-                className="mt-2 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-primary text-text-primary-foreground text-xs font-semibold hover:bg-primary-hover shadow-xs motion-safe:transition-all cursor-pointer"
+                className="mt-2 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-primary text-on-primary text-xs font-semibold hover:bg-primary-hover shadow-xs motion-safe:transition-all cursor-pointer"
               >
                 Reset All Filters
               </button>

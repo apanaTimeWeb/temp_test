@@ -62,36 +62,12 @@ export default function AdminCouponsOverviewSection({
   }, [coupons, search, statusFilter]);
 
   const metrics = [
-    {
-      label: t('KPI_TOTAL_COUPONS'),
-      value: coupons.length,
-      iconBox: 'bg-info-bg border-info text-info-text',
-      strokeColor: 'var(--chart-info)',
-      badgeBg: 'border-info bg-info-bg text-info-text',
-      trend: 'Active Catalog',
-    },
-    {
-      label: t('KPI_ACTIVE'),
-      value: coupons.filter((coupon) => coupon.status === 'Active').length,
-      iconBox: 'bg-success-bg border-success text-success-text',
-      strokeColor: 'var(--chart-success)',
-      badgeBg: 'border-success bg-success-bg text-success-text',
-      trend: 'Redeemable',
-    },
-    {
-      label: t('KPI_EXPIRED'),
-      value: coupons.filter((coupon) => coupon.status === 'Expired').length,
-      iconBox: 'bg-danger-bg border-danger text-danger-text',
-      strokeColor: 'var(--chart-danger)',
-      badgeBg: 'border-danger bg-danger-bg text-danger-text',
-      trend: 'Archived',
-    },
+    { label: t('KPI_TOTAL_COUPONS'), value: coupons.length, iconBox: 'bg-info-bg border-info text-info-text', strokeColor: 'var(--chart-info)', badgeBg: 'border-info bg-info-bg text-info-text', trend: 'Active Catalog' },
+    { label: t('KPI_ACTIVE'), value: coupons.filter((coupon) => coupon.status === 'Active').length, iconBox: 'bg-success-bg border-success text-success-text', strokeColor: 'var(--chart-success)', badgeBg: 'border-success bg-success-bg text-success-text', trend: 'Redeemable' },
+    { label: t('KPI_EXPIRED'), value: coupons.filter((coupon) => coupon.status === 'Expired').length, iconBox: 'bg-danger-bg border-danger text-danger-text', strokeColor: 'var(--chart-danger)', badgeBg: 'border-danger bg-danger-bg text-danger-text', trend: 'Archived' },
     {
       label: t('KPI_TOTAL_USES'),
-      value:
-        coupons.length > 0 && coupons.every((coupon) => typeof coupon.usedCount === 'number')
-          ? coupons.reduce((sum, coupon) => sum + (coupon.usedCount ?? 0), 0)
-          : '—',
+      value: coupons.length > 0 && coupons.every((coupon) => typeof coupon.usedCount === 'number') ? coupons.reduce((sum, coupon) => sum + (coupon.usedCount ?? 0), 0) : '—',
       iconBox: 'bg-warning-bg border-warning text-warning-text',
       strokeColor: 'var(--chart-warning)',
       badgeBg: 'border-warning bg-warning-bg text-warning-text',
@@ -167,43 +143,19 @@ export default function AdminCouponsOverviewSection({
             </select>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setIsFlyerModalOpen(true)}
-              disabled={filteredCoupons.length === 0}
-              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border bg-purple-bg px-3 py-1.5 text-xs font-semibold text-purple hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
-              title="Generate & Print Coupon Flyers"
-            >
+            <button type="button" onClick={() => setIsFlyerModalOpen(true)} disabled={filteredCoupons.length === 0} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border bg-purple-bg px-3 py-1.5 text-xs font-semibold text-purple hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer" title="Generate & Print Coupon Flyers">
               <Tag size={14} aria-hidden="true" />
               <span>Coupon Flyers</span>
             </button>
-            <button
-              type="button"
-              onClick={() => exportCouponsCsv(filteredCoupons)}
-              disabled={filteredCoupons.length === 0}
-              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-info bg-info-bg px-3 py-1.5 text-xs font-medium text-info-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
-              title="Export Coupons to CSV"
-            >
+            <button type="button" onClick={() => exportCouponsCsv(filteredCoupons)} disabled={filteredCoupons.length === 0} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-info bg-info-bg px-3 py-1.5 text-xs font-medium text-info-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer" title="Export Coupons to CSV">
               <Download size={14} strokeWidth={2} aria-hidden="true" />
               <span>CSV</span>
             </button>
-            <button
-              type="button"
-              onClick={() => exportCouponsExcel(filteredCoupons)}
-              disabled={filteredCoupons.length === 0}
-              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-success bg-success-bg px-3 py-1.5 text-xs font-medium text-success-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
-              title="Export Coupons to Excel (.xls)"
-            >
+            <button type="button" onClick={() => exportCouponsExcel(filteredCoupons)} disabled={filteredCoupons.length === 0} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-success bg-success-bg px-3 py-1.5 text-xs font-medium text-success-text hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer" title="Export Coupons to Excel (.xls)">
               <FileSpreadsheet size={14} strokeWidth={2} aria-hidden="true" />
               <span>Excel</span>
             </button>
-            <button
-              type="button"
-              onClick={() => printCouponsRosterHtml(filteredCoupons)}
-              disabled={filteredCoupons.length === 0}
-              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3 py-1.5 text-xs font-medium text-primary hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
-              title="Print Coupons Roster"
-            >
+            <button type="button" onClick={() => printCouponsRosterHtml(filteredCoupons)} disabled={filteredCoupons.length === 0} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3 py-1.5 text-xs font-medium text-primary hover:opacity-90 motion-safe:transition-opacity disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer" title="Print Coupons Roster">
               <Printer size={14} strokeWidth={2} aria-hidden="true" />
               <span>Print</span>
             </button>

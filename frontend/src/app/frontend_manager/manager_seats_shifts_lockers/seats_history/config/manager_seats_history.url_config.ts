@@ -17,8 +17,5 @@ export const MANAGER_SEATS_HISTORY_ROUTES = {
 } as const;
 
 export const MANAGER_SEATS_HISTORY_API = {
-  ALLOCATIONS: '/api/v1/manager/seats/matrix/allocations',
   HISTORY: '/api/v1/manager/seats/history',
-  LOCKERS: '/api/v1/manager/lockers',
-  SEAT_MATRIX: '/api/v1/manager/seats/matrix',
 } as const;

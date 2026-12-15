@@ -43,4 +43,21 @@ export class AdminDashboardOverviewQueryController {
     }
     return res;
   }
+
+  @Get('branch-summary')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_DASHBOARD_OVERVIEW_RATE_TIER)
+  @ApiOperation({ summary: 'Get branch leaderboard summary for dashboard overview' })
+  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiQuery({ name: 'branchId', required: false })
+  @ApiQuery({ name: 'range', required: false, enum: ['thisMonth', 'last3Months', 'thisYear'] })
+  getBranchSummary(
+    @AdminTenantId() libraryId?: string,
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
+    @Query('range') range?: string,
+    @Query('branchId') branchId?: string,
+  ): Promise<ApiSuccess<unknown>> {
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
+    return this.service.getBranchSummary(libraryId, range, authorizedBranchId);
+  }
 }

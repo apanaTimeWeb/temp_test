@@ -65,6 +65,22 @@ export class AdminStaffDirectoryCommandController {
 
   @UseInterceptors(IdempotencyInterceptor)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @Delete('sessions/:sessionId')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_STAFF_DIRECTORY_RATE_TIER)
+  @ApiOperation({ summary: 'Revoke an active staff session' })
+  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiParam({ name: 'sessionId', format: 'uuid' })
+  revokeSession(
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
+    @AdminTenantId() libraryId: string | undefined,
+    @Param('sessionId') sessionId: string,
+  ): Promise<ApiSuccess<{ id: string }>> {
+    return this.service.revokeSession(libraryId, sessionId, tenantContext?.branchId);
+  }
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
   @Delete(':id')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_STAFF_DIRECTORY_RATE_TIER)

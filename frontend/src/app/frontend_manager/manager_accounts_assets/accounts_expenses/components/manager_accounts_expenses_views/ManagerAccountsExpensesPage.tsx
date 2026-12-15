@@ -187,7 +187,7 @@ export default function ManagerAccountsExpensesPage({ view, id }: ManagerAccount
           <button
             type="button"
             onClick={() => setIsAddExpenseOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary text-text-primary-foreground text-xs font-semibold hover:bg-primary-hover shadow-xs motion-safe:transition-all cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary text-on-primary text-xs font-semibold hover:bg-primary-hover shadow-xs motion-safe:transition-all cursor-pointer"
           >
             <Plus size={15} />
             <span>Add Expense</span>

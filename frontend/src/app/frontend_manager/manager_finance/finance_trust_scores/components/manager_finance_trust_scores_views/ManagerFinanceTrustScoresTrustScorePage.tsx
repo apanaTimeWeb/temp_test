@@ -153,7 +153,7 @@ export default function ManagerFinanceTrustScoresTrustScorePage(_routeQuery: Man
         <div className="relative w-full sm:w-72">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
           <input
-            maxLength={30}
+            maxLength={100}
             id="trust-scores-search-input"
             name="searchQuery"
             type="search"

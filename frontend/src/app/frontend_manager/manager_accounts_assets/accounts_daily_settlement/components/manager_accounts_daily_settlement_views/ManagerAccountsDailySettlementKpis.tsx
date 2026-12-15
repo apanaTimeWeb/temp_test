@@ -38,7 +38,7 @@ export function ManagerAccountsDailySettlementKpis({
             <span className="text-xs font-semibold text-success dark:text-success uppercase tracking-wider">
               {labels.cashCollected}
             </span>
-            <div className="w-10 h-10 rounded-xl bg-success text-success dark:text-success border border-success flex items-center justify-center motion-safe:transition-transform group-hover:scale-110 shadow-xs">
+            <div className="w-10 h-10 rounded-xl bg-success-bg text-success-text border border-success-border flex items-center justify-center motion-safe:transition-transform group-hover:scale-110 shadow-xs">
               <Coins size={20} />
             </div>
           </div>
@@ -47,7 +47,7 @@ export function ManagerAccountsDailySettlementKpis({
               <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-success dark:text-success font-mono">
                 {formatCurrency(totalCash)}
               </div>
-              <span className="text-micro font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-success text-success dark:text-success border border-success">
+              <span className="text-micro font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-success-bg text-success-text border border-success-border">
                 [{dateScopeLabel}]
               </span>
             </div>
@@ -94,7 +94,7 @@ export function ManagerAccountsDailySettlementKpis({
             <span className="text-xs font-semibold text-danger dark:text-danger uppercase tracking-wider">
               {labels.expenses}
             </span>
-            <div className="w-10 h-10 rounded-xl bg-danger text-danger dark:text-danger border border-danger flex items-center justify-center motion-safe:transition-transform group-hover:scale-110 shadow-xs">
+            <div className="w-10 h-10 rounded-xl bg-danger-bg text-danger-text border border-danger-border flex items-center justify-center motion-safe:transition-transform group-hover:scale-110 shadow-xs">
               <TrendingDown size={20} />
             </div>
           </div>
@@ -103,7 +103,7 @@ export function ManagerAccountsDailySettlementKpis({
               <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-danger dark:text-danger font-mono">
                 {formatCurrency(totalExp)}
               </div>
-              <span className="text-micro font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-danger text-danger dark:text-danger border border-danger">
+              <span className="text-micro font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-danger-bg text-danger-text border border-danger-border">
                 [{dateScopeLabel}]
               </span>
             </div>
@@ -122,7 +122,7 @@ export function ManagerAccountsDailySettlementKpis({
             <span className="text-xs font-semibold text-warning dark:text-warning uppercase tracking-wider">
               {labels.net}
             </span>
-            <div className="w-10 h-10 rounded-xl bg-warning text-warning dark:text-warning border border-warning flex items-center justify-center motion-safe:transition-transform group-hover:scale-110 shadow-xs">
+            <div className="w-10 h-10 rounded-xl bg-warning-bg text-warning-text border border-warning-border flex items-center justify-center motion-safe:transition-transform group-hover:scale-110 shadow-xs">
               <Scale size={20} />
             </div>
           </div>
@@ -131,7 +131,7 @@ export function ManagerAccountsDailySettlementKpis({
               <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-warning dark:text-warning font-mono">
                 {formatCurrency(netSurplus)}
               </div>
-              <span className="text-micro font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-warning text-warning dark:text-warning border border-warning">
+              <span className="text-micro font-bold tracking-wider uppercase px-2 py-0.5 rounded-full bg-warning-bg text-warning-text border border-warning-border">
                 [{dateScopeLabel}]
               </span>
             </div>

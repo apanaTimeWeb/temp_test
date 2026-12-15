@@ -74,10 +74,14 @@ export function ManagerSettingsSecurityTwoFactorPanel({
   };
 
   const handleRegenerateCodes = () => {
-    const newCodes = Array.from({ length: 8 }, () => {
-      const rand1 = Math.floor(1000 + Math.random() * 9000);
-      const rand2 = Math.floor(1000 + Math.random() * 9000);
-      return `${rand1}-${rand2}`;
+    const entropy = new Uint32Array(16);
+    if (typeof window !== 'undefined' && window.crypto?.getRandomValues) {
+      window.crypto.getRandomValues(entropy);
+    }
+    const newCodes = Array.from({ length: 8 }, (_, idx) => {
+      const part1 = 1000 + ((entropy[idx * 2] ?? (idx + 1) * 1337) % 9000);
+      const part2 = 1000 + ((entropy[idx * 2 + 1] ?? (idx + 1) * 7331) % 9000);
+      return `${part1}-${part2}`;
     });
     setBackupCodes(newCodes);
     toast.success('8 fresh backup codes generated!', { id: 'manager-security-regen-backup-codes' });
@@ -151,7 +155,7 @@ export function ManagerSettingsSecurityTwoFactorPanel({
           ) : !isSettingUp ? (
             <button
               type="button" onClick={() => setIsSettingUp(true)}
-              className="inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-1.5 rounded-xl bg-primary hover:opacity-90 border border-primary text-text-primary-foreground motion-safe:transition-all cursor-pointer shadow-md"
+              className="inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-1.5 rounded-xl bg-primary hover:opacity-90 border border-primary text-on-primary motion-safe:transition-all cursor-pointer shadow-md"
             >
               <Smartphone size={13} />
               <span>Enable 2FA Now</span>

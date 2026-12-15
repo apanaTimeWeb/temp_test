@@ -37,6 +37,7 @@ export default function ManagerMembersEnquiriesDetailPage({ id }: ManagerMembers
   const [followUpDirty, setFollowUpDirty] = useState(false);
   const [isLostModalOpen, setIsLostModalOpen] = useState(false);
   const [currentStatus, setCurrentStatus] = useState<ManagerMembersEnquiriesEnquiryStatus | null>(null);
+  const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
   const [lostInfo, setLostInfo] = useState<{ reason: string; date: string } | null>(null);
   const navigateWithUnsavedChanges = (href: string) => {
     if (!followUpDirty) { router.push(href); return; }
@@ -150,7 +151,6 @@ export default function ManagerMembersEnquiriesDetailPage({ id }: ManagerMembers
     {unsavedConfirmDialog}
 <div className="crm-page">
       <div className="crm-detail-topbar"><button type="button" className="crm-btn-icon crm-btn-icon-back" onClick={() => navigateWithUnsavedChanges(MANAGER_MEMBERS_ENQUIRIES_ROUTES.LIST)} title={tManagerUi('back_to_pipeline')} aria-label={tManagerUi('back_to_pipeline_dfdf61')}><ArrowLeft size={18} /></button><nav className="crm-breadcrumb">{tManagerUi('crm_enquiries')} <span className="crm-breadcrumb-current">{enquiry.name}</span></nav></div>
-      <p className="crm-contract-warning" role="status" data-testid="manager-crm-detail-contract-warning">{tManagerUi('crm_mutations_unavailable_host_contract')}</p>
       <div className="crm-detail-grid">
         <div className="crm-detail-left">
           <ManagerMembersEnquiriesEnquiryProfileCard
@@ -185,15 +185,24 @@ export default function ManagerMembersEnquiriesDetailPage({ id }: ManagerMembers
             status={effectiveStatus}
             statusOptions={MANAGER_CRM_STATUS_OPTIONS}
             statusLabels={statusLabels}
-            unavailableMessage={tManagerUi('crm_mutations_unavailable_host_contract')}
             currentStatusLabel={tManagerUi('current_status')}
-            updateUnavailableLabel={tManagerUi('crm_update_unavailable')}
+            updateLabel={tManagerUi('update')}
+            onChangeStatus={async (nextStatus) => {
+              setIsUpdatingStatus(true);
+              try {
+                const ok = await changeStatus(nextStatus);
+                if (ok) setCurrentStatus(nextStatus);
+              } finally {
+                setIsUpdatingStatus(false);
+              }
+            }}
+            isUpdatingStatus={isUpdatingStatus}
             actionsLabel={tManagerUi('actions')}
             onConvert={handleConvert}
             alreadyConvertedLabel={tManagerUi('already_converted')}
             convertLabel={tManagerUi('convert_to_admission')}
             alreadyLostLabel={tManagerUi('already_marked_lost')}
-            markLostUnavailableLabel={tManagerUi('crm_mark_lost_unavailable')}
+            markLostUnavailableLabel={tManagerUi('mark_as_lost_028c11')}
             onMarkLost={() => setIsLostModalOpen(true)}
             onSendDemoPass={handleSendDemoPass}
             onSendLocation={handleSendLocation}
@@ -206,8 +215,7 @@ export default function ManagerMembersEnquiriesDetailPage({ id }: ManagerMembers
             title={tManagerUi('add_follow_up')}
             dateLabel={tManagerUi('follow_up_date')}
             remarkLabel={tManagerUi('remark')}
-            unavailableTitle={tManagerUi('crm_mutations_unavailable_host_contract')}
-            submitLabel={tManagerUi('crm_follow_up_unavailable')}
+            submitLabel={tManagerUi('add_follow_up')}
             nextFollowUpLabel={tManagerUi('next_follow_up')}
             nextFollowUpStatus={nextFollowUpLabel}
             nextFollowUpStatusClassName={nextFollowUpClass}

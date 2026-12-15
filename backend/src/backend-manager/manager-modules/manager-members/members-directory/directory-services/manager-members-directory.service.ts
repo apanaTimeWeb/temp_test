@@ -193,4 +193,17 @@ export class ManagerMembersDirectoryService {
       throw new ManagerMembersDirectoryTransactionFailedException();
     }
   }
+
+  async getEditOptions(libraryId?: string, branchId?: string) {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+    try {
+      const data = await this.repository.getEditOptions(ds.manager, validLibraryId, validBranchId);
+      return { success: true as const, message: 'MANAGER.MEMBERS_DIRECTORY_EDIT_OPTIONS', data, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerMembersDirectoryTransactionFailedException();
+    }
+  }
 }

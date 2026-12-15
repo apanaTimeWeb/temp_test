@@ -1,6 +1,8 @@
 'use client';
 import type { ManagerMembersEnquiriesEnquiryActionsPanelProps } from '@/app/frontend_manager/manager_members/members_enquiries/types/ManagerMembersEnquiriesComponentTypes';
+import type { ManagerMembersEnquiriesEnquiryStatus } from '@/app/frontend_manager/manager_members/members_enquiries/types/ManagerMembersEnquiriesTypes';
 import { CheckCircle,MapPin,Ticket,XCircle } from 'lucide-react';
+import { useEffect, useState } from 'react';
 
 export function ManagerMembersEnquiriesEnquiryActionsPanel({
   status,
@@ -9,6 +11,9 @@ export function ManagerMembersEnquiriesEnquiryActionsPanel({
   unavailableMessage,
   currentStatusLabel,
   updateUnavailableLabel,
+  updateLabel,
+  onChangeStatus,
+  isUpdatingStatus,
   actionsLabel,
   onConvert,
   alreadyConvertedLabel,
@@ -19,13 +24,27 @@ export function ManagerMembersEnquiriesEnquiryActionsPanel({
   onSendDemoPass,
   onSendLocation,
 }: ManagerMembersEnquiriesEnquiryActionsPanelProps) {
+  const [draftStatus, setDraftStatus] = useState<ManagerMembersEnquiriesEnquiryStatus>(status);
+  useEffect(() => {
+    setDraftStatus(status);
+  }, [status]);
+
+  const canChangeStatus = Boolean(onChangeStatus);
+  const buttonLabel = updateLabel ?? updateUnavailableLabel ?? 'Update';
+
   return (
     <>
       <section className="crm-card menq-surface-card rounded-2xl border p-5 shadow-lg mb-4" aria-labelledby="crm-detail-current-status-title">
         <h2 id="crm-detail-current-status-title" className="crm-section-label text-xs font-bold text-text-secondary uppercase tracking-wider mb-3">{currentStatusLabel}</h2>
         <div className="crm-status-row flex items-center gap-3">
           <div className="crm-select-wrap flex-1">
-            <select className="crm-select menq-dark-select w-full border rounded-xl px-3 py-2 text-xs font-semibold text-primary outline-none cursor-pointer" value={status} disabled aria-label={currentStatusLabel}>
+            <select
+              className="crm-select menq-dark-select w-full border rounded-xl px-3 py-2 text-xs font-semibold text-primary outline-none cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
+              value={draftStatus}
+              onChange={(e) => setDraftStatus(e.target.value as ManagerMembersEnquiriesEnquiryStatus)}
+              disabled={!canChangeStatus || isUpdatingStatus}
+              aria-label={currentStatusLabel}
+            >
               {statusOptions.map((option) => (
                 <option key={option} value={option} className="menq-dark-option">
                   {statusLabels[option]}
@@ -33,9 +52,15 @@ export function ManagerMembersEnquiriesEnquiryActionsPanel({
               ))}
             </select>
           </div>
-          <button type="button" className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-primary-subtle text-primary border border-primary text-xs font-semibold cursor-not-allowed opacity-80" disabled title={unavailableMessage}>
-            <CheckCircle size={14} className="text-primary" aria-hidden="true" />
-            {updateUnavailableLabel}
+          <button
+            type="button"
+            onClick={() => onChangeStatus?.(draftStatus)}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-primary text-on-primary border border-primary text-xs font-semibold cursor-pointer motion-safe:transition-opacity disabled:opacity-60 disabled:cursor-not-allowed"
+            disabled={!canChangeStatus || draftStatus === status || isUpdatingStatus}
+            title={!canChangeStatus ? unavailableMessage : undefined}
+          >
+            <CheckCircle size={14} aria-hidden="true" />
+            {buttonLabel}
           </button>
         </div>
       </section>

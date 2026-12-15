@@ -194,7 +194,6 @@ export function AdminCommunicationWhatsappLogsFilterBar({
             {t('WHATSAPP_FILTER_FROM')}
           </label>
           <input
-            maxLength={30}
             id="admin-communication-wa-date-from"
             type="date"
             className="w-full rounded-xl border border-border bg-input py-2 px-3 text-xs text-text-primary focus:border-primary focus:outline-none"
@@ -208,7 +207,6 @@ export function AdminCommunicationWhatsappLogsFilterBar({
             {t('WHATSAPP_FILTER_TO')}
           </label>
           <input
-            maxLength={30}
             id="admin-communication-wa-date-to"
             type="date"
             className="w-full rounded-xl border border-border bg-input py-2 px-3 text-xs text-text-primary focus:border-primary focus:outline-none"
@@ -224,7 +222,7 @@ export function AdminCommunicationWhatsappLogsFilterBar({
           <div className="relative">
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" />
             <input
-              maxLength={30}
+              maxLength={120}
               id="admin-communication-wa-log-search"
               className="w-full rounded-xl border border-border bg-input pl-8 pr-3 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none"
               placeholder={t('WHATSAPP_FILTER_SEARCH_PLACEHOLDER')}

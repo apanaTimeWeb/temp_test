@@ -119,7 +119,7 @@ export function ManagerSeatsHistoryToolbar({
           <div className="relative flex-1 min-w-0">
             <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-primary pointer-events-none" />
             <input
-              maxLength={30}
+              maxLength={100}
               aria-label={tManagerUi('search_by_student_name_or_id')}
               data-testid="manager-seats-history-search-input"
               type="search"

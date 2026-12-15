@@ -33,8 +33,8 @@ export default function ManagerMembersIdCardGeneratorStudentIdCardHalfYearly({
 
   const currentSide = internalSide;
   const initials = data.name.trim().split(/\s+/).map((p) => p[0]).filter(Boolean).join('').slice(0, 2).toUpperCase() || 'ID';
-  const validJoinDate = data.joinDate || '01 Oct 2024';
-  const validExpiryDate = data.expiryDate && !data.expiryDate.includes('unavailable') ? data.expiryDate : '30 Nov 2026';
+  const validJoinDate = data.joinDate || '—';
+  const validExpiryDate = data.expiryDate && !data.expiryDate.includes('unavailable') ? data.expiryDate : '—';
 
   const vClass = data.status === 'Suspended' ? 'hy-status-suspended' : data.status === 'Expired' ? 'hy-status-expired' : 'hy-status-active';
   const vTitle = data.status === 'Suspended' ? '⚠ Suspended' : data.status === 'Expired' ? '✕ Expired' : '🛡️ Verified';

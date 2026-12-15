@@ -97,7 +97,7 @@ export function ManagerSettingsHelpSupportTicketsToolbar({
             size={15}
             className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none z-10"
           />
-          <input maxLength={30}
+          <input maxLength={100}
             type="text"
             placeholder="Search ticket ID, subject..."
             className={`mgr-input !pl-10 ${searchQuery ? '!pr-9' : '!pr-4'} !py-2 text-xs w-full`}

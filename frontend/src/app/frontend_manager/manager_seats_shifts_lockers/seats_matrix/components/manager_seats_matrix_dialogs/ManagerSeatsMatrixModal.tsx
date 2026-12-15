@@ -8,13 +8,13 @@ import { useEffect, useRef, useState } from 'react';
 import { useManagerSeatMatrixDialogFocus } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/hooks/ManagerSeatsMatrixDialogFocus';
 import type { ManagerSeatsMatrixModalProps } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixComponentTypes';
 import type { ShiftType } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
-import { REGISTERED_STUDENT_CANDIDATES } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/constants/ManagerSeatsMatrixConstants';
 import { ManagerSeatsMatrixModalActionsTab } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/components/manager_seats_matrix_dialogs/ManagerSeatsMatrixModalActionsTab';
 import { ManagerSeatsMatrixModalConfigTab } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/components/manager_seats_matrix_dialogs/ManagerSeatsMatrixModalConfigTab';
 import { ManagerSeatsMatrixModalHistoryTab } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/components/manager_seats_matrix_dialogs/ManagerSeatsMatrixModalHistoryTab';
 
 export function ManagerSeatsMatrixModal({
   selectedSeat,
+  candidates = [],
   onClose,
   onUpdateSeat,
   onOpenStudentProfile,
@@ -50,8 +50,8 @@ export function ManagerSeatsMatrixModal({
   const handleQuickAssign = (e: React.FormEvent) => {
     e.preventDefault();
     if (!studentName.trim()) return;
-    const candidate = REGISTERED_STUDENT_CANDIDATES.find((s) => s.name === studentName.trim());
-    const studentSmartId = candidate ? candidate.smartId : `SM-${Math.floor(1000 + Math.random() * 9000)}`;
+    const candidate = candidates.find((s) => s.name === studentName.trim());
+    const studentSmartId = candidate ? candidate.smartId : `SM-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
     const studentGender = candidate
       ? candidate.gender
       : /priya|neha|ritu|pooja|shweta|anita|kavita|sunita|sneha|aditi/i.test(studentName)
@@ -65,7 +65,6 @@ export function ManagerSeatsMatrixModal({
         smartId: studentSmartId,
         studentGender,
         shift: studentShift,
-        expiry: '2026-12-31',
       });
     }
     setFeedback(`Seat ${selectedSeat.id} successfully allocated to ${studentName.trim()}`);
@@ -205,7 +204,7 @@ export function ManagerSeatsMatrixModal({
 
           {activeModalTab === 'actions' && (
             <ManagerSeatsMatrixModalActionsTab
-              selectedSeat={selectedSeat} isAssigning={isAssigning} setIsAssigning={setIsAssigning}
+              selectedSeat={selectedSeat} candidates={candidates} isAssigning={isAssigning} setIsAssigning={setIsAssigning}
               studentName={studentName} setStudentName={setStudentName} studentShift={studentShift} setStudentShift={setStudentShift}
               handleQuickAssign={handleQuickAssign} handleToggleMaintenance={handleToggleMaintenance} handleVacateSeat={handleVacateSeat}
               onClose={onClose} router={router} shiftLabel={shiftLabel}

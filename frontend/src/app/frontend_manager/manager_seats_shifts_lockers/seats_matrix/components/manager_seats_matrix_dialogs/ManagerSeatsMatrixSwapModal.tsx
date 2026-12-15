@@ -136,9 +136,9 @@ export function ManagerSeatsMatrixSwapModal({
           <div className="flex items-center justify-between">
             <label htmlFor="target-seat-select" className="font-bold text-text-secondary uppercase tracking-wider text-micro">Select Destination Seat</label>
             <div className="flex items-center gap-1 p-0.5 rounded-lg bg-surface border border-border text-micro">
-              <button type="button" onClick={() => setTargetFilter('all')} className={`px-2 py-0.5 rounded font-semibold cursor-pointer ${targetFilter === 'all' ? 'bg-primary text-text-primary-foreground font-bold' : 'text-text-secondary hover:text-text-primary'}`}>All</button>
-              <button type="button" onClick={() => setTargetFilter('free')} className={`px-2 py-0.5 rounded font-semibold cursor-pointer ${targetFilter === 'free' ? 'bg-success text-white font-bold' : 'text-text-secondary hover:text-text-primary'}`}>Free Only</button>
-              <button type="button" onClick={() => setTargetFilter('occupied')} className={`px-2 py-0.5 rounded font-semibold cursor-pointer ${targetFilter === 'occupied' ? 'bg-danger text-white font-bold' : 'text-text-secondary hover:text-text-primary'}`}>Occupied Only</button>
+              <button type="button" onClick={() => setTargetFilter('all')} className={`px-2 py-0.5 rounded font-semibold cursor-pointer ${targetFilter === 'all' ? 'bg-primary text-on-primary font-bold' : 'text-text-secondary hover:text-text-primary'}`}>All</button>
+              <button type="button" onClick={() => setTargetFilter('free')} className={`px-2 py-0.5 rounded font-semibold cursor-pointer ${targetFilter === 'free' ? 'bg-success text-on-success font-bold' : 'text-text-secondary hover:text-text-primary'}`}>Free Only</button>
+              <button type="button" onClick={() => setTargetFilter('occupied')} className={`px-2 py-0.5 rounded font-semibold cursor-pointer ${targetFilter === 'occupied' ? 'bg-danger text-on-danger font-bold' : 'text-text-secondary hover:text-text-primary'}`}>Occupied Only</button>
             </div>
           </div>
 
@@ -195,7 +195,7 @@ export function ManagerSeatsMatrixSwapModal({
             data-testid="manager-confirm-seat-swap-btn"
             disabled={!selectedTargetId}
             onClick={handleConfirm}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-primary text-text-primary-foreground hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed shadow-sm motion-safe:transition-all cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-primary text-on-primary hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed shadow-sm motion-safe:transition-all cursor-pointer"
           >
             <ArrowLeftRight size={14} />
             <span>Confirm Seat Swap</span>

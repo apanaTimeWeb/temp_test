@@ -18,7 +18,10 @@ import {
 import { AdminSettingsSupportService } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-services/admin-settings-support.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { AdminSettingsSupportTicketDomain } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-domain/admin-settings-support.domain.js';
+import type {
+  AdminSettingsSupportAnnouncementDomain,
+  AdminSettingsSupportTicketDomain,
+} from '@/backend-admin/admin-modules/admin-settings/settings-support/support-domain/admin-settings-support.domain.js';
 
 @ApiTags('Admin Settings - Support')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -45,6 +48,17 @@ export class AdminSettingsSupportQueryController {
       return mapAdminSettingsSupportListToRag(res.data);
     }
     return res;
+  }
+
+  @Get('announcements')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_SETTINGS_SUPPORT_RATE_TIER)
+  @ApiOperation({ summary: 'List active platform operational announcements' })
+  @ApiHeader({ name: 'x-library-id', required: true })
+  listAnnouncements(
+    @AdminTenantId() libraryId?: string,
+  ): Promise<ApiSuccess<AdminSettingsSupportAnnouncementDomain[]>> {
+    return this.service.listAnnouncements(libraryId);
   }
 
   @Get(':id')

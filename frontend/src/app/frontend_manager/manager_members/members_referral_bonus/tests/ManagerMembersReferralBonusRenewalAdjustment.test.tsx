@@ -1,7 +1,11 @@
 // @vitest-environment jsdom
-import * as referralApi from '@/app/frontend_manager/manager_members/members_referral_bonus/api/manager_members_referral_bonus.api';
+import * as apiModule from '@/lib/api';
+import { MANAGER_MEMBERS_REFERRAL_BONUS_API } from '@/app/frontend_manager/manager_members/members_referral_bonus/config/manager_members_referral_bonus.url_config';
 import { ManagerMembersReferralBonusReferralsClient } from '@/app/frontend_manager/manager_members/members_referral_bonus/components/manager_members_referral_bonus_views/ManagerMembersReferralBonusReferralsClient';
-import { getInitialReferrals } from '@/app/frontend_manager/manager_members/members_referral_bonus/mocks/manager_members_referral_bonus_fixtures/ManagerMembersReferralBonusFixtures';
+import {
+  getInitialReferrals,
+  MANAGER_REFERRAL_MEMBER_CANDIDATES,
+} from '@/app/frontend_manager/manager_members/members_referral_bonus/mocks/manager_members_referral_bonus_fixtures/ManagerMembersReferralBonusFixtures';
 import messages from '@/app/frontend_manager/manager_members/members_referral_bonus/locales/manager_members_referral_bonus_domain_en.json';
 import {
   applyReferralBonusToNextRenewal,
@@ -29,7 +33,7 @@ describe('ManagerMembersReferralBonusRenewalAdjustment', () => {
     });
 
     it('parseReferrerInfo parses name, ID and matches member candidate', () => {
-      const details = parseReferrerInfo('Amit Sharma (LIB-1042)');
+      const details = parseReferrerInfo('Amit Sharma (LIB-1042)', MANAGER_REFERRAL_MEMBER_CANDIDATES);
       expect(details.name).toBe('Amit Sharma');
       expect(details.smartId).toBe('LIB-1042');
       expect(details.phone).toBe('9876543210');
@@ -91,12 +95,24 @@ describe('ManagerMembersReferralBonusRenewalAdjustment', () => {
 
   describe('UI Integration', () => {
     it('renders "Apply to Renewal" button on referral table rows and opens renewal modal', async () => {
-      vi.spyOn(referralApi, 'fetchManagerReferralBonuses').mockResolvedValueOnce({
-        success: true,
-        message: 'OK',
-        data: getInitialReferrals(),
-        requestId: 'test-referrals-list',
-      });
+      vi.spyOn(apiModule, 'apiFetch').mockImplementation((async (endpoint: string) => {
+        if (endpoint === MANAGER_MEMBERS_REFERRAL_BONUS_API.MEMBERS_DIRECTORY) {
+          return {
+            success: true,
+            message: 'OK',
+            data: MANAGER_REFERRAL_MEMBER_CANDIDATES,
+            requestId: 'test-referral-members',
+            statusCode: 200,
+          };
+        }
+        return {
+          success: true,
+          message: 'OK',
+          data: getInitialReferrals(),
+          requestId: 'test-referrals-list',
+          statusCode: 200,
+        };
+      }) as unknown as typeof apiModule.apiFetch);
       render(
         <ManagerMembersReferralBonusHarness>
           <ManagerMembersReferralBonusReferralsClient />

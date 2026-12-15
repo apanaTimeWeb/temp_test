@@ -3,7 +3,8 @@
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { IsArray, IsIn, IsInt, IsObject, IsOptional, IsString, Matches, MaxLength, Min, MinLength } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsArray, IsIn, IsInt, IsNumber, IsObject, IsOptional, IsString, Matches, Max, MaxLength, Min, MinLength, ValidateNested } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
@@ -125,4 +126,91 @@ export class AdminMembersPlansListQueryDto extends PaginationQueryDto {
   @IsString()
   @MaxLength(120)
   search?: string;
+}
+
+export class AdminMembersShiftPriceRuleDto {
+  @IsString()
+  @MinLength(1)
+  @MaxLength(60)
+  declare id: string;
+
+  @IsString()
+  @MinLength(1)
+  @MaxLength(100)
+  declare name: string;
+
+  @IsString()
+  @MaxLength(32)
+  declare startTime: string;
+
+  @IsString()
+  @MaxLength(32)
+  declare endTime: string;
+
+  @IsNumber()
+  @Min(0)
+  declare monthlyPrice: number;
+
+  @IsString()
+  @MaxLength(60)
+  declare hours: string;
+
+  @IsString()
+  @MaxLength(32)
+  declare badge: string;
+}
+
+export class AdminMembersDurationTierRuleDto {
+  @IsString()
+  @MinLength(1)
+  @MaxLength(60)
+  declare id: string;
+
+  @IsString()
+  @MinLength(1)
+  @MaxLength(100)
+  declare name: string;
+
+  @IsInt()
+  @Min(1)
+  @Max(60)
+  declare months: number;
+
+  @IsNumber()
+  @Min(0)
+  @Max(90)
+  declare discountPercent: number;
+}
+
+export class AdminMembersPricingRulesUpsertDto {
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => AdminMembersShiftPriceRuleDto)
+  declare shifts: AdminMembersShiftPriceRuleDto[];
+
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => AdminMembersDurationTierRuleDto)
+  declare durationTiers: AdminMembersDurationTierRuleDto[];
+
+  @IsNumber()
+  @Min(0)
+  declare lockerMonthlyFee: number;
+
+  @IsNumber()
+  @Min(0)
+  declare reservedSeatMonthlyFee: number;
+
+  @IsNumber()
+  @Min(0)
+  @Max(50)
+  declare multiShiftDiscountPercent: number;
+
+  @IsNumber()
+  @Min(0)
+  declare defaultRegistrationFee: number;
+
+  @IsNumber()
+  @Min(0)
+  declare defaultSecurityDeposit: number;
 }

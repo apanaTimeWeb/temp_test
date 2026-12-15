@@ -23,6 +23,11 @@ import { AdminSettingsProfileWriteRepository } from '@/backend-admin/admin-modul
 
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type {
+  AdminSettingsProfileLoginHistoryDomain,
+  AdminSettingsProfileSessionDomain,
+  AdminSettingsProfileSubscriptionDomain,
+} from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-domain/admin-settings-profile.domain.js';
 import type { AdminSettingsProfileResponseDto } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-dto/admin-settings-profile-response.dto.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -233,6 +238,97 @@ export class AdminSettingsProfileService {
           statusCode: HttpStatus.OK,
         };
       });
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminSettingsProfileTransactionFailedException();
+    }
+  }
+
+  async listSessions(
+    userId?: string,
+    currentSessionId?: string,
+  ): Promise<ApiSuccess<AdminSettingsProfileSessionDomain[]>> {
+    const trimmedUserId = userId?.trim();
+    if (!trimmedUserId || !UUID_RE.test(trimmedUserId)) {
+      throw new UnauthorizedException('AUTH.ACTOR.MISSING');
+    }
+    const ds = this.assertDb();
+    try {
+      const items = await this.readRepository.listUserSessions(ds.manager, trimmedUserId.toLowerCase(), currentSessionId);
+      return {
+        success: true,
+        message: 'ADMIN.PROFILE_SESSIONS_LISTED',
+        data: items,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminSettingsProfileTransactionFailedException();
+    }
+  }
+
+  async revokeSession(userId: string | undefined, sessionId: string): Promise<ApiSuccess<{ id: string }>> {
+    const trimmedUserId = userId?.trim();
+    if (!trimmedUserId || !UUID_RE.test(trimmedUserId)) {
+      throw new UnauthorizedException('AUTH.ACTOR.MISSING');
+    }
+    const trimmedSessionId = sessionId?.trim().toLowerCase();
+    if (!trimmedSessionId || !UUID_RE.test(trimmedSessionId)) {
+      throw new AdminSettingsProfileValidationException('Valid sessionId UUID is required');
+    }
+    const ds = this.assertDb();
+    try {
+      const revoked = await this.writeRepository.revokeUserSession(ds.manager, trimmedUserId.toLowerCase(), trimmedSessionId);
+      if (!revoked) {
+        throw new AdminSettingsProfileNotFoundException();
+      }
+      return {
+        success: true,
+        message: 'ADMIN.PROFILE_SESSION_REVOKED',
+        data: revoked,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminSettingsProfileTransactionFailedException();
+    }
+  }
+
+  async listLoginHistory(userId?: string): Promise<ApiSuccess<AdminSettingsProfileLoginHistoryDomain[]>> {
+    const trimmedUserId = userId?.trim();
+    if (!trimmedUserId || !UUID_RE.test(trimmedUserId)) {
+      throw new UnauthorizedException('AUTH.ACTOR.MISSING');
+    }
+    const ds = this.assertDb();
+    try {
+      const items = await this.readRepository.listUserLoginHistory(ds.manager, trimmedUserId.toLowerCase());
+      return {
+        success: true,
+        message: 'ADMIN.PROFILE_HISTORY_LISTED',
+        data: items,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminSettingsProfileTransactionFailedException();
+    }
+  }
+
+  async getSubscription(libraryId?: string): Promise<ApiSuccess<AdminSettingsProfileSubscriptionDomain>> {
+    const validLibraryId = this.assertLibraryId(libraryId);
+    const ds = this.assertDb();
+    try {
+      const summary = await this.readRepository.findSubscriptionSummary(ds.manager, validLibraryId);
+      return {
+        success: true,
+        message: 'ADMIN.PROFILE_SUBSCRIPTION_RETRIEVED',
+        data: summary,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw new AdminSettingsProfileTransactionFailedException();

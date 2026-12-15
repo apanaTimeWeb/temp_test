@@ -13,6 +13,7 @@ export const ADMIN_MEMBERS_DETAIL = (_id: string): null => null;
 export const ADMIN_MEMBERS_API_LIST = '/api/v1/admin/members' as const;
 
 export const ADMIN_MEMBERS_API_DETAIL = (id: string) => `${ADMIN_MEMBERS_API_LIST}/${encodeURIComponent(id)}` as const;
+export const ADMIN_MEMBERS_API_LEDGER = (id: string) => `${ADMIN_MEMBERS_API_LIST}/${encodeURIComponent(id)}/ledger` as const;
 
 export const ADMIN_MEMBERS_UI_URLS = {
   ROOT: ADMIN_MEMBERS_ROOT,
@@ -38,7 +39,11 @@ export const MODULE_URLS = ADMIN_MEMBERS_UI_URLS;
 export const ADMIN_MEMBERS_DIRECTORY_ROUTES = { ROOT: ADMIN_MEMBERS_ROOT, DETAIL: ADMIN_MEMBERS_DETAIL } as const;
 
 /** Canonical API contract. Null values remain unavailable when no endpoint is verified. */
-export const ADMIN_MEMBERS_DIRECTORY_API = { LIST: ADMIN_MEMBERS_API_LIST, DETAIL: ADMIN_MEMBERS_API_DETAIL } as const;
+export const ADMIN_MEMBERS_DIRECTORY_API = {
+  LIST: ADMIN_MEMBERS_API_LIST,
+  DETAIL: ADMIN_MEMBERS_API_DETAIL,
+  LEDGER: ADMIN_MEMBERS_API_LEDGER,
+} as const;
 
 /** Compatibility constant retained for existing route consumers; its value is unchanged. */
 export const ADMIN_MEMBERS_DIRECTORY_CANONICAL_ROUTE = '/admin/admin_members/members_directory' as const;

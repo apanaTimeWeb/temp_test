@@ -7,7 +7,18 @@ import { z } from 'zod';
 export const AdminMembersCreateSchema = z.object({
   name: z.string().trim().min(2, 'VALIDATION.MEMBER_NAME_TOO_SHORT').max(120, 'VALIDATION.MEMBER_NAME_TOO_LONG'),
   email: z.string().trim().email('VALIDATION.MEMBER_EMAIL_INVALID').max(254, 'VALIDATION.MEMBER_EMAIL_TOO_LONG'),
-  phone: z.string().trim().min(7, 'VALIDATION.MEMBER_PHONE_TOO_SHORT').max(32, 'VALIDATION.MEMBER_PHONE_TOO_LONG'),
+  phone: z
+    .string()
+    .trim()
+    .min(7, 'VALIDATION.MEMBER_PHONE_TOO_SHORT')
+    .max(32, 'VALIDATION.MEMBER_PHONE_TOO_LONG')
+    .refine(
+      (value) => {
+        const digits = value.replace(/\D/g, '');
+        return digits.length >= 8 && digits.length <= 15 && /^[+()\d.\s-]+$/.test(value);
+      },
+      'VALIDATION.MEMBER_PHONE_TOO_SHORT',
+    ),
   plan: z.string().trim().min(1, 'VALIDATION.MEMBER_PLAN_REQUIRED').max(120, 'VALIDATION.MEMBER_PLAN_TOO_LONG'),
   branch: z.string().trim().max(100).optional(),
   shift: z.string().trim().max(100).optional(),

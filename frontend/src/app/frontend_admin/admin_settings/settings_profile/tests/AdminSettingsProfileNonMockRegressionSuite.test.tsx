@@ -12,14 +12,33 @@ import adminSecurityEn from '@/app/frontend_admin/admin_settings/settings_securi
 import adminSecurityHi from '@/app/frontend_admin/admin_settings/settings_security/locales/admin_settings_security_hi.json';
 import adminShellEn from '@/app/frontend_admin/admin_navigation/navigation_shell/locales/admin_shell_en.json';
 import adminShellHi from '@/app/frontend_admin/admin_navigation/navigation_shell/locales/admin_shell_hi.json';
+import { fetchAdminProfileLoginHistory, fetchAdminProfileSessions } from "@/app/frontend_admin/admin_settings/settings_profile/api/admin_settings_profile.api";
 import { QueryClient as Suite0_QueryClient, QueryClientProvider as Suite0_QueryClientProvider } from '@tanstack/react-query';
 import * as Suite0_HarnessTestingLibrary from "@testing-library/react";
-import { fireEvent as suite0_fireEvent,render as suite0_render,screen as suite0_screen,act as suite1_act,fireEvent as suite1_fireEvent,renderHook as suite1_renderHook } from "@testing-library/react";
+import { fireEvent as suite0_fireEvent,render as suite0_render,screen as suite0_screen,act as suite1_act,fireEvent as suite1_fireEvent,renderHook as suite1_renderHook,waitFor as suite0_waitFor } from "@testing-library/react";
 import { NextIntlClientProvider as Suite0_NextIntlClientProvider } from "next-intl";
 import * as Suite0_HarnessVitest from "vitest";
 import { describe as suite0_describe,expect as suite0_expect,it as suite0_it,afterEach as suite1_afterEach,describe as suite1_describe,expect as suite1_expect,it as suite1_it,vi as suite1_vi,vi } from 'vitest';
 
-vi.mock('@/lib/runtimeFeatures', () => ({ isFrontendDemoModeEnabled: () => true }));
+vi.mock('@/app/frontend_admin/admin_settings/settings_profile/api/admin_settings_profile.api', () => ({
+  fetchAdminProfile: vi.fn(async () => ({ success: true, data: { libraryName: 'Central Library', contactEmail: 'admin@library.local', contactPhone: '+919876543210' } })),
+  updateAdminProfile: vi.fn(async () => ({ success: true, data: {} })),
+  updateAdminSettingsProfilePassword: vi.fn(async () => ({ success: true, data: { updated: true, mustChangePassword: false } })),
+  fetchAdminProfileSessions: vi.fn(async () => ({
+    success: true,
+    data: [
+      { id: 'sess-1', device: 'Windows PC', browser: 'Chrome', location: 'Pune', ipAddress: '192.0.2.10', lastSeenAt: '2026-12-10T10:00:00.000Z', startedAt: null, current: true },
+      { id: 'sess-2', device: 'iPhone', browser: 'Safari', location: 'Pune', ipAddress: '192.0.2.11', lastSeenAt: '2026-12-09T10:00:00.000Z', startedAt: null, current: false },
+    ],
+  })),
+  revokeAdminProfileSession: vi.fn(async () => ({ success: true, data: { id: 'sess-2' } })),
+  fetchAdminProfileLoginHistory: vi.fn(async () => ({
+    success: true,
+    data: [
+      { id: 'hist-1', occurredAt: '2026-12-10T10:00:00.000Z', ipAddress: '192.0.2.10', device: 'Windows PC', browser: 'Chrome', status: 'SUCCESS', failureReason: null },
+    ],
+  })),
+}));
 
 describe("Consolidated from AdminSettingsProfileNonMockRegressionSuite.test.tsx", () => {
 
@@ -77,31 +96,32 @@ suite0_describe("Consolidated: AdminSettingsProfileRegressionSuite", () => {
             const client = new Suite0_QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
             return suite0_render(<Suite0_QueryClientProvider client={client}><Suite0_NextIntlClientProvider locale={locale} messages={locale === 'en' ? enMessages : hiMessages}><Suite0_AdminProfilePage /></Suite0_NextIntlClientProvider></Suite0_QueryClientProvider>);
         }
-        suite0_describe('Admin Profile responsive and truthful security panels', () => {
-            suite0_it('renders all history fields in mobile cards and preserves a desktop semantic table', () => {
+        suite0_describe('Admin Profile responsive and live session panels', () => {
+            suite0_it('renders live history fields in mobile cards and desktop table', async () => {
                 const { container } = renderProfile();
                 suite0_fireEvent.click(suite0_screen.getByTestId('admin_profile-AdminProfilePage-navigation-history'));
+                await suite0_waitFor(() => {
+                    suite0_expect(fetchAdminProfileLoginHistory).toHaveBeenCalled();
+                    suite0_expect(suite0_screen.getByRole('table')).toBeTruthy();
+                });
                 suite0_expect(container.querySelector('.md\\:hidden')?.querySelectorAll('article').length).toBeGreaterThan(0);
-                suite0_expect(suite0_screen.getByRole('table')).toBeTruthy();
-                suite0_expect(suite0_screen.getByText(/Illustrative sample records/)).toBeTruthy();
             });
-            suite0_it('renders the session view with sample devices while keeping revoke actions disabled without an API contract', () => {
+            suite0_it('renders live sessions view with active revoke action for non-current sessions', async () => {
                 renderProfile();
                 suite0_fireEvent.click(suite0_screen.getByTestId('admin_profile-AdminProfilePage-navigation-sessions'));
-                suite0_expect(suite0_screen.getByRole('heading', { name: /Windows PC/ })).toBeTruthy();
+                await suite0_waitFor(() => {
+                    suite0_expect(fetchAdminProfileSessions).toHaveBeenCalled();
+                    suite0_expect(suite0_screen.getByRole('heading', { name: /Windows PC/ })).toBeTruthy();
+                });
                 suite0_expect(suite0_screen.getByText(/Current session/)).toBeTruthy();
                 const revokeButtons = suite0_screen.getAllByRole('button', { name: /Revoke session/ });
-                suite0_expect(revokeButtons.length).toBeGreaterThan(0);
-                suite0_expect(revokeButtons.every((button) => (button as HTMLButtonElement).disabled)).toBe(true);
+                suite0_expect(revokeButtons.length).toBe(1);
+                suite0_expect((revokeButtons[0] as HTMLButtonElement).disabled).toBe(false);
             });
-            suite0_it('labels security preferences as illustrative rather than verified live state in both locales', () => {
-                const { rerender } = renderProfile('en');
+            suite0_it('provides a direct link from security overview tab to Library Security module', () => {
+                renderProfile('en');
                 suite0_fireEvent.click(suite0_screen.getByTestId('admin_profile-AdminProfilePage-navigation-security'));
-                suite0_expect(suite0_screen.getByText('Illustrative only — not verified live status')).toBeTruthy();
-                const clientHi = new Suite0_QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
-                rerender(<Suite0_QueryClientProvider client={clientHi}><Suite0_NextIntlClientProvider locale="hi" messages={hiMessages}><Suite0_AdminProfilePage /></Suite0_NextIntlClientProvider></Suite0_QueryClientProvider>);
-                suite0_fireEvent.click(suite0_screen.getByTestId('admin_profile-AdminProfilePage-navigation-security'));
-                suite0_expect(suite0_screen.getByText('केवल उदाहरण — वास्तविक स्थिति सत्यापित नहीं है')).toBeTruthy();
+                suite0_expect(suite0_screen.getByRole('link', { name: /Open Library Security/ })).toBeTruthy();
             });
         });
     });

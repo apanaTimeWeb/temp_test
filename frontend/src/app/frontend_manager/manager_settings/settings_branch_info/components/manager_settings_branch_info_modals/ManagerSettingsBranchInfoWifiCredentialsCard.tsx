@@ -38,8 +38,8 @@ export function ManagerSettingsBranchInfoWifiCredentialsCard({
   onResetEdit,
 }: ManagerSettingsBranchInfoWifiCredentialsCardProps) {
   return (
-    <div className="rounded-xl border border-border-default bg-card p-3.5 space-y-2.5">
-      <div className="flex items-center justify-between border-b border-border-default pb-2">
+    <div className="rounded-xl border border-border bg-card p-3.5 space-y-2.5">
+      <div className="flex items-center justify-between border-b border-border pb-2">
         <span className="text-micro font-bold text-text-primary flex items-center gap-1.5">
           <Radio size={13} className="text-warning" />
           <span>Active Wi-Fi Credentials</span>
@@ -56,24 +56,24 @@ export function ManagerSettingsBranchInfoWifiCredentialsCard({
 
       {!isEditing ? (
         <div className="space-y-2 text-xs">
-          <div className="flex items-center justify-between p-2.5 rounded-lg bg-surface border border-border-default">
+          <div className="flex items-center justify-between p-2.5 rounded-lg bg-surface border border-border">
             <div>
-              <span className="text-micro text-text-muted block">Network Name (SSID)</span>
+              <span className="text-micro text-text-secondary block">Network Name (SSID)</span>
               <span className="font-mono font-bold text-warning text-xs">{ssid}</span>
             </div>
             <button
               type="button"
               onClick={() => onCopy(ssid, 'Network Name', 'modal_ssid')}
-              className="p-1.5 rounded-md bg-card hover:bg-surface-hover text-text-secondary hover:text-text-primary border border-border-default motion-safe:transition-colors cursor-pointer"
+              className="p-1.5 rounded-md bg-card hover:bg-surface-hover text-text-secondary hover:text-text-primary border border-border motion-safe:transition-colors cursor-pointer"
               title="Copy SSID"
             >
               {copiedKey === 'modal_ssid' ? <Check size={14} className="text-success" /> : <Copy size={14} />}
             </button>
           </div>
 
-          <div className="flex items-center justify-between p-2.5 rounded-lg bg-surface border border-border-default">
+          <div className="flex items-center justify-between p-2.5 rounded-lg bg-surface border border-border">
             <div>
-              <span className="text-micro text-text-muted block">Wi-Fi Password</span>
+              <span className="text-micro text-text-secondary block">Wi-Fi Password</span>
               <span className="font-mono font-bold text-text-primary text-xs">
                 {showPassword ? password : '••••••••••••'}
               </span>
@@ -82,7 +82,7 @@ export function ManagerSettingsBranchInfoWifiCredentialsCard({
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="p-1.5 rounded-md bg-card hover:bg-surface-hover text-text-secondary hover:text-text-primary border border-border-default motion-safe:transition-colors cursor-pointer"
+                className="p-1.5 rounded-md bg-card hover:bg-surface-hover text-text-secondary hover:text-text-primary border border-border motion-safe:transition-colors cursor-pointer"
                 title={showPassword ? 'Hide password' : 'Show password'}
               >
                 {showPassword ? <EyeOff size={14} /> : <Eye size={14} />}
@@ -90,7 +90,7 @@ export function ManagerSettingsBranchInfoWifiCredentialsCard({
               <button
                 type="button"
                 onClick={() => onCopy(password, 'Wi-Fi Password', 'modal_pwd')}
-                className="p-1.5 rounded-md bg-card hover:bg-surface-hover text-text-secondary hover:text-text-primary border border-border-default motion-safe:transition-colors cursor-pointer"
+                className="p-1.5 rounded-md bg-card hover:bg-surface-hover text-text-secondary hover:text-text-primary border border-border motion-safe:transition-colors cursor-pointer"
                 title="Copy Password"
               >
                 {copiedKey === 'modal_pwd' ? <Check size={14} className="text-success" /> : <Copy size={14} />}
@@ -98,7 +98,7 @@ export function ManagerSettingsBranchInfoWifiCredentialsCard({
             </div>
           </div>
 
-          <div className="flex items-center justify-between text-micro text-text-muted pt-1">
+          <div className="flex items-center justify-between text-micro text-text-secondary pt-1">
             <span>Security: <strong className="text-text-primary">{security}</strong></span>
             <span>Frequency: <strong className="text-text-primary">5 GHz &amp; 2.4 GHz</strong></span>
           </div>
@@ -110,7 +110,7 @@ export function ManagerSettingsBranchInfoWifiCredentialsCard({
               Network Name (SSID) *
             </label>
             <input
-              maxLength={30}
+              maxLength={32}
               type="text"
               value={ssid}
               onChange={(e) => setSsid(e.target.value)}
@@ -153,7 +153,7 @@ export function ManagerSettingsBranchInfoWifiCredentialsCard({
             <button
               type="button"
               onClick={onResetEdit}
-              className="px-3 py-1.5 rounded-lg bg-surface hover:bg-surface-hover text-text-secondary text-xs font-semibold border border-border-default cursor-pointer"
+              className="px-3 py-1.5 rounded-lg bg-surface hover:bg-surface-hover text-text-secondary text-xs font-semibold border border-border cursor-pointer"
             >
               Cancel
             </button>

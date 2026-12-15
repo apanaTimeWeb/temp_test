@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { FileText, X } from 'lucide-react';
 import Image from 'next/image';
@@ -8,7 +8,7 @@ export interface ManagerMembersDirectoryDocLightboxProps {
   setIsZoomed: (val: boolean) => void;
   selectedDocPreview: string | null;
   setSelectedDocPreview: (val: string | null) => void;
-  mockPhotoUrl: string;
+  photoUrl?: string;
   memberName: string;
   memberId: string;
   memberJoinDate: string;
@@ -19,11 +19,12 @@ export function ManagerMembersDirectoryDocLightbox({
   setIsZoomed,
   selectedDocPreview,
   setSelectedDocPreview,
-  mockPhotoUrl,
+  photoUrl,
   memberName,
   memberId,
   memberJoinDate,
 }: ManagerMembersDirectoryDocLightboxProps) {
+  const initials = memberName.split(' ').filter(Boolean).map((p) => p[0]).join('').slice(0, 2).toUpperCase() || 'MB';
   return (
     <>
       {isZoomed && (
@@ -35,8 +36,15 @@ export function ManagerMembersDirectoryDocLightbox({
             className="relative max-w-md w-full p-2 bg-card rounded-2xl border border-border shadow-2xl text-center space-y-3"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="relative w-full h-80 overflow-hidden rounded-xl">
-              <Image src={mockPhotoUrl} alt={memberName} fill unoptimized className="object-cover" />
+            <div className="relative w-full h-80 overflow-hidden rounded-xl bg-primary-subtle flex items-center justify-center">
+              {photoUrl ? (
+                <Image src={photoUrl} alt={memberName} fill unoptimized className="object-cover" />
+              ) : (
+                <div className="flex flex-col items-center gap-2 text-primary">
+                  <span className="text-5xl font-black tracking-wider">{initials}</span>
+                  <span className="text-xs text-text-secondary font-medium">No profile photo uploaded</span>
+                </div>
+              )}
             </div>
             <div className="flex justify-between items-center px-2">
               <span className="font-bold text-sm text-primary">

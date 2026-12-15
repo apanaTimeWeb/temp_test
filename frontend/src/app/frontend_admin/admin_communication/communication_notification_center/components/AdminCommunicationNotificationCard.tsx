@@ -1,0 +1,96 @@
+'use client';
+// RESPONSIBILITY: Renders a single notification row with category badge, priority pill, and mark-read action.
+
+import type { AdminCommunicationNotification } from '@/app/frontend_admin/admin_communication/communication_notification_center/types/AdminCommunicationNotificationCenterTypes';
+import {
+  Armchair,
+  Bell,
+  Building2,
+  CalendarDays,
+  Check,
+  Clock,
+  IndianRupee,
+  PhoneCall,
+} from 'lucide-react';
+import { useTranslations } from 'next-intl';
+
+const CATEGORY_ICON_CONFIG = {
+  Finance: { box: 'border-success bg-success-bg text-success-text', Icon: IndianRupee },
+  CRM: { box: 'border-info bg-info-bg text-info-text', Icon: PhoneCall },
+  Operations: { box: 'border-warning bg-warning-bg text-warning-text', Icon: Armchair },
+  Attendance: { box: 'border-purple-text bg-purple-bg text-purple-text', Icon: CalendarDays },
+} as const;
+
+export function AdminCommunicationNotificationCard({
+  notification: n,
+  onMarkRead,
+}: {
+  notification: AdminCommunicationNotification;
+  onMarkRead: (id: string) => void;
+}) {
+  const t = useTranslations('ADMIN_COMMUNICATION');
+  const cfg = CATEGORY_ICON_CONFIG[n.category as keyof typeof CATEGORY_ICON_CONFIG] ?? { box: 'border-primary bg-info-bg text-primary-text', Icon: Bell };
+  const Icon = cfg.Icon;
+
+  return (
+    <div
+      className={`group relative flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 p-4 rounded-xl border motion-safe:transition-all motion-safe:duration-200 ${
+        !n.read ? 'border-info bg-card shadow-sm hover:border-primary' : 'border-border bg-surface opacity-85 hover:opacity-100 hover:bg-card'
+      }`}
+    >
+      {!n.read && <div className="absolute left-0 top-3 bottom-3 w-1 rounded-r-full bg-primary" />}
+
+      <div className="flex items-start sm:items-center gap-3.5 min-w-0 flex-1 pl-1">
+        <div className={`h-10 w-10 rounded-xl border flex items-center justify-center shrink-0 shadow-xs ${cfg.box}`}>
+          <Icon size={18} strokeWidth={2.2} />
+        </div>
+
+        <div className="min-w-0 flex-1 space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-sm font-bold text-text-primary">{n.titleText ?? (n.titleKey ? t(n.titleKey) : '—')}</span>
+            <span
+              data-testid={`admin_communication-notification-priority-${n.id}`}
+              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold border ${n.priority === 'High' ? 'border-danger bg-danger-bg text-danger-text' : 'border-warning bg-warning-bg text-warning-text'}`}
+            >
+              <span className={`h-1.5 w-1.5 rounded-full ${n.priority === 'High' ? 'bg-danger motion-safe:animate-pulse' : 'bg-warning'}`} />
+              <span>{n.priority === 'High' ? t('PRIORITY_HIGH') : t('PRIORITY_MEDIUM')}</span>
+            </span>
+            <span className="inline-flex items-center text-xs font-medium text-text-secondary bg-surface border border-border px-2 py-0.5 rounded-full">{n.category}</span>
+            {!n.read && (
+              <span data-testid={`admin_communication-notification-new-${n.id}`} className="inline-flex items-center gap-1 rounded-full border border-info bg-info-bg px-2 py-0.5 text-xs font-bold text-info-text">
+                <span className="h-1.5 w-1.5 rounded-full bg-primary motion-safe:animate-ping" />
+                {t('NOTIFICATION_CENTER_NEW')}
+              </span>
+            )}
+            {n.branch && (
+              <span className="inline-flex items-center gap-1 text-xs font-medium text-text-secondary border border-border bg-surface px-2 py-0.5 rounded-full">
+                <Building2 size={10} className="text-text-secondary" />
+                <span>{n.branch}</span>
+              </span>
+            )}
+          </div>
+          <p className="text-xs text-text-secondary leading-relaxed pr-2">{n.descriptionText ?? (n.descriptionKey ? t(n.descriptionKey) : '—')}</p>
+        </div>
+      </div>
+
+      <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-border">
+        <div className="flex items-center gap-1.5 text-xs text-text-secondary">
+          <Clock size={12} className="text-text-secondary" />
+          <span className="font-mono text-xs">{n.timeText ?? (n.timeKey ? t(n.timeKey) : '—')}</span>
+        </div>
+        <button
+          type="button"
+          onClick={() => onMarkRead(n.id)}
+          disabled={n.read}
+          className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer disabled:cursor-default ${
+            !n.read ? 'border-info bg-info-bg text-info-text hover:border-primary' : 'border-border bg-surface text-text-secondary'
+          }`}
+          title={!n.read ? t('NOTIFICATION_MARK_READ_TITLE') : t('NOTIFICATION_READ_TITLE')}
+        >
+          <Check size={14} strokeWidth={2.5} aria-hidden="true" />
+          <span>{!n.read ? t('NOTIFICATION_MARK_READ') : t('NOTIFICATION_READ')}</span>
+        </button>
+      </div>
+    </div>
+  );
+}

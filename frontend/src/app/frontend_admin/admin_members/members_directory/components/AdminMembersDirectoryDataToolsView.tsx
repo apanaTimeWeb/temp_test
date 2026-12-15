@@ -58,7 +58,7 @@ Document Type      : ${doc.type}
 Verification Date  : ${doc.date}
 Verification Status: VERIFIED & AUTHENTICATED
 Issuing Authority  : Central Administration, Smart Library Operations
-Digital Fingerprint: SHA256-${Math.random().toString(36).substring(2, 12).toUpperCase()}
+Verification Ref   : REF-${crypto.randomUUID().replace(/-/g, '').slice(0, 12).toUpperCase()}
 
 Note: This digital record confirms the student's identity and membership eligibility for library desk allotment.
 =====================================================
@@ -90,7 +90,7 @@ Smart Library Management System - Confidential Admin Export`;
           </label>
           <div className="relative">
             <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-info-text pointer-events-none" aria-hidden="true" />
-            <input maxLength={30} id="admin-members-document-search" type="search" className="admin-input pl-10" placeholder={t('DOCUMENTS_SEARCH_PLACEHOLDER')} value={search} onChange={(event) => setSearch(event.target.value)} aria-controls="admin-members-document-results" />
+            <input maxLength={100} id="admin-members-document-search" type="search" className="admin-input pl-10" placeholder={t('DOCUMENTS_SEARCH_PLACEHOLDER')} value={search} onChange={(event) => setSearch(event.target.value)} aria-controls="admin-members-document-results" />
           </div>
         </div>
         <div id="admin-members-document-results" className="divide-y divide-border">
