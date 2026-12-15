@@ -309,6 +309,11 @@ html:not(.dark) .auth-loader-overlay {
   color: #ffffff;
 }
 
+html.light .auth-loader-box .loader-icon,
+html:not(.dark) .auth-loader-box .loader-icon {
+  color: #1e293b;
+}
+
 .auth-loader-box .loader-icon svg {
   width: 45%;
   height: 45%;

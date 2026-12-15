@@ -3,6 +3,7 @@ import test from 'node:test';
 
 import { PublicAuthPasswordRecoveryIdempotencyConflictException } from '@/backend-public-auth/public-auth-modules/auth-password-recovery/password-recovery/recovery-exceptions/public-auth-password-recovery.exceptions.js';
 import { PublicAuthPasswordRecoveryService } from '@/backend-public-auth/public-auth-modules/auth-password-recovery/password-recovery/recovery-services/public-auth-password-recovery.service.js';
+import { PublicAuthPasswordRecoveryCreateOtpsTable1796600000002 } from '@/backend-public-auth/public-auth-modules/auth-password-recovery/password-recovery/recovery-migrations/1796600000002-PublicAuthPasswordRecovery-CreateOtpsTable.js';
 
 import type { DataSource } from 'typeorm';
 
@@ -94,4 +95,23 @@ test('auth-password-recovery maps concurrent 23505 idempotency violation to 409'
     () => svc.requestRecovery({ identity: 'owner@takshila.org' }, '33333333-3333-4333-8333-333333333333'),
     (err: unknown) => err instanceof PublicAuthPasswordRecoveryIdempotencyConflictException,
   );
+});
+
+test('auth-password-recovery migration creates password_reset_otps with required columns and guarded rollback', async () => {
+  const executedSql: string[] = [];
+  const qr = {
+    isTransactionActive: true,
+    query: async (sql: string) => {
+      executedSql.push(sql);
+      return [];
+    },
+  };
+  const migration = new PublicAuthPasswordRecoveryCreateOtpsTable1796600000002();
+  await migration.up(qr as never);
+  await migration.down(qr as never);
+  const joinedUp = executedSql.slice(0, 3).join('\n');
+  assert.match(joinedUp, /CREATE TABLE IF NOT EXISTS public\."password_reset_otps"/);
+  assert.match(joinedUp, /"identity_channel" text NOT NULL/);
+  assert.match(joinedUp, /"otp_digest" text NOT NULL/);
+  assert.match(executedSql.slice(3).join('\n'), /Refusing to drop nonempty password_reset_otps/);
 });

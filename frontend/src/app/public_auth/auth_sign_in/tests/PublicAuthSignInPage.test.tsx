@@ -76,12 +76,20 @@ describe('PublicAuthSignInPage critical controls', () => {
     expect(screen.getAllByText('COMMON.required', { selector: '.sr-only' })).toHaveLength(2);
   });
 
-  it('updates selected role state and its accessible pressed state', () => {
+  it('updates selected role state without auto-prefilling credentials on load or role switch', () => {
+    vi.stubEnv('NODE_ENV', 'test');
+    vi.stubEnv('NEXT_PUBLIC_AUTH_DEMO_FILL_ENABLED', 'true');
     render(<PublicAuthSignInPage />);
+    const emailInput = screen.getByTestId('auth-login-email-input');
+    const passwordInput = screen.getByTestId('auth-login-password-input');
+    expect(emailInput).toHaveValue('');
+    expect(passwordInput).toHaveValue('');
+    fireEvent.change(emailInput, { target: { value: 'custom@example.invalid' } });
     const adminRole = screen.getByTestId('auth-login-role-admin-select');
     fireEvent.click(adminRole);
     expect(adminRole).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByTestId('auth-login-role-value')).toHaveValue('admin');
+    expect(emailInput).toHaveValue('custom@example.invalid');
   });
 
   it('toggles password visibility using the accessible control', () => {

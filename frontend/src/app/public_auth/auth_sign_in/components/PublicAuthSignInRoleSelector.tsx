@@ -7,8 +7,6 @@ import type { PublicAuthRole } from '@/app/public_auth/auth_sign_in/utils/Public
 export interface RoleOptionConfig {
   id: PublicAuthRole;
   label: string;
-  email: string;
-  password: string;
   icon: string;
 }
 

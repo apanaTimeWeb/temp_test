@@ -8,6 +8,7 @@ import {
   PublicAuthRegistrationPhoneConflictException,
 } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-exceptions/public-auth-registration.exceptions.js';
 import { PublicAuthAccountRegistrationService } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-services/public-auth-account-registration.service.js';
+import { PublicAuthAccountRegistrationCreateTable1796600000001 } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-migrations/1796600000001-PublicAuthAccountRegistration-CreateTable.js';
 
 import type { DataSource } from 'typeorm';
 
@@ -178,4 +179,23 @@ test('account registration maps concurrent PostgreSQL 23505 unique violations to
       ),
     (err: unknown) => err instanceof PublicAuthRegistrationPhoneConflictException,
   );
+});
+
+test('account registration migration creates public_auth_registrations with required columns and guarded rollback', async () => {
+  const executedSql: string[] = [];
+  const qr = {
+    isTransactionActive: true,
+    query: async (sql: string) => {
+      executedSql.push(sql);
+      return [];
+    },
+  };
+  const migration = new PublicAuthAccountRegistrationCreateTable1796600000001();
+  await migration.up(qr as never);
+  await migration.down(qr as never);
+  const joinedUp = executedSql.slice(0, 4).join('\n');
+  assert.match(joinedUp, /CREATE TABLE IF NOT EXISTS public\."public_auth_registrations"/);
+  assert.match(joinedUp, /"idempotency_key" text NOT NULL/);
+  assert.match(joinedUp, /"library_id" uuid/);
+  assert.match(executedSql.slice(4).join('\n'), /Refusing to drop nonempty public_auth_registrations/);
 });

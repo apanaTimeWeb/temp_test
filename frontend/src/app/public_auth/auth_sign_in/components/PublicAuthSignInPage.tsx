@@ -32,9 +32,9 @@ import {
 } from '@/app/public_auth/auth_sign_in/schemas/PublicAuthSignInValidationSchemas';
 
 const ROLES: RoleOptionConfig[] = [
-  { id: 'superadmin', label: 'Super Admin', email: 'superadmin@library.com', password: 'Password@123', icon: '👑' },
-  { id: 'admin', label: 'Admin', email: 'admin@library.com', password: 'Password@123', icon: '⚡' },
-  { id: 'manager', label: 'Manager', email: 'manager@library.com', password: 'Password@123', icon: '👥' },
+  { id: 'superadmin', label: 'Super Admin', icon: '👑' },
+  { id: 'admin', label: 'Admin', icon: '⚡' },
+  { id: 'manager', label: 'Manager', icon: '👥' },
 ];
 
 /** LibraryOS multi-branch sign-in screen with role prefill, validation, and session bootstrap. */
@@ -79,8 +79,8 @@ export default function PublicAuthSignInPage() {
   } = useForm<PublicAuthLoginFormData>({
     resolver: zodResolver(validationSchema),
     defaultValues: {
-      email: demoFillEnabled ? ROLES[0].email : '',
-      password: demoFillEnabled ? ROLES[0].password : '',
+      email: '',
+      password: '',
       role: 'superadmin',
     },
   });
@@ -92,10 +92,6 @@ export default function PublicAuthSignInPage() {
 
   const handleRoleSelect = (role: RoleOptionConfig) => {
     setSelectedRole(role);
-    if (demoFillEnabled) {
-      setValue('email', role.email, { shouldValidate: false, shouldDirty: true });
-      setValue('password', role.password, { shouldValidate: false, shouldDirty: true });
-    }
     setValue('role', role.id, { shouldValidate: true, shouldDirty: true });
   };
 
