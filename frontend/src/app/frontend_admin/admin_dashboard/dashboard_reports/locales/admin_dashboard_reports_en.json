@@ -39,7 +39,7 @@
     "CHART_OCCUPANCY_NO_DATA": "No occupancy data available",
     "CHART_REVENUE_NO_DATA": "No revenue data available",
     "CHART_STUDENT_GROWTH_NO_DATA": "No student growth data available",
-    "CSV_DEMO_TITLE": "Export the currently displayed demo snapshot to CSV",
+    "CSV_DEMO_TITLE": "Export the currently displayed report snapshot to CSV",
     "CSV_EXPORT": "Export CSV",
     "CSV_EXPORTED": "CSV snapshot exported for {count} branches.",
     "CSV_LIVE_UNAVAILABLE_TITLE": "CSV export is disabled until the live report contract is supplied",

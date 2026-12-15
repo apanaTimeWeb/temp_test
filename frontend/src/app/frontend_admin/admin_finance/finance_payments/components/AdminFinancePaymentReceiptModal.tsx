@@ -88,7 +88,7 @@ export function AdminFinancePaymentReceiptModal({ payment, isOpen, onClose }: Ad
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-md bg-surface-highlight px-2 py-0.5 text-xs font-medium text-text-primary">
                   <Building2 className="h-3 w-3" aria-hidden="true" />
-                  {payment.branch ?? 'Downtown Central'}
+                  {payment.branch || '—'}
                 </span>
               </div>
               <DialogTitle className="text-xl font-bold tracking-tight text-on-primary">Smart Library Receipt</DialogTitle>

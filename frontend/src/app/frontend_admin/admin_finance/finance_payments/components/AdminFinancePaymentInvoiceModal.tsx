@@ -50,7 +50,7 @@ export function AdminFinancePaymentInvoiceModal({ payment, isOpen, onClose }: Ad
       `Date: ${formatDate(payment.date)}\n` +
       `Student Name: ${payment.studentName}\n` +
       `Smart ID: ${payment.smartId}\n` +
-      `Branch: ${payment.branch ?? 'Downtown Central'}\n` +
+      `Branch: ${payment.branch || '—'}\n` +
       `---------------------------------\n` +
       `Taxable Value: ${formatAdminFinancePaymentsInr(calcs.taxableAmount)}\n` +
       `GST (18%): ${formatAdminFinancePaymentsInr(calcs.gstAmount)}\n` +
@@ -68,7 +68,7 @@ export function AdminFinancePaymentInvoiceModal({ payment, isOpen, onClose }: Ad
   const handleEmailInvoice = () => {
     const email = payment.studentEmail || `${payment.studentName.toLowerCase().replace(/\s+/g, '.')}@example.com`;
     const subject = `Tax Invoice ${calcs.invoiceNumber} - Smart Library`;
-    const body = `Dear ${payment.studentName},\n\nPlease find your tax invoice details for library membership subscription:\n\nInvoice No: ${calcs.invoiceNumber}\nReceipt Ref: ${payment.receiptNumber}\nDate: ${formatDate(payment.date)}\nTotal Amount Paid: ${formattedAmount}\nBranch: ${payment.branch ?? 'Downtown Central'}\nPayment Mode: ${payment.mode.toUpperCase()}\nStatus: Paid in Full\n\nThank you for choosing Smart Library!\nAccounts Team`;
+    const body = `Dear ${payment.studentName},\n\nPlease find your tax invoice details for library membership subscription:\n\nInvoice No: ${calcs.invoiceNumber}\nReceipt Ref: ${payment.receiptNumber}\nDate: ${formatDate(payment.date)}\nTotal Amount Paid: ${formattedAmount}\nBranch: ${payment.branch || '—'}\nPayment Mode: ${payment.mode.toUpperCase()}\nStatus: Paid in Full\n\nThank you for choosing Smart Library!\nAccounts Team`;
     openFinanceMailtoClient(email, subject, body);
   };
 
@@ -90,7 +90,7 @@ export function AdminFinancePaymentInvoiceModal({ payment, isOpen, onClose }: Ad
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-md bg-surface-highlight px-2 py-0.5 text-xs font-medium text-text-primary">
                   <Building2 className="h-3 w-3" aria-hidden="true" />
-                  {payment.branch ?? 'Downtown Central'}
+                  {payment.branch || '—'}
                 </span>
               </div>
               <DialogTitle className="text-xl font-bold tracking-tight text-on-primary">GST Tax Invoice</DialogTitle>
@@ -125,7 +125,7 @@ export function AdminFinancePaymentInvoiceModal({ payment, isOpen, onClose }: Ad
               <div>
                 <p className="font-semibold text-text-primary text-sm">{payment.studentName}</p>
                 <p className="text-xs font-mono text-text-secondary mt-0.5">Smart ID: {payment.smartId}</p>
-                <p className="text-caption text-text-secondary mt-1">Branch: {payment.branch ?? 'Downtown Central'}</p>
+                <p className="text-caption text-text-secondary mt-1">Branch: {payment.branch || '—'}</p>
               </div>
             </div>
 
@@ -135,7 +135,7 @@ export function AdminFinancePaymentInvoiceModal({ payment, isOpen, onClose }: Ad
               </div>
               <div className="space-y-1 text-xs">
                 <div className="flex justify-between"><span className="text-text-secondary">Invoice Date:</span><span className="font-medium text-text-primary">{formatDate(payment.date)}</span></div>
-                <div className="flex justify-between"><span className="text-text-secondary">GSTIN:</span><span className="font-mono text-text-primary">07AABCS1429B1Z8</span></div>
+                <div className="flex justify-between"><span className="text-text-secondary">Tax Category:</span><span className="font-mono text-text-primary">SAC 999293 (GST)</span></div>
                 <div className="flex justify-between"><span className="text-text-secondary">Payment Mode:</span><span className="font-bold uppercase text-primary">{payment.mode}</span></div>
                 {payment.txnId && (
                   <div className="flex justify-between"><span className="text-text-secondary">Txn Ref:</span><span className="font-mono text-text-primary truncate max-w-[150px]">{payment.txnId}</span></div>

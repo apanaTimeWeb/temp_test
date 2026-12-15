@@ -12,7 +12,7 @@ export function exportLockersMatrixCsv(visibleLockers: readonly AdminLockersLock
   const headers = ['Locker Number', 'Branch', 'Status', 'Assigned Student', 'Smart ID', 'Phone', 'Shift Plan', 'Expiry Date', 'Allotted By', 'Allotted Date'];
   const rows = visibleLockers.map((l) => [
     l.id,
-    l.branchName || 'Downtown Central',
+    l.branchName || '—',
     l.status,
     l.student || '—',
     l.smartId || '—',
@@ -38,7 +38,7 @@ export function exportLockersMatrixCsv(visibleLockers: readonly AdminLockersLock
 export function exportLockersMatrixExcel(visibleLockers: readonly AdminLockersLockerMatrixViewModel[], activeBranchFilter: string) {
   const headers = ['Locker Number', 'Branch', 'Status', 'Assigned Student', 'Smart ID', 'Phone', 'Shift Plan', 'Expiry Date', 'Allotted By', 'Allotted Date'];
   const rows = visibleLockers.map((l) => [
-    `#${l.id}`, l.branchName || 'Downtown Central', l.status, l.student || '—',
+    `#${l.id}`, l.branchName || '—', l.status, l.student || '—',
     l.smartId || '—', l.phone || '—', l.shift || '—', l.expiry || '—',
     l.allottedByManager || '—', l.allottedDate || '—',
   ]);

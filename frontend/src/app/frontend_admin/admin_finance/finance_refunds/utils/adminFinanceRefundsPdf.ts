@@ -12,7 +12,7 @@ export { buildWhatsAppLink };
 export function downloadRefundVoucherPdf(refund: AdminFinanceRefund): void {
   const blob = buildRefundPdfBlob({
     title: 'SMART LIBRARY - SECURITY DEPOSIT REFUND VOUCHER',
-    subtitle: `Branch: ${refund.branchName ?? 'Downtown Central'} | Treasury Clearance Division`,
+    subtitle: `Branch: ${refund.branchName || '—'} | Treasury Clearance Division`,
     themeColor: [0.05, 0.4, 0.3],
     meta: [
       { label: 'Voucher Ref ID', value: String(refund.id) },

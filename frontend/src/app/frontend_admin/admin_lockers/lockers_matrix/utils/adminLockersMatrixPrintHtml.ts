@@ -52,7 +52,7 @@ export function printLockersMatrixRoster(
             ${visibleLockers.map((l) => `
               <tr>
                 <td><strong style="color:#4338ca;">#${escapeLockerHtml(l.id)}</strong></td>
-                <td>${escapeLockerHtml(l.branchName || 'Downtown Central')}</td>
+                <td>${escapeLockerHtml(l.branchName || '—')}</td>
                 <td><span class="badge badge-${escapeLockerHtml(l.status)}">${escapeLockerHtml(l.status)}</span></td>
                 <td>${escapeLockerHtml(l.student || '—')}</td><td>${escapeLockerHtml(l.smartId || '—')}</td><td>${escapeLockerHtml(l.phone || '—')}</td>
                 <td>${escapeLockerHtml(l.shift || '—')}</td><td>${escapeLockerHtml(l.expiry || '—')}</td><td>${escapeLockerHtml(l.allottedByManager || '—')}</td>

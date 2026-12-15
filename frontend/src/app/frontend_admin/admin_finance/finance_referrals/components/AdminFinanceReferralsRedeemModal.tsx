@@ -106,7 +106,7 @@ export function AdminFinanceReferralsRedeemModal({
                   Referral Reward Clearance &amp; Voucher
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-md bg-surface-highlight px-2 py-0.5 text-xs font-medium text-text-primary">
-                  {referrer.branch ?? 'Downtown Central'}
+                  {referrer.branch || '—'}
                 </span>
               </div>
               <DialogTitle className="text-xl font-bold tracking-tight text-on-primary">Disburse Referral Bonus</DialogTitle>

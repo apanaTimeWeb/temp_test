@@ -91,7 +91,7 @@ export function AdminFinanceRefundDisburseModal({
                   Refund Payout & UTR Entry
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-md bg-surface-highlight px-2 py-0.5 text-xs font-medium text-text-primary">
-                  {refund.branchName ?? 'Downtown Central'}
+                  {refund.branchName || '—'}
                 </span>
               </div>
               <DialogTitle className="text-xl font-bold tracking-tight text-on-primary">Record Refund Transfer</DialogTitle>

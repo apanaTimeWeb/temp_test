@@ -41,7 +41,7 @@ export function AdminSeatsMatrixOccupiedPanel({
         <div className="grid grid-cols-2 gap-2.5 text-xs">
           <div className="rounded-xl border border-border bg-surface-highlight p-3">
             <p className="text-micro font-semibold uppercase text-text-secondary">Branch</p>
-            <p className="mt-1 font-semibold text-text-primary">{selectedSeat.branchName || 'Downtown Central'}</p>
+            <p className="mt-1 font-semibold text-text-primary">{selectedSeat.branchName || '—'}</p>
           </div>
           <div className="rounded-xl border border-border bg-surface-highlight p-3">
             <p className="text-micro font-semibold uppercase text-text-secondary">Shift Timing</p>

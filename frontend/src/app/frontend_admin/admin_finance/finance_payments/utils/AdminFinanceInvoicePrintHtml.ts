@@ -13,11 +13,11 @@ export function generateInvoicePrintHtml(payment: AdminFinancePayment, calcs: In
     <!DOCTYPE html><html><head><title>Tax Invoice - ${calcs.invoiceNumber}</title><style>${ADMIN_FINANCE_INVOICE_CSS}</style></head>
       <body>
         <div class="header">
-          <div><div class="logo-area">SMART LIBRARY NETWORK</div><div style="color: #64748b; font-size: 12px; margin-top: 3px;">Branch: ${payment.branch ?? 'Downtown Central'} · GSTIN: 07AABCS1429B1Z8</div></div>
+          <div><div class="logo-area">SMART LIBRARY NETWORK</div><div style="color: #64748b; font-size: 12px; margin-top: 3px;">Branch: ${payment.branch || '—'} · Tax Invoice (SAC 999293)</div></div>
           <div style="text-align: right;"><span class="badge">ORIGINAL TAX INVOICE</span><div style="font-size: 16px; font-weight: bold; margin-top: 6px;">${calcs.invoiceNumber}</div><div style="color: #64748b; font-size: 12px;">Date: ${formatDate(payment.date)}</div></div>
         </div>
         <div class="info-grid">
-          <div class="card"><div class="card-title">Billed To (Student)</div><div style="font-size: 14px; font-weight: bold; color: #0f172a;">${payment.studentName}</div><div style="color: #475569; margin-top: 2px;">Smart ID: <strong>${payment.smartId}</strong></div><div style="color: #475569; margin-top: 2px;">Branch Allotted: ${payment.branch ?? 'Downtown Central'}</div></div>
+          <div class="card"><div class="card-title">Billed To (Student)</div><div style="font-size: 14px; font-weight: bold; color: #0f172a;">${payment.studentName}</div><div style="color: #475569; margin-top: 2px;">Smart ID: <strong>${payment.smartId}</strong></div><div style="color: #475569; margin-top: 2px;">Branch Allotted: ${payment.branch || '—'}</div></div>
           <div class="card"><div class="card-title">Payment Reference</div><div>Mode: <strong>${payment.mode.toUpperCase()}</strong></div><div>Txn Ref: <strong>${payment.txnId || 'Counter / Cash Entry'}</strong></div><div>Status: <strong style="color: #166534;">Paid in Full</strong></div></div>
         </div>
         <table>

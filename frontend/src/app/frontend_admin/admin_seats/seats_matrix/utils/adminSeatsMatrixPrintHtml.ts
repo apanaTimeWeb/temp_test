@@ -55,7 +55,7 @@ export function printSeatMatrixRosterHtml(
             ${visible.map((s) => `
               <tr>
                 <td><strong style="color:#4338ca;">S-${escapeSeatMatrixHtml(s.id)}</strong></td>
-                <td>${escapeSeatMatrixHtml(s.branchName || 'Downtown Central')}</td>
+                <td>${escapeSeatMatrixHtml(s.branchName || '—')}</td>
                 <td><span class="badge badge-${escapeSeatMatrixHtml(s.status)}">${escapeSeatMatrixHtml(s.status)}</span></td>
                 <td>${escapeSeatMatrixHtml(s.student || '—')}</td><td>${escapeSeatMatrixHtml(s.smartId || '—')}</td><td>${escapeSeatMatrixHtml(s.phone || '—')}</td>
                 <td>${escapeSeatMatrixHtml(s.shift || '—')}</td><td>${escapeSeatMatrixHtml(s.plan || '—')}</td><td>${escapeSeatMatrixHtml(s.locker || '—')}</td><td>${escapeSeatMatrixHtml(s.expiry || '—')}</td>

@@ -77,7 +77,7 @@ export function AdminFinanceRefundDetailModal({
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-md bg-surface-highlight px-2 py-0.5 text-xs font-medium text-text-primary">
                   <Building2 className="h-3 w-3" aria-hidden="true" />
-                  {refund.branchName ?? 'Downtown Central'}
+                  {refund.branchName || '—'}
                 </span>
               </div>
               <DialogTitle className="text-xl font-bold tracking-tight text-on-primary">Deposit Refund Claim</DialogTitle>
@@ -138,7 +138,7 @@ export function AdminFinanceRefundDetailModal({
               </div>
               <div>
                 <span className="text-text-secondary block">Allotted Branch</span>
-                <span className="font-medium text-text-primary mt-0.5 block">{refund.branchName ?? 'Downtown Central'}</span>
+                <span className="font-medium text-text-primary mt-0.5 block">{refund.branchName || '—'}</span>
               </div>
               <div>
                 <span className="text-text-secondary block">Payment Method</span>

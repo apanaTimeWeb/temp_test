@@ -56,13 +56,8 @@ export function AdminSeatsMatrixFloorPlanView({
       minWidth: 160,
       sortable: true,
       cellRenderer: ({ data }) => {
-        const b = data.branchName || 'Downtown Central';
-        const lower = b.toLowerCase();
-        const cls = lower.includes('downtown')
-          ? 'border-success bg-success-bg text-success-text'
-          : lower.includes('westside')
-            ? 'border-warning bg-warning-bg text-warning-text'
-            : 'border-border-focus bg-primary-subtle text-primary';
+        const b = data.branchName || '—';
+        const cls = 'border-border-focus bg-primary-subtle text-primary';
         return (
           <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${cls}`}>
             <Building2 size={11} aria-hidden="true" /> {b}

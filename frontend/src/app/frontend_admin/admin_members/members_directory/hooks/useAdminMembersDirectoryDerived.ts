@@ -24,7 +24,8 @@ export function useAdminMembersDirectoryDerived(
   const categories = useMemo<readonly AdminMembersCategory[]>(() => {
     const counts = new Map<string, number>();
     for (const member of liveMembers) {
-      const label = member.plan?.trim() || 'General';
+      const mRecord = member as AdminMembersMember & { category?: string | null };
+      const label = mRecord.category?.trim() || member.plan?.trim() || 'General';
       counts.set(label, (counts.get(label) ?? 0) + 1);
     }
     const derived: AdminMembersCategory[] = Array.from(counts.entries()).map(([name, count], idx) => ({
@@ -40,7 +41,8 @@ export function useAdminMembersDirectoryDerived(
     const branchCounts = new Map<string, number>();
     for (const b of branches) branchCounts.set(b.name, 0);
     for (const m of liveMembers) {
-      const label = m.branch?.trim() || branches[0]?.name || 'Primary Branch';
+      const mRecord = m as AdminMembersMember & { department?: string | null };
+      const label = mRecord.department?.trim() || m.branch?.trim() || branches[0]?.name || 'Primary Branch';
       branchCounts.set(label, (branchCounts.get(label) ?? 0) + 1);
     }
     const derived: AdminMembersDepartment[] = Array.from(branchCounts.entries()).map(([name, count]) => ({

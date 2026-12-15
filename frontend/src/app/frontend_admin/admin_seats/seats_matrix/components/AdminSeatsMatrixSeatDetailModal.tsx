@@ -108,7 +108,7 @@ export function AdminSeatsMatrixSeatDetailModal({
               <DialogTitle className="text-base font-bold text-text-primary">Desk S-{selectedSeat.id}</DialogTitle>
               <p className="text-xs text-text-secondary flex items-center gap-1 mt-0.5">
                 <Building2 size={12} className="text-primary" aria-hidden="true" />
-                {selectedSeat.branchName || 'Downtown Central'}
+                {selectedSeat.branchName || '—'}
               </p>
             </div>
           </div>

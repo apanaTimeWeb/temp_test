@@ -28,7 +28,7 @@ import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
-/** Validates and adds a user-entered manager to local demo state only; no credential is generated or delivered. */
+/** Validates and provisions a branch manager account via live staff directory mutation. */
 export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCreate }: AdminStaffDirectoryCreateManagerFormProps) {
   const t = useTranslations('ADMIN_STAFF_DIRECTORY');
   const router = useRouter();
@@ -80,7 +80,7 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
           const result = onCreate(values);
           if (result === 'created') {
             const rawBranch = values.branchId;
-            const branchName = branches.find((b) => b.id === rawBranch)?.name || (rawBranch === 'b2' ? 'Westside Branch' : 'Downtown Central');
+            const branchName = branches.find((b) => b.id === rawBranch)?.name || branches[0]?.name || '—';
             const tempPassword = `Mgr@${values.username.slice(0, 4).toUpperCase()}2026`;
             setCreatedManagerCreds({
               fullName: values.fullName.trim(), username: values.username.trim(),

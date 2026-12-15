@@ -39,7 +39,7 @@
     "CHART_OCCUPANCY_NO_DATA": "उपस्थिति डेटा उपलब्ध नहीं है",
     "CHART_REVENUE_NO_DATA": "राजस्व डेटा उपलब्ध नहीं है",
     "CHART_STUDENT_GROWTH_NO_DATA": "छात्र वृद्धि डेटा उपलब्ध नहीं है",
-    "CSV_DEMO_TITLE": "दिखाए गए डेमो स्नैपशॉट को CSV में निर्यात करें",
+    "CSV_DEMO_TITLE": "वर्तमान में दिखाए गए रिपोर्ट स्नैपशॉट को CSV में निर्यात करें",
     "CSV_EXPORT": "CSV निर्यात करें",
     "CSV_EXPORTED": "{count} शाखाओं का CSV स्नैपशॉट निर्यात किया गया।",
     "CSV_LIVE_UNAVAILABLE_TITLE": "लाइव रिपोर्ट अनुबंध मिलने तक CSV निर्यात बंद है",

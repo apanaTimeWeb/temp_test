@@ -26,7 +26,7 @@ export function buildRefundDetailPrintHtml(refund: AdminFinanceRefund): string {
         <div class="header">
           <div>
             <div class="logo">SMART LIBRARY NETWORK</div>
-            <div style="font-size: 11px; color: #64748b;">Treasury & Security Deposit Settlement Division · Branch: ${escapeRefundHtml(refund.branchName ?? 'Downtown Central')}</div>
+            <div style="font-size: 11px; color: #64748b;">Treasury & Security Deposit Settlement Division · Branch: ${escapeRefundHtml(refund.branchName || '—')}</div>
           </div>
           <div style="text-align: right;">
             <span class="badge" style="background:#dcfce7; color:#15803d;">REFUND SETTLEMENT VOUCHER</span>
@@ -39,7 +39,7 @@ export function buildRefundDetailPrintHtml(refund: AdminFinanceRefund): string {
             <div class="box-title">Student Information</div>
             <div style="font-size: 13px; font-weight: bold;">${escapeRefundHtml(refund.studentName)}</div>
             <div style="color: #475569;">Smart ID: <strong>${escapeRefundHtml(refund.smartId)}</strong></div>
-            <div style="color: #475569;">Branch: ${escapeRefundHtml(refund.branchName ?? 'Downtown Central')}</div>
+            <div style="color: #475569;">Branch: ${escapeRefundHtml(refund.branchName || '—')}</div>
           </div>
           <div class="box">
             <div class="box-title">Settlement & Banking Details</div>

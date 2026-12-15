@@ -9,7 +9,7 @@ export function exportSeatMatrixCsvFile(visible: readonly AdminSeatMatrixSeatMat
   const rows = [
     ['Seat ID', 'Branch', 'Status', 'Student Name', 'Smart ID', 'Phone', 'Shift', 'Plan', 'Locker', 'Valid From', 'Expires'],
     ...visible.map((seat) => [
-      `S-${seat.id}`, seat.branchName || 'Downtown Central', seat.status, seat.student || '—',
+      `S-${seat.id}`, seat.branchName || '—', seat.status, seat.student || '—',
       seat.smartId || '—', seat.phone || '—', seat.shift || '—', seat.plan || '—',
       seat.locker || '—', seat.validFrom || '—', seat.expiry || '—',
     ]),
@@ -22,7 +22,7 @@ export function exportSeatMatrixCsvFile(visible: readonly AdminSeatMatrixSeatMat
 export function exportSeatMatrixExcelFile(visible: readonly AdminSeatMatrixSeatMatrixViewModel[], activeBranchFilter: string, date: string) {
   const headers = ['Seat ID', 'Branch', 'Status', 'Student Name', 'Smart ID', 'Phone', 'Shift', 'Plan', 'Locker', 'Valid From', 'Expires'];
   const rows = visible.map((seat) => [
-    `S-${seat.id}`, seat.branchName || 'Downtown Central', seat.status, seat.student || '—',
+    `S-${seat.id}`, seat.branchName || '—', seat.status, seat.student || '—',
     seat.smartId || '—', seat.phone || '—', seat.shift || '—', seat.plan || '—',
     seat.locker || '—', seat.validFrom || '—', seat.expiry || '—',
   ]);

@@ -20,7 +20,7 @@ export function downloadPaymentInvoicePdf(payment: AdminFinancePayment): void {
 
   const blob = buildSimplePdfBlob({
     title: 'SMART LIBRARY NETWORK - GST TAX INVOICE',
-    subtitle: `Branch: ${payment.branch ?? 'Downtown Central'} | GSTIN: 07AABCS1429B1Z8`,
+    subtitle: `Branch: ${payment.branch || '—'} | Tax Invoice (SAC 999293)`,
     themeColor: [0.03, 0.45, 0.65],
     meta: [
       { label: 'Invoice Number', value: invoiceNumber },
@@ -46,7 +46,7 @@ export function downloadPaymentInvoicePdf(payment: AdminFinancePayment): void {
 export function downloadPaymentReceiptPdf(payment: AdminFinancePayment): void {
   const blob = buildSimplePdfBlob({
     title: 'SMART LIBRARY NETWORK - OFFICIAL RECEIPT',
-    subtitle: `Branch: ${payment.branch ?? 'Downtown Central'} | Study Desk & Membership`,
+    subtitle: `Branch: ${payment.branch || '—'} | Study Desk & Membership`,
     themeColor: [0.02, 0.47, 0.34],
     meta: [
       { label: 'Receipt Number', value: payment.receiptNumber },

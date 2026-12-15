@@ -241,7 +241,8 @@ export function AdminSeatMatrixSeatMatrixPage() {
         isOpen={isBulkGenerateOpen}
         onClose={() => setIsBulkGenerateOpen(false)}
         onGenerate={handleBulkGenerateSeats}
-        defaultBranchName={selectedBranch?.name || (activeBranchFilter !== 'All Branches' ? activeBranchFilter : '')}
+        defaultBranchName={selectedBranch?.name || (activeBranchFilter !== 'All Branches' ? activeBranchFilter : (branches[0]?.name ?? ''))}
+        availableBranches={branches}
         existingSeatIds={rawSeats.map((s) => s.id)}
       />
     </div>

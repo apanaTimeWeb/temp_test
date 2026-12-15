@@ -58,18 +58,7 @@ export function AdminShiftsManagementAddModal({
 
   const branchMeta = SHIFT_BRANCH_METADATA[targetBranch] || SHIFT_BRANCH_METADATA['All Branches'];
   const exceedsCapacity = targetBranch !== 'All Branches' && capacity > branchMeta.deskCount;
-
-  const operatingHoursWarning = useMemo(() => {
-    const [sH] = startTime.split(':').map(Number);
-    const [eH] = endTime.split(':').map(Number);
-    if (targetBranch === 'Westside Branch' && (isOvernight || sH >= 21 || eH > 21 || sH < 7)) {
-      return 'Notice: Westside Branch commercial complex closes at 21:00. Night slots require facility gate clearance.';
-    }
-    if (targetBranch === 'North Hub' && (isOvernight || sH >= 23 || eH > 23 || sH < 6)) {
-      return 'Notice: North Hub campus operates 06:00 – 23:00. Overnight access requires campus pass approval.';
-    }
-    return null;
-  }, [targetBranch, startTime, endTime, isOvernight]);
+  const operatingHoursWarning: string | null = null;
 
   const timelineSegments = useMemo(() => {
     if (!startTime || !endTime) return [];
