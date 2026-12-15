@@ -1,16 +1,20 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { PublicAuthHttpExceptionFilter } from '@/backend-public-auth/public-auth-core/public-auth-filters/public-auth-http-exception.filter.js';
+import { PublicAuthPasswordRecoveryCommandController } from '@/backend-public-auth/public-auth-modules/auth-password-recovery/password-recovery/recovery-controllers/public-auth-password-recovery-command.controller.js';
 import { PublicAuthPasswordRecoveryIdempotencyConflictException } from '@/backend-public-auth/public-auth-modules/auth-password-recovery/password-recovery/recovery-exceptions/public-auth-password-recovery.exceptions.js';
 import { PublicAuthPasswordRecoveryService } from '@/backend-public-auth/public-auth-modules/auth-password-recovery/password-recovery/recovery-services/public-auth-password-recovery.service.js';
 import { PublicAuthPasswordRecoveryCreateOtpsTable1796600000002 } from '@/backend-public-auth/public-auth-modules/auth-password-recovery/password-recovery/recovery-migrations/1796600000002-PublicAuthPasswordRecovery-CreateOtpsTable.js';
 
+import type { ArgumentsHost } from '@nestjs/common';
 import type { DataSource } from 'typeorm';
 
 test('auth-password-recovery persists OTP + outbox handoff only for matched user and replays idempotently', async () => {
   const insertedOtps: unknown[] = [];
   const outbox: Array<{ eventType: string }> = [];
-  const idempotency = new Map<string, { requestFingerprint: string; responseStatus: number; responsePayload: unknown }>();
+  const auditLogs: Array<{ action: string; entityType: string }> = [];
+  const idempotency = new Map<string, { actorId: string; requestFingerprint: string; responseStatus: number; responsePayload: unknown }>();
 
   const query = async (sql: string, params: unknown[] = []) => {
     if (sql.includes('FROM public.idempotency_keys')) {
@@ -20,7 +24,9 @@ test('auth-password-recovery persists OTP + outbox handoff only for matched user
         : [];
     }
     if (sql.includes('INSERT INTO public.idempotency_keys')) {
+      assert.notEqual(String(params[1]), '00000000-0000-0000-0000-000000000000');
       idempotency.set(String(params[2]), {
+        actorId: String(params[1]),
         requestFingerprint: String(params[3]),
         responseStatus: Number(params[4]),
         responsePayload: JSON.parse(String(params[5])),
@@ -29,6 +35,10 @@ test('auth-password-recovery persists OTP + outbox handoff only for matched user
     }
     if (sql.includes('INSERT INTO public.outbox_events')) {
       outbox.push({ eventType: String(params[2]) });
+      return [];
+    }
+    if (sql.includes('INSERT INTO public.audit_logs')) {
+      auditLogs.push({ action: String(params[3]), entityType: String(params[4]) });
       return [];
     }
     if (sql.includes('FROM public.users')) {
@@ -64,11 +74,38 @@ test('auth-password-recovery persists OTP + outbox handoff only for matched user
   assert.equal(known.message, unknown.message);
   assert.equal(insertedOtps.length, 1);
   assert.equal(outbox.some((e) => e.eventType === 'AUTH.PASSWORD_RECOVERY.OTP_ISSUED'), true);
+  assert.equal(auditLogs.some((e) => e.action === 'AUTH.PASSWORD_RECOVERY.OTP_ISSUED' && e.entityType === 'password_reset_otp'), true);
+  assert.equal(idempotency.has(key2), false);
 
   await assert.rejects(
-    () => service.requestRecovery({ identity: 'other@unknown.org' }, key2),
+    () => service.requestRecovery({ identity: 'other@takshila.org' }, key1),
     (err: unknown) => err instanceof PublicAuthPasswordRecoveryIdempotencyConflictException,
   );
+
+  const controller = new PublicAuthPasswordRecoveryCommandController(service);
+  const viaXHeader = await controller.requestRecovery(undefined, key1, { identity: 'owner@takshila.org' });
+  assert.equal(viaXHeader.success, true);
+
+  let capturedStatus = 0;
+  let capturedBody: Record<string, unknown> = {};
+  const filter = new PublicAuthHttpExceptionFilter();
+  filter.catch(new PublicAuthPasswordRecoveryIdempotencyConflictException(), {
+    switchToHttp: () => ({
+      getRequest: () => ({ headers: { 'x-request-id': 'req-rec-1' } }),
+      getResponse: () => ({
+        headersSent: false,
+        setHeader: () => undefined,
+        status: (code: number) => ({
+          json: (body: Record<string, unknown>) => {
+            capturedStatus = code;
+            capturedBody = body;
+          },
+        }),
+      }),
+    }),
+  } as unknown as ArgumentsHost);
+  assert.equal(capturedStatus, 409);
+  assert.equal(capturedBody.errorCode, 'AUTH.PASSWORD_RECOVERY.IDEMPOTENCY_CONFLICT');
 });
 
 test('auth-password-recovery maps concurrent 23505 idempotency violation to 409', async () => {
@@ -78,6 +115,9 @@ test('auth-password-recovery maps concurrent 23505 idempotency violation to 409'
     async transaction<T>(fn: (manager: { query: (sql: string) => Promise<unknown[]> }) => Promise<T>): Promise<T> {
       return fn({
         query: async (sql: string) => {
+          if (sql.includes('FROM public.users')) {
+            return [{ id: '11111111-1111-1111-1111-111111111111', channel: 'EMAIL' }];
+          }
           if (sql.includes('INSERT INTO public.idempotency_keys')) {
             const err = new Error('duplicate key') as Error & { code: string; constraint: string };
             err.code = '23505';

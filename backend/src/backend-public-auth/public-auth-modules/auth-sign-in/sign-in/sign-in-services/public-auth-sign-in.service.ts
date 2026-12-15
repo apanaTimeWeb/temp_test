@@ -13,6 +13,7 @@ import { validateSync } from 'class-validator';
 
 import { PUBLIC_AUTH_SIGN_IN_EVENTS } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-constants/public-auth-sign-in-events.constants.js';
 import {
+  PUBLIC_AUTH_SIGN_IN_AUDIT_ACTION,
   PUBLIC_AUTH_SIGN_IN_LOCKOUT_MAX_ATTEMPTS,
   PUBLIC_AUTH_SIGN_IN_LOCKOUT_WINDOW_MINUTES,
   PUBLIC_AUTH_SIGN_IN_SESSION_TTL_HOURS,
@@ -280,6 +281,16 @@ export class PublicAuthSignInService {
           eventType: PUBLIC_AUTH_SIGN_IN_EVENTS.SESSION_CREATED,
           aggregateId: sessionId,
           payload: { sessionId, userId: user.id, role: dto.role, expiresAt },
+        });
+
+        await this.writeRepository.insertAuditLog(manager, {
+          actorId: user.id,
+          actorRole: dto.role.toUpperCase(),
+          operation: PUBLIC_AUTH_SIGN_IN_AUDIT_ACTION,
+          resourceType: 'user_session',
+          resourceId: sessionId,
+          detail: 'Authenticated user session issued',
+          newValue: { sessionId, role: dto.role, expiresAt },
         });
 
         const responseData = this.mapper.toResponseDto({

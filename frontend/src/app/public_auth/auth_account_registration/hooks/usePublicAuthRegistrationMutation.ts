@@ -26,7 +26,16 @@ export function extractPublicAuthRegistrationValidationErrors(error: unknown) {
 
 export function resolvePublicAuthRegistrationErrorMessage(
   error: unknown,
-  labels: { configuration: string; connection: string; requestFailed: string; unexpected: string },
+  labels: {
+    configuration: string;
+    connection: string;
+    requestFailed: string;
+    unexpected: string;
+    emailAlreadyRegistered?: string;
+    phoneAlreadyRegistered?: string;
+    idempotencyConflict?: string;
+    rateLimited?: string;
+  },
 ) {
   return getPublicAuthRegistrationApiErrorMessage(error, labels);
 }

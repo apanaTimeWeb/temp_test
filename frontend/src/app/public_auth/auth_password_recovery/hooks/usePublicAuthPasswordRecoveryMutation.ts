@@ -26,7 +26,14 @@ export function extractPublicAuthPasswordRecoveryValidationErrors(error: unknown
 
 export function resolvePublicAuthPasswordRecoveryErrorMessage(
   error: unknown,
-  labels: { configuration: string; connection: string; requestFailed: string; unexpected: string },
+  labels: {
+    configuration: string;
+    connection: string;
+    requestFailed: string;
+    unexpected: string;
+    idempotencyConflict?: string;
+    rateLimited?: string;
+  },
 ) {
   return getPublicAuthPasswordRecoveryApiErrorMessage(error, labels);
 }

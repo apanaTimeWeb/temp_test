@@ -9,6 +9,10 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 
+import {
+  PUBLIC_AUTH_REGISTRATION_AUDIT_ACTION,
+  PUBLIC_AUTH_REGISTRATION_DEFAULT_ACTOR_ROLE,
+} from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-constants/public-auth-registration.constants.js';
 import { PUBLIC_AUTH_REGISTRATION_EVENTS } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-constants/public-auth-registration-events.constants.js';
 import { PublicAuthRegistrationRequestDto } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-dto/public-auth-registration-request.dto.js';
 import {
@@ -54,7 +58,7 @@ export class PublicAuthAccountRegistrationService {
   }
 
   private static sanitizeText(value: string): string {
-    return value.replace(/[\u0000-\u001F\u007F]/g, '').trim();
+    return value.replace(/<[^>]*>/g, '').replace(/[\u0000-\u001F\u007F]/g, '').trim();
   }
 
   private validateInput(rawInput: unknown, idempotencyKey?: string): PublicAuthRegistrationRequestDto {
@@ -193,6 +197,16 @@ export class PublicAuthAccountRegistrationService {
           eventType: PUBLIC_AUTH_REGISTRATION_EVENTS.CREATED,
           aggregateId: registrationId,
           payload: { registrationId, userId, email: emailNorm, libraryName },
+        });
+
+        await this.writeRepository.insertAuditLog(manager, {
+          actorId: userId,
+          actorRole: PUBLIC_AUTH_REGISTRATION_DEFAULT_ACTOR_ROLE,
+          operation: PUBLIC_AUTH_REGISTRATION_AUDIT_ACTION,
+          resourceType: 'public_auth_registration',
+          resourceId: registrationId,
+          detail: 'Library owner account registered',
+          newValue: { registrationId, libraryName, status: created.status },
         });
 
         const apiSuccess: ApiSuccess<PublicAuthRegistrationResponseDto> = {

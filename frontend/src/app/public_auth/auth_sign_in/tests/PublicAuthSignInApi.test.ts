@@ -69,6 +69,30 @@ describe('auth_sign_in API contract safety', () => {
     expect(api.getPublicAuthApiErrorMessage(caught, { configuration: 'Configuration', connection: 'Connection', requestFailed: 'Request failed', unexpected: 'Unexpected' })).not.toContain('Untrusted server detail');
   });
 
+  it('maps structured AUTH.SIGN_IN.* error codes to localized user-safe messages', async () => {
+    vi.mocked(apiFetch).mockResolvedValueOnce(makeResponse({
+      success: false,
+      message: 'Raw DB detail',
+      data: null,
+      errorCode: 'AUTH.SIGN_IN.INVALID_CREDENTIALS',
+    }, false));
+
+    let caught: unknown;
+    try {
+      await api.loginPublicAuth({ email: 'person@example.invalid', password: 'SyntheticPassword1', role: 'admin' } as const, 'synthetic-idempotency-key');
+    } catch (error) {
+      caught = error;
+    }
+
+    expect(api.getPublicAuthApiErrorMessage(caught, {
+      configuration: 'Configuration',
+      connection: 'Connection',
+      requestFailed: 'Request failed',
+      unexpected: 'Unexpected',
+      invalidCredentials: 'Invalid credentials',
+    })).toBe('Invalid credentials');
+  });
+
   it('classifies a transport rejection as a connection failure', async () => {
     vi.mocked(apiFetch).mockRejectedValueOnce(new Error('private network detail'));
 

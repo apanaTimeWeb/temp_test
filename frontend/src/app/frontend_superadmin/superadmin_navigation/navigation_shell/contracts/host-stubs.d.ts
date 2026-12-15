@@ -3,7 +3,12 @@
 /** Leaf-local host boundary declarations for standalone ZIP tooling. */
 // Declarations mirror only host imports actually consumed by this leaf; they do not implement runtime behavior.
 declare module '@/components/ThemeToggle' { export function ThemeToggle(): import('react').ReactElement; }
-declare module '@/lib/auth' { export function clearAuthState(): void; export function getCurrentUser(): { role?: string; [key: string]: unknown } | null; }
+declare module '@/lib/auth' {
+  export interface AuthSessionPayload { accessToken?: string; mustChangePassword?: boolean; }
+  export function persistAuthSession(sessionData: AuthSessionPayload): void;
+  export function clearAuthState(): void;
+  export function getCurrentUser(): { role?: string; [key: string]: unknown } | null;
+}
 
 declare module '@/lib/api' {
   export function apiFetch<T = unknown>(endpoint: string, options?: RequestInit): Promise<import("@/app/frontend_superadmin/superadmin_navigation/navigation_shell/contracts/SuperadminNavigationShellApiResponse").ApiResponse<T>>;

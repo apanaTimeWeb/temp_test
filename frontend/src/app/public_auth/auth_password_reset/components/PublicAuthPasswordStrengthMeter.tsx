@@ -31,7 +31,7 @@ export default function PublicAuthPasswordStrengthMeter({ password }: { password
     t('PASSWORD.strength.good'),
     t('PASSWORD.strength.strong'),
   ];
-  const labelClasses = ['text-danger', 'text-danger', 'text-warning', 'text-info', 'text-success'];
+  const labelClasses = ['text-danger-text', 'text-danger-text', 'text-warning-text', 'text-info-text', 'text-success-text'];
   const segmentClasses = ['', 'bg-danger', 'bg-warning', 'bg-info', 'bg-success'];
 
   return (

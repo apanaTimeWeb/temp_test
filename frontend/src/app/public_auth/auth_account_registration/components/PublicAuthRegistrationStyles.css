@@ -1,14 +1,9 @@
 .reg-bg {
-  background: #030712;
-}
-
-html.light .reg-bg,
-html:not(.dark) .reg-bg {
-  background: #f8fafc;
+  background: var(--color-bg-page);
 }
 
 .reg-dot-grid {
-  background-image: radial-gradient(rgba(99, 102, 241, 0.12) 1px, transparent 1px);
+  background-image: radial-gradient(var(--color-primary-subtle) 1px, transparent 1px);
   background-size: 28px 28px;
 }
 
@@ -18,7 +13,7 @@ html:not(.dark) .reg-bg {
   left: -10%;
   width: 650px;
   height: 650px;
-  background: radial-gradient(ellipse, rgba(99, 102, 241, 0.16) 0%, transparent 65%);
+  background: radial-gradient(ellipse, var(--color-primary-subtle) 0%, transparent 65%);
   border-radius: 50%;
   pointer-events: none;
 }
@@ -29,80 +24,53 @@ html:not(.dark) .reg-bg {
   right: -10%;
   width: 550px;
   height: 550px;
-  background: radial-gradient(ellipse, rgba(34, 211, 238, 0.1) 0%, transparent 65%);
+  background: radial-gradient(ellipse, var(--color-info-bg) 0%, transparent 65%);
   border-radius: 50%;
   pointer-events: none;
+  opacity: 0.45;
 }
 
 .reg-glass-card {
-  background: rgba(8, 8, 24, 0.8);
-  backdrop-filter: blur(32px);
-  -webkit-backdrop-filter: blur(32px);
-  border: 1px solid rgba(99, 102, 241, 0.22);
-  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.7), 0 0 50px rgba(99, 102, 241, 0.08);
-}
-
-html.light .reg-glass-card,
-html:not(.dark) .reg-glass-card {
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid rgba(99, 102, 241, 0.18);
-  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.08);
+  background: var(--color-bg-card);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 24px 60px var(--color-overlay-backdrop);
 }
 
 .reg-gradient-text {
-  background: linear-gradient(135deg, #a78bfa 0%, #6366f1 40%, #22d3ee 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  color: var(--color-primary);
 }
 
 .reg-input-field {
-  background: rgba(10, 10, 28, 0.85);
-  border: 1px solid rgba(99, 102, 241, 0.2);
-  color: #ffffff;
+  background: var(--color-bg-input);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-primary);
   outline: none;
 }
 
 .reg-input-field::placeholder {
-  color: rgba(148, 163, 184, 0.45);
+  color: var(--color-text-secondary);
 }
 
 .reg-input-field:focus {
-  border-color: #6366f1;
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
-}
-
-html.light .reg-input-field,
-html:not(.dark) .reg-input-field {
-  background: #ffffff;
-  border: 1px solid rgba(15, 23, 42, 0.16);
-  color: #0f172a;
-}
-
-html.light .reg-input-field::placeholder,
-html:not(.dark) .reg-input-field::placeholder {
-  color: #94a3b8;
-}
-
-html.light .reg-input-field:focus,
-html:not(.dark) .reg-input-field:focus {
-  border-color: #4f46e5;
-  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+  border-color: var(--color-border-focus);
+  box-shadow: 0 0 0 3px var(--color-primary-subtle);
 }
 
 .reg-input-error {
-  border-color: #ef4444 !important;
-  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1) !important;
+  border-color: var(--color-danger) !important;
+  box-shadow: 0 0 0 3px var(--color-danger-bg) !important;
 }
 
 .reg-shimmer-btn {
-  background: linear-gradient(90deg, #6366f1, #8b5cf6, #22d3ee, #6366f1);
+  background: linear-gradient(90deg, var(--color-primary), var(--color-primary-hover), var(--color-primary));
   background-size: 200% auto;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .reg-input-field {
-    transition: all 0.2s;
+    transition: border-color 0.2s, box-shadow 0.2s;
   }
   .reg-shimmer-btn {
     animation: reg-shimmer 3s linear infinite;
@@ -119,5 +87,5 @@ html:not(.dark) .reg-input-field:focus {
 }
 
 .reg-glow-indigo {
-  box-shadow: 0 0 30px rgba(99, 102, 241, 0.45);
+  box-shadow: 0 8px 28px var(--color-primary-subtle);
 }

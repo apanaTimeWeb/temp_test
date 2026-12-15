@@ -1,22 +1,26 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
+
 /**
  * Animated LibraryOS diamond loader rings for submit & post-login page transition states.
  */
 export function PublicAuthSignInLoader() {
+  const t = useTranslations('AUTH');
+
   return (
     <>
       <svg className="auth-loader-defs" aria-hidden="true">
         <defs>
           <linearGradient id="libGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-            <stop offset="0%" className="[stop-color:var(--chart-info)]" />
-            <stop offset="50%" className="[stop-color:var(--primary)]" />
-            <stop offset="100%" className="[stop-color:var(--chart-secondary)]" />
+            <stop offset="0%" className="auth-loader-stop-start" />
+            <stop offset="50%" className="auth-loader-stop-mid" />
+            <stop offset="100%" className="auth-loader-stop-end" />
           </linearGradient>
         </defs>
       </svg>
 
-      <div className="loader-box contra auth-loader-box" role="status" aria-label="Loading">
+      <div className="loader-box contra auth-loader-box" role="status" aria-label={t('loading.label')}>
         <div className="loader-aura" />
 
         <svg className="loader-ring" viewBox="0 0 100 100" fill="none">
@@ -79,11 +83,13 @@ export function PublicAuthSignInLoader() {
 
 /** Full-screen page blocker overlay for auth login transition. */
 export function PublicAuthBlockerOverlay() {
+  const t = useTranslations('AUTH');
+
   return (
     <div
       className="auth-loader-overlay fixed inset-0 z-50 flex items-center justify-center pointer-events-auto"
       role="status"
-      aria-label="Loading"
+      aria-label={t('loading.label')}
     >
       <PublicAuthSignInLoader />
     </div>

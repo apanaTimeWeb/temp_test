@@ -69,6 +69,30 @@ describe('auth_password_reset API contract safety', () => {
     expect(api.getPublicAuthPasswordResetApiErrorMessage(caught, { configuration: 'Configuration', connection: 'Connection', requestFailed: 'Request failed', unexpected: 'Unexpected' })).not.toContain('Untrusted server detail');
   });
 
+  it('maps structured AUTH.PASSWORD_RESET.* error codes to safe localized copy', async () => {
+    vi.mocked(apiFetch).mockResolvedValueOnce(makeResponse({
+      success: false,
+      message: 'Raw OTP detail',
+      data: null,
+      errorCode: 'AUTH.PASSWORD_RESET.OTP_INVALID_OR_EXPIRED',
+    }, false));
+
+    let caught: unknown;
+    try {
+      await api.resetPublicAuthPassword({ otp: '123456', newPassword: 'SyntheticPassword1' } as const, 'synthetic-idempotency-key');
+    } catch (error) {
+      caught = error;
+    }
+
+    expect(api.getPublicAuthPasswordResetApiErrorMessage(caught, {
+      configuration: 'Configuration',
+      connection: 'Connection',
+      requestFailed: 'Request failed',
+      unexpected: 'Unexpected',
+      otpInvalidOrExpired: 'OTP invalid or expired',
+    })).toBe('OTP invalid or expired');
+  });
+
   it('classifies a transport rejection as a connection failure', async () => {
     vi.mocked(apiFetch).mockRejectedValueOnce(new Error('private network detail'));
 

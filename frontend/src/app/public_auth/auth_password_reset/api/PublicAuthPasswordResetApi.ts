@@ -23,13 +23,22 @@ interface PublicAuthPasswordResetApiErrorMessages {
   connection: string;
   requestFailed: string;
   unexpected: string;
+  otpInvalidOrExpired?: string;
+  otpAttemptsExceeded?: string;
+  idempotencyConflict?: string;
+  rateLimited?: string;
 }
 
-/** Typed API failure with filtered field details and no raw transport response. */
+/** Typed API failure with filtered field details and structured server errorCode (never raw prose). */
 export class PublicAuthPasswordResetApiError extends Error {
   readonly validationErrors: readonly PublicAuthPasswordResetValidationError[];
 
-  constructor(message: string, readonly code: PublicAuthPasswordResetApiErrorCode, validationErrors: readonly PublicAuthPasswordResetValidationError[] = []) {
+  constructor(
+    message: string,
+    readonly code: PublicAuthPasswordResetApiErrorCode,
+    validationErrors: readonly PublicAuthPasswordResetValidationError[] = [],
+    readonly errorCode?: string,
+  ) {
     super(message);
     this.name = 'PublicAuthPasswordResetApiError';
     this.validationErrors = validationErrors.filter(
@@ -39,13 +48,27 @@ export class PublicAuthPasswordResetApiError extends Error {
   }
 }
 
-/** Map transport failures to localized safe copy; never display raw server messages. */
+/** Map transport and structured errorCodes to localized safe copy; never display raw server messages. */
 export function getPublicAuthPasswordResetApiErrorMessage(error: unknown, messages: PublicAuthPasswordResetApiErrorMessages): string {
   if (!(error instanceof PublicAuthPasswordResetApiError)) return messages.unexpected;
   if (error.code === 'CONFIGURATION') return messages.configuration;
   if (error.code === 'CONNECTION') return messages.connection;
   if (error.code === 'UNEXPECTED_RESPONSE') return messages.unexpected;
-  if (error.code === 'REQUEST_REJECTED') return messages.requestFailed;
+  if (error.code === 'REQUEST_REJECTED') {
+    if (error.errorCode === 'AUTH.PASSWORD_RESET.OTP_INVALID_OR_EXPIRED' && messages.otpInvalidOrExpired) {
+      return messages.otpInvalidOrExpired;
+    }
+    if (error.errorCode === 'AUTH.PASSWORD_RESET.OTP_ATTEMPTS_EXCEEDED' && messages.otpAttemptsExceeded) {
+      return messages.otpAttemptsExceeded;
+    }
+    if (error.errorCode === 'AUTH.PASSWORD_RESET.IDEMPOTENCY_CONFLICT' && messages.idempotencyConflict) {
+      return messages.idempotencyConflict;
+    }
+    if (error.errorCode === 'RATE_LIMIT.TOO_MANY_REQUESTS' && messages.rateLimited) {
+      return messages.rateLimited;
+    }
+    return messages.requestFailed;
+  }
   return messages.unexpected;
 }
 
@@ -87,11 +110,12 @@ export async function resetPublicAuthPassword(payload: PublicAuthPasswordResetRe
 
   const envelope = parsedResponse.data;
   if (!response.ok || !envelope.success) {
-    // Preserve field identity for known form controls; server-provided text remains untrusted.
+    // Preserve field identity and structured errorCode; server-provided prose remains untrusted.
     throw new PublicAuthPasswordResetApiError(
       'AUTH_REQUEST_REJECTED',
       'REQUEST_REJECTED',
       envelope.success ? [] : envelope.validationErrors ?? [],
+      envelope.success ? undefined : envelope.errorCode,
     );
   }
 

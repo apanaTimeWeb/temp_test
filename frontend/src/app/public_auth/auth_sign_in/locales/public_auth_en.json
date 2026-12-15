@@ -4,41 +4,51 @@
     "COMMON": {
       "backToLogin": "Back to login",
       "optional": "optional",
-      "required": "required",
-      "demoFill": "Fill demo data"
+      "required": "required"
     },
     "VALIDATION": {
       "emailRequired": "Email or phone is required.",
       "passwordRequired": "Password is required."
     },
     "LOGIN": {
-      "eyebrow": "Secure access",
-      "heading": "Your library, better connected.",
-      "description": "Sign in with your assigned role to continue to the appropriate workspace.",
-      "footer": "Access is verified by the configured authentication service.",
-      "formTitle": "Welcome back",
-      "intro": "Select your role and enter your credentials.",
+      "eyebrow": "Multi-Branch Study Library Management System",
+      "heading": "One Platform. Every Branch.",
+      "headingHighlight": "Complete Control.",
+      "description": "Manage your entire study library operation from one centralized platform. Oversee multiple branches, manage student admissions and memberships, organize seats and shifts, track attendance, assign smart lockers, and monitor fees, finance and daily operations — all in one place.",
+      "heroBadge": "Designed for Modern Study Libraries & Reading Rooms.",
+      "footerPlatform": "Multi-Branch Platform",
+      "copyrightNotice": "LibraryOS. All rights reserved.",
+      "registeredSuccess": "Your library account is created. Sign in below to continue setup.",
+      "formTitle": "Sign In",
+      "intro": "Select your role to access your workspace",
       "roleLabel": "Sign in as",
-      "emailLabel": "Email or phone",
+      "portalSuffix": "Portal",
+      "destinationPrefix": "Destination:",
+      "emailLabel": "Email Address",
+      "emailPlaceholder": "Enter your email",
       "passwordLabel": "Password",
+      "passwordPlaceholder": "Enter your password",
       "forgotPassword": "Forgot password?",
-      "submit": "Sign in",
+      "submit": "Sign In",
       "submitting": "Signing in…",
+      "needAccess": "Need access or have an enquiry?",
+      "whatsappLabel": "Enquire on WhatsApp",
+      "whatsappCta": "WhatsApp Enquiry",
       "noAccount": "New to Library OS?",
       "createAccount": "Create an account"
     },
     "ROLES": {
       "superadmin": {
         "label": "Super Admin",
-        "description": "Manage platform-level settings and access."
+        "description": "Multi-Branch & Platform Administration"
       },
       "admin": {
         "label": "Admin",
-        "description": "Manage branch operations and reports."
+        "description": "Branch Dashboard, Seats, Shifts & Lockers"
       },
       "manager": {
         "label": "Manager",
-        "description": "Handle daily operations and members."
+        "description": "Daily Operations, Attendance & Admissions"
       }
     },
     "PASSWORD": {
@@ -59,6 +69,12 @@
       "configuration": "Authentication is not configured for this application. Contact support.",
       "connection": "Could not reach the authentication service. Check your connection and try again.",
       "requestFailed": "The request could not be completed. Please try again.",
+      "invalidCredentials": "Incorrect email or password. Please check your credentials and try again.",
+      "accountLocked": "Account temporarily locked after repeated failed attempts. Try again later or reset your password.",
+      "accountInactive": "This account is inactive. Contact your administrator for assistance.",
+      "roleNotAssigned": "You do not have permission to sign in with the selected workspace role.",
+      "idempotencyConflict": "This sign-in request conflicted with an earlier attempt. Refresh and try again.",
+      "rateLimited": "Too many sign-in attempts. Please wait a moment before trying again.",
       "boundary": {
         "title": "Authentication is temporarily unavailable",
         "description": "Something went wrong while opening this page. Please try again.",

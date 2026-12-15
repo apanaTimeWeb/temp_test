@@ -1,6 +1,30 @@
+import { removeBrowserStorageItem, writeBrowserStorageItem } from '@/lib/browserStorage';
+
 /**
  * Host authentication and session helper.
  */
+
+export interface AuthSessionPayload {
+  accessToken?: string;
+  mustChangePassword?: boolean;
+}
+
+export function persistAuthSession(sessionData: AuthSessionPayload): void {
+  if (typeof window === 'undefined') return;
+  try {
+    if (typeof sessionData.accessToken === 'string' && sessionData.accessToken.length > 0) {
+      writeBrowserStorageItem('auth_token', sessionData.accessToken);
+    }
+    writeBrowserStorageItem('user', JSON.stringify(sessionData));
+    if (sessionData.mustChangePassword) {
+      writeBrowserStorageItem('must_change_password', 'true');
+    } else {
+      removeBrowserStorageItem('must_change_password');
+    }
+  } catch {
+    // Storage access resilience
+  }
+}
 
 export function clearAuthState(): void {
   if (typeof window !== 'undefined') {

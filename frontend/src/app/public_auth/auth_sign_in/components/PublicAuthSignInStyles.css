@@ -1,21 +1,12 @@
 .login-bg {
-  background: #030712;
+  background: var(--color-bg-page);
   background-image:
-    radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
-    radial-gradient(at 100% 100%, rgba(139, 92, 246, 0.12) 0px, transparent 50%),
-    radial-gradient(at 50% 50%, rgba(34, 211, 238, 0.04) 0px, transparent 50%);
-}
-
-html.light .login-bg,
-html:not(.dark) .login-bg {
-  background: #f8fafc;
-  background-image:
-    radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.10) 0px, transparent 50%),
-    radial-gradient(at 100% 100%, rgba(139, 92, 246, 0.08) 0px, transparent 50%);
+    radial-gradient(at 0% 0%, var(--color-primary-subtle) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, var(--color-info-bg) 0px, transparent 50%);
 }
 
 .dot-grid {
-  background-image: radial-gradient(rgba(99, 102, 241, 0.12) 1px, transparent 1px);
+  background-image: radial-gradient(var(--color-primary-subtle) 1px, transparent 1px);
   background-size: 24px 24px;
   mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 1) 40%, rgba(0, 0, 0, 0) 80%);
   -webkit-mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 1) 40%, rgba(0, 0, 0, 0) 80%);
@@ -27,7 +18,7 @@ html:not(.dark) .login-bg {
   left: -10%;
   width: 650px;
   height: 650px;
-  background: radial-gradient(ellipse, rgba(99, 102, 241, 0.14) 0%, transparent 65%);
+  background: radial-gradient(ellipse, var(--color-primary-subtle) 0%, transparent 65%);
   border-radius: 50%;
   pointer-events: none;
 }
@@ -38,9 +29,10 @@ html:not(.dark) .login-bg {
   right: -10%;
   width: 500px;
   height: 500px;
-  background: radial-gradient(ellipse, rgba(139, 92, 246, 0.12) 0%, transparent 65%);
+  background: radial-gradient(ellipse, var(--color-info-bg) 0%, transparent 65%);
   border-radius: 50%;
   pointer-events: none;
+  opacity: 0.45;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -62,34 +54,18 @@ html:not(.dark) .login-bg {
 }
 
 .glass-login {
-  background: rgba(11, 13, 33, 0.84);
-  backdrop-filter: blur(28px);
-  -webkit-backdrop-filter: blur(28px);
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  box-shadow:
-    0 25px 60px -12px rgba(0, 0, 0, 0.85),
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    0 0 40px -10px rgba(99, 102, 241, 0.12);
-}
-
-html.light .glass-login,
-html:not(.dark) .glass-login {
-  background: rgba(255, 255, 255, 0.94);
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  box-shadow: 0 25px 60px -12px rgba(15, 23, 42, 0.12);
+  background: var(--color-bg-card);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 24px 60px -12px var(--color-overlay-backdrop);
 }
 
 .glass-left {
-  background: rgba(6, 7, 22, 0.65);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border-right: 1px solid rgba(255, 255, 255, 0.07);
-}
-
-html.light .glass-left,
-html:not(.dark) .glass-left {
-  background: rgba(248, 250, 252, 0.88);
-  border-right: 1px solid rgba(15, 23, 42, 0.08);
+  background: var(--color-bg-card);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-right: 1px solid var(--color-border);
 }
 
 .brand-logo-mark {
@@ -99,107 +75,60 @@ html:not(.dark) .glass-left {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #06b6d4 100%);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  color: #ffffff;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 14px rgba(99, 102, 241, 0.4);
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-hover) 100%);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-on-primary);
+  box-shadow: 0 4px 14px var(--color-primary-subtle);
   flex-shrink: 0;
 }
 
 .input-field {
-  background: rgba(14, 16, 40, 0.75);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #ffffff;
+  background: var(--color-bg-input);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-primary);
   outline: none;
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
-}
-
-html.light .input-field,
-html:not(.dark) .input-field {
-  background: #ffffff;
-  border: 1px solid rgba(15, 23, 42, 0.16);
-  color: #0f172a;
-  box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
 .input-field::placeholder {
-  color: rgba(148, 163, 184, 0.45);
-}
-
-html.light .input-field::placeholder,
-html:not(.dark) .input-field::placeholder {
-  color: #94a3b8;
+  color: var(--color-text-secondary);
 }
 
 .input-field:focus {
-  background: rgba(18, 20, 48, 0.95);
-  border-color: #6366f1;
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-}
-
-html.light .input-field:focus,
-html:not(.dark) .input-field:focus {
-  background: #ffffff;
-  border-color: #4f46e5;
-  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+  border-color: var(--color-border-focus);
+  box-shadow: 0 0 0 3px var(--color-primary-subtle);
 }
 
 .input-error {
-  border-color: #ef4444 !important;
-  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.15) !important;
+  border-color: var(--color-danger) !important;
+  box-shadow: 0 0 0 3px var(--color-danger-bg) !important;
 }
 
 .role-selector-track {
-  background: rgba(10, 10, 28, 0.7);
-}
-
-html.light .role-selector-track,
-html:not(.dark) .role-selector-track {
-  background: #f1f5f9;
+  background: var(--color-bg-page);
 }
 
 .role-tab {
-  color: rgba(148, 163, 184, 0.75);
+  color: var(--color-text-secondary);
   border: 1px solid transparent;
   background: transparent;
 }
 
-html.light .role-tab,
-html:not(.dark) .role-tab {
-  color: #475569;
-}
-
 .role-tab:hover {
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.05);
-}
-
-html.light .role-tab:hover,
-html:not(.dark) .role-tab:hover {
-  color: #0f172a;
-  background: rgba(15, 23, 42, 0.05);
+  color: var(--color-text-primary);
+  background: var(--color-surface-hover);
 }
 
 .role-tab-active {
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.24), rgba(139, 92, 246, 0.18));
-  border-color: rgba(99, 102, 241, 0.4) !important;
-  color: #ffffff;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 2px 10px rgba(99, 102, 241, 0.2);
-}
-
-html.light .role-tab-active,
-html:not(.dark) .role-tab-active {
-  background: rgba(79, 70, 229, 0.10);
-  border-color: rgba(79, 70, 229, 0.35) !important;
-  color: #3730a3;
-  box-shadow: 0 2px 8px rgba(79, 70, 229, 0.10);
+  background: var(--color-primary-subtle);
+  border-color: var(--color-border-focus) !important;
+  color: var(--color-text-primary);
 }
 
 .submit-btn {
   position: relative;
-  background: linear-gradient(135deg, #4f46e5 0%, #6366f1 50%, #4338ca 100%);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 20px -3px rgba(99, 102, 241, 0.5);
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-hover) 100%);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 6px 20px -3px var(--color-primary-subtle);
   overflow: hidden;
 }
 
@@ -207,7 +136,7 @@ html:not(.dark) .role-tab-active {
   .input-field,
   .role-tab,
   .submit-btn {
-    transition: all 0.2s ease;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
   }
   .submit-btn:hover:not(:disabled) {
     transform: translateY(-1px);
@@ -218,12 +147,12 @@ html:not(.dark) .role-tab-active {
 }
 
 .submit-btn:hover:not(:disabled) {
-  filter: brightness(1.08);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 10px 25px -3px rgba(99, 102, 241, 0.65);
+  filter: brightness(1.05);
+  box-shadow: 0 10px 25px -3px var(--color-primary-subtle);
 }
 
 .auth-hero-orb-glow {
-  box-shadow: 0 0 8px #818cf8;
+  box-shadow: 0 0 8px var(--color-primary);
 }
 
 /* Sign-in transition & button loader styles */
@@ -233,14 +162,22 @@ html:not(.dark) .role-tab-active {
   height: 0;
 }
 
-.auth-loader-overlay {
-  background: rgba(3, 7, 18, 0.7);
-  cursor: wait;
+.auth-loader-stop-start {
+  stop-color: var(--color-info-text);
 }
 
-html.light .auth-loader-overlay,
-html:not(.dark) .auth-loader-overlay {
-  background: rgba(248, 250, 252, 0.85);
+.auth-loader-stop-mid {
+  stop-color: var(--color-primary);
+}
+
+.auth-loader-stop-end {
+  stop-color: var(--color-success-text);
+}
+
+.auth-loader-overlay {
+  background: var(--color-overlay-backdrop);
+  backdrop-filter: blur(6px);
+  cursor: wait;
 }
 
 .auth-loader-box {
@@ -265,13 +202,7 @@ html:not(.dark) .auth-loader-overlay {
   filter: blur(16px);
   opacity: 0.6;
   pointer-events: none;
-  background: radial-gradient(
-    circle,
-    rgba(99, 102, 241, 0.35) 0%,
-    rgba(139, 92, 246, 0.2) 45%,
-    rgba(34, 211, 238, 0.1) 70%,
-    transparent 85%
-  );
+  background: radial-gradient(circle, var(--color-primary-subtle) 0%, var(--color-info-bg) 50%, transparent 85%);
 }
 
 .auth-loader-box--sm .loader-aura {
@@ -306,18 +237,13 @@ html:not(.dark) .auth-loader-overlay {
   justify-content: center;
   pointer-events: none;
   user-select: none;
-  color: #ffffff;
-}
-
-html.light .auth-loader-box .loader-icon,
-html:not(.dark) .auth-loader-box .loader-icon {
-  color: #1e293b;
+  color: var(--color-text-primary);
 }
 
 .auth-loader-box .loader-icon svg {
   width: 45%;
   height: 45%;
-  filter: drop-shadow(0 0 10px rgba(99, 102, 241, 0.7)) drop-shadow(0 0 4px rgba(34, 211, 238, 0.5));
+  filter: drop-shadow(0 0 8px var(--color-primary-subtle));
 }
 
 @keyframes spinCW {

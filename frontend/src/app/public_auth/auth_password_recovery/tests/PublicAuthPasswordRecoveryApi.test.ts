@@ -69,6 +69,30 @@ describe('auth_password_recovery API contract safety', () => {
     expect(api.getPublicAuthPasswordRecoveryApiErrorMessage(caught, { configuration: 'Configuration', connection: 'Connection', requestFailed: 'Request failed', unexpected: 'Unexpected' })).not.toContain('Untrusted server detail');
   });
 
+  it('maps structured AUTH.PASSWORD_RECOVERY.IDEMPOTENCY_CONFLICT to localized safe copy', async () => {
+    vi.mocked(apiFetch).mockResolvedValueOnce(makeResponse({
+      success: false,
+      message: 'Raw conflict detail',
+      data: null,
+      errorCode: 'AUTH.PASSWORD_RECOVERY.IDEMPOTENCY_CONFLICT',
+    }, false));
+
+    let caught: unknown;
+    try {
+      await api.requestPublicAuthPasswordRecovery({ identity: 'person@example.invalid' } as const, 'synthetic-idempotency-key');
+    } catch (error) {
+      caught = error;
+    }
+
+    expect(api.getPublicAuthPasswordRecoveryApiErrorMessage(caught, {
+      configuration: 'Configuration',
+      connection: 'Connection',
+      requestFailed: 'Request failed',
+      unexpected: 'Unexpected',
+      idempotencyConflict: 'Idempotency conflict',
+    })).toBe('Idempotency conflict');
+  });
+
   it('classifies a transport rejection as a connection failure', async () => {
     vi.mocked(apiFetch).mockRejectedValueOnce(new Error('private network detail'));
 

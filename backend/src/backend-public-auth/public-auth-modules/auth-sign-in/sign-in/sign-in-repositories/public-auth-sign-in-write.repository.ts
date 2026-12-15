@@ -62,13 +62,14 @@ export class PublicAuthSignInWriteRepository {
       responsePayload: unknown;
     },
   ): Promise<void> {
+    if (!input.actorId) return;
     await manager.query(
       `INSERT INTO public.idempotency_keys
         (id, actor_id, tenant_scope_key, endpoint_key, idempotency_key, request_fingerprint, status, response_status, response_payload, expires_at, created_at, updated_at)
        VALUES ($1::uuid, $2::uuid, 'MASTER', 'POST:/auth/login', $3::uuid, $4, 'COMPLETED', $5, $6::jsonb, clock_timestamp() + interval '24 hours', clock_timestamp(), clock_timestamp())`,
       [
         randomUUID(),
-        input.actorId || PUBLIC_AUTH_SYSTEM_ACTOR_ID,
+        input.actorId,
         input.idempotencyKey,
         input.requestFingerprint,
         input.responseStatus,
@@ -91,6 +92,38 @@ export class PublicAuthSignInWriteRepository {
         input.eventType,
         input.aggregateId || PUBLIC_AUTH_SYSTEM_ACTOR_ID,
         JSON.stringify(input.payload),
+      ],
+    );
+  }
+
+  /**
+   * [Scope: MASTER_DB] Appends a PII-safe transactional record into `public.audit_logs` (Rule 30).
+   */
+  async insertAuditLog(
+    manager: EntityManager,
+    input: {
+      actorId: string;
+      actorRole: string;
+      operation: string;
+      resourceType: string;
+      resourceId: string;
+      detail: string;
+      newValue: Record<string, unknown>;
+    },
+  ): Promise<void> {
+    await manager.query(
+      `INSERT INTO public.audit_logs
+        (id, actor_id, actor_role, operation, occurred_at, outcome, resource_type, resource_id, detail, new_value, created_at)
+       VALUES ($1::uuid, $2::uuid, $3, $4, clock_timestamp(), 'SUCCESS', $5, $6, $7, $8::jsonb, clock_timestamp())`,
+      [
+        randomUUID(),
+        input.actorId,
+        input.actorRole,
+        input.operation,
+        input.resourceType,
+        input.resourceId,
+        input.detail,
+        JSON.stringify(input.newValue),
       ],
     );
   }

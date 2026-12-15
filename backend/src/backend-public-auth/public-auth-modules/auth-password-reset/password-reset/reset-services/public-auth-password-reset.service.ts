@@ -9,6 +9,10 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 
+import {
+  PUBLIC_AUTH_PASSWORD_RESET_AUDIT_ACTION,
+  PUBLIC_AUTH_PASSWORD_RESET_DEFAULT_ACTOR_ROLE,
+} from '@/backend-public-auth/public-auth-modules/auth-password-reset/password-reset/reset-constants/public-auth-password-reset.constants.js';
 import { PUBLIC_AUTH_PASSWORD_RESET_EVENTS } from '@/backend-public-auth/public-auth-modules/auth-password-reset/password-reset/reset-constants/public-auth-password-reset-events.constants.js';
 import { PublicAuthPasswordResetRequestDto } from '@/backend-public-auth/public-auth-modules/auth-password-reset/password-reset/reset-dto/public-auth-password-reset-request.dto.js';
 import {
@@ -165,6 +169,15 @@ export class PublicAuthPasswordResetService {
           eventType: PUBLIC_AUTH_PASSWORD_RESET_EVENTS.SESSIONS_REVOKED,
           aggregateId: record.userId,
           payload: { userId: record.userId, reason: 'PASSWORD_RESET' },
+        });
+        await this.writeRepository.insertAuditLog(manager, {
+          actorId: record.userId,
+          actorRole: PUBLIC_AUTH_PASSWORD_RESET_DEFAULT_ACTOR_ROLE,
+          operation: PUBLIC_AUTH_PASSWORD_RESET_AUDIT_ACTION,
+          resourceType: 'user_credential',
+          resourceId: record.userId,
+          detail: 'Password updated and active sessions revoked',
+          newValue: { sessionsRevoked: true, otpId: record.id },
         });
 
         const response: ApiSuccess<PublicAuthPasswordResetResponseDto> = {
