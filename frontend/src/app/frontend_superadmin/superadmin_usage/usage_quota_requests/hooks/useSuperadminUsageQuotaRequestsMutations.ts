@@ -2,6 +2,7 @@
 // RESPONSIBILITY: TanStack Query v5 mutation hooks for 1-click approving and rejecting quota requests.
 import { useRef } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { createIdempotencyKey } from '@/lib/api';
 import { SUPERADMIN_USAGE_QUOTA_REQUESTS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_usage/usage_quota_requests/api/superadmin_usage_quota_requests.query_keys';
 import {
   approveQuotaRequestApi,
@@ -20,9 +21,7 @@ export function useSuperadminUsageQuotaRequestsMutations() {
     if (idempotencyRef.current?.action === action) {
       return idempotencyRef.current.key;
     }
-    const key = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-      ? crypto.randomUUID()
-      : `${action}-${Date.now()}`;
+    const key = createIdempotencyKey();
     idempotencyRef.current = { action, key };
     return key;
   };

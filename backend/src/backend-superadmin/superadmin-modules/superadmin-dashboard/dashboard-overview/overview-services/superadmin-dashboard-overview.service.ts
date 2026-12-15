@@ -18,11 +18,32 @@ export class SuperadminDashboardOverviewService {
     private readonly readRepository?: SuperadminDashboardOverviewReadRepository,
   ) {}
 
+  private resolveSinceDate(timeRange?: string): Date | null {
+    const now = new Date();
+    switch (timeRange) {
+      case 'today':
+        return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      case '7d':
+        return new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+      case 'this_month':
+        return new Date(now.getFullYear(), now.getMonth(), 1);
+      case 'custom':
+        return null;
+      case '30d':
+      default:
+        return new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+    }
+  }
+
   /**
    * @description Executes getOverview operation.
    * @returns Promise resolving to the operation result.
    */
-  async getOverview(actor: { actorId: string; roleId: string; permissions: readonly string[] }, format?: 'json' | 'rag') {
+  async getOverview(
+    actor: { actorId: string; roleId: string; permissions: readonly string[] },
+    format?: 'json' | 'rag',
+    timeRange?: string,
+  ) {
     assertSuperadminActor(actor, 'superadmin.dashboard.overview.view', 'DASHBOARD.OVERVIEW.FORBIDDEN');
 
     if (!this.readRepository) {
@@ -31,7 +52,9 @@ export class SuperadminDashboardOverviewService {
       );
     }
 
+    const sinceDate = this.resolveSinceDate(timeRange);
     const {
+      dbLatencyMs,
       libStats,
       branchStats,
       adminStats,
@@ -45,7 +68,7 @@ export class SuperadminDashboardOverviewService {
       openTicketRows,
       loginRows,
       auditRows,
-    } = await this.readRepository.fetchOverviewSnapshot();
+    } = await this.readRepository.fetchOverviewSnapshot(sinceDate);
 
     const totalLibraries = Number(libStats?.total ?? 0);
     const activeLibraries = Number(libStats?.active ?? 0);
@@ -194,13 +217,13 @@ export class SuperadminDashboardOverviewService {
       infraHealth: {
         uptime: this.readRepository?.isDatabaseReady() ? '100%' : '0%',
         activeUsers,
-        apiLatency: '—',
+        apiLatency: typeof dbLatencyMs === 'number' ? `${dbLatencyMs} ms` : '—',
         lastBackup: '—',
         serverStatus: (this.readRepository?.isDatabaseReady() ? 'healthy' : 'down') as 'healthy' | 'degraded' | 'down',
         apiErrorRate: '0%',
         databaseStatus: (this.readRepository?.isDatabaseReady() ? 'healthy' : 'down') as 'healthy' | 'degraded' | 'down',
         dbConnections: this.readRepository?.isDatabaseReady() ? 'Connected' : 'Disconnected',
-        dbReadLatency: '—',
+        dbReadLatency: typeof dbLatencyMs === 'number' ? `${dbLatencyMs} ms` : '—',
         dbWriteLatency: '—',
         backupSize: '—',
         backupStatus: 'success' as const,

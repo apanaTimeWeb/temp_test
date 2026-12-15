@@ -58,7 +58,7 @@ export function useSuperadminDataBackupOperations() {
 
   const toggleStatusMutation = useMutation({
     mutationFn: async ({ id, isActive }: { id: string; isActive: boolean }) => {
-      const idempotencyKey = `idemp-tog-${id}-${Date.now()}`;
+      const idempotencyKey = createIdempotencyKey();
       const res = await toggleSuperadminBackupScheduleStatus(id, isActive, idempotencyKey);
       if (!res.success) throw new Error(res.message);
       return res;

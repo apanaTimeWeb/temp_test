@@ -27,7 +27,7 @@ import SuperadminSystemSettingsNavigation from '@/app/frontend_superadmin/supera
 export default function SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient() {
   const tCopy = useTranslations('SUPERADMIN_SYSTEM');
   const [active, setActive] = useState('branding');
-  const { form, errors, saved, saveNotice, setValue, handleSave } =
+  const { form, errors, saved, saveNotice, setValue, handleSave, handleTestConnection, isTestingConnection } =
     useSuperadminSettingsGeneralSettingsLibraryConfigurationForm();
 
   return (
@@ -209,7 +209,12 @@ export default function SuperadminSettingsGeneralSettingsLibraryConfigurationPag
           )}
 
           {active === 'notifications' && (
-            <SuperadminSystemSettingsNotificationsSettingsPanel saved={saved} onSavePreview={handleSave} />
+            <SuperadminSystemSettingsNotificationsSettingsPanel
+              saved={saved}
+              onSavePreview={handleSave}
+              onTestConnection={handleTestConnection}
+              isTestingConnection={isTestingConnection}
+            />
           )}
 
           {active === 'general' && (

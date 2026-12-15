@@ -2,6 +2,7 @@
 // DATA FLOW: useSuperadminUsersDirectoryData -> useSuperadminUsersDirectoryMutations -> API -> backend controller.
 import { useCallback, useRef, type Dispatch, type SetStateAction } from 'react';
 import { toast } from 'sonner';
+import { createIdempotencyKey } from '@/lib/api';
 import {
   createDirectoryUser,
   updateDirectoryUser,
@@ -22,7 +23,7 @@ export function useSuperadminUsersDirectoryMutations({ users, setUsers, refetch,
 
   const getKey = useCallback((intentKey: string) => {
     if (!idempotencyKeysRef.current[intentKey]) {
-      idempotencyKeysRef.current[intentKey] = crypto.randomUUID();
+      idempotencyKeysRef.current[intentKey] = createIdempotencyKey();
     }
     return idempotencyKeysRef.current[intentKey];
   }, []);

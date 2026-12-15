@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { toast } from 'sonner';
+import { createIdempotencyKey } from '@/lib/api';
 import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import {
   fetchSecurityAccountUsers,
@@ -47,7 +48,7 @@ export function useSuperadminUserAccountsSecurity(
   }, [initialAccounts.length]);
 
   const getKey = useCallback((intent: string) => {
-    if (!idempotencyKeysRef.current[intent]) idempotencyKeysRef.current[intent] = crypto.randomUUID();
+    if (!idempotencyKeysRef.current[intent]) idempotencyKeysRef.current[intent] = createIdempotencyKey();
     return idempotencyKeysRef.current[intent];
   }, []);
 
@@ -119,11 +120,12 @@ export function useSuperadminUserAccountsSecurity(
 
   // Grant Temporary Permissions with Expiry
   const grantTemporaryPermission = useCallback((userId: string, durationDays: number, note: string) => {
+    const previousAccounts = userAccounts;
     const expiry = new Date();
     expiry.setDate(expiry.getDate() + durationDays);
     const expiryStr = `${expiry.toISOString().slice(0, 10)} (${durationDays} days left - Note: ${note})`;
 
-    setUserAccounts((prev) => prev.map((u) => {
+    setUserAccounts(previousAccounts.map((u) => {
       if (u.id !== userId) return u;
       return {
         ...u,
@@ -136,11 +138,15 @@ export function useSuperadminUserAccountsSecurity(
       userId, elevatedRole: 'SUPERADMIN_TEMP_ELEVATED',
       durationHours: Math.max(1, Math.min(168, durationDays * 24)), justification,
     }, getKey(`temp:${userId}:${durationDays}`)).then((res) => {
-      if (!res.success) toast.error(res.message || 'Failed to grant temporary elevation on server', { id: 'superadmin:superadmin_users:roles_permissions:temp_elevation_error' });
+      if (!res.success) {
+        setUserAccounts(previousAccounts);
+        toast.error(res.message || 'Failed to grant temporary elevation on server', { id: 'superadmin:superadmin_users:roles_permissions:temp_elevation_error' });
+      }
     }).catch((err) => {
+      setUserAccounts(previousAccounts);
       toast.error(err instanceof Error ? err.message : 'Failed to grant temporary elevation on server', { id: 'superadmin:superadmin_users:roles_permissions:temp_elevation_error' });
     });
-  }, [getKey]);
+  }, [getKey, userAccounts]);
 
   return {
     userAccounts, setUserAccounts, toggleAccountLock, triggerPasswordReset,

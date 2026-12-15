@@ -1,4 +1,5 @@
 import '@testing-library/jest-dom/vitest';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import SuperadminBillingTransactionsLedger from '@/app/frontend_superadmin/superadmin_billing/billing_transactions/components/SuperadminBillingTransactionsLedger';
@@ -26,7 +27,12 @@ describe('SuperadminBillingTransactionsLedger', () => {
   });
 
   it('loads and filters transactions from live API response', async () => {
-    render(<SuperadminBillingTransactionsLedger />);
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={queryClient}>
+        <SuperadminBillingTransactionsLedger />
+      </QueryClientProvider>,
+    );
     expect(await screen.findByText('TXN-884920')).toBeInTheDocument();
     expect(screen.getByText('City Central Library')).toBeInTheDocument();
 

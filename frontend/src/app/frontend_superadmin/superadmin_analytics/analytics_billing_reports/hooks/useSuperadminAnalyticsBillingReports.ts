@@ -3,11 +3,16 @@
 // DATA FLOW: API -> useSuperadminAnalyticsBillingReports.ts -> SuperadminAnalyticsBillingReportsMain -> UI View
 
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { createIdempotencyKey } from '@/lib/api';
 import { SUPERADMIN_BILLING_REPORTS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/api/superadmin_analytics_billing_reports.query_keys';
-import { fetchBillingReportsOverview } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/api/superadmin_analytics_billing_reports.api';
+import {
+  fetchBillingReportsOverview,
+  requestBillingReportExport,
+} from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/api/superadmin_analytics_billing_reports.api';
 import { DEFAULT_BILLING_REPORTS_FILTERS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/constants/SuperadminAnalyticsBillingReportsConstants';
 import type {
+  ExportFormatType,
   SuperadminAnalyticsBillingReportsFilters,
   BillingReportTableRecord,
 } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/types/SuperadminAnalyticsBillingReportsTypes';
@@ -88,6 +93,27 @@ export function useSuperadminAnalyticsBillingReports() {
     setSearchInput('');
   }, []);
 
+  const exportMutation = useMutation({
+    mutationFn: async (format: ExportFormatType) => {
+      const res = await requestBillingReportExport({
+        format,
+        filters,
+        idempotencyKey: createIdempotencyKey(),
+      });
+      if (!res.success) {
+        throw new Error(res.message || 'Failed to export billing report');
+      }
+      return res;
+    },
+  });
+
+  const exportReport = useCallback(
+    async (format: ExportFormatType) => {
+      await exportMutation.mutateAsync(format);
+    },
+    [exportMutation],
+  );
+
   return {
     filters,
     searchInput,
@@ -101,6 +127,7 @@ export function useSuperadminAnalyticsBillingReports() {
     isError,
     error,
     refetch,
+    exportReport,
     selectedRecord,
     setSelectedRecord,
     isExportModalOpen,

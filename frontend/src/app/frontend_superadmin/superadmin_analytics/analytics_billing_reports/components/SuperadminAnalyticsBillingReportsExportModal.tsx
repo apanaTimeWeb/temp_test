@@ -8,10 +8,7 @@ import type {
   BillingReportTableRecord,
   BillingReportsOverviewData,
   ExportFormatType,
-  SuperadminAnalyticsBillingReportsFilters,
 } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/types/SuperadminAnalyticsBillingReportsTypes';
-import { requestBillingReportExport } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/api/superadmin_analytics_billing_reports.api';
-import { DEFAULT_BILLING_REPORTS_FILTERS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/constants/SuperadminAnalyticsBillingReportsConstants';
 import {
   exportBillingRecordsAsCsv,
   exportBillingRecordsAsExcel,
@@ -24,7 +21,7 @@ interface Props {
   onClose: () => void;
   records: BillingReportTableRecord[];
   overviewData?: BillingReportsOverviewData;
-  filters?: SuperadminAnalyticsBillingReportsFilters;
+  onExportReport?: (format: ExportFormatType) => Promise<void>;
 }
 
 export function SuperadminAnalyticsBillingReportsExportModal({
@@ -32,24 +29,17 @@ export function SuperadminAnalyticsBillingReportsExportModal({
   onClose,
   records,
   overviewData,
-  filters,
+  onExportReport,
 }: Props) {
   const [isExporting, setIsExporting] = useState(false);
 
   if (!isOpen) return null;
 
   const syncBackendExport = async (format: ExportFormatType): Promise<void> => {
+    if (!onExportReport) return;
     setIsExporting(true);
     try {
-      const idempotencyKey =
-        typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-          ? crypto.randomUUID()
-          : `billing-export-${Date.now()}`;
-      await requestBillingReportExport({
-        format,
-        filters: filters ?? DEFAULT_BILLING_REPORTS_FILTERS,
-        idempotencyKey,
-      });
+      await onExportReport(format);
     } finally {
       setIsExporting(false);
     }

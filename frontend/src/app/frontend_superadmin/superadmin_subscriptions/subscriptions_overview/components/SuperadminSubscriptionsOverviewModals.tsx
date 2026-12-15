@@ -13,6 +13,8 @@ export interface SuperadminSubscriptionsOverviewModalsProps {
   isNewModalOpen: boolean;
   onCloseNewModal: () => void;
   onCreateSubscription: (newSub: SuperadminSubscriptionRecord) => void;
+  planCatalog?: Array<{ name: string; price: number; branches: number }>;
+  plansLoading?: boolean;
   isHistoryModalOpen: boolean;
   onCloseHistoryModal: () => void;
 }
@@ -25,6 +27,8 @@ export default function SuperadminSubscriptionsOverviewModals({
   isNewModalOpen,
   onCloseNewModal,
   onCreateSubscription,
+  planCatalog = [],
+  plansLoading = false,
   isHistoryModalOpen,
   onCloseHistoryModal,
 }: SuperadminSubscriptionsOverviewModalsProps) {
@@ -40,6 +44,8 @@ export default function SuperadminSubscriptionsOverviewModals({
         isOpen={isNewModalOpen}
         onClose={onCloseNewModal}
         onCreate={onCreateSubscription}
+        planCatalog={planCatalog}
+        plansLoading={plansLoading}
       />
       <SuperadminSubscriptionsOverviewHistoryModal
         subscription={selectedSub}

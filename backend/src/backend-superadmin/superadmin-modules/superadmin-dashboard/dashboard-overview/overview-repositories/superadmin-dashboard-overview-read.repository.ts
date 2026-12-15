@@ -97,7 +97,8 @@ export class SuperadminDashboardOverviewReadRepository {
   /**
    * @description Fetches aggregate counts and recent activity rows for the superadmin dashboard.
    */
-  async fetchOverviewSnapshot(): Promise<{
+  async fetchOverviewSnapshot(sinceDate?: Date | null): Promise<{
+    dbLatencyMs: number;
     libStats?: DashboardCountRow;
     branchStats?: DashboardCountRow;
     adminStats?: DashboardCountRow;
@@ -112,6 +113,17 @@ export class SuperadminDashboardOverviewReadRepository {
     loginRows: DashboardLoginRow[];
     auditRows: DashboardAuditRow[];
   }> {
+    const pingStartedAt = Date.now();
+    await this.runQuery<{ ok: number }>('SELECT 1 AS ok');
+    const dbLatencyMs = Math.max(1, Date.now() - pingStartedAt);
+    const sinceIso = sinceDate ? sinceDate.toISOString() : null;
+    const sinceParam = sinceIso ? [sinceIso] : [];
+    const createdAtFilter = sinceIso ? 'AND l.created_at >= $1' : '';
+    const branchCreatedFilter = sinceIso ? 'AND b.created_at >= $1' : '';
+    const loginCreatedFilter = sinceIso ? 'WHERE ula.created_at >= $1' : '';
+    const ticketUpdatedFilter = sinceIso ? 'AND t.updated_at >= $1' : '';
+    const auditOccurredFilter = sinceIso ? 'WHERE occurred_at >= $1' : '';
+
     const [libStats] = await this.runQuery<DashboardCountRow>(
       `SELECT count(*)::int AS total,
               count(*) FILTER (WHERE UPPER(status) = 'ACTIVE')::int AS active,
@@ -167,49 +179,58 @@ export class SuperadminDashboardOverviewReadRepository {
          ON s.library_id = l.id AND s.deleted_at IS NULL AND s.status IN ('TRIAL', 'ACTIVE', 'PAST_DUE', 'GRACE_PERIOD', 'SUSPENDED')
        LEFT JOIN public.superadmin_saas_plans p
          ON p.id = s.plan_id AND p.deleted_at IS NULL
-       WHERE l.deleted_at IS NULL
+       WHERE l.deleted_at IS NULL ${createdAtFilter}
        ORDER BY l.created_at DESC
        LIMIT 10`,
+      sinceParam,
     );
     const recentBranchRows = await this.runQuery<DashboardRecentBranchRow>(
       `SELECT b.id::text AS id, b.name, b.city, b.capacity, b.status, b.created_at, l.name AS library_name
        FROM public.branches b
        LEFT JOIN public.libraries l ON l.id = b.library_id AND l.deleted_at IS NULL
-       WHERE b.deleted_at IS NULL
+       WHERE b.deleted_at IS NULL ${branchCreatedFilter}
        ORDER BY b.created_at DESC
        LIMIT 10`,
+      sinceParam,
     );
     const loginRows = await this.runQuery<DashboardLoginRow>(
       `SELECT ula.id::text AS id, u.email, u.display_name, ula.status, ula.created_at
        FROM public.user_login_attempts ula
        LEFT JOIN public.users u ON u.id = ula.user_id
+       ${loginCreatedFilter}
        ORDER BY ula.created_at DESC
        LIMIT 10`,
+      sinceParam,
     );
     const pendingBranchRows = await this.runQuery<DashboardRecentBranchRow>(
       `SELECT b.id::text AS id, b.name, b.city, b.capacity, b.status, b.created_at, l.name AS library_name
        FROM public.branches b
        LEFT JOIN public.libraries l ON l.id = b.library_id AND l.deleted_at IS NULL
-       WHERE b.deleted_at IS NULL AND LOWER(b.status) IN ('pending', 'setup', 'draft')
+       WHERE b.deleted_at IS NULL AND LOWER(b.status) IN ('pending', 'setup', 'draft') ${branchCreatedFilter}
        ORDER BY b.created_at DESC
        LIMIT 10`,
+      sinceParam,
     );
     const openTicketRows = await this.runQuery<DashboardTicketRow>(
       `SELECT t.id::text AS id, l.name AS library_name, t.subject, t.priority, t.status, t.category, t.sla_due_at, t.created_at, t.updated_at
        FROM public.superadmin_support_tickets t
        LEFT JOIN public.libraries l ON l.id = t.library_id AND l.deleted_at IS NULL
        WHERE t.deleted_at IS NULL
-         AND LOWER(COALESCE(t.status, 'Open')) IN ('open', 'in-progress', 'reopened', 'escalated')
+         AND LOWER(COALESCE(t.status, 'Open')) IN ('open', 'in-progress', 'reopened', 'escalated') ${ticketUpdatedFilter}
        ORDER BY t.updated_at DESC
        LIMIT 10`,
+      sinceParam,
     );
     const auditRows = await this.runQuery<DashboardAuditRow>(
       `SELECT id::text AS id, actor_id::text AS actor_id, actor_role, operation, outcome, ip_address, occurred_at
        FROM public.audit_logs
+       ${auditOccurredFilter}
        ORDER BY occurred_at DESC
        LIMIT 15`,
+      sinceParam,
     );
     return {
+      dbLatencyMs,
       libStats,
       branchStats,
       adminStats,

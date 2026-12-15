@@ -1,5 +1,5 @@
 // api/superadmin_usage_quota_requests.api.ts
-import { apiFetch, type ApiResponse } from '@/lib/api';
+import { apiFetch, createIdempotencyKey, type ApiResponse } from '@/lib/api';
 import { SUPERADMIN_USAGE_QUOTA_REQUESTS_API } from '@/app/frontend_superadmin/superadmin_usage/usage_quota_requests/config/superadmin_usage_quota_requests.url_config';
 import type {
   QuotaUpgradeRequestRecord,
@@ -36,7 +36,7 @@ export async function approveQuotaRequestApi(
     SUPERADMIN_USAGE_QUOTA_REQUESTS_API.approve(payload.requestId),
     {
       method: 'POST',
-      headers: { 'Idempotency-Key': idempotencyKey ?? crypto.randomUUID() },
+      headers: { 'Idempotency-Key': idempotencyKey ?? createIdempotencyKey() },
       body: JSON.stringify(payload),
     }
   );
@@ -50,7 +50,7 @@ export async function rejectQuotaRequestApi(
     SUPERADMIN_USAGE_QUOTA_REQUESTS_API.reject(payload.requestId),
     {
       method: 'POST',
-      headers: { 'Idempotency-Key': idempotencyKey ?? crypto.randomUUID() },
+      headers: { 'Idempotency-Key': idempotencyKey ?? createIdempotencyKey() },
       body: JSON.stringify(payload),
     }
   );

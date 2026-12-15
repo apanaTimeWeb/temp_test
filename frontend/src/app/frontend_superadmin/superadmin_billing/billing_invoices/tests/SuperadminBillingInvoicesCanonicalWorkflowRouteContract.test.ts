@@ -3,12 +3,12 @@
 import { describe, expect, it } from 'vitest';
 import { SUPERADMIN_BILLING_INVOICES_ROUTES as __SUPERADMIN_BILLING_INVOICES_ROUTES } from "@/app/frontend_superadmin/superadmin_billing/billing_invoices/config/superadmin_billing_invoices.url_config";
 import { readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-
+const MODULE_ROOT = resolve(
+  process.cwd(),
+  'src/app/frontend_superadmin/superadmin_billing/billing_invoices',
+);
 const EXPECTED_WORKFLOW_VIEWS = ["member_invoices", "member_receipts"] as const;
 const CANONICAL_OWNER_ROUTE = '/superadmin/superadmin_billing/billing_invoices';
 
@@ -23,7 +23,7 @@ describe('superadmin_billing/billing_invoices canonical workflow route contract'
   });
 
   it('dispatches every declared workflow view from the canonical page', () => {
-    const source = readFileSync(resolve(__dirname, '../page.tsx'), 'utf8');
+    const source = readFileSync(resolve(MODULE_ROOT, 'page.tsx'), 'utf8');
     for (const view of EXPECTED_WORKFLOW_VIEWS) {
       expect(source).toContain(`view === '${view}'`);
     }

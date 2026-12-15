@@ -8,10 +8,7 @@ import type {
   PlatformReportTableRecord,
   PlatformReportsOverviewData,
   ExportFormatType,
-  SuperadminAnalyticsPlatformReportsFilters,
 } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/types/SuperadminAnalyticsPlatformReportsTypes';
-import { requestPlatformReportExport } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/api/superadmin_analytics_platform_reports.api';
-import { DEFAULT_PLATFORM_REPORTS_FILTERS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/constants/SuperadminAnalyticsPlatformReportsConstants';
 import {
   exportPlatformRecordsAsCsv,
   exportPlatformRecordsAsExcel,
@@ -24,7 +21,7 @@ interface Props {
   onClose: () => void;
   records: PlatformReportTableRecord[];
   overviewData?: PlatformReportsOverviewData;
-  filters?: SuperadminAnalyticsPlatformReportsFilters;
+  onExportReport?: (format: ExportFormatType) => Promise<void>;
 }
 
 export function SuperadminAnalyticsPlatformReportsExportModal({
@@ -32,24 +29,17 @@ export function SuperadminAnalyticsPlatformReportsExportModal({
   onClose,
   records,
   overviewData,
-  filters,
+  onExportReport,
 }: Props) {
   const [isExporting, setIsExporting] = useState(false);
 
   if (!isOpen) return null;
 
   const syncBackendExport = async (format: ExportFormatType): Promise<void> => {
+    if (!onExportReport) return;
     setIsExporting(true);
     try {
-      const idempotencyKey =
-        typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-          ? crypto.randomUUID()
-          : `platform-export-${Date.now()}`;
-      await requestPlatformReportExport({
-        format,
-        filters: filters ?? DEFAULT_PLATFORM_REPORTS_FILTERS,
-        idempotencyKey,
-      });
+      await onExportReport(format);
     } finally {
       setIsExporting(false);
     }

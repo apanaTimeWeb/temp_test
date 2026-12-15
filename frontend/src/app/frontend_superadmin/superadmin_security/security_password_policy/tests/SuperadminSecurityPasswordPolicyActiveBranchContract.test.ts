@@ -2,11 +2,12 @@
 // FLOW: Test runner -> superadmin_security/security_password_policy/tests/SuperadminSecurityPasswordPolicyActiveBranchContract.test.ts -> module-local test harness/fixtures -> assertions and regression evidence.
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { resolve, dirname } from 'node:path';
+import { resolve } from 'node:path';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const componentsDir = resolve(here, '../components');
+const componentsDir = resolve(
+  process.cwd(),
+  'src/app/frontend_superadmin/superadmin_security/security_password_policy/components',
+);
 
 describe('security_password_policy active-route branch contract', () => {
   it('keeps the active route view and excludes sibling-only local branches', () => {

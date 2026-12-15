@@ -5,7 +5,7 @@
  * and triggering sandbox disaster recovery drills.
  */
 
-import { apiFetch } from '@/lib/api';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { RESTORE_OPERATIONS_URLS } from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/config/superadmin_data_restore_operations.url_config';
 import type {
@@ -68,12 +68,12 @@ export async function fetchDrillHistory(): Promise<RestoreDrillRecord[]> {
 }
 
 export async function executeRestore(
-  payload: RestoreExecutionRequest
+  payload: RestoreExecutionRequest,
+  idempotencyKey?: string,
 ): Promise<RestoreExecutionResponse> {
-  const idempotencyKey = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : 'idemp-' + Date.now();
   const res = await apiFetch<RestoreExecutionResponse>(RESTORE_OPERATIONS_URLS.EXECUTE_RESTORE, {
     method: 'POST',
-    idempotencyKey,
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     headers: {
       'Content-Type': 'application/json',
     },
@@ -89,11 +89,14 @@ export async function executeRestore(
   throw new Error('Unexpected response from endpoint');
 }
 
-export async function triggerSandboxDrill(snapshotId: string, notes: string): Promise<RestoreDrillRecord> {
-  const idempotencyKey = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : 'idemp-drill-' + Date.now();
+export async function triggerSandboxDrill(
+  snapshotId: string,
+  notes: string,
+  idempotencyKey?: string,
+): Promise<RestoreDrillRecord> {
   const res = await apiFetch<RestoreDrillRecord>(RESTORE_OPERATIONS_URLS.TRIGGER_DRILL, {
     method: 'POST',
-    idempotencyKey,
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     headers: {
       'Content-Type': 'application/json',
     },

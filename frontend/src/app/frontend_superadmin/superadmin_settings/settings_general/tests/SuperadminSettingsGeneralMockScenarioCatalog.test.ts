@@ -3,12 +3,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { SUPERADMIN_SETTINGS_GENERAL_CANONICAL_SCENARIOS } from '@/app/frontend_superadmin/superadmin_settings/settings_general/mocks/scenarios/SuperadminSettingsGeneralMockScenarios';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
 
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const MODULE_ROOT = resolve(
+  process.cwd(),
+  'src/app/frontend_superadmin/superadmin_settings/settings_general',
+);
 describe('settings_general canonical mock scenario catalog', () => {
   it('declares the required eight scenario states without inventing backend contracts', () => {
     expect(SUPERADMIN_SETTINGS_GENERAL_CANONICAL_SCENARIOS.map((scenario) => scenario.id)).toEqual([
@@ -31,7 +31,7 @@ describe('settings_general canonical mock scenario catalog', () => {
 
 describe('RBG source-coverage assertions', () => {
   it('keeps declared rendered field identifiers present in the owning PageClient source', () => {
-    const pageSource = readFileSync(resolve(__dirname, '../components/SuperadminSettingsGeneralPageClient.tsx'), 'utf8');
+    const pageSource = readFileSync(resolve(MODULE_ROOT, 'components/SuperadminSettingsGeneralPageClient.tsx'), 'utf8');
     const renderedFields = ["apiConfig.emailProvider", "apiConfig.smsProvider", "generalConfig.currency", "generalConfig.platformName", "generalConfig.supportEmail", "generalConfig.timezone", "maintenance.message"];
     expect(renderedFields.length).toBeGreaterThan(0);
     for (const field of renderedFields) expect(pageSource).toContain(field);

@@ -25,6 +25,7 @@ export function SuperadminAnalyticsBillingReportsMain() {
     isError,
     error,
     refetch,
+    exportReport,
     selectedRecord,
     setSelectedRecord,
     isExportModalOpen,
@@ -134,7 +135,7 @@ export function SuperadminAnalyticsBillingReportsMain() {
         onClose={() => setIsExportModalOpen(false)}
         records={filteredRecords}
         overviewData={reportData ?? undefined}
-        filters={filters}
+        onExportReport={exportReport}
       />
     </div>
   );

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
+import { createIdempotencyKey } from '@/lib/api';
 import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import {
   createSupportTicket,
@@ -25,9 +26,7 @@ export function useSuperadminSupportTicketsOverview() {
     if (idempotencyRef.current?.action === action) {
       return idempotencyRef.current.key;
     }
-    const key = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-      ? crypto.randomUUID()
-      : `${action}-${Date.now()}`;
+    const key = createIdempotencyKey();
     idempotencyRef.current = { action, key };
     return key;
   }, []);

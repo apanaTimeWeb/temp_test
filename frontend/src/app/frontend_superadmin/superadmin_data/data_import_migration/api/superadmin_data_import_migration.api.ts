@@ -4,7 +4,7 @@
  * @description API client for Data Import, Pre-flight Dry-Run Validation, and Batch Management.
  */
 
-import { apiFetch } from '@/lib/api';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { IMPORT_MIGRATION_URLS } from '@/app/frontend_superadmin/superadmin_data/data_import_migration/config/superadmin_data_import_migration.url_config';
 import type {
@@ -59,13 +59,12 @@ export async function fetchImportBatches(filters?: {
 }
 
 export async function runPreflightValidation(
-  payload: PreflightValidatePayload
+  payload: PreflightValidatePayload,
+  idempotencyKey?: string,
 ): Promise<PreflightValidationResult> {
-  const idempotencyKey = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : 'idemp-pfl-' + Date.now();
-
   const res = await apiFetch<PreflightValidationResult>(IMPORT_MIGRATION_URLS.VALIDATE_PREFLIGHT, {
     method: 'POST',
-    idempotencyKey,
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     headers: {
       'Content-Type': 'application/json',
     },
@@ -76,13 +75,12 @@ export async function runPreflightValidation(
 }
 
 export async function commitImportBatch(
-  payload: CommitImportPayload
+  payload: CommitImportPayload,
+  idempotencyKey?: string,
 ): Promise<ImportBatchRecord> {
-  const idempotencyKey = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : 'idemp-cmt-' + Date.now();
-
   const res = await apiFetch<ImportBatchRecord>(IMPORT_MIGRATION_URLS.COMMIT_IMPORT, {
     method: 'POST',
-    idempotencyKey,
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     headers: {
       'Content-Type': 'application/json',
     },
@@ -93,13 +91,12 @@ export async function commitImportBatch(
 }
 
 export async function rollbackImportBatch(
-  batchId: string
+  batchId: string,
+  idempotencyKey?: string,
 ): Promise<{ success: boolean; batchId: string }> {
-  const idempotencyKey = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : 'idemp-rb-' + Date.now();
-
   const res = await apiFetch<{ success: boolean; batchId: string }>(IMPORT_MIGRATION_URLS.ROLLBACK_IMPORT(batchId), {
     method: 'POST',
-    idempotencyKey,
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
   });
   if (!res.success) throw new Error(res.message);
   return res.data;

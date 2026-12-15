@@ -24,6 +24,7 @@ export function SuperadminAnalyticsPlatformReportsMain() {
     isError,
     error,
     refetch,
+    exportReport,
     selectedRecord,
     setSelectedRecord,
     isExportModalOpen,
@@ -120,7 +121,7 @@ export function SuperadminAnalyticsPlatformReportsMain() {
         onClose={() => setIsExportModalOpen(false)}
         records={filteredRecords}
         overviewData={reportData ?? undefined}
-        filters={filters}
+        onExportReport={exportReport}
       />
 
       {/* ── 6. Detail Inspection Modal ── */}

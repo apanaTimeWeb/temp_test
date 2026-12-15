@@ -23,7 +23,13 @@ describe('libraries_onboarding_setup canonical mock scenario catalog', () => {
   });
 
   it('does not retain the unreferenced legacy four-state scenario export', () => {
-    const source = readFileSync(resolve(__dirname, '../mocks/scenarios/SuperadminLibrariesOnboardingSetuplibraries_onboarding_setup.MockScenarios.ts'), 'utf8');
+    const source = readFileSync(
+      resolve(
+        process.cwd(),
+        'src/app/frontend_superadmin/superadmin_libraries/libraries_onboarding_setup/mocks/scenarios/SuperadminLibrariesOnboardingSetuplibraries_onboarding_setup.MockScenarios.ts',
+      ),
+      'utf8',
+    );
     expect(source).not.toContain('SUPERADMIN_SETUP_WIZARD_OVERVIEW_SCENARIOS');
   });
 });

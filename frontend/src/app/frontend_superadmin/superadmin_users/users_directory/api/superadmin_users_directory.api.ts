@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Define the typed API/query boundary for users directory.
 // FLOW: Feature caller -> superadmin_users/users_directory/api/superadmin_users_directory.api.ts -> apiFetch -> backend controller.
-import { apiFetch, type ApiResponse } from '@/lib/api';
+import { apiFetch, createIdempotencyKey, type ApiResponse } from '@/lib/api';
 import { SUPERADMIN_USERS_DIRECTORY_API } from '@/app/frontend_superadmin/superadmin_users/users_directory/config/superadmin_users_directory.url_config';
 
 export const SUPERADMIN_USERS_DIRECTORY_API_CONTRACT_STATUS = {
@@ -40,7 +40,7 @@ export async function createDirectoryUser(
 ): Promise<ApiResponse<SuperadminDirectoryUserDto>> {
   return apiFetch<SuperadminDirectoryUserDto>(SUPERADMIN_USERS_DIRECTORY_API.CREATE, {
     method: 'POST',
-    headers: { 'Idempotency-Key': idempotencyKey ?? crypto.randomUUID() },
+    headers: { 'Idempotency-Key': idempotencyKey ?? createIdempotencyKey() },
     body: JSON.stringify(payload),
   });
 }
@@ -51,7 +51,7 @@ export async function dispatchDirectoryUserWhatsapp(
 ): Promise<ApiResponse<unknown>> {
   return apiFetch<unknown>(SUPERADMIN_USERS_DIRECTORY_API.WHATSAPP_DISPATCH, {
     method: 'POST',
-    headers: { 'Idempotency-Key': idempotencyKey ?? crypto.randomUUID() },
+    headers: { 'Idempotency-Key': idempotencyKey ?? createIdempotencyKey() },
     body: JSON.stringify(payload),
   });
 }
@@ -63,7 +63,7 @@ export async function updateDirectoryUser(
 ): Promise<ApiResponse<SuperadminDirectoryUserDto>> {
   return apiFetch<SuperadminDirectoryUserDto>(SUPERADMIN_USERS_DIRECTORY_API.UPDATE(id), {
     method: 'PATCH',
-    headers: { 'Idempotency-Key': idempotencyKey ?? crypto.randomUUID() },
+    headers: { 'Idempotency-Key': idempotencyKey ?? createIdempotencyKey() },
     body: JSON.stringify(payload),
   });
 }
@@ -75,7 +75,7 @@ export async function updateDirectoryUserStatus(
 ): Promise<ApiResponse<SuperadminDirectoryUserDto>> {
   return apiFetch<SuperadminDirectoryUserDto>(SUPERADMIN_USERS_DIRECTORY_API.UPDATE_STATUS(id), {
     method: 'PATCH',
-    headers: { 'Idempotency-Key': idempotencyKey ?? crypto.randomUUID() },
+    headers: { 'Idempotency-Key': idempotencyKey ?? createIdempotencyKey() },
     body: JSON.stringify({ status }),
   });
 }

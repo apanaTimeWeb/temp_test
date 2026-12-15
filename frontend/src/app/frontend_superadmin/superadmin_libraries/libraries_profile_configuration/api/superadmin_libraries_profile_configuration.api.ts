@@ -25,3 +25,15 @@ export async function updateLibraryProfile(
     headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
   });
 }
+
+export async function changeLibraryProfilePassword(
+  payload: { currentPassword: string; newPassword: string },
+  idempotencyKey: string,
+): Promise<ApiResponse<unknown>> {
+  return apiFetch<ApiResponse<unknown>>(SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_API.changePassword, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+    idempotencyKey,
+    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+  });
+}

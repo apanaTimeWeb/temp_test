@@ -1,6 +1,9 @@
 'use client';
+// RESPONSIBILITY: Manage branding form state, TanStack Query v5 server sync, CSS preview variables, and idempotent PUT updates.
+// DATA FLOW: SuperadminSettingsBrandingPageClient -> useSuperadminSettingsBranding -> TanStack Query -> API -> backend controller.
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
@@ -11,6 +14,7 @@ import {
   fetchBrandingSettings,
   updateBrandingSettings,
 } from '@/app/frontend_superadmin/superadmin_settings/settings_branding/api/superadmin_settings_branding.api';
+import { SUPERADMIN_SETTINGS_BRANDING_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_settings/settings_branding/api/superadmin_settings_branding.query_keys';
 import {
   SuperadminSettingsBrandingSchema,
   type SuperadminSystemBrandingFormValues,
@@ -30,10 +34,9 @@ export const normalizeHexColor = (value: string): string | null =>
  */
 export function useSuperadminSettingsBranding() {
   const tCopy = useTranslations('SUPERADMIN_SYSTEM');
+  const queryClient = useQueryClient();
   const containerRef = useRef<HTMLDivElement>(null);
   const saveKeyRef = useRef<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [validationMessage, setValidationMessage] = useState('');
   const [activePreviewTab, setActivePreviewTab] = useState<'all' | 'sidebar' | 'login' | 'idcard'>('all');
 
@@ -47,37 +50,36 @@ export function useSuperadminSettingsBranding() {
   useSuperadminSettingsBrandingUnsavedChangesGuard(formState.isDirty, tCopy('COPY.UNSAVED_CHANGES_WARNING'));
   const form = watch();
 
+  const brandingQuery = useQuery({
+    queryKey: SUPERADMIN_SETTINGS_BRANDING_QUERY_KEYS.all,
+    queryFn: async () => {
+      const res = await fetchBrandingSettings();
+      if (res && typeof res === 'object' && 'success' in res && !res.success) {
+        throw new Error(res.message || 'Failed to load branding settings');
+      }
+      return extractSuperadminObject(res) as Partial<SuperadminSystemBrandingFormValues> | null;
+    },
+    staleTime: 60_000,
+    gcTime: 300_000,
+  });
+
+  // Effect contract: initialize CSS theme color defaults on mount.
   useEffect(() => {
     const defaultPrimary = readToken('--branding-primary-default');
     const defaultAccent = readToken('--branding-accent-default');
     if (defaultPrimary) setValue('primaryColor', defaultPrimary, { shouldValidate: true });
     if (defaultAccent) setValue('accentColor', defaultAccent, { shouldValidate: true });
-    let active = true;
-    setLoading(true);
-    setErrorMessage(null);
-    void fetchBrandingSettings()
-      .then((res) => {
-        if (res && typeof res === 'object' && 'success' in res && !res.success) {
-          throw new Error(res.message || 'Failed to load branding settings');
-        }
-        const payloadObj = extractSuperadminObject(res);
-        if (active && payloadObj) {
-          reset({
-            ...SUPERADMIN_SYSTEM_BRANDING_PAGE_CLIENT_BRANDING_DEFAULTS,
-            ...(payloadObj as Partial<SuperadminSystemBrandingFormValues>),
-          });
-        }
-      })
-      .catch((err) => {
-        const msg = err instanceof Error ? err.message : 'Failed to load branding settings';
-        if (active) setErrorMessage(msg);
-        toast.error(msg, { id: 'superadmin:settings_branding:load-error' });
-      })
-      .finally(() => {
-        if (active) setLoading(false);
+  }, [setValue]);
+
+  // Effect contract: hydrate RHF state from live TanStack Query payload.
+  useEffect(() => {
+    if (brandingQuery.data) {
+      reset({
+        ...SUPERADMIN_SYSTEM_BRANDING_PAGE_CLIENT_BRANDING_DEFAULTS,
+        ...brandingQuery.data,
       });
-    return () => { active = false; };
-  }, [setValue, reset]);
+    }
+  }, [brandingQuery.data, reset]);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -105,10 +107,10 @@ export function useSuperadminSettingsBranding() {
     [setValue],
   );
 
-  const handleSave = handleSubmit(async (data) => {
-    const key = saveKeyRef.current ?? createIdempotencyKey();
-    saveKeyRef.current = key;
-    try {
+  const saveMutation = useMutation({
+    mutationFn: async (data: SuperadminSystemBrandingFormValues) => {
+      const key = saveKeyRef.current ?? createIdempotencyKey();
+      saveKeyRef.current = key;
       const res = await updateBrandingSettings(
         {
           libraryName: data.libraryName,
@@ -121,19 +123,34 @@ export function useSuperadminSettingsBranding() {
       if (res && typeof res === 'object' && 'success' in res && !res.success) {
         throw new Error(res.message || 'Failed to save branding settings');
       }
+      return data;
+    },
+    onSuccess: (data) => {
       saveKeyRef.current = null;
       reset(data);
       setValidationMessage('Branding settings saved successfully.');
+      void queryClient.invalidateQueries({ queryKey: SUPERADMIN_SETTINGS_BRANDING_QUERY_KEYS.all });
       toast.success('Branding settings saved.', { id: 'superadmin:settings_branding:save-success' });
-    } catch (err) {
+    },
+    onError: (err) => {
       toast.error(err instanceof Error ? err.message : 'Operation failed', {
         id: 'superadmin:settings_branding:save-error',
       });
-    }
+    },
   });
 
+  const handleSave = handleSubmit((data) => {
+    saveMutation.mutate(data);
+  });
+
+  const errorMessage = brandingQuery.isError
+    ? brandingQuery.error instanceof Error
+      ? brandingQuery.error.message
+      : 'Failed to load branding settings'
+    : null;
+
   return {
-    tCopy, containerRef, loading, errorMessage, validationMessage,
+    tCopy, containerRef, loading: brandingQuery.isPending, errorMessage, validationMessage,
     activePreviewTab, setActivePreviewTab, form, register: formMethods.register,
     errors: formState.errors, setValue, handleReset, applyPreset, handleSave,
   };

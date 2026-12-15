@@ -8,10 +8,7 @@ import type {
   UsageReportTableRecord,
   UsageReportsOverviewData,
   ExportFormatType,
-  SuperadminAnalyticsUsageReportsFilters,
 } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/types/SuperadminAnalyticsUsageReportsTypes';
-import { requestUsageReportExport } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/api/superadmin_analytics_usage_reports.api';
-import { DEFAULT_USAGE_REPORTS_FILTERS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/constants/SuperadminAnalyticsUsageReportsConstants';
 import {
   exportUsageRecordsAsCsv,
   exportUsageRecordsAsExcel,
@@ -24,7 +21,7 @@ interface Props {
   onClose: () => void;
   records: UsageReportTableRecord[];
   overviewData?: UsageReportsOverviewData;
-  filters?: SuperadminAnalyticsUsageReportsFilters;
+  onExportReport?: (format: ExportFormatType) => Promise<void>;
 }
 
 export function SuperadminAnalyticsUsageReportsExportModal({
@@ -32,24 +29,17 @@ export function SuperadminAnalyticsUsageReportsExportModal({
   onClose,
   records,
   overviewData,
-  filters,
+  onExportReport,
 }: Props) {
   const [isExporting, setIsExporting] = useState(false);
 
   if (!isOpen) return null;
 
   const syncBackendExport = async (format: ExportFormatType): Promise<void> => {
+    if (!onExportReport) return;
     setIsExporting(true);
     try {
-      const idempotencyKey =
-        typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-          ? crypto.randomUUID()
-          : `usage-export-${Date.now()}`;
-      await requestUsageReportExport({
-        format,
-        filters: filters ?? DEFAULT_USAGE_REPORTS_FILTERS,
-        idempotencyKey,
-      });
+      await onExportReport(format);
     } finally {
       setIsExporting(false);
     }

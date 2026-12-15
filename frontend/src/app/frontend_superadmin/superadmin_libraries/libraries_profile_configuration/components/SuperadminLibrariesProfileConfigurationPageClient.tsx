@@ -39,6 +39,7 @@ export default function SuperadminLibrariesProfileConfigurationPageClient() {
     handleSubmit,
     errors,
     isSavingProfile,
+    isChangingPassword,
     profilePreviewMessage,
     setProfilePreviewMessage,
     profileErrorMessage,
@@ -46,6 +47,7 @@ export default function SuperadminLibrariesProfileConfigurationPageClient() {
     avatarUploadMessage,
     setAvatarUploadMessage,
     handleSaveProfile,
+    handleChangePassword,
   } = useSuperadminLibrariesProfileConfigurationForm();
 
   return (
@@ -283,7 +285,11 @@ export default function SuperadminLibrariesProfileConfigurationPageClient() {
         </Card>
 
         {/* ── Card 2: Password & Account Security ── */}
-        <SuperadminLibrariesProfileSecurityCard tCopy={tCopy} />
+        <SuperadminLibrariesProfileSecurityCard
+          tCopy={tCopy}
+          onChangePassword={handleChangePassword}
+          isChangingPassword={isChangingPassword}
+        />
 
         {/* ── Card 3: Two-Factor Auth & Session Security ── */}
         <SuperadminLibrariesProfileDevicesCard />

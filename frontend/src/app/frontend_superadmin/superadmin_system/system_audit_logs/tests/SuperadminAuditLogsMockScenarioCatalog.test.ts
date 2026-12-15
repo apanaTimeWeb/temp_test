@@ -1,13 +1,14 @@
 // RESPONSIBILITY: Define source-level test coverage for system audit logs using declared fixtures/contracts; it does not claim host runtime execution.
 // FLOW: Test runner -> superadmin_system/system_audit_logs/tests/SuperadminAuditLogsMockScenarioCatalog.test.ts -> module-local test harness/fixtures -> assertions and regression evidence.
 import { readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { SUPERADMIN_AUDIT_LOGS_CANONICAL_SCENARIOS } from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/mocks/scenarios/SuperadminAuditLogsOverviewaudit_logs.MockScenarios';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const MODULE_ROOT = resolve(
+  process.cwd(),
+  'src/app/frontend_superadmin/superadmin_system/system_audit_logs',
+);
 
 describe('audit_logs canonical mock scenario catalog', () => {
   it('declares the required eight scenario states without inventing backend contracts', () => {
@@ -31,7 +32,7 @@ describe('audit_logs canonical mock scenario catalog', () => {
 
 describe('RBG source-coverage assertions', () => {
   it('keeps declared rendered field identifiers present in the owning PageClient source', () => {
-    const pageSource = readFileSync(resolve(__dirname, '../components/SuperadminAuditLogsOverviewPageClient.tsx'), 'utf8');
+    const pageSource = readFileSync(resolve(MODULE_ROOT, 'components/SuperadminAuditLogsOverviewPageClient.tsx'), 'utf8');
     const renderedFields = ["action", "id", "ip", "target", "time", "user"];
     expect(renderedFields.length).toBeGreaterThan(0);
     for (const field of renderedFields) expect(pageSource).toContain(field);

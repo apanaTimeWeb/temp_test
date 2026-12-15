@@ -15,7 +15,6 @@ import { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { toast } from 'sonner';
 import { Settings, CheckCircle2, RotateCcw, FileDown, Loader2 } from 'lucide-react';
 import { SUPERADMIN_SETTINGS_SCHEMA } from '@/app/frontend_superadmin/superadmin_settings/settings_general/schemas/SuperadminSettingsGeneralSchema';
 import type { SuperadminSettingsFormValues } from '@/app/frontend_superadmin/superadmin_settings/settings_general/types/SuperadminSettingsGeneralTypes';
@@ -73,15 +72,7 @@ export default function SuperadminSettingsGeneralPageClient() {
   const onSubmit = (formData: SuperadminSettingsFormValues) => {
     updateSettings.mutate(formData, {
       onSuccess: () => {
-        toast.success('Global settings updated successfully', {
-          id: 'superadmin:settings_general:page-save-success',
-        });
         reset(formData);
-      },
-      onError: (err) => {
-        toast.error(`Update failed: ${err.message}`, {
-          id: 'superadmin:settings_general:page-save-error',
-        });
       },
     });
   };
@@ -89,16 +80,12 @@ export default function SuperadminSettingsGeneralPageClient() {
   const handleConfirmReset = () => {
     resetSettings.mutate(undefined, {
       onSuccess: (res) => {
-        reset(res.data ?? INITIAL_SETTINGS_GENERAL_VALUES);
+        const nextData =
+          res && typeof res === 'object' && 'data' in res
+            ? (res.data as SuperadminSettingsFormValues | undefined)
+            : (res as unknown as SuperadminSettingsFormValues | undefined);
+        reset(nextData ?? INITIAL_SETTINGS_GENERAL_VALUES);
         setIsResetOpen(false);
-        toast.success('Settings restored to system factory defaults', {
-          id: 'superadmin:settings_general:page-reset-success',
-        });
-      },
-      onError: (err) => {
-        toast.error(`Reset failed: ${err.message}`, {
-          id: 'superadmin:settings_general:page-reset-error',
-        });
       },
     });
   };

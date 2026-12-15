@@ -3,11 +3,16 @@
 // DATA FLOW: API -> useSuperadminAnalyticsPlatformReports.ts -> SuperadminAnalyticsPlatformReportsMain -> UI View
 
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { createIdempotencyKey } from '@/lib/api';
 import { SUPERADMIN_PLATFORM_REPORTS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/api/superadmin_analytics_platform_reports.query_keys';
-import { fetchPlatformReportsOverview } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/api/superadmin_analytics_platform_reports.api';
+import {
+  fetchPlatformReportsOverview,
+  requestPlatformReportExport,
+} from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/api/superadmin_analytics_platform_reports.api';
 import { DEFAULT_PLATFORM_REPORTS_FILTERS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/constants/SuperadminAnalyticsPlatformReportsConstants';
 import type {
+  ExportFormatType,
   SuperadminAnalyticsPlatformReportsFilters,
   PlatformReportTableRecord,
 } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/types/SuperadminAnalyticsPlatformReportsTypes';
@@ -91,6 +96,27 @@ export function useSuperadminAnalyticsPlatformReports() {
     setSearchInput('');
   }, []);
 
+  const exportMutation = useMutation({
+    mutationFn: async (format: ExportFormatType) => {
+      const res = await requestPlatformReportExport({
+        format,
+        filters,
+        idempotencyKey: createIdempotencyKey(),
+      });
+      if (!res.success) {
+        throw new Error(res.message || 'Failed to export platform report');
+      }
+      return res;
+    },
+  });
+
+  const exportReport = useCallback(
+    async (format: ExportFormatType) => {
+      await exportMutation.mutateAsync(format);
+    },
+    [exportMutation],
+  );
+
   return {
     filters,
     searchInput,
@@ -104,6 +130,7 @@ export function useSuperadminAnalyticsPlatformReports() {
     isError,
     error,
     refetch,
+    exportReport,
     selectedRecord,
     setSelectedRecord,
     isExportModalOpen,

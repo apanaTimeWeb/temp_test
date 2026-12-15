@@ -28,9 +28,9 @@ export function useSuperadminDashboardOverview() {
   const [filters, setFilters] = useState<SuperadminDashboardFilterState>(SUPERADMIN_DASHBOARD_INITIAL_FILTERS);
 
   const { data: overviewEnvelope, isFetching, isError, refetch } = useQuery({
-    queryKey: SUPERADMIN_DASHBOARD_OVERVIEW_QUERY_KEYS.all,
+    queryKey: [...SUPERADMIN_DASHBOARD_OVERVIEW_QUERY_KEYS.all, filters.timeRange],
     queryFn: async () => {
-      const res = await fetchSuperadminDashboardOverview();
+      const res = await fetchSuperadminDashboardOverview(filters.timeRange);
       if (!res.success) {
         throw new Error(res.message || 'Failed to load dashboard telemetry');
       }

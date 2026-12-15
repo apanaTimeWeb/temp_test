@@ -4,7 +4,7 @@
  * @description API client for Retention Policies (Feature 8) and Data Archive Catalog (Feature 7).
  */
 
-import { apiFetch } from '@/lib/api';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { ARCHIVE_RETENTION_URLS } from '@/app/frontend_superadmin/superadmin_data/data_archive_retention/config/superadmin_data_archive_retention.url_config';
 import type {
@@ -60,13 +60,12 @@ export async function fetchRetentionRules(): Promise<RetentionRuleRecord[]> {
 }
 
 export async function updateRetentionRule(
-  payload: UpdateRetentionRulePayload
+  payload: UpdateRetentionRulePayload,
+  idempotencyKey?: string,
 ): Promise<RetentionRuleRecord> {
-  const idempotencyKey = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : 'idemp-rule-' + Date.now();
-
   const res = await apiFetch<RetentionRuleRecord>(ARCHIVE_RETENTION_URLS.UPDATE_RULE(payload.ruleId), {
     method: 'PATCH',
-    idempotencyKey,
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     headers: {
       'Content-Type': 'application/json',
     },
@@ -99,11 +98,13 @@ export async function fetchArchivedRecords(filters?: {
   return Array.isArray(payload) ? (payload as ArchivedRecordItem[]) : [];
 }
 
-export async function unarchiveRecord(id: string): Promise<{ success: boolean; recordId: string }> {
-  const idempotencyKey = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : 'idemp-unarc-' + Date.now();
+export async function unarchiveRecord(
+  id: string,
+  idempotencyKey?: string,
+): Promise<{ success: boolean; recordId: string }> {
   const res = await apiFetch<{ success: boolean; recordId: string }>(ARCHIVE_RETENTION_URLS.UNARCHIVE_RECORD(id), {
     method: 'POST',
-    idempotencyKey,
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
   });
   if (!res.success) throw new Error(res.message);
   return res.data;
@@ -111,13 +112,12 @@ export async function unarchiveRecord(id: string): Promise<{ success: boolean; r
 
 export async function toggleLegalHold(
   id: string,
-  reason: string
+  reason: string,
+  idempotencyKey?: string,
 ): Promise<{ success: boolean; recordId: string; isLegalHold: boolean }> {
-  const idempotencyKey = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : 'idemp-lh-' + Date.now();
-
   const res = await apiFetch<{ success: boolean; recordId: string; isLegalHold: boolean }>(ARCHIVE_RETENTION_URLS.TOGGLE_LEGAL_HOLD(id), {
     method: 'POST',
-    idempotencyKey,
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     headers: {
       'Content-Type': 'application/json',
     },

@@ -11,6 +11,7 @@ export const SUPERADMINDASHBOARDOVERVIEW_API_CONTRACT_STATUS = {
   reason: 'Verified against backend controller.',
 } as const;
 
-export async function fetchSuperadminDashboardOverview(): Promise<ApiResponse<unknown>> {
-  return apiFetch<unknown>(SUPERADMIN_DASHBOARD_OVERVIEW_API.GET);
+export async function fetchSuperadminDashboardOverview(timeRange?: string): Promise<ApiResponse<unknown>> {
+  const query = timeRange ? `?timeRange=${encodeURIComponent(timeRange)}` : '';
+  return apiFetch<unknown>(`${SUPERADMIN_DASHBOARD_OVERVIEW_API.GET}${query}`);
 }

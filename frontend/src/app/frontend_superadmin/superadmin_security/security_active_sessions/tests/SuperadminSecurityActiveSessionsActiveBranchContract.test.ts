@@ -2,12 +2,12 @@
 // FLOW: Test runner -> superadmin_security/security_active_sessions/tests/SuperadminSecurityActiveSessionsActiveBranchContract.test.ts -> module-local test harness/fixtures -> assertions and regression evidence.
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-const COMPONENTS = resolve(__dirname, '../components');
+const COMPONENTS = resolve(
+  process.cwd(),
+  'src/app/frontend_superadmin/superadmin_security/security_active_sessions/components',
+);
 
 describe('security_active_sessions active-route branch contract', () => {
   it('keeps the active route view and excludes sibling-only local branches', () => {

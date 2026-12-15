@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Define the typed API/query boundary for security ip firewall.
 // FLOW: Feature caller -> superadmin_security/security_ip_firewall/api/superadmin_security_ip_firewall.api.ts -> apiFetch -> backend controller.
-import { apiFetch, type ApiResponse } from '@/lib/api';
+import { apiFetch, createIdempotencyKey, type ApiResponse } from '@/lib/api';
 import { SUPERADMIN_SECURITY_IP_FIREWALL_API } from '@/app/frontend_superadmin/superadmin_security/security_ip_firewall/config/superadmin_security_ip_firewall.url_config';
 
 export const SUPERADMIN_SECURITY_IP_FIREWALL_API_CONTRACT_STATUS = {
@@ -20,7 +20,7 @@ export async function createIpFirewallRule(
 ): Promise<ApiResponse<unknown>> {
   return apiFetch<unknown>(SUPERADMIN_SECURITY_IP_FIREWALL_API.CREATE, {
     method: 'POST',
-    headers: { 'Idempotency-Key': idempotencyKey ?? crypto.randomUUID() },
+    headers: { 'Idempotency-Key': idempotencyKey ?? createIdempotencyKey() },
     body: JSON.stringify(payload),
   });
 }
@@ -31,6 +31,6 @@ export async function deleteIpFirewallRule(
 ): Promise<ApiResponse<{ deleted: boolean; id: string }>> {
   return apiFetch<{ deleted: boolean; id: string }>(SUPERADMIN_SECURITY_IP_FIREWALL_API.DELETE(id), {
     method: 'DELETE',
-    headers: { 'Idempotency-Key': idempotencyKey ?? crypto.randomUUID() },
+    headers: { 'Idempotency-Key': idempotencyKey ?? createIdempotencyKey() },
   });
 }

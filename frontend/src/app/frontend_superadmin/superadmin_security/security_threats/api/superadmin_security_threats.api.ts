@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Define the typed API/query boundary for security threats.
 // FLOW: Feature caller -> superadmin_security/security_threats/api/superadmin_security_threats.api.ts -> apiFetch -> backend controller.
-import { apiFetch, type ApiResponse } from '@/lib/api';
+import { apiFetch, createIdempotencyKey, type ApiResponse } from '@/lib/api';
 import { SUPERADMIN_SECURITY_THREATS_API } from '@/app/frontend_superadmin/superadmin_security/security_threats/config/superadmin_security_threats.url_config';
 
 export const SUPERADMIN_SECURITY_THREATS_API_CONTRACT_STATUS = {
@@ -20,7 +20,7 @@ export async function createSecurityThreatRule(
 ): Promise<ApiResponse<unknown>> {
   return apiFetch<unknown>(SUPERADMIN_SECURITY_THREATS_API.CREATE, {
     method: 'POST',
-    headers: { 'Idempotency-Key': idempotencyKey ?? crypto.randomUUID() },
+    headers: { 'Idempotency-Key': idempotencyKey ?? createIdempotencyKey() },
     body: JSON.stringify(payload),
   });
 }

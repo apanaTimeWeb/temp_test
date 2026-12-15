@@ -4,18 +4,23 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
+const MODULE_ROOT = resolve(
+  process.cwd(),
+  'src/app/frontend_superadmin/superadmin_libraries/libraries_onboarding_setup',
+);
+
 describe('libraries_onboarding_setup async-state contract', () => {
   it('uses an accessible reduced-motion-safe loading skeleton', () => {
-    const source = readFileSync(resolve(__dirname, '../components/SuperadminLibrariesOnboardingSetupListSkeleton.tsx'), 'utf8');
+    const source = readFileSync(resolve(MODULE_ROOT, 'components/SuperadminLibrariesOnboardingSetupListSkeleton.tsx'), 'utf8');
     expect(source).toContain('role="status"');
     expect(source).toContain('aria-busy="true"');
     expect(source).toContain('motion-reduce:animate-none');
     expect(source).toContain('key={key}');
   });
   it('provides safe localized error recovery and wires route boundaries', () => {
-    const fallback = readFileSync(resolve(__dirname, '../components/SuperadminLibrariesOnboardingSetupErrorFallback.tsx'), 'utf8');
-    const loading = readFileSync(resolve(__dirname, '../loading.tsx'), 'utf8');
-    const error = readFileSync(resolve(__dirname, '../error.tsx'), 'utf8');
+    const fallback = readFileSync(resolve(MODULE_ROOT, 'components/SuperadminLibrariesOnboardingSetupErrorFallback.tsx'), 'utf8');
+    const loading = readFileSync(resolve(MODULE_ROOT, 'loading.tsx'), 'utf8');
+    const error = readFileSync(resolve(MODULE_ROOT, 'error.tsx'), 'utf8');
     expect(fallback).toContain('role="alert"');
     expect(fallback).toContain('COPY.MODULE_ROUTE_ERROR_MESSAGE');
     expect(fallback).not.toContain('error.stack');

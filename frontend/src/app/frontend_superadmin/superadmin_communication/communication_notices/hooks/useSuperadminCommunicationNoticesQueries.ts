@@ -3,6 +3,7 @@
 /** Responsibility: Communication Notices query and mutation lifecycle; owns list query, mutations, and cache invalidation. */
 import { useCallback } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { createIdempotencyKey } from '@/lib/api';
 import { SUPERADMIN_COMMUNICATION_NOTICES_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/api/superadmin_communication_notices.query_keys';
 import {
   fetchSuperadminCommunicationNotices,
@@ -33,7 +34,7 @@ export function useSuperadminCommunicationNoticesMutations() {
 
   const createNotice = useCallback(
     async (payload: { title: string; message: string; validTill: string; targetLibrariesCount?: number }) => {
-      const res = await createSuperadminCommunicationNotice(payload, crypto.randomUUID());
+      const res = await createSuperadminCommunicationNotice(payload, createIdempotencyKey());
       await invalidateNotices();
       return res;
     },
@@ -42,7 +43,7 @@ export function useSuperadminCommunicationNoticesMutations() {
 
   const updateNotice = useCallback(
     async (id: string, payload: { title?: string; message?: string; validTill?: string; targetLibrariesCount?: number }) => {
-      const res = await updateSuperadminCommunicationNotice(id, payload, crypto.randomUUID());
+      const res = await updateSuperadminCommunicationNotice(id, payload, createIdempotencyKey());
       await invalidateNotices();
       return res;
     },
@@ -51,7 +52,7 @@ export function useSuperadminCommunicationNoticesMutations() {
 
   const deleteNotice = useCallback(
     async (id: string) => {
-      const res = await deleteSuperadminCommunicationNotice(id, crypto.randomUUID());
+      const res = await deleteSuperadminCommunicationNotice(id, createIdempotencyKey());
       await invalidateNotices();
       return res;
     },
@@ -60,7 +61,7 @@ export function useSuperadminCommunicationNoticesMutations() {
 
   const broadcastNotice = useCallback(
     async (id: string) => {
-      const res = await broadcastSuperadminCommunicationNotice(id, crypto.randomUUID());
+      const res = await broadcastSuperadminCommunicationNotice(id, createIdempotencyKey());
       await invalidateNotices();
       return res;
     },

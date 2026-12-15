@@ -1,6 +1,6 @@
 // FLOW: Feature caller -> superadmin_communication/communication_notices/api/superadmin_communication_notices_read.api.ts -> canonical URL contract and host transport boundary -> typed result/error handling; live transport is supplied by the host.
 /** Responsibility: Communication Notices read API boundary; owns only the notices resource. */
-import { apiFetch } from '@/lib/api';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { parseSuperadminCommunicationNoticesApiResponse } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/utils/SuperadminCommunicationNoticesApiResponse';
 import { SUPERADMIN_COMMUNICATION_NOTICES_API as __SUPERADMIN_COMMUNICATION_NOTICES_API } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/config/superadmin_communication_notices.url_config';
@@ -43,7 +43,7 @@ export async function createSuperadminCommunicationNotice(
 ) {
   return apiFetch<unknown>(__SUPERADMIN_COMMUNICATION_NOTICES_API.NOTICES_LIST, {
     method: 'POST',
-    headers: { 'Idempotency-Key': idempotencyKey ?? crypto.randomUUID() },
+    headers: { 'Idempotency-Key': idempotencyKey ?? createIdempotencyKey() },
     body: JSON.stringify(payload),
   });
 }
@@ -55,7 +55,7 @@ export async function updateSuperadminCommunicationNotice(
 ) {
   return apiFetch<unknown>(__SUPERADMIN_COMMUNICATION_NOTICES_API.NOTICE_DETAIL(id), {
     method: 'PATCH',
-    headers: { 'Idempotency-Key': idempotencyKey ?? crypto.randomUUID() },
+    headers: { 'Idempotency-Key': idempotencyKey ?? createIdempotencyKey() },
     body: JSON.stringify(payload),
   });
 }
@@ -63,13 +63,13 @@ export async function updateSuperadminCommunicationNotice(
 export async function deleteSuperadminCommunicationNotice(id: string, idempotencyKey?: string) {
   return apiFetch<unknown>(__SUPERADMIN_COMMUNICATION_NOTICES_API.NOTICE_DETAIL(id), {
     method: 'DELETE',
-    headers: { 'Idempotency-Key': idempotencyKey ?? crypto.randomUUID() },
+    headers: { 'Idempotency-Key': idempotencyKey ?? createIdempotencyKey() },
   });
 }
 
 export async function broadcastSuperadminCommunicationNotice(id: string, idempotencyKey?: string) {
   return apiFetch<unknown>(__SUPERADMIN_COMMUNICATION_NOTICES_API.NOTICE_BROADCAST(id), {
     method: 'POST',
-    headers: { 'Idempotency-Key': idempotencyKey ?? crypto.randomUUID() },
+    headers: { 'Idempotency-Key': idempotencyKey ?? createIdempotencyKey() },
   });
 }

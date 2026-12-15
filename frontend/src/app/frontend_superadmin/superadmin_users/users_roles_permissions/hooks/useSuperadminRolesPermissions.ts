@@ -2,6 +2,7 @@
 // RESPONSIBILITY: Own state and business logic for Roles, Permissions & User Account Security (Module 04).
 import { useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import { toast } from 'sonner';
+import { createIdempotencyKey } from '@/lib/api';
 import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import {
   fetchRolesAndPermissions,
@@ -33,7 +34,7 @@ export function useSuperadminRolesPermissions(initialData?: UseRolesPermissionsI
   const idempotencyKeysRef = useRef<Record<string, string>>({});
 
   const getKey = useCallback((intent: string) => {
-    if (!idempotencyKeysRef.current[intent]) idempotencyKeysRef.current[intent] = crypto.randomUUID();
+    if (!idempotencyKeysRef.current[intent]) idempotencyKeysRef.current[intent] = createIdempotencyKey();
     return idempotencyKeysRef.current[intent];
   }, []);
 

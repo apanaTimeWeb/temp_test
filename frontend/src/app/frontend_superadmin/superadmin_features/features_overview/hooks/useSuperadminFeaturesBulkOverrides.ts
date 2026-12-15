@@ -30,13 +30,15 @@ export function useSuperadminFeaturesBulkOverrides({
   const performBulkOverride = useCallback(
     (status: 'Force_Enabled' | 'Force_Disabled', label: string) => {
       if (selectedTenantId === 'global' || !selectedTenant) return;
+      const previousOverrides = overrides;
       const branchTarget = selectedBranchId !== 'all' ? selectedBranch : undefined;
       const newItems = createBulkOverrides(status, label, selectedTenant, branchTarget);
 
-      setOverrides((prev) => [
+      setOverrides([
         ...newItems,
-        ...filterOutOverride(prev, selectedTenant.id, branchTarget?.id),
+        ...filterOutOverride(previousOverrides, selectedTenant.id, branchTarget?.id),
       ]);
+      const statusWord = status === 'Force_Enabled' ? 'enabled' : 'disabled';
       void Promise.all(
         newItems.map((item) => {
           const { id: _id, updatedAt: _uAt, updatedBy: _uBy, ...strictPayload } = item;
@@ -51,41 +53,44 @@ export function useSuperadminFeaturesBulkOverrides({
             ...persisted,
             ...filterOutOverride(prev, selectedTenant.id, branchTarget?.id),
           ]);
+          showNotification(`All 16 modules force-${statusWord} for ${selectedTenant.name}.`, 'success');
         })
         .catch((err) => {
+          setOverrides(previousOverrides);
           toast.error(err instanceof Error ? err.message : 'Bulk override persistence failed', {
             id: 'superadmin:features_overview:bulk-override-error',
           });
         });
-
-      const statusWord = status === 'Force_Enabled' ? 'enabled' : 'disabled';
-      showNotification(`All 16 modules force-${statusWord} for ${selectedTenant.name}.`, 'success');
     },
-    [selectedTenantId, selectedTenant, selectedBranchId, selectedBranch, setOverrides, showNotification]
+    [selectedTenantId, selectedTenant, selectedBranchId, selectedBranch, overrides, setOverrides, showNotification]
   );
 
   const resetAllForCurrentScope = useCallback(() => {
     if (selectedTenantId === 'global' || !selectedTenant) return;
+    const previousOverrides = overrides;
     const branchTargetId = selectedBranchId !== 'all' ? selectedBranchId : undefined;
-    const toDelete = overrides.filter(
+    const toDelete = previousOverrides.filter(
       (o) =>
         o.tenantId === selectedTenant.id &&
         (branchTargetId ? o.branchId === branchTargetId : !o.branchId),
     );
-    setOverrides((prev) => filterOutOverride(prev, selectedTenant.id, branchTargetId));
+    setOverrides(filterOutOverride(previousOverrides, selectedTenant.id, branchTargetId));
     if (toDelete.length > 0) {
       void Promise.all(toDelete.map((o) => deleteTenantOverride(o.id)))
         .then((results) => {
           const failed = results.find((r) => !r.success);
           if (failed) throw new Error(failed.message || 'Bulk reset failed');
+          showNotification(`All module overrides cleared for ${selectedTenant.name}. Restored to plan defaults.`, 'info');
         })
         .catch((err) => {
+          setOverrides(previousOverrides);
           toast.error(err instanceof Error ? err.message : 'Bulk reset failed', {
             id: 'superadmin:features_overview:bulk-reset-error',
           });
         });
+    } else {
+      showNotification(`All module overrides cleared for ${selectedTenant.name}. Restored to plan defaults.`, 'info');
     }
-    showNotification(`All module overrides cleared for ${selectedTenant.name}. Restored to plan defaults.`, 'info');
   }, [selectedTenantId, selectedTenant, selectedBranchId, overrides, setOverrides, showNotification]);
 
   return {

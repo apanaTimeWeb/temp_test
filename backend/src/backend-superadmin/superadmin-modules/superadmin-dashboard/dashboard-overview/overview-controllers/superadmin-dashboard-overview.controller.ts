@@ -28,7 +28,8 @@ export class SuperadminDashboardOverviewController {
   getOverview(
     @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
     @Query('format') format?: 'json' | 'rag',
+    @Query('timeRange') timeRange?: string,
   ) {
-    return this.service.getOverview(resolveVerifiedSuperadminActor(req), format);
+    return this.service.getOverview(resolveVerifiedSuperadminActor(req), format, timeRange);
   }
 }

@@ -1,14 +1,14 @@
 // RESPONSIBILITY: Define source-level test coverage for subscriptions active subscribers using declared fixtures/contracts; it does not claim host runtime execution.
 // FLOW: Test runner -> superadmin_subscriptions/subscriptions_active_subscribers/tests/SuperadminSubscriptionsActiveSubscribersMockScenarioCatalog.test.ts -> module-local test harness/fixtures -> assertions and regression evidence.
 import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_CANONICAL_SCENARIOS } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/mocks/scenarios/SuperadminSubscriptionsActiveSubscribersMockScenarios';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
 
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+const MODULE_ROOT = resolve(
+  process.cwd(),
+  'src/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers',
+);
 describe('subscriptions_active_subscribers canonical mock scenario catalog', () => {
   it('declares the required eight scenario states without inventing backend contracts', () => {
     expect(SUPERADMIN_SUBSCRIPTIONS_ACTIVE_SUBSCRIBERS_CANONICAL_SCENARIOS.map((scenario) => scenario.id)).toEqual([
@@ -31,7 +31,7 @@ describe('subscriptions_active_subscribers canonical mock scenario catalog', () 
 
 describe('RBG source-coverage assertions', () => {
   it('keeps declared rendered field identifiers present in the owning PageClient source', () => {
-    const pageSource = readFileSync(resolve(__dirname, '../components/SuperadminSubscriptionsActiveSubscribersPageClient.tsx'), 'utf8');
+    const pageSource = readFileSync(resolve(MODULE_ROOT, 'components/SuperadminSubscriptionsActiveSubscribersPageClient.tsx'), 'utf8');
     const renderedFields = ["Active Subscribers", "branches", "members", "mrr", "name", "plan", "price", "status", "storage", "tenant"];
     expect(renderedFields.length).toBeGreaterThan(0);
     for (const field of renderedFields) expect(pageSource).toContain(field);

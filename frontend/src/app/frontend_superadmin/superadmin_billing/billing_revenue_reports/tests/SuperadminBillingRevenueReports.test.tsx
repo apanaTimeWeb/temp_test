@@ -1,4 +1,5 @@
 import '@testing-library/jest-dom/vitest';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import SuperadminBillingOutstandingRevenueReports from '@/app/frontend_superadmin/superadmin_billing/billing_revenue_reports/components/SuperadminBillingOutstandingRevenueReports';
@@ -34,7 +35,12 @@ describe('SuperadminBillingOutstandingRevenueReports', () => {
   });
 
   it('loads overdue tenant accounts from live API response and applies late fee', async () => {
-    render(<SuperadminBillingOutstandingRevenueReports />);
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={queryClient}>
+        <SuperadminBillingOutstandingRevenueReports />
+      </QueryClientProvider>,
+    );
     expect(await screen.findByText('Pinnacle Study Spaces')).toBeInTheDocument();
     expect(screen.getByText('INV-2026-0004')).toBeInTheDocument();
 

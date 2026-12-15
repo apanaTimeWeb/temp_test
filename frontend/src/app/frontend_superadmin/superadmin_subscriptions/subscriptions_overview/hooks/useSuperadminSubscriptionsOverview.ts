@@ -7,6 +7,7 @@ import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSup
 import { createIdempotencyKey } from '@/lib/api';
 import {
   fetchSubscriptionsOverview,
+  fetchSubscriptionPlansCatalog,
   createSubscription,
   applySubscriptionAction,
 } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/api/superadmin_subscriptions_overview.api';
@@ -30,6 +31,8 @@ export function useSuperadminSubscriptionsOverview() {
   const [isActionModalOpen, setIsActionModalOpen] = useState(false);
   const [isNewModalOpen, setIsNewModalOpen] = useState(false);
   const [isHistoryModalOpen, setIsHistoryModalOpen] = useState(false);
+  const [planCatalog, setPlanCatalog] = useState<Array<{ name: string; price: number; branches: number }>>([]);
+  const [plansLoading, setPlansLoading] = useState(false);
   const actionKeyRef = useRef<string | null>(null);
   const createKeyRef = useRef<string | null>(null);
 
@@ -62,6 +65,44 @@ export function useSuperadminSubscriptionsOverview() {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (!isNewModalOpen) return;
+    let active = true;
+    setPlansLoading(true);
+    void fetchSubscriptionPlansCatalog()
+      .then((res) => {
+        if (!active) return;
+        const raw = extractSuperadminArray(res) ?? [];
+        const mapped = raw
+          .map((item) => {
+            const rec = (item ?? {}) as Record<string, unknown>;
+            const name = String(rec.name ?? rec.planName ?? rec.title ?? '').trim();
+            if (!name) return null;
+            const price =
+              typeof rec.monthlyPriceMinor === 'number'
+                ? Math.round(rec.monthlyPriceMinor / 100)
+                : Number(rec.monthlyPrice ?? rec.price ?? 0);
+            const branches = Number(rec.maxBranches ?? rec.branchLimit ?? rec.branches ?? 1);
+            return {
+              name,
+              price: Number.isFinite(price) ? price : 0,
+              branches: Number.isFinite(branches) && branches > 0 ? branches : 1,
+            };
+          })
+          .filter((p): p is { name: string; price: number; branches: number } => p !== null);
+        setPlanCatalog(mapped);
+      })
+      .catch(() => {
+        if (active) setPlanCatalog([]);
+      })
+      .finally(() => {
+        if (active) setPlansLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isNewModalOpen]);
 
   const showToast = useCallback((msg: string) => {
     toast.message(msg, { id: 'superadmin:superadmin_subscriptions:SuperadminSubscriptionsOverviewPageClient:feedback' });
@@ -144,7 +185,7 @@ export function useSuperadminSubscriptionsOverview() {
   return {
     subscribers, loading, errorMessage, filteredSubscribers, searchQuery, setSearchQuery, statusFilter, setStatusFilter,
     selectedSub, isActionModalOpen, setIsActionModalOpen, isNewModalOpen, setIsNewModalOpen,
-    isHistoryModalOpen, setIsHistoryModalOpen, showToast,
+    isHistoryModalOpen, setIsHistoryModalOpen, planCatalog, plansLoading, showToast,
     handleOpenAction, handleOpenHistory, handleSaveAction, handleCreateSubscription,
   };
 }

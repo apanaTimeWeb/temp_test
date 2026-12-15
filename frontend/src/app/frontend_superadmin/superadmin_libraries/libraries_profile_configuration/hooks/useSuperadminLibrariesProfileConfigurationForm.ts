@@ -10,6 +10,7 @@ import { useTranslations } from 'next-intl';
 import { extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { createIdempotencyKey } from '@/lib/api';
 import {
+  changeLibraryProfilePassword,
   fetchLibraryProfile,
   updateLibraryProfile,
 } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/api/superadmin_libraries_profile_configuration.api';
@@ -35,8 +36,10 @@ export function useSuperadminLibrariesProfileConfigurationForm() {
   const [profilePreviewMessage, setProfilePreviewMessage] = useState('');
   const [profileErrorMessage, setProfileErrorMessage] = useState('');
   const [isSavingProfile, setIsSavingProfile] = useState(false);
+  const [isChangingPassword, setIsChangingPassword] = useState(false);
   const [avatarUploadMessage, setAvatarUploadMessage] = useState('');
   const idempotencyKeyRef = useRef<string | null>(null);
+  const passwordKeyRef = useRef<string | null>(null);
 
   const {
     register,
@@ -107,6 +110,26 @@ export function useSuperadminLibrariesProfileConfigurationForm() {
     }
   };
 
+  const handleChangePassword = async (currentPassword: string, newPassword: string): Promise<string> => {
+    setIsChangingPassword(true);
+    if (!passwordKeyRef.current) {
+      passwordKeyRef.current = createIdempotencyKey();
+    }
+    try {
+      const res = await changeLibraryProfilePassword(
+        { currentPassword, newPassword },
+        passwordKeyRef.current,
+      );
+      if (!res.success) {
+        throw new Error(res.message || 'Failed to update master password.');
+      }
+      passwordKeyRef.current = null;
+      return res.message || 'Master security credentials updated successfully!';
+    } finally {
+      setIsChangingPassword(false);
+    }
+  };
+
   return {
     tCopy,
     register,
@@ -114,6 +137,7 @@ export function useSuperadminLibrariesProfileConfigurationForm() {
     errors,
     isDirty,
     isSavingProfile,
+    isChangingPassword,
     profilePreviewMessage,
     setProfilePreviewMessage,
     profileErrorMessage,
@@ -121,5 +145,6 @@ export function useSuperadminLibrariesProfileConfigurationForm() {
     avatarUploadMessage,
     setAvatarUploadMessage,
     handleSaveProfile,
+    handleChangePassword,
   };
 }

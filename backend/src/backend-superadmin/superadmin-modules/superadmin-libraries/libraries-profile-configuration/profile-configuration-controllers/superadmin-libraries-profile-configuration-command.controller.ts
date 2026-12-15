@@ -2,7 +2,7 @@
 // FLOW: HTTP request -> SuperadminLibrariesProfileConfigurationCommandController -> SuperadminLibrariesProfileConfigurationLibraryProfileUpdateService -> response envelope
 
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { Body, Controller, Headers, HttpStatus, Patch, Put, Req, UseGuards, UseFilters, UsePipes } from '@nestjs/common';
+import { Body, Controller, Headers, HttpCode, HttpStatus, Patch, Post, Put, Req, UseGuards, UseFilters, UsePipes } from '@nestjs/common';
 
 import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
@@ -49,5 +49,19 @@ export class SuperadminLibrariesProfileConfigurationCommandController {
     @Body() body: unknown,
   ): Promise<SuperadminLibrariesProfileConfigurationCommandResponseDto> {
     return this.updateService.execute(req.user as StandalonePlatformActorContext, idempotencyKey, body);
+  }
+
+  @ApiOperation({ summary: 'POST libraries-profile-configuration (password)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Master password updated successfully.' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid password payload or current password mismatch.' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Profile not found.' })
+  @HttpCode(HttpStatus.OK)
+  @Post('password')
+  async changePassword(
+    @Req() req: { user?: StandalonePlatformActorContext },
+    @Headers('idempotency-key') idempotencyKey: string,
+    @Body() body: unknown,
+  ): Promise<{ success: true; message: string; requestId: string | null; statusCode: number }> {
+    return this.updateService.executePasswordChange(req.user as StandalonePlatformActorContext, idempotencyKey, body);
   }
 }

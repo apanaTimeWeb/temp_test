@@ -2,13 +2,13 @@
 // FLOW: Test runner -> superadmin_users/users_roles_permissions/tests/SuperadminUsersRolesPermissionsAsyncStateContract.test.ts -> module-local test harness/fixtures -> assertions and regression evidence.
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-
-const COMPONENTS = resolve(__dirname, '../components');
+const MODULE_ROOT = resolve(
+  process.cwd(),
+  'src/app/frontend_superadmin/superadmin_users/users_roles_permissions',
+);
+const COMPONENTS = resolve(MODULE_ROOT, 'components');
 
 describe('users_roles_permissions async-state contract', () => {
   it('renders the accessible localized empty state in the roles list table', () => {
@@ -25,8 +25,8 @@ describe('users_roles_permissions async-state contract', () => {
   });
   it('provides safe localized error recovery and wires route boundaries', () => {
     const fallback = readFileSync(resolve(COMPONENTS, 'SuperadminUsersRolesPermissionsErrorFallback.tsx'), 'utf8');
-    const loading = readFileSync(resolve(__dirname, '../loading.tsx'), 'utf8');
-    const error = readFileSync(resolve(__dirname, '../error.tsx'), 'utf8');
+    const loading = readFileSync(resolve(MODULE_ROOT, 'loading.tsx'), 'utf8');
+    const error = readFileSync(resolve(MODULE_ROOT, 'error.tsx'), 'utf8');
     expect(fallback).toContain('role="alert"');
     expect(fallback).toContain('COPY.MODULE_ROUTE_ERROR_MESSAGE');
     expect(fallback).not.toContain('error.stack');

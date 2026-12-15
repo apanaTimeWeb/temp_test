@@ -1,6 +1,7 @@
-// RESPONSIBILITY: Manage form state, live backend load/save, and unsaved-changes guard for settings library configuration.
-// DATA FLOW: SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient -> useSuperadminSettingsGeneralSettingsLibraryConfigurationForm -> API -> backend controller.
+// RESPONSIBILITY: Manage form state, TanStack Query v5 load/save/test-connection, and unsaved-changes guard for settings library configuration.
+// DATA FLOW: SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient -> useSuperadminSettingsGeneralSettingsLibraryConfigurationForm -> TanStack Query -> API -> backend controller.
 import { useEffect, useRef, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
@@ -9,8 +10,10 @@ import { createIdempotencyKey } from '@/lib/api';
 import { extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import {
   fetchLibraryConfigurationSettings,
+  testLibraryConfigurationConnection,
   updateLibraryConfigurationSettings,
 } from '@/app/frontend_superadmin/superadmin_settings/settings_library_configuration/api/superadmin_settings_general_settings_library_configuration.api';
+import { SUPERADMIN_SYSTEM_SETTINGS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_settings/settings_library_configuration/api/superadmin_settings_general_settings_library_configuration.query_keys';
 import {
   SuperadminSettingsGeneralSettingsLibraryConfigurationSchema,
   type SuperadminSystemSettingsFormValues,
@@ -25,9 +28,11 @@ function readToken(token: string): string {
 
 export function useSuperadminSettingsGeneralSettingsLibraryConfigurationForm() {
   const tCopy = useTranslations('SUPERADMIN_SYSTEM');
+  const queryClient = useQueryClient();
   const [saved, setSaved] = useState(false);
   const [saveNotice, setSaveNotice] = useState('');
   const saveKeyRef = useRef<string | null>(null);
+  const testKeyRef = useRef<string | null>(null);
 
   const {
     watch,
@@ -47,68 +52,93 @@ export function useSuperadminSettingsGeneralSettingsLibraryConfigurationForm() {
 
   const form = watch();
 
-  // Effect contract: initialize theme tokens and load live library configuration settings; cleanup prevents stale resets.
+  const settingsQuery = useQuery({
+    queryKey: SUPERADMIN_SYSTEM_SETTINGS_QUERY_KEYS.all,
+    queryFn: async () => {
+      const res = await fetchLibraryConfigurationSettings();
+      if (res && typeof res === 'object' && 'success' in res && !res.success) {
+        throw new Error(res.message || 'Failed to load library configuration');
+      }
+      return extractSuperadminObject(res) as Partial<SuperadminSystemSettingsFormValues> | null;
+    },
+    staleTime: 60_000,
+    gcTime: 300_000,
+  });
+
+  // Effect contract: initialize CSS theme color defaults on mount.
   useEffect(() => {
     const defaultPrimary = readToken('--branding-primary-default');
     const defaultSecondary = readToken('--branding-accent-default');
     if (defaultPrimary) setValue('primaryColor', defaultPrimary, { shouldValidate: true });
     if (defaultSecondary) setValue('secondaryColor', defaultSecondary, { shouldValidate: true });
-    let active = true;
-    void fetchLibraryConfigurationSettings()
-      .then((res) => {
-        if (!active) return;
-        if (res && typeof res === 'object' && 'success' in res && !res.success) {
-          toast.error(res.message || 'Failed to load library configuration', {
-            id: 'superadmin:settings_library_configuration:load-error',
-          });
-          return;
-        }
-        const payloadObj = extractSuperadminObject(res);
-        if (payloadObj) {
-          reset({
-            ...INITIAL_LIBRARY_CONFIGURATION_VALUES,
-            ...(payloadObj as Partial<SuperadminSystemSettingsFormValues>),
-          });
-        }
-      })
-      .catch((err) => {
-        if (active) {
-          toast.error(err instanceof Error ? err.message : 'Failed to load library configuration', {
-            id: 'superadmin:settings_library_configuration:load-error',
-          });
-        }
+  }, [setValue]);
+
+  // Effect contract: hydrate RHF state from live TanStack Query payload when loaded.
+  useEffect(() => {
+    if (settingsQuery.data) {
+      reset({
+        ...INITIAL_LIBRARY_CONFIGURATION_VALUES,
+        ...settingsQuery.data,
       });
-    return () => {
-      active = false;
-    };
-  }, [reset, setValue]);
+    }
+  }, [settingsQuery.data, reset]);
+
+  const saveMutation = useMutation({
+    mutationFn: async (data: SuperadminSystemSettingsFormValues) => {
+      const { updatedAt: _u, ...cleanPayload } = data as unknown as Record<string, unknown>;
+      const key = saveKeyRef.current ?? createIdempotencyKey();
+      saveKeyRef.current = key;
+      const res = await updateLibraryConfigurationSettings(cleanPayload, key);
+      if (res && typeof res === 'object' && 'success' in res && !res.success) {
+        throw new Error(res.message || 'Operation failed');
+      }
+      return data;
+    },
+    onSuccess: (data) => {
+      saveKeyRef.current = null;
+      reset(data);
+      setSaved(true);
+      setSaveNotice('Library configuration settings saved successfully.');
+      void queryClient.invalidateQueries({ queryKey: SUPERADMIN_SYSTEM_SETTINGS_QUERY_KEYS.all });
+      toast.success('Library configuration saved.', {
+        id: 'superadmin:settings_library_configuration:save-success',
+      });
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : 'Operation failed', {
+        id: 'superadmin:settings_library_configuration:save-error',
+      });
+    },
+  });
+
+  const testConnectionMutation = useMutation({
+    mutationFn: async () => {
+      const key = testKeyRef.current ?? createIdempotencyKey();
+      testKeyRef.current = key;
+      const res = await testLibraryConfigurationConnection(key);
+      if (!res.success) {
+        throw new Error(res.message || 'Connection check failed');
+      }
+      return res;
+    },
+    onSuccess: (res) => {
+      testKeyRef.current = null;
+      toast.success(res.message || 'Notification connection verified', { id: 'settings-test-connection' });
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : 'Connection check failed', { id: 'settings-test-connection' });
+    },
+  });
 
   const handleSave = handleSubmit((data) => {
-    const { updatedAt: _u, ...cleanPayload } = data as unknown as Record<string, unknown>;
-    const key = saveKeyRef.current ?? createIdempotencyKey();
-    saveKeyRef.current = key;
-    void updateLibraryConfigurationSettings(cleanPayload, key)
-      .then((res) => {
-        if (res && typeof res === 'object' && 'success' in res && !res.success) {
-          toast.error(res.message || 'Operation failed', {
-            id: 'superadmin:settings_library_configuration:save-error',
-          });
-          return;
-        }
-        saveKeyRef.current = null;
-        reset(data);
-        setSaved(true);
-        setSaveNotice('Library configuration settings saved successfully.');
-        toast.success('Library configuration saved.', {
-          id: 'superadmin:settings_library_configuration:save-success',
-        });
-      })
-      .catch((err) => {
-        toast.error(err instanceof Error ? err.message : 'Operation failed', {
-          id: 'superadmin:settings_library_configuration:save-error',
-        });
-      });
+    saveMutation.mutate(data);
   });
+
+  const handleTestConnection = () => {
+    if (!testConnectionMutation.isPending) {
+      testConnectionMutation.mutate();
+    }
+  };
 
   return {
     form,
@@ -117,5 +147,8 @@ export function useSuperadminSettingsGeneralSettingsLibraryConfigurationForm() {
     saveNotice,
     setValue,
     handleSave,
+    isSaving: saveMutation.isPending,
+    handleTestConnection,
+    isTestingConnection: testConnectionMutation.isPending,
   };
 }

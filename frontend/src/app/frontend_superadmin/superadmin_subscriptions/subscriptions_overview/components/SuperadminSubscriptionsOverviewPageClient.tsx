@@ -49,6 +49,8 @@ export default function SuperadminSubscriptionsOverviewPageClient() {
     setIsNewModalOpen,
     isHistoryModalOpen,
     setIsHistoryModalOpen,
+    planCatalog,
+    plansLoading,
     showToast,
     handleOpenAction,
     handleOpenHistory,
@@ -276,6 +278,8 @@ export default function SuperadminSubscriptionsOverviewPageClient() {
         isNewModalOpen={isNewModalOpen}
         onCloseNewModal={() => setIsNewModalOpen(false)}
         onCreateSubscription={handleCreateSubscription}
+        planCatalog={planCatalog}
+        plansLoading={plansLoading}
         isHistoryModalOpen={isHistoryModalOpen}
         onCloseHistoryModal={() => setIsHistoryModalOpen(false)}
       />

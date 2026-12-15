@@ -71,8 +71,19 @@ export function useSuperadminLibrariesOnboardingSetupWizard(unsavedWarning: stri
 
   const progress = ((step - 1) / (STEPS.length - 1)) * 100;
 
-  const nextStep = useCallback(() => {
-    void saveOnboardingStep(buildOnboardingStepPayload(libraryId, step, branch, shifts, seats, plans), createIdempotencyKey())
+  const nextStep = useCallback((
+    overrides?: Partial<{
+      branch: BranchDetailsData;
+      shifts: ShiftsData;
+      seats: SeatsData;
+      plans: PlansData;
+    }>,
+  ) => {
+    const nextBranch = overrides?.branch ?? branch;
+    const nextShifts = overrides?.shifts ?? shifts;
+    const nextSeats = overrides?.seats ?? seats;
+    const nextPlans = overrides?.plans ?? plans;
+    void saveOnboardingStep(buildOnboardingStepPayload(libraryId, step, nextBranch, nextShifts, nextSeats, nextPlans), createIdempotencyKey())
       .then((res) => {
         if (!res.success) throw new Error(res.message || 'Operation failed');
       })

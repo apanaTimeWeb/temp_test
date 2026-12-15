@@ -3,11 +3,16 @@
 // DATA FLOW: API -> useSuperadminAnalyticsUsageReports.ts -> SuperadminAnalyticsUsageReportsMain -> UI View
 
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { createIdempotencyKey } from '@/lib/api';
 import { SUPERADMIN_USAGE_REPORTS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/api/superadmin_analytics_usage_reports.query_keys';
-import { fetchUsageReportsOverview } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/api/superadmin_analytics_usage_reports.api';
+import {
+  fetchUsageReportsOverview,
+  requestUsageReportExport,
+} from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/api/superadmin_analytics_usage_reports.api';
 import { DEFAULT_USAGE_REPORTS_FILTERS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/constants/SuperadminAnalyticsUsageReportsConstants';
 import type {
+  ExportFormatType,
   SuperadminAnalyticsUsageReportsFilters,
   UsageReportTableRecord,
 } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/types/SuperadminAnalyticsUsageReportsTypes';
@@ -91,6 +96,27 @@ export function useSuperadminAnalyticsUsageReports() {
     setSearchInput('');
   }, []);
 
+  const exportMutation = useMutation({
+    mutationFn: async (format: ExportFormatType) => {
+      const res = await requestUsageReportExport({
+        format,
+        filters,
+        idempotencyKey: createIdempotencyKey(),
+      });
+      if (!res.success) {
+        throw new Error(res.message || 'Failed to export usage report');
+      }
+      return res;
+    },
+  });
+
+  const exportReport = useCallback(
+    async (format: ExportFormatType) => {
+      await exportMutation.mutateAsync(format);
+    },
+    [exportMutation],
+  );
+
   return {
     filters,
     searchInput,
@@ -104,6 +130,7 @@ export function useSuperadminAnalyticsUsageReports() {
     isError,
     error,
     refetch,
+    exportReport,
     selectedRecord,
     setSelectedRecord,
     isExportModalOpen,

@@ -4,7 +4,7 @@
  * @description API client for Tenant & Branch Data Export Operations.
  */
 
-import { apiFetch } from '@/lib/api';
+import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { EXPORT_MANAGEMENT_URLS } from '@/app/frontend_superadmin/superadmin_data/data_export_management/config/superadmin_data_export_management.url_config';
 import type {
@@ -83,12 +83,13 @@ export async function fetchExportBranches(tenantId?: string): Promise<BranchOpti
   return Array.isArray(payload) ? (payload as BranchOption[]) : [];
 }
 
-export async function triggerDataExport(payload: CreateExportPayload): Promise<ExportJobRecord> {
-  const idempotencyKey = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : 'idemp-exp-' + Date.now();
-
+export async function triggerDataExport(
+  payload: CreateExportPayload,
+  idempotencyKey?: string,
+): Promise<ExportJobRecord> {
   const res = await apiFetch<ExportJobRecord>(EXPORT_MANAGEMENT_URLS.TRIGGER_EXPORT, {
     method: 'POST',
-    idempotencyKey,
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
     headers: {
       'Content-Type': 'application/json',
     },
@@ -105,11 +106,13 @@ export async function triggerDataExport(payload: CreateExportPayload): Promise<E
   return res.data;
 }
 
-export async function cancelExportJob(id: string): Promise<{ success: boolean }> {
-  const idempotencyKey = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : 'idemp-cancel-' + Date.now();
+export async function cancelExportJob(
+  id: string,
+  idempotencyKey?: string,
+): Promise<{ success: boolean }> {
   const res = await apiFetch<{ success: boolean }>(EXPORT_MANAGEMENT_URLS.CANCEL_EXPORT(id), {
     method: 'POST',
-    idempotencyKey,
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
   });
   if (!res.success) throw new Error(res.message);
   return res.data;

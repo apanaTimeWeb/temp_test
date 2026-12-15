@@ -64,30 +64,40 @@ export function useSuperadminFeaturesOverviewState() {
   const selectedBranch = useMemo(() => (!selectedTenant || selectedBranchId === 'all' ? undefined : (selectedTenant.branches ?? []).find((b) => b.id === selectedBranchId)), [selectedTenant, selectedBranchId]);
 
   const togglePlatformDefault = useCallback((moduleId: string) => {
-    setPlatformStates((prev) => prev.map((s) => {
-      if (s.moduleId !== moduleId) return s;
-      const next = !s.platformDefault;
-      void updatePlatformToggle(moduleId, 'platformDefault', next)
-        .then((res) => { if (!res.success) throw new Error(res.message || 'Operation failed'); })
-        .catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed', { id: 'superadmin:features_overview:platform-toggle-error' }); });
-      return { ...s, platformDefault: next };
-    }));
-    showNotification('Platform default killswitch updated.', 'info');
-  }, [showNotification]);
+    const previousStates = platformStates;
+    const current = previousStates.find((s) => s.moduleId === moduleId);
+    if (!current) return;
+    const next = !current.platformDefault;
+    setPlatformStates(previousStates.map((s) => (s.moduleId === moduleId ? { ...s, platformDefault: next } : s)));
+    void updatePlatformToggle(moduleId, 'platformDefault', next)
+      .then((res) => {
+        if (!res.success) throw new Error(res.message || 'Operation failed');
+        showNotification('Platform default killswitch updated.', 'info');
+      })
+      .catch((err) => {
+        setPlatformStates(previousStates);
+        toast.error(err instanceof Error ? err.message : 'Operation failed', { id: 'superadmin:features_overview:platform-toggle-error' });
+      });
+  }, [platformStates, showNotification]);
 
   const togglePlanEntitlement = useCallback((moduleId: string, planTier: 'Starter' | 'Professional' | 'Enterprise') => {
     const fieldMap = { Starter: 'starterPlanAllowed', Professional: 'professionalPlanAllowed', Enterprise: 'enterprisePlanAllowed' } as const;
     const field = fieldMap[planTier];
-    setPlatformStates((prev) => prev.map((s) => {
-      if (s.moduleId !== moduleId) return s;
-      const next = !s[field];
-      void updatePlatformToggle(moduleId, field, next)
-        .then((res) => { if (!res.success) throw new Error(res.message || 'Operation failed'); })
-        .catch((err) => { toast.error(err instanceof Error ? err.message : 'Operation failed', { id: `superadmin:features_overview:plan-toggle-error:${planTier}` }); });
-      return { ...s, [field]: next };
-    }));
-    showNotification(`Plan entitlement for ${planTier} tier updated.`, 'info');
-  }, [showNotification]);
+    const previousStates = platformStates;
+    const current = previousStates.find((s) => s.moduleId === moduleId);
+    if (!current) return;
+    const next = !current[field];
+    setPlatformStates(previousStates.map((s) => (s.moduleId === moduleId ? { ...s, [field]: next } : s)));
+    void updatePlatformToggle(moduleId, field, next)
+      .then((res) => {
+        if (!res.success) throw new Error(res.message || 'Operation failed');
+        showNotification(`Plan entitlement for ${planTier} tier updated.`, 'info');
+      })
+      .catch((err) => {
+        setPlatformStates(previousStates);
+        toast.error(err instanceof Error ? err.message : 'Operation failed', { id: `superadmin:features_overview:plan-toggle-error:${planTier}` });
+      });
+  }, [platformStates, showNotification]);
 
   const overridesHook = useSuperadminFeaturesOverrides({ platformStates, selectedTenant, selectedTenantId, selectedBranch, selectedBranchId, togglePlatformDefault, showNotification });
   const computedModules = useMemo(() => buildComputedFeatureModules(platformStates, overridesHook.overrides, selectedTenant?.planTier, selectedTenant?.id, selectedBranch?.id), [platformStates, selectedTenant, selectedBranch, overridesHook.overrides]);

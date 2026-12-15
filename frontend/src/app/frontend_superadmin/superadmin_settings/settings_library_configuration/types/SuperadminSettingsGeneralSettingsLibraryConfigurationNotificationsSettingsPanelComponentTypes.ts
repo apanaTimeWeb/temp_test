@@ -4,4 +4,6 @@
 export interface SuperadminSystemNotificationsSettingsPanelProps {
   saved: boolean;
   onSavePreview: () => void;
+  onTestConnection?: () => void;
+  isTestingConnection?: boolean;
 }

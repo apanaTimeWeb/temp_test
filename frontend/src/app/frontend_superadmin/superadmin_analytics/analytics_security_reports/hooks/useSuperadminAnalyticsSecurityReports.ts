@@ -3,11 +3,16 @@
 // DATA FLOW: API -> useSuperadminAnalyticsSecurityReports.ts -> SuperadminAnalyticsSecurityReportsMain -> UI View
 
 import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { createIdempotencyKey } from '@/lib/api';
 import { SUPERADMIN_SECURITY_REPORTS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/api/superadmin_analytics_security_reports.query_keys';
-import { fetchSecurityReportsOverview } from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/api/superadmin_analytics_security_reports.api';
+import {
+  fetchSecurityReportsOverview,
+  requestSecurityReportExport,
+} from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/api/superadmin_analytics_security_reports.api';
 import { DEFAULT_SECURITY_REPORTS_FILTERS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/constants/SuperadminAnalyticsSecurityReportsConstants';
 import type {
+  ExportFormatType,
   SuperadminAnalyticsSecurityReportsFilters,
   SecurityReportTableRecord,
 } from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/types/SuperadminAnalyticsSecurityReportsTypes';
@@ -94,6 +99,27 @@ export function useSuperadminAnalyticsSecurityReports() {
     setSearchInput('');
   }, []);
 
+  const exportMutation = useMutation({
+    mutationFn: async (format: ExportFormatType) => {
+      const res = await requestSecurityReportExport({
+        format,
+        filters,
+        idempotencyKey: createIdempotencyKey(),
+      });
+      if (!res.success) {
+        throw new Error(res.message || 'Failed to export security report');
+      }
+      return res;
+    },
+  });
+
+  const exportReport = useCallback(
+    async (format: ExportFormatType) => {
+      await exportMutation.mutateAsync(format);
+    },
+    [exportMutation],
+  );
+
   return {
     filters,
     searchInput,
@@ -107,6 +133,7 @@ export function useSuperadminAnalyticsSecurityReports() {
     isError,
     error,
     refetch,
+    exportReport,
     selectedRecord,
     setSelectedRecord,
     isExportModalOpen,

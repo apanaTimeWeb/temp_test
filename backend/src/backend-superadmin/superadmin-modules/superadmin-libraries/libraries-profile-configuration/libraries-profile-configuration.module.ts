@@ -1,7 +1,8 @@
 // RESPONSIBILITY: Autonomous NestJS sub-module definition for libraries-profile-configuration.
 // FLOW: superadmin domain aggregator module -> LibrariesProfileConfigurationModule -> controllers/providers
 
-import { Module, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Module, NotFoundException } from '@nestjs/common';
+import { randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 
 import { DataSource } from 'typeorm';
 
@@ -76,6 +77,34 @@ import type { LibraryProfileConfigurationDomainRecord } from '@/backend-superadm
               phone: rows[0].phone ?? p.phone,
               revision: rows[0].revision,
             };
+          },
+          async changePassword(actorId: string, _idempotencyKey: string, currentPassword: string, newPassword: string): Promise<void> {
+            const existing = (await dataSource.query(
+              `SELECT password_hash FROM public.users WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
+              [actorId],
+            )) as Array<{ password_hash: string | null }>;
+            if (existing.length === 0) {
+              throw new NotFoundException('LIBRARIES.PROFILE.NOT_FOUND');
+            }
+            const storedHash = existing[0].password_hash;
+            if (storedHash) {
+              const [salt, expectedHex] = storedHash.split(':');
+              if (!salt || !expectedHex) {
+                throw new BadRequestException('Current master password verification failed.');
+              }
+              const actual = scryptSync(currentPassword, salt, 64);
+              const expected = Buffer.from(expectedHex, 'hex');
+              if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) {
+                throw new BadRequestException('Current master password is incorrect.');
+              }
+            }
+            const nextSalt = randomBytes(16).toString('hex');
+            const nextDerived = scryptSync(newPassword, nextSalt, 64).toString('hex');
+            await dataSource.query(
+              `UPDATE public.users SET password_hash = $2, is_temporary_password = false, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+               WHERE id = $1::uuid AND deleted_at IS NULL`,
+              [actorId, `${nextSalt}:${nextDerived}`],
+            );
           },
         };
         return new SuperadminLibrariesProfileConfigurationLibraryProfileUpdateService(auth, writer);
