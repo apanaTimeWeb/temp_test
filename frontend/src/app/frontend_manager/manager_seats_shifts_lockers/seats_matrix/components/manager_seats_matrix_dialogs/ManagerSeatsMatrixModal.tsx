@@ -63,6 +63,7 @@ export function ManagerSeatsMatrixModal({
         status: 'occupied',
         student: studentName.trim(),
         smartId: studentSmartId,
+        memberId: candidate?.id,
         studentGender,
         shift: studentShift,
       });

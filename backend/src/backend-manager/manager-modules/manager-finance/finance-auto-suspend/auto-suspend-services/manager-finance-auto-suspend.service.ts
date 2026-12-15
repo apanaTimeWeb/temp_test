@@ -15,7 +15,10 @@ import { ManagerFinanceAutoSuspendRepository } from '@/backend-manager/manager-m
 
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { ManagerFinanceAutoSuspendItemDomain } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-domain/manager-finance-auto-suspend.domain.js';
+import type {
+  ManagerFinanceAutoSuspendItemDomain,
+  ManagerFinanceAutoSuspendListPayloadDomain,
+} from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-domain/manager-finance-auto-suspend.domain.js';
 import type { ManagerAutoSuspendQueryDto } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-dto/manager-finance-auto-suspend.dto.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -50,16 +53,19 @@ export class ManagerFinanceAutoSuspendService {
   async listQueue(
     libraryId: string | undefined,
     query: ManagerAutoSuspendQueryDto,
-  ): Promise<ApiSuccess<ManagerFinanceAutoSuspendItemDomain[]>> {
+  ): Promise<ApiSuccess<ManagerFinanceAutoSuspendListPayloadDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.listQueue(ds.manager, validLibraryId, query);
+      const [items, config] = await Promise.all([
+        this.repository.listQueue(ds.manager, validLibraryId, query),
+        this.repository.getSummaryConfig(ds.manager, validLibraryId, query.branchId),
+      ]);
       return {
         success: true,
         message: 'MANAGER.AUTO_SUSPEND_LISTED',
-        data,
+        data: { items, config },
         requestId: randomUUID(),
         statusCode: HttpStatus.OK,
       };

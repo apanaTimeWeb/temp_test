@@ -41,6 +41,7 @@ export function useManagerMembersReferralBonusCandidates(
         const r = raw as Record<string, unknown>;
         return {
           id: String(r.memberCode ?? r.id ?? ''),
+          memberUuid: typeof r.id === 'string' ? r.id : '',
           name: String(r.name ?? 'Member'),
           phone: String(r.phone ?? ''),
           seat: typeof r.seatCode === 'string' ? r.seatCode : typeof r.seat === 'string' ? r.seat : undefined,

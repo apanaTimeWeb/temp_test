@@ -1,8 +1,11 @@
 import { MANAGER_COMMUNICATION_WHATSAPP_TEMPLATES_API } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/config/manager_communication_whatsapp_templates.url_config';
 import {
+  ManagerWhatsappTemplateItemSchema,
   ManagerWhatsappTemplatePreviewSchema,
   ManagerWhatsappTemplatesListSchema,
+  ManagerWhatsappTemplateTestResponseSchema,
   type ManagerWhatsappTemplatePreviewResult,
+  type ManagerWhatsappTemplateTestResult,
 } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/schemas/ManagerCommunicationWhatsappTemplatesApiSchema';
 import type { Template } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/types/ManagerCommunicationWhatsappTemplatesComponentTypes';
 import { apiFetch, type ApiFailure, type ApiResponse } from '@/lib/api';
@@ -29,13 +32,10 @@ export interface FetchManagerWhatsappTemplatesParams {
 export async function fetchManagerWhatsappTemplates(
   params?: FetchManagerWhatsappTemplatesParams,
 ): Promise<ApiResponse<Template[]>> {
-  const query = new URLSearchParams();
+  const query = new URLSearchParams({ limit: '100' });
   if (params?.category) query.set('category', params.category);
   if (params?.search?.trim()) query.set('search', params.search.trim());
-  const qs = query.toString();
-  const url = qs
-    ? `${MANAGER_COMMUNICATION_WHATSAPP_TEMPLATES_API.LIST}?${qs}`
-    : MANAGER_COMMUNICATION_WHATSAPP_TEMPLATES_API.LIST;
+  const url = `${MANAGER_COMMUNICATION_WHATSAPP_TEMPLATES_API.LIST}?${query.toString()}`;
   const res = await apiFetch<unknown>(url, { method: 'GET' });
   if (!res.success) return res;
   const parsed = ManagerWhatsappTemplatesListSchema.safeParse(res.data);
@@ -55,6 +55,42 @@ export async function fetchManagerWhatsappTemplatePreview(
   const parsed = ManagerWhatsappTemplatePreviewSchema.safeParse(res.data);
   if (!parsed.success) {
     return invalidContractResponse<ManagerWhatsappTemplatePreviewResult>(res.requestId);
+  }
+  return { ...res, data: parsed.data };
+}
+
+export async function updateManagerWhatsappTemplate(
+  id: string,
+  body: { body: string; title?: string; dispatchMode?: 'AUTO_API_SINGLE' | 'MANUAL_FREE_WEB' },
+  idempotencyKey: string,
+): Promise<ApiResponse<Template>> {
+  const res = await apiFetch<unknown>(MANAGER_COMMUNICATION_WHATSAPP_TEMPLATES_API.UPDATE(id), {
+    method: 'PATCH',
+    idempotencyKey,
+    body: JSON.stringify(body),
+  });
+  if (!res.success) return res;
+  const parsed = ManagerWhatsappTemplateItemSchema.safeParse(res.data);
+  if (!parsed.success) {
+    return invalidContractResponse<Template>(res.requestId);
+  }
+  return { ...res, data: parsed.data };
+}
+
+export async function sendTestManagerWhatsappTemplate(
+  id: string,
+  body: { phone: string; renderedMessage?: string },
+  idempotencyKey: string,
+): Promise<ApiResponse<ManagerWhatsappTemplateTestResult>> {
+  const res = await apiFetch<unknown>(MANAGER_COMMUNICATION_WHATSAPP_TEMPLATES_API.TEST(id), {
+    method: 'POST',
+    idempotencyKey,
+    body: JSON.stringify(body),
+  });
+  if (!res.success) return res;
+  const parsed = ManagerWhatsappTemplateTestResponseSchema.safeParse(res.data);
+  if (!parsed.success) {
+    return invalidContractResponse<ManagerWhatsappTemplateTestResult>(res.requestId);
   }
   return { ...res, data: parsed.data };
 }

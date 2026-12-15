@@ -177,7 +177,7 @@ export function ManagerAccountsSeatGapReportDetailsModal({
                   onClose();
                   onRetargetLeads(seat);
                 }}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-primary-soft hover:bg-primary-soft text-on-primary text-xs font-semibold shadow-xs cursor-pointer motion-safe:transition-all"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-primary bg-primary-soft hover:bg-primary-soft text-primary-text text-xs font-semibold shadow-xs cursor-pointer motion-safe:transition-all"
               >
                 <Target size={14} />
                 <span>Retarget Inquiries</span>

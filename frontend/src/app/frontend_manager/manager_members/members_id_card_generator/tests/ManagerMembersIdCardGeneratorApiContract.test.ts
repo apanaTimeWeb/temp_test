@@ -1,4 +1,10 @@
-import { fetchManagerIdCardGenerator } from '@/app/frontend_manager/manager_members/members_id_card_generator/api/manager_members_id_card_generator.api';
+import {
+  fetchManagerIdCardGenerator,
+  fetchManagerStudentById,
+  generateManagerIdCard,
+  recordManagerIdCardPrint,
+} from '@/app/frontend_manager/manager_members/members_id_card_generator/api/manager_members_id_card_generator.api';
+import { MANAGER_MEMBERS_ID_CARD_GENERATOR_API } from '@/app/frontend_manager/manager_members/members_id_card_generator/config/manager_members_id_card_generator.url_config';
 import { MANAGER_MEMBERS_ID_CARD_GENERATOR_SCENARIO_LIST } from '@/app/frontend_manager/manager_members/members_id_card_generator/mocks/scenarios/manager_members_id_card_generator.scenarios';
 import { apiFetch, type ApiResponse } from '@/lib/api';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -39,5 +45,43 @@ describe('ManagerMembersIdCardGenerator API Contract', () => {
     });
 
     await expect(fetchManagerIdCardGenerator()).rejects.toThrow('Directory unavailable');
+  });
+
+  it('normalizes uppercase PostgreSQL status and forwards idempotencyKey on issue/print mutations', async () => {
+    mockedApiFetch.mockResolvedValueOnce({
+      success: true,
+      message: 'ok',
+      requestId: 'req-pg-1',
+      data: {
+        id: 'mem-uuid-1',
+        smartId: 'SM-101',
+        name: 'Riya Kapoor',
+        phone: '9876543210',
+        status: 'ACTIVE',
+        joined: '',
+        shift: 'Morning',
+        seat: 'S-05',
+        plan: 'Monthly',
+        dueMinor: 0,
+        currency: 'INR',
+      },
+    });
+    const detail = await fetchManagerStudentById('mem-uuid-1');
+    expect(detail.status).toBe('Active');
+    expect(detail.joined.length).toBeGreaterThan(0);
+
+    mockedApiFetch.mockResolvedValueOnce({ success: true, message: 'ok', requestId: 'req-issue', data: { id: 'card-1' } });
+    await generateManagerIdCard({ memberId: 'mem-uuid-1', templateCode: 'STANDARD_QR' }, 'idem-card-issue-1');
+    expect(mockedApiFetch).toHaveBeenCalledWith(
+      MANAGER_MEMBERS_ID_CARD_GENERATOR_API.ISSUE,
+      expect.objectContaining({ method: 'POST', idempotencyKey: 'idem-card-issue-1' }),
+    );
+
+    mockedApiFetch.mockResolvedValueOnce({ success: true, message: 'ok', requestId: 'req-print', data: { id: 'card-1' } });
+    await recordManagerIdCardPrint('card-1', 'idem-card-print-1');
+    expect(mockedApiFetch).toHaveBeenCalledWith(
+      MANAGER_MEMBERS_ID_CARD_GENERATOR_API.RECORD_PRINT('card-1'),
+      expect.objectContaining({ method: 'PATCH', idempotencyKey: 'idem-card-print-1' }),
+    );
   });
 });

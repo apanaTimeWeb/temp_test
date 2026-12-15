@@ -132,10 +132,14 @@ export function ManagerSettingsHelpSupportTicketsToolbar({
               }`}
             >
               <option value="all">All Categories</option>
+              <option value="billing">Billing &amp; Payments</option>
+              <option value="technical">Technical Issue</option>
+              <option value="feature">Feature Request</option>
+              <option value="account">Account &amp; Settings</option>
+              <option value="general">General Inquiry</option>
               <option value="Finance">Finance</option>
-              <option value="General">General</option>
               <option value="Facility">Facility</option>
-              <option value="Technical">Technical</option>
+              <option value="Hardware">Hardware</option>
             </select>
           </div>
 

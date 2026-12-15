@@ -42,6 +42,13 @@ export interface ManagerFinanceSubscriptionsUpgradeModalProps {
   onClose: () => void;
   subscription: SubscriptionRecord | null;
   onConfirmUpgrade: (id: number | string, newPlanName: string, newShift: string, netPayable: number) => void;
+  onConfirmUpgradeAsync?: (
+    id: number | string,
+    newPlanName: string,
+    newShift: string,
+    netPayable: number,
+    paymentMode: string
+  ) => Promise<boolean>;
 }
 
 export default function ManagerFinanceSubscriptionsUpgradeModal({
@@ -49,6 +56,7 @@ export default function ManagerFinanceSubscriptionsUpgradeModal({
   onClose,
   subscription,
   onConfirmUpgrade,
+  onConfirmUpgradeAsync,
 }: ManagerFinanceSubscriptionsUpgradeModalProps) {
   const [selectedTargetId, setSelectedTargetId] = useState<string>('shift-12h-fullday');
   const [paymentMode, setPaymentMode] = useState<'cash' | 'upi' | 'card'>('upi');
@@ -66,10 +74,20 @@ export default function ManagerFinanceSubscriptionsUpgradeModal({
   const targetCostForRemainingDays = Math.round(remainingDays * targetDailyRate);
   const netProRataPayable = Math.max(0, targetCostForRemainingDays - unusedCredit);
 
-  const handleUpgrade = (e: React.FormEvent) => {
+  const handleUpgrade = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
     try {
+      if (onConfirmUpgradeAsync) {
+        const ok = await onConfirmUpgradeAsync(
+          subscription.id,
+          targetOption.name,
+          targetOption.shift,
+          netProRataPayable,
+          paymentMode.toUpperCase()
+        );
+        if (!ok) return;
+      }
       onConfirmUpgrade(subscription.id, targetOption.name, targetOption.shift, netProRataPayable);
       toast.success(
         `Plan upgraded for ${subscription.studentName}: ${targetOption.name} activated! Pro-rata collected: ${formatSubscriptionInr(netProRataPayable)}`,

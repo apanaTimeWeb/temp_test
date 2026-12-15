@@ -3,15 +3,15 @@ import { z } from 'zod';
 export const ManagerMembersGroupBatchItemSchema = z.object({
   id: z.string().optional(),
   batchId: z.string().optional(),
-  groupName: z.string().optional(),
-  batchName: z.string().optional(),
-  createdAt: z.string().optional(),
-  date: z.string().optional(),
-  memberCount: z.number().optional(),
-  count: z.number().optional(),
-  shiftName: z.string().optional(),
-  shift: z.string().optional(),
-  status: z.string().optional(),
+  groupName: z.string().nullable().optional(),
+  batchName: z.string().nullable().optional(),
+  createdAt: z.string().nullable().optional(),
+  date: z.string().nullable().optional(),
+  memberCount: z.coerce.number().optional(),
+  count: z.coerce.number().optional(),
+  shiftName: z.string().nullable().optional(),
+  shift: z.string().nullable().optional(),
+  status: z.string().nullable().optional(),
 }).passthrough();
 
 export const ManagerMembersGroupBatchListSchema = z.union([

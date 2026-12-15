@@ -8,10 +8,26 @@ export interface ManagerFinanceAutoSuspendItemDomain {
   studentName: string;
   phone: string;
   seatCode: string | null;
+  shift: string;
+  lastPaymentDate: string | null;
+  daysOverdue: number;
+  suspendedSince: string | null;
   status: string;
   feeStatus: string;
   dueFeeMinor: number;
   consecutiveAbsentDays: number;
   expiryDate: string | null;
   reason: string;
+}
+
+export interface ManagerFinanceAutoSuspendConfigDomain {
+  daysBeforeSuspend: number;
+  currentlySuspended: number;
+  autoRestoredThisMonth: number;
+  manualRestores: number;
+}
+
+export interface ManagerFinanceAutoSuspendListPayloadDomain {
+  items: ManagerFinanceAutoSuspendItemDomain[];
+  config: ManagerFinanceAutoSuspendConfigDomain;
 }

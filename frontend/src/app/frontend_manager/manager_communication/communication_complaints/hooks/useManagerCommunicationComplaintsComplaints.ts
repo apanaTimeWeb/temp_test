@@ -16,6 +16,7 @@ import { toast } from 'sonner';
 
 export interface ComplaintMemberOption {
   id: string;
+  memberUuid?: string;
   name: string;
   seat?: string;
   shift?: string;
@@ -108,6 +109,7 @@ export function useManagerComplaintMembersOptions(isOpen: boolean, libraryId?: s
         const r = raw as Record<string, unknown>;
         return {
           id: String(r.memberCode ?? r.id ?? ''),
+          memberUuid: typeof r.id === 'string' ? r.id : undefined,
           name: String(r.name ?? 'Member'),
           seat: typeof r.seatCode === 'string' ? r.seatCode : typeof r.seat === 'string' ? r.seat : undefined,
           shift: typeof r.shiftName === 'string' ? r.shiftName : typeof r.shift === 'string' ? r.shift : undefined,

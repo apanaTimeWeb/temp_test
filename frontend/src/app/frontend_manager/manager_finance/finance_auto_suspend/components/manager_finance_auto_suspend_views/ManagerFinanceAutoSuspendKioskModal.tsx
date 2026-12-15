@@ -2,7 +2,7 @@
 
 import type { ManagerFinanceAutoSuspendSuspendedStudent as SuspendedStudent } from '@/app/frontend_manager/manager_finance/finance_auto_suspend/types/ManagerFinanceAutoSuspendTypes';
 import { AlertOctagon,CheckCircle2,Lock,QrCode,Unlock,Volume2,X } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 export interface ManagerFinanceAutoSuspendKioskModalProps {
@@ -23,6 +23,13 @@ export default function ManagerFinanceAutoSuspendKioskModal({
   );
   const [scanResult, setScanResult] = useState<'idle' | 'denied' | 'granted'>('idle');
   const [scannedStudent, setScannedStudent] = useState<SuspendedStudent | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    setSelectedStudentId(initialStudent ? initialStudent.id : (suspendedStudents[0]?.id || ''));
+    setScanResult('idle');
+    setScannedStudent(null);
+  }, [isOpen, initialStudent, suspendedStudents]);
 
   if (!isOpen) return null;
 
@@ -58,7 +65,7 @@ export default function ManagerFinanceAutoSuspendKioskModal({
     }
 
     const matched = suspendedStudents.find((s) => String(s.id) === String(selectedStudentId));
-    if (matched) {
+    if (matched && (!matched.status || matched.status === 'SUSPENDED')) {
       setScanResult('denied');
       setScannedStudent(matched);
       playAlertBuzzer();

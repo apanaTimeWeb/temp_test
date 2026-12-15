@@ -3,6 +3,7 @@ import * as apiModule from '@/lib/api';
 import {
   createManagerHelpSupportTicket,
   fetchManagerHelpSupportAnnouncements,
+  fetchManagerHelpSupportSystemStatus,
   fetchManagerHelpSupportTickets,
 } from '../api/manager_settings_help_support.api';
 import { MANAGER_SETTINGS_HELP_SUPPORT_API } from '../config/manager_settings_help_support.url_config';
@@ -100,5 +101,50 @@ describe('manager_settings_help_support.api contract', () => {
       body: JSON.stringify(payload),
     });
     expect(res.success).toBe(true);
+  });
+
+  it('normalizes backend ticketCode + status and fetches platform system status', async () => {
+    mockApiFetch
+      .mockResolvedValueOnce({
+        success: true,
+        status: 200,
+        data: [
+          {
+            id: '550e8400-e29b-41d4-a716-446655440010',
+            ticketCode: 'SUP-9101',
+            subject: 'Biometric sync delay',
+            category: 'technical',
+            priority: 'High',
+            status: 'IN_PROGRESS',
+            createdAt: '2026-04-10T10:00:00Z',
+          },
+        ],
+      })
+      .mockResolvedValueOnce({
+        success: true,
+        status: 200,
+        data: {
+          databaseConnected: true,
+          serverTimeUtc: '2026-04-10T10:00:00Z',
+          services: [{ name: 'Attendance Gateway', status: 'OPERATIONAL' }],
+        },
+      });
+
+    const ticketsRes = await fetchManagerHelpSupportTickets();
+    expect(ticketsRes.success).toBe(true);
+    if (ticketsRes.success) {
+      expect(ticketsRes.data[0].id).toBe('SUP-9101');
+      expect(ticketsRes.data[0].backendId).toBe('550e8400-e29b-41d4-a716-446655440010');
+      expect(ticketsRes.data[0].status).toBe('In Progress');
+    }
+
+    const statusRes = await fetchManagerHelpSupportSystemStatus();
+    expect(mockApiFetch).toHaveBeenCalledWith(MANAGER_SETTINGS_HELP_SUPPORT_API.SYSTEM_STATUS, {
+      method: 'GET',
+    });
+    expect(statusRes.success).toBe(true);
+    if (statusRes.success) {
+      expect(statusRes.data.databaseConnected).toBe(true);
+    }
   });
 });

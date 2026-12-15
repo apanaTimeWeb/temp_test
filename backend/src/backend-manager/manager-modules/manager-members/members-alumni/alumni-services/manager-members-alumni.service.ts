@@ -114,7 +114,20 @@ export class ManagerMembersAlumniService {
   async listActiveMembers(
     libraryId?: string,
     branchId?: string,
-  ): Promise<ApiSuccess<Array<{ id: string; memberCode: string; name: string; phone: string; department: string | null; status: string }>>> {
+  ): Promise<
+    ApiSuccess<
+      Array<{
+        id: string;
+        memberCode: string;
+        name: string;
+        phone: string;
+        department: string | null;
+        status: string;
+        seat: string | null;
+        securityDeposit: number;
+      }>
+    >
+  > {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();

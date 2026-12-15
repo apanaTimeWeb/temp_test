@@ -37,10 +37,49 @@ export interface ManagerDashboardOverviewRecentEnquiry {
   status: ManagerDashboardOverviewEnquiryStatus;
 }
 
+export interface ManagerDashboardOverviewLiveShift {
+  currentShiftName: string;
+  shiftTiming: string;
+  timeRemaining: string;
+  activeOccupancy: number;
+  totalCapacity: number;
+  overstayCount: number;
+  floorBreakdown?: string;
+}
+
+export interface ManagerDashboardOverviewCashDrawer {
+  cashInDrawerMinor: number;
+  digitalCollectionsMinor: number;
+  totalCollectionsMinor: number;
+  currency: string;
+  settlementStatus: 'pending' | 'verified';
+}
+
+export interface ManagerDashboardOverviewOperationalAlerts {
+  dropoutRiskCount: number;
+  facilityTicketsCount: number;
+  hotLeadsCount: number;
+}
+
+export interface ManagerDashboardOverviewBirthdayStudent {
+  id: string;
+  name: string;
+  smartId: string;
+  seat: string;
+  shift: string;
+  branch: string;
+  phone: string;
+  age?: number;
+}
+
 export interface ManagerDashboardOverviewDomain {
   kpiData: ManagerDashboardOverviewKpiItem[];
   seatData: ManagerDashboardOverviewSeatItem[];
   actionItems: ManagerDashboardOverviewActionItem[];
   recentAdmissions: ManagerDashboardOverviewRecentAdmission[];
   recentEnquiries: ManagerDashboardOverviewRecentEnquiry[];
+  liveShift?: ManagerDashboardOverviewLiveShift;
+  cashDrawer?: ManagerDashboardOverviewCashDrawer;
+  operationalAlerts?: ManagerDashboardOverviewOperationalAlerts;
+  birthdays?: ManagerDashboardOverviewBirthdayStudent[];
 }

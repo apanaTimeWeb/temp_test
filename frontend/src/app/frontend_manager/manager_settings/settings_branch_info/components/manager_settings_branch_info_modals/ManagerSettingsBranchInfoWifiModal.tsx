@@ -23,7 +23,7 @@ export interface ManagerSettingsBranchInfoWifiModalProps {
   initialPassword?: string;
   initialSecurity?: 'WPA' | 'WEP' | 'nopass';
   initialFrequency?: string;
-  onUpdateWifi?: (updated: { ssid: string; password: string; security: 'WPA' | 'WEP' | 'nopass' }) => void;
+  onUpdateWifi?: (updated: { ssid: string; password: string; security: 'WPA' | 'WEP' | 'nopass' }) => void | Promise<void>;
 }
 
 const CONNECT_STEPS = [
@@ -55,6 +55,12 @@ export function ManagerSettingsBranchInfoWifiModal({
   const printTimerRef = useRef<number | null>(null);
 
   useEffect(() => () => { if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current); if (printTimerRef.current !== null) window.clearTimeout(printTimerRef.current); }, []);
+
+  useEffect(() => {
+    setSsid(initialSsid);
+    setPassword(initialPassword);
+    setSecurity(initialSecurity);
+  }, [initialSsid, initialPassword, initialSecurity, isOpen]);
 
   const wifiPayload = useMemo(
     () => formatWifiQrPayload({ ssid, password, security }),
@@ -128,7 +134,7 @@ export function ManagerSettingsBranchInfoWifiModal({
     }
   };
 
-  const handleSaveEdit = (e: React.FormEvent) => {
+  const handleSaveEdit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!ssid.trim()) {
       toast.error('Wi-Fi SSID name cannot be empty', { id: 'wifi-config-ssid-error' });
@@ -136,9 +142,9 @@ export function ManagerSettingsBranchInfoWifiModal({
     }
     setIsEditing(false);
     if (onUpdateWifi) {
-      onUpdateWifi({ ssid: ssid.trim(), password, security });
+      await onUpdateWifi({ ssid: ssid.trim(), password, security });
     }
-    toast.success('Wi-Fi configuration updated locally!', { id: 'wifi-config-updated' });
+    toast.success('Wi-Fi configuration updated!', { id: 'wifi-config-updated' });
   };
 
   const handleResetEdit = () => {

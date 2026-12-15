@@ -5,6 +5,7 @@ export type TemplateDispatchChannel = 'auto_api_single' | 'manual_free_web';
 
 export interface Template {
   id: string;
+  templateKey?: string;
   label: string;
   icon: string;
   body: string;

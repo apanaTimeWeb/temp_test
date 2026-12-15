@@ -96,7 +96,7 @@ export function useManagerMemberDirectoryPageState(routeIntent: ManagerMembersDi
   });
 
   const members = directoryQuery.data ?? [];
-  const { updateMember, updateMemberStatus, isMutating } = useManagerMembersDirectoryMutations(tenantScope);
+  const { updateMember, updateMemberStatus, graduateMember, isMutating } = useManagerMembersDirectoryMutations(tenantScope);
 
   const filteredMembers = useMemo(() => {
     let filtered = members;
@@ -133,7 +133,7 @@ export function useManagerMemberDirectoryPageState(routeIntent: ManagerMembersDi
   return {
     activeTab, setActiveTab, searchQuery, setSearchQuery, debouncedSearchQuery,
     profileSearch, setProfileSearch, members, filteredMembers, profileMember,
-    updateMember, updateMemberStatus, isLoading: directoryQuery.isPending,
+    updateMember, updateMemberStatus, graduateMember, isLoading: directoryQuery.isPending,
     isError: directoryQuery.isError, error: directoryQuery.error,
     refetch: directoryQuery.refetch, isMutating,
   };

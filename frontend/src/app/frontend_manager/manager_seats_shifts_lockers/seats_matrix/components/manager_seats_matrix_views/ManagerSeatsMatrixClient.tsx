@@ -107,8 +107,8 @@ export function ManagerSeatsMatrixClient() {
     setPage(0);
   };
 
-  const handleConfirmSwap = (sourceSeatId: string, targetSeatId: string, reason?: string) => {
-    const success = swapSeats(sourceSeatId, targetSeatId);
+  const handleConfirmSwap = async (sourceSeatId: string, targetSeatId: string, reason?: string) => {
+    const success = await swapSeats(sourceSeatId, targetSeatId, reason);
     if (success) {
       toast.success(
         `Seat S-${sourceSeatId} successfully swapped with Seat S-${targetSeatId}${

@@ -89,6 +89,11 @@ export class MarkManagerDailyAttendanceDto {
 
   @ApiPropertyOptional()
   @IsOptional()
+  @IsBoolean()
+  isOverstay?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
   @IsString()
   @MaxLength(500)
   leaveReason?: string;

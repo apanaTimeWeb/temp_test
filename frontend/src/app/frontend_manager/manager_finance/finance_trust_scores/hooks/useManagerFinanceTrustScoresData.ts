@@ -42,6 +42,8 @@ export function useManagerFinanceTrustScoresData(options: UseManagerFinanceTrust
     students: query.data ?? [],
     isLoading: query.isLoading,
     isFetching: query.isFetching,
+    isError: query.isError,
     error: query.error instanceof Error ? query.error.message : null,
+    refetch: query.refetch,
   };
 }

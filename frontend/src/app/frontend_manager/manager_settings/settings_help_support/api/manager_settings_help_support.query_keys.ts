@@ -4,4 +4,6 @@ export const MANAGER_SETTINGS_HELP_SUPPORT_QUERY_KEYS = {
     ['manager', 'settings', 'settings_help_support', 'tickets', libraryId ?? 'active'] as const,
   announcements: (libraryId?: string) =>
     ['manager', 'settings', 'settings_help_support', 'announcements', libraryId ?? 'active'] as const,
+  systemStatus: (libraryId?: string) =>
+    ['manager', 'settings', 'settings_help_support', 'system_status', libraryId ?? 'active'] as const,
 } as const;

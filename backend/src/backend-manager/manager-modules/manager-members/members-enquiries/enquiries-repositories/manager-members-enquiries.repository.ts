@@ -27,6 +27,10 @@ export class ManagerMembersEnquiriesRepository extends ManagerMembersEnquiriesRe
     libraryId: string,
     dto: CreateManagerEnquiryDto,
   ): Promise<ManagerEnquiryDomain> {
+    const resolvedBranchId = dto.branchId?.trim() || (await this.getBranchContext(manager, libraryId)).branchId;
+    if (!resolvedBranchId) {
+      throw new ManagerMembersEnquiriesNotFoundException('No active branch found for enquiry');
+    }
     const id = randomUUID();
     const today = new Date().toISOString().slice(0, 10);
 
@@ -37,7 +41,7 @@ export class ManagerMembersEnquiriesRepository extends ManagerMembersEnquiriesRe
       [
         id,
         libraryId,
-        dto.branchId,
+        resolvedBranchId,
         dto.name.trim(),
         dto.phone.trim(),
         dto.preferredShift?.trim() ?? null,
@@ -145,5 +149,32 @@ export class ManagerMembersEnquiriesRepository extends ManagerMembersEnquiriesRe
       [libraryId],
     )) as Array<{ branchId: string }>;
     return { branchId: branchRows[0]?.branchId ?? null };
+  }
+
+  async softDeleteEnquiries(
+    manager: EntityManager,
+    libraryId: string,
+    ids: string[],
+  ): Promise<{ deletedIds: string[]; count: number }> {
+    const rows = (await manager.query(
+      `UPDATE public.admin_enquiries
+          SET deleted_at = NOW(), updated_at = NOW()
+        WHERE library_id = $1::uuid AND id = ANY($2::uuid[]) AND deleted_at IS NULL
+        RETURNING id`,
+      [libraryId, ids],
+    )) as Array<{ id: string }>;
+
+    if (rows.length > 0) {
+      const deletedIds = rows.map((r) => r.id);
+      await manager.query(
+        `UPDATE public.admin_enquiry_follow_ups
+            SET deleted_at = NOW(), updated_at = NOW()
+          WHERE library_id = $1::uuid AND enquiry_id = ANY($2::uuid[]) AND deleted_at IS NULL`,
+        [libraryId, deletedIds],
+      );
+      return { deletedIds, count: deletedIds.length };
+    }
+
+    return { deletedIds: [], count: 0 };
   }
 }

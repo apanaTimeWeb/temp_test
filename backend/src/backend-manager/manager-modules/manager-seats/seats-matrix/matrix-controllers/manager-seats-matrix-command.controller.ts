@@ -11,7 +11,12 @@ import { IdempotencyInterceptor } from '@/backend-manager/manager-core/manager-i
 import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorators/manager-tenant-id.decorator.js';
 
 import { MANAGER_SEATS_MATRIX_RATE_TIERS } from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-constants/manager-seats-matrix.constants.js';
-import { AllocateManagerSeatDto } from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-dto/manager-seats-matrix.dto.js';
+import {
+  AllocateManagerSeatDto,
+  CreateManagerMatrixSeatDto,
+  SwapManagerMatrixSeatsDto,
+  UpdateManagerMatrixSeatDto,
+} from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-dto/manager-seats-matrix.dto.js';
 import { ManagerSeatsMatrixService } from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-services/manager-seats-matrix.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -27,6 +32,19 @@ export class ManagerSeatsMatrixCommandController {
 
   @UseInterceptors(IdempotencyInterceptor)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @Post()
+  @HttpCode(HttpStatus.CREATED)
+  @SetMetadata('rateLimitTier', MANAGER_SEATS_MATRIX_RATE_TIERS.WRITE)
+  @ApiOperation({ summary: 'Create a physical study seat in the branch matrix' })
+  createSeat(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Body() dto: CreateManagerMatrixSeatDto,
+  ): Promise<ApiSuccess<ManagerSeatMatrixItemDomain>> {
+    return this.service.createSeat(libraryId, dto);
+  }
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
   @Post('allocate')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_SEATS_MATRIX_RATE_TIERS.WRITE)
@@ -38,6 +56,35 @@ export class ManagerSeatsMatrixCommandController {
     return this.service.allocateSeat(libraryId, dto);
   }
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @Post('swap')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_SEATS_MATRIX_RATE_TIERS.WRITE)
+  @ApiOperation({ summary: 'Relocate a member or mutually swap two seats atomically' })
+  swapSeats(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Body() dto: SwapManagerMatrixSeatsDto,
+  ): Promise<ApiSuccess<ManagerSeatMatrixItemDomain>> {
+    return this.service.swapSeats(libraryId, dto);
+  }
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @Patch(':seatId')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_SEATS_MATRIX_RATE_TIERS.WRITE)
+  @ApiOperation({ summary: 'Update seat zone/wing or maintenance status' })
+  updateSeat(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Param('seatId', new ParseUUIDPipe({ version: '4' })) seatId: string,
+    @Body() dto: UpdateManagerMatrixSeatDto,
+  ): Promise<ApiSuccess<ManagerSeatMatrixItemDomain>> {
+    return this.service.updateSeat(libraryId, seatId, dto);
+  }
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
   @Patch(':seatId/release')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_SEATS_MATRIX_RATE_TIERS.WRITE)

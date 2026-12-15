@@ -171,6 +171,29 @@ export class ManagerMembersReferralBonusService {
     }
   }
 
+  async deleteReferralBonus(
+    libraryId: string | undefined,
+    id: string,
+  ): Promise<ApiSuccess<{ id: string; deleted: boolean }>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validId = this.assertUuid(id, 'id');
+    const ds = this.assertDb();
+
+    try {
+      const data = await ds.transaction((em) => this.repository.deleteReferralBonus(em, validLibraryId, validId));
+      return {
+        success: true,
+        message: 'MANAGER.REFERRAL_BONUS_DELETED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerMembersReferralBonusTransactionFailedException();
+    }
+  }
+
   async listMemberOptions(libraryId?: string, branchId?: string) {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;

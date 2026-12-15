@@ -1,9 +1,10 @@
 'use client';
 
+import { ManagerCommunicationNotificationCenterLoadingState } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/ManagerCommunicationNotificationCenterLoadingState';
 import '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_styles/ManagerCommunicationNotificationCenterManager_notification_center.css';
 import { ManagerCommunicationNotificationCenterAlertCard } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_sections/ManagerCommunicationNotificationCenterAlertCard';
 import { useManagerMyNotificationsData } from '@/app/frontend_manager/manager_communication/communication_notification_center/hooks/useManagerCommunicationNotificationCenterData';
-import { CheckCheck, CheckCircle2, Filter } from 'lucide-react';
+import { AlertCircle, CheckCheck, CheckCircle2, Filter } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useState } from 'react';
 
@@ -11,7 +12,20 @@ export function ManagerCommunicationNotificationCenterMyNotificationsSection() {
   const tManagerUi = useTranslations('manager.manager_notification_center.ui');
   const [activeCategory, setActiveCategory] = useState<string>('all');
   const [selectedNotificationId, setSelectedNotificationId] = useState<string | null>(null);
-  const { notificationList, toggleRead, markAllRead, dismissNotification } = useManagerMyNotificationsData();
+  const {
+    notificationList,
+    toggleRead,
+    markAllRead,
+    dismissNotification,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useManagerMyNotificationsData();
+
+  if (isLoading && notificationList.length === 0) {
+    return <ManagerCommunicationNotificationCenterLoadingState />;
+  }
 
   const unreadCount = notificationList.filter((n) => !n.isRead).length;
 
@@ -107,7 +121,21 @@ export function ManagerCommunicationNotificationCenterMyNotificationsSection() {
       </div>
 
       <div className="space-y-3">
-        {filteredNotifications.length === 0 ? (
+        {isError ? (
+          <div className="p-4 rounded-xl border border-danger-border bg-danger-bg/60 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-xs text-danger-text">
+              <AlertCircle size={16} />
+              <span>{error instanceof Error ? error.message : 'Unable to load system notifications.'}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => void refetch()}
+              className="px-3 py-1 rounded-lg border border-border bg-card text-xs font-semibold text-primary hover:bg-surface-hover cursor-pointer"
+            >
+              Retry
+            </button>
+          </div>
+        ) : filteredNotifications.length === 0 ? (
           <div className="p-8 text-center rounded-2xl border border-dashed border-border bg-card">
             <CheckCircle2 size={32} className="mx-auto text-success mb-2 opacity-80" />
             <h4 className="text-sm font-bold text-text-primary">No notifications found</h4>

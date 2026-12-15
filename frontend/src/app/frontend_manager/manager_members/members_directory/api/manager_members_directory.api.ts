@@ -7,8 +7,10 @@ import {
 import type {
   ManagerMembersDirectoryBackendStatus,
   ManagerMembersDirectoryExportCsvResult,
+  ManagerMembersDirectoryGraduatePayload,
   ManagerMembersDirectoryProfileUpdatePayload,
   ManagerMembersDirectoryQueryParams,
+  ManagerMembersDirectoryStatusOptions,
 } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
 import { apiFetch, type ApiResponse } from '@/lib/api';
 
@@ -84,11 +86,29 @@ export async function updateManagerMemberStatus(
   id: string,
   status: ManagerMembersDirectoryBackendStatus,
   idempotencyKey: string,
+  options?: ManagerMembersDirectoryStatusOptions,
 ): Promise<ApiResponse<unknown>> {
   const res = await apiFetch<unknown>(MANAGER_MEMBERS_DIRECTORY_API.UPDATE_STATUS(id), {
     method: 'PATCH',
     idempotencyKey,
-    body: JSON.stringify({ status }),
+    body: JSON.stringify({ status, ...options }),
+  });
+  if (!res.success) return res;
+  const parsed = ManagerMembersDirectoryApiItemSchema.safeParse(res.data);
+  if (!parsed.success) return invalidContractResponse(res.requestId);
+  return { ...res, data: parsed.data };
+}
+
+/** Graduates a member into the PostgreSQL alumni directory with a mandatory Idempotency-Key. */
+export async function graduateManagerMember(
+  id: string,
+  body: ManagerMembersDirectoryGraduatePayload,
+  idempotencyKey: string,
+): Promise<ApiResponse<unknown>> {
+  const res = await apiFetch<unknown>(MANAGER_MEMBERS_DIRECTORY_API.GRADUATE(id), {
+    method: 'POST',
+    idempotencyKey,
+    body: JSON.stringify(body),
   });
   if (!res.success) return res;
   const parsed = ManagerMembersDirectoryApiItemSchema.safeParse(res.data);

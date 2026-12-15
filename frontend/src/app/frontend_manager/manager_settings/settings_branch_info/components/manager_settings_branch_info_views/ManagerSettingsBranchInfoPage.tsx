@@ -20,7 +20,7 @@ import { toast } from 'sonner';
 
 export default function ManagerSettingsBranchInfoPage() {
   const tManagerUi = useTranslations('manager.manager_branch_info.ui');
-  const { branchData } = useManagerBranchInfoForm();
+  const { branchData, isError, refetch, saveWifiSettings } = useManagerBranchInfoForm();
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const copyTimerRef = useRef<number | null>(null);
 
@@ -144,6 +144,19 @@ export default function ManagerSettingsBranchInfoPage() {
         </div>
       </div>
 
+      {isError ? (
+        <div role="alert" className="p-3 rounded-xl border border-danger-border bg-danger-bg text-danger text-xs flex items-center justify-between gap-2">
+          <span>Failed to load live branch settings from server.</span>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="px-3 py-1 rounded-lg border border-border bg-card text-text-primary text-xs font-semibold hover:bg-surface-hover cursor-pointer"
+          >
+            Retry
+          </button>
+        </div>
+      ) : null}
+
       <ManagerSettingsBranchInfoHero
         branchData={branchData}
         copiedKey={copiedKey}
@@ -186,7 +199,10 @@ export default function ManagerSettingsBranchInfoPage() {
         initialPassword={wifiConfig.password}
         initialSecurity={wifiConfig.security}
         initialFrequency={branchData.wifiFrequency || 'Dual-Band 5 GHz / 2.4 GHz High-Speed'}
-        onUpdateWifi={(updated) => setWifiConfig(updated)}
+        onUpdateWifi={async (updated) => {
+          setWifiConfig(updated);
+          await saveWifiSettings(updated);
+        }}
       />
     </div>
   );

@@ -93,4 +93,32 @@ describe('manager_finance_trust_scores.api contracts', () => {
       expect(res.data.count).toBe(1);
     }
   });
+
+  it('normalizes uppercase PostgreSQL badge enums and nullable shift values', async () => {
+    mockApiFetch.mockResolvedValueOnce({
+      success: true,
+      message: 'OK',
+      requestId: 'req-4',
+      data: [
+        {
+          id: 'ts-1',
+          studentName: 'Ananya Verma',
+          smartId: 'SM-901',
+          shift: null,
+          trustScore: 92,
+          totalPromises: 5,
+          timesChanged: 0,
+          fulfilledCount: 5,
+          badge: 'RELIABLE',
+        },
+      ],
+    });
+
+    const res = await fetchManagerTrustScores();
+    expect(res.success).toBe(true);
+    if (res.success) {
+      expect(res.data[0].badge).toBe('reliable');
+      expect(res.data[0].shift).toBe('Full Day');
+    }
+  });
 });

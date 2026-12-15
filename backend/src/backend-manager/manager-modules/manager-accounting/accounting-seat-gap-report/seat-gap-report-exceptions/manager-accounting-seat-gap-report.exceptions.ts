@@ -20,6 +20,21 @@ export class ManagerAccountingSeatGapValidationException extends HttpException {
   }
 }
 
+export class ManagerAccountingSeatGapNotFoundException extends HttpException {
+  readonly errorCode = MANAGER_SEAT_GAP_ERRORS.NOT_FOUND.errorCode;
+
+  constructor(detail?: string) {
+    super(
+      {
+        error: MANAGER_SEAT_GAP_ERRORS.NOT_FOUND.error,
+        errorCode: MANAGER_SEAT_GAP_ERRORS.NOT_FOUND.errorCode,
+        message: detail ?? MANAGER_SEAT_GAP_ERRORS.NOT_FOUND.messageKey,
+      },
+      HttpStatus.NOT_FOUND,
+    );
+  }
+}
+
 export class ManagerAccountingSeatGapDatabaseUnavailableException extends HttpException {
   readonly errorCode = MANAGER_SEAT_GAP_ERRORS.DATABASE_UNAVAILABLE.errorCode;
 

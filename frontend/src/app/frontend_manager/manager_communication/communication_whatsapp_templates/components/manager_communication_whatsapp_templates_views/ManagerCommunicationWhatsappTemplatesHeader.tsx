@@ -7,12 +7,14 @@ interface ManagerCommunicationWhatsappTemplatesHeaderProps {
   toastFeedback: string | null;
   onOpenTestModal: () => void;
   onSave: () => void;
+  isSaving?: boolean;
 }
 
 export function ManagerCommunicationWhatsappTemplatesHeader({
   toastFeedback,
   onOpenTestModal,
   onSave,
+  isSaving = false,
 }: ManagerCommunicationWhatsappTemplatesHeaderProps) {
   const tManagerUi = useTranslations('manager.manager_whatsapp_templates.ui');
 
@@ -44,11 +46,12 @@ export function ManagerCommunicationWhatsappTemplatesHeader({
           </button>
           <button
             type="button"
+            disabled={isSaving}
             onClick={onSave}
-            className="mgr-btn-primary inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold py-2 px-5 rounded-xl shadow-sm cursor-pointer motion-safe:transition-all flex-1 sm:flex-initial"
+            className="mgr-btn-primary inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold py-2 px-5 rounded-xl shadow-sm cursor-pointer motion-safe:transition-all flex-1 sm:flex-initial disabled:opacity-60 disabled:cursor-not-allowed"
           >
             <Save size={14} />
-            <span>Save Template</span>
+            <span>{isSaving ? 'Saving...' : 'Save Template'}</span>
           </button>
         </div>
       </div>

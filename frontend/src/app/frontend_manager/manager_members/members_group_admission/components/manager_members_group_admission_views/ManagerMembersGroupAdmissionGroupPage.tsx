@@ -3,6 +3,7 @@
 // DATA FLOW: Next.js route page -> Main -> GroupPage.
 import { ManagerMembersGroupAdmissionBulkModal } from '@/app/frontend_manager/manager_members/members_group_admission/components/manager_members_group_admission_dialogs/ManagerMembersGroupAdmissionBulkModal';
 import { ManagerMembersGroupAdmissionManualModal, type GroupStudentEntry } from '@/app/frontend_manager/manager_members/members_group_admission/components/manager_members_group_admission_forms/ManagerMembersGroupAdmissionManualModal';
+import { ManagerMembersGroupAdmissionLoadingState } from '@/app/frontend_manager/manager_members/members_group_admission/components/manager_members_group_admission_states/ManagerMembersGroupAdmissionLoadingState';
 import {
   ManagerMembersGroupAdmissionRecentGroupsTable,
   type GroupSortField,
@@ -20,7 +21,7 @@ import { toast } from 'sonner';
 
 export default function ManagerMembersGroupAdmissionGroupPage(_routeQuery: ManagerMembersGroupAdmissionGroupPageRouteProps) {
   const tManagerUi = useTranslations('manager.manager_group_admission.ui');
-  const { recentGroups, submitManualBatch } = useManagerMembersGroupAdmissionData();
+  const { recentGroups, submitManualBatch, refreshBatches, isLoading, isError, error } = useManagerMembersGroupAdmissionData();
   const [showBulkModal, setShowBulkModal] = useState(false);
   const [showManualModal, setShowManualModal] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -93,15 +94,24 @@ export default function ManagerMembersGroupAdmissionGroupPage(_routeQuery: Manag
     if (ok) setShowManualModal(false);
   };
 
+  if (isLoading && recentGroups.length === 0) {
+    return <ManagerMembersGroupAdmissionLoadingState />;
+  }
+
   return (
     <div
       className="mgr-page"
       data-route-view={_routeQuery.view}
       data-route-id={_routeQuery.id}
-      
-      
-      
     >
+      {isError && (
+        <div role="alert" className="mb-4 p-3 rounded-xl border border-danger-border bg-danger-bg text-danger flex items-center justify-between gap-3 text-xs">
+          <span>{error || 'Unable to load group admission data from server.'}</span>
+          <button type="button" onClick={() => void refreshBatches()} className="mgr-btn-ghost mgr-btn-sm">
+            Retry
+          </button>
+        </div>
+      )}
       <div className="mgr-page-header flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <Link href={MANAGER_MEMBERS_GROUP_ADMISSION_ROUTES.LIST} className="mgr-back-link">

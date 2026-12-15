@@ -26,9 +26,10 @@ export class ManagerHelpSupportQueryDto extends PaginationQueryDto {
 }
 
 export class CreateManagerSupportTicketDto {
-  @ApiProperty()
+  @ApiPropertyOptional()
+  @IsOptional()
   @IsUUID('4')
-  branchId!: string;
+  branchId?: string;
 
   @ApiProperty()
   @IsString()

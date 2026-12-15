@@ -1,5 +1,6 @@
 'use client';
 
+import { ManagerFinanceFinesPaymentsLoadingState } from '@/app/frontend_manager/manager_finance/finance_fines_payments/components/ManagerFinanceFinesPaymentsLoadingState';
 import ManagerFinanceFinesPaymentsDashboardTab from '@/app/frontend_manager/manager_finance/finance_fines_payments/components/manager_finance_fines_payments_views/ManagerFinanceFinesPaymentsDashboardTab';
 import ManagerFinanceFinesPaymentsHeaderBanner from '@/app/frontend_manager/manager_finance/finance_fines_payments/components/manager_finance_fines_payments_views/ManagerFinanceFinesPaymentsHeaderBanner';
 import ManagerFinanceFinesPaymentsReceiptModal from '@/app/frontend_manager/manager_finance/finance_fines_payments/components/manager_finance_fines_payments_views/ManagerFinanceFinesPaymentsReceiptModal';
@@ -19,7 +20,7 @@ import type { ManagerFinanceFinesPaymentsRouteQueryProps } from '@/app/frontend_
 import { AlertCircle, CheckCircle, DollarSign, Receipt, RotateCcw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 export type { ManagerFinanceTimeHorizon };
@@ -58,43 +59,63 @@ export default function ManagerFinanceFinesPaymentsFinesAndPaymentsPage(_routeQu
   const [receiptModeFilter, setReceiptModeFilter] = useState('all');
   const [fineTypeFilter, setFineTypeFilter] = useState('all');
   const [historyModeFilter, setHistoryModeFilter] = useState('all');
-  const [isSyncing, setIsSyncing] = useState(false);
   const [renewalAddedFines, setRenewalAddedFines] = useState<Set<string>>(new Set());
-  const syncTimerRef = useRef<number | null>(null);
-
-  useEffect(() => () => {
-    if (syncTimerRef.current !== null) window.clearTimeout(syncTimerRef.current);
-  }, []);
 
   const {
     timeHorizon, setTimeHorizon, customStartDate, setCustomStartDate, customEndDate, setCustomEndDate,
     timeHorizonLabel, livePendingFines, liveHistoryRows, receiptRows, filteredPendingFines, filteredHistoryRows, filteredReceiptRows,
-    dashboardKpis, handleExportReceiptsCsv, handleExportPendingFinesCsv, handleExportHistoryCsv,
+    dashboardKpis, isLoading, isFetching, error, refetch, waiveFine, collectFine, isWaiving, isCollecting,
+    handleExportReceiptsCsv, handleExportPendingFinesCsv, handleExportHistoryCsv,
     handleShareWhatsApp, handleShareEmail, handleShareSms, translateFineType, translatePaymentMode,
   } = useManagerFinanceFinesPaymentsPageData({
     formatCurrency, activeTab, tableSearchQuery, fineTypeFilter, historyModeFilter, receiptModeFilter, tManagerUi,
   });
 
-  const handleSyncLedger = () => {
-    setIsSyncing(true);
-    if (syncTimerRef.current !== null) window.clearTimeout(syncTimerRef.current);
-    syncTimerRef.current = window.setTimeout(() => {
-      syncTimerRef.current = null;
-      setIsSyncing(false);
+  const handleSyncLedger = useCallback(async () => {
+    const res = await refetch();
+    if (!res.error) {
       toast.success('Financial ledger synchronized successfully', { id: 'fines-sync-ledger-success' });
-    }, 600);
-  };
+    }
+  }, [refetch]);
 
-  const handleAddToRenewal = (fine: { id: string; member: string; amount: number }) => {
+  const handleAddToRenewal = useCallback((fine: { id: string; member: string; amount: number }) => {
     setRenewalAddedFines((prev) => new Set(prev).add(fine.id));
     toast.success(`Fine ${fine.id} (${formatCurrency(fine.amount)}) attached! Will be auto-added to next renewal bill for ${fine.member}.`, {
       id: 'fines-add-renewal-success',
     });
-  };
+  }, [formatCurrency]);
+
+  const handleCollectFine = useCallback(async (fine: { id: string; member: string; amount: number }) => {
+    try {
+      await collectFine({ id: fine.id, amountPaidMinor: fine.amount, paymentMode: 'CASH' });
+      toast.success(`Fine collected (${formatCurrency(fine.amount)}) for ${fine.member}`, { id: 'fines-collect-success' });
+    } catch {
+      // Handled by hook onError toast
+    }
+  }, [collectFine, formatCurrency]);
+
+  const handleWaiveFine = useCallback(async (fine: { id: string; member: string; amount: number }) => {
+    try {
+      await waiveFine({ id: fine.id, waiveAmountMinor: fine.amount, reason: 'Waived by branch manager' });
+      toast.success(`Fine waived for ${fine.member}`, { id: 'fines-waive-success' });
+    } catch {
+      // Handled by hook onError toast
+    }
+  }, [waiveFine]);
 
   const pendingCols = useMemo(
-    () => buildPendingCols(formatCurrency, translateFineType, tManagerUi, handleAddToRenewal, renewalAddedFines),
-    [formatCurrency, translateFineType, tManagerUi, renewalAddedFines]
+    () =>
+      buildPendingCols(
+        formatCurrency,
+        translateFineType,
+        tManagerUi,
+        handleAddToRenewal,
+        renewalAddedFines,
+        handleCollectFine,
+        handleWaiveFine,
+        isWaiving || isCollecting,
+      ),
+    [formatCurrency, translateFineType, tManagerUi, handleAddToRenewal, renewalAddedFines, handleCollectFine, handleWaiveFine, isWaiving, isCollecting]
   );
   const historyCols = useMemo(
     () => buildHistoryCols(formatCurrency, translateFineType, translatePaymentMode, tManagerUi),
@@ -143,6 +164,10 @@ export default function ManagerFinanceFinesPaymentsFinesAndPaymentsPage(_routeQu
     [livePendingFines, liveHistoryRows.length, receiptRows.length]
   );
 
+  if (isLoading && livePendingFines.length === 0 && liveHistoryRows.length === 0 && receiptRows.length === 0) {
+    return <ManagerFinanceFinesPaymentsLoadingState />;
+  }
+
   return (
     <div
       className="mgr-page-animate relative pb-12 space-y-6"
@@ -153,8 +178,8 @@ export default function ManagerFinanceFinesPaymentsFinesAndPaymentsPage(_routeQu
       <ManagerFinanceFinesPaymentsHeaderBanner
         receiptsCount={filteredReceiptRows.length}
         timeHorizonLabel={timeHorizonLabel}
-        isSyncing={isSyncing}
-        onSyncLedger={handleSyncLedger}
+        isSyncing={isFetching}
+        onSyncLedger={() => void handleSyncLedger()}
         onViewReceipts={() => setActiveTab('receipts')}
         financeLabel={tManagerUi('finance')}
         finesPaymentsTitle={tManagerUi('fines_payments')}
@@ -163,6 +188,19 @@ export default function ManagerFinanceFinesPaymentsFinesAndPaymentsPage(_routeQu
         onExportCsv={handleExportReceiptsCsv}
         onPrint={() => window.print()}
       />
+
+      {error && (
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-sm text-danger">
+          <span>{error}</span>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="px-3 py-1 rounded-lg border border-danger bg-card text-danger font-semibold text-xs hover:bg-danger hover:text-white cursor-pointer"
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
       <ManagerFinanceFinesPaymentsTimeHorizonBar
         timeHorizon={timeHorizon}

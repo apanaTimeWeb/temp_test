@@ -2,7 +2,7 @@
 // RESPONSIBILITY: Tab field views for editing member profile attributes with multi-shift support and seat/locker dropdowns.
 
 import { useMemo } from 'react';
-import { useManagerMembersDirectoryEditOptions } from '@/app/frontend_manager/manager_members/members_directory/hooks/useManagerMembersDirectoryEditOptions';
+import { useManagerMembersDirectoryAllEditOptions } from '@/app/frontend_manager/manager_members/members_directory/hooks/useManagerMembersDirectoryEditOptions';
 import type { ManagerMembersDirectoryRecord } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
 import { Check } from 'lucide-react';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
@@ -31,11 +31,25 @@ const GOALS = ['UPSC Civil Services', 'State PSC', 'SSC CGL / CHSL', 'Banking / 
 const INPUT_CLS = 'mgr-input w-full focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 outline-none';
 
 export function ManagerMembersDirectoryEditFormTabs({ activeTab, formData, onChange, errorId }: ManagerMembersDirectoryEditFormTabsProps) {
-  const planOptions = useManagerMembersDirectoryEditOptions();
+  const editOptions = useManagerMembersDirectoryAllEditOptions();
+  const planOptions = editOptions.plans;
   const livePlans = useMemo(
     () => Array.from(new Set(planOptions.map((p) => String(p?.name ?? '').trim()).filter(Boolean))),
     [planOptions],
   );
+  const liveSeats = useMemo(() => {
+    const dbSeats = (editOptions.availableSeats ?? []).map((s) => s.seatCode).filter(Boolean);
+    return Array.from(new Set([...(formData.seat ? [formData.seat] : []), ...(dbSeats.length > 0 ? dbSeats : SEAT_PRESETS)]));
+  }, [editOptions.availableSeats, formData.seat]);
+  const liveLockers = useMemo(() => {
+    const dbLockers = (editOptions.availableLockers ?? []).map((l) => l.lockerCode).filter(Boolean);
+    return Array.from(
+      new Set([
+        ...(formData.locker && formData.locker !== 'None' ? [formData.locker] : []),
+        ...(dbLockers.length > 0 ? dbLockers : LOCKER_PRESETS),
+      ]),
+    );
+  }, [editOptions.availableLockers, formData.locker]);
 
   if (activeTab === 'personal') {
     return (
@@ -103,8 +117,8 @@ export function ManagerMembersDirectoryEditFormTabs({ activeTab, formData, onCha
       onChange('shift', consolidated);
     };
 
-    const allSeats = formData.seat && !SEAT_PRESETS.includes(formData.seat) ? [formData.seat, ...SEAT_PRESETS] : SEAT_PRESETS;
-    const allLockers = formData.locker && formData.locker !== 'None' && !LOCKER_PRESETS.includes(formData.locker) ? [formData.locker, ...LOCKER_PRESETS] : LOCKER_PRESETS;
+    const allSeats = liveSeats;
+    const allLockers = liveLockers;
 
     return (
       <div className="space-y-4">

@@ -277,7 +277,8 @@
         "MODULE_ERROR_TITLE": "Student Module Error",
         "LOAD_FAILED": "Unable to load referral bonus records. Please try again.",
         "APPROVE_FAILED": "Unable to approve referral bonus. Please try again.",
-        "CREATE_FAILED": "Unable to create referral bonus. Please try again."
+        "CREATE_FAILED": "Unable to create referral bonus. Please try again.",
+        "DELETE_FAILED": "Unable to delete referral bonus. Please try again."
       }
     }
   }

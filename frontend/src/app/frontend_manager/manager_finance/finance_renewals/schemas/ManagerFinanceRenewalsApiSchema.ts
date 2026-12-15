@@ -3,22 +3,23 @@ import type { RenewalListRecord } from '@/app/frontend_manager/manager_finance/f
 
 const RawRenewalRowSchema = z.object({
   id: z.union([z.string(), z.number()]),
-  studentName: z.string().optional(),
-  name: z.string().optional(),
-  smartId: z.string().optional().default(''),
-  shift: z.string().optional(),
-  shiftName: z.string().optional(),
-  plan: z.string().optional(),
-  planName: z.string().optional(),
+  studentName: z.string().nullable().optional(),
+  name: z.string().nullable().optional(),
+  smartId: z.string().nullable().optional().default(''),
+  shift: z.string().nullable().optional(),
+  shiftName: z.string().nullable().optional(),
+  plan: z.string().nullable().optional(),
+  planName: z.string().nullable().optional(),
   planId: z.string().nullable().optional(),
-  expiryDate: z.string().optional().default(''),
+  expiryDate: z.string().nullable().optional().default(''),
   daysLeft: z.coerce.number().optional().default(0),
-  lastPaymentDate: z.string().optional().default(''),
+  lastPaymentDate: z.string().nullable().optional().default(''),
   due: z.coerce.number().optional(),
+  dueFeeMinor: z.coerce.number().optional(),
   planPriceMinor: z.coerce.number().optional(),
-  phone: z.string().optional(),
+  phone: z.string().nullable().optional(),
   isSeatReleased: z.boolean().optional(),
-  status: z.string().optional(),
+  status: z.string().nullable().optional(),
 }).passthrough();
 
 export const ManagerFinanceRenewalsListPayloadSchema = z
@@ -40,11 +41,16 @@ export const ManagerFinanceRenewalsListPayloadSchema = z
       expiryDate: row.expiryDate ?? '',
       daysLeft: row.daysLeft ?? 0,
       lastPaymentDate: row.lastPaymentDate ?? '',
-      due: row.due ?? row.planPriceMinor ?? 0,
-      phone: row.phone,
-      isSeatReleased: row.isSeatReleased ?? row.status === 'RELEASED',
+      due: row.due ?? row.dueFeeMinor ?? row.planPriceMinor ?? 0,
+      phone: row.phone ?? undefined,
+      isSeatReleased: Boolean(row.isSeatReleased ?? row.status === 'RELEASED'),
     }));
   });
+
+export const ManagerFinanceRenewalReleaseResultSchema = z.object({
+  releasedCount: z.coerce.number().default(0),
+  releasedIds: z.array(z.string()).default([]),
+}).passthrough();
 
 export const ManagerFinanceRenewalResultSchema = z.object({
   memberId: z.string(),
@@ -68,4 +74,5 @@ export const ManagerFinanceRenewalsExportCsvSchema = z.object({
 
 export type ManagerFinanceRenewalResult = z.infer<typeof ManagerFinanceRenewalResultSchema>;
 export type ManagerFinanceRenewalReminderResult = z.infer<typeof ManagerFinanceRenewalReminderResultSchema>;
+export type ManagerFinanceRenewalReleaseResult = z.infer<typeof ManagerFinanceRenewalReleaseResultSchema>;
 export type ManagerFinanceRenewalsExportCsvResult = z.infer<typeof ManagerFinanceRenewalsExportCsvSchema>;

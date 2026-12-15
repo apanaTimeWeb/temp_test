@@ -3,7 +3,7 @@
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { IsDateString, IsIn, IsOptional, IsString, IsUUID, Matches, MaxLength, MinLength } from 'class-validator';
+import { ArrayMaxSize, ArrayMinSize, IsArray, IsDateString, IsIn, IsOptional, IsString, IsUUID, Matches, MaxLength, MinLength } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
@@ -20,6 +20,12 @@ export class ManagerEnquiriesListQueryDto extends PaginationQueryDto {
   @IsIn(MANAGER_MEMBERS_ENQUIRY_STATUSES)
   status?: string;
 
+  @ApiPropertyOptional({ maxLength: 120 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  search?: string;
+
   @ApiPropertyOptional({ enum: ['json', 'rag'] })
   @IsOptional()
   @IsIn(['json', 'rag'])
@@ -27,9 +33,10 @@ export class ManagerEnquiriesListQueryDto extends PaginationQueryDto {
 }
 
 export class CreateManagerEnquiryDto {
-  @ApiProperty()
+  @ApiPropertyOptional()
+  @IsOptional()
   @IsUUID('4')
-  branchId!: string;
+  branchId?: string;
 
   @ApiProperty({ maxLength: 120 })
   @IsString()
@@ -95,4 +102,13 @@ export class UpdateManagerEnquiryStatusDto {
   @IsString()
   @MaxLength(255)
   reason?: string;
+}
+
+export class BulkDeleteManagerEnquiriesDto {
+  @ApiProperty({ type: [String] })
+  @IsArray()
+  @ArrayMinSize(1)
+  @ArrayMaxSize(100)
+  @IsUUID('4', { each: true })
+  ids!: string[];
 }

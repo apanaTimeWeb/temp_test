@@ -10,5 +10,9 @@ export interface ManagerAbsenteeReportRowDomain {
   daysAbsent: number;
   lastSeen: string;
   parentPhone: string | null;
+  parentEmail?: string | null;
   parentNotified: boolean;
+  excused?: boolean;
+  leaveReason?: string | null;
+  leaveDuration?: string | null;
 }

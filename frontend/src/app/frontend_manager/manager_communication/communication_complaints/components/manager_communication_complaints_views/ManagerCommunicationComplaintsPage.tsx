@@ -1,7 +1,9 @@
 'use client';
 
-import { ButtonLoader, LibraryLoader } from '@/app/frontend_manager/components/ManagerLoader';
+import { ButtonLoader } from '@/app/frontend_manager/components/ManagerLoader';
+import type { CreateManagerComplaintPayload } from '@/app/frontend_manager/manager_communication/communication_complaints/api/manager_communication_complaints.api';
 import { ManagerCommunicationComplaintsEmptyState } from '@/app/frontend_manager/manager_communication/communication_complaints/components/manager_communication_complaints_empty_states/ManagerCommunicationComplaintsEmptyState';
+import { ManagerCommunicationComplaintsLoadingState } from '@/app/frontend_manager/manager_communication/communication_complaints/components/ManagerCommunicationComplaintsLoadingState';
 import '@/app/frontend_manager/manager_communication/communication_complaints/components/manager_communication_complaints_styles/ManagerCommunicationComplaintsManager_complaints.css';
 import ManagerCommunicationComplaintsAddModal from '@/app/frontend_manager/manager_communication/communication_complaints/components/manager_communication_complaints_views/ManagerCommunicationComplaintsAddModal';
 import { ManagerCommunicationComplaintsHeader } from '@/app/frontend_manager/manager_communication/communication_complaints/components/manager_communication_complaints_views/ManagerCommunicationComplaintsHeader';
@@ -18,6 +20,7 @@ import { useManagerComplaintsDialogFocus } from '@/app/frontend_manager/manager_
 import {
   useManagerCommunicationComplaints,
   useManagerComplaintStatusMutation,
+  useManagerCreateComplaintMutation,
 } from '@/app/frontend_manager/manager_communication/communication_complaints/hooks/useManagerCommunicationComplaintsComplaints';
 import type { ManagerCommunicationComplaintsMainProps } from '@/app/frontend_manager/manager_communication/communication_complaints/types/ManagerCommunicationComplaintsMainTypes';
 import type {
@@ -35,6 +38,12 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
+const STATUS_TO_BACKEND: Record<ManagerCommunicationComplaintsComplaintStatus, string> = {
+  Open: 'OPEN',
+  'In-Progress': 'IN_PROGRESS',
+  Resolved: 'RESOLVED',
+};
+
 // RESPONSIBILITY: Render the communication_complaints feature while preserving supported deep-link query state.
 export default function ManagerCommunicationComplaintsPage({
   view,
@@ -44,9 +53,9 @@ export default function ManagerCommunicationComplaintsPage({
   const locale = useLocale();
   const { complaints, isPending, isError, refetch } = useManagerCommunicationComplaints();
   const statusMutation = useManagerComplaintStatusMutation();
+  const createMutation = useManagerCreateComplaintMutation();
   const [tab, setTab] = useState<ManagerCommunicationComplaintsComplaintStatus | 'All'>('All');
   const [viewItem, setViewItem] = useState<ManagerCommunicationComplaintsComplaint | null>(null);
-  const [localComplaints, setLocalComplaints] = useState<ManagerCommunicationComplaintsComplaint[]>([]);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
@@ -61,7 +70,6 @@ export default function ManagerCommunicationComplaintsPage({
   const [expandedDesc, setExpandedDesc] = useState<string[]>([]);
   const [sortField, setSortField] = useState<ComplaintSortField | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
-  const [statusOverrides, setStatusOverrides] = useState<Record<string, ManagerCommunicationComplaintsComplaintStatus>>({});
   const [resolveModalComplaint, setResolveModalComplaint] = useState<ManagerCommunicationComplaintsComplaint | null>(null);
 
   const handleOpenResolveModal = useCallback((complaint: ManagerCommunicationComplaintsComplaint) => {
@@ -75,12 +83,6 @@ export default function ManagerCommunicationComplaintsPage({
       } catch {
         return;
       }
-      setStatusOverrides((prev) => ({ ...prev, [complaintId]: 'Resolved' }));
-      setLocalComplaints((prev) =>
-        prev.map((c) =>
-          c.id === complaintId ? { ...c, status: 'Resolved', resolvedNote, resolvedDate: new Date().toISOString().slice(0, 10), resolvedBy: 'Facility Manager' } : c,
-        ),
-      );
     },
     [statusMutation],
   );
@@ -88,20 +90,31 @@ export default function ManagerCommunicationComplaintsPage({
   const handleStatusChange = useCallback(
     async (cid: string, newStatus: ManagerCommunicationComplaintsComplaintStatus) => {
       try {
-        await statusMutation.mutateAsync({ complaintId: cid, status: String(newStatus).toUpperCase().replace(/\s+/g, '_') });
+        await statusMutation.mutateAsync({ complaintId: cid, status: STATUS_TO_BACKEND[newStatus] });
       } catch {
         return;
       }
-      setStatusOverrides((prev) => ({ ...prev, [cid]: newStatus }));
       toast.success(`Complaint #${cid} marked as ${newStatus}`, { id: `manager-complaints-status-${cid}` });
     },
     [statusMutation],
   );
 
-  const allComplaints = useMemo(() => {
-    const list = [...localComplaints, ...complaints];
-    return Object.keys(statusOverrides).length === 0 ? list : list.map((c) => (statusOverrides[c.id] ? { ...c, status: statusOverrides[c.id] } : c));
-  }, [localComplaints, complaints, statusOverrides]);
+  const handleAddComplaint = useCallback(
+    async (payload: CreateManagerComplaintPayload): Promise<boolean> => {
+      try {
+        await createMutation.mutateAsync(payload);
+        setToastMessage('Complaint lodged and saved to database.');
+        if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+        toastTimerRef.current = window.setTimeout(() => { setToastMessage(null); toastTimerRef.current = null; }, 4000);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    [createMutation],
+  );
+
+  const allComplaints = complaints;
 
   const stats = useMemo(() => computeComplaintStats(allComplaints), [allComplaints]);
 
@@ -170,8 +183,8 @@ export default function ManagerCommunicationComplaintsPage({
 
       <div className="mc-card mc-card--flush">
         {isPending ? (
-          <div className="mc-empty flex items-center justify-center p-8" role="status">
-            <LibraryLoader size="md" icon="message-square-warning" variant="contra" />
+          <div className="p-4">
+            <ManagerCommunicationComplaintsLoadingState />
           </div>
         ) : isError ? (
           <div className="mc-empty" role="alert" aria-live="assertive">
@@ -235,13 +248,9 @@ export default function ManagerCommunicationComplaintsPage({
 
       <ManagerCommunicationComplaintsAddModal
         isOpen={isAddModalOpen}
+        isSubmitting={createMutation.isPending}
         onClose={() => setIsAddModalOpen(false)}
-        onSubmit={(newComp) => {
-          setLocalComplaints((prev) => [newComp, ...prev]);
-          setToastMessage(`Complaint #${newComp.id} lodged successfully.`);
-          if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
-          toastTimerRef.current = window.setTimeout(() => { setToastMessage(null); toastTimerRef.current = null; }, 4000);
-        }}
+        onSubmit={handleAddComplaint}
       />
     </div>
   );

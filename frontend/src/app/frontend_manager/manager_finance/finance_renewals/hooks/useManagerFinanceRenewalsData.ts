@@ -59,6 +59,7 @@ export function useManagerFinanceRenewalsData(options: UseManagerFinanceRenewals
     renewalsList,
     setRenewalsList,
     refreshRenewals,
+    refetch: query.refetch,
     isLoading: query.isLoading,
     isFetching: query.isFetching,
     error: query.error instanceof Error ? query.error.message : null,

@@ -110,14 +110,59 @@ export function useManagerBranchInfoForm(libraryId?: string) {
     }
   });
 
+  const loadedBranchId = (query.data as { branchId?: string } | undefined)?.branchId ?? libraryId;
+
+  const wifiMutation = useMutation({
+    mutationFn: async (wifi: { ssid: string; password: string; security: 'WPA' | 'WEP' | 'nopass' }) => {
+      const key = updateKeyRef.current ?? createIdempotencyKey();
+      updateKeyRef.current = key;
+      const res = await updateManagerBranchInfo(
+        {
+          ...(loadedBranchId ? { branchId: loadedBranchId } : {}),
+          wifiSsid: wifi.ssid,
+          wifiPassword: wifi.password,
+          wifiSecurity: wifi.security,
+        },
+        key,
+      );
+      if (!res.success) {
+        throw new Error(res.message || 'Failed to save Wi-Fi credentials');
+      }
+      return res.data;
+    },
+    onSuccess: () => {
+      updateKeyRef.current = null;
+      void queryClient.invalidateQueries({ queryKey: MANAGER_SETTINGS_BRANCH_INFO_QUERY_KEYS.all });
+      toast.success('Wi-Fi credentials saved.', { id: 'wifi-config-saved' });
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : 'Failed to save Wi-Fi credentials', {
+        id: 'wifi-config-save-error',
+      });
+    },
+  });
+
+  const saveWifiSettings = async (wifi: { ssid: string; password: string; security: 'WPA' | 'WEP' | 'nopass' }) => {
+    try {
+      updateKeyRef.current = createIdempotencyKey();
+      await wifiMutation.mutateAsync(wifi);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
   return {
     register,
     errors,
     isDirty,
     isDraftValidated,
     isLoading: query.isPending,
-    isSaving: updateMutation.isPending,
+    isError: query.isError,
+    refetch: query.refetch,
+    isSaving: updateMutation.isPending || wifiMutation.isPending,
     branchData,
+    saveWifiSettings,
     onValidateLocalDraft,
   };
 }

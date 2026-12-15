@@ -31,12 +31,36 @@ async function fetchValidatedRecords(endpoint: string): Promise<Record<string, u
   throw new Error('Unable to load seats history data.');
 }
 
+function normalizeHistoryReason(raw: unknown): ManagerSeatsHistoryRow['reason'] {
+  if (typeof raw !== 'string' || !raw.trim()) return 'unknown';
+  const trimmed = raw.trim();
+  const lower = trimmed.toLowerCase();
+  if (lower === 'admission' || lower === 'new admission') return 'Admission';
+  if (lower === 'seat swap' || lower === 'seat change') return 'Seat Change';
+  if (lower === 'shift change' || lower === 'shift migration') return 'Shift Change';
+  return trimmed as ManagerSeatsHistoryRow['reason'];
+}
+
+function normalizeHistoryStatus(raw: string | undefined): string {
+  if (!raw) return 'Active';
+  const upper = raw.trim().toUpperCase();
+  if (upper === 'ACTIVE') return 'Active';
+  if (upper === 'COMPLETED' || upper === 'RELEASED' || upper === 'EXPIRED') return 'Expired';
+  if (upper === 'SUSPENDED') return 'Suspended';
+  return raw;
+}
+
 export async function fetchManagerSeatsHistory(): Promise<ManagerSeatsHistoryRow[]> {
   const raw = await fetchValidatedRecords(MANAGER_SEATS_HISTORY_API.HISTORY);
   return raw.map((item) => ({
-    seatNo: requiredString(item, 'seatNo', 'seatNumber'), studentName: requiredString(item, 'studentName', 'student'), smartId: requiredString(item, 'smartId', 'studentId'), shift: requiredString(item, 'shift'),
-    occupiedFrom: requiredString(item, 'occupiedFrom', 'startDate'), occupiedTill: requiredString(item, 'occupiedTill', 'endDate'), duration: optionalString(item, 'duration') ?? '—',
-    reason: (item.reason === 'Admission' || item.reason === 'Seat Change' || item.reason === 'Shift Change' ? item.reason : typeof item.reason === 'string' && item.reason.trim() ? item.reason : 'unknown') as ManagerSeatsHistoryRow['reason'],
-    status: optionalString(item, 'status') ?? 'Active',
+    seatNo: requiredString(item, 'seatNo', 'seatNumber'),
+    studentName: requiredString(item, 'studentName', 'student'),
+    smartId: requiredString(item, 'smartId', 'studentId'),
+    shift: requiredString(item, 'shift'),
+    occupiedFrom: requiredString(item, 'occupiedFrom', 'startDate'),
+    occupiedTill: requiredString(item, 'occupiedTill', 'endDate'),
+    duration: optionalString(item, 'duration') ?? '—',
+    reason: normalizeHistoryReason(item.reason),
+    status: normalizeHistoryStatus(optionalString(item, 'status')),
   }));
 }

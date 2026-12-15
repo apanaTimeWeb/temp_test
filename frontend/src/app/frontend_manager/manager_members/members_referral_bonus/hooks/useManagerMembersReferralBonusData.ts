@@ -3,6 +3,7 @@
 import {
   approveManagerReferralBonus,
   createManagerReferralBonus,
+  deleteManagerReferralBonus,
   fetchManagerReferralBonuses,
 } from '@/app/frontend_manager/manager_members/members_referral_bonus/api/manager_members_referral_bonus.api';
 import { MANAGER_MEMBERS_REFERRAL_BONUS_QUERY_KEYS } from '@/app/frontend_manager/manager_members/members_referral_bonus/api/manager_members_referral_bonus.query_keys';
@@ -66,10 +67,19 @@ export function useManagerMembersReferralBonusData(scope: ManagerMembersReferral
   );
 
   const approveMutation = useMutation({
-    mutationFn: async (id: string) => {
+    mutationFn: async (input: {
+      id: string;
+      redeemAmountMinor?: number;
+      method?: string;
+      notes?: string;
+    }) => {
       const key = approveKeyRef.current ?? createIdempotencyKey();
       approveKeyRef.current = key;
-      const res = await approveManagerReferralBonus(id, key);
+      const res = await approveManagerReferralBonus(input.id, key, {
+        redeemAmountMinor: input.redeemAmountMinor,
+        method: input.method,
+        notes: input.notes,
+      });
       if (!res.success) throw new Error(res.message || tErrors('APPROVE_FAILED'));
       return res.data;
     },
@@ -88,11 +98,16 @@ export function useManagerMembersReferralBonusData(scope: ManagerMembersReferral
     mutationFn: async (newRow: ReferralRow) => {
       const key = createKeyRef.current ?? createIdempotencyKey();
       createKeyRef.current = key;
+      const parsedRupees = parseFloat(String(newRow.bonus ?? '').replace(/[^0-9.]/g, ''));
+      const bonusMinor =
+        typeof newRow.bonusMinor === 'number' && Number.isFinite(newRow.bonusMinor)
+          ? Math.max(100, Math.round(newRow.bonusMinor))
+          : Math.max(100, Math.round((Number.isFinite(parsedRupees) ? parsedRupees : 500) * 100));
       const res = await createManagerReferralBonus(
         {
-          referrerMemberId: (newRow as unknown as { referrerMemberId?: string }).referrerMemberId ?? newRow.referrer,
+          referrerMemberId: newRow.referrerMemberId ?? newRow.referrer,
           referredMemberName: newRow.referred,
-          bonusMinor: Math.max(1, Math.round((Number(newRow.bonus) || 100) * 100)),
+          bonusMinor,
         },
         key,
       );
@@ -112,10 +127,36 @@ export function useManagerMembersReferralBonusData(scope: ManagerMembersReferral
     },
   });
 
+  const deleteKeyRef = useRef<string | null>(null);
+  const deleteMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const key = deleteKeyRef.current ?? createIdempotencyKey();
+      deleteKeyRef.current = key;
+      const res = await deleteManagerReferralBonus(id, key);
+      if (!res.success) throw new Error(res.message || tErrors('DELETE_FAILED'));
+      return res.data;
+    },
+    onSuccess: async () => {
+      deleteKeyRef.current = null;
+      await queryClient.invalidateQueries({ queryKey: MANAGER_MEMBERS_REFERRAL_BONUS_QUERY_KEYS.list(tenantScope) });
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error && err.message ? err.message : tErrors('DELETE_FAILED'), {
+        id: 'referral-delete-error',
+      });
+    },
+  });
+
   const approveReferral = useCallback(
-    async (id: string): Promise<boolean> => {
+    async (
+      id: string,
+      payload?: { redeemAmountMinor?: number; method?: string; notes?: string },
+    ): Promise<boolean> => {
       approveKeyRef.current = createIdempotencyKey();
-      return approveMutation.mutateAsync(id).then(() => true).catch(() => false);
+      return approveMutation
+        .mutateAsync({ id, ...payload })
+        .then(() => true)
+        .catch(() => false);
     },
     [approveMutation],
   );
@@ -133,13 +174,24 @@ export function useManagerMembersReferralBonusData(scope: ManagerMembersReferral
     [createMutation],
   );
 
+  const deleteReferral = useCallback(
+    async (id: string): Promise<boolean> => {
+      deleteKeyRef.current = createIdempotencyKey();
+      return deleteMutation.mutateAsync(id).then(() => true).catch(() => false);
+    },
+    [deleteMutation],
+  );
+
   return {
     records,
     updateRecords,
     setRecords: updateRecords,
     approveReferral,
     createReferral,
+    deleteReferral,
     isLoading: referralsQuery.isPending,
-    isMutating: approveMutation.isPending || createMutation.isPending,
+    isError: referralsQuery.isError,
+    refetch: referralsQuery.refetch,
+    isMutating: approveMutation.isPending || createMutation.isPending || deleteMutation.isPending,
   };
 }

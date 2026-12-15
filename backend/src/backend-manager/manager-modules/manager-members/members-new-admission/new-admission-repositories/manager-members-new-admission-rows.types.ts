@@ -11,6 +11,7 @@ export interface PlanLookupRow {
 export interface SeatLookupRow {
   id: string;
   status: string;
+  seat_code?: string | null;
 }
 
 export interface LockerLookupRow {

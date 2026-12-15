@@ -3,7 +3,7 @@
 
 import { randomBytes, randomUUID, scryptSync, timingSafeEqual } from 'node:crypto';
 
-import { HttpException, HttpStatus, Injectable, Optional, UnauthorizedException } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable, NotFoundException, Optional, UnauthorizedException } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { z } from 'zod';
 
@@ -82,13 +82,28 @@ export class ManagerSettingsSecurityService {
   async getSecurityOverview(
     libraryId?: string,
     branchId?: string,
+    actorUserId?: string,
+    currentSessionId?: string,
+    limit?: number,
+    offset?: number,
   ): Promise<ApiSuccess<ManagerSettingsSecurityOverviewDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const validActorId = actorUserId?.trim() ? this.assertUuid(actorUserId, 'userId') : undefined;
+    const validSessionId =
+      currentSessionId?.trim() && UUID_RE.test(currentSessionId.trim()) ? currentSessionId.trim().toLowerCase() : undefined;
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.getSecurityOverview(ds.manager, validLibraryId, validBranchId);
+      const data = await this.repository.getSecurityOverview(
+        ds.manager,
+        validLibraryId,
+        validBranchId,
+        validActorId,
+        validSessionId,
+        limit,
+        offset,
+      );
       return {
         success: true,
         message: 'MANAGER.SECURITY_OVERVIEW_LOADED',
@@ -105,16 +120,87 @@ export class ManagerSettingsSecurityService {
   async updateSecurityPolicy(
     libraryId: string | undefined,
     dto: UpdateManagerSecurityPolicyDto,
+    actorUserId?: string,
+    currentSessionId?: string,
   ): Promise<ApiSuccess<ManagerSettingsSecurityOverviewDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validActorId = actorUserId?.trim() ? this.assertUuid(actorUserId, 'userId') : undefined;
+    const validSessionId =
+      currentSessionId?.trim() && UUID_RE.test(currentSessionId.trim()) ? currentSessionId.trim().toLowerCase() : undefined;
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.updateSecurityPolicy(em, validLibraryId, dto));
+      const data = await ds.transaction((em) =>
+        this.repository.updateSecurityPolicy(em, validLibraryId, dto, validActorId, validSessionId),
+      );
       return {
         success: true,
         message: 'MANAGER.SECURITY_POLICY_UPDATED',
         data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerSettingsSecurityTransactionFailedException();
+    }
+  }
+
+  async revokeSession(
+    libraryId: string | undefined,
+    actorUserId: string | undefined,
+    sessionId: string,
+  ): Promise<ApiSuccess<{ revokedSessionId: string }>> {
+    this.assertUuid(libraryId, 'libraryId');
+    const trimmedUserId = actorUserId?.trim();
+    if (!trimmedUserId || !UUID_RE.test(trimmedUserId)) {
+      throw new UnauthorizedException('AUTH.ACTOR.MISSING');
+    }
+    const validSessionId = this.assertUuid(sessionId, 'sessionId');
+    const ds = this.assertDb();
+
+    try {
+      const result = await ds.transaction((em) =>
+        this.repository.revokeSession(em, trimmedUserId, validSessionId),
+      );
+      if (!result) {
+        throw new NotFoundException('Active session not found or already revoked');
+      }
+      return {
+        success: true,
+        message: 'MANAGER.SESSION_REVOKED',
+        data: result,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerSettingsSecurityTransactionFailedException();
+    }
+  }
+
+  async revokeOtherSessions(
+    libraryId: string | undefined,
+    actorUserId: string | undefined,
+    currentSessionId?: string,
+  ): Promise<ApiSuccess<{ revokedCount: number }>> {
+    this.assertUuid(libraryId, 'libraryId');
+    const trimmedUserId = actorUserId?.trim();
+    if (!trimmedUserId || !UUID_RE.test(trimmedUserId)) {
+      throw new UnauthorizedException('AUTH.ACTOR.MISSING');
+    }
+    const validCurrentId =
+      currentSessionId?.trim() && UUID_RE.test(currentSessionId.trim()) ? currentSessionId.trim().toLowerCase() : undefined;
+    const ds = this.assertDb();
+
+    try {
+      const result = await ds.transaction((em) =>
+        this.repository.revokeOtherSessions(em, trimmedUserId, validCurrentId),
+      );
+      return {
+        success: true,
+        message: 'MANAGER.OTHER_SESSIONS_REVOKED',
+        data: result,
         requestId: randomUUID(),
         statusCode: HttpStatus.OK,
       };

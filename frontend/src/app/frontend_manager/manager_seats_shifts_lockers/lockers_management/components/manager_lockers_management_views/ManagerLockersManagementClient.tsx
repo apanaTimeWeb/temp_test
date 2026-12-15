@@ -20,7 +20,7 @@ import { toast } from 'sonner';
 
 export function ManagerLockersManagementClient() {
   const tManagerUi = useTranslations('manager.manager_lockers.ui');
-  const { lockers, assignLocker, reportLostKey, vacateLocker, addLocalLocker } = useManagerLockersManagementData();
+  const { lockers, assignableStudents, isError, refetch, assignLocker, reportLostKey, vacateLocker, createLocker } = useManagerLockersManagementData();
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
   const [selectedLockerStudent, setSelectedLockerStudent] = useState<Locker | null>(null);
   const [statusFilter, setStatusFilter] = useState('all');
@@ -56,7 +56,11 @@ export function ManagerLockersManagementClient() {
 
   const handleAssignLocker = async (studentName: string, studentId: string, keyNumber?: string, expiryDate?: string) => {
     if (!showAssign) return;
-    const ok = await assignLocker(showAssign.lockerId, studentName, studentId, keyNumber, expiryDate);
+    const matched = assignableStudents.find(
+      (s) => s.smartId === studentId || s.uuid === studentId || s.name === studentName,
+    );
+    const resolvedMemberId = matched?.uuid || studentId;
+    const ok = await assignLocker(showAssign.lockerId, studentName, resolvedMemberId, keyNumber, expiryDate);
     if (!ok) return;
     toast.success(`Locker #${showAssign.lockerId} successfully allotted to ${studentName}`, {
       id: `locker-assign-${showAssign.lockerId}`,
@@ -64,8 +68,8 @@ export function ManagerLockersManagementClient() {
     setShowAssign(null);
   };
 
-  const handleConfirmLostKey = async (lockerId: string, fineAmount: number, _deductFromDeposit: boolean, vacateNow: boolean) => {
-    const ok = await reportLostKey(lockerId, fineAmount, vacateNow);
+  const handleConfirmLostKey = async (lockerId: string, fineAmount: number, deductFromDeposit: boolean, vacateNow: boolean) => {
+    const ok = await reportLostKey(lockerId, fineAmount, vacateNow, deductFromDeposit);
     if (!ok) return;
     toast.success(
       vacateNow
@@ -78,7 +82,10 @@ export function ManagerLockersManagementClient() {
 
   const handleConfirmVacateLocker = async () => {
     if (!freeTarget) return;
-    const ok = await vacateLocker(freeTarget.lockerId);
+    const ok =
+      keyStatus === 'lost'
+        ? await reportLostKey(freeTarget.lockerId, 150, true, true)
+        : await vacateLocker(freeTarget.lockerId);
     if (!ok) return;
     const netRefund = keyStatus === 'lost' ? 350 : 500;
     toast.success(tManagerUi('vacate_success_toast', { id: freeTarget.lockerId, amount: netRefund }), {
@@ -89,7 +96,7 @@ export function ManagerLockersManagementClient() {
     setRemarks('');
   };
 
-  const handleAddLocker = () => {
+  const handleAddLocker = async () => {
     if (!newLockerId.trim()) {
       toast.error('Please enter a locker ID', { id: 'locker-add-empty' });
       return;
@@ -99,8 +106,8 @@ export function ManagerLockersManagementClient() {
       toast.error(`Locker ${id} already exists`, { id: `locker-add-dup-${id}` });
       return;
     }
-    const newLocker: Locker = { id, lockerId: id, status: 'Free', assignedTo: '—', studentId: '—', assignedSince: '—' };
-    addLocalLocker(newLocker);
+    const ok = await createLocker(id, `KEY-${id}`);
+    if (!ok) return;
     toast.success(`Locker ${id} added successfully`, { id: `locker-add-ok-${id}` });
     setShowAddModal(false);
     reset({ lockerId: '' });
@@ -195,6 +202,15 @@ export function ManagerLockersManagementClient() {
 
           <ManagerLockersManagementToolbar lockers={lockers} statusFilter={statusFilter} setStatusFilter={setStatusFilter} mainTableSearch={mainTableSearch} setMainTableSearch={setMainTableSearch} tManagerUi={tManagerUi} />
 
+          {isError && (
+            <div role="alert" className="p-3 rounded-xl border border-danger-border bg-danger-bg text-danger text-xs flex items-center justify-between gap-2.5">
+              <span>Failed to load live lockers from server.</span>
+              <button type="button" onClick={() => void refetch()} className="px-3 py-1 rounded-lg border border-border bg-card text-text-primary text-xs font-semibold hover:bg-surface-hover cursor-pointer">
+                Retry
+              </button>
+            </div>
+          )}
+
           {expiredLockersCount > 0 && statusFilter !== 'Expired' && (
             <div className="p-3.5 rounded-xl border border-warning-border bg-warning-bg text-warning text-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 motion-safe:animate-in motion-safe:fade-in">
               <div className="flex items-center gap-2">
@@ -231,7 +247,7 @@ export function ManagerLockersManagementClient() {
       </div>
 
       <ManagerLockersManagementModals
-        dialogRef={dialogRef} showAddModal={showAddModal} newLockerId={newLockerId} addError={addError}
+        dialogRef={dialogRef} assignableStudents={assignableStudents} showAddModal={showAddModal} newLockerId={newLockerId} addError={addError}
         onLockerIdChange={(val) => setValue('lockerId', val, { shouldDirty: true, shouldValidate: true })}
         onCloseAdd={() => setShowAddModal(false)} onSubmitAdd={handleAddLocker}
         showAssign={showAssign} onCloseAssign={() => setShowAssign(null)} onAssignLocker={handleAssignLocker}

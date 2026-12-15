@@ -1,9 +1,11 @@
 import { MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API } from '@/app/frontend_manager/manager_communication/communication_notification_center/config/manager_communication_notification_center.url_config';
 import {
+  ManagerNotificationDismissSchema,
   ManagerNotificationItemSchema,
   ManagerNotificationMembersListSchema,
   ManagerNotificationsClearAllSchema,
   ManagerNotificationsListSchema,
+  type ManagerNotificationDismissResult,
   type ManagerNotificationRawRecord,
   type ManagerNotificationsClearAllResult,
 } from '@/app/frontend_manager/manager_communication/communication_notification_center/schemas/ManagerCommunicationNotificationCenterApiSchema';
@@ -11,6 +13,14 @@ import type { ManagerCommunicationNotificationCenterMemberOption } from '@/app/f
 import { apiFetch, type ApiFailure, type ApiResponse } from '@/lib/api';
 
 const HTTP_BAD_GATEWAY = 502;
+
+export interface SendManagerNotificationPayload {
+  recipient: string;
+  type: string;
+  channel: 'SMS' | 'Email' | 'WhatsApp';
+  message: string;
+  priority?: 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
+}
 
 function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
   const failure: ApiFailure = {
@@ -25,11 +35,30 @@ function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
 }
 
 export async function fetchManagerNotifications(): Promise<ApiResponse<ManagerNotificationRawRecord[]>> {
-  const res = await apiFetch<unknown>(MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API.LIST, { method: 'GET' });
+  const res = await apiFetch<unknown>(`${MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API.LIST}?limit=100`, {
+    method: 'GET',
+  });
   if (!res.success) return res;
   const parsed = ManagerNotificationsListSchema.safeParse(res.data);
   if (!parsed.success) {
     return invalidContractResponse<ManagerNotificationRawRecord[]>(res.requestId);
+  }
+  return { ...res, data: parsed.data };
+}
+
+export async function sendManagerNotification(
+  body: SendManagerNotificationPayload,
+  idempotencyKey: string,
+): Promise<ApiResponse<ManagerNotificationRawRecord>> {
+  const res = await apiFetch<unknown>(MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API.SEND, {
+    method: 'POST',
+    idempotencyKey,
+    body: JSON.stringify(body),
+  });
+  if (!res.success) return res;
+  const parsed = ManagerNotificationItemSchema.safeParse(res.data);
+  if (!parsed.success) {
+    return invalidContractResponse<ManagerNotificationRawRecord>(res.requestId);
   }
   return { ...res, data: parsed.data };
 }
@@ -46,6 +75,22 @@ export async function markManagerNotificationRead(
   const parsed = ManagerNotificationItemSchema.safeParse(res.data);
   if (!parsed.success) {
     return invalidContractResponse<ManagerNotificationRawRecord>(res.requestId);
+  }
+  return { ...res, data: parsed.data };
+}
+
+export async function dismissManagerNotification(
+  id: string,
+  idempotencyKey: string,
+): Promise<ApiResponse<ManagerNotificationDismissResult>> {
+  const res = await apiFetch<unknown>(MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API.DISMISS(id), {
+    method: 'DELETE',
+    idempotencyKey,
+  });
+  if (!res.success) return res;
+  const parsed = ManagerNotificationDismissSchema.safeParse(res.data);
+  if (!parsed.success) {
+    return invalidContractResponse<ManagerNotificationDismissResult>(res.requestId);
   }
   return { ...res, data: parsed.data };
 }

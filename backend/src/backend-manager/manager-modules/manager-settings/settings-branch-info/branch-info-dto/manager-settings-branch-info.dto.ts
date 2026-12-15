@@ -20,9 +20,10 @@ export class ManagerBranchInfoQueryDto extends PaginationQueryDto {
 }
 
 export class UpdateManagerBranchInfoDto {
-  @ApiProperty()
+  @ApiPropertyOptional()
+  @IsOptional()
   @IsUUID('4')
-  branchId!: string;
+  branchId?: string;
 
   @ApiPropertyOptional()
   @IsOptional()

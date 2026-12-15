@@ -82,6 +82,7 @@ describe('ManagerMembersReferralBonus unit suite', () => {
 
     assert.match(cmdCtrl, /@ApiBearerAuth\(\)/);
     assert.match(cmdCtrl, /new ParseUUIDPipe\(\{ version: '4' \}\)/);
+    assert.match(cmdCtrl, /@Delete\(':id'\)/);
     assert.doesNotMatch(cmdCtrl, /x-library-id/);
 
     assert.match(dtoSrc, /@IsIn\(\['json', 'rag'\]\)/);
@@ -91,5 +92,7 @@ describe('ManagerMembersReferralBonus unit suite', () => {
     assert.match(repoSrc, /m\.library_id = r\.library_id/);
     assert.match(repoSrc, /LIMIT \$\$\{params\.length \+ 1\} OFFSET \$\$\{params\.length \+ 2\}/);
     assert.match(repoSrc, /FOR UPDATE/);
+    assert.match(repoSrc, /FEE_ADJUSTMENT/);
+    assert.match(repoSrc, /CASH_UPI/);
   });
 });

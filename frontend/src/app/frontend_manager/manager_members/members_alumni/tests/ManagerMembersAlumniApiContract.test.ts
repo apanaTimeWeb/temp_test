@@ -1,5 +1,6 @@
 import {
   createManagerAlumniRecord,
+  deleteManagerAlumniRecord,
   fetchManagerAlumniActiveMembers,
   fetchManagerAlumniRecords,
 } from '@/app/frontend_manager/manager_members/members_alumni/api/manager_members_alumni.api';
@@ -71,6 +72,51 @@ describe('ManagerMembersAlumni API Contract', () => {
     expect(mockedApiFetch).toHaveBeenCalledWith(
       '/api/v1/manager/members/alumni',
       expect.objectContaining({ method: 'POST', idempotencyKey: 'idem-alm-1' }),
+    );
+  });
+
+  it('normalizes uppercase PostgreSQL enums and minor-unit deposit amounts', async () => {
+    mockedApiFetch.mockResolvedValueOnce({
+      success: true,
+      data: [
+        {
+          id: 'alm-uuid-1',
+          memberId: 'mem-uuid-1',
+          name: 'Meera Nair',
+          phone: '9876543211',
+          leftDate: '2026-11-01',
+          duration: '18 Months',
+          exam: 'UPSC CSE',
+          currentStatus: 'CLEARED_EXAM',
+          depositSettlementStatus: 'REFUNDED',
+          depositAmountMinor: 50000,
+        },
+      ],
+      message: 'OK',
+      requestId: 'req-5',
+    });
+
+    const res = await fetchManagerAlumniRecords();
+    expect(res.success).toBe(true);
+    if (res.success && Array.isArray(res.data)) {
+      expect(res.data[0].currentStatus).toBe('Cleared Exam');
+      expect(res.data[0].depositSettlementStatus).toBe('Refunded');
+      expect(res.data[0].depositAmount).toBe(500);
+    }
+  });
+
+  it('forwards mandatory idempotencyKey on alumni soft-delete DELETE', async () => {
+    mockedApiFetch.mockResolvedValueOnce({
+      success: true,
+      data: { id: 'alm-uuid-1' },
+      message: 'Deleted',
+      requestId: 'req-6',
+    });
+
+    await deleteManagerAlumniRecord('alm-uuid-1', 'idem-alm-del-1');
+    expect(mockedApiFetch).toHaveBeenCalledWith(
+      '/api/v1/manager/members/alumni/alm-uuid-1',
+      expect.objectContaining({ method: 'DELETE', idempotencyKey: 'idem-alm-del-1' }),
     );
   });
 });

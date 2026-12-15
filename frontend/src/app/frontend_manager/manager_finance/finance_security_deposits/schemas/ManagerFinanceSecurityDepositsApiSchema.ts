@@ -3,11 +3,11 @@ import { z } from 'zod';
 
 const RawSecurityDepositSchema = z.object({
   id: z.union([z.number(), z.string()]),
-  studentName: z.string().optional().default(''),
-  smartId: z.string().optional().default(''),
+  studentName: z.string().nullable().optional().default(''),
+  smartId: z.string().nullable().optional().default(''),
   depositAmount: z.coerce.number().optional(),
   depositAmountMinor: z.coerce.number().optional(),
-  collectedBy: z.string().optional().default('Manager'),
+  collectedBy: z.string().nullable().optional().default('Manager'),
   collectedDate: z.string().nullable().optional(),
   deductionAmount: z.coerce.number().optional(),
   deductionAmountMinor: z.coerce.number().optional(),
@@ -29,8 +29,8 @@ function normalizeRow(row: z.infer<typeof RawSecurityDepositSchema>, fallbackInd
   return {
     id,
     backendId: String(row.id),
-    studentName: row.studentName,
-    smartId: row.smartId,
+    studentName: row.studentName ?? '',
+    smartId: row.smartId ?? '',
     depositAmount: row.depositAmount ?? row.depositAmountMinor ?? 0,
     collectedBy: row.collectedBy ?? 'Manager',
     collectedDate: row.collectedDate ?? '',

@@ -44,7 +44,7 @@ export class ManagerAccountingExpensesRepository {
       `SELECT
         id, branch_id AS "branchId", expense_date::text AS "expenseDate",
         category_id AS "categoryId", category_name AS "categoryName",
-        description, amount_minor::int AS "amountMinor", currency,
+        description, amount_minor::double precision AS "amountMinor", currency,
         paid_by AS "paidBy", mode, vendor_name AS "vendorName",
         voucher_no AS "voucherNo", receipt_url AS "receiptUrl",
         is_petty_cash_request AS "isPettyCashRequest",
@@ -101,7 +101,7 @@ export class ManagerAccountingExpensesRepository {
       `SELECT
         id, branch_id AS "branchId", expense_date::text AS "expenseDate",
         category_id AS "categoryId", category_name AS "categoryName",
-        description, amount_minor::int AS "amountMinor", currency,
+        description, amount_minor::double precision AS "amountMinor", currency,
         paid_by AS "paidBy", mode, vendor_name AS "vendorName",
         voucher_no AS "voucherNo", receipt_url AS "receiptUrl",
         is_petty_cash_request AS "isPettyCashRequest",

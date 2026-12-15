@@ -44,6 +44,7 @@ export interface CreateManagerGroupAdmissionPayload {
   members: Array<{
     fullName: string;
     phone: string;
+    email?: string;
     shiftId: string;
     seatId: string;
   }>;
@@ -62,7 +63,7 @@ export async function fetchManagerGroupAdmissionBatches() {
       date: String(r.createdAt ?? r.date ?? new Date().toISOString()).slice(0, 10),
       count: Number(r.memberCount ?? r.count ?? 0),
       shift: String(r.shiftName ?? r.shift ?? 'Full Day'),
-      status: rawStatus === 'completed' || rawStatus === 'active' ? ('Active' as const) : ('Active' as const),
+      status: rawStatus === 'processed' ? ('Processed' as const) : ('Active' as const),
     };
   });
 }

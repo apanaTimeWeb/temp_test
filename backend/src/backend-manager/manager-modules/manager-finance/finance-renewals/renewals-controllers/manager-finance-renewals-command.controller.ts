@@ -15,7 +15,10 @@ import { RenewManagerMemberDto } from '@/backend-manager/manager-modules/manager
 import { ManagerFinanceRenewalsService } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-services/manager-finance-renewals.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { ManagerFinanceRenewalResultDomain } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-domain/manager-finance-renewals.domain.js';
+import type {
+  ManagerFinanceRenewalReleaseSeatResultDomain,
+  ManagerFinanceRenewalResultDomain,
+} from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-domain/manager-finance-renewals.domain.js';
 
 @ApiTags('Manager Finance - Renewals')
 @ApiBearerAuth()
@@ -37,6 +40,31 @@ export class ManagerFinanceRenewalsCommandController {
     @Body() dto: RenewManagerMemberDto,
   ): Promise<ApiSuccess<ManagerFinanceRenewalResultDomain>> {
     return this.service.renewMember(libraryId, id, dto);
+  }
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @Post('release-seats/auto')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_RENEWALS_RATE_TIERS.WRITE)
+  @ApiOperation({ summary: 'Release seats for all members overdue beyond the 3-day grace period' })
+  autoReleaseSeats(
+    @ManagerTenantId() libraryId: string | undefined,
+  ): Promise<ApiSuccess<ManagerFinanceRenewalReleaseSeatResultDomain>> {
+    return this.service.autoReleaseSeats(libraryId);
+  }
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @Post(':id/release-seat')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_RENEWALS_RATE_TIERS.WRITE)
+  @ApiOperation({ summary: 'Release seat assigned to an overdue member' })
+  releaseSeat(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+  ): Promise<ApiSuccess<ManagerFinanceRenewalReleaseSeatResultDomain>> {
+    return this.service.releaseSeat(libraryId, id);
   }
 
   @UseInterceptors(IdempotencyInterceptor)

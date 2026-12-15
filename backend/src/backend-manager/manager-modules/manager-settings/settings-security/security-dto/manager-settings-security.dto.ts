@@ -26,6 +26,16 @@ export class UpdateManagerSecurityPolicyDto {
   @IsBoolean()
   mfaRequired?: boolean;
 
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  twoFactorEnabled?: boolean;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsUUID('4')
+  branchId?: string;
+
   @ApiPropertyOptional({ minimum: 5, maximum: 1440 })
   @Type(() => Number)
   @IsOptional()

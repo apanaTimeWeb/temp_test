@@ -38,12 +38,12 @@ export function useManagerFinanceSecurityDepositsData(libraryId?: string) {
   });
 
   const refundMutation = useMutation({
-    mutationFn: async (vars: { target: ManagerFinanceSecurityDepositsSampleDeposit; paymentMode: string }) => {
+    mutationFn: async (vars: { target: ManagerFinanceSecurityDepositsSampleDeposit; paymentMode: string; reason?: string }) => {
       const idStr = vars.target.backendId ?? String(vars.target.id);
       if (!refundKeyRef.current || refundKeyRef.current.id !== idStr) {
         refundKeyRef.current = { id: idStr, key: createIdempotencyKey() };
       }
-      const res = await refundManagerSecurityDeposit(idStr, vars.paymentMode, refundKeyRef.current.key);
+      const res = await refundManagerSecurityDeposit(idStr, vars.paymentMode, refundKeyRef.current.key, vars.reason);
       if (!res.success) throw new Error(res.message || 'Failed to refund deposit.');
       return res.data;
     },
@@ -89,9 +89,10 @@ export function useManagerFinanceSecurityDepositsData(libraryId?: string) {
     async (
       target: ManagerFinanceSecurityDepositsSampleDeposit,
       paymentMode: string,
+      reason?: string,
     ): Promise<{ ok: boolean; error?: string }> => {
       try {
-        await refundMutation.mutateAsync({ target, paymentMode });
+        await refundMutation.mutateAsync({ target, paymentMode, reason });
         return { ok: true };
       } catch (err) {
         const msg = err instanceof Error ? err.message : 'Failed to refund deposit.';
@@ -130,5 +131,6 @@ export function useManagerFinanceSecurityDepositsData(libraryId?: string) {
     isRefunding: refundMutation.isPending,
     isDeducting: deductMutation.isPending,
     error: query.error instanceof Error ? query.error.message : null,
+    refetch: query.refetch,
   };
 }

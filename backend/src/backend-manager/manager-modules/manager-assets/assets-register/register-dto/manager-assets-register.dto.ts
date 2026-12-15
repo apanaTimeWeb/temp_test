@@ -28,9 +28,10 @@ export class ManagerAssetsRegisterQueryDto extends PaginationQueryDto {
 }
 
 export class CreateManagerAssetDto {
-  @ApiProperty()
+  @ApiPropertyOptional()
+  @IsOptional()
   @IsUUID('4')
-  branchId!: string;
+  branchId?: string;
 
   @ApiProperty()
   @IsString()

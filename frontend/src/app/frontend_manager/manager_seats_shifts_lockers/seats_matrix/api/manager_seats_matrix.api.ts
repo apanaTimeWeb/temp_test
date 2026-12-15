@@ -11,12 +11,47 @@ export async function releaseManagerMatrixSeat(seatId: string, idempotencyKey: s
   });
 }
 
+export async function createManagerMatrixSeat(
+  body: { seatCode: string; wing?: string; status?: 'FREE' | 'MAINTENANCE' },
+  idempotencyKey: string,
+) {
+  return apiFetch<unknown>(MANAGER_SEATS_MATRIX_API.SEAT_CREATE, {
+    method: 'POST',
+    idempotencyKey,
+    body: JSON.stringify(body),
+  });
+}
+
+export async function updateManagerMatrixSeat(
+  seatId: string,
+  body: { status?: 'FREE' | 'MAINTENANCE'; wing?: string; maintenanceNote?: string },
+  idempotencyKey: string,
+) {
+  return apiFetch<unknown>(MANAGER_SEATS_MATRIX_API.SEAT_UPDATE(seatId), {
+    method: 'PATCH',
+    idempotencyKey,
+    body: JSON.stringify(body),
+  });
+}
+
+export async function swapManagerMatrixSeats(
+  body: { sourceSeatId: string; targetSeatId: string; reason?: string },
+  idempotencyKey: string,
+) {
+  return apiFetch<unknown>(MANAGER_SEATS_MATRIX_API.SEAT_SWAP, {
+    method: 'POST',
+    idempotencyKey,
+    body: JSON.stringify(body),
+  });
+}
+
 export async function allocateManagerMatrixSeat(
   body: {
     branchId?: string;
     seatId: string;
     memberId: string;
-    shiftId: string;
+    shiftId?: string;
+    shiftName?: string;
   },
   idempotencyKey: string,
 ) {

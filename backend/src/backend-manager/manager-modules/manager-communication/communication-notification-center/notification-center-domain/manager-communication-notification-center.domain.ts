@@ -12,4 +12,7 @@ export interface ManagerNotificationDomain {
   actionLink: string | null;
   isRead: boolean;
   createdAt: string;
+  recipient?: string;
+  channel?: string;
+  status?: string;
 }

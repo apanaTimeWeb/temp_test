@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Command controller for manager members directory (Rule 48).
 // FLOW: HTTP request -> ManagerMembersDirectoryCommandController -> ManagerMembersDirectoryService -> response envelope
 
-import { Body, Controller, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiBearerAuth, ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { IdempotencyInterceptor } from '@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor.js';
@@ -12,6 +12,7 @@ import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorato
 
 import { MANAGER_MEMBERS_DIRECTORY_RATE_TIERS } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-constants/manager-members-directory.constants.js';
 import {
+  GraduateManagerMemberDto,
   UpdateManagerMemberProfileDto,
   UpdateManagerMemberStatusDto,
 } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-dto/manager-members-directory.dto.js';
@@ -39,7 +40,21 @@ export class ManagerMembersDirectoryCommandController {
     @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
     @Body() dto: UpdateManagerMemberStatusDto,
   ): Promise<ApiSuccess<ManagerMembersDirectoryDomain>> {
-    return this.service.updateMemberStatus(libraryId, id, dto.status);
+    return this.service.updateMemberStatus(libraryId, id, dto);
+  }
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @Post(':id/graduate')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_MEMBERS_DIRECTORY_RATE_TIERS.WRITE)
+  @ApiOperation({ summary: 'Graduate a member to alumni directory, release seat/locker, and settle deposit' })
+  graduateMember(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+    @Body() dto: GraduateManagerMemberDto,
+  ): Promise<ApiSuccess<ManagerMembersDirectoryDomain>> {
+    return this.service.graduateMember(libraryId, id, dto);
   }
 
   @UseInterceptors(IdempotencyInterceptor)

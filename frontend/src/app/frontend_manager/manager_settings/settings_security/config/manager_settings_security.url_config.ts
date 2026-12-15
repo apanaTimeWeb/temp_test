@@ -9,6 +9,9 @@ export const MANAGER_SETTINGS_SECURITY_ROUTES = {
 export const MANAGER_SETTINGS_SECURITY_API = {
   SECURITY: '/api/v1/manager/settings/security',
   PASSWORD: '/api/v1/manager/settings/security/password',
+  REVOKE_SESSION: (sessionId: string) =>
+    `/api/v1/manager/settings/security/sessions/${encodeURIComponent(sessionId)}`,
+  REVOKE_OTHER_SESSIONS: '/api/v1/manager/settings/security/sessions/revoke-others',
 } as const;
 
 export type ManagerSettingsSecurityRouteKey = keyof typeof MANAGER_SETTINGS_SECURITY_ROUTES;

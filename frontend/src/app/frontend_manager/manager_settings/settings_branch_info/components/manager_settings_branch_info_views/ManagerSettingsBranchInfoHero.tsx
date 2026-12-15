@@ -73,7 +73,7 @@ export function ManagerSettingsBranchInfoHero({
 
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-surface text-text-secondary font-medium border border-border">
                 <Calendar size={11} className="text-text-secondary" />
-                Est. {branchData.establishmentDate || '2021'}
+                Est. {branchData.establishmentDate || '—'}
               </span>
 
               <button

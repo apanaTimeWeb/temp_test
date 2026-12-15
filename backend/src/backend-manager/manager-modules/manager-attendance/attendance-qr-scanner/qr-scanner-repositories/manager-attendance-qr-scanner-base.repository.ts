@@ -21,6 +21,8 @@ interface ScanRow {
   member_code: string;
   student_name: string;
   shift_name: string | null;
+  shift_start_time: string | null;
+  shift_end_time: string | null;
   seat_code: string | null;
   attendance_date: string;
   status: string;
@@ -46,14 +48,15 @@ export abstract class ManagerAttendanceQrScannerRepositoryBase {
     }
 
     const page = Math.max(1, pagination?.page ?? 1);
-    const limit = Math.min(100, Math.max(1, pagination?.limit ?? 30));
+    const limit = Math.min(100, Math.max(1, pagination?.limit ?? 100));
     const offset = (page - 1) * limit;
     params.push(limit, offset);
 
     const rows = (await manager.query(
       `SELECT
         a.id, a.member_id, m.member_code, m.name AS student_name,
-        sh.name AS shift_name, s.seat_code, a.attendance_date::text,
+        sh.name AS shift_name, sh.start_time AS shift_start_time, sh.end_time AS shift_end_time,
+        s.seat_code, a.attendance_date::text,
         a.status, a.in_time, a.out_time
        FROM public.manager_member_attendances a
        JOIN public.admin_members m ON m.id = a.member_id AND m.library_id = a.library_id AND m.deleted_at IS NULL
@@ -71,6 +74,8 @@ export abstract class ManagerAttendanceQrScannerRepositoryBase {
       smartId: r.member_code,
       studentName: r.student_name,
       shift: r.shift_name ?? 'Full Day',
+      shiftWindow:
+        r.shift_start_time && r.shift_end_time ? `${r.shift_start_time} - ${r.shift_end_time}` : null,
       seat: r.seat_code ?? 'Unassigned',
       attendanceDate: r.attendance_date,
       action: r.status === 'CHECKED_OUT' ? 'CHECK_OUT' : 'CHECK_IN',

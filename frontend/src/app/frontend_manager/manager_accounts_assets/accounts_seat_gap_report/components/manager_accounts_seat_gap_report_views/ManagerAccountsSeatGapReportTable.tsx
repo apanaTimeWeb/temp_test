@@ -108,7 +108,7 @@ export function ManagerAccountsSeatGapReportTable({
                 const isHighGap = r.gapDays > 20;
                 const isMidGap = r.gapDays >= 10 && r.gapDays <= 20;
                 return (
-                  <tr key={r.seatNo} className="hover:bg-surface-hover motion-safe:transition-colors group h-14">
+                  <tr key={r.id ?? r.seatNo} className="hover:bg-surface-hover motion-safe:transition-colors group h-14">
                     <td className="py-3 px-4"><span className="font-bold text-text-primary text-xs font-mono">{r.seatNo}</span></td>
                     <td className="py-3 px-4 text-xs text-text-secondary">
                       <span className="font-medium text-text-primary">

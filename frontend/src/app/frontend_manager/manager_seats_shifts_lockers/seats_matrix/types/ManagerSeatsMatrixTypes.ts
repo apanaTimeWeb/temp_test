@@ -19,6 +19,7 @@ export interface SeatData {
   student?: string;
   studentGender?: 'Male' | 'Female';
   smartId?: string;
+  memberId?: string;
   shift?: string;
   expiry?: string;
   wing?: string;

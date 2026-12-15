@@ -12,6 +12,7 @@ import React, { useState } from 'react';
 export interface ManagerLockersManagementAssignModalProps {
   locker: Locker;
   dialogRef: React.Ref<HTMLDivElement>;
+  students?: LockerAssignableStudent[];
   onClose: () => void;
   onAssign: (studentName: string, studentId: string, keyNumber?: string, expiryDate?: string) => void;
 }
@@ -19,6 +20,7 @@ export interface ManagerLockersManagementAssignModalProps {
 export function ManagerLockersManagementAssignModal({
   locker,
   dialogRef,
+  students,
   onClose,
   onAssign,
 }: ManagerLockersManagementAssignModalProps) {
@@ -109,6 +111,7 @@ export function ManagerLockersManagementAssignModal({
           <ManagerLockersManagementStudentDropdown
             selectedStudent={selectedStudent}
             onSelectStudent={setSelectedStudent}
+            students={students}
           />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl bg-surface border border-border text-xs">

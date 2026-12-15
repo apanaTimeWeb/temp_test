@@ -3,11 +3,12 @@
 import { ManagerAttendanceQrCameraPanel } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/components/manager_attendance_qr_scanner_views/ManagerAttendanceQrCameraPanel';
 import { ManagerAttendanceQrEarlyWarningBanner } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/components/manager_attendance_qr_scanner_views/ManagerAttendanceQrEarlyWarningBanner';
 import { ManagerAttendanceQrKioskOverlay } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/components/manager_attendance_qr_scanner_views/ManagerAttendanceQrKioskOverlay';
+import { ManagerAttendanceQrScannerLoadingState } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/components/manager_attendance_qr_scanner_views/ManagerAttendanceQrScannerLoadingState';
 import { MANAGER_ATTENDANCE_QR_SCANNER_ROUTES } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/config/manager_attendance_qr_scanner.url_config';
 import { useManagerAttendanceQrScanner } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/hooks/useManagerAttendanceQrScanner';
 import type { ManagerAttendanceQrScannerMainProps } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/types/ManagerAttendanceQrScannerMainTypes';
 import type { EarlyEntryWarningData } from '@/app/frontend_manager/manager_attendance/attendance_qr_scanner/utils/ManagerAttendanceQrScannerHelpers';
-import { ArrowRightLeft, ChevronRight, Maximize2, Search, UserCheck } from 'lucide-react';
+import { AlertCircle, ArrowRightLeft, ChevronRight, Clock, Maximize2, Search, UserCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -32,7 +33,13 @@ export default function ManagerAttendanceQrScannerPage({
     earlyEntryWarning,
     setEarlyEntryWarning,
     recentLog,
+    recentScans,
+    isLoading,
+    isError,
+    error,
+    refetchRecentScans,
     handleManualAction,
+    isScanning,
   } = useManagerAttendanceQrScanner(smartId || id || '');
 
   const handleUnlockKiosk = () => {
@@ -46,6 +53,14 @@ export default function ManagerAttendanceQrScannerPage({
     }
   };
 
+  if (isLoading && recentScans.length === 0) {
+    return (
+      <div className="eng-page" data-route-view={view} data-route-id={id}>
+        <ManagerAttendanceQrScannerLoadingState />
+      </div>
+    );
+  }
+
   return (
     <div className="eng-page space-y-6" data-route-view={view} data-route-id={id}>
       <div className="eng-breadcrumb">
@@ -53,6 +68,22 @@ export default function ManagerAttendanceQrScannerPage({
         <ChevronRight size={12} className="eng-breadcrumb-sep" />
         <span>{tManagerUi('qr_scanner')}</span>
       </div>
+
+      {isError && (
+        <div className="rounded-xl border border-danger-border bg-danger-bg/60 px-4 py-3 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs text-danger-text">
+            <AlertCircle size={16} />
+            <span>{error instanceof Error ? error.message : 'Unable to load recent QR gate logs.'}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => void refetchRecentScans()}
+            className="px-3 py-1 rounded-lg border border-border bg-card text-xs font-semibold text-primary hover:bg-surface-hover cursor-pointer"
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -146,15 +177,17 @@ export default function ManagerAttendanceQrScannerPage({
             <div className="grid grid-cols-2 gap-3 pt-2">
               <button
                 type="button"
+                disabled={isScanning}
                 onClick={() => handleManualAction('CHECK_IN')}
-                className="mgr-btn-primary text-xs py-2.5 flex items-center justify-center gap-1.5 shadow-sm cursor-pointer"
+                className="mgr-btn-primary text-xs py-2.5 flex items-center justify-center gap-1.5 shadow-sm cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 <UserCheck size={15} /> Verify Check-In
               </button>
               <button
                 type="button"
+                disabled={isScanning}
                 onClick={() => handleManualAction('CHECK_OUT')}
-                className="mgr-btn-outline text-xs py-2.5 flex items-center justify-center gap-1.5 hover:border-danger hover:text-danger cursor-pointer"
+                className="mgr-btn-outline text-xs py-2.5 flex items-center justify-center gap-1.5 hover:border-danger hover:text-danger cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 <ArrowRightLeft size={15} /> Record Check-Out
               </button>
@@ -187,6 +220,43 @@ export default function ManagerAttendanceQrScannerPage({
           )}
         </section>
       </div>
+
+      {recentScans.length > 0 && (
+        <section className="bg-card border border-border rounded-2xl p-6 shadow-sm space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-sm font-bold text-primary flex items-center gap-2">
+              <Clock size={16} className="text-primary" />
+              Today&apos;s Persisted Gate Scans
+            </h2>
+            <span className="text-xs font-mono text-text-secondary">{recentScans.length} records</span>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+            {recentScans.map((entry, idx) => (
+              <div
+                key={entry.id ?? `${entry.smartId}-${idx}`}
+                className="p-3 rounded-xl border border-border bg-surface-highlight flex items-center justify-between gap-2 text-xs"
+              >
+                <div className="min-w-0">
+                  <p className="font-bold text-primary truncate">{entry.studentName}</p>
+                  <p className="text-micro font-mono text-text-secondary truncate">
+                    {entry.smartId} · Seat {entry.seat} · {entry.shift}
+                  </p>
+                </div>
+                <div className="text-right shrink-0">
+                  <span
+                    className={`inline-block text-micro font-bold px-2 py-0.5 rounded-full border border-border ${
+                      entry.action === 'CHECK_IN' ? 'bg-success-bg text-success' : 'bg-warning-bg text-warning-text'
+                    }`}
+                  >
+                    {entry.action === 'CHECK_IN' ? 'IN' : 'OUT'}
+                  </span>
+                  <p className="text-micro font-mono text-text-secondary mt-1">{entry.time}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {isKioskMode && (
         <ManagerAttendanceQrKioskOverlay

@@ -78,7 +78,7 @@ export class ManagerAttendanceMonthlyHistoryRepository {
     }
 
     const page = Math.max(1, query.page ?? 1);
-    const limit = Math.min(100, Math.max(1, query.limit ?? 20));
+    const limit = Math.min(100, Math.max(1, query.limit ?? 100));
     const offset = (page - 1) * limit;
     params.push(limit, offset);
 

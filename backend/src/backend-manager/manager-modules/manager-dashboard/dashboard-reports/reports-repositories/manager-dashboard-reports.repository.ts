@@ -23,24 +23,31 @@ export class ManagerDashboardReportsRepository extends ManagerDashboardReportsRe
     libraryId: string,
     range: ManagerDashboardReportRange,
     branchId?: string,
+    customWindow?: { startDate?: string; endDate?: string },
   ): Promise<ManagerDashboardReportsDomain> {
-    const startExpr = this.getStartDateExpr(range);
-    const params: unknown[] = [libraryId];
+    const bounds = this.resolveDateBounds(range, customWindow);
+    const baseParams: unknown[] = [libraryId];
+    const rangeParams: unknown[] = [libraryId, bounds.startDate, bounds.endDate];
     let branchFilter = '';
     let branchFilterAliasM = '';
     let branchFilterAliasSh = '';
-    let branchFilterAliasLog = '';
+    let rangedBranchFilter = '';
+    let rangedBranchFilterAliasLog = '';
     if (branchId) {
-      params.push(branchId);
-      const idx = params.length;
-      branchFilter = ` AND branch_id = $${idx}::uuid`;
-      branchFilterAliasM = ` AND m.branch_id = $${idx}::uuid`;
-      branchFilterAliasSh = ` AND sh.branch_id = $${idx}::uuid`;
-      branchFilterAliasLog = ` AND l.branch_id = $${idx}::uuid`;
+      baseParams.push(branchId);
+      const baseIdx = baseParams.length;
+      branchFilter = ` AND branch_id = $${baseIdx}::uuid`;
+      branchFilterAliasM = ` AND m.branch_id = $${baseIdx}::uuid`;
+      branchFilterAliasSh = ` AND sh.branch_id = $${baseIdx}::uuid`;
+
+      rangeParams.push(branchId);
+      const rangeIdx = rangeParams.length;
+      rangedBranchFilter = ` AND branch_id = $${rangeIdx}::uuid`;
+      rangedBranchFilterAliasLog = ` AND l.branch_id = $${rangeIdx}::uuid`;
     }
     const summaryRows = (await manager.query(
-      buildSqlQuery1(branchFilter, startExpr),
-      params,
+      buildSqlQuery1(rangedBranchFilter),
+      rangeParams,
     )) as SummaryCountsRow[];
     const summary = summaryRows[0] ?? {
       total_students: 0,
@@ -50,35 +57,35 @@ export class ManagerDashboardReportsRepository extends ManagerDashboardReportsRe
     };
     const shiftRows = (await manager.query(
       buildSqlQuery2(branchFilterAliasSh),
-      params,
+      baseParams,
     )) as ShiftOccupancyRow[];
     const growthRows = (await manager.query(
-      buildSqlQuery3(branchFilter, startExpr),
-      params,
+      buildSqlQuery3(rangedBranchFilter),
+      rangeParams,
     )) as GrowthRow[];
     const attendanceTrendRows = (await manager.query(
-      buildSqlQuery4(branchFilter),
-      params,
+      buildSqlQuery4(rangedBranchFilter),
+      rangeParams,
     )) as AttendanceTrendRow[];
     const absenteeRows = (await manager.query(
       buildSqlQuery5(branchFilterAliasM),
-      params,
+      baseParams,
     )) as AbsenteeRow[];
     const complaintRows = (await manager.query(
-      buildSqlQuery6(branchFilter),
-      params,
+      buildSqlQuery6(rangedBranchFilter),
+      rangeParams,
     )) as ComplaintCategoryRow[];
     const conversionRows = (await manager.query(
-      buildSqlQuery7(branchFilter),
-      params,
+      buildSqlQuery7(rangedBranchFilter),
+      rangeParams,
     )) as ConversionRow[];
     const lockerRows = (await manager.query(
       buildSqlQuery8(branchFilter),
-      params,
+      baseParams,
     )) as LockerSummaryRow[];
     const maintenanceRows = (await manager.query(
-      buildSqlQuery9(branchFilterAliasLog),
-      params,
+      buildSqlQuery9(rangedBranchFilterAliasLog),
+      rangeParams,
     )) as MaintenanceRow[];
     const locker = lockerRows[0] ?? { total: 0, occupied: 0 };
     const lockerPct = locker.total > 0 ? Math.round((locker.occupied / locker.total) * 100) : 0;
@@ -130,10 +137,10 @@ export class ManagerDashboardReportsRepository extends ManagerDashboardReportsRe
         },
       ],
       maintenanceRows: maintenanceRows.map((row) => ({
-        item: row.item_name,
+        item: row.item_name?.trim() || 'Maintenance Order',
         location: row.location_name ?? 'Main Hall',
-        reported: row.reported_date,
-        priority: row.status === 'OPEN' ? 'High' : row.status === 'IN_PROGRESS' ? 'Medium' : 'Low',
+        reported: row.reported_date || new Date().toISOString().slice(0, 10),
+        priority: row.status === 'OPEN' || row.status === 'PENDING' ? 'High' : row.status === 'IN_PROGRESS' ? 'Medium' : 'Low',
       })),
       shiftProfitabilityRows: shiftRows.map((row) => {
         const monthlyRate = Math.round(Number(row.monthly_price_minor) / 100);

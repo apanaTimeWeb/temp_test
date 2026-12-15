@@ -112,7 +112,7 @@ export function ManagerSettingsBranchInfoContactsAndAudit({ branchData }: { bran
               <Calendar size={12} className="text-warning" />
               <span>Establishment Date:</span>
             </span>
-            <span className="font-semibold text-text-primary">{branchData.establishmentDate || '15 Aug 2021'}</span>
+            <span className="font-semibold text-text-primary">{branchData.establishmentDate || '—'}</span>
           </div>
 
           <div className="flex items-center justify-between text-text-secondary">
@@ -120,7 +120,7 @@ export function ManagerSettingsBranchInfoContactsAndAudit({ branchData }: { bran
               <History size={12} className="text-accent" />
               <span>Profile Created:</span>
             </span>
-            <span className="font-semibold text-text-primary">{branchData.profileCreatedDate || '15 Jan 2023'}</span>
+            <span className="font-semibold text-text-primary">{branchData.profileCreatedDate || '—'}</span>
           </div>
 
           <div className="flex items-center justify-between text-text-secondary">
@@ -128,7 +128,7 @@ export function ManagerSettingsBranchInfoContactsAndAudit({ branchData }: { bran
               <Clock size={12} className="text-info" />
               <span>Last System Sync:</span>
             </span>
-            <span className="font-semibold text-text-primary">{branchData.lastUpdatedDate || '25 Oct 2026'}</span>
+            <span className="font-semibold text-text-primary">{branchData.lastUpdatedDate || '—'}</span>
           </div>
         </div>
       </div>

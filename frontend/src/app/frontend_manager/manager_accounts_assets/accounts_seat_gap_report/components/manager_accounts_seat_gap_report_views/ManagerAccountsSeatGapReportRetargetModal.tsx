@@ -43,16 +43,19 @@ export function ManagerAccountsSeatGapReportRetargetModal({
   const matchingLeads = useMemo(() => {
     if (!seat) return leadsSource;
     const shiftKeyword = seat.shift.toLowerCase();
-    return leadsSource.filter((l) => {
-      if (shiftKeyword.includes('morning') && l.preferredShift.toLowerCase() === 'morning') return true;
-      if (shiftKeyword.includes('afternoon') && l.preferredShift.toLowerCase() === 'afternoon') return true;
-      if (shiftKeyword.includes('night') && l.preferredShift.toLowerCase() === 'night') return true;
-      return true;
-    });
+    const isShiftMatch = (lead: MatchingLead) => {
+      const pref = lead.preferredShift.toLowerCase();
+      return (
+        (shiftKeyword.includes('morning') && pref.includes('morning')) ||
+        (shiftKeyword.includes('afternoon') && pref.includes('afternoon')) ||
+        (shiftKeyword.includes('night') && pref.includes('night'))
+      );
+    };
+    return [...leadsSource].sort((a, b) => Number(isShiftMatch(b)) - Number(isShiftMatch(a)));
   }, [leadsSource, seat]);
 
   useEffect(() => {
-    if (matchingLeads.length > 0 && !selectedLeadId) {
+    if (matchingLeads.length > 0 && (!selectedLeadId || !matchingLeads.some((l) => l.id === selectedLeadId))) {
       setSelectedLeadId(matchingLeads[0].id);
     }
   }, [matchingLeads, selectedLeadId]);
@@ -172,7 +175,7 @@ export function ManagerAccountsSeatGapReportRetargetModal({
             <div className="p-3.5 rounded-xl sgr-wa-preview-box border text-text-primary font-sans shadow-sm">
               <div className="max-w-md ml-auto sgr-wa-bubble p-3 rounded-xl rounded-tr-xs space-y-1 text-xs">
                 <p className="whitespace-pre-wrap leading-relaxed select-text font-normal">{generatedMessage}</p>
-                <div className="text-right text-micro text-success dark:text-success opacity-75 pt-0.5">Today, 10:45 AM • Double Tick</div>
+                <div className="text-right text-micro text-success dark:text-success opacity-75 pt-0.5">WhatsApp Preview • Ready to send</div>
               </div>
             </div>
           </div>

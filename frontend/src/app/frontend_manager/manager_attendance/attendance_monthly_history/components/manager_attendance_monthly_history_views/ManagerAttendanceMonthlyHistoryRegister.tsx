@@ -19,20 +19,29 @@ interface ManagerAttendanceMonthlyHistoryRegisterProps {
   students: Student[];
   onOpenStudentHistory: (student: Student) => void;
   initialMonth?: string;
+  selectedMonth?: string;
+  onSelectMonth?: (monthId: string) => void;
 }
 
 export function ManagerAttendanceMonthlyHistoryRegister({
   students,
   onOpenStudentHistory,
   initialMonth,
+  selectedMonth: controlledMonth,
+  onSelectMonth,
 }: ManagerAttendanceMonthlyHistoryRegisterProps) {
-  const [selectedMonth, setSelectedMonth] = useState<string>(initialMonth || '2026-11');
+  const [internalMonth, setInternalMonth] = useState<string>(initialMonth || '2026-11');
+  const selectedMonth = controlledMonth ?? internalMonth;
+  const setSelectedMonth = (nextMonth: string) => {
+    if (onSelectMonth) onSelectMonth(nextMonth);
+    else setInternalMonth(nextMonth);
+  };
   const [selectedShift, setSelectedShift] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
   useEffect(() => {
-    if (initialMonth) setSelectedMonth(initialMonth);
-  }, [initialMonth]);
+    if (initialMonth && !controlledMonth) setInternalMonth(initialMonth);
+  }, [initialMonth, controlledMonth]);
 
   const monthlySummaries: StudentMonthlyAttendanceSummary[] = useMemo(
     () => students.map((s) => getStudentMonthlyAttendance(s, selectedMonth)),

@@ -5,7 +5,10 @@ import { randomUUID } from 'node:crypto';
 
 import { Injectable } from '@nestjs/common';
 
-import { ManagerCommunicationComplaintsNotFoundException } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-exceptions/manager-communication-complaints.exceptions.js';
+import {
+  ManagerCommunicationComplaintsNotFoundException,
+  ManagerCommunicationComplaintsValidationException,
+} from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-exceptions/manager-communication-complaints.exceptions.js';
 
 import type { EntityManager } from 'typeorm';
 import type { ManagerCommunicationComplaintDomain } from '@/backend-manager/manager-modules/manager-communication/communication-complaints/complaints-domain/manager-communication-complaints.domain.js';
@@ -37,7 +40,7 @@ export class ManagerCommunicationComplaintsRepository {
     }
 
     const page = Math.max(1, query.page ?? 1);
-    const limit = Math.min(100, Math.max(1, query.limit ?? 20));
+    const limit = Math.min(100, Math.max(1, query.limit ?? 100));
     const offset = (page - 1) * limit;
     params.push(limit, offset);
 
@@ -89,28 +92,81 @@ export class ManagerCommunicationComplaintsRepository {
     return row;
   }
 
+  private async resolveComplaintBranchAndMember(
+    manager: EntityManager,
+    libraryId: string,
+    branchId?: string,
+    memberId?: string,
+  ): Promise<{ branchId: string; memberPhone: string | null; seatCode: string | null }> {
+    let memberBranchId: string | null = null;
+    let memberPhone: string | null = null;
+    let seatCode: string | null = null;
+
+    if (memberId) {
+      const mRows = (await manager.query(
+        `SELECT m.branch_id, m.phone, s.seat_code
+           FROM public.admin_members m
+           LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.library_id = m.library_id AND s.deleted_at IS NULL
+          WHERE m.library_id = $1::uuid AND m.id = $2::uuid AND m.deleted_at IS NULL
+          LIMIT 1`,
+        [libraryId, memberId],
+      )) as Array<{ branch_id: string; phone: string | null; seat_code: string | null }>;
+      const m = mRows[0];
+      if (!m) {
+        throw new ManagerCommunicationComplaintsValidationException('Selected member does not exist in this library');
+      }
+      memberBranchId = m.branch_id;
+      memberPhone = m.phone;
+      seatCode = m.seat_code;
+    }
+
+    if (branchId) {
+      return { branchId, memberPhone, seatCode };
+    }
+    if (memberBranchId) {
+      return { branchId: memberBranchId, memberPhone, seatCode };
+    }
+
+    const bRows = (await manager.query(
+      `SELECT id FROM public.admin_branches
+        WHERE library_id = $1::uuid AND deleted_at IS NULL
+        ORDER BY created_at ASC
+        LIMIT 1`,
+      [libraryId],
+    )) as Array<{ id: string }>;
+    const defaultBranchId = bRows[0]?.id;
+    if (!defaultBranchId) {
+      throw new ManagerCommunicationComplaintsValidationException('Valid branchId UUID is required');
+    }
+    return { branchId: defaultBranchId, memberPhone, seatCode };
+  }
+
   async createComplaint(
     manager: EntityManager,
     libraryId: string,
     dto: CreateManagerComplaintDto,
   ): Promise<ManagerCommunicationComplaintDomain> {
+    const resolved = await this.resolveComplaintBranchAndMember(manager, libraryId, dto.branchId, dto.memberId);
     const id = randomUUID();
+    const resolvedPhone = dto.anonymous ? null : (dto.studentPhone?.trim() || resolved.memberPhone || null);
+    const resolvedSeat = dto.seatNumber?.trim() || resolved.seatCode || null;
     await manager.query(
       `INSERT INTO public.admin_complaints (
         id, library_id, branch_id, member_id, anonymous, subject, description,
-        status, priority, category, is_escalated_to_hq, seat_number
-      ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5, $6, $7, 'OPEN', $8, $9, false, $10)`,
+        status, priority, category, is_escalated_to_hq, seat_number, student_phone
+      ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5, $6, $7, 'OPEN', $8, $9, false, $10, $11)`,
       [
         id,
         libraryId,
-        dto.branchId,
+        resolved.branchId,
         dto.memberId ?? null,
         dto.anonymous ?? false,
         dto.subject.trim(),
         dto.description.trim(),
-        dto.priority?.trim().toUpperCase() || 'MEDIUM',
-        dto.category.trim(),
-        dto.seatNumber?.trim() ?? null,
+        dto.priority?.trim().toUpperCase() || 'NORMAL',
+        dto.category?.trim() || 'General',
+        resolvedSeat,
+        resolvedPhone,
       ],
     );
 

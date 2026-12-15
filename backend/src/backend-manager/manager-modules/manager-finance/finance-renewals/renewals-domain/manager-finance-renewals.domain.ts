@@ -10,11 +10,14 @@ export interface ManagerFinanceRenewalRowDomain {
   planId: string | null;
   planName: string;
   planPriceMinor: number;
+  dueFeeMinor: number;
   shiftName: string;
   seatCode: string;
   expiryDate: string;
+  lastPaymentDate: string | null;
   daysLeft: number;
   status: string;
+  isSeatReleased: boolean;
   currency: string;
 }
 
@@ -25,4 +28,9 @@ export interface ManagerFinanceRenewalResultDomain {
   amountPaidMinor: number;
   dueFeeMinor: number;
   status: string;
+}
+
+export interface ManagerFinanceRenewalReleaseSeatResultDomain {
+  releasedCount: number;
+  releasedIds: string[];
 }

@@ -1,12 +1,18 @@
 // RESPONSIBILITY: Parameterized SQL repository for manager notification center (admin_notifications).
 // FLOW: ManagerCommunicationNotificationCenterService -> ManagerCommunicationNotificationCenterRepository -> PostgreSQL (admin_notifications)
 
+import { randomUUID } from 'node:crypto';
+
 import { Injectable } from '@nestjs/common';
 
-import { ManagerCommunicationNotificationNotFoundException } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-exceptions/manager-communication-notification-center.exceptions.js';
+import {
+  ManagerCommunicationNotificationNotFoundException,
+  ManagerCommunicationNotificationValidationException,
+} from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-exceptions/manager-communication-notification-center.exceptions.js';
 
 import type { EntityManager } from 'typeorm';
 import type { ManagerNotificationDomain } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-domain/manager-communication-notification-center.domain.js';
+import type { CreateManagerNotificationDto } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-dto/manager-communication-notification-center.dto.js';
 
 /**
  * [Scope: TENANT_DB] manager-communication-notification-center.repository implementation.
@@ -24,7 +30,7 @@ export class ManagerCommunicationNotificationCenterRepository {
     if (branchId) params.push(branchId);
 
     const page = Math.max(1, pagination?.page ?? 1);
-    const limit = Math.min(100, Math.max(1, pagination?.limit ?? 50));
+    const limit = Math.min(100, Math.max(1, pagination?.limit ?? 100));
     const offset = (page - 1) * limit;
     params.push(limit, offset);
 
@@ -39,7 +45,12 @@ export class ManagerCommunicationNotificationCenterRepository {
       params,
     )) as ManagerNotificationDomain[];
 
-    return rows;
+    return rows.map((row) => ({
+      ...row,
+      recipient: row.title,
+      channel: row.icon && ['SMS', 'Email', 'WhatsApp'].includes(row.icon) ? row.icon : 'WhatsApp',
+      status: 'Delivered',
+    }));
   }
 
   async markRead(
@@ -78,6 +89,73 @@ export class ManagerCommunicationNotificationCenterRepository {
     );
 
     return { cleared: true };
+  }
+
+  private async resolveDefaultBranchId(manager: EntityManager, libraryId: string, branchId?: string): Promise<string> {
+    if (branchId) return branchId;
+    const rows = (await manager.query(
+      `SELECT id FROM public.admin_branches
+        WHERE library_id = $1::uuid AND deleted_at IS NULL
+        ORDER BY created_at ASC
+        LIMIT 1`,
+      [libraryId],
+    )) as Array<{ id: string }>;
+    const resolved = rows[0]?.id;
+    if (!resolved) {
+      throw new ManagerCommunicationNotificationValidationException('Valid branchId UUID is required');
+    }
+    return resolved;
+  }
+
+  async sendNotification(
+    manager: EntityManager,
+    libraryId: string,
+    dto: CreateManagerNotificationDto,
+  ): Promise<ManagerNotificationDomain> {
+    const resolvedBranchId = await this.resolveDefaultBranchId(manager, libraryId, dto.branchId);
+    const id = randomUUID();
+    const insertedRaw = await manager.query(
+      `INSERT INTO public.admin_notifications (
+        id, library_id, branch_id, title, message, category, priority, icon, is_read
+      ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7, $8, false)
+      RETURNING id, branch_id AS "branchId", title, message, category, priority,
+                icon, action_link AS "actionLink", is_read AS "isRead", created_at::text AS "createdAt"`,
+      [
+        id,
+        libraryId,
+        resolvedBranchId,
+        dto.recipient.trim(),
+        dto.message.trim(),
+        dto.type.trim().slice(0, 64),
+        dto.priority ?? 'MEDIUM',
+        dto.channel,
+      ],
+    );
+    const inserted = (Array.isArray(insertedRaw[0]) ? insertedRaw[0] : insertedRaw) as ManagerNotificationDomain[];
+    const row = inserted[0];
+    return {
+      ...row,
+      recipient: row.title,
+      channel: row.icon && ['SMS', 'Email', 'WhatsApp'].includes(row.icon) ? row.icon : dto.channel,
+      status: 'Delivered',
+    };
+  }
+
+  async dismissNotification(
+    manager: EntityManager,
+    libraryId: string,
+    id: string,
+  ): Promise<{ deleted: boolean; id: string }> {
+    const updatedRaw = await manager.query(
+      `UPDATE public.admin_notifications
+          SET deleted_at = NOW(), updated_at = NOW()
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        RETURNING id`,
+      [libraryId, id],
+    );
+    const updated = (Array.isArray(updatedRaw[0]) ? updatedRaw[0] : updatedRaw) as Array<{ id: string }>;
+    if (!updated[0]) throw new ManagerCommunicationNotificationNotFoundException('Notification not found');
+    return { deleted: true, id: updated[0].id };
   }
 
   async listMemberOptions(

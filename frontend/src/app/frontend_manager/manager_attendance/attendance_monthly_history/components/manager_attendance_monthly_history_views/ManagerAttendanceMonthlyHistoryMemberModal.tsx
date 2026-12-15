@@ -16,6 +16,8 @@ export interface ManagerAttendanceMonthlyHistoryMemberModalProps {
   student: Student | null;
   onClose: () => void;
   initialMonth?: string;
+  selectedMonth?: string;
+  onSelectMonth?: (monthId: string) => void;
 }
 
 export function ManagerAttendanceMonthlyHistoryMemberModal({
@@ -23,14 +25,21 @@ export function ManagerAttendanceMonthlyHistoryMemberModal({
   student,
   onClose,
   initialMonth,
+  selectedMonth: controlledMonth,
+  onSelectMonth,
 }: ManagerAttendanceMonthlyHistoryMemberModalProps) {
-  const [selectedMonth, setSelectedMonth] = useState<string>(initialMonth || '2026-11');
+  const [internalMonth, setInternalMonth] = useState<string>(initialMonth || '2026-11');
+  const selectedMonth = controlledMonth ?? internalMonth;
+  const setSelectedMonth = (nextMonth: string) => {
+    if (onSelectMonth) onSelectMonth(nextMonth);
+    else setInternalMonth(nextMonth);
+  };
   const [activeView, setActiveView] = useState<'calendar' | 'table'>('calendar');
   const [statusFilter, setStatusFilter] = useState<'all' | 'present' | 'absent' | 'late'>('all');
 
   useEffect(() => {
-    if (initialMonth) setSelectedMonth(initialMonth);
-  }, [initialMonth]);
+    if (initialMonth && !controlledMonth) setInternalMonth(initialMonth);
+  }, [initialMonth, controlledMonth]);
 
   useEffect(() => {
     if (!isOpen) return;

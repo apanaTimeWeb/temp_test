@@ -57,10 +57,16 @@ export function ManagerAttendanceAbsenteeBulkWhatsAppModal({
   };
 
   const handleSendSingle = (item: ManagerAttendanceAbsenteeReportSampleAbsentee) => {
-    const rawPhone = item.parentPhone || '9876543210';
+    const rawPhone = item.parentPhone || '';
     let cleanPhone = rawPhone.replace(/\D/g, '');
     if (cleanPhone.length === 11 && cleanPhone.startsWith('0')) {
       cleanPhone = cleanPhone.slice(1);
+    }
+    if (cleanPhone.length < 10) {
+      toast.error(`No valid parent phone number on file for ${item.name}`, {
+        id: `absentee-whatsapp-nophone-${item.smartId}`,
+      });
+      return;
     }
     const targetPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
     const body = encodeURIComponent(personalize(selectedTemplate, item));

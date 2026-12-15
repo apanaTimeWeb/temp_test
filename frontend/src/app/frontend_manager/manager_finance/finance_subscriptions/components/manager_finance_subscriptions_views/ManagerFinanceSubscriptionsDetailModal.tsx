@@ -16,6 +16,8 @@ export interface ManagerFinanceSubscriptionsDetailModalProps {
   subscription: SubscriptionListRecord | null;
   onClose: () => void;
   onRenewClick?: (sub: SubscriptionListRecord) => void;
+  onCancelSubscription?: (sub: SubscriptionListRecord) => void;
+  isCancelling?: boolean;
   formatDate: (date: string) => string;
   formatCurrency: (amount: number) => string;
 }
@@ -24,6 +26,8 @@ export default function ManagerFinanceSubscriptionsDetailModal({
   subscription,
   onClose,
   onRenewClick,
+  onCancelSubscription,
+  isCancelling = false,
   formatDate,
   formatCurrency,
 }: ManagerFinanceSubscriptionsDetailModalProps) {
@@ -122,20 +126,32 @@ export default function ManagerFinanceSubscriptionsDetailModal({
             <span className={`font-bold text-sm ${subscription.due > 0 ? 'text-danger' : 'text-primary'}`}>{formatCurrency(subscription.due)}</span>
           </div>
         </div>
-        <div className="flex justify-between items-center pt-3 border-t border-border">
-          {onRenewClick && (
-            <button
-              type="button"
-              onClick={() => {
-                const target = subscription;
-                onClose();
-                onRenewClick(target);
-              }}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-success hover:opacity-90 text-on-primary shadow-xs cursor-pointer motion-safe:transition-colors"
-            >
-              <RefreshCw size={13} /> Renew This Plan
-            </button>
-          )}
+        <div className="flex justify-between items-center gap-2 pt-3 border-t border-border">
+          <div className="flex items-center gap-2">
+            {onRenewClick && (
+              <button
+                type="button"
+                onClick={() => {
+                  const target = subscription;
+                  onClose();
+                  onRenewClick(target);
+                }}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-success hover:opacity-90 text-on-primary shadow-xs cursor-pointer motion-safe:transition-colors"
+              >
+                <RefreshCw size={13} /> Renew This Plan
+              </button>
+            )}
+            {onCancelSubscription && subscription.status !== 'cancelled' && (
+              <button
+                type="button"
+                disabled={isCancelling}
+                onClick={() => onCancelSubscription(subscription)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-danger-bg text-danger border border-danger-border hover:opacity-90 cursor-pointer disabled:opacity-50 motion-safe:transition-colors"
+              >
+                {isCancelling ? 'Cancelling...' : 'Cancel Subscription'}
+              </button>
+            )}
+          </div>
           <button type="button" onClick={onClose} className="mgr-btn-ghost mgr-btn-sm ml-auto">
             Close
           </button>

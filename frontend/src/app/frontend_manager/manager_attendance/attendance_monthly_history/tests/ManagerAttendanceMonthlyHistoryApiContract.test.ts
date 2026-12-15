@@ -44,4 +44,54 @@ describe('ManagerAttendanceMonthlyHistory API Contract', () => {
       expect(res.errorCode).toBe('INVALID_RESPONSE_SCHEMA');
     }
   });
+
+  it('preserves authoritative backend monthlySummary dailyLogs when returned by server', async () => {
+    mockedApiFetch.mockResolvedValueOnce({
+      success: true,
+      data: [
+        {
+          studentId: 'mem-1',
+          studentName: 'Meera Nair',
+          smartId: 'LIB-102',
+          shift: 'Morning',
+          seat: 'A-12',
+          month: '2026-11',
+          monthLabel: 'November 2026',
+          totalDays: 30,
+          totalWorkingDays: 25,
+          presentDays: 22,
+          absentDays: 2,
+          lateDays: 1,
+          holidayDays: 5,
+          attendanceRate: 92,
+          totalStudyHours: 168.5,
+          dailyLogs: [
+            {
+              dayNumber: 1,
+              dateStr: '2026-11-01',
+              dayOfWeek: 'Sun',
+              isSunday: true,
+              status: 'holiday',
+              inTime: '-',
+              outTime: '-',
+              studyHours: 0,
+              verificationMethod: '-',
+            },
+          ],
+        },
+      ],
+      message: 'OK',
+      requestId: 'req-3',
+    });
+
+    const res = await fetchManagerAttendanceMonthlyHistory('2026-11');
+    expect(res.success).toBe(true);
+    if (res.success && Array.isArray(res.data)) {
+      const first = res.data[0];
+      expect(first.name).toBe('Meera Nair');
+      expect(first.monthlySummary?.presentDays).toBe(22);
+      expect(first.monthlySummary?.attendanceRate).toBe(92);
+      expect(first.monthlySummary?.dailyLogs).toHaveLength(1);
+    }
+  });
 });

@@ -14,6 +14,7 @@ export enum ManagerFineType {
 
 export enum ManagerFineStatus {
   PENDING = 'PENDING',
+  PARTIAL = 'PARTIAL',
   PAID = 'PAID',
   WAIVED = 'WAIVED',
   OVERDUE = 'OVERDUE',

@@ -93,6 +93,11 @@ export type ManagerMembersDirectoryBackendStatus =
   | 'PENDING'
   | 'ON_LEAVE';
 
+export interface ManagerMembersDirectoryStatusOptions {
+  expiryDate?: string;
+  releaseSeat?: boolean;
+}
+
 export interface ManagerMembersDirectoryProfileUpdatePayload {
   name: string;
   phone: string;
@@ -106,6 +111,23 @@ export interface ManagerMembersDirectoryProfileUpdatePayload {
   guardian?: string;
   emergencyContact?: string;
   remarks?: string;
+  type?: string;
+  expiryDate?: string;
+  shift?: string;
+  seat?: string;
+  locker?: string;
+}
+
+export interface ManagerMembersDirectoryGraduatePayload {
+  leftDate: string;
+  duration: string;
+  exam: string;
+  currentStatus: string;
+  designation?: string;
+  testimonial?: string;
+  releaseSeat?: boolean;
+  depositSettlementStatus?: string;
+  depositAmountMinor?: number;
 }
 
 export interface ManagerMembersDirectoryExportCsvResult {

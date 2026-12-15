@@ -31,9 +31,13 @@ export class ManagerCommunicationWhatsappLogsRepository {
       params.push(query.status.trim().toUpperCase());
       where += ` AND w.status = $${params.length}`;
     }
+    if (query.search?.trim()) {
+      params.push(`%${query.search.trim()}%`);
+      where += ` AND (LOWER(COALESCE(m.name, '')) LIKE LOWER($${params.length}) OR w.recipient_phone LIKE $${params.length})`;
+    }
 
     const page = Math.max(1, query.page ?? 1);
-    const limit = Math.min(100, Math.max(1, query.limit ?? 50));
+    const limit = Math.min(100, Math.max(1, query.limit ?? 100));
     const offset = (page - 1) * limit;
     params.push(limit, offset);
 

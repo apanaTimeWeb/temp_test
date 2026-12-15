@@ -70,13 +70,17 @@ export function useManagerMembersAlumniData(scope: ManagerMembersAlumniTenantSco
       createKeyRef.current = key;
       const res = await createManagerAlumniRecord(
         {
-          memberId: (newRecord as unknown as { memberId?: string }).memberId ?? newRecord.id,
+          memberId: newRecord.memberId ?? newRecord.id,
           leftDate: newRecord.leftDate,
           duration: newRecord.duration,
           exam: newRecord.exam,
           currentStatus: newRecord.currentStatus,
           ...(newRecord.designation ? { designation: newRecord.designation } : {}),
           ...(newRecord.testimonial ? { testimonial: newRecord.testimonial } : {}),
+          ...(newRecord.depositSettlementStatus ? { depositSettlementStatus: newRecord.depositSettlementStatus } : {}),
+          ...(typeof newRecord.depositAmount === 'number' && newRecord.depositAmount > 0
+            ? { depositAmountMinor: Math.round(newRecord.depositAmount * 100) }
+            : {}),
         },
         key,
       );
@@ -151,6 +155,9 @@ export function useManagerMembersAlumniData(scope: ManagerMembersAlumniTenantSco
     createAlumni,
     deleteAlumni,
     isLoading: recordsQuery.isPending,
+    isError: recordsQuery.isError,
+    error: recordsQuery.error instanceof Error ? recordsQuery.error.message : null,
+    refetch: recordsQuery.refetch,
     isMutating: createMutation.isPending || deleteMutation.isPending,
   };
 }
@@ -178,8 +185,11 @@ export function useManagerMembersAlumniActiveMembers(isOpen: boolean, scope: Man
         const r = raw as Record<string, unknown>;
         return {
           id: String(r.memberCode ?? r.id ?? ''),
+          memberUuid: typeof r.id === 'string' ? r.id : undefined,
           name: String(r.name ?? 'Member'),
           phone: String(r.phone ?? ''),
+          seat: typeof r.seat === 'string' ? r.seat : undefined,
+          securityDeposit: typeof r.securityDeposit === 'number' && r.securityDeposit > 0 ? r.securityDeposit : undefined,
           department: typeof r.department === 'string' ? r.department : undefined,
           status: String(r.status ?? 'Active'),
         };

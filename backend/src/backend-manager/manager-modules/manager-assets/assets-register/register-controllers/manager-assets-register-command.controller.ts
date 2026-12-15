@@ -41,6 +41,8 @@ export class ManagerAssetsRegisterCommandController {
     return this.service.createAsset(libraryId, dto);
   }
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
   @Patch(':id')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_ASSETS_REGISTER_RATE_TIERS.WRITE)

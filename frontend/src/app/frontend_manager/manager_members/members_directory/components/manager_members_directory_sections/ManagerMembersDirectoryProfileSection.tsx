@@ -31,6 +31,7 @@ export function ManagerMembersDirectoryProfileSection({
   member,
   onUpdateMember,
   onUpdateStatus,
+  onGraduateMember,
   initialEdit,
   onBack,
 }: ManagerMembersDirectoryProfileSectionProps) {
@@ -86,7 +87,10 @@ export function ManagerMembersDirectoryProfileSection({
       }
     }
     if (onUpdateStatus) {
-      await onUpdateStatus(member.id, 'ON_LEAVE');
+      await onUpdateStatus(member.id, 'ON_LEAVE', {
+        expiryDate: newExpiry !== member.expiryDate ? newExpiry : undefined,
+        releaseSeat: details.releaseSeatBuffer,
+      });
     } else {
       await onUpdateMember?.({ ...member, status: 'On Leave', isFrozen: true, leaveDetails: details, expiryDate: newExpiry });
     }
@@ -115,8 +119,28 @@ export function ManagerMembersDirectoryProfileSection({
     });
   };
 
-  const handleGraduateMember = (targetMember: ManagerMembersDirectoryRecord, details: ManagerGraduateAlumniDetails) => {
-    graduateMemberToAlumni(targetMember, details, onUpdateMember);
+  const handleGraduateMember = async (targetMember: ManagerMembersDirectoryRecord, details: ManagerGraduateAlumniDetails) => {
+    if (onGraduateMember) {
+      await onGraduateMember(targetMember.id, {
+        leftDate: details.leftDate,
+        duration: details.duration || '12 Months',
+        exam: details.exam,
+        currentStatus: details.currentStatus,
+        ...(details.designation ? { designation: details.designation } : {}),
+        ...(details.testimonial ? { testimonial: details.testimonial } : {}),
+        releaseSeat: details.releaseSeat,
+        depositSettlementStatus: details.depositSettlementStatus,
+        ...(typeof details.depositAmount === 'number' && details.depositAmount > 0
+          ? { depositAmountMinor: Math.round(details.depositAmount * 100) }
+          : {}),
+      });
+      toast.success(
+        `🎉 ${targetMember.name} graduated to Alumni! ${details.releaseSeat && targetMember.seat ? `Seat ${targetMember.seat} released.` : ''}`,
+        { id: `manager-members-graduate-${targetMember.id}` },
+      );
+    } else {
+      graduateMemberToAlumni(targetMember, details, onUpdateMember);
+    }
     setIsGraduateModalOpen(false);
   };
 

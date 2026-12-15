@@ -10,7 +10,9 @@ import React,{ useEffect,useMemo,useRef,useState } from 'react';
 export interface ManagerFinancePaymentPromisesAddModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onAddPromise: (promise: ManagerFinancePaymentPromisesPaymentPromiseSample) => void;
+  onAddPromise?: (promise: ManagerFinancePaymentPromisesPaymentPromiseSample) => void;
+  onCreatePromise?: (body: { memberId: string; promisedAmountMinor: number; expectedDate: string; notes?: string }) => Promise<void>;
+  isSubmitting?: boolean;
   studentCandidates?: ManagerFinancePaymentPromiseCandidate[];
 }
 
@@ -18,6 +20,8 @@ export function ManagerFinancePaymentPromisesAddModal({
   isOpen,
   onClose,
   onAddPromise,
+  onCreatePromise,
+  isSubmitting = false,
   studentCandidates = [],
 }: ManagerFinancePaymentPromisesAddModalProps) {
   const dialogRef = useRef<HTMLDivElement>(null);
@@ -44,7 +48,7 @@ export function ManagerFinancePaymentPromisesAddModal({
   const studentOptions: ComboboxOption[] = useMemo(() => {
     return studentCandidates.map((s) => ({
       value: s.id,
-      label: `${s.name} (${s.id})`,
+      label: s.smartId ? `${s.name} (${s.smartId})` : `${s.name} (${s.id})`,
       subLabel: s.seat ? `Seat ${s.seat}${s.phone ? ` · ${s.phone}` : ''}` : s.phone,
       badge: s.status,
     }));
@@ -63,12 +67,15 @@ export function ManagerFinancePaymentPromisesAddModal({
     if (student) {
       setSelectedStudentId(student.id);
       setStudentName(student.name);
-      setSmartId(student.id);
+      setSmartId(student.smartId ?? student.id);
+      if (student.dueFeeMinor && student.dueFeeMinor > 0) {
+        setAmount(String(Math.max(1, Math.round(student.dueFeeMinor / 100))));
+      }
       setFieldErrors((prev) => ({ ...prev, student: undefined }));
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     const result = managerFinancePaymentPromiseAddSchema.safeParse({
@@ -92,20 +99,35 @@ export function ManagerFinancePaymentPromisesAddModal({
 
     const sanitizedRupees = Math.max(1, Math.round(Number(amount)) || 1000);
     const sanitizedAmountMinor = sanitizedRupees * 100;
+    const normalizedExpectedDate = expectedDate || new Date().toISOString().slice(0, 10);
+    const trimmedRemarks = remarks.trim() || undefined;
 
-    const newPromise: ManagerFinancePaymentPromisesPaymentPromiseSample = {
-      id: Date.now(),
-      studentName: studentName.trim(),
-      smartId: smartId || `LIB-${crypto.randomUUID().slice(0, 6).toUpperCase()}`,
-      promisedAmount: sanitizedAmountMinor,
-      expectedDate: expectedDate || new Date().toISOString().slice(0, 10),
-      daysUntilDue: 7,
-      status: 'pending',
-      timesChanged: 0,
-      remarks: remarks.trim() || 'Student counter commitment recorded by branch manager.',
-    };
+    if (onCreatePromise && selectedStudentId) {
+      try {
+        await onCreatePromise({
+          memberId: selectedStudentId,
+          promisedAmountMinor: sanitizedAmountMinor,
+          expectedDate: normalizedExpectedDate,
+          notes: trimmedRemarks,
+        });
+      } catch {
+        return;
+      }
+    } else if (onAddPromise) {
+      const newPromise: ManagerFinancePaymentPromisesPaymentPromiseSample = {
+        id: Date.now(),
+        studentName: studentName.trim(),
+        smartId: smartId || `LIB-${crypto.randomUUID().slice(0, 6).toUpperCase()}`,
+        promisedAmount: sanitizedAmountMinor,
+        expectedDate: normalizedExpectedDate,
+        daysUntilDue: 7,
+        status: 'pending',
+        timesChanged: 0,
+        remarks: trimmedRemarks || 'Student counter commitment recorded by branch manager.',
+      };
+      onAddPromise(newPromise);
+    }
 
-    onAddPromise(newPromise);
     setSelectedStudentId('');
     setStudentName('');
     setSmartId('');
@@ -246,10 +268,10 @@ export function ManagerFinancePaymentPromisesAddModal({
             </button>
             <button
               type="submit"
-              disabled={!studentName.trim() || !amount.trim()}
+              disabled={isSubmitting || !studentName.trim() || !amount.trim()}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover text-on-primary shadow-xs motion-safe:transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             >
-              <CheckCircle size={14} /> Record Commitment
+              <CheckCircle size={14} /> {isSubmitting ? 'Saving...' : 'Record Commitment'}
             </button>
           </div>
         </form>

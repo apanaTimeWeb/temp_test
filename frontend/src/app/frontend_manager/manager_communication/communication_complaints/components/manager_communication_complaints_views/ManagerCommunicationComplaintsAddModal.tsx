@@ -1,7 +1,7 @@
 'use client';
 
 import { ButtonLoader } from '@/app/frontend_manager/components/ManagerLoader';
-import type { ManagerCommunicationComplaintsComplaint } from '@/app/frontend_manager/manager_communication/communication_complaints/types/ManagerCommunicationComplaintsTypes';
+import type { CreateManagerComplaintPayload } from '@/app/frontend_manager/manager_communication/communication_complaints/api/manager_communication_complaints.api';
 import { useManagerComplaintMembersOptions } from '@/app/frontend_manager/manager_communication/communication_complaints/hooks/useManagerCommunicationComplaintsComplaints';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 import { MessageSquarePlus, X } from 'lucide-react';
@@ -11,19 +11,22 @@ import { toast } from 'sonner';
 import { ManagerCommunicationComplaintsLocationPriorityFields } from '@/app/frontend_manager/manager_communication/communication_complaints/components/manager_communication_complaints_views/ManagerCommunicationComplaintsLocationPriorityFields';
 import { MANAGER_COMPLAINT_CATEGORIES as CATEGORIES } from '@/app/frontend_manager/manager_communication/communication_complaints/constants/ManagerCommunicationComplaintsComplaintConstants';
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export interface ManagerCommunicationComplaintsAddModalProps {
   isOpen: boolean;
+  isSubmitting?: boolean;
   onClose: () => void;
-  onSubmit: (complaint: ManagerCommunicationComplaintsComplaint) => void;
+  onSubmit: (payload: CreateManagerComplaintPayload) => Promise<boolean>;
 }
 
 export default function ManagerCommunicationComplaintsAddModal({
   isOpen,
+  isSubmitting = false,
   onClose,
   onSubmit,
 }: ManagerCommunicationComplaintsAddModalProps) {
   const [selectedStudentId, setSelectedStudentId] = useState('');
-  const [isSubmitting] = useState(false);
   const [studentName, setStudentName] = useState('');
   const [seatNumber, setSeatNumber] = useState('');
   const membersSource = useManagerComplaintMembersOptions(isOpen);
@@ -50,15 +53,15 @@ export default function ManagerCommunicationComplaintsAddModal({
     const found = membersSource.find((s) => s.id === studentId);
     if (found) {
       setStudentName(`${found.name} (${found.id})`);
-      setSeatNumber(found.seat || 'S-14');
-      setSeatTag(found.seat ? `Seat ${found.seat} (Hall A)` : 'Seat S-14 (Hall A)');
+      setSeatNumber(found.seat || '');
+      setSeatTag(found.seat ? `Seat ${found.seat}` : 'General Study Area');
       if (found.phone) setStudentPhone(found.phone);
     }
   };
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!studentName.trim() || !title.trim() || !description.trim()) {
       toast.error('Please select Student and fill in Issue Title & Description.', {
@@ -67,28 +70,40 @@ export default function ManagerCommunicationComplaintsAddModal({
       return;
     }
 
+    const foundMember = membersSource.find((s) => s.id === selectedStudentId);
+    const validMemberUuid =
+      foundMember?.memberUuid && UUID_RE.test(foundMember.memberUuid)
+        ? foundMember.memberUuid
+        : undefined;
+
     const assignedTag =
-      seatTag.trim() || (seatNumber.trim() ? `Seat ${seatNumber.trim()} (Hall A)` : 'General Study Area');
+      seatTag.trim() || (seatNumber.trim() ? `Seat ${seatNumber.trim()}` : 'General Study Area');
 
-    const complaint: ManagerCommunicationComplaintsComplaint = {
-      id: `CMP-${Date.now().toString().slice(-4)}`,
-      title: `${category}: ${title.trim()}${priority === 'Urgent' ? ' [URGENT]' : ''}`,
-      student: studentName.trim(),
-      phone: studentPhone,
-      seatTag: assignedTag,
-      priority,
-      description: description.trim(),
-      status: 'Open',
-      date: new Date().toISOString().slice(0, 10),
-      resolvedBy: null,
-      resolvedDate: null,
-      resolvedNote: null,
-    };
+    const ok = await onSubmit({
+      memberId: validMemberUuid,
+      subject: `${category}: ${title.trim()}${priority === 'Urgent' ? ' [URGENT]' : ''}`.slice(0, 200),
+      description: validMemberUuid
+        ? description.trim()
+        : `Student: ${studentName.trim()}\n${description.trim()}`,
+      category,
+      priority: priority.toUpperCase(),
+      seatNumber: assignedTag.slice(0, 32),
+      studentPhone: studentPhone.trim() || undefined,
+    });
 
-    onSubmit(complaint);
+    if (!ok) return;
+
     toast.success(`Complaint registered for ${studentName} at ${assignedTag}`, {
       id: 'manager-complaints-add-success',
     });
+    setSelectedStudentId('');
+    setStudentName('');
+    setSeatNumber('');
+    setSeatTag('');
+    setStudentPhone('');
+    setTitle('');
+    setDescription('');
+    setPriority('Normal');
     onClose();
   };
 

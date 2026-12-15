@@ -34,8 +34,14 @@ export function ManagerCommunicationComplaintsViewModal({
 
   const handleWhatsAppStudent = () => {
     const studentName = viewItem.student || 'Student';
-    let cleanPhone = (viewItem.phone || '9876543210').replace(/\D/g, '');
+    let cleanPhone = (viewItem.phone || '').replace(/\D/g, '');
     if (cleanPhone.length === 11 && cleanPhone.startsWith('0')) cleanPhone = cleanPhone.slice(1);
+    if (cleanPhone.length < 10) {
+      toast.error('No student WhatsApp phone number is recorded for this complaint.', {
+        id: 'manager-complaints-view-no-phone',
+      });
+      return;
+    }
     const targetPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
     const resolutionText = viewItem.resolvedNote ? `\n\nAction Taken: ${viewItem.resolvedNote}` : '';
     const text = encodeURIComponent(

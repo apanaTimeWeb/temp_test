@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Command controller for manager CRM enquiries (Rule 48).
 // FLOW: HTTP request -> ManagerMembersEnquiriesCommandController -> ManagerMembersEnquiriesService -> response envelope
 
-import { Body, Controller, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiBearerAuth, ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
@@ -13,6 +13,7 @@ import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorato
 import { MANAGER_MEMBERS_ENQUIRIES_RATE_TIERS } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-constants/manager-members-enquiries.constants.js';
 import {
   AddManagerEnquiryFollowUpDto,
+  BulkDeleteManagerEnquiriesDto,
   CreateManagerEnquiryDto,
   UpdateManagerEnquiryStatusDto,
 } from '@/backend-manager/manager-modules/manager-members/members-enquiries/enquiries-dto/manager-members-enquiries.dto.js';
@@ -56,6 +57,8 @@ export class ManagerMembersEnquiriesCommandController {
     return this.service.addFollowUp(libraryId, id, dto);
   }
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
   @Patch(':id/status')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_MEMBERS_ENQUIRIES_RATE_TIERS.WRITE)
@@ -66,5 +69,31 @@ export class ManagerMembersEnquiriesCommandController {
     @Body() dto: UpdateManagerEnquiryStatusDto,
   ): Promise<ApiSuccess<ManagerEnquiryDomain>> {
     return this.service.updateStatus(libraryId, id, dto);
+  }
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @Post('bulk-delete')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_MEMBERS_ENQUIRIES_RATE_TIERS.WRITE)
+  @ApiOperation({ summary: 'Soft-delete multiple CRM enquiries' })
+  bulkDeleteEnquiries(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Body() dto: BulkDeleteManagerEnquiriesDto,
+  ): Promise<ApiSuccess<{ deletedIds: string[]; count: number }>> {
+    return this.service.bulkDeleteEnquiries(libraryId, dto.ids);
+  }
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @Delete(':id')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_MEMBERS_ENQUIRIES_RATE_TIERS.WRITE)
+  @ApiOperation({ summary: 'Soft-delete a CRM enquiry' })
+  deleteEnquiry(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+  ): Promise<ApiSuccess<{ deletedIds: string[]; count: number }>> {
+    return this.service.bulkDeleteEnquiries(libraryId, [id]);
   }
 }

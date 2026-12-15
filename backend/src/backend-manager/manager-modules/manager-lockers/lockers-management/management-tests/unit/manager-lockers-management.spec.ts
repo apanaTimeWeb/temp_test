@@ -83,10 +83,12 @@ describe('ManagerLockersManagement unit suite', () => {
 
     assert.match(queryCtrl, /@ApiBearerAuth\(\)/);
     assert.match(queryCtrl, /query\.format === 'rag'/);
+    assert.match(queryCtrl, /@Get\('member-options'\)/);
     assert.doesNotMatch(queryCtrl, /x-library-id/);
 
     assert.match(cmdCtrl, /@ApiBearerAuth\(\)/);
     assert.match(cmdCtrl, /new ParseUUIDPipe\(\{ version: '4' \}\)/);
+    assert.match(cmdCtrl, /@Post\(\)/);
     assert.doesNotMatch(cmdCtrl, /x-library-id/);
 
     assert.match(dtoSrc, /@IsIn\(\['json', 'rag'\]\)/);
@@ -97,6 +99,7 @@ describe('ManagerLockersManagement unit suite', () => {
     assert.match(baseRepoSrc, /s\.library_id = l\.library_id/);
     assert.match(baseRepoSrc, /LIMIT \$\$\{params\.length \+ 1\} OFFSET \$\$\{params\.length \+ 2\}/);
     assert.match(baseRepoSrc, /Member already has an allotted locker/);
+    assert.match(baseRepoSrc, /locker\.status !== 'FREE'/);
     assert.match(baseRepoSrc, /FOR UPDATE/);
   });
 });

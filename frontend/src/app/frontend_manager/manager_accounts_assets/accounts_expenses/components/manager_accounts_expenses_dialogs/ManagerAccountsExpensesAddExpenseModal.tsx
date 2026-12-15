@@ -16,7 +16,7 @@ import { useForm, useWatch } from 'react-hook-form';
 interface ManagerAccountsExpensesAddExpenseModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onAddExpense: (expense: Expense, amount: number) => void;
+  onAddExpense: (expense: Expense, amount: number) => Promise<boolean> | boolean | void;
 }
 
 export function ManagerAccountsExpensesAddExpenseModal({
@@ -64,7 +64,7 @@ export function ManagerAccountsExpensesAddExpenseModal({
 
   if (!isOpen) return null;
 
-  const onSubmit = (data: ManagerAccountsExpensesAddExpenseModalFormData) => {
+  const onSubmit = async (data: ManagerAccountsExpensesAddExpenseModalFormData) => {
     const amt = Number(data.amount);
     const newExpense: Expense = {
       id: Date.now(),
@@ -79,9 +79,11 @@ export function ManagerAccountsExpensesAddExpenseModal({
       paidBy: data.paidBy?.trim() || 'Manager Counter',
     };
 
-    onAddExpense(newExpense, amt);
-    reset();
-    onClose();
+    const ok = await onAddExpense(newExpense, amt);
+    if (ok !== false) {
+      reset();
+      onClose();
+    }
   };
 
   return (

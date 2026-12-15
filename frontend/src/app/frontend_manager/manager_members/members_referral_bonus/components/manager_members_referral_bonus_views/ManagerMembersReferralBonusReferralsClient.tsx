@@ -6,9 +6,9 @@ import ManagerMembersReferralBonusKpis from '@/app/frontend_manager/manager_memb
 import { ManagerMembersReferralBonusTable, type ReferralSortField } from '@/app/frontend_manager/manager_members/members_referral_bonus/components/manager_members_referral_bonus_views/ManagerMembersReferralBonusTable';
 import { ManagerMembersReferralBonusDeleteModal } from '@/app/frontend_manager/manager_members/members_referral_bonus/components/manager_members_referral_bonus_views/ManagerMembersReferralBonusTableRowAndDeleteModal';
 import ManagerMembersReferralBonusTimeHorizonBar, { type ManagerReferralTimeHorizon } from '@/app/frontend_manager/manager_members/members_referral_bonus/components/manager_members_referral_bonus_views/ManagerMembersReferralBonusTimeHorizonBar';
+import { exportManagerReferralBonusCsv } from '@/app/frontend_manager/manager_members/members_referral_bonus/api/manager_members_referral_bonus.api';
 import { useManagerMembersReferralBonusData } from '@/app/frontend_manager/manager_members/members_referral_bonus/hooks/useManagerMembersReferralBonusData';
 import type { ReferralRow } from '@/app/frontend_manager/manager_members/members_referral_bonus/types/ManagerMembersReferralBonusComponentTypes';
-import { readBrowserStorageItem } from '@/lib/browserStorage';
 import { CheckCircle2, Download, Plus, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -16,7 +16,7 @@ import { toast } from 'sonner';
 
 export function ManagerMembersReferralBonusReferralsClient() {
   const tManagerUi = useTranslations('manager.manager_referral_bonus.ui');
-  const { records, updateRecords, approveReferral, createReferral } = useManagerMembersReferralBonusData();
+  const { records, updateRecords, approveReferral, createReferral, deleteReferral, isError, refetch } = useManagerMembersReferralBonusData();
   const [deleteTarget, setDeleteTarget] = useState<ReferralRow | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
@@ -112,21 +112,30 @@ export function ManagerMembersReferralBonusReferralsClient() {
   };
 
   const handleApprove = async (id: string) => {
-    const ok = await approveReferral(id);
+    const row = records.find((r) => r.id === id);
+    const method = row?.method === 'UPI Cash' ? 'CASH_UPI' : 'FEE_ADJUSTMENT';
+    const ok = await approveReferral(id, { method, notes: 'Approved by Branch Manager' });
     if (!ok) return;
     showTempToastMsg(`Referral ${id} approved and bonus credited!`);
   };
 
-  const handleRenewalApplied = (updatedRow: ReferralRow) => {
+  const handleRenewalApplied = async (updatedRow: ReferralRow) => {
     updateRecords((prev) => prev.map((r) => (r.id === updatedRow.id ? updatedRow : r)));
+    const redeemMinor = Math.max(100, Math.round((updatedRow.appliedDiscountAmount ?? 500) * 100));
+    await approveReferral(updatedRow.id, {
+      redeemAmountMinor: redeemMinor,
+      method: 'FEE_ADJUSTMENT',
+      notes: 'Adjusted in next renewal',
+    });
     showTempToastMsg(`Referral ${updatedRow.id} bonus applied to ${updatedRow.referrer}'s next renewal!`);
   };
 
-  const handleConfirmDelete = () => {
+  const handleConfirmDelete = async () => {
     if (!deleteTarget) return;
     const { id, referred } = deleteTarget;
     setDeleteTarget(null);
-    updateRecords((prev) => prev.filter((r) => r.id !== id));
+    const ok = await deleteReferral(id);
+    if (!ok) return;
     showTempToastMsg(`Referral record ${id} (${referred}) removed successfully.`);
   };
 
@@ -136,13 +145,24 @@ export function ManagerMembersReferralBonusReferralsClient() {
     return `"${str.replace(/"/g, '""')}"`;
   };
 
-  const handleExportCsv = () => {
-    const headers = ['Ref ID', 'Referrer (Existing Student)', 'Referred Student (New)', 'Date', 'Bonus Amount', 'Payout Method', 'Status'].map(escapeCsvCell).join(',');
-    const rows = filteredRows.map((r) => [r.id, r.referrer, r.referred, r.date, r.bonus, r.method, r.status].map(escapeCsvCell).join(',')).join('\r\n');
-    const url = URL.createObjectURL(new Blob([`\uFEFF${headers}\r\n${rows}`], { type: 'text/csv;charset=utf-8' }));
+  const handleExportCsv = async () => {
+    const liveExport = await exportManagerReferralBonusCsv();
+    const csvContent =
+      liveExport.success && liveExport.data?.csv
+        ? liveExport.data.csv
+        : (() => {
+            const headers = ['Ref ID', 'Referrer (Existing Student)', 'Referred Student (New)', 'Date', 'Bonus Amount', 'Payout Method', 'Status'].map(escapeCsvCell).join(',');
+            const rows = filteredRows.map((r) => [r.id, r.referrer, r.referred, r.date, r.bonus, r.method, r.status].map(escapeCsvCell).join(',')).join('\r\n');
+            return `\uFEFF${headers}\r\n${rows}`;
+          })();
+    const filename =
+      liveExport.success && liveExport.data?.filename
+        ? liveExport.data.filename
+        : `referrals_${new Date().toISOString().slice(0, 10)}.csv`;
+    const url = URL.createObjectURL(new Blob([csvContent], { type: 'text/csv;charset=utf-8' }));
     const anchor = document.createElement('a');
     anchor.href = url;
-    anchor.download = `referrals_${new Date().toISOString().slice(0, 10)}.csv`;
+    anchor.download = filename;
     anchor.hidden = true;
     document.body.appendChild(anchor);
     anchor.click();
@@ -178,6 +198,15 @@ export function ManagerMembersReferralBonusReferralsClient() {
         <div className="mb-4 p-3 rounded-xl bg-success-bg border border-border text-success text-xs font-semibold flex items-center justify-between gap-2" role="status">
           <span className="flex items-center gap-2"><CheckCircle2 size={16} className="text-success shrink-0" /><span>{toastMsg}</span></span>
           <button type="button" onClick={() => setToastMsg(null)} className="p-1 text-danger hover:opacity-80 rounded-lg motion-safe:transition-colors cursor-pointer" aria-label="Dismiss message"><X size={14} className="shrink-0 text-danger" /></button>
+        </div>
+      )}
+
+      {isError && (
+        <div className="mb-4 p-3 rounded-xl bg-danger-bg border border-border text-danger text-xs font-semibold flex items-center justify-between gap-2" role="alert">
+          <span>Failed to load referral bonus records. Please retry.</span>
+          <button type="button" onClick={() => void refetch()} className="rounded-lg border border-border bg-background px-3 py-1 text-xs font-semibold text-primary hover:bg-surface-hover">
+            Retry
+          </button>
         </div>
       )}
 

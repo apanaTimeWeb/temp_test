@@ -82,4 +82,28 @@ describe('ManagerMembersGroupAdmission API Contract', () => {
       expect.objectContaining({ method: 'POST', idempotencyKey: 'idem-grp-1' }),
     );
   });
+
+  it('normalizes backend createdAt and shiftName batch metadata cleanly', async () => {
+    mockedApiFetch.mockResolvedValueOnce({
+      success: true,
+      data: [
+        {
+          id: 'grp-uuid-1',
+          groupName: 'Evening SSC Batch',
+          createdAt: '2026-12-10T09:00:00Z',
+          memberCount: 12,
+          shiftName: 'Evening',
+          status: 'COMPLETED',
+        },
+      ],
+      message: 'OK',
+      requestId: 'req-5',
+    });
+
+    const batches = await fetchManagerGroupAdmissionBatches();
+    expect(batches[0]?.date).toBe('2026-12-10');
+    expect(batches[0]?.shift).toBe('Evening');
+    expect(batches[0]?.count).toBe(12);
+    expect(batches[0]?.status).toBe('Active');
+  });
 });

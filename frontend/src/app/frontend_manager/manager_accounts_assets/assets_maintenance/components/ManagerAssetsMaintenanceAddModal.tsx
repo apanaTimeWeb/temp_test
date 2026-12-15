@@ -24,7 +24,7 @@ import { useForm } from 'react-hook-form';
 interface ManagerAssetsMaintenanceAddModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onAddOrder: (newLog: MaintenanceLogItem) => void;
+  onAddOrder: (newLog: MaintenanceLogItem) => Promise<boolean> | boolean | void;
 }
 
 export function ManagerAssetsMaintenanceAddModal({ isOpen, onClose, onAddOrder }: ManagerAssetsMaintenanceAddModalProps) {
@@ -38,6 +38,7 @@ export function ManagerAssetsMaintenanceAddModal({ isOpen, onClose, onAddOrder }
     register,
     handleSubmit,
     setValue,
+    setError,
     watch,
     reset,
     formState: { errors, isSubmitting },
@@ -91,12 +92,23 @@ export function ManagerAssetsMaintenanceAddModal({ isOpen, onClose, onAddOrder }
 
   if (!isOpen) return null;
 
-  const onValidSubmit = (data: ManagerAssetsMaintenanceOrderFormData) => {
+  const onValidSubmit = async (data: ManagerAssetsMaintenanceOrderFormData) => {
+    const matchedAsset = assetsSource.find(
+      (a) => a.name === data.assetName.trim() || a.id === data.assetName.trim(),
+    );
+    if (!matchedAsset?.id) {
+      setError('assetName', {
+        type: 'manual',
+        message: 'Please select a valid asset from the Branch Asset Register.',
+      });
+      return;
+    }
     const costRupees = Number(data.cost) || 0;
     const costMinorUnits = Math.round(costRupees * 100);
-    onAddOrder({
+    const ok = await onAddOrder({
       id: Date.now(),
-      assetName: data.assetName.trim(),
+      assetId: matchedAsset.id,
+      assetName: matchedAsset.name,
       issue: data.issue.trim(),
       reportedDate: new Date().toISOString().slice(0, 10),
       scheduledDate: data.scheduledDate,
@@ -108,8 +120,10 @@ export function ManagerAssetsMaintenanceAddModal({ isOpen, onClose, onAddOrder }
       autoPostToExpenses: costMinorUnits > 0 ? autoPostToExpenses : false,
       expensePaymentSource: costMinorUnits > 0 ? expensePaymentSource : undefined,
     });
-    reset();
-    onClose();
+    if (ok !== false) {
+      reset();
+      onClose();
+    }
   };
 
   return (

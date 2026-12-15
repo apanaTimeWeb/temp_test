@@ -36,6 +36,7 @@ export default function ManagerMembersDirectoryPage(_routeQuery: ManagerMembersD
     profileMember,
     updateMember,
     updateMemberStatus,
+    graduateMember,
     isLoading,
     isError,
     refetch,
@@ -264,6 +265,7 @@ export default function ManagerMembersDirectoryPage(_routeQuery: ManagerMembersD
             member={profileMember}
             onUpdateMember={updateMember}
             onUpdateStatus={updateMemberStatus}
+            onGraduateMember={graduateMember}
             initialEdit={editIntent}
             onBack={() => setActiveTab('All Members')}
           />

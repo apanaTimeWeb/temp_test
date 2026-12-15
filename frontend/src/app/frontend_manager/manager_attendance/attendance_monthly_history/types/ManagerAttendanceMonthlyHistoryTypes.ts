@@ -14,6 +14,7 @@ export type Student = {
   isOverstay?: boolean;
   overstayMinutes?: number;
   shiftEnd?: string;
+  monthlySummary?: StudentMonthlyAttendanceSummary;
 };
 
 export type AttendanceMonthlyHistoryMonthStatus = 'present' | 'absent' | 'late' | 'holiday';

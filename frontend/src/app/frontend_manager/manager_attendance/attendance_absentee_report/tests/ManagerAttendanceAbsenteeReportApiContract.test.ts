@@ -2,6 +2,7 @@ import {
   fetchManagerAbsenteeReport,
   notifyManagerAbsenteeParent,
   sendManagerAbsenteeAlerts,
+  setManagerAbsenteeExcusedLeave,
 } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/api/manager_attendance_absentee_report.api';
 import { MANAGER_ATTENDANCE_ABSENTEE_REPORT_SCENARIO_LIST } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/mocks/scenarios/manager_attendance_absentee_report.scenarios';
 import { apiFetch, type ApiResponse } from '@/lib/api';
@@ -64,6 +65,16 @@ describe('ManagerAttendanceAbsenteeReport API Contract', () => {
     expect(mockedApiFetch).toHaveBeenCalledWith(
       '/api/v1/manager/attendance/absentee-report/send-alerts',
       expect.objectContaining({ method: 'POST', idempotencyKey: 'idem-bulk-1' }),
+    );
+
+    await setManagerAbsenteeExcusedLeave(
+      'mem-101',
+      { excused: true, leaveReason: 'Medical Leave', leaveDuration: '7 Days' },
+      'idem-excused-1',
+    );
+    expect(mockedApiFetch).toHaveBeenCalledWith(
+      '/api/v1/manager/attendance/absentee-report/mem-101/excused-leave',
+      expect.objectContaining({ method: 'PATCH', idempotencyKey: 'idem-excused-1' }),
     );
   });
 });

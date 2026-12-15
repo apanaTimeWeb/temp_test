@@ -10,7 +10,7 @@ export interface ManagerSettingsSecurityRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'secretKey', 'secretRef', 'qrPayload', 'backupCodes', 'ip', 'ipAddress', 'otp', 'aadhaar', 'pan',
 ]);
 
 export function mapManagerSettingsSecurityToRag(item: unknown, index = 0): ManagerSettingsSecurityRagDocument {

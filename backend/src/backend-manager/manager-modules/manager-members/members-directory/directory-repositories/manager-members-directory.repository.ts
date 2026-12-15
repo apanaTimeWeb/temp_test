@@ -2,6 +2,8 @@
 // FLOW: ManagerMembersDirectoryService -> ManagerMembersDirectoryRepository -> PostgreSQL (admin_members, admin_seats, admin_shifts, admin_lockers)
 // ARCHITECTURE-EXCEPTION: Rule 75 [atomic repository with JSDoc within 1.5x ceiling (<= 300 lines)] [2026-12-10]
 
+import { randomUUID } from 'node:crypto';
+
 import { Injectable } from '@nestjs/common';
 
 import { ManagerMembersDirectoryNotFoundException } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-exceptions/manager-members-directory.exceptions.js';
@@ -12,7 +14,11 @@ import type {
   ManagerMembersDirectoryDomain,
   ManagerMembersDirectoryUiStatus,
 } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-domain/manager-members-directory.domain.js';
-import type { UpdateManagerMemberProfileDto } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-dto/manager-members-directory.dto.js';
+import type {
+  GraduateManagerMemberDto,
+  UpdateManagerMemberProfileDto,
+  UpdateManagerMemberStatusDto,
+} from '@/backend-manager/manager-modules/manager-members/members-directory/directory-dto/manager-members-directory.dto.js';
 
 interface MemberRow {
   id: string;
@@ -21,6 +27,7 @@ interface MemberRow {
   phone: string;
   email: string;
   category: string | null;
+  plan_name: string | null;
   status: string;
   join_date: string | null;
   expiry_date: string | null;
@@ -63,7 +70,7 @@ export class ManagerMembersDirectoryRepository {
       name: row.name,
       phone: row.phone,
       email: row.email,
-      type: row.category ?? 'General',
+      type: row.plan_name ?? row.category ?? 'General',
       status: this.mapStatus(row.status),
       joinDate: row.join_date ?? '',
       expiryDate: row.expiry_date ?? '',
@@ -111,7 +118,7 @@ export class ManagerMembersDirectoryRepository {
   ): Promise<{ items: ManagerMembersDirectoryDomain[]; total: number; page: number; limit: number }> {
     const { where, params } = this.buildWhere(libraryId, filters);
     const page = Math.max(1, Number(filters.page ?? 1));
-    const limit = Math.min(100, Math.max(1, Number(filters.limit ?? 25)));
+    const limit = Math.min(100, Math.max(1, Number(filters.limit ?? 100)));
     const offset = (page - 1) * limit;
 
     const countRows = (await manager.query(
@@ -123,13 +130,14 @@ export class ManagerMembersDirectoryRepository {
 
     const rows = (await manager.query(
       `SELECT
-        m.id, m.member_code, m.name, m.phone, m.email, m.category, m.status,
+        m.id, m.member_code, m.name, m.phone, m.email, m.category, pl.name AS plan_name, m.status,
         m.join_date::text, m.expiry_date::text,
         s.seat_code, sh.name AS shift_name, lk.locker_code,
         m.address, m.dob::text, m.gender, m.department,
         m.parent_phone, m.parent_email, COALESCE(m.referral_points, 0)::int AS referral_points,
         ref.name AS referred_by_name, m.documents
        FROM public.admin_members m
+       LEFT JOIN public.admin_membership_plans pl ON pl.id = m.plan_id AND pl.library_id = m.library_id AND pl.deleted_at IS NULL
        LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.library_id = m.library_id AND s.deleted_at IS NULL
        LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.deleted_at IS NULL
        LEFT JOIN public.admin_lockers lk ON lk.id = m.locker_id AND lk.library_id = m.library_id AND lk.deleted_at IS NULL
@@ -151,13 +159,14 @@ export class ManagerMembersDirectoryRepository {
     const { where, params } = this.buildWhere(libraryId, filters);
     const rows = (await manager.query(
       `SELECT
-        m.id, m.member_code, m.name, m.phone, m.email, m.category, m.status,
+        m.id, m.member_code, m.name, m.phone, m.email, m.category, pl.name AS plan_name, m.status,
         m.join_date::text, m.expiry_date::text,
         s.seat_code, sh.name AS shift_name, lk.locker_code,
         m.address, m.dob::text, m.gender, m.department,
         m.parent_phone, m.parent_email, COALESCE(m.referral_points, 0)::int AS referral_points,
         ref.name AS referred_by_name, m.documents
        FROM public.admin_members m
+       LEFT JOIN public.admin_membership_plans pl ON pl.id = m.plan_id AND pl.library_id = m.library_id AND pl.deleted_at IS NULL
        LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.library_id = m.library_id AND s.deleted_at IS NULL
        LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.deleted_at IS NULL
        LEFT JOIN public.admin_lockers lk ON lk.id = m.locker_id AND lk.library_id = m.library_id AND lk.deleted_at IS NULL
@@ -178,13 +187,14 @@ export class ManagerMembersDirectoryRepository {
   ): Promise<ManagerMembersDirectoryDomain> {
     const rows = (await manager.query(
       `SELECT
-        m.id, m.member_code, m.name, m.phone, m.email, m.category, m.status,
+        m.id, m.member_code, m.name, m.phone, m.email, m.category, pl.name AS plan_name, m.status,
         m.join_date::text, m.expiry_date::text,
         s.seat_code, sh.name AS shift_name, lk.locker_code,
         m.address, m.dob::text, m.gender, m.department,
         m.parent_phone, m.parent_email, COALESCE(m.referral_points, 0)::int AS referral_points,
         ref.name AS referred_by_name, m.documents
        FROM public.admin_members m
+       LEFT JOIN public.admin_membership_plans pl ON pl.id = m.plan_id AND pl.library_id = m.library_id AND pl.deleted_at IS NULL
        LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.library_id = m.library_id AND s.deleted_at IS NULL
        LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.deleted_at IS NULL
        LEFT JOIN public.admin_lockers lk ON lk.id = m.locker_id AND lk.library_id = m.library_id AND lk.deleted_at IS NULL
@@ -202,23 +212,35 @@ export class ManagerMembersDirectoryRepository {
     manager: EntityManager,
     libraryId: string,
     memberId: string,
-    status: string,
+    dto: UpdateManagerMemberStatusDto,
   ): Promise<ManagerMembersDirectoryDomain> {
     const existing = (await manager.query(
-      `SELECT id FROM public.admin_members
+      `SELECT id, seat_id FROM public.admin_members
         WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
         FOR UPDATE`,
       [libraryId, memberId],
-    )) as Array<{ id: string }>;
+    )) as Array<{ id: string; seat_id: string | null }>;
 
     if (!existing[0]) throw new ManagerMembersDirectoryNotFoundException('Member not found');
 
+    const dbStatus = dto.status === 'ON_LEAVE' ? 'SUSPENDED' : dto.status;
     await manager.query(
       `UPDATE public.admin_members
-          SET status = $3, updated_at = NOW()
+          SET status = $3,
+              expiry_date = COALESCE($4::date, expiry_date),
+              seat_id = CASE WHEN $5::boolean THEN NULL ELSE seat_id END,
+              updated_at = NOW()
         WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [libraryId, memberId, status],
+      [libraryId, memberId, dbStatus, dto.expiryDate?.slice(0, 10) ?? null, Boolean(dto.releaseSeat)],
     );
+
+    if (dto.releaseSeat && existing[0].seat_id) {
+      await manager.query(
+        `UPDATE public.admin_seats SET status = 'FREE', updated_at = NOW()
+          WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+        [libraryId, existing[0].seat_id],
+      );
+    }
 
     return this.getMemberById(manager, libraryId, memberId);
   }
@@ -230,13 +252,56 @@ export class ManagerMembersDirectoryRepository {
     dto: UpdateManagerMemberProfileDto,
   ): Promise<ManagerMembersDirectoryDomain> {
     const existing = (await manager.query(
-      `SELECT id FROM public.admin_members
+      `SELECT id, branch_id, seat_id, locker_id FROM public.admin_members
         WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
         FOR UPDATE`,
       [libraryId, memberId],
-    )) as Array<{ id: string }>;
+    )) as Array<{ id: string; branch_id: string; seat_id: string | null; locker_id: string | null }>;
 
     if (!existing[0]) throw new ManagerMembersDirectoryNotFoundException('Member not found');
+
+    let resolvedPlanId: string | null = null;
+    if (dto.type?.trim()) {
+      const planRows = (await manager.query(
+        `SELECT id FROM public.admin_membership_plans
+          WHERE library_id = $1::uuid AND deleted_at IS NULL AND LOWER(name) = LOWER($2) LIMIT 1`,
+        [libraryId, dto.type.trim()],
+      )) as Array<{ id: string }>;
+      resolvedPlanId = planRows[0]?.id ?? null;
+    }
+
+    let resolvedShiftId: string | null = null;
+    if (dto.shift?.trim()) {
+      const primaryShift = dto.shift.split('+')[0].split('(')[0].trim();
+      const shiftRows = (await manager.query(
+        `SELECT id FROM public.admin_shifts
+          WHERE library_id = $1::uuid AND deleted_at IS NULL
+            AND (LOWER(name) = LOWER($2) OR LOWER(name) LIKE LOWER($3))
+          LIMIT 1`,
+        [libraryId, primaryShift, `%${primaryShift}%`],
+      )) as Array<{ id: string }>;
+      resolvedShiftId = shiftRows[0]?.id ?? null;
+    }
+
+    let resolvedSeatId: string | null = null;
+    if (dto.seat?.trim() && dto.seat.trim().toLowerCase() !== 'none') {
+      const seatRows = (await manager.query(
+        `SELECT id FROM public.admin_seats
+          WHERE library_id = $1::uuid AND deleted_at IS NULL AND LOWER(seat_code) = LOWER($2) LIMIT 1`,
+        [libraryId, dto.seat.trim()],
+      )) as Array<{ id: string }>;
+      resolvedSeatId = seatRows[0]?.id ?? null;
+    }
+
+    let resolvedLockerId: string | null = null;
+    if (dto.locker?.trim() && dto.locker.trim().toLowerCase() !== 'none') {
+      const lockerRows = (await manager.query(
+        `SELECT id FROM public.admin_lockers
+          WHERE library_id = $1::uuid AND deleted_at IS NULL AND LOWER(locker_code) = LOWER($2) LIMIT 1`,
+        [libraryId, dto.locker.trim()],
+      )) as Array<{ id: string }>;
+      resolvedLockerId = lockerRows[0]?.id ?? null;
+    }
 
     await manager.query(
       `UPDATE public.admin_members
@@ -245,6 +310,16 @@ export class ManagerMembersDirectoryRepository {
               email = COALESCE($5, email),
               address = COALESCE($6, address),
               department = COALESCE($7, department),
+              dob = COALESCE($8::date, dob),
+              gender = COALESCE($9, gender),
+              parent_email = COALESCE($10, parent_email),
+              parent_phone = COALESCE($11, parent_phone),
+              expiry_date = COALESCE($12::date, expiry_date),
+              category = COALESCE($13, category),
+              plan_id = COALESCE($14::uuid, plan_id),
+              shift_id = COALESCE($15::uuid, shift_id),
+              seat_id = COALESCE($16::uuid, seat_id),
+              locker_id = COALESCE($17::uuid, locker_id),
               updated_at = NOW()
         WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
       [
@@ -255,10 +330,147 @@ export class ManagerMembersDirectoryRepository {
         dto.email?.trim() ?? null,
         dto.address?.trim() ?? null,
         dto.department?.trim() ?? null,
+        dto.dob?.trim() ? dto.dob.slice(0, 10) : null,
+        dto.gender?.trim() ?? null,
+        dto.guardian?.trim() ?? null,
+        dto.emergencyContact?.trim() ?? null,
+        dto.expiryDate?.trim() ? dto.expiryDate.slice(0, 10) : null,
+        dto.type?.trim() ?? null,
+        resolvedPlanId,
+        resolvedShiftId,
+        resolvedSeatId,
+        resolvedLockerId,
       ],
     );
 
+    if (resolvedSeatId && resolvedSeatId !== existing[0].seat_id) {
+      if (existing[0].seat_id) {
+        await manager.query(
+          `UPDATE public.admin_seats SET status = 'FREE', updated_at = NOW()
+            WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+          [libraryId, existing[0].seat_id],
+        );
+      }
+      await manager.query(
+        `UPDATE public.admin_seats SET status = 'OCCUPIED', updated_at = NOW()
+          WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+        [libraryId, resolvedSeatId],
+      );
+    }
+
     return this.getMemberById(manager, libraryId, memberId);
+  }
+
+  async graduateMember(
+    manager: EntityManager,
+    libraryId: string,
+    memberId: string,
+    dto: GraduateManagerMemberDto,
+  ): Promise<ManagerMembersDirectoryDomain> {
+    const existing = (await manager.query(
+      `SELECT id, branch_id, seat_id, locker_id, currency FROM public.admin_members
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        FOR UPDATE`,
+      [libraryId, memberId],
+    )) as Array<{ id: string; branch_id: string; seat_id: string | null; locker_id: string | null; currency: string }>;
+
+    if (!existing[0]) throw new ManagerMembersDirectoryNotFoundException('Member not found');
+    const member = existing[0];
+    const leftDate = dto.leftDate.slice(0, 10);
+
+    const statusKey = dto.currentStatus.trim().toUpperCase().replace(/\s+/g, '_');
+    const alumniStatus =
+      statusKey === 'CLEARED_EXAM' || statusKey === 'EMPLOYED' || statusKey === 'HIGHER_STUDIES'
+        ? statusKey
+        : 'OTHER';
+
+    const depKey = (dto.depositSettlementStatus ?? '').trim().toUpperCase().replace(/\s+/g, '_');
+    const depositStatus =
+      depKey === 'REFUNDED' || depKey === 'SETTLED' || depKey === 'HELD' ? depKey : 'NONE';
+
+    await manager.query(
+      `INSERT INTO public.manager_alumni_records (
+        id, library_id, branch_id, member_id, left_date, duration_label, exam_name,
+        designation, testimonial, current_status, deposit_settlement_status, deposit_amount_minor, currency
+      ) VALUES (
+        $1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::date, $6, $7,
+        $8, $9, $10, $11, $12::bigint, $13
+      )
+      ON CONFLICT (library_id, member_id) DO UPDATE SET
+        left_date = EXCLUDED.left_date,
+        duration_label = EXCLUDED.duration_label,
+        exam_name = EXCLUDED.exam_name,
+        designation = EXCLUDED.designation,
+        testimonial = EXCLUDED.testimonial,
+        current_status = EXCLUDED.current_status,
+        deposit_settlement_status = EXCLUDED.deposit_settlement_status,
+        deposit_amount_minor = EXCLUDED.deposit_amount_minor,
+        deleted_at = NULL,
+        updated_at = NOW()`,
+      [
+        randomUUID(),
+        libraryId,
+        member.branch_id,
+        member.id,
+        leftDate,
+        dto.duration.trim(),
+        dto.exam.trim(),
+        dto.designation?.trim() ?? null,
+        dto.testimonial?.trim() ?? null,
+        alumniStatus,
+        depositStatus,
+        dto.depositAmountMinor ?? 0,
+        member.currency || 'INR',
+      ],
+    );
+
+    if (depositStatus === 'REFUNDED' || depositStatus === 'SETTLED') {
+      await manager.query(
+        `UPDATE public.admin_security_deposits
+            SET status = 'REFUNDED',
+                refunded_date = $3::date,
+                deduction_reason = COALESCE(deduction_reason, 'Settled upon member graduation'),
+                updated_at = NOW()
+          WHERE library_id = $1::uuid AND member_id = $2::uuid AND status = 'HELD' AND deleted_at IS NULL`,
+        [libraryId, member.id, leftDate],
+      );
+    }
+
+    const shouldRelease = dto.releaseSeat !== false;
+    if (shouldRelease && member.seat_id) {
+      await manager.query(
+        `UPDATE public.admin_seats SET status = 'FREE', updated_at = NOW()
+          WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+        [libraryId, member.seat_id],
+      );
+      await manager.query(
+        `UPDATE public.manager_seat_allocation_history
+            SET status = 'RELEASED', occupied_till = $3::date, updated_at = NOW()
+          WHERE library_id = $1::uuid AND member_id = $2::uuid AND status = 'ACTIVE' AND deleted_at IS NULL`,
+        [libraryId, member.id, leftDate],
+      );
+    }
+
+    if (shouldRelease && member.locker_id) {
+      await manager.query(
+        `UPDATE public.admin_lockers
+            SET status = 'FREE', allotted_member_id = NULL, allotted_date = NULL, expiry_date = NULL, updated_at = NOW()
+          WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+        [libraryId, member.locker_id],
+      );
+    }
+
+    await manager.query(
+      `UPDATE public.admin_members
+          SET status = 'EXPIRED',
+              seat_id = CASE WHEN $3::boolean THEN NULL ELSE seat_id END,
+              locker_id = CASE WHEN $3::boolean THEN NULL ELSE locker_id END,
+              updated_at = NOW()
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, member.id, shouldRelease],
+    );
+
+    return this.getMemberById(manager, libraryId, member.id);
   }
 
   async getEditOptions(

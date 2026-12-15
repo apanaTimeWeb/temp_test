@@ -7,4 +7,5 @@ export const MANAGER_ACCOUNTS_SEAT_GAP_REPORT_API = {
   LIST: '/api/v1/manager/accounts/seat-gap-report' as const,
   EXPORT_CSV: '/api/v1/manager/accounts/seat-gap-report/export-csv' as const,
   ENQUIRIES: '/api/v1/manager/accounts/seat-gap-report/matching-leads' as const,
+  UPDATE_STATUS: (id: string) => `/api/v1/manager/accounts/seat-gap-report/${encodeURIComponent(id)}/status` as const,
 } as const;

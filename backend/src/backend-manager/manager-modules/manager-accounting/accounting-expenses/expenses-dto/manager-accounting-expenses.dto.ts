@@ -31,9 +31,10 @@ export class ManagerExpensesQueryDto extends PaginationQueryDto {
 }
 
 export class CreateManagerExpenseDto {
-  @ApiProperty()
+  @ApiPropertyOptional()
+  @IsOptional()
   @IsUUID('4')
-  branchId!: string;
+  branchId?: string;
 
   @ApiPropertyOptional()
   @IsOptional()

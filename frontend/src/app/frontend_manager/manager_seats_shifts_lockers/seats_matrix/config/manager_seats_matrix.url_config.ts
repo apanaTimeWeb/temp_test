@@ -20,6 +20,9 @@ export const MANAGER_SEATS_MATRIX_API = {
   ALLOCATIONS: '/api/v1/manager/seats/matrix/allocations',
   CANDIDATES: '/api/v1/manager/seats/matrix/candidates',
   SEAT_ALLOCATE: '/api/v1/manager/seats/matrix/allocate',
+  SEAT_SWAP: '/api/v1/manager/seats/matrix/swap',
   SEAT_MATRIX: '/api/v1/manager/seats/matrix',
+  SEAT_CREATE: '/api/v1/manager/seats/matrix',
+  SEAT_UPDATE: (seatId: string) => `/api/v1/manager/seats/matrix/${encodeURIComponent(seatId)}`,
   SEAT_RELEASE: (seatId: string) => `/api/v1/manager/seats/matrix/${encodeURIComponent(seatId)}/release`,
 } as const;

@@ -1,19 +1,24 @@
 'use client';
 
+import { ManagerCommunicationNotificationCenterLoadingState } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/ManagerCommunicationNotificationCenterLoadingState';
 import { useNotificationHistoryColumns } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_sections/ManagerCommunicationNotificationCenterHistoryColumns';
 import { ManagerCommunicationNotificationCenterHistoryInspectModal } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_sections/ManagerCommunicationNotificationCenterHistoryInspectModal';
 import { ManagerCommunicationNotificationCenterHistoryToolbar } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_sections/ManagerCommunicationNotificationCenterHistoryToolbar';
 import ManagerCommunicationNotificationCenterNativeTable from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_table_parts/ManagerCommunicationNotificationCenterNativeTable';
-import { useManagerNotificationHistoryData } from '@/app/frontend_manager/manager_communication/communication_notification_center/hooks/useManagerCommunicationNotificationCenterData';
+import {
+  useManagerNotificationHistoryData,
+  useManagerSendNotificationMutation,
+} from '@/app/frontend_manager/manager_communication/communication_notification_center/hooks/useManagerCommunicationNotificationCenterData';
 import type { ManagerCommunicationNotificationCenterNotificationHistoryRow } from '@/app/frontend_manager/manager_communication/communication_notification_center/types/ManagerCommunicationNotificationCenterComponentTypes';
-import { Download, Printer } from 'lucide-react';
+import { AlertCircle, Download, Printer } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useCallback, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 export function ManagerCommunicationNotificationCenterNotificationHistorySection() {
   const tManagerUi = useTranslations('manager.manager_notification_center.ui');
-  const historySource = useManagerNotificationHistoryData();
+  const { historyRows: historySource, isLoading, isError, error, refetch } = useManagerNotificationHistoryData();
+  const resendMutation = useManagerSendNotificationMutation();
   const [searchQuery, setSearchQuery] = useState('');
   const [channelFilter, setChannelFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -64,17 +69,34 @@ export function ManagerCommunicationNotificationCenterNotificationHistorySection
     toast.success('Notification history exported to CSV successfully', { id: 'manager-notif-history-export' });
   };
 
-  const handleResend = useCallback((row: ManagerCommunicationNotificationCenterNotificationHistoryRow, e?: React.MouseEvent) => {
-    e?.stopPropagation();
-    toast.success(`Resending notification to ${row.recipient} via ${row.channel}... Dispatched!`, {
-      id: `manager-notif-resend-${row.id}`,
-    });
-  }, []);
+  const handleResend = useCallback(
+    async (row: ManagerCommunicationNotificationCenterNotificationHistoryRow, e?: React.MouseEvent) => {
+      e?.stopPropagation();
+      try {
+        await resendMutation.mutateAsync({
+          recipient: row.recipient,
+          type: row.type,
+          channel: row.channel,
+          message: row.message || `${row.type} notification resent to ${row.recipient}`,
+        });
+        toast.success(`Resent notification to ${row.recipient} via ${row.channel}!`, {
+          id: `manager-notif-resend-${row.id}`,
+        });
+      } catch {
+        // Error toast handled by mutation
+      }
+    },
+    [resendMutation],
+  );
 
   const columnDefs = useNotificationHistoryColumns({
     onInspectRow: setInspectingRow,
     onResend: handleResend,
   });
+
+  if (isLoading && historySource.length === 0) {
+    return <ManagerCommunicationNotificationCenterLoadingState />;
+  }
 
   return (
     <div className="motion-safe:transition-all motion-safe:duration-base h-full flex flex-col space-y-4">
@@ -120,14 +142,30 @@ export function ManagerCommunicationNotificationCenterNotificationHistorySection
         onResetFilters={handleResetFilters}
       />
 
-      <div className="flex-1 w-full min-h-[22rem] overflow-x-auto rounded-xl border border-border bg-card">
-        <ManagerCommunicationNotificationCenterNativeTable
-          getRowKey={(row) => row.id}
-          rows={filteredHistory}
-          columns={columnDefs}
-          labels={{ previous: tManagerUi('previous_page'), next: tManagerUi('next_page') }}
-        />
-      </div>
+      {isError ? (
+        <div className="p-4 rounded-xl border border-danger-border bg-danger-bg/60 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs text-danger-text">
+            <AlertCircle size={16} />
+            <span>{error instanceof Error ? error.message : 'Unable to load notification history.'}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="px-3 py-1 rounded-lg border border-border bg-card text-xs font-semibold text-primary hover:bg-surface-hover cursor-pointer"
+          >
+            Retry
+          </button>
+        </div>
+      ) : (
+        <div className="flex-1 w-full min-h-[22rem] overflow-x-auto rounded-xl border border-border bg-card">
+          <ManagerCommunicationNotificationCenterNativeTable
+            getRowKey={(row) => row.id}
+            rows={filteredHistory}
+            columns={columnDefs}
+            labels={{ previous: tManagerUi('previous_page'), next: tManagerUi('next_page') }}
+          />
+        </div>
+      )}
 
       {inspectingRow && (
         <ManagerCommunicationNotificationCenterHistoryInspectModal

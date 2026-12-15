@@ -49,3 +49,19 @@ export async function sendManagerAbsenteeAlerts(idempotencyKey: string) {
   if (!parsed.success) return invalidContractResponse(res.requestId);
   return { ...res, data: parsed.data };
 }
+
+export async function setManagerAbsenteeExcusedLeave(
+  id: string,
+  body: { excused: boolean; leaveReason?: string; leaveDuration?: string },
+  idempotencyKey: string,
+) {
+  const res = await apiFetch<unknown>(MANAGER_ATTENDANCE_ABSENTEE_REPORT_API.EXCUSED_LEAVE(id), {
+    method: 'PATCH',
+    idempotencyKey,
+    body: JSON.stringify(body),
+  });
+  if (!res.success) return res;
+  const parsed = ManagerAttendanceAbsenteeMutationResponseSchema.safeParse(res.data ?? {});
+  if (!parsed.success) return invalidContractResponse(res.requestId);
+  return { ...res, data: parsed.data };
+}

@@ -28,6 +28,8 @@ import type { ManagerFinanceFineDomain } from '@/backend-manager/manager-modules
 export class ManagerFinanceFinesPaymentsCommandController {
   constructor(private readonly service: ManagerFinanceFinesPaymentsService) {}
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
   @Patch(':id/waive')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_FINES_PAYMENTS_RATE_TIERS.WRITE)

@@ -64,14 +64,17 @@ export function ManagerMembersReferralBonusAddModal({
     }
 
     const cleanBonus = Math.max(1, parseInt(bonusAmount, 10) || 500);
+    const matchedReferrer = candidateStudents.find((s) => `${s.name} (${s.id})` === referrer.trim());
 
     const newRecord: ReferralRow = {
       id: nextId,
+      referrerMemberId: matchedReferrer?.memberUuid || matchedReferrer?.id || undefined,
       referrer: referrer.trim(),
       referred: referred.trim(),
       date: new Date().toISOString().slice(0, 10),
       status: 'Pending',
       bonus: formatReferralInr(cleanBonus),
+      bonusMinor: cleanBonus * 100,
       method,
     };
     onAddReferral(newRecord);

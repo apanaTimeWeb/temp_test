@@ -10,6 +10,7 @@ import type { ManagerMembersIdCardGeneratorTenantScope } from '@/app/frontend_ma
 import { createIdempotencyKey } from '@/lib/api';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo, useRef } from 'react';
+import { toast } from 'sonner';
 
 /** DATA FLOW: Tenant scope -> TanStack Query v5 ID card candidates query -> issue/print tracking mutations. */
 
@@ -37,17 +38,28 @@ export function useManagerIdCardGenerator(scope: ManagerMembersIdCardGeneratorTe
           { memberId: vars.memberId, templateCode: vars.templateCode ?? 'STANDARD_QR' },
           key,
         );
-        if (genRes.success && genRes.data && typeof genRes.data === 'object' && 'id' in genRes.data) {
+        if (!genRes.success) {
+          throw new Error(genRes.message || 'Unable to generate ID card.');
+        }
+        if (genRes.data && typeof genRes.data === 'object' && 'id' in genRes.data) {
           targetCardId = String((genRes.data as { id?: unknown }).id ?? '');
         }
       }
       if (targetCardId) {
-        await recordManagerIdCardPrint(targetCardId, createIdempotencyKey());
+        const printRes = await recordManagerIdCardPrint(targetCardId, createIdempotencyKey());
+        if (!printRes.success) {
+          throw new Error(printRes.message || 'Unable to record print event.');
+        }
       }
     },
     onSuccess: () => {
       printKeyRef.current = null;
       void queryClient.invalidateQueries({ queryKey: MANAGER_STUDENTS_QUERY_KEYS.list(tenantScope) });
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error && err.message ? err.message : 'Unable to record ID card print.', {
+        id: 'idcard-print-error',
+      });
     },
   });
 

@@ -30,6 +30,7 @@ interface ReferralRow {
   currency: string;
   created_at: string;
   latest_mode: string | null;
+  latest_notes: string | null;
 }
 
 /**
@@ -41,7 +42,22 @@ export class ManagerMembersReferralBonusRepository {
     const bonusMinor = Number(row.bonus_earned_minor);
     const redeemedMinor = Number(row.redeemed_minor);
     const balanceMinor = Number(row.balance_minor);
-    const status = balanceMinor === 0 && redeemedMinor > 0 ? 'Redeemed' : redeemedMinor > 0 ? 'Partial' : 'Pending';
+    const isRenewalAdjusted =
+      typeof row.latest_notes === 'string' && row.latest_notes.toLowerCase().includes('renewal');
+    const status =
+      redeemedMinor > 0
+        ? isRenewalAdjusted
+          ? 'Adjusted in Renewal'
+          : balanceMinor === 0
+            ? 'Credited'
+            : 'Partial'
+        : 'Pending';
+    const rupees = Math.round(bonusMinor / 100);
+    const formattedBonus =
+      row.currency === 'INR'
+        ? `₹${rupees.toLocaleString('en-IN')}`
+        : `${row.currency} ${rupees}`;
+    const displayMethod = row.latest_mode === 'CASH_UPI' ? 'UPI Cash' : 'Fee Discount';
 
     return {
       id: row.id,
@@ -51,12 +67,12 @@ export class ManagerMembersReferralBonusRepository {
       referred: Array.isArray(row.referred_member_names) ? row.referred_member_names.join(', ') : '',
       date: row.created_at.slice(0, 10),
       status,
-      bonus: `${row.currency} ${Math.round(bonusMinor / 100)}`,
+      bonus: formattedBonus,
       bonusMinor,
       redeemedMinor,
       balanceMinor,
       currency: row.currency,
-      method: row.latest_mode ?? 'Fee Adjustment',
+      method: displayMethod,
     };
   }
 
@@ -101,7 +117,10 @@ export class ManagerMembersReferralBonusRepository {
         r.redeemed_minor::text, r.balance_minor::text, r.currency, r.created_at::text,
         (SELECT v.mode FROM public.admin_referral_payout_vouchers v
           WHERE v.library_id = r.library_id AND v.referral_id = r.id AND v.deleted_at IS NULL
-          ORDER BY v.created_at DESC LIMIT 1) AS latest_mode
+          ORDER BY v.created_at DESC LIMIT 1) AS latest_mode,
+        (SELECT v.notes FROM public.admin_referral_payout_vouchers v
+          WHERE v.library_id = r.library_id AND v.referral_id = r.id AND v.deleted_at IS NULL
+          ORDER BY v.created_at DESC LIMIT 1) AS latest_notes
        FROM public.admin_referrals r
        JOIN public.admin_members m
          ON m.id = r.referrer_member_id
@@ -129,7 +148,10 @@ export class ManagerMembersReferralBonusRepository {
         r.redeemed_minor::text, r.balance_minor::text, r.currency, r.created_at::text,
         (SELECT v.mode FROM public.admin_referral_payout_vouchers v
           WHERE v.library_id = r.library_id AND v.referral_id = r.id AND v.deleted_at IS NULL
-          ORDER BY v.created_at DESC LIMIT 1) AS latest_mode
+          ORDER BY v.created_at DESC LIMIT 1) AS latest_mode,
+        (SELECT v.notes FROM public.admin_referral_payout_vouchers v
+          WHERE v.library_id = r.library_id AND v.referral_id = r.id AND v.deleted_at IS NULL
+          ORDER BY v.created_at DESC LIMIT 1) AS latest_notes
        FROM public.admin_referrals r
        JOIN public.admin_members m
          ON m.id = r.referrer_member_id
@@ -156,7 +178,10 @@ export class ManagerMembersReferralBonusRepository {
         r.redeemed_minor::text, r.balance_minor::text, r.currency, r.created_at::text,
         (SELECT v.mode FROM public.admin_referral_payout_vouchers v
           WHERE v.library_id = r.library_id AND v.referral_id = r.id AND v.deleted_at IS NULL
-          ORDER BY v.created_at DESC LIMIT 1) AS latest_mode
+          ORDER BY v.created_at DESC LIMIT 1) AS latest_mode,
+        (SELECT v.notes FROM public.admin_referral_payout_vouchers v
+          WHERE v.library_id = r.library_id AND v.referral_id = r.id AND v.deleted_at IS NULL
+          ORDER BY v.created_at DESC LIMIT 1) AS latest_notes
        FROM public.admin_referrals r
        JOIN public.admin_members m
          ON m.id = r.referrer_member_id
@@ -255,10 +280,15 @@ export class ManagerMembersReferralBonusRepository {
       [libraryId, referralId, redeemAmount],
     );
 
+    const rawMethod = (dto.method ?? '').trim().toUpperCase();
+    const dbMode = rawMethod === 'CASH_UPI' || rawMethod.includes('UPI') || rawMethod.includes('CASH')
+      ? 'CASH_UPI'
+      : 'FEE_ADJUSTMENT';
+
     await manager.query(
       `INSERT INTO public.admin_referral_payout_vouchers (
         id, library_id, branch_id, referral_id, amount_minor, currency, mode, authorized_by, notes
-      ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::bigint, $6, $7, 'Manager', 'Approved by Branch Manager')`,
+      ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::bigint, $6, $7, 'Manager', $8)`,
       [
         randomUUID(),
         libraryId,
@@ -266,11 +296,46 @@ export class ManagerMembersReferralBonusRepository {
         referralId,
         redeemAmount,
         ref.currency || 'INR',
-        dto.method?.trim() || 'FEE_ADJUSTMENT',
+        dbMode,
+        dto.notes?.trim() || 'Approved by Branch Manager',
       ],
     );
 
     return this.getById(manager, libraryId, referralId);
+  }
+
+  async deleteReferralBonus(
+    manager: EntityManager,
+    libraryId: string,
+    referralId: string,
+  ): Promise<{ id: string; deleted: boolean }> {
+    const rows = (await manager.query(
+      `SELECT id
+         FROM public.admin_referrals
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        FOR UPDATE`,
+      [libraryId, referralId],
+    )) as Array<{ id: string }>;
+
+    if (!rows[0]) {
+      throw new ManagerMembersReferralBonusNotFoundException('Referral record not found');
+    }
+
+    await manager.query(
+      `UPDATE public.admin_referral_payout_vouchers
+          SET deleted_at = NOW(), updated_at = NOW()
+        WHERE library_id = $1::uuid AND referral_id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, referralId],
+    );
+
+    await manager.query(
+      `UPDATE public.admin_referrals
+          SET deleted_at = NOW(), updated_at = NOW()
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [libraryId, referralId],
+    );
+
+    return { id: referralId, deleted: true };
   }
 
   async listMemberOptions(manager: EntityManager, libraryId: string, branchId?: string) {

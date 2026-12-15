@@ -13,10 +13,11 @@ export const MANAGER_NAVIGATION_NAVIGATION_ROUTES = {
   NOTIFICATIONS: '/frontend_manager/manager_communication/communication_notification_center',
 } as const;
 
-/** Notification endpoints for the manager navigation header bell popover. */
+/** Notification and profile endpoints owned strictly 1-to-1 by the manager navigation controller. */
 export const MANAGER_NAVIGATION_NAVIGATION_API = {
-  NOTIFICATIONS_LIST: '/api/v1/manager/communication/notifications',
+  NOTIFICATIONS_LIST: '/api/v1/manager/navigation/notifications',
   NOTIFICATION_READ: (id: string) =>
-    `/api/v1/manager/communication/notifications/${encodeURIComponent(id)}/read`,
-  NOTIFICATIONS_CLEAR_ALL: '/api/v1/manager/communication/notifications/clear-all',
+    `/api/v1/manager/navigation/notifications/${encodeURIComponent(id)}/read`,
+  NOTIFICATIONS_CLEAR_ALL: '/api/v1/manager/navigation/notifications/clear-all',
+  PROFILE: '/api/v1/manager/navigation/profile',
 } as const;

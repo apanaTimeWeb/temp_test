@@ -5,6 +5,7 @@ import { ManagerAssetsMaintenanceConfirmModal } from '@/app/frontend_manager/man
 import { ManagerAssetsMaintenanceDeleteDialog } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/components/ManagerAssetsMaintenanceDeleteDialog';
 import { ManagerAssetsMaintenanceDetailsModal } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/components/ManagerAssetsMaintenanceDetailsModal';
 import { ManagerAssetsMaintenanceKpis } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/components/ManagerAssetsMaintenanceKpis';
+import { ManagerAssetsMaintenanceLoadingState } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/components/ManagerAssetsMaintenanceLoadingState';
 import '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/components/ManagerAssetsMaintenanceStyles.css';
 import {
   ManagerAssetsMaintenanceTable,
@@ -24,7 +25,7 @@ import { toast } from 'sonner';
 export default function ManagerAssetsMaintenancePage({ view, id }: ManagerAssetsMaintenanceMainProps) {
   const tManagerUi = useTranslations('manager.manager_assets_maintenance.ui');
   const formatManagerAssetMaintenanceCurrency = useManagerAssetsMaintenanceCurrencyFormatter();
-  const { logsList, createOrder, updateOrderStatus, deleteOrder } = useManagerAssetsMaintenanceData();
+  const { logsList, createOrder, updateOrderStatus, deleteOrder, refetchLogs, isLoading, error } = useManagerAssetsMaintenanceData();
   const [statusFilter, setStatusFilter] = useState('all');
   const [priorityFilter, setPriorityFilter] = useState('all');
   const [typeFilter, setTypeFilter] = useState('all');
@@ -39,8 +40,8 @@ export default function ManagerAssetsMaintenancePage({ view, id }: ManagerAssets
   const [pendingStatusTransition, setPendingStatusTransition] = useState<{ logItem: MaintenanceLogItem; nextStatus: string } | null>(null);
   const [pendingDeleteItem, setPendingDeleteItem] = useState<MaintenanceLogItem | null>(null);
 
-  const handleCreateOrder = async (newLog: MaintenanceLogItem) => {
-    await createOrder(newLog);
+  const handleCreateOrder = async (newLog: MaintenanceLogItem): Promise<boolean> => {
+    return createOrder(newLog);
   };
 
   const handleRequestUpdateStatus = (logId: number, currentStatus: string) => {
@@ -56,8 +57,8 @@ export default function ManagerAssetsMaintenancePage({ view, id }: ManagerAssets
     if (ok) setPendingStatusTransition(null);
   };
 
-  const handleDeleteLog = (logId: number) => {
-    deleteOrder(logId);
+  const handleDeleteLog = async (logId: number): Promise<boolean> => {
+    return deleteOrder(logId);
   };
 
   const handleResetFilters = () => {
@@ -124,8 +125,24 @@ export default function ManagerAssetsMaintenancePage({ view, id }: ManagerAssets
   const effectivePage = Math.min(page, pageCount - 1);
   const paginated = sortedRows.slice(effectivePage * pageSize, (effectivePage + 1) * pageSize);
 
+  if (isLoading && logsList.length === 0) {
+    return <ManagerAssetsMaintenanceLoadingState />;
+  }
+
   return (
     <div className="space-y-6" data-route-view={view} data-route-id={id}>
+      {error && logsList.length === 0 && (
+        <div role="alert" className="rounded-2xl border border-danger bg-danger-bg p-4 flex items-center justify-between gap-3">
+          <span className="text-xs font-semibold text-danger">{error}</span>
+          <button
+            type="button"
+            onClick={() => void refetchLogs()}
+            className="px-3 py-1.5 rounded-lg border border-danger bg-card text-xs font-semibold text-danger hover:bg-surface-hover cursor-pointer"
+          >
+            Retry
+          </button>
+        </div>
+      )}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text-primary">{tManagerUi('asset_maintenance')}</h1>
@@ -234,9 +251,9 @@ export default function ManagerAssetsMaintenancePage({ view, id }: ManagerAssets
       <ManagerAssetsMaintenanceDeleteDialog
         pendingDeleteItem={pendingDeleteItem}
         onCancel={() => setPendingDeleteItem(null)}
-        onConfirmDelete={(itemId) => {
-          handleDeleteLog(itemId);
-          setPendingDeleteItem(null);
+        onConfirmDelete={async (itemId) => {
+          const ok = await handleDeleteLog(itemId);
+          if (ok) setPendingDeleteItem(null);
         }}
       />
     </div>

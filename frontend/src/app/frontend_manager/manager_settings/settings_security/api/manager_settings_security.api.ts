@@ -1,6 +1,8 @@
 import { MANAGER_SETTINGS_SECURITY_API } from '@/app/frontend_manager/manager_settings/settings_security/config/manager_settings_security.url_config';
 import {
   ManagerSettingsSecurityPasswordChangeResponseSchema,
+  ManagerSettingsSecurityRevokeOthersResponseSchema,
+  ManagerSettingsSecurityRevokeSessionResponseSchema,
   ManagerSettingsSecuritySettingsSchema,
 } from '@/app/frontend_manager/manager_settings/settings_security/schemas/ManagerSettingsSecurityApiSchema';
 import { apiFetch } from '@/lib/api';
@@ -64,6 +66,42 @@ export async function changeManagerPassword(
   const parsed = ManagerSettingsSecurityPasswordChangeResponseSchema.safeParse(res.data);
   if (!parsed.success) {
     return invalidContractResponse<{ updated: boolean; mustChangePassword: boolean }>(res.requestId);
+  }
+
+  return { ...res, data: parsed.data };
+}
+
+export async function revokeManagerSecuritySession(
+  sessionId: string,
+  idempotencyKey: string,
+): Promise<ApiResponse<{ revokedSessionId: string }>> {
+  const res = await apiFetch<unknown>(MANAGER_SETTINGS_SECURITY_API.REVOKE_SESSION(sessionId), {
+    method: 'DELETE',
+    idempotencyKey,
+  });
+  if (!res.success) return res;
+
+  const parsed = ManagerSettingsSecurityRevokeSessionResponseSchema.safeParse(res.data);
+  if (!parsed.success) {
+    return invalidContractResponse<{ revokedSessionId: string }>(res.requestId);
+  }
+
+  return { ...res, data: parsed.data };
+}
+
+export async function revokeOtherManagerSecuritySessions(
+  idempotencyKey: string,
+): Promise<ApiResponse<{ revokedCount: number }>> {
+  const res = await apiFetch<unknown>(MANAGER_SETTINGS_SECURITY_API.REVOKE_OTHER_SESSIONS, {
+    method: 'POST',
+    idempotencyKey,
+    body: JSON.stringify({}),
+  });
+  if (!res.success) return res;
+
+  const parsed = ManagerSettingsSecurityRevokeOthersResponseSchema.safeParse(res.data);
+  if (!parsed.success) {
+    return invalidContractResponse<{ revokedCount: number }>(res.requestId);
   }
 
   return { ...res, data: parsed.data };

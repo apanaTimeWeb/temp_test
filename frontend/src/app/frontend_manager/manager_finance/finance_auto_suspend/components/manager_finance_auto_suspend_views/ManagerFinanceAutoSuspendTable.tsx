@@ -2,7 +2,7 @@
 
 import { ManagerFinanceAutoSuspendEmptyState } from '@/app/frontend_manager/manager_finance/finance_auto_suspend/components/manager_finance_auto_suspend_empty_states/ManagerFinanceAutoSuspendEmptyState';
 import type { ManagerFinanceAutoSuspendSuspendedStudent as SuspendedStudent } from '@/app/frontend_manager/manager_finance/finance_auto_suspend/types/ManagerFinanceAutoSuspendTypes';
-import { ArrowDown,ArrowUp,ArrowUpDown,MessageCircle,QrCode,RotateCcw } from 'lucide-react';
+import { ArrowDown,ArrowUp,ArrowUpDown,Ban,MessageCircle,QrCode,RotateCcw } from 'lucide-react';
 
 export type SuspendSortField = 'studentName' | 'seat' | 'shift' | 'daysOverdue' | 'suspendedSince';
 
@@ -24,6 +24,8 @@ export interface ManagerFinanceAutoSuspendTableProps {
   onNextPage: () => void;
   onSendReminder: (student: SuspendedStudent) => void;
   onRestoreStudent: (student: SuspendedStudent) => void;
+  onSuspendStudent?: (student: SuspendedStudent) => void;
+  isMutating?: boolean;
   onTestKioskScan?: (student: SuspendedStudent) => void;
   remindedStudents?: Record<number, string>;
   shiftLabels: Record<string, string>;
@@ -59,6 +61,8 @@ export default function ManagerFinanceAutoSuspendTable({
   onNextPage,
   onSendReminder,
   onRestoreStudent,
+  onSuspendStudent,
+  isMutating = false,
   onTestKioskScan,
   remindedStudents = {},
   shiftLabels,
@@ -133,13 +137,13 @@ export default function ManagerFinanceAutoSuspendTable({
                     {shiftLabels[s.shift] ?? s.shift}
                   </span>
                 </td>
-                <td className="py-3 px-4 text-xs text-text-secondary">—</td>
+                <td className="py-3 px-4 text-xs text-text-secondary">{s.lastPaymentDate || '—'}</td>
                 <td className="py-3 px-4">
                   <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold bg-danger-bg text-danger border border-danger">
                     {s.daysOverdue}{labels.daysSuffix}
                   </span>
                 </td>
-                <td className="py-3 px-4 text-xs text-text-secondary">{s.suspendedSince}</td>
+                <td className="py-3 px-4 text-xs text-text-secondary">{s.suspendedSince || '—'}</td>
                 <td className="py-3 px-4">
                   <div className="flex items-center justify-end gap-2">
                     {onTestKioskScan && (
@@ -167,15 +171,29 @@ export default function ManagerFinanceAutoSuspendTable({
                       <MessageCircle size={13} className="text-success" />
                       <span>{remindedStudents[s.id] ? 'Reminded ✓' : 'WhatsApp'}</span>
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => onRestoreStudent(s)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-success bg-success-bg hover:bg-success hover:text-on-success text-success text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
-                      title={`Manually restore ${s.studentName}`}
-                    >
-                      <RotateCcw size={13} />
-                      <span>Restore</span>
-                    </button>
+                    {onSuspendStudent && s.status && s.status !== 'SUSPENDED' ? (
+                      <button
+                        type="button"
+                        disabled={isMutating}
+                        onClick={() => onSuspendStudent(s)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-danger bg-danger-bg hover:bg-danger hover:text-white text-danger text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95 disabled:opacity-50"
+                        title={`Suspend ${s.studentName}`}
+                      >
+                        <Ban size={13} />
+                        <span>Suspend</span>
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={isMutating}
+                        onClick={() => onRestoreStudent(s)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-success bg-success-bg hover:bg-success hover:text-on-success text-success text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95 disabled:opacity-50"
+                        title={`Manually restore ${s.studentName}`}
+                      >
+                        <RotateCcw size={13} />
+                        <span>Restore</span>
+                      </button>
+                    )}
                   </div>
                 </td>
               </tr>

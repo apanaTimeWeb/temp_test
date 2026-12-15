@@ -43,7 +43,7 @@ export abstract class ManagerMembersGroupAdmissionRepositoryMid extends ManagerM
     if (query.branchId) params.push(query.branchId);
 
     const page = Math.max(1, Number(query.page ?? 1));
-    const limit = Math.min(100, Math.max(1, Number(query.limit ?? 25)));
+    const limit = Math.min(100, Math.max(1, Number(query.limit ?? 100)));
     const offset = (page - 1) * limit;
 
     const countRows = (await manager.query(

@@ -32,6 +32,7 @@ export default function ManagerDashboardReportsPage() {
   const isCustomMode = searchParams?.get('mode') === 'custom';
   const customStartDate = searchParams?.get('startDate') || '';
   const customEndDate = searchParams?.get('endDate') || '';
+  const branchParam = searchParams?.get('branch') || undefined;
 
   const updateUrlParams = useCallback(
     (updates: Record<string, string | undefined>) => {
@@ -51,8 +52,9 @@ export default function ManagerDashboardReportsPage() {
       dateRange,
       startDate: isCustomMode && customStartDate ? customStartDate : undefined,
       endDate: isCustomMode && customEndDate ? customEndDate : undefined,
+      branchId: branchParam,
     }),
-    [customEndDate, customStartDate, dateRange, isCustomMode],
+    [branchParam, customEndDate, customStartDate, dateRange, isCustomMode],
   );
 
   const query = useManagerReports(queryParams);

@@ -2,9 +2,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as apiModule from '@/lib/api';
 import {
   allocateManagerMatrixSeat,
+  createManagerMatrixSeat,
   fetchManagerSeatMatrixCandidates,
   fetchManagerSeatsMatrix,
   releaseManagerMatrixSeat,
+  swapManagerMatrixSeats,
+  updateManagerMatrixSeat,
 } from '../api/manager_seats_matrix.api';
 import { MANAGER_SEATS_MATRIX_API } from '../config/manager_seats_matrix.url_config';
 
@@ -130,6 +133,34 @@ describe('manager_seats_matrix.api contract', () => {
       smartId: 'LIB-102',
       gender: 'Female',
       preferredShift: 'Evening',
+    });
+  });
+
+  it('createManagerMatrixSeat, updateManagerMatrixSeat & swapManagerMatrixSeats forward idempotencyKey', async () => {
+    mockApiFetch
+      .mockResolvedValueOnce({ success: true, requestId: 'r1', statusCode: 201, message: 'created', data: { id: 'A-99' } })
+      .mockResolvedValueOnce({ success: true, requestId: 'r2', statusCode: 200, message: 'updated', data: { id: 'A-99' } })
+      .mockResolvedValueOnce({ success: true, requestId: 'r3', statusCode: 200, message: 'swapped', data: { id: 'A-99' } });
+
+    await createManagerMatrixSeat({ seatCode: 'A-99', wing: 'AC Hall A', status: 'FREE' }, 'idem-create-1');
+    expect(mockApiFetch).toHaveBeenCalledWith(MANAGER_SEATS_MATRIX_API.SEAT_CREATE, {
+      method: 'POST',
+      idempotencyKey: 'idem-create-1',
+      body: JSON.stringify({ seatCode: 'A-99', wing: 'AC Hall A', status: 'FREE' }),
+    });
+
+    await updateManagerMatrixSeat('seat-uuid-99', { status: 'MAINTENANCE', wing: 'Silent Zone' }, 'idem-upd-1');
+    expect(mockApiFetch).toHaveBeenCalledWith(MANAGER_SEATS_MATRIX_API.SEAT_UPDATE('seat-uuid-99'), {
+      method: 'PATCH',
+      idempotencyKey: 'idem-upd-1',
+      body: JSON.stringify({ status: 'MAINTENANCE', wing: 'Silent Zone' }),
+    });
+
+    await swapManagerMatrixSeats({ sourceSeatId: 'seat-uuid-1', targetSeatId: 'seat-uuid-2', reason: 'Noise Complaint' }, 'idem-swap-1');
+    expect(mockApiFetch).toHaveBeenCalledWith(MANAGER_SEATS_MATRIX_API.SEAT_SWAP, {
+      method: 'POST',
+      idempotencyKey: 'idem-swap-1',
+      body: JSON.stringify({ sourceSeatId: 'seat-uuid-1', targetSeatId: 'seat-uuid-2', reason: 'Noise Complaint' }),
     });
   });
 });

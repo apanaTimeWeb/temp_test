@@ -116,11 +116,17 @@ export function useManagerMembersNewAdmissionLiveData(scope: ManagerMembersNewAd
         branchId: liveBranchId, fullName: values.fullName, phone: values.phone,
         email: values.email || undefined, gender: values.gender || undefined, dob: values.dob || undefined,
         address: values.address || undefined, parentPhone: values.parentPhone || undefined,
+        department: values.preparationFor?.trim() || values.college?.trim() || undefined,
         shiftId: matchedShift.id, seatId: matchedSeat.id, lockerId: matchedLocker?.id || undefined, planId: matchedPlan.id,
         amountPaidMinor: Math.max(100, Math.round(params.amountPaidNum * 100)),
         dueFeeMinor: params.balanceDue > 0 ? Math.round(params.balanceDue * 100) : 0,
+        securityDepositMinor: params.secDepositNum > 0 ? Math.round(params.secDepositNum * 100) : 0,
         paymentMode: values.paymentMode, paymentType: params.isPartial ? 'partial' : 'full',
-        promiseDueDate: params.isPartial ? params.expectedDueDate : undefined, enquiryId: params.enquiryId || undefined,
+        promiseDueDate: params.isPartial ? params.expectedDueDate : undefined,
+        promiseRemarks: params.isPartial && values.promiseRemarks?.trim() ? values.promiseRemarks.trim() : undefined,
+        referredBy: values.referredBy?.trim() || undefined,
+        documents: values.documents && values.documents.length > 0 ? values.documents : undefined,
+        enquiryId: params.enquiryId || undefined,
       }).catch(() => null);
 
       if (!data) return null;
@@ -137,5 +143,12 @@ export function useManagerMembersNewAdmissionLiveData(scope: ManagerMembersNewAd
     [admitMutation, liveBranchId, liveOptions, tErrors],
   );
 
-  return { liveOptions, submitLiveAdmission, isOptionsLoading: branchQuery.isPending || optionsQuery.isPending, isSubmitting: admitMutation.isPending };
+  return {
+    liveOptions,
+    submitLiveAdmission,
+    isOptionsLoading: branchQuery.isPending || optionsQuery.isPending,
+    isOptionsError: branchQuery.isError || optionsQuery.isError,
+    refetchOptions: () => Promise.all([branchQuery.refetch(), optionsQuery.refetch()]),
+    isSubmitting: admitMutation.isPending,
+  };
 }

@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Static SQL constants extracted for Rule 75 compliance.
 // FLOW: ManagerMembersNewAdmissionRepository -> manager-members-new-admission-sql.constants.ts
 
-export const SQL_QUERY_1 = `SELECT id, status
+export const SQL_QUERY_1 = `SELECT id, status, seat_code
          FROM public.admin_seats
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL
         FOR UPDATE`;

@@ -1,6 +1,7 @@
 import {
   createManagerPaymentPromise,
   exportManagerPaymentPromisesReport,
+  fetchManagerPaymentPromiseMembers,
   fetchManagerPaymentPromises,
   markManagerPaymentPromisePaid,
   updateManagerPaymentPromise,
@@ -119,5 +120,37 @@ describe('manager_finance_payment_promises.api contracts', () => {
       expect(res.data.filename).toBe('promises.csv');
       expect(res.data.count).toBe(1);
     }
+  });
+
+  it('normalizes member candidates from /members endpoint', async () => {
+    mockApiFetch.mockResolvedValueOnce({
+      success: true,
+      message: 'OK',
+      requestId: 'req-members',
+      data: [
+        {
+          id: '11111111-1111-4111-8111-111111111111',
+          smartId: 'LIB-101',
+          name: 'Aarav Sharma',
+          phone: '9876543210',
+          seat: 'S-12',
+          status: 'ACTIVE',
+          dueFeeMinor: 150000,
+        },
+      ],
+    });
+
+    const res = await fetchManagerPaymentPromiseMembers();
+    expect(res.success).toBe(true);
+    if (res.success) {
+      expect(res.data).toHaveLength(1);
+      expect(res.data[0].id).toBe('11111111-1111-4111-8111-111111111111');
+      expect(res.data[0].smartId).toBe('LIB-101');
+      expect(res.data[0].dueFeeMinor).toBe(150000);
+    }
+    expect(apiModule.apiFetch).toHaveBeenCalledWith(
+      MANAGER_FINANCE_PAYMENT_PROMISES_API.MEMBERS,
+      { method: 'GET' },
+    );
   });
 });

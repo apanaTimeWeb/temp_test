@@ -21,7 +21,10 @@ import type {
 } from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-domain/manager-seats-matrix.domain.js';
 import type {
   AllocateManagerSeatDto,
+  CreateManagerMatrixSeatDto,
   ManagerSeatsMatrixQueryDto,
+  SwapManagerMatrixSeatsDto,
+  UpdateManagerMatrixSeatDto,
 } from '@/backend-manager/manager-modules/manager-seats/seats-matrix/matrix-dto/manager-seats-matrix.dto.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -172,6 +175,71 @@ export class ManagerSeatsMatrixService {
     try {
       const data = await this.repository.listCandidates(ds.manager, validLibraryId, validBranchId);
       return { success: true as const, message: 'MANAGER.SEAT_MATRIX_CANDIDATES_LISTED', data, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerSeatsMatrixTransactionFailedException();
+    }
+  }
+
+  async createSeat(
+    libraryId: string | undefined,
+    dto: CreateManagerMatrixSeatDto,
+  ): Promise<ApiSuccess<ManagerSeatMatrixItemDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const ds = this.assertDb();
+    try {
+      const data = await ds.transaction((em) => this.repository.createSeat(em, validLibraryId, dto));
+      return {
+        success: true,
+        message: 'MANAGER.SEAT_CREATED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.CREATED,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerSeatsMatrixTransactionFailedException();
+    }
+  }
+
+  async updateSeat(
+    libraryId: string | undefined,
+    seatId: string,
+    dto: UpdateManagerMatrixSeatDto,
+  ): Promise<ApiSuccess<ManagerSeatMatrixItemDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validSeatId = this.assertUuid(seatId, 'seatId');
+    const ds = this.assertDb();
+    try {
+      const data = await ds.transaction((em) => this.repository.updateSeat(em, validLibraryId, validSeatId, dto));
+      return {
+        success: true,
+        message: 'MANAGER.SEAT_UPDATED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerSeatsMatrixTransactionFailedException();
+    }
+  }
+
+  async swapSeats(
+    libraryId: string | undefined,
+    dto: SwapManagerMatrixSeatsDto,
+  ): Promise<ApiSuccess<ManagerSeatMatrixItemDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const ds = this.assertDb();
+    try {
+      const data = await ds.transaction((em) => this.repository.swapSeats(em, validLibraryId, dto));
+      return {
+        success: true,
+        message: 'MANAGER.SEATS_SWAPPED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw new ManagerSeatsMatrixTransactionFailedException();

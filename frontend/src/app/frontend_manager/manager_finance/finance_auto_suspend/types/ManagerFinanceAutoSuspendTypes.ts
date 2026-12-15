@@ -8,5 +8,5 @@ export interface ManagerFinanceAutoSuspendRefund { id: string; studentName: stri
 
 
 export interface ManagerFinanceAutoSuspendConfig { daysBeforeSuspend: number; currentlySuspended: number; autoRestoredThisMonth: number; manualRestores: number; }
-export interface ManagerFinanceAutoSuspendSuspendedStudent { id: number; backendId?: string; studentId: number; studentName: string; smartId: string; seat: string; shift: string; daysOverdue: number; suspendedSince: string; phone?: string; }
+export interface ManagerFinanceAutoSuspendSuspendedStudent { id: number; backendId?: string; studentId: number; studentName: string; smartId: string; seat: string; shift: string; lastPaymentDate?: string | null; daysOverdue: number; suspendedSince: string; phone?: string; status?: string; }
 

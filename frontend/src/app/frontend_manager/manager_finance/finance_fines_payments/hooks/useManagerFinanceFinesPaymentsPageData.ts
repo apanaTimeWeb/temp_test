@@ -63,6 +63,11 @@ export function useManagerFinanceFinesPaymentsPageData({
       waiveKeyRef.current = null;
       await queryClient.invalidateQueries({ queryKey: MANAGER_FINANCE_FINES_PAYMENTS_QUERY_KEYS.all });
     },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : 'Failed to waive fine', {
+        id: 'fines-payments-waive-error',
+      });
+    },
   });
 
   const collectMutation = useMutation({
@@ -77,6 +82,11 @@ export function useManagerFinanceFinesPaymentsPageData({
     onSuccess: async () => {
       collectKeyRef.current = null;
       await queryClient.invalidateQueries({ queryKey: MANAGER_FINANCE_FINES_PAYMENTS_QUERY_KEYS.all });
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : 'Failed to collect fine', {
+        id: 'fines-payments-collect-error',
+      });
     },
   });
 
@@ -134,7 +144,7 @@ export function useManagerFinanceFinesPaymentsPageData({
   return {
     timeHorizon, setTimeHorizon, customStartDate, setCustomStartDate, customEndDate, setCustomEndDate,
     timeHorizonLabel, livePendingFines, liveHistoryRows, receiptRows, filteredPendingFines, filteredHistoryRows, filteredReceiptRows, dashboardKpis,
-    isLoading: query.isLoading, isFetching: query.isFetching, error: query.error instanceof Error ? query.error.message : null,
+    isLoading: query.isLoading, isFetching: query.isFetching, error: query.error instanceof Error ? query.error.message : null, refetch: query.refetch,
     waiveFine: waiveMutation.mutateAsync, collectFine: collectMutation.mutateAsync,
     isWaiving: waiveMutation.isPending, isCollecting: collectMutation.isPending,
     handleExportReceiptsCsv: () => exportReceiptsLedgerCsv(filteredReceiptRows, timeHorizonLabel),

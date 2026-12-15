@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Query & Command controllers for manager absentee report (Rule 48).
 // FLOW: HTTP request -> ManagerAttendanceAbsenteeReportCommandController -> ManagerAttendanceAbsenteeReportService -> response envelope
 
-import { Body, Controller, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, Query, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Query, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiBearerAuth, ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
@@ -14,6 +14,7 @@ import { MANAGER_ABSENTEE_REPORT_RATE_TIERS } from '@/backend-manager/manager-mo
 import {
   ManagerAbsenteeReportQueryDto,
   NotifyAbsenteeParentDto,
+  SetAbsenteeExcusedLeaveDto,
 } from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-dto/manager-attendance-absentee-report.dto.js';
 import { ManagerAttendanceAbsenteeReportService } from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-services/manager-attendance-absentee-report.service.js';
 
@@ -53,5 +54,19 @@ export class ManagerAttendanceAbsenteeReportCommandController {
     @Body() _dto: NotifyAbsenteeParentDto,
   ): Promise<ApiSuccess<ManagerAbsenteeReportRowDomain>> {
     return this.service.notifyParent(libraryId, memberId);
+  }
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @Patch(':memberId/excused-leave')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_ABSENTEE_REPORT_RATE_TIERS.WRITE)
+  @ApiOperation({ summary: 'Persist excused leave or revoke excused status for an absentee member' })
+  setExcusedLeave(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Param('memberId', new ParseUUIDPipe({ version: '4' })) memberId: string,
+    @Body() dto: SetAbsenteeExcusedLeaveDto,
+  ): Promise<ApiSuccess<ManagerAbsenteeReportRowDomain>> {
+    return this.service.setExcusedLeave(libraryId, memberId, dto);
   }
 }

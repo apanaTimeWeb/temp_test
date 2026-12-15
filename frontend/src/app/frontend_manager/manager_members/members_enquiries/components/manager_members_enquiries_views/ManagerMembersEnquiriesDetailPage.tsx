@@ -58,24 +58,8 @@ export default function ManagerMembersEnquiriesDetailPage({ id }: ManagerMembers
     }
   });
 
-  const handleAddFollowUp = (data: { date: string; remark: string }) => {
-    void addFollowUp(data);
-    const newEntry = {
-      id: `local-flw-${Date.now()}`,
-      date: data.date,
-      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      remark: data.remark,
-      by: 'Manager (Desk)',
-    };
-    setLocalFollowUps((prev) => {
-      const updated = [newEntry, ...prev];
-      try {
-        writeBrowserSessionStorageItem(`manager_crm_followups_${id}`, JSON.stringify(updated));
-      } catch {
-        // Safe storage fallback
-      }
-      return updated;
-    });
+  const handleAddFollowUp = async (data: { date: string; remark: string }) => {
+    await addFollowUp(data);
   };
 
   if (enquiryQuery.isPending) {
@@ -117,19 +101,21 @@ export default function ManagerMembersEnquiriesDetailPage({ id }: ManagerMembers
     navigateWithUnsavedChanges(MANAGER_MEMBERS_ENQUIRIES_ROUTES.ADMISSION_CONVERSION(enquiry.id));
   };
 
-  const handleConfirmLost = (reason: string, notes?: string) => {
+  const handleConfirmLost = async (reason: string, notes?: string) => {
     const todayStr = new Date().toISOString().slice(0, 10);
     const remarkText = notes
       ? `Marked as Lost | Reason: ${reason} | Note: ${notes}`
       : `Marked as Lost | Reason: ${reason}`;
-    void changeStatus('Lost', reason);
-    handleAddFollowUp({ date: todayStr, remark: remarkText });
-    setCurrentStatus('Lost');
-    setLostInfo({ reason, date: todayStr });
-    try {
-      writeBrowserSessionStorageItem(`manager_crm_lost_${id}`, JSON.stringify({ reason, notes, date: todayStr }));
-    } catch {
-      // Storage fallback
+    const ok = await changeStatus('Lost', reason);
+    if (ok) {
+      await handleAddFollowUp({ date: todayStr, remark: remarkText });
+      setCurrentStatus('Lost');
+      setLostInfo({ reason, date: todayStr });
+      try {
+        writeBrowserSessionStorageItem(`manager_crm_lost_${id}`, JSON.stringify({ reason, notes, date: todayStr }));
+      } catch {
+        // Storage fallback
+      }
     }
   };
 

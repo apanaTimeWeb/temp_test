@@ -3,7 +3,9 @@ import {
   ManagerSeatGapEnquiriesListSchema,
   ManagerSeatGapExportCsvSchema,
   ManagerSeatGapReportListSchema,
+  ManagerSeatGapStatusUpdateSchema,
   type ManagerSeatGapExportCsvResult,
+  type ManagerSeatGapStatusUpdateResult,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/schemas/ManagerAccountsSeatGapReportApiSchema';
 import type {
   GapRow,
@@ -26,7 +28,7 @@ function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
 }
 
 export async function fetchManagerSeatGapReport(): Promise<ApiResponse<GapRow[]>> {
-  const res = await apiFetch<unknown>(MANAGER_ACCOUNTS_SEAT_GAP_REPORT_API.LIST, { method: 'GET' });
+  const res = await apiFetch<unknown>(`${MANAGER_ACCOUNTS_SEAT_GAP_REPORT_API.LIST}?limit=100`, { method: 'GET' });
   if (!res.success) return res;
   const parsed = ManagerSeatGapReportListSchema.safeParse(res.data);
   if (!parsed.success) {
@@ -36,11 +38,29 @@ export async function fetchManagerSeatGapReport(): Promise<ApiResponse<GapRow[]>
 }
 
 export async function fetchManagerSeatGapEnquiries(): Promise<ApiResponse<MatchingLead[]>> {
-  const res = await apiFetch<unknown>(MANAGER_ACCOUNTS_SEAT_GAP_REPORT_API.ENQUIRIES, { method: 'GET' });
+  const res = await apiFetch<unknown>(`${MANAGER_ACCOUNTS_SEAT_GAP_REPORT_API.ENQUIRIES}?limit=100`, { method: 'GET' });
   if (!res.success) return res;
   const parsed = ManagerSeatGapEnquiriesListSchema.safeParse(res.data);
   if (!parsed.success) {
     return invalidContractResponse<MatchingLead[]>(res.requestId);
+  }
+  return { ...res, data: parsed.data };
+}
+
+export async function updateManagerSeatGapStatus(
+  id: string,
+  status: 'vacant' | 'maintenance',
+  idempotencyKey: string,
+): Promise<ApiResponse<ManagerSeatGapStatusUpdateResult>> {
+  const res = await apiFetch<unknown>(MANAGER_ACCOUNTS_SEAT_GAP_REPORT_API.UPDATE_STATUS(id), {
+    method: 'PATCH',
+    idempotencyKey,
+    body: JSON.stringify({ status }),
+  });
+  if (!res.success) return res;
+  const parsed = ManagerSeatGapStatusUpdateSchema.safeParse(res.data ?? { id, status });
+  if (!parsed.success) {
+    return invalidContractResponse<ManagerSeatGapStatusUpdateResult>(res.requestId);
   }
   return { ...res, data: parsed.data };
 }

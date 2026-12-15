@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Command controller for manager referral bonus (Rule 48).
 // FLOW: HTTP request -> ManagerMembersReferralBonusCommandController -> ManagerMembersReferralBonusService -> response envelope
 
-import { Body, Controller, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiBearerAuth, ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
@@ -41,6 +41,8 @@ export class ManagerMembersReferralBonusCommandController {
     return this.service.createReferralBonus(libraryId, dto);
   }
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
   @Patch(':id/approve')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_MEMBERS_REFERRAL_BONUS_RATE_TIERS.WRITE)
@@ -51,5 +53,18 @@ export class ManagerMembersReferralBonusCommandController {
     @Body() dto: ApproveManagerReferralBonusDto,
   ): Promise<ApiSuccess<ManagerReferralBonusDomain>> {
     return this.service.approveReferralBonus(libraryId, id, dto);
+  }
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @Delete(':id')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_MEMBERS_REFERRAL_BONUS_RATE_TIERS.WRITE)
+  @ApiOperation({ summary: 'Soft-delete a referral bonus record' })
+  deleteReferralBonus(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+  ): Promise<ApiSuccess<{ id: string; deleted: boolean }>> {
+    return this.service.deleteReferralBonus(libraryId, id);
   }
 }

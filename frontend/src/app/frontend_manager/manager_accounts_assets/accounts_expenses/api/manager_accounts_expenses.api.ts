@@ -35,7 +35,7 @@ export async function fetchManagerExpensesBranchInfo(): Promise<ApiResponse<Mana
 }
 
 export async function fetchManagerExpenses(): Promise<ApiResponse<Expense[]>> {
-  const res = await apiFetch<unknown>(MANAGER_ACCOUNTS_EXPENSES_API.LIST, { method: 'GET' });
+  const res = await apiFetch<unknown>(`${MANAGER_ACCOUNTS_EXPENSES_API.LIST}?limit=100`, { method: 'GET' });
   if (!res.success) return res;
   const parsed = ManagerExpensesListSchema.safeParse(res.data);
   if (!parsed.success) {

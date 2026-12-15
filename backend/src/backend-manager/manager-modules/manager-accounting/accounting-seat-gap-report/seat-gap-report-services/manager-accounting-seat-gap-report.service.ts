@@ -143,4 +143,28 @@ export class ManagerAccountingSeatGapReportService {
       throw new ManagerAccountingSeatGapTransactionFailedException();
     }
   }
+
+  async updateStatus(
+    libraryId: string | undefined,
+    id: string,
+    status: 'vacant' | 'maintenance',
+  ): Promise<ApiSuccess<{ id: string; status: 'vacant' | 'maintenance' }>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validId = this.assertUuid(id, 'id');
+    const ds = this.assertDb();
+
+    try {
+      const data = await ds.transaction((em) => this.repository.updateStatus(em, validLibraryId, validId, status));
+      return {
+        success: true,
+        message: 'MANAGER.SEAT_GAP_STATUS_UPDATED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerAccountingSeatGapTransactionFailedException();
+    }
+  }
 }

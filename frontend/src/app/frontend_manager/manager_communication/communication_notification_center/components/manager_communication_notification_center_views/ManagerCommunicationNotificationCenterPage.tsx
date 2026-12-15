@@ -5,6 +5,7 @@ import { ManagerCommunicationNotificationCenterNotificationDraftForm } from '@/a
 import { ManagerCommunicationNotificationCenterFlyerModal } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_modals/ManagerCommunicationNotificationCenterFlyerModal';
 import { ManagerCommunicationNotificationCenterMyNotificationsSection } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_sections/ManagerCommunicationNotificationCenterMyNotificationsSection';
 import { ManagerCommunicationNotificationCenterNotificationHistorySection } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_sections/ManagerCommunicationNotificationCenterNotificationHistorySection';
+import { useManagerMyNotificationsData } from '@/app/frontend_manager/manager_communication/communication_notification_center/hooks/useManagerCommunicationNotificationCenterData';
 import type { ManagerCommunicationNotificationCenterMainProps } from '@/app/frontend_manager/manager_communication/communication_notification_center/types/ManagerCommunicationNotificationCenterMainTypes';
 import { Bell,History,Printer,Send } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -17,13 +18,14 @@ export default function ManagerCommunicationNotificationCenterPage({
   const tManagerUi = useTranslations('manager.manager_notification_center.ui');
   const [activeTab, setActiveTab] = useState('My Notifications');
   const [isFlyerModalOpen, setIsFlyerModalOpen] = useState(false);
+  const { unreadCount } = useManagerMyNotificationsData();
 
   const TABS = [
     {
       name: 'My Notifications',
       labelKey: 'tab_my_notifications',
       icon: Bell,
-      badge: '3',
+      badge: String(unreadCount),
       activeClass: 'mnc-tab--indigo',
       activeIcon: 'text-text-primary',
       badgeActiveClass: 'mnc-tab-badge--indigo',

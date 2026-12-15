@@ -1,10 +1,16 @@
 // RESPONSIBILITY: Static SQL constants extracted for Rule 75 compliance.
 // FLOW: ManagerMembersGroupAdmissionRepository | ManagerMembersGroupAdmissionRepositoryMid -> manager-members-group-admission-sql.constants.ts
 
-export const SQL_QUERY_1 = `SELECT id, branch_id, group_name, organization_name, coordinator_name, coordinator_phone,
-              plan_id, member_count, discount_minor::text, total_fee_minor::text, currency, status
-         FROM public.manager_admission_groups
-        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+export const SQL_QUERY_1 = `SELECT g.id, g.branch_id, g.group_name, g.organization_name, g.coordinator_name, g.coordinator_phone,
+              g.plan_id, g.member_count, g.discount_minor::text, g.total_fee_minor::text, g.currency, g.status,
+              g.created_at::text,
+              (SELECT sh.name
+                 FROM public.admin_members am
+                 JOIN public.admin_shifts sh ON sh.id = am.shift_id AND sh.library_id = g.library_id AND sh.deleted_at IS NULL
+                WHERE am.library_id = g.library_id AND am.admission_group_id = g.id AND am.deleted_at IS NULL
+                LIMIT 1) AS shift_name
+         FROM public.manager_admission_groups g
+        WHERE g.library_id = $1::uuid AND g.id = $2::uuid AND g.deleted_at IS NULL
         LIMIT 1`;
 
 export const SQL_QUERY_2 = `SELECT id, member_code AS "smartId", name, phone, seat_id AS "seatId", shift_id AS "shiftId", status

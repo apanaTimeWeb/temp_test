@@ -38,9 +38,13 @@ export class ManagerFinanceFinesPaymentsRepository {
       params.push(query.status.trim().toUpperCase());
       where += ` AND f.status = $${params.length}`;
     }
+    if (query.search?.trim()) {
+      params.push(`%${query.search.trim()}%`);
+      where += ` AND (m.name ILIKE $${params.length} OR m.member_code ILIKE $${params.length} OR COALESCE(p.receipt_number, '') ILIKE $${params.length})`;
+    }
 
     const page = Math.max(1, query.page ?? 1);
-    const limit = Math.min(100, Math.max(1, query.limit ?? 20));
+    const limit = Math.min(100, Math.max(1, query.limit ?? 100));
     const offset = (page - 1) * limit;
     params.push(limit, offset);
 
@@ -48,13 +52,21 @@ export class ManagerFinanceFinesPaymentsRepository {
       `SELECT
         f.id, f.branch_id AS "branchId", f.member_id AS "memberId",
         m.member_code AS "smartId", m.name AS "studentName",
-        f.payment_id AS "paymentId", f.fine_type AS "fineType",
+        m.phone, m.email, pl.name AS "planName",
+        f.payment_id AS "paymentId",
+        p.receipt_number AS "receiptNumber",
+        p.txn_id AS "txnId",
+        p.mode AS "paymentMode",
+        p.received_by AS "collectedBy",
+        f.fine_type AS "fineType",
         f.amount_minor::int AS "amountMinor", f.waived_minor::int AS "waivedMinor",
         f.currency, f.days_overdue AS "daysOverdue",
         f.due_date::text AS "dueDate", f.waive_reason AS "waiveReason",
         f.status, f.paid_at::text AS "paidAt"
        FROM public.manager_fines f
        JOIN public.admin_members m ON m.id = f.member_id AND m.library_id = f.library_id AND m.deleted_at IS NULL
+       LEFT JOIN public.admin_membership_plans pl ON pl.id = m.plan_id AND pl.library_id = f.library_id AND pl.deleted_at IS NULL
+       LEFT JOIN public.admin_payments p ON p.id = f.payment_id AND p.library_id = f.library_id
       WHERE ${where}
       ORDER BY f.created_at DESC
       LIMIT $${params.length - 1}::int OFFSET $${params.length}::int`,
@@ -73,13 +85,21 @@ export class ManagerFinanceFinesPaymentsRepository {
       `SELECT
         f.id, f.branch_id AS "branchId", f.member_id AS "memberId",
         m.member_code AS "smartId", m.name AS "studentName",
-        f.payment_id AS "paymentId", f.fine_type AS "fineType",
+        m.phone, m.email, pl.name AS "planName",
+        f.payment_id AS "paymentId",
+        p.receipt_number AS "receiptNumber",
+        p.txn_id AS "txnId",
+        p.mode AS "paymentMode",
+        p.received_by AS "collectedBy",
+        f.fine_type AS "fineType",
         f.amount_minor::int AS "amountMinor", f.waived_minor::int AS "waivedMinor",
         f.currency, f.days_overdue AS "daysOverdue",
         f.due_date::text AS "dueDate", f.waive_reason AS "waiveReason",
         f.status, f.paid_at::text AS "paidAt"
        FROM public.manager_fines f
        JOIN public.admin_members m ON m.id = f.member_id AND m.library_id = f.library_id AND m.deleted_at IS NULL
+       LEFT JOIN public.admin_membership_plans pl ON pl.id = m.plan_id AND pl.library_id = f.library_id AND pl.deleted_at IS NULL
+       LEFT JOIN public.admin_payments p ON p.id = f.payment_id AND p.library_id = f.library_id
       WHERE f.library_id = $1::uuid AND f.id = $2::uuid AND f.deleted_at IS NULL`,
       [libraryId, id],
     )) as ManagerFinanceFineDomain[];
@@ -153,14 +173,16 @@ export class ManagerFinanceFinesPaymentsRepository {
     }
 
     const payable = Math.max(0, Number(fine.amount_minor) - Number(fine.waived_minor));
+    const paidNow = dto.amountPaidMinor !== undefined ? Math.min(payable, Math.max(1, dto.amountPaidMinor)) : payable;
+    const isFull = paidNow >= payable;
     const paymentId = randomUUID();
     const today = new Date().toISOString().slice(0, 10);
 
     await manager.query(
       `INSERT INTO public.admin_payments (
         id, library_id, branch_id, receipt_number, member_id, payment_date, amount_minor,
-        late_fee_minor, currency, mode, status, remark
-      ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5::uuid, $6::date, 0, $7::bigint, $8, $9, 'PAID', $10)`,
+        late_fee_minor, currency, mode, txn_id, received_by, status, remark
+      ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5::uuid, $6::date, 0, $7::bigint, $8, $9, $10, $11, 'PAID', $12)`,
       [
         paymentId,
         libraryId,
@@ -168,9 +190,11 @@ export class ManagerFinanceFinesPaymentsRepository {
         `RCP-FINE-${Date.now()}-${randomUUID().slice(0, 6).toUpperCase()}`,
         fine.member_id,
         today,
-        payable,
+        paidNow,
         fine.currency || 'INR',
         dto.mode,
+        dto.txnId?.trim() ?? null,
+        dto.receivedBy?.trim() ?? 'Manager',
         dto.remark?.trim() || 'Fine collection',
       ],
     );
@@ -178,11 +202,11 @@ export class ManagerFinanceFinesPaymentsRepository {
     await manager.query(
       `UPDATE public.manager_fines
           SET payment_id = $3::uuid,
-              status = 'PAID',
-              paid_at = NOW(),
+              status = $4,
+              paid_at = CASE WHEN $4 = 'PAID' THEN NOW() ELSE paid_at END,
               updated_at = NOW()
         WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [libraryId, fineId, paymentId],
+      [libraryId, fineId, paymentId, isFull ? 'PAID' : 'PARTIAL'],
     );
 
     return this.getFineById(manager, libraryId, fineId);

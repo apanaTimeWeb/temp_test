@@ -4,10 +4,7 @@ import { ManagerMembersAlumniAddFormFields } from '@/app/frontend_manager/manage
 import { ManagerMembersAlumniDepositClearanceBox } from '@/app/frontend_manager/manager_members/members_alumni/components/manager_members_alumni_dialogs/ManagerMembersAlumniDepositClearanceBox';
 import { useManagerMembersAlumniActiveMembers } from '@/app/frontend_manager/manager_members/members_alumni/hooks/useManagerMembersAlumniData';
 import type { AlumniStudentOption, MembersAlumniRow } from '@/app/frontend_manager/manager_members/members_alumni/types/ManagerMembersAlumniComponentTypes';
-import {
-  checkMemberDepositSettlement,
-  settleAndRefundDepositInLedger,
-} from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniDepositSettlement';
+import { checkMemberDepositSettlement } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniDepositSettlement';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 import { Check, CheckCircle2, GraduationCap } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -16,7 +13,7 @@ import { toast } from 'sonner';
 export interface ManagerMembersAlumniAddModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onAdd: (alumni: MembersAlumniRow) => void;
+  onAdd: (alumni: MembersAlumniRow) => Promise<{ ok: boolean; error?: string }> | void;
 }
 
 export function ManagerMembersAlumniAddModal({ isOpen, onClose, onAdd }: ManagerMembersAlumniAddModalProps) {
@@ -32,6 +29,7 @@ export function ManagerMembersAlumniAddModal({ isOpen, onClose, onAdd }: Manager
   const [depositSettlementStatus, setDepositSettlementStatus] = useState<MembersAlumniRow['depositSettlementStatus']>('Refunded');
   const [depositAmount, setDepositAmount] = useState<number>(500);
   const [hasHeldDeposit, setHasHeldDeposit] = useState<boolean>(false);
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
   const handleResetForm = () => {
     setSelectedStudentId(''); setName(''); setPhone(''); setExam(''); setDuration('12 Months');
@@ -79,8 +77,12 @@ export function ManagerMembersAlumniAddModal({ isOpen, onClose, onAdd }: Manager
   const handleClose = () => { handleResetForm(); onClose(); };
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!selectedStudent?.memberUuid) {
+      toast.error('Please select an enrolled member from the dropdown to archive as alumni.', { id: 'alumni-add-no-member' });
+      return;
+    }
     const trimmedName = name.trim();
     if (!trimmedName || trimmedName.length < 2) { toast.error('Student full name must be at least 2 characters.', { id: 'alumni-add-bad-name' }); return; }
     const cleanPhone = phone.trim().replace(/\D/g, '').slice(0, 10);
@@ -91,19 +93,25 @@ export function ManagerMembersAlumniAddModal({ isOpen, onClose, onAdd }: Manager
 
     const newRecord: MembersAlumniRow = {
       id: `ALM-${Date.now().toString().slice(-4)}`,
+      memberId: selectedStudent.memberUuid,
       name: trimmedName, phone: cleanPhone, leftDate, duration: duration.trim() || '1 Year',
       exam: trimmedExam, designation: designation.trim(), testimonial: testimonial.trim(), currentStatus,
       depositSettlementStatus: hasHeldDeposit ? depositSettlementStatus : 'No Deposit',
       depositAmount: hasHeldDeposit ? depositAmount : undefined,
     };
 
-    if (hasHeldDeposit && depositSettlementStatus === 'Refunded') {
-      settleAndRefundDepositInLedger({ id: selectedStudentId, name: trimmedName, phone: cleanPhone }, depositAmount, `Refunded upon alumni record creation (${trimmedExam})`);
+    setIsSubmitting(true);
+    try {
+      const result = await onAdd(newRecord);
+      if (result && !result.ok) {
+        return;
+      }
+      toast.success(`Alumni record created for ${trimmedName} (${trimmedExam})`, { id: 'alumni-add-success' });
+      handleResetForm();
+      onClose();
+    } finally {
+      setIsSubmitting(false);
     }
-    onAdd(newRecord);
-    toast.success(`Alumni record created for ${trimmedName} (${trimmedExam})`, { id: 'alumni-add-success' });
-    handleResetForm();
-    onClose();
   };
 
   return (
@@ -146,9 +154,9 @@ export function ManagerMembersAlumniAddModal({ isOpen, onClose, onAdd }: Manager
 
           <div className="flex flex-col-reverse sm:flex-row justify-end items-center gap-2 sm:gap-3 pt-4 border-t border-border">
             <button type="button" onClick={handleClose} className="inline-flex items-center justify-center text-xs h-9 px-4 w-full sm:w-auto font-semibold rounded-xl bg-danger-bg text-danger border border-border hover:opacity-90 motion-safe:transition-colors cursor-pointer">Cancel</button>
-            <button type="submit" className="mgr-btn-primary inline-flex items-center justify-center gap-2 text-xs h-9 px-5 w-full sm:w-auto font-semibold motion-safe:transition-colors cursor-pointer">
+            <button type="submit" disabled={isSubmitting} className="mgr-btn-primary inline-flex items-center justify-center gap-2 text-xs h-9 px-5 w-full sm:w-auto font-semibold motion-safe:transition-colors cursor-pointer disabled:opacity-50">
               <CheckCircle2 size={16} className="text-on-primary shrink-0" />
-              <span>Save Alumni Record</span>
+              <span>{isSubmitting ? 'Saving...' : 'Save Alumni Record'}</span>
             </button>
           </div>
         </form>

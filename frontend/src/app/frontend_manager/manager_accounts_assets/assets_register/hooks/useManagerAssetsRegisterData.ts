@@ -60,10 +60,14 @@ export function useManagerAssetsRegisterData(libraryId?: string) {
 
   const statusMutation = useMutation({
     mutationFn: async (targetAsset: ManagerAssetsRegisterAsset) => {
-      const key = statusKeyRef.current ?? createIdempotencyKey();
+      const targetId = targetAsset.backendId ?? String(targetAsset.id);
+      const key =
+        statusKeyRef.current && statusKeyRef.current.startsWith(`${targetId}:`)
+          ? statusKeyRef.current
+          : `${targetId}:${createIdempotencyKey()}`;
       statusKeyRef.current = key;
       const nextStatus: ManagerAssetsRegisterAsset['status'] = targetAsset.status === 'active' ? 'maintenance' : 'active';
-      const res = await updateManagerAssetStatus(targetAsset.backendId ?? String(targetAsset.id), nextStatus === 'active' ? 'WORKING' : 'MAINTENANCE', key);
+      const res = await updateManagerAssetStatus(targetId, nextStatus === 'active' ? 'WORKING' : 'MAINTENANCE', key);
       if (!res.success) throw new Error(res.message || 'Failed to update asset status');
       return { targetAsset, nextStatus };
     },
@@ -79,9 +83,13 @@ export function useManagerAssetsRegisterData(libraryId?: string) {
 
   const deleteMutation = useMutation({
     mutationFn: async (target: ManagerAssetsRegisterAsset) => {
-      const key = deleteKeyRef.current ?? createIdempotencyKey();
+      const targetId = target.backendId ?? String(target.id);
+      const key =
+        deleteKeyRef.current && deleteKeyRef.current.startsWith(`${targetId}:`)
+          ? deleteKeyRef.current
+          : `${targetId}:${createIdempotencyKey()}`;
       deleteKeyRef.current = key;
-      const res = await deleteManagerAsset(target.backendId ?? String(target.id), key);
+      const res = await deleteManagerAsset(targetId, key);
       if (!res.success) throw new Error(res.message || 'Failed to delete asset');
       return target;
     },
@@ -98,18 +106,41 @@ export function useManagerAssetsRegisterData(libraryId?: string) {
   const assets = query.data ?? [];
 
   const confirmAddAsset = useCallback(async (pendingNewAsset: ManagerAssetsRegisterAsset): Promise<boolean> => {
-    try { createKeyRef.current = createIdempotencyKey(); await createMutation.mutateAsync(pendingNewAsset); return true; } catch { return false; }
+    try {
+      await createMutation.mutateAsync(pendingNewAsset);
+      return true;
+    } catch {
+      return false;
+    }
   }, [createMutation]);
 
   const toggleAssetStatus = useCallback(async (targetAsset: ManagerAssetsRegisterAsset): Promise<ManagerAssetsRegisterAsset['status'] | null> => {
-    try { statusKeyRef.current = createIdempotencyKey(); return (await statusMutation.mutateAsync(targetAsset)).nextStatus; } catch { return null; }
+    try {
+      return (await statusMutation.mutateAsync(targetAsset)).nextStatus;
+    } catch {
+      return null;
+    }
   }, [statusMutation]);
 
-  const removeAsset = useCallback(async (assetId: number) => {
+  const removeAsset = useCallback(async (assetId: number): Promise<boolean> => {
     const target = assets.find((a) => a.id === assetId);
-    if (!target) return;
-    try { deleteKeyRef.current = createIdempotencyKey(); await deleteMutation.mutateAsync(target); } catch { /* Handled via onError */ }
+    if (!target) return false;
+    try {
+      await deleteMutation.mutateAsync(target);
+      return true;
+    } catch {
+      return false;
+    }
   }, [assets, deleteMutation]);
 
-  return { assets, isLoading: query.isPending, isError: query.isError, refetch: query.refetch, confirmAddAsset, toggleAssetStatus, removeAsset };
+  return {
+    assets,
+    isLoading: query.isPending,
+    isError: query.isError,
+    error: query.error instanceof Error ? query.error.message : null,
+    refetch: query.refetch,
+    confirmAddAsset,
+    toggleAssetStatus,
+    removeAsset,
+  };
 }

@@ -29,6 +29,15 @@ export function ManagerSeatsHistoryAuditModal({
   const [copied, setCopied] = useState<boolean>(false);
   const copyTimerRef = useRef<number | null>(null);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    if (initialSeat) {
+      setSelectedSeat(initialSeat);
+    } else if (!selectedSeat && seatOptions.length > 0) {
+      setSelectedSeat(seatOptions[0]);
+    }
+  }, [isOpen, initialSeat, seatOptions, selectedSeat]);
+
   useEffect(() => () => {
     if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
   }, []);

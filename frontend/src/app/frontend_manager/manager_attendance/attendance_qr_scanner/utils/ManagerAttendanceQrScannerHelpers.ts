@@ -8,6 +8,7 @@ export interface EarlyEntryWarningData {
 }
 
 export interface QrRecentScanLog {
+  id?: string;
   studentName: string;
   smartId: string;
   seat: string;
@@ -16,22 +17,6 @@ export interface QrRecentScanLog {
   time: string;
   warningNote?: string;
 }
-
-export const STUDENT_SHIFT_SCHEDULE: Record<
-  string,
-  { shiftName: string; shiftWindow: string; startHour: number; endHour: number }
-> = {
-  'LIB-001': { shiftName: 'Morning', shiftWindow: '06:00 AM - 02:00 PM', startHour: 6, endHour: 14 },
-  'LIB-002': { shiftName: 'Morning', shiftWindow: '06:00 AM - 02:00 PM', startHour: 6, endHour: 14 },
-  'LIB-003': { shiftName: 'Afternoon', shiftWindow: '02:00 PM - 06:00 PM', startHour: 14, endHour: 18 },
-  'LIB-004': { shiftName: 'Morning', shiftWindow: '06:00 AM - 02:00 PM', startHour: 6, endHour: 14 },
-  'LIB-005': { shiftName: 'Evening', shiftWindow: '06:00 PM - 10:00 PM', startHour: 18, endHour: 22 },
-  'LIB-006': { shiftName: 'Morning', shiftWindow: '06:00 AM - 02:00 PM', startHour: 6, endHour: 14 },
-  'LIB-007': { shiftName: 'Evening', shiftWindow: '06:00 PM - 10:00 PM', startHour: 18, endHour: 22 },
-  'LIB-008': { shiftName: 'Full Day', shiftWindow: '06:00 AM - 10:00 PM', startHour: 6, endHour: 22 },
-  'LIB-009': { shiftName: 'Evening', shiftWindow: '06:00 PM - 10:00 PM', startHour: 18, endHour: 22 },
-  'LIB-010': { shiftName: 'Morning', shiftWindow: '06:00 AM - 02:00 PM', startHour: 6, endHour: 14 },
-};
 
 export function playKioskBeep(type: 'success' | 'warning'): void {
   if (typeof window === 'undefined') return;
@@ -63,32 +48,37 @@ export function playKioskBeep(type: 'success' | 'warning'): void {
   }
 }
 
-export function evaluateEarlyShiftEntry(
-  targetSmartId: string,
-  targetName: string
-): EarlyEntryWarningData | null {
-  const sched =
-    STUDENT_SHIFT_SCHEDULE[targetSmartId] ||
-    (targetSmartId.toLowerCase().includes('evening') ||
-    targetName.toLowerCase().includes('rohan') ||
-    targetName.toLowerCase().includes('vikas')
-      ? { shiftName: 'Evening', shiftWindow: '06:00 PM - 10:00 PM', startHour: 18, endHour: 22 }
-      : null);
+export function parseEarlyShiftError(message: string): EarlyEntryWarningData | null {
+  if (!message.startsWith('[EARLY_SHIFT]|')) return null;
+  const parts = message.split('|');
+  if (parts.length < 7) return null;
+  const [, studentName, smartId, shiftName, shiftWindow, currentTimeStr, hoursEarlyRaw] = parts;
+  const hoursEarly = Number(hoursEarlyRaw);
+  return {
+    studentName: studentName || smartId,
+    smartId,
+    shiftName: shiftName || 'Assigned Shift',
+    shiftWindow: shiftWindow || 'Scheduled window',
+    currentTimeStr: currentTimeStr || 'Now',
+    hoursEarly: Number.isFinite(hoursEarly) ? hoursEarly : 0,
+  };
+}
 
-  if (!sched) return null;
-
-  const scanHour = 8.5;
-  const graceBuffer = 0.5;
-  if (scanHour < sched.startHour - graceBuffer) {
-    const hoursEarly = Math.round((sched.startHour - scanHour) * 10) / 10;
-    return {
-      studentName: targetName,
-      smartId: targetSmartId,
-      shiftName: sched.shiftName,
-      shiftWindow: sched.shiftWindow,
-      currentTimeStr: '08:30 AM',
-      hoursEarly,
-    };
-  }
-  return null;
+export function mapQrScanToRecentLog(row: Record<string, unknown>, fallbackSmartId = ''): QrRecentScanLog {
+  const action = row.action === 'CHECK_OUT' || row.status === 'CHECKED_OUT' ? 'CHECK_OUT' : 'CHECK_IN';
+  const timeValue =
+    (action === 'CHECK_OUT' ? row.outTime : row.inTime) ??
+    row.outTime ??
+    row.inTime ??
+    new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  return {
+    id: typeof row.id === 'string' ? row.id : undefined,
+    studentName: String(row.studentName ?? row.memberName ?? (fallbackSmartId || 'Student')),
+    smartId: String(row.smartId ?? row.memberCode ?? fallbackSmartId.toUpperCase()),
+    seat: String(row.seatCode ?? row.seat ?? 'Unassigned'),
+    shift: String(row.shiftName ?? row.shift ?? 'Full Day'),
+    action,
+    time: String(timeValue),
+    warningNote: row.overrideApplied ? 'Manager Override: Approved Early Entry' : undefined,
+  };
 }

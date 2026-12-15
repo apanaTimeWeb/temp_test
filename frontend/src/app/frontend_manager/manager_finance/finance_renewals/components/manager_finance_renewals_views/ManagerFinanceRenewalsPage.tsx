@@ -1,5 +1,6 @@
 'use client';
 
+import { ManagerFinanceRenewalsLoadingState } from '@/app/frontend_manager/manager_finance/finance_renewals/components/ManagerFinanceRenewalsLoadingState';
 import ManagerFinanceRenewalsNativeTable from '@/app/frontend_manager/manager_finance/finance_renewals/components/manager_finance_renewals_table_parts/ManagerFinanceRenewalsNativeTable';
 import ManagerFinanceRenewalsAlertBanner from '@/app/frontend_manager/manager_finance/finance_renewals/components/manager_finance_renewals_views/ManagerFinanceRenewalsAlertBanner';
 import { ManagerFinanceRenewalsBulkWhatsAppModal } from '@/app/frontend_manager/manager_finance/finance_renewals/components/manager_finance_renewals_views/ManagerFinanceRenewalsBulkWhatsAppModal';
@@ -26,7 +27,7 @@ export default function ManagerFinanceRenewalsPage(_routeQuery: ManagerFinanceRe
   const { formatCurrency, formatDate } = useManagerRenewalsFormatting();
   const { values: urlFilters, setValue: setUrlFilter } = useManagerRenewalsUrlFilters(URL_FILTERS);
   const filter = urlFilters.filter as FilterType;
-  const { renewalsList, setRenewalsList, refreshRenewals } = useManagerFinanceRenewalsData();
+  const { renewalsList, setRenewalsList, refreshRenewals, refetch, isLoading, error } = useManagerFinanceRenewalsData();
   const [feedbackMsg, setFeedbackMsg] = useState<string | null>(null);
   const [isBulkWhatsAppOpen, setIsBulkWhatsAppOpen] = useState(false);
   const [bulkWhatsAppScope, setBulkWhatsAppScope] = useState<typeof renewalsList>([]);
@@ -161,6 +162,10 @@ export default function ManagerFinanceRenewalsPage(_routeQuery: ManagerFinanceRe
     [tManagerUi, formatDate, formatCurrency]
   );
 
+  if (isLoading && renewalsList.length === 0) {
+    return <ManagerFinanceRenewalsLoadingState />;
+  }
+
   return (
     <>
       {renewalsConfirmDialog}
@@ -177,6 +182,19 @@ export default function ManagerFinanceRenewalsPage(_routeQuery: ManagerFinanceRe
         onWhatsAppAll={handleWhatsAppAll} onEmailAll={handleEmailAll} onRemindAll={handleRemindAll}
         fileInputRef={fileInputRef} onFileChange={handleFileChange}
       />
+
+      {error && (
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-sm text-danger">
+          <span>{error}</span>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="px-3 py-1 rounded-lg border border-danger bg-card text-danger font-semibold text-xs hover:bg-danger hover:text-white cursor-pointer"
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
       <ManagerFinanceRenewalsTimeHorizonBar
         timeHorizon={timeHorizon}

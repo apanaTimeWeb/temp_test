@@ -4,4 +4,6 @@ export const MANAGER_COMMUNICATION_WHATSAPP_TEMPLATES_ROUTES = { root: '/fronten
 export const MANAGER_COMMUNICATION_WHATSAPP_TEMPLATES_API = {
   LIST: '/api/v1/manager/communication/whatsapp-templates' as const,
   PREVIEW: (id: string) => `/api/v1/manager/communication/whatsapp-templates/${encodeURIComponent(id)}/preview` as const,
+  UPDATE: (id: string) => `/api/v1/manager/communication/whatsapp-templates/${encodeURIComponent(id)}` as const,
+  TEST: (id: string) => `/api/v1/manager/communication/whatsapp-templates/${encodeURIComponent(id)}/test` as const,
 } as const;

@@ -29,6 +29,7 @@ export interface ManagerCommunicationNotificationCenterNotificationHistoryRow {
   date: string;
   status: 'Delivered' | 'Failed';
   channel: 'SMS' | 'Email' | 'WhatsApp';
+  message?: string;
 }
 
 export interface ManagerCommunicationNotificationCenterMemberOption {

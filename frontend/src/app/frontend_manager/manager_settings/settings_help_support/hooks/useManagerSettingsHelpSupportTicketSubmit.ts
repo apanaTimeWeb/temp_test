@@ -40,8 +40,12 @@ export function useManagerSettingsHelpSupportTicketSubmit(
       });
       const fallbackCode = `TKT-${Date.now().toString().slice(-4)}`;
       const ticketCode =
-        resData && typeof resData === 'object' && 'ticketNumber' in resData
-          ? String(resData.ticketNumber || fallbackCode)
+        resData && typeof resData === 'object'
+          ? String(
+              ('ticketCode' in resData ? resData.ticketCode : undefined) ||
+                ('ticketNumber' in resData ? resData.ticketNumber : undefined) ||
+                fallbackCode,
+            )
           : fallbackCode;
       toast.success(
         `Support ticket "${subject}" submitted successfully. Ticket ID: ${ticketCode}`,

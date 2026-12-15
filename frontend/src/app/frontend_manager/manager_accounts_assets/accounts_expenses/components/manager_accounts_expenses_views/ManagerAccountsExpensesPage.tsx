@@ -1,5 +1,6 @@
 'use client';
 
+import { ManagerAccountsExpensesLoadingState } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/components/ManagerAccountsExpensesLoadingState';
 import { ButtonLoader } from '@/app/frontend_manager/components/ManagerLoader';
 import { ManagerAccountsExpensesAddExpenseModal } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/components/manager_accounts_expenses_dialogs/ManagerAccountsExpensesAddExpenseModal';
 import { ManagerAccountsExpensesDetailsModal } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/components/manager_accounts_expenses_dialogs/ManagerAccountsExpensesDetailsModal';
@@ -39,7 +40,7 @@ const TIME_HORIZON_OPTIONS: Array<{ id: ManagerExpensesTimeHorizon; label: strin
 export default function ManagerAccountsExpensesPage({ view, id }: ManagerAccountsExpensesMainProps) {
   const tManagerUi = useTranslations('manager.manager_expenses.ui');
   const formatManagerExpensesCurrency = useManagerExpensesCurrencyFormatter();
-  const { expenses, addExpense, removeExpense, syncExpenses } = useManagerAccountsExpensesData();
+  const { expenses, addExpense, removeExpense, syncExpenses, isLoading, error } = useManagerAccountsExpensesData();
   const [catFilter, setCatFilter] = useState('all');
   const [modeFilter, setModeFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -103,8 +104,8 @@ export default function ManagerAccountsExpensesPage({ view, id }: ManagerAccount
     toast.success('Expenses exported to CSV successfully', { id: 'manager-expenses-export-csv' });
   };
 
-  const handleAddExpense = async (newExpense: Expense, amt: number) => {
-    await addExpense(newExpense, amt);
+  const handleAddExpense = async (newExpense: Expense, amt: number): Promise<boolean> => {
+    return addExpense(newExpense, amt);
   };
 
   const handleDeleteExpense = useCallback(
@@ -147,8 +148,24 @@ export default function ManagerAccountsExpensesPage({ view, id }: ManagerAccount
     toast.info('Filters have been reset to default.', { id: 'manager-expenses-reset-filters' });
   };
 
+  if (isLoading && expenses.length === 0) {
+    return <ManagerAccountsExpensesLoadingState />;
+  }
+
   return (
     <div className="space-y-6" data-route-view={view} data-route-id={id}>
+      {error && expenses.length === 0 && (
+        <div role="alert" className="rounded-2xl border border-danger bg-danger-bg p-4 flex items-center justify-between gap-3">
+          <span className="text-xs font-semibold text-danger">{error}</span>
+          <button
+            type="button"
+            onClick={handleSyncExpenses}
+            className="px-3 py-1.5 rounded-lg border border-danger bg-card text-xs font-semibold text-danger hover:bg-surface-hover cursor-pointer"
+          >
+            Retry
+          </button>
+        </div>
+      )}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-3 flex-wrap">

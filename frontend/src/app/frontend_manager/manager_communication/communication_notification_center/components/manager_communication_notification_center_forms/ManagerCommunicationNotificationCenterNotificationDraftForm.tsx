@@ -6,7 +6,10 @@ import {
   type NotificationQuickTemplate,
 } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_forms/ManagerCommunicationNotificationCenterQuickTemplates';
 import { ManagerCommunicationNotificationCenterFlyerModal } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_modals/ManagerCommunicationNotificationCenterFlyerModal';
-import { useManagerNotificationMemberOptions } from '@/app/frontend_manager/manager_communication/communication_notification_center/hooks/useManagerCommunicationNotificationCenterData';
+import {
+  useManagerNotificationMemberOptions,
+  useManagerSendNotificationMutation,
+} from '@/app/frontend_manager/manager_communication/communication_notification_center/hooks/useManagerCommunicationNotificationCenterData';
 import {
   managerCommunicationNotificationDraftSchema,
   type ManagerCommunicationNotificationCenterNotificationDraft,
@@ -22,6 +25,7 @@ import { toast } from 'sonner';
 export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
   const tManagerUi = useTranslations('manager.manager_notification_center.ui');
   const membersSource = useManagerNotificationMemberOptions();
+  const sendMutation = useManagerSendNotificationMutation();
   const [draftFeedback, setDraftFeedback] = useState<string | null>(null);
   const [isFlyerOpen, setIsFlyerOpen] = useState(false);
 
@@ -77,9 +81,19 @@ export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
   const draftTimerRef = useRef<number | null>(null);
   useEffect(() => () => { if (draftTimerRef.current !== null) window.clearTimeout(draftTimerRef.current); }, []);
 
-  const onValidateNotificationDraft = handleSubmit((data) => {
+  const onValidateNotificationDraft = handleSubmit(async (data) => {
+    try {
+      await sendMutation.mutateAsync({
+        recipient: data.recipient,
+        type: data.type,
+        channel: data.channel,
+        message: data.message,
+      });
+    } catch {
+      return;
+    }
     toast.success(`Notification dispatched successfully to ${data.recipient} via ${data.channel}!`, { id: 'manager-notif-draft-submit' });
-    setDraftFeedback(`Notification successfully queued for ${data.recipient} via ${data.channel}.`);
+    setDraftFeedback(`Notification saved & queued for ${data.recipient} via ${data.channel}.`);
     reset({ recipient: '', type: 'Manual member notification', channel: 'Email', message: '' });
     if (draftTimerRef.current !== null) window.clearTimeout(draftTimerRef.current);
     draftTimerRef.current = window.setTimeout(() => { setDraftFeedback(null); draftTimerRef.current = null; }, 5000);
@@ -230,10 +244,11 @@ export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
 
           <button
             type="submit"
-            className="mgr-btn-primary inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-semibold h-11 px-8 rounded-xl shadow-md cursor-pointer motion-safe:transition-all w-full sm:w-auto bg-primary text-on-primary hover:opacity-95"
+            disabled={sendMutation.isPending}
+            className="mgr-btn-primary inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-semibold h-11 px-8 rounded-xl shadow-md cursor-pointer motion-safe:transition-all w-full sm:w-auto bg-primary text-on-primary hover:opacity-95 disabled:opacity-60 disabled:cursor-not-allowed"
           >
             <Send size={15} aria-hidden="true" />
-            <span>Send Notification</span>
+            <span>{sendMutation.isPending ? 'Sending...' : 'Send Notification'}</span>
           </button>
         </div>
       </form>

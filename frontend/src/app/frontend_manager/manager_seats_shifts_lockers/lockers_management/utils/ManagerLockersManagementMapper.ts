@@ -21,18 +21,23 @@ export function mapManagerLockerRow(raw: unknown): Locker {
           : 'Free';
   const lockerNo = String(r.lockerNumber ?? r.lockerCode ?? r.id ?? '');
   const studentName = r.studentName ? String(r.studentName) : r.student ? String(r.student) : '';
+  const resolvedUuid = r.uuid != null ? String(r.uuid) : r.backendId != null ? String(r.backendId) : r.id != null ? String(r.id) : undefined;
   return {
     id: lockerNo,
-    ...(r.id != null ? { backendId: String(r.id) } : {}),
+    ...(resolvedUuid ? { backendId: resolvedUuid } : {}),
     lockerId: lockerNo,
     status,
     assignedTo: studentName,
     studentId: r.smartId ? String(r.smartId) : r.memberCode ? String(r.memberCode) : '',
-    assignedSince: r.assignedSince ? String(r.assignedSince).slice(0, 10) : '',
+    assignedSince: r.assignedSince ? String(r.assignedSince).slice(0, 10) : r.allottedDate ? String(r.allottedDate).slice(0, 10) : '',
     keyNumber: r.keyNumber ? String(r.keyNumber) : r.keyNo ? String(r.keyNo) : undefined,
     expiryDate: r.expiryDate ? String(r.expiryDate).slice(0, 10) : r.expiry ? String(r.expiry).slice(0, 10) : undefined,
-    seatNo: r.seatNo ? String(r.seatNo) : undefined,
+    seatNo: r.seatNo ? String(r.seatNo) : r.location ? String(r.location) : undefined,
     lostKeyReported: typeof r.lostKeyReported === 'boolean' ? r.lostKeyReported : undefined,
-    lostKeyFine: typeof r.lostKeyFine === 'number' ? r.lostKeyFine : undefined,
+    lostKeyFine: typeof r.lostKeyFine === 'number'
+      ? r.lostKeyFine
+      : typeof r.lostKeyFineMinor === 'number'
+        ? Math.round(r.lostKeyFineMinor / 100)
+        : undefined,
   };
 }

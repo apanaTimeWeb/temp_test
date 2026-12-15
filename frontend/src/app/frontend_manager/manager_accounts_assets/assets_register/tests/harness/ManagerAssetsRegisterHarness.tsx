@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { NextIntlClientProvider } from 'next-intl';
-import enMessages from '../../locales/manager_assets_register_domain_en.json';
+import enMessages from '@/app/frontend_manager/manager_accounts_assets/assets_register/locales/manager_assets_register_domain_en.json';
 
 interface ManagerAssetsRegisterHarnessProps {
   readonly children: React.ReactNode;

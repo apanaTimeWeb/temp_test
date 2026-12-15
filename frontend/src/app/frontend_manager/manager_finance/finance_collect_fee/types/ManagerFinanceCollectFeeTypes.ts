@@ -6,7 +6,7 @@ export interface ManagerFinanceCollectFeePayment { id: string; receiptNumber?: s
 export type ManagerFinanceCollectFeeMode = 'cash' | 'upi' | 'card' | 'bank';
 /** `dueAmount` is integer minor units. */
 export interface ManagerFinanceCollectFeeStudent {
-  id: number;
+  id: string | number;
   name: string;
   smartId: string;
   phone: string;

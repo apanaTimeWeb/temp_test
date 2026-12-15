@@ -37,7 +37,7 @@ function statusBadge(status: AttendanceMonthlyHistoryMonthStatus) {
       );
     case 'holiday':
       return (
-        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-micro font-medium bg-slate-500 text-slate-500 border border-border">
+        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-micro font-medium bg-surface-highlight text-text-secondary border border-border">
           Sunday / Off
         </span>
       );
@@ -77,7 +77,7 @@ export function ManagerAttendanceMonthlyHistoryCalendarGrid({
                 </div>
                 <div className="my-0.5">{statusBadge(log.status)}</div>
                 <div className="text-micro font-mono text-text-secondary pt-1 border-t border-border flex items-center justify-between">
-                  <span>{log.inTime !== '—' ? `${log.inTime}` : 'No Punch'}</span>
+                  <span>{log.inTime && log.inTime !== '—' && log.inTime !== '-' ? `${log.inTime}` : 'No Punch'}</span>
                   {log.studyHours > 0 && <span className="font-semibold text-primary">{log.studyHours}h</span>}
                 </div>
               </div>

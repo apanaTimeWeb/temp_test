@@ -32,6 +32,7 @@ describe('manager_communication_complaints.api contracts', () => {
     });
 
     const list = await fetchManagerCommunicationComplaints();
+    expect(mockApiFetch).toHaveBeenCalledWith(`${MANAGER_COMMUNICATION_COMPLAINTS_API.LIST}?limit=100`);
     expect(list).toHaveLength(2);
     expect(list[0].status).toBe('Open');
     expect(list[0].priority).toBe('Urgent');

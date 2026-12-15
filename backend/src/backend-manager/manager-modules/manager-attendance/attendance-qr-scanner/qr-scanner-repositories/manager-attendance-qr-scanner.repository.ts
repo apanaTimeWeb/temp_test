@@ -32,6 +32,26 @@ interface ScanRow {
 /**
  * [Scope: TENANT_DB] manager-attendance-qr-scanner.repository implementation.
  */
+function parseShiftMinutes(timeStr: string | null | undefined): number | null {
+  if (!timeStr) return null;
+  const trimmed = timeStr.trim();
+  const amPmMatch = trimmed.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+  if (amPmMatch) {
+    let hours = Number(amPmMatch[1]);
+    const mins = Number(amPmMatch[2]);
+    const meridiem = amPmMatch[3].toUpperCase();
+    if (meridiem === 'PM' && hours < 12) hours += 12;
+    if (meridiem === 'AM' && hours === 12) hours = 0;
+    return hours * 60 + mins;
+  }
+  const h24Match = trimmed.match(/^(\d{1,2}):(\d{2})/);
+  if (!h24Match) return null;
+  const hours = Number(h24Match[1]);
+  const mins = Number(h24Match[2]);
+  if (hours < 0 || hours > 23 || mins < 0 || mins > 59) return null;
+  return hours * 60 + mins;
+}
+
 @Injectable()
 export class ManagerAttendanceQrScannerRepository extends ManagerAttendanceQrScannerRepositoryBase {
 
@@ -44,10 +64,11 @@ export class ManagerAttendanceQrScannerRepository extends ManagerAttendanceQrSca
       throw new ManagerAttendanceQrScannerValidationException('Either memberId or smartId is required');
     }
 
+    const searchToken = dto.smartId?.trim() ?? '';
     const memberRows = dto.memberId
       ? ((await manager.query(
           `SELECT m.id, m.branch_id, m.member_code, m.name, m.status, m.shift_id, m.seat_id,
-                  sh.name AS shift_name, s.seat_code
+                  sh.name AS shift_name, sh.start_time AS shift_start_time, sh.end_time AS shift_end_time, s.seat_code
              FROM public.admin_members m
              LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.deleted_at IS NULL
              LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.library_id = m.library_id AND s.deleted_at IS NULL
@@ -62,16 +83,27 @@ export class ManagerAttendanceQrScannerRepository extends ManagerAttendanceQrSca
           shift_id: string | null;
           seat_id: string | null;
           shift_name: string | null;
+          shift_start_time: string | null;
+          shift_end_time: string | null;
           seat_code: string | null;
         }>)
       : ((await manager.query(
           `SELECT m.id, m.branch_id, m.member_code, m.name, m.status, m.shift_id, m.seat_id,
-                  sh.name AS shift_name, s.seat_code
+                  sh.name AS shift_name, sh.start_time AS shift_start_time, sh.end_time AS shift_end_time, s.seat_code
              FROM public.admin_members m
              LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.deleted_at IS NULL
              LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.library_id = m.library_id AND s.deleted_at IS NULL
-            WHERE m.library_id = $1::uuid AND LOWER(m.member_code) = LOWER($2) AND m.deleted_at IS NULL`,
-          [libraryId, dto.smartId!.trim()],
+            WHERE m.library_id = $1::uuid
+              AND m.deleted_at IS NULL
+              AND (
+                LOWER(m.member_code) = LOWER($2)
+                OR LOWER(m.name) = LOWER($2)
+                OR m.phone = $2
+                OR m.id::text = LOWER($2)
+              )
+            ORDER BY (LOWER(m.member_code) = LOWER($2)) DESC, (m.phone = $2) DESC
+            LIMIT 1`,
+          [libraryId, searchToken],
         )) as Array<{
           id: string;
           branch_id: string;
@@ -81,6 +113,8 @@ export class ManagerAttendanceQrScannerRepository extends ManagerAttendanceQrSca
           shift_id: string | null;
           seat_id: string | null;
           shift_name: string | null;
+          shift_start_time: string | null;
+          shift_end_time: string | null;
           seat_code: string | null;
         }>);
 
@@ -93,8 +127,13 @@ export class ManagerAttendanceQrScannerRepository extends ManagerAttendanceQrSca
       throw new ManagerAttendanceQrScannerConflictException(`Member status is ${member.status}; check-in denied`);
     }
 
-    const today = new Date().toISOString().slice(0, 10);
-    const nowTime = new Date().toTimeString().slice(0, 5);
+    const now = new Date();
+    const today = now.toISOString().slice(0, 10);
+    const nowTime = now.toTimeString().slice(0, 5);
+    const shiftWindow =
+      member.shift_start_time && member.shift_end_time
+        ? `${member.shift_start_time} - ${member.shift_end_time}`
+        : null;
 
     const existingRows = (await manager.query(
       `SELECT id, status, in_time, out_time FROM public.manager_member_attendances
@@ -111,13 +150,27 @@ export class ManagerAttendanceQrScannerRepository extends ManagerAttendanceQrSca
           ? 'CHECK_OUT'
           : 'CHECK_IN';
 
+    if (resolvedAction === 'CHECK_IN' && !dto.overrideEarly) {
+      const startMinutes = parseShiftMinutes(member.shift_start_time);
+      const nowMinutes = now.getHours() * 60 + now.getMinutes();
+      const GRACE_MINUTES = 30;
+      if (startMinutes !== null && nowMinutes < startMinutes - GRACE_MINUTES) {
+        const hoursEarly = Math.round(((startMinutes - nowMinutes) / 60) * 10) / 10;
+        const shiftName = member.shift_name ?? 'Assigned Shift';
+        const currentTimeLabel = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        throw new ManagerAttendanceQrScannerConflictException(
+          `[EARLY_SHIFT]|${member.name}|${member.member_code}|${shiftName}|${shiftWindow ?? member.shift_start_time ?? ''}|${currentTimeLabel}|${hoursEarly}`,
+        );
+      }
+    }
+
     let attendanceId: string;
     let status: string;
     let inTime: string | null;
     let outTime: string | null;
 
     if (resolvedAction === 'CHECK_OUT') {
-      if (!existing) {
+      if (!existing || existing.status !== 'CHECKED_IN') {
         throw new ManagerAttendanceQrScannerConflictException('Cannot check out without an active check-in today');
       }
       attendanceId = existing.id;
@@ -126,7 +179,7 @@ export class ManagerAttendanceQrScannerRepository extends ManagerAttendanceQrSca
       outTime = nowTime;
       await manager.query(
         `UPDATE public.manager_member_attendances
-            SET status = 'CHECKED_OUT', out_time = $3, updated_at = NOW()
+            SET status = 'CHECKED_OUT', out_time = $3, is_overstay = false, overstay_minutes = 0, updated_at = NOW()
           WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
         [libraryId, attendanceId, outTime],
       );
@@ -137,7 +190,7 @@ export class ManagerAttendanceQrScannerRepository extends ManagerAttendanceQrSca
       outTime = null;
       await manager.query(
         `UPDATE public.manager_member_attendances
-            SET status = 'CHECKED_IN', in_time = COALESCE(in_time, $3), out_time = NULL, check_in_method = 'QR_SCAN', updated_at = NOW()
+            SET status = 'CHECKED_IN', in_time = COALESCE(in_time, $3), out_time = NULL, check_in_method = 'QR_SCAN', is_overstay = false, overstay_minutes = 0, updated_at = NOW()
           WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
         [libraryId, attendanceId, inTime],
       );
@@ -167,12 +220,14 @@ export class ManagerAttendanceQrScannerRepository extends ManagerAttendanceQrSca
       smartId: member.member_code,
       studentName: member.name,
       shift: member.shift_name ?? 'Full Day',
+      shiftWindow,
       seat: member.seat_code ?? 'Unassigned',
       attendanceDate: today,
       action: resolvedAction,
       status,
       inTime,
       outTime,
+      overrideApplied: Boolean(dto.overrideEarly),
     };
   }
 }

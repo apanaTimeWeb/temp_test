@@ -20,9 +20,11 @@ export type MembersAlumniDepositStatus = 'Refunded' | 'Settled' | 'Held' | 'No D
 
 export interface AlumniStudentOption {
   id: string;
+  memberUuid?: string;
   name: string;
   phone: string;
   seat?: string;
+  securityDeposit?: number;
   department?: string;
   preparationFor?: string;
   status: string;
@@ -30,6 +32,7 @@ export interface AlumniStudentOption {
 
 export type MembersAlumniRow = {
   id: string;
+  memberId?: string;
   name: string;
   phone: string;
   leftDate: string;

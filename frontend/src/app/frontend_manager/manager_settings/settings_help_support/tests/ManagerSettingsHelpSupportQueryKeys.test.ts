@@ -22,5 +22,12 @@ describe('MANAGER_SETTINGS_HELP_SUPPORT_QUERY_KEYS', () => {
       'announcements',
       'active',
     ]);
+    expect(MANAGER_SETTINGS_HELP_SUPPORT_QUERY_KEYS.systemStatus('lib_707')).toEqual([
+      'manager',
+      'settings',
+      'settings_help_support',
+      'system_status',
+      'lib_707',
+    ]);
   });
 });

@@ -96,13 +96,15 @@ export function useManagerAccountsExpensesData(libraryId?: string) {
   });
 
   const addExpense = useCallback(
-    async (newExpense: Expense, amt: number) => {
+    async (newExpense: Expense, amt: number): Promise<boolean> => {
       try {
         await addMutation.mutateAsync({ newExpense, amt });
+        return true;
       } catch (err) {
         toast.error(err instanceof Error ? err.message : 'Failed to create expense', {
           id: 'manager-expenses-create-error',
         });
+        return false;
       }
     },
     [addMutation],

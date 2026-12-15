@@ -20,6 +20,12 @@ export class ManagerFinesPaymentsQueryDto extends PaginationQueryDto {
   @MaxLength(32)
   status?: string;
 
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  search?: string;
+
   @ApiPropertyOptional({ enum: ['json', 'rag'] })
   @IsOptional()
   @IsString()
@@ -49,6 +55,26 @@ export class CollectManagerFineDto {
   @IsNotEmpty()
   @MaxLength(32)
   mode!: string;
+
+  @ApiPropertyOptional({ minimum: 1, maximum: 1000000000 })
+  @Type(() => Number)
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(1000000000)
+  amountPaidMinor?: number;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(128)
+  txnId?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  receivedBy?: string;
 
   @ApiPropertyOptional()
   @IsOptional()

@@ -1,5 +1,6 @@
 'use client';
 
+import { ManagerAccountsSeatGapReportLoadingState } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/components/ManagerAccountsSeatGapReportLoadingState';
 import { ManagerAccountsSeatGapReportDetailsModal } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/components/manager_accounts_seat_gap_report_views/ManagerAccountsSeatGapReportDetailsModal';
 import { ManagerAccountsSeatGapReportKpis } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/components/manager_accounts_seat_gap_report_views/ManagerAccountsSeatGapReportKpis';
 import { ManagerAccountsSeatGapReportRetargetModal } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/components/manager_accounts_seat_gap_report_views/ManagerAccountsSeatGapReportRetargetModal';
@@ -26,7 +27,7 @@ export default function ManagerAccountsSeatGapReportPage({ view, id }: ManagerAc
   const tManagerUi = useTranslations('manager.manager_seat_gap_report.ui');
   const locale = useLocale();
   const formatManagerSeatGapReportCurrency = useManagerSeatGapReportCurrencyFormatter();
-  const { gapList, updateSeatStatus } = useManagerSeatGapReportData();
+  const { gapList, updateSeatStatus, refetchReport, isLoading, error } = useManagerSeatGapReportData();
   const [timeHorizon, setTimeHorizon] = useState<ManagerSeatGapTimeHorizon>('all');
   const [customStartDate, setCustomStartDate] = useState('');
   const [customEndDate, setCustomEndDate] = useState('');
@@ -43,16 +44,12 @@ export default function ManagerAccountsSeatGapReportPage({ view, id }: ManagerAc
 
   const floors = useMemo(() => [...new Set(gapList.map((r) => r.floor))], [gapList]);
 
-  const handleToggleSeatStatus = (seat: GapRow) => {
+  const handleToggleSeatStatus = async (seat: GapRow) => {
     const nextStatus = seat.status === 'vacant' ? 'maintenance' : 'vacant';
-    updateSeatStatus(seat.seatNo, nextStatus);
-    if (selectedSeat && selectedSeat.seatNo === seat.seatNo) {
+    const ok = await updateSeatStatus(seat, nextStatus);
+    if (ok && selectedSeat && selectedSeat.seatNo === seat.seatNo) {
       setSelectedSeat({ ...selectedSeat, status: nextStatus });
     }
-    toast.success(
-      `Seat ${seat.seatNo} status updated to ${nextStatus === 'maintenance' ? 'UNDER MAINTENANCE' : 'VACANT & READY'}.`,
-      { id: `manager-seat-gap-toggle-${seat.seatNo}` }
-    );
   };
 
   const handleResetFilters = () => {
@@ -122,8 +119,24 @@ export default function ManagerAccountsSeatGapReportPage({ view, id }: ManagerAc
   const avgGapDays = visible.length ? Math.round(visible.reduce((s, r) => s + r.gapDays, 0) / visible.length) : 0;
   const maintenanceCount = visible.filter((r) => r.status === 'maintenance').length;
 
+  if (isLoading && gapList.length === 0) {
+    return <ManagerAccountsSeatGapReportLoadingState />;
+  }
+
   return (
     <div className="space-y-6" data-route-view={view} data-route-id={id}>
+      {error && gapList.length === 0 && (
+        <div role="alert" className="rounded-2xl border border-danger bg-danger-bg p-4 flex items-center justify-between gap-3">
+          <span className="text-xs font-semibold text-danger">{error}</span>
+          <button
+            type="button"
+            onClick={() => void refetchReport()}
+            className="px-3 py-1.5 rounded-lg border border-danger bg-card text-xs font-semibold text-danger hover:bg-surface-hover cursor-pointer"
+          >
+            Retry
+          </button>
+        </div>
+      )}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text-primary">{tManagerUi('seat_gap_report')}</h1>

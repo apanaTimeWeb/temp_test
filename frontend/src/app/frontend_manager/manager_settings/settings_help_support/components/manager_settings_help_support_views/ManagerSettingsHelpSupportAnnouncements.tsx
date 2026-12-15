@@ -24,6 +24,17 @@ export function ManagerSettingsHelpSupportAnnouncements({
 }: ManagerSettingsHelpSupportAnnouncementsProps) {
   const tManagerUi = useTranslations('manager.manager_help_support.ui');
 
+  const resolveText = (val: string) => {
+    if (!val) return '—';
+    if (!/^[a-z0-9_]+$/i.test(val)) return val;
+    try {
+      const translated = tManagerUi(val);
+      return translated.startsWith('manager.manager_help_support') ? val : translated;
+    } catch {
+      return val;
+    }
+  };
+
   const getAnnouncementBadgeInfo = (ann: AnnouncementItem) => {
     if (ann.id === 'late-fees' || ann.tagKey.includes('new_feature')) {
       return {
@@ -48,14 +59,15 @@ export function ManagerSettingsHelpSupportAnnouncements({
 
   return (
     <div className="max-w-4xl space-y-6 motion-safe:transition-all motion-safe:duration-base">
-      {/* Notice Banner */}
-      <div
-        className="flex items-start sm:items-center gap-3 p-3.5 rounded-xl bg-warning-bg border border-warning text-xs text-warning"
-        role="status"
-      >
-        <AlertCircle size={16} className="shrink-0 mt-0.5 sm:mt-0 text-warning" />
-        <p className="leading-relaxed">{tManagerUi('announcements_sample_content_notice')}</p>
-      </div>
+      {announcements.length === 0 && (
+        <div
+          className="flex items-start sm:items-center gap-3 p-3.5 rounded-xl bg-section-bg border border-border-default text-xs text-text-secondary"
+          role="status"
+        >
+          <AlertCircle size={16} className="shrink-0 mt-0.5 sm:mt-0 text-text-secondary" />
+          <p className="leading-relaxed">No active platform announcements at this time.</p>
+        </div>
+      )}
 
       {/* Announcements Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-border">
@@ -91,7 +103,7 @@ export function ManagerSettingsHelpSupportAnnouncements({
                     className={`inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-md border ${styleInfo.badgeClass}`}
                   >
                     {styleInfo.icon}
-                    <span>{tManagerUi(ann.tagKey)}</span>
+                    <span>{resolveText(ann.tagKey)}</span>
                   </span>
                   {idx === 0 && (
                     <span className="text-micro font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-primary-subtle text-text-primary border border-border">
@@ -108,10 +120,10 @@ export function ManagerSettingsHelpSupportAnnouncements({
 
               {/* Title & Description */}
               <h3 className="text-base md:text-lg font-bold text-text-primary mb-2 group-hover:text-text-primary motion-safe:transition-colors">
-                {tManagerUi(ann.titleKey)}
+                {resolveText(ann.titleKey)}
               </h3>
               <p className="text-sm text-text-secondary leading-relaxed font-normal">
-                {tManagerUi(ann.descriptionKey)}
+                {resolveText(ann.descriptionKey)}
               </p>
             </div>
           );
