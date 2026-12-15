@@ -32,6 +32,10 @@ export default function SuperadminDashboardOverviewMain() {
     infraHealth,
     activeKpis,
     activeLibraries,
+    activeBranches,
+    accountOptions,
+    branchOptions,
+    planOptions,
     hasQueryError,
     refreshing,
     handleRefresh,
@@ -128,6 +132,9 @@ export default function SuperadminDashboardOverviewMain() {
         filters={filters}
         onChange={setFilters}
         onReset={handleResetFilters}
+        accountOptions={accountOptions}
+        branchOptions={branchOptions}
+        planOptions={planOptions}
       />
 
       {/* ─── 12 Top KPI Cards Grid (Clickable to detailed listings) ─── */}
@@ -157,7 +164,7 @@ export default function SuperadminDashboardOverviewMain() {
       {/* ─── Recent Tables: Recent Libraries & Recently Created Branches ─── */}
       <section className="space-y-6 mb-6" aria-label="Tenant Registrations and Branch Deployments">
         <SuperadminDashboardOverviewRecentLibrariesTable data={activeLibraries} />
-        <SuperadminDashboardOverviewRecentBranchesTable branches={liveData.recentBranches ?? []} />
+        <SuperadminDashboardOverviewRecentBranchesTable branches={activeBranches} />
       </section>
 
       {/* ─── Platform Activity Event Stream ─── */}

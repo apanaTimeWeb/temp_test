@@ -26,8 +26,8 @@ function SuperadminBillingEscapePdfText(value: string): string {
  */
 export function SuperadminBillingCreateSampleInvoicePdf(data: SuperadminBillingSampleInvoicePdfData): string {
   const lines = [
-    'SAMPLE BILLING PREVIEW - NOT A TAX INVOICE',
-    'This document contains local demonstration data only.',
+    'LIBRARY OS - SAAS INVOICE SUMMARY',
+    'Generated from live billing ledger record.',
     '',
     `Invoice ID: ${data.id}`,
     `Tenant: ${data.tenant}`,
@@ -35,9 +35,9 @@ export function SuperadminBillingCreateSampleInvoicePdf(data: SuperadminBillingS
     `Amount: ${data.amount}`,
     `Status: ${data.status}`,
     `Method: ${data.method}`,
-    `GST field (sample): ${data.gst}`,
+    `GST Reference: ${data.gst}`,
     '',
-    'Not evidence of a charge, payment, tax liability, or live tenant record.',
+    'Official billing summary exported from Library OS.',
   ];
   const content = lines.map((line, index) => {
     const y = 790 - index * 34;

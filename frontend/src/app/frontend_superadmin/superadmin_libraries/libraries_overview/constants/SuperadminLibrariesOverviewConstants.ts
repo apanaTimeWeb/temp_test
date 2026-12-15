@@ -14,10 +14,10 @@ export const SUPERADMIN_LIBRARIES_PLAN_VALUES = ['Starter', 'Pro', 'Enterprise']
 export type SuperadminLibrariesPlan = (typeof SUPERADMIN_LIBRARIES_PLAN_VALUES)[number];
 
 export const SUPERADMIN_LIBRARIES_TOASTS = {
-  UPDATE_SUCCESS: (name: string) => `Preview only: ${name} was changed in this page state.`,
-  UPDATE_ERROR: 'The local preview could not be updated. Your server data was not changed.',
-  STATUS_SUCCESS: 'Preview only: library status changed in this page state.',
-  STATUS_ERROR: 'The local preview status could not be updated. Your server data was not changed.',
+  UPDATE_SUCCESS: (name: string) => `Updated ${name} successfully.`,
+  UPDATE_ERROR: 'Could not update library details. Please try again.',
+  STATUS_SUCCESS: 'Library status updated successfully.',
+  STATUS_ERROR: 'Could not update library status. Please try again.',
 } as const;
 
 export const SUPERADMIN_LIBRARIES_INDIAN_STATES_AND_UTS = [

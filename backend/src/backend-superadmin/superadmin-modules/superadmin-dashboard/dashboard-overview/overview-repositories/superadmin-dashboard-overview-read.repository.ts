@@ -17,7 +17,13 @@ export interface DashboardCountRow {
 
 export interface DashboardTicketRow {
   id: string;
-  payload: Record<string, unknown>;
+  library_name: string | null;
+  subject: string | null;
+  priority: string | null;
+  status: string | null;
+  category: string | null;
+  sla_due_at: string | null;
+  created_at: string;
   updated_at: string;
 }
 
@@ -27,6 +33,7 @@ export interface DashboardRecentLibraryRow {
   owner_name: string | null;
   city: string;
   status: string;
+  plan_name: string | null;
   created_at: string;
   branch_count: number;
 }
@@ -129,18 +136,22 @@ export class SuperadminDashboardOverviewReadRepository {
        WHERE rua.deleted_at IS NULL AND LOWER(r.name) = 'manager'`,
     );
     const [subStats] = await this.runQuery<DashboardCountRow>(
-      `SELECT count(*) FILTER (WHERE UPPER(COALESCE(payload->>'status', '')) IN ('ACTIVE', 'TRIAL'))::int AS active,
+      `SELECT count(*) FILTER (WHERE UPPER(status) IN ('ACTIVE', 'TRIAL'))::int AS active,
               COALESCE(SUM(CASE
-                WHEN UPPER(COALESCE(payload->>'status', '')) IN ('ACTIVE', 'TRIAL')
-                THEN COALESCE((payload->>'mrrInr')::numeric, (payload->>'priceInr')::numeric, ((payload->>'amountMinor')::numeric / 100.0), 0)
+                WHEN UPPER(status) IN ('ACTIVE', 'TRIAL') THEN
+                  CASE billing_cycle
+                    WHEN 'YEARLY' THEN COALESCE(recurring_amount_minor, 0)::numeric / 1200.0
+                    WHEN 'HALF_YEARLY' THEN COALESCE(recurring_amount_minor, 0)::numeric / 600.0
+                    ELSE COALESCE(recurring_amount_minor, 0)::numeric / 100.0
+                  END
                 ELSE 0
               END), 0)::bigint AS mrr_inr
-       FROM public.superadmin_subscriptions_overview_records
+       FROM public.superadmin_saas_subscriptions
        WHERE deleted_at IS NULL`,
     );
     const [ticketStats] = await this.runQuery<DashboardCountRow>(
-      `SELECT count(*) FILTER (WHERE UPPER(COALESCE(payload->>'status', 'OPEN')) IN ('OPEN', 'IN_PROGRESS', 'PENDING', 'ESCALATED'))::int AS active
-       FROM public.superadmin_support_tickets_records
+      `SELECT count(*) FILTER (WHERE LOWER(COALESCE(status, 'Open')) IN ('open', 'in-progress', 'reopened', 'escalated'))::int AS active
+       FROM public.superadmin_support_tickets
        WHERE deleted_at IS NULL`,
     );
     const [sessionStats] = await this.runQuery<DashboardCountRow>(
@@ -149,8 +160,13 @@ export class SuperadminDashboardOverviewReadRepository {
     );
     const recentLibRows = await this.runQuery<DashboardRecentLibraryRow>(
       `SELECT l.id::text AS id, l.name, l.owner_name, l.city, l.status, l.created_at,
+              p.name AS plan_name,
               (SELECT count(*)::int FROM public.branches b WHERE b.library_id = l.id AND b.deleted_at IS NULL) AS branch_count
        FROM public.libraries l
+       LEFT JOIN public.superadmin_saas_subscriptions s
+         ON s.library_id = l.id AND s.deleted_at IS NULL AND s.status IN ('TRIAL', 'ACTIVE', 'PAST_DUE', 'GRACE_PERIOD', 'SUSPENDED')
+       LEFT JOIN public.superadmin_saas_plans p
+         ON p.id = s.plan_id AND p.deleted_at IS NULL
        WHERE l.deleted_at IS NULL
        ORDER BY l.created_at DESC
        LIMIT 10`,
@@ -179,11 +195,12 @@ export class SuperadminDashboardOverviewReadRepository {
        LIMIT 10`,
     );
     const openTicketRows = await this.runQuery<DashboardTicketRow>(
-      `SELECT id::text AS id, payload, updated_at
-       FROM public.superadmin_support_tickets_records
-       WHERE deleted_at IS NULL
-         AND UPPER(COALESCE(payload->>'status', 'OPEN')) IN ('OPEN', 'IN_PROGRESS', 'PENDING', 'ESCALATED')
-       ORDER BY updated_at DESC
+      `SELECT t.id::text AS id, l.name AS library_name, t.subject, t.priority, t.status, t.category, t.sla_due_at, t.created_at, t.updated_at
+       FROM public.superadmin_support_tickets t
+       LEFT JOIN public.libraries l ON l.id = t.library_id AND l.deleted_at IS NULL
+       WHERE t.deleted_at IS NULL
+         AND LOWER(COALESCE(t.status, 'Open')) IN ('open', 'in-progress', 'reopened', 'escalated')
+       ORDER BY t.updated_at DESC
        LIMIT 10`,
     );
     const auditRows = await this.runQuery<DashboardAuditRow>(

@@ -72,11 +72,6 @@ export default function SuperadminPlansPromotionsPageClient() {
 
   return (
     <div className="w-full max-w-full min-w-0 space-y-6">
-      {/* Notice Banner */}
-      <div className="rounded-xl border border-warning bg-warning-bg p-3.5 text-xs text-warning-text" role="status">
-        {tCopy("COPY.INVOICE_AND_PROMOTION_ENTRIES_ARE_LOCAL_DEMONSTRATION_DATA_PROMO_CHANGES_ARE_PREVIEWS_AND_ARE_NOT_LIVE_BILLING_CHANGES")}
-      </div>
-
       {/* Hero Header Card */}
       <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">

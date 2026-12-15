@@ -72,7 +72,7 @@ export class SuperadminDashboardOverviewService {
         city: r.city || '—',
         students: 0,
         status: (normStatus === 'active' ? 'active' : normStatus === 'draft' ? 'setup' : 'inactive') as 'active' | 'setup' | 'inactive',
-        plan: 'Standard',
+        plan: r.plan_name || 'Unassigned',
         joinedAt: r.created_at ? new Date(r.created_at).toLocaleDateString('en-IN') : '—',
       };
     });
@@ -131,22 +131,34 @@ export class SuperadminDashboardOverviewService {
     }));
 
     const openTickets = openTicketRows.map((t) => {
-      const p = t.payload ?? {};
-      const rawPriority = String(p.priority ?? 'medium').toLowerCase();
-      const priority = (['critical', 'high', 'medium', 'low'].includes(rawPriority) ? rawPriority : 'medium') as 'critical' | 'high' | 'medium' | 'low';
-      const rawStatus = String(p.status ?? 'open').toLowerCase();
-      const status = (rawStatus === 'escalated' ? 'escalated' : rawStatus === 'in_progress' || rawStatus === 'investigating' ? 'investigating' : 'open') as 'open' | 'investigating' | 'escalated';
+      const rawPriority = String(t.priority ?? 'medium').toLowerCase();
+      const priority = (rawPriority === 'urgent' ? 'critical' : ['high', 'medium', 'low'].includes(rawPriority) ? rawPriority : 'medium') as 'critical' | 'high' | 'medium' | 'low';
+      const rawStatus = String(t.status ?? 'open').toLowerCase();
+      const status = (rawStatus === 'escalated' ? 'escalated' : rawStatus === 'in-progress' ? 'investigating' : 'open') as 'open' | 'investigating' | 'escalated';
+      const slaMinutesRemaining = t.sla_due_at ? Math.max(0, Math.round((new Date(t.sla_due_at).getTime() - Date.now()) / 60000)) : 0;
       return {
         id: t.id,
-        ticketNumber: String(p.ticketNumber ?? p.code ?? `TKT-${t.id.slice(0, 6).toUpperCase()}`),
-        libraryName: String(p.libraryName ?? 'Platform'),
-        subject: String(p.subject ?? p.title ?? 'Support Request'),
+        ticketNumber: `TKT-${t.id.slice(0, 6).toUpperCase()}`,
+        libraryName: t.library_name || 'Platform',
+        subject: t.subject || 'Support Request',
         priority,
         status,
-        slaMinutesRemaining: Number(p.slaMinutesRemaining ?? 120),
-        createdAt: String(p.createdAt ?? t.updated_at ?? new Date().toISOString()),
+        slaMinutesRemaining,
+        createdAt: t.created_at ? new Date(t.created_at).toISOString() : new Date().toISOString(),
       };
     });
+
+    const pendingUpgrades = openTicketRows
+      .filter((t) => t.category === 'Plan upgrade request')
+      .map((t) => ({
+        id: t.id,
+        libraryName: t.library_name || 'Platform',
+        libraryId: t.id,
+        currentPlan: '—',
+        requestedPlan: t.subject || 'Plan Upgrade',
+        billingCycle: 'monthly',
+        requestedAt: t.created_at ? new Date(t.created_at).toLocaleDateString('en-IN') : '—',
+      }));
 
     const alerts = loginRows
       .filter((l) => l.status?.toUpperCase() !== 'SUCCESS')
@@ -197,7 +209,7 @@ export class SuperadminDashboardOverviewService {
       recentLibraries,
       recentBranches,
       pendingBranches,
-      pendingUpgrades: [],
+      pendingUpgrades,
       alerts,
       openTickets,
       adminLogins,

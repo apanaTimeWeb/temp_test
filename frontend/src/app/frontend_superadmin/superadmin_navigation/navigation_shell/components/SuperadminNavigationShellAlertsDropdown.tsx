@@ -15,44 +15,7 @@ export interface SystemAlert {
   link?: string;
 }
 
-export const DEFAULT_SYSTEM_ALERTS: SystemAlert[] = [
-  {
-    id: 'notif-1',
-    title: 'Platform Deployment Complete',
-    description: 'Core microservices deployed to cluster with 99.98% uptime.',
-    time: '12m ago',
-    tone: 'success',
-    unread: true,
-    link: SUPERADMIN_NAVIGATION_ROUTES.system_health_overview,
-  },
-  {
-    id: 'notif-2',
-    title: 'Security Alert: New IP Range',
-    description: 'Anomalous login attempt mitigated by cloud firewall rules.',
-    time: '45m ago',
-    tone: 'danger',
-    unread: true,
-    link: SUPERADMIN_NAVIGATION_ROUTES.security_threats,
-  },
-  {
-    id: 'notif-3',
-    title: 'Automated Database Backup Saved',
-    description: 'Full database snapshot safely encrypted and stored in secondary region.',
-    time: '2h ago',
-    tone: 'primary',
-    unread: false,
-    link: SUPERADMIN_NAVIGATION_ROUTES.backup_overview,
-  },
-  {
-    id: 'notif-4',
-    title: 'New Branch Onboarded',
-    description: 'Apex Digital Library branch launched into production tier.',
-    time: '4h ago',
-    tone: 'success',
-    unread: false,
-    link: SUPERADMIN_NAVIGATION_ROUTES.libraries_overview,
-  },
-];
+export const DEFAULT_SYSTEM_ALERTS: SystemAlert[] = [];
 
 interface AlertsDropdownProps {
   alerts: SystemAlert[];
