@@ -37,8 +37,10 @@ export class AdminSeatsManagementWriteRepository {
     const rows = (await manager.query(
       `INSERT INTO public.admin_seats (id, library_id, branch_id, seat_code, zone_label, shift_id, status, maintenance_note, revision)
        VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6::uuid, $7, $8, 0)
-       RETURNING id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, seat_code, zone_label,
-                 shift_id::text AS shift_id, status, maintenance_note,
+       RETURNING id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id,
+                 (SELECT b.name FROM public.branches b WHERE b.id = admin_seats.branch_id AND b.library_id = admin_seats.library_id AND b.deleted_at IS NULL LIMIT 1) AS branch_name,
+                 seat_code, zone_label, shift_id::text AS shift_id, status,
+                 NULL::text AS assigned_to, maintenance_note,
                  last_maintenance_date::text AS last_maintenance_date, created_at`,
       [randomUUID(), input.libraryId, input.branchId, input.seatCode, input.zoneLabel, input.shiftId, input.status, input.maintenanceNote],
     )) as AdminSeatDbRow[];
@@ -75,9 +77,11 @@ export class AdminSeatsManagementWriteRepository {
            revision = revision + 1,
            updated_at = CURRENT_TIMESTAMP
        WHERE library_id = $1::uuid AND id = $2::uuid AND ($9::uuid IS NULL OR branch_id = $9::uuid) AND deleted_at IS NULL
-       RETURNING id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, seat_code, zone_label,
-                 shift_id::text AS shift_id, status, maintenance_note,
-                 last_maintenance_date::text AS last_maintenance_date, created_at`,
+       RETURNING id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id,
+                 (SELECT b.name FROM public.branches b WHERE b.id = admin_seats.branch_id AND b.library_id = admin_seats.library_id AND b.deleted_at IS NULL LIMIT 1) AS branch_name,
+                 seat_code, zone_label, shift_id::text AS shift_id, status,
+                 (SELECT m.name FROM public.admin_members m WHERE m.seat_id = admin_seats.id AND m.library_id = admin_seats.library_id AND m.branch_id = admin_seats.branch_id AND UPPER(m.status) IN ('ACTIVE', 'EXPIRING') AND m.deleted_at IS NULL ORDER BY m.created_at DESC LIMIT 1) AS assigned_to,
+                 maintenance_note, last_maintenance_date::text AS last_maintenance_date, created_at`,
       [
         libraryId,
         seatId,

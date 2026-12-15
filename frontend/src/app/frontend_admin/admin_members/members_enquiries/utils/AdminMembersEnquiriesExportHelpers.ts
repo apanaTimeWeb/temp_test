@@ -29,7 +29,7 @@ export function buildAdminEnquiriesCsv(records: readonly Enquiry[]): string {
 export function buildAdminEnquiriesExcel(records: readonly Enquiry[]): string {
   const headers = ['Enquiry ID', 'Full Name', 'Phone', 'Shift', 'Status', 'Handled By', 'Source', 'Date Added'];
   const rows = records.map((e) => [
-    e.id, e.name, e.phone, e.shift || 'General', e.status, e.handledBy || 'Unassigned', e.source || 'Walk-in', e.addedDate || '—',
+    e.id, e.name, e.phone, e.shift || '—', e.status, e.handledBy || '—', e.source || '—', e.addedDate || '—',
   ]);
   return `
     <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
@@ -99,7 +99,7 @@ export function printAdminEnquiriesRoster(records: readonly Enquiry[]): void {
       <div class="header"><div><div class="title">Smart Library Network · CRM Leads & Enquiries</div><div class="subtitle">Total Records: ${records.length}</div></div>
       <div class="meta"><div><strong>Generated:</strong> ${dateStr}</div><div><strong>Confidential:</strong> Admin Authorized View</div></div></div>
       <table><thead><tr><th>ID</th><th>Lead Name</th><th>Phone</th><th>Shift</th><th>Status</th><th>Handled By</th><th>Source</th><th>Date Added</th></tr></thead>
-      <tbody>${records.map((e) => `<tr><td style="font-family: monospace; font-weight: 600;">${escapeEnquiriesHtml(e.id)}</td><td><strong>${escapeEnquiriesHtml(e.name)}</strong></td><td>${escapeEnquiriesHtml(e.phone)}</td><td>${escapeEnquiriesHtml(e.shift || 'General')}</td><td><span class="badge badge-${escapeEnquiriesHtml((e.status || 'new').toLowerCase())}">${escapeEnquiriesHtml(e.status)}</span></td><td>${escapeEnquiriesHtml(e.handledBy || 'Unassigned')}</td><td>${escapeEnquiriesHtml(e.source || 'Walk-in')}</td><td>${escapeEnquiriesHtml(e.addedDate || '—')}</td></tr>`).join('')}</tbody></table>
+      <tbody>${records.map((e) => `<tr><td style="font-family: monospace; font-weight: 600;">${escapeEnquiriesHtml(e.id)}</td><td><strong>${escapeEnquiriesHtml(e.name)}</strong></td><td>${escapeEnquiriesHtml(e.phone)}</td><td>${escapeEnquiriesHtml(e.shift || '—')}</td><td><span class="badge badge-${escapeEnquiriesHtml((e.status || 'new').toLowerCase())}">${escapeEnquiriesHtml(e.status)}</span></td><td>${escapeEnquiriesHtml(e.handledBy || '—')}</td><td>${escapeEnquiriesHtml(e.source || '—')}</td><td>${escapeEnquiriesHtml(e.addedDate || '—')}</td></tr>`).join('')}</tbody></table>
       <div class="footer"><span>Smart Library CRM Management System</span><span>Page 1 of 1</span></div>
       <script>window.onload = function() { window.print(); };</script>
     </body></html>

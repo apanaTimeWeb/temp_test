@@ -54,7 +54,7 @@ export const StaffLeaveRequestSchema = z.object({
   role: z.string(),
   branchId: z.string(),
   branchName: z.string(),
-  leaveType: z.enum(['CASUAL', 'SICK', 'VACATION', 'UNPAID']),
+  leaveType: z.enum(['CASUAL', 'SICK', 'VACATION', 'EMERGENCY', 'UNPAID']),
   startDate: z.string(),
   endDate: z.string(),
   daysCount: z.number(),

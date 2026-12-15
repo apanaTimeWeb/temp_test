@@ -45,7 +45,11 @@ describe('AdminCommunicationNotices unit suite', () => {
       },
     } as unknown as EntityManager;
 
-    const ds = { isInitialized: true, manager } as unknown as DataSource;
+    const ds = {
+      isInitialized: true,
+      manager,
+      transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb(manager),
+    } as unknown as DataSource;
     const service = new AdminCommunicationNoticesService(ds, new AdminCommunicationNoticesRepository());
 
     await assert.rejects(
@@ -53,13 +57,83 @@ describe('AdminCommunicationNotices unit suite', () => {
       (err: unknown) => err instanceof AdminCommunicationNoticesValidationException,
     );
 
-    const res = await service.listNotices(LIBRARY_ID, BRANCH_ID, 'URGENT', 'true', 2, 10);
+    const res = await service.listNotices(LIBRARY_ID, BRANCH_ID, 'URGENT', 'true', 2, 10, 'holiday');
     assert.equal(res.meta?.total, 15);
     assert.equal(res.meta?.totalPages, 2);
     assert.equal(res.meta?.hasNextPage, false);
     assert.equal(res.meta?.hasPrevPage, true);
     assert.equal(calls[0]?.params?.[0], LIBRARY_ID);
     assert.equal(calls[0]?.params?.[1], BRANCH_ID);
+    assert.equal(calls[0]?.params?.[2], 'URGENT');
+    assert.equal(calls[0]?.params?.[3], '%holiday%');
+  });
+
+  it('creates, updates, broadcasts, and soft-deletes notices inside transactions with branchName', async () => {
+    const noticeId = '33333333-3333-4333-8333-333333333333';
+    const baseRow = {
+      id: noticeId,
+      library_id: LIBRARY_ID,
+      branch_id: BRANCH_ID,
+      branch_name: 'Karol Bagh Central',
+      superadmin_notice_id: null,
+      title: 'Emergency Closure',
+      message: 'Closed today due to maintenance',
+      valid_till: '2026-12-31',
+      priority: 'EMERGENCY',
+      channels: ['WHATSAPP', 'SMS'],
+      created_at: '2026-06-01T10:00:00.000Z',
+      updated_at: '2026-06-01T10:00:00.000Z',
+    };
+    const queries: string[] = [];
+    let txCount = 0;
+    const manager = {
+      query: async (sql: string) => {
+        queries.push(sql);
+        if (sql.includes('INSERT INTO public.admin_notices')) return [baseRow];
+        if (sql.includes('SET branch_id = COALESCE')) return [{ ...baseRow, title: 'Updated Closure' }];
+        if (sql.includes('SET revision = revision + 1')) {
+          return [{ id: noticeId, branch_id: BRANCH_ID, title: 'Updated Closure', channels: ['WHATSAPP'], updated_at: '2026-06-01T11:00:00.000Z' }];
+        }
+        if (sql.includes('SELECT id FROM public.branches')) return [{ id: BRANCH_ID }];
+        if (sql.includes('FROM public.admin_members')) return [{ total: 42 }];
+        if (sql.includes('SET deleted_at = NOW()')) return [{ id: noticeId }];
+        return [];
+      },
+    } as unknown as EntityManager;
+
+    const ds = {
+      isInitialized: true,
+      manager,
+      transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => {
+        txCount += 1;
+        return cb(manager);
+      },
+    } as unknown as DataSource;
+    const service = new AdminCommunicationNoticesService(ds, new AdminCommunicationNoticesRepository());
+
+    const created = await service.createNotice(LIBRARY_ID, {
+      branchId: BRANCH_ID,
+      title: 'Emergency Closure',
+      message: 'Closed today due to maintenance',
+      validTill: '2026-12-31',
+      priority: 'EMERGENCY',
+      channels: ['whatsapp', 'sms'],
+    });
+    assert.equal(created.data.priority, 'EMERGENCY');
+    assert.equal(created.data.branchName, 'Karol Bagh Central');
+    assert.deepEqual(created.data.channels, ['WHATSAPP', 'SMS']);
+
+    const updated = await service.updateNotice(LIBRARY_ID, noticeId, { branchId: BRANCH_ID, title: 'Updated Closure', priority: 'URGENT' });
+    assert.equal(updated.data.title, 'Updated Closure');
+    assert.equal(updated.data.branchName, 'Karol Bagh Central');
+
+    const broadcasted = await service.broadcastNotice(LIBRARY_ID, noticeId);
+    assert.equal(broadcasted.data.recipientCount, 42);
+
+    const deleted = await service.deleteNotice(LIBRARY_ID, noticeId);
+    assert.equal(deleted.data.id, noticeId);
+    assert.equal(txCount, 3);
+    assert.equal(queries.length, 7);
   });
 
 });

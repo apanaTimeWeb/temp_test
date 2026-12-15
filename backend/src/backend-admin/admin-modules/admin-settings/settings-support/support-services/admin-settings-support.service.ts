@@ -131,8 +131,11 @@ export class AdminSettingsSupportService {
   async createTicket(
     libraryId: string | undefined,
     rawInput: unknown,
+    actorId?: string,
   ): Promise<ApiSuccess<AdminSettingsSupportTicketDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const trimmedActorId = actorId?.trim();
+    const validActorId = trimmedActorId && UUID_RE.test(trimmedActorId) ? trimmedActorId.toLowerCase() : undefined;
     if (!rawInput || typeof rawInput !== 'object') {
       throw new AdminSettingsSupportValidationException('Invalid support ticket payload');
     }
@@ -162,6 +165,7 @@ export class AdminSettingsSupportService {
           subject: dto.subject.trim(),
           description: dto.description.trim(),
           priority: dto.priority ?? 'MEDIUM',
+          ...(validActorId ? { actorId: validActorId } : {}),
         });
 
         return {

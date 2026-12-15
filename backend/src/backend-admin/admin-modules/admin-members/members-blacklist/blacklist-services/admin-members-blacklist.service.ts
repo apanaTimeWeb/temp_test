@@ -11,7 +11,10 @@ import { validateSync } from 'class-validator';
 
 import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.utils.js';
 
-import { AdminMembersBlacklistCreateDto } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-dto/admin-members-blacklist.dto.js';
+import {
+  AdminMembersBlacklistCreateDto,
+  AdminMembersBlacklistRevokeDto,
+} from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-dto/admin-members-blacklist.dto.js';
 import {
   AdminMembersBlacklistDatabaseUnavailableException,
   AdminMembersBlacklistNotFoundException,
@@ -146,14 +149,39 @@ export class AdminMembersBlacklistService {
    * @description Executes revokeEntry operation.
    * @returns Promise resolving to the operation result.
    */
-  async revokeEntry(libraryId: string | undefined, entryId: string, branchId?: string): Promise<ApiSuccess<AdminMembersBlacklistDomain>> {
+  async revokeEntry(
+    libraryId: string | undefined,
+    entryId: string,
+    branchId?: string,
+    rawInput?: unknown,
+    trustedActorId?: string,
+  ): Promise<ApiSuccess<AdminMembersBlacklistDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(entryId, 'entryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const validActorId = trustedActorId?.trim() ? this.assertUuid(trustedActorId, 'actorId') : undefined;
+    const dto = rawInput && typeof rawInput === 'object' ? plainToInstance(AdminMembersBlacklistRevokeDto, rawInput) : undefined;
+    if (dto) {
+      const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
+      if (errors.length > 0) {
+        const fieldErrors: Record<string, string[]> = {};
+        for (const err of errors) fieldErrors[err.property] = Object.values(err.constraints ?? {});
+        throw new AdminMembersBlacklistValidationException('Validation failed', fieldErrors);
+      }
+    }
     const ds = this.assertDb();
     try {
       return await ds.transaction(async (manager) => {
-        const updated = await this.repository.revokeBlacklistEntry(manager, validLibraryId, validId, validBranchId);
+        const updated = await this.repository.revokeBlacklistEntry(
+          manager,
+          validLibraryId,
+          validId,
+          validBranchId,
+          {
+            pardonReason: dto?.pardonReason?.trim() || 'Administrative pardon',
+            pardonedBy: dto?.pardonedBy?.trim() || validActorId || 'Admin',
+          },
+        );
         if (!updated) throw new AdminMembersBlacklistNotFoundException();
         return { success: true, message: 'ADMIN.BLACKLIST_REVOKED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
       });

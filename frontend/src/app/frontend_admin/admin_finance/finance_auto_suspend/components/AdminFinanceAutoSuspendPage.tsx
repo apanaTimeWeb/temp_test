@@ -19,7 +19,7 @@ import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation
 import { AlertCircle, Download, Printer, QrCode, RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 export function AdminFinanceAutoSuspendPage() {
@@ -58,6 +58,14 @@ export function AdminFinanceAutoSuspendPage() {
     return Number.isFinite(rawPage) && rawPage >= 0 ? Math.floor(rawPage) : 0;
   });
   const [pageSize, setPageSize] = useState(10);
+  const prevBranchRef = useRef<string | undefined>(selectedBranchId);
+
+  useEffect(() => {
+    if (prevBranchRef.current !== selectedBranchId) {
+      prevBranchRef.current = selectedBranchId;
+      setPage(0);
+    }
+  }, [selectedBranchId]);
 
   const syncUrlParams = useCallback(
     (next: { q?: string; shift?: string; overdue?: string; page?: number }) => {
@@ -177,6 +185,7 @@ export function AdminFinanceAutoSuspendPage() {
           sortField={sortField}
           sortDirection={sortDirection}
           onToggleSort={toggleSort}
+          onPageChange={(nextPage) => { setPage(nextPage); syncUrlParams({ page: nextPage }); }}
           onPageSizeChange={(newSize) => { setPageSize(newSize); setPage(0); syncUrlParams({ page: 0 }); }}
           onPrevPage={() => { const nextPage = Math.max(0, effectivePage - 1); setPage(nextPage); syncUrlParams({ page: nextPage }); }}
           onNextPage={() => { const nextPage = Math.min(pageCount - 1, effectivePage + 1); setPage(nextPage); syncUrlParams({ page: nextPage }); }}
@@ -186,8 +195,23 @@ export function AdminFinanceAutoSuspendPage() {
           remindedStudents={remindedStudents}
           shiftLabels={shiftLabels}
           labels={{
-            student: t('COL_STUDENT'), seat: t('COL_SEAT_SHIFT'), shift: t('COL_SEAT_SHIFT'), branch: t('COL_BRANCH'),
-            dues: t('COL_DUES'), daysOverdue: t('COL_DAYS_OVERDUE'), suspendedSince: t('COL_SUSPENDED_SINCE'), actions: t('COL_ACTIONS'), noStudents: t('NO_STUDENTS_FOUND'),
+            student: t('COL_STUDENT'),
+            seat: t('COL_SEAT_SHIFT'),
+            shift: t('COL_SEAT_SHIFT'),
+            branch: t('COL_BRANCH'),
+            dues: t('COL_DUES'),
+            daysOverdue: t('COL_DAYS_OVERDUE'),
+            suspendedSince: t('COL_SUSPENDED_SINCE'),
+            actions: t('COL_ACTIONS'),
+            noStudents: t('NO_STUDENTS_FOUND'),
+            whatsapp: t('ACTION_WHATSAPP'),
+            restore: t('ACTION_RESTORE'),
+            sentPrefix: t('SENT_PREFIX'),
+            emptySubtitle: t('EMPTY_SUBTITLE'),
+            mobileCardsAria: t('MOBILE_CARDS_ARIA'),
+            formatDaysDue: (days) => t('DAYS_DUE_BADGE', { days }),
+            formatSeatPrefix: (seat) => t('SEAT_PREFIX', { seat }),
+            formatGateTest: (name) => t('ACTION_GATE_TEST', { name }),
           }}
         />
       </AdminFinanceAutoSuspendToolbar>

@@ -32,6 +32,78 @@ export class AdminSeatsMatrixCreateSeatDto {
   @IsString()
   @MaxLength(60)
   declare zoneLabel?: string;
+
+  @ApiPropertyOptional({ enum: ['FREE', 'MAINTENANCE', 'BROKEN'] })
+  @IsOptional()
+  @IsIn(['FREE', 'MAINTENANCE', 'BROKEN'])
+  declare status?: 'FREE' | 'MAINTENANCE' | 'BROKEN';
+}
+
+export class AdminSeatsMatrixAllocateSeatDto {
+  @ApiProperty({ minLength: 1, maxLength: 120 })
+  @IsString()
+  @MinLength(1)
+  @MaxLength(120)
+  declare studentName: string;
+
+  @ApiPropertyOptional({ maxLength: 32 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(32)
+  declare smartId?: string;
+
+  @ApiPropertyOptional({ maxLength: 32 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(32)
+  declare phone?: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  declare shiftId?: string;
+
+  @ApiPropertyOptional({ maxLength: 80 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  declare shiftName?: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  declare planId?: string;
+
+  @ApiPropertyOptional({ maxLength: 120 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  declare planName?: string;
+
+  @ApiPropertyOptional({ maxLength: 32 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(32)
+  declare lockerCode?: string;
+
+  @ApiPropertyOptional({ maxLength: 16 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(16)
+  declare expiryDate?: string;
+}
+
+export class AdminSeatsMatrixUpdateShiftDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  declare shiftId?: string;
+
+  @ApiProperty({ minLength: 1, maxLength: 80 })
+  @IsString()
+  @MinLength(1)
+  @MaxLength(80)
+  declare shiftName: string;
 }
 
 export class AdminSeatsMatrixListQueryDto extends PaginationQueryDto {

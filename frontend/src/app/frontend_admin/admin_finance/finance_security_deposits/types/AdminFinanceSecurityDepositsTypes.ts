@@ -4,7 +4,8 @@ export interface AdminFinanceSecurityDeposit {
   id: number;
   studentName: string;
   smartId: string;
-  depositAmount: number; // in INR
+  depositAmount: number; // in major currency units
+  currency?: string;
   collectedBy: string;
   collectedDate: string;
   deductionAmount: number; // in INR

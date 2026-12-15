@@ -28,23 +28,36 @@ export class AdminSeatsManagementReadRepository {
     search?: string,
   ): Promise<{ items: AdminSeatsManagementDomain[]; total: number }> {
     const params: unknown[] = [libraryId];
-    let whereSql = ` WHERE library_id = $1::uuid AND deleted_at IS NULL`;
+    let whereSql = ` WHERE s.library_id = $1::uuid AND s.deleted_at IS NULL`;
     if (branchId) {
       params.push(branchId);
-      whereSql += ` AND branch_id = $${params.length}::uuid`;
+      whereSql += ` AND s.branch_id = $${params.length}::uuid`;
     }
     if (status) {
       params.push(status);
-      whereSql += ` AND status = $${params.length}`;
+      whereSql += ` AND s.status = $${params.length}`;
     }
     if (search) {
       params.push(`%${search}%`);
       const idx = params.length;
-      whereSql += ` AND (seat_code ILIKE $${idx} OR COALESCE(zone_label, '') ILIKE $${idx})`;
+      whereSql += ` AND (s.seat_code ILIKE $${idx} OR COALESCE(s.zone_label, '') ILIKE $${idx} OR COALESCE(b.name, '') ILIKE $${idx} OR COALESCE(occ.assigned_to, '') ILIKE $${idx})`;
     }
 
+    const joinsSql = `
+         FROM public.admin_seats s
+         LEFT JOIN public.branches b
+           ON b.id = s.branch_id AND b.library_id = s.library_id AND b.deleted_at IS NULL
+         LEFT JOIN LATERAL (
+           SELECT m.name AS assigned_to
+           FROM public.admin_members m
+           WHERE m.seat_id = s.id AND m.library_id = s.library_id AND m.branch_id = s.branch_id
+             AND UPPER(m.status) IN ('ACTIVE', 'EXPIRING') AND m.deleted_at IS NULL
+           ORDER BY m.created_at DESC
+           LIMIT 1
+         ) occ ON true`;
+
     const countRows = (await manager.query(
-      `SELECT COUNT(*)::text AS total FROM public.admin_seats${whereSql}`,
+      `SELECT COUNT(*)::text AS total${joinsSql}${whereSql}`,
       params,
     )) as Array<{ total: string }>;
     const total = Number.parseInt(countRows[0]?.total ?? '0', 10) || 0;
@@ -56,16 +69,32 @@ export class AdminSeatsManagementReadRepository {
     const offsetIdx = dataParams.length;
 
     const rows = (await manager.query(
-      `SELECT id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, seat_code, zone_label,
-              shift_id::text AS shift_id, status, maintenance_note,
-              last_maintenance_date::text AS last_maintenance_date, created_at
-       FROM public.admin_seats${whereSql}
-       ORDER BY seat_code ASC
+      `SELECT s.id::text AS id, s.library_id::text AS library_id, s.branch_id::text AS branch_id,
+              b.name AS branch_name, s.seat_code, s.zone_label,
+              s.shift_id::text AS shift_id, s.status, occ.assigned_to, s.maintenance_note,
+              s.last_maintenance_date::text AS last_maintenance_date, s.created_at
+       ${joinsSql}${whereSql}
+       ORDER BY s.seat_code ASC
        LIMIT $${limitIdx} OFFSET $${offsetIdx}`,
       dataParams,
     )) as AdminSeatDbRow[];
 
     return { items: rows.map((r) => this.mapper.toDomain(r)), total };
+  }
+
+  /**
+   * [Scope: TENANT_DB] Verifies whether a seat currently has an active assigned member.
+   */
+  async hasActiveOccupant(manager: EntityManager, libraryId: string, seatId: string): Promise<boolean> {
+    const rows = (await manager.query(
+      `SELECT 1 AS occupied
+       FROM public.admin_members m
+       WHERE m.library_id = $1::uuid AND m.seat_id = $2::uuid
+         AND UPPER(m.status) IN ('ACTIVE', 'EXPIRING') AND m.deleted_at IS NULL
+       LIMIT 1`,
+      [libraryId, seatId],
+    )) as Array<{ occupied: number }>;
+    return Boolean(rows[0]);
   }
 
   /**

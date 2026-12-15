@@ -28,7 +28,32 @@ export default function AdminMembersDirectoryDataToolsView({ mode, members }: Ad
   const [statusFilter, setStatusFilter] = useAdminApplicationInfrastructureUrlQueryState<AdminMembersExportStatusFilter>('statusFilter', 'all', { validValues: ['all', 'Active', 'Expired', 'Suspended', 'Blocked'] });
   const [planFilter, setPlanFilter] = useAdminApplicationInfrastructureUrlQueryState<'all' | 'Premium' | 'Standard'>('planFilter', 'all', { validValues: ['all', 'Premium', 'Standard'] });
 
-  const documents: readonly { id: string; memberId: string; memberLabel: string; type: string; date: string }[] = [];
+  const documents = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    const list: Array<{ id: string; memberId: string; memberLabel: string; type: string; date: string; fileName?: string; number?: string }> = [];
+    for (const member of members) {
+      for (const [idx, doc] of (member.documents ?? []).entries()) {
+        const entry = {
+          id: doc.id ?? `${member.id}-${idx}`,
+          memberId: member.id,
+          memberLabel: member.name,
+          type: doc.type,
+          date: doc.date || member.joinDate || '',
+          fileName: doc.fileName,
+          number: doc.number,
+        };
+        if (
+          !query ||
+          entry.memberId.toLowerCase().includes(query) ||
+          entry.memberLabel.toLowerCase().includes(query) ||
+          entry.type.toLowerCase().includes(query)
+        ) {
+          list.push(entry);
+        }
+      }
+    }
+    return list;
+  }, [members, search]);
   const filteredMembers = useMemo(
     () => members.filter((member) => (statusFilter === 'all' || member.status === statusFilter) && (planFilter === 'all' || member.plan.toLowerCase().includes(planFilter.toLowerCase()))),
     [members, planFilter, statusFilter],

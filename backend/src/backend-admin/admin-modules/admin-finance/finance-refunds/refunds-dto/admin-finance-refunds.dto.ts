@@ -83,6 +83,12 @@ export class AdminFinanceRefundStatusDto {
   @IsString()
   @MaxLength(255)
   declare rejectionReason?: string;
+
+  @ApiPropertyOptional({ maxLength: 80 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  declare paymentMethod?: string;
 }
 
 export class AdminFinanceRefundsListQueryDto extends PaginationQueryDto {
@@ -101,9 +107,22 @@ export class AdminFinanceRefundsListQueryDto extends PaginationQueryDto {
   @IsString()
   @MaxLength(16)
   declare format?: string;
+
   @ApiPropertyOptional({ example: '' })
   @IsOptional()
   @IsString()
   @MaxLength(120)
   search?: string;
+
+  @ApiPropertyOptional({ example: '2026-04-01' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(32)
+  declare dateFrom?: string;
+
+  @ApiPropertyOptional({ example: '2026-04-30' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(32)
+  declare dateTo?: string;
 }

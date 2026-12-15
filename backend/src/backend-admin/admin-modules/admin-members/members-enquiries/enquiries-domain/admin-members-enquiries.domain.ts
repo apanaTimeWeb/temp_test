@@ -14,6 +14,7 @@ export interface AdminMembersEnquiryDomain {
   readonly id: string;
   readonly libraryId: string;
   readonly branchId: string;
+  readonly branchName?: string | null;
   readonly name: string;
   readonly phone: string;
   readonly preferredShift: string | null;
@@ -24,6 +25,7 @@ export interface AdminMembersEnquiryDomain {
   readonly notes: string | null;
   readonly enquiryDate: string | null;
   readonly convertedMemberId: string | null;
+  readonly latestFollowUpDate?: string | null;
   readonly createdAt: string;
   readonly followUps?: AdminMembersEnquiryFollowUpDomain[];
 }

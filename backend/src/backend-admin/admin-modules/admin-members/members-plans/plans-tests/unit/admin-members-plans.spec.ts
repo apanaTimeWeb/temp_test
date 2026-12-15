@@ -57,4 +57,41 @@ describe('AdminMembersPlans unit suite', () => {
     assert.equal(queries.length, 2);
     assert.equal(queries[0]?.params[0], libraryId);
   });
+
+  it('hydrates subscriber counts and allows updating branchApplicability and status', async () => {
+    const libraryId = '11111111-1111-4111-8111-111111111111';
+    const planId = '22222222-2222-4222-8222-222222222222';
+    const updatedRow = {
+      id: planId,
+      library_id: libraryId,
+      name: 'Annual Pro',
+      price_minor: '1200000',
+      currency: 'INR',
+      duration_label: '1 Year',
+      duration_days: 365,
+      features: ['Locker'],
+      shift_rates_minor: null,
+      multi_shift_discount: '15',
+      branch_applicability: 'North Campus',
+      status: 'INACTIVE',
+      subscribers: 12,
+      created_at: '2026-12-01T00:00:00.000Z',
+    };
+    const queries: Array<{ sql: string; params: unknown[] }> = [];
+    const mockManager = {
+      query: async (sql: string, params: unknown[] = []) => {
+        queries.push({ sql, params });
+        return [updatedRow];
+      },
+    } as unknown as EntityManager;
+    const mockDs = { isInitialized: true, manager: mockManager } as unknown as DataSource;
+    const repo = new AdminMembersPlansRepository(new AdminMembersPlansMapper());
+    const service = new AdminMembersPlansService(mockDs, repo);
+
+    const res = await service.updatePlan(libraryId, planId, { branchApplicability: 'North Campus', status: 'INACTIVE' });
+    assert.equal(res.data.branchApplicability, 'North Campus');
+    assert.equal(res.data.status, 'INACTIVE');
+    assert.equal(res.data.subscribers, 12);
+    assert.equal(queries.some((q) => q.sql.includes('branch_applicability = COALESCE')), true);
+  });
 });

@@ -4,6 +4,7 @@
 import type { AdminCommunicationNotification } from '@/app/frontend_admin/admin_communication/communication_notification_center/types/AdminCommunicationNotificationCenterTypes';
 import {
   Armchair,
+  ArrowUpRight,
   Bell,
   Building2,
   CalendarDays,
@@ -13,6 +14,7 @@ import {
   PhoneCall,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import Link from 'next/link';
 
 const CATEGORY_ICON_CONFIG = {
   Finance: { box: 'border-success bg-success-bg text-success-text', Icon: IndianRupee },
@@ -73,11 +75,21 @@ export function AdminCommunicationNotificationCard({
         </div>
       </div>
 
-      <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-border">
+      <div className="flex items-center justify-between sm:justify-end gap-2.5 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-border">
         <div className="flex items-center gap-1.5 text-xs text-text-secondary">
           <Clock size={12} className="text-text-secondary" />
           <span className="font-mono text-xs">{n.timeText ?? (n.timeKey ? t(n.timeKey) : '—')}</span>
         </div>
+        {n.link && n.link.startsWith('/admin/') && (
+          <Link
+            href={n.link}
+            className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover hover:border-primary motion-safe:transition-colors"
+            title={t('NOTIFICATION_CENTER_GO_TO_PAGE')}
+          >
+            <span>{t('NOTIFICATION_OPEN_LINK')}</span>
+            <ArrowUpRight size={13} aria-hidden="true" />
+          </Link>
+        )}
         <button
           type="button"
           onClick={() => onMarkRead(n.id)}

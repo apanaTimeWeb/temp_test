@@ -13,6 +13,7 @@ import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.
 
 import {
   AdminMembersDirectoryCreateDto,
+  AdminMembersDirectoryGrantWaiverDto,
   AdminMembersDirectoryUpdateDto,
 } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-dto/admin-members-directory.dto.js';
 import {
@@ -29,6 +30,7 @@ import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type {
   AdminMembersDirectoryDomain,
   AdminMemberLedgerDomain,
+  AdminMemberWaiverDomain,
 } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-domain/admin-members-directory.domain.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -235,6 +237,44 @@ export class AdminMembersDirectoryService {
       const deleted = await this.repository.softDeleteMember(ds.manager, validLibraryId, validMemberId, validBranchId);
       if (!deleted) throw new AdminMembersDirectoryNotFoundException();
       return { success: true, message: 'ADMIN.MEMBER_DELETED', data: { deleted: true }, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminMembersDirectoryTransactionFailedException();
+    }
+  }
+
+  async grantWaiver(
+    libraryId: string | undefined,
+    memberId: string,
+    rawInput: unknown,
+    branchId?: string,
+  ): Promise<ApiSuccess<AdminMemberWaiverDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validMemberId = this.assertUuid(memberId, 'memberId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    if (!rawInput || typeof rawInput !== 'object') throw new AdminMembersDirectoryValidationException('Invalid waiver payload');
+    const dto = plainToInstance(AdminMembersDirectoryGrantWaiverDto, rawInput);
+    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
+    if (errors.length > 0) {
+      const fieldErrors: Record<string, string[]> = {};
+      for (const err of errors) fieldErrors[err.property] = Object.values(err.constraints ?? {});
+      throw new AdminMembersDirectoryValidationException('Validation failed', fieldErrors);
+    }
+
+    const ds = this.assertDb();
+    try {
+      return await ds.transaction(async (manager) => {
+        const created = await this.repository.grantMemberWaiver(manager, {
+          libraryId: validLibraryId,
+          memberId: validMemberId,
+          branchId: validBranchId,
+          category: dto.category,
+          amountMinor: dto.amountMinor,
+          reason: dto.reason.trim(),
+        });
+        if (!created) throw new AdminMembersDirectoryNotFoundException();
+        return { success: true, message: 'ADMIN.MEMBER_WAIVER_GRANTED', data: created, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
+      });
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw new AdminMembersDirectoryTransactionFailedException();

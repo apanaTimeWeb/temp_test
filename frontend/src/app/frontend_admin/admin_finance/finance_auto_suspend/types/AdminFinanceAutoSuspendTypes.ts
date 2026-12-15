@@ -1,5 +1,7 @@
 export interface AdminFinanceAutoSuspendConfig {
   daysBeforeSuspend: number;
+  maxConsecutiveAbsentDays?: number;
+  releaseSeatOnSuspend?: boolean;
   currentlySuspended: number;
   autoRestoredThisMonth: number;
   manualRestores: number;
@@ -16,7 +18,9 @@ export interface AdminFinanceAutoSuspendSuspendedStudent {
   suspendedSince: string;
   phone?: string;
   duesAmount: number;
+  currency?: string;
   planName: string;
+  branchId?: string;
   branch: string;
 }
 

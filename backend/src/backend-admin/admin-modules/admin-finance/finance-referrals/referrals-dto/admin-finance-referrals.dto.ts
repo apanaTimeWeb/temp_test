@@ -75,4 +75,22 @@ export class AdminFinanceReferralsListQueryDto extends PaginationQueryDto {
   @IsString()
   @MaxLength(16)
   declare format?: string;
+
+  @ApiPropertyOptional({ example: '2026-04-01' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(32)
+  declare dateFrom?: string;
+
+  @ApiPropertyOptional({ example: '2026-04-30' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(32)
+  declare dateTo?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  declare search?: string;
 }

@@ -17,10 +17,21 @@ import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation
 import { format, subDays } from 'date-fns';
 import { AlertTriangle, Download, FileSpreadsheet, Printer, RefreshCw, RotateCcw, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 export function AdminAccountsDailySettlementPage() {
   const t = useTranslations('ADMIN_ACCOUNTS_DAILY_SETTLEMENT');
+
+  const todayStr = format(new Date(), 'yyyy-MM-dd');
+  const yesterdayStr = format(subDays(new Date(), 1), 'yyyy-MM-dd');
+  const [selectedDate, setSelectedDate] = useState<string>(todayStr);
+  const [dateMode, setDateMode] = useState<'all' | 'today' | 'yesterday' | 'custom'>('all');
+
+  const serverDateFilters = useMemo(() => {
+    if (dateMode === 'all') return undefined;
+    const target = dateMode === 'today' ? todayStr : dateMode === 'yesterday' ? yesterdayStr : selectedDate;
+    return target && /^\d{4}-\d{2}-\d{2}$/.test(target) ? { startDate: target, endDate: target } : undefined;
+  }, [dateMode, todayStr, yesterdayStr, selectedDate]);
 
   const {
     records,
@@ -40,17 +51,12 @@ export function AdminAccountsDailySettlementPage() {
     setApprovingRecord,
     flaggingRecord,
     setFlaggingRecord,
-  } = useAdminAccountsDailySettlementState();
+  } = useAdminAccountsDailySettlementState(undefined, serverDateFilters);
 
   const { isSubmitting, handleApprove, handleFlagDiscrepancy } =
     useAdminAccountsDailySettlementMutations();
 
   const { selectedBranchId, selectedBranch, isAllBranches } = useAdminBranch();
-
-  const todayStr = format(new Date(), 'yyyy-MM-dd');
-  const yesterdayStr = format(subDays(new Date(), 1), 'yyyy-MM-dd');
-  const [selectedDate, setSelectedDate] = useState<string>(todayStr);
-  const [dateMode, setDateMode] = useState<'all' | 'today' | 'yesterday' | 'custom'>('all');
 
   useEffect(() => {
     if (isAllBranches || !selectedBranch) {
@@ -79,6 +85,12 @@ export function AdminAccountsDailySettlementPage() {
     return r.date === target;
   });
 
+  const parsedSelectedDate = selectedDate ? new Date(`${selectedDate}T00:00:00`) : null;
+  const formattedCustomDate =
+    parsedSelectedDate && !Number.isNaN(parsedSelectedDate.getTime())
+      ? format(parsedSelectedDate, 'dd MMM yyyy')
+      : t('DATE_PICK');
+
   const pendingCount = dateFilteredRecords.filter((r) => r.status === 'PENDING_APPROVAL').length;
   const flaggedCount = dateFilteredRecords.filter((r) => r.status === 'DISCREPANCY_FLAGGED').length;
   const dateModeLabel =
@@ -88,7 +100,7 @@ export function AdminAccountsDailySettlementPage() {
         ? t('DATE_TODAY')
         : dateMode === 'yesterday'
           ? t('DATE_YESTERDAY')
-          : format(new Date(selectedDate), 'dd MMM yyyy');
+          : formattedCustomDate;
 
   return (
     <div className="space-y-6 pb-10">

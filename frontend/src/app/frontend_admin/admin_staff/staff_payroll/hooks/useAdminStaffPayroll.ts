@@ -111,11 +111,17 @@ export function useAdminStaffPayroll(): AdminStaffPayrollModel {
     void disburseBulk(selectedMonth);
   }, [disburseBulk, selectedMonth]);
 
+  const availableMonths = useMemo(
+    () => Array.from(new Set(records.map((r) => r.month).filter(Boolean))).sort((a, b) => b.localeCompare(a)),
+    [records],
+  );
+
   const filters: StaffPayrollFilterState = { selectedBranchId: effectiveBranchId, selectedMonth, statusFilter, searchQuery };
 
   return {
     filters, setSelectedBranchId, setSelectedMonth, setStatusFilter, setSearchQuery, kpis,
     records: filteredRecords,
+    availableMonths,
     isLoading,
     isFetching,
     isError,

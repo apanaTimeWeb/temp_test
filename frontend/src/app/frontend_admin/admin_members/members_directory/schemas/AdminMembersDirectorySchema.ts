@@ -32,14 +32,27 @@ export type AdminMembersCreateFormValues = z.infer<typeof AdminMembersCreateSche
 export type AdminMembersDirectoryTab = 'all' | 'add' | 'categories' | 'departments' | 'plans' | 'renewal' | 'active' | 'expired' | 'suspended' | 'blocked' | 'import' | 'export' | 'documents';
 export type AdminMembersDetailTab = 'profile' | 'membership' | 'renewalHistory' | 'paymentHistory' | 'lostHistory' | 'activityHistory' | 'documents' | 'attendance';
 
+export interface AdminMembersDocumentItem {
+  id?: string;
+  type: string;
+  number?: string;
+  fileName?: string;
+  date?: string;
+  note?: string;
+}
+
 export interface AdminMembersMember {
   id: string;
+  memberCode?: string;
   name: string;
   email: string;
   phone: string;
   plan: string;
+  category?: string;
+  department?: string;
   status: AdminMembersStatus;
   expiryDate: string;
+  branchId?: string;
   branch?: string;
   shift?: string;
   seat?: string;
@@ -50,6 +63,7 @@ export interface AdminMembersMember {
   dueFeeMinor?: number;
   currencyCode?: string;
   consecutiveAbsent?: number;
+  documents?: AdminMembersDocumentItem[];
 }
 
 /** Demo-only mutable records used by the Members secondary management views. */

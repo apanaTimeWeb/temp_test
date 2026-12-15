@@ -17,15 +17,17 @@ export interface AdminShiftsManagementEditModalProps {
   onClose: () => void;
   shift: AdminShiftsShift | null;
   onSaveShift: (updatedShift: AdminShiftsShift) => void;
+  branches?: readonly { id: string; name: string }[];
 }
 
-const BRANCHES = ['All Branches', 'Downtown Central', 'Westside Branch', 'North Hub'];
+const EMPTY_BRANCHES: readonly { id: string; name: string }[] = [];
 
 export function AdminShiftsManagementEditModal({
   isOpen,
   onClose,
   shift,
   onSaveShift,
+  branches = EMPTY_BRANCHES,
 }: AdminShiftsManagementEditModalProps) {
   const t = useTranslations('ADMIN_SHIFTS');
   const currencySymbol = getAdminShiftsManagementCurrencySymbol(useLocale());
@@ -42,12 +44,19 @@ export function AdminShiftsManagementEditModal({
       setName(shift.name);
       setStartTime(shift.startTime || '06:00');
       setEndTime(shift.endTime || '14:00');
-      setMonthlyPrice(shift.monthlyPrice ?? 700);
+      setMonthlyPrice(shift.monthlyPrice ?? 0);
       setCapacity(shift.capacity || 24);
-      setBranchName(shift.branchName || 'All Branches');
+      setBranchName(shift.branchName || branches[0]?.name || 'All Branches');
       setActive(shift.active);
     }
   }, [shift]);
+
+  const branchOptions = useMemo(() => {
+    const names = new Set<string>(branches.map((b) => b.name));
+    if (branchName && !names.has(branchName)) names.add(branchName);
+    if (names.size === 0) names.add('All Branches');
+    return Array.from(names);
+  }, [branches, branchName]);
 
   const durationHours = useMemo(() => {
     if (!startTime || !endTime) return 0;
@@ -69,8 +78,8 @@ export function AdminShiftsManagementEditModal({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) {
-      toast.error('Shift name is required.', { id: 'admin-shifts-edit-invalid' });
+    if (name.trim().length < 2) {
+      toast.error('Shift name must be at least 2 characters.', { id: 'admin-shifts-edit-invalid' });
       return;
     }
 
@@ -79,14 +88,13 @@ export function AdminShiftsManagementEditModal({
       name: name.trim(),
       startTime,
       endTime,
-      monthlyPrice: Number(monthlyPrice),
-      capacity: Number(capacity),
+      monthlyPrice: Math.max(0, Number(monthlyPrice)),
+      capacity: Math.max(1, Number(capacity)),
       branchName,
       active,
     };
 
     onSaveShift(updated);
-    toast.success(`Shift "${updated.name}" updated successfully!`, { id: 'admin-shifts-edit-saved' });
     onClose();
   };
 
@@ -187,7 +195,7 @@ export function AdminShiftsManagementEditModal({
               <input
                 id="edit-shift-fee"
                 type="number"
-                min={100}
+                min={0}
                 max={50000}
                 value={monthlyPrice}
                 onChange={(e) => setMonthlyPrice(Number(e.target.value))}
@@ -203,7 +211,7 @@ export function AdminShiftsManagementEditModal({
                 id="edit-shift-capacity"
                 type="number"
                 min={1}
-                max={500}
+                max={5000}
                 value={capacity}
                 onChange={(e) => setCapacity(Number(e.target.value))}
                 className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-primary font-mono"
@@ -220,7 +228,7 @@ export function AdminShiftsManagementEditModal({
               </label>
               <SearchableCombobox
                 id="edit-shift-branch"
-                options={BRANCHES.map((b): ComboboxOption => ({ value: b, label: b }))}
+                options={branchOptions.map((b): ComboboxOption => ({ value: b, label: b }))}
                 value={branchName}
                 onChange={setBranchName}
                 placeholder="Select branch..."

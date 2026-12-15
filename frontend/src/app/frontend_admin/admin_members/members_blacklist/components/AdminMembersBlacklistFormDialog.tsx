@@ -90,11 +90,11 @@ export function AdminBlacklistFormDialog({ open, onOpenChange, onSubmit }: Admin
                 id="admin-blacklist-phone"
                 {...register('phone', {
                   onChange: (e) => {
-                    e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
+                    e.target.value = e.target.value.replace(/\D/g, '').slice(0, 15);
                   },
                 })}
-                maxLength={10}
-                placeholder="10-digit mobile"
+                maxLength={15}
+                placeholder="10-15 digit mobile"
                 className="admin-input font-mono"
                 aria-invalid={Boolean(errors.phone)}
                 aria-describedby={errors.phone ? 'admin-blacklist-phone-error' : undefined}

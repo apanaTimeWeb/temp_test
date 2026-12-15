@@ -67,6 +67,11 @@ export class AdminCommunicationNotificationCenterListQueryDto extends Pagination
   @IsIn(ADMIN_NOTIFICATION_PRIORITY_VALUES)
   priority?: AdminNotificationPriorityType;
 
+  @ApiPropertyOptional({ enum: ['true', 'false'] })
+  @IsOptional()
+  @IsIn(['true', 'false'])
+  highOnly?: 'true' | 'false';
+
   @ApiPropertyOptional({ example: 'true' })
   @IsOptional()
   @IsString()

@@ -39,6 +39,12 @@ export default function AdminBlacklistRecordsTable({ records, columns, onRowClic
     );
   }, [records, search]);
 
+  const effectivePage = Math.min(urlTablePage0, Math.max(0, Math.ceil(filteredRecords.length / 25) - 1));
+  const paginatedMobileRecords = useMemo(
+    () => filteredRecords.slice(effectivePage * 25, (effectivePage + 1) * 25),
+    [filteredRecords, effectivePage],
+  );
+
   return (
     <div className="rounded-2xl border border-border bg-card p-5 shadow-card space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -92,7 +98,7 @@ export default function AdminBlacklistRecordsTable({ records, columns, onRowClic
       </div>
 
       <div className="grid gap-3 md:hidden" aria-label={t('TABLE_LABEL')}>
-        {filteredRecords.slice(0, 25).map((r) => (
+        {paginatedMobileRecords.map((r) => (
           <article
             key={`mobile-${r.id}`}
             onClick={() => onRowClicked?.(r)}
@@ -137,7 +143,7 @@ export default function AdminBlacklistRecordsTable({ records, columns, onRowClic
           onRowClicked={onRowClicked}
           tableLabel={t('TABLE_LABEL')}
           mobileOpenLabel={t('OPEN_RECORD')}
-          page={urlTablePage0}
+          page={effectivePage}
           onPageChange={setUrlTablePage0}
         />
       </div>

@@ -25,7 +25,7 @@ export default function useAdminEnquiriesPage() {
 
   const enquiriesQuery = useQuery({
     queryKey: ADMIN_MEMBERS_ENQUIRIES_QUERY_KEYS.list({ branchId: selectedBranchId }),
-    queryFn: () => fetchAdminEnquiries(selectedBranchId),
+    queryFn: () => fetchAdminEnquiries(selectedBranchId, { limit: 100 }),
     placeholderData: keepPreviousData,
   });
 
@@ -38,10 +38,13 @@ export default function useAdminEnquiriesPage() {
         throw new Error('Select a branch before importing enquiry leads.');
       }
       const results = await Promise.all(
-        newLeads.map((lead) =>
-          createAdminEnquiry(
+        newLeads.map((lead) => {
+          const matchedBranch = lead.preferredBranch
+            ? branches.find((b) => b.id === lead.preferredBranch || b.name.toLowerCase() === lead.preferredBranch?.toLowerCase())
+            : undefined;
+          return createAdminEnquiry(
             {
-              branchId: fallbackBranchId,
+              branchId: matchedBranch?.id ?? fallbackBranchId,
               name: lead.name,
               phone: lead.phone,
               preferredShift: lead.shift || undefined,
@@ -51,8 +54,8 @@ export default function useAdminEnquiriesPage() {
               enquiryDate: lead.enquiryDate || lead.addedDate || undefined,
             },
             createIdempotencyKey(),
-          ),
-        ),
+          );
+        }),
       );
       return results;
     },
@@ -62,7 +65,7 @@ export default function useAdminEnquiriesPage() {
   });
 
   const filtered = useMemo(() => enquiries.filter((enquiry) => {
-    const matchBranch = isAllBranches || !selectedBranch || !enquiry.preferredBranch || enquiry.preferredBranch.toLowerCase().includes(selectedBranch.name.toLowerCase()) || selectedBranch.name.toLowerCase().includes(enquiry.preferredBranch.toLowerCase());
+    const matchBranch = isAllBranches || !selectedBranch || (enquiry.branchId ? enquiry.branchId === selectedBranch.id : true) || (!enquiry.branchId && (!enquiry.preferredBranch || enquiry.preferredBranch.toLowerCase().includes(selectedBranch.name.toLowerCase()) || selectedBranch.name.toLowerCase().includes(enquiry.preferredBranch.toLowerCase())));
     const matchSearch = matchesAdminEnquiriesEnquirySearch(enquiry, search);
     return matchBranch && matchSearch && (statusFilter === 'All' || enquiry.status === statusFilter);
   }), [enquiries, search, statusFilter, isAllBranches, selectedBranch]);

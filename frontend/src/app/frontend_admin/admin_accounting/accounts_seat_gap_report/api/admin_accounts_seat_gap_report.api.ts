@@ -25,6 +25,9 @@ export async function fetchAdminSeatGapReport(params?: {
   branchId?: string;
   shift?: string;
   status?: string;
+  search?: string;
+  startDate?: string;
+  endDate?: string;
 }): Promise<AdminAccountingSeatGapRow[]> {
   const qs = new URLSearchParams();
   if (params?.branchId && params.branchId !== 'all' && params.branchId !== 'ALL') {
@@ -35,6 +38,15 @@ export async function fetchAdminSeatGapReport(params?: {
   }
   if (params?.status && params.status !== 'all') {
     qs.set('status', params.status);
+  }
+  if (params?.search?.trim()) {
+    qs.set('search', params.search.trim());
+  }
+  if (params?.startDate) {
+    qs.set('startDate', params.startDate);
+  }
+  if (params?.endDate) {
+    qs.set('endDate', params.endDate);
   }
   const url = qs.toString()
     ? `${ADMIN_ACCOUNTS_SEAT_GAP_REPORT_API.SEAT_GAP}?${qs.toString()}`
@@ -58,13 +70,10 @@ export async function fetchAdminSeatGapReport(params?: {
       floor: displayValue(r.floorLabel),
       shift: displayValue(r.shiftName, 'Morning') as AdminAccountingSeatGapRow['shift'],
       lastOccupied: lastOcc,
-      lastOccupiedDate: lastOcc,
       gapDays: Number(r.gapDays ?? 0),
-      dailyRateMinor: Number(r.estimatedDailyRateMinor ?? 0),
-      revenueLoss: Math.round(revLossMinor / 100),
-      revenueLossMinor: revLossMinor,
+      revenueLoss: Math.round(revLossMinor),
       status: r.status === 'maintenance' ? 'maintenance' : 'vacant',
-      branchName: r.branchName ? String(r.branchName) : undefined,
+      branch: r.branchName ? String(r.branchName) : undefined,
     };
   });
 }

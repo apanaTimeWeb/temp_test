@@ -134,3 +134,17 @@ export class AdminMembersBlacklistListQueryDto extends PaginationQueryDto {
   @MaxLength(120)
   search?: string;
 }
+
+export class AdminMembersBlacklistRevokeDto {
+  @ApiPropertyOptional({ maxLength: 1000 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  declare pardonReason?: string;
+
+  @ApiPropertyOptional({ maxLength: 120 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  declare pardonedBy?: string;
+}

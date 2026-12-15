@@ -16,9 +16,30 @@ import type { AdminBlacklistRecord } from '@/app/frontend_admin/admin_members/me
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { createIdempotencyKey } from '@/lib/api';
 
+function toLocalIsoCalendarDate(offsetDays = 0): string {
+  const d = new Date();
+  if (offsetDays) d.setDate(d.getDate() + offsetDays);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function computeBanValidUntil(duration?: string): string | undefined {
+  switch (duration) {
+    case 'TEMPORARY_30_DAYS': return toLocalIsoCalendarDate(30);
+    case 'TEMPORARY_90_DAYS': return toLocalIsoCalendarDate(90);
+    case 'TEMPORARY_180_DAYS': return toLocalIsoCalendarDate(180);
+    case 'TEMPORARY_1_YEAR': return toLocalIsoCalendarDate(365);
+    default: return undefined;
+  }
+}
+
 function buildBlacklistPayload(values: AdminBlacklistFormSchemaType, branchId?: string): Parameters<typeof createAdminBlacklistEntry>[0] {
+  const validBranchId = branchId && branchId.toUpperCase() !== 'ALL' ? branchId : undefined;
+  const banValidUntil = computeBanValidUntil(values.banDuration);
   return {
-    ...(branchId ? { branchId } : {}),
+    ...(validBranchId ? { branchId: validBranchId } : {}),
     studentName: values.name.trim(),
     phone: values.phone.trim(),
     reason: values.reason.trim(),
@@ -27,7 +48,8 @@ function buildBlacklistPayload(values: AdminBlacklistFormSchemaType, branchId?: 
     ...(values.category ? { category: values.category } : {}),
     ...(values.banScope ? { banScope: values.banScope } : {}),
     ...(values.banDuration ? { banDuration: values.banDuration } : {}),
-    ...(values.incidentDate ? { incidentDate: values.incidentDate } : {}),
+    ...(banValidUntil ? { banValidUntil } : {}),
+    incidentDate: values.incidentDate || toLocalIsoCalendarDate(),
     ...(values.incidentLocation?.trim() ? { incidentLocation: values.incidentLocation.trim() } : {}),
     ...(values.firRefNo?.trim() ? { firRefNo: values.firRefNo.trim() } : {}),
     revokedSeat: values.revokeSeat ?? true,
@@ -51,8 +73,8 @@ export default function useAdminMembersBlacklistState() {
   const scope = useMemo(() => ({ branchId: selectedBranchId ?? 'all' }), [selectedBranchId]);
 
   const recordsQuery = useQuery({
-    queryKey: ADMIN_BLACKLIST_QUERY_KEYS.list(scope, { mode: 'live' }),
-    queryFn: () => fetchAdminBlacklist(selectedBranchId),
+    queryKey: ADMIN_BLACKLIST_QUERY_KEYS.list(scope, { mode: 'live', limit: 100 }),
+    queryFn: () => fetchAdminBlacklist(selectedBranchId, { limit: 100 }),
     placeholderData: keepPreviousData,
   });
   const records = recordsQuery.data ?? [];

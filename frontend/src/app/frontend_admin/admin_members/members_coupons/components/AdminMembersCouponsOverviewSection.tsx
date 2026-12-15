@@ -20,9 +20,9 @@ import { useMemo, useState } from 'react';
 
 export { formatAdminCouponsDate, formatAdminCouponsDiscount };
 
-type CouponStatusFilter = 'All' | 'Active' | 'Expired' | 'Exhausted';
+type CouponStatusFilter = 'All' | 'Active' | 'Expired' | 'Exhausted' | 'Disabled';
 
-const STATUS_FILTER_OPTIONS: readonly CouponStatusFilter[] = ['All', 'Active', 'Expired', 'Exhausted'];
+const STATUS_FILTER_OPTIONS: readonly CouponStatusFilter[] = ['All', 'Active', 'Expired', 'Exhausted', 'Disabled'];
 
 function parseStatusFilter(value: string): CouponStatusFilter {
   return STATUS_FILTER_OPTIONS.find((item) => item === value) ?? 'All';
@@ -108,6 +108,8 @@ export default function AdminCouponsOverviewSection({
   } else if (coupons.length === 0) {
     results = <AdminEmptyState showIcon={false} title={t('EMPTY_TITLE')} description={t('EMPTY_DESCRIPTION')} />;
   } else {
+    const totalPages = Math.max(1, Math.ceil(filteredCoupons.length / 25));
+    const effectivePage = Math.min(urlTablePage0, totalPages - 1);
     results = (
       <div className="rounded-2xl border border-border bg-card p-5 shadow-card space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -140,6 +142,7 @@ export default function AdminCouponsOverviewSection({
               <option value="Active">Active Only</option>
               <option value="Expired">Expired</option>
               <option value="Exhausted">Exhausted</option>
+              <option value="Disabled">Disabled</option>
             </select>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -162,7 +165,7 @@ export default function AdminCouponsOverviewSection({
           </div>
         </div>
         <div className="grid gap-3 md:hidden" aria-label={t('PAGE_TITLE')}>
-          {filteredCoupons.slice(0, 25).map((coupon) => (
+          {filteredCoupons.slice(effectivePage * 25, (effectivePage + 1) * 25).map((coupon) => (
             <article key={`mobile-${coupon.id}`} className="rounded-xl border border-border bg-surface-highlight p-4 shadow-card space-y-2.5">
               <div className="flex items-start justify-between gap-2">
                 <div>
@@ -193,7 +196,7 @@ export default function AdminCouponsOverviewSection({
             pagination
             pageSize={25}
             emptyMessage={t('EMPTY_TITLE')}
-            page={urlTablePage0}
+            page={effectivePage}
             onPageChange={setUrlTablePage0}
           />
         </div>

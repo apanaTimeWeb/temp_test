@@ -37,7 +37,7 @@ function parseStatusFilter(value: string): SeatStatusFilter {
 
 export function AdminSeatMatrixSeatMatrixPage() {
   useTranslations('ADMIN_SEAT_MATRIX');
-  const { allocateSeat, vacateSeat, toggleMaintenance, quickShiftChange, bulkGenerateSeats } = useAdminSeatsMatrixMutations();
+  const { allocateSeat, vacateSeat, toggleMaintenance, quickShiftChange, bulkGenerateSeats, isMutating } = useAdminSeatsMatrixMutations();
 
   const { selectedBranch, isAllBranches, branches } = useAdminBranch();
   const [activeBranchFilter, setActiveBranchFilter] = useState('All Branches');
@@ -124,7 +124,8 @@ export function AdminSeatMatrixSeatMatrixPage() {
   };
 
   const handleBulkGenerateSeats = (newSeats: AdminSeatMatrixSeatMatrixViewModel[]) => {
-    const targetBranchId = selectedBranch?.id ?? (branches && branches.length > 0 ? branches[0]?.id : undefined);
+    const firstValidBranchId = newSeats.find((s) => s.branchId && s.branchId !== 'default')?.branchId;
+    const targetBranchId = firstValidBranchId || selectedBranch?.id || (branches && branches.length > 0 ? branches[0]?.id : undefined);
     bulkGenerateSeats(newSeats, targetBranchId);
   };
 
@@ -235,7 +236,7 @@ export function AdminSeatMatrixSeatMatrixPage() {
         onSelectSeat={setSelectedSeat}
       />
 
-      <AdminSeatsMatrixSeatDetailModal selectedSeat={selectedSeat} onClose={() => setSelectedSeat(null)} onAllocate={handleAllocateSeat} onVacate={handleVacateSeat} onToggleMaintenance={handleToggleMaintenance} onQuickShiftChange={handleQuickShiftChange} />
+      <AdminSeatsMatrixSeatDetailModal selectedSeat={selectedSeat} isMutating={isMutating} onClose={() => setSelectedSeat(null)} onAllocate={handleAllocateSeat} onVacate={handleVacateSeat} onToggleMaintenance={handleToggleMaintenance} onQuickShiftChange={handleQuickShiftChange} />
 
       <AdminSeatsMatrixBulkGenerateModal
         isOpen={isBulkGenerateOpen}

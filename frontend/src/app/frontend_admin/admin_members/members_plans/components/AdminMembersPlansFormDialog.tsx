@@ -9,9 +9,10 @@ import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
+import { getAdminMembersPlansCurrencySymbol } from '@/app/frontend_admin/admin_members/members_plans/utils/formatAdminMembersPlansInr';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertTriangle, Building2, CheckCircle, Clock, Layers, X } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -51,6 +52,7 @@ const QUICK_FACILITIES = [
 
 export default function AdminMembersPlansFormDialog({ open, editingPlan, onClose, onValidated }: AdminPlansFormDialogProps) {
   const t = useTranslations('ADMIN_PLANS');
+  const currencySymbol = getAdminMembersPlansCurrencySymbol(useLocale());
   const router = useRouter();
   const { branches, selectedBranch, isAllBranches } = useAdminBranch();
   const [confirmDiscard, setConfirmDiscard] = useState(false);
@@ -105,7 +107,9 @@ export default function AdminMembersPlansFormDialog({ open, editingPlan, onClose
 
   useEffect(() => {
     if (!open) return;
-    const initialBranch = editingPlan ? (editingPlan.branchApplicability || 'All Branches') : (!isAllBranches && selectedBranch ? selectedBranch.name : 'All Branches');
+    const initialBranch = editingPlan
+      ? (!editingPlan.branchApplicability || editingPlan.branchApplicability === 'ALL' ? 'All Branches' : editingPlan.branchApplicability)
+      : (!isAllBranches && selectedBranch ? selectedBranch.name : 'All Branches');
     reset(editingPlan ? {
       name: editingPlan.name, price: String(editingPlan.price), duration: editingPlan.duration, durationDays: String(editingPlan.durationDays),
       features: editingPlan.features.join('\n'), branchApplicability: initialBranch,
@@ -193,7 +197,7 @@ export default function AdminMembersPlansFormDialog({ open, editingPlan, onClose
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="admin-plan-price" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1.5">{t('PRICE')} (₹ Base/Month) <span className="text-danger-text">*</span></label>
+              <label htmlFor="admin-plan-price" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1.5">{t('PRICE')} ({currencySymbol} Base/Month) <span className="text-danger-text">*</span></label>
               <input id="admin-plan-price" required min="0" className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-primary font-mono" type="number" aria-invalid={Boolean(errors.price)} {...register('price')} placeholder={t('PRICE_PLACEHOLDER')} />
               {errors.price && <p className="mt-1 text-xs text-danger-text" role="alert">{getValidationMessage(errors.price.message)}</p>}
             </div>

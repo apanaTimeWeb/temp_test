@@ -16,7 +16,7 @@ import { Toaster } from 'sonner';
 export function AdminStaffPayrollPage() {
   const t = useTranslations('ADMIN_STAFF_PAYROLL');
   const model = useAdminStaffPayroll();
-  const pendingCount = model.records.filter((r) => r.status !== 'DISBURSED').length;
+  const pendingCount = model.records.filter((r) => r.status === 'PENDING').length;
 
   return (
     <div className="space-y-6">
@@ -27,7 +27,7 @@ export function AdminStaffPayrollPage() {
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-text-secondary">
               <DollarSign className="h-3.5 w-3.5 text-primary" />
-              Compensation & Disbursement
+              {t('BADGE_COMPENSATION')}
             </span>
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">{t('PAGE_TITLE')}</h1>
@@ -41,28 +41,28 @@ export function AdminStaffPayrollPage() {
             onClick={model.handleBulkDisburse}
             disabled={pendingCount === 0 || model.isDisbursing}
             className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-success px-3.5 py-2 text-xs font-semibold text-on-primary shadow-md hover:opacity-90 motion-safe:transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-            title="Mark all pending salaries as paid"
+            title={t('TITLE_BULK_DISBURSE')}
           >
             <CheckCheck size={14} />
-            <span>{model.isDisbursing ? 'Disbursing...' : `Bulk Disburse (${pendingCount})`}</span>
+            <span>{model.isDisbursing ? t('BTN_DISBURSING') : t('BTN_BULK_DISBURSE', { count: pendingCount })}</span>
           </button>
           <button
             type="button"
             onClick={() => exportStaffPayrollCsv(model.records, model.filters.selectedMonth)}
             className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors shadow-xs"
-            title="Export Payroll Register (CSV)"
+            title={t('TITLE_EXPORT_CSV')}
           >
             <Download size={13} className="text-text-secondary" />
-            <span>CSV</span>
+            <span>{t('BTN_EXPORT_CSV')}</span>
           </button>
           <button
             type="button"
             onClick={() => exportStaffPayrollExcel(model.records, model.filters.selectedMonth)}
             className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-success bg-success-bg px-3 py-2 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-colors shadow-xs"
-            title="Export Payroll Register for Bank Transfer (.xls)"
+            title={t('TITLE_EXPORT_EXCEL')}
           >
             <FileSpreadsheet size={13} />
-            <span>Excel Sheet</span>
+            <span>{t('BTN_EXPORT_EXCEL')}</span>
           </button>
         </div>
       </div>
@@ -74,7 +74,7 @@ export function AdminStaffPayrollPage() {
         >
           <div className="flex items-center gap-2.5">
             <AlertCircle className="h-4 w-4 shrink-0" />
-            <span>{model.errorMessage || 'Failed to load staff payroll.'}</span>
+            <span>{model.errorMessage || t('TOAST_LOAD_ERROR')}</span>
           </div>
           <button
             type="button"
@@ -82,7 +82,7 @@ export function AdminStaffPayrollPage() {
             className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-danger bg-card px-3.5 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover"
           >
             <RefreshCw size={13} />
-            <span>Retry</span>
+            <span>{t('ERR_RETRY')}</span>
           </button>
         </div>
       )}

@@ -60,6 +60,10 @@ function verifyScryptPassword(password: string, storedHash: string): boolean {
   return actual.length === expected.length && timingSafeEqual(actual, expected);
 }
 
+function deriveInitials(libraryName: string): string {
+  return libraryName.split(/\s+/).map((w) => w[0] ?? '').join('').slice(0, 2).toUpperCase() || 'LA';
+}
+
 /**
  * admin-settings-profile.service implementation.
  */
@@ -104,7 +108,7 @@ export class AdminSettingsProfileService {
       if (!domain) {
         const lib = await this.readRepository.findLibraryFallback(ds.manager, validLibraryId);
         const libraryName = (lib?.name ?? 'Library Admin').trim() || 'Library Admin';
-        const initials = libraryName.split(/\s+/).map((w) => w[0] ?? '').join('').slice(0, 2).toUpperCase() || 'LA';
+        const initials = deriveInitials(libraryName);
         return {
           success: true,
           message: 'ADMIN.SETTINGS_PROFILE_RETRIEVED',
@@ -174,6 +178,11 @@ export class AdminSettingsProfileService {
           throw new AdminSettingsProfileValidationException('libraryName, contactEmail, and contactPhone are required');
         }
 
+        const derivedInitials = deriveInitials(libraryName);
+        const initials = dto.initials !== undefined
+          ? dto.initials.trim()
+          : (libraryName !== existing?.libraryName ? derivedInitials : (existing?.initials ?? derivedInitials));
+
         const updated = await this.writeRepository.upsertProfile(manager, {
           libraryId: validLibraryId,
           libraryName,
@@ -181,7 +190,7 @@ export class AdminSettingsProfileService {
           contactPhone,
           businessTimezone: (dto.businessTimezone ?? existing?.businessTimezone ?? 'Asia/Kolkata').trim(),
           currencyCode: dto.currencyCode ?? existing?.currencyCode ?? 'INR',
-          initials: dto.initials !== undefined ? dto.initials.trim() : existing?.initials,
+          initials,
           logoUrl: dto.logoUrl !== undefined ? dto.logoUrl.trim() : existing?.logoUrl,
           bio: dto.bio !== undefined ? dto.bio.trim() : existing?.bio,
         });

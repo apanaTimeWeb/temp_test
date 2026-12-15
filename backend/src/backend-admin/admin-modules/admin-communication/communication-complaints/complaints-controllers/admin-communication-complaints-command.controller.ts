@@ -23,7 +23,7 @@ import type { AdminCommunicationComplaintDomain } from '@/backend-admin/admin-mo
 @ApiTags('Admin Communication - Complaints')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-@Controller(['api/v1/admin/communication/complaints', 'communication/complaints'])
+@Controller('api/v1/admin/communication/complaints')
 export class AdminCommunicationComplaintsCommandController {
   constructor(private readonly service: AdminCommunicationComplaintsService) {}
 
@@ -58,6 +58,6 @@ export class AdminCommunicationComplaintsCommandController {
     @Param('id') id: string,
     @Body() body: AdminCommunicationComplaintUpdateStatusDto,
   ): Promise<ApiSuccess<AdminCommunicationComplaintDomain>> {
-    return this.service.updateStatus(libraryId, id, body, tenantContext?.branchId);
+    return this.service.updateStatus(libraryId, id, body, tenantContext?.branchId, tenantContext?.actorId);
   }
 }

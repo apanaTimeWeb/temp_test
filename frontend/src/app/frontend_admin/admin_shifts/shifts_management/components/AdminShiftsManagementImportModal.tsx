@@ -20,6 +20,14 @@ export interface AdminShiftsManagementImportModalProps {
   defaultBranchName?: string;
 }
 
+function padTimeHHmm(raw: string): string {
+  const m = /^(\d{1,2}):([0-5]\d)$/.exec(raw.trim());
+  if (!m) return raw.trim();
+  const h = Number(m[1]);
+  if (h < 0 || h > 23) return raw.trim();
+  return `${String(h).padStart(2, '0')}:${m[2]}`;
+}
+
 export function AdminShiftsManagementImportModal({
   isOpen,
   onClose,
@@ -38,7 +46,7 @@ export function AdminShiftsManagementImportModal({
       ['Afternoon Prime', '12:00', '17:00', '700', '24', defaultBranchName],
       ['Evening Rush', '17:00', '22:00', '900', '24', defaultBranchName],
       ['Night Owl Special', '22:00', '06:00', '1100', '24', defaultBranchName],
-      ['Full Day Dedicated 24x7', '00:00', '23:59', '2000', '24', 'All Branches'],
+      ['Full Day Dedicated 24x7', '00:00', '23:59', '2000', '24', defaultBranchName],
     ];
 
     const csvContent = '\uFEFF' + [headers.join(','), ...sampleRows.map((r) => r.map((c) => `"${c}"`).join(','))].join('\r\n');
@@ -87,16 +95,16 @@ export function AdminShiftsManagementImportModal({
       }
       values.push(currentVal.trim().replace(/^["']|["']$/g, ''));
 
-      const name = nameIdx >= 0 && values[nameIdx] ? values[nameIdx] : (values[0] || '');
-      const startTime = startIdx >= 0 && values[startIdx] ? values[startIdx] : '06:00';
-      const endTime = endIdx >= 0 && values[endIdx] ? values[endIdx] : '14:00';
+      const name = (nameIdx >= 0 && values[nameIdx] ? values[nameIdx] : (values[0] || '')).trim();
+      const startTime = padTimeHHmm(startIdx >= 0 && values[startIdx] ? values[startIdx] : '06:00');
+      const endTime = padTimeHHmm(endIdx >= 0 && values[endIdx] ? values[endIdx] : '14:00');
       const priceStr = priceIdx >= 0 && values[priceIdx] ? values[priceIdx] : '700';
       const capStr = capIdx >= 0 && values[capIdx] ? values[capIdx] : '24';
       const branch = branchIdx >= 0 && values[branchIdx] ? values[branchIdx] : defaultBranchName;
-      const monthlyPrice = parseInt(priceStr.replace(/\D/g, '') || '700', 10);
-      const capacity = parseInt(capStr.replace(/\D/g, '') || '24', 10);
-      const isValidName = name.trim().length >= 2;
-      const isValidTimes = /^\d{1,2}:\d{2}/.test(startTime) && /^\d{1,2}:\d{2}/.test(endTime);
+      const monthlyPrice = Math.max(0, parseInt(priceStr.replace(/\D/g, '') || '700', 10));
+      const capacity = Math.min(5000, Math.max(1, parseInt(capStr.replace(/\D/g, '') || '24', 10)));
+      const isValidName = name.length >= 2 && name.length <= 80;
+      const isValidTimes = /^([01]\d|2[0-3]):[0-5]\d$/.test(startTime) && /^([01]\d|2[0-3]):[0-5]\d$/.test(endTime);
 
       rows.push({
         name,
@@ -106,7 +114,7 @@ export function AdminShiftsManagementImportModal({
         capacity,
         branchName: branch || defaultBranchName,
         isValid: isValidName && isValidTimes,
-        validationError: !isValidName ? 'Missing shift name' : !isValidTimes ? 'Invalid time format (HH:MM)' : undefined,
+        validationError: !isValidName ? 'Shift name must be 2–80 chars' : !isValidTimes ? 'Invalid time format (HH:MM)' : undefined,
       });
     }
 
@@ -155,7 +163,8 @@ export function AdminShiftsManagementImportModal({
     }));
 
     onImportShifts(createdShifts);
-    toast.success(`Successfully imported ${createdShifts.length} study shifts!`, { id: 'admin-shifts-import-success' });
+    setParsedRows([]);
+    setFileName(null);
     onClose();
   };
 

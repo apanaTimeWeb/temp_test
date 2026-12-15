@@ -21,7 +21,7 @@ export function useAdminMembersCouponsState() {
 export function useAdminCouponsListQuery() {
   return useQuery({
     queryKey: ADMIN_COUPONS_QUERY_KEYS.list({ branchId: 'all' }, { mode: 'live' }),
-    queryFn: () => fetchAdminCoupons(),
+    queryFn: () => fetchAdminCoupons({ limit: 100 }),
     placeholderData: keepPreviousData,
   });
 }

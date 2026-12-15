@@ -63,7 +63,7 @@ export function AdminStaffDirectoryViewSIDEBARNAVIGATIONSectionMAINLISTVIEWSSect
 
   return (
     <div>
-      {!viewingManager && listTab && <AdminStaffDirectoryManagerTable tab={listTab} managers={dummyManagers} onSelectManager={openManagerDetails} onUpdateStatus={model.handleUpdateManagerStatus} />}
+      {!viewingManager && listTab && <AdminStaffDirectoryManagerTable tab={listTab} managers={dummyManagers} onSelectManager={openManagerDetails} onUpdateStatus={model.handleUpdateManagerStatus} onDelete={model.handleDeleteStaff} isDeleting={model.isDeleting} />}
 
       {!viewingManager && activeTab === 'add' && <AdminStaffDirectoryCreateManagerForm onCreate={handleAddManager} canCreate={true} />}
 

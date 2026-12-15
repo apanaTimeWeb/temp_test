@@ -19,7 +19,7 @@ export default function AdminSupportPage() {
         <div className="space-y-1.5">
           <div className="inline-flex items-center gap-2 rounded-full border border-border-focus bg-primary-subtle px-3 py-1 text-micro font-semibold text-primary">
             <Headphones size={13} className="text-primary" aria-hidden="true" />
-            <span>Administrator Priority Helpdesk</span>
+            <span>{t('HEADER_BADGE')}</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-text-primary flex items-center gap-2.5">
             <div className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl bg-primary-subtle border border-border-focus flex items-center justify-center text-primary shrink-0">
@@ -37,8 +37,8 @@ export default function AdminSupportPage() {
             <ShieldCheck size={16} aria-hidden="true" />
           </div>
           <div>
-            <span className="font-semibold text-text-primary block">Priority SLA</span>
-            <span className="text-micro text-success-text font-mono">&lt; 15 min response time</span>
+            <span className="font-semibold text-text-primary block">{t('PRIORITY_SLA_TITLE')}</span>
+            <span className="text-micro text-success-text font-mono">{t('PRIORITY_SLA_VALUE')}</span>
           </div>
         </div>
       </header>

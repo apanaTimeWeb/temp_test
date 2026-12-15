@@ -9,20 +9,40 @@ import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogConte
 import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
 import DialogFooter from '@/app/frontend_admin/components/ui/dialog/DialogFooter';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
+import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
 import { displayValue } from '@/lib/display_value';
-import { Loader2, Lock, Unlock, UserRoundCheck, UserRoundX } from 'lucide-react';
+import { Loader2, Lock, Search, Unlock, UserRoundCheck, UserRoundX } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 export function AdminSecurityBlockedUsersPanel() {
   const t = useTranslations('ADMIN_SECURITY');
   const { users, isLoading, isError, error, reload, isUpdating, toggleUserStatus } = useAdminSecurityManagedUsers();
+  const [searchQuery, setSearchQuery] = useState('');
+  const [page, setPage] = useState(0);
+  const [pageSize, setPageSize] = useState(10);
   const [pendingAction, setPendingAction] = useState<{
     user: AdminSecurityManagedUserRecord;
     nextStatus: 'ACTIVE' | 'LOCKED';
   } | null>(null);
   const [reason, setReason] = useState('');
+
+  const filteredUsers = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return users;
+    return users.filter(
+      (u) =>
+        u.displayName.toLowerCase().includes(q) ||
+        u.email.toLowerCase().includes(q) ||
+        u.role.toLowerCase().includes(q),
+    );
+  }, [users, searchQuery]);
+
+  const paginatedUsers = useMemo(
+    () => filteredUsers.slice(page * pageSize, (page + 1) * pageSize),
+    [filteredUsers, page, pageSize],
+  );
 
   const handleConfirm = async () => {
     if (!pendingAction) return;
@@ -49,15 +69,31 @@ export function AdminSecurityBlockedUsersPanel() {
 
   return (
     <section className="admin-card p-6" aria-labelledby="admin-security-blocked-users-title">
-      <h2 id="admin-security-blocked-users-title" className="text-section-title font-semibold text-text-primary">
-        {t('BLOCKED_USERS_TITLE')}
-      </h2>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h2 id="admin-security-blocked-users-title" className="text-section-title font-semibold text-text-primary">
+          {t('BLOCKED_USERS_TITLE')}
+        </h2>
+        <div className="relative min-w-[220px] max-w-sm">
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" aria-hidden="true" />
+          <input
+            type="text"
+            maxLength={100}
+            value={searchQuery}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              setPage(0);
+            }}
+            placeholder={t('SEARCH_ACCOUNTS_PLACEHOLDER')}
+            className="w-full rounded-lg border border-border-input bg-card py-1.5 pl-9 pr-3 text-sm text-text-primary placeholder:text-text-tertiary focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+          />
+        </div>
+      </div>
 
       {isError && (
         <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
           <span>{error instanceof Error ? error.message : 'Failed to load staff accounts'}</span>
           <button type="button" onClick={() => void reload()} className="inline-flex min-h-11 items-center rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover">
-            Retry
+            {t('RETRY')}
           </button>
         </div>
       )}
@@ -65,12 +101,12 @@ export function AdminSecurityBlockedUsersPanel() {
       <div className="mt-4 space-y-3">
         {isLoading && users.length === 0 ? (
           <div role="status" className="p-6 text-center text-sm text-text-secondary">Loading tenant accounts...</div>
-        ) : users.length === 0 ? (
+        ) : filteredUsers.length === 0 ? (
           <div className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-text-secondary">
             No staff or manager accounts found for this library.
           </div>
         ) : (
-          users.map((user) => {
+          paginatedUsers.map((user) => {
             const locked = user.status === 'LOCKED';
             const StatusIcon = locked ? UserRoundX : UserRoundCheck;
             return (
@@ -86,7 +122,7 @@ export function AdminSecurityBlockedUsersPanel() {
                     <h3 className="font-semibold text-text-primary">
                       {displayValue(user.displayName)}{' '}
                       <span className={`admin-badge ${locked ? 'admin-badge-danger' : 'admin-badge-success'}`}>
-                        {locked ? 'Locked' : 'Active'}
+                        {locked ? t('ACCOUNT_STATUS_LOCKED') : t('ACCOUNT_STATUS_ACTIVE')}
                       </span>
                     </h3>
                     <p className="mt-1 break-words text-sm text-text-secondary">
@@ -130,6 +166,19 @@ export function AdminSecurityBlockedUsersPanel() {
         )}
       </div>
 
+      {filteredUsers.length > 0 && (
+        <AdminTablePagination
+          page={page}
+          pageSize={pageSize}
+          totalCount={filteredUsers.length}
+          onPageChange={setPage}
+          onPageSizeChange={(newSize: number) => {
+            setPageSize(newSize);
+            setPage(0);
+          }}
+        />
+      )}
+
       {pendingAction && (
         <Dialog open onOpenChange={(nextOpen) => { if (!nextOpen && !isUpdating) setPendingAction(null); }}>
           <DialogContent className="relative w-full max-w-md rounded-xl border border-border bg-overlay p-6 shadow-dialog">
@@ -166,7 +215,7 @@ export function AdminSecurityBlockedUsersPanel() {
                 disabled={isUpdating}
                 className="min-h-11 rounded-lg border border-border bg-card px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover"
               >
-                Cancel
+                {t('CANCEL')}
               </button>
               <button
                 type="button"

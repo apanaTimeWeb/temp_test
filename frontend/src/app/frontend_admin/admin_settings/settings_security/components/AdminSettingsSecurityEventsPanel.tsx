@@ -6,9 +6,12 @@ import { ADMIN_SECURITY_EVENT_FILTERS } from '@/app/frontend_admin/admin_setting
 import { useAdminSecurityEventsQuery } from '@/app/frontend_admin/admin_settings/settings_security/hooks/useAdminSettingsSecurityPanels';
 import type { AdminSecurityEventFilter } from '@/app/frontend_admin/admin_settings/settings_security/types/AdminSettingsSecurityTypes';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
+import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
 import { displayValue } from '@/lib/display_value';
 import { format } from 'date-fns';
+import { Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useEffect, useMemo, useState } from 'react';
 
 function formatEventDate(value?: string): string {
   if (!value) return '—';
@@ -24,6 +27,31 @@ export default function AdminSettingsSecurityEventsPanel() {
     { validValues: ['all', 'password', 'account', '2fa', 'session'] },
   );
   const { events, isLoading, isError, error, reload } = useAdminSecurityEventsQuery(eventFilter);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [page, setPage] = useState(0);
+  const [pageSize, setPageSize] = useState(10);
+
+  useEffect(() => {
+    setPage(0);
+  }, [eventFilter, searchQuery]);
+
+  const filteredEvents = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return events;
+    return events.filter(
+      (ev) =>
+        (ev.operation ?? '').toLowerCase().includes(q) ||
+        (ev.actorName ?? '').toLowerCase().includes(q) ||
+        (ev.actorEmail ?? '').toLowerCase().includes(q) ||
+        (ev.reason ?? '').toLowerCase().includes(q) ||
+        (ev.ipAddress ?? '').toLowerCase().includes(q),
+    );
+  }, [events, searchQuery]);
+
+  const paginatedEvents = useMemo(
+    () => filteredEvents.slice(page * pageSize, (page + 1) * pageSize),
+    [filteredEvents, page, pageSize],
+  );
 
   return (
     <section className="admin-card p-6" aria-labelledby="security-events-title">
@@ -34,6 +62,17 @@ export default function AdminSettingsSecurityEventsPanel() {
           </h2>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <div className="relative min-w-[200px]">
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" aria-hidden="true" />
+            <input
+              type="text"
+              maxLength={100}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={t('SEARCH_EVENTS_PLACEHOLDER')}
+              className="admin-input min-h-11 pl-9"
+            />
+          </div>
           <label htmlFor="security-event-filter" className="text-sm text-text-secondary">
             {t('FILTER_EVENTS_LABEL')}
           </label>
@@ -57,7 +96,7 @@ export default function AdminSettingsSecurityEventsPanel() {
         <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
           <span>{error instanceof Error ? error.message : 'Failed to load security events'}</span>
           <button type="button" onClick={() => void reload()} className="inline-flex min-h-11 items-center rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover">
-            Retry
+            {t('RETRY')}
           </button>
         </div>
       )}
@@ -65,12 +104,12 @@ export default function AdminSettingsSecurityEventsPanel() {
       <div className="mt-4 space-y-3">
         {isLoading && events.length === 0 ? (
           <p role="status" className="p-4 text-sm text-text-secondary">Loading security events...</p>
-        ) : events.length === 0 ? (
+        ) : filteredEvents.length === 0 ? (
           <p role="status" className="p-4 text-text-secondary">
-            No security audit events found for this filter.
+            {t('EVENTS_EMPTY')}
           </p>
         ) : (
-          events.map((event) => {
+          paginatedEvents.map((event) => {
             const toneClass =
               event.tone === 'info'
                 ? 'text-info-text'
@@ -101,6 +140,19 @@ export default function AdminSettingsSecurityEventsPanel() {
           })
         )}
       </div>
+
+      {filteredEvents.length > 0 && (
+        <AdminTablePagination
+          page={page}
+          pageSize={pageSize}
+          totalCount={filteredEvents.length}
+          onPageChange={setPage}
+          onPageSizeChange={(newSize: number) => {
+            setPageSize(newSize);
+            setPage(0);
+          }}
+        />
+      )}
     </section>
   );
 }

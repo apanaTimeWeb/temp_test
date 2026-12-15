@@ -182,7 +182,7 @@
       "VALIDATION_BUDGET_NONNEGATIVE": "Budget cannot be negative."
     },
     "EXPENSES": {
-      "LIVE_UNAVAILABLE": "Live expense records are not connected. Sample rows are hidden outside explicit development demo mode; add/delete operations are disabled.",
+      "LIVE_UNAVAILABLE": "Live expense ledger service is currently unavailable. Please retry.",
       "TITLE": "Expense Ledger",
       "SUBTITLE": "Track all library operational expenses.",
       "ADD_EXPENSE": "Add Expense",
@@ -204,9 +204,11 @@
       "NO_EXPENSES": "No expenses found.",
       "EMPTY_DESCRIPTION": "Add an expense or adjust the category filter.",
       "DELETE_TITLE": "Delete expense?",
-      "DELETE_DESCRIPTION": "Delete the demo expense “{description}”? This affects only browser demo data.",
+      "DELETE_DESCRIPTION": "Delete expense “{description}”? This action removes it from the active ledger.",
       "DELETE": "Delete",
       "CANCEL": "Cancel",
+      "DELETE_SUCCESS": "Expense deleted successfully.",
+      "DELETE_FAILED": "Failed to delete expense.",
       "DELETE_BLOCKED": "Expense deletion is blocked until a verified expense API contract is supplied. No expense was deleted.",
       "DEMO_DELETED": "Demo mode only: expense was removed from this browser session; no backend record changed.",
       "MODE_CASH": "Cash",
@@ -277,7 +279,7 @@
       "REJECTION_REASON_PLACEHOLDER": "e.g. Quotation too high / Item already covered under AMC / Unapproved personal item"
     },
     "EXPENSE_ADD": {
-      "LIVE_UNAVAILABLE": "Live expense creation is not connected. Save is disabled until a verified API contract is supplied.",
+      "LIVE_UNAVAILABLE": "Unable to reach the expense creation service right now. Please try again.",
       "TITLE": "Add Expense",
       "SUBTITLE": "Record a new operational expense.",
       "DATE": "Date",

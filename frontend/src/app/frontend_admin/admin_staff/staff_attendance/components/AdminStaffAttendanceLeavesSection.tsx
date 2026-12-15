@@ -13,7 +13,7 @@ UserX,
 X,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useMemo,useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 interface LeavesProps {
   leaveRequests: StaffLeaveRequest[];
@@ -28,6 +28,10 @@ export function AdminStaffAttendanceLeavesSection({ leaveRequests, onAction }: L
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
+
+  useEffect(() => {
+    setPage(0);
+  }, [leaveRequests.length]);
 
   const toggleSort = (field: LeaveSortField) => {
     setPage(0);
@@ -100,6 +104,7 @@ export function AdminStaffAttendanceLeavesSection({ leaveRequests, onAction }: L
     CASUAL: 'bg-info-bg text-info-text border-border',
     SICK: 'bg-warning-bg text-warning-text border-border',
     VACATION: 'bg-primary-subtle text-primary border-border',
+    EMERGENCY: 'bg-danger-bg text-danger-text border-border',
     UNPAID: 'bg-surface-highlight text-text-secondary border-border',
   };
 
@@ -192,7 +197,7 @@ export function AdminStaffAttendanceLeavesSection({ leaveRequests, onAction }: L
                 </td>
                 <td className="px-4 py-3 text-text-secondary text-xs">
                   <div>{req.startDate} to {req.endDate}</div>
-                  <div className="font-semibold text-text-primary">{req.daysCount} days</div>
+                  <div className="font-semibold text-text-primary">{t('DAYS_UNIT', { count: req.daysCount })}</div>
                 </td>
                 <td className="px-4 py-3 text-xs text-text-secondary max-w-xs truncate" title={req.reason}>
                   {req.reason}
@@ -223,7 +228,7 @@ export function AdminStaffAttendanceLeavesSection({ leaveRequests, onAction }: L
                       </button>
                     </div>
                   ) : (
-                    <span className="text-xs text-text-disabled">Decided</span>
+                    <span className="text-xs text-text-disabled">{t('LEAVE_DECIDED')}</span>
                   )}
                 </td>
               </tr>
@@ -234,13 +239,24 @@ export function AdminStaffAttendanceLeavesSection({ leaveRequests, onAction }: L
       </div>
 
       <AdminTablePagination
+        id="admin-staff-attendance-leaves-page-size"
         page={page}
         pageSize={pageSize}
         totalRows={leaveRequests.length}
+        totalCount={leaveRequests.length}
         onPageChange={setPage}
         onPageSizeChange={(newPageSize) => {
           setPageSize(newPageSize);
           setPage(0);
+        }}
+        labels={{
+          showing: t('PAGINATION_SHOWING'),
+          of: t('PAGINATION_OF'),
+          results: t('PAGINATION_RESULTS'),
+          rowsPerPage: t('PAGINATION_ROWS_PER_PAGE'),
+          previous: t('PAGINATION_PREVIOUS'),
+          next: t('PAGINATION_NEXT'),
+          page: t('PAGINATION_PAGE'),
         }}
       />
     </div>

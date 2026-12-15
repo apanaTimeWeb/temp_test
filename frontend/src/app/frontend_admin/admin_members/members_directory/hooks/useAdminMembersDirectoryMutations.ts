@@ -82,16 +82,30 @@ export function useAdminMembersDirectoryMutations({
     onError: (err) => toast.error(err instanceof Error ? err.message : 'Failed to remove member.', { id: 'admin-members-directory-delete-error' }),
   });
 
+  const resolveBranchId = (branchLabel?: string) => {
+    const trimmed = branchLabel?.trim().toLowerCase();
+    if (trimmed) {
+      const matched = branches.find((b) => b.id.toLowerCase() === trimmed || b.name.toLowerCase() === trimmed);
+      if (matched) return matched.id;
+    }
+    return selectedBranch?.id ?? branches[0]?.id;
+  };
+
   const handleSaveDemoMember = (member: AdminMembersMember, values: AdminMembersCreateFormValues) => {
     const trimmedName = values.name.trim();
     const trimmedPhone = values.phone.trim();
-    const sig = `${member.id}:${trimmedName}:${trimmedPhone}`;
+    const trimmedPlan = values.plan.trim();
+    const sig = `${member.id}:${trimmedName}:${trimmedPhone}:${trimmedPlan}`;
     if (updateKeyRef.current?.signature !== sig) updateKeyRef.current = { signature: sig, key: createIdempotencyKey() };
-    updateMutation.mutate({ id: member.id, payload: { name: trimmedName, phone: trimmedPhone }, idempotencyKey: updateKeyRef.current.key });
+    updateMutation.mutate({
+      id: member.id,
+      payload: { name: trimmedName, phone: trimmedPhone, ...(trimmedPlan ? { category: trimmedPlan } : {}) },
+      idempotencyKey: updateKeyRef.current.key,
+    });
   };
 
   const handleAddMember = (values: AdminMembersCreateFormValues) => {
-    const targetBranchId = selectedBranch?.id ?? branches[0]?.id;
+    const targetBranchId = resolveBranchId(values.branch);
     if (!targetBranchId) { toast.error('No active branch available for member enrollment.', { id: 'admin_members-members_directory-hooks-useAdminMembersDirectoryMain-toast-89-4' }); return; }
     const { joinDate, expiryDate } = getEnrollmentDateWindow();
     const trimmedName = values.name.trim();
@@ -104,11 +118,11 @@ export function useAdminMembersDirectoryMutations({
   };
 
   const handleBulkAddMembers = (newMembers: Array<Omit<AdminMembersMember, 'id' | 'status' | 'feeStatus' | 'expiryDate'>>) => {
-    const targetBranchId = selectedBranch?.id ?? branches[0]?.id;
-    if (!targetBranchId) { toast.error('No active branch available for member import.', { id: 'admin_members-bulk-import-blocked' }); return; }
+    const fallbackBranchId = selectedBranch?.id ?? branches[0]?.id;
+    if (!fallbackBranchId) { toast.error('No active branch available for member import.', { id: 'admin_members-bulk-import-blocked' }); return; }
     const { joinDate, expiryDate } = getEnrollmentDateWindow();
     void Promise.allSettled(newMembers.map((m) => createAdminDirectoryMember(
-      { branchId: targetBranchId, name: m.name.trim(), email: m.email.trim(), phone: m.phone.trim(), joinDate, expiryDate, category: m.plan.trim() || undefined },
+      { branchId: resolveBranchId(m.branch) ?? fallbackBranchId, name: m.name.trim(), email: m.email.trim(), phone: m.phone.trim(), joinDate, expiryDate, category: m.plan.trim() || undefined },
       createIdempotencyKey(),
     ))).then((results) => {
       const succeededCount = results.filter((r) => r.status === 'fulfilled' && r.value !== null).length;

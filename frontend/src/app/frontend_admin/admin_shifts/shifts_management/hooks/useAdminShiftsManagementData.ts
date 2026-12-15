@@ -16,7 +16,7 @@ export function useAdminShiftsManagementData(
     queryKey: ADMIN_SHIFTS_MANAGEMENT_QUERY_KEYS.list({ branchId: selectedBranchId }),
     placeholderData: keepPreviousData,
     queryFn: async () => {
-      const res = await fetchAdminShifts(selectedBranchId);
+      const res = await fetchAdminShifts(selectedBranchId, 1, 100);
       if (!res.success) throw new Error(res.message || 'Failed to load shifts');
       const rows = Array.isArray(res.data)
         ? res.data

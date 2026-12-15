@@ -63,6 +63,8 @@ export class AdminFinanceSecurityDepositsService {
     page?: number,
     limit?: number,
     search?: string,
+    dateFrom?: string,
+    dateTo?: string,
   ): Promise<ApiSuccess<AdminFinanceSecurityDepositDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
@@ -77,6 +79,8 @@ export class AdminFinanceSecurityDepositsService {
         safePage,
         safeLimit,
         search?.trim() || undefined,
+        dateFrom?.trim() ? dateFrom.trim().slice(0, 10) : undefined,
+        dateTo?.trim() ? dateTo.trim().slice(0, 10) : undefined,
       );
       return {
         success: true,
@@ -153,7 +157,7 @@ export class AdminFinanceSecurityDepositsService {
             status: resolvedStatus,
             deductionAmountMinor: dto.deductionAmountMinor ?? dto.deductedAmountMinor ?? 0,
             deductionReason: dto.deductionReason?.trim() ?? null,
-            refundedDate: dto.refundedDate?.slice(0, 10) ?? null,
+            refundedDate: resolvedStatus === 'HELD' ? null : (dto.refundedDate?.slice(0, 10) ?? null),
           },
           validBranchId,
         );

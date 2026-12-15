@@ -30,6 +30,23 @@ function extractArray(raw: unknown): Array<Record<string, unknown>> {
   return [];
 }
 
+function resolveSlaFlags(
+  followUpDate: unknown,
+  uiStatus: EnquiryStatus,
+): { isOverdue: boolean; isToday: boolean; isUpcoming: boolean } {
+  if (uiStatus === 'Converted' || uiStatus === 'Lost') {
+    return { isOverdue: false, isToday: false, isUpcoming: false };
+  }
+  const dateStr = typeof followUpDate === 'string' ? followUpDate.slice(0, 10) : '';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+    return { isOverdue: false, isToday: false, isUpcoming: false };
+  }
+  const todayStr = new Date().toISOString().slice(0, 10);
+  if (dateStr < todayStr) return { isOverdue: true, isToday: false, isUpcoming: false };
+  if (dateStr === todayStr) return { isOverdue: false, isToday: true, isUpcoming: false };
+  return { isOverdue: false, isToday: false, isUpcoming: true };
+}
+
 function mapRowToEnquiry(row: Record<string, unknown>): Enquiry {
   const name = displayValue(row.name);
   const addedDate = String(row.enquiryDate ?? row.createdAt ?? '').slice(0, 10);
@@ -39,19 +56,25 @@ function mapRowToEnquiry(row: Record<string, unknown>): Enquiry {
     .trim()
     .slice(0, 2)
     .toUpperCase();
+  const status = mapBackendStatusToUi(row.status);
+  const latestFollowUpDate = row.latestFollowUpDate ?? followUpsRaw[0]?.followUpDate;
+  const slaFlags = resolveSlaFlags(latestFollowUpDate, status);
+
   return {
     id: String(row.id ?? ''),
     name,
     phone: String(row.phone ?? ''),
     shift: displayValue(row.preferredShift),
-    status: mapBackendStatusToUi(row.status),
+    status,
     handledBy: displayValue(row.handledBy),
     addedDate,
     enquiryDate: addedDate,
     avatar: rawInitials || '—',
+    ...(typeof row.branchId === 'string' && row.branchId.length > 0 ? { branchId: row.branchId } : {}),
     preferredBranch: row.branchName ? String(row.branchName) : row.branchId ? String(row.branchId) : undefined,
     source: (row.source ? String(row.source) : undefined) as EnquirySource | undefined,
     notes: row.notes ? String(row.notes) : undefined,
+    ...slaFlags,
     followUps: followUpsRaw.map((f, idx) => ({
       id: String(f.id ?? idx + 1),
       date: String(f.followUpDate ?? f.createdAt ?? '').slice(0, 10),
@@ -62,8 +85,22 @@ function mapRowToEnquiry(row: Record<string, unknown>): Enquiry {
   };
 }
 
-export async function fetchAdminEnquiries(branchId?: string): Promise<Enquiry[]> {
-  const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
+export async function fetchAdminEnquiries(
+  branchId?: string,
+  options?: { page?: number; limit?: number },
+): Promise<Enquiry[]> {
+  const params = new URLSearchParams();
+  if (branchId && branchId !== 'all' && branchId !== 'ALL') {
+    params.set('branchId', branchId);
+  }
+  if (options?.page && Number.isInteger(options.page) && options.page > 0) {
+    params.set('page', String(options.page));
+  }
+  if (options?.limit && Number.isInteger(options.limit) && options.limit > 0) {
+    params.set('limit', String(options.limit));
+  }
+  const query = params.toString();
+  const qs = query.length > 0 ? `?${query}` : '';
   const res = await apiFetch<unknown>(`${ADMIN_MEMBERS_ENQUIRIES_API.LIST}${qs}`, { method: 'GET' });
   if (!res.success) {
     throw new Error(res.message || 'Failed to load enquiries');
@@ -142,8 +179,9 @@ export async function addAdminEnquiryFollowUp(
   }
 }
 
-export async function fetchAdminEnquiryStaffOptions(): Promise<Array<{ id: string; name: string }>> {
-  const res = await apiFetch<unknown>(ADMIN_MEMBERS_ENQUIRIES_API.STAFF_USERS, { method: 'GET' });
+export async function fetchAdminEnquiryStaffOptions(branchId?: string): Promise<Array<{ id: string; name: string }>> {
+  const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
+  const res = await apiFetch<unknown>(`${ADMIN_MEMBERS_ENQUIRIES_API.STAFF_USERS}${qs}`, { method: 'GET' });
   if (!res.success || !res.data) {
     throw new Error(res.message || 'Failed to load staff options');
   }

@@ -18,6 +18,7 @@ export interface AdminCommunicationComplaintDomain {
   readonly category: string | null;
   readonly isEscalatedToHq: boolean;
   readonly seatNumber: string | null;
+  readonly studentName?: string | null;
   readonly studentPhone: string | null;
   readonly resolvedBy: string | null;
   readonly resolvedDate: string | null;

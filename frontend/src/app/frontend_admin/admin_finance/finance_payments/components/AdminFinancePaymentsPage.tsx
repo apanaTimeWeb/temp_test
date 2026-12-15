@@ -8,6 +8,7 @@ import useAdminFinancePaymentsQuery from '@/app/frontend_admin/admin_finance/fin
 import type { AdminFinancePaymentApiRecord } from '@/app/frontend_admin/admin_finance/finance_payments/schemas/AdminFinancePaymentsSchema';
 import type { AdminFinancePayment } from '@/app/frontend_admin/admin_finance/finance_payments/types/AdminFinancePaymentsComponentTypes';
 import { buildAdminFinancePaymentsCsv } from '@/app/frontend_admin/admin_finance/finance_payments/utils/AdminFinancePaymentsCsvUtils';
+import { resolvePaymentMajorAmount } from '@/app/frontend_admin/admin_finance/finance_payments/utils/AdminFinanceInvoiceCalculations';
 import {
   formatAdminFinanceApiAmount,
   formatDate,
@@ -24,7 +25,7 @@ import { DataGrid, type DataGridCellParams, type DataGridColumn } from '@/app/fr
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { Calendar, CreditCard, Download, FileSpreadsheet, FileText, Mail, MessageSquare, Printer, Receipt, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 const ADMIN_FINANCE_MODE_BADGE: Record<AdminFinancePayment['mode'], string> = {
@@ -40,13 +41,19 @@ const parseModeFilter = (val: string): (typeof MODE_OPTIONS)[number] => MODE_OPT
 
 function mapAdminFinancePayment(record: AdminFinancePaymentApiRecord): AdminFinancePayment {
   const norm = record.status?.trim().toLowerCase();
-  const status: AdminFinancePayment['status'] = ['completed', 'valid', 'paid'].includes(norm ?? '') ? 'valid' : ['deleted', 'void', 'reversed'].includes(norm ?? '') ? 'deleted' : 'unknown';
+  const status: AdminFinancePayment['status'] = ['completed', 'valid', 'paid'].includes(norm ?? '')
+    ? 'valid'
+    : ['deleted', 'void', 'voided', 'reversed', 'refunded'].includes(norm ?? '')
+      ? 'deleted'
+      : 'unknown';
   const rec = record as Record<string, unknown>;
   return {
     id: record.id, receiptNumber: record.receiptNumber ?? '—', date: record.date, studentName: record.studentName, smartId: record.smartId ?? '—',
     amount: record.amount, currencyCode: record.currencyCode ?? 'INR', amountUnit: record.amountUnit ?? 'major', mode: record.mode ?? 'unknown',
     txnId: record.txnId, lateFee: record.lateFee, receivedBy: record.receivedBy ?? '—', status, deletionReason: record.deletionReason,
-    branch: rec.branch as string | undefined, studentPhone: (rec.studentPhone as string) || (rec.phone as string) || '', studentEmail: (rec.email as string) || (rec.studentEmail as string) || '',
+    branch: (rec.branch as string) || (rec.branchName as string) || undefined,
+    studentPhone: (rec.studentPhone as string) || (rec.phone as string) || '',
+    studentEmail: (rec.email as string) || (rec.studentEmail as string) || '',
   };
 }
 
@@ -63,6 +70,14 @@ export function AdminFinancePaymentsPage() {
   const [invoiceModalPayment, setInvoiceModalPayment] = useState<AdminFinancePayment | null>(null);
 
   const { selectedBranchId, selectedBranch, isAllBranches } = useAdminBranch();
+  const prevBranchRef = useRef<string | undefined>(selectedBranchId);
+  useEffect(() => {
+    if (prevBranchRef.current !== selectedBranchId) {
+      prevBranchRef.current = selectedBranchId;
+      setUrlTablePage0(0);
+    }
+  }, [selectedBranchId, setUrlTablePage0]);
+
   const paymentsQuery = useAdminFinancePaymentsQuery({ branchId: selectedBranchId });
   const rawPayments = useMemo(() => paymentsQuery.data ?? [], [paymentsQuery.data]);
   const allPayments = useMemo(() => rawPayments.map(mapAdminFinancePayment), [rawPayments]);
@@ -71,7 +86,7 @@ export function AdminFinancePaymentsPage() {
 
   const visible = useMemo(() => allPayments.filter((payment) => {
     let branchMatch = true;
-    if (!isAllBranches && selectedBranchId !== 'all' && selectedBranch && payment.branch) {
+    if (!isAllBranches && selectedBranchId.toUpperCase() !== 'ALL' && selectedBranch && payment.branch) {
       const pBranch = payment.branch.toLowerCase().trim();
       const sName = (selectedBranch.name ?? '').toLowerCase().trim();
       const sId = (selectedBranch.id ?? '').toLowerCase().trim();
@@ -84,20 +99,25 @@ export function AdminFinancePaymentsPage() {
   }), [allPayments, modeFilter, showDeleted, search, isAllBranches, selectedBranchId, selectedBranch, timeRange, customStartDate, customEndDate]);
 
   const hasActiveFilters = search.trim() !== '' || modeFilter !== 'all' || showDeleted || timeRange !== 'all' || customStartDate !== '' || customEndDate !== '';
-  const timeRangeLabel = timeRange === 'all' ? 'All Time' : timeRange === 'today' ? 'Today' : timeRange === 'this_week' ? 'This Week' : timeRange === 'this_month' ? 'This Month' : 'Custom Range';
+  const timeRangeLabel = timeRange === 'all' ? t('RANGE_ALL_TIME') : timeRange === 'today' ? t('RANGE_TODAY') : timeRange === 'this_week' ? t('RANGE_THIS_WEEK') : timeRange === 'this_month' ? t('RANGE_THIS_MONTH') : t('RANGE_CUSTOM');
 
   const kpiStats = useMemo(() => {
     const validPayments = visible.filter((p) => p.status === 'valid');
-    const totalCollected = validPayments.reduce((acc, p) => acc + p.amount, 0);
-    const digitalCount = validPayments.filter((p) => p.mode === 'upi' || p.mode === 'card' || p.mode === 'bank').length;
-    const totalLateFee = validPayments.reduce((acc, p) => acc + (p.lateFee ?? 0), 0);
     const currency = validPayments[0]?.currencyCode ?? 'INR';
-    const unit = validPayments[0]?.amountUnit ?? 'major';
+    const totalCollectedMajor = validPayments.reduce(
+      (acc, p) => acc + resolvePaymentMajorAmount(p.amount, p.currencyCode ?? currency, p.amountUnit ?? 'major'),
+      0,
+    );
+    const digitalCount = validPayments.filter((p) => p.mode === 'upi' || p.mode === 'card' || p.mode === 'bank').length;
+    const totalLateFeeMajor = validPayments.reduce(
+      (acc, p) => acc + resolvePaymentMajorAmount(p.lateFee ?? 0, p.currencyCode ?? currency, p.amountUnit ?? 'major'),
+      0,
+    );
     return {
-      totalCollected: formatAdminFinanceApiAmount(totalCollected, currency, unit),
+      totalCollected: formatAdminFinanceApiAmount(totalCollectedMajor, currency, 'major'),
       validCount: validPayments.length,
       digitalShare: validPayments.length > 0 ? Math.round((digitalCount / validPayments.length) * 100) : 0,
-      totalLateFee: formatAdminFinanceApiAmount(totalLateFee, currency, unit),
+      totalLateFee: formatAdminFinanceApiAmount(totalLateFeeMajor, currency, 'major'),
     };
   }, [visible]);
 
@@ -151,15 +171,15 @@ export function AdminFinancePaymentsPage() {
             <div className="flex flex-wrap items-center rounded-lg bg-card p-1 border border-border">
               {(['all', 'today', 'this_week', 'this_month', 'custom'] as const).map((r) => (
                 <button key={r} type="button" onClick={() => { setTimeRange(r); setUrlTablePage0(0); }} className={`inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold motion-safe:transition-colors cursor-pointer ${timeRange === r ? 'bg-primary text-on-primary shadow-card' : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'}`}>
-                  {r === 'all' ? 'All Time' : r === 'today' ? 'Today' : r === 'this_week' ? 'This Week' : r === 'this_month' ? 'This Month' : <><Calendar className="h-3 w-3" aria-hidden="true" />Custom</>}
+                  {r === 'all' ? t('RANGE_ALL_TIME') : r === 'today' ? t('RANGE_TODAY') : r === 'this_week' ? t('RANGE_THIS_WEEK') : r === 'this_month' ? t('RANGE_THIS_MONTH') : <><Calendar className="h-3 w-3" aria-hidden="true" />{t('RANGE_CUSTOM')}</>}
                 </button>
               ))}
             </div>
             {timeRange === 'custom' && (
               <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                <input type="date" value={customStartDate} onChange={(e) => setCustomStartDate(e.target.value)} aria-label="Start date" className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-primary" />
+                <input type="date" value={customStartDate} onChange={(e) => { setCustomStartDate(e.target.value); setUrlTablePage0(0); }} aria-label="Start date" className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-primary" />
                 <span className="text-text-secondary">to</span>
-                <input type="date" value={customEndDate} onChange={(e) => setCustomEndDate(e.target.value)} aria-label="End date" className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-primary" />
+                <input type="date" value={customEndDate} onChange={(e) => { setCustomEndDate(e.target.value); setUrlTablePage0(0); }} aria-label="End date" className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-primary" />
               </div>
             )}
           </div>
@@ -171,10 +191,10 @@ export function AdminFinancePaymentsPage() {
       <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-3 shadow-card">
         <div className="relative flex-1 min-w-[200px] max-w-sm">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" aria-hidden="true" />
-          <input maxLength={100} type="text" placeholder="Search student, smart ID, receipt, txn ID..." value={search} onChange={(e) => { setSearch(e.target.value); setUrlTablePage0(0); }} className="min-h-11 w-full rounded-lg border border-border bg-input pl-9 pr-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
+          <input maxLength={100} type="text" placeholder={t('SEARCH_PLACEHOLDER')} value={search} onChange={(e) => { setSearch(e.target.value); setUrlTablePage0(0); }} className="min-h-11 w-full rounded-lg border border-border bg-input pl-9 pr-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
         </div>
         <label className="sr-only" htmlFor="finance-payment-mode">{t('FILTER_PAYMENT_MODE')}</label>
-        <select id="finance-payment-mode" className="min-h-11 rounded-lg border border-border bg-input px-3 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary w-36 cursor-pointer" value={modeFilter} onChange={(event) => setModeFilter(parseModeFilter(event.target.value))}>
+        <select id="finance-payment-mode" className="min-h-11 rounded-lg border border-border bg-input px-3 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary w-36 cursor-pointer" value={modeFilter} onChange={(event) => { setModeFilter(parseModeFilter(event.target.value)); setUrlTablePage0(0); }}>
           <option value="all">{t('ALL_MODES')}</option>
           <option value="cash">{t('CASH')}</option>
           <option value="upi">{t('UPI')}</option>
@@ -183,11 +203,11 @@ export function AdminFinancePaymentsPage() {
           <option value="unknown">{t('UNKNOWN_UNAVAILABLE')}</option>
         </select>
         <label className="flex min-h-11 items-center gap-2 text-xs text-text-secondary cursor-pointer select-none px-1">
-          <input type="checkbox" checked={showDeleted} onChange={(event) => setShowDeleted(event.target.checked)} className="rounded" />{t('SHOW_DELETED')}
+          <input type="checkbox" checked={showDeleted} onChange={(event) => { setShowDeleted(event.target.checked); setUrlTablePage0(0); }} className="rounded" />{t('SHOW_DELETED')}
         </label>
-        {hasActiveFilters && <button type="button" onClick={() => { setSearch(''); setModeFilter('all'); setShowDeleted(false); setTimeRange('all'); setCustomStartDate(''); setCustomEndDate(''); setUrlTablePage0(0); }} className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border bg-surface-highlight px-3 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer" title="Reset all filters">Reset</button>}
+        {hasActiveFilters && <button type="button" onClick={() => { setSearch(''); setModeFilter('all'); setShowDeleted(false); setTimeRange('all'); setCustomStartDate(''); setCustomEndDate(''); setUrlTablePage0(0); }} className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border bg-surface-highlight px-3 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer" title={t('RESET_FILTERS')}>{t('RESET_FILTERS')}</button>}
         <div className="ml-auto flex flex-wrap items-center gap-2">
-          <span className="text-xs text-text-secondary">Showing {visible.length} of {allPayments.length} ({timeRangeLabel})</span>
+          <span className="text-xs text-text-secondary">{t('SHOWING_COUNT', { visible: visible.length, total: allPayments.length, range: timeRangeLabel })}</span>
           <button type="button" className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-surface-highlight px-3 py-1.5 text-xs font-medium text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer" onClick={handleExport} disabled={isPending || Boolean(loadError) || visible.length === 0} aria-label={t('EXPORT_ARIA')} title="Export Payments to CSV"><Download size={14} strokeWidth={2} className="text-info-text" aria-hidden="true" />{t('EXPORT_CSV')}</button>
           <button type="button" className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-surface-highlight px-3 py-1.5 text-xs font-medium text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer" onClick={() => exportFinancePaymentsExcel(visible)} disabled={isPending || Boolean(loadError) || visible.length === 0} title="Export Payments to Excel (.xls)"><FileSpreadsheet size={14} strokeWidth={2} className="text-success-text" aria-hidden="true" /><span>Excel</span></button>
           <button type="button" className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-surface-highlight px-3 py-1.5 text-xs font-medium text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer" onClick={() => printFinancePaymentsLedger(visible, selectedBranch ? selectedBranch.name : 'All Branches', timeRangeLabel, kpiStats.totalCollected)} disabled={isPending || Boolean(loadError) || visible.length === 0} title="Print Payments Ledger"><Printer size={14} strokeWidth={2} className="text-info-text" aria-hidden="true" /><span>Print</span></button>
@@ -207,25 +227,36 @@ export function AdminFinancePaymentsPage() {
           <div className="grid gap-3 md:hidden" aria-label={t('PAYMENT_TITLE')}>
             {visible.length === 0 ? (
               <div className="rounded-xl border border-border bg-card p-6 text-center text-sm text-text-secondary">{allPayments.length > 0 ? `No payments found for ${timeRangeLabel} in ${selectedBranch?.name ?? 'the selected view'}.` : t('PAYMENT_EMPTY')}</div>
-            ) : visible.slice(0, 25).map((payment) => (
-              <article key={`mobile-${payment.id}`} className="rounded-xl border border-border bg-card p-4 shadow-card space-y-3">
-                <div className="flex items-start justify-between gap-2">
-                  <div><div className="font-bold text-text-primary">{payment.studentName}</div><div className="font-mono text-micro text-text-secondary">{payment.receiptNumber} · {payment.smartId}</div></div>
-                  <span className={ADMIN_FINANCE_MODE_BADGE[payment.mode]}>{renderModeLabel(payment.mode)}</span>
-                </div>
-                <dl className="grid grid-cols-2 gap-2 text-xs">
-                  <div><dt className="text-text-secondary">{t('AMOUNT')}</dt><dd className="font-bold text-text-primary">{formatAdminFinanceApiAmount(payment.amount, payment.currencyCode, payment.amountUnit)}</dd></div>
-                  <div><dt className="text-text-secondary">{t('DATE')}</dt><dd className="text-text-primary">{formatDate(payment.date)}</dd></div>
-                </dl>
-                {payment.status === 'valid' ? (
-                  <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border">
-                    <button type="button" className="inline-flex min-h-11 min-w-11 flex-1 items-center justify-center gap-1 rounded-lg border border-border-focus bg-primary-subtle px-2.5 text-xs font-semibold text-primary" onClick={() => setReceiptModalPayment(payment)} aria-label={t('VIEW_RECEIPT', { number: payment.receiptNumber })}><Receipt size={15} aria-hidden="true" /></button>
-                    <button type="button" className="inline-flex min-h-11 min-w-11 flex-1 items-center justify-center gap-1 rounded-lg border border-info bg-info-bg px-2.5 text-xs font-semibold text-info-text" onClick={() => setInvoiceModalPayment(payment)} aria-label={t('VIEW_INVOICE', { number: payment.receiptNumber })}><FileText size={15} aria-hidden="true" /></button>
-                    <button type="button" className="inline-flex min-h-11 min-w-11 flex-1 items-center justify-center gap-1 rounded-lg border border-success bg-success-bg px-2.5 text-xs font-semibold text-success-text" onClick={() => { downloadPaymentInvoicePdf(payment); toast.success(`Downloading Tax Invoice PDF (${payment.receiptNumber})`, { id: 'admin-finance-payments-row-pdf' }); }} aria-label={`Download PDF invoice for ${payment.receiptNumber}`}><Download size={15} aria-hidden="true" /></button>
+            ) : (
+              <>
+                {visible.slice(urlTablePage0 * 25, (urlTablePage0 + 1) * 25).map((payment) => (
+                  <article key={`mobile-${payment.id}`} className="rounded-xl border border-border bg-card p-4 shadow-card space-y-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div><div className="font-bold text-text-primary">{payment.studentName}</div><div className="font-mono text-micro text-text-secondary">{payment.receiptNumber} · {payment.smartId}</div></div>
+                      <span className={ADMIN_FINANCE_MODE_BADGE[payment.mode]}>{renderModeLabel(payment.mode)}</span>
+                    </div>
+                    <dl className="grid grid-cols-2 gap-2 text-xs">
+                      <div><dt className="text-text-secondary">{t('AMOUNT')}</dt><dd className="font-bold text-text-primary">{formatAdminFinanceApiAmount(payment.amount, payment.currencyCode, payment.amountUnit)}</dd></div>
+                      <div><dt className="text-text-secondary">{t('DATE')}</dt><dd className="text-text-primary">{formatDate(payment.date)}</dd></div>
+                    </dl>
+                    {payment.status === 'valid' ? (
+                      <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border">
+                        <button type="button" className="inline-flex min-h-11 min-w-11 flex-1 items-center justify-center gap-1 rounded-lg border border-border-focus bg-primary-subtle px-2.5 text-xs font-semibold text-primary" onClick={() => setReceiptModalPayment(payment)} aria-label={t('VIEW_RECEIPT', { number: payment.receiptNumber })}><Receipt size={15} aria-hidden="true" /></button>
+                        <button type="button" className="inline-flex min-h-11 min-w-11 flex-1 items-center justify-center gap-1 rounded-lg border border-info bg-info-bg px-2.5 text-xs font-semibold text-info-text" onClick={() => setInvoiceModalPayment(payment)} aria-label={t('VIEW_INVOICE', { number: payment.receiptNumber })}><FileText size={15} aria-hidden="true" /></button>
+                        <button type="button" className="inline-flex min-h-11 min-w-11 flex-1 items-center justify-center gap-1 rounded-lg border border-success bg-success-bg px-2.5 text-xs font-semibold text-success-text" onClick={() => { downloadPaymentInvoicePdf(payment); toast.success(`Downloading Tax Invoice PDF (${payment.receiptNumber})`, { id: 'admin-finance-payments-row-pdf' }); }} aria-label={`Download PDF invoice for ${payment.receiptNumber}`}><Download size={15} aria-hidden="true" /></button>
+                      </div>
+                    ) : null}
+                  </article>
+                ))}
+                {visible.length > 25 ? (
+                  <div className="flex items-center justify-between pt-2">
+                    <button type="button" disabled={urlTablePage0 === 0} onClick={() => setUrlTablePage0(Math.max(0, urlTablePage0 - 1))} className="min-h-11 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-primary disabled:opacity-50">&larr;</button>
+                    <span className="text-xs text-text-secondary">{urlTablePage0 + 1} / {Math.ceil(visible.length / 25)}</span>
+                    <button type="button" disabled={(urlTablePage0 + 1) * 25 >= visible.length} onClick={() => setUrlTablePage0(urlTablePage0 + 1)} className="min-h-11 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-primary disabled:opacity-50">&rarr;</button>
                   </div>
                 ) : null}
-              </article>
-            ))}
+              </>
+            )}
           </div>
           <div className="hidden md:block min-w-0 overflow-hidden rounded-xl border border-border bg-card shadow-card">
             <div className="min-w-0 rounded-lg border border-border bg-card overflow-hidden" aria-busy={false}>

@@ -16,6 +16,10 @@ export interface AdminLockersLockerMatrixViewModel {
   branchName?: string;
   allottedByManager?: string;
   allottedDate?: string;
+  keyNumber?: string;
+  seatNumber?: string;
+  lostKeyReported?: boolean;
+  lostKeyFine?: number;
 }
 
 export interface AdminLockersLockerMatrixStatsProps {

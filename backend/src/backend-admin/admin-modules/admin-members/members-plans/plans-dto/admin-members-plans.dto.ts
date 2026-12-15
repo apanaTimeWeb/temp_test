@@ -104,6 +104,12 @@ export class AdminMembersPlanUpdateDto {
   @MaxLength(32)
   declare multiShiftDiscount?: string;
 
+  @ApiPropertyOptional({ maxLength: 120 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  declare branchApplicability?: string;
+
   @ApiPropertyOptional({ enum: ['ACTIVE', 'INACTIVE'] })
   @IsOptional()
   @IsIn(['ACTIVE', 'INACTIVE'])

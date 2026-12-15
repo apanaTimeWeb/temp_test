@@ -14,6 +14,7 @@ export const ADMIN_MEMBERS_API_LIST = '/api/v1/admin/members' as const;
 
 export const ADMIN_MEMBERS_API_DETAIL = (id: string) => `${ADMIN_MEMBERS_API_LIST}/${encodeURIComponent(id)}` as const;
 export const ADMIN_MEMBERS_API_LEDGER = (id: string) => `${ADMIN_MEMBERS_API_LIST}/${encodeURIComponent(id)}/ledger` as const;
+export const ADMIN_MEMBERS_API_WAIVERS = (id: string) => `${ADMIN_MEMBERS_API_LIST}/${encodeURIComponent(id)}/waivers` as const;
 
 export const ADMIN_MEMBERS_UI_URLS = {
   ROOT: ADMIN_MEMBERS_ROOT,
@@ -43,6 +44,7 @@ export const ADMIN_MEMBERS_DIRECTORY_API = {
   LIST: ADMIN_MEMBERS_API_LIST,
   DETAIL: ADMIN_MEMBERS_API_DETAIL,
   LEDGER: ADMIN_MEMBERS_API_LEDGER,
+  WAIVERS: ADMIN_MEMBERS_API_WAIVERS,
 } as const;
 
 /** Compatibility constant retained for existing route consumers; its value is unchanged. */

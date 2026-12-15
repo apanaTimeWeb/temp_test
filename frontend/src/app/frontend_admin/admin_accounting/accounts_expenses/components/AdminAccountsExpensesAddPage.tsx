@@ -16,7 +16,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { useCallback,useMemo,useState } from 'react';
+import { useCallback,useEffect,useMemo,useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
@@ -44,6 +44,12 @@ export default function AdminAccountsExpensesAddPage({ onSaveExpense, onCancel }
     },
     mode: 'onBlur',
   });
+  const currentBranchName = form.watch('branchName');
+  useEffect(() => {
+    if (!currentBranchName && defaultBranchName) {
+      form.setValue('branchName', defaultBranchName, { shouldDirty: false });
+    }
+  }, [currentBranchName, defaultBranchName, form]);
   const handleBlockedNavigation = useCallback((href: string) => {
     setPendingHref(href);
     setShowDiscardDialog(true);

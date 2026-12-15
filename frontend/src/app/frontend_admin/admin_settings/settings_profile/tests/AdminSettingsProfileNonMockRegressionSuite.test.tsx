@@ -12,7 +12,7 @@ import adminSecurityEn from '@/app/frontend_admin/admin_settings/settings_securi
 import adminSecurityHi from '@/app/frontend_admin/admin_settings/settings_security/locales/admin_settings_security_hi.json';
 import adminShellEn from '@/app/frontend_admin/admin_navigation/navigation_shell/locales/admin_shell_en.json';
 import adminShellHi from '@/app/frontend_admin/admin_navigation/navigation_shell/locales/admin_shell_hi.json';
-import { fetchAdminProfileLoginHistory, fetchAdminProfileSessions } from "@/app/frontend_admin/admin_settings/settings_profile/api/admin_settings_profile.api";
+import { fetchAdminProfileLoginHistory, fetchAdminProfileSessions, updateAdminProfile } from "@/app/frontend_admin/admin_settings/settings_profile/api/admin_settings_profile.api";
 import { QueryClient as Suite0_QueryClient, QueryClientProvider as Suite0_QueryClientProvider } from '@tanstack/react-query';
 import * as Suite0_HarnessTestingLibrary from "@testing-library/react";
 import { fireEvent as suite0_fireEvent,render as suite0_render,screen as suite0_screen,act as suite1_act,fireEvent as suite1_fireEvent,renderHook as suite1_renderHook,waitFor as suite0_waitFor } from "@testing-library/react";
@@ -122,6 +122,28 @@ suite0_describe("Consolidated: AdminSettingsProfileRegressionSuite", () => {
                 renderProfile('en');
                 suite0_fireEvent.click(suite0_screen.getByTestId('admin_profile-AdminProfilePage-navigation-security'));
                 suite0_expect(suite0_screen.getByRole('link', { name: /Open Library Security/ })).toBeTruthy();
+            });
+            suite0_it('persists edited bio alongside profile contact fields on Save Profile', async () => {
+                renderProfile('en');
+                suite0_fireEvent.click(suite0_screen.getByTestId('admin_profile-AdminProfilePage-navigation-edit'));
+                await suite0_waitFor(() => {
+                    const nameInput = suite0_screen.getByLabelText(/Full name/i) as HTMLInputElement;
+                    suite0_expect(nameInput.value).toBe('Central Library');
+                });
+                const bioInput = suite0_screen.getByLabelText(/Bio \/ role description/i) as HTMLTextAreaElement;
+                suite0_fireEvent.change(bioInput, { target: { value: '  Head librarian across 3 branches  ' } });
+                suite0_fireEvent.click(suite0_screen.getByRole('button', { name: /Save Profile/i }));
+                await suite0_waitFor(() => {
+                    suite0_expect(updateAdminProfile).toHaveBeenCalledWith(
+                        suite0_expect.objectContaining({
+                            libraryName: 'Central Library',
+                            contactEmail: 'admin@library.local',
+                            contactPhone: '+919876543210',
+                            bio: 'Head librarian across 3 branches',
+                        }),
+                        suite0_expect.any(String),
+                    );
+                });
             });
         });
     });

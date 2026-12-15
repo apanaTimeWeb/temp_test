@@ -113,12 +113,22 @@ export class AdminStaffAttendanceService {
     }
   }
 
+  private normalizeOptionalUuid(val?: string): string | undefined {
+    const t = val?.trim().toLowerCase();
+    return t && UUID_RE.test(t) ? t : undefined;
+  }
+
   /**
    * @description Executes markAttendance operation.
    * @returns Promise resolving to the operation result.
    */
-  async markAttendance(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminStaffAttendanceRecordDomain>> {
+  async markAttendance(
+    libraryId: string | undefined,
+    rawInput: unknown,
+    actorId?: string,
+  ): Promise<ApiSuccess<AdminStaffAttendanceRecordDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validActorId = this.normalizeOptionalUuid(actorId);
     if (!rawInput || typeof rawInput !== 'object') {
       throw new AdminStaffAttendanceValidationException('Invalid attendance payload');
     }
@@ -128,20 +138,23 @@ export class AdminStaffAttendanceService {
 
     const ds = this.assertDb();
     try {
-      const record = await this.repository.upsertAttendance(ds.manager, {
-        libraryId: validLibraryId,
-        branchId: dto.branchId.toLowerCase(),
-        staffId: dto.staffId.toLowerCase(),
-        attendanceDate: dto.attendanceDate.slice(0, 10),
-        status: dto.status,
-        shiftName: dto.shiftName?.trim() ?? null,
-        shiftType: dto.shiftType?.trim() ?? null,
-        shiftTiming: dto.shiftTiming?.trim() ?? null,
-        totalHours: dto.totalHours?.trim() ?? '0',
-        checkInAt: dto.checkInAt ?? null,
-        checkOutAt: dto.checkOutAt ?? null,
-        regularizationNote: null,
-      });
+      const record = await ds.transaction((manager) =>
+        this.repository.upsertAttendance(manager, {
+          libraryId: validLibraryId,
+          branchId: dto.branchId.toLowerCase(),
+          staffId: dto.staffId.toLowerCase(),
+          attendanceDate: dto.attendanceDate.slice(0, 10),
+          status: dto.status,
+          shiftName: dto.shiftName?.trim() ?? null,
+          shiftType: dto.shiftType?.trim() ?? null,
+          shiftTiming: dto.shiftTiming?.trim() ?? null,
+          totalHours: dto.totalHours?.trim() ?? '0',
+          checkInAt: dto.checkInAt ?? null,
+          checkOutAt: dto.checkOutAt ?? null,
+          regularizationNote: null,
+          ...(validActorId ? { actorId: validActorId } : {}),
+        }),
+      );
       return { success: true, message: 'ADMIN.STAFF_ATTENDANCE_RECORDED', data: record, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
     } catch (err) {
       if (err instanceof HttpException) throw err;
@@ -153,8 +166,13 @@ export class AdminStaffAttendanceService {
    * @description Executes regularizeAttendance operation.
    * @returns Promise resolving to the operation result.
    */
-  async regularizeAttendance(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminStaffAttendanceRecordDomain>> {
+  async regularizeAttendance(
+    libraryId: string | undefined,
+    rawInput: unknown,
+    actorId?: string,
+  ): Promise<ApiSuccess<AdminStaffAttendanceRecordDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validActorId = this.normalizeOptionalUuid(actorId);
     if (!rawInput || typeof rawInput !== 'object') {
       throw new AdminStaffAttendanceValidationException('Invalid regularization payload');
     }
@@ -167,20 +185,23 @@ export class AdminStaffAttendanceService {
 
     const ds = this.assertDb();
     try {
-      const record = await this.repository.upsertAttendance(ds.manager, {
-        libraryId: validLibraryId,
-        branchId: dto.branchId.toLowerCase(),
-        staffId: dto.staffId.toLowerCase(),
-        attendanceDate: dto.attendanceDate.slice(0, 10),
-        status: dto.status,
-        shiftName: null,
-        shiftType: null,
-        shiftTiming: null,
-        totalHours: dto.totalHours?.trim() ?? '8.00',
-        checkInAt: null,
-        checkOutAt: null,
-        regularizationNote: dto.regularizationNote.trim(),
-      });
+      const record = await ds.transaction((manager) =>
+        this.repository.upsertAttendance(manager, {
+          libraryId: validLibraryId,
+          branchId: dto.branchId.toLowerCase(),
+          staffId: dto.staffId.toLowerCase(),
+          attendanceDate: dto.attendanceDate.slice(0, 10),
+          status: dto.status,
+          shiftName: null,
+          shiftType: null,
+          shiftTiming: null,
+          totalHours: dto.totalHours?.trim() ?? '8.00',
+          checkInAt: dto.checkInAt ?? null,
+          checkOutAt: dto.checkOutAt ?? null,
+          regularizationNote: dto.regularizationNote.trim(),
+          ...(validActorId ? { actorId: validActorId } : {}),
+        }),
+      );
       return { success: true, message: 'ADMIN.STAFF_ATTENDANCE_REGULARIZED', data: record, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;
@@ -221,8 +242,13 @@ export class AdminStaffAttendanceService {
    * @description Executes createRosterSlot operation.
    * @returns Promise resolving to the operation result.
    */
-  async createRosterSlot(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminStaffRosterSlotDomain>> {
+  async createRosterSlot(
+    libraryId: string | undefined,
+    rawInput: unknown,
+    actorId?: string,
+  ): Promise<ApiSuccess<AdminStaffRosterSlotDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validActorId = this.normalizeOptionalUuid(actorId);
     if (!rawInput || typeof rawInput !== 'object') {
       throw new AdminStaffAttendanceValidationException('Invalid roster payload');
     }
@@ -232,14 +258,17 @@ export class AdminStaffAttendanceService {
 
     const ds = this.assertDb();
     try {
-      const slot = await this.repository.createRosterSlot(ds.manager, {
-        libraryId: validLibraryId,
-        branchId: dto.branchId.toLowerCase(),
-        staffId: dto.staffId.toLowerCase(),
-        shiftType: dto.shiftType.trim(),
-        timing: dto.timing.trim(),
-        daysActive: dto.daysActive.map((d) => d.trim()).filter(Boolean),
-      });
+      const slot = await ds.transaction((manager) =>
+        this.repository.createRosterSlot(manager, {
+          libraryId: validLibraryId,
+          branchId: dto.branchId.toLowerCase(),
+          staffId: dto.staffId.toLowerCase(),
+          shiftType: dto.shiftType.trim(),
+          timing: dto.timing.trim(),
+          daysActive: dto.daysActive.map((d) => d.trim()).filter(Boolean),
+          ...(validActorId ? { actorId: validActorId } : {}),
+        }),
+      );
       return { success: true, message: 'ADMIN.STAFF_ROSTER_CREATED', data: slot, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
     } catch (err) {
       if (err instanceof HttpException) throw err;
@@ -288,8 +317,13 @@ export class AdminStaffAttendanceService {
    * @description Executes createLeaveRequest operation.
    * @returns Promise resolving to the operation result.
    */
-  async createLeaveRequest(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminStaffLeaveRequestDomain>> {
+  async createLeaveRequest(
+    libraryId: string | undefined,
+    rawInput: unknown,
+    actorId?: string,
+  ): Promise<ApiSuccess<AdminStaffLeaveRequestDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validActorId = this.normalizeOptionalUuid(actorId);
     if (!rawInput || typeof rawInput !== 'object') {
       throw new AdminStaffAttendanceValidationException('Invalid leave request payload');
     }
@@ -303,16 +337,19 @@ export class AdminStaffAttendanceService {
 
     const ds = this.assertDb();
     try {
-      const created = await this.repository.createLeaveRequest(ds.manager, {
-        libraryId: validLibraryId,
-        branchId: dto.branchId.toLowerCase(),
-        staffId: dto.staffId.toLowerCase(),
-        fromDate: dto.fromDate.slice(0, 10),
-        toDate: dto.toDate.slice(0, 10),
-        leaveType: dto.leaveType,
-        daysCount: dto.daysCount,
-        reason: dto.reason.trim(),
-      });
+      const created = await ds.transaction((manager) =>
+        this.repository.createLeaveRequest(manager, {
+          libraryId: validLibraryId,
+          branchId: dto.branchId.toLowerCase(),
+          staffId: dto.staffId.toLowerCase(),
+          fromDate: dto.fromDate.slice(0, 10),
+          toDate: dto.toDate.slice(0, 10),
+          leaveType: dto.leaveType,
+          daysCount: dto.daysCount,
+          reason: dto.reason.trim(),
+          ...(validActorId ? { actorId: validActorId } : {}),
+        }),
+      );
       return { success: true, message: 'ADMIN.STAFF_LEAVE_CREATED', data: created, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
     } catch (err) {
       if (err instanceof HttpException) throw err;
@@ -325,10 +362,12 @@ export class AdminStaffAttendanceService {
     id: string,
     rawInput: unknown,
     branchId?: string,
+    actorId?: string,
   ): Promise<ApiSuccess<AdminStaffLeaveRequestDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const validActorId = this.normalizeOptionalUuid(actorId);
     if (!rawInput || typeof rawInput !== 'object') {
       throw new AdminStaffAttendanceValidationException('Invalid leave decision payload');
     }
@@ -339,7 +378,7 @@ export class AdminStaffAttendanceService {
     const ds = this.assertDb();
     try {
       const decided = await ds.transaction((manager) =>
-        this.repository.decideLeaveRequest(manager, validLibraryId, validId, dto.status, validBranchId),
+        this.repository.decideLeaveRequest(manager, validLibraryId, validId, dto.status, validBranchId, validActorId),
       );
       return { success: true, message: 'ADMIN.STAFF_LEAVE_DECIDED', data: decided, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {

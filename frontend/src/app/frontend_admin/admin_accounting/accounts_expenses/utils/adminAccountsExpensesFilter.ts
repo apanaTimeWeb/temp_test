@@ -26,11 +26,52 @@ export function getExpenseTimeRangeLabel(timeRange: AdminExpenseTimeRange): stri
   }
 }
 
+function formatLocalIsoDate(d: Date): string {
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+export function resolveExpenseTimeRangeDates(
+  timeRange: AdminExpenseTimeRange,
+  customStartDate?: string,
+  customEndDate?: string,
+): { startDate?: string; endDate?: string } {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  if (timeRange === 'today') {
+    const iso = formatLocalIsoDate(today);
+    return { startDate: iso, endDate: iso };
+  }
+  if (timeRange === 'this_week') {
+    const ws = new Date(today);
+    ws.setDate(today.getDate() - today.getDay());
+    return { startDate: formatLocalIsoDate(ws), endDate: formatLocalIsoDate(today) };
+  }
+  if (timeRange === 'this_month') {
+    const ms = new Date(today.getFullYear(), today.getMonth(), 1);
+    return { startDate: formatLocalIsoDate(ms), endDate: formatLocalIsoDate(today) };
+  }
+  if (timeRange === 'last_month') {
+    const lms = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+    const lme = new Date(today.getFullYear(), today.getMonth(), 0);
+    return { startDate: formatLocalIsoDate(lms), endDate: formatLocalIsoDate(lme) };
+  }
+  if (timeRange === 'custom') {
+    return {
+      startDate: customStartDate && /^\d{4}-\d{2}-\d{2}$/.test(customStartDate) ? customStartDate : undefined,
+      endDate: customEndDate && /^\d{4}-\d{2}-\d{2}$/.test(customEndDate) ? customEndDate : undefined,
+    };
+  }
+  return {};
+}
+
 export function filterAdminExpenses(
   expenses: AdminAccountingExpense[],
   opts: {
     isAllBranches: boolean;
-    selectedBranch: { name: string } | null;
+    selectedBranch: { id?: string; name: string } | null;
     catFilter: AdminAccountsExpensesCategoryFilter;
     statusFilter: AdminAccountsExpensesStatusFilter;
     searchQuery: string;
@@ -42,11 +83,12 @@ export function filterAdminExpenses(
   const { isAllBranches, selectedBranch, catFilter, statusFilter, searchQuery, timeRange, customStartDate, customEndDate } = opts;
   return expenses.filter((expense) => {
     if (!isAllBranches && selectedBranch) {
-      const matchesBranch = expense.branchName && (
+      const matchesBranchId = Boolean(selectedBranch.id && expense.branchId && expense.branchId.toLowerCase() === selectedBranch.id.toLowerCase());
+      const matchesBranchName = Boolean(expense.branchName && (
         expense.branchName.toLowerCase().includes(selectedBranch.name.toLowerCase()) ||
         selectedBranch.name.toLowerCase().includes(expense.branchName.toLowerCase())
-      );
-      if (!matchesBranch) return false;
+      ));
+      if (!matchesBranchId && !matchesBranchName) return false;
     }
     if (catFilter !== 'all' && expense.category !== catFilter) return false;
     if (statusFilter !== 'all' && (expense.status ?? 'APPROVED') !== statusFilter) return false;

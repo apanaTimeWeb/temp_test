@@ -1,6 +1,7 @@
 'use client';
 
 import type { AdminFinanceRefund } from '@/app/frontend_admin/admin_finance/finance_refunds/types/AdminFinanceRefundsComponentTypes';
+import { resolveRefundMajorAmount } from '@/app/frontend_admin/admin_finance/finance_refunds/utils/AdminFinanceRefundsFormat';
 import {
   buildRefundPdfBlob,
   buildWhatsAppLink,
@@ -10,6 +11,11 @@ import {
 export { buildWhatsAppLink };
 
 export function downloadRefundVoucherPdf(refund: AdminFinanceRefund): void {
+  const currencyCode = refund.currencyCode ?? 'INR';
+  const unit = refund.amountUnit ?? 'major';
+  const depositMajor = resolveRefundMajorAmount(refund.depositHeld, currencyCode, unit);
+  const deductionMajor = resolveRefundMajorAmount(refund.deductionAmount, currencyCode, unit);
+  const netMajor = resolveRefundMajorAmount(refund.netRefund, currencyCode, unit);
   const blob = buildRefundPdfBlob({
     title: 'SMART LIBRARY - SECURITY DEPOSIT REFUND VOUCHER',
     subtitle: `Branch: ${refund.branchName || '—'} | Treasury Clearance Division`,
@@ -20,18 +26,18 @@ export function downloadRefundVoucherPdf(refund: AdminFinanceRefund): void {
       { label: 'Student Smart ID', value: refund.smartId },
       { label: 'Exit Clearance Date', value: refund.exitDate ?? 'Current Session' },
       { label: 'Refund Status', value: refund.status.toUpperCase() },
-      { label: 'Disbursement Method', value: refund.paymentMethod ?? 'Direct UPI / Bank Transfer' },
+      { label: 'Disbursement Method', value: refund.paymentMethod ?? '—' },
     ],
     items: [
-      { desc: 'Caution / Security Deposit Held on Admission', amount: `INR ${refund.depositHeld.toLocaleString('en-IN')}` },
+      { desc: 'Caution / Security Deposit Held on Admission', amount: `${currencyCode} ${depositMajor.toLocaleString('en-IN')}` },
       {
         desc: refund.deductionAmount > 0
           ? `Deductions (Damages/Dues): ${refund.rejectionReason ?? 'Key/Book/Asset recovery'}`
           : 'Deductions (Damages / Key / Asset Dues)',
-        amount: refund.deductionAmount > 0 ? `-INR ${refund.deductionAmount.toLocaleString('en-IN')}` : 'INR 0',
+        amount: deductionMajor > 0 ? `-${currencyCode} ${deductionMajor.toLocaleString('en-IN')}` : `${currencyCode} 0`,
       },
     ],
-    totals: { label: 'NET REFUND DISBURSED', value: `INR ${refund.netRefund.toLocaleString('en-IN')}` },
+    totals: { label: 'NET REFUND DISBURSED', value: `${currencyCode} ${netMajor.toLocaleString('en-IN')}` },
     footer: 'Clearance Voucher verified by Library Manager. Subject to desk handover & key return audit.',
   });
 

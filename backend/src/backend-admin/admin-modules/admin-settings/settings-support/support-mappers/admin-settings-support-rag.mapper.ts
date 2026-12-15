@@ -10,7 +10,29 @@ export interface AdminSettingsSupportRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'email',
+  'contactEmail',
+  'contact_email',
+  'userEmail',
+  'user_email',
+  'actorEmail',
+  'actor_email',
+  'requesterEmail',
+  'phone',
+  'mobile',
+  'phoneNumber',
+  'mobileNumber',
+  'contactPhone',
+  'contact_phone',
+  'ipAddress',
+  'ip_address',
+  'password',
+  'passwordHash',
+  'token',
+  'secret',
+  'otp',
+  'aadhaar',
+  'pan',
 ]);
 
 export function mapAdminSettingsSupportToRag(item: unknown, index = 0): AdminSettingsSupportRagDocument {
@@ -21,8 +43,10 @@ export function mapAdminSettingsSupportToRag(item: unknown, index = 0): AdminSet
   }
   const id = typeof rec.id === 'string' ? rec.id : 'admin-settings-support-' + String(index);
   const title =
-    (typeof rec.name === 'string' && rec.name) ||
+    (typeof rec.subject === 'string' && rec.subject) ||
     (typeof rec.title === 'string' && rec.title) ||
+    (typeof rec.ticketCode === 'string' && rec.ticketCode) ||
+    (typeof rec.name === 'string' && rec.name) ||
     (typeof rec.code === 'string' && rec.code) ||
     id;
   return {

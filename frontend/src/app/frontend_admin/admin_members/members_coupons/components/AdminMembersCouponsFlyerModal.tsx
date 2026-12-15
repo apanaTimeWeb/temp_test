@@ -2,6 +2,7 @@
 // RESPONSIBILITY: Printable Coupon Flyers & Vouchers modal for marketing campaigns.
 
 import type { AdminCouponsCoupon } from '@/app/frontend_admin/admin_members/members_coupons/schemas/AdminMembersCouponsSchema';
+import { formatFlatCouponAmount } from '@/app/frontend_admin/admin_members/members_coupons/utils/adminMembersCouponsCsvExcel';
 import { printCouponFlyersHtml } from '@/app/frontend_admin/admin_members/members_coupons/utils/adminMembersCouponsPrintHtml';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
@@ -122,7 +123,7 @@ export default function AdminMembersCouponsFlyerModal({
                         Special Admission Discount
                       </span>
                       <div className="text-3xl font-extrabold tracking-tight text-text-primary mt-1">
-                        {coupon.type === 'Percent' ? `${coupon.discount}% OFF` : `₹${coupon.discount} FLAT`}
+                        {coupon.type === 'Percent' ? `${coupon.discount}% OFF` : `${formatFlatCouponAmount(coupon)} FLAT`}
                       </div>
                     </div>
 
@@ -152,7 +153,7 @@ export default function AdminMembersCouponsFlyerModal({
                     <div className="flex items-center gap-1">
                       <Calendar size={11} aria-hidden="true" />
                       <span>
-                        Valid till: <strong className="text-text-primary">{coupon.expiry || 'End of Month'}</strong>
+                        Valid till: <strong className="text-text-primary">{coupon.expiry || '—'}</strong>
                       </span>
                     </div>
                     <span className="font-mono text-micro text-text-secondary">AUTOPASS</span>

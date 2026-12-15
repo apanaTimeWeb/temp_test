@@ -1,9 +1,18 @@
 import { fireEvent,render,screen } from '@testing-library/react';
 import { describe,expect,it,vi } from 'vitest';
+import { http, HttpResponse } from 'msw';
+import {
+  fetchAdminSecurityDeposits,
+  settleAdminSecurityDeposit,
+} from '@/app/frontend_admin/admin_finance/finance_security_deposits/api/admin_finance_security_deposits.api';
 import { AdminFinanceSecurityDepositsKpis } from '@/app/frontend_admin/admin_finance/finance_security_deposits/components/AdminFinanceSecurityDepositsKpis';
 import { AdminFinanceSecurityDepositsRefundModal } from '@/app/frontend_admin/admin_finance/finance_security_deposits/components/AdminFinanceSecurityDepositsRefundModal';
 import { AdminFinanceSecurityDepositsTable } from '@/app/frontend_admin/admin_finance/finance_security_deposits/components/AdminFinanceSecurityDepositsTable';
+import { ADMIN_FINANCE_SECURITY_DEPOSITS_API } from '@/app/frontend_admin/admin_finance/finance_security_deposits/config/admin_finance_security_deposits.url_config';
 import type { AdminFinanceSecurityDeposit } from '@/app/frontend_admin/admin_finance/finance_security_deposits/types/AdminFinanceSecurityDepositsTypes';
+import { filterDepositsByTimeHorizon } from '@/app/frontend_admin/admin_finance/finance_security_deposits/utils/adminFinanceSecurityDepositsExports';
+import { mapDepositRow } from '@/app/frontend_admin/admin_finance/finance_security_deposits/utils/adminFinanceSecurityDepositsMapper';
+import { mswTestServer } from '@/app/frontend_admin/test/mswServer';
 
 describe('AdminFinanceSecurityDeposits Components', () => {
   const sampleDeposits: AdminFinanceSecurityDeposit[] = [
@@ -155,5 +164,91 @@ describe('AdminFinanceSecurityDeposits Components', () => {
 
     // Now submit button should be enabled
     expect(submitBtn).not.toBeDisabled();
+  });
+
+  it('maps backend depositAmountMinor, deductionAmountMinor, seatCode, studentPhone, and branchName accurately', () => {
+    const uuidMap: Record<number, string> = {};
+    const mapped = mapDepositRow(
+      {
+        id: 'dep-uuid-1',
+        studentName: 'Kavya Nair',
+        smartId: 'SL-777',
+        depositAmountMinor: '250000',
+        deductionAmountMinor: '25000',
+        currency: 'USD',
+        collectedBy: 'Desk Officer',
+        collectedDate: '2026-04-05',
+        deductionReason: 'Chair damage',
+        seatCode: 'C-04',
+        studentPhone: '9876501234',
+        branchName: 'South Campus',
+        status: 'HELD',
+      },
+      0,
+      undefined,
+      uuidMap,
+    );
+
+    expect(uuidMap[mapped.id]).toBe('dep-uuid-1');
+    expect(mapped.depositAmount).toBe(2500);
+    expect(mapped.deductionAmount).toBe(250);
+    expect(mapped.currency).toBe('USD');
+    expect(mapped.seat).toBe('C-04');
+    expect(mapped.phone).toBe('9876501234');
+    expect(mapped.branch).toBe('South Campus');
+    expect(mapped.status).toBe('held');
+  });
+
+  it('filters deposits by calendar date range and persists HELD partial deductions via settle API', async () => {
+    vi.stubEnv('NEXT_PUBLIC_API_BASE_URL', 'http://localhost');
+    let lastPatchBody: Record<string, unknown> | null = null;
+    mswTestServer.use(
+      http.get(ADMIN_FINANCE_SECURITY_DEPOSITS_API.LIST, () =>
+        HttpResponse.json({
+          success: true,
+          data: [
+            {
+              id: 'dep-100',
+              studentName: 'Rohan Sharma',
+              smartId: 'SL-100',
+              depositAmountMinor: '150000',
+              deductionAmountMinor: '0',
+              currency: 'INR',
+              collectedBy: 'Admin',
+              collectedDate: '2026-04-10',
+              status: 'HELD',
+            },
+          ],
+          requestId: 'req-dep-list',
+        }),
+      ),
+      http.patch(ADMIN_FINANCE_SECURITY_DEPOSITS_API.SETTLE('dep-100'), async ({ request }) => {
+        lastPatchBody = (await request.json()) as Record<string, unknown>;
+        return HttpResponse.json({
+          success: true,
+          data: { id: 'dep-100', status: 'HELD' },
+          requestId: 'req-dep-settle',
+        });
+      }),
+    );
+
+    const apiRows = await fetchAdminSecurityDeposits({ branchId: 'ALL', dateFrom: '2026-04-01', dateTo: '2026-04-30' });
+    expect(apiRows).toHaveLength(1);
+    const uuidMap: Record<number, string> = {};
+    const mapped = apiRows.map((row, idx) => mapDepositRow(row as Record<string, unknown>, idx, undefined, uuidMap));
+    expect(filterDepositsByTimeHorizon(mapped, 'custom', '2026-04-01', '2026-04-30')).toHaveLength(1);
+    expect(filterDepositsByTimeHorizon(mapped, 'custom', '2026-05-01', '2026-05-31')).toHaveLength(0);
+
+    await settleAdminSecurityDeposit(
+      'dep-100',
+      { status: 'HELD', deductionAmountMinor: 15000, deductionReason: 'Locker Key Lost' },
+      '11111111-1111-4111-8111-111111111111',
+    );
+    expect(lastPatchBody).toEqual({
+      status: 'HELD',
+      deductionAmountMinor: 15000,
+      deductionReason: 'Locker Key Lost',
+    });
+    vi.unstubAllEnvs();
   });
 });

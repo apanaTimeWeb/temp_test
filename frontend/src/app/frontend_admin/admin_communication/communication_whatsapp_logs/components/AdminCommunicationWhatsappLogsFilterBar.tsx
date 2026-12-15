@@ -101,6 +101,7 @@ export function AdminCommunicationWhatsappLogsFilterBar({
           {statusChips.map((st) => {
             const isSelected = statusFilter === st.id;
             const Icon = st.icon;
+            const showCount = statusFilter === 'All' || isSelected;
             return (
               <button
                 key={st.id}
@@ -113,9 +114,11 @@ export function AdminCommunicationWhatsappLogsFilterBar({
               >
                 <Icon size={14} className={isSelected ? 'text-on-primary' : 'opacity-90'} />
                 <span>{st.label}</span>
-                <span className={`inline-flex items-center justify-center min-w-[22px] px-1.5 py-0.5 rounded-lg text-xs font-mono border ${isSelected ? st.selectedBadge : st.unselectedBadge}`}>
-                  {st.count}
-                </span>
+                {showCount && (
+                  <span className={`inline-flex items-center justify-center min-w-[22px] px-1.5 py-0.5 rounded-lg text-xs font-mono border ${isSelected ? st.selectedBadge : st.unselectedBadge}`}>
+                    {st.count}
+                  </span>
+                )}
               </button>
             );
           })}

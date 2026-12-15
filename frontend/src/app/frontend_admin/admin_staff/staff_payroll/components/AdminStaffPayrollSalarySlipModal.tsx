@@ -36,21 +36,21 @@ export function AdminStaffPayrollSalarySlipModal({ record, isOpen, onClose }: Pr
                 <Building2 size={18} />
                 <span>{t('SLIP_COMPANY_HEADER')}</span>
               </div>
-              <p className="mt-0.5 text-xs text-text-secondary">{record.branchName} · Operations Division</p>
+              <p className="mt-0.5 text-xs text-text-secondary">{record.branchName} · {t('SLIP_DIVISION')}</p>
             </div>
             <div className="text-right">
               <span className="rounded bg-surface px-2 py-0.5 text-xs font-semibold uppercase text-text-secondary border border-border">
                 {record.month}
               </span>
-              <p className="mt-1 text-micro font-mono text-text-disabled">Ref: {record.id}</p>
+              <p className="mt-1 text-micro font-mono text-text-disabled">{t('SLIP_REF')}: {record.id}</p>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4 rounded-lg bg-surface p-3 text-xs">
             <div className="space-y-1">
-              <p><span className="text-text-secondary">Name:</span> <strong className="text-text-primary">{record.staffName}</strong></p>
-              <p><span className="text-text-secondary">Employee ID:</span> <span className="font-mono">{record.staffId}</span></p>
-              <p><span className="text-text-secondary">Designation:</span> {record.role}</p>
+              <p><span className="text-text-secondary">{t('SLIP_NAME')}:</span> <strong className="text-text-primary">{record.staffName}</strong></p>
+              <p><span className="text-text-secondary">{t('SLIP_EMP_ID')}:</span> <span className="font-mono">{record.staffId}</span></p>
+              <p><span className="text-text-secondary">{t('SLIP_DESIGNATION')}:</span> {record.role}</p>
             </div>
             <div className="space-y-1 text-right">
               <p><span className="text-text-secondary">{t('SLIP_BANK_NAME')}:</span> {record.bankDetails.bankName}</p>
@@ -63,7 +63,7 @@ export function AdminStaffPayrollSalarySlipModal({ record, isOpen, onClose }: Pr
             <div><span className="text-text-secondary block text-micro uppercase">{t('SLIP_WORKING_DAYS')}</span><strong className="text-text-primary text-sm">{record.attendanceStats.totalWorkingDays}</strong></div>
             <div><span className="text-text-secondary block text-micro uppercase">{t('SLIP_DAYS_WORKED')}</span><strong className="text-success-text text-sm">{record.attendanceStats.presentDays}</strong></div>
             <div><span className="text-text-secondary block text-micro uppercase">{t('SLIP_ABSENT_DAYS')}</span><strong className="text-danger-text text-sm">{record.attendanceStats.absentDays}</strong></div>
-            <div><span className="text-text-secondary block text-micro uppercase">Leaves</span><strong className="text-text-secondary text-sm">{record.attendanceStats.leavesTaken}</strong></div>
+            <div><span className="text-text-secondary block text-micro uppercase">{t('SLIP_LEAVES')}</span><strong className="text-text-secondary text-sm">{record.attendanceStats.leavesTaken}</strong></div>
           </div>
 
           <div className="grid grid-cols-2 gap-4 border-t border-b border-border py-3 text-xs">
@@ -91,7 +91,7 @@ export function AdminStaffPayrollSalarySlipModal({ record, isOpen, onClose }: Pr
               {record.status === 'DISBURSED' && (
                 <span className="inline-flex items-center gap-1 text-micro font-semibold text-success-text">
                   <CheckCircle2 size={12} />
-                  Disbursed on {record.disbursedAt?.split('T')[0]} ({record.paymentMethod})
+                  {t('SLIP_DISBURSED_ON', { date: record.disbursedAt?.split('T')[0] ?? '—', method: record.paymentMethod ?? '—' })}
                 </span>
               )}
             </div>
@@ -109,7 +109,7 @@ export function AdminStaffPayrollSalarySlipModal({ record, isOpen, onClose }: Pr
               className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-success bg-success-bg px-4 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-colors cursor-pointer"
             >
               <MessageSquare size={14} />
-              <span>WhatsApp Salary Slip</span>
+              <span>{t('BTN_WHATSAPP_SLIP')}</span>
             </button>
             <button
               type="button"

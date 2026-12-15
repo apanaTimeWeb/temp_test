@@ -21,22 +21,35 @@ export function AdminShiftsShiftGapPage() {
   const locale = useLocale();
   const { selectedBranchId } = useAdminBranch();
   const { gaps: sourceGaps, auditRecords, isLoading, isError, error, refetch } = useAdminShiftsGapData(selectedBranchId);
-  const [shiftFilter, setShiftFilter] = useAdminApplicationInfrastructureUrlQueryState<string>('shiftFilter', 'All', {
-    validValues: ['All', 'Morning', 'Afternoon', 'Evening', 'Night', 'Full Day'],
-  });
+  const [shiftFilter, setShiftFilter] = useAdminApplicationInfrastructureUrlQueryState<string>('shiftFilter', 'All');
+
+  const uniqueShiftNames = useMemo(() => {
+    const names = new Set<string>();
+    for (const shift of sourceGaps) {
+      if (shift.name) names.add(shift.name);
+    }
+    return Array.from(names);
+  }, [sourceGaps]);
+
   const visible = useMemo(() => {
     if (shiftFilter === 'All') return sourceGaps;
     return sourceGaps.filter((shift) => shift.name === shiftFilter);
   }, [shiftFilter, sourceGaps]);
 
+  const visibleAuditRecords = useMemo(() => {
+    if (shiftFilter === 'All') return auditRecords;
+    return auditRecords.filter((rec) => rec.shiftName === shiftFilter);
+  }, [auditRecords, shiftFilter]);
+
   const gapStats = useMemo(() => {
     const totalShifts = visible.length;
-    const totalGapSeats = visible.reduce((acc, s) => acc + (s.capacity - s.occupied), 0);
+    const totalGapSeats = visible.reduce((acc, s) => acc + Math.max(0, s.capacity - s.occupied), 0);
     const estRevLoss = visible.reduce((acc, s) => acc + s.gaps.reduce((gAcc, g) => gAcc + g.revLoss, 0), 0);
     const totalCapacity = visible.reduce((acc, s) => acc + s.capacity, 0);
     const totalOccupied = visible.reduce((acc, s) => acc + s.occupied, 0);
-    const avgGapPct = totalCapacity > 0 ? Math.round(((totalCapacity - totalOccupied) / totalCapacity) * 100) : 0;
-    return { totalShifts, totalGapSeats, estRevLoss, avgGapPct };
+    const avgGapPct = totalCapacity > 0 ? Math.max(0, Math.min(100, Math.round(((totalCapacity - totalOccupied) / totalCapacity) * 100))) : 0;
+    const currency = visible[0]?.currency ?? 'INR';
+    return { totalShifts, totalGapSeats, estRevLoss, avgGapPct, currency };
   }, [visible]);
 
   return (
@@ -45,15 +58,15 @@ export function AdminShiftsShiftGapPage() {
         <div>
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1 rounded-full border border-border-focus bg-primary-subtle px-2.5 py-0.5 text-micro font-semibold text-primary">
-              Seat Capacity Optimization
+              {t('gapHeroBadge')}
             </span>
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-text-primary flex items-center gap-2.5 mt-1">
             <TrendingUp size={24} className="text-primary" aria-hidden="true" />
-            Shift Gap Analytics
+            {t('shiftGapTitle')}
           </h1>
           <p className="text-xs text-text-secondary mt-1">
-            Comprehensive audit of unassigned desk gaps, low-occupancy shift intervals, and recoverable revenue leakage
+            {t('gapHeroSubtitle')}
           </p>
         </div>
       </div>
@@ -63,6 +76,7 @@ export function AdminShiftsShiftGapPage() {
         avgGapPct={gapStats.avgGapPct}
         totalGapSeats={gapStats.totalGapSeats}
         estRevLoss={gapStats.estRevLoss}
+        currency={gapStats.currency}
       />
 
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 shadow-card">
@@ -76,40 +90,52 @@ export function AdminShiftsShiftGapPage() {
               value={shiftFilter}
               onChange={(e) => setShiftFilter(e.target.value)}
             >
-              <option value="All" className="bg-card text-text-primary">All Shifts Overview</option>
-              {sourceGaps.map((shift) => (
-                <option key={shift.id} value={shift.name} className="bg-card text-text-primary">
-                  {shift.name} Shift
+              <option value="All" className="bg-card text-text-primary">{t('allShiftsOverview')}</option>
+              {uniqueShiftNames.map((name) => (
+                <option key={name} value={name} className="bg-card text-text-primary">
+                  {t('shiftNameWithShift', { name })}
                 </option>
               ))}
             </select>
           </div>
         </div>
         <p className="text-xs text-text-secondary font-medium">
-          Showing real-time desk vacancy and idle gap opportunities
+          {t('gapLiveHint')}
         </p>
       </div>
 
       {isError && (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
-          <span>{error instanceof Error ? error.message : 'Failed to load shift gap analytics'}</span>
-          <button type="button" onClick={() => void refetch()} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-danger bg-card px-4 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover">
-            Retry
+          <span>{error instanceof Error ? error.message : t('gapLoadError')}</span>
+          <button type="button" onClick={() => void refetch()} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-danger bg-card px-4 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer">
+            {t('retry')}
           </button>
         </div>
       )}
 
       {isLoading && visible.length === 0 && (
         <div role="status" className="rounded-2xl border border-border bg-card p-6 text-center text-sm text-text-secondary">
-          Loading shift gap analytics...
+          {t('loadingGapAnalytics')}
+        </div>
+      )}
+
+      {!isLoading && !isError && visible.length === 0 && (
+        <div className="rounded-2xl border border-dashed border-border bg-card p-8 text-center text-xs text-text-secondary">
+          {t('noShiftsDefined')}
         </div>
       )}
 
       <div className="space-y-4">
         {visible.map((shift) => {
-          const utilPct = shift.capacity > 0 ? Math.round((shift.occupied / shift.capacity) * 100) : 0;
-          const gapPct = 100 - utilPct;
-          const idleSeats = shift.capacity - shift.occupied;
+          const utilPct = shift.capacity > 0 ? Math.min(100, Math.max(0, Math.round((shift.occupied / shift.capacity) * 100))) : 0;
+          const gapPct = Math.max(0, 100 - utilPct);
+          const idleSeats = Math.max(0, shift.capacity - shift.occupied);
+          const timeRangeLabel =
+            shift.startTime && shift.endTime
+              ? `${shift.startTime} – ${shift.endTime}`
+              : shift.booked.length > 0
+                ? `${fmtH(shift.booked[0].startH)} – ${fmtH(shift.booked[shift.booked.length - 1].endH)}`
+                : t('standardHours');
 
           return (
             <div
@@ -119,34 +145,39 @@ export function AdminShiftsShiftGapPage() {
               <div className="flex flex-col gap-3 border-b border-border pb-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-lg font-bold text-text-primary">{shift.name} Shift</h2>
+                    <h2 className="text-lg font-bold text-text-primary">{t('shiftNameWithShift', { name: shift.name })}</h2>
+                    {shift.branchName && (
+                      <span className="inline-flex items-center rounded-md border border-border bg-surface-highlight px-2 py-0.5 text-micro font-medium text-text-secondary">
+                        {shift.branchName}
+                      </span>
+                    )}
                     <span className="inline-flex items-center gap-1 rounded-md border border-info bg-info-bg px-2 py-0.5 text-micro font-semibold text-info-text">
                       <Clock size={11} aria-hidden="true" />
-                      {shift.booked.length > 0 ? `${fmtH(shift.booked[0].startH)} – ${fmtH(shift.booked[shift.booked.length - 1].endH)}` : 'Standard Hours'}
+                      {timeRangeLabel}
                     </span>
                   </div>
                   <p className="mt-1 text-xs text-text-secondary">
-                    Total Capacity: <strong className="text-text-primary font-mono">{shift.capacity} Desks</strong> · Occupied:{' '}
-                    <strong className="text-success-text font-mono">{shift.occupied}</strong> · Idle Gap:{' '}
-                    <strong className="text-danger-text font-mono">{idleSeats} desks</strong>
+                    {t('totalCapacityLabel')} <strong className="text-text-primary font-mono">{t('desksCount', { count: shift.capacity })}</strong> · {t('occupiedLabel')}{' '}
+                    <strong className="text-success-text font-mono">{shift.occupied}</strong> · {t('idleGapLabel')}{' '}
+                    <strong className="text-danger-text font-mono">{t('idleDesksCount', { count: idleSeats })}</strong>
                   </p>
                 </div>
 
                 <div className="flex items-center gap-4">
                   <div className="text-right">
                     <span className="text-micro font-semibold uppercase tracking-wider text-text-secondary block">
-                      Occupancy vs Gap
+                      {t('occupancyVsGap')}
                     </span>
                     <span className="text-base font-extrabold text-success-text font-mono">
-                      {utilPct}% <span className="text-xs text-text-secondary font-normal">occupied</span>
+                      {utilPct}% <span className="text-xs text-text-secondary font-normal">{t('occupiedPctSuffix')}</span>
                     </span>
                   </div>
                   <div className="text-right pl-3 border-l border-border">
                     <span className="text-micro font-semibold uppercase tracking-wider text-text-secondary block">
-                      Gap Leakage
+                      {t('gapLeakage')}
                     </span>
                     <span className="text-base font-extrabold text-danger-text font-mono">
-                      {gapPct}% <span className="text-xs text-text-secondary font-normal">idle</span>
+                      {gapPct}% <span className="text-xs text-text-secondary font-normal">{t('idlePctSuffix')}</span>
                     </span>
                   </div>
                 </div>
@@ -156,21 +187,21 @@ export function AdminShiftsShiftGapPage() {
                 <div className="flex flex-wrap items-center justify-between gap-1 text-micro text-text-secondary font-medium">
                   <span className="flex items-center gap-1.5">
                     <span className="h-2 w-2 rounded-full bg-success-text" />
-                    <strong>Booked Desks:</strong> {shift.occupied} ({utilPct}%)
+                    <strong>{t('bookedDesksLabel')}</strong> {shift.occupied} ({utilPct}%)
                   </span>
                   <span className="flex items-center gap-1.5 text-danger-text">
                     <span className="h-2 w-2 rounded-full bg-danger-text" />
-                    <strong>Idle Capacity Gap:</strong> {idleSeats} ({gapPct}%)
+                    <strong>{t('idleCapacityGapLabel')}</strong> {idleSeats} ({gapPct}%)
                   </span>
                 </div>
                 <div className="flex h-3.5 w-full rounded-xl overflow-hidden bg-surface-highlight border border-border">
                   <div
                     className={`h-full bg-success-text motion-safe:transition-all motion-safe:duration-500 admin-dynamic-width-${Math.min(100, Math.max(0, Math.round(utilPct)))}`}
-                    title={`Occupied: ${shift.occupied} desks (${utilPct}%)`}
+                    title={`${t('occupiedLabel')} ${shift.occupied} (${utilPct}%)`}
                   />
                   <div
                     className={`h-full bg-warning-text motion-safe:transition-all motion-safe:duration-500 admin-dynamic-width-${Math.min(100, Math.max(0, Math.round(gapPct)))}`}
-                    title={`Idle Gap: ${idleSeats} desks (${gapPct}%)`}
+                    title={`${t('idleGapLabel')} ${idleSeats} (${gapPct}%)`}
                   />
                 </div>
               </div>
@@ -179,31 +210,35 @@ export function AdminShiftsShiftGapPage() {
                 <div className="min-w-0 rounded-xl border border-border bg-surface-highlight p-3 space-y-2">
                   <span className="text-micro font-bold uppercase tracking-wider text-primary flex items-center gap-1.5">
                     <CheckCircle2 size={13} className="text-success-text" aria-hidden="true" />
-                    Active Student Batches
+                    {t('activeStudentBatches')}
                   </span>
                   <div className="space-y-1.5">
-                    {shift.booked.map((b) => (
-                      <div
-                        key={`${b.startH}-${b.endH}`}
-                        className="flex flex-wrap items-center justify-between gap-1 rounded-lg border border-border-focus bg-primary-subtle px-2.5 py-1.5 text-xs"
-                      >
-                        <span className="font-semibold text-text-primary">{b.label}</span>
-                        <span className="font-mono text-micro text-primary">
-                          {fmtH(b.startH)} – {fmtH(b.endH)}
-                        </span>
-                      </div>
-                    ))}
+                    {shift.booked.length === 0 ? (
+                      <p className="text-xs text-text-secondary italic py-1">{t('noStudentsFound')}</p>
+                    ) : (
+                      shift.booked.map((b) => (
+                        <div
+                          key={`${b.startH}-${b.endH}`}
+                          className="flex flex-wrap items-center justify-between gap-1 rounded-lg border border-border-focus bg-primary-subtle px-2.5 py-1.5 text-xs"
+                        >
+                          <span className="font-semibold text-text-primary">{t('occupiedBatchCount', { count: Number(b.label) || shift.occupied })}</span>
+                          <span className="font-mono text-micro text-primary">
+                            {shift.startTime && shift.endTime ? `${shift.startTime} – ${shift.endTime}` : `${fmtH(b.startH)} – ${fmtH(b.endH)}`}
+                          </span>
+                        </div>
+                      ))
+                    )}
                   </div>
                 </div>
 
                 <div className="min-w-0 rounded-xl border border-border bg-surface-highlight p-3 space-y-2">
                   <span className="text-micro font-bold uppercase tracking-wider text-warning-text flex items-center gap-1.5">
                     <AlertCircle size={13} className="text-warning-text" aria-hidden="true" />
-                    Detected Gap Windows &amp; Opportunity
+                    {t('detectedGapWindows')}
                   </span>
                   <div className="space-y-1.5">
                     {shift.gaps.length === 0 ? (
-                      <p className="text-xs text-text-secondary italic py-1">No significant gap windows detected.</p>
+                      <p className="text-xs text-text-secondary italic py-1">{t('noGapWindowsDetected')}</p>
                     ) : (
                       shift.gaps.map((g) => (
                         <div
@@ -215,14 +250,14 @@ export function AdminShiftsShiftGapPage() {
                               data-testid="admin_shifts-page-state-003"
                               className="rounded-md border border-warning bg-card px-1.5 py-0.5 text-micro font-bold text-warning-text"
                             >
-                              Gap Window
+                              {t('gapWindowBadge')}
                             </span>
                             <span className="font-semibold text-text-primary">
-                              {fmtH(g.startH)} – {fmtH(g.endH)} ({g.seats} seats empty)
+                              {shift.startTime && shift.endTime ? `${shift.startTime} – ${shift.endTime}` : `${fmtH(g.startH)} – ${fmtH(g.endH)}`} ({t('seatsEmptyLabel', { count: g.seats })})
                             </span>
                           </div>
                           <span className="font-mono font-bold text-danger-text">
-                            {t('negativeRatePerDay', { amount: formatAdminShiftsGapCurrency(g.revLoss, locale) })}
+                            {t('negativeRatePerDay', { amount: formatAdminShiftsGapCurrency(g.revLoss, locale, shift.currency) })}
                           </span>
                         </div>
                       ))
@@ -235,7 +270,7 @@ export function AdminShiftsShiftGapPage() {
         })}
       </div>
 
-      <AdminShiftsGapOverstayAuditTable records={auditRecords} />
+      <AdminShiftsGapOverstayAuditTable records={visibleAuditRecords} />
     </div>
   );
 }

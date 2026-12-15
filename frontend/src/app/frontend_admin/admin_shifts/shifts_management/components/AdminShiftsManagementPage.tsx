@@ -11,9 +11,15 @@ import type { AdminShiftsShift } from '@/app/frontend_admin/admin_shifts/shifts_
 import { serializeAdminShiftsCsv } from '@/app/frontend_admin/admin_shifts/shifts_management/utils/AdminShiftsManagementCsvUtils';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
+import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
+import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
+import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
+import DialogFooter from '@/app/frontend_admin/components/ui/dialog/DialogFooter';
+import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
+import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
 import { Clock, Download, Plus, Printer, Search, Upload } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 /** Admin Shift overview and shift configuration. */
 export function AdminShiftsManagementPage() {
@@ -36,16 +42,21 @@ export function AdminShiftsManagementPage() {
 
   const [searchQuery, setSearchQuery] = useAdminApplicationInfrastructureUrlQueryState<string>('q', '');
   const [statusFilter, setStatusFilter] = useAdminApplicationInfrastructureUrlQueryState<'all' | 'active' | 'inactive'>('status', 'all', { validValues: ['all', 'active', 'inactive'] });
+  const [page, setPage] = useState(0);
+  const [pageSize, setPageSize] = useState(9);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [editingShift, setEditingShift] = useState<AdminShiftsShift | null>(null);
+  const [deletingShift, setDeletingShift] = useState<AdminShiftsShift | null>(null);
 
   const visibleShifts = useMemo(() => {
     return shifts.filter((shift) => {
-      if (!isAllBranches && selectedBranch && shift.branchName && shift.branchName !== 'All Branches') {
-        const sName = selectedBranch.name.toLowerCase();
-        const bName = shift.branchName.toLowerCase();
-        if (!sName.includes(bName) && !bName.includes(sName)) return false;
+      if (!isAllBranches && selectedBranch) {
+        if (shift.branchId) {
+          if (shift.branchId !== selectedBranch.id) return false;
+        } else if (shift.branchName && shift.branchName !== 'All Branches') {
+          if (shift.branchName.trim().toLowerCase() !== selectedBranch.name.trim().toLowerCase()) return false;
+        }
       }
       if (statusFilter === 'active' && !shift.active) return false;
       if (statusFilter === 'inactive' && shift.active) return false;
@@ -59,6 +70,14 @@ export function AdminShiftsManagementPage() {
       return true;
     });
   }, [shifts, isAllBranches, selectedBranch, statusFilter, searchQuery]);
+
+  useEffect(() => {
+    setPage(0);
+  }, [searchQuery, statusFilter, selectedBranchId, isAllBranches]);
+
+  const paginatedShifts = useMemo(() => {
+    return visibleShifts.slice(page * pageSize, (page + 1) * pageSize);
+  }, [visibleShifts, page, pageSize]);
 
   const shiftStats = useMemo(() => {
     const total = visibleShifts.length;
@@ -88,7 +107,7 @@ export function AdminShiftsManagementPage() {
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-border-focus bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold text-primary">
               <Clock size={13} aria-hidden="true" />
-              Study Timetable &amp; Slots
+              {t('mgmtHeroBadge')}
             </span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-text-primary">{t('shiftsTitle')}</h1>
@@ -101,14 +120,14 @@ export function AdminShiftsManagementPage() {
             className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 font-medium text-on-primary motion-safe:transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shadow-card cursor-pointer"
             onClick={() => setIsAddModalOpen(true)}
           >
-            <Plus size={18} strokeWidth={2} aria-hidden="true" /> Add Shift
+            <Plus size={18} strokeWidth={2} aria-hidden="true" /> {t('addShiftBtn')}
           </button>
           <button
             type="button"
             data-testid="admin_shifts-page-control-001"
             className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-border bg-card px-3 py-2 font-medium text-primary motion-safe:transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary justify-start cursor-pointer"
             onClick={() => setIsImportModalOpen(true)}
-            title="Bulk Import Shifts from CSV"
+            title={t('importCsvTitle')}
           >
             <Upload size={18} strokeWidth={2} aria-hidden="true" />{t('import')}
           </button>
@@ -150,7 +169,7 @@ export function AdminShiftsManagementPage() {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search shifts by name, timing, or branch..."
+            placeholder={t('searchShiftsPlaceholder')}
             className="min-h-11 w-full rounded-md border border-border bg-input pl-9 pr-3 py-2 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           />
         </div>
@@ -166,7 +185,7 @@ export function AdminShiftsManagementPage() {
                   statusFilter === filter ? 'bg-primary text-on-primary font-semibold' : 'bg-surface-highlight text-text-secondary hover:text-text-primary'
                 }`}
               >
-                {filter === 'all' ? 'All Shifts' : filter === 'active' ? 'Active' : 'Inactive'}
+                {filter === 'all' ? t('filterAllShifts') : filter === 'active' ? t('filterActiveShifts') : t('filterInactiveShifts')}
               </button>
             ))}
           </div>
@@ -175,14 +194,14 @@ export function AdminShiftsManagementPage() {
 
       {isError ? (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
-          <span>{error instanceof Error ? error.message : 'Failed to load shifts'}</span>
-          <button type="button" onClick={() => void refetch()} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-danger bg-card px-4 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover">
-            Retry
+          <span>{error instanceof Error ? error.message : t('loadShiftsError')}</span>
+          <button type="button" onClick={() => void refetch()} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-danger bg-card px-4 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer">
+            {t('retry')}
           </button>
         </div>
       ) : isLoading && visibleShifts.length === 0 ? (
         <div role="status" className="flex min-h-48 items-center justify-center rounded-xl border border-border bg-card p-6 text-sm text-text-secondary">
-          Loading shifts...
+          {t('loadingShifts')}
         </div>
       ) : visibleShifts.length === 0 ? (
         <div data-testid="admin_shifts-page-state-004" className="flex min-h-48 flex-col items-center justify-center gap-2 rounded-xl border border-border bg-card p-6 text-center">
@@ -191,16 +210,40 @@ export function AdminShiftsManagementPage() {
           <p data-testid="admin_shifts-page-state-007" className="text-sm text-text-secondary">{t('noShiftsConfigured')}</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {visibleShifts.map((shift) => (
-            <AdminShiftsManagementCard
-              key={shift.id}
-              shift={shift}
-              onEdit={setEditingShift}
-              onToggleActive={handleToggleShiftActive}
-              onDelete={handleDeleteShift}
-            />
-          ))}
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {paginatedShifts.map((shift) => (
+              <AdminShiftsManagementCard
+                key={shift.id}
+                shift={shift}
+                onEdit={setEditingShift}
+                onToggleActive={handleToggleShiftActive}
+                onDelete={(id) => {
+                  const found = shifts.find((s) => s.id === id) ?? shift;
+                  setDeletingShift(found);
+                }}
+              />
+            ))}
+          </div>
+          <AdminTablePagination
+            id="admin-shifts-mgmt-page-size"
+            page={page}
+            pageSize={pageSize}
+            pageSizeOptions={[9, 18, 36]}
+            totalRows={visibleShifts.length}
+            totalCount={visibleShifts.length}
+            onPageChange={setPage}
+            onPageSizeChange={setPageSize}
+            labels={{
+              showing: t('paginationShowing'),
+              of: t('paginationOf'),
+              results: t('paginationResults'),
+              rowsPerPage: t('paginationRowsPerPage'),
+              previous: t('paginationPrevious'),
+              next: t('paginationNext'),
+              page: t('paginationPage'),
+            }}
+          />
         </div>
       )}
 
@@ -210,13 +253,51 @@ export function AdminShiftsManagementPage() {
         onAddShift={(newShift) => { void handleAddShift(newShift); }}
         selectedBranchName={selectedBranch?.name}
       />
-      <AdminShiftsManagementEditModal isOpen={Boolean(editingShift)} onClose={() => setEditingShift(null)} shift={editingShift} onSaveShift={handleSaveShift} />
+      <AdminShiftsManagementEditModal
+        isOpen={Boolean(editingShift)}
+        onClose={() => setEditingShift(null)}
+        shift={editingShift}
+        onSaveShift={handleSaveShift}
+        branches={branches ?? []}
+      />
       <AdminShiftsManagementImportModal
         isOpen={isImportModalOpen}
         onClose={() => setIsImportModalOpen(false)}
-        onImportShifts={(newShifts) => { void submitImportShifts(newShifts, fallbackBranchId); }}
+        onImportShifts={(newShifts) => { void submitImportShifts(newShifts, fallbackBranchId, branches ?? []); }}
         defaultBranchName={selectedBranch?.name || 'All Branches'}
       />
+
+      <Dialog open={Boolean(deletingShift)} onOpenChange={(open) => { if (!open) setDeletingShift(null); }}>
+        <DialogContent className="space-y-4 rounded-2xl border border-border bg-overlay p-6 text-text-primary shadow-dialog max-w-md">
+          <DialogTitle className="text-base font-bold text-text-primary">{t('deleteShiftDialogTitle')}</DialogTitle>
+          <DialogDescription className="text-xs text-text-secondary">
+            {deletingShift && deletingShift.occupancy > 0
+              ? t('deleteShiftOccupiedWarning', { count: deletingShift.occupancy })
+              : t('deleteShiftDialogPrompt', { name: deletingShift?.name ?? '' })}
+          </DialogDescription>
+          <DialogFooter className="flex justify-end gap-2 pt-2 border-t border-border">
+            <button
+              type="button"
+              onClick={() => setDeletingShift(null)}
+              className="rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary cursor-pointer"
+            >
+              {t('cancel')}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                if (deletingShift) {
+                  void handleDeleteShift(deletingShift.id);
+                  setDeletingShift(null);
+                }
+              }}
+              className="rounded-xl bg-danger px-4 py-2 text-xs font-semibold text-on-danger shadow-card hover:opacity-90 cursor-pointer"
+            >
+              {t('deleteConfirmBtn')}
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

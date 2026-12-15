@@ -45,8 +45,10 @@ export interface AdminAssetsRegisterKpiSummary {
 export interface AdminAssetsRegisterFilterParams {
   branchId?: string;
   category?: AdminAssetCategory | 'ALL';
+  status?: AdminAssetStatus | 'ALL';
   amcStatus?: AdminAssetAmcStatus | 'ALL';
   search?: string;
+  limit?: number;
 }
 
 export interface CreateAssetPayload {

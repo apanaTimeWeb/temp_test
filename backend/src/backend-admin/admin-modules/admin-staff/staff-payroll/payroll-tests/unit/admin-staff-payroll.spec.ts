@@ -109,4 +109,79 @@ describe('AdminStaffPayroll unit suite', () => {
       AdminStaffPayrollConflictException,
     );
   });
+
+  it('strips bankDetails, transactionRef, and staffCode from RAG projection', () => {
+    const rag = mapAdminStaffPayrollListToRag([
+      {
+        id: PAYROLL_ID,
+        staffName: 'Pooja Verma',
+        staffCode: 'STF-02',
+        payrollMonth: '2026-12',
+        netAmountMinor: '1760000',
+        status: 'DISBURSED',
+        transactionRef: 'NEFT123456',
+        bankDetails: { accountNoMasked: 'XXXX8291', ifsc: 'SBIN0004812', bankName: 'SBI' },
+      },
+    ]) as Array<{ title: string; metadata: Record<string, unknown> }>;
+
+    assert.equal(rag[0]?.title, 'Pooja Verma');
+    assert.equal('bankDetails' in rag[0]!.metadata, false);
+    assert.equal('transactionRef' in rag[0]!.metadata, false);
+    assert.equal('staffCode' in rag[0]!.metadata, false);
+  });
+
+  it('records transactional audit_logs on createPayroll and disbursePayroll', async () => {
+    const audits: Array<{ operation: string; actorId?: string | null; resourceId: string }> = [];
+    const sampleDomain = {
+      id: PAYROLL_ID,
+      libraryId: LIB_ID,
+      branchId: BRANCH_ID,
+      branchName: 'Main',
+      staffId: STAFF_ID,
+      staffName: 'Pooja Verma',
+      staffCode: 'STF-02',
+      roleLabel: 'Desk Assistant',
+      bankDetails: { accountNoMasked: 'XXXX8291', ifsc: 'SBIN0004812', bankName: 'SBI' },
+      payrollMonth: '2026-12',
+      grossAmountMinor: '1800000',
+      allowancesMinor: '120000',
+      deductionsMinor: '60000',
+      advanceSalaryDeductionMinor: '0',
+      netAmountMinor: '1860000',
+      currency: 'INR',
+      status: 'PENDING',
+      paymentMethod: null,
+      transactionRef: null,
+      attendanceStats: null,
+      disbursedAt: null,
+      revision: 1,
+      createdAt: '2026-12-01T00:00:00.000Z',
+      updatedAt: '2026-12-01T00:00:00.000Z',
+    };
+    const repo = {
+      createPayroll: async () => sampleDomain,
+      disbursePayroll: async () => ({ ...sampleDomain, status: 'DISBURSED', paymentMethod: 'UPI' }),
+      insertAuditLog: async (_m: EntityManager, entry: { operation: string; actorId?: string | null; resourceId: string }) => {
+        audits.push(entry);
+      },
+    } as unknown as AdminStaffPayrollRepository;
+    const ds = {
+      isInitialized: true,
+      manager: {},
+      transaction: async <T>(fn: (m: EntityManager) => Promise<T>) => fn({} as EntityManager),
+    } as unknown as DataSource;
+    const service = new AdminStaffPayrollService(ds, repo);
+    const actorId = '55555555-5555-4555-8555-555555555555';
+
+    await service.createPayroll(
+      LIB_ID,
+      { branchId: BRANCH_ID, staffId: STAFF_ID, payrollMonth: '2026-12', grossAmountMinor: '1800000' },
+      actorId,
+    );
+    await service.disbursePayroll(LIB_ID, { payrollId: PAYROLL_ID, paymentMethod: 'UPI', transactionRef: 'UPI-999' }, BRANCH_ID, actorId);
+
+    assert.deepEqual(audits.map((a) => a.operation), ['PAYROLL_CREATED', 'PAYROLL_DISBURSED']);
+    assert.equal(audits[0]?.actorId, actorId);
+    assert.equal(audits[1]?.resourceId, PAYROLL_ID);
+  });
 });

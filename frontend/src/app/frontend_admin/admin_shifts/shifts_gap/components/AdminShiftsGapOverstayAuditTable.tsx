@@ -24,31 +24,39 @@ export function AdminShiftsGapOverstayAuditTable({ records = [] }: AdminShiftsGa
   const t = useTranslations('ADMIN_SHIFTS');
   const locale = useLocale();
   const { selectedBranch, isAllBranches } = useAdminBranch();
-  const [branchFilter, setBranchFilter] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
 
-  useEffect(() => {
-    if (isAllBranches || !selectedBranch) {
-      setBranchFilter('ALL');
-    } else {
-      setBranchFilter(selectedBranch.name);
-    }
-  }, [selectedBranch, isAllBranches]);
+  const getLocalizedRecommendation = (r: ShiftGapAuditRecord): string => {
+    if (r.recommendationTier === 'HIGH_IDLE') return t('gapRecHighIdle');
+    if (r.recommendationTier === 'MODERATE_IDLE') return t('gapRecModerateIdle');
+    if (r.recommendationTier === 'HEALTHY') return t('gapRecHealthy');
+    return r.recommendation;
+  };
 
   const filteredRecords = useMemo(() => {
     return records.filter((r) => {
-      const matchBranch = branchFilter === 'ALL' || r.branchName.toLowerCase().includes(branchFilter.toLowerCase());
+      const matchBranch =
+        isAllBranches || !selectedBranch
+          ? true
+          : r.branchId
+            ? r.branchId === selectedBranch.id
+            : r.branchName.trim().toLowerCase() === selectedBranch.name.trim().toLowerCase();
       const q = searchQuery.trim().toLowerCase();
+      const recText = getLocalizedRecommendation(r).toLowerCase();
       const matchSearch =
         !q ||
         r.shiftName.toLowerCase().includes(q) ||
         r.branchName.toLowerCase().includes(q) ||
-        r.recommendation.toLowerCase().includes(q);
+        recText.includes(q);
       return matchBranch && matchSearch;
     });
-  }, [records, branchFilter, searchQuery]);
+  }, [records, isAllBranches, selectedBranch, searchQuery, t]);
+
+  useEffect(() => {
+    setPage(0);
+  }, [searchQuery, selectedBranch?.id, isAllBranches, records.length]);
 
   const paginated = useMemo(() => {
     return filteredRecords.slice(page * pageSize, (page + 1) * pageSize);
@@ -58,22 +66,24 @@ export function AdminShiftsGapOverstayAuditTable({ records = [] }: AdminShiftsGa
     return filteredRecords.reduce((acc, r) => acc + r.monthlyLeakage, 0);
   }, [filteredRecords]);
 
+  const tableCurrency = filteredRecords[0]?.currency ?? records[0]?.currency ?? 'INR';
+
   return (
     <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-4">
         <div>
           <h2 className="text-lg font-bold text-text-primary flex items-center gap-2">
             <TrendingDown size={19} className="text-danger-text" aria-hidden="true" />
-            Branch Shift Gap &amp; Idle Capacity Breakdown
+            {t('auditBreakdownTitle')}
           </h2>
           <p className="text-xs text-text-secondary mt-0.5">
-            Audit of unoccupied seats during shift hours and potential monthly revenue opportunity
+            {t('auditBreakdownSubtitle')}
           </p>
         </div>
         <div className="flex items-center gap-2">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-danger bg-danger-bg px-3.5 py-1 text-xs font-bold text-danger-text shadow-card">
             <IndianRupee size={13} aria-hidden="true" />
-            {t('totalMonthlyGapOpportunity', { amount: formatAdminShiftsGapCurrency(totalMonthlyLeakage, locale) })}
+            {t('totalMonthlyGapOpportunity', { amount: formatAdminShiftsGapCurrency(totalMonthlyLeakage, locale, tableCurrency) })}
           </span>
         </div>
       </div>
@@ -84,7 +94,7 @@ export function AdminShiftsGapOverstayAuditTable({ records = [] }: AdminShiftsGa
           <input
             maxLength={100}
             type="text"
-            placeholder="Search shift, branch, or monetization strategy..."
+            placeholder={t('auditSearchPlaceholder')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full rounded-xl border border-border bg-input pl-9 pr-3 py-1.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none"
@@ -94,7 +104,7 @@ export function AdminShiftsGapOverstayAuditTable({ records = [] }: AdminShiftsGa
         {!isAllBranches && selectedBranch && (
           <div className="flex items-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3 py-1.5 text-xs text-primary font-semibold">
             <Building2 size={13} aria-hidden="true" />
-            <span>Branch Scope: {selectedBranch.name}</span>
+            <span>{t('branchScopeLabel', { branch: selectedBranch.name })}</span>
           </div>
         )}
       </div>
@@ -103,27 +113,28 @@ export function AdminShiftsGapOverstayAuditTable({ records = [] }: AdminShiftsGa
         <table className="w-full text-left text-xs border-collapse">
           <thead className="whitespace-nowrap">
             <tr className="border-b border-border bg-card text-text-secondary font-semibold uppercase tracking-wider">
-              <th className="py-3 px-3.5">Branch</th>
-              <th className="py-3 px-3.5">Shift Window</th>
-              <th className="py-3 px-3 text-center">Capacity</th>
-              <th className="py-3 px-3 text-center">Filled</th>
-              <th className="py-3 px-3 text-center">Idle Gap</th>
-              <th className="py-3 px-3.5 min-w-[130px]">Gap %</th>
-              <th className="py-3 px-3.5 text-right">Daily Loss</th>
-              <th className="py-3 px-3.5 text-right">Monthly Leakage</th>
-              <th className="py-3 px-4 min-w-[220px]">Monetization Strategy</th>
+              <th className="py-3 px-3.5">{t('colBranch')}</th>
+              <th className="py-3 px-3.5">{t('colShiftWindow')}</th>
+              <th className="py-3 px-3 text-center">{t('colCapacity')}</th>
+              <th className="py-3 px-3 text-center">{t('colFilled')}</th>
+              <th className="py-3 px-3 text-center">{t('colIdleGap')}</th>
+              <th className="py-3 px-3.5 min-w-[130px]">{t('colGapPercent')}</th>
+              <th className="py-3 px-3.5 text-right">{t('colDailyLoss')}</th>
+              <th className="py-3 px-3.5 text-right">{t('colMonthlyLeakage')}</th>
+              <th className="py-3 px-4 min-w-[220px]">{t('colMonetizationStrategy')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border text-text-primary">
             {paginated.length === 0 ? (
               <tr>
                 <td colSpan={9} className="py-8 text-center text-text-secondary">
-                  No shift gap records match this filter.
+                  {t('noGapRecordsMatch')}
                 </td>
               </tr>
             ) : (
               paginated.map((r) => {
                 const branchBadge = getBranchBadgeClass(r.branchName);
+                const rowCurrency = r.currency ?? tableCurrency;
                 return (
                   <tr key={r.id} className="hover:bg-surface-hover motion-safe:transition-colors">
                     <td className="py-3 px-3.5 font-medium whitespace-nowrap">
@@ -154,14 +165,14 @@ export function AdminShiftsGapOverstayAuditTable({ records = [] }: AdminShiftsGa
                         <span className="font-mono text-micro text-text-secondary shrink-0 font-bold">{r.gapPercent}%</span>
                       </div>
                     </td>
-                    <td className="py-3 px-3.5 text-right font-mono text-text-secondary font-medium">{formatAdminShiftsGapCurrency(r.dailyGapLoss, locale)}</td>
+                    <td className="py-3 px-3.5 text-right font-mono text-text-secondary font-medium">{formatAdminShiftsGapCurrency(r.dailyGapLoss, locale, rowCurrency)}</td>
                     <td className="py-3 px-3.5 text-right font-mono font-extrabold text-danger-text">
-                      {formatAdminShiftsGapCurrency(r.monthlyLeakage, locale)}
+                      {formatAdminShiftsGapCurrency(r.monthlyLeakage, locale, rowCurrency)}
                     </td>
                     <td className="py-3 px-4 min-w-[220px]">
                       <div className="flex items-start gap-1.5 text-micro text-text-secondary leading-snug">
                         <Lightbulb size={13} className="text-warning-text shrink-0 mt-0.5" aria-hidden="true" />
-                        <span>{r.recommendation}</span>
+                        <span>{getLocalizedRecommendation(r)}</span>
                       </div>
                     </td>
                   </tr>
@@ -173,11 +184,22 @@ export function AdminShiftsGapOverstayAuditTable({ records = [] }: AdminShiftsGa
       </div>
 
       <AdminTablePagination
+        id="admin-shifts-gap-audit-page-size"
         page={page}
         pageSize={pageSize}
         totalRows={filteredRecords.length}
+        totalCount={filteredRecords.length}
         onPageChange={setPage}
         onPageSizeChange={setPageSize}
+        labels={{
+          showing: t('paginationShowing'),
+          of: t('paginationOf'),
+          results: t('paginationResults'),
+          rowsPerPage: t('paginationRowsPerPage'),
+          previous: t('paginationPrevious'),
+          next: t('paginationNext'),
+          page: t('paginationPage'),
+        }}
       />
     </div>
   );

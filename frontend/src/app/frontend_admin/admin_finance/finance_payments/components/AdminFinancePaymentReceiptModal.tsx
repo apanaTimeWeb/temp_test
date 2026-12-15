@@ -15,6 +15,7 @@ import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { Building2, Calendar, CheckCircle2, CreditCard, Download, FileCheck, Hash, Mail, Printer, Share2, ShieldCheck, User, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
 interface AdminFinancePaymentReceiptModalProps {
@@ -24,9 +25,12 @@ interface AdminFinancePaymentReceiptModalProps {
 }
 
 export function AdminFinancePaymentReceiptModal({ payment, isOpen, onClose }: AdminFinancePaymentReceiptModalProps) {
+  const t = useTranslations('ADMIN_FINANCE_LEDGER_PAGES');
   if (!isOpen || !payment) return null;
 
-  const formattedAmount = formatAdminFinanceApiAmount(payment.amount, payment.currencyCode ?? 'INR', payment.amountUnit ?? 'major');
+  const currencyCode = payment.currencyCode ?? 'INR';
+  const amountUnit = payment.amountUnit ?? 'major';
+  const formattedAmount = formatAdminFinanceApiAmount(payment.amount, currencyCode, amountUnit);
 
   const handlePrint = () => {
     if (typeof window === 'undefined') return;
@@ -49,7 +53,7 @@ export function AdminFinancePaymentReceiptModal({ payment, isOpen, onClose }: Ad
       `Date: ${formatDate(payment.date)}\n` +
       `Student Name: ${payment.studentName}\n` +
       `Smart ID: ${payment.smartId}\n` +
-      `Branch: ${payment.branch ?? 'Smart Library'}\n` +
+      `Branch: ${payment.branch || '—'}\n` +
       `---------------------------------\n` +
       `Total Paid: ${formattedAmount}\n` +
       `Mode: ${payment.mode.toUpperCase()}\n` +
@@ -64,9 +68,13 @@ export function AdminFinancePaymentReceiptModal({ payment, isOpen, onClose }: Ad
   };
 
   const handleEmailReceipt = () => {
-    const email = payment.studentEmail || `${payment.studentName.toLowerCase().replace(/\s+/g, '.')}@example.com`;
+    if (!payment.studentEmail) {
+      toast.error(t('EMAIL_MISSING'), { id: 'admin-finance-payments-email-missing' });
+      return;
+    }
+    const email = payment.studentEmail;
     const subject = `Fee Payment Receipt ${payment.receiptNumber} - Smart Library`;
-    const body = `Dear ${payment.studentName},\n\nThank you for your fee payment to Smart Library. Below is your official receipt summary:\n\nReceipt No: ${payment.receiptNumber}\nDate: ${formatDate(payment.date)}\nTotal Paid: ${formattedAmount}\nMode: ${payment.mode.toUpperCase()}\nSmart ID: ${payment.smartId}\nBranch: ${payment.branch ?? 'Main Branch'}\nStatus: Paid & Verified\n\nThank you for choosing Smart Library!`;
+    const body = `Dear ${payment.studentName},\n\nThank you for your fee payment to Smart Library. Below is your official receipt summary:\n\nReceipt No: ${payment.receiptNumber}\nDate: ${formatDate(payment.date)}\nTotal Paid: ${formattedAmount}\nMode: ${payment.mode.toUpperCase()}\nSmart ID: ${payment.smartId}\nBranch: ${payment.branch || '—'}\nStatus: Paid & Verified\n\nThank you for choosing Smart Library!`;
     openFinanceMailtoClient(email, subject, body);
   };
 
@@ -158,7 +166,9 @@ export function AdminFinancePaymentReceiptModal({ payment, isOpen, onClose }: Ad
               <div>
                 <span className="text-text-secondary block">Late Fee Component</span>
                 <span className="font-medium text-text-secondary mt-0.5 block">
-                  {payment.lateFee && payment.lateFee > 0 ? formatAdminFinancePaymentsInr(payment.lateFee) : `${formatAdminFinancePaymentsInr(0)} (None)`}
+                  {payment.lateFee && payment.lateFee > 0
+                    ? formatAdminFinanceApiAmount(payment.lateFee, currencyCode, amountUnit)
+                    : `${formatAdminFinancePaymentsInr(0, 0, currencyCode)} (None)`}
                 </span>
               </div>
               <div>

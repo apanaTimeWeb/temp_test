@@ -1,6 +1,7 @@
 // RESPONSIBILITY: Parameterized SQL repository for staff attendance, roster slots & leave requests.
 // FLOW: AdminStaffAttendanceRepository -> AdminStaffAttendanceRepositoryBase -> PostgreSQL (admin_staff, admin_staff_attendance, admin_staff_roster_slots)
 
+import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
@@ -31,6 +32,34 @@ import type {
  * [Scope: TENANT_DB] admin-staff-attendance-base.repository implementation.
  */
 export abstract class AdminStaffAttendanceRepositoryBase {
+  protected async insertAuditLog(
+    manager: EntityManager,
+    entry: {
+      libraryId: string;
+      actorId?: string;
+      operation: string;
+      resourceType: string;
+      resourceId: string;
+      reason: string;
+    },
+  ): Promise<void> {
+    await manager.query(
+      `INSERT INTO public.audit_logs
+        (id, actor_id, operation, occurred_at, outcome, resource_type, resource_id, request_id, reason, library_id)
+       VALUES ($1::uuid, $2::uuid, $3, NOW(), 'SUCCESS', $4, $5, $6::uuid, $7, $8::uuid)`,
+      [
+        randomUUID(),
+        entry.actorId ?? null,
+        entry.operation,
+        entry.resourceType,
+        entry.resourceId,
+        randomUUID(),
+        entry.reason,
+        entry.libraryId,
+      ],
+    );
+  }
+
   protected async assertBranchAndStaff(manager: EntityManager, libraryId: string, branchId: string, staffId: string): Promise<void> {
     const rows = (await manager.query(
       `SELECT id FROM public.admin_staff WHERE id = $1::uuid AND library_id = $2::uuid AND branch_id = $3::uuid AND deleted_at IS NULL`,
@@ -80,9 +109,10 @@ export abstract class AdminStaffAttendanceRepositoryBase {
     const limitIdx = params.length + 1;
     const offsetIdx = params.length + 2;
     const rows = (await manager.query(
-      `SELECT a.*, s.name AS staff_name
+      `SELECT a.*, s.name AS staff_name, s.role AS staff_role, b.name AS branch_name
          FROM public.admin_staff_attendance a
          LEFT JOIN public.admin_staff s ON s.id = a.staff_id AND s.library_id = a.library_id AND s.deleted_at IS NULL
+         LEFT JOIN public.branches b ON b.id = a.branch_id AND b.library_id = a.library_id AND b.deleted_at IS NULL
         ${whereSql}
         ORDER BY a.attendance_date DESC, a.created_at DESC
         LIMIT $${limitIdx} OFFSET $${offsetIdx}`,
@@ -107,6 +137,7 @@ export abstract class AdminStaffAttendanceRepositoryBase {
       checkInAt: string | null;
       checkOutAt: string | null;
       regularizationNote: string | null;
+      actorId?: string;
     },
   ): Promise<AdminStaffAttendanceRecordDomain> {
     await this.assertBranchAndStaff(manager, input.libraryId, input.branchId, input.staffId);
@@ -148,7 +179,16 @@ export abstract class AdminStaffAttendanceRepositoryBase {
         input.regularizationNote,
       ],
     )) as AdminStaffAttendanceSqlRow[];
-    return mapAttendanceRow(rows[0]!);
+    const saved = mapAttendanceRow(rows[0]!);
+    await this.insertAuditLog(manager, {
+      libraryId: input.libraryId,
+      actorId: input.actorId,
+      operation: input.regularizationNote ? 'STAFF_ATTENDANCE_REGULARIZED' : 'STAFF_ATTENDANCE_MARKED',
+      resourceType: 'STAFF_ATTENDANCE',
+      resourceId: saved.id,
+      reason: input.regularizationNote ?? `Status ${input.status} on ${input.attendanceDate}`,
+    });
+    return saved;
   }
 
 
@@ -179,9 +219,10 @@ export abstract class AdminStaffAttendanceRepositoryBase {
     const limitIdx = params.length + 1;
     const offsetIdx = params.length + 2;
     const rows = (await manager.query(
-      `SELECT r.*, s.name AS staff_name
+      `SELECT r.*, s.name AS staff_name, s.role AS staff_role, b.name AS branch_name
          FROM public.admin_staff_roster_slots r
          LEFT JOIN public.admin_staff s ON s.id = r.staff_id AND s.library_id = r.library_id AND s.deleted_at IS NULL
+         LEFT JOIN public.branches b ON b.id = r.branch_id AND b.library_id = r.library_id AND b.deleted_at IS NULL
         ${whereSql}
         ORDER BY r.created_at DESC
         LIMIT $${limitIdx} OFFSET $${offsetIdx}`,

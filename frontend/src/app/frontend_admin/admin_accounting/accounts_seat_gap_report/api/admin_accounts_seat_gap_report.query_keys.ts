@@ -6,6 +6,9 @@ export interface QueryTenantScope {
 export interface AdminAccountsSeatGapReportFilters {
   shift?: string;
   status?: string;
+  search?: string;
+  startDate?: string;
+  endDate?: string;
 }
 
 export const adminAccountsSeatGapReportQueryKeys = {
@@ -18,6 +21,9 @@ export const adminAccountsSeatGapReportQueryKeys = {
       {
         shift: filters?.shift ?? 'all',
         status: filters?.status ?? 'all',
+        search: filters?.search ?? '',
+        startDate: filters?.startDate ?? '',
+        endDate: filters?.endDate ?? '',
       },
     ] as const,
 };

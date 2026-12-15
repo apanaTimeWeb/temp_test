@@ -10,6 +10,7 @@ export const AdminCouponsApiRecordSchema = z.object({
   code: z.string(),
   discountValue: z.number().finite().positive(),
   discountType: z.string(),
+  currency: z.string().regex(/^[A-Z]{3}$/).optional(),
   currencyCode: z.string().regex(/^[A-Z]{3}$/).optional(),
   amountUnit: z.enum(['minor', 'major']).optional(),
   usedCount: z.number().optional(),

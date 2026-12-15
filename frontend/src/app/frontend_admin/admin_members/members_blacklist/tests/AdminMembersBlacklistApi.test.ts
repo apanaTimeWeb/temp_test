@@ -29,6 +29,39 @@ describe('fetchAdminBlacklist API contract boundary', () => {
     vi.mocked(apiFetch as (...args: unknown[]) => Promise<unknown>).mockResolvedValueOnce(undefined);
     await expect(fetchAdminBlacklist()).rejects.toThrow();
   });
+
+  it('hydrates branchName, pardonReason, pardonDate, pardonedBy, banValidUntil and maps REVOKED status to Pardoned', async () => {
+    vi.mocked(apiFetch as (...args: unknown[]) => Promise<unknown>).mockResolvedValueOnce({
+      success: true,
+      message: 'OK',
+      requestId: 'req-2',
+      data: [{
+        id: 'bl-2',
+        studentName: 'Asha Devi',
+        phone: '9988776655',
+        reason: 'Rule breach',
+        blacklistedBy: 'Supervisor',
+        status: 'REVOKED',
+        branchId: 'branch-1',
+        branchName: 'North Wing',
+        banValidUntil: '2026-06-01',
+        pardonReason: 'Written apology received',
+        pardonDate: '2026-04-12',
+        pardonedBy: 'Chief Admin',
+      }],
+    });
+    const records = await fetchAdminBlacklist('branch-1', { limit: 100 });
+    expect(apiFetch).toHaveBeenCalledWith(`${ADMIN_BLACKLIST_API_LIST}?limit=100&branchId=branch-1`);
+    expect(records[0]).toMatchObject({
+      status: 'Pardoned',
+      branch: 'North Wing',
+      branchId: 'branch-1',
+      banValidUntil: '2026-06-01',
+      pardonReason: 'Written apology received',
+      pardonDate: '2026-04-12',
+      pardonedBy: 'Chief Admin',
+    });
+  });
 });
 
 describe('blacklist display-value normalization', () => {

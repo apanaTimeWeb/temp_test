@@ -1,5 +1,5 @@
 import type { AdminCouponsCoupon } from '@/app/frontend_admin/admin_members/members_coupons/schemas/AdminMembersCouponsSchema';
-import { escapeCouponHtml } from '@/app/frontend_admin/admin_members/members_coupons/utils/adminMembersCouponsCsvExcel';
+import { escapeCouponHtml, formatFlatCouponAmount } from '@/app/frontend_admin/admin_members/members_coupons/utils/adminMembersCouponsCsvExcel';
 
 const ROSTER_STYLE = `
   @page { size: landscape; margin: 10mm; }
@@ -45,7 +45,7 @@ export function printCouponsRosterHtml(filteredCoupons: readonly AdminCouponsCou
         <div class="header"><div><div class="title">Smart Library Network · Promotional Coupons Registry</div><div class="subtitle">Discounts & Referral Codes · Total Coupons: ${filteredCoupons.length}</div></div>
         <div class="meta"><div><strong>Generated:</strong> ${dateStr}</div><div><strong>Scope:</strong> Admin Authorized View</div></div></div>
         <table><thead><tr><th>Coupon Code</th><th>Discount</th><th>Type</th><th>Valid Until</th><th>Max Uses</th><th>Redeemed</th><th>Branch</th><th>Status</th></tr></thead>
-          <tbody>${filteredCoupons.map((c) => `<tr><td><strong style="font-family:monospace; color:#6b21a8;">${escapeCouponHtml(c.code)}</strong></td><td>${c.type === 'Percent' ? `${c.discount}%` : `₹${c.discount}`}</td><td>${escapeCouponHtml(c.type)}</td><td>${escapeCouponHtml(c.expiry || '—')}</td><td>${c.maxUses ?? 'Unlimited'}</td><td>${c.usedCount ?? 0}</td><td>${escapeCouponHtml(c.branchApplicability || 'All Branches')}</td><td><span class="badge badge-${(c.status || 'Active').toLowerCase()}">${escapeCouponHtml(c.status || 'Active')}</span></td></tr>`).join('')}</tbody>
+          <tbody>${filteredCoupons.map((c) => `<tr><td><strong style="font-family:monospace; color:#6b21a8;">${escapeCouponHtml(c.code)}</strong></td><td>${escapeCouponHtml(formatFlatCouponAmount(c))}</td><td>${escapeCouponHtml(c.type)}</td><td>${escapeCouponHtml(c.expiry || '—')}</td><td>${c.maxUses ?? '—'}</td><td>${c.usedCount ?? 0}</td><td>${escapeCouponHtml(c.branchApplicability || 'All Branches')}</td><td><span class="badge badge-${(c.status || 'Unknown').toLowerCase()}">${escapeCouponHtml(c.status || '—')}</span></td></tr>`).join('')}</tbody>
         </table>
         <div class="footer"><span>Smart Library Marketing & Promotions</span><span>Page 1 of 1</span></div>
         <script>window.onload = function() { window.print(); };</script>
@@ -68,9 +68,9 @@ export function printCouponFlyersHtml(displayCoupons: readonly AdminCouponsCoupo
         <div class="flyers-grid">${displayCoupons.map((c) => `
           <div class="voucher">
             <div class="voucher-header"><span class="brand-name">★ Smart Library Network</span><span class="branch-badge">${escapeCouponHtml(c.branchApplicability || 'All Branches')}</span></div>
-            <div style="text-align: center;"><div class="discount-type">Special Admission Offer</div><div class="discount-amount">${c.type === 'Percent' ? `${c.discount}% OFF` : `₹${c.discount} FLAT OFF`}</div></div>
+            <div style="text-align: center;"><div class="discount-type">Special Admission Offer</div><div class="discount-amount">${c.type === 'Percent' ? `${c.discount}% OFF` : `${escapeCouponHtml(formatFlatCouponAmount(c))} FLAT OFF`}</div></div>
             <div class="code-box">${escapeCouponHtml(c.code)}</div>
-            <div class="voucher-footer"><div class="terms">• Valid on study desk plans<br>• Present at front desk registration<br>• Valid until: ${escapeCouponHtml(c.expiry || 'End of Month')}</div><div style="text-align: right; font-weight: 700; color: #4338ca;">Verified Pass<br><span style="font-size: 7px; color: #94a3b8;">SLN-PROM-2026</span></div></div>
+            <div class="voucher-footer"><div class="terms">• Valid on study desk plans<br>• Present at front desk registration<br>• Valid until: ${escapeCouponHtml(c.expiry || '—')}</div><div style="text-align: right; font-weight: 700; color: #4338ca;">Verified Pass<br><span style="font-size: 7px; color: #94a3b8;">SLN-PROM-2026</span></div></div>
           </div>`).join('')}</div>
         <div class="cut-notice" style="margin-top: 20px;">✂ - - - Cut each voucher card along the borders for desk handout distribution - - - ✂</div>
         <script>window.onload = function() { window.print(); };</script>

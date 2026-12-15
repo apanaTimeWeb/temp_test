@@ -21,30 +21,51 @@ export function useAdminStaffAttendance(): AdminStaffAttendanceModel {
 
   const [tab, setTab] = useAdminApplicationInfrastructureUrlQueryState<StaffAttendanceViewTab>('tab', 'logs', { validValues: ['logs', 'roster', 'leaves'] });
   const [selectedBranchId, setSelectedBranchId] = useState<string>(globalBranchId || 'all');
-  const [selectedDate, setSelectedDate] = useState<string>(() => new Date().toISOString().slice(0, 10));
+  const [selectedDate, setSelectedDateState] = useState<string>(() => new Date().toISOString().slice(0, 10));
+  const [isDateFilterActive, setIsDateFilterActive] = useState<boolean>(false);
   const [selectedShift, setSelectedShift] = useAdminApplicationInfrastructureUrlQueryState<string>('shift', 'all');
   const [statusFilter, setStatusFilter] = useAdminApplicationInfrastructureUrlQueryState<string>('status', 'all');
   const [searchQuery, setSearchQuery] = useAdminApplicationInfrastructureUrlQueryState<string>('q', '');
   const [inspectingRecord, setInspectingRecord] = useState<StaffAttendanceRecord | null>(null);
   const [regularizingRecord, setRegularizingRecord] = useState<StaffAttendanceRecord | null>(null);
 
+  const setSelectedDate = useCallback((date: string) => {
+    setSelectedDateState(date);
+    setIsDateFilterActive(true);
+  }, []);
+
+  const clearDateFilter = useCallback(() => {
+    setIsDateFilterActive(false);
+  }, []);
+
   useEffect(() => {
     if (globalBranchId) setSelectedBranchId(globalBranchId);
   }, [globalBranchId]);
 
   const effectiveBranchId = selectedBranchId === 'all' && globalBranchId !== 'all' ? globalBranchId : selectedBranchId;
-  const { records, rosterSlots, leaveRequests, regularizeRecord, decideLeave } = useAdminStaffAttendanceData(effectiveBranchId);
+  const {
+    records,
+    rosterSlots,
+    leaveRequests,
+    regularizeRecord,
+    decideLeave,
+    isLoading,
+    isError,
+    error,
+    reload,
+  } = useAdminStaffAttendanceData(effectiveBranchId, isDateFilterActive ? selectedDate : undefined);
 
   const filteredRecords = useMemo(() => {
     return records.filter((r) => {
       if (effectiveBranchId !== 'all' && r.branchId !== effectiveBranchId) return false;
+      if (isDateFilterActive && selectedDate && r.date && r.date !== selectedDate) return false;
       if (selectedShift !== 'all' && r.shiftType !== selectedShift) return false;
       if (statusFilter !== 'all' && r.status !== statusFilter) return false;
       if (!searchQuery.trim()) return true;
       const q = searchQuery.toLowerCase().trim();
       return r.staffName.toLowerCase().includes(q) || r.staffId.toLowerCase().includes(q) || r.role.toLowerCase().includes(q);
     });
-  }, [records, effectiveBranchId, selectedShift, statusFilter, searchQuery]);
+  }, [records, effectiveBranchId, isDateFilterActive, selectedDate, selectedShift, statusFilter, searchQuery]);
 
   const filteredRoster = useMemo(() => {
     return rosterSlots.filter((slot) => {
@@ -105,6 +126,7 @@ export function useAdminStaffAttendance(): AdminStaffAttendanceModel {
     kpis, records: filteredRecords, rosterSlots: filteredRoster, leaveRequests: filteredLeaves,
     inspectingRecord, setInspectingRecord, regularizingRecord, setRegularizingRecord,
     handleRegularizeSubmit, handleLeaveAction,
+    isLoading, isError, error, reload, isDateFilterActive, clearDateFilter,
   };
 }
 export default useAdminStaffAttendance;

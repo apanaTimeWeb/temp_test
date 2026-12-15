@@ -1,8 +1,9 @@
 import { AdminBranchProvider } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import type { AdminBranchItem } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminBranchConstants';
 import { AdminShellHeader } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminShellHeader';
-import { fireEvent,render,screen,within } from '@testing-library/react';
-import { describe,expect,it,vi } from 'vitest';
+import * as shellApi from '@/app/frontend_admin/admin_navigation/navigation_shell/api/admin_navigation_shell.api';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const TEST_BRANCHES: readonly AdminBranchItem[] = [
   { id: 'BR-001', name: 'Downtown Central', code: 'DT-CEN', city: 'City Center', status: 'Active', isMain: true },
@@ -39,6 +40,11 @@ const translations: Record<string, string> = {
   NOTIFICATIONS_MARK_ALL_READ: 'Mark all read',
   NOTIFICATIONS_VIEW_ALL: 'View All in Notification Center',
   NOTIFICATIONS_MARKED_READ: 'All notifications marked as read',
+  NOTIFICATIONS_MARK_READ_FAILED: 'Failed to update notification status. Please try again.',
+  NOTIFICATIONS_EMPTY: 'No notifications yet',
+  ROLE_LABEL: 'Role:',
+  STATUS_LABEL: 'Status:',
+  STATUS_ONLINE: 'Online',
   SIGNED_OUT_SUCCESS: 'Signed out successfully',
 };
 
@@ -56,6 +62,23 @@ const { toastMock } = vi.hoisted(() => {
   return { toastMock };
 });
 vi.mock('sonner', () => ({ default: toastMock, toast: toastMock, Toaster: () => null }));
+vi.mock('@/app/frontend_admin/admin_navigation/navigation_shell/api/admin_navigation_shell.api', () => ({
+  fetchAdminNavigationBranches: vi.fn().mockResolvedValue({ success: true, message: 'OK', data: [] }),
+  fetchAdminNavigationNotifications: vi.fn().mockResolvedValue({ success: true, message: 'OK', data: [] }),
+  markAllAdminNavigationNotificationsRead: vi.fn().mockResolvedValue({ success: true, message: 'OK', data: { updatedCount: 1 } }),
+  markAdminNavigationNotificationRead: vi.fn().mockResolvedValue({ success: true, message: 'OK', data: { id: 'notif-live-1' } }),
+}));
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  window.localStorage.removeItem('admin_selected_branch');
+  document.cookie = 'admin_selected_branch=; path=/; max-age=0';
+  window.history.replaceState({}, '', '/admin/admin_dashboard');
+  vi.mocked(shellApi.fetchAdminNavigationBranches).mockResolvedValue({ success: true, message: 'OK', data: [], requestId: 'req-init' });
+  vi.mocked(shellApi.fetchAdminNavigationNotifications).mockResolvedValue({ success: true, message: 'OK', data: [], requestId: 'req-init' });
+  vi.mocked(shellApi.markAllAdminNavigationNotificationsRead).mockResolvedValue({ success: true, message: 'OK', data: { updatedCount: 1 }, requestId: 'req-init' });
+  vi.mocked(shellApi.markAdminNavigationNotificationRead).mockResolvedValue({ success: true, message: 'OK', data: { id: 'notif-live-1' }, requestId: 'req-init' });
+});
 
 describe('AdminShellHeader branch selector contract', () => {
   it('renders an active global branch selector with all configured branches', () => {
@@ -180,5 +203,77 @@ describe('AdminShellHeader logout modal viewport centering contract', () => {
     // Press Escape closes dropdown
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByTestId('admin-notifications-dropdown')).toBeNull();
+  });
+
+  it('shows empty notifications message when live notifications are empty and reverts mark-all-read on failure', async () => {
+    vi.mocked(shellApi.fetchAdminNavigationNotifications).mockResolvedValue({
+      success: true,
+      message: 'OK',
+      data: [
+        {
+          id: '11111111-1111-4111-8111-111111111111',
+          title: 'Live Alert',
+          description: 'Backend alert message',
+          time: '2026-12-15T10:00:00Z',
+          category: 'SECURITY',
+          priority: 'high',
+          read: false,
+          branch: 'Main Branch',
+        },
+      ],
+      requestId: 'req-1',
+    });
+    vi.mocked(shellApi.markAllAdminNavigationNotificationsRead).mockResolvedValueOnce({
+      success: false,
+      message: 'Failed',
+      data: null,
+      error: 'Failed',
+      errorCode: 'ERR',
+      statusCode: 500,
+      requestId: 'req-2',
+    });
+
+    render(
+      <AdminBranchProvider initialBranches={TEST_BRANCHES}>
+        <AdminShellHeader />
+      </AdminBranchProvider>,
+    );
+
+    const bellBtn = screen.getByTestId('admin_header-AdminShellHeader-control-002');
+    await waitFor(() => {
+      expect(bellBtn.getAttribute('aria-label')).toBe('1 unread notification');
+    });
+
+    fireEvent.click(bellBtn);
+    expect(screen.getByText('Live Alert')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /Mark all read/i }));
+    await waitFor(() => {
+      expect(toastMock.error).toHaveBeenCalledWith('Failed to update notification status. Please try again.', {
+        id: 'admin-shell-mark-all-read-error',
+      });
+    });
+    expect(bellBtn.getAttribute('aria-label')).toBe('1 unread notification');
+  });
+
+  it('renders localized empty state when notification list is empty', async () => {
+    vi.mocked(shellApi.fetchAdminNavigationNotifications).mockResolvedValue({
+      success: true,
+      message: 'OK',
+      data: [],
+      requestId: 'req-3',
+    });
+
+    render(
+      <AdminBranchProvider initialBranches={TEST_BRANCHES}>
+        <AdminShellHeader />
+      </AdminBranchProvider>,
+    );
+
+    fireEvent.click(screen.getByTestId('admin_header-AdminShellHeader-control-002'));
+    await waitFor(() => {
+      expect(screen.getByTestId('admin-notifications-empty')).toBeTruthy();
+      expect(screen.getByText('No notifications yet')).toBeTruthy();
+    });
   });
 });

@@ -45,7 +45,7 @@ export function AdminCommunicationWhatsappTemplatesTestModal({
           </button>
         </div>
         <DialogDescription className="text-xs text-text-secondary">
-          {t('WHATSAPP_TEST_DIALOG_DESCRIPTION')}
+          {t('WHATSAPP_TEST_LIVE_DESCRIPTION')}
         </DialogDescription>
         <div>
           <label
@@ -82,7 +82,7 @@ export function AdminCommunicationWhatsappTemplatesTestModal({
             disabled={!testPhone.trim()}
           >
             <Send size={13} />
-            {t('WHATSAPP_TEST_VALIDATE_ONLY')}
+            {t('WHATSAPP_TEST_SEND_WA')}
           </button>
         </div>
       </DialogContent>

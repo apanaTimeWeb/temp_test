@@ -2,18 +2,22 @@
 
 import type { AdminSettingsBranchRecord } from '@/app/frontend_admin/admin_settings/settings_branches/types/AdminSettingsBranchesTypes';
 import { Clock, Edit3, MapPin, Power, Users } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 interface AdminSettingsBranchesMobileListProps {
   rows: AdminSettingsBranchRecord[];
+  isUpdating?: boolean;
   onEdit: (branch: AdminSettingsBranchRecord) => void;
   onToggleStatus: (branchId: string) => void;
 }
 
 export function AdminSettingsBranchesMobileList({
   rows,
+  isUpdating = false,
   onEdit,
   onToggleStatus,
 }: AdminSettingsBranchesMobileListProps) {
+  const t = useTranslations('ADMIN_BRANCHES');
   return (
     <div className="space-y-3 md:hidden p-4" aria-label="Branches mobile list">
       {rows.map((branch) => {
@@ -29,34 +33,34 @@ export function AdminSettingsBranchesMobileList({
                   </span>
                   {branch.totalCapacity ? (
                     <span className="inline-flex items-center gap-1 text-xs text-primary font-medium">
-                      <Users size={12} aria-hidden="true" /> {branch.totalCapacity} Seats
+                      <Users size={12} aria-hidden="true" /> {branch.totalCapacity} {t('SEATS_SUFFIX')}
                     </span>
                   ) : null}
                 </div>
               </div>
               <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold inline-flex items-center gap-1.5 border ${isActive ? 'bg-success-bg text-success-text border-success' : 'bg-danger-bg text-danger-text border-danger'}`}>
                 <span className={`h-1.5 w-1.5 rounded-full ${isActive ? 'bg-success motion-safe:animate-pulse' : 'bg-danger'}`} />
-                {branch.status}
+                {isActive ? t('ACTIVE_LABEL') : t('INACTIVE_LABEL')}
               </span>
             </div>
 
             <dl className="grid grid-cols-1 gap-2 text-sm text-text-secondary">
               <div>
-                <dt className="text-xs text-text-secondary uppercase tracking-wide">Manager &amp; Phone</dt>
+                <dt className="text-xs text-text-secondary uppercase tracking-wide">{t('MANAGER_AND_PHONE')}</dt>
                 <dd className="break-words font-medium text-text-primary flex items-center gap-2">
                   <span>{branch.manager}</span>
                   <span className="text-xs text-text-secondary">({branch.phone})</span>
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-text-secondary uppercase tracking-wide">Address</dt>
+                <dt className="text-xs text-text-secondary uppercase tracking-wide">{t('ADDRESS_LABEL')}</dt>
                 <dd className="break-words text-text-secondary flex items-center gap-1.5">
                   <MapPin size={13} className="text-text-secondary shrink-0" aria-hidden="true" />
                   <span>{branch.address}</span>
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-text-secondary uppercase tracking-wide">Timings</dt>
+                <dt className="text-xs text-text-secondary uppercase tracking-wide">{t('TIMINGS_SHORT')}</dt>
                 <dd className="text-text-secondary flex items-center gap-1.5">
                   <Clock size={13} className="text-text-secondary shrink-0" aria-hidden="true" />
                   <span>{branch.timing || '—'}</span>
@@ -67,23 +71,25 @@ export function AdminSettingsBranchesMobileList({
             <div className="flex items-center gap-2 pt-2 border-t border-border">
               <button
                 type="button"
+                disabled={isUpdating}
                 onClick={() => onEdit(branch)}
                 data-testid={`admin-branch-edit-mobile-${branch.id}`}
-                className="flex-1 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
+                className="flex-1 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors disabled:opacity-50"
               >
                 <Edit3 size={14} className="text-primary" aria-hidden="true" />
-                <span>Edit Details</span>
+                <span>{t('EDIT_DETAILS')}</span>
               </button>
               <button
                 type="button"
+                disabled={isUpdating}
                 onClick={() => onToggleStatus(branch.id)}
                 data-testid={`admin-branch-toggle-mobile-${branch.id}`}
-                className={`flex-1 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold motion-safe:transition-colors ${
+                className={`flex-1 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold motion-safe:transition-colors disabled:opacity-50 ${
                   isActive ? 'border-danger bg-danger-bg text-danger-text hover:opacity-90' : 'border-success bg-success-bg text-success-text hover:opacity-90'
                 }`}
               >
                 <Power size={14} aria-hidden="true" />
-                <span>{isActive ? 'Deactivate' : 'Activate'}</span>
+                <span>{isActive ? t('DEACTIVATE') : t('ACTIVATE')}</span>
               </button>
             </div>
           </article>

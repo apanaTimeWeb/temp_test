@@ -57,4 +57,111 @@ describe('AdminFinanceSecurityDeposits unit suite', () => {
     assert.equal(queries.length, 2);
     assert.equal(queries[0]?.params[0], libraryId);
   });
+
+  it('hydrates joined member/branch fields, strips studentPhone in RAG, supports partial HELD deduction, and splits REFUNDED ledger entries accurately', async () => {
+    const ledgerInserts: Array<{ sql: string; params: unknown[] }> = [];
+    const libraryId = '11111111-1111-4111-8111-111111111111';
+    const branchId = '22222222-2222-4222-8222-222222222222';
+    const depositId = '33333333-3333-4333-8333-333333333333';
+    const memberId = '44444444-4444-4444-8444-444444444444';
+
+    const mockManager = {
+      query: async (sql: string, params: unknown[] = []) => {
+        if (sql.includes('COUNT(*)')) return [{ total: '1' }];
+        if (sql.includes('FROM public.admin_security_deposits sd')) {
+          return [{
+            id: depositId,
+            library_id: libraryId,
+            branch_id: branchId,
+            branch_name: 'Central Library',
+            member_id: memberId,
+            student_name: 'Neha Gupta',
+            smart_id: 'SL-202',
+            student_phone: '9876543210',
+            deposit_amount_minor: '200000',
+            deduction_amount_minor: '0',
+            currency: 'INR',
+            deduction_reason: null,
+            collected_by: 'Admin',
+            collected_date: '2026-04-01',
+            refunded_date: null,
+            seat_code: 'B-09',
+            status: 'HELD',
+            created_at: new Date('2026-04-01T10:00:00Z'),
+          }];
+        }
+        if (sql.includes('UPDATE public.admin_security_deposits')) {
+          const nextStatus = String(params[2]);
+          const nextDeduction = String(params[3]);
+          return [[{
+            id: depositId,
+            library_id: libraryId,
+            branch_id: branchId,
+            branch_name: 'Central Library',
+            member_id: memberId,
+            student_name: 'Neha Gupta',
+            smart_id: 'SL-202',
+            student_phone: '9876543210',
+            deposit_amount_minor: '200000',
+            deduction_amount_minor: nextDeduction,
+            currency: 'INR',
+            deduction_reason: params[4],
+            collected_by: 'Admin',
+            collected_date: '2026-04-01',
+            refunded_date: nextStatus === 'HELD' ? null : '2026-04-12',
+            seat_code: 'B-09',
+            status: nextStatus,
+            created_at: new Date('2026-04-01T10:00:00Z'),
+          }], 1];
+        }
+        if (sql.includes('INSERT INTO public.ledger_entries')) {
+          ledgerInserts.push({ sql, params });
+          return [];
+        }
+        return [];
+      },
+    } as unknown as EntityManager;
+
+    const mockDs = {
+      isInitialized: true,
+      manager: mockManager,
+      transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb(mockManager),
+    } as unknown as DataSource;
+    const repo = new AdminFinanceSecurityDepositsRepository(new AdminFinanceSecurityDepositsMapper());
+    const service = new AdminFinanceSecurityDepositsService(mockDs, repo);
+
+    const listed = await service.listDeposits(libraryId, branchId, undefined, 1, 50, 'Neha', '2026-04-01', '2026-04-30');
+    assert.equal(listed.data[0].studentName, 'Neha Gupta');
+    assert.equal(listed.data[0].smartId, 'SL-202');
+    assert.equal(listed.data[0].branchName, 'Central Library');
+
+    const rag = mapAdminFinanceSecurityDepositsListToRag(listed.data) as Array<{ metadata: Record<string, unknown> }>;
+    assert.equal('studentPhone' in rag[0].metadata, false);
+
+    // Partial deduction while HELD: stays HELD and writes 0 settlement ledger entries
+    const deducted = await service.settleDeposit(libraryId, depositId, {
+      status: 'HELD',
+      deductionAmountMinor: 50000,
+      deductionReason: 'Locker Key Lost',
+    });
+    assert.equal(deducted.data.status, 'HELD');
+    assert.equal(deducted.data.deductionAmountMinor, '50000');
+    assert.equal(ledgerInserts.length, 0);
+
+    // Final settlement REFUNDED: splits 200000 liability -> 150000 CASH_RECEIPTS + 50000 DEPOSIT_FORFEIT_INCOME
+    const refunded = await service.settleDeposit(libraryId, depositId, {
+      status: 'REFUNDED',
+      deductionAmountMinor: 50000,
+      deductionReason: 'Locker Key Lost',
+      refundedDate: '2026-04-12',
+    });
+    assert.equal(refunded.data.status, 'REFUNDED');
+    assert.equal(ledgerInserts.length, 3);
+    assert.ok(ledgerInserts[0].sql.includes('SECURITY_DEPOSIT_LIABILITY'));
+    assert.equal(ledgerInserts[0].params[3], '200000');
+    assert.ok(ledgerInserts[1].sql.includes('CASH_RECEIPTS'));
+    assert.equal(ledgerInserts[1].params[3], '150000');
+    assert.ok(ledgerInserts[2].sql.includes('DEPOSIT_FORFEIT_INCOME'));
+    assert.equal(ledgerInserts[2].params[3], '50000');
+  });
 });

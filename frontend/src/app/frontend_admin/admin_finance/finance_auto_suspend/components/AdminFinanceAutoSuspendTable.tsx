@@ -27,6 +27,7 @@ export interface AdminFinanceAutoSuspendTableProps {
   sortField: SuspendSortField | null;
   sortDirection: 'asc' | 'desc';
   onToggleSort: (field: SuspendSortField) => void;
+  onPageChange?: (page: number) => void;
   onPageSizeChange: (size: number) => void;
   onPrevPage: () => void;
   onNextPage: () => void;
@@ -35,14 +36,32 @@ export interface AdminFinanceAutoSuspendTableProps {
   onTestKioskScan: (student: AdminFinanceAutoSuspendSuspendedStudent) => void;
   remindedStudents?: Record<number, string>;
   shiftLabels: Record<string, string>;
-  labels: { student: string; seat: string; shift: string; branch: string; dues: string; daysOverdue: string; suspendedSince: string; actions: string; noStudents: string };
+  labels: {
+    student: string;
+    seat: string;
+    shift: string;
+    branch: string;
+    dues: string;
+    daysOverdue: string;
+    suspendedSince: string;
+    actions: string;
+    noStudents: string;
+    whatsapp?: string;
+    restore?: string;
+    sentPrefix?: string;
+    emptySubtitle?: string;
+    mobileCardsAria?: string;
+    formatDaysDue?: (days: number) => string;
+    formatSeatPrefix?: (seat: string) => string;
+    formatGateTest?: (name: string) => string;
+  };
 }
 
-function AutoSuspendOverdueBadge({ days }: { days: number }) {
+function AutoSuspendOverdueBadge({ days, formatDaysDue }: { days: number; formatDaysDue?: (days: number) => string }) {
   return (
     <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold border shrink-0 ${days >= 14 ? 'bg-danger-bg text-danger-text border-danger' : 'bg-warning-bg text-warning-text border-warning'}`}>
       <Clock size={11} aria-hidden="true" />
-      <span>{days} Days Due</span>
+      <span>{formatDaysDue ? formatDaysDue(days) : `${days} Days Due`}</span>
     </span>
   );
 }
@@ -51,6 +70,10 @@ function AutoSuspendRowActions({
   student,
   wasReminded,
   mobile,
+  whatsappLabel,
+  restoreLabel,
+  sentPrefix,
+  gateTestAria,
   onTestKioskScan,
   onSendReminder,
   onRestoreStudent,
@@ -58,22 +81,26 @@ function AutoSuspendRowActions({
   student: AdminFinanceAutoSuspendSuspendedStudent;
   wasReminded?: string;
   mobile?: boolean;
+  whatsappLabel: string;
+  restoreLabel: string;
+  sentPrefix: string;
+  gateTestAria: string;
   onTestKioskScan: (s: AdminFinanceAutoSuspendSuspendedStudent) => void;
   onSendReminder: (s: AdminFinanceAutoSuspendSuspendedStudent) => void;
   onRestoreStudent: (s: AdminFinanceAutoSuspendSuspendedStudent) => void;
 }) {
   return (
     <div className={mobile ? 'flex flex-wrap items-center gap-2 pt-2 border-t border-border' : 'flex items-center justify-end gap-1.5'}>
-      <button type="button" onClick={() => onTestKioskScan(student)} aria-label={`Simulate Turnstile Gate QR Scan for ${student.studentName}`} className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card hover:bg-surface-hover text-text-secondary hover:text-text-primary cursor-pointer motion-safe:transition-colors ${mobile ? 'px-3' : 'p-1.5'}`} title="Simulate Turnstile Gate QR Scan for this student">
+      <button type="button" onClick={() => onTestKioskScan(student)} aria-label={gateTestAria} className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card hover:bg-surface-hover text-text-secondary hover:text-text-primary cursor-pointer motion-safe:transition-colors ${mobile ? 'px-3' : 'p-1.5'}`} title={gateTestAria}>
         <QrCode size={mobile ? 16 : 14} aria-hidden="true" />
       </button>
-      <button type="button" onClick={() => onSendReminder(student)} className={`inline-flex min-h-11 ${mobile ? 'flex-1 justify-center gap-1.5 px-3 py-2' : 'items-center gap-1 px-2.5 py-1.5'} rounded-lg text-xs font-semibold border motion-safe:transition-colors cursor-pointer ${wasReminded ? 'bg-success-bg text-success-text border-success' : 'bg-primary hover:bg-primary-hover text-on-primary border-transparent shadow-card'}`} title={wasReminded ? `Reminded at ${wasReminded}` : 'Send WhatsApp Reminder'}>
+      <button type="button" onClick={() => onSendReminder(student)} className={`inline-flex min-h-11 ${mobile ? 'flex-1 justify-center gap-1.5 px-3 py-2' : 'items-center gap-1 px-2.5 py-1.5'} rounded-lg text-xs font-semibold border motion-safe:transition-colors cursor-pointer ${wasReminded ? 'bg-success-bg text-success-text border-success' : 'bg-primary hover:bg-primary-hover text-on-primary border-transparent shadow-card'}`} title={wasReminded ? `${sentPrefix} ${wasReminded}` : whatsappLabel}>
         {wasReminded ? <Check size={mobile ? 14 : 12} aria-hidden="true" /> : <MessageCircle size={mobile ? 14 : 12} aria-hidden="true" />}
-        <span className={mobile ? '' : 'hidden sm:inline'}>{wasReminded ? `Sent ${wasReminded}` : 'WhatsApp'}</span>
+        <span className={mobile ? '' : 'hidden sm:inline'}>{wasReminded ? `${sentPrefix} ${wasReminded}` : whatsappLabel}</span>
       </button>
-      <button type="button" onClick={() => onRestoreStudent(student)} className={`inline-flex min-h-11 ${mobile ? 'flex-1 justify-center gap-1.5 px-3 py-2' : 'items-center gap-1 px-2.5 py-1.5'} rounded-lg text-xs font-semibold bg-card hover:bg-surface-hover border border-border text-text-primary cursor-pointer motion-safe:transition-colors`} title="Restore student seat access & clear suspension">
+      <button type="button" onClick={() => onRestoreStudent(student)} className={`inline-flex min-h-11 ${mobile ? 'flex-1 justify-center gap-1.5 px-3 py-2' : 'items-center gap-1 px-2.5 py-1.5'} rounded-lg text-xs font-semibold bg-card hover:bg-surface-hover border border-border text-text-primary cursor-pointer motion-safe:transition-colors`} title={restoreLabel}>
         <RotateCcw size={mobile ? 14 : 12} className="text-text-secondary" aria-hidden="true" />
-        <span className={mobile ? '' : 'hidden sm:inline'}>Restore</span>
+        <span className={mobile ? '' : 'hidden sm:inline'}>{restoreLabel}</span>
       </button>
     </div>
   );
@@ -87,6 +114,7 @@ export function AdminFinanceAutoSuspendTable({
   sortField,
   sortDirection,
   onToggleSort,
+  onPageChange,
   onPageSizeChange,
   onPrevPage,
   onNextPage,
@@ -117,9 +145,15 @@ export function AdminFinanceAutoSuspendTable({
     </AdminFinanceAutoSuspendEmptyState>
   );
 
+  const whatsappLabel = labels.whatsapp ?? 'WhatsApp';
+  const restoreLabel = labels.restore ?? 'Restore';
+  const sentPrefix = labels.sentPrefix ?? 'Sent';
+  const gateTestAria = (name: string) =>
+    labels.formatGateTest ? labels.formatGateTest(name) : `Simulate Turnstile Gate QR Scan for ${name}`;
+
   return (
     <div className="space-y-4">
-      <div className="grid gap-3 md:hidden" aria-label={labels.student}>
+      <div className="grid gap-3 md:hidden" aria-label={labels.mobileCardsAria ?? labels.student}>
         {paginated.length === 0 ? (
           <div className="rounded-xl border border-border bg-card p-6 text-center">{emptyBlock()}</div>
         ) : (
@@ -131,15 +165,26 @@ export function AdminFinanceAutoSuspendTable({
                   <div className="font-mono text-micro text-text-secondary">{displayValue(student.smartId)}</div>
                   {student.phone ? <div className="text-micro text-text-secondary mt-0.5">{maskPhone(student.phone)}</div> : null}
                 </div>
-                <AutoSuspendOverdueBadge days={student.daysOverdue} />
+                <AutoSuspendOverdueBadge days={student.daysOverdue} formatDaysDue={labels.formatDaysDue} />
               </div>
               <dl className="grid grid-cols-2 gap-2 text-xs">
                 <div><dt className="text-text-secondary">{labels.seat}</dt><dd className="font-semibold text-text-primary">{displayValue(student.seat)} · {shiftLabels[student.shift] || displayValue(student.shift)}</dd></div>
-                <div><dt className="text-text-secondary">{labels.dues}</dt><dd className="font-bold text-danger-text">{formatAdminFinanceAutoSuspendCurrency(student.duesAmount)}</dd></div>
+                <div><dt className="text-text-secondary">{labels.dues}</dt><dd className="font-bold text-danger-text">{formatAdminFinanceAutoSuspendCurrency(student.duesAmount, 0, student.currency)}</dd></div>
                 <div><dt className="text-text-secondary">{labels.branch}</dt><dd className="text-text-primary">{displayValue(student.branch)}</dd></div>
                 <div><dt className="text-text-secondary">{labels.suspendedSince}</dt><dd className="text-text-primary">{displayValue(student.suspendedSince)}</dd></div>
               </dl>
-              <AutoSuspendRowActions student={student} wasReminded={remindedStudents[student.id]} mobile onTestKioskScan={onTestKioskScan} onSendReminder={onSendReminder} onRestoreStudent={onRestoreStudent} />
+              <AutoSuspendRowActions
+                student={student}
+                wasReminded={remindedStudents[student.id]}
+                mobile
+                whatsappLabel={whatsappLabel}
+                restoreLabel={restoreLabel}
+                sentPrefix={sentPrefix}
+                gateTestAria={gateTestAria(student.studentName)}
+                onTestKioskScan={onTestKioskScan}
+                onSendReminder={onSendReminder}
+                onRestoreStudent={onRestoreStudent}
+              />
             </article>
           ))
         )}
@@ -160,7 +205,7 @@ export function AdminFinanceAutoSuspendTable({
           </thead>
           <tbody className="divide-y divide-border bg-card text-xs">
             {paginated.length === 0 ? (
-              <tr><td colSpan={7} className="py-12">{emptyBlock('Try adjusting your search criteria or shift filters.')}</td></tr>
+              <tr><td colSpan={7} className="py-12">{emptyBlock(labels.emptySubtitle ?? 'Try adjusting your search criteria or shift filters.')}</td></tr>
             ) : (
               paginated.map((student) => (
                 <tr key={student.id} className="hover:bg-surface-hover motion-safe:transition-colors group">
@@ -178,15 +223,27 @@ export function AdminFinanceAutoSuspendTable({
                   </td>
                   <td className="py-3.5 px-4">
                     <div className="space-y-1">
-                      <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono font-bold text-text-primary bg-surface-highlight border border-border"><Armchair size={12} className="text-text-secondary" aria-hidden="true" /><span>Seat {student.seat}</span></div>
+                      <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md font-mono font-bold text-text-primary bg-surface-highlight border border-border"><Armchair size={12} className="text-text-secondary" aria-hidden="true" /><span>{labels.formatSeatPrefix ? labels.formatSeatPrefix(student.seat) : `Seat ${student.seat}`}</span></div>
                       <div className="text-micro text-text-secondary">{shiftLabels[student.shift] || student.shift}</div>
                     </div>
                   </td>
                   <td className="py-3.5 px-4"><span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-micro font-medium bg-surface-highlight text-text-secondary border border-border"><Building size={11} aria-hidden="true" />{displayValue(student.branch)}</span></td>
-                  <td className="py-3.5 px-4"><span className="font-bold text-danger-text">{formatAdminFinanceAutoSuspendCurrency(student.duesAmount)}</span><div className="text-micro text-text-secondary">{displayValue(student.planName)}</div></td>
-                  <td className="py-3.5 px-4"><AutoSuspendOverdueBadge days={student.daysOverdue} /></td>
+                  <td className="py-3.5 px-4"><span className="font-bold text-danger-text">{formatAdminFinanceAutoSuspendCurrency(student.duesAmount, 0, student.currency)}</span><div className="text-micro text-text-secondary">{displayValue(student.planName)}</div></td>
+                  <td className="py-3.5 px-4"><AutoSuspendOverdueBadge days={student.daysOverdue} formatDaysDue={labels.formatDaysDue} /></td>
                   <td className="py-3.5 px-4"><div className="flex items-center gap-1.5 text-text-secondary"><Calendar size={12} aria-hidden="true" /><span>{student.suspendedSince}</span></div></td>
-                  <td className="py-3.5 px-4 text-right"><AutoSuspendRowActions student={student} wasReminded={remindedStudents[student.id]} onTestKioskScan={onTestKioskScan} onSendReminder={onSendReminder} onRestoreStudent={onRestoreStudent} /></td>
+                  <td className="py-3.5 px-4 text-right">
+                    <AutoSuspendRowActions
+                      student={student}
+                      wasReminded={remindedStudents[student.id]}
+                      whatsappLabel={whatsappLabel}
+                      restoreLabel={restoreLabel}
+                      sentPrefix={sentPrefix}
+                      gateTestAria={gateTestAria(student.studentName)}
+                      onTestKioskScan={onTestKioskScan}
+                      onSendReminder={onSendReminder}
+                      onRestoreStudent={onRestoreStudent}
+                    />
+                  </td>
                 </tr>
               ))
             )}
@@ -198,7 +255,15 @@ export function AdminFinanceAutoSuspendTable({
         page={effectivePage}
         pageSize={pageSize}
         totalRows={totalRows}
-        onPageChange={(nextPage) => (nextPage > effectivePage ? onNextPage() : onPrevPage())}
+        onPageChange={(nextPage) => {
+          if (onPageChange) {
+            onPageChange(nextPage);
+            return;
+          }
+          if (nextPage === effectivePage) return;
+          if (nextPage > effectivePage) onNextPage();
+          else onPrevPage();
+        }}
         onPageSizeChange={onPageSizeChange}
       />
     </div>

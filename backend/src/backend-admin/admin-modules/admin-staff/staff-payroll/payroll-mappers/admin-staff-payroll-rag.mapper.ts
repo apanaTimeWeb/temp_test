@@ -10,7 +10,8 @@ export interface AdminStaffPayrollRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'email', 'phone', 'mobile', 'password', 'passwordHash', 'password_hash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'bankDetails', 'bank_details', 'accountNoMasked', 'ifsc', 'transactionRef', 'transaction_ref', 'staffCode',
 ]);
 
 export function mapAdminStaffPayrollToRag(item: unknown, index = 0): AdminStaffPayrollRagDocument {
@@ -21,8 +22,10 @@ export function mapAdminStaffPayrollToRag(item: unknown, index = 0): AdminStaffP
   }
   const id = typeof rec.id === 'string' ? rec.id : 'admin-staff-payroll-' + String(index);
   const title =
+    (typeof rec.staffName === 'string' && rec.staffName) ||
     (typeof rec.name === 'string' && rec.name) ||
     (typeof rec.title === 'string' && rec.title) ||
+    (typeof rec.payrollMonth === 'string' && rec.payrollMonth) ||
     (typeof rec.code === 'string' && rec.code) ||
     id;
   return {

@@ -34,6 +34,7 @@
     "STATUS_ACTIVE": "सक्रिय",
     "STATUS_EXPIRED": "समाप्त",
     "STATUS_EXHAUSTED": "उपयोग समाप्त",
+    "STATUS_DISABLED": "निष्क्रिय",
     "STATUS_UNKNOWN": "अज्ञात",
     "LOAD_ERROR": "कूपन लोड नहीं हो सके। कृपया फिर प्रयास करें।",
     "RETRY": "फिर प्रयास करें",

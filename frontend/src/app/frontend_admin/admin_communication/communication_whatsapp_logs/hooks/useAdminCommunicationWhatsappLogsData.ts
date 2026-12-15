@@ -14,7 +14,7 @@ import { useCallback, useMemo, useRef } from 'react';
 export function useAdminCommunicationWhatsappLogsData(
   showToast: (msg: string) => void,
   onRetrySuccess: (id: string) => void,
-  filters?: { status?: string; messageType?: string; search?: string }
+  filters?: { status?: string; messageType?: string; dispatchMode?: string; dateFrom?: string; dateTo?: string; search?: string }
 ) {
   const t = useTranslations('ADMIN_COMMUNICATION');
   const queryClient = useQueryClient();
@@ -34,6 +34,9 @@ export function useAdminCommunicationWhatsappLogsData(
         branchId,
         status: filters?.status,
         messageType: filters?.messageType,
+        dispatchMode: filters?.dispatchMode,
+        dateFrom: filters?.dateFrom,
+        dateTo: filters?.dateTo,
         search: filters?.search,
       }),
     placeholderData: keepPreviousData,

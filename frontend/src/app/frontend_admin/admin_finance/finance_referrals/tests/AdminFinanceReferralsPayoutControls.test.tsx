@@ -1,7 +1,9 @@
 import { AdminFinanceReferralPayoutVoucherModal } from '@/app/frontend_admin/admin_finance/finance_referrals/components/AdminFinanceReferralPayoutVoucherModal';
+import { AdminFinanceReferralsKpiCards } from '@/app/frontend_admin/admin_finance/finance_referrals/components/AdminFinanceReferralsKpiCards';
 import { AdminFinanceReferralsRedeemModal } from '@/app/frontend_admin/admin_finance/finance_referrals/components/AdminFinanceReferralsRedeemModal';
 import { AdminFinanceReferralsTable } from '@/app/frontend_admin/admin_finance/finance_referrals/components/AdminFinanceReferralsTable';
 import type { AdminFinanceDemoReferrer, ReferralPayoutVoucher } from '@/app/frontend_admin/admin_finance/finance_referrals/types/AdminFinanceReferralsTypes';
+import { mapReferrerRow } from '@/app/frontend_admin/admin_finance/finance_referrals/utils/adminFinanceReferralsMapper';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -204,5 +206,52 @@ describe('AdminFinanceReferrals Controls & Payout Flows', () => {
     expect(screen.getByText('Aditya Verma')).toBeDefined();
     expect(screen.getByText('419900228811')).toBeDefined();
     expect(screen.getByTestId('admin-print-referral-voucher-btn')).toBeDefined();
+  });
+
+  it('hydrates DB voucher metadata & phone from mapper and renders zero KPI counts honestly without fake fallbacks', () => {
+    const uuidMap: Record<number, string> = {};
+    const mapped = mapReferrerRow(
+      {
+        id: 'ref-uuid-1',
+        branchId: 'br-1',
+        branchName: 'Central Hub',
+        referrerName: 'Meera Iyer',
+        referrerCode: 'SL-400',
+        referrerPhone: '9876543210',
+        referredMemberNames: ['Riya'],
+        bonusEarnedMinor: '50000',
+        redeemedMinor: '20000',
+        balanceMinor: '30000',
+        currency: 'USD',
+        latestVoucher: {
+          id: 'vch-uuid-9',
+          amountMinor: '20000',
+          currency: 'USD',
+          mode: 'CASH_UPI',
+          utrReference: 'UTR-777',
+          authorizedBy: 'Admin',
+          notes: 'Paid via UPI',
+          issuedAt: '2026-04-12T00:00:00.000Z',
+        },
+      },
+      0,
+      undefined,
+      uuidMap,
+    );
+
+    expect(mapped.currency).toBe('USD');
+    expect(mapped.phone).toBe('9876543210');
+    expect(mapped.latestVoucher?.voucherId).toBe('vch-uuid-9');
+    expect(mapped.latestVoucher?.studentPhone).toBe('9876543210');
+
+    render(
+      <AdminFinanceReferralsKpiCards
+        totalReferrals={0}
+        totalBonus={0}
+        topReferrer={{ name: '—', referredNames: [] }}
+        timeRangeLabel="All Time"
+      />,
+    );
+    expect(screen.queryByText('6')).toBeNull();
   });
 });

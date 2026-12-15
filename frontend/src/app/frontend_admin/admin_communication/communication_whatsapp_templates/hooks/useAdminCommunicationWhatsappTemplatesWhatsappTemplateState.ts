@@ -3,6 +3,7 @@
 
 import {
   createAdminWhatsappTemplate,
+  deleteAdminWhatsappTemplate,
   fetchAdminWhatsappTemplates,
   updateAdminWhatsappTemplate,
 } from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/api/admin_communication_whatsapp_templates.api';
@@ -61,7 +62,7 @@ export default function useAdminCommunicationWhatsappTemplateState(filters?: {
       idempotencyKey,
     }: {
       id: string;
-      body: { title: string; category: string; triggerEvent?: string; body: string };
+      body: { title: string; category: string; triggerEvent?: string; body: string; dispatchMode?: string };
       idempotencyKey: string;
     }) => updateAdminWhatsappTemplate(id, body, idempotencyKey),
     onSuccess: async () => {
@@ -82,8 +83,23 @@ export default function useAdminCommunicationWhatsappTemplateState(filters?: {
     },
   });
 
+  const deleteMutation = useMutation({
+    mutationFn: ({ id, idempotencyKey }: { id: string; idempotencyKey: string }) =>
+      deleteAdminWhatsappTemplate(id, idempotencyKey),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: adminCommunicationWhatsappTemplatesQueryKeys.all(scope) });
+    },
+  });
+
   const saveTemplate = (
-    params: { editingTemplate: AdminCommunicationWhatsappTemplate | null; title: string; category: string; trigger: string; body: string },
+    params: {
+      editingTemplate: AdminCommunicationWhatsappTemplate | null;
+      title: string;
+      category: string;
+      trigger: string;
+      body: string;
+      dispatchMode?: 'auto_api_single' | 'manual_free_web';
+    },
     notify: (msg: string) => void,
     onDone: () => void,
   ) => {
@@ -91,13 +107,14 @@ export default function useAdminCommunicationWhatsappTemplateState(filters?: {
     const category = params.category.trim() || 'General';
     const triggerEvent = params.trigger.trim();
     const body = params.body.trim();
+    const dispatchMode = params.dispatchMode ?? 'manual_free_web';
     if (params.editingTemplate) {
       const targetId = params.editingTemplate.id;
       const intent = `update:${targetId}`;
       void updateMutation
         .mutateAsync({
           id: targetId,
-          body: { title, category, triggerEvent: triggerEvent || undefined, body },
+          body: { title, category, triggerEvent: triggerEvent || undefined, body, dispatchMode },
           idempotencyKey: getKey(intent),
         })
         .then(() => {
@@ -111,7 +128,7 @@ export default function useAdminCommunicationWhatsappTemplateState(filters?: {
       const intent = `create:${templateKey}`;
       void createMutation
         .mutateAsync({
-          body: { templateKey, title, category, icon: '💬', triggerEvent: triggerEvent || undefined, body, dispatchMode: 'MANUAL_FREE_WEB' },
+          body: { templateKey, title, category, icon: '💬', triggerEvent: triggerEvent || undefined, body, dispatchMode },
           idempotencyKey: getKey(intent),
         })
         .then(() => {
@@ -123,13 +140,30 @@ export default function useAdminCommunicationWhatsappTemplateState(filters?: {
     }
   };
 
+  const deleteTemplate = (
+    id: string,
+    title: string,
+    notify: (msg: string) => void,
+    onDone: () => void,
+  ) => {
+    const intent = `delete:${id}`;
+    void deleteMutation
+      .mutateAsync({ id, idempotencyKey: getKey(intent) })
+      .then(() => {
+        clearKey(intent);
+        notify(t('WHATSAPP_TEMPLATE_DELETED_TOAST', { title }));
+        onDone();
+      })
+      .catch((err) => notify(err instanceof Error ? err.message : t('WHATSAPP_TEMPLATE_DELETE_FAILED')));
+  };
+
   return {
     templates,
     isLoading: query.isLoading,
     isFetching: query.isFetching,
     isError: query.isError,
     errorMessage: query.error instanceof Error ? query.error.message : t('WHATSAPP_TEMPLATES_LOAD_FAILED'),
-    isSaving: updateMutation.isPending || createMutation.isPending,
+    isSaving: updateMutation.isPending || createMutation.isPending || deleteMutation.isPending,
     refetch: () => query.refetch(),
     activeId,
     setActiveId,
@@ -141,5 +175,6 @@ export default function useAdminCommunicationWhatsappTemplateState(filters?: {
     setToast,
     toastTimeoutRef,
     saveTemplate,
+    deleteTemplate,
   } as const;
 }

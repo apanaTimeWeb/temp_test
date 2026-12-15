@@ -71,6 +71,16 @@ describe('AdminAccountingSeatGapReport unit suite', () => {
     assert.equal(res.data.totalRevenueLossMinor, '30000');
     assert.equal(calls[0]?.params?.[0], LIBRARY_ID);
     assert.equal(calls[0]?.params?.[1], BRANCH_ID);
+
+    await assert.rejects(
+      () => service.getSeatGapReport(LIBRARY_ID, BRANCH_ID, undefined, undefined, undefined, '2026-12-31', '2026-12-01'),
+      (err: unknown) => err instanceof AdminAccountingSeatGapValidationException,
+    );
+
+    await service.getSeatGapReport(LIBRARY_ID, BRANCH_ID, 'Morning', 'vacant', 'Floor 1', '2026-12-01', '2026-12-15');
+    const filteredCall = calls[calls.length - 1];
+    assert.ok(filteredCall?.params?.includes('%Floor 1%'));
+    assert.ok(filteredCall?.sql.includes('GREATEST('));
   });
 
 });

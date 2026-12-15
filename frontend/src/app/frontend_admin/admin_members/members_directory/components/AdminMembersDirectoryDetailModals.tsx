@@ -56,7 +56,7 @@ export function AdminMembersDirectoryDetailModals({
   onCloseWaiverSlip,
 }: AdminMembersDirectoryDetailModalsProps) {
   const t = useTranslations('ADMIN_MEMBERS');
-  const currencySymbol = getAdminMembersDirectoryCurrencySymbol(useLocale());
+  const currencySymbol = getAdminMembersDirectoryCurrencySymbol(useLocale(), member.currencyCode ?? 'INR');
   return (
     <>
       <Dialog open={previewDoc !== null} onOpenChange={(open) => { if (!open) onCloseDoc(); }}>

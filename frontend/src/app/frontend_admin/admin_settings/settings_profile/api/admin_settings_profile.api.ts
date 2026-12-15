@@ -15,6 +15,7 @@ export async function updateAdminProfile(
     libraryName: string;
     contactEmail: string;
     contactPhone: string;
+    bio?: string;
   },
   idempotencyKey: string
 ) {

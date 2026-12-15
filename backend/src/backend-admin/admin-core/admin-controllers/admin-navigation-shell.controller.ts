@@ -4,10 +4,12 @@
 import { randomUUID } from 'node:crypto';
 
 import {
+  BadRequestException,
   Controller,
   Get,
   HttpCode,
   HttpStatus,
+  NotFoundException,
   Optional,
   Param,
   Patch,
@@ -146,7 +148,11 @@ export class AdminNavigationShellController {
         description: String(r.message ?? ''),
         time: r.created_at instanceof Date ? r.created_at.toISOString() : String(r.created_at ?? ''),
         category: String(r.category ?? 'General'),
-        priority: String(r.priority ?? '').toUpperCase() === 'HIGH' ? 'high' : String(r.priority ?? '').toUpperCase() === 'MEDIUM' ? 'medium' : 'info',
+        priority: ['HIGH', 'URGENT'].includes(String(r.priority ?? '').toUpperCase())
+          ? 'high'
+          : String(r.priority ?? '').toUpperCase() === 'MEDIUM'
+            ? 'medium'
+            : 'info',
         read: Boolean(r.is_read),
         branch: String(r.branch_name ?? 'All Branches'),
       })),
@@ -176,7 +182,7 @@ export class AdminNavigationShellController {
     const validBranchId = scopedBranchId && UUID_RE.test(scopedBranchId.trim()) ? scopedBranchId.trim().toLowerCase() : null;
     const rows = (await this.dataSource.query(
       `UPDATE public.admin_notifications
-       SET is_read = true, read_at = CURRENT_TIMESTAMP, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+       SET is_read = true, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
        WHERE library_id = $1::uuid AND ($2::uuid IS NULL OR branch_id = $2::uuid) AND is_read = false AND deleted_at IS NULL
        RETURNING id::text AS id`,
       [validLibraryId, validBranchId],
@@ -198,25 +204,35 @@ export class AdminNavigationShellController {
   @ApiParam({ name: 'id', format: 'uuid' })
   async markNotificationRead(
     @AdminTenantId() libraryId?: string,
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
     @Param('id') id?: string,
   ): Promise<ApiSuccess<{ id: string }>> {
     if (!this.dataSource || !this.dataSource.isInitialized) {
       throw new ServiceUnavailableException('Database unavailable');
     }
-    const validLibraryId = libraryId?.trim().toLowerCase();
     const validId = id?.trim().toLowerCase();
-    if (validLibraryId && UUID_RE.test(validLibraryId) && validId && UUID_RE.test(validId)) {
-      await this.dataSource.query(
+    if (!validId || !UUID_RE.test(validId)) {
+      throw new BadRequestException('Invalid notification id');
+    }
+    const validLibraryId = libraryId?.trim().toLowerCase();
+    if (validLibraryId && UUID_RE.test(validLibraryId)) {
+      const scopedBranchId = resolveAuthorizedBranchId(tenantContext);
+      const validBranchId = scopedBranchId && UUID_RE.test(scopedBranchId.trim()) ? scopedBranchId.trim().toLowerCase() : null;
+      const rows = (await this.dataSource.query(
         `UPDATE public.admin_notifications
-         SET is_read = true, read_at = CURRENT_TIMESTAMP, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
-         WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-        [validLibraryId, validId],
-      );
+         SET is_read = true, revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+         WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
+         RETURNING id::text AS id`,
+        [validLibraryId, validId, validBranchId],
+      )) as Array<{ id: string }>;
+      if (!Array.isArray(rows) || rows.length === 0) {
+        throw new NotFoundException('Notification not found');
+      }
     }
     return {
       success: true,
       message: 'ADMIN.NAVIGATION_NOTIFICATION_MARKED_READ',
-      data: { id: validId ?? '' },
+      data: { id: validId },
       requestId: randomUUID(),
       statusCode: HttpStatus.OK,
     };

@@ -20,7 +20,30 @@ const PolicyFormSchema = z.object({
   maxFailedAttempts: z.coerce.number().int().min(1, 'Minimum 1 attempt').max(50, 'Maximum 50 attempts'),
   sessionTimeoutMinutes: z.coerce.number().int().min(5, 'Minimum 5 minutes').max(1440, 'Maximum 1440 minutes'),
   mfaRequired: z.boolean(),
+  ipAllowlistText: z
+    .string()
+    .max(4000, 'IP allowlist is too long')
+    .refine(
+      (val) =>
+        val
+          .split(/[\n,]+/)
+          .map((s) => s.trim())
+          .filter(Boolean)
+          .every((entry) => entry.length <= 64 && !/\s/.test(entry)),
+      'Each IP or CIDR entry must be up to 64 non-whitespace characters',
+    ),
 });
+
+function parseIpAllowlist(raw: string): string[] {
+  return Array.from(
+    new Set(
+      raw
+        .split(/[\n,]+/)
+        .map((item) => item.trim())
+        .filter(Boolean),
+    ),
+  );
+}
 
 type PolicyFormValues = z.infer<typeof PolicyFormSchema>;
 
@@ -35,6 +58,7 @@ export default function AdminSettingsSecurityPolicyPanel() {
       maxFailedAttempts: 5,
       sessionTimeoutMinutes: 60,
       mfaRequired: false,
+      ipAllowlistText: '',
     },
   });
 
@@ -44,12 +68,18 @@ export default function AdminSettingsSecurityPolicyPanel() {
       maxFailedAttempts: policy.maxFailedAttempts,
       sessionTimeoutMinutes: policy.sessionTimeoutMinutes,
       mfaRequired: policy.mfaRequired,
+      ipAllowlistText: Array.isArray(policy.ipAllowlist) ? policy.ipAllowlist.join(', ') : '',
     });
   }, [form, policy]);
 
   const handleSave = async (values: PolicyFormValues) => {
     try {
-      await savePolicy(values);
+      await savePolicy({
+        maxFailedAttempts: values.maxFailedAttempts,
+        sessionTimeoutMinutes: values.sessionTimeoutMinutes,
+        mfaRequired: values.mfaRequired,
+        ipAllowlist: parseIpAllowlist(values.ipAllowlistText),
+      });
       toast.success('Security policy updated', { id: 'admin-security-policy-saved' });
       setEditing(false);
     } catch (err) {
@@ -67,7 +97,7 @@ export default function AdminSettingsSecurityPolicyPanel() {
             {t('LOGIN_SECURITY_TITLE')}
           </h2>
           <p className="mt-1 text-sm text-text-secondary">
-            Manage password lockout threshold, MFA requirement, and idle session timeout for your library.
+            {t('LOGIN_SECURITY_DESCRIPTION')}
           </p>
         </div>
         <button
@@ -86,7 +116,7 @@ export default function AdminSettingsSecurityPolicyPanel() {
         <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
           <span>{error instanceof Error ? error.message : 'Failed to load security policy'}</span>
           <button type="button" onClick={() => void reload()} className="inline-flex min-h-11 items-center rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover">
-            Retry
+            {t('RETRY')}
           </button>
         </div>
       )}
@@ -123,8 +153,27 @@ export default function AdminSettingsSecurityPolicyPanel() {
               data-testid="admin_security-AdminSettingsSecurityMain-state-two-factor-policy"
               className={`admin-badge ${policy?.mfaRequired ? 'admin-badge-success' : ''}`}
             >
-              {policy?.mfaRequired ? 'MFA Enforced' : 'MFA Optional'}
+              {policy?.mfaRequired ? t('MFA_ENFORCED') : t('MFA_OPTIONAL')}
             </span>
+          </article>
+
+          <article className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-border bg-card p-4">
+            <div className="min-w-0">
+              <h3 className="font-semibold text-text-primary">{t('IP_ALLOWLIST_TITLE')}</h3>
+              <p className="mt-1 break-words text-sm text-text-secondary" data-testid="admin_security-AdminSettingsSecurityMain-state-ip-allowlist">
+                {policy?.ipAllowlist && policy.ipAllowlist.length > 0
+                  ? policy.ipAllowlist.join(', ')
+                  : t('IP_ALLOWLIST_UNRESTRICTED')}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setEditing(true)}
+              data-testid="admin_security-AdminSettingsSecurityMain-control-edit-ip-allowlist"
+              className="admin-btn-ghost min-h-11"
+            >
+              {t('EDIT')}
+            </button>
           </article>
 
           <article className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-border bg-card p-4">
@@ -197,8 +246,25 @@ export default function AdminSettingsSecurityPolicyPanel() {
                   {...form.register('mfaRequired')}
                   className="h-4 w-4 rounded border-border-input text-primary"
                 />
-                <span className="text-sm font-medium text-text-primary">Require two-factor verification (MFA)</span>
+                <span className="text-sm font-medium text-text-primary">{t('POLICY_TWO_FACTOR_DESCRIPTION')}</span>
               </label>
+
+              <div>
+                <label htmlFor="sec-ip-allowlist" className="block text-xs font-semibold text-text-secondary">
+                  {t('IP_ALLOWLIST_INPUT_LABEL')}
+                </label>
+                <textarea
+                  id="sec-ip-allowlist"
+                  rows={2}
+                  maxLength={4000}
+                  placeholder={t('IP_ALLOWLIST_INPUT_PLACEHOLDER')}
+                  {...form.register('ipAllowlistText')}
+                  className="admin-input mt-1 w-full rounded-lg border border-border-input bg-input px-3 py-2 font-mono text-xs text-text-primary"
+                />
+                {form.formState.errors.ipAllowlistText && (
+                  <p className="mt-1 text-xs text-danger-text">{form.formState.errors.ipAllowlistText.message}</p>
+                )}
+              </div>
 
               <DialogFooter className="flex justify-end gap-3 pt-2">
                 <button
@@ -207,7 +273,7 @@ export default function AdminSettingsSecurityPolicyPanel() {
                   disabled={isSaving}
                   className="min-h-11 rounded-lg border border-border bg-card px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover"
                 >
-                  Cancel
+                  {t('CANCEL')}
                 </button>
                 <button
                   type="submit"
@@ -216,7 +282,7 @@ export default function AdminSettingsSecurityPolicyPanel() {
                   className="inline-flex min-h-11 min-w-28 items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-on-primary hover:bg-primary-hover disabled:opacity-50"
                 >
                   {isSaving && <Loader2 size={15} className="motion-safe:animate-spin" aria-hidden="true" />}
-                  <span>Save Policy</span>
+                  <span>{t('SAVE_POLICY')}</span>
                 </button>
               </DialogFooter>
             </form>

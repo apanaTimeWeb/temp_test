@@ -41,9 +41,11 @@ export class AdminSettingsSecurityCommandController {
   @ApiResponse({ status: HttpStatus.OK, type: AdminSettingsSecurityPolicyResponseDto })
   upsertPolicy(
     @AdminTenantId() libraryId: string | undefined,
+    @Req() req: { user?: { actorId?: string; sub?: string } } | undefined,
     @Body() body: AdminSettingsSecurityPolicyUpsertDto,
   ): Promise<ApiSuccess<AdminSettingsSecurityPolicyDomain>> {
-    return this.service.upsertPolicy(libraryId, body);
+    const actorId = req?.user?.actorId ?? req?.user?.sub;
+    return this.service.upsertPolicy(libraryId, body, actorId);
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -55,12 +57,13 @@ export class AdminSettingsSecurityCommandController {
   @ApiHeader({ name: 'x-library-id', required: true })
   revokeAllSessions(
     @AdminTenantId() libraryId: string | undefined,
-    @Req() req?: { user?: { sessionId?: unknown; sid?: unknown } },
+    @Req() req?: { user?: { sessionId?: unknown; sid?: unknown; actorId?: string; sub?: string } },
     @Query('scope') scope?: string,
   ): Promise<ApiSuccess<{ revokedCount: number }>> {
     const rawSid = req?.user?.sessionId ?? req?.user?.sid;
     const exceptSessionId = scope === 'all' ? undefined : (typeof rawSid === 'string' ? rawSid : undefined);
-    return this.service.revokeOtherSessions(libraryId, exceptSessionId);
+    const actorId = req?.user?.actorId ?? req?.user?.sub;
+    return this.service.revokeOtherSessions(libraryId, exceptSessionId, actorId);
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -74,8 +77,10 @@ export class AdminSettingsSecurityCommandController {
   revokeSession(
     @AdminTenantId() libraryId: string | undefined,
     @Param('sessionId') sessionId: string,
+    @Req() req?: { user?: { actorId?: string; sub?: string } },
   ): Promise<ApiSuccess<{ id: string }>> {
-    return this.service.revokeSession(libraryId, sessionId);
+    const actorId = req?.user?.actorId ?? req?.user?.sub;
+    return this.service.revokeSession(libraryId, sessionId, actorId);
   }
 
   @UseInterceptors(IdempotencyInterceptor)

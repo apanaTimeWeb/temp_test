@@ -13,6 +13,7 @@ export interface AdminShiftsShift {
   branchName?: string;
   branchId?: string;
   monthlyPrice?: number;
+  currency?: string;
 }
 
 export interface AdminShiftsManagementHarnessProps {

@@ -92,26 +92,29 @@ export class AdminFinanceAutoSuspendService {
 
     const ds = this.assertDb();
     try {
-      const saved = await this.repository.upsertRule(ds.manager, {
-        libraryId: validLibraryId,
-        branchId: dto.branchId.toLowerCase(),
-        enabled: dto.enabled ?? true,
-        overdueGraceDays: dto.overdueGraceDays ?? dto.feeOverdueThresholdDays ?? 7,
-        maxConsecutiveAbsentDays: dto.maxConsecutiveAbsentDays ?? dto.absenteeThresholdDays ?? 14,
-        releaseSeatOnSuspend: dto.releaseSeatOnSuspend ?? dto.autoReleaseSeat ?? false,
+      return await ds.transaction(async (manager) => {
+        const saved = await this.repository.upsertRule(manager, {
+          libraryId: validLibraryId,
+          branchId: dto.branchId.toLowerCase(),
+          enabled: dto.enabled ?? true,
+          overdueGraceDays: dto.overdueGraceDays ?? dto.feeOverdueThresholdDays ?? 7,
+          maxConsecutiveAbsentDays: dto.maxConsecutiveAbsentDays ?? dto.absenteeThresholdDays ?? 14,
+          releaseSeatOnSuspend: dto.releaseSeatOnSuspend ?? dto.autoReleaseSeat ?? false,
+        });
+        if (!saved) throw new AdminFinanceAutoSuspendNotFoundException();
+        return {
+          success: true,
+          message: 'ADMIN.AUTO_SUSPEND_RULE_UPDATED',
+          data: {
+            ...saved,
+            absenteeThresholdDays: saved.maxConsecutiveAbsentDays,
+            feeOverdueThresholdDays: saved.overdueGraceDays,
+            autoReleaseSeat: saved.releaseSeatOnSuspend,
+          } as typeof saved,
+          requestId: randomUUID(),
+          statusCode: HttpStatus.OK,
+        };
       });
-      return {
-        success: true,
-        message: 'ADMIN.AUTO_SUSPEND_RULE_UPDATED',
-        data: {
-          ...saved,
-          absenteeThresholdDays: saved.maxConsecutiveAbsentDays,
-          feeOverdueThresholdDays: saved.overdueGraceDays,
-          autoReleaseSeat: saved.releaseSeatOnSuspend,
-        } as typeof saved,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw new AdminFinanceAutoSuspendTransactionFailedException();

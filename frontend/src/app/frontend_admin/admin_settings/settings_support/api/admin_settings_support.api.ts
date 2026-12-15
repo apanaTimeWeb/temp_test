@@ -1,9 +1,37 @@
 import { ADMIN_SETTINGS_SUPPORT_API } from '@/app/frontend_admin/admin_settings/settings_support/config/admin_settings_support.url_config';
 import { apiFetch } from '@/lib/api';
 
-export async function fetchAdminSupportTickets(branchId?: string) {
-  const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
-  return apiFetch<unknown>(`${ADMIN_SETTINGS_SUPPORT_API.LIST}${qs}`, { method: 'GET' });
+export interface AdminSupportTicketDto {
+  id: string;
+  libraryId: string;
+  branchId: string;
+  ticketCode: string;
+  category: string;
+  subject: string;
+  description: string;
+  priority: string;
+  status: string;
+  repliesCount: number;
+  superadminTicketId: string | null;
+  createdAt: string;
+}
+
+export async function fetchAdminSupportTickets(branchId?: string, page = 1, limit = 100) {
+  const params = new URLSearchParams({
+    page: String(page),
+    limit: String(limit),
+  });
+  if (branchId && branchId !== 'all' && branchId !== 'ALL') {
+    params.set('branchId', branchId);
+  }
+  return apiFetch<AdminSupportTicketDto[] | { items?: AdminSupportTicketDto[] }>(
+    `${ADMIN_SETTINGS_SUPPORT_API.LIST}?${params.toString()}`,
+    { method: 'GET' },
+  );
+}
+
+export async function fetchAdminSupportTicketDetail(id: string) {
+  return apiFetch<AdminSupportTicketDto>(ADMIN_SETTINGS_SUPPORT_API.DETAIL(id), { method: 'GET' });
 }
 
 export interface AdminSupportAnnouncementDto {
@@ -30,7 +58,7 @@ export async function createAdminSupportTicket(
   },
   idempotencyKey: string,
 ) {
-  return apiFetch<Record<string, unknown>>(ADMIN_SETTINGS_SUPPORT_API.CREATE, {
+  return apiFetch<AdminSupportTicketDto>(ADMIN_SETTINGS_SUPPORT_API.CREATE, {
     method: 'POST',
     idempotencyKey,
     body: JSON.stringify(body),

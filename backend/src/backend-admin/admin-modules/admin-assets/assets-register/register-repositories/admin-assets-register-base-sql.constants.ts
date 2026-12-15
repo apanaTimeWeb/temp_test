@@ -25,4 +25,4 @@ export const SQL_QUERY_3 = `INSERT INTO public.admin_assets (
         $11, $12, $13::date, $14,
         $15, $16, $17::date,
         $18::date, $19::date, $20, $21, $22
-      ) RETURNING *`;
+      ) RETURNING *, COALESCE((SELECT b.name FROM public.branches b WHERE b.id = branch_id AND b.library_id = library_id AND b.deleted_at IS NULL LIMIT 1), '') AS branch_name`;

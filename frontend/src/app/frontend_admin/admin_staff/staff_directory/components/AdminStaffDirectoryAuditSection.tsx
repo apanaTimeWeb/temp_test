@@ -56,7 +56,7 @@ export default function AdminStaffDirectoryAuditSection({ tab, staffId }: AdminS
               setActivitySearchQuery(e.target.value);
               setActivityPage(0);
             }}
-            placeholder="Search activity logs..."
+            placeholder={t('SEARCH_ACTIVITY_PLACEHOLDER')}
             className="w-full rounded-lg border border-border bg-card py-1.5 pl-9 pr-3 text-sm text-text-primary placeholder:text-text-tertiary focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
           />
         </div>
@@ -64,7 +64,7 @@ export default function AdminStaffDirectoryAuditSection({ tab, staffId }: AdminS
 
       {isError && (
         <div role="alert" className="m-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-danger bg-danger-bg p-3 text-sm text-danger-text">
-          <span>Unable to load staff activity logs.</span>
+          <span>{t('ERR_ACTIVITY')}</span>
           <button type="button" onClick={() => { void refetch(); }} className="admin-btn-outline min-h-11">
             {t('RETRY_LOAD')}
           </button>
@@ -73,9 +73,9 @@ export default function AdminStaffDirectoryAuditSection({ tab, staffId }: AdminS
 
       <div className="divide-y divide-border">
         {isLoading && paginatedActivity.length === 0 ? (
-          <p className="p-6 text-center text-sm text-text-secondary">Loading activity logs...</p>
+          <p className="p-6 text-center text-sm text-text-secondary">{t('LOADING_ACTIVITY')}</p>
         ) : paginatedActivity.length === 0 ? (
-          <p className="p-6 text-center text-sm text-text-secondary">No activity logs found.</p>
+          <p className="p-6 text-center text-sm text-text-secondary">{t('EMPTY_ACTIVITY')}</p>
         ) : (
           paginatedActivity.map((item) => (
             <article key={item.id} className="flex flex-col sm:flex-row sm:items-center justify-between p-4 hover:bg-surface-hover motion-safe:transition-colors gap-2">
@@ -98,6 +98,15 @@ export default function AdminStaffDirectoryAuditSection({ tab, staffId }: AdminS
           onPageSizeChange={(newSize: number) => {
             setActivityPageSize(newSize);
             setActivityPage(0);
+          }}
+          labels={{
+            showing: t('PAGINATION_SHOWING'),
+            of: t('PAGINATION_OF'),
+            results: t('PAGINATION_RESULTS'),
+            rowsPerPage: t('PAGINATION_ROWS_PER_PAGE'),
+            previous: t('PREVIOUS'),
+            next: t('NEXT'),
+            page: t('PAGINATION_PAGE'),
           }}
         />
       )}

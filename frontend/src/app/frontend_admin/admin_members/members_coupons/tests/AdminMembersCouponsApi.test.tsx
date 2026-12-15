@@ -1,8 +1,9 @@
-import { fetchAdminCoupons, resolveAdminCouponsStatus } from '@/app/frontend_admin/admin_members/members_coupons/api/admin_members_coupons_api';
+import { fetchAdminCoupons, mapAdminCouponsApiRecords, resolveAdminCouponsStatus } from '@/app/frontend_admin/admin_members/members_coupons/api/admin_members_coupons_api';
 import AdminCouponsOverviewSection from '@/app/frontend_admin/admin_members/members_coupons/components/AdminMembersCouponsOverviewSection';
 import { ADMIN_COUPONS_API_LIST } from '@/app/frontend_admin/admin_members/members_coupons/config/admin_members_coupons.url_config';
 import type { AdminCouponsCoupon } from '@/app/frontend_admin/admin_members/members_coupons/schemas/AdminMembersCouponsSchema';
 import { AdminCouponsApiRecordSchema } from '@/app/frontend_admin/admin_members/members_coupons/schemas/AdminMembersCouponsSchema';
+import { formatAdminCouponsDiscount } from '@/app/frontend_admin/admin_members/members_coupons/utils/adminMembersCouponsCsvExcel';
 import type { DataGridColumn } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
 import { apiFetch } from '@/lib/api';
 import { fireEvent,render,screen } from '@testing-library/react';
@@ -44,12 +45,32 @@ describe('fetchAdminCoupons API contract boundary', () => {
     expect(resolveAdminCouponsStatus('active', undefined)).toBe('Active');
     expect(resolveAdminCouponsStatus('EXHAUSTED', true)).toBe('Exhausted');
     expect(resolveAdminCouponsStatus('expired', true)).toBe('Expired');
+    expect(resolveAdminCouponsStatus('DISABLED', false)).toBe('Disabled');
     expect(resolveAdminCouponsStatus(undefined, undefined)).toBe('Unknown');
     expect(resolveAdminCouponsStatus('future-state', undefined)).toBe('Unknown');
     expect(resolveAdminCouponsStatus('future-state', true)).toBe('Unknown');
     expect(resolveAdminCouponsStatus('future-state', false)).toBe('Unknown');
     expect(resolveAdminCouponsStatus(undefined, true)).toBe('Unknown');
     expect(resolveAdminCouponsStatus(undefined, false)).toBe('Unknown');
+  });
+
+  it('hydrates FLAT coupon currencyCode and major amountUnit from backend records and passes limit query option', async () => {
+    const mapped = mapAdminCouponsApiRecords([
+      { id: 'c-2', code: 'FLAT500', discountType: 'FLAT', discountValue: 500, currency: 'INR', status: 'DISABLED' },
+    ]);
+    expect(mapped[0]?.currencyCode).toBe('INR');
+    expect(mapped[0]?.amountUnit).toBe('major');
+    expect(mapped[0]?.status).toBe('Disabled');
+    expect(formatAdminCouponsDiscount(mapped[0]!, 'en', 'OFF')).toContain('500');
+
+    vi.mocked(apiFetch as (...args: unknown[]) => Promise<unknown>).mockResolvedValueOnce({
+      success: true,
+      message: 'OK',
+      requestId: 'req-2',
+      data: [{ id: 'c-2', code: 'FLAT500', discountType: 'FLAT', discountValue: 500, currencyCode: 'INR', amountUnit: 'major', status: 'ACTIVE' }],
+    });
+    await fetchAdminCoupons({ limit: 100 });
+    expect(apiFetch).toHaveBeenCalledWith(`${ADMIN_COUPONS_API_LIST}?limit=100`);
   });
 });
 

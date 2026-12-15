@@ -12,6 +12,49 @@ function escapeCsvCell(value: unknown): string {
   return `"${safe.replace(/"/g, '""')}"`;
 }
 
+function toLocalIsoCalendarDate(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function parseDepositCalendarDay(rawDate: string | undefined): string | null {
+  if (!rawDate) return null;
+  const trimmed = rawDate.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
+  const parsed = new Date(trimmed);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return toLocalIsoCalendarDate(parsed);
+}
+
+export function computeSecurityDepositTimeWindowBounds(
+  timeHorizon: AdminDepositsTimeHorizon,
+  customStartDate: string,
+  customEndDate: string,
+): { dateFrom?: string; dateTo?: string } {
+  const now = new Date();
+  if (timeHorizon === 'today') {
+    const today = toLocalIsoCalendarDate(now);
+    return { dateFrom: today, dateTo: today };
+  }
+  if (timeHorizon === 'this_week') {
+    const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
+    return { dateFrom: toLocalIsoCalendarDate(weekStart), dateTo: toLocalIsoCalendarDate(now) };
+  }
+  if (timeHorizon === 'this_month') {
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    return { dateFrom: toLocalIsoCalendarDate(monthStart), dateTo: toLocalIsoCalendarDate(now) };
+  }
+  if (timeHorizon === 'custom') {
+    return {
+      dateFrom: customStartDate.trim() || undefined,
+      dateTo: customEndDate.trim() || undefined,
+    };
+  }
+  return {};
+}
+
 export function filterDepositsByTimeHorizon(
   deposits: AdminFinanceSecurityDeposit[],
   timeHorizon: AdminDepositsTimeHorizon,
@@ -19,19 +62,12 @@ export function filterDepositsByTimeHorizon(
   customEndDate: string
 ): AdminFinanceSecurityDeposit[] {
   if (timeHorizon === 'all') return deposits;
-  const now = new Date();
+  const { dateFrom, dateTo } = computeSecurityDepositTimeWindowBounds(timeHorizon, customStartDate, customEndDate);
   return deposits.filter((d) => {
-    const recDate = new Date(d.collectedDate);
-    if (Number.isNaN(recDate.getTime())) return true;
-    if (timeHorizon === 'today') return recDate.toISOString().slice(0, 10) === now.toISOString().slice(0, 10);
-    if (timeHorizon === 'this_week') {
-      const diffDays = (now.getTime() - recDate.getTime()) / (1000 * 3600 * 24);
-      return diffDays >= 0 && diffDays <= 7;
-    }
-    if (timeHorizon === 'this_month') return recDate.getFullYear() === now.getFullYear() && recDate.getMonth() === now.getMonth();
-    const dateStr = recDate.toISOString().slice(0, 10);
-    if (customStartDate && dateStr < customStartDate) return false;
-    if (customEndDate && dateStr > customEndDate) return false;
+    const day = parseDepositCalendarDay(d.collectedDate);
+    if (!day) return false;
+    if (dateFrom && day < dateFrom) return false;
+    if (dateTo && day > dateTo) return false;
     return true;
   });
 }
@@ -85,11 +121,11 @@ export function getTimeHorizonLabel(timeHorizon: AdminDepositsTimeHorizon, custo
 }
 
 export function exportSecurityDepositsCsv(rows: AdminFinanceSecurityDeposit[]): void {
-  const headers = ['Student Name', 'Smart ID', 'Seat', 'Branch', 'Deposit Amount (INR)', 'Status', 'Collected By', 'Collected Date', 'Deduction Amount (INR)', 'Deduction Reason', 'Refunded Date', 'Phone']
+  const headers = ['Student Name', 'Smart ID', 'Seat', 'Branch', 'Currency', 'Deposit Amount', 'Status', 'Collected By', 'Collected Date', 'Deduction Amount', 'Deduction Reason', 'Refunded Date', 'Phone']
     .map(escapeCsvCell)
     .join(',');
   const body = rows
-    .map((d) => [d.studentName, d.smartId, d.seat || 'N/A', d.branch || '', d.depositAmount, d.status, d.collectedBy, d.collectedDate, d.deductionAmount || 0, d.deductionReason || '', d.refundedDate || '', d.phone || ''].map(escapeCsvCell).join(','))
+    .map((d) => [d.studentName, d.smartId, d.seat || 'N/A', d.branch || '', d.currency || 'INR', d.depositAmount, d.status, d.collectedBy, d.collectedDate, d.deductionAmount || 0, d.deductionReason || '', d.refundedDate || '', d.phone || ''].map(escapeCsvCell).join(','))
     .join('\r\n');
   const blob = new Blob([`\uFEFF${headers}\r\n${body}`], { type: 'text/csv;charset=utf-8' });
   const url = URL.createObjectURL(blob);

@@ -30,6 +30,10 @@ function normalizePaymentsEnvelope(rawPayload: unknown): unknown {
         ...r,
         date: r.date ?? r.paymentDate ?? '',
         studentName: displayValue(typeof resolvedName === 'string' ? resolvedName : resolvedName != null ? String(resolvedName) : null),
+        smartId: typeof r.smartId === 'string' ? r.smartId : typeof r.memberCode === 'string' ? r.memberCode : undefined,
+        branch: typeof r.branch === 'string' ? r.branch : typeof r.branchName === 'string' ? r.branchName : undefined,
+        studentPhone: typeof r.studentPhone === 'string' ? r.studentPhone : typeof r.phone === 'string' ? r.phone : undefined,
+        studentEmail: typeof r.studentEmail === 'string' ? r.studentEmail : typeof r.email === 'string' ? r.email : undefined,
         amount: r.amount ?? toNonNegInt(r.amountMinor),
         amountUnit: r.amountUnit ?? (r.amountMinor !== undefined ? 'minor' : undefined),
         currencyCode: r.currencyCode ?? r.currency,
@@ -51,14 +55,12 @@ export interface FetchAdminFinancePaymentsParams {
 }
 
 export async function fetchAdminFinancePayments(params?: FetchAdminFinancePaymentsParams) {
-  const qs = new URLSearchParams();
+  const qs = new URLSearchParams({ limit: '100' });
   if (params?.branchId && params.branchId !== 'all' && params.branchId !== 'ALL') qs.set('branchId', params.branchId);
   if (params?.status && params.status.trim().toLowerCase() !== 'all') qs.set('status', params.status.trim().toUpperCase());
   if (params?.mode && params.mode.trim().toLowerCase() !== 'all') qs.set('mode', params.mode.trim().toUpperCase());
   if (params?.search && params.search.trim()) qs.set('search', params.search.trim());
-  const url = qs.toString()
-    ? `${ADMIN_FINANCE_PAYMENTS_API.LIST}?${qs.toString()}`
-    : ADMIN_FINANCE_PAYMENTS_API.LIST;
+  const url = `${ADMIN_FINANCE_PAYMENTS_API.LIST}?${qs.toString()}`;
   const payload = await apiFetch<unknown>(url);
   return parseApiResponseData(normalizePaymentsEnvelope(payload), AdminFinancePaymentsResponseSchema);
 }

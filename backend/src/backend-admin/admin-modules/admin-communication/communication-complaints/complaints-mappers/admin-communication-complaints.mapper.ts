@@ -21,6 +21,7 @@ export interface AdminComplaintSqlRow {
   category: string | null;
   is_escalated_to_hq: boolean;
   seat_number: string | null;
+  student_name?: string | null;
   student_phone: string | null;
   resolved_by: string | null;
   resolved_date: string | null;
@@ -44,6 +45,7 @@ export function mapAdminComplaintRow(row: AdminComplaintSqlRow): AdminCommunicat
     category: row.category,
     isEscalatedToHq: Boolean(row.is_escalated_to_hq),
     seatNumber: row.seat_number,
+    studentName: row.anonymous ? null : (row.student_name ?? null),
     studentPhone: row.anonymous ? null : row.student_phone,
     resolvedBy: row.resolved_by,
     resolvedDate: row.resolved_date ? String(row.resolved_date).slice(0, 10) : null,

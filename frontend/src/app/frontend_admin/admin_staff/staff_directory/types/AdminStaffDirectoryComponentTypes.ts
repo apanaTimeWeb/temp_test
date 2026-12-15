@@ -45,7 +45,9 @@ export interface AdminStaffActivityRecord {
 }
 
 export interface AdminStaffDirectoryCreateManagerFormProps {
-  onCreate: (values: AdminStaffDirectoryCreateManagerFormValues) => AdminStaffDirectoryCreateManagerFormOnCreateSubset;
+  onCreate: (
+    values: AdminStaffDirectoryCreateManagerFormValues,
+  ) => AdminStaffDirectoryCreateManagerFormOnCreateSubset | Promise<AdminStaffDirectoryCreateManagerFormOnCreateSubset>;
   canCreate: boolean;
 }
 
@@ -57,6 +59,8 @@ export interface AdminStaffDirectoryManagerTableProps {
   tab?: Extract<AdminStaffDirectoryTab, AdminStaffDirectoryManagerTableTabSubset>;
   onSelectManager: (manager: AdminStaffDirectoryManager) => void;
   onUpdateStatus?: (managerId: string, status: AdminStaffDirectoryManager['status']) => void;
+  onDelete?: (managerId: string) => Promise<void> | void;
+  isDeleting?: boolean;
 }
 
 export interface AdminStaffDirectoryViewSIDEBARNAVIGATIONSectionProps {

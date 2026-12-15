@@ -68,7 +68,7 @@ export default function AdminSecurityPage() {
       <header>
         <h1 className="text-page-title font-bold text-text-primary">{t('PAGE_TITLE')}</h1>
         <p className="mt-1 text-sm text-text-secondary">
-          Manage login policies, active tenant sessions, failed sign-ins, account locks, and audit events.
+          {t('PAGE_SUBTITLE')}
         </p>
       </header>
 
@@ -110,7 +110,7 @@ export default function AdminSecurityPage() {
                     className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-danger bg-danger-bg px-3.5 py-2 text-xs font-semibold text-danger-text hover:opacity-90 disabled:opacity-50 motion-safe:transition-opacity shadow-card"
                   >
                     {isRevoking ? <Loader2 size={14} className="motion-safe:animate-spin" aria-hidden="true" /> : <LogOut size={14} aria-hidden="true" />}
-                    <span>Terminate All Other Sessions</span>
+                    <span>{t('TERMINATE_OTHER_SESSIONS')}</span>
                   </button>
                 )}
               </div>
@@ -119,7 +119,7 @@ export default function AdminSecurityPage() {
                 <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
                   <span>{sessionsErrObj instanceof Error ? sessionsErrObj.message : 'Failed to load active sessions'}</span>
                   <button type="button" onClick={() => void reloadSessions()} className="inline-flex min-h-11 items-center rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover">
-                    Retry
+                    {t('RETRY')}
                   </button>
                 </div>
               )}

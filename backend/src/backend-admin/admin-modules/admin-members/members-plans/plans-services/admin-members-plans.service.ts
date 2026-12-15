@@ -164,6 +164,7 @@ export class AdminMembersPlansService {
         features: dto.features,
         shiftRatesMinor: dto.shiftRatesMinor,
         multiShiftDiscount: dto.multiShiftDiscount?.trim(),
+        branchApplicability: dto.branchApplicability?.trim(),
         status: dto.status,
       });
       if (!updated) throw new AdminMembersPlansNotFoundException();

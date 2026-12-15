@@ -1,6 +1,7 @@
 'use client';
 
 // RESPONSIBILITY: Render executive multi-branch operational pulse covering urgent grievances, daily EOD cash reconciliation, renewals dues pipeline, and staff/facility readiness.
+import { formatAdminDashboardCurrency } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/utils/formatAdminDashboardCurrency';
 import { ADMIN_ROUTES } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminApplicationRoutes';
 import {
   AlertTriangle,
@@ -9,7 +10,7 @@ import {
   Receipt,
   ShieldCheck,
 } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import Link from 'next/link';
 import React from 'react';
 
@@ -93,17 +94,19 @@ export interface AdminDashboardOperationsPulseOverview {
   expiringMembers?: number;
   occupiedLockers?: number;
   totalLockers?: number;
+  currency?: string;
 }
 
 export function AdminDashboardOperationsPulse({ remoteOverview }: { remoteOverview?: AdminDashboardOperationsPulseOverview | null }) {
   const t = useTranslations('ADMIN_DASHBOARD');
+  const locale = useLocale();
 
   const resolveCardValue = (card: OperationsPulseCard): string => {
     if (!remoteOverview) return '0';
     if (card.id === 'pulse-complaints') return `${remoteOverview.openComplaints ?? 0}`;
     if (card.id === 'pulse-settlement') {
       const dues = Math.round(Number(remoteOverview.pendingDuesMinor ?? 0) / 100);
-      return `₹${Number.isFinite(dues) ? dues.toLocaleString('en-IN') : 0}`;
+      return formatAdminDashboardCurrency(Number.isFinite(dues) ? dues : 0, locale, remoteOverview.currency ?? 'INR');
     }
     if (card.id === 'pulse-renewals') return `${remoteOverview.expiringMembers ?? 0}`;
     if (card.id === 'pulse-facility') return `${remoteOverview.occupiedLockers ?? 0}/${remoteOverview.totalLockers ?? 0}`;

@@ -260,7 +260,8 @@
       "VALIDATION_PAID_BY_REQUIRED": "Paid by is required."
     },
     "SEAT_GAP": {
-      "LIVE_UNAVAILABLE": "Live seat-gap data is not connected. Sample rows and export are disabled outside explicit development demo mode.",
+      "LIVE_UNAVAILABLE": "Unable to load live seat-gap data right now. Please retry.",
+      "DATE_ORDER_ERROR": "Start date must not be after end date.",
       "TITLE": "Seat Gap Report",
       "SUBTITLE": "Identify vacant seats and estimated revenue loss.",
       "TOTAL_GAP_SEATS": "Total Gap Seats",
@@ -282,8 +283,8 @@
       "LAST_OCCUPIED": "Last Occupied",
       "GAP_DAYS": "Gap Days",
       "NO_GAP_SEATS": "No gap seats found.",
-      "EXPORT_BLOCKED": "Seat-gap export requires a verified report API/export contract. No file was created.",
-      "DEMO_EXPORTED": "Demo mode only: sample seat-gap data was exported; no live report was generated.",
+      "EXPORT_BLOCKED": "Seat-gap export is temporarily unavailable.",
+      "DEMO_EXPORTED": "Seat-gap export ready.",
       "EXPORT_SUCCESS": "Seat-gap report exported as CSV.",
       "LOAD_FAILED": "Failed to load seat gap report.",
       "RETRY": "Retry",

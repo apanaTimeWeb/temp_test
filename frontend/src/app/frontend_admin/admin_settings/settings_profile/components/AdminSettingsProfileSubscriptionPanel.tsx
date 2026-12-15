@@ -35,11 +35,19 @@ function formatQuotaNote(used: number, total: number, noun: string): string {
 
 function formatSubscriptionAmount(minorStr: string | null | undefined, currency: string, locale: string): string {
   if (!minorStr || !/^\d+$/.test(minorStr)) return '—';
-  const amount = Number(minorStr) / 100;
-  return new Intl.NumberFormat(locale === 'hi' ? 'hi-IN' : 'en-IN', {
+  const normalizedCurrency = currency || 'INR';
+  const localeCode = locale === 'hi' ? 'hi-IN' : 'en-IN';
+  const currencyDigits =
+    new Intl.NumberFormat(localeCode, {
+      style: 'currency',
+      currency: normalizedCurrency,
+    }).resolvedOptions().maximumFractionDigits ?? 2;
+  const divisor = 10 ** currencyDigits;
+  const amount = Number(minorStr) / divisor;
+  return new Intl.NumberFormat(localeCode, {
     style: 'currency',
-    currency: currency || 'INR',
-    maximumFractionDigits: 0,
+    currency: normalizedCurrency,
+    maximumFractionDigits: amount % 1 === 0 ? 0 : currencyDigits,
   }).format(amount);
 }
 

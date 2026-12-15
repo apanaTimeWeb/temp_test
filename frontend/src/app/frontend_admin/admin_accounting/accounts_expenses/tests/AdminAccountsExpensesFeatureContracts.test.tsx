@@ -163,6 +163,68 @@ suite1_describe('High-Value Expense (> ₹2,000) Policy Governance', () => {
     suite1_expect(requiresAdminApprovalHigh).toBe(true);
     suite1_expect(requiresAdminApprovalRoutine).toBe(false);
   });
+
+  suite1_it('forwards categoryName/search/branchId params in fetchAdminExpenses, normalizes branchName/branchId, and supports deleteAdminExpense', async () => {
+    suite1_vi.resetModules();
+    const apiFetchMock = suite1_vi.fn();
+    suite1_vi.doMock('@/lib/api', async (importOriginal) => {
+      const actual = await importOriginal<typeof import('@/lib/api')>();
+      return { ...actual, apiFetch: apiFetchMock };
+    });
+
+    const { fetchAdminExpenses, deleteAdminExpense } = await import(
+      '@/app/frontend_admin/admin_accounting/accounts_expenses/api/admin_accounts_expenses.api'
+    );
+
+    apiFetchMock.mockResolvedValueOnce({
+      success: true,
+      message: 'ADMIN.EXPENSES_LISTED',
+      requestId: 'req-exp-1',
+      statusCode: 200,
+      data: [
+        {
+          id: '33333333-3333-4333-8333-333333333333',
+          branchId: '22222222-2222-4222-8222-222222222222',
+          branchName: 'Main Campus',
+          expenseDate: '2026-12-13',
+          categoryName: 'Electricity',
+          description: 'Transformer repair',
+          amountMinor: '250000',
+          paidBy: 'Admin',
+          mode: 'UPI',
+          status: 'PENDING_APPROVAL',
+        },
+      ],
+    });
+
+    const listRes = await fetchAdminExpenses({
+      branchId: '22222222-2222-4222-8222-222222222222',
+      category: 'Electricity',
+      search: 'Transformer',
+      startDate: '2026-12-01',
+      endDate: '2026-12-31',
+      limit: 100,
+    });
+    const listUrl = String(apiFetchMock.mock.calls[0]?.[0] ?? '');
+    suite1_expect(listUrl).toContain('branchId=22222222-2222-4222-8222-222222222222');
+    suite1_expect(listUrl).toContain('categoryName=Electricity');
+    suite1_expect(listUrl).toContain('search=Transformer');
+    suite1_expect(listRes.expenses[0]?.branchName).toBe('Main Campus');
+    suite1_expect(listRes.expenses[0]?.branchId).toBe('22222222-2222-4222-8222-222222222222');
+
+    apiFetchMock.mockResolvedValueOnce({
+      success: true,
+      message: 'ADMIN.EXPENSE_DELETED',
+      requestId: 'req-exp-del-1',
+      statusCode: 200,
+      data: { id: '33333333-3333-4333-8333-333333333333' },
+    });
+
+    const delRes = await deleteAdminExpense('33333333-3333-4333-8333-333333333333', 'idem-del-1');
+    suite1_expect(delRes?.id).toBe('33333333-3333-4333-8333-333333333333');
+    suite1_expect(suite0_englishMessages.ADMIN_ACCOUNTING.EXPENSES.DELETE_DESCRIPTION.toLowerCase()).not.toContain('demo');
+    suite1_vi.doUnmock('@/lib/api');
+  });
 });
 
 });

@@ -37,7 +37,13 @@ describe('AdminDashboardReports unit suite', () => {
     const mockManager = {
       query: async (sql: string) => {
         if (sql.includes('total_revenue_minor')) {
-          return [{ total_revenue_minor: '9007199254740993', total_expense_minor: '1000000000000000' }];
+          return [{ total_revenue_minor: '9007199254740993', total_expense_minor: '1000000000000000', currency_code: 'USD' }];
+        }
+        if (sql.includes('FROM public.branches b')) {
+          return [{ branch_id: '22222222-2222-4222-8222-222222222222', branch_name: 'Karol Bagh', active_members: 40, occupied_seats: 30, total_seats: 50, revenue_minor: '500000', expense_minor: '125000' }];
+        }
+        if (sql.includes('exited_members')) {
+          return [{ month_key: '2026-06', revenue_minor: '500000', expense_minor: '125000', new_members: 8, exited_members: 2 }];
         }
         return [];
       },
@@ -54,6 +60,8 @@ describe('AdminDashboardReports unit suite', () => {
     assert.equal(res.data.totalRevenueMinor, '9007199254740993');
     assert.equal(res.data.totalExpenseMinor, '1000000000000000');
     assert.equal(res.data.netProfitMinor, '8007199254740993');
-    assert.equal(res.data.currencyCode, 'INR');
+    assert.equal(res.data.currencyCode, 'USD');
+    assert.equal(res.data.branchSummary[0]?.expenseMinor, '125000');
+    assert.equal(res.data.monthlySeries[0]?.exitedMembers, 2);
   });
 });

@@ -61,5 +61,56 @@ describe('AdminSeatsManagement unit suite', () => {
     assert.equal(res.meta?.limit, 25);
     assert.equal(queries.length, 2);
     assert.equal(queries[0]?.params[0], libraryId);
+    assert.equal(queries[1]?.sql.includes('branch_name'), true);
+    assert.equal(queries[1]?.sql.includes('assigned_to'), true);
+  });
+
+  it('creates, updates, and blocks deleting seats with active student assignments', async () => {
+    const libraryId = '11111111-1111-4111-8111-111111111111';
+    const branchId = '22222222-2222-4222-8222-222222222222';
+    const seatId = '33333333-3333-4333-8333-333333333333';
+    const sampleRow = {
+      id: seatId,
+      library_id: libraryId,
+      branch_id: branchId,
+      branch_name: 'Central Branch',
+      seat_code: 'A-12',
+      zone_label: 'Floor 1',
+      shift_id: null,
+      status: 'BROKEN',
+      assigned_to: 'Aarav',
+      maintenance_note: 'Chair hinge loose',
+      last_maintenance_date: '2026-12-15',
+      created_at: new Date('2026-12-01T00:00:00.000Z'),
+    };
+    const mockManager = {
+      query: async (sql: string) => {
+        if (sql.includes('INSERT INTO public.admin_seats') || sql.includes('UPDATE public.admin_seats')) return [sampleRow];
+        if (sql.includes('FROM public.branches')) return [{ id: branchId }];
+        if (sql.includes('FROM public.admin_members')) return [{ occupied: 1 }];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const mockDs = {
+      isInitialized: true,
+      manager: mockManager,
+      transaction: async <T>(fn: (mgr: EntityManager) => Promise<T>) => fn(mockManager),
+    } as unknown as DataSource;
+    const mapper = new AdminSeatsManagementMapper();
+    const service = new AdminSeatsManagementService(
+      mockDs,
+      new AdminSeatsManagementReadRepository(mapper),
+      new AdminSeatsManagementWriteRepository(mapper),
+    );
+
+    const created = await service.createSeat(libraryId, { branchId, seatCode: 'a-12', zoneLabel: 'Floor 1' });
+    assert.equal(created.data.seatCode, 'A-12');
+    assert.equal(created.data.branchName, 'Central Branch');
+
+    const updated = await service.updateSeat(libraryId, seatId, { status: 'BROKEN', lastMaintenanceDate: '2026-12-15' }, branchId);
+    assert.equal(updated.data.status, 'BROKEN');
+    assert.equal(updated.data.assignedTo, 'Aarav');
+
+    await assert.rejects(() => service.deleteSeat(libraryId, seatId, branchId), AdminSeatsManagementValidationException);
   });
 });

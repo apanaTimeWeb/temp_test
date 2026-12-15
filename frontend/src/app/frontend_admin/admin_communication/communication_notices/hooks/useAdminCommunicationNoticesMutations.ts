@@ -7,6 +7,7 @@ import {
   updateAdminCommunicationNotice,
 } from '@/app/frontend_admin/admin_communication/communication_notices/api/admin_communication_notices_api';
 import { ADMIN_COMMUNICATION_QUERY_KEYS } from '@/app/frontend_admin/admin_communication/communication_notices/api/admin_communication_notices.query_keys';
+import type { NoticePriority } from '@/app/frontend_admin/admin_communication/communication_notices/types/AdminCommunicationNoticesComponentTypes';
 import { createIdempotencyKey } from '@/app/frontend_admin/lib/api';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useRef } from 'react';
@@ -30,7 +31,7 @@ export function useAdminCommunicationNoticesMutations() {
       title: string;
       message: string;
       validTill: string;
-      priority?: 'STANDARD' | 'IMPORTANT' | 'URGENT';
+      priority?: NoticePriority;
       channels?: string[];
     }) => {
       const intent = `create:${body.branchId}:${body.title}`;
@@ -51,7 +52,7 @@ export function useAdminCommunicationNoticesMutations() {
         title?: string;
         message?: string;
         validTill?: string;
-        priority?: 'STANDARD' | 'IMPORTANT' | 'URGENT';
+        priority?: NoticePriority;
         channels?: string[];
       };
     }) => {

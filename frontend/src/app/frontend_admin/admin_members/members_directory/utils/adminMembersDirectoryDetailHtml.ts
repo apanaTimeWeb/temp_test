@@ -26,9 +26,9 @@ export function printMemberDossierHtml(member: AdminMembersMember): void {
       <table>
         <tr><th>Full Name</th><td>${escapeHtml(member.name)}</td><th>Member ID</th><td>${escapeHtml(member.id)}</td></tr>
         <tr><th>Email</th><td>${escapeHtml(member.email)}</td><th>Phone</th><td>${escapeHtml(member.phone)}</td></tr>
-        <tr><th>Branch</th><td>${escapeHtml(member.branch || 'Downtown Central')}</td><th>Seat / Shift</th><td>${escapeHtml(member.seat || 'A-01')} · ${escapeHtml(member.shift || 'General')}</td></tr>
+        <tr><th>Branch</th><td>${escapeHtml(member.branch || '—')}</td><th>Seat / Shift</th><td>${escapeHtml(member.seat || '—')} · ${escapeHtml(member.shift || '—')}</td></tr>
         <tr><th>Plan</th><td>${escapeHtml(member.plan)}</td><th>Expiry Date</th><td>${escapeHtml(member.expiryDate || '—')}</td></tr>
-        <tr><th>Fee Status</th><td>${escapeHtml(member.feeStatus || 'Paid')}</td><th>Locker</th><td>${escapeHtml(member.locker || 'L-02')}</td></tr>
+        <tr><th>Fee Status</th><td>${escapeHtml(member.feeStatus || 'Paid')}</td><th>Locker</th><td>${escapeHtml(member.locker || '—')}</td></tr>
       </table>
       <script>window.onload = function() { window.print(); };</script>
     </body></html>
@@ -66,7 +66,7 @@ export function printWaiverSlipHtml(member: AdminMembersMember, slip: WaiverSlip
       <table class="meta">
         <tr><td>Order Reference:</td><td><strong>${escapeHtml(slip.id)}</strong></td></tr>
         <tr><td>Student Name:</td><td><strong>${escapeHtml(member.name)} (${escapeHtml(member.id)})</strong></td></tr>
-        <tr><td>Branch Allotted:</td><td>${escapeHtml(member.branch || 'Downtown Central')}</td></tr>
+        <tr><td>Branch Allotted:</td><td>${escapeHtml(member.branch || '—')}</td></tr>
         <tr><td>Waiver Category:</td><td>${escapeHtml(slip.category)}</td></tr>
         <tr><td>Sanction Date:</td><td>${escapeHtml(slip.date)}</td></tr>
         <tr><td>Admin Justification:</td><td>${escapeHtml(slip.reason)}</td></tr>

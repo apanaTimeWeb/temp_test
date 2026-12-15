@@ -272,7 +272,7 @@ export default function AdminEnquiriesPageView() {
         onNavigateFullPage={(id) => { setSelectedEnquiryModal(null); router.push(ADMIN_ENQUIRIES_URLS.ENQUIRY_DETAIL(id)); }}
       />
       <AdminMembersEnquiriesBulkWhatsAppModal isOpen={isBulkWhatsAppOpen} onClose={() => setIsBulkWhatsAppOpen(false)} enquiries={timeFiltered} />
-      <AdminMembersEnquiriesImportModal isOpen={isImportModalOpen} onClose={() => setIsImportModalOpen(false)} onImport={handleImportLeads} />
+      <AdminMembersEnquiriesImportModal isOpen={isImportModalOpen} onClose={() => setIsImportModalOpen(false)} onImport={handleImportLeads} defaultBranch="" />
     </div>
   );
 }

@@ -32,23 +32,23 @@ export abstract class AdminMembersDirectoryRepositoryBase {
     search?: string,
   ): Promise<{ items: AdminMembersDirectoryDomain[]; total: number }> {
     const params: unknown[] = [libraryId];
-    let whereSql = ` WHERE library_id = $1::uuid AND deleted_at IS NULL`;
+    let whereSql = ` WHERE m.library_id = $1::uuid AND m.deleted_at IS NULL`;
     if (branchId) {
       params.push(branchId);
-      whereSql += ` AND branch_id = $${params.length}::uuid`;
+      whereSql += ` AND m.branch_id = $${params.length}::uuid`;
     }
     if (status) {
       params.push(status);
-      whereSql += ` AND status::text = $${params.length}`;
+      whereSql += ` AND m.status::text = $${params.length}`;
     }
     if (search) {
       params.push(`%${search}%`);
       const idx = params.length;
-      whereSql += ` AND (name ILIKE $${idx} OR email ILIKE $${idx} OR phone ILIKE $${idx} OR COALESCE(member_code, '') ILIKE $${idx})`;
+      whereSql += ` AND (m.name ILIKE $${idx} OR m.email ILIKE $${idx} OR m.phone ILIKE $${idx} OR COALESCE(m.member_code, '') ILIKE $${idx})`;
     }
 
     const countRows = (await manager.query(
-      `SELECT COUNT(*)::text AS total FROM public.admin_members${whereSql}`,
+      `SELECT COUNT(*)::text AS total FROM public.admin_members m${whereSql}`,
       params,
     )) as Array<{ total: string }>;
     const total = Number.parseInt(countRows[0]?.total ?? '0', 10) || 0;
@@ -60,15 +60,23 @@ export abstract class AdminMembersDirectoryRepositoryBase {
     const offsetIdx = dataParams.length;
 
     const rows = (await manager.query(
-      `SELECT id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id,
-              master_user_id::text AS master_user_id, member_code, name, email, phone,
-              plan_id::text AS plan_id, shift_id::text AS shift_id, seat_id::text AS seat_id,
-              locker_id::text AS locker_id, enquiry_id::text AS enquiry_id, category, department,
-              status, fee_status, join_date::text AS join_date, expiry_date::text AS expiry_date,
-              total_paid_minor::text AS total_paid_minor, due_fee_minor::text AS due_fee_minor,
-              currency, consecutive_absent_days, created_at
-       FROM public.admin_members${whereSql}
-       ORDER BY created_at DESC
+      `SELECT m.id::text AS id, m.library_id::text AS library_id, m.branch_id::text AS branch_id,
+              b.name AS branch_name, m.master_user_id::text AS master_user_id, m.member_code,
+              m.name, m.email, m.phone, m.plan_id::text AS plan_id, p.name AS plan_name,
+              m.shift_id::text AS shift_id, sh.name AS shift_name,
+              m.seat_id::text AS seat_id, st.seat_code AS seat_number,
+              m.locker_id::text AS locker_id, lk.locker_code AS locker_number,
+              m.enquiry_id::text AS enquiry_id, m.category, m.department,
+              m.status, m.fee_status, m.join_date::text AS join_date, m.expiry_date::text AS expiry_date,
+              m.total_paid_minor::text AS total_paid_minor, m.due_fee_minor::text AS due_fee_minor,
+              m.currency, m.consecutive_absent_days, m.documents, m.created_at
+       FROM public.admin_members m
+       LEFT JOIN public.branches b ON b.id = m.branch_id AND b.library_id = m.library_id AND b.deleted_at IS NULL
+       LEFT JOIN public.admin_membership_plans p ON p.id = m.plan_id AND p.library_id = m.library_id AND p.deleted_at IS NULL
+       LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.deleted_at IS NULL
+       LEFT JOIN public.admin_seats st ON st.id = m.seat_id AND st.library_id = m.library_id AND st.deleted_at IS NULL
+       LEFT JOIN public.admin_lockers lk ON lk.id = m.locker_id AND lk.library_id = m.library_id AND lk.deleted_at IS NULL${whereSql}
+       ORDER BY m.created_at DESC
        LIMIT $${limitIdx} OFFSET $${offsetIdx}`,
       dataParams,
     )) as AdminMemberDbRow[];
@@ -82,15 +90,23 @@ export abstract class AdminMembersDirectoryRepositoryBase {
    */
   async findById(manager: EntityManager, libraryId: string, memberId: string, branchId?: string): Promise<AdminMembersDirectoryDomain | null> {
     const rows = (await manager.query(
-      `SELECT id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id,
-              master_user_id::text AS master_user_id, member_code, name, email, phone,
-              plan_id::text AS plan_id, shift_id::text AS shift_id, seat_id::text AS seat_id,
-              locker_id::text AS locker_id, enquiry_id::text AS enquiry_id, category, department,
-              status, fee_status, join_date::text AS join_date, expiry_date::text AS expiry_date,
-              total_paid_minor::text AS total_paid_minor, due_fee_minor::text AS due_fee_minor,
-              currency, consecutive_absent_days, created_at
-       FROM public.admin_members
-       WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
+      `SELECT m.id::text AS id, m.library_id::text AS library_id, m.branch_id::text AS branch_id,
+              b.name AS branch_name, m.master_user_id::text AS master_user_id, m.member_code,
+              m.name, m.email, m.phone, m.plan_id::text AS plan_id, p.name AS plan_name,
+              m.shift_id::text AS shift_id, sh.name AS shift_name,
+              m.seat_id::text AS seat_id, st.seat_code AS seat_number,
+              m.locker_id::text AS locker_id, lk.locker_code AS locker_number,
+              m.enquiry_id::text AS enquiry_id, m.category, m.department,
+              m.status, m.fee_status, m.join_date::text AS join_date, m.expiry_date::text AS expiry_date,
+              m.total_paid_minor::text AS total_paid_minor, m.due_fee_minor::text AS due_fee_minor,
+              m.currency, m.consecutive_absent_days, m.documents, m.created_at
+       FROM public.admin_members m
+       LEFT JOIN public.branches b ON b.id = m.branch_id AND b.library_id = m.library_id AND b.deleted_at IS NULL
+       LEFT JOIN public.admin_membership_plans p ON p.id = m.plan_id AND p.library_id = m.library_id AND p.deleted_at IS NULL
+       LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.deleted_at IS NULL
+       LEFT JOIN public.admin_seats st ON st.id = m.seat_id AND st.library_id = m.library_id AND st.deleted_at IS NULL
+       LEFT JOIN public.admin_lockers lk ON lk.id = m.locker_id AND lk.library_id = m.library_id AND lk.deleted_at IS NULL
+       WHERE m.library_id = $1::uuid AND m.id = $2::uuid AND ($3::uuid IS NULL OR m.branch_id = $3::uuid) AND m.deleted_at IS NULL
        LIMIT 1`,
       [libraryId, memberId, branchId ?? null],
     )) as AdminMemberDbRow[];

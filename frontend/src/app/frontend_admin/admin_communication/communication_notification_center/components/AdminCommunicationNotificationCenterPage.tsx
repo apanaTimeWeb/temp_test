@@ -15,6 +15,7 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 const VALID_CATEGORIES = new Set<AdminCommunicationNotificationCategory>(ADMIN_COMMUNICATION_NOTIFICATION_CATEGORIES.map((c) => c.id));
+const NOTIFICATION_PAGE_SIZE = 15;
 
 export function AdminCommunicationNotificationCenterPage() {
   const t = useTranslations('ADMIN_COMMUNICATION');
@@ -26,6 +27,7 @@ export function AdminCommunicationNotificationCenterPage() {
   const [cat, setCat] = useState<AdminCommunicationNotificationCategory>(rawCat && VALID_CATEGORIES.has(rawCat) ? rawCat : 'All');
   const [searchQuery, setSearchQuery] = useState(searchParams.get('q') ?? '');
   const [debouncedSearch, setDebouncedSearch] = useState(searchQuery);
+  const [page, setPage] = useState(1);
 
   useEffect(() => { const timer = setTimeout(() => setDebouncedSearch(searchQuery), 300); return () => clearTimeout(timer); }, [searchQuery]);
   useEffect(() => {
@@ -38,16 +40,27 @@ export function AdminCommunicationNotificationCenterPage() {
 
   const { notifs, isLoading, isError, errorMessage, isMarkingAll, refetch, selectedBranch, isAllBranches, markAllRead, toggleNotificationRead } = useAdminCommunicationNotificationCenterData({ category: cat, search: debouncedSearch });
 
-  const branchFiltered = notifs.filter((n) => isAllBranches || !selectedBranch || !n.branch || n.branch.toLowerCase().includes(selectedBranch.name.toLowerCase()) || selectedBranch.name.toLowerCase().includes(n.branch.toLowerCase()));
+  const branchFiltered = notifs.filter((n) => isAllBranches || !selectedBranch || (n.branchId && n.branchId === selectedBranch.id) || !n.branch || n.branch.toLowerCase().includes(selectedBranch.name.toLowerCase()) || selectedBranch.name.toLowerCase().includes(n.branch.toLowerCase()));
   const filtered = filterAdminCommunicationNotifications(branchFiltered, cat).filter((n) => {
     if (!debouncedSearch.trim()) return true;
     const q = debouncedSearch.toLowerCase().trim();
     return (n.titleText ?? (n.titleKey ? t(n.titleKey) : '')).toLowerCase().includes(q) || (n.descriptionText ?? (n.descriptionKey ? t(n.descriptionKey) : '')).toLowerCase().includes(q) || (n.branch || '').toLowerCase().includes(q) || n.category.toLowerCase().includes(q);
   });
 
+  const totalPages = Math.max(1, Math.ceil(filtered.length / NOTIFICATION_PAGE_SIZE));
+  useEffect(() => {
+    if (page > totalPages) setPage(1);
+  }, [page, totalPages]);
+
+  const paginated = filtered.slice((page - 1) * NOTIFICATION_PAGE_SIZE, page * NOTIFICATION_PAGE_SIZE);
   const unread = countUnreadAdminCommunicationNotifications(branchFiltered);
   const highPriorityCount = branchFiltered.filter((n) => n.priority === 'High').length;
-  const getCategoryCount = (categoryId: AdminCommunicationNotificationCategory) => categoryId === 'All' ? branchFiltered.length : categoryId === 'High Only' ? highPriorityCount : branchFiltered.filter((n) => n.category === categoryId).length;
+  const getCategoryCount = (categoryId: AdminCommunicationNotificationCategory): number | null => {
+    if (cat !== 'All' && cat !== categoryId) return null;
+    if (categoryId === 'All') return branchFiltered.length;
+    if (categoryId === 'High Only') return highPriorityCount;
+    return branchFiltered.filter((n) => n.category === categoryId).length;
+  };
 
   return (
     <div className="min-w-0 space-y-6">
@@ -89,11 +102,14 @@ export function AdminCommunicationNotificationCenterPage() {
         <div className="flex flex-wrap items-center gap-1.5">
           {ADMIN_COMMUNICATION_NOTIFICATION_CATEGORIES.map((c) => {
             const isSelected = cat === c.id;
+            const badgeCount = getCategoryCount(c.id);
             return (
-              <button key={c.id} type="button" data-testid={`admin_communication-notification-filter-${c.id.toLowerCase().replaceAll(' ', '-')}`} onClick={() => setCat(c.id)} aria-pressed={isSelected} className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer ${isSelected ? 'border border-primary bg-primary text-on-primary shadow-xs' : 'border border-border bg-card text-text-secondary hover:border-primary hover:text-text-primary hover:bg-card-hover'}`}>
+              <button key={c.id} type="button" data-testid={`admin_communication-notification-filter-${c.id.toLowerCase().replaceAll(' ', '-')}`} onClick={() => { setCat(c.id); setPage(1); }} aria-pressed={isSelected} className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer ${isSelected ? 'border border-primary bg-primary text-on-primary shadow-xs' : 'border border-border bg-card text-text-secondary hover:border-primary hover:text-text-primary hover:bg-card-hover'}`}>
                 <span aria-hidden="true" className="text-xs">{c.icon}</span>
                 <span>{t(c.labelKey)}</span>
-                <span className={`ml-0.5 px-1.5 py-0.5 rounded-full text-xs font-bold ${isSelected ? 'bg-surface text-text-primary' : 'bg-surface text-text-secondary border border-border'}`}>{getCategoryCount(c.id)}</span>
+                {badgeCount !== null && (
+                  <span className={`ml-0.5 px-1.5 py-0.5 rounded-full text-xs font-bold ${isSelected ? 'bg-surface text-text-primary' : 'bg-surface text-text-secondary border border-border'}`}>{badgeCount}</span>
+                )}
               </button>
             );
           })}
@@ -115,7 +131,32 @@ export function AdminCommunicationNotificationCenterPage() {
             {searchQuery.trim() && <button type="button" onClick={() => setSearchQuery('')} className="min-h-11 px-3 text-xs font-semibold text-primary-text hover:underline cursor-pointer">{t('NOTIFICATION_CLEAR_SEARCH')}</button>}
           </div>
         ) : (
-          filtered.map((n) => <AdminCommunicationNotificationCard key={n.id} notification={n} onMarkRead={(id) => void toggleNotificationRead(id)} />)
+          <>
+            {paginated.map((n) => <AdminCommunicationNotificationCard key={n.id} notification={n} onMarkRead={(id) => void toggleNotificationRead(id)} />)}
+            {totalPages > 1 && (
+              <div className="flex items-center justify-between pt-3 border-t border-border">
+                <span className="text-xs text-text-secondary">{t('NOTIFICATION_PAGE_INFO', { page, totalPages })}</span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={page <= 1}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    className="min-h-11 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed"
+                  >
+                    {t('NOTIFICATION_PREV_PAGE')}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={page >= totalPages}
+                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    className="min-h-11 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed"
+                  >
+                    {t('NOTIFICATION_NEXT_PAGE')}
+                  </button>
+                </div>
+              </div>
+            )}
+          </>
         )}
       </div>
     </div>

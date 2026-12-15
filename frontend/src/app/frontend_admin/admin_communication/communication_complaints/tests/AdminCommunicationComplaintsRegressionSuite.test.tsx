@@ -55,4 +55,66 @@ describe('route loading/error boundary localization contract', () => {
       expect(messages).toHaveProperty('LOADING_PAGE');
     }
   });
+
+  it('forwards limit=100, status mapping, search, and studentName via API adapter', async () => {
+    vi.resetModules();
+    vi.doUnmock('@/app/frontend_admin/admin_communication/communication_complaints/api/admin_communication_complaints_api');
+    const apiFetchMock = vi.fn();
+    vi.doMock('@/app/frontend_admin/lib/api', async (importOriginal) => {
+      const actual = await importOriginal<typeof import('@/app/frontend_admin/lib/api')>();
+      return { ...actual, apiFetch: apiFetchMock };
+    });
+
+    const { fetchAdminCommunicationComplaints, createAdminCommunicationComplaint } = await import(
+      '@/app/frontend_admin/admin_communication/communication_complaints/api/admin_communication_complaints_api'
+    );
+
+    apiFetchMock.mockResolvedValueOnce({
+      success: true,
+      message: 'ADMIN.COMPLAINTS_LISTED',
+      requestId: 'req-cmp-1',
+      statusCode: 200,
+      data: [
+        {
+          id: '44444444-4444-4444-8444-444444444444',
+          branchId: '22222222-2222-4222-8222-222222222222',
+          branchName: 'Main Center',
+          anonymous: false,
+          subject: 'AC Issue',
+          description: 'Filter needs cleaning',
+          status: 'IN_PROGRESS',
+          priority: 'URGENT',
+          studentName: 'Rahul Sharma',
+          createdAt: '2026-12-15T10:00:00.000Z',
+        },
+      ],
+    });
+
+    const listed = await fetchAdminCommunicationComplaints({ status: 'In Progress', search: 'Rahul' });
+    const listUrl = String(apiFetchMock.mock.calls[0]?.[0] ?? '');
+    expect(listUrl).toContain('status=IN_PROGRESS');
+    expect(listUrl).toContain('search=Rahul');
+    expect(listUrl).toContain('limit=100');
+    expect(listed[0]?.studentName).toBe('Rahul Sharma');
+
+    apiFetchMock.mockResolvedValueOnce({
+      success: true,
+      message: 'ADMIN.COMPLAINT_CREATED',
+      requestId: 'req-cmp-create-1',
+      statusCode: 201,
+      data: { id: '55555555-5555-4555-8555-555555555555' },
+    });
+
+    await createAdminCommunicationComplaint({
+      branchId: '22222222-2222-4222-8222-222222222222',
+      subject: 'AC Issue',
+      description: 'Filter needs cleaning',
+      studentName: 'Rahul Sharma',
+      priority: 'URGENT',
+    });
+    const postBody = JSON.parse(String(apiFetchMock.mock.calls[1]?.[1]?.body ?? '{}'));
+    expect(postBody.studentName).toBe('Rahul Sharma');
+    expect(postBody.priority).toBe('URGENT');
+    vi.doUnmock('@/app/frontend_admin/lib/api');
+  });
 });

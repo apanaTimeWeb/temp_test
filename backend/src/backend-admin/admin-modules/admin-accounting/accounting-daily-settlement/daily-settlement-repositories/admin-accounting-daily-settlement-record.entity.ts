@@ -79,6 +79,9 @@ export class AdminAccountingDailySettlementRecordEntity extends BaseBranchScoped
   @Column({ name: 'status', type: 'enum', enum: AdminDailySettlementStatus, default: AdminDailySettlementStatus.PENDING_APPROVAL, comment: 'Approval status.' })
   declare status: AdminDailySettlementStatus;
 
+  @Column({ name: 'discrepancy_reason', type: 'varchar', length: 120, nullable: true, comment: 'Categorized discrepancy reason flagged during verification.' })
+  declare discrepancyReason: string | null;
+
   @Column({ name: 'resolution_action', type: 'enum', enum: AdminSettlementDiscrepancyResolution, nullable: true, comment: 'Discrepancy resolution action.' })
   declare resolutionAction: AdminSettlementDiscrepancyResolution | null;
 

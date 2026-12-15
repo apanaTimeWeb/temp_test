@@ -2,7 +2,7 @@
 // Responsibility: AdminFinanceReferralsKpiCards component owned by admin_finance_referrals.
 
 import { formatAdminFinanceCurrency } from '@/app/frontend_admin/admin_finance/finance_referrals/utils/AdminFinanceReferralsFormat';
-import { IndianRupee, TrendingUp, Trophy, Users } from 'lucide-react';
+import { TrendingUp, Trophy, Users, Wallet } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 interface AdminFinanceReferralsKpiCardsProps {
@@ -11,6 +11,7 @@ interface AdminFinanceReferralsKpiCardsProps {
   topReferrer: { name: string; referredNames: string[] };
   timeRangeLabel: string;
   activeCount?: number;
+  currencyCode?: string;
 }
 
 const generateSparkline = (title: string) =>
@@ -22,6 +23,7 @@ export function AdminFinanceReferralsKpiCards({
   topReferrer,
   timeRangeLabel,
   activeCount,
+  currencyCode = 'INR',
 }: AdminFinanceReferralsKpiCardsProps) {
   const t = useTranslations('ADMIN_FINANCE_REFERRALS');
 
@@ -29,7 +31,7 @@ export function AdminFinanceReferralsKpiCards({
     {
       label: t('TOTAL_REFERRALS'),
       value: totalReferrals,
-      footer: `${timeRangeLabel} conversions`,
+      footer: t('KPI_CONVERSIONS', { range: timeRangeLabel }),
       surfaceCls: 'admin-kpi-surface--info',
       footerCls: 'text-text-secondary',
       valueCls: 'text-text-primary',
@@ -40,15 +42,15 @@ export function AdminFinanceReferralsKpiCards({
     },
     {
       label: t('TOTAL_BONUS'),
-      value: formatAdminFinanceCurrency(totalBonus),
-      footer: 'Earned by advocates',
+      value: formatAdminFinanceCurrency(totalBonus, currencyCode),
+      footer: t('KPI_EARNED_DESC'),
       surfaceCls: 'admin-kpi-surface--success',
       footerCls: 'text-text-secondary',
       valueCls: 'text-success-text',
       iconCls: 'border-success bg-success-bg text-success-text',
       stroke: 'var(--chart-success)',
       path: generateSparkline('bonus'),
-      Icon: IndianRupee,
+      Icon: Wallet,
     },
     {
       label: t('TOP_REFERRER'),
@@ -63,9 +65,9 @@ export function AdminFinanceReferralsKpiCards({
       Icon: Trophy,
     },
     {
-      label: 'Advocates',
-      value: activeCount ?? 6,
-      footer: 'Enrolled promoters',
+      label: t('KPI_ADVOCATES'),
+      value: activeCount ?? 0,
+      footer: t('KPI_PROMOTERS'),
       surfaceCls: 'admin-kpi-surface--primary',
       footerCls: 'text-text-secondary',
       valueCls: 'text-text-primary',

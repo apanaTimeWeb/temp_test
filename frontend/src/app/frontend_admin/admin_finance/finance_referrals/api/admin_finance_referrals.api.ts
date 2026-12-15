@@ -13,9 +13,18 @@ function assertApiSuccess<T>(res: { success: boolean; data?: T; message?: string
   return res.data;
 }
 
-export async function fetchAdminReferrals(branchId?: string) {
-  const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
-  const res = await apiFetch<unknown>(`${ADMIN_FINANCE_REFERRALS_API.LIST}${qs}`, { method: 'GET' });
+export async function fetchAdminReferrals(opts?: {
+  branchId?: string;
+  dateFrom?: string;
+  dateTo?: string;
+  search?: string;
+}) {
+  const params = new URLSearchParams({ limit: '100' });
+  if (opts?.branchId && opts.branchId.toUpperCase() !== 'ALL') params.set('branchId', opts.branchId);
+  if (opts?.dateFrom) params.set('dateFrom', opts.dateFrom);
+  if (opts?.dateTo) params.set('dateTo', opts.dateTo);
+  if (opts?.search?.trim()) params.set('search', opts.search.trim());
+  const res = await apiFetch<unknown>(`${ADMIN_FINANCE_REFERRALS_API.LIST}?${params.toString()}`, { method: 'GET' });
   const data = assertApiSuccess(res, 'Failed to load referrals.');
   const rows = Array.isArray(data)
     ? data

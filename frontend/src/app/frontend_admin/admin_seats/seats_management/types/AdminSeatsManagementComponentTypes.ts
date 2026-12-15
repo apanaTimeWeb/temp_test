@@ -9,6 +9,9 @@ export interface Seat {
   id: string;
   seatNo: string;
   branch: string;
+  branchId?: string;
+  zoneLabel?: string;
+  maintenanceNote?: string;
   status: AdminSeatsSeatStatus;
   assignedTo: string;
   lastMaintenance: string;

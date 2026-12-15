@@ -7,6 +7,7 @@ import type { DataSource, EntityManager } from 'typeorm';
 
 import {
   AdminAccountingExpensesConflictException,
+  AdminAccountingExpensesNotFoundException,
   AdminAccountingExpensesValidationException,
 } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-exceptions/admin-accounting-expenses.exceptions.js';
 import { AdminAccountingExpensesRepository } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-repositories/admin-accounting-expenses.repository.js';
@@ -89,6 +90,78 @@ describe('AdminAccountingExpenses unit suite', () => {
     await assert.rejects(
       () => service.approveOrReject(LIBRARY_ID, EXPENSE_ID, { status: 'REJECTED' }, BRANCH_ID, LIBRARY_ID),
       (err: unknown) => err instanceof AdminAccountingExpensesConflictException,
+    );
+  });
+
+  it('maps branchName via branches join, enforces >200000 minor approval governance, and supports soft delete', async () => {
+    const calls: Array<{ sql: string; params: unknown[] }> = [];
+    const manager = {
+      query: async (sql: string, params: unknown[]) => {
+        calls.push({ sql, params });
+        if (sql.includes('SELECT 1 FROM public.branches')) return [{ '?column?': 1 }];
+        if (sql.includes('INSERT INTO public.admin_expenses')) {
+          return [
+            {
+              id: EXPENSE_ID,
+              library_id: LIBRARY_ID,
+              branch_id: BRANCH_ID,
+              branch_name: 'Main Campus',
+              expense_date: '2026-12-13',
+              category_id: null,
+              category_name: 'Electricity',
+              description: 'Transformer repair',
+              amount_minor: String(params[7]),
+              currency: 'INR',
+              paid_by: 'Admin',
+              mode: 'UPI',
+              vendor_name: null,
+              voucher_no: 'EXP-10002',
+              receipt_url: null,
+              is_petty_cash_request: false,
+              requested_by: null,
+              status: String(params[16]),
+              rejection_reason: null,
+              approved_by: null,
+              approved_at: null,
+              notes: null,
+              created_at: '2026-12-13T10:00:00.000Z',
+            },
+          ];
+        }
+        if (sql.includes('SET deleted_at = CURRENT_TIMESTAMP')) {
+          return params[1] === EXPENSE_ID ? [{ id: EXPENSE_ID }] : [];
+        }
+        if (sql.includes('COUNT(*)')) return [{ total: 1 }];
+        return [];
+      },
+    } as unknown as EntityManager;
+
+    const ds = { isInitialized: true, manager } as unknown as DataSource;
+    const service = new AdminAccountingExpensesService(ds, new AdminAccountingExpensesRepository());
+
+    const created = await service.createExpense(LIBRARY_ID, {
+      branchId: BRANCH_ID,
+      expenseDate: '2026-12-13',
+      categoryName: 'Electricity',
+      description: 'Transformer repair',
+      amountMinor: 250000,
+      mode: 'UPI',
+    });
+    assert.equal(created.data.branchName, 'Main Campus');
+    assert.equal(created.data.status, 'PENDING_APPROVAL');
+
+    await service.listExpenses(LIBRARY_ID, BRANCH_ID, { categoryName: 'Electricity', search: 'Transformer' });
+    const selectCall = calls.find((c) => c.sql.includes('LEFT JOIN public.branches'));
+    assert.ok(selectCall);
+    assert.equal(selectCall.params[6], 'Electricity');
+    assert.equal(selectCall.params[7], '%Transformer%');
+
+    const deleted = await service.deleteExpense(LIBRARY_ID, EXPENSE_ID, BRANCH_ID);
+    assert.equal(deleted.data.id, EXPENSE_ID);
+
+    await assert.rejects(
+      () => service.deleteExpense(LIBRARY_ID, '44444444-4444-4444-8444-444444444444', BRANCH_ID),
+      (err: unknown) => err instanceof AdminAccountingExpensesNotFoundException,
     );
   });
 

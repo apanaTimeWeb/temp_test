@@ -18,7 +18,11 @@ export const ADMIN_SEAT_MATRIX_API_SEAT_MATRIX = '/api/v1/admin/seats_shifts_loc
 export const ADMIN_SEAT_MATRIX_URLS = {
   ROOT: ADMIN_SEAT_MATRIX_ROOT,
   SEAT_MATRIX: ADMIN_SEAT_MATRIX_API_SEAT_MATRIX,
+  OPTIONS: `${ADMIN_SEAT_MATRIX_API_SEAT_MATRIX}/options`,
   SEAT_STATUS: (seatId: string) => `${ADMIN_SEAT_MATRIX_API_SEAT_MATRIX}/${encodeURIComponent(seatId)}/status`,
+  SEAT_ALLOCATE: (seatId: string) => `${ADMIN_SEAT_MATRIX_API_SEAT_MATRIX}/${encodeURIComponent(seatId)}/allocate`,
+  SEAT_VACATE: (seatId: string) => `${ADMIN_SEAT_MATRIX_API_SEAT_MATRIX}/${encodeURIComponent(seatId)}/vacate`,
+  SEAT_SHIFT: (seatId: string) => `${ADMIN_SEAT_MATRIX_API_SEAT_MATRIX}/${encodeURIComponent(seatId)}/shift`,
   SEATS: '/api/v1/admin/seats_shifts_lockers/seat-matrix/seats',
 } as const;
 

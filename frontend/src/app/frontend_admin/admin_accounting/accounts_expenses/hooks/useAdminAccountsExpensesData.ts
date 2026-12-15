@@ -2,6 +2,8 @@
 
 import {
   createAdminExpense,
+  deleteAdminExpense,
+  fetchAdminExpenseCategories,
   fetchAdminExpenses,
   updateAdminExpenseApproval,
   type CreateAdminExpenseInput,
@@ -48,7 +50,22 @@ export function useAdminAccountsExpensesData(filters?: {
       startDate: filters?.startDate,
       endDate: filters?.endDate,
     }),
-    queryFn: () => fetchAdminExpenses({ branchId, status: filters?.status, startDate: filters?.startDate, endDate: filters?.endDate, limit: 100 }),
+    queryFn: () =>
+      fetchAdminExpenses({
+        branchId,
+        status: filters?.status,
+        category: filters?.category,
+        search: filters?.search,
+        startDate: filters?.startDate,
+        endDate: filters?.endDate,
+        limit: 100,
+      }),
+    placeholderData: keepPreviousData,
+  });
+
+  const categoriesQuery = useQuery({
+    queryKey: adminAccountsExpensesQueryKeys.categories(scope),
+    queryFn: () => fetchAdminExpenseCategories(),
     placeholderData: keepPreviousData,
   });
 
@@ -64,6 +81,12 @@ export function useAdminAccountsExpensesData(filters?: {
   const approvalMutation = useMutation({
     mutationFn: ({ backendId, body, idempotencyKey }: { backendId: string; body: { status: 'APPROVED' | 'REJECTED'; rejectionReason?: string }; idempotencyKey: string }) =>
       updateAdminExpenseApproval(backendId, body, idempotencyKey),
+    onSuccess: async () => { await queryClient.invalidateQueries({ queryKey: adminAccountsExpensesQueryKeys.all(scope) }); },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: ({ backendId, idempotencyKey }: { backendId: string; idempotencyKey: string }) =>
+      deleteAdminExpense(backendId, idempotencyKey),
     onSuccess: async () => { await queryClient.invalidateQueries({ queryKey: adminAccountsExpensesQueryKeys.all(scope) }); },
   });
 
@@ -120,8 +143,26 @@ export function useAdminAccountsExpensesData(filters?: {
     }
   };
 
+  const handleDelete = async (expenseId?: number) => {
+    if (expenseId === undefined) {
+      toast.info(t('DELETE_BLOCKED'), { id: 'admin-accounts-expenses-delete-blocked' });
+      return;
+    }
+    const target = expenses.find((e) => e.id === expenseId);
+    const backendId = target?.backendId ?? backendIdsByRowId[expenseId] ?? String(expenseId);
+    const intent = `delete:${backendId}`;
+    try {
+      await deleteMutation.mutateAsync({ backendId, idempotencyKey: getKey(intent) });
+      clearKey(intent);
+      toast.success(t('DELETE_SUCCESS'), { id: `admin-expense-deleted-${expenseId}` });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('DELETE_FAILED'), { id: 'admin-accounts-expenses-delete-error' });
+    }
+  };
+
   return {
     expenses,
+    categories: categoriesQuery.data ?? [],
     isLoading: query.isLoading,
     isFetching: query.isFetching,
     isError: query.isError,
@@ -129,9 +170,9 @@ export function useAdminAccountsExpensesData(filters?: {
     refetch: () => query.refetch(),
     selectedBranch,
     isAllBranches,
-    isApprovingOrRejecting: approvalMutation.isPending,
+    isApprovingOrRejecting: approvalMutation.isPending || deleteMutation.isPending,
     handleAddExpense,
-    handleDelete: () => toast.info(t('DELETE_BLOCKED'), { id: 'admin-accounts-expenses-delete-blocked' }),
+    handleDelete,
     handleApproveExpense: (expenseId: number, onSuccess: () => void) => runApproval('APPROVED', expenseId, onSuccess),
     handleRejectExpense: (expenseId: number, reason: string, onSuccess: () => void) => runApproval('REJECTED', expenseId, onSuccess, reason),
   };

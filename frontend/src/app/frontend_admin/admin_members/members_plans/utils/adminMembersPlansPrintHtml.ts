@@ -1,5 +1,5 @@
 import type { AdminPlansPlan } from '@/app/frontend_admin/admin_members/members_plans/schemas/AdminMembersPlansSchema';
-import { escapePlanHtml } from '@/app/frontend_admin/admin_members/members_plans/utils/adminMembersPlansSpreadsheet';
+import { escapePlanHtml, formatAdminPlansPrice } from '@/app/frontend_admin/admin_members/members_plans/utils/adminMembersPlansSpreadsheet';
 
 const PLANS_PRINT_CSS = `
   @page { size: landscape; margin: 10mm; }
@@ -37,7 +37,7 @@ export function printPlansCatalogHtml(visiblePlans: readonly AdminPlansPlan[], b
             ${visiblePlans.map((p) => `
               <tr>
                 <td><strong>${escapePlanHtml(p.name)}</strong></td>
-                <td>₹${p.price.toLocaleString('en-IN')}</td>
+                <td>${escapePlanHtml(formatAdminPlansPrice(p.price, p.currencyCode || 'INR', p.amountUnit || 'major', 'en'))}</td>
                 <td>${escapePlanHtml(p.duration)} (${p.durationDays} days)</td>
                 <td>${p.subscribers} members</td>
                 <td>${escapePlanHtml(p.branchApplicability || 'All Branches')}</td>

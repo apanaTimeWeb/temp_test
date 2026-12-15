@@ -16,6 +16,7 @@ vi.mock('next-intl', () => ({
 }));
 vi.mock('@/app/frontend_admin/admin_settings/settings_support/api/admin_settings_support.api', () => ({
   fetchAdminSupportTickets: vi.fn(async () => ({ success: true, data: [] })),
+  fetchAdminSupportTicketDetail: vi.fn(async () => ({ success: true, data: null })),
   createAdminSupportTicket: vi.fn(async () => ({ success: true, data: { id: 'T1' } })),
   fetchAdminSupportAnnouncements: vi.fn(async () => ({
     success: true,

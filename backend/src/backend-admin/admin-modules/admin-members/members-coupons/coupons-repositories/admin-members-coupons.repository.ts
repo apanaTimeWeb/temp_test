@@ -29,12 +29,18 @@ export class AdminMembersCouponsRepository {
     page = 1,
     limit = 25,
     search?: string,
+    branchApplicability?: string,
   ): Promise<{ items: AdminMembersCouponDomain[]; total: number }> {
     const params: unknown[] = [libraryId];
     let whereSql = ` WHERE library_id = $1::uuid AND deleted_at IS NULL`;
     if (status) {
       params.push(status);
       whereSql += ` AND status = $${params.length}`;
+    }
+    if (branchApplicability && !branchApplicability.toLowerCase().startsWith('all')) {
+      params.push(`%${branchApplicability}%`);
+      const idx = params.length;
+      whereSql += ` AND (branch_applicability IS NULL OR branch_applicability ILIKE 'all%' OR branch_applicability ILIKE $${idx})`;
     }
     if (search) {
       params.push(`%${search}%`);

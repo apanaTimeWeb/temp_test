@@ -14,6 +14,7 @@ export const AdminDashboardBranchSummaryRowSchema = z.object({
   occupiedSeats: z.number().optional(),
   totalSeats: z.number().optional(),
   revenueMinor: z.union([z.string(), z.number()]).optional(),
+  expenseMinor: z.union([z.string(), z.number()]).optional(),
 });
 
 export const AdminDashboardMonthlySeriesPointSchema = z.object({
@@ -21,6 +22,7 @@ export const AdminDashboardMonthlySeriesPointSchema = z.object({
   revenueMinor: z.union([z.string(), z.number()]),
   expenseMinor: z.union([z.string(), z.number()]),
   newMembers: z.number().optional(),
+  exitedMembers: z.number().optional(),
 });
 
 /**

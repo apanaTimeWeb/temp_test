@@ -3,7 +3,6 @@
 import { fetchAdminDashboardOverview } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/api/admin_dashboard_overview.api';
 import { adminDashboardOverviewQueryKeys } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/api/admin_dashboard_overview.query_keys';
 import type { AdminDashboardTimeRange } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/components/AdminDashboardBranchLeaderboard';
-import { getAdminDashboardTimeMultiplier } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/constants/AdminDashboardOverviewConstants';
 import { formatAdminDashboardCurrency } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/utils/formatAdminDashboardCurrency';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
@@ -25,6 +24,7 @@ export interface AdminDashboardRemoteOverview {
   openComplaints?: number;
   openEnquiries?: number;
   unreadNotifications?: number;
+  currency?: string;
 }
 
 export function useAdminDashboardOverviewData(
@@ -38,14 +38,19 @@ export function useAdminDashboardOverviewData(
   const branchId = !isAllBranches && selectedBranchId && selectedBranchId !== 'all' && selectedBranchId !== 'ALL' ? selectedBranchId : undefined;
   const libraryId = (selectedBranch as { libraryId?: string } | null)?.libraryId ?? null;
   const scope = useMemo(() => ({ libraryId, branchId: branchId ?? null }), [libraryId, branchId]);
+  const hasValidCustomRange = timeRange !== 'custom' || !customStartDate || !customEndDate || customStartDate <= customEndDate;
+  const queryStart = timeRange === 'custom' && customStartDate ? customStartDate : undefined;
+  const queryEnd = timeRange === 'custom' && customEndDate ? customEndDate : undefined;
 
   const query = useQuery({
-    queryKey: adminDashboardOverviewQueryKeys.summary(scope),
-    queryFn: () => fetchAdminDashboardOverview(branchId),
+    queryKey: adminDashboardOverviewQueryKeys.summary(scope, { range: timeRange, startDate: queryStart, endDate: queryEnd }),
+    queryFn: () => fetchAdminDashboardOverview({ branchId, range: timeRange, startDate: queryStart, endDate: queryEnd }),
+    enabled: hasValidCustomRange,
     placeholderData: keepPreviousData,
   });
 
   const remoteOverview = query.data ?? null;
+  const activeCurrency = remoteOverview?.currency || 'INR';
 
   const rawMetrics = useMemo(() => {
     const emptyBase = {
@@ -55,9 +60,9 @@ export function useAdminDashboardOverviewData(
       membersSub: t('MEMBERS_TOTAL_SUB', { count: 0 }),
       occupancy: '0%',
       occupancySub: t('SEATS_OCCUPIED_SUB', { occupied: 0, total: 0 }),
-      revenue: formatAdminDashboardCurrency(0, locale),
+      revenue: formatAdminDashboardCurrency(0, locale, activeCurrency),
       revenueNum: 0,
-      revenueSub: t('REALIZED_CUSTOM_UNSET_SUB'),
+      revenueSub: t('REALIZED_MONTH_SUB'),
     };
     if (!remoteOverview) return emptyBase;
     const revMajor =
@@ -74,9 +79,9 @@ export function useAdminDashboardOverviewData(
       occupancy: occPct,
       occupancySub: remoteOverview.totalSeats !== undefined ? t('SEATS_OCCUPIED_SUB', { occupied: remoteOverview.occupiedSeats ?? 0, total: remoteOverview.totalSeats }) : emptyBase.occupancySub,
       revenueNum: Number.isFinite(revMajor) ? revMajor : emptyBase.revenueNum,
-      revenue: Number.isFinite(revMajor) ? formatAdminDashboardCurrency(revMajor, locale) : emptyBase.revenue,
+      revenue: Number.isFinite(revMajor) ? formatAdminDashboardCurrency(revMajor, locale, activeCurrency) : emptyBase.revenue,
     };
-  }, [branches.length, locale, remoteOverview, selectedBranchId, t]);
+  }, [activeCurrency, branches.length, locale, remoteOverview, selectedBranchId, t]);
 
   const handleSyncOverview = async () => {
     const res = await query.refetch();
@@ -90,21 +95,19 @@ export function useAdminDashboardOverviewData(
   };
 
   const dynamicRevenue = useMemo(() => {
-    const base = rawMetrics.revenueNum;
-    const multiplier = getAdminDashboardTimeMultiplier(timeRange, customStartDate, customEndDate);
-    if (timeRange === 'today') return { value: formatAdminDashboardCurrency(Math.round(base * multiplier), locale), subtext: t('REALIZED_TODAY_SUB') };
-    if (timeRange === 'this_week') return { value: formatAdminDashboardCurrency(Math.round(base * multiplier), locale), subtext: t('REALIZED_WEEK_SUB') };
+    if (timeRange === 'today') return { value: rawMetrics.revenue, subtext: t('REALIZED_TODAY_SUB') };
+    if (timeRange === 'this_week') return { value: rawMetrics.revenue, subtext: t('REALIZED_WEEK_SUB') };
     if (timeRange === 'custom') {
       if (customStartDate && customEndDate) {
         return {
-          value: formatAdminDashboardCurrency(Math.round(base * multiplier), locale),
+          value: rawMetrics.revenue,
           subtext: t('REALIZED_CUSTOM_SUB', { start: customStartDate, end: customEndDate }),
         };
       }
       return { value: rawMetrics.revenue, subtext: t('REALIZED_CUSTOM_UNSET_SUB') };
     }
     return { value: rawMetrics.revenue, subtext: rawMetrics.revenueSub };
-  }, [customEndDate, customStartDate, locale, rawMetrics, t, timeRange]);
+  }, [customEndDate, customStartDate, rawMetrics, t, timeRange]);
 
   return {
     selectedBranchId,

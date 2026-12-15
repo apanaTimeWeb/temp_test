@@ -14,6 +14,7 @@ interface SummaryRow {
   total_income_minor: string | null;
   total_expense_minor: string | null;
   total_refunds_minor: string | null;
+  currency?: string | null;
 }
 
 interface MonthlyRow {
@@ -74,7 +75,13 @@ export class AdminAccountingFinancialReportsRepository {
           WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text <> 'REJECTED'${branchFilter}${expDateFilter}) AS total_expense_minor,
         (SELECT COALESCE(SUM(refund_amount_minor), 0)::text
            FROM public.admin_refunds
-          WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('PROCESSED', 'COMPLETED', 'APPROVED')${branchFilter}${refDateFilter}) AS total_refunds_minor`,
+          WHERE library_id = $1::uuid AND deleted_at IS NULL AND status::text IN ('PROCESSED', 'COMPLETED', 'APPROVED')${branchFilter}${refDateFilter}) AS total_refunds_minor,
+        COALESCE(
+          (SELECT MAX(currency)
+             FROM public.admin_payments
+            WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter}),
+          'INR'
+        ) AS currency`,
       params,
     )) as SummaryRow[];
 
@@ -82,6 +89,7 @@ export class AdminAccountingFinancialReportsRepository {
       total_income_minor: '0',
       total_expense_minor: '0',
       total_refunds_minor: '0',
+      currency: 'INR',
     };
 
     const totalIncome = BigInt(summary.total_income_minor ?? '0');
@@ -153,7 +161,7 @@ export class AdminAccountingFinancialReportsRepository {
       totalExpenseMinor: totalExpense.toString(),
       totalRefundsMinor: totalRefunds.toString(),
       netProfitMinor: netProfit.toString(),
-      currency: 'INR',
+      currency: summary.currency ?? 'INR',
       monthly,
       expenseByCategory,
     };

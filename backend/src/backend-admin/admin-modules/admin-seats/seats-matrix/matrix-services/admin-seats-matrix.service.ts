@@ -10,9 +10,11 @@ import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
 
 import {
+  AdminSeatsMatrixAllocateSeatDto,
   AdminSeatsMatrixCreateSeatDto,
   AdminSeatsMatrixListQueryDto,
   AdminSeatsMatrixStatusUpdateDto,
+  AdminSeatsMatrixUpdateShiftDto,
 } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-dto/admin-seats-matrix.dto.js';
 import {
   AdminSeatsMatrixConflictException,
@@ -26,7 +28,10 @@ import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.
 
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { AdminSeatsMatrixCellDomain } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-domain/admin-seats-matrix.domain.js';
+import type {
+  AdminSeatsMatrixCellDomain,
+  AdminSeatsMatrixOptionsDomain,
+} from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-domain/admin-seats-matrix.domain.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -133,6 +138,149 @@ export class AdminSeatsMatrixService {
     }
   }
 
+  async getOptions(
+    libraryId?: string,
+    branchId?: string,
+  ): Promise<ApiSuccess<AdminSeatsMatrixOptionsDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+    try {
+      const options = await this.repository.getMatrixOptions(ds.manager, validLibraryId, validBranchId);
+      return {
+        success: true,
+        message: 'ADMIN.SEAT_MATRIX_OPTIONS_RETRIEVED',
+        data: options,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminSeatsMatrixQueryFailedException();
+    }
+  }
+
+  /**
+   * @description Allocates a free matrix seat to a member record in PostgreSQL.
+   */
+  async allocateSeat(
+    libraryId: string | undefined,
+    seatId: string,
+    rawInput: unknown,
+    branchId?: string,
+  ): Promise<ApiSuccess<{ id: string; status: string; memberId: string }>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validSeatId = this.assertUuid(seatId, 'seatId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    if (!rawInput || typeof rawInput !== 'object') throw new AdminSeatsMatrixValidationException('Invalid allocation payload');
+    const dto = plainToInstance(AdminSeatsMatrixAllocateSeatDto, rawInput);
+    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
+    if (errors.length > 0 || dto.studentName.trim().length === 0) {
+      throw new AdminSeatsMatrixValidationException('Valid allocation details are required');
+    }
+
+    const ds = this.assertDb();
+    try {
+      const result = await ds.transaction((manager) =>
+        this.repository.allocateSeat(
+          manager,
+          validLibraryId,
+          validSeatId,
+          {
+            studentName: dto.studentName,
+            smartId: dto.smartId,
+            phone: dto.phone,
+            shiftId: dto.shiftId,
+            shiftName: dto.shiftName,
+            planId: dto.planId,
+            planName: dto.planName,
+            lockerCode: dto.lockerCode,
+            expiryDate: dto.expiryDate,
+          },
+          validBranchId,
+        ),
+      );
+      if (!result) throw new AdminSeatsMatrixNotFoundException();
+      return {
+        success: true,
+        message: 'ADMIN.SEAT_ALLOCATED',
+        data: result,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminSeatsMatrixQueryFailedException();
+    }
+  }
+
+  /**
+   * @description Releases an allocated matrix seat and marks it FREE in PostgreSQL.
+   */
+  async vacateSeat(
+    libraryId: string | undefined,
+    seatId: string,
+    branchId?: string,
+  ): Promise<ApiSuccess<{ id: string; status: string }>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validSeatId = this.assertUuid(seatId, 'seatId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+    try {
+      const ok = await ds.transaction((manager) =>
+        this.repository.vacateSeat(manager, validLibraryId, validSeatId, validBranchId),
+      );
+      if (!ok) throw new AdminSeatsMatrixNotFoundException();
+      return {
+        success: true,
+        message: 'ADMIN.SEAT_VACATED',
+        data: { id: validSeatId, status: 'FREE' },
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminSeatsMatrixQueryFailedException();
+    }
+  }
+
+  /**
+   * @description Updates assigned shift on seat & member in PostgreSQL.
+   */
+  async updateSeatShift(
+    libraryId: string | undefined,
+    seatId: string,
+    rawInput: unknown,
+    branchId?: string,
+  ): Promise<ApiSuccess<{ id: string; shiftId: string | null; shiftName: string }>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validSeatId = this.assertUuid(seatId, 'seatId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    if (!rawInput || typeof rawInput !== 'object') throw new AdminSeatsMatrixValidationException('Invalid shift payload');
+    const dto = plainToInstance(AdminSeatsMatrixUpdateShiftDto, rawInput);
+    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
+    if (errors.length > 0 || dto.shiftName.trim().length === 0) {
+      throw new AdminSeatsMatrixValidationException('Valid shiftName is required');
+    }
+    const ds = this.assertDb();
+    try {
+      const updated = await ds.transaction((manager) =>
+        this.repository.updateSeatShift(manager, validLibraryId, validSeatId, dto.shiftName, dto.shiftId, validBranchId),
+      );
+      if (!updated) throw new AdminSeatsMatrixNotFoundException();
+      return {
+        success: true,
+        message: 'ADMIN.SEAT_SHIFT_UPDATED',
+        data: updated,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminSeatsMatrixQueryFailedException();
+    }
+  }
+
   /**
    * @description Creates a seat owned by the seats-matrix module.
    */
@@ -150,7 +298,7 @@ export class AdminSeatsMatrixService {
     const ds = this.assertDb();
     try {
       const created = await ds.transaction((manager) =>
-        this.repository.createSeat(manager, validLibraryId, targetBranchId, dto.seatCode.trim(), dto.zoneLabel?.trim() || null),
+        this.repository.createSeat(manager, validLibraryId, targetBranchId, dto.seatCode.trim().toUpperCase(), dto.zoneLabel?.trim() || null, dto.status ?? 'FREE'),
       );
       return {
         success: true,

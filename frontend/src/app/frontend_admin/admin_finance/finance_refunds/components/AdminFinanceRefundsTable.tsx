@@ -62,10 +62,10 @@ function RefundRowActions({
       ) : !mobile && refund.status === 'processed' ? (
         <div className="space-y-0.5">
           <span className="inline-flex items-center gap-1 text-xs text-text-primary font-mono font-bold">UTR: {refund.transactionUtr ?? '—'}</span>
-          <span className="block text-micro text-text-secondary font-mono">{refund.paymentMethod ?? 'UPI'} · {refund.receiptNumber ?? `RCT-REF-${refund.id}`}</span>
+          <span className="block text-micro text-text-secondary font-mono">{refund.paymentMethod ?? '—'} · {refund.receiptNumber ?? `RCT-REF-${refund.id}`}</span>
         </div>
       ) : !mobile ? (
-        <span className="text-xs text-text-secondary italic">{t('REFUND_VIEW_ONLY')}</span>
+        <span className="text-xs text-text-secondary italic">{refund.rejectionReason ?? t('REFUND_VIEW_ONLY')}</span>
       ) : null}
 
       <div className={mobile ? 'contents' : 'flex items-center gap-1.5 ml-auto'}>
@@ -110,7 +110,12 @@ export function AdminFinanceRefundsTable({ refunds, isPending, selectedBranchNam
     });
   }, [refunds, sortField, sortDirection]);
 
-  const paginated = useMemo(() => sortedRefunds.slice(page * pageSize, (page + 1) * pageSize), [sortedRefunds, page, pageSize]);
+  const totalPages = Math.max(1, Math.ceil(sortedRefunds.length / pageSize));
+  const effectivePage = Math.min(page, totalPages - 1);
+  const paginated = useMemo(
+    () => sortedRefunds.slice(effectivePage * pageSize, (effectivePage + 1) * pageSize),
+    [sortedRefunds, effectivePage, pageSize],
+  );
 
   const renderSortableHeader = (field: RefundSortField, label: string, align: 'left' | 'right' | 'center' = 'left', extraClass = '') => {
     const isActive = sortField === field;
@@ -151,7 +156,7 @@ export function AdminFinanceRefundsTable({ refunds, isPending, selectedBranchNam
           <thead>
             <tr className="h-12 bg-surface-highlight uppercase text-xs text-text-secondary font-semibold border-b border-border">
               {renderSortableHeader('studentName', t('STUDENT'), 'left', 'sticky left-0 bg-surface-highlight')}
-              {renderSortableHeader('branchName', 'Branch')}
+              {renderSortableHeader('branchName', t('COL_BRANCH'))}
               {renderSortableHeader('exitDate', t('EXIT_DATE'))}
               {renderSortableHeader('depositHeld', t('DEPOSIT_HELD'), 'right')}
               {renderSortableHeader('deductionAmount', t('DEDUCTION'), 'right')}
@@ -182,7 +187,7 @@ export function AdminFinanceRefundsTable({ refunds, isPending, selectedBranchNam
           </tbody>
         </table>
       </div>
-      <AdminTablePagination page={page} pageSize={pageSize} totalRows={refunds.length} onPageChange={setPage} onPageSizeChange={(newPageSize) => { setPageSize(newPageSize); setPage(0); }} />
+      <AdminTablePagination page={effectivePage} pageSize={pageSize} totalRows={refunds.length} onPageChange={setPage} onPageSizeChange={(newPageSize) => { setPageSize(newPageSize); setPage(0); }} />
     </div>
   );
 }

@@ -52,11 +52,71 @@ describe('AdminCommunicationWhatsappLogs unit suite', () => {
     );
 
     const libraryId = '11111111-1111-4111-8111-111111111111';
-    const res = await service.listLogs(libraryId, undefined, 'SENT', 'fee_reminder', 2, 15, '98765');
+    const res = await service.listLogs(libraryId, undefined, 'SENT', 'fee_reminder', 2, 15, '98765', 'auto_api_single', '2026-01-01', '2026-12-31');
     assert.equal(res.meta?.total, 2);
     assert.equal(res.meta?.page, 2);
     assert.equal(res.meta?.limit, 15);
     assert.equal(queries.length, 2);
     assert.equal(queries[0]?.params[0], libraryId);
+    assert.equal(queries[0]?.sql.includes('LEFT JOIN public.admin_members m'), true);
+    assert.equal(queries[0]?.sql.includes('dispatch_mode'), true);
+  });
+
+  it('creates logs inside transaction with branchName/studentName and clears error on retry', async () => {
+    const libraryId = '11111111-1111-4111-8111-111111111111';
+    const branchId = '22222222-2222-4222-8222-222222222222';
+    const logId = '33333333-3333-4333-8333-333333333333';
+    const row = {
+      id: logId,
+      library_id: libraryId,
+      branch_id: branchId,
+      branch_name: 'Karol Bagh Central',
+      member_id: null,
+      student_name: 'Amit Verma',
+      template_id: null,
+      recipient_phone: '+919876543210',
+      status: 'FAILED',
+      message_type: 'fee_reminder',
+      dispatch_mode: 'auto_api_single',
+      message_content: 'Please pay your due fee',
+      error_message: 'Not registered',
+      provider_message_id: null,
+      created_at: '2026-06-01T10:00:00.000Z',
+      updated_at: '2026-06-01T10:00:00.000Z',
+    };
+    let txCount = 0;
+    const manager = {
+      query: async (sql: string) => {
+        if (sql.includes('INSERT INTO public.admin_whatsapp_logs')) return [row];
+        if (sql.includes('UPDATE public.admin_whatsapp_logs')) return [{ ...row, status: 'SENT', error_message: null }];
+        if (sql.includes('SELECT id FROM public.branches')) return [{ id: branchId }];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const ds = {
+      isInitialized: true,
+      manager,
+      transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => {
+        txCount += 1;
+        return cb(manager);
+      },
+    } as unknown as DataSource;
+    const service = new AdminCommunicationWhatsappLogsService(ds, new AdminCommunicationWhatsappLogsRepository());
+
+    const created = await service.createLog(libraryId, {
+      branchId,
+      recipientPhone: '+919876543210',
+      status: 'FAILED',
+      messageType: 'fee_reminder',
+      dispatchMode: 'auto_api_single',
+      messageContent: 'Please pay your due fee',
+    });
+    assert.equal(created.data.branchName, 'Karol Bagh Central');
+    assert.equal(created.data.studentName, 'Amit Verma');
+    assert.equal(txCount, 1);
+
+    const retried = await service.updateStatus(libraryId, logId, { status: 'SENT' }, branchId);
+    assert.equal(retried.data.status, 'SENT');
+    assert.equal(retried.data.errorMessage, null);
   });
 });

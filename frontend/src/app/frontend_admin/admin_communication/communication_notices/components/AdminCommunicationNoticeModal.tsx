@@ -267,6 +267,7 @@ export function AdminCommunicationNoticeModal({
                 </button>
                 <button
                   type="submit"
+                  disabled={noticeForm.formState.isSubmitting}
                   data-testid="admin_communication-page-control-007"
                   className={`min-h-11 px-4 py-2 font-semibold rounded motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${isEmergency ? 'bg-danger text-on-primary hover:opacity-90 shadow-lg' : 'bg-primary text-on-primary hover:bg-primary-hover'}`}
                 >

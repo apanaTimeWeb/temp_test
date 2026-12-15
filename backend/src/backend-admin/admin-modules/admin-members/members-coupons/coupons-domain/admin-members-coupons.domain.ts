@@ -8,6 +8,8 @@ export interface AdminMembersCouponDomain {
   readonly discountType: 'FLAT' | 'PERCENT';
   readonly discountValue: number;
   readonly currency: string;
+  readonly currencyCode?: string;
+  readonly amountUnit?: 'major' | 'minor';
   readonly usedCount: number;
   readonly maxUses: number;
   readonly validUntil: string;

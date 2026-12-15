@@ -120,6 +120,18 @@ export class AdminAccountingExpensesListQueryDto extends PaginationQueryDto {
   @IsUUID()
   declare categoryId?: string;
 
+  @ApiPropertyOptional({ example: 'Electricity', maxLength: 80 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(80)
+  declare categoryName?: string;
+
+  @ApiPropertyOptional({ maxLength: 120 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  declare search?: string;
+
   @ApiPropertyOptional({ example: '2026-11-01' })
   @IsOptional()
   @IsDateString()

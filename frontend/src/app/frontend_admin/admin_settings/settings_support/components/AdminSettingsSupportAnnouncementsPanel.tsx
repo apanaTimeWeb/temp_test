@@ -31,34 +31,34 @@ export default function AdminSettingsSupportAnnouncementsPanel() {
             <span>{t('ANNOUNCEMENTS_TITLE')}</span>
           </h2>
           <p className="text-xs text-text-secondary mt-0.5">
-            Platform maintenance notices and operational bulletins from HQ
+            {t('ANNOUNCEMENTS_SUBTITLE')}
           </p>
         </div>
         <span className="self-start sm:self-auto text-micro font-mono font-semibold px-2.5 py-1 rounded-full bg-surface-highlight border border-border text-text-secondary">
-          {announcements.length} Active Bulletin{announcements.length === 1 ? '' : 's'}
+          {t('ACTIVE_BULLETINS_COUNT', { count: announcements.length })}
         </span>
       </div>
 
       {isError && (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
-          <span>{error instanceof Error ? error.message : 'Failed to load announcements'}</span>
+          <span>{error instanceof Error ? error.message : t('LOAD_ANNOUNCEMENTS_ERROR')}</span>
           <button
             type="button"
             onClick={() => void reload()}
             className="inline-flex min-h-11 items-center rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover"
           >
-            Retry
+            {t('RETRY')}
           </button>
         </div>
       )}
 
       {isLoading && announcements.length === 0 ? (
         <div role="status" className="p-8 text-center text-sm text-text-secondary">
-          Loading platform announcements...
+          {t('LOADING_ANNOUNCEMENTS')}
         </div>
       ) : announcements.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-text-secondary">
-          No active platform announcements at this time.
+          {t('ANNOUNCEMENTS_EMPTY')}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -76,6 +76,11 @@ export default function AdminSettingsSupportAnnouncementsPanel() {
                 </div>
                 <h3 className="font-bold text-sm text-text-primary">{announcement.title}</h3>
                 <p className="text-xs text-text-secondary leading-relaxed">{displayValue(announcement.message)}</p>
+                {announcement.validTill && (
+                  <p className="text-micro text-text-secondary font-mono">
+                    {t('VALID_TILL_LABEL', { date: formatBulletinDate(announcement.validTill) })}
+                  </p>
+                )}
               </div>
               <div className="pt-2.5 border-t border-border flex items-center justify-between text-micro text-text-secondary">
                 <span>{announcement.category}</span>

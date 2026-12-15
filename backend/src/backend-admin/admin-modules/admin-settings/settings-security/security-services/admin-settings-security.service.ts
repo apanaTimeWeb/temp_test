@@ -102,8 +102,10 @@ export class AdminSettingsSecurityService {
   async upsertPolicy(
     libraryId: string | undefined,
     rawInput: unknown,
+    actorId?: string,
   ): Promise<ApiSuccess<AdminSettingsSecurityPolicyDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validActorId = actorId?.trim() && UUID_RE.test(actorId.trim()) ? actorId.trim().toLowerCase() : undefined;
     if (!rawInput || typeof rawInput !== 'object') {
       throw new AdminSettingsSecurityValidationException('Invalid security policy payload');
     }
@@ -125,7 +127,8 @@ export class AdminSettingsSecurityService {
           mfaRequired: dto.mfaRequired ?? dto.twoFactorRequired ?? current?.mfaRequired ?? false,
           sessionTimeoutMinutes: dto.sessionTimeoutMinutes ?? current?.sessionTimeoutMinutes ?? 60,
           maxFailedAttempts: dto.maxFailedAttempts ?? current?.maxFailedAttempts ?? 5,
-          ipAllowlist: (dto.ipAllowlist ?? current?.ipAllowlist ?? []).map((ip) => ip.trim()).filter(Boolean),
+          ipAllowlist: Array.from(new Set((dto.ipAllowlist ?? current?.ipAllowlist ?? []).map((ip) => ip.trim()).filter(Boolean))),
+          ...(validActorId ? { actorId: validActorId } : {}),
         });
         return {
           success: true,
@@ -148,18 +151,7 @@ export class AdminSettingsSecurityService {
   ): Promise<ApiSuccess<AdminSettingsSecurityFraudAlertDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
-
-    let page = 1;
-    let limit = 100;
-    let offset = 0;
-    try {
-      ({ page, limit, offset } = parseNumberedPage({
-        ...(query?.page !== undefined ? { page: query.page } : {}),
-        ...(query?.limit !== undefined ? { limit: query.limit } : {}),
-      }));
-    } catch {
-      throw new AdminSettingsSecurityValidationException('Invalid pagination parameters');
-    }
+    const { page, limit, offset } = this.resolvePage(query);
 
     const ds = this.assertDb();
     try {
@@ -213,41 +205,47 @@ export class AdminSettingsSecurityService {
     }
   }
 
-  async revokeSession(libraryId: string | undefined, sessionId: string): Promise<ApiSuccess<{ id: string }>> {
+  async revokeSession(libraryId: string | undefined, sessionId: string, actorId?: string): Promise<ApiSuccess<{ id: string }>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validSessionId = this.assertUuid(sessionId, 'sessionId');
+    const validActorId = actorId?.trim() && UUID_RE.test(actorId.trim()) ? actorId.trim().toLowerCase() : undefined;
     const ds = this.assertDb();
     try {
-      const revoked = await this.writeRepository.revokeSession(ds.manager, validLibraryId, validSessionId);
-      if (!revoked) {
-        throw new AdminSettingsSecurityNotFoundException('Active session not found');
-      }
-      return {
-        success: true,
-        message: 'ADMIN.SETTINGS_SECURITY_SESSION_REVOKED',
-        data: revoked,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
+      return await ds.transaction(async (manager) => {
+        const revoked = await this.writeRepository.revokeSession(manager, validLibraryId, validSessionId, validActorId);
+        if (!revoked) {
+          throw new AdminSettingsSecurityNotFoundException('Active session not found');
+        }
+        return {
+          success: true,
+          message: 'ADMIN.SETTINGS_SECURITY_SESSION_REVOKED',
+          data: revoked,
+          requestId: randomUUID(),
+          statusCode: HttpStatus.OK,
+        };
+      });
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw new AdminSettingsSecurityTransactionFailedException();
     }
   }
 
-  async revokeOtherSessions(libraryId: string | undefined, exceptSessionId?: string): Promise<ApiSuccess<{ revokedCount: number }>> {
+  async revokeOtherSessions(libraryId: string | undefined, exceptSessionId?: string, actorId?: string): Promise<ApiSuccess<{ revokedCount: number }>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validExcept = exceptSessionId?.trim() && UUID_RE.test(exceptSessionId.trim()) ? exceptSessionId.trim().toLowerCase() : undefined;
+    const validActorId = actorId?.trim() && UUID_RE.test(actorId.trim()) ? actorId.trim().toLowerCase() : undefined;
     const ds = this.assertDb();
     try {
-      const result = await this.writeRepository.revokeOtherSessions(ds.manager, validLibraryId, validExcept);
-      return {
-        success: true,
-        message: 'ADMIN.SETTINGS_SECURITY_SESSIONS_REVOKED',
-        data: result,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
+      return await ds.transaction(async (manager) => {
+        const result = await this.writeRepository.revokeOtherSessions(manager, validLibraryId, validExcept, validActorId);
+        return {
+          success: true,
+          message: 'ADMIN.SETTINGS_SECURITY_SESSIONS_REVOKED',
+          data: result,
+          requestId: randomUUID(),
+          statusCode: HttpStatus.OK,
+        };
+      });
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw new AdminSettingsSecurityTransactionFailedException();
@@ -318,6 +316,12 @@ export class AdminSettingsSecurityService {
       const fieldErrors: Record<string, string[]> = {};
       for (const err of errors) fieldErrors[err.property] = Object.values(err.constraints ?? {});
       throw new AdminSettingsSecurityValidationException('Validation failed', fieldErrors);
+    }
+
+    if (dto.status === 'LOCKED' && validActorId && validActorId === validUserId) {
+      throw new AdminSettingsSecurityValidationException('You cannot lock your own active admin account', {
+        userId: ['Self-lockout is prohibited'],
+      });
     }
 
     const ds = this.assertDb();

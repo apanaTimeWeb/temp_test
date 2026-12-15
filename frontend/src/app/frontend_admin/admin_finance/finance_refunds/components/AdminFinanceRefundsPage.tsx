@@ -10,12 +10,15 @@ import { useAdminFinanceRefundMutations } from '@/app/frontend_admin/admin_finan
 import useAdminFinanceRefundsQuery from '@/app/frontend_admin/admin_finance/finance_refunds/hooks/useAdminFinanceRefundsQuery';
 import type { AdminFinanceRefund } from '@/app/frontend_admin/admin_finance/finance_refunds/types/AdminFinanceRefundsComponentTypes';
 import {
+  computeRefundTimeWindowBounds,
+  resolveRefundMajorAmount,
+} from '@/app/frontend_admin/admin_finance/finance_refunds/utils/AdminFinanceRefundsFormat';
+import {
   exportAdminFinanceRefundsCsv,
   exportAdminFinanceRefundsExcel,
 } from '@/app/frontend_admin/admin_finance/finance_refunds/utils/adminFinanceRefundsCsvExcel';
 import {
   filterRefundsByScope,
-  getRefundTimeRangeLabel,
   mapAdminFinanceRefund,
 } from '@/app/frontend_admin/admin_finance/finance_refunds/utils/adminFinanceRefundsScope';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
@@ -23,7 +26,6 @@ import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_a
 import { Download, FileSpreadsheet, RotateCcw, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
-import { toast } from 'sonner';
 
 export function AdminFinanceRefundsPage() {
   const t = useTranslations('ADMIN_FINANCE_LEDGER_PAGES');
@@ -44,9 +46,26 @@ export function AdminFinanceRefundsPage() {
   );
   const [customStartDate, setCustomStartDate] = useState('');
   const [customEndDate, setCustomEndDate] = useState('');
-  const timeRangeLabel = useMemo(() => getRefundTimeRangeLabel(timeRange), [timeRange]);
+  const timeRangeLabel = useMemo(() => {
+    switch (timeRange) {
+      case 'today': return t('RANGE_TODAY');
+      case 'this_week': return t('RANGE_THIS_WEEK');
+      case 'this_month': return t('RANGE_THIS_MONTH');
+      case 'custom': return t('RANGE_CUSTOM');
+      default: return t('RANGE_ALL');
+    }
+  }, [t, timeRange]);
 
-  const refundsQuery = useAdminFinanceRefundsQuery({ branchId: selectedBranchId });
+  const dateWindow = useMemo(
+    () => computeRefundTimeWindowBounds(timeRange, customStartDate, customEndDate),
+    [timeRange, customStartDate, customEndDate],
+  );
+
+  const refundsQuery = useAdminFinanceRefundsQuery({
+    branchId: selectedBranchId,
+    dateFrom: dateWindow.dateFrom,
+    dateTo: dateWindow.dateTo,
+  });
   const {
     statusOverrides,
     refundDetailsOverrides,
@@ -74,13 +93,35 @@ export function AdminFinanceRefundsPage() {
   const loadError = refundsQuery.isError && !rawRefundsData.length ? t('REFUND_LOAD_ERROR') : null;
 
   const { timeFiltered: timeFilteredRefunds, filtered } = useMemo(
-    () => filterRefundsByScope(allRefunds, { selectedBranchId, selectedBranch, isAllBranches, timeRange, statusFilter, search }),
-    [allRefunds, selectedBranchId, selectedBranch, isAllBranches, timeRange, statusFilter, search]
+    () =>
+      filterRefundsByScope(allRefunds, {
+        selectedBranchId,
+        selectedBranch,
+        isAllBranches,
+        timeRange,
+        customStartDate,
+        customEndDate,
+        statusFilter,
+        search,
+      }),
+    [allRefunds, selectedBranchId, selectedBranch, isAllBranches, timeRange, customStartDate, customEndDate, statusFilter, search]
+  );
+
+  const activeCurrencyCode = useMemo(
+    () => timeFilteredRefunds.find((refund) => refund.currencyCode)?.currencyCode ?? 'INR',
+    [timeFilteredRefunds],
   );
 
   const totalRefunded = useMemo(
-    () => timeFilteredRefunds.filter((refund) => refund.status === 'processed').reduce((sum, refund) => sum + refund.netRefund, 0),
-    [timeFilteredRefunds]
+    () =>
+      timeFilteredRefunds
+        .filter((refund) => refund.status === 'processed')
+        .reduce(
+          (sum, refund) =>
+            sum + resolveRefundMajorAmount(refund.netRefund, refund.currencyCode ?? activeCurrencyCode, refund.amountUnit ?? 'major'),
+          0,
+        ),
+    [timeFilteredRefunds, activeCurrencyCode]
   );
   const pendingCount = useMemo(() => timeFilteredRefunds.filter((r) => r.status === 'pending').length, [timeFilteredRefunds]);
   const approvedCount = useMemo(() => timeFilteredRefunds.filter((r) => r.status === 'approved').length, [timeFilteredRefunds]);
@@ -110,7 +151,7 @@ export function AdminFinanceRefundsPage() {
         <div className="flex flex-wrap items-center gap-2.5">
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-text-primary">{t('REFUND_TITLE')}</h1>
           <span className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-2.5 py-0.5 text-micro font-mono text-text-secondary">
-            Scope: <span className="text-primary font-semibold">{timeRangeLabel}</span>
+            {t('SCOPE_LABEL')} <span className="text-primary font-semibold">{timeRangeLabel}</span>
           </span>
         </div>
         <p className="text-xs sm:text-sm text-text-secondary max-w-2xl leading-relaxed">{t('REFUND_SUBTITLE')}</p>
@@ -129,6 +170,7 @@ export function AdminFinanceRefundsPage() {
 
       <AdminFinanceRefundsKpiGrid
         totalRefunded={totalRefunded}
+        currencyCode={activeCurrencyCode}
         pendingCount={pendingCount}
         approvedCount={approvedCount}
         rejectedCount={rejectedCount}
@@ -143,8 +185,8 @@ export function AdminFinanceRefundsPage() {
             type="text"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search student, smart ID, branch..."
-            aria-label="Search refunds"
+            placeholder={t('SEARCH_PLACEHOLDER')}
+            aria-label={t('SEARCH_PLACEHOLDER')}
             className="min-h-11 w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-primary"
           />
         </div>
@@ -165,11 +207,11 @@ export function AdminFinanceRefundsPage() {
           {(search.trim() !== '' || statusFilter !== 'all' || timeRange !== 'all') && (
             <button
               type="button"
-              onClick={() => { setSearch(''); setStatusFilter('all'); setTimeRange('all'); }}
+              onClick={() => { setSearch(''); setStatusFilter('all'); setTimeRange('all'); setCustomStartDate(''); setCustomEndDate(''); }}
               className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
             >
               <RotateCcw size={14} aria-hidden="true" />
-              <span>Reset</span>
+              <span>{t('RESET')}</span>
             </button>
           )}
 
@@ -181,7 +223,7 @@ export function AdminFinanceRefundsPage() {
               title="Export refunds to CSV"
             >
               <Download size={14} className="text-success-text" aria-hidden="true" />
-              <span>CSV</span>
+              <span>{t('EXPORT_CSV')}</span>
             </button>
             <button
               type="button"
@@ -190,7 +232,7 @@ export function AdminFinanceRefundsPage() {
               title="Export refunds to Excel (.xls) for CA/Accountant"
             >
               <FileSpreadsheet size={14} className="text-success-text" aria-hidden="true" />
-              <span>Excel (.xls)</span>
+              <span>{t('EXPORT_EXCEL')}</span>
             </button>
           </div>
         </div>

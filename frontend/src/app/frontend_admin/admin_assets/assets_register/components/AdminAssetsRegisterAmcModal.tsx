@@ -10,6 +10,7 @@ import {
 formatAssetDate,
 getDaysUntilExpiry,
 } from '@/app/frontend_admin/admin_assets/assets_register/utils/AdminAssetsRegisterFormatters';
+import { displayValue } from '@/lib/display_value';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
@@ -48,7 +49,7 @@ export function AdminAssetsRegisterAmcModal({
   useEffect(() => {
     if (asset) {
       setAmcStatus(asset.amcStatus);
-      setVendorName(asset.amcVendorName ?? asset.vendorName);
+      setVendorName(asset.amcVendorName ?? (asset.vendorName === '—' ? '' : asset.vendorName));
       setVendorContact(asset.amcVendorContact ?? asset.vendorContact);
       setExpiryDate(asset.amcExpiryDate ?? asset.warrantyExpiryDate);
       setNextServiceDate(asset.nextScheduledServiceDate ?? '');
@@ -97,7 +98,7 @@ export function AdminAssetsRegisterAmcModal({
               <span className="font-mono text-text-secondary">{asset.assetCode}</span>
             </div>
             <div className="text-text-secondary flex justify-between">
-              <span>Branch: {asset.branchName} ({asset.locationWithinBranch})</span>
+              <span>Branch: {displayValue(asset.branchName)} ({displayValue(asset.locationWithinBranch)})</span>
               <span>OEM Warranty: {formatAssetDate(asset.warrantyExpiryDate)}</span>
             </div>
             {daysUntilWarranty !== null && daysUntilWarranty <= 30 && (

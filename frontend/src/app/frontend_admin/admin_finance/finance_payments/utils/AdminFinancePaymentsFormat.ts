@@ -75,7 +75,8 @@ export function matchesAdminFinancePaymentDateRange(
   customEndDate: string,
 ): boolean {
   if (timeRange === 'all' || !dateValue) return true;
-  const payDate = new Date(dateValue);
+  const payDate = parseAdminFinanceDisplayDate(dateValue);
+  if (Number.isNaN(payDate.getTime())) return false;
   const today = new Date();
   today.setHours(0, 0, 0, 0);
   if (timeRange === 'today') {
@@ -89,9 +90,13 @@ export function matchesAdminFinancePaymentDateRange(
     return payDate >= weekStart;
   }
   if (timeRange === 'this_month') return payDate >= new Date(today.getFullYear(), today.getMonth(), 1);
-  if (customStartDate && payDate < new Date(customStartDate)) return false;
+  if (customStartDate) {
+    const start = parseAdminFinanceDisplayDate(customStartDate);
+    start.setHours(0, 0, 0, 0);
+    if (payDate < start) return false;
+  }
   if (customEndDate) {
-    const end = new Date(customEndDate);
+    const end = parseAdminFinanceDisplayDate(customEndDate);
     end.setHours(23, 59, 59, 999);
     if (payDate > end) return false;
   }

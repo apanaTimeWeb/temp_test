@@ -31,7 +31,7 @@ export class AdminMembersCouponsCouponEntity extends BaseTenantEntity {
   @Column({ name: 'discount_type', type: 'enum', enum: AdminCouponDiscountType, comment: 'FLAT or PERCENT.' })
   declare discountType: AdminCouponDiscountType;
 
-  @Column({ name: 'discount_value', type: 'integer', comment: 'Minor units when FLAT, or integer percent (1-100) when PERCENT.' })
+  @Column({ name: 'discount_value', type: 'integer', comment: 'Major currency units when FLAT, or integer percent (1-100) when PERCENT.' })
   declare discountValue: number;
 
   @Column({ name: 'currency', type: 'varchar', length: 3, default: 'INR', comment: 'ISO 4217 currency code (Rule 109).' })

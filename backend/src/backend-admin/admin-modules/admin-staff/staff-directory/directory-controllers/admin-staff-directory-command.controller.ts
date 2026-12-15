@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Query & command controllers for staff directory (Rule 48).
 // FLOW: HTTP request -> AdminStaffDirectoryCommandController -> AdminStaffDirectoryService -> response envelope
 
-import { Body, Controller, Delete, HttpCode, HttpStatus, Param, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, HttpCode, HttpStatus, Param, Patch, Post, Req, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
@@ -19,6 +19,10 @@ import { AdminStaffDirectoryService } from '@/backend-admin/admin-modules/admin-
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { AdminStaffDirectoryDomain } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-domain/admin-staff-directory.domain.js';
+
+function extractActorId(req?: { user?: { userId?: string; sub?: string; id?: string } }): string | undefined {
+  return req?.user?.userId ?? req?.user?.sub ?? req?.user?.id;
+}
 
 @ApiTags('Admin Staff - Directory')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -38,10 +42,11 @@ export class AdminStaffDirectoryCommandController {
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
     @Body() body: AdminStaffDirectoryCreateDto,
+    @Req() req?: { user?: { userId?: string; sub?: string; id?: string } },
   ): Promise<ApiSuccess<AdminStaffDirectoryDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
     const payload = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
-    return this.service.createStaff(libraryId, payload);
+    return this.service.createStaff(libraryId, payload, extractActorId(req));
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -57,10 +62,11 @@ export class AdminStaffDirectoryCommandController {
     @AdminTenantId() libraryId: string | undefined,
     @Param('id') id: string,
     @Body() body: AdminStaffDirectoryUpdateDto,
+    @Req() req?: { user?: { userId?: string; sub?: string; id?: string } },
   ): Promise<ApiSuccess<AdminStaffDirectoryDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
     const payload = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
-    return this.service.updateStaff(libraryId, id, payload, tenantContext?.branchId);
+    return this.service.updateStaff(libraryId, id, payload, tenantContext?.branchId, extractActorId(req));
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -75,8 +81,9 @@ export class AdminStaffDirectoryCommandController {
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
     @Param('sessionId') sessionId: string,
+    @Req() req?: { user?: { userId?: string; sub?: string; id?: string } },
   ): Promise<ApiSuccess<{ id: string }>> {
-    return this.service.revokeSession(libraryId, sessionId, tenantContext?.branchId);
+    return this.service.revokeSession(libraryId, sessionId, tenantContext?.branchId, extractActorId(req));
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -91,7 +98,8 @@ export class AdminStaffDirectoryCommandController {
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
     @Param('id') id: string,
+    @Req() req?: { user?: { userId?: string; sub?: string; id?: string } },
   ): Promise<ApiSuccess<{ id: string }>> {
-    return this.service.deleteStaff(libraryId, id, tenantContext?.branchId);
+    return this.service.deleteStaff(libraryId, id, tenantContext?.branchId, extractActorId(req));
   }
 }

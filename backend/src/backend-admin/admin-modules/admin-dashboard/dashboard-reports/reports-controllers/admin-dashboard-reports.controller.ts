@@ -20,7 +20,7 @@ import type { AdminDashboardReportsDomain } from '@/backend-admin/admin-modules/
 @ApiTags('Admin Dashboard - Reports')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-@Controller(['api/v1/admin/reports', 'api/v1/admin/dashboard/reports'])
+@Controller('api/v1/admin/reports')
 export class AdminDashboardReportsQueryController {
   constructor(private readonly service: AdminDashboardReportsService) {}
 

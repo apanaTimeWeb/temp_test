@@ -7,7 +7,7 @@ const adminLockersRoute = (view: string): string => {
     lockers: '/admin/admin_lockers/lockers_matrix',
     matrix: '/admin/admin_lockers/lockers_matrix',
   };
-  return routes[view] ?? '/admin/admin_seats/seats_matrix';
+  return routes[view] ?? '/admin/admin_lockers/lockers_matrix';
 };
 
 export const ADMIN_LOCKERS_ROUTE_LOCKERS = adminLockersRoute('lockers');
@@ -19,4 +19,5 @@ export const ADMIN_LOCKERS_URLS = {
   ROUTE_MATRIX: ADMIN_LOCKERS_ROUTE_MATRIX,
   LOCKERS: ADMIN_LOCKERS_API_LOCKERS,
   LOCKER_BY_ID: (lockerId: string) => `${ADMIN_LOCKERS_API_LOCKERS}/${encodeURIComponent(lockerId)}`,
+  POLICY: `${ADMIN_LOCKERS_API_LOCKERS}/policy`,
 } as const;

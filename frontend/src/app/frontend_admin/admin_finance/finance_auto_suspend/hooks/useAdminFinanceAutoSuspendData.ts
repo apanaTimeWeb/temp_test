@@ -48,9 +48,13 @@ export function useAdminFinanceAutoSuspendData(
   const config: AdminFinanceAutoSuspendConfig = useMemo(() => {
     const firstRule = rulesQuery.data?.[0];
     const graceDays = firstRule?.overdueGraceDays ?? firstRule?.graceDays ?? firstRule?.daysBeforeSuspend;
+    const maxAbsentDays = firstRule?.maxConsecutiveAbsentDays ?? firstRule?.absenteeThresholdDays;
+    const releaseSeat = firstRule?.releaseSeatOnSuspend ?? firstRule?.autoReleaseSeat;
     return {
       ...ADMIN_FINANCE_DEFAULT_AUTO_SUSPEND_CONFIG,
       daysBeforeSuspend: typeof graceDays === 'number' ? graceDays : ADMIN_FINANCE_DEFAULT_AUTO_SUSPEND_CONFIG.daysBeforeSuspend,
+      ...(typeof maxAbsentDays === 'number' ? { maxConsecutiveAbsentDays: maxAbsentDays } : {}),
+      ...(typeof releaseSeat === 'boolean' ? { releaseSeatOnSuspend: releaseSeat } : {}),
       currentlySuspended: suspended.length,
       manualRestores: manualOverridesCount,
     };
@@ -61,6 +65,8 @@ export function useAdminFinanceAutoSuspendData(
     selectedBranchId,
     fallbackBranchId,
     daysBeforeSuspend: config.daysBeforeSuspend,
+    maxConsecutiveAbsentDays: config.maxConsecutiveAbsentDays,
+    releaseSeatOnSuspend: config.releaseSeatOnSuspend,
     memberUuidMap,
     onManualRestore: () => setManualOverridesCount((prev) => prev + 1),
   });

@@ -12,8 +12,10 @@ import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminT
 
 import { ADMIN_SEATS_MATRIX_RATE_TIER } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-constants/admin-seats-matrix.constants.js';
 import {
+  AdminSeatsMatrixAllocateSeatDto,
   AdminSeatsMatrixCreateSeatDto,
   AdminSeatsMatrixStatusUpdateDto,
+  AdminSeatsMatrixUpdateShiftDto,
 } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-dto/admin-seats-matrix.dto.js';
 import { AdminSeatsMatrixService } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-services/admin-seats-matrix.service.js';
 
@@ -55,6 +57,56 @@ export class AdminSeatsMatrixCommandController {
     @Param('id') id: string,
     @Body() body: AdminSeatsMatrixStatusUpdateDto,
   ): Promise<ApiSuccess<{ id: string; status: string }>> {
-    return this.service.updateStatus(libraryId, id, body, tenantContext?.branchId);
+    return this.service.updateStatus(libraryId, id, body, resolveAuthorizedBranchId(tenantContext));
+  }
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @Post(':id/allocate')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_SEATS_MATRIX_RATE_TIER)
+  @ApiOperation({ summary: 'Allocate seat to student in PostgreSQL' })
+  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  allocateSeat(
+    @AdminTenantId() libraryId: string | undefined,
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
+    @Param('id') id: string,
+    @Body() body: AdminSeatsMatrixAllocateSeatDto,
+  ): Promise<ApiSuccess<{ id: string; status: string; memberId: string }>> {
+    return this.service.allocateSeat(libraryId, id, body, resolveAuthorizedBranchId(tenantContext));
+  }
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @Post(':id/vacate')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_SEATS_MATRIX_RATE_TIER)
+  @ApiOperation({ summary: 'Vacate allocated seat and mark FREE in PostgreSQL' })
+  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  vacateSeat(
+    @AdminTenantId() libraryId: string | undefined,
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
+    @Param('id') id: string,
+  ): Promise<ApiSuccess<{ id: string; status: string }>> {
+    return this.service.vacateSeat(libraryId, id, resolveAuthorizedBranchId(tenantContext));
+  }
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @Patch(':id/shift')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_SEATS_MATRIX_RATE_TIER)
+  @ApiOperation({ summary: 'Update assigned shift for seat and active occupant' })
+  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  updateSeatShift(
+    @AdminTenantId() libraryId: string | undefined,
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
+    @Param('id') id: string,
+    @Body() body: AdminSeatsMatrixUpdateShiftDto,
+  ): Promise<ApiSuccess<{ id: string; shiftId: string | null; shiftName: string }>> {
+    return this.service.updateSeatShift(libraryId, id, body, resolveAuthorizedBranchId(tenantContext));
   }
 }

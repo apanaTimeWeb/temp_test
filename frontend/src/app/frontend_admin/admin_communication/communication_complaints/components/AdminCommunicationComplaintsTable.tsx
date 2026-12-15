@@ -15,9 +15,7 @@ import {
   Eye, MessageCircle, RefreshCw, SearchX, ShieldAlert,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
-
-export { resolveComplaintCategory, resolvePriority };
+import { useEffect, useMemo, useState } from 'react';
 
 type ComplaintSortField = 'title' | 'branchName' | 'student' | 'status' | 'date';
 
@@ -47,14 +45,16 @@ function buildComplaintWhatsappHref(c: Complaint): string {
 function ComplaintActionButtons({
   complaint,
   onView,
+  onMarkInProgress,
   onResolve,
   t,
   includeWhatsApp,
 }: {
   complaint: Complaint;
   onView: (item: Complaint) => void;
+  onMarkInProgress: (id: string) => void;
   onResolve: (item: Complaint) => void;
-  t: (key: string) => string;
+  t: (key: string, vars?: Record<string, string>) => string;
   includeWhatsApp?: boolean;
 }) {
   return (
@@ -81,6 +81,18 @@ function ComplaintActionButtons({
         <Eye size={14} className="text-primary" aria-hidden="true" />
         <span>{t('BUTTON_VIEW')}</span>
       </button>
+      {complaint.status === ADMIN_COMMUNICATION_COMPLAINT_STATUS.OPEN && (
+        <button
+          type="button"
+          onClick={() => onMarkInProgress(complaint.id)}
+          aria-label={t('COMPLAINT_MARK_IN_PROGRESS_ARIA', { title: complaint.title })}
+          title={t('COMPLAINT_STATUS_IN_PROGRESS')}
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-warning bg-warning-bg px-3 text-xs font-semibold text-warning-text hover:opacity-90 motion-safe:transition-opacity shadow-card"
+        >
+          <Clock size={14} aria-hidden="true" />
+          <span>{t('COMPLAINT_STATUS_IN_PROGRESS')}</span>
+        </button>
+      )}
       {complaint.status !== ADMIN_COMMUNICATION_COMPLAINT_STATUS.RESOLVED && (
         <button
           type="button"
@@ -102,6 +114,7 @@ export function AdminCommunicationComplaintsTable({
   errorMessage,
   tab,
   onView,
+  onMarkInProgress,
   onResolve,
   statusBadge,
   formatComplaintDate,
@@ -112,6 +125,12 @@ export function AdminCommunicationComplaintsTable({
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
+
+  useEffect(() => {
+    if (page > 0 && page * pageSize >= complaints.length) {
+      setPage(0);
+    }
+  }, [page, pageSize, complaints.length]);
 
   const toggleSort = (field: ComplaintSortField) => {
     setPage(0);
@@ -206,7 +225,7 @@ export function AdminCommunicationComplaintsTable({
               </div>
               <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2.5 text-xs">
                 <span className="text-text-secondary truncate">{t('TABLE_STUDENT')}: <strong className="text-text-primary">{displayValue(c.student)}</strong></span>
-                <ComplaintActionButtons complaint={c} onView={onView} onResolve={onResolve} t={t} />
+                <ComplaintActionButtons complaint={c} onView={onView} onMarkInProgress={onMarkInProgress} onResolve={onResolve} t={t} />
               </div>
             </article>
           );
@@ -257,7 +276,7 @@ export function AdminCommunicationComplaintsTable({
                     <div className="font-mono text-xs text-text-primary font-semibold">{formatComplaintDate(c.date)}</div>
                     <div className="text-xs text-text-secondary flex items-center gap-1 mt-0.5"><Clock size={10} className="text-text-secondary" aria-hidden="true" /><span>Logged in library</span></div>
                   </td>
-                  <td className="py-4 px-4 text-right whitespace-nowrap"><ComplaintActionButtons complaint={c} onView={onView} onResolve={onResolve} t={t} includeWhatsApp /></td>
+                  <td className="py-4 px-4 text-right whitespace-nowrap"><ComplaintActionButtons complaint={c} onView={onView} onMarkInProgress={onMarkInProgress} onResolve={onResolve} t={t} includeWhatsApp /></td>
                 </tr>
               );
             })}

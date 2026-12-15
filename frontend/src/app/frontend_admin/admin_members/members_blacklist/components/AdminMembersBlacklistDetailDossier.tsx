@@ -126,21 +126,23 @@ export function AdminMembersBlacklistDetailDossier({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div className="rounded-xl border border-border bg-surface-highlight p-3">
           <span className="text-micro uppercase font-bold text-text-secondary block tracking-wider">Sanctioning Officer</span>
-          <span className="text-xs font-semibold text-text-primary mt-1 block">{record.blacklistedBy || 'Admin'}</span>
+          <span className="text-xs font-semibold text-text-primary mt-1 block">{record.blacklistedBy || '—'}</span>
         </div>
         <div className="rounded-xl border border-border bg-surface-highlight p-3">
           <span className="text-micro uppercase font-bold text-text-secondary block tracking-wider">Vacated Seat</span>
-          <span className="text-xs font-semibold text-text-primary mt-1 block">{record.previousSeat || 'None / Not Allocated'}</span>
+          <span className="text-xs font-semibold text-text-primary mt-1 block">{record.previousSeat || '—'}</span>
         </div>
         <div className="rounded-xl border border-border bg-surface-highlight p-3">
           <span className="text-micro uppercase font-bold text-text-secondary block tracking-wider">Turnstile & QR Entry</span>
           <span className="text-xs font-semibold text-danger-text mt-1 flex items-center gap-1">
-            <Lock size={12} aria-hidden="true" /> Permanently Blocked
+            <Lock size={12} aria-hidden="true" /> {isPardoned ? 'Access Reinstated' : 'Permanently Blocked'}
           </span>
         </div>
         <div className="rounded-xl border border-border bg-surface-highlight p-3">
           <span className="text-micro uppercase font-bold text-text-secondary block tracking-wider">Ban Duration</span>
-          <span className="text-xs font-semibold text-warning-text mt-1 block">{record.banDuration || 'Permanent'}</span>
+          <span className="text-xs font-semibold text-warning-text mt-1 block">
+            {record.banDuration || '—'}{record.banValidUntil ? ` · Until ${formatAdminBlacklistDate(record.banValidUntil, locale)}` : ''}
+          </span>
         </div>
       </div>
 
@@ -155,7 +157,9 @@ export function AdminMembersBlacklistDetailDossier({
         {record.pardonReason && (
           <div className="mt-3 rounded-lg border border-success bg-success-bg p-3 text-xs text-success-text">
             <strong>Reinstatement / Pardon Record:</strong> {record.pardonReason}
-            <span className="block mt-1 text-micro opacity-80">Approved by {record.pardonedBy} on {record.pardonDate}</span>
+            <span className="block mt-1 text-micro opacity-80">
+              Approved by {record.pardonedBy || '—'} on {record.pardonDate ? formatAdminBlacklistDate(record.pardonDate, locale) : '—'}
+            </span>
           </div>
         )}
       </div>

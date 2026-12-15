@@ -19,6 +19,7 @@ export type AdminCommunicationNotificationMessageKey =
 
 export interface AdminCommunicationNotification {
   id: string;
+  branchId?: string;
   category: AdminCommunicationNotificationDomain;
   icon: string;
   titleKey?: AdminCommunicationNotificationMessageKey;

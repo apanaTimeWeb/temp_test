@@ -34,6 +34,7 @@
     "STATUS_ACTIVE": "Active",
     "STATUS_EXPIRED": "Expired",
     "STATUS_EXHAUSTED": "Exhausted",
+    "STATUS_DISABLED": "Disabled",
     "STATUS_UNKNOWN": "Unknown",
     "LOAD_ERROR": "Unable to load coupons. Please retry.",
     "RETRY": "Retry",

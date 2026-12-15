@@ -10,7 +10,28 @@ export interface AdminShiftsManagementRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'email',
+  'contactEmail',
+  'contact_email',
+  'userEmail',
+  'user_email',
+  'actorEmail',
+  'actor_email',
+  'phone',
+  'mobile',
+  'phoneNumber',
+  'mobileNumber',
+  'contactPhone',
+  'contact_phone',
+  'ipAddress',
+  'ip_address',
+  'password',
+  'passwordHash',
+  'token',
+  'secret',
+  'otp',
+  'aadhaar',
+  'pan',
 ]);
 
 export function mapAdminShiftsManagementToRag(item: unknown, index = 0): AdminShiftsManagementRagDocument {

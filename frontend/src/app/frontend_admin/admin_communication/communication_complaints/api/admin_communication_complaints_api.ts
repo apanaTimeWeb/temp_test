@@ -3,14 +3,29 @@ import { AdminCommunicationComplaintListSchema } from '@/app/frontend_admin/admi
 import { apiFetch, createIdempotencyKey } from '@/app/frontend_admin/lib/api';
 import { normalizeArrayEnvelope, parseApiResponseData } from '@/lib/apiSchema';
 
-export async function fetchAdminCommunicationComplaints(params?: { branchId?: string; status?: string }) {
+const STATUS_QUERY_MAP: Record<string, string> = {
+  Open: 'OPEN',
+  'In Progress': 'IN_PROGRESS',
+  Resolved: 'RESOLVED',
+};
+
+export async function fetchAdminCommunicationComplaints(params?: {
+  branchId?: string;
+  status?: string;
+  search?: string;
+  limit?: number;
+}) {
   const qs = new URLSearchParams();
   if (params?.branchId && params.branchId !== 'all' && params.branchId !== 'ALL') {
     qs.set('branchId', params.branchId);
   }
   if (params?.status && params.status !== 'All') {
-    qs.set('status', params.status);
+    qs.set('status', STATUS_QUERY_MAP[params.status] ?? params.status);
   }
+  if (params?.search?.trim()) {
+    qs.set('search', params.search.trim());
+  }
+  qs.set('limit', String(params?.limit ?? 100));
   const url = qs.toString()
     ? `${ADMIN_COMMUNICATION_COMPLAINTS_API.COMPLAINTS}?${qs.toString()}`
     : ADMIN_COMMUNICATION_COMPLAINTS_API.COMPLAINTS;
@@ -23,11 +38,12 @@ export async function createAdminCommunicationComplaint(
     branchId: string;
     subject: string;
     description: string;
-    priority?: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+    priority?: 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
     anonymous?: boolean;
     memberId?: string;
     category?: string;
     seatNumber?: string;
+    studentName?: string;
     studentPhone?: string;
   },
   idempotencyKey?: string,
@@ -46,7 +62,7 @@ export async function createAdminCommunicationComplaint(
 export async function updateAdminCommunicationComplaintStatus(
   id: string,
   body: {
-    status: 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'ESCALATED';
+    status: 'OPEN' | 'IN_PROGRESS' | 'RESOLVED';
     isEscalatedToHq?: boolean;
     resolvedBy?: string;
     resolvedNote?: string;

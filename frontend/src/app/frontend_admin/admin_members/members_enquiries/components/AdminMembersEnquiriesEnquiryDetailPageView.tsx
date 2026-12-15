@@ -37,6 +37,24 @@ export default function AdminEnquiriesEnquiryDetailPageView({ params }: AdminEnq
     );
   }
 
+  if (model.isError) {
+    return (
+      <div className="min-w-0 space-y-6">
+        <div className="rounded-2xl border border-danger bg-danger-bg p-8 shadow-card" role="alert">
+          <p className="text-sm font-semibold text-danger-text">{model.error instanceof Error ? model.error.message : 'Failed to load enquiry details'}</p>
+          <div className="mt-4 flex flex-wrap gap-3">
+            <button type="button" className="inline-flex min-h-10 items-center justify-center rounded-xl border border-danger bg-card px-4 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover" onClick={() => void model.refetch()}>
+              Retry
+            </button>
+            <button type="button" className="inline-flex min-h-10 items-center justify-center rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary" onClick={() => router.push(ADMIN_ENQUIRIES_URLS.ENQUIRIES)}>
+              {t('VIEW_BACK_TO_PIPELINE')}
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (!enquiry) {
     return (
       <div className="min-w-0 space-y-6">
@@ -125,7 +143,7 @@ export default function AdminEnquiriesEnquiryDetailPageView({ params }: AdminEnq
               </div>
               <div className="rounded-xl border border-border bg-surface-highlight p-4">
                 <span className="text-micro font-medium uppercase tracking-wider text-text-secondary flex items-center gap-1.5"><UserCheck size={14} className="text-warning-text" aria-hidden="true" /> Assigned Manager</span>
-                <p className="mt-1.5 text-sm font-semibold text-warning-text">{enquiry.handledBy || 'Operational Manager'}</p>
+                <p className="mt-1.5 text-sm font-semibold text-warning-text">{enquiry.handledBy || t('UNASSIGNED')}</p>
                 <p className="mt-0.5 text-micro text-text-secondary">Responsible branch staff</p>
               </div>
             </div>

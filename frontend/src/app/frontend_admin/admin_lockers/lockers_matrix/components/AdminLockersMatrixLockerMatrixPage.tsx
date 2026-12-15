@@ -5,13 +5,13 @@ import { AdminLockersMatrixDetailModal } from '@/app/frontend_admin/admin_locker
 import { AdminLockersMatrixDisplayViews } from '@/app/frontend_admin/admin_lockers/lockers_matrix/components/AdminLockersMatrixDisplayViews';
 import AdminLockersLockerMatrixStats from '@/app/frontend_admin/admin_lockers/lockers_matrix/components/AdminLockersMatrixLockerMatrixStats';
 import { AdminLockersMatrixSettingsModal, type LockerPricingPolicy } from '@/app/frontend_admin/admin_lockers/lockers_matrix/components/AdminLockersMatrixSettingsModal';
-import { useAdminLockersLockerMatrix } from '@/app/frontend_admin/admin_lockers/lockers_matrix/hooks/useAdminLockersMatrixLockerMatrix';
+import { useAdminLockersLockerMatrix, useAdminLockerPolicy } from '@/app/frontend_admin/admin_lockers/lockers_matrix/hooks/useAdminLockersMatrixLockerMatrix';
 import { useAdminLockersMatrixMutations } from '@/app/frontend_admin/admin_lockers/lockers_matrix/hooks/useAdminLockersMatrixMutations';
 import type { AdminLockersLockerMatrixViewModel } from '@/app/frontend_admin/admin_lockers/lockers_matrix/types/AdminLockersMatrixTypes';
 import { printLockersMatrixRoster } from '@/app/frontend_admin/admin_lockers/lockers_matrix/utils/adminLockersMatrixPrintHtml';
 import { exportLockersMatrixCsv, exportLockersMatrixExcel } from '@/app/frontend_admin/admin_lockers/lockers_matrix/utils/adminLockersMatrixSpreadsheet';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
-import { Download, FileSpreadsheet, KeyRound, LayoutGrid, List, Printer, Search, Settings, ShieldAlert } from 'lucide-react';
+import { Download, FileSpreadsheet, KeyRound, LayoutGrid, List, Plus, Printer, Search, Settings, ShieldAlert } from 'lucide-react';
 import { formatAdminLockersMatrixCurrency } from '@/app/frontend_admin/admin_lockers/lockers_matrix/utils/formatAdminLockersMatrixCurrency';
 import { useLocale, useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -33,7 +33,7 @@ export function AdminLockersLockerMatrixPage() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { allocateLocker, vacateLocker, setMaintenanceStatus } = useAdminLockersMatrixMutations();
+  const { allocateLocker, vacateLocker, setMaintenanceStatus, createLocker, savePolicy, isCreatingLocker } = useAdminLockersMatrixMutations();
 
   const { selectedBranchId, selectedBranch, isAllBranches } = useAdminBranch();
   const [activeBranchFilter, setActiveBranchFilter] = useState('All Branches');
@@ -46,13 +46,18 @@ export function AdminLockersLockerMatrixPage() {
   const initialView = searchParams?.get('view');
   const [viewMode, setViewMode] = useState<'grid' | 'table'>(initialView === 'table' ? 'table' : 'grid');
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [pricingPolicy, setPricingPolicy] = useState<LockerPricingPolicy>({
-    monthlyRent: 200,
-    securityDeposit: 500,
-    lostKeyFee: 150,
-    lateFeePerDay: 20,
-    branchName: 'All Branches',
-  });
+  const [isAddOpen, setIsAddOpen] = useState(false);
+  const [newLockerCode, setNewLockerCode] = useState('');
+
+  const policyQuery = useAdminLockerPolicy(selectedBranchId);
+  const pricingPolicy: LockerPricingPolicy = useMemo(() => ({
+    monthlyRent: policyQuery.data?.monthlyRent ?? 200,
+    securityDeposit: policyQuery.data?.securityDeposit ?? 500,
+    lostKeyFee: policyQuery.data?.lostKeyFee ?? 150,
+    lateFeePerDay: policyQuery.data?.lateFeePerDay ?? 20,
+    branchName: selectedBranch?.name ?? 'All Branches',
+    currency: policyQuery.data?.currency ?? 'INR',
+  }), [policyQuery.data, selectedBranch?.name]);
 
   const syncUrlParams = useCallback(
     (next: { q?: string; status?: 'all' | 'free' | 'occupied' | 'maintenance'; view?: 'grid' | 'table' }) => {
@@ -173,6 +178,10 @@ export function AdminLockersLockerMatrixPage() {
             </button>
           </div>
 
+          <button type="button" onClick={() => setIsAddOpen((prev) => !prev)} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-primary bg-primary px-3.5 py-1.5 text-xs font-semibold text-on-primary hover:bg-primary-hover motion-safe:transition-colors shadow-card cursor-pointer">
+            <Plus size={14} aria-hidden="true" />
+            <span>Add Locker</span>
+          </button>
           <button type="button" onClick={() => setIsSettingsOpen(true)} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3.5 py-1.5 text-xs font-semibold text-primary hover:opacity-90 motion-safe:transition-opacity shadow-card cursor-pointer" title="Configure Monthly Rent & Refundable Security Deposit">
             <Settings size={14} aria-hidden="true" />
             <span>{t('settingsButtonLabel', { amount: formatAdminLockersMatrixCurrency(pricingPolicy.monthlyRent, locale) })}</span>
@@ -191,6 +200,47 @@ export function AdminLockersLockerMatrixPage() {
           </button>
         </div>
       </div>
+
+      {isAddOpen && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            createLocker(selectedBranchId, newLockerCode, () => {
+              setNewLockerCode('');
+              setIsAddOpen(false);
+            });
+          }}
+          className="flex flex-wrap items-center gap-2.5 rounded-2xl border border-border bg-card p-3.5 shadow-card"
+        >
+          <label htmlFor="new-locker-code" className="text-xs font-semibold text-text-secondary">
+            New Locker Code:
+          </label>
+          <input
+            id="new-locker-code"
+            maxLength={32}
+            required
+            type="text"
+            placeholder="e.g. L-25"
+            value={newLockerCode}
+            onChange={(e) => setNewLockerCode(e.target.value)}
+            className="min-h-11 rounded-xl border border-border bg-input px-3 py-1.5 text-xs font-mono text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none"
+          />
+          <button
+            type="submit"
+            disabled={isCreatingLocker}
+            className="min-h-11 rounded-xl bg-primary px-4 py-1.5 text-xs font-semibold text-on-primary hover:bg-primary-hover motion-safe:transition-colors cursor-pointer disabled:opacity-50"
+          >
+            {isCreatingLocker ? 'Creating…' : 'Create Locker'}
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsAddOpen(false)}
+            className="min-h-11 rounded-xl border border-border bg-surface-highlight px-3.5 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary"
+          >
+            Cancel
+          </button>
+        </form>
+      )}
 
       <AdminLockersLockerMatrixStats
         total={stats.total}
@@ -253,7 +303,15 @@ export function AdminLockersLockerMatrixPage() {
         )}
       </div>
 
-      <AdminLockersMatrixDetailModal locker={selectedLocker} branchName={selectedBranch?.name} onClose={() => setSelectedLocker(null)} onAllocate={handleAllocate} onVacate={handleVacate} onSetMaintenance={handleSetMaintenance} />
+      <AdminLockersMatrixDetailModal
+        locker={selectedLocker}
+        branchName={selectedBranch?.name}
+        monthlyRent={pricingPolicy.monthlyRent}
+        onClose={() => setSelectedLocker(null)}
+        onAllocate={handleAllocate}
+        onVacate={handleVacate}
+        onSetMaintenance={handleSetMaintenance}
+      />
 
       <div className="rounded-xl border border-border bg-card p-4">
         <div className="flex items-center gap-2 text-sm font-semibold text-text-primary">
@@ -265,7 +323,21 @@ export function AdminLockersLockerMatrixPage() {
         </p>
       </div>
 
-      <AdminLockersMatrixSettingsModal isOpen={isSettingsOpen} onClose={() => setIsSettingsOpen(false)} currentPolicy={pricingPolicy} onSavePolicy={(updated) => setPricingPolicy(updated)} />
+      <AdminLockersMatrixSettingsModal
+        isOpen={isSettingsOpen}
+        onClose={() => setIsSettingsOpen(false)}
+        currentPolicy={pricingPolicy}
+        onSavePolicy={(updated) => {
+          savePolicy({
+            ...(!isAllBranches && selectedBranchId && selectedBranchId.toUpperCase() !== 'ALL' ? { branchId: selectedBranchId } : {}),
+            monthlyRentMinor: Math.round(updated.monthlyRent * 100),
+            securityDepositMinor: Math.round(updated.securityDeposit * 100),
+            lostKeyFeeMinor: Math.round(updated.lostKeyFee * 100),
+            lateFeePerDayMinor: Math.round(updated.lateFeePerDay * 100),
+            currency: updated.currency ?? 'INR',
+          });
+        }}
+      />
     </div>
   );
 }

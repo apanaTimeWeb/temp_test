@@ -59,6 +59,7 @@ export class AdminCommunicationNotificationCenterService {
     page?: number,
     limit?: number,
     search?: string,
+    highOnly?: string,
   ): Promise<ApiSuccess<AdminCommunicationNotificationDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
@@ -76,6 +77,7 @@ export class AdminCommunicationNotificationCenterService {
         safePage,
         safeLimit,
         search?.trim() || undefined,
+        highOnly === 'true',
       );
       return {
         success: true,
@@ -112,16 +114,18 @@ export class AdminCommunicationNotificationCenterService {
 
     const ds = this.assertDb();
     try {
-      const created = await this.repository.createNotification(ds.manager, {
-        libraryId: validLibraryId,
-        branchId: dto.branchId.toLowerCase(),
-        title,
-        message,
-        category: dto.category?.trim() || 'GENERAL',
-        priority: dto.priority ?? 'MEDIUM',
-        icon: dto.icon?.trim() ?? null,
-        actionLink: dto.actionLink?.trim() ?? null,
-      });
+      const created = await ds.transaction(async (manager) =>
+        this.repository.createNotification(manager, {
+          libraryId: validLibraryId,
+          branchId: dto.branchId.toLowerCase(),
+          title,
+          message,
+          category: dto.category?.trim() || 'GENERAL',
+          priority: dto.priority ?? 'MEDIUM',
+          icon: dto.icon?.trim() ?? null,
+          actionLink: dto.actionLink?.trim() ?? null,
+        }),
+      );
       return { success: true, message: 'ADMIN.NOTIFICATION_CREATED', data: created, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
     } catch (err) {
       if (err instanceof HttpException) throw err;

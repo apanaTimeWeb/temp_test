@@ -34,6 +34,7 @@ export class AdminSettingsSecurityWriteRepository {
       sessionTimeoutMinutes: number;
       maxFailedAttempts: number;
       ipAllowlist: string[];
+      actorId?: string;
     },
   ): Promise<AdminSettingsSecurityPolicyDomain> {
     const rows = extractReturningRows(await manager.query(
@@ -63,13 +64,51 @@ export class AdminSettingsSecurityWriteRepository {
     if (!rows[0]) {
       throw new InternalServerErrorException('SECURITY_POLICY_UPSERT_EMPTY_RESULT');
     }
+
+    await this.insertAuditLog(manager, {
+      libraryId: input.libraryId,
+      actorId: input.actorId,
+      operation: 'SECURITY_POLICY_UPDATED',
+      resourceType: 'SECURITY_POLICY',
+      resourceId: input.libraryId,
+      reason: `MFA=${input.mfaRequired ? 'REQUIRED' : 'OPTIONAL'}, Timeout=${input.sessionTimeoutMinutes}m, MaxAttempts=${input.maxFailedAttempts}`,
+    });
+
     return this.mapper.toPolicyDomain(rows[0]);
+  }
+
+  private async insertAuditLog(
+    manager: EntityManager,
+    entry: {
+      libraryId: string;
+      actorId?: string;
+      operation: string;
+      resourceType: string;
+      resourceId: string;
+      reason: string | null;
+    },
+  ): Promise<void> {
+    await manager.query(
+      `INSERT INTO public.audit_logs
+        (id, actor_id, operation, occurred_at, outcome, resource_type, resource_id, request_id, reason, library_id)
+       VALUES ($1::uuid, $2::uuid, $3, NOW(), 'SUCCESS', $4, $5, $6::uuid, $7, $8::uuid)`,
+      [
+        randomUUID(),
+        entry.actorId ?? null,
+        entry.operation,
+        entry.resourceType,
+        entry.resourceId,
+        randomUUID(),
+        entry.reason,
+        entry.libraryId,
+      ],
+    );
   }
 
   /**
    * [Scope: MASTER_DB] Revokes a single active session belonging to the tenant library.
    */
-  async revokeSession(manager: EntityManager, libraryId: string, sessionId: string): Promise<{ id: string } | null> {
+  async revokeSession(manager: EntityManager, libraryId: string, sessionId: string, actorId?: string): Promise<{ id: string } | null> {
     const rows = extractReturningRows(await manager.query(
       `UPDATE public.user_sessions s
        SET status = 'REVOKED',
@@ -86,7 +125,18 @@ export class AdminSettingsSecurityWriteRepository {
        RETURNING s.id::text AS id`,
       [libraryId, sessionId],
     )) as Array<{ id: string }>;
-    return rows[0] ?? null;
+    if (!rows[0]) return null;
+
+    await this.insertAuditLog(manager, {
+      libraryId,
+      actorId,
+      operation: 'SESSION_REVOKED',
+      resourceType: 'USER_SESSION',
+      resourceId: sessionId,
+      reason: 'Single session revoked by administrator',
+    });
+
+    return rows[0];
   }
 
   /**
@@ -96,6 +146,7 @@ export class AdminSettingsSecurityWriteRepository {
     manager: EntityManager,
     libraryId: string,
     exceptSessionId?: string,
+    actorId?: string,
   ): Promise<{ revokedCount: number }> {
     const params: unknown[] = [libraryId];
     let exceptSql = '';
@@ -119,6 +170,18 @@ export class AdminSettingsSecurityWriteRepository {
        RETURNING s.id::text AS id`,
       params,
     )) as Array<{ id: string }>;
+
+    if (rows.length > 0) {
+      await this.insertAuditLog(manager, {
+        libraryId,
+        actorId,
+        operation: 'OTHER_SESSIONS_REVOKED',
+        resourceType: 'USER_SESSION',
+        resourceId: libraryId,
+        reason: `Revoked ${rows.length} active session(s)`,
+      });
+    }
+
     return { revokedCount: rows.length };
   }
 
@@ -173,20 +236,14 @@ export class AdminSettingsSecurityWriteRepository {
       );
     }
 
-    await manager.query(
-      `INSERT INTO public.audit_logs
-        (id, actor_id, operation, occurred_at, outcome, resource_type, resource_id, request_id, reason, library_id)
-       VALUES ($1::uuid, $2::uuid, $3, NOW(), 'SUCCESS', 'USER_ACCOUNT', $4, $5::uuid, $6, $7::uuid)`,
-      [
-        randomUUID(),
-        input.actorId ?? null,
-        input.status === 'LOCKED' ? 'ACCOUNT_LOCKED' : 'ACCOUNT_UNLOCKED',
-        input.targetUserId,
-        randomUUID(),
-        cleanReason,
-        input.libraryId,
-      ],
-    );
+    await this.insertAuditLog(manager, {
+      libraryId: input.libraryId,
+      actorId: input.actorId,
+      operation: input.status === 'LOCKED' ? 'ACCOUNT_LOCKED' : 'ACCOUNT_UNLOCKED',
+      resourceType: 'USER_ACCOUNT',
+      resourceId: input.targetUserId,
+      reason: cleanReason,
+    });
 
     return this.mapper.toManagedUserDomain(rows[0]);
   }

@@ -1,4 +1,4 @@
-import { fetchAdminStaffDirectory as suite0_suite0_fetchAdminStaffDirectory,fetchAdminStaffDirectory as suite0_suite1_fetchAdminStaffDirectory } from "@/app/frontend_admin/admin_staff/staff_directory/api/admin_staff_directory.api";
+import { deleteAdminStaffMember, fetchAdminStaffDirectory as suite0_suite0_fetchAdminStaffDirectory,fetchAdminStaffDirectory as suite0_suite1_fetchAdminStaffDirectory } from "@/app/frontend_admin/admin_staff/staff_directory/api/admin_staff_directory.api";
 import { default as Suite0_Suite1_AdminStaffDirectoryCreateManagerForm,default as Suite1_AdminStaffDirectoryCreateManagerForm } from "@/app/frontend_admin/admin_staff/staff_directory/components/AdminStaffDirectoryCreateManagerForm";
 import { AdminStaffDirectoryManagerTable as Suite0_Suite0_AdminStaffDirectoryManagerTable,AdminStaffDirectoryManagerTable as Suite0_Suite1_AdminStaffDirectoryManagerTable } from "@/app/frontend_admin/admin_staff/staff_directory/components/AdminStaffDirectoryViewSIDEBARNAVIGATIONSection";
 import { createAdminStaffDirectoryDemoManager as suite0_suite0_createAdminStaffDirectoryDemoManager,createAdminStaffDirectoryDemoManager as suite0_suite1_createAdminStaffDirectoryDemoManager } from "@/app/frontend_admin/admin_staff/staff_directory/mocks/scenarios/admin_staff_directory.scenarios";
@@ -646,6 +646,100 @@ describe("Consolidated from AdminStaffDirectoryCreateManagerForm.test.tsx", () =
             suite1_expect(suite1_screen.getByText('Send on WhatsApp')).toBeTruthy();
             suite1_expect(suite1_screen.getByText('Print Letter')).toBeTruthy();
             suite1_expect(suite1_screen.getByText('@rakeshv')).toBeTruthy();
+        });
+
+        suite1_it('awaits async onCreate rejection outcome without resetting or opening credentials modal on blocked', async () => {
+            const onCreate = suite0_suite1_vi.fn(async () => 'blocked' as const);
+            suite1_render(
+                <Suite1_NextIntlClientProvider locale="en" messages={suite1_staffMessages}>
+                    <Suite1_AdminStaffDirectoryCreateManagerForm onCreate={onCreate} canCreate={true} />
+                </Suite1_NextIntlClientProvider>
+            );
+
+            const nameInput = suite1_screen.getByLabelText(suite1_staffMessages.ADMIN_STAFF_DIRECTORY.FULL_NAME) as HTMLInputElement;
+            suite0_suite0_fireEvent.change(nameInput, { target: { value: 'Blocked User' } });
+            suite0_suite0_fireEvent.change(suite1_screen.getByLabelText(suite1_staffMessages.ADMIN_STAFF_DIRECTORY.USERNAME), { target: { value: 'blockeduser' } });
+            suite0_suite0_fireEvent.change(suite1_screen.getByLabelText(suite1_staffMessages.ADMIN_STAFF_DIRECTORY.EMAIL), { target: { value: 'blocked@example.com' } });
+            suite0_suite0_fireEvent.change(suite1_screen.getByLabelText(suite1_staffMessages.ADMIN_STAFF_DIRECTORY.PHONE), { target: { value: '9876543210' } });
+            const branchTrigger = suite1_screen.getByRole('button', { name: suite1_staffMessages.ADMIN_STAFF_DIRECTORY.BRANCH_ASSIGNMENT });
+            suite0_suite0_fireEvent.click(branchTrigger);
+            suite0_suite0_fireEvent.keyDown(branchTrigger, { key: 'Enter' });
+
+            await suite0_suite1_act(async () => {
+                suite0_suite0_fireEvent.click(suite1_screen.getByRole('button', { name: /add manager/i }));
+            });
+
+            suite1_expect(onCreate).toHaveBeenCalledTimes(1);
+            suite1_expect(suite1_screen.queryByText('Branch Manager Appointed & Access Credentials')).toBeNull();
+            suite1_expect(nameInput.value).toBe('Blocked User');
+        });
+    });
+
+    suite1_describe('AdminStaffDirectory delete & transport integration', () => {
+        suite1_it('opens delete confirmation modal and calls onDelete on confirm', async () => {
+            const onDelete = suite0_suite1_vi.fn(async () => undefined);
+            const sample: Suite0_Suite0_AdminStaffDirectoryManager = {
+                id: 'MGR-DEL-1', branchId: 'branch-1', name: 'Kavita Rao', username: 'kavita.r', role: 'Manager',
+                email: 'kavita@example.com', phone: '9876543210', branch: 'Downtown Central', status: 'Active', lastActive: 'Today',
+            };
+            suite1_render(
+                <Suite1_NextIntlClientProvider locale="en" messages={suite1_staffMessages}>
+                    <Suite0_Suite0_AdminStaffDirectoryManagerTable managers={[sample]} onSelectManager={suite0_suite1_vi.fn()} onDelete={onDelete} />
+                </Suite1_NextIntlClientProvider>
+            );
+
+            suite0_suite0_fireEvent.click(suite1_screen.getAllByRole('button', { name: /delete kavita rao/i })[0]!);
+            suite1_expect(await suite1_screen.findByText(suite1_staffMessages.ADMIN_STAFF_DIRECTORY.DELETE_DIALOG_TITLE)).toBeTruthy();
+
+            await suite0_suite1_act(async () => {
+                suite0_suite0_fireEvent.click(suite1_screen.getByRole('button', { name: suite1_staffMessages.ADMIN_STAFF_DIRECTORY.DELETE_CONFIRM }));
+            });
+            suite1_expect(onDelete).toHaveBeenCalledWith('MGR-DEL-1');
+        });
+
+        suite1_it('normalizes backend branchId/roleLabel and sends DELETE with Idempotency-Key', async () => {
+            const { http, HttpResponse } = await import('msw');
+            suite0_suite0_vi.stubEnv('NEXT_PUBLIC_API_BASE_URL', 'http://localhost');
+            let deleteKey: string | null = null;
+            suite0_suite0_mswTestServer.use(
+                http.get('/api/v1/admin/staff_users', () =>
+                    HttpResponse.json({
+                        success: true,
+                        message: 'ADMIN.STAFF_LISTED',
+                        requestId: 'req-staff-list-1',
+                        data: [
+                            {
+                                id: '11111111-1111-4111-8111-111111111111',
+                                branchId: '22222222-2222-4222-8222-222222222222',
+                                name: 'Rohit Sharma',
+                                username: 'rohit.s',
+                                email: 'rohit@example.com',
+                                phone: '9876543210',
+                                branchName: 'Downtown Central',
+                                roleLabel: 'Branch Manager',
+                                status: 'ACTIVE',
+                                lastActiveAt: 'Today',
+                            },
+                        ],
+                    }),
+                ),
+                http.delete('/api/v1/admin/staff_users/11111111-1111-4111-8111-111111111111', ({ request }) => {
+                    deleteKey = request.headers.get('Idempotency-Key');
+                    return HttpResponse.json({ success: true, data: { id: '11111111-1111-4111-8111-111111111111' } });
+                }),
+            );
+
+            const list = await suite0_suite0_fetchAdminStaffDirectory('22222222-2222-4222-8222-222222222222');
+            suite1_expect(list[0]).toMatchObject({
+                id: '11111111-1111-4111-8111-111111111111',
+                branchId: '22222222-2222-4222-8222-222222222222',
+                branch: 'Downtown Central',
+                role: 'Branch Manager',
+                status: 'Active',
+            });
+
+            await deleteAdminStaffMember('11111111-1111-4111-8111-111111111111', '55555555-5555-4555-8555-555555555555');
+            suite1_expect(deleteKey).toBe('55555555-5555-4555-8555-555555555555');
         });
     });
 

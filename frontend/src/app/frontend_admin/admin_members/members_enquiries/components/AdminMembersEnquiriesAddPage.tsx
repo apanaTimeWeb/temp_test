@@ -70,9 +70,12 @@ export function AdminEnquiriesAddPage() {
   useAdminMembersEnquiriesUnsavedChangesGuard(isDirty, isSubmitting, handleBlockedNavigation);
 
   const onSubmit = async (formData: AddEnquiryFormData) => {
-    const targetBranchId = selectedBranch?.id ?? (branches && branches.length > 0 ? branches[0]?.id : undefined);
+    const matchedBranch = formData.preferredBranch
+      ? branches.find((b) => b.id === formData.preferredBranch || b.name === formData.preferredBranch)
+      : undefined;
+    const targetBranchId = matchedBranch?.id ?? selectedBranch?.id ?? (branches && branches.length > 0 ? branches[0]?.id : undefined);
     try {
-      const ok = await submitEnquiry(formData, targetBranchId, selectedBranch?.name, t('LEAD_SAVE_FAILED'));
+      const ok = await submitEnquiry(formData, targetBranchId, matchedBranch?.name ?? selectedBranch?.name, t('LEAD_SAVE_FAILED'));
       if (!ok) return;
       toast.success(t('DEMO_SAVE_NOTICE'), {
         id: 'admin_members-members_enquiries-components-AdminMembersEnquiriesAddPage-toast-74-2',

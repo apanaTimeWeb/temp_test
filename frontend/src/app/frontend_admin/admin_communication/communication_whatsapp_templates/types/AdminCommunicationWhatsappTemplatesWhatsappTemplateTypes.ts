@@ -1,7 +1,8 @@
-/** Data shape for the Communication-owned WhatsApp template preview. */
+/** Data shape for the Communication-owned WhatsApp template. */
 export interface AdminCommunicationWhatsappTemplate {
-  id: AdminCommunicationWhatsappTemplateId | `custom_${string}`;
-  labelKey: AdminCommunicationWhatsappTemplateLabelKey;
+  id: AdminCommunicationWhatsappTemplateId | `custom_${string}` | string;
+  templateKey?: string;
+  labelKey: AdminCommunicationWhatsappTemplateLabelKey | string;
   customTitle?: string;
   icon: string;
   body: string;

@@ -5,12 +5,14 @@ export interface AdminShiftsManagementDomain {
   readonly id: string;
   readonly libraryId: string;
   readonly branchId: string;
+  readonly branchName?: string | null;
   readonly name: string;
   readonly startTime: string;
   readonly endTime: string;
   readonly monthlyFeeMinor: string;
   readonly currency: string;
   readonly capacity: number;
+  readonly occupancy: number;
   readonly status: string;
   readonly createdAt: string;
 }

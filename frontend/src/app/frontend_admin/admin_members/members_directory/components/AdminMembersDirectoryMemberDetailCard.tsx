@@ -2,7 +2,7 @@
 // Responsibility: Displays live member profile and DB-backed ledger tabs.
 
 import { ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS } from '@/app/frontend_admin/admin_members/members_directory/api/admin_members_directory.query_keys';
-import { fetchAdminMemberLedger } from '@/app/frontend_admin/admin_members/members_directory/api/admin_members_directory_api';
+import { fetchAdminMemberLedger, grantAdminMemberWaiver } from '@/app/frontend_admin/admin_members/members_directory/api/admin_members_directory_api';
 import { AdminMembersDirectoryDetailModals } from '@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectoryDetailModals';
 import { AdminMembersDirectoryDetailOperationsTabs } from '@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectoryDetailOperationsTabs';
 import { AdminMembersDirectoryDetailPaymentTab } from '@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectoryDetailPaymentTab';
@@ -19,11 +19,12 @@ import {
 import { printMemberDossierHtml } from '@/app/frontend_admin/admin_members/members_directory/utils/adminMembersDirectoryDetailHtml';
 import { formatAdminMembersDirectoryCurrency } from '@/app/frontend_admin/admin_members/members_directory/utils/formatAdminMembersDirectoryCurrency';
 import { formatAdminMembersDate } from '@/app/frontend_admin/admin_members/members_directory/utils/adminMembersDirectorySpreadsheet';
+import { createIdempotencyKey } from '@/lib/api';
 import { displayValue } from '@/lib/display_value';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Camera, Check, Copy, Mail, MessageSquare, Printer } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 interface AdminMembersDirectoryMemberDetailCardProps {
@@ -36,6 +37,8 @@ interface AdminMembersDirectoryMemberDetailCardProps {
 export function AdminMembersDirectoryMemberDetailCard({ member, detailTab, onSelectTab }: AdminMembersDirectoryMemberDetailCardProps) {
   const t = useTranslations('ADMIN_MEMBERS');
   const locale = useLocale();
+  const queryClient = useQueryClient();
+  const currencyCode = member.currencyCode ?? 'INR';
   const [previewDoc, setPreviewDoc] = useState<DocPreview | null>(null);
   const [previewReceipt, setPreviewReceipt] = useState<ReceiptPreview | null>(null);
   const [activityFilter, setActivityFilter] = useState<'all' | 'access' | 'billing' | 'admin'>('all');
@@ -46,6 +49,7 @@ export function AdminMembersDirectoryMemberDetailCard({ member, detailTab, onSel
   const [waiverAmount, setWaiverAmount] = useState('1000');
   const [waiverReason, setWaiverReason] = useState('Fee concession approved by Admin.');
   const [previewWaiverSlip, setPreviewWaiverSlip] = useState<WaiverSlipPreview | null>(null);
+  const waiverKeyRef = useRef<{ signature: string; key: string } | null>(null);
 
   const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(member.id);
   const ledgerQuery = useQuery({
@@ -55,17 +59,57 @@ export function AdminMembersDirectoryMemberDetailCard({ member, detailTab, onSel
     retry: false,
   });
 
+  const grantWaiverMutation = useMutation({
+    mutationFn: ({ payload, idempotencyKey }: { payload: Parameters<typeof grantAdminMemberWaiver>[1]; idempotencyKey: string }) =>
+      grantAdminMemberWaiver(member.id, payload, idempotencyKey),
+    onSuccess: (created) => {
+      waiverKeyRef.current = null;
+      void queryClient.invalidateQueries({ queryKey: ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS.ledger(member.id) });
+      void queryClient.invalidateQueries({ queryKey: ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS.all });
+      const label = WAIVER_CATEGORY_LABELS[created.category as WaiverCategory] ?? created.category;
+      const formattedAmt = formatAdminMembersDirectoryCurrency(Math.round(Number(created.amountMinor) / 100), locale, 0, created.currency || currencyCode);
+      setShowWaiverModal(false);
+      toast.success(`Fee waiver recorded: ${formattedAmt}`, { id: 'admin-member-waiver-success' });
+      setPreviewWaiverSlip({
+        id: created.receiptNumber,
+        date: created.date,
+        title: `Special Admin Credit: ${label}`,
+        amount: formattedAmt,
+        category: label,
+        reason: created.reason,
+      });
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : 'Failed to grant fee waiver', { id: 'admin-member-waiver-invalid' });
+    },
+  });
+
   const status = t(({ Active: 'STATUS_ACTIVE', Expired: 'STATUS_EXPIRED', Suspended: 'STATUS_SUSPENDED', Blocked: 'STATUS_BLOCKED' } as const)[member.status] ?? 'STATUS_UNKNOWN');
   const expiryDate = formatAdminMembersDate(member.expiryDate, locale, t('UNKNOWN_DATE'));
   const initials = member.name.trim().slice(0, 2).toUpperCase() || 'ST';
   const memberIdClean = member.id.replace(/\D/g, '') || '001';
 
   const paymentRecords = useMemo<MemberPaymentRecord[]>(() => {
+    const dbWaivers: MemberPaymentRecord[] = (ledgerQuery.data?.waivers ?? []).map((w) => {
+      const label = WAIVER_CATEGORY_LABELS[w.category as WaiverCategory] ?? w.category;
+      return {
+        id: w.receiptNumber,
+        date: w.date,
+        title: `Special Admin Credit: ${label}`,
+        amount: `-${formatAdminMembersDirectoryCurrency(Math.round(Number(w.amountMinor) / 100), locale, 0, w.currency || currencyCode)}`,
+        mode: 'Admin Credit Memo',
+        ref: 'AUTH-ADMIN',
+        status: w.status,
+        isWaiver: true,
+        category: label,
+        reason: w.reason,
+      };
+    });
     const dbRows: MemberPaymentRecord[] = (ledgerQuery.data?.payments ?? []).map((p) => ({
       id: p.receiptNumber,
       date: p.date,
       title: p.remark || `Subscription Payment (${member.plan})`,
-      amount: formatAdminMembersDirectoryCurrency(Math.round(Number(p.amountMinor) / 100), locale),
+      amount: formatAdminMembersDirectoryCurrency(Math.round(Number(p.amountMinor) / 100), locale, 0, p.currency || currencyCode),
       mode: p.mode,
       ref: p.ref ?? '—',
       status: p.status,
@@ -73,10 +117,12 @@ export function AdminMembersDirectoryMemberDetailCard({ member, detailTab, onSel
       category: 'Subscription',
       reason: p.remark ?? '',
     }));
-    return [...localWaivers, ...dbRows];
-  }, [ledgerQuery.data?.payments, localWaivers, locale, member.plan]);
+    return isUuid ? [...dbWaivers, ...dbRows] : [...localWaivers, ...dbWaivers, ...dbRows];
+  }, [currencyCode, isUuid, ledgerQuery.data?.payments, ledgerQuery.data?.waivers, localWaivers, locale, member.plan]);
 
-  const totalWaivedAmount = localWaivers.reduce((sum, p) => sum + (parseInt(p.amount.replace(/\D/g, ''), 10) || 0), 0);
+  const totalWaivedAmount = isUuid
+    ? (ledgerQuery.data?.waivers ?? []).reduce((sum, w) => sum + Math.round(Number(w.amountMinor) / 100), 0)
+    : localWaivers.reduce((sum, p) => sum + (parseInt(p.amount.replace(/\D/g, ''), 10) || 0), 0);
 
   const copyToClipboard = (text: string, label: string) => {
     if (navigator?.clipboard) {
@@ -102,23 +148,36 @@ export function AdminMembersDirectoryMemberDetailCard({ member, detailTab, onSel
       toast.error('Please enter a valid concession amount', { id: 'admin-member-waiver-invalid' });
       return;
     }
+    const reasonText = waiverReason.trim() || 'Authorized by Admin';
+    if (isUuid) {
+      const sig = `${member.id}:${waiverCategory}:${amt}:${reasonText}`;
+      if (waiverKeyRef.current?.signature !== sig) {
+        waiverKeyRef.current = { signature: sig, key: createIdempotencyKey() };
+      }
+      grantWaiverMutation.mutate({
+        payload: { category: waiverCategory, amountMinor: Math.round(amt * 100), reason: reasonText },
+        idempotencyKey: waiverKeyRef.current.key,
+      });
+      return;
+    }
     const label = WAIVER_CATEGORY_LABELS[waiverCategory];
+    const formattedAmt = formatAdminMembersDirectoryCurrency(amt, locale, 0, currencyCode);
     const newWaiver: MemberPaymentRecord = {
       id: `WAV-2026-${memberIdClean}${crypto.randomUUID().slice(0, 4).toUpperCase()}`,
       date: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
       title: `Special Admin Credit: ${label}`,
-      amount: `-${formatAdminMembersDirectoryCurrency(amt, locale)}`,
+      amount: `-${formattedAmt}`,
       mode: 'Admin Credit Memo',
       ref: 'AUTH-ADMIN',
       status: 'Approved by Admin',
       isWaiver: true,
       category: label,
-      reason: waiverReason || 'Authorized by Admin',
+      reason: reasonText,
     };
     setLocalWaivers((prev) => [newWaiver, ...prev]);
     setShowWaiverModal(false);
-    toast.success(`Fee waiver recorded: ${formatAdminMembersDirectoryCurrency(amt, locale)}`, { id: 'admin-member-waiver-success' });
-    setPreviewWaiverSlip({ id: newWaiver.id, date: newWaiver.date, title: newWaiver.title, amount: formatAdminMembersDirectoryCurrency(amt, locale), category: label, reason: newWaiver.reason });
+    toast.success(`Fee waiver recorded: ${formattedAmt}`, { id: 'admin-member-waiver-success' });
+    setPreviewWaiverSlip({ id: newWaiver.id, date: newWaiver.date, title: newWaiver.title, amount: formattedAmt, category: label, reason: newWaiver.reason });
   };
 
   return (
@@ -165,7 +224,7 @@ export function AdminMembersDirectoryMemberDetailCard({ member, detailTab, onSel
 
       {detailTab === 'profile' && <AdminMembersDirectoryDetailProfileTab member={member} status={status} expiryDate={expiryDate} onSelectTab={onSelectTab} onPreviewDoc={setPreviewDoc} />}
       {detailTab === 'paymentHistory' && <AdminMembersDirectoryDetailPaymentTab member={member} paymentRecords={paymentRecords} totalWaivedAmount={totalWaivedAmount} onOpenWaiverModal={() => setShowWaiverModal(true)} onPreviewWaiverSlip={setPreviewWaiverSlip} onPreviewReceipt={setPreviewReceipt} />}
-      {detailTab !== 'profile' && detailTab !== 'paymentHistory' && <AdminMembersDirectoryDetailOperationsTabs detailTab={detailTab} member={member} expiryDate={expiryDate} ledger={ledgerQuery.data ?? null} activityFilter={activityFilter} onChangeActivityFilter={setActivityFilter} onPreviewReceipt={setPreviewReceipt} />}
+      {detailTab !== 'profile' && detailTab !== 'paymentHistory' && <AdminMembersDirectoryDetailOperationsTabs detailTab={detailTab} member={member} expiryDate={expiryDate} ledger={ledgerQuery.data ?? null} activityFilter={activityFilter} onChangeActivityFilter={setActivityFilter} onPreviewReceipt={setPreviewReceipt} onPreviewDoc={setPreviewDoc} />}
 
       <AdminMembersDirectoryDetailModals member={member} previewDoc={previewDoc} onCloseDoc={() => setPreviewDoc(null)} previewReceipt={previewReceipt} onCloseReceipt={() => setPreviewReceipt(null)} showWaiverModal={showWaiverModal} onCloseWaiverModal={() => setShowWaiverModal(false)} waiverCategory={waiverCategory} onChangeWaiverCategory={setWaiverCategory} waiverAmount={waiverAmount} onChangeWaiverAmount={setWaiverAmount} waiverReason={waiverReason} onChangeWaiverReason={setWaiverReason} onGrantWaiver={handleGrantWaiver} previewWaiverSlip={previewWaiverSlip} onCloseWaiverSlip={() => setPreviewWaiverSlip(null)} />
     </section>

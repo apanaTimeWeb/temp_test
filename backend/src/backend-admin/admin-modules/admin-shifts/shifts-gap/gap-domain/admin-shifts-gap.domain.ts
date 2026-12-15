@@ -13,4 +13,5 @@ export interface AdminShiftsGapItemDomain {
   readonly vacantSeats: number;
   readonly occupancyPercent: number;
   readonly monthlyPriceMinor?: string;
+  readonly currency?: string;
 }

@@ -1,6 +1,6 @@
 import type { AdminMembersStatus } from '@/app/frontend_admin/admin_members/members_directory/config/admin_members_directory.url_config';
-import { ADMIN_MEMBERS_API_LEDGER, ADMIN_MEMBERS_API_LIST } from '@/app/frontend_admin/admin_members/members_directory/config/admin_members_directory.url_config';
-import type { AdminMembersMember } from '@/app/frontend_admin/admin_members/members_directory/schemas/AdminMembersDirectorySchema';
+import { ADMIN_MEMBERS_API_LEDGER, ADMIN_MEMBERS_API_LIST, ADMIN_MEMBERS_API_WAIVERS } from '@/app/frontend_admin/admin_members/members_directory/config/admin_members_directory.url_config';
+import type { AdminMembersDocumentItem, AdminMembersMember } from '@/app/frontend_admin/admin_members/members_directory/schemas/AdminMembersDirectorySchema';
 import { apiFetch } from '@/lib/api';
 import { displayValue } from '@/lib/display_value';
 
@@ -30,15 +30,30 @@ function extractArray(raw: unknown): Array<Record<string, unknown>> {
 
 export function mapDirectoryDomainToMember(row: Record<string, unknown>): AdminMembersMember {
   const rawPlan = row.planName ?? row.planId ?? row.category;
+  const documents = Array.isArray(row.documents)
+    ? (row.documents as Array<Record<string, unknown>>).map((doc): AdminMembersDocumentItem => ({
+        ...(doc.id ? { id: String(doc.id) } : {}),
+        type: String(doc.type ?? 'Document'),
+        ...(doc.number ? { number: String(doc.number) } : {}),
+        ...(doc.fileName ? { fileName: String(doc.fileName) } : {}),
+        ...(doc.date ? { date: String(doc.date) } : {}),
+        ...(doc.note ? { note: String(doc.note) } : {}),
+      }))
+    : undefined;
+
   return {
     id: String(row.id ?? ''),
+    ...(typeof row.memberCode === 'string' && row.memberCode.length > 0 ? { memberCode: row.memberCode } : {}),
     name: displayValue(typeof row.name === 'string' ? row.name : null),
     email: displayValue(typeof row.email === 'string' ? row.email : null),
     phone: displayValue(typeof row.phone === 'string' ? row.phone : null),
     plan: displayValue(typeof rawPlan === 'string' ? rawPlan : rawPlan != null ? String(rawPlan) : null),
+    ...(typeof row.category === 'string' && row.category.length > 0 ? { category: row.category } : {}),
+    ...(typeof row.department === 'string' && row.department.length > 0 ? { department: row.department } : {}),
     status: normalizeMemberStatus(row.status),
     expiryDate: String(row.expiryDate ?? ''),
     joinDate: row.joinDate ? String(row.joinDate) : undefined,
+    ...(typeof row.branchId === 'string' && row.branchId.length > 0 ? { branchId: row.branchId } : {}),
     branch: row.branchName ? String(row.branchName) : row.branchId ? String(row.branchId) : undefined,
     shift: row.shiftName ? String(row.shiftName) : row.shiftId ? String(row.shiftId) : undefined,
     seat: row.seatNumber ? String(row.seatNumber) : row.seatId ? String(row.seatId) : undefined,
@@ -48,11 +63,26 @@ export function mapDirectoryDomainToMember(row: Record<string, unknown>): AdminM
     dueFeeMinor: row.dueFeeMinor !== undefined ? Number(row.dueFeeMinor) : undefined,
     currencyCode: row.currency ? String(row.currency) : 'INR',
     consecutiveAbsent: row.consecutiveAbsentDays !== undefined ? Number(row.consecutiveAbsentDays) : undefined,
+    ...(documents && documents.length > 0 ? { documents } : {}),
   };
 }
 
-export async function fetchAdminMembersDirectory(branchId?: string): Promise<AdminMembersMember[]> {
-  const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
+export async function fetchAdminMembersDirectory(
+  branchId?: string,
+  options?: { page?: number; limit?: number },
+): Promise<AdminMembersMember[]> {
+  const params = new URLSearchParams();
+  if (branchId && branchId !== 'all' && branchId !== 'ALL') {
+    params.set('branchId', branchId);
+  }
+  if (options?.page && Number.isInteger(options.page) && options.page > 0) {
+    params.set('page', String(options.page));
+  }
+  if (options?.limit && Number.isInteger(options.limit) && options.limit > 0) {
+    params.set('limit', String(options.limit));
+  }
+  const query = params.toString();
+  const qs = query.length > 0 ? `?${query}` : '';
   const res = await apiFetch<unknown>(`${ADMIN_MEMBERS_API_LIST}${qs}`, { method: 'GET' });
   if (!res.success) {
     throw new Error(res.message || 'Failed to load members directory');
@@ -85,7 +115,15 @@ export async function createAdminDirectoryMember(
 
 export async function updateAdminDirectoryMember(
   id: string,
-  payload: { name?: string; phone?: string; category?: string },
+  payload: {
+    name?: string;
+    phone?: string;
+    category?: string;
+    department?: string;
+    status?: 'ACTIVE' | 'EXPIRED' | 'SUSPENDED' | 'BLOCKED' | 'PENDING';
+    feeStatus?: 'PAID' | 'DUE';
+    expiryDate?: string;
+  },
   idempotencyKey: string,
 ): Promise<AdminMembersMember | null> {
   const res = await apiFetch<Record<string, unknown>>(`${ADMIN_MEMBERS_API_LIST}/${encodeURIComponent(id)}`, {
@@ -109,6 +147,17 @@ export async function deleteAdminDirectoryMember(id: string, idempotencyKey: str
   }
 }
 
+export interface AdminMemberWaiverResponse {
+  id: string;
+  receiptNumber: string;
+  date: string;
+  category: string;
+  amountMinor: string;
+  currency: string;
+  reason: string;
+  status: string;
+}
+
 export interface AdminMemberLedgerResponse {
   memberId: string;
   totalPaidMinor: string;
@@ -126,6 +175,7 @@ export interface AdminMemberLedgerResponse {
     status: string;
     remark: string | null;
   }>;
+  waivers?: AdminMemberWaiverResponse[];
   incidents: Array<{
     id: string;
     occurredAt: string;
@@ -146,6 +196,26 @@ export async function fetchAdminMemberLedger(id: string): Promise<AdminMemberLed
   const res = await apiFetch<AdminMemberLedgerResponse>(ADMIN_MEMBERS_API_LEDGER(id), { method: 'GET' });
   if (!res.success || !res.data) {
     throw new Error(res.message || 'Failed to load member ledger');
+  }
+  return res.data;
+}
+
+export async function grantAdminMemberWaiver(
+  memberId: string,
+  payload: {
+    category: 'EWS_ASSISTANCE' | 'MERIT_SCHOLARSHIP' | 'LATE_FEE_WAIVER' | 'SPECIAL_ADMIN_DISCRETION';
+    amountMinor: number;
+    reason: string;
+  },
+  idempotencyKey: string,
+): Promise<AdminMemberWaiverResponse> {
+  const res = await apiFetch<AdminMemberWaiverResponse>(ADMIN_MEMBERS_API_WAIVERS(memberId), {
+    method: 'POST',
+    idempotencyKey,
+    body: JSON.stringify(payload),
+  });
+  if (!res.success || !res.data) {
+    throw new Error(res.message || 'Failed to grant fee waiver');
   }
   return res.data;
 }

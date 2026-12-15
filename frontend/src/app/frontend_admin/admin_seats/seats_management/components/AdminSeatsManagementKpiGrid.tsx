@@ -2,12 +2,23 @@
 
 import { AlertOctagon, Armchair, CheckCircle2, Wrench } from 'lucide-react';
 
+interface AdminSeatsManagementKpiLabels {
+  totalInventory?: string;
+  workingDesks?: string;
+  fullyOperational?: string;
+  maintenance?: string;
+  scheduledRepairs?: string;
+  outOfOrder?: string;
+  defectiveBroken?: string;
+}
+
 interface AdminSeatsManagementKpiGridProps {
   total: number;
   working: number;
   maintenance: number;
   broken: number;
   branchLabel: string;
+  labels?: AdminSeatsManagementKpiLabels;
 }
 
 export function AdminSeatsManagementKpiGrid({
@@ -16,10 +27,11 @@ export function AdminSeatsManagementKpiGrid({
   maintenance,
   broken,
   branchLabel,
+  labels,
 }: AdminSeatsManagementKpiGridProps) {
   const cards = [
     {
-      label: 'Total Inventory',
+      label: labels?.totalInventory ?? 'Total Inventory',
       value: total,
       footer: branchLabel,
       surfaceCls: 'admin-kpi-surface--info',
@@ -29,9 +41,9 @@ export function AdminSeatsManagementKpiGrid({
       Icon: Armchair,
     },
     {
-      label: 'Working Desks',
+      label: labels?.workingDesks ?? 'Working Desks',
       value: working,
-      footer: 'Fully operational',
+      footer: labels?.fullyOperational ?? 'Fully operational',
       surfaceCls: 'admin-kpi-surface--success',
       valueCls: 'text-success-text',
       iconCls: 'border-success bg-success-bg text-success-text',
@@ -39,9 +51,9 @@ export function AdminSeatsManagementKpiGrid({
       Icon: CheckCircle2,
     },
     {
-      label: 'Maintenance',
+      label: labels?.maintenance ?? 'Maintenance',
       value: maintenance,
-      footer: 'Scheduled repairs',
+      footer: labels?.scheduledRepairs ?? 'Scheduled repairs',
       surfaceCls: 'admin-kpi-surface--warning',
       valueCls: 'text-warning-text',
       iconCls: 'border-warning bg-warning-bg text-warning-text',
@@ -49,9 +61,9 @@ export function AdminSeatsManagementKpiGrid({
       Icon: Wrench,
     },
     {
-      label: 'Out of Order',
+      label: labels?.outOfOrder ?? 'Out of Order',
       value: broken,
-      footer: 'Defective / broken',
+      footer: labels?.defectiveBroken ?? 'Defective / broken',
       surfaceCls: 'admin-kpi-surface--danger',
       valueCls: 'text-danger-text',
       iconCls: 'border-danger bg-danger-bg text-danger-text',

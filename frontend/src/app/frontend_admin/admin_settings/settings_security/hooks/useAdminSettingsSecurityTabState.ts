@@ -56,7 +56,10 @@ export function useAdminSecurityPolicyState() {
   });
 
   const updateMutation = useMutation({
-    mutationFn: async (vars: { body: { mfaRequired?: boolean; sessionTimeoutMinutes?: number; maxFailedAttempts?: number }; idempotencyKey: string }) => {
+    mutationFn: async (vars: {
+      body: { mfaRequired?: boolean; sessionTimeoutMinutes?: number; maxFailedAttempts?: number; ipAllowlist?: string[] };
+      idempotencyKey: string;
+    }) => {
       const res = await upsertAdminSecurityPolicy(vars.body, vars.idempotencyKey);
       if (!res.success || !res.data) throw new Error(res.message || 'Failed to update security policy');
       return res.data;
@@ -69,7 +72,7 @@ export function useAdminSecurityPolicyState() {
   });
 
   const savePolicy = useCallback(
-    async (body: { mfaRequired?: boolean; sessionTimeoutMinutes?: number; maxFailedAttempts?: number }) => {
+    async (body: { mfaRequired?: boolean; sessionTimeoutMinutes?: number; maxFailedAttempts?: number; ipAllowlist?: string[] }) => {
       const key = policyKeyRef.current ?? (policyKeyRef.current = createIdempotencyKey());
       return updateMutation.mutateAsync({ body, idempotencyKey: key });
     },

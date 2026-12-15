@@ -3,11 +3,12 @@
 import type { AdminLockersLockerMatrixViewModel } from '@/app/frontend_admin/admin_lockers/lockers_matrix/types/AdminLockersMatrixTypes';
 import { formatAdminLockersMatrixCurrency } from '@/app/frontend_admin/admin_lockers/lockers_matrix/utils/formatAdminLockersMatrixCurrency';
 import { displayValue } from '@/lib/display_value';
-import { CheckCircle2, IndianRupee, User, Wrench, X } from 'lucide-react';
+import { CheckCircle2, User, Wallet, Wrench, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 
 interface AdminLockersMatrixOccupiedPanelProps {
   locker: AdminLockersLockerMatrixViewModel;
+  monthlyRent?: number;
   onClose: () => void;
   onVacate?: () => void;
   onSetMaintenance?: (isMaintenance: boolean) => void;
@@ -15,6 +16,7 @@ interface AdminLockersMatrixOccupiedPanelProps {
 
 export function AdminLockersMatrixOccupiedPanel({
   locker,
+  monthlyRent = 200,
   onClose,
   onVacate,
   onSetMaintenance,
@@ -63,11 +65,11 @@ export function AdminLockersMatrixOccupiedPanel({
         </div>
         <div className="flex-1 min-w-0">
           <h4 className="font-bold text-sm text-text-primary truncate">{displayValue(locker.student, 'Assigned Student')}</h4>
-          <p className="font-mono text-micro text-primary mt-0.5">ID: {displayValue(locker.smartId, 'SL-DT-1000')}</p>
+          <p className="font-mono text-micro text-primary mt-0.5">ID: {displayValue(locker.smartId, '—')}</p>
         </div>
         <div className="text-right">
-          <span className="inline-flex items-center gap-0.5 rounded-md border border-success bg-success-bg px-2 py-0.5 text-xs font-bold text-success-text">
-            <IndianRupee size={11} aria-hidden="true" /> {t('lockerMonthlyRateBadge', { amount: formatAdminLockersMatrixCurrency(300, locale) })}
+          <span className="inline-flex items-center gap-1 rounded-md border border-success bg-success-bg px-2 py-0.5 text-xs font-bold text-success-text">
+            <Wallet size={11} aria-hidden="true" /> {t('lockerMonthlyRateBadge', { amount: formatAdminLockersMatrixCurrency(monthlyRent, locale) })}
           </span>
         </div>
       </div>
@@ -79,15 +81,15 @@ export function AdminLockersMatrixOccupiedPanel({
         </div>
         <div className="rounded-xl border border-border bg-surface-highlight p-2.5">
           <span className="text-micro font-semibold uppercase tracking-wider text-text-secondary">Library Shift</span>
-          <p className="mt-1 font-medium text-text-primary">{displayValue(locker.shift, 'Full Day Dedicated')}</p>
+          <p className="mt-1 font-medium text-text-primary">{displayValue(locker.shift, '—')}</p>
         </div>
         <div className="rounded-xl border border-border bg-surface-highlight p-2.5">
           <span className="text-micro font-semibold uppercase tracking-wider text-text-secondary">Allotted By</span>
-          <p className="mt-1 font-medium text-text-secondary">{displayValue(locker.allottedByManager, 'Branch Desk Manager')}</p>
+          <p className="mt-1 font-medium text-text-secondary">{displayValue(locker.allottedByManager, '—')}</p>
         </div>
         <div className="rounded-xl border border-border bg-surface-highlight p-2.5">
           <span className="text-micro font-semibold uppercase tracking-wider text-text-secondary">Key Tag &amp; Expiry</span>
-          <p className="mt-1 font-mono text-success-text font-semibold">{displayValue(locker.expiry, 'Active (Valid)')}</p>
+          <p className="mt-1 font-mono text-success-text font-semibold">{displayValue(locker.keyNumber ? `${locker.keyNumber} · ${locker.expiry ?? 'Active'}` : locker.expiry, '—')}</p>
         </div>
       </div>
 

@@ -41,7 +41,7 @@ export default function useAdminMembersDirectoryMain() {
 
   const membersQuery = useQuery({
     queryKey: ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS.list(scope),
-    queryFn: () => fetchAdminMembersDirectory(selectedBranchId),
+    queryFn: () => fetchAdminMembersDirectory(selectedBranchId, { limit: 100 }),
     placeholderData: keepPreviousData,
   });
 

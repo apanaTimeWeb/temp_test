@@ -12,7 +12,7 @@ import { useAdminCommunicationNoticesMutations } from '@/app/frontend_admin/admi
 import useAdminCommunicationNoticesQuery from '@/app/frontend_admin/admin_communication/communication_notices/hooks/useAdminCommunicationNoticesQuery';
 import useAdminCommunicationNoticesUnsavedChangesGuard from '@/app/frontend_admin/admin_communication/communication_notices/hooks/useAdminCommunicationNoticesUnsavedChangesGuard';
 import { createAdminCommunicationNoticeSchema, type AdminCommunicationNoticeFormValues } from '@/app/frontend_admin/admin_communication/communication_notices/schemas/AdminCommunicationNoticesSchema';
-import type { Notice } from '@/app/frontend_admin/admin_communication/communication_notices/types/AdminCommunicationNoticesComponentTypes';
+import type { Notice, NoticePriority } from '@/app/frontend_admin/admin_communication/communication_notices/types/AdminCommunicationNoticesComponentTypes';
 import { mapApiNoticesToUi } from '@/app/frontend_admin/admin_communication/communication_notices/utils/AdminCommunicationNoticesDateUtils';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { DataGrid } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
@@ -35,13 +35,13 @@ function buildNoticePayload(values: AdminCommunicationNoticeFormValues, branchId
   if (values.sendEmail) channels.push('EMAIL');
   if (values.sendSms) channels.push('SMS');
   const isEmerg = isEmergencyMode || values.isEmergency || values.priority === 'EMERGENCY';
-  const priority = isEmerg ? 'EMERGENCY' : (values.priority || 'STANDARD');
+  const priority: NoticePriority = isEmerg ? 'EMERGENCY' : (values.priority || 'STANDARD');
   return {
     branchId,
     title: values.title.trim(),
     message: values.message.trim(),
     validTill: values.validTill,
-    priority: (isEmerg ? 'URGENT' : priority === 'URGENT' ? 'IMPORTANT' : 'STANDARD') as 'URGENT' | 'IMPORTANT' | 'STANDARD',
+    priority,
     channels: channels.length > 0 ? channels : ['WHATSAPP'],
   };
 }
@@ -54,11 +54,6 @@ export function AdminCommunicationNoticesPage() {
   const searchParams = useSearchParams();
   const { branches, selectedBranch, isAllBranches } = useAdminBranch();
 
-  const branchScope = useMemo(() => ({ libraryId: (selectedBranch as { libraryId?: string } | null)?.libraryId ?? null, branchId: !isAllBranches && selectedBranch?.id ? selectedBranch.id : null }), [selectedBranch, isAllBranches]);
-  const noticesQuery = useAdminCommunicationNoticesQuery(true, branchScope);
-  const { isMutating, createNotice, updateNotice, broadcastNotice, deleteNotice } = useAdminCommunicationNoticesMutations();
-  const notices = useMemo<Notice[]>(() => mapApiNoticesToUi(noticesQuery.data ?? []), [noticesQuery.data]);
-
   const [isEmergencyMode, setIsEmergencyMode] = useState(false);
   const [showAdd, setShowAdd] = useState(false);
   const [showDiscardDialog, setShowDiscardDialog] = useState(false);
@@ -70,6 +65,11 @@ export function AdminCommunicationNoticesPage() {
   const [debouncedSearch, setDebouncedSearch] = useState(search);
   const [toast, setToast] = useState('');
   const toastTimeoutRef = useRef<number | null>(null);
+
+  const branchScope = useMemo(() => ({ libraryId: (selectedBranch as { libraryId?: string } | null)?.libraryId ?? null, branchId: !isAllBranches && selectedBranch?.id ? selectedBranch.id : null }), [selectedBranch, isAllBranches]);
+  const noticesQuery = useAdminCommunicationNoticesQuery(true, branchScope, { search: debouncedSearch, limit: 100 });
+  const { isMutating, createNotice, updateNotice, broadcastNotice, deleteNotice } = useAdminCommunicationNoticesMutations();
+  const notices = useMemo<Notice[]>(() => mapApiNoticesToUi(noticesQuery.data ?? []), [noticesQuery.data]);
 
   useEffect(() => { const timer = setTimeout(() => setDebouncedSearch(search), 300); return () => clearTimeout(timer); }, [search]);
   useEffect(() => {
@@ -135,14 +135,14 @@ export function AdminCommunicationNoticesPage() {
   const handleSave = async (values: AdminCommunicationNoticeFormValues) => {
     const targetBranch = values.targetBranch?.trim() || 'All Branches';
     const matchedBranch = branches.find((b) => b.name.toLowerCase() === targetBranch.toLowerCase());
-    const targetBranchId = matchedBranch?.id ?? selectedBranch?.id ?? branches[0]?.id;
-    if (!targetBranchId) { showToast('Please select a target branch before posting a notice.'); return; }
+    const targetBranchId = matchedBranch?.id ?? (targetBranch === 'All Branches' ? undefined : editItem?.branchId) ?? selectedBranch?.id ?? editItem?.branchId ?? branches[0]?.id;
+    if (!targetBranchId) { showToast(t('NOTICE_SELECT_BRANCH')); return; }
     try {
       const payload = buildNoticePayload(values, targetBranchId, isEmergencyMode);
       if (editItem) {
         await updateNotice({ id: editItem.id, body: payload });
         await noticesQuery.refetch();
-        showToast(`Notice "${payload.title}" updated successfully.`);
+        showToast(t('NOTICE_UPDATED', { title: payload.title }));
       } else {
         await createNotice(payload);
         await noticesQuery.refetch();
@@ -150,7 +150,7 @@ export function AdminCommunicationNoticesPage() {
       }
       setShowAdd(false); setEditItem(null); setIsEmergencyMode(false); noticeForm.reset(BLANK_NOTICE_DEFAULTS);
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Unable to save notice');
+      showToast(err instanceof Error ? err.message : t('NOTICE_SAVE_ERROR'));
     }
   };
 
@@ -158,10 +158,11 @@ export function AdminCommunicationNoticesPage() {
     if (!target) return;
     try {
       const res = await broadcastNotice(target.id);
-      showToast(`Broadcast dispatched for "${target.title}" to ${res?.data?.recipientCount ?? 0} active member(s).`);
+      await noticesQuery.refetch();
+      showToast(t('NOTICE_BROADCASTED', { title: target.title, count: res?.data?.recipientCount ?? 0 }));
       setBroadcastItem(null);
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Unable to broadcast notice');
+      showToast(err instanceof Error ? err.message : t('NOTICE_BROADCAST_ERROR'));
     }
   };
 
@@ -180,14 +181,23 @@ export function AdminCommunicationNoticesPage() {
   const activeEmergencyNotice = useMemo(() => notices.find((n) => (n.priority === 'EMERGENCY' || n.isEmergency) && n.status === 'Active'), [notices]);
   const filteredNotices = useMemo(() => {
     const branchList = !isAllBranches && selectedBranch
-      ? notices.filter((n) => !n.targetBranch || n.targetBranch === 'All Branches' || n.targetBranch.toLowerCase().includes(selectedBranch.name.toLowerCase()))
+      ? notices.filter((n) => (n.branchId && n.branchId === selectedBranch.id) || !n.targetBranch || n.targetBranch === 'All Branches' || n.targetBranch.toLowerCase().includes(selectedBranch.name.toLowerCase()))
       : notices;
     const q = debouncedSearch.trim().toLowerCase();
     return q ? branchList.filter((n) => n.title.toLowerCase().includes(q) || n.message.toLowerCase().includes(q) || (n.targetBranch?.toLowerCase().includes(q) ?? false) || (n.postedBy?.toLowerCase().includes(q) ?? false)) : branchList;
   }, [isAllBranches, selectedBranch, notices, debouncedSearch]);
 
+  const totalPages = Math.max(1, Math.ceil(filteredNotices.length / 10));
+  useEffect(() => {
+    if (urlTablePage0 >= totalPages) {
+      setUrlTablePage0(0);
+    }
+  }, [urlTablePage0, totalPages, setUrlTablePage0]);
+
   const colDefs = useMemo(() => buildAdminCommunicationNoticeColumns({ t, isDemoMode: false, onEdit: openEdit, onBroadcast: setBroadcastItem, onDelete: setDeleteItem }), [t, openEdit]);
-  const errorMessage = noticesQuery.isError ? t('NOTICE_UNKNOWN_ERROR') : null;
+  const errorMessage = noticesQuery.isError
+    ? (noticesQuery.error instanceof Error && noticesQuery.error.message ? noticesQuery.error.message : t('NOTICE_UNKNOWN_ERROR'))
+    : null;
 
   return (
     <div className="min-h-screen bg-page p-6 md:p-8">

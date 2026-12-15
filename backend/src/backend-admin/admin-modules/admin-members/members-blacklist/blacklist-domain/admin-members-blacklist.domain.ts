@@ -6,6 +6,7 @@ export interface AdminMembersBlacklistDomain {
   readonly libraryId: string;
   readonly memberId: string | null;
   readonly branchId: string | null;
+  readonly branchName?: string;
   readonly studentName: string;
   readonly phone: string;
   readonly reason: string;
@@ -25,5 +26,8 @@ export interface AdminMembersBlacklistDomain {
   readonly blockedBiometric: boolean;
   readonly confiscatedDeposit: boolean;
   readonly incidentNotes: string | null;
+  readonly pardonReason: string | null;
+  readonly pardonDate: string | null;
+  readonly pardonedBy: string | null;
   readonly createdAt: string;
 }

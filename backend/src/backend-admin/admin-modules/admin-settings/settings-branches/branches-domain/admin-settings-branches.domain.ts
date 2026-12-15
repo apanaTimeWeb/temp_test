@@ -10,6 +10,7 @@ export interface AdminSettingsBranchDomain {
   readonly city?: string | null;
   readonly address?: string | null;
   readonly phone?: string | null;
+  readonly email?: string | null;
   readonly manager?: string;
   readonly timing?: string;
   readonly managerName: string | null;

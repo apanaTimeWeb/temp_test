@@ -55,10 +55,10 @@ export function printAdminMembersRoster(members: readonly AdminMembersMember[], 
                 <td style="font-family: monospace; font-weight: 600;">${escapeHtml(m.id)}</td>
                 <td><strong>${escapeHtml(m.name)}</strong></td>
                 <td>${escapeHtml(m.phone || '—')}<br/><span style="color:#64748b; font-size:10px;">${escapeHtml(m.email || '—')}</span></td>
-                <td>${escapeHtml(m.branch || 'Downtown Central')}</td>
+                <td>${escapeHtml(m.branch || '—')}</td>
                 <td>${escapeHtml(m.plan)}</td>
-                <td>${m.seat ? `Seat ${escapeHtml(m.seat)}` : '—'} · ${escapeHtml(m.shift || 'General')}</td>
-                <td>${escapeHtml(m.feeStatus || 'Paid')}${m.dueFeeMinor ? ` (Due ₹${(m.dueFeeMinor / 100).toFixed(0)})` : ''}</td>
+                <td>${m.seat ? `Seat ${escapeHtml(m.seat)}` : '—'} · ${escapeHtml(m.shift || '—')}</td>
+                <td>${escapeHtml(m.feeStatus || 'Paid')}${m.dueFeeMinor ? ` (Due ${escapeHtml(new Intl.NumberFormat('en-IN', { style: 'currency', currency: m.currencyCode || 'INR', maximumFractionDigits: 0 }).format(m.dueFeeMinor / 100))})` : ''}</td>
                 <td>${escapeHtml(m.expiryDate || '—')}</td>
                 <td><span class="badge badge-${escapeHtml((m.status || 'Active').toLowerCase())}">${escapeHtml(m.status)}</span></td>
               </tr>

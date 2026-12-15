@@ -2,7 +2,7 @@
 
 import type { AdminMemberLedgerResponse } from '@/app/frontend_admin/admin_members/members_directory/api/admin_members_directory_api';
 import type { AdminMembersMember } from '@/app/frontend_admin/admin_members/members_directory/schemas/AdminMembersDirectorySchema';
-import type { ReceiptPreview } from '@/app/frontend_admin/admin_members/members_directory/utils/adminMembersDirectoryDetailData';
+import type { ReceiptPreview, DocPreview } from '@/app/frontend_admin/admin_members/members_directory/utils/adminMembersDirectoryDetailData';
 import { formatAdminMembersDirectoryCurrency } from '@/app/frontend_admin/admin_members/members_directory/utils/formatAdminMembersDirectoryCurrency';
 import { displayValue } from '@/lib/display_value';
 import { Activity, AlertTriangle, Clock, Eye, FileText, RotateCcw, ShieldCheck } from 'lucide-react';
@@ -16,6 +16,7 @@ interface AdminMembersDirectoryDetailOperationsTabsProps {
   activityFilter: 'all' | 'access' | 'billing' | 'admin';
   onChangeActivityFilter: (filter: 'all' | 'access' | 'billing' | 'admin') => void;
   onPreviewReceipt: (receipt: ReceiptPreview) => void;
+  onPreviewDoc?: (doc: DocPreview) => void;
 }
 
 export function AdminMembersDirectoryDetailOperationsTabs({
@@ -26,8 +27,10 @@ export function AdminMembersDirectoryDetailOperationsTabs({
   activityFilter,
   onChangeActivityFilter,
   onPreviewReceipt,
+  onPreviewDoc,
 }: AdminMembersDirectoryDetailOperationsTabsProps) {
   const locale = useLocale();
+  const currencyCode = member.currencyCode ?? 'INR';
   const payments = ledger?.payments ?? [];
   const incidents = ledger?.incidents ?? [];
   const activities = ledger?.activities ?? [];
@@ -56,7 +59,7 @@ export function AdminMembersDirectoryDetailOperationsTabs({
           </div>
           <div className="text-right">
             <p className="text-2xl font-bold text-text-primary font-mono">
-              {formatAdminMembersDirectoryCurrency(Math.round((member.totalPaidMinor ?? 0) / 100), locale)}
+              {formatAdminMembersDirectoryCurrency(Math.round((member.totalPaidMinor ?? 0) / 100), locale, 0, currencyCode)}
             </p>
             <p className="text-xs text-text-secondary">Total Recorded Payments</p>
           </div>
@@ -87,7 +90,7 @@ export function AdminMembersDirectoryDetailOperationsTabs({
                 <tr><td colSpan={7} className="p-6 text-center text-text-secondary">No renewal payments recorded yet.</td></tr>
               ) : (
                 payments.map((p) => {
-                  const formattedAmt = formatAdminMembersDirectoryCurrency(Math.round(Number(p.amountMinor) / 100), locale);
+                  const formattedAmt = formatAdminMembersDirectoryCurrency(Math.round(Number(p.amountMinor) / 100), locale, 0, p.currency || currencyCode);
                   return (
                     <tr key={p.id} className="hover:bg-surface-hover motion-safe:transition-colors">
                       <td className="p-3 font-mono font-semibold text-primary">{p.receiptNumber}</td>
@@ -172,10 +175,33 @@ export function AdminMembersDirectoryDetailOperationsTabs({
   }
 
   if (detailTab === 'documents') {
+    const docs = member.documents ?? [];
     return (
-      <div className="rounded-xl border border-border bg-card p-6 space-y-2">
+      <div className="rounded-xl border border-border bg-card p-6 space-y-3">
         <h3 className="text-sm font-bold text-text-primary flex items-center gap-2"><FileText size={16} className="text-primary" aria-hidden="true" /> KYC Documentation</h3>
-        <p className="text-xs text-text-secondary">No uploaded KYC documents found for this member record.</p>
+        {docs.length === 0 ? (
+          <p className="text-xs text-text-secondary">No uploaded KYC documents found for this member record.</p>
+        ) : (
+          <div className="divide-y divide-border rounded-xl border border-border bg-surface-highlight">
+            {docs.map((doc, idx) => (
+              <div key={doc.id ?? `${doc.type}-${idx}`} className="flex flex-wrap items-center justify-between gap-2 p-3 text-xs">
+                <div>
+                  <p className="font-semibold text-text-primary">{doc.type}</p>
+                  <p className="text-text-secondary font-mono">{doc.fileName || doc.number || '—'}</p>
+                </div>
+                {onPreviewDoc && (
+                  <button
+                    type="button"
+                    onClick={() => onPreviewDoc({ type: doc.type, number: doc.number ?? '—', fileName: doc.fileName ?? `${doc.type}.pdf`, note: doc.note })}
+                    className="inline-flex items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-1 text-micro font-semibold text-primary hover:bg-surface-hover"
+                  >
+                    <Eye size={12} aria-hidden="true" /> Preview
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     );
   }

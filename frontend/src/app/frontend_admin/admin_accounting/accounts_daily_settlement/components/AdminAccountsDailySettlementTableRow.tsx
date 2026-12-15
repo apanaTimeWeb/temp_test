@@ -11,8 +11,6 @@ import { displayValue } from '@/lib/display_value';
 import { AlertTriangle, Check, Clock, ExternalLink, Printer, ShieldAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-export { printDailySettlementVoucher };
-
 interface AdminAccountsDailySettlementTableRowProps {
   record: DailySettlementRecord;
   onApprove: (record: DailySettlementRecord) => void;
@@ -179,7 +177,7 @@ export function AdminAccountsDailySettlementTableRow({
             type="button"
             onClick={() => printDailySettlementVoucher(record)}
             title="Print Cash Handover Voucher"
-            aria-label={`Print settlement voucher for ${record.branchName} on ${record.date}`}
+            aria-label={`Print settlement voucher for ${displayValue(record.branchName)} on ${record.date}`}
             className="inline-flex items-center justify-center p-1.5 rounded-md border border-border bg-card text-text-secondary hover:text-text-primary hover:bg-surface-hover min-h-[32px] min-w-[32px] motion-safe:transition-colors"
           >
             <Printer className="h-3.5 w-3.5" aria-hidden="true" />

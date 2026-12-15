@@ -65,6 +65,14 @@ export function AdminMembersPlansPricingRuleSettings() {
 
   return (
     <div className="mb-6 rounded-2xl border border-border bg-card p-5 shadow-card">
+      {pricingQuery.isError && (
+        <div role="alert" className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-danger bg-danger-bg px-4 py-2.5 text-xs text-danger-text">
+          <span>Failed to load pricing rules from database. Showing default reference values.</span>
+          <button type="button" onClick={() => void pricingQuery.refetch()} className="rounded-lg border border-danger bg-card px-3 py-1 font-semibold hover:bg-surface-hover">
+            Retry
+          </button>
+        </div>
+      )}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-4">
         <div>
           <div className="flex flex-wrap items-center gap-2">

@@ -67,6 +67,11 @@
     "NEXT_PAGE": "अगला पृष्ठ",
     "DAYS_DUE_BADGE": "{days} दिन बकाया",
     "SEAT_PREFIX": "सीट {seat}",
-    "MOBILE_CARDS_ARIA": "निलंबित छात्रों के मोबाइल कार्ड"
+    "MOBILE_CARDS_ARIA": "निलंबित छात्रों के मोबाइल कार्ड",
+    "ACTION_WHATSAPP": "व्हाट्सएप",
+    "ACTION_RESTORE": "बहाल करें",
+    "ACTION_GATE_TEST": "{name} के लिए टर्नस्टाइल गेट क्यूआर स्कैन जांचें",
+    "SENT_PREFIX": "भेजा गया",
+    "EMPTY_SUBTITLE": "कृपया अपनी खोज या शिफ्ट फ़िल्टर बदलकर पुनः प्रयास करें।"
   }
 }

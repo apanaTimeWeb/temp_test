@@ -100,7 +100,7 @@ export function AdminStaffDirectoryAuditSessionsView({ staffId }: AdminStaffDire
               setSessionSearchQuery(e.target.value);
               setSessionsPage(0);
             }}
-            placeholder="Search sessions..."
+            placeholder={t('SEARCH_SESSIONS_PLACEHOLDER')}
             className="w-full rounded-lg border border-border bg-card py-1.5 pl-9 pr-3 text-sm text-text-primary placeholder:text-text-tertiary focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
           />
         </div>
@@ -108,7 +108,7 @@ export function AdminStaffDirectoryAuditSessionsView({ staffId }: AdminStaffDire
 
       {isError && (
         <div role="alert" className="m-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-danger bg-danger-bg p-3 text-sm text-danger-text">
-          <span>Unable to load active sessions.</span>
+          <span>{t('ERR_SESSIONS')}</span>
           <button type="button" onClick={() => { void refetch(); }} className="admin-btn-outline min-h-11">
             {t('RETRY_LOAD')}
           </button>
@@ -130,13 +130,13 @@ export function AdminStaffDirectoryAuditSessionsView({ staffId }: AdminStaffDire
             {isLoading && paginatedSessions.length === 0 ? (
               <tr>
                 <td colSpan={5} className="p-6 text-center text-sm text-text-secondary">
-                  Loading active sessions...
+                  {t('LOADING_SESSIONS')}
                 </td>
               </tr>
             ) : paginatedSessions.length === 0 ? (
               <tr>
                 <td colSpan={5} className="p-6 text-center text-sm text-text-secondary">
-                  No active sessions found.
+                  {t('EMPTY_SESSIONS')}
                 </td>
               </tr>
             ) : (
@@ -173,14 +173,23 @@ export function AdminStaffDirectoryAuditSessionsView({ staffId }: AdminStaffDire
             setSessionsPageSize(newSize);
             setSessionsPage(0);
           }}
+          labels={{
+            showing: t('PAGINATION_SHOWING'),
+            of: t('PAGINATION_OF'),
+            results: t('PAGINATION_RESULTS'),
+            rowsPerPage: t('PAGINATION_ROWS_PER_PAGE'),
+            previous: t('PREVIOUS'),
+            next: t('NEXT'),
+            page: t('PAGINATION_PAGE'),
+          }}
         />
       )}
 
       <Dialog open={Boolean(pendingRevoke)} onOpenChange={(open) => { if (!open) setPendingRevoke(null); }}>
         <DialogContent className="space-y-4">
-          <DialogTitle>Revoke Staff Session</DialogTitle>
+          <DialogTitle>{t('REVOKE_SESSION_TITLE')}</DialogTitle>
           <DialogDescription>
-            {pendingRevoke ? `Revoke the active session for ${pendingRevoke.managerName} on ${pendingRevoke.operatingSystem}? They will be signed out.` : ''}
+            {pendingRevoke ? t('REVOKE_SESSION_DESC', { name: pendingRevoke.managerName, os: pendingRevoke.operatingSystem }) : ''}
           </DialogDescription>
           <DialogFooter>
             <button
@@ -188,7 +197,7 @@ export function AdminStaffDirectoryAuditSessionsView({ staffId }: AdminStaffDire
               onClick={() => setPendingRevoke(null)}
               className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-text-primary"
             >
-              Cancel
+              {t('REVOKE_CANCEL')}
             </button>
             <button
               type="button"
@@ -200,7 +209,7 @@ export function AdminStaffDirectoryAuditSessionsView({ staffId }: AdminStaffDire
               }}
               className="min-h-11 rounded-md bg-danger px-4 py-2 text-sm font-semibold text-on-primary disabled:opacity-50"
             >
-              {isRevoking ? 'Revoking...' : t('SESSION_REVOKE')}
+              {isRevoking ? t('REVOKING') : t('SESSION_REVOKE')}
             </button>
           </DialogFooter>
         </DialogContent>

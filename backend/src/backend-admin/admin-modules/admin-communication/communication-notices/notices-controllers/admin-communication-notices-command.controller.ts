@@ -26,7 +26,7 @@ import type {
 @ApiTags('Admin Communication - Notices')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-@Controller(['api/v1/admin/communication/notices', 'communication/notices'])
+@Controller('api/v1/admin/communication/notices')
 export class AdminCommunicationNoticesCommandController {
   constructor(private readonly service: AdminCommunicationNoticesService) {}
 

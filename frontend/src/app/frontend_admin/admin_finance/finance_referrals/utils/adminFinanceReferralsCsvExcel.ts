@@ -9,7 +9,7 @@ function escapeReferralsCsvCell(value: unknown): string {
 }
 
 export function exportReferralsCsv(filteredReferrers: readonly AdminFinanceDemoReferrer[], fallbackBranchName: string) {
-  const headers = ['Rank', 'Referrer Student', 'Smart ID', 'Branch', 'Referred Count', 'Referred Students', 'Total Bonus Earned (INR)', 'Redeemed (INR)', 'Outstanding Balance (INR)'];
+  const headers = ['Rank', 'Referrer Student', 'Smart ID', 'Branch', 'Referred Count', 'Referred Students', 'Currency', 'Total Bonus Earned', 'Redeemed', 'Outstanding Balance'];
   const rows = filteredReferrers.map((r, i) => [
     i + 1,
     r.name,
@@ -17,6 +17,7 @@ export function exportReferralsCsv(filteredReferrers: readonly AdminFinanceDemoR
     r.branch ?? fallbackBranchName,
     r.referredNames.length,
     r.referredNames.join(', '),
+    r.currency ?? 'INR',
     r.bonusEarned / 100,
     r.redeemed / 100,
     r.balance / 100,
@@ -35,8 +36,15 @@ export function exportReferralsCsv(filteredReferrers: readonly AdminFinanceDemoR
   toast.success(`Exported ${filteredReferrers.length} referral records to CSV`, { id: 'admin-finance-referrals-export-csv' });
 }
 
+function escapeExcelHtml(value: unknown): string {
+  return String(value ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;');
+}
+
 export function exportReferralsExcel(filteredReferrers: readonly AdminFinanceDemoReferrer[], fallbackBranchName: string) {
-  const headers = ['Rank', 'Referrer Student', 'Smart ID', 'Branch', 'Referred Count', 'Referred Students', 'Total Bonus Earned (INR)', 'Redeemed (INR)', 'Outstanding Balance (INR)'];
+  const headers = ['Rank', 'Referrer Student', 'Smart ID', 'Branch', 'Referred Count', 'Referred Students', 'Currency', 'Total Bonus Earned', 'Redeemed', 'Outstanding Balance'];
   const rows = filteredReferrers.map((r, i) => [
     i + 1,
     r.name,
@@ -44,6 +52,7 @@ export function exportReferralsExcel(filteredReferrers: readonly AdminFinanceDem
     r.branch ?? fallbackBranchName,
     r.referredNames.length,
     r.referredNames.join(', '),
+    r.currency ?? 'INR',
     r.bonusEarned / 100,
     r.redeemed / 100,
     r.balance / 100,
@@ -58,8 +67,8 @@ export function exportReferralsExcel(filteredReferrers: readonly AdminFinanceDem
       </style>
     </head>
     <body><table>
-      <thead><tr>${headers.map((h) => `<th>${h}</th>`).join('')}</tr></thead>
-      <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${String(cell ?? '').replaceAll('<', '&lt;').replaceAll('>', '&gt;')}</td>`).join('')}</tr>`).join('')}</tbody>
+      <thead><tr>${headers.map((h) => `<th>${escapeExcelHtml(h)}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeExcelHtml(cell)}</td>`).join('')}</tr>`).join('')}</tbody>
     </table></body></html>
   `.trim();
   const blob = new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8' });

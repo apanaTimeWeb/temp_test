@@ -23,6 +23,9 @@ export interface AdminCommunicationWhatsappTemplatesEditModalProps {
   setFormTrigger: (val: string) => void;
   formBody: string;
   setFormBody: (val: string | ((prev: string) => string)) => void;
+  formDispatchMode: 'auto_api_single' | 'manual_free_web';
+  setFormDispatchMode: (val: 'auto_api_single' | 'manual_free_web') => void;
+  isSaving?: boolean;
   onSaveTemplate: () => void;
 }
 
@@ -38,6 +41,9 @@ export function AdminCommunicationWhatsappTemplatesEditModal({
   setFormTrigger,
   formBody,
   setFormBody,
+  formDispatchMode,
+  setFormDispatchMode,
+  isSaving = false,
   onSaveTemplate,
 }: AdminCommunicationWhatsappTemplatesEditModalProps) {
   if (!showEditModal) return null;
@@ -108,6 +114,20 @@ export function AdminCommunicationWhatsappTemplatesEditModal({
             </div>
           </div>
           <div>
+            <label htmlFor="wa-template-dispatch-mode" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1">
+              Dispatch Mode
+            </label>
+            <select
+              id="wa-template-dispatch-mode"
+              value={formDispatchMode}
+              onChange={(e) => setFormDispatchMode(e.target.value as 'auto_api_single' | 'manual_free_web')}
+              className="w-full rounded-xl border border-border bg-input px-3.5 py-2 text-xs text-text-primary focus:border-primary focus:outline-none"
+            >
+              <option value="manual_free_web">WhatsApp Web (Free)</option>
+              <option value="auto_api_single">Server API (1x Auto)</option>
+            </select>
+          </div>
+          <div>
             <div className="flex items-center justify-between mb-1">
               <label htmlFor="wa-template-body" className="block text-xs font-semibold uppercase tracking-wider text-text-secondary">
                 Template Body
@@ -148,15 +168,17 @@ export function AdminCommunicationWhatsappTemplatesEditModal({
         <div className="flex items-center justify-end gap-2 border-t border-border pt-3">
           <button
             type="button"
+            disabled={isSaving}
             onClick={() => setShowEditModal(false)}
-            className="rounded-xl border border-border bg-surface px-3.5 py-2 text-xs font-semibold text-text-primary hover:bg-card-hover"
+            className="rounded-xl border border-border bg-surface px-3.5 py-2 text-xs font-semibold text-text-primary hover:bg-card-hover disabled:opacity-50"
           >
             Cancel
           </button>
           <button
             type="button"
+            disabled={isSaving}
             onClick={onSaveTemplate}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-success px-4 py-2 text-xs font-semibold text-on-primary shadow-lg hover:opacity-90"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-success px-4 py-2 text-xs font-semibold text-on-primary shadow-lg hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <CheckCircle2 size={13} />
             <span>{editingTemplate ? 'Save Changes' : 'Create Template'}</span>

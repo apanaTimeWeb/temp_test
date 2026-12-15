@@ -1,7 +1,7 @@
 import Suite0_AdminAccountingSeatGapSummarySection from "@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/components/AdminAccountsSeatGapReportSeatGapSummarySection";
 import { ADMIN_ACCOUNTING_SEAT_GAP_FIXTURES as suite0_ADMIN_ACCOUNTING_SEAT_GAP_FIXTURES } from "@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/mocks/fixtures/AdminAccountsSeatGapReportSeatGapFixtures";
 import { cleanup as suite0_cleanup,render as suite0_render,screen as suite0_screen } from "@testing-library/react";
-import { afterEach as suite0_afterEach,describe as suite0_describe,expect as suite0_expect,it as suite0_it,describe as suite1_describe,expect as suite1_expect,it as suite1_it } from "vitest";
+import { afterEach as suite0_afterEach,describe as suite0_describe,expect as suite0_expect,it as suite0_it,describe as suite1_describe,expect as suite1_expect,it as suite1_it,vi as suite1_vi } from "vitest";
 
 describe("Consolidated from AdminAccountsSeatGapReportSeatGapSummarySection.test.tsx", () => {
 
@@ -29,6 +29,61 @@ describe("Consolidated from AdminAccountsSeatGapReportStandaloneContract.test.ts
 suite1_describe('admin_accounting_seat_gap_report standalone contract', () => {
   suite1_it('has a module-owned test harness', () => {
     suite1_expect('admin_accounting_seat_gap_report').toMatch(/^admin_[a-z0-9_]+$/);
+  });
+
+  suite1_it('preserves minor-unit revenueLoss (not divided by 100), maps branch, and forwards search/date query params', async () => {
+    suite1_vi.resetModules();
+    const apiFetchMock = suite1_vi.fn().mockResolvedValueOnce({
+      success: true,
+      message: 'ADMIN.SEAT_GAP_REPORT_GENERATED',
+      requestId: 'req-sg-1',
+      statusCode: 200,
+      data: {
+        totalGapSeats: 1,
+        vacantSeats: 1,
+        maintenanceSeats: 0,
+        totalRevenueLossMinor: '30000',
+        currency: 'INR',
+        rows: [
+          {
+            seatId: '33333333-3333-4333-8333-333333333333',
+            seatCode: 'S-101',
+            branchId: '22222222-2222-4222-8222-222222222222',
+            branchName: 'Main Center',
+            shiftName: 'Morning',
+            floorLabel: 'Floor 1',
+            lastOccupiedDate: '2026-12-01',
+            gapDays: 10,
+            estimatedDailyRateMinor: '3000',
+            revenueLossMinor: '30000',
+            status: 'vacant',
+          },
+        ],
+      },
+    });
+    suite1_vi.doMock('@/lib/api', async (importOriginal) => {
+      const actual = await importOriginal<typeof import('@/lib/api')>();
+      return { ...actual, apiFetch: apiFetchMock };
+    });
+
+    const { fetchAdminSeatGapReport } = await import(
+      '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/api/admin_accounts_seat_gap_report.api'
+    );
+    const rows = await fetchAdminSeatGapReport({
+      shift: 'Morning',
+      status: 'vacant',
+      search: 'Floor 1',
+      startDate: '2026-12-01',
+      endDate: '2026-12-15',
+    });
+
+    const calledUrl = String(apiFetchMock.mock.calls[0]?.[0] ?? '');
+    suite1_expect(calledUrl).toContain('search=Floor+1');
+    suite1_expect(calledUrl).toContain('startDate=2026-12-01');
+    suite1_expect(calledUrl).toContain('endDate=2026-12-15');
+    suite1_expect(rows[0]?.revenueLoss).toBe(30000);
+    suite1_expect(rows[0]?.branch).toBe('Main Center');
+    suite1_vi.doUnmock('@/lib/api');
   });
 });
 

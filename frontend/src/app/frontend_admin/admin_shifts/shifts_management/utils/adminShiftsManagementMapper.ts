@@ -13,6 +13,7 @@ export function mapShiftRow(
       : r.feeMinor !== undefined ? Math.round(Number(r.feeMinor) / 100)
       : typeof r.feeRupees === 'number' ? r.feeRupees : undefined;
   const branchId = typeof r.branchId === 'string' ? r.branchId : '';
+  const currency = typeof r.currency === 'string' && r.currency.trim() ? r.currency.trim() : 'INR';
   return {
     id: String(r.id ?? ''),
     name: displayValue(r.name),
@@ -22,12 +23,14 @@ export function mapShiftRow(
     occupancy: Number(r.occupancy ?? 0),
     active: r.active !== false && String(r.status ?? 'ACTIVE').toUpperCase() !== 'INACTIVE',
     branchName: String(r.branchName ?? branchNameById.get(branchId) ?? fallbackBranchName ?? ''),
+    ...(branchId ? { branchId } : {}),
     ...(resolvedRupees !== undefined ? { monthlyPrice: resolvedRupees } : {}),
+    currency,
   };
 }
 
 export function resolveShiftBranchId(selectedBranchId: string | undefined, fallbackBranchId: string | undefined): string | undefined {
-  return (selectedBranchId && selectedBranchId !== 'all' ? selectedBranchId : undefined) ?? fallbackBranchId;
+  return (selectedBranchId && selectedBranchId !== 'all' && selectedBranchId !== 'ALL' ? selectedBranchId : undefined) ?? fallbackBranchId;
 }
 
 export function buildShiftCreatePayload(shift: AdminShiftsShift, branchId: string | undefined) {

@@ -6,6 +6,16 @@ import { displayValue } from '@/lib/display_value';
 
 const VALID_REFUND_STATUSES = new Set(['pending', 'approved', 'processed', 'rejected']);
 
+function normalizeRefundStatus(rawStatus: unknown): 'pending' | 'approved' | 'processed' | 'rejected' {
+  if (typeof rawStatus !== 'string') return 'pending';
+  const normalized = rawStatus.trim().toLowerCase();
+  if (normalized === 'disbursed') return 'processed';
+  if (normalized === 'requested') return 'pending';
+  return VALID_REFUND_STATUSES.has(normalized)
+    ? (normalized as 'pending' | 'approved' | 'processed' | 'rejected')
+    : 'pending';
+}
+
 function toNonNegInt(value: unknown): number {
   const n = typeof value === 'number' ? value : typeof value === 'string' ? Number(value) : 0;
   return Number.isFinite(n) && n >= 0 ? Math.trunc(n) : 0;
@@ -24,17 +34,22 @@ function normalizeRefundsEnvelope(rawPayload: unknown): unknown {
     data: env.data.map((item) => {
       if (!item || typeof item !== 'object') return item;
       const r = item as Record<string, unknown>;
-      const rawStatus = typeof r.status === 'string' ? r.status.trim().toLowerCase() : 'pending';
       const resolvedName = r.studentName ?? r.memberName ?? r.memberId;
       return {
         ...r,
         studentName: displayValue(typeof resolvedName === 'string' ? resolvedName : resolvedName != null ? String(resolvedName) : null),
+        smartId: typeof r.smartId === 'string' ? r.smartId : (typeof r.memberCode === 'string' ? r.memberCode : undefined),
+        branchId: typeof r.branchId === 'string' ? r.branchId : undefined,
+        branchName: typeof r.branchName === 'string' ? r.branchName : undefined,
+        studentPhone: typeof r.studentPhone === 'string' ? r.studentPhone : (typeof r.phone === 'string' ? r.phone : undefined),
+        studentEmail: typeof r.studentEmail === 'string' ? r.studentEmail : (typeof r.email === 'string' ? r.email : undefined),
+        createdAt: typeof r.createdAt === 'string' ? r.createdAt : undefined,
         depositHeld: r.depositHeld ?? toNonNegInt(r.depositHeldMinor),
         deductionAmount: r.deductionAmount ?? toNonNegInt(r.deductionAmountMinor),
         netRefund: r.netRefund ?? toNonNegInt(r.refundAmountMinor),
         amountUnit: r.amountUnit ?? (r.refundAmountMinor !== undefined ? 'minor' : undefined),
         currencyCode: r.currencyCode ?? r.currency,
-        status: VALID_REFUND_STATUSES.has(rawStatus) ? rawStatus : 'pending',
+        status: normalizeRefundStatus(r.status),
         exitDate: r.exitDate ?? undefined,
         rejectionReason: r.rejectionReason ?? undefined,
         processedDate: r.processedDate ?? undefined,
@@ -48,13 +63,19 @@ export interface FetchAdminFinanceRefundsParams {
   branchId?: string;
   status?: string;
   search?: string;
+  dateFrom?: string;
+  dateTo?: string;
+  limit?: number;
 }
 
 export async function fetchAdminFinanceRefunds(params?: FetchAdminFinanceRefundsParams) {
   const qs = new URLSearchParams();
-  if (params?.branchId && params.branchId !== 'all' && params.branchId !== 'ALL') qs.set('branchId', params.branchId);
+  qs.set('limit', String(params?.limit ?? 100));
+  if (params?.branchId && params.branchId.toUpperCase() !== 'ALL') qs.set('branchId', params.branchId);
   if (params?.status && params.status.trim().toLowerCase() !== 'all') qs.set('status', params.status.trim().toUpperCase());
   if (params?.search && params.search.trim()) qs.set('search', params.search.trim());
+  if (params?.dateFrom && params.dateFrom.trim()) qs.set('dateFrom', params.dateFrom.trim());
+  if (params?.dateTo && params.dateTo.trim()) qs.set('dateTo', params.dateTo.trim());
   const url = qs.toString()
     ? `${ADMIN_FINANCE_REFUNDS_API.LIST}?${qs.toString()}`
     : ADMIN_FINANCE_REFUNDS_API.LIST;
@@ -64,7 +85,7 @@ export async function fetchAdminFinanceRefunds(params?: FetchAdminFinanceRefunds
 
 export async function updateAdminFinanceRefundStatus(
   id: string,
-  payload: { status: 'APPROVED' | 'PROCESSED' | 'REJECTED'; rejectionReason?: string },
+  payload: { status: 'APPROVED' | 'PROCESSED' | 'REJECTED'; rejectionReason?: string; paymentMethod?: string },
   idempotencyKey: string,
 ) {
   const res = await apiFetch<unknown>(ADMIN_FINANCE_REFUNDS_API.UPDATE_STATUS(id), {

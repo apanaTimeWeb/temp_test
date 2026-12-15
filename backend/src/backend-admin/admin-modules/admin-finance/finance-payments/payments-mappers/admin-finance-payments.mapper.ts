@@ -11,6 +11,11 @@ export interface AdminPaymentDbRow {
   readonly branch_id: string;
   readonly receipt_number: string;
   readonly member_id: string;
+  readonly student_name?: string | null;
+  readonly smart_id?: string | null;
+  readonly student_phone?: string | null;
+  readonly student_email?: string | null;
+  readonly branch_name?: string | null;
   readonly coupon_id: string | null;
   readonly payment_date: string;
   readonly amount_minor: string;
@@ -33,6 +38,11 @@ export class AdminFinancePaymentsMapper {
       branchId: row.branch_id,
       receiptNumber: row.receipt_number,
       memberId: row.member_id,
+      ...(row.student_name !== undefined ? { studentName: row.student_name } : {}),
+      ...(row.smart_id !== undefined ? { smartId: row.smart_id } : {}),
+      ...(row.student_phone !== undefined ? { studentPhone: row.student_phone } : {}),
+      ...(row.student_email !== undefined ? { studentEmail: row.student_email } : {}),
+      ...(row.branch_name !== undefined ? { branchName: row.branch_name } : {}),
       couponId: row.coupon_id,
       paymentDate: row.payment_date,
       amountMinor: String(row.amount_minor),

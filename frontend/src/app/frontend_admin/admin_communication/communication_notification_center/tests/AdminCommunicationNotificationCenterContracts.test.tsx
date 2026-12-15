@@ -1,3 +1,8 @@
+import {
+  fetchAdminNotifications,
+  markAdminNotificationRead,
+  markAllAdminNotificationsRead,
+} from '@/app/frontend_admin/admin_communication/communication_notification_center/api/admin_communication_notification_center.api';
 import { ADMIN_COMMUNICATION_NOTIFICATION_CENTER_ROUTES as ADMIN_COMMUNICATION_NOTIFICATION_TARGET_ROUTES } from '@/app/frontend_admin/admin_communication/communication_notification_center/config/admin_communication_notification_center.url_config';
 import ErrorBoundary from '@/app/frontend_admin/admin_communication/communication_notification_center/error';
 import Loading from '@/app/frontend_admin/admin_communication/communication_notification_center/loading';
@@ -10,6 +15,13 @@ import { cleanup,fireEvent,render,screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
 import { afterEach,describe,expect,it,vi } from 'vitest';
+
+const { apiFetchMock } = vi.hoisted(() => ({ apiFetchMock: vi.fn() }));
+
+vi.mock('@/lib/api', () => ({
+  apiFetch: apiFetchMock,
+  createIdempotencyKey: () => 'idem-notif-center-test-key',
+}));
 
 
 // Consolidated from AdminCommunicationNotificationCenterNotificationRoutes.test.ts; test cases retained in the V35 feature suite.
@@ -105,5 +117,54 @@ describe('notification-center deterministic scenario harness', () => {
       fireEvent.click(screen.getByRole('button', { name: 'Retry fixture' }));
       expect(screen.getByText('Active notification content')).toBeTruthy();
     }
+  });
+});
+
+describe('AdminCommunicationNotificationCenter API adapter', () => {
+  it('forwards highOnly, search, branchId, limit=100 and idempotency keys across endpoints', async () => {
+    apiFetchMock.mockReset();
+    apiFetchMock.mockResolvedValueOnce({
+      success: true,
+      message: 'OK',
+      requestId: 'req-nc-1',
+      data: [
+        {
+          id: 'notif-1',
+          branchId: 'br-1',
+          branchName: 'Karol Bagh Central',
+          title: 'Urgent Renewal',
+          message: 'Follow up with Rahul',
+          category: 'Finance',
+          priority: 'URGENT',
+          actionLink: '/admin/admin_finance/finance_payments',
+          isRead: false,
+          createdAt: '2026-06-01T08:00:00.000Z',
+        },
+      ],
+    });
+
+    const items = await fetchAdminNotifications({ branchId: 'br-1', category: 'High Only', search: 'rahul' });
+    expect(items).toHaveLength(1);
+    expect(items[0]?.branchId).toBe('br-1');
+    expect(items[0]?.priority).toBe('High');
+    expect(items[0]?.link).toBe('/admin/admin_finance/finance_payments');
+    expect(apiFetchMock).toHaveBeenCalledWith(
+      '/api/v1/admin/communication/notifications?branchId=br-1&highOnly=true&search=rahul&limit=100',
+      { method: 'GET' },
+    );
+
+    apiFetchMock.mockResolvedValueOnce({ success: true, message: 'OK', requestId: 'req-nc-2', data: { updatedCount: 3 } });
+    await markAllAdminNotificationsRead('br-1');
+    expect(apiFetchMock).toHaveBeenLastCalledWith(
+      '/api/v1/admin/communication/notifications/mark-all-read?branchId=br-1',
+      expect.objectContaining({ method: 'PATCH', idempotencyKey: 'idem-notif-center-test-key' }),
+    );
+
+    apiFetchMock.mockResolvedValueOnce({ success: true, message: 'OK', requestId: 'req-nc-3', data: { id: 'notif-1', isRead: true } });
+    await markAdminNotificationRead('notif-1');
+    expect(apiFetchMock).toHaveBeenLastCalledWith(
+      '/api/v1/admin/communication/notifications/notif-1/read',
+      expect.objectContaining({ method: 'PATCH', idempotencyKey: 'idem-notif-center-test-key' }),
+    );
   });
 });

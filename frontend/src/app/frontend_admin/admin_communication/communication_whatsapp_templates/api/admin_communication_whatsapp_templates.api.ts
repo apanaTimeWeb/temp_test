@@ -3,15 +3,42 @@ import type { AdminCommunicationWhatsappTemplate } from '@/app/frontend_admin/ad
 import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { z } from 'zod';
 
-const RawWhatsappTemplateRowSchema = z.record(z.unknown());
+const RawWhatsappTemplateRowSchema = z
+  .object({
+    id: z.union([z.string(), z.number()]).transform(String),
+    templateKey: z.string().nullable().optional(),
+    labelKey: z.string().nullable().optional(),
+    title: z.string().nullable().optional(),
+    customTitle: z.string().nullable().optional(),
+    category: z.string().nullable().optional(),
+    icon: z.string().nullable().optional(),
+    body: z.string().optional().default(''),
+    triggerEvent: z.string().nullable().optional(),
+    dispatchMode: z.string().nullable().optional(),
+  })
+  .passthrough();
+
 const RawWhatsappTemplatesPayloadSchema = z.union([
   z.array(RawWhatsappTemplateRowSchema),
   z.object({ items: z.array(RawWhatsappTemplateRowSchema) }).passthrough(),
 ]);
 
+function normalizeDispatchModeToUi(raw?: string | null): 'auto_api_single' | 'manual_free_web' {
+  return String(raw ?? '').trim().toUpperCase() === 'AUTO_API_SINGLE'
+    ? 'auto_api_single'
+    : 'manual_free_web';
+}
+
+function normalizeDispatchModeToApi(mode?: string | null): 'AUTO_API_SINGLE' | 'MANUAL_FREE_WEB' {
+  return String(mode ?? '').trim().toUpperCase() === 'AUTO_API_SINGLE'
+    ? 'AUTO_API_SINGLE'
+    : 'MANUAL_FREE_WEB';
+}
+
 export async function fetchAdminWhatsappTemplates(params?: {
   category?: string;
   search?: string;
+  limit?: number;
 }): Promise<AdminCommunicationWhatsappTemplate[]> {
   const sp = new URLSearchParams();
   if (params?.category && params.category !== 'ALL') {
@@ -20,6 +47,7 @@ export async function fetchAdminWhatsappTemplates(params?: {
   if (params?.search?.trim()) {
     sp.set('search', params.search.trim());
   }
+  sp.set('limit', String(params?.limit ?? 100));
   const qs = sp.toString() ? `?${sp.toString()}` : '';
   const res = await apiFetch<unknown>(`${ADMIN_COMMUNICATION_WHATSAPP_TEMPLATES_API.LIST}${qs}`, { method: 'GET' });
   if (!res.success) {
@@ -32,7 +60,17 @@ export async function fetchAdminWhatsappTemplates(params?: {
   }
 
   const rows = Array.isArray(parsed.data) ? parsed.data : parsed.data.items;
-  return rows as unknown as AdminCommunicationWhatsappTemplate[];
+  return rows.map((r) => ({
+    id: String(r.id),
+    templateKey: r.templateKey ?? undefined,
+    labelKey: r.labelKey ?? r.templateKey ?? 'WHATSAPP_TEMPLATE_NOTICE',
+    customTitle: (r.customTitle ?? r.title) || undefined,
+    icon: r.icon || '💬',
+    body: String(r.body ?? ''),
+    category: r.category ?? undefined,
+    triggerEvent: r.triggerEvent ?? undefined,
+    dispatchMode: normalizeDispatchModeToUi(r.dispatchMode),
+  }));
 }
 
 export async function createAdminWhatsappTemplate(
@@ -47,10 +85,14 @@ export async function createAdminWhatsappTemplate(
   },
   idempotencyKey?: string,
 ) {
+  const payload = {
+    ...body,
+    dispatchMode: normalizeDispatchModeToApi(body.dispatchMode),
+  };
   const res = await apiFetch<Record<string, unknown>>(ADMIN_COMMUNICATION_WHATSAPP_TEMPLATES_API.CREATE, {
     method: 'POST',
     idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
-    body: JSON.stringify(body),
+    body: JSON.stringify(payload),
   });
   if (!res.success) {
     throw new Error(res.message || 'Failed to create template');
@@ -65,16 +107,32 @@ export async function updateAdminWhatsappTemplate(
     category: string;
     triggerEvent?: string;
     body: string;
+    dispatchMode?: string;
   },
   idempotencyKey?: string,
 ) {
+  const payload = {
+    ...body,
+    ...(body.dispatchMode ? { dispatchMode: normalizeDispatchModeToApi(body.dispatchMode) } : {}),
+  };
   const res = await apiFetch<Record<string, unknown>>(ADMIN_COMMUNICATION_WHATSAPP_TEMPLATES_API.UPDATE(id), {
     method: 'PATCH',
     idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
-    body: JSON.stringify(body),
+    body: JSON.stringify(payload),
   });
   if (!res.success) {
     throw new Error(res.message || 'Failed to update template');
+  }
+  return res.data;
+}
+
+export async function deleteAdminWhatsappTemplate(id: string, idempotencyKey?: string) {
+  const res = await apiFetch<Record<string, unknown>>(ADMIN_COMMUNICATION_WHATSAPP_TEMPLATES_API.DELETE(id), {
+    method: 'DELETE',
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+  });
+  if (!res.success) {
+    throw new Error(res.message || 'Failed to delete template');
   }
   return res.data;
 }

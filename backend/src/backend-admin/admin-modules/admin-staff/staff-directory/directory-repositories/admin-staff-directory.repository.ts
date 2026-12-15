@@ -95,7 +95,14 @@ export class AdminStaffDirectoryRepository extends AdminStaffDirectoryRepository
     params.push(authorizedBranchId ?? null);
     const branchPred = `$${params.length}::uuid`;
     const rows = extractReturningRows(await manager.query(
-      `UPDATE public.admin_staff SET ${sets.join(', ')} WHERE library_id = $1::uuid AND id = $2::uuid AND (${branchPred} IS NULL OR branch_id = ${branchPred}) AND deleted_at IS NULL RETURNING *`,
+      `WITH updated AS (
+         UPDATE public.admin_staff SET ${sets.join(', ')}
+          WHERE library_id = $1::uuid AND id = $2::uuid AND (${branchPred} IS NULL OR branch_id = ${branchPred}) AND deleted_at IS NULL
+          RETURNING *
+       )
+       SELECT u.*, b.name AS branch_name
+         FROM updated u
+         LEFT JOIN public.branches b ON b.id = u.branch_id AND b.library_id = u.library_id AND b.deleted_at IS NULL`,
       params,
     )) as AdminStaffSqlRow[];
     if (rows.length === 0) throw new AdminStaffDirectoryNotFoundException();

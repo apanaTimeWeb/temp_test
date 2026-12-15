@@ -70,6 +70,7 @@ export type ExpenseApprovalStatus = z.infer<typeof ExpenseApprovalStatusSchema>;
 export const AdminAccountingExpenseRecordSchema = z.object({
   id: z.number().int().positive(),
   backendId: z.string().optional(),
+  branchId: z.string().optional(),
   date: z.string().refine(isValidIsoDate, 'Date must be a valid calendar date.'),
   category: z.enum(ADMIN_ACCOUNTING_EXPENSE_CATEGORIES),
   description: z.string().trim().min(1),

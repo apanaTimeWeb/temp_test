@@ -15,6 +15,7 @@ import type {
 interface TotalsRow {
   total_revenue_minor: string;
   total_expense_minor: string;
+  currency_code?: string | null;
 }
 
 interface ShiftOccRow {
@@ -30,6 +31,7 @@ interface BranchSumRow {
   occupied_seats: number;
   total_seats: number;
   revenue_minor: string;
+  expense_minor: string;
 }
 
 interface MonthlyRow {
@@ -37,6 +39,7 @@ interface MonthlyRow {
   revenue_minor: string;
   expense_minor: string;
   new_members: number;
+  exited_members: number;
 }
 
 /**
@@ -82,13 +85,19 @@ export class AdminDashboardReportsRepository {
            FROM public.admin_expenses
           WHERE library_id = $1::uuid AND deleted_at IS NULL
             AND status::text <> 'REJECTED'
-            AND expense_date >= ${startExpr}${branchFilter}) AS total_expense_minor`,
+            AND expense_date >= ${startExpr}${branchFilter}) AS total_expense_minor,
+        COALESCE(
+          (SELECT currency FROM public.admin_payments WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter} ORDER BY payment_date DESC LIMIT 1),
+          (SELECT currency FROM public.admin_expenses WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter} ORDER BY expense_date DESC LIMIT 1),
+          'INR'
+        ) AS currency_code`,
       params,
     )) as TotalsRow[];
 
-    const tot = totalsRows[0] ?? { total_revenue_minor: '0', total_expense_minor: '0' };
+    const tot = totalsRows[0] ?? { total_revenue_minor: '0', total_expense_minor: '0', currency_code: 'INR' };
     const totalRev = BigInt(tot.total_revenue_minor);
     const totalExp = BigInt(tot.total_expense_minor);
+    const currencyCode = tot.currency_code || 'INR';
 
     const shiftRows = (await manager.query(
       `SELECT sh.name AS shift_name,
@@ -117,7 +126,8 @@ export class AdminDashboardReportsRepository {
               (SELECT COUNT(*)::int FROM public.admin_members m WHERE m.library_id = $1::uuid AND m.branch_id = b.id AND m.deleted_at IS NULL AND m.status::text = 'ACTIVE') AS active_members,
               (SELECT COUNT(*)::int FROM public.admin_seats s WHERE s.library_id = $1::uuid AND s.branch_id = b.id AND s.deleted_at IS NULL AND s.status::text IN ('OCCUPIED', 'EXPIRING')) AS occupied_seats,
               (SELECT COUNT(*)::int FROM public.admin_seats s WHERE s.library_id = $1::uuid AND s.branch_id = b.id AND s.deleted_at IS NULL) AS total_seats,
-              (SELECT COALESCE(SUM(p.amount_minor + COALESCE(p.late_fee_minor, 0)), 0)::text FROM public.admin_payments p WHERE p.library_id = $1::uuid AND p.branch_id = b.id AND p.deleted_at IS NULL AND p.status::text IN ('PAID', 'COMPLETED', 'SUCCESS', 'VERIFIED', 'SETTLED') AND p.payment_date >= ${startExpr}) AS revenue_minor
+              (SELECT COALESCE(SUM(p.amount_minor + COALESCE(p.late_fee_minor, 0)), 0)::text FROM public.admin_payments p WHERE p.library_id = $1::uuid AND p.branch_id = b.id AND p.deleted_at IS NULL AND p.status::text IN ('PAID', 'COMPLETED', 'SUCCESS', 'VERIFIED', 'SETTLED') AND p.payment_date >= ${startExpr}) AS revenue_minor,
+              (SELECT COALESCE(SUM(e.amount_minor), 0)::text FROM public.admin_expenses e WHERE e.library_id = $1::uuid AND e.branch_id = b.id AND e.deleted_at IS NULL AND e.status::text <> 'REJECTED' AND e.expense_date >= ${startExpr}) AS expense_minor
          FROM public.branches b
         WHERE b.library_id = $1::uuid AND b.deleted_at IS NULL${branchFilterP}
         ORDER BY b.name ASC
@@ -132,6 +142,7 @@ export class AdminDashboardReportsRepository {
       occupiedSeats: r.occupied_seats,
       totalSeats: r.total_seats,
       revenueMinor: r.revenue_minor,
+      expenseMinor: r.expense_minor ?? '0',
     }));
 
     const monthlyRows = (await manager.query(
@@ -155,14 +166,27 @@ export class AdminDashboardReportsRepository {
            FROM public.admin_members
           WHERE library_id = $1::uuid AND deleted_at IS NULL AND created_at::date >= ${startExpr}${branchFilter}
           GROUP BY 1
+       ),
+       exited AS (
+         SELECT to_char(date_trunc('month', COALESCE(deleted_at, updated_at)), 'YYYY-MM') AS month_key,
+                COUNT(*)::int AS cnt
+           FROM public.admin_members
+          WHERE library_id = $1::uuid
+            AND (
+              (deleted_at IS NOT NULL AND deleted_at::date >= ${startExpr})
+              OR (deleted_at IS NULL AND status::text IN ('EXPIRED', 'SUSPENDED', 'BLOCKED') AND updated_at::date >= ${startExpr})
+            )${branchFilter}
+          GROUP BY 1
        )
-       SELECT COALESCE(rev.month_key, exp.month_key, mem.month_key) AS month_key,
+       SELECT COALESCE(rev.month_key, exp.month_key, mem.month_key, exited.month_key) AS month_key,
               COALESCE(rev.amt, 0)::text AS revenue_minor,
               COALESCE(exp.amt, 0)::text AS expense_minor,
-              COALESCE(mem.cnt, 0)::int AS new_members
+              COALESCE(mem.cnt, 0)::int AS new_members,
+              COALESCE(exited.cnt, 0)::int AS exited_members
          FROM rev
          FULL OUTER JOIN exp ON exp.month_key = rev.month_key
          FULL OUTER JOIN mem ON mem.month_key = COALESCE(rev.month_key, exp.month_key)
+         FULL OUTER JOIN exited ON exited.month_key = COALESCE(rev.month_key, exp.month_key, mem.month_key)
         ORDER BY month_key ASC`,
       params,
     )) as MonthlyRow[];
@@ -172,13 +196,14 @@ export class AdminDashboardReportsRepository {
       revenueMinor: r.revenue_minor,
       expenseMinor: r.expense_minor,
       newMembers: r.new_members,
+      exitedMembers: r.exited_members ?? 0,
     }));
 
     return {
       libraryId,
       branchId: branchId ?? null,
       range,
-      currencyCode: 'INR',
+      currencyCode,
       totalRevenueMinor: totalRev.toString(),
       totalExpenseMinor: totalExp.toString(),
       netProfitMinor: (totalRev - totalExp).toString(),

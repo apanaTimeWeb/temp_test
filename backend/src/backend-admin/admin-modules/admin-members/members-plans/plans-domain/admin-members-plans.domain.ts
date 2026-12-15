@@ -14,6 +14,7 @@ export interface AdminMembersPlanDomain {
   readonly multiShiftDiscount: string | null;
   readonly branchApplicability: string | null;
   readonly status: string;
+  readonly subscribers?: number;
   readonly createdAt: string;
 }
 

@@ -17,6 +17,8 @@ export default function useAdminFinanceRefundsQuery(params?: FetchAdminFinanceRe
         resource: 'refunds',
         status: params?.status,
         search: params?.search,
+        dateFrom: params?.dateFrom,
+        dateTo: params?.dateTo,
       },
     ),
     queryFn: async () => {

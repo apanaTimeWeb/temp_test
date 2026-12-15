@@ -109,9 +109,58 @@ describe('AdminSettingsBranches unit suite', () => {
     await assert.rejects(() => service.upsertBranch(LIB_ID, BRANCH_ID, { managerName: 'Riya' }), AdminSettingsBranchesNotFoundException);
 
     exists = true;
-    const res = await service.upsertBranch(LIB_ID, BRANCH_ID, { managerName: 'Riya' });
+    const res = await service.upsertBranch(LIB_ID, BRANCH_ID, { managerName: 'Riya', phone: '+91 9876543210', email: 'Main@Lib.IN' });
     assert.equal(res.success, true);
     assert.equal(capturedInput?.['totalCapacity'], null);
     assert.equal(capturedInput?.['status'], null);
+    assert.equal(capturedInput?.['phone'], '+91 9876543210');
+    assert.equal(capturedInput?.['email'], 'main@lib.in');
+  });
+
+  it('write repository upsertBranchSetting uses varchar status without invalid enum cast and persists phone/email/address', async () => {
+    const mapper = new AdminSettingsBranchesMapper();
+    const writeRepo = new AdminSettingsBranchesWriteRepository(mapper);
+    let capturedSql = '';
+    const mockManager = {
+      query: async (sql: string) => {
+        capturedSql = sql;
+        return [
+          {
+            id: BRANCH_ID,
+            library_id: LIB_ID,
+            branch_id: BRANCH_ID,
+            name: 'Central',
+            code: 'CEN-01',
+            address: '42 Main Rd',
+            phone: '+91 9876543210',
+            email: 'central@lib.in',
+            manager_name: 'Riya',
+            timing_label: '07:00 - 22:00',
+            total_capacity: 150,
+            status: 'ACTIVE',
+            updated_at: new Date('2026-12-15T10:00:00.000Z'),
+          },
+        ];
+      },
+    } as unknown as EntityManager;
+
+    const domain = await writeRepo.upsertBranchSetting(mockManager, {
+      libraryId: LIB_ID,
+      branchId: BRANCH_ID,
+      managerName: 'Riya',
+      timingLabel: '07:00 - 22:00',
+      totalCapacity: 150,
+      status: 'ACTIVE',
+      phone: '+91 9876543210',
+      email: 'central@lib.in',
+      address: '42 Main Rd',
+    });
+
+    assert.equal(capturedSql.includes('admin_branch_settings_status_enum'), false);
+    assert.equal(capturedSql.includes('support_phone'), true);
+    assert.equal(capturedSql.includes('support_email'), true);
+    assert.equal(capturedSql.includes('address_override'), true);
+    assert.equal(domain.email, 'central@lib.in');
+    assert.equal(domain.address, '42 Main Rd');
   });
 });

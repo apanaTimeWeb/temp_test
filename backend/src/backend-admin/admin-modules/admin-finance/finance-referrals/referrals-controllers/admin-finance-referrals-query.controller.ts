@@ -33,6 +33,9 @@ export class AdminFinanceReferralsQueryController {
   @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
   @ApiQuery({ name: 'page', required: false })
   @ApiQuery({ name: 'limit', required: false })
+  @ApiQuery({ name: 'dateFrom', required: false })
+  @ApiQuery({ name: 'dateTo', required: false })
+  @ApiQuery({ name: 'search', required: false })
   async listReferrals(
     @AdminTenantScope() tenantContext?: AdminTenantContext,
     @AdminTenantId() libraryId?: string,
@@ -43,6 +46,9 @@ export class AdminFinanceReferralsQueryController {
       resolveAuthorizedBranchId(tenantContext, query.branchId),
       query.page,
       query.limit,
+      query.dateFrom,
+      query.dateTo,
+      query.search,
     );
     return query.format === 'rag' ? mapAdminFinanceReferralsListToRag(res.data) : res;
   }

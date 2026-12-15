@@ -7,11 +7,9 @@ import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
-import { getLibraryPricingConfig, saveLibraryPricingConfig } from '@/app/frontend_admin/admin_shifts/shifts_management/utils/AdminShiftsManagementPricingEngine';
 import { AlertTriangle, Building2, CheckCircle2, Clock, IndianRupee, Info, Moon, ShieldCheck, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import { useEffect, useMemo, useState } from 'react';
 
 interface AdminShiftsManagementAddModalProps {
   isOpen: boolean;
@@ -28,8 +26,10 @@ export function AdminShiftsManagementAddModal({
 }: AdminShiftsManagementAddModalProps) {
   const t = useTranslations('ADMIN_SHIFTS');
   const currencySymbol = getAdminShiftsManagementCurrencySymbol(useLocale());
-  const { branches } = useAdminBranch();
-  const [targetBranch, setTargetBranch] = useState(selectedBranchName || 'All Branches');
+  const { branches, selectedBranch } = useAdminBranch();
+  const initialBranch = selectedBranch ?? branches[0];
+  const [targetBranchId, setTargetBranchId] = useState<string>(initialBranch?.id ?? '');
+  const [targetBranch, setTargetBranch] = useState(selectedBranchName || initialBranch?.name || 'All Branches');
   const [name, setName] = useState('');
   const [startTime, setStartTime] = useState('06:00');
   const [endTime, setEndTime] = useState('12:00');
@@ -39,6 +39,14 @@ export function AdminShiftsManagementAddModal({
   });
   const [monthlyPrice, setMonthlyPrice] = useState(700);
   const [formError, setFormError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (isOpen) {
+      const next = selectedBranch ?? branches[0];
+      setTargetBranchId(next?.id ?? '');
+      setTargetBranch(selectedBranchName || next?.name || 'All Branches');
+    }
+  }, [isOpen, selectedBranch, selectedBranchName, branches]);
 
   const durationHours = useMemo(() => {
     if (!startTime || !endTime) return 0;
@@ -74,13 +82,23 @@ export function AdminShiftsManagementAddModal({
     ];
   }, [startTime, endTime]);
 
-  const branchOptionsList = [
-    { value: 'All Branches', title: 'All Branches', subtitle: 'Universal Shift Template' },
-    ...branches.map((b) => ({ value: b.name, title: b.name, subtitle: `${b.code} · ${SHIFT_BRANCH_METADATA[b.name]?.deskCount ?? 12} Desks` })),
-  ];
+  const branchOptionsList = useMemo(() => {
+    if (branches.length > 0) {
+      return branches.map((b) => ({
+        id: b.id,
+        value: b.name,
+        title: b.name,
+        subtitle: `${b.code} · ${SHIFT_BRANCH_METADATA[b.name]?.deskCount ?? 24} Desks`,
+      }));
+    }
+    return [
+      { id: '', value: 'All Branches', title: 'All Branches', subtitle: 'Universal Shift Template' },
+    ];
+  }, [branches]);
 
-  const handleBranchSelect = (branchValue: string) => {
+  const handleBranchSelect = (branchValue: string, branchId: string) => {
     setTargetBranch(branchValue);
+    setTargetBranchId(branchId);
     const meta = SHIFT_BRANCH_METADATA[branchValue];
     if (meta && capacity > meta.deskCount) setCapacity(meta.deskCount);
   };
@@ -101,8 +119,8 @@ export function AdminShiftsManagementAddModal({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) {
-      setFormError('Please enter a shift title.');
+    if (name.trim().length < 2) {
+      setFormError('Please enter a shift title (at least 2 characters).');
       return;
     }
     const newShift: AdminShiftsShift = {
@@ -111,19 +129,13 @@ export function AdminShiftsManagementAddModal({
       startTime,
       endTime,
       occupancy: 0,
-      capacity: Number(capacity) || 24,
+      capacity: Math.min(5000, Math.max(1, Number(capacity) || 24)),
       active: true,
       branchName: targetBranch,
-      monthlyPrice: Number(monthlyPrice) || 700,
+      ...(targetBranchId ? { branchId: targetBranchId } : {}),
+      monthlyPrice: Math.max(0, Number(monthlyPrice) || 0),
     };
-    const currentConfig = getLibraryPricingConfig();
-    const updatedShifts = [
-      ...currentConfig.shifts.filter((s) => s.id !== newShift.name),
-      { id: newShift.name, name: newShift.name, startTime: newShift.startTime, endTime: newShift.endTime, monthlyPrice: Number(monthlyPrice) || 700, hours: `${newShift.startTime} – ${newShift.endTime}`, badge: 'Custom' },
-    ];
-    saveLibraryPricingConfig({ ...currentConfig, shifts: updatedShifts });
     onAddShift(newShift);
-    toast.success(`Shift "${newShift.name}" successfully configured for ${targetBranch}.`, { id: 'admin-shifts-add' });
     onClose();
     setName('');
     setStartTime('06:00');
@@ -171,7 +183,7 @@ export function AdminShiftsManagementAddModal({
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {branchOptionsList.map((branchOpt) => (
-                <button key={branchOpt.value} type="button" onClick={() => handleBranchSelect(branchOpt.value)} className={`flex flex-col text-left rounded-lg border p-2.5 motion-safe:transition-colors ${targetBranch === branchOpt.value ? 'border-border-focus bg-primary-subtle text-primary shadow-card' : 'border-border bg-card text-text-primary hover:bg-surface-hover'}`}>
+                <button key={branchOpt.id || branchOpt.value} type="button" onClick={() => handleBranchSelect(branchOpt.value, branchOpt.id)} className={`flex flex-col text-left rounded-lg border p-2.5 motion-safe:transition-colors ${targetBranch === branchOpt.value ? 'border-border-focus bg-primary-subtle text-primary shadow-card' : 'border-border bg-card text-text-primary hover:bg-surface-hover'}`}>
                   <span className="text-xs font-bold leading-tight">{branchOpt.title}</span>
                   <span className="text-micro text-text-secondary mt-0.5">{branchOpt.subtitle}</span>
                 </button>
@@ -242,7 +254,7 @@ export function AdminShiftsManagementAddModal({
                 <span>Desk Capacity</span>
                 <span className="text-micro font-mono">Max: {branchMeta.deskCount}</span>
               </label>
-              <input id="shift-capacity" type="number" min="1" max="500" required value={capacity} onChange={(e) => setCapacity(Number(e.target.value))} className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none font-mono" />
+              <input id="shift-capacity" type="number" min="1" max="5000" required value={capacity} onChange={(e) => setCapacity(Number(e.target.value))} className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none font-mono" />
             </div>
             <div>
               <label htmlFor="shift-monthly-price" className="text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1 flex items-center gap-1">

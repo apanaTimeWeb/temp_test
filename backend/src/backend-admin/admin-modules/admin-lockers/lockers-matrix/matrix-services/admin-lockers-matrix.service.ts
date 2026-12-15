@@ -11,7 +11,11 @@ import { validateSync } from 'class-validator';
 
 import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.utils.js';
 
-import { AdminLockersCreateDto, AdminLockersUpdateDto } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-dto/admin-lockers-matrix.dto.js';
+import {
+  AdminLockersCreateDto,
+  AdminLockersUpdateDto,
+  AdminLockersUpsertPolicyDto,
+} from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-dto/admin-lockers-matrix.dto.js';
 import {
   AdminLockersMatrixConflictException,
   AdminLockersMatrixDatabaseUnavailableException,
@@ -23,7 +27,10 @@ import { AdminLockersMatrixRepository } from '@/backend-admin/admin-modules/admi
 
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { AdminLockersMatrixDomain } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-domain/admin-lockers-matrix.domain.js';
+import type {
+  AdminLockerPolicyDomain,
+  AdminLockersMatrixDomain,
+} from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-domain/admin-lockers-matrix.domain.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -156,14 +163,77 @@ export class AdminLockersMatrixService {
           {
             status: dto.status,
             allottedMemberId: dto.allottedMemberId?.toLowerCase(),
+            studentName: dto.studentName?.trim(),
+            smartId: dto.smartId?.trim(),
             allottedByManager: dto.allottedByManager?.trim(),
-            allottedDate: dto.allottedDate,
-            expiryDate: dto.expiryDate,
+            allottedDate: dto.allottedDate?.slice(0, 10),
+            expiryDate: dto.expiryDate?.slice(0, 10),
+            keyNumber: dto.keyNumber?.trim(),
+            seatNumber: dto.seatNumber?.trim(),
+            lostKeyReported: dto.lostKeyReported,
+            lostKeyFineMinor: dto.lostKeyFineMinor,
           },
           validBranchId,
         );
         if (!updated) throw new AdminLockersMatrixNotFoundException();
         return { success: true, message: 'ADMIN.LOCKER_UPDATED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      });
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminLockersMatrixTransactionFailedException();
+    }
+  }
+
+  async getPolicy(
+    libraryId?: string,
+    branchId?: string,
+  ): Promise<ApiSuccess<AdminLockerPolicyDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+    try {
+      const policy = await this.repository.getPolicy(ds.manager, validLibraryId, validBranchId);
+      return { success: true, message: 'ADMIN.LOCKER_POLICY_FETCHED', data: policy, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminLockersMatrixTransactionFailedException();
+    }
+  }
+
+  async upsertPolicy(
+    libraryId: string | undefined,
+    rawInput: unknown,
+    authorizedBranchId?: string,
+  ): Promise<ApiSuccess<AdminLockerPolicyDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    if (!rawInput || typeof rawInput !== 'object') throw new AdminLockersMatrixValidationException('Invalid locker policy payload');
+    const dto = plainToInstance(AdminLockersUpsertPolicyDto, rawInput);
+    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
+    if (errors.length > 0) {
+      const fieldErrors: Record<string, string[]> = {};
+      for (const err of errors) fieldErrors[err.property] = Object.values(err.constraints ?? {});
+      throw new AdminLockersMatrixValidationException('Validation failed', fieldErrors);
+    }
+    const targetBranch = authorizedBranchId?.trim()
+      ? this.assertUuid(authorizedBranchId, 'branchId')
+      : (dto.branchId?.trim() ? this.assertUuid(dto.branchId, 'branchId') : null);
+
+    const ds = this.assertDb();
+    try {
+      return await ds.transaction(async (manager) => {
+        if (targetBranch) {
+          const branchOk = await this.repository.branchExists(manager, validLibraryId, targetBranch);
+          if (!branchOk) throw new AdminLockersMatrixNotFoundException();
+        }
+        const saved = await this.repository.upsertPolicy(manager, validLibraryId, {
+          branchId: targetBranch,
+          monthlyRentMinor: dto.monthlyRentMinor,
+          securityDepositMinor: dto.securityDepositMinor,
+          lostKeyFeeMinor: dto.lostKeyFeeMinor,
+          lateFeePerDayMinor: dto.lateFeePerDayMinor,
+          currency: dto.currency ?? 'INR',
+        });
+        return { success: true, message: 'ADMIN.LOCKER_POLICY_SAVED', data: saved, requestId: randomUUID(), statusCode: HttpStatus.OK };
       });
     } catch (err) {
       if (err instanceof HttpException) throw err;

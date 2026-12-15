@@ -5,6 +5,7 @@ export interface AdminAccountingDailySettlementDomain {
   readonly id: string;
   readonly libraryId: string;
   readonly branchId: string;
+  readonly branchName?: string;
   readonly settlementDate: string;
   readonly shiftName: string;
   readonly managerId: string;
@@ -22,6 +23,7 @@ export interface AdminAccountingDailySettlementDomain {
   readonly managerNotes: string | null;
   readonly adminNotes: string | null;
   readonly status: string;
+  readonly discrepancyReason?: string | null;
   readonly resolutionAction: string | null;
   readonly approvedBy: string | null;
   readonly approvedAt: string | null;

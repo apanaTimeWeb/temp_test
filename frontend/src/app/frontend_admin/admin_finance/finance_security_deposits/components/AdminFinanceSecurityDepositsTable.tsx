@@ -120,8 +120,8 @@ export function AdminFinanceSecurityDepositsTable({
                   <DepositStatusBadge status={d.status} />
                 </div>
                 <dl className="grid grid-cols-2 gap-2 text-xs">
-                  <div><dt className="text-text-secondary">{labels.deposit}</dt><dd className="font-bold text-text-primary">{formatAdminFinanceSecurityDepositsCurrency(d.depositAmount)}</dd></div>
-                  <div><dt className="text-text-secondary">{labels.refundedDate}</dt><dd className="font-semibold text-text-primary">{d.status === 'held' ? formatAdminFinanceSecurityDepositsCurrency(netRefundable) : d.refundedDate || '—'}</dd></div>
+                  <div><dt className="text-text-secondary">{labels.deposit}</dt><dd className="font-bold text-text-primary">{formatAdminFinanceSecurityDepositsCurrency(d.depositAmount, 0, d.currency ?? 'INR')}</dd></div>
+                  <div><dt className="text-text-secondary">{labels.refundedDate}</dt><dd className="font-semibold text-text-primary">{d.status === 'held' ? formatAdminFinanceSecurityDepositsCurrency(netRefundable, 0, d.currency ?? 'INR') : d.refundedDate || '—'}</dd></div>
                   <div><dt className="text-text-secondary">{labels.seatBranch}</dt><dd className="text-text-primary">{displayValue(d.seat)} · {displayValue(d.branch)}</dd></div>
                   <div><dt className="text-text-secondary">{labels.collectedDate}</dt><dd className="text-text-primary">{displayValue(d.collectedDate)}</dd></div>
                 </dl>
@@ -170,14 +170,14 @@ export function AdminFinanceSecurityDepositsTable({
                         <div className="text-micro text-text-secondary flex items-center gap-1"><Building size={11} aria-hidden="true" /><span>{displayValue(d.branch)}</span></div>
                       </div>
                     </td>
-                    <td className="py-3.5 px-4 text-right"><span className="font-bold font-sans text-text-primary text-sm">{formatAdminFinanceSecurityDepositsCurrency(d.depositAmount)}</span></td>
+                    <td className="py-3.5 px-4 text-right"><span className="font-bold font-sans text-text-primary text-sm">{formatAdminFinanceSecurityDepositsCurrency(d.depositAmount, 0, d.currency ?? 'INR')}</span></td>
                     <td className="py-3.5 px-4"><DepositStatusBadge status={d.status} /></td>
                     <td className="py-3.5 px-4"><span className="text-text-secondary">{d.collectedBy}</span></td>
                     <td className="py-3.5 px-4"><div className="flex items-center gap-1 text-text-secondary"><Calendar size={12} aria-hidden="true" /><span>{d.collectedDate}</span></div></td>
                     <td className="py-3.5 px-4 text-right">
                       {d.deductionAmount > 0 ? (
                         <div>
-                          <span className="font-bold text-danger-text">- {formatAdminFinanceSecurityDepositsCurrency(d.deductionAmount)}</span>
+                          <span className="font-bold text-danger-text">- {formatAdminFinanceSecurityDepositsCurrency(d.deductionAmount, 0, d.currency ?? 'INR')}</span>
                           {d.deductionReason && <div className="text-micro text-text-secondary truncate max-w-[140px] ml-auto" title={d.deductionReason}>{d.deductionReason}</div>}
                         </div>
                       ) : <span className="text-text-secondary">—</span>}
@@ -186,7 +186,7 @@ export function AdminFinanceSecurityDepositsTable({
                       {d.status === 'refunded' ? (
                         <div><div className="font-semibold text-success-text">Disbursed</div><div className="text-micro text-text-secondary">{d.refundedDate || 'Completed'}</div></div>
                       ) : d.status === 'held' ? (
-                        <div className="text-text-secondary">Net: <strong className="text-text-primary font-bold">{formatAdminFinanceSecurityDepositsCurrency(netRefundable)}</strong></div>
+                        <div className="text-text-secondary">Net: <strong className="text-text-primary font-bold">{formatAdminFinanceSecurityDepositsCurrency(netRefundable, 0, d.currency ?? 'INR')}</strong></div>
                       ) : <span className="text-text-secondary text-micro">Retained</span>}
                     </td>
                     <td className="py-3.5 px-4 text-right"><DepositRowActions deposit={d} onOpenRefund={onOpenRefund} onOpenDeduct={onOpenDeduct} /></td>

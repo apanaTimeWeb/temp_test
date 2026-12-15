@@ -61,6 +61,11 @@ export class AdminStaffDirectoryService {
     return this.dataSource;
   }
 
+  private normalizeActorId(actorId?: string): string | null {
+    const trimmed = actorId?.trim().toLowerCase();
+    return trimmed && UUID_RE.test(trimmed) ? trimmed : null;
+  }
+
   async listStaff(
     libraryId?: string,
     branchId?: string,
@@ -130,8 +135,9 @@ export class AdminStaffDirectoryService {
    * @description Executes createStaff operation.
    * @returns Promise resolving to the operation result.
    */
-  async createStaff(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminStaffDirectoryDomain>> {
+  async createStaff(libraryId: string | undefined, rawInput: unknown, actorId?: string): Promise<ApiSuccess<AdminStaffDirectoryDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validActorId = this.normalizeActorId(actorId);
     if (!rawInput || typeof rawInput !== 'object') {
       throw new AdminStaffDirectoryValidationException('Invalid staff payload');
     }
@@ -170,7 +176,7 @@ export class AdminStaffDirectoryService {
           });
         }
 
-        return this.repository.createStaff(manager, {
+        const staff = await this.repository.createStaff(manager, {
           libraryId: validLibraryId,
           branchId: dto.branchId.toLowerCase(),
           masterUserId,
@@ -186,6 +192,15 @@ export class AdminStaffDirectoryService {
           currency: dto.currency ?? 'INR',
           bankDetails: dto.bankDetails ?? null,
         });
+        await this.repository.insertAuditLog?.(manager, {
+          libraryId: validLibraryId,
+          actorId: validActorId,
+          operation: 'STAFF_CREATED',
+          resourceType: 'STAFF',
+          resourceId: staff.id,
+          reason: `Created staff profile ${staff.name} (${staff.roleLabel})`,
+        });
+        return staff;
       });
       return { success: true, message: 'ADMIN.STAFF_CREATED', data: created, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
     } catch (err) {
@@ -198,10 +213,17 @@ export class AdminStaffDirectoryService {
    * @description Executes updateStaff operation.
    * @returns Promise resolving to the operation result.
    */
-  async updateStaff(libraryId: string | undefined, id: string, rawInput: unknown, branchId?: string): Promise<ApiSuccess<AdminStaffDirectoryDomain>> {
+  async updateStaff(
+    libraryId: string | undefined,
+    id: string,
+    rawInput: unknown,
+    branchId?: string,
+    actorId?: string,
+  ): Promise<ApiSuccess<AdminStaffDirectoryDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const validActorId = this.normalizeActorId(actorId);
     if (!rawInput || typeof rawInput !== 'object') {
       throw new AdminStaffDirectoryValidationException('Invalid staff update payload');
     }
@@ -214,21 +236,32 @@ export class AdminStaffDirectoryService {
 
     const ds = this.assertDb();
     try {
-      const updated = await this.repository.updateStaff(
-        ds.manager,
-        validLibraryId,
-        validId,
-        {
-          branchId: dto.branchId?.toLowerCase(),
-          name: dto.name?.trim(),
-          phone: dto.phone?.trim(),
-          roleLabel: dto.roleLabel?.trim(),
-          status: dto.status,
-          baseSalaryMinor: dto.baseSalaryMinor,
-          bankDetails: dto.bankDetails,
-        },
-        validBranchId,
-      );
+      const updated = await ds.transaction(async (manager) => {
+        const result = await this.repository.updateStaff(
+          manager,
+          validLibraryId,
+          validId,
+          {
+            branchId: dto.branchId?.toLowerCase(),
+            name: dto.name?.trim(),
+            phone: dto.phone?.trim(),
+            roleLabel: dto.roleLabel?.trim(),
+            status: dto.status,
+            baseSalaryMinor: dto.baseSalaryMinor,
+            bankDetails: dto.bankDetails,
+          },
+          validBranchId,
+        );
+        await this.repository.insertAuditLog?.(manager, {
+          libraryId: validLibraryId,
+          actorId: validActorId,
+          operation: dto.status ? 'STAFF_STATUS_UPDATED' : 'STAFF_UPDATED',
+          resourceType: 'STAFF',
+          resourceId: result.id,
+          reason: `Updated staff profile ${result.name} (status=${result.status})`,
+        });
+        return result;
+      });
       return { success: true, message: 'ADMIN.STAFF_UPDATED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;
@@ -236,13 +269,25 @@ export class AdminStaffDirectoryService {
     }
   }
 
-  async deleteStaff(libraryId: string | undefined, id: string, branchId?: string): Promise<ApiSuccess<{ id: string }>> {
+  async deleteStaff(libraryId: string | undefined, id: string, branchId?: string, actorId?: string): Promise<ApiSuccess<{ id: string }>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const validActorId = this.normalizeActorId(actorId);
     const ds = this.assertDb();
     try {
-      const deleted = await this.repository.softDeleteStaff(ds.manager, validLibraryId, validId, validBranchId);
+      const deleted = await ds.transaction(async (manager) => {
+        const result = await this.repository.softDeleteStaff(manager, validLibraryId, validId, validBranchId);
+        await this.repository.insertAuditLog?.(manager, {
+          libraryId: validLibraryId,
+          actorId: validActorId,
+          operation: 'STAFF_DELETED',
+          resourceType: 'STAFF',
+          resourceId: result.id,
+          reason: `Deactivated and soft-deleted staff profile ${result.id}`,
+        });
+        return result;
+      });
       return { success: true, message: 'ADMIN.STAFF_DELETED', data: deleted, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;
@@ -287,13 +332,30 @@ export class AdminStaffDirectoryService {
     );
   }
 
-  async revokeSession(libraryId: string | undefined, sessionId: string, branchId?: string): Promise<ApiSuccess<{ id: string }>> {
+  async revokeSession(
+    libraryId: string | undefined,
+    sessionId: string,
+    branchId?: string,
+    actorId?: string,
+  ): Promise<ApiSuccess<{ id: string }>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validSessionId = this.assertUuid(sessionId, 'sessionId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const validActorId = this.normalizeActorId(actorId);
     const ds = this.assertDb();
     try {
-      const revoked = await this.repository.revokeSession(ds.manager, validLibraryId, validSessionId, validBranchId);
+      const revoked = await ds.transaction(async (manager) => {
+        const result = await this.repository.revokeSession(manager, validLibraryId, validSessionId, validBranchId);
+        await this.repository.insertAuditLog?.(manager, {
+          libraryId: validLibraryId,
+          actorId: validActorId,
+          operation: 'STAFF_SESSION_REVOKED',
+          resourceType: 'STAFF_SESSION',
+          resourceId: result.id,
+          reason: `Revoked active staff session ${result.id}`,
+        });
+        return result;
+      });
       return { success: true, message: 'ADMIN.STAFF_SESSION_REVOKED', data: revoked, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;

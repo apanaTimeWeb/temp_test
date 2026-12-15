@@ -63,6 +63,7 @@ export class AdminCommunicationNoticesService {
     activeOnly?: string,
     page = 1,
     limit = 20,
+    search?: string,
   ): Promise<ApiSuccess<AdminCommunicationNoticeDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
@@ -78,6 +79,7 @@ export class AdminCommunicationNoticesService {
         activeOnly === 'true',
         safePage,
         safeLimit,
+        search?.trim() || undefined,
       );
       return {
         success: true,
@@ -112,18 +114,21 @@ export class AdminCommunicationNoticesService {
       throw new AdminCommunicationNoticesValidationException('title and message cannot be blank');
     }
 
+    const normalizedChannels = (dto.channels ?? ['WHATSAPP']).map((c) => c.trim().toUpperCase()).filter(Boolean);
     const ds = this.assertDb();
     try {
-      const created = await this.repository.createNotice(ds.manager, {
-        libraryId: validLibraryId,
-        branchId: dto.branchId.toLowerCase(),
-        superadminNoticeId: dto.superadminNoticeId?.toLowerCase() ?? null,
-        title,
-        message,
-        validTill: dto.validTill.slice(0, 10),
-        priority: dto.priority ?? 'STANDARD',
-        channels: (dto.channels ?? ['WHATSAPP']).map((c) => c.trim()).filter(Boolean),
-      });
+      const created = await ds.transaction(async (manager) =>
+        this.repository.createNotice(manager, {
+          libraryId: validLibraryId,
+          branchId: dto.branchId.toLowerCase(),
+          superadminNoticeId: dto.superadminNoticeId?.toLowerCase() ?? null,
+          title,
+          message,
+          validTill: dto.validTill.slice(0, 10),
+          priority: dto.priority ?? 'STANDARD',
+          channels: normalizedChannels.length > 0 ? normalizedChannels : ['WHATSAPP'],
+        }),
+      );
       return { success: true, message: 'ADMIN.NOTICE_CREATED', data: created, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
     } catch (err) {
       if (err instanceof HttpException) throw err;
@@ -166,19 +171,29 @@ export class AdminCommunicationNoticesService {
     if (title !== undefined && !title) throw new AdminCommunicationNoticesValidationException('title cannot be blank');
     if (message !== undefined && !message) throw new AdminCommunicationNoticesValidationException('message cannot be blank');
 
+    const normalizedChannels =
+      dto.channels !== undefined
+        ? (() => {
+            const cleaned = dto.channels.map((c) => c.trim().toUpperCase()).filter(Boolean);
+            return cleaned.length > 0 ? cleaned : ['WHATSAPP'];
+          })()
+        : undefined;
+
     const ds = this.assertDb();
     try {
-      const updated = await this.repository.updateNotice(ds.manager, {
-        libraryId: validLibraryId,
-        id: validId,
-        branchId: dto.branchId?.toLowerCase(),
-        title,
-        message,
-        validTill: dto.validTill?.slice(0, 10),
-        priority: dto.priority,
-        channels: dto.channels?.map((c) => c.trim()).filter(Boolean),
-        scopedBranchId: validScopedBranch,
-      });
+      const updated = await ds.transaction(async (manager) =>
+        this.repository.updateNotice(manager, {
+          libraryId: validLibraryId,
+          id: validId,
+          branchId: dto.branchId?.toLowerCase(),
+          title,
+          message,
+          validTill: dto.validTill?.slice(0, 10),
+          priority: dto.priority,
+          channels: normalizedChannels,
+          scopedBranchId: validScopedBranch,
+        }),
+      );
       return { success: true, message: 'ADMIN.NOTICE_UPDATED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;
@@ -196,7 +211,9 @@ export class AdminCommunicationNoticesService {
     const validScopedBranch = scopedBranchId?.trim() ? this.assertUuid(scopedBranchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
-      const result = await this.repository.broadcastNotice(ds.manager, validLibraryId, validId, validScopedBranch);
+      const result = await ds.transaction(async (manager) =>
+        this.repository.broadcastNotice(manager, validLibraryId, validId, validScopedBranch),
+      );
       return { success: true, message: 'ADMIN.NOTICE_BROADCASTED', data: result, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;

@@ -12,6 +12,7 @@ export interface AdminStaffPayrollDomain {
   readonly staffName: string | null;
   readonly staffCode: string | null;
   readonly roleLabel: string | null;
+  readonly bankDetails: { readonly accountNoMasked?: string; readonly ifsc?: string; readonly bankName?: string } | null;
   readonly payrollMonth: string;
   readonly grossAmountMinor: string;
   readonly allowancesMinor: string;

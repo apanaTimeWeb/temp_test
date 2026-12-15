@@ -37,9 +37,16 @@ function mapBlacklistRecord(record: Record<string, unknown>): AdminBlacklistReco
         : nonBlank(typeof record.date === 'string' ? record.date : undefined),
     previousSeat: nonBlank(typeof record.previousSeat === 'string' ? record.previousSeat : undefined),
     status: rawStatus === 'REVOKED' || rawStatus === 'PARDONED' ? 'Pardoned' : ADMIN_BLACKLIST_STATUS_VALUES[0],
+    ...(typeof record.branchId === 'string' ? { branchId: record.branchId } : {}),
+    ...(typeof record.branchName === 'string' && record.branchName.trim()
+      ? { branch: record.branchName.trim() }
+      : typeof record.branch === 'string' && record.branch.trim()
+        ? { branch: record.branch.trim() }
+        : {}),
     ...(typeof record.category === 'string' ? { category: record.category as AdminBlacklistRecord['category'] } : {}),
     ...(typeof record.banScope === 'string' ? { banScope: record.banScope as AdminBlacklistRecord['banScope'] } : {}),
     ...(typeof record.banDuration === 'string' ? { banDuration: record.banDuration as AdminBlacklistRecord['banDuration'] } : {}),
+    ...(typeof record.banValidUntil === 'string' ? { banValidUntil: record.banValidUntil } : {}),
     ...(typeof record.incidentDate === 'string' ? { incidentDate: record.incidentDate } : {}),
     ...(typeof record.incidentLocation === 'string' ? { incidentLocation: record.incidentLocation } : {}),
     ...(typeof record.firRefNo === 'string' ? { firRefNo: record.firRefNo } : {}),
@@ -48,14 +55,20 @@ function mapBlacklistRecord(record: Record<string, unknown>): AdminBlacklistReco
     ...(typeof record.blockedBiometric === 'boolean' ? { blockedBiometric: record.blockedBiometric } : {}),
     ...(typeof record.confiscatedDeposit === 'boolean' ? { confiscatedDeposit: record.confiscatedDeposit } : {}),
     ...(typeof record.incidentNotes === 'string' ? { incidentNotes: record.incidentNotes } : {}),
+    ...(typeof record.pardonReason === 'string' ? { pardonReason: record.pardonReason } : {}),
+    ...(typeof record.pardonDate === 'string' ? { pardonDate: record.pardonDate } : {}),
+    ...(typeof record.pardonedBy === 'string' ? { pardonedBy: record.pardonedBy } : {}),
   };
 }
 
-export async function fetchAdminBlacklist(branchId?: string): Promise<AdminBlacklistRecord[]> {
+export async function fetchAdminBlacklist(branchId?: string, opts?: { limit?: number }): Promise<AdminBlacklistRecord[]> {
   const endpoint = ADMIN_MEMBERS_BLACKLIST_API.LIST;
   if (!endpoint) throw new AdminBlacklistApiContractMissingError();
-  const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
-  const raw = await apiFetch<unknown>(`${endpoint}${qs}`);
+  const qs = new URLSearchParams();
+  if (opts?.limit) qs.set('limit', String(opts.limit));
+  if (branchId && branchId.toUpperCase() !== 'ALL') qs.set('branchId', branchId);
+  const querySuffix = qs.toString() ? `?${qs.toString()}` : '';
+  const raw = await apiFetch<unknown>(`${endpoint}${querySuffix}`);
   if (raw && typeof raw === 'object' && 'success' in raw && (raw as { success?: boolean }).success === false) {
     const msg = (raw as { message?: unknown }).message;
     throw new Error(typeof msg === 'string' && msg.trim().length > 0 ? msg : 'Failed to load blacklist records.');
@@ -77,6 +90,7 @@ export async function createAdminBlacklistEntry(payload: {
   category?: string;
   banScope?: string;
   banDuration?: string;
+  banValidUntil?: string;
   incidentDate?: string;
   incidentLocation?: string;
   firRefNo?: string;

@@ -3,39 +3,57 @@ import type {
   StaffLeaveRequest,
   StaffRosterSlot,
 } from '@/app/frontend_admin/admin_staff/staff_attendance/schemas/AdminStaffAttendanceSchema';
+import { displayValue } from '@/lib/display_value';
+
+function formatClockDisplay(value: unknown): string | null {
+  if (typeof value !== 'string' || !value.trim()) return null;
+  const trimmed = value.trim();
+  const isoMatch = /^\d{4}-\d{2}-\d{2}T(\d{2}:\d{2})/.exec(trimmed);
+  if (isoMatch) return isoMatch[1];
+  return trimmed;
+}
+
+function parseHours(raw: Record<string, unknown>): number | null {
+  if (typeof raw.totalHours === 'number' && Number.isFinite(raw.totalHours)) return raw.totalHours;
+  if (typeof raw.totalHours === 'string' && raw.totalHours.trim()) {
+    const parsed = Number(raw.totalHours);
+    if (Number.isFinite(parsed)) return parsed;
+  }
+  if (typeof raw.totalMinutes === 'number' && Number.isFinite(raw.totalMinutes)) {
+    return Number((raw.totalMinutes / 60).toFixed(2));
+  }
+  return null;
+}
 
 export function normalizeAttendance(rows: Array<Record<string, unknown>>): StaffAttendanceRecord[] {
-  return rows.map((raw) => {
-    const totalMins = typeof raw.totalMinutes === 'number' ? raw.totalMinutes : null;
-    return {
-      id: String(raw.id ?? ''),
-      staffId: String(raw.staffId ?? ''),
-      staffName: String(raw.staffName ?? 'Staff Member'),
-      role: String(raw.role ?? 'STAFF'),
-      avatarUrl: typeof raw.avatarUrl === 'string' ? raw.avatarUrl : undefined,
-      branchId: String(raw.branchId ?? ''),
-      branchName: String(raw.branchName ?? 'Main Branch'),
-      shiftType: (raw.shiftType as StaffAttendanceRecord['shiftType']) ?? 'MORNING',
-      shiftTiming: String(raw.shiftTiming ?? ''),
-      date: String(raw.date ?? raw.attendanceDate ?? ''),
-      clockIn: (raw.clockIn ?? raw.clockInAt ?? null) as string | null,
-      clockOut: (raw.clockOut ?? raw.clockOutAt ?? null) as string | null,
-      totalHours: typeof raw.totalHours === 'number' ? raw.totalHours : totalMins !== null ? Number((totalMins / 60).toFixed(2)) : null,
-      status: (raw.status as StaffAttendanceRecord['status']) ?? 'PRESENT',
-      notes: typeof raw.notes === 'string' ? raw.notes : undefined,
-    };
-  });
+  return rows.map((raw) => ({
+    id: String(raw.id ?? ''),
+    staffId: String(raw.staffId ?? ''),
+    staffName: displayValue(raw.staffName),
+    role: displayValue(raw.role),
+    avatarUrl: typeof raw.avatarUrl === 'string' ? raw.avatarUrl : undefined,
+    branchId: String(raw.branchId ?? ''),
+    branchName: displayValue(raw.branchName),
+    shiftType: ((raw.shiftType as StaffAttendanceRecord['shiftType']) || 'MORNING'),
+    shiftTiming: String(raw.shiftTiming ?? ''),
+    date: String(raw.date ?? raw.attendanceDate ?? '').slice(0, 10),
+    clockIn: formatClockDisplay(raw.clockIn ?? raw.checkInAt ?? raw.clockInAt),
+    clockOut: formatClockDisplay(raw.clockOut ?? raw.checkOutAt ?? raw.clockOutAt),
+    totalHours: parseHours(raw),
+    status: (raw.status as StaffAttendanceRecord['status']) ?? 'PRESENT',
+    notes: typeof raw.notes === 'string' ? raw.notes : typeof raw.regularizationNote === 'string' ? raw.regularizationNote : undefined,
+  }));
 }
 
 export function normalizeRoster(rows: Array<Record<string, unknown>>): StaffRosterSlot[] {
   return rows.map((r) => ({
     id: String(r.id ?? ''),
     staffId: String(r.staffId ?? ''),
-    staffName: String(r.staffName ?? 'Staff Member'),
-    role: String(r.role ?? 'STAFF'),
+    staffName: displayValue(r.staffName),
+    role: displayValue(r.role),
     branchId: String(r.branchId ?? ''),
-    branchName: String(r.branchName ?? 'Main Branch'),
-    shiftType: (r.shiftType as StaffRosterSlot['shiftType']) ?? 'MORNING',
+    branchName: displayValue(r.branchName),
+    shiftType: ((r.shiftType as StaffRosterSlot['shiftType']) || 'MORNING'),
     timing: String(r.timing ?? r.shiftTiming ?? ''),
     daysActive: Array.isArray(r.daysActive) ? r.daysActive.map(String) : [],
   }));
@@ -45,13 +63,13 @@ export function normalizeLeaves(rows: Array<Record<string, unknown>>): StaffLeav
   return rows.map((r) => ({
     id: String(r.id ?? ''),
     staffId: String(r.staffId ?? ''),
-    staffName: String(r.staffName ?? 'Staff Member'),
-    role: String(r.role ?? 'STAFF'),
+    staffName: displayValue(r.staffName),
+    role: displayValue(r.role),
     branchId: String(r.branchId ?? ''),
-    branchName: String(r.branchName ?? 'Main Branch'),
+    branchName: displayValue(r.branchName),
     leaveType: (r.leaveType as StaffLeaveRequest['leaveType']) ?? 'CASUAL',
-    startDate: String(r.startDate ?? '').slice(0, 10),
-    endDate: String(r.endDate ?? '').slice(0, 10),
+    startDate: String(r.startDate ?? r.fromDate ?? '').slice(0, 10),
+    endDate: String(r.endDate ?? r.toDate ?? '').slice(0, 10),
     daysCount: Number(r.daysCount ?? 1),
     reason: String(r.reason ?? ''),
     status: (r.status as StaffLeaveRequest['status']) ?? 'PENDING',

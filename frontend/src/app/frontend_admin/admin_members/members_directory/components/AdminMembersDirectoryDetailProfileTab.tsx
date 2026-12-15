@@ -23,6 +23,7 @@ export function AdminMembersDirectoryDetailProfileTab({
 }: AdminMembersDirectoryDetailProfileTabProps) {
   const t = useTranslations('ADMIN_MEMBERS');
   const locale = useLocale();
+  const currencyCode = member.currencyCode ?? 'INR';
   const totalPaidMajor = Math.round((member.totalPaidMinor ?? 0) / 100);
   const dueMajor = Math.round((member.dueFeeMinor ?? 0) / 100);
 
@@ -68,8 +69,8 @@ export function AdminMembersDirectoryDetailProfileTab({
             </p>
             <p className="text-xs text-text-secondary mt-0.5">
               {t('DETAIL_PAID_DUE_SUMMARY', {
-                paid: formatAdminMembersDirectoryCurrency(totalPaidMajor, locale),
-                due: dueMajor > 0 ? t('DETAIL_DUE_SUFFIX', { due: formatAdminMembersDirectoryCurrency(dueMajor, locale) }) : '',
+                paid: formatAdminMembersDirectoryCurrency(totalPaidMajor, locale, 0, currencyCode),
+                due: dueMajor > 0 ? t('DETAIL_DUE_SUFFIX', { due: formatAdminMembersDirectoryCurrency(dueMajor, locale, 0, currencyCode) }) : '',
               })}
             </p>
           </div>

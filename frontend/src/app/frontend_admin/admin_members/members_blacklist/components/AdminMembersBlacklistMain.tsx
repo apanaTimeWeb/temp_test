@@ -121,6 +121,7 @@ export default function AdminMembersBlacklistMain() {
       cellRenderer: ({ data }: DataGridCellParams<AdminBlacklistRecord>) => (
         <button
           type="button"
+          disabled={data.status === 'Pardoned'}
           className="admin-btn-icon min-h-11 min-w-11 disabled:cursor-not-allowed disabled:opacity-50 text-danger-text hover:bg-danger-bg"
           aria-label={t('REMOVE_ARIA', { name: data.name })}
           onClick={(e) => {
@@ -135,16 +136,18 @@ export default function AdminMembersBlacklistMain() {
   ], [t, locale, setRemoveId]);
 
   const errorMessage = recordsQuery.isError ? t('LOAD_ERROR') : null;
-  const { selectedBranch, isAllBranches } = useAdminBranch();
+  const { selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
   const visibleRecords = useMemo(() => {
     if (isAllBranches || !selectedBranch) return records;
     return records.filter(
       (r) =>
+        r.banScope === 'NETWORK_WIDE' ||
+        (r.branchId && r.branchId.toLowerCase() === selectedBranchId.toLowerCase()) ||
         !r.branch ||
         r.branch.toLowerCase().includes(selectedBranch.name.toLowerCase()) ||
         selectedBranch.name.toLowerCase().includes(r.branch.toLowerCase()),
     );
-  }, [records, isAllBranches, selectedBranch]);
+  }, [records, isAllBranches, selectedBranch, selectedBranchId]);
 
   return (
     <>

@@ -8,6 +8,14 @@ function escapeLockerCsvCell(value: unknown): string {
   return `"${safeText.replaceAll('"', '""')}"`;
 }
 
+function getLocalIsoDate(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
 export function exportLockersMatrixCsv(visibleLockers: readonly AdminLockersLockerMatrixViewModel[], activeBranchFilter: string) {
   const headers = ['Locker Number', 'Branch', 'Status', 'Assigned Student', 'Smart ID', 'Phone', 'Shift Plan', 'Expiry Date', 'Allotted By', 'Allotted Date'];
   const rows = visibleLockers.map((l) => [
@@ -27,7 +35,7 @@ export function exportLockersMatrixCsv(visibleLockers: readonly AdminLockersLock
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `lockers-allotment-report-${activeBranchFilter.replaceAll(' ', '_')}-${new Date().toISOString().slice(0, 10)}.csv`;
+  link.download = `lockers-allotment-report-${activeBranchFilter.replaceAll(' ', '_')}-${getLocalIsoDate()}.csv`;
   document.body.append(link);
   link.click();
   link.remove();
@@ -60,7 +68,7 @@ export function exportLockersMatrixExcel(visibleLockers: readonly AdminLockersLo
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `lockers-allotment-report-${activeBranchFilter.replaceAll(' ', '_')}-${new Date().toISOString().slice(0, 10)}.xls`;
+  link.download = `lockers-allotment-report-${activeBranchFilter.replaceAll(' ', '_')}-${getLocalIsoDate()}.xls`;
   document.body.append(link);
   link.click();
   link.remove();

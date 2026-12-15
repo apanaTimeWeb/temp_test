@@ -16,7 +16,7 @@ export function useAdminSettingsProfileMutations() {
 
   const saveMutation = useMutation({
     mutationFn: async (vars: {
-      body: { libraryName: string; contactEmail: string; contactPhone: string };
+      body: { libraryName: string; contactEmail: string; contactPhone: string; bio?: string };
       idempotencyKey: string;
     }) => {
       const res = await updateAdminProfile(vars.body, vars.idempotencyKey);
@@ -50,7 +50,7 @@ export function useAdminSettingsProfileMutations() {
     },
   });
 
-  const saveProfile = async (body: { libraryName: string; contactEmail: string; contactPhone: string }) => {
+  const saveProfile = async (body: { libraryName: string; contactEmail: string; contactPhone: string; bio?: string }) => {
     const idempotencyKey = saveKeyRef.current ?? (saveKeyRef.current = createIdempotencyKey());
     return saveMutation.mutateAsync({ body, idempotencyKey });
   };

@@ -35,7 +35,7 @@ export function mapAdminDashboardReportRecordToDataset(
     return {
       branch: displayValue(typeof b.branchName === 'string' ? b.branchName : null),
       revenueMinor: Number(b.revenueMinor ?? 0),
-      expenseMinor: 0,
+      expenseMinor: Number(b.expenseMinor ?? 0),
       students: Number(b.activeMembers ?? 0),
       occupancy: totalSeats > 0 ? Math.round((occupiedSeats / totalSeats) * 100) : 0,
     };
@@ -65,13 +65,20 @@ export function mapAdminDashboardReportRecordToDataset(
   const studentGrowthPoints = rawMonthly.map((m) => ({
     month: String(m.month ?? ''),
     joined: Number(m.newMembers ?? 0),
-    exited: 0,
+    exited: Number(m.exitedMembers ?? 0),
   }));
+
+  const revenueLabel =
+    range === 'thisYear'
+      ? 'Total Revenue This Year'
+      : range === 'last3Months'
+        ? 'Total Revenue (3 Months)'
+        : 'Total Revenue This Month';
 
   return {
     currencyCode,
     kpis: [
-      { label: 'Total Revenue This Month', amountMinor: Number.isFinite(totalRevenueMinor) ? totalRevenueMinor : 0, count: null, trend: { value: '', up: true }, sub: 'Gross fees collected', valueKind: 'currency' },
+      { label: revenueLabel, amountMinor: Number.isFinite(totalRevenueMinor) ? totalRevenueMinor : 0, count: null, trend: { value: '', up: true }, sub: 'Gross fees collected', valueKind: 'currency' },
       { label: 'Total Expenses', amountMinor: Number.isFinite(totalExpenseMinor) ? totalExpenseMinor : 0, count: null, trend: { value: '', up: false }, sub: 'Rent + Utilities + Staff', valueKind: 'currency' },
       { label: 'Net Profit', amountMinor: Number.isFinite(netProfitMinor) ? netProfitMinor : 0, count: null, trend: { value: '', up: netProfitMinor >= 0 }, sub: 'Revenue minus expenses', valueKind: 'currency' },
       { label: 'Active Students', amountMinor: null, count: totalActiveStudents, trend: { value: '', up: true }, sub: 'Currently enrolled', valueKind: 'count' },

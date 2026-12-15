@@ -14,8 +14,10 @@ export interface AdminStaffAttendanceSqlRow {
   id: string;
   library_id: string;
   branch_id: string;
+  branch_name?: string | null;
   staff_id: string;
   staff_name?: string | null;
+  staff_role?: string | null;
   attendance_date: string;
   shift_name: string | null;
   shift_type: string | null;
@@ -33,8 +35,10 @@ export interface AdminStaffRosterSqlRow {
   id: string;
   library_id: string;
   branch_id: string;
+  branch_name?: string | null;
   staff_id: string;
   staff_name?: string | null;
+  staff_role?: string | null;
   shift_type: string;
   timing: string;
   days_active: string[];
@@ -46,8 +50,10 @@ export interface AdminStaffLeaveSqlRow {
   id: string;
   library_id: string;
   branch_id: string;
+  branch_name?: string | null;
   staff_id: string;
   staff_name?: string | null;
+  staff_role?: string | null;
   from_date: string;
   to_date: string;
   leave_type: string;
@@ -63,8 +69,10 @@ export function mapAttendanceRow(row: AdminStaffAttendanceSqlRow): AdminStaffAtt
     id: row.id,
     libraryId: row.library_id,
     branchId: row.branch_id,
+    ...(row.branch_name !== undefined ? { branchName: row.branch_name } : {}),
     staffId: row.staff_id,
     staffName: row.staff_name ?? null,
+    ...(row.staff_role !== undefined ? { role: row.staff_role } : {}),
     attendanceDate: String(row.attendance_date).slice(0, 10),
     shiftName: row.shift_name,
     shiftType: row.shift_type,
@@ -84,8 +92,10 @@ export function mapRosterRow(row: AdminStaffRosterSqlRow): AdminStaffRosterSlotD
     id: row.id,
     libraryId: row.library_id,
     branchId: row.branch_id,
+    ...(row.branch_name !== undefined ? { branchName: row.branch_name } : {}),
     staffId: row.staff_id,
     staffName: row.staff_name ?? null,
+    ...(row.staff_role !== undefined ? { role: row.staff_role } : {}),
     shiftType: row.shift_type,
     timing: row.timing,
     daysActive: Array.isArray(row.days_active) ? row.days_active : [],
@@ -99,8 +109,10 @@ export function mapLeaveRow(row: AdminStaffLeaveSqlRow): AdminStaffLeaveRequestD
     id: row.id,
     libraryId: row.library_id,
     branchId: row.branch_id,
+    ...(row.branch_name !== undefined ? { branchName: row.branch_name } : {}),
     staffId: row.staff_id,
     staffName: row.staff_name ?? null,
+    ...(row.staff_role !== undefined ? { role: row.staff_role } : {}),
     fromDate: String(row.from_date).slice(0, 10),
     toDate: String(row.to_date).slice(0, 10),
     leaveType: row.leave_type as AdminStaffLeaveType,

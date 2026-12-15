@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Query & command controllers for staff payroll & salary slips (Rule 48).
 // FLOW: HTTP request -> AdminStaffPayrollCommandController -> AdminStaffPayrollService -> response envelope
 
-import { Body, Controller, HttpCode, HttpStatus, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Post, Req, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
@@ -19,6 +19,10 @@ import { AdminStaffPayrollService } from '@/backend-admin/admin-modules/admin-st
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { AdminStaffPayrollDomain } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-domain/admin-staff-payroll.domain.js';
+
+function extractActorId(req?: { user?: { userId?: string; sub?: string; id?: string } }): string | undefined {
+  return req?.user?.userId ?? req?.user?.sub ?? req?.user?.id;
+}
 
 @ApiTags('Admin Staff - Payroll')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -38,10 +42,11 @@ export class AdminStaffPayrollCommandController {
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
     @Body() body: AdminStaffPayrollCreateDto,
+    @Req() req?: { user?: { userId?: string; sub?: string; id?: string } },
   ): Promise<ApiSuccess<AdminStaffPayrollDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
     const payload = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
-    return this.service.createPayroll(libraryId, payload);
+    return this.service.createPayroll(libraryId, payload, extractActorId(req));
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -55,7 +60,8 @@ export class AdminStaffPayrollCommandController {
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
     @Body() body: AdminStaffPayrollDisburseDto,
+    @Req() req?: { user?: { userId?: string; sub?: string; id?: string } },
   ): Promise<ApiSuccess<AdminStaffPayrollDomain>> {
-    return this.service.disbursePayroll(libraryId, body, tenantContext?.branchId);
+    return this.service.disbursePayroll(libraryId, body, tenantContext?.branchId, extractActorId(req));
   }
 }

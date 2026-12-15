@@ -25,7 +25,7 @@ export default function AdminMembersEnquiriesImportModal({
   isOpen,
   onClose,
   onImport,
-  defaultBranch = 'Main Branch',
+  defaultBranch = '',
 }: AdminMembersEnquiriesImportModalProps) {
   const [parsedRows, setParsedRows] = useState<ParsedEnquiryLead[]>([]);
   const [fileName, setFileName] = useState<string | null>(null);
@@ -88,10 +88,10 @@ export default function AdminMembersEnquiriesImportModal({
 
       const name = nameIdx >= 0 && values[nameIdx] ? values[nameIdx] : (values[0] || '');
       const phone = phoneIdx >= 0 && values[phoneIdx] ? values[phoneIdx] : (values[1] || '');
-      const source = sourceIdx >= 0 && values[sourceIdx] ? values[sourceIdx] : 'CSV Import';
-      const shift = shiftIdx >= 0 && values[shiftIdx] ? values[shiftIdx] : 'Full Day';
+      const source = sourceIdx >= 0 && values[sourceIdx] ? values[sourceIdx] : '';
+      const shift = shiftIdx >= 0 && values[shiftIdx] ? values[shiftIdx] : '';
       const preferredBranch = branchIdx >= 0 && values[branchIdx] ? values[branchIdx] : defaultBranch;
-      const notes = notesIdx >= 0 && values[notesIdx] ? values[notesIdx] : 'Lead imported from campaign CSV';
+      const notes = notesIdx >= 0 && values[notesIdx] ? values[notesIdx] : '';
       const isValidName = name.length >= 2;
       const isValidPhone = phone.replace(/\D/g, '').length >= 10;
 

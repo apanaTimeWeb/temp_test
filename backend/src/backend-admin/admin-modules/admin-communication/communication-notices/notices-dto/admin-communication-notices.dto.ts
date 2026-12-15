@@ -97,6 +97,13 @@ export class AdminCommunicationNoticesListQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsIn(['true', 'false'])
   activeOnly?: 'true' | 'false';
+
+  @ApiPropertyOptional({ description: 'Search by notice title, message, or branch name' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(160)
+  search?: string;
+
   @ApiPropertyOptional({ enum: ['json', 'rag'] })
   @IsOptional()
   @IsIn(['json', 'rag'])

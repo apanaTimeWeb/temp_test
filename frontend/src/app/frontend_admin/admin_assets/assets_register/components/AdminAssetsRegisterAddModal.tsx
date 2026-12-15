@@ -39,7 +39,7 @@ export function AdminAssetsRegisterAddModal({
   const [branchId, setBranchId] = useState(branches[0]?.id ?? '');
 
   useEffect(() => {
-    if ((!branchId || branchId === 'br-karol-bagh') && branches[0]?.id) {
+    if (!branchId && branches[0]?.id) {
       setBranchId(branches[0].id);
     }
   }, [branchId, branches]);
@@ -56,6 +56,15 @@ export function AdminAssetsRegisterAddModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setValidationError(null);
+    if (!assetCode.trim() || !name.trim() || !locationWithinBranch.trim() || !vendorName.trim()) {
+      setValidationError('Asset code, name, location, and vendor name are required.');
+      return;
+    }
+    if (!branchId) {
+      setValidationError('Please select a branch.');
+      return;
+    }
     const costRupees = parseFloat(purchaseCostRupees);
     if (isNaN(costRupees) || costRupees <= 0) {
       setValidationError('Please enter a valid positive purchase cost.');
@@ -63,7 +72,7 @@ export function AdminAssetsRegisterAddModal({
     }
 
     const branch = branches.find((b) => b.id === branchId);
-    const branchName = branch ? branch.name : 'Karol Bagh Central';
+    const branchName = branch?.name ?? '';
 
     const payload: CreateAssetPayload = {
       assetCode: assetCode.trim().toUpperCase(),
@@ -84,6 +93,15 @@ export function AdminAssetsRegisterAddModal({
 
     const success = await onSubmit(payload);
     if (success) {
+      setAssetCode('');
+      setName('');
+      setLocationWithinBranch('');
+      setPurchaseCostRupees('');
+      setVendorName('');
+      setVendorContact('');
+      setWarrantyExpiryDate('');
+      setSerialNumber('');
+      setNotes('');
       onClose();
     }
   };

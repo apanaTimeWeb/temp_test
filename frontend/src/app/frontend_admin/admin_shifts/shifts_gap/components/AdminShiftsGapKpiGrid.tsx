@@ -1,12 +1,15 @@
 'use client';
 
+import { formatAdminShiftsGapCurrency } from '@/app/frontend_admin/admin_shifts/shifts_gap/utils/formatAdminShiftsGapCurrency';
 import { Armchair, Clock, IndianRupee, TrendingDown } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 
 interface AdminShiftsGapKpiGridProps {
   totalShifts: number;
   avgGapPct: number;
   totalGapSeats: number;
   estRevLoss: number;
+  currency?: string;
 }
 
 export function AdminShiftsGapKpiGrid({
@@ -14,12 +17,17 @@ export function AdminShiftsGapKpiGrid({
   avgGapPct,
   totalGapSeats,
   estRevLoss,
+  currency = 'INR',
 }: AdminShiftsGapKpiGridProps) {
+  const t = useTranslations('ADMIN_SHIFTS');
+  const locale = useLocale();
+
   const cards = [
     {
-      label: 'Shifts Analyzed',
+      key: 'shifts-analyzed',
+      label: t('kpiShiftsAnalyzed'),
       value: totalShifts,
-      badge: 'Active Schedules',
+      badge: t('kpiActiveSchedules'),
       surfaceCls: 'admin-kpi-surface--info',
       valueCls: 'text-text-primary',
       iconCls: 'border-info bg-info-bg text-info-text',
@@ -28,9 +36,10 @@ export function AdminShiftsGapKpiGrid({
       Icon: Clock,
     },
     {
-      label: 'Average Idle Gap',
+      key: 'avg-idle-gap',
+      label: t('kpiAvgIdleGap'),
       value: `${avgGapPct}%`,
-      badge: 'Unoccupied Capacity',
+      badge: t('kpiUnoccupiedCapacity'),
       surfaceCls: 'admin-kpi-surface--warning',
       valueCls: 'text-warning-text',
       iconCls: 'border-warning bg-warning-bg text-warning-text',
@@ -39,9 +48,10 @@ export function AdminShiftsGapKpiGrid({
       Icon: TrendingDown,
     },
     {
-      label: 'Unassigned Desks',
+      key: 'unassigned-desks',
+      label: t('kpiUnassignedDesks'),
       value: totalGapSeats,
-      badge: 'Available To Fill',
+      badge: t('kpiAvailableToFill'),
       surfaceCls: 'admin-kpi-surface--primary',
       valueCls: 'text-primary',
       iconCls: 'border-border-focus bg-primary-subtle text-primary',
@@ -50,9 +60,10 @@ export function AdminShiftsGapKpiGrid({
       Icon: Armchair,
     },
     {
-      label: 'Daily Idle Leak',
-      value: `₹${estRevLoss.toLocaleString('en-IN')}`,
-      badge: 'Recoverable Opportunity',
+      key: 'daily-idle-leak',
+      label: t('kpiDailyIdleLeak'),
+      value: formatAdminShiftsGapCurrency(estRevLoss, locale, currency),
+      badge: t('kpiRecoverableOpportunity'),
       surfaceCls: 'admin-kpi-surface--danger',
       valueCls: 'text-danger-text',
       iconCls: 'border-danger bg-danger-bg text-danger-text',
@@ -68,7 +79,7 @@ export function AdminShiftsGapKpiGrid({
         const Icon = card.Icon;
         return (
           <div
-            key={card.label}
+            key={card.key}
             className={`group relative overflow-hidden rounded-2xl border p-5 shadow-card motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:scale-[1.01] ${card.surfaceCls}`}
           >
             <svg

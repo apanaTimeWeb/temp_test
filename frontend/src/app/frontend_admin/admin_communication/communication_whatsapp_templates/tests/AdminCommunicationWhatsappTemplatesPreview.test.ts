@@ -1,4 +1,17 @@
-import { describe, expect, it } from 'vitest';
+import {
+  createAdminWhatsappTemplate,
+  deleteAdminWhatsappTemplate,
+  fetchAdminWhatsappTemplates,
+  updateAdminWhatsappTemplate,
+} from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/api/admin_communication_whatsapp_templates.api';
+import { describe, expect, it, vi } from 'vitest';
+
+const { apiFetchMock } = vi.hoisted(() => ({ apiFetchMock: vi.fn() }));
+
+vi.mock('@/lib/api', () => ({
+  apiFetch: apiFetchMock,
+  createIdempotencyKey: () => 'idem-wa-tpl-test-key',
+}));
 
 describe('Admin Communication WhatsApp Templates Preview & Dispatch', () => {
   const defaultTemplates = [
@@ -66,6 +79,84 @@ describe('Admin Communication WhatsApp Templates Preview & Dispatch', () => {
     const waUrl = `https://wa.me/91${phone}?text=${encodeURIComponent(body)}`;
     expect(waUrl).toBe(
       'https://wa.me/919876543210?text=Hello%20Rahul%20Sharma%2C%20your%20fee%20of%20%E2%82%B91%2C000%20is%20due%20on%2025-Apr-2026.',
+    );
+  });
+
+  it('normalizes backend AUTO_API_SINGLE dispatchMode and forwards create/update/delete contracts', async () => {
+    apiFetchMock.mockReset();
+    apiFetchMock.mockResolvedValueOnce({
+      success: true,
+      message: 'OK',
+      requestId: 'req-wt-1',
+      data: [
+        {
+          id: 'tpl-1',
+          templateKey: 'welcome',
+          title: 'Welcome Message',
+          category: 'Onboarding',
+          icon: null,
+          body: 'Welcome {name}!',
+          triggerEvent: 'Member Joined',
+          dispatchMode: 'AUTO_API_SINGLE',
+        },
+      ],
+    });
+
+    const list = await fetchAdminWhatsappTemplates({ category: 'Onboarding', search: 'welcome' });
+    expect(list).toHaveLength(1);
+    expect(list[0]).toMatchObject({
+      id: 'tpl-1',
+      templateKey: 'welcome',
+      customTitle: 'Welcome Message',
+      icon: '💬',
+      dispatchMode: 'auto_api_single',
+    });
+    expect(apiFetchMock).toHaveBeenCalledWith(
+      '/api/v1/admin/communication/whatsapp/templates?category=Onboarding&search=welcome&limit=100',
+      { method: 'GET' },
+    );
+
+    apiFetchMock.mockResolvedValue({ success: true, data: { id: 'tpl-1' } });
+
+    await createAdminWhatsappTemplate({
+      templateKey: 'fee_due',
+      title: 'Fee Due',
+      category: 'Finance',
+      icon: '💰',
+      body: 'Hi {name}',
+      dispatchMode: 'auto_api_single',
+    });
+    expect(apiFetchMock).toHaveBeenLastCalledWith(
+      '/api/v1/admin/communication/whatsapp/templates',
+      expect.objectContaining({
+        method: 'POST',
+        idempotencyKey: 'idem-wa-tpl-test-key',
+        body: expect.stringContaining('"dispatchMode":"AUTO_API_SINGLE"'),
+      }),
+    );
+
+    await updateAdminWhatsappTemplate('tpl-1', {
+      title: 'Welcome Updated',
+      category: 'Onboarding',
+      body: 'Hi {name}',
+      dispatchMode: 'manual_free_web',
+    });
+    expect(apiFetchMock).toHaveBeenLastCalledWith(
+      '/api/v1/admin/communication/whatsapp/templates/tpl-1',
+      expect.objectContaining({
+        method: 'PATCH',
+        idempotencyKey: 'idem-wa-tpl-test-key',
+        body: expect.stringContaining('"dispatchMode":"MANUAL_FREE_WEB"'),
+      }),
+    );
+
+    await deleteAdminWhatsappTemplate('tpl-1');
+    expect(apiFetchMock).toHaveBeenLastCalledWith(
+      '/api/v1/admin/communication/whatsapp/templates/tpl-1',
+      expect.objectContaining({
+        method: 'DELETE',
+        idempotencyKey: 'idem-wa-tpl-test-key',
+      }),
     );
   });
 });

@@ -9,7 +9,12 @@ export interface AdminRefundDbRow {
   readonly id: string;
   readonly library_id: string;
   readonly branch_id: string;
+  readonly branch_name?: string | null;
   readonly member_id: string;
+  readonly student_name?: string | null;
+  readonly smart_id?: string | null;
+  readonly student_phone?: string | null;
+  readonly student_email?: string | null;
   readonly payment_id: string | null;
   readonly security_deposit_id: string | null;
   readonly exit_date: string | null;
@@ -33,7 +38,12 @@ export class AdminFinanceRefundsMapper {
       id: row.id,
       libraryId: row.library_id,
       branchId: row.branch_id,
+      ...(row.branch_name !== undefined ? { branchName: row.branch_name } : {}),
       memberId: row.member_id,
+      ...(row.student_name !== undefined ? { studentName: row.student_name } : {}),
+      ...(row.smart_id !== undefined ? { smartId: row.smart_id } : {}),
+      ...(row.student_phone !== undefined ? { studentPhone: row.student_phone } : {}),
+      ...(row.student_email !== undefined ? { studentEmail: row.student_email } : {}),
       paymentId: row.payment_id,
       securityDepositId: row.security_deposit_id,
       exitDate: row.exit_date,

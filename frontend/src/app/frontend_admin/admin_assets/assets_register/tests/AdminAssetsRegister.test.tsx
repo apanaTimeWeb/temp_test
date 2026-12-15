@@ -17,7 +17,16 @@ formatPaiseToRupees,
 isExpiringSoon
 } from '@/app/frontend_admin/admin_assets/assets_register/utils/AdminAssetsRegisterFormatters';
 import { render,screen } from '@testing-library/react';
-import { describe,expect,it } from 'vitest';
+import { describe,expect,it,vi } from 'vitest';
+
+const { apiFetchMock } = vi.hoisted(() => ({
+  apiFetchMock: vi.fn(),
+}));
+
+vi.mock('@/lib/api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/api')>();
+  return { ...actual, apiFetch: apiFetchMock };
+});
 
 describe('Admin Assets Register Schemas & Invariants', () => {
   it('validates mock fixtures successfully against AdminAssetRecordSchema', () => {
@@ -102,6 +111,84 @@ describe('Admin Assets Register Localization Parity', () => {
     const enCatKeys = Object.keys(englishMessages.ADMIN_ASSETS_REGISTER.CATEGORIES);
     const hiCatKeys = Object.keys(hindiMessages.ADMIN_ASSETS_REGISTER.CATEGORIES);
     expect(hiCatKeys.sort()).toEqual(enCatKeys.sort());
+    expect(englishMessages.ADMIN_ASSETS_REGISTER.LIVE_UNAVAILABLE.toLowerCase()).not.toContain('demonstration');
+    expect(englishMessages.ADMIN_ASSETS_REGISTER.LIVE_UNAVAILABLE.toLowerCase()).not.toContain('simulated');
+  });
+
+  it('forwards search + limit=100 on fetchAdminAssets and preserves AMC notes on updateAdminAssetAmc', async () => {
+    const { fetchAdminAssets, updateAdminAssetAmc } = await import(
+      '@/app/frontend_admin/admin_assets/assets_register/api/admin_assets_register.api'
+    );
+
+    apiFetchMock.mockResolvedValueOnce({
+      success: true,
+      message: 'ADMIN.ASSETS_LISTED',
+      requestId: 'req-ast-1',
+      statusCode: 200,
+      data: [
+        {
+          id: '33333333-3333-4333-8333-333333333333',
+          assetCode: 'AC-01',
+          name: 'Daikin AC',
+          category: 'AC_HVAC',
+          branchId: '22222222-2222-4222-8222-222222222222',
+          branchName: 'Main Center',
+          locationWithinBranch: 'Hall A',
+          purchaseDate: '2026-01-01',
+          purchaseCostMinor: '4800000',
+          currentBookValueMinor: '4500000',
+          vendorName: 'Daikin',
+          vendorContact: '9876543210',
+          warrantyExpiryDate: '2027-01-01',
+          amcStatus: 'ACTIVE_AMC',
+          status: 'OPERATIONAL',
+        },
+      ],
+    });
+
+    const assets = await fetchAdminAssets({ search: 'AC-01' });
+    const listUrl = String(apiFetchMock.mock.calls[0]?.[0] ?? '');
+    expect(listUrl).toContain('search=AC-01');
+    expect(listUrl).toContain('limit=100');
+    expect(assets[0]?.branchName).toBe('Main Center');
+
+    apiFetchMock.mockResolvedValueOnce({
+      success: true,
+      message: 'ADMIN.ASSET_AMC_UPDATED',
+      requestId: 'req-ast-amc-1',
+      statusCode: 200,
+      data: {
+        id: '33333333-3333-4333-8333-333333333333',
+        assetCode: 'AC-01',
+        name: 'Daikin AC',
+        category: 'AC_HVAC',
+        branchId: '22222222-2222-4222-8222-222222222222',
+        branchName: 'Main Center',
+        locationWithinBranch: 'Hall A',
+        purchaseDate: '2026-01-01',
+        purchaseCostMinor: '4800000',
+        currentBookValueMinor: '4500000',
+        vendorName: 'Daikin',
+        vendorContact: '9876543210',
+        warrantyExpiryDate: '2027-01-01',
+        amcStatus: 'ACTIVE_AMC',
+        amcVendorName: 'UrbanCare',
+        notes: '4 quarterly preventive visits',
+        status: 'OPERATIONAL',
+      },
+    });
+
+    const updated = await updateAdminAssetAmc({
+      assetId: '33333333-3333-4333-8333-333333333333',
+      amcStatus: 'ACTIVE_AMC',
+      amcVendorName: 'UrbanCare',
+      amcVendorContact: '9999999999',
+      amcExpiryDate: '2027-12-31',
+      notes: '4 quarterly preventive visits',
+    });
+    const amcPayload = JSON.parse(String(apiFetchMock.mock.calls[1]?.[1]?.body ?? '{}'));
+    expect(amcPayload.notes).toBe('4 quarterly preventive visits');
+    expect(updated.notes).toBe('4 quarterly preventive visits');
   });
 });
 

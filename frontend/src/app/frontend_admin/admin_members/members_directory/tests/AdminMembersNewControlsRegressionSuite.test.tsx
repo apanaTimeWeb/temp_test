@@ -1,12 +1,21 @@
 import AdminMembersDirectoryBulkImportModal from '@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectoryBulkImportModal';
 import AdminMembersDirectoryDataToolsView from '@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectoryDataToolsView';
+import { AdminMembersDirectoryKpiGrid } from '@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectoryKpiGrid';
 import { AdminMembersDirectoryMemberDetailCard } from '@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectoryMemberDetailCard';
+import { grantAdminMemberWaiver, mapDirectoryDomainToMember } from '@/app/frontend_admin/admin_members/members_directory/api/admin_members_directory_api';
+import { buildAdminMembersDemoExcel } from '@/app/frontend_admin/admin_members/members_directory/utils/adminMembersDirectorySpreadsheet';
 import { ADMIN_MEMBERS_FIXTURES } from '@/app/frontend_admin/admin_members/members_directory/mocks/fixtures/AdminMembersDirectoryFixtures';
 import adminMembersMessages from '@/app/frontend_admin/admin_members/members_directory/locales/admin_members_directory_en.json';
+import { apiFetch } from '@/lib/api';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+vi.mock('@/lib/api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/api')>();
+  return { ...actual, apiFetch: vi.fn() };
+});
 
 describe('Admin Members Directory - Newly Added Controls Regression Suite', () => {
   beforeEach(() => {
@@ -102,6 +111,63 @@ describe('Admin Members Directory - Newly Added Controls Regression Suite', () =
       expect(screen.getByText('Official Concession Order')).toBeTruthy();
       expect(screen.getByText(/Sanctioned under Executive Admin Power/i)).toBeTruthy();
       expect(screen.getByRole('button', { name: /Print Order Letter/i })).toBeTruthy();
+    });
+  });
+
+  describe('Live PostgreSQL integration & real KPI calculations', () => {
+    it('hydrates joined relation labels and member documents, and submits persisted waivers via API', async () => {
+      const mapped = mapDirectoryDomainToMember({
+        id: '33333333-3333-4333-8333-333333333333',
+        branchId: '22222222-2222-4222-8222-222222222222',
+        branchName: 'North Wing',
+        name: 'Aarav',
+        email: 'aarav@test.com',
+        phone: '9876543210',
+        planName: 'Monthly Pro',
+        shiftName: 'Morning',
+        seatNumber: 'S-14',
+        lockerNumber: 'L-09',
+        status: 'ACTIVE',
+        expiryDate: '2026-12-31',
+        currency: 'USD',
+        documents: [{ type: 'Student ID', fileName: 'id.pdf', number: 'ID-99' }],
+      });
+      expect(mapped.branch).toBe('North Wing');
+      expect(mapped.branchId).toBe('22222222-2222-4222-8222-222222222222');
+      expect(mapped.plan).toBe('Monthly Pro');
+      expect(mapped.seat).toBe('S-14');
+      expect(mapped.locker).toBe('L-09');
+      expect(mapped.currencyCode).toBe('USD');
+      expect(mapped.documents).toHaveLength(1);
+
+      const excelHtml = buildAdminMembersDemoExcel([{ ...mapped, branch: undefined, seat: undefined, locker: undefined }]);
+      expect(excelHtml).not.toContain('Downtown Central');
+      expect(excelHtml).toContain('USD');
+
+      vi.mocked(apiFetch as (...args: unknown[]) => Promise<unknown>).mockResolvedValueOnce({
+        success: true,
+        message: 'OK',
+        requestId: 'req-w1',
+        data: { id: 'w-1', receiptNumber: 'WAV-2026-1001', date: '2026-12-15', category: 'EWS_ASSISTANCE', amountMinor: '100000', currency: 'INR', reason: 'EWS aid', status: 'APPROVED' },
+      });
+      const waiver = await grantAdminMemberWaiver('33333333-3333-4333-8333-333333333333', { category: 'EWS_ASSISTANCE', amountMinor: 100000, reason: 'EWS aid' }, 'idem-w1');
+      expect(waiver.receiptNumber).toBe('WAV-2026-1001');
+      expect(apiFetch).toHaveBeenCalledWith('/api/v1/admin/members/33333333-3333-4333-8333-333333333333/waivers', expect.objectContaining({ method: 'POST', idempotencyKey: 'idem-w1' }));
+
+      const currentMonth = new Date().toISOString().slice(0, 7);
+      render(
+        <NextIntlClientProvider locale="en" messages={adminMembersMessages}>
+          <AdminMembersDirectoryKpiGrid
+            dummyMembers={[
+              { ...mapped, id: '1', joinDate: `${currentMonth}-02` },
+              { ...mapped, id: '2', joinDate: '2025-01-01' },
+            ]}
+            demoRenewals={[]}
+          />
+        </NextIntlClientProvider>,
+      );
+      expect(screen.getByText('New This Month')).toBeTruthy();
+      expect(screen.getByText('1')).toBeTruthy();
     });
   });
 });

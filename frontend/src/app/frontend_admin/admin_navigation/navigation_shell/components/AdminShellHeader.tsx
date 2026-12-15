@@ -117,20 +117,50 @@ export function AdminShellHeader({ onMobileOpen, collapsed, initialNotifications
 
   const unreadCount = notifications.filter((n) => !n.read).length;
 
-  const handleMarkAllAsRead = () => {
+  const handleMarkAllAsRead = async () => {
+    const previous = notifications;
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
     if (!initialNotifications) {
-      void markAllAdminNavigationNotificationsRead(selectedBranchId);
+      try {
+        const res = await markAllAdminNavigationNotificationsRead(selectedBranchId);
+        if (!res.success) {
+          setNotifications(previous);
+          toast.error(t('NOTIFICATIONS_MARK_READ_FAILED') || 'Failed to update notification status. Please try again.', {
+            id: 'admin-shell-mark-all-read-error',
+          });
+          return;
+        }
+      } catch {
+        setNotifications(previous);
+        toast.error(t('NOTIFICATIONS_MARK_READ_FAILED') || 'Failed to update notification status. Please try again.', {
+          id: 'admin-shell-mark-all-read-error',
+        });
+        return;
+      }
     }
     toast.success(t('NOTIFICATIONS_MARKED_READ') || 'All notifications marked as read', {
       id: 'admin-shell-mark-all-read',
     });
   };
 
-  const handleMarkAsRead = (id: string) => {
+  const handleMarkAsRead = async (id: string) => {
+    const previous = notifications;
     setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
     if (!initialNotifications) {
-      void markAdminNavigationNotificationRead(id);
+      try {
+        const res = await markAdminNavigationNotificationRead(id);
+        if (!res.success) {
+          setNotifications(previous);
+          toast.error(t('NOTIFICATIONS_MARK_READ_FAILED') || 'Failed to update notification status. Please try again.', {
+            id: 'admin-shell-mark-read-error',
+          });
+        }
+      } catch {
+        setNotifications(previous);
+        toast.error(t('NOTIFICATIONS_MARK_READ_FAILED') || 'Failed to update notification status. Please try again.', {
+          id: 'admin-shell-mark-read-error',
+        });
+      }
     }
   };
 
@@ -225,6 +255,7 @@ export function AdminShellHeader({ onMobileOpen, collapsed, initialNotifications
             allCaughtUp: t('NOTIFICATIONS_ALL_CAUGHT_UP') || 'All caught up',
             markAllRead: t('NOTIFICATIONS_MARK_ALL_READ') || 'Mark all read',
             viewAll: t('NOTIFICATIONS_VIEW_ALL') || 'View All in Notification Center',
+            emptyState: t('NOTIFICATIONS_EMPTY') || 'No notifications yet',
           }}
           onToggleOpen={() => {
             setIsNotificationsOpen((prev) => !prev);
@@ -245,6 +276,9 @@ export function AdminShellHeader({ onMobileOpen, collapsed, initialNotifications
           administratorLabel={t('ADMINISTRATOR')}
           myProfileLabel={t('MY_PROFILE') ?? 'My Profile'}
           logOutLabel={t('LOG_OUT')}
+          roleLabel={t('ROLE_LABEL') || 'Role:'}
+          statusLabel={t('STATUS_LABEL') || 'Status:'}
+          onlineLabel={t('STATUS_ONLINE') || 'Online'}
           onMouseEnter={() => setIsProfileOpen(true)}
           onMouseLeave={() => setIsProfileOpen(false)}
           onToggleOpen={() => setIsProfileOpen((prev) => !prev)}
@@ -260,6 +294,7 @@ export function AdminShellHeader({ onMobileOpen, collapsed, initialNotifications
         open={showLogoutModal}
         userName={userName}
         userEmail={userEmail}
+        administratorLabel={t('ADMINISTRATOR')}
         title={t('LOG_OUT_TITLE')}
         description={t('LOG_OUT_DESCRIPTION')}
         cancelLabel={t('CANCEL')}

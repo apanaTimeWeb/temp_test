@@ -61,6 +61,9 @@ export class AdminCommunicationWhatsappLogsService {
     page?: number,
     limit?: number,
     search?: string,
+    dispatchMode?: string,
+    dateFrom?: string,
+    dateTo?: string,
   ): Promise<ApiSuccess<AdminCommunicationWhatsappLogDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
@@ -76,6 +79,9 @@ export class AdminCommunicationWhatsappLogsService {
         safePage,
         safeLimit,
         search?.trim() || undefined,
+        dispatchMode?.trim() || undefined,
+        dateFrom?.slice(0, 10) || undefined,
+        dateTo?.slice(0, 10) || undefined,
       );
       return {
         success: true,
@@ -109,18 +115,20 @@ export class AdminCommunicationWhatsappLogsService {
 
     const ds = this.assertDb();
     try {
-      const created = await this.repository.createLog(ds.manager, {
-        libraryId: validLibraryId,
-        branchId: dto.branchId.toLowerCase(),
-        memberId: dto.memberId?.toLowerCase() ?? null,
-        templateId: dto.templateId?.toLowerCase() ?? null,
-        recipientPhone: dto.recipientPhone.trim(),
-        status: dto.status ?? 'QUEUED',
-        messageType: dto.messageType?.trim() ?? null,
-        dispatchMode: dto.dispatchMode?.trim() ?? null,
-        messageContent: dto.messageContent?.trim() ?? null,
-        providerMessageId: dto.providerMessageId?.trim() ?? null,
-      });
+      const created = await ds.transaction(async (manager) =>
+        this.repository.createLog(manager, {
+          libraryId: validLibraryId,
+          branchId: dto.branchId.toLowerCase(),
+          memberId: dto.memberId?.toLowerCase() ?? null,
+          templateId: dto.templateId?.toLowerCase() ?? null,
+          recipientPhone: dto.recipientPhone.trim(),
+          status: dto.status ?? 'QUEUED',
+          messageType: dto.messageType?.trim() ?? null,
+          dispatchMode: dto.dispatchMode?.trim() ?? null,
+          messageContent: dto.messageContent?.trim() ?? null,
+          providerMessageId: dto.providerMessageId?.trim() ?? null,
+        }),
+      );
       return { success: true, message: 'ADMIN.WA_LOG_CREATED', data: created, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
     } catch (err) {
       if (err instanceof HttpException) throw err;

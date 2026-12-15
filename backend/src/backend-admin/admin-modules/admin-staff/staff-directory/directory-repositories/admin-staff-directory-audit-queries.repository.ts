@@ -187,8 +187,8 @@ export async function queryStaffActivity(
 
   const rows = (await manager.query(
     `SELECT al.id::text AS id, s.id::text AS staff_id,
-            COALESCE(s.name, al.actor_role, 'Admin') AS actor_name,
-            al.operation, al.outcome, al.resource_type, al.resource_id, al.detail, al.occurred_at
+            COALESCE(s.name, 'Admin') AS actor_name,
+            al.operation, al.outcome, al.resource_type, al.resource_id, al.reason AS detail, al.occurred_at
        FROM public.audit_logs al
        LEFT JOIN public.admin_staff s
          ON s.master_user_id = al.actor_id AND s.library_id = al.library_id AND s.deleted_at IS NULL

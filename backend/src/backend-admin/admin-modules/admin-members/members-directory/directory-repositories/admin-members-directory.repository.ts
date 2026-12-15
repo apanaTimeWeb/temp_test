@@ -17,6 +17,7 @@ import type { EntityManager } from 'typeorm';
 import type {
   AdminMembersDirectoryDomain,
   AdminMemberLedgerDomain,
+  AdminMemberWaiverDomain,
 } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-domain/admin-members-directory.domain.js';
 
 @Injectable()
@@ -162,6 +163,27 @@ export class AdminMembersDirectoryRepository extends AdminMembersDirectoryReposi
       )
       .catch(() => [])) as Array<{ id: string; operation: string; outcome: string; detail: string | null; occurred_at: string }>;
 
+    const waivers = (await manager
+      .query(
+        `SELECT id::text AS id, receipt_number, granted_at::date::text AS granted_date,
+                category, amount_minor::text AS amount_minor, currency, reason, status
+           FROM public.admin_member_waivers
+          WHERE library_id = $1::uuid AND member_id = $2::uuid AND deleted_at IS NULL
+          ORDER BY granted_at DESC
+          LIMIT 50`,
+        [libraryId, memberId],
+      )
+      .catch(() => [])) as Array<{
+      id: string;
+      receipt_number: string;
+      granted_date: string;
+      category: string;
+      amount_minor: string;
+      currency: string;
+      reason: string;
+      status: string;
+    }>;
+
     return {
       memberId: member.id,
       totalPaidMinor: member.totalPaidMinor,
@@ -179,6 +201,16 @@ export class AdminMembersDirectoryRepository extends AdminMembersDirectoryReposi
         status: p.status,
         remark: p.remark,
       })),
+      waivers: waivers.map((w) => ({
+        id: w.id,
+        receiptNumber: w.receipt_number,
+        date: w.granted_date,
+        category: w.category,
+        amountMinor: w.amount_minor,
+        currency: w.currency,
+        reason: w.reason,
+        status: w.status,
+      })),
       incidents: incidents.map((inc) => ({
         id: inc.id,
         occurredAt: inc.occurred_at,
@@ -194,5 +226,74 @@ export class AdminMembersDirectoryRepository extends AdminMembersDirectoryReposi
         description: a.detail ?? `${a.operation} (${a.outcome})`,
       })),
     };
+  }
+
+  async grantMemberWaiver(
+    manager: EntityManager,
+    input: {
+      libraryId: string;
+      memberId: string;
+      branchId?: string;
+      category: string;
+      amountMinor: number;
+      reason: string;
+    },
+  ): Promise<AdminMemberWaiverDomain | null> {
+    const member = await this.findById(manager, input.libraryId, input.memberId, input.branchId);
+    if (!member) return null;
+
+    const waiverId = randomUUID();
+    const receiptNumber = `WAV-${new Date().getUTCFullYear()}-${randomInt(1000, 9999)}`;
+    const rows = extractReturningRows(await manager.query(
+      `INSERT INTO public.admin_member_waivers
+        (id, library_id, branch_id, member_id, receipt_number, category, amount_minor, currency, reason, status)
+       VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5, $6, $7::bigint, $8, $9, 'APPROVED')
+       RETURNING id::text AS id, receipt_number, granted_at::date::text AS granted_date,
+                 category, amount_minor::text AS amount_minor, currency, reason, status`,
+      [waiverId, input.libraryId, member.branchId, member.id, receiptNumber, input.category, String(input.amountMinor), member.currency, input.reason],
+    )) as Array<{
+      id: string;
+      receipt_number: string;
+      granted_date: string;
+      category: string;
+      amount_minor: string;
+      currency: string;
+      reason: string;
+      status: string;
+    }>;
+
+    await manager.query(
+      `UPDATE public.admin_members
+       SET due_fee_minor = GREATEST(0, due_fee_minor - $3::bigint),
+           fee_status = CASE WHEN GREATEST(0, due_fee_minor - $3::bigint) = 0 THEN 'PAID' ELSE 'DUE' END,
+           revision = revision + 1,
+           updated_at = CURRENT_TIMESTAMP
+       WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+      [input.libraryId, member.id, String(input.amountMinor)],
+    );
+
+    const journalId = randomUUID();
+    await manager.query(
+      `INSERT INTO public.ledger_entries
+        (id, library_id, journal_id, account_id, direction, amount_minor_units, currency)
+       VALUES
+        ($1::uuid, $2::uuid, $3::uuid, 'FEE_WAIVER_CONCESSION', 'DEBIT', $4::bigint, $5),
+        ($6::uuid, $2::uuid, $3::uuid, 'ACCOUNTS_RECEIVABLE', 'CREDIT', $4::bigint, $5)`,
+      [randomUUID(), input.libraryId, journalId, String(input.amountMinor), member.currency, randomUUID()],
+    );
+
+    const inserted = rows[0];
+    return inserted
+      ? {
+          id: inserted.id,
+          receiptNumber: inserted.receipt_number,
+          date: inserted.granted_date,
+          category: inserted.category,
+          amountMinor: inserted.amount_minor,
+          currency: inserted.currency,
+          reason: inserted.reason,
+          status: inserted.status,
+        }
+      : null;
   }
 }

@@ -2,15 +2,15 @@ import { ADMIN_STAFF_PAYROLL_API } from '@/app/frontend_admin/admin_staff/staff_
 import { apiFetch } from '@/lib/api';
 
 export async function fetchAdminStaffPayroll(branchId?: string) {
-  const params = new URLSearchParams();
+  const params = new URLSearchParams({ page: '1', limit: '100' });
   if (branchId && branchId !== 'all' && branchId !== 'ALL') {
     params.set('branchId', branchId);
   }
-  const query = params.toString();
-  const url = query
-    ? `${ADMIN_STAFF_PAYROLL_API.LIST}?${query}`
-    : ADMIN_STAFF_PAYROLL_API.LIST;
-  return apiFetch<Array<Record<string, unknown>>>(url, { method: 'GET' });
+  return apiFetch<Array<Record<string, unknown>>>(`${ADMIN_STAFF_PAYROLL_API.LIST}?${params.toString()}`, { method: 'GET' });
+}
+
+export async function fetchAdminStaffPayrollSlip(id: string) {
+  return apiFetch<Record<string, unknown>>(ADMIN_STAFF_PAYROLL_API.SLIP(id), { method: 'GET' });
 }
 
 export async function disburseAdminStaffPayroll(

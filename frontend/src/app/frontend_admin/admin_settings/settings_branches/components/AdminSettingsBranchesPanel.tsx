@@ -8,10 +8,12 @@ import type { AdminBranchSortField, AdminSettingsBranchRecord } from '@/app/fron
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
 import { Building2, Search } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 
 export default function AdminSettingsBranchesPanel() {
-  const { branches, isLoading, isError, error, refetch, saveBranchEdit, toggleBranchStatus } = useAdminSettingsBranchesData();
+  const t = useTranslations('ADMIN_BRANCHES');
+  const { branches, isLoading, isError, error, refetch, isUpdating, saveBranchEdit, toggleBranchStatus } = useAdminSettingsBranchesData();
   const [search, setSearch] = useAdminApplicationInfrastructureUrlQueryState<string>('q', '');
   const [sortField, setSortField] = useAdminApplicationInfrastructureUrlQueryState<AdminBranchSortField | 'none'>('sort', 'none', { validValues: ['none', 'name', 'manager', 'status'] });
   const [sortDirection, setSortDirection] = useAdminApplicationInfrastructureUrlQueryState<'asc' | 'desc'>('dir', 'asc', { validValues: ['asc', 'desc'] });
@@ -78,20 +80,20 @@ export default function AdminSettingsBranchesPanel() {
               <Building2 size={20} aria-hidden="true" />
             </div>
             <div>
-              <h2 className="text-lg font-bold text-text-primary">Library Branches</h2>
-              <p className="text-xs text-text-secondary">Manage branch details, timings, capacity, and active status</p>
+              <h2 className="text-lg font-bold text-text-primary">{t('PANEL_TITLE')}</h2>
+              <p className="text-xs text-text-secondary">{t('PANEL_SUBTITLE')}</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-highlight px-3 py-1.5 text-xs font-semibold text-text-secondary">
-              Total: <strong className="text-text-primary">{branches.length}</strong>
+              {t('TOTAL_LABEL')}: <strong className="text-text-primary">{branches.length}</strong>
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-lg border border-success bg-success-bg px-3 py-1.5 text-xs font-semibold text-success-text">
-              Active: <strong>{totalActive}</strong>
+              {t('ACTIVE_LABEL')}: <strong>{totalActive}</strong>
             </span>
             {totalInactive > 0 && (
               <span className="inline-flex items-center gap-1.5 rounded-lg border border-danger bg-danger-bg px-3 py-1.5 text-xs font-semibold text-danger-text">
-                Inactive: <strong>{totalInactive}</strong>
+                {t('INACTIVE_LABEL')}: <strong>{totalInactive}</strong>
               </span>
             )}
           </div>
@@ -108,8 +110,8 @@ export default function AdminSettingsBranchesPanel() {
                 setSearch(e.target.value);
                 setPage(0);
               }}
-              placeholder="Search branches by name, code, manager, address, phone..."
-              aria-label="Search branches"
+              placeholder={t('SEARCH_PLACEHOLDER')}
+              aria-label={t('SEARCH_PLACEHOLDER')}
               className="min-h-11 w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-primary"
             />
           </div>
@@ -117,25 +119,25 @@ export default function AdminSettingsBranchesPanel() {
 
         {isError ? (
           <div role="alert" className="m-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
-            <span>{error instanceof Error ? error.message : 'Failed to load branches'}</span>
+            <span>{error instanceof Error ? error.message : t('ROUTE_ERROR_TITLE')}</span>
             <button type="button" onClick={() => void refetch()} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-danger bg-card px-4 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover">
-              Retry
+              {t('RETRY')}
             </button>
           </div>
         ) : isLoading && !rows.length ? (
           <div role="status" className="m-4 flex min-h-40 items-center justify-center rounded-lg border border-border p-8 text-sm text-text-secondary">
-            Loading branches...
+            {t('LOADING')}
           </div>
         ) : !rows.length ? (
           <div className="flex flex-col items-center justify-center rounded-lg border border-dashed border-border p-12 text-center text-text-secondary m-4">
             <Building2 size={36} className="text-text-disabled mb-2" aria-hidden="true" />
-            <p className="font-medium text-text-primary">No branches found</p>
-            <p className="mt-1 text-sm text-text-secondary">Try adjusting your search criteria.</p>
+            <p className="font-medium text-text-primary">{t('EMPTY_TITLE')}</p>
+            <p className="mt-1 text-sm text-text-secondary">{t('EMPTY_DESC')}</p>
           </div>
         ) : (
           <>
-            <AdminSettingsBranchesMobileList rows={visibleRows} onEdit={setEditingBranch} onToggleStatus={handleToggleBranchStatus} />
-            <AdminSettingsBranchesTable rows={visibleRows} sortField={activeSortField} sortDirection={sortDirection} onToggleSort={toggleSort} onEdit={setEditingBranch} onToggleStatus={handleToggleBranchStatus} />
+            <AdminSettingsBranchesMobileList rows={visibleRows} isUpdating={isUpdating} onEdit={setEditingBranch} onToggleStatus={handleToggleBranchStatus} />
+            <AdminSettingsBranchesTable rows={visibleRows} sortField={activeSortField} sortDirection={sortDirection} isUpdating={isUpdating} onToggleSort={toggleSort} onEdit={setEditingBranch} onToggleStatus={handleToggleBranchStatus} />
             <AdminTablePagination
               page={safePage}
               pageSize={pageSize}
@@ -154,6 +156,7 @@ export default function AdminSettingsBranchesPanel() {
       <AdminSettingsBranchesEditModal
         branch={editingBranch}
         open={editingBranch !== null}
+        isSaving={isUpdating}
         onClose={() => setEditingBranch(null)}
         onSave={handleSaveEdit}
       />

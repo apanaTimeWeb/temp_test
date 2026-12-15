@@ -51,17 +51,22 @@ export function AdminCommunicationComplaintsPage() {
 
   const rawTab = searchParams.get('tab') as CStatus | 'All' | null;
   const [tab, setTab] = useState<CStatus | 'All'>(rawTab && TABS.includes(rawTab) ? rawTab : 'All');
+  const [search, setSearch] = useState(searchParams.get('q') ?? '');
+  const [debouncedSearch, setDebouncedSearch] = useState(search);
   const branchScope = useMemo(() => ({
     libraryId: (selectedBranch as { libraryId?: string } | null)?.libraryId ?? null,
     branchId: !isAllBranches && selectedBranch?.id ? selectedBranch.id : null,
   }), [selectedBranch, isAllBranches]);
-  const complaintsQuery = useAdminCommunicationComplaintsQuery(true, branchScope);
+  const complaintsQuery = useAdminCommunicationComplaintsQuery(true, branchScope, {
+    status: tab,
+    search: debouncedSearch,
+  });
   const { createComplaint, updateComplaintStatus } = useAdminCommunicationComplaintsMutations();
 
   const complaints = useMemo<Complaint[]>(() => (complaintsQuery.data ?? []).map((c) => ({
     id: String(c.id),
     title: c.subject,
-    student: c.anonymous ? t('COMPLAINT_ANONYMOUS') : (c.studentPhone ?? '—'),
+    student: c.anonymous ? t('COMPLAINT_ANONYMOUS') : (c.studentName ?? c.studentPhone ?? '—'),
     description: c.description,
     status: getAdminCommunicationComplaintStatus(c.status),
     date: c.createdAt.slice(0, 10),
@@ -77,8 +82,6 @@ export function AdminCommunicationComplaintsPage() {
   const [viewItem, setViewItem] = useState<Complaint | null>(null);
   const [resolveItem, setResolveItem] = useState<Complaint | null>(null);
   const [resolveNote, setResolveNote] = useState('');
-  const [search, setSearch] = useState(searchParams.get('q') ?? '');
-  const [debouncedSearch, setDebouncedSearch] = useState(search);
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedSearch(search), 300);
@@ -157,6 +160,7 @@ export function AdminCommunicationComplaintsPage() {
         subject: values.title.trim(),
         description: values.description.trim(),
         anonymous: values.anonymous,
+        ...(values.anonymous || !values.student.trim() ? {} : { studentName: values.student.trim() }),
       });
       await complaintsQuery.refetch();
       setShowAdd(false);

@@ -93,7 +93,7 @@ export function AdminStaffDirectoryAuditHistoryView({ staffId }: AdminStaffDirec
               setHistorySearchQuery(e.target.value);
               setHistoryPage(0);
             }}
-            placeholder="Search login history..."
+            placeholder={t('SEARCH_HISTORY_PLACEHOLDER')}
             className="w-full rounded-lg border border-border bg-card py-1.5 pl-9 pr-3 text-sm text-text-primary placeholder:text-text-tertiary focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
           />
         </div>
@@ -101,7 +101,7 @@ export function AdminStaffDirectoryAuditHistoryView({ staffId }: AdminStaffDirec
 
       {isError && (
         <div role="alert" className="m-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-danger bg-danger-bg p-3 text-sm text-danger-text">
-          <span>Unable to load login history.</span>
+          <span>{t('ERR_HISTORY')}</span>
           <button type="button" onClick={() => { void refetch(); }} className="admin-btn-outline min-h-11">
             {t('RETRY_LOAD')}
           </button>
@@ -122,13 +122,13 @@ export function AdminStaffDirectoryAuditHistoryView({ staffId }: AdminStaffDirec
             {isLoading && paginatedHistory.length === 0 ? (
               <tr>
                 <td colSpan={4} className="p-6 text-center text-sm text-text-secondary">
-                  Loading login history...
+                  {t('LOADING_HISTORY')}
                 </td>
               </tr>
             ) : paginatedHistory.length === 0 ? (
               <tr>
                 <td colSpan={4} className="p-6 text-center text-sm text-text-secondary">
-                  No login history records found.
+                  {t('EMPTY_HISTORY')}
                 </td>
               </tr>
             ) : (
@@ -160,6 +160,15 @@ export function AdminStaffDirectoryAuditHistoryView({ staffId }: AdminStaffDirec
           onPageSizeChange={(newSize: number) => {
             setHistoryPageSize(newSize);
             setHistoryPage(0);
+          }}
+          labels={{
+            showing: t('PAGINATION_SHOWING'),
+            of: t('PAGINATION_OF'),
+            results: t('PAGINATION_RESULTS'),
+            rowsPerPage: t('PAGINATION_ROWS_PER_PAGE'),
+            previous: t('PREVIOUS'),
+            next: t('NEXT'),
+            page: t('PAGINATION_PAGE'),
           }}
         />
       )}

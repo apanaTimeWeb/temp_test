@@ -57,4 +57,105 @@ describe('AdminMembersBlacklist unit suite', () => {
     assert.equal(queries.length, 2);
     assert.equal(queries[0]?.params[0], libraryId);
   });
+
+  it('hydrates branchName, persists pardonReason/pardonDate/pardonedBy on revoke, and restores BLOCKED member status', async () => {
+    const libraryId = '11111111-1111-4111-8111-111111111111';
+    const branchId = '22222222-2222-4222-8222-222222222222';
+    const entryId = '33333333-3333-4333-8333-333333333333';
+    const memberId = '44444444-4444-4444-8444-444444444444';
+    const memberUpdates: Array<{ sql: string; params: unknown[] }> = [];
+
+    const mockManager = {
+      query: async (sql: string, params: unknown[] = []) => {
+        if (sql.includes('COUNT(*)')) return [{ total: '1' }];
+        if (sql.includes('FROM public.admin_blacklist_entries bl')) {
+          return [{
+            id: entryId,
+            library_id: libraryId,
+            member_id: memberId,
+            branch_id: branchId,
+            branch_name: 'Central Branch',
+            student_name: 'Vikram Rajput',
+            phone: '9876543210',
+            reason: 'Gross misconduct',
+            category: 'INDISCIPLINE_MISCONDUCT',
+            ban_scope: 'BRANCH_SPECIFIC',
+            ban_duration: 'TEMPORARY_30_DAYS',
+            blacklisted_by: 'Admin',
+            blacklisted_on: '2026-04-01',
+            previous_seat: 'A-04',
+            status: 'BLACKLISTED',
+            ban_valid_until: '2026-05-01',
+            incident_date: '2026-04-01',
+            incident_location: 'Reading Hall A',
+            fir_ref_no: null,
+            revoked_seat: true,
+            revoked_locker: false,
+            blocked_biometric: true,
+            confiscated_deposit: false,
+            incident_notes: null,
+            pardon_reason: null,
+            pardon_date: null,
+            pardoned_by: null,
+            created_at: new Date('2026-04-01T10:00:00Z'),
+          }];
+        }
+        if (sql.includes('UPDATE public.admin_blacklist_entries')) {
+          return [[{
+            id: entryId,
+            library_id: libraryId,
+            member_id: memberId,
+            branch_id: branchId,
+            branch_name: 'Central Branch',
+            student_name: 'Vikram Rajput',
+            phone: '9876543210',
+            reason: 'Gross misconduct',
+            category: 'INDISCIPLINE_MISCONDUCT',
+            ban_scope: 'BRANCH_SPECIFIC',
+            ban_duration: 'TEMPORARY_30_DAYS',
+            blacklisted_by: 'Admin',
+            blacklisted_on: '2026-04-01',
+            previous_seat: 'A-04',
+            status: 'REVOKED',
+            ban_valid_until: '2026-05-01',
+            incident_date: '2026-04-01',
+            incident_location: 'Reading Hall A',
+            fir_ref_no: null,
+            revoked_seat: true,
+            revoked_locker: false,
+            blocked_biometric: true,
+            confiscated_deposit: false,
+            incident_notes: null,
+            pardon_reason: params[3],
+            pardon_date: '2026-04-12',
+            pardoned_by: params[4],
+            created_at: new Date('2026-04-01T10:00:00Z'),
+          }], 1];
+        }
+        if (sql.includes('UPDATE public.admin_members')) {
+          memberUpdates.push({ sql, params });
+          return [];
+        }
+        return [];
+      },
+    } as unknown as EntityManager;
+
+    const mockDs = {
+      isInitialized: true,
+      manager: mockManager,
+      transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb(mockManager),
+    } as unknown as DataSource;
+    const repo = new AdminMembersBlacklistRepository(new AdminMembersBlacklistMapper());
+    const service = new AdminMembersBlacklistService(mockDs, repo);
+
+    const listed = await service.listEntries(libraryId, branchId);
+    assert.equal(listed.data[0].branchName, 'Central Branch');
+
+    const revoked = await service.revokeEntry(libraryId, entryId, branchId, { pardonReason: 'Written apology submitted' });
+    assert.equal(revoked.data.status, 'REVOKED');
+    assert.equal(revoked.data.pardonReason, 'Written apology submitted');
+    assert.equal(revoked.data.pardonDate, '2026-04-12');
+    assert.equal(memberUpdates.length, 1);
+    assert.ok(memberUpdates[0].sql.includes("status = 'ACTIVE'"));
+  });
 });

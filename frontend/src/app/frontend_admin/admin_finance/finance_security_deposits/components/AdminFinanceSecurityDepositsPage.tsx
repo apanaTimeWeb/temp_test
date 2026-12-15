@@ -9,7 +9,13 @@ import { AdminFinanceSecurityDepositsTable } from '@/app/frontend_admin/admin_fi
 import { AdminFinanceSecurityDepositsTimeHorizonBar } from '@/app/frontend_admin/admin_finance/finance_security_deposits/components/AdminFinanceSecurityDepositsTimeHorizonBar';
 import { useAdminFinanceSecurityDepositsData } from '@/app/frontend_admin/admin_finance/finance_security_deposits/hooks/useAdminFinanceSecurityDepositsData';
 import type { AdminDepositsTimeHorizon, AdminFinanceSecurityDeposit, DepositSortField, SecurityDepositStatus } from '@/app/frontend_admin/admin_finance/finance_security_deposits/types/AdminFinanceSecurityDepositsTypes';
-import { exportSecurityDepositsCsv, filterAndSortSecurityDeposits, filterDepositsByTimeHorizon, getTimeHorizonLabel } from '@/app/frontend_admin/admin_finance/finance_security_deposits/utils/adminFinanceSecurityDepositsExports';
+import {
+  computeSecurityDepositTimeWindowBounds,
+  exportSecurityDepositsCsv,
+  filterAndSortSecurityDeposits,
+  filterDepositsByTimeHorizon,
+  getTimeHorizonLabel,
+} from '@/app/frontend_admin/admin_finance/finance_security_deposits/utils/adminFinanceSecurityDepositsExports';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { AlertCircle, Download, Printer, RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -29,7 +35,6 @@ export function AdminFinanceSecurityDepositsPage() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const { selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
-  const { depositsList, isLoading, isError, refetch, confirmRefund, confirmDeduction } = useAdminFinanceSecurityDepositsData(selectedBranchId, selectedBranch?.name);
 
   const [searchQuery, setSearchQuery] = useState(() => searchParams?.get('q') ?? '');
   const initialStatus = searchParams?.get('status') ?? null;
@@ -38,6 +43,15 @@ export function AdminFinanceSecurityDepositsPage() {
   const [timeHorizon, setTimeHorizon] = useState<AdminDepositsTimeHorizon>(isValidHorizon(initialHorizon) ? initialHorizon : 'all');
   const [customStartDate, setCustomStartDate] = useState('');
   const [customEndDate, setCustomEndDate] = useState('');
+  const dateWindow = useMemo(
+    () => computeSecurityDepositTimeWindowBounds(timeHorizon, customStartDate, customEndDate),
+    [timeHorizon, customStartDate, customEndDate],
+  );
+  const { depositsList, isLoading, isError, refetch, confirmRefund, confirmDeduction } = useAdminFinanceSecurityDepositsData(
+    selectedBranchId,
+    selectedBranch?.name,
+    { dateFrom: dateWindow.dateFrom, dateTo: dateWindow.dateTo, limit: 100 },
+  );
   const [page, setPage] = useState(() => { const raw = Number(searchParams?.get('page') ?? '0'); return Number.isFinite(raw) && raw >= 0 ? Math.floor(raw) : 0; });
   const [pageSize, setPageSize] = useState(10);
   const [sortField, setSortField] = useState<DepositSortField | null>(null);
@@ -98,7 +112,7 @@ export function AdminFinanceSecurityDepositsPage() {
           <p className="text-sm text-text-secondary mt-1">{t('SUBTITLE')}</p>
         </div>
         <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
-          <button type="button" onClick={() => { exportSecurityDepositsCsv(sortedRows); toast.success(t('CSV_SUCCESS'), { id: 'security-deposits-csv' }); }} className="inline-flex min-h-11 items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover hover:border-border-focus text-text-secondary hover:text-text-primary border border-border shadow-card cursor-pointer motion-safe:transition-all motion-safe:active:scale-95 flex-1 sm:flex-initial" title={t('EXPORT_CSV')}>
+          <button type="button" onClick={() => exportSecurityDepositsCsv(sortedRows)} className="inline-flex min-h-11 items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover hover:border-border-focus text-text-secondary hover:text-text-primary border border-border shadow-card cursor-pointer motion-safe:transition-all motion-safe:active:scale-95 flex-1 sm:flex-initial" title={t('EXPORT_CSV')}>
             <Download size={14} className="text-text-secondary" aria-hidden="true" /><span>{t('EXPORT_CSV')}</span>
           </button>
           <button type="button" onClick={() => { if (typeof window !== 'undefined') window.print(); toast.success(t('PRINT_SUCCESS'), { id: 'security-deposits-print' }); }} className="inline-flex min-h-11 items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-card hover:bg-surface-hover hover:border-border-focus text-text-secondary hover:text-text-primary border border-border shadow-card cursor-pointer motion-safe:transition-all motion-safe:active:scale-95 flex-1 sm:flex-initial" title={t('PRINT_REPORT')}>
@@ -158,7 +172,7 @@ export function AdminFinanceSecurityDepositsPage() {
         />
       </AdminFinanceSecurityDepositsFilterBar>
 
-      <AdminFinanceSecurityDepositsRefundModal refundTarget={refundTarget} onClose={() => setRefundTarget(null)} refundMode={refundMode} onRefundModeChange={setRefundMode} refundRef={refundRef} onRefundRefChange={setRefundRef} onConfirmRefund={(e) => { e.preventDefault(); if (refundTarget) confirmRefund(refundTarget, refundMode, () => { setRefundTarget(null); setRefundRef(''); }); }} />
+      <AdminFinanceSecurityDepositsRefundModal key={refundTarget?.id ?? 'none'} refundTarget={refundTarget} onClose={() => setRefundTarget(null)} refundMode={refundMode} onRefundModeChange={setRefundMode} refundRef={refundRef} onRefundRefChange={setRefundRef} onConfirmRefund={(e) => { e.preventDefault(); if (refundTarget) confirmRefund(refundTarget, refundMode, () => { setRefundTarget(null); setRefundRef(''); }); }} />
       <AdminFinanceSecurityDepositsDeductionModal deductionTarget={deductionTarget} onClose={() => setDeductionTarget(null)} deductionReason={deductionReason} onDeductionReasonChange={setDeductionReason} deductionAmount={deductionAmount} onDeductionAmountChange={setDeductionAmount} onConfirmDeduction={(e) => { e.preventDefault(); if (deductionTarget) confirmDeduction(deductionTarget, deductionAmount, deductionReason, () => setDeductionTarget(null)); }} />
     </div>
   );

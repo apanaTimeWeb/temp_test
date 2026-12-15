@@ -14,17 +14,24 @@ import type {
 } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-domain/admin-accounting-expenses.domain.js';
 
 interface ExpenseRow {
-  id: string; library_id: string; branch_id: string; expense_date: string; category_id: string | null;
+  id: string; library_id: string; branch_id: string; branch_name?: string | null; expense_date: string; category_id: string | null;
   category_name: string; description: string; amount_minor: string; currency: string; paid_by: string;
   mode: string; vendor_name: string | null; voucher_no: string | null; receipt_url: string | null;
   is_petty_cash_request: boolean; requested_by: string | null; status: string; rejection_reason: string | null;
   approved_by: string | null; approved_at: Date | string | null; notes: string | null; created_at: Date | string;
 }
 
-const EXPENSE_SELECT_COLUMNS = `id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, expense_date::text AS expense_date,
-  category_id::text AS category_id, category_name, description, amount_minor::text AS amount_minor,
+const EXPENSE_RETURNING_COLUMNS = `id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id,
+  COALESCE((SELECT b.name FROM public.branches b WHERE b.id = branch_id AND b.library_id = library_id AND b.deleted_at IS NULL LIMIT 1), '') AS branch_name,
+  expense_date::text AS expense_date, category_id::text AS category_id, category_name, description, amount_minor::text AS amount_minor,
   currency, paid_by, mode, vendor_name, voucher_no, receipt_url, is_petty_cash_request,
   requested_by, status, rejection_reason, approved_by, approved_at, notes, created_at`;
+
+const EXPENSE_ALIASED_COLUMNS = `e.id::text AS id, e.library_id::text AS library_id, e.branch_id::text AS branch_id,
+  COALESCE(b.name, '') AS branch_name, e.expense_date::text AS expense_date,
+  e.category_id::text AS category_id, e.category_name, e.description, e.amount_minor::text AS amount_minor,
+  e.currency, e.paid_by, e.mode, e.vendor_name, e.voucher_no, e.receipt_url, e.is_petty_cash_request,
+  e.requested_by, e.status, e.rejection_reason, e.approved_by, e.approved_at, e.notes, e.created_at`;
 
 @Injectable()
 export class AdminAccountingExpensesRepository {
@@ -33,6 +40,7 @@ export class AdminAccountingExpensesRepository {
       id: r.id,
       libraryId: r.library_id,
       branchId: r.branch_id,
+      branchName: r.branch_name ?? '',
       expenseDate: r.expense_date,
       categoryId: r.category_id,
       categoryName: r.category_name,
@@ -105,11 +113,22 @@ export class AdminAccountingExpensesRepository {
     manager: EntityManager,
     libraryId: string,
     branchId?: string,
-    filters?: { page?: number; limit?: number; status?: string; categoryId?: string; startDate?: string; endDate?: string },
+    filters?: {
+      page?: number;
+      limit?: number;
+      status?: string;
+      categoryId?: string;
+      categoryName?: string;
+      startDate?: string;
+      endDate?: string;
+      search?: string;
+    },
   ): Promise<{ items: AdminAccountingExpenseDomain[]; total: number }> {
     const page = filters?.page && filters.page >= 1 ? filters.page : 1;
-    const limit = filters?.limit && filters.limit >= 1 && filters.limit <= 100 ? filters.limit : 20;
+    const limit = filters?.limit && filters.limit >= 1 && filters.limit <= 100 ? filters.limit : 50;
     const offset = (page - 1) * limit;
+    const searchPattern = filters?.search?.trim() ? `%${filters.search.trim()}%` : null;
+    const categoryName = filters?.categoryName?.trim() || null;
     const params: unknown[] = [
       libraryId,
       branchId ?? null,
@@ -117,26 +136,43 @@ export class AdminAccountingExpensesRepository {
       filters?.categoryId ?? null,
       filters?.startDate ?? null,
       filters?.endDate ?? null,
+      categoryName,
+      searchPattern,
     ];
-    const whereClause = `WHERE library_id = $1::uuid
-       AND ($2::uuid IS NULL OR branch_id = $2::uuid)
-       AND ($3::text IS NULL OR status::text = $3::text)
-       AND ($4::uuid IS NULL OR category_id = $4::uuid)
-       AND ($5::date IS NULL OR expense_date >= $5::date)
-       AND ($6::date IS NULL OR expense_date <= $6::date)
-       AND deleted_at IS NULL`;
+    const fromClause = `FROM public.admin_expenses e
+       LEFT JOIN public.branches b
+         ON b.id = e.branch_id
+        AND b.library_id = e.library_id
+        AND b.deleted_at IS NULL`;
+    const whereClause = `WHERE e.library_id = $1::uuid
+       AND ($2::uuid IS NULL OR e.branch_id = $2::uuid)
+       AND ($3::text IS NULL OR e.status::text = $3::text)
+       AND ($4::uuid IS NULL OR e.category_id = $4::uuid)
+       AND ($5::date IS NULL OR e.expense_date >= $5::date)
+       AND ($6::date IS NULL OR e.expense_date <= $6::date)
+       AND ($7::text IS NULL OR LOWER(e.category_name) = LOWER($7::text))
+       AND (
+         $8::text IS NULL
+         OR e.description ILIKE $8::text
+         OR e.paid_by ILIKE $8::text
+         OR e.category_name ILIKE $8::text
+         OR e.vendor_name ILIKE $8::text
+         OR e.voucher_no ILIKE $8::text
+         OR b.name ILIKE $8::text
+       )
+       AND e.deleted_at IS NULL`;
 
     const countRows = (await manager.query(
-      `SELECT COUNT(*)::int AS total FROM public.admin_expenses ${whereClause}`,
+      `SELECT COUNT(*)::int AS total ${fromClause} ${whereClause}`,
       params,
     )) as Array<{ total?: number }>;
     const total = Number(countRows[0]?.total ?? 0);
 
     const rows = (await manager.query(
-      `SELECT ${EXPENSE_SELECT_COLUMNS}
-       FROM public.admin_expenses
+      `SELECT ${EXPENSE_ALIASED_COLUMNS}
+       ${fromClause}
        ${whereClause}
-       ORDER BY expense_date DESC, created_at DESC LIMIT $7 OFFSET $8`,
+       ORDER BY e.expense_date DESC, e.created_at DESC LIMIT $9 OFFSET $10`,
       [...params, limit, offset],
     )) as ExpenseRow[];
 
@@ -153,9 +189,13 @@ export class AdminAccountingExpensesRepository {
     branchId?: string,
   ): Promise<AdminAccountingExpenseDomain | null> {
     const rows = (await manager.query(
-      `SELECT ${EXPENSE_SELECT_COLUMNS}
-       FROM public.admin_expenses
-       WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
+      `SELECT ${EXPENSE_ALIASED_COLUMNS}
+       FROM public.admin_expenses e
+       LEFT JOIN public.branches b
+         ON b.id = e.branch_id
+        AND b.library_id = e.library_id
+        AND b.deleted_at IS NULL
+       WHERE e.library_id = $1::uuid AND e.id = $2::uuid AND ($3::uuid IS NULL OR e.branch_id = $3::uuid) AND e.deleted_at IS NULL
        LIMIT 1`,
       [libraryId, expenseId, branchId ?? null],
     )) as ExpenseRow[];
@@ -175,14 +215,14 @@ export class AdminAccountingExpensesRepository {
     },
   ): Promise<AdminAccountingExpenseDomain> {
     const voucherNo = `EXP-${randomInt(10000, 99999)}`;
-    const status = input.isPettyCashRequest ? 'PENDING_APPROVAL' : 'APPROVED';
+    const status = input.isPettyCashRequest || input.amountMinor > 200000 ? 'PENDING_APPROVAL' : 'APPROVED';
     const rows = (await manager.query(
       `INSERT INTO public.admin_expenses
         (id, library_id, branch_id, expense_date, category_id, category_name, description, amount_minor, currency,
          paid_by, mode, vendor_name, voucher_no, receipt_url, is_petty_cash_request, requested_by, status, notes, revision)
        VALUES ($1::uuid, $2::uuid, $3::uuid, $4::date, $5::uuid, $6, $7, $8::bigint, $9,
                $10, $11, $12, $13, $14, $15, $16, $17, $18, 0)
-       RETURNING ${EXPENSE_SELECT_COLUMNS}`,
+       RETURNING ${EXPENSE_RETURNING_COLUMNS}`,
       [
         randomUUID(), input.libraryId, input.branchId, input.expenseDate, input.categoryId, input.categoryName,
         input.description, String(input.amountMinor), input.currency, input.paidBy, input.mode,
@@ -218,9 +258,33 @@ export class AdminAccountingExpensesRepository {
          AND ($6::uuid IS NULL OR branch_id = $6::uuid)
          AND status = 'PENDING_APPROVAL'
          AND deleted_at IS NULL
-       RETURNING ${EXPENSE_SELECT_COLUMNS}`,
+       RETURNING ${EXPENSE_RETURNING_COLUMNS}`,
       [libraryId, expenseId, status, approvedBy, rejectionReason, branchId ?? null],
     )) as ExpenseRow[];
     return rows[0] ? this.mapExpenseRow(rows[0]) : null;
+  }
+
+  /**
+   * [Scope: TENANT_DB] Soft-deletes an expense record within tenant/branch scope.
+   */
+  async softDeleteExpense(
+    manager: EntityManager,
+    libraryId: string,
+    expenseId: string,
+    branchId?: string,
+  ): Promise<{ id: string } | null> {
+    const rows = extractReturningRows(await manager.query(
+      `UPDATE public.admin_expenses
+       SET deleted_at = CURRENT_TIMESTAMP,
+           revision = revision + 1,
+           updated_at = CURRENT_TIMESTAMP
+       WHERE library_id = $1::uuid
+         AND id = $2::uuid
+         AND ($3::uuid IS NULL OR branch_id = $3::uuid)
+         AND deleted_at IS NULL
+       RETURNING id::text AS id`,
+      [libraryId, expenseId, branchId ?? null],
+    )) as Array<{ id: string }>;
+    return rows[0] ?? null;
   }
 }

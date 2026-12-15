@@ -30,6 +30,7 @@ interface RedeemVoucherVars {
 export function useAdminFinanceReferralsData(
   selectedBranchId: string | undefined,
   selectedBranchName: string | undefined,
+  dateWindow?: { dateFrom?: string; dateTo?: string },
 ) {
   const t = useTranslations('ADMIN_FINANCE_REFERRALS');
   const queryClient = useQueryClient();
@@ -37,10 +38,19 @@ export function useAdminFinanceReferralsData(
   const [activeVoucher, setActiveVoucher] = useState<ReferralPayoutVoucher | null>(null);
   const redeemKeyRef = useRef<{ signature: string; key: string } | null>(null);
   const scope = useMemo(() => ({ branchId: selectedBranchId ?? 'all' }), [selectedBranchId]);
+  const queryFilters = useMemo(
+    () => ({ dateFrom: dateWindow?.dateFrom, dateTo: dateWindow?.dateTo }),
+    [dateWindow?.dateFrom, dateWindow?.dateTo],
+  );
 
   const referralsQuery = useQuery({
-    queryKey: ADMIN_FINANCE_REFERRALS_QUERY_KEYS.list(scope),
-    queryFn: () => fetchAdminReferrals(selectedBranchId),
+    queryKey: ADMIN_FINANCE_REFERRALS_QUERY_KEYS.list(scope, queryFilters),
+    queryFn: () =>
+      fetchAdminReferrals({
+        branchId: selectedBranchId,
+        dateFrom: dateWindow?.dateFrom,
+        dateTo: dateWindow?.dateTo,
+      }),
     placeholderData: keepPreviousData,
   });
 
@@ -54,10 +64,18 @@ export function useAdminFinanceReferralsData(
   const redeemMutation = useMutation({
     mutationFn: ({ backendId, body, idempotencyKey }: RedeemVoucherVars) =>
       issueAdminReferralVoucher(backendId, body, idempotencyKey),
-    onSuccess: (_data, variables) => {
+    onSuccess: (data, variables) => {
       redeemKeyRef.current = null;
-      setPayoutVouchers((prev) => [variables.voucher, ...prev]);
-      setActiveVoucher(variables.voucher);
+      const confirmedVoucher: ReferralPayoutVoucher = {
+        ...variables.voucher,
+        voucherId: data.id ? String(data.id) : variables.voucher.voucherId,
+        amountMinor: data.amountMinor !== undefined ? Number(data.amountMinor) : variables.voucher.amountMinor,
+        currency: typeof data.currency === 'string' ? data.currency : variables.voucher.currency,
+        disbursedAt: typeof data.issuedAt === 'string' && data.issuedAt ? data.issuedAt.slice(0, 10) : variables.voucher.disbursedAt,
+        authorizedBy: typeof data.authorizedBy === 'string' && data.authorizedBy ? data.authorizedBy : variables.voucher.authorizedBy,
+      };
+      setPayoutVouchers((prev) => [confirmedVoucher, ...prev.filter((v) => v.referrerId !== confirmedVoucher.referrerId)]);
+      setActiveVoucher(confirmedVoucher);
       void queryClient.invalidateQueries({ queryKey: ADMIN_FINANCE_REFERRALS_QUERY_KEYS.lists(scope) });
       toast.success(t('REDEEM_SUCCESS'), { id: 'admin-referrals-redeem-success' });
     },
@@ -85,9 +103,10 @@ export function useAdminFinanceReferralsData(
       target,
       selectedBranchName,
       amountMinor,
+      currency: target?.currency,
       mode,
       notes,
-      authorizedBy: 'Smart Library Treasury & Accounts',
+      authorizedBy: 'Admin',
       subChannel: voucherMeta?.subChannel,
       utrReference: voucherMeta?.utrReference,
       invoiceCreditNote: voucherMeta?.invoiceCreditNote,
@@ -111,22 +130,22 @@ export function useAdminFinanceReferralsData(
   };
 
   const handleViewVoucher = (referrer: AdminFinanceDemoReferrer) => {
-    const existing = payoutVouchers.find((v) => v.referrerId === referrer.id);
+    const existing = payoutVouchers.find((v) => v.referrerId === referrer.id) ?? referrer.latestVoucher;
     if (existing) {
       setActiveVoucher(existing);
       return;
     }
     setActiveVoucher(buildReferralPayoutVoucher({
-      voucherId: `PV-REF-${new Date().getFullYear()}-${1000 + referrer.id}`,
+      voucherId: `PV-REF-${new Date().getFullYear()}-${referrer.id}`,
       referrerId: referrer.id,
       target: referrer,
       selectedBranchName,
       amountMinor: referrer.redeemed > 0 ? referrer.redeemed : 0,
+      currency: referrer.currency,
       mode: 'fee_adjustment',
       subChannel: 'Fee Credit Note',
-      invoiceCreditNote: `CR-REF-${new Date().getFullYear()}-${2000 + referrer.id}`,
-      authorizedBy: 'Smart Library Accounts',
-      notes: 'Historical referral reward bonus clearance adjusted against library subscription ledger',
+      authorizedBy: 'Admin',
+      notes: '',
     }));
   };
 

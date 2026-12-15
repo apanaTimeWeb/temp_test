@@ -15,7 +15,7 @@ import {
   CheckCircle2, Clock, Cpu, Eye, MapPin, ShieldCheck, Tag, Wrench,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 interface Props {
   records: AdminAssetRecord[];
@@ -44,6 +44,12 @@ export function AdminAssetsRegisterTable({ records, onManageAmc, onViewDetail, o
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
+
+  useEffect(() => {
+    if (page > 0 && page * pageSize >= records.length) {
+      setPage(0);
+    }
+  }, [page, pageSize, records.length]);
 
   const toggleSort = (field: AssetSortField) => {
     setPage(0);

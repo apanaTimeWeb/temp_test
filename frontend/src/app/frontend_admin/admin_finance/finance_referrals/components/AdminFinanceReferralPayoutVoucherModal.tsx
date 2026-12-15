@@ -22,6 +22,7 @@ export function AdminFinanceReferralPayoutVoucherModal({
 }: AdminFinanceReferralPayoutVoucherModalProps) {
   if (!isOpen || !voucher) return null;
 
+  const ccy = voucher.currency ?? 'INR';
   const amountRupees = Math.round(voucher.amountMinor / 100);
 
   const handlePrint = () => {
@@ -44,13 +45,13 @@ export function AdminFinanceReferralPayoutVoucherModal({
       `Voucher No: ${voucher.voucherId}\n` +
       `Student: ${voucher.studentName} (${voucher.smartId})\n` +
       `Branch: ${voucher.branch}\n` +
-      `*Disbursed Amount: ${formatAdminFinanceReferralsInr(amountRupees)}*\n` +
+      `*Disbursed Amount: ${formatAdminFinanceReferralsInr(amountRupees, 0, ccy)}*\n` +
       `Disbursement Mode: ${voucher.mode === 'fee_adjustment' ? 'Adjusted in Desk Fee (Credit Note: ' + (voucher.invoiceCreditNote || '') + ')' : 'Direct Transfer (UTR: ' + (voucher.utrReference || 'Cash') + ')'}\n` +
       `Date: ${voucher.disbursedAt}\n` +
       `Remarks: ${voucher.notes}\n` +
       `---------------------------------\n` +
       `Thank you for referring students to Smart Library!`;
-    const waUrl = buildWhatsAppLink('', text);
+    const waUrl = buildWhatsAppLink(voucher.studentPhone ?? '', text);
     const popup = window.open(waUrl, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
   };
@@ -96,7 +97,7 @@ export function AdminFinanceReferralPayoutVoucherModal({
               </div>
               <div className="text-right">
                 <span className="text-micro text-text-secondary uppercase tracking-wider block">Disbursed Amount</span>
-                <span className="text-xl font-extrabold text-success-text font-mono">{formatAdminFinanceReferralsInr(amountRupees)}</span>
+                <span className="text-xl font-extrabold text-success-text font-mono">{formatAdminFinanceReferralsInr(amountRupees, 0, ccy)}</span>
               </div>
             </div>
 

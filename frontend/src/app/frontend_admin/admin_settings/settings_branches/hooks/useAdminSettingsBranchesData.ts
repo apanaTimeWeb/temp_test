@@ -93,11 +93,17 @@ export function useAdminSettingsBranchesData() {
   });
 
   const saveBranchEdit = async (branchId: string, values: AdminBranchEditFormValues, onDone: () => void) => {
+    const cleanPhone = values.phone.trim();
+    const cleanEmail = values.email.trim().toLowerCase();
+    const cleanAddress = (values.address ?? '').trim();
     const dtoPayload = {
       managerName: values.manager.trim(),
       timingLabel: values.timing.trim(),
       totalCapacity: Math.max(0, Math.round(Number(values.totalCapacity) || 0)),
       status: values.status === 'Active' ? 'ACTIVE' : 'INACTIVE',
+      ...(cleanPhone ? { phone: cleanPhone } : {}),
+      ...(cleanEmail ? { email: cleanEmail } : {}),
+      ...(cleanAddress ? { address: cleanAddress } : {}),
     };
     const idempotencyKey = saveKeyRef.current ?? (saveKeyRef.current = createIdempotencyKey());
     try {
@@ -105,6 +111,7 @@ export function useAdminSettingsBranchesData() {
       toast.success(`Branch "${values.name}" details updated successfully`, { id: `admin-branch-save-${branchId}` });
       onDone();
     } catch (err) {
+      saveKeyRef.current = null;
       toast.error(err instanceof Error ? err.message : 'Failed to update branch settings', { id: 'admin-branch-save-error' });
     }
   };
@@ -127,6 +134,7 @@ export function useAdminSettingsBranchesData() {
         { id: `admin-branch-toggle-${branchId}` }
       );
     } catch (err) {
+      toggleKeyRef.current = null;
       toast.error(err instanceof Error ? err.message : 'Failed to update branch status', { id: 'admin-branch-status-error' });
     }
   };
@@ -137,6 +145,7 @@ export function useAdminSettingsBranchesData() {
     isError: branchesQuery.isError,
     error: branchesQuery.error,
     refetch: branchesQuery.refetch,
+    isUpdating: saveMutation.isPending || toggleMutation.isPending,
     saveBranchEdit,
     toggleBranchStatus,
   };

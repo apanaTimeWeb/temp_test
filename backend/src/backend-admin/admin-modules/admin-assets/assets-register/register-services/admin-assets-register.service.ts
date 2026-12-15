@@ -17,6 +17,7 @@ import {
   AdminAssetsRegisterUpdateDto,
 } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-dto/admin-assets-register.dto.js';
 import {
+  AdminAssetsRegisterConflictException,
   AdminAssetsRegisterDatabaseUnavailableException,
   AdminAssetsRegisterTransactionFailedException,
   AdminAssetsRegisterValidationException,
@@ -64,13 +65,13 @@ export class AdminAssetsRegisterService {
     status?: string,
     amcStatus?: string,
     page = 1,
-    limit = 20,
+    limit = 50,
     search?: string,
   ): Promise<ApiSuccess<AdminAssetDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const safePage = Number.isSafeInteger(Number(page)) && Number(page) >= 1 ? Number(page) : 1;
-    const safeLimit = Number.isSafeInteger(Number(limit)) ? Math.min(100, Math.max(1, Number(limit))) : 20;
+    const safeLimit = Number.isSafeInteger(Number(limit)) ? Math.min(100, Math.max(1, Number(limit))) : 50;
     const ds = this.assertDb();
     try {
       const { items, total } = await this.repository.listAssets(
@@ -154,33 +155,38 @@ export class AdminAssetsRegisterService {
 
     const ds = this.assertDb();
     try {
-      const created = await this.repository.createAsset(ds.manager, {
-        libraryId: validLibraryId,
-        branchId: dto.branchId.toLowerCase(),
-        assetCode,
-        name,
-        category: dto.category,
-        locationWithinBranch: dto.locationWithinBranch?.trim() ?? null,
-        purchaseDate: dto.purchaseDate ? dto.purchaseDate.slice(0, 10) : null,
-        purchaseCostMinor: dto.purchaseCostMinor,
-        currentBookValueMinor: dto.currentBookValueMinor ?? dto.purchaseCostMinor,
-        currency: dto.currency ?? 'INR',
-        vendorName: dto.vendorName?.trim() ?? null,
-        vendorContact: dto.vendorContact?.trim() ?? null,
-        warrantyExpiryDate: dto.warrantyExpiryDate ? dto.warrantyExpiryDate.slice(0, 10) : null,
-        amcStatus: dto.amcStatus ?? 'NOT_APPLICABLE',
-        amcVendorName: dto.amcVendorName?.trim() ?? null,
-        amcVendorContact: dto.amcVendorContact?.trim() ?? null,
-        amcExpiryDate: dto.amcExpiryDate ? dto.amcExpiryDate.slice(0, 10) : null,
-        lastServiceDate: dto.lastServiceDate ? dto.lastServiceDate.slice(0, 10) : null,
-        nextScheduledServiceDate: dto.nextScheduledServiceDate ? dto.nextScheduledServiceDate.slice(0, 10) : null,
-        status: dto.status ?? 'OPERATIONAL',
-        serialNumber: dto.serialNumber?.trim() ?? null,
-        notes: dto.notes?.trim() ?? null,
-      });
+      const executeCreate = (manager: typeof ds.manager) =>
+        this.repository.createAsset(manager, {
+          libraryId: validLibraryId,
+          branchId: dto.branchId.toLowerCase(),
+          assetCode,
+          name,
+          category: dto.category,
+          locationWithinBranch: dto.locationWithinBranch?.trim() || 'Main Floor',
+          purchaseDate: dto.purchaseDate ? dto.purchaseDate.slice(0, 10) : new Date().toISOString().slice(0, 10),
+          purchaseCostMinor: dto.purchaseCostMinor,
+          currentBookValueMinor: dto.currentBookValueMinor ?? dto.purchaseCostMinor,
+          currency: dto.currency ?? 'INR',
+          vendorName: dto.vendorName?.trim() || 'Direct',
+          vendorContact: dto.vendorContact?.trim() || null,
+          warrantyExpiryDate: dto.warrantyExpiryDate ? dto.warrantyExpiryDate.slice(0, 10) : null,
+          amcStatus: dto.amcStatus ?? 'NOT_APPLICABLE',
+          amcVendorName: dto.amcVendorName?.trim() || null,
+          amcVendorContact: dto.amcVendorContact?.trim() || null,
+          amcExpiryDate: dto.amcExpiryDate ? dto.amcExpiryDate.slice(0, 10) : null,
+          lastServiceDate: dto.lastServiceDate ? dto.lastServiceDate.slice(0, 10) : null,
+          nextScheduledServiceDate: dto.nextScheduledServiceDate ? dto.nextScheduledServiceDate.slice(0, 10) : null,
+          status: dto.status ?? 'OPERATIONAL',
+          serialNumber: dto.serialNumber?.trim() || null,
+          notes: dto.notes?.trim() || null,
+        });
+      const created = typeof ds.transaction === 'function' ? await ds.transaction(executeCreate) : await executeCreate(ds.manager);
       return { success: true, message: 'ADMIN.ASSET_CREATED', data: created, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
     } catch (err) {
       if (err instanceof HttpException) throw err;
+      if ((err as { code?: string })?.code === '23505') {
+        throw new AdminAssetsRegisterConflictException('Asset code already exists for this gym');
+      }
       throw new AdminAssetsRegisterTransactionFailedException();
     }
   }
@@ -257,6 +263,7 @@ export class AdminAssetsRegisterService {
           amcExpiryDate: dto.amcExpiryDate ? dto.amcExpiryDate.slice(0, 10) : undefined,
           lastServiceDate: dto.lastServiceDate ? dto.lastServiceDate.slice(0, 10) : undefined,
           nextScheduledServiceDate: dto.nextScheduledServiceDate ? dto.nextScheduledServiceDate.slice(0, 10) : undefined,
+          notes: dto.notes?.trim() || undefined,
         },
         validBranchId,
       );

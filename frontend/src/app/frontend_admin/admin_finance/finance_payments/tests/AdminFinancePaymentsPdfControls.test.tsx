@@ -1,6 +1,8 @@
 import { AdminFinancePaymentInvoiceModal } from '@/app/frontend_admin/admin_finance/finance_payments/components/AdminFinancePaymentInvoiceModal';
 import { AdminFinancePaymentReceiptModal } from '@/app/frontend_admin/admin_finance/finance_payments/components/AdminFinancePaymentReceiptModal';
 import type { AdminFinancePayment } from '@/app/frontend_admin/admin_finance/finance_payments/types/AdminFinancePaymentsComponentTypes';
+import { calculateInvoiceAmounts } from '@/app/frontend_admin/admin_finance/finance_payments/utils/AdminFinanceInvoiceCalculations';
+import { matchesAdminFinancePaymentDateRange } from '@/app/frontend_admin/admin_finance/finance_payments/utils/AdminFinancePaymentsFormat';
 import {
   buildSimplePdfBlob,
   buildWhatsAppLink,
@@ -149,5 +151,24 @@ describe('AdminFinancePaymentReceiptModal Controls', () => {
     expect(screen.getByRole('button', { name: /Download PDF/i })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Email Receipt/i })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Print Receipt \(80mm\)/i })).toBeTruthy();
+  });
+
+  it('converts minor-unit invoice amounts accurately and blocks email dispatch when studentEmail is absent', async () => {
+    const { toast } = await import('sonner');
+    const minorPayment: AdminFinancePayment = {
+      ...mockPayment,
+      amount: 150000,
+      amountUnit: 'minor',
+      studentEmail: '',
+    };
+    const calcs = calculateInvoiceAmounts(minorPayment);
+    expect(calcs.totalAmount).toBe(1500);
+
+    render(<AdminFinancePaymentInvoiceModal payment={minorPayment} isOpen={true} onClose={vi.fn()} />);
+    fireEvent.click(screen.getByRole('button', { name: /Email Receipt/i }));
+    expect(toast.error).toHaveBeenCalledWith('EMAIL_MISSING', expect.objectContaining({ id: 'admin-finance-payments-email-missing' }));
+
+    expect(matchesAdminFinancePaymentDateRange('2026-04-11', 'custom', '2026-04-11', '2026-04-11')).toBe(true);
+    expect(matchesAdminFinancePaymentDateRange('2026-04-10', 'custom', '2026-04-11', '2026-04-11')).toBe(false);
   });
 });

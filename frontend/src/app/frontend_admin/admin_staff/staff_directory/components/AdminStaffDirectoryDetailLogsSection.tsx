@@ -20,7 +20,7 @@ export default function AdminStaffDirectoryDetailLogsSection({ model }: AdminSta
           onClick={() => model.setManagerDetailTab('overview')}
           className={`admin-tab-button min-h-11 ${model.managerDetailTab === 'overview' ? 'admin-tab-button-active' : ''}`}
         >
-          Overview
+          {t('OVERVIEW_TAB')}
         </button>
         <button
           type="button"

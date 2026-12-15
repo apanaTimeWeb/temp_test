@@ -1,15 +1,39 @@
 import { ADMIN_COMMUNICATION_NOTICES_API } from '@/app/frontend_admin/admin_communication/communication_notices/config/admin_communication_notices.url_config';
 import { AdminCommunicationNoticeListSchema } from '@/app/frontend_admin/admin_communication/communication_notices/schemas/AdminCommunicationNoticesSchema';
+import type { NoticePriority } from '@/app/frontend_admin/admin_communication/communication_notices/types/AdminCommunicationNoticesComponentTypes';
 import { apiFetch, createIdempotencyKey } from '@/app/frontend_admin/lib/api';
 import { normalizeArrayEnvelope, parseApiResponseData } from '@/lib/apiSchema';
 
-export async function fetchAdminCommunicationNotices(params?: { branchId?: string }) {
+export interface FetchAdminCommunicationNoticesParams {
+  branchId?: string;
+  priority?: NoticePriority;
+  activeOnly?: boolean;
+  search?: string;
+  page?: number;
+  limit?: number;
+}
+
+export async function fetchAdminCommunicationNotices(params?: FetchAdminCommunicationNoticesParams) {
   const qs = new URLSearchParams();
   if (params?.branchId && params.branchId !== 'all' && params.branchId !== 'ALL') {
     qs.set('branchId', params.branchId);
   }
-  const url = qs.toString()
-    ? `${ADMIN_COMMUNICATION_NOTICES_API.LIST}?${qs.toString()}`
+  if (params?.priority) {
+    qs.set('priority', params.priority);
+  }
+  if (params?.activeOnly !== undefined) {
+    qs.set('activeOnly', params.activeOnly ? 'true' : 'false');
+  }
+  if (params?.search?.trim()) {
+    qs.set('search', params.search.trim());
+  }
+  if (params?.page) {
+    qs.set('page', String(params.page));
+  }
+  qs.set('limit', String(params?.limit ?? 100));
+  const query = qs.toString();
+  const url = query
+    ? `${ADMIN_COMMUNICATION_NOTICES_API.LIST}?${query}`
     : ADMIN_COMMUNICATION_NOTICES_API.LIST;
   const payload = await apiFetch<unknown>(url);
   return parseApiResponseData(normalizeArrayEnvelope(payload), AdminCommunicationNoticeListSchema);
@@ -21,7 +45,7 @@ export async function createAdminCommunicationNotice(
     title: string;
     message: string;
     validTill: string;
-    priority?: 'STANDARD' | 'IMPORTANT' | 'URGENT';
+    priority?: NoticePriority;
     channels?: string[];
   },
   idempotencyKey?: string,
@@ -44,7 +68,7 @@ export async function updateAdminCommunicationNotice(
     title?: string;
     message?: string;
     validTill?: string;
-    priority?: 'STANDARD' | 'IMPORTANT' | 'URGENT';
+    priority?: NoticePriority;
     channels?: string[];
   },
   idempotencyKey?: string,

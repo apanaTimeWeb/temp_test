@@ -20,7 +20,7 @@ import type { AdminCommunicationNoticeDomain } from '@/backend-admin/admin-modul
 @ApiTags('Admin Communication - Notices')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-@Controller(['api/v1/admin/communication/notices', 'communication/notices'])
+@Controller('api/v1/admin/communication/notices')
 export class AdminCommunicationNoticesQueryController {
   constructor(private readonly service: AdminCommunicationNoticesService) {}
 
@@ -32,6 +32,7 @@ export class AdminCommunicationNoticesQueryController {
   @ApiQuery({ name: 'branchId', required: false })
   @ApiQuery({ name: 'priority', required: false })
   @ApiQuery({ name: 'activeOnly', required: false })
+  @ApiQuery({ name: 'search', required: false })
   @ApiQuery({ name: 'page', required: false, type: Number })
   @ApiQuery({ name: 'limit', required: false, type: Number })
   @ApiQuery({ name: 'format', required: false })
@@ -48,6 +49,7 @@ export class AdminCommunicationNoticesQueryController {
       query?.activeOnly,
       query?.page,
       query?.limit,
+      query?.search,
     );
     if (query?.format === 'rag') {
       return mapAdminCommunicationNoticesListToRag(res.data);

@@ -59,7 +59,8 @@ export class AdminStaffPayrollRepository {
               b.name AS branch_name,
               s.name AS staff_name,
               s.staff_code,
-              s.role_label
+              s.role_label,
+              s.bank_details
          FROM public.admin_staff_payrolls p
          LEFT JOIN public.branches b ON b.id = p.branch_id AND b.library_id = p.library_id AND b.deleted_at IS NULL
          LEFT JOIN public.admin_staff s ON s.id = p.staff_id AND s.library_id = p.library_id AND s.deleted_at IS NULL
@@ -81,7 +82,8 @@ export class AdminStaffPayrollRepository {
               b.name AS branch_name,
               s.name AS staff_name,
               s.staff_code,
-              s.role_label
+              s.role_label,
+              s.bank_details
          FROM public.admin_staff_payrolls p
          LEFT JOIN public.branches b ON b.id = p.branch_id AND b.library_id = p.library_id AND b.deleted_at IS NULL
          LEFT JOIN public.admin_staff s ON s.id = p.staff_id AND s.library_id = p.library_id AND s.deleted_at IS NULL
@@ -198,5 +200,33 @@ export class AdminStaffPayrollRepository {
       );
     }
     return mapAdminPayrollRowToDomain(rows[0]!);
+  }
+
+  async insertAuditLog(
+    manager: EntityManager,
+    entry: {
+      libraryId: string;
+      actorId?: string | null;
+      operation: string;
+      resourceType: string;
+      resourceId: string;
+      reason: string;
+    },
+  ): Promise<void> {
+    await manager.query(
+      `INSERT INTO public.audit_logs
+        (id, actor_id, operation, occurred_at, outcome, resource_type, resource_id, request_id, reason, library_id)
+       VALUES ($1::uuid, $2::uuid, $3, NOW(), 'SUCCESS', $4, $5, $6::uuid, $7, $8::uuid)`,
+      [
+        randomUUID(),
+        entry.actorId ?? null,
+        entry.operation,
+        entry.resourceType,
+        entry.resourceId,
+        randomUUID(),
+        entry.reason,
+        entry.libraryId,
+      ],
+    );
   }
 }

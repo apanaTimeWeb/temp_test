@@ -59,4 +59,59 @@ describe('AdminCommunicationWhatsappTemplates unit suite', () => {
     assert.equal(queries.length, 2);
     assert.equal(queries[0]?.params[0], libraryId);
   });
+
+  it('creates inside transaction, updates dispatchMode, and soft-deletes WhatsApp templates', async () => {
+    const libraryId = '11111111-1111-4111-8111-111111111111';
+    const tplId = '33333333-3333-4333-8333-333333333333';
+    const row = {
+      id: tplId,
+      library_id: libraryId,
+      template_key: 'fee_reminder',
+      title: 'Monthly Fee Reminder',
+      category: 'Finance',
+      icon: '💬',
+      body: 'Hi {name}, please clear ₹{amount}.',
+      trigger_event: '3 days before due date',
+      dispatch_mode: 'AUTO_API_SINGLE',
+      created_at: '2026-06-01T10:00:00.000Z',
+      updated_at: '2026-06-01T10:00:00.000Z',
+    };
+    let txCount = 0;
+    const manager = {
+      query: async (sql: string) => {
+        if (sql.includes('LOWER(template_key)')) return [];
+        if (sql.includes('INSERT INTO public.admin_whatsapp_templates')) return [row];
+        if (sql.includes('SET updated_at = NOW(), revision = revision + 1')) {
+          return [{ ...row, dispatch_mode: 'MANUAL_FREE_WEB' }];
+        }
+        if (sql.includes('SET deleted_at = NOW()')) return [{ id: tplId }];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const ds = {
+      isInitialized: true,
+      manager,
+      transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => {
+        txCount += 1;
+        return cb(manager);
+      },
+    } as unknown as DataSource;
+    const service = new AdminCommunicationWhatsappTemplatesService(ds, new AdminCommunicationWhatsappTemplatesRepository());
+
+    const created = await service.createTemplate(libraryId, {
+      templateKey: 'fee_reminder',
+      title: 'Monthly Fee Reminder',
+      category: 'Finance',
+      body: 'Hi {name}, please clear ₹{amount}.',
+      dispatchMode: 'AUTO_API_SINGLE',
+    });
+    assert.equal(created.data.dispatchMode, 'AUTO_API_SINGLE');
+    assert.equal(txCount, 1);
+
+    const updated = await service.updateTemplate(libraryId, tplId, { dispatchMode: 'MANUAL_FREE_WEB' });
+    assert.equal(updated.data.dispatchMode, 'MANUAL_FREE_WEB');
+
+    const deleted = await service.deleteTemplate(libraryId, tplId);
+    assert.equal(deleted.data.id, tplId);
+  });
 });

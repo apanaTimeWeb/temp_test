@@ -43,9 +43,45 @@ export function AdminAccountsSeatGapReportPage() {
   );
   const [search, setSearch] = useState(searchParams.get('q') ?? '');
   const [debouncedSearch, setDebouncedSearch] = useState(search);
+
+  // Global Time Horizon State
+  const [timeRange, setTimeRange] = useState<AdminAccountsSeatGapTimeHorizon>('all');
+  const [customStartDate, setCustomStartDate] = useState('');
+  const [customEndDate, setCustomEndDate] = useState('');
+
+  const serverDateRange = useMemo(() => {
+    const formatIso = (d: Date) =>
+      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    if (timeRange === 'today') {
+      const iso = formatIso(today);
+      return { startDate: iso, endDate: iso };
+    }
+    if (timeRange === 'this_week') {
+      const ws = new Date(today);
+      ws.setDate(today.getDate() - today.getDay());
+      return { startDate: formatIso(ws), endDate: formatIso(today) };
+    }
+    if (timeRange === 'this_month') {
+      const ms = new Date(today.getFullYear(), today.getMonth(), 1);
+      return { startDate: formatIso(ms), endDate: formatIso(today) };
+    }
+    if (timeRange === 'custom') {
+      return {
+        startDate: customStartDate && /^\d{4}-\d{2}-\d{2}$/.test(customStartDate) ? customStartDate : undefined,
+        endDate: customEndDate && /^\d{4}-\d{2}-\d{2}$/.test(customEndDate) ? customEndDate : undefined,
+      };
+    }
+    return {};
+  }, [timeRange, customStartDate, customEndDate]);
+
   const { sourceRows, isLoading, isError, errorMessage, refetch, selectedBranch, isAllBranches } = useAdminAccountsSeatGapReportData({
     shift: shiftFilter,
     status: statusFilter,
+    search: debouncedSearch,
+    startDate: serverDateRange.startDate,
+    endDate: serverDateRange.endDate,
   });
 
   useEffect(() => {
@@ -63,11 +99,6 @@ export function AdminAccountsSeatGapReportPage() {
       router.replace(`${pathname}${nextStr ? `?${nextStr}` : ''}`, { scroll: false });
     }
   }, [debouncedSearch, pathname, router, searchParams]);
-
-  // Global Time Horizon State
-  const [timeRange, setTimeRange] = useState<AdminAccountsSeatGapTimeHorizon>('this_month');
-  const [customStartDate, setCustomStartDate] = useState('');
-  const [customEndDate, setCustomEndDate] = useState('');
 
   const timeRangeLabel = useMemo(() => {
     switch (timeRange) {

@@ -172,9 +172,9 @@ export abstract class AdminStaffDirectoryRepositoryBase {
     },
   ): Promise<AdminStaffDirectoryDomain> {
     const branchCheck = (await manager.query(
-      `SELECT id FROM public.branches WHERE id = $1::uuid AND library_id = $2::uuid AND deleted_at IS NULL`,
+      `SELECT id, name FROM public.branches WHERE id = $1::uuid AND library_id = $2::uuid AND deleted_at IS NULL`,
       [input.branchId, input.libraryId],
-    )) as Array<{ id: string }>;
+    )) as Array<{ id: string; name?: string | null }>;
     if (branchCheck.length === 0) {
       throw new AdminStaffDirectoryValidationException('Referenced branchId does not exist for this gym');
     }
@@ -216,6 +216,34 @@ export abstract class AdminStaffDirectoryRepositoryBase {
         input.bankDetails ? JSON.stringify(input.bankDetails) : null,
       ],
     )) as AdminStaffSqlRow[];
-    return mapAdminStaffRowToDomain(rows[0]!);
+    return mapAdminStaffRowToDomain({ ...rows[0]!, branch_name: rows[0]!.branch_name ?? branchCheck[0]!.name ?? null });
+  }
+
+  async insertAuditLog(
+    manager: EntityManager,
+    entry: {
+      libraryId: string;
+      actorId?: string | null;
+      operation: string;
+      resourceType: string;
+      resourceId: string;
+      reason: string;
+    },
+  ): Promise<void> {
+    await manager.query(
+      `INSERT INTO public.audit_logs
+        (id, actor_id, operation, occurred_at, outcome, resource_type, resource_id, request_id, reason, library_id)
+       VALUES ($1::uuid, $2::uuid, $3, NOW(), 'SUCCESS', $4, $5, $6::uuid, $7, $8::uuid)`,
+      [
+        randomUUID(),
+        entry.actorId ?? null,
+        entry.operation,
+        entry.resourceType,
+        entry.resourceId,
+        randomUUID(),
+        entry.reason,
+        entry.libraryId,
+      ],
+    );
   }
 }

@@ -8,7 +8,6 @@ export const ADMIN_ACCOUNTS_SEAT_GAP_REPORT_ROUTES = {
 } as const;
 
 export const ADMIN_ACCOUNTS_SEAT_GAP_REPORT_API = {
-  BASE_PATH: '/api/v1/admin/accounting',
   SEAT_GAP: '/api/v1/admin/accounting/reports/seat-gap',
 } as const;
 

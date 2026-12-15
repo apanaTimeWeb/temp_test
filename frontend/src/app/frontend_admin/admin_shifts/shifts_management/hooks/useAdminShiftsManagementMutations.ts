@@ -99,7 +99,7 @@ export function useAdminShiftsManagementMutations(
   };
 
   const handleAddShift = async (newShift: AdminShiftsShift, fallbackBranchId: string | undefined) => {
-    const branchId = resolveShiftBranchId(selectedBranchId, fallbackBranchId);
+    const branchId = newShift.branchId ?? resolveShiftBranchId(selectedBranchId, fallbackBranchId);
     const key = createKeyRef.current ?? (createKeyRef.current = createIdempotencyKey());
     try {
       await createMutation.mutateAsync({ body: buildShiftCreatePayload(newShift, branchId), idempotencyKey: key });
@@ -107,10 +107,23 @@ export function useAdminShiftsManagementMutations(
     } catch (err) { toast.error(err instanceof Error ? err.message : 'Failed to create shift', { id: 'admin-shifts-create-error' }); }
   };
 
-  const handleImportShifts = async (newShifts: AdminShiftsShift[], fallbackBranchId: string | undefined) => {
-    const branchId = resolveShiftBranchId(selectedBranchId, fallbackBranchId);
+  const handleImportShifts = async (
+    newShifts: AdminShiftsShift[],
+    fallbackBranchId: string | undefined,
+    branches: readonly { id: string; name: string }[] = [],
+  ) => {
+    const branchIdByName = new Map(branches.map((b) => [b.name.trim().toLowerCase(), b.id]));
+    const defaultBranchId = resolveShiftBranchId(selectedBranchId, fallbackBranchId);
     try {
-      await Promise.all(newShifts.map((s) => createAdminShift(buildShiftCreatePayload(s, branchId), createIdempotencyKey())));
+      await Promise.all(
+        newShifts.map((s) => {
+          const rowBranchId =
+            s.branchId ??
+            (s.branchName ? branchIdByName.get(s.branchName.trim().toLowerCase()) : undefined) ??
+            defaultBranchId;
+          return createAdminShift(buildShiftCreatePayload(s, rowBranchId), createIdempotencyKey());
+        }),
+      );
       await queryClient.invalidateQueries({ queryKey: ADMIN_SHIFTS_MANAGEMENT_QUERY_KEYS.lists() });
       toast.success(`Imported ${newShifts.length} shift(s)`, { id: 'admin-shifts-import-success' });
     } catch (err) { toast.error(err instanceof Error ? err.message : 'Failed to import shifts', { id: 'admin-shifts-import-error' }); }

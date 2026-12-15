@@ -1,7 +1,8 @@
 'use client';
 
 import type { AdminFinanceSecurityDeposit } from '@/app/frontend_admin/admin_finance/finance_security_deposits/types/AdminFinanceSecurityDepositsTypes';
-import { AlertCircle, ArrowDownLeft, IndianRupee, ShieldCheck } from 'lucide-react';
+import { formatAdminFinanceSecurityDepositsCurrency } from '@/app/frontend_admin/admin_finance/finance_security_deposits/utils/formatAdminFinanceSecurityDepositsCurrency';
+import { AlertCircle, ArrowDownLeft, ShieldCheck, Wallet } from 'lucide-react';
 
 export interface AdminFinanceSecurityDepositsKpisProps {
   deposits: AdminFinanceSecurityDeposit[];
@@ -12,6 +13,8 @@ export function AdminFinanceSecurityDepositsKpis({
   deposits,
   timeHorizonLabel,
 }: AdminFinanceSecurityDepositsKpisProps) {
+  const currency = deposits.find((d) => d.currency)?.currency ?? 'INR';
+
   const totalEscrow = deposits
     .filter((d) => d.status === 'held')
     .reduce((acc, d) => acc + (d.depositAmount - (d.deductionAmount || 0)), 0);
@@ -35,7 +38,7 @@ export function AdminFinanceSecurityDepositsKpis({
     {
       title: 'Active Escrow Pool',
       subtitle: 'Secured caution funds held in vault',
-      value: `₹${totalEscrow.toLocaleString('en-IN')}`,
+      value: formatAdminFinanceSecurityDepositsCurrency(totalEscrow, 0, currency),
       surfaceCls: 'admin-kpi-surface--primary',
       chip: isScoped ? timeHorizonLabel : 'In Escrow',
       chipCls: 'bg-primary-subtle text-primary border-border-focus',
@@ -46,7 +49,7 @@ export function AdminFinanceSecurityDepositsKpis({
     },
     {
       title: 'Forfeited Deposits',
-      subtitle: `Policy violation retentions (₹${forfeitedAmount.toLocaleString('en-IN')})`,
+      subtitle: `Policy violation retentions (${formatAdminFinanceSecurityDepositsCurrency(forfeitedAmount, 0, currency)})`,
       value: `${forfeitedCount} Accounts`,
       surfaceCls: 'admin-kpi-surface--warning',
       chip: 'Forfeited',
@@ -59,18 +62,18 @@ export function AdminFinanceSecurityDepositsKpis({
     {
       title: 'Damage & Deductions',
       subtitle: 'Key lost, chair/desk damage recovery',
-      value: `₹${totalDeductions.toLocaleString('en-IN')}`,
+      value: formatAdminFinanceSecurityDepositsCurrency(totalDeductions, 0, currency),
       surfaceCls: 'admin-kpi-surface--danger',
       chip: 'Penalty Recovery',
       chipCls: 'bg-danger-bg text-danger-text border-danger',
-      icon: IndianRupee,
+      icon: Wallet,
       iconCls: 'bg-danger-bg text-danger-text border-danger',
       stroke: 'var(--chart-danger)',
       valColor: 'text-danger-text',
     },
     {
       title: 'Disbursed Refunds',
-      subtitle: `Returned to checkout students (₹${refundedAmount.toLocaleString('en-IN')})`,
+      subtitle: `Returned to checkout students (${formatAdminFinanceSecurityDepositsCurrency(refundedAmount, 0, currency)})`,
       value: `${refundedCount} Returned`,
       surfaceCls: 'admin-kpi-surface--success',
       chip: 'Disbursed',

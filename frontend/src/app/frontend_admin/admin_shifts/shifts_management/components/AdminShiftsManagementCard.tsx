@@ -1,8 +1,9 @@
 'use client';
 
 import type { AdminShiftsShift } from '@/app/frontend_admin/admin_shifts/shifts_management/types/AdminShiftsManagementTypes';
-import { Building2, Clock, Edit3, IndianRupee, Moon, Power, Trash2 } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { formatAdminShiftsManagementCurrency } from '@/app/frontend_admin/admin_shifts/shifts_management/utils/formatAdminShiftsManagementCurrency';
+import { Building2, Clock, Edit3, Moon, Power, Trash2 } from 'lucide-react';
+import { useLocale, useTranslations } from 'next-intl';
 
 function getShiftDurationHours(startTime: string, endTime: string): number {
   if (!startTime || !endTime) return 0;
@@ -43,6 +44,7 @@ export function AdminShiftsManagementCard({
   onDelete,
 }: AdminShiftsManagementCardProps) {
   const t = useTranslations('ADMIN_SHIFTS');
+  const locale = useLocale();
   const duration = getShiftDurationHours(shift.startTime, shift.endTime);
   const overnight = isShiftOvernight(shift.startTime, shift.endTime);
   const branchBadgeClass = getBranchBadgeClass(shift.branchName);
@@ -62,7 +64,7 @@ export function AdminShiftsManagementCard({
               )}
               {overnight && (
                 <span className="inline-flex items-center gap-0.5 rounded-md border border-purple-text bg-purple-bg px-1.5 py-0.5 text-micro font-semibold text-purple-text">
-                  <Moon size={10} aria-hidden="true" /> Overnight
+                  <Moon size={10} aria-hidden="true" /> {t('overnightBadge')}
                 </span>
               )}
             </div>
@@ -83,11 +85,10 @@ export function AdminShiftsManagementCard({
               <Clock size={13} className="text-primary" aria-hidden="true" />
               <span>{shift.startTime} → {shift.endTime}</span>
             </p>
-            <p className="text-micro text-text-secondary font-mono mt-0.5">{duration} Hours Duration</p>
+            <p className="text-micro text-text-secondary font-mono mt-0.5">{t('hoursDurationLabel', { hours: duration })}</p>
           </div>
           <span className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2.5 py-1 text-xs font-bold text-primary shadow-card">
-            <IndianRupee size={12} aria-hidden="true" />
-            <span>{shift.monthlyPrice ?? 700} / mo</span>
+            <span>{t('monthlyRatePerMo', { amount: formatAdminShiftsManagementCurrency(shift.monthlyPrice ?? 0, locale, shift.currency) })}</span>
           </span>
         </div>
 
@@ -96,7 +97,7 @@ export function AdminShiftsManagementCard({
             <p className="text-xs text-text-secondary">{t('occupancy')}</p>
             <p className="text-sm font-semibold tabular-nums text-text-primary">
               {t('studentsCount', { count: shift.occupancy })}
-              <span className="font-mono text-xs text-text-secondary"> / {shift.capacity} Desks</span>
+              <span className="font-mono text-xs text-text-secondary"> {t('desksSlashUnit', { capacity: shift.capacity })}</span>
             </p>
           </div>
           <div className="w-24 h-2 overflow-hidden rounded-full bg-surface-highlight">
@@ -112,10 +113,10 @@ export function AdminShiftsManagementCard({
               type="button"
               onClick={() => onEdit(shift)}
               className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border-focus bg-primary-subtle px-3 py-2 text-xs font-semibold text-primary hover:opacity-90 motion-safe:transition-opacity cursor-pointer"
-              title="Edit shift timetable or monthly price"
+              title={t('editShiftBtnTitle')}
             >
               <Edit3 size={14} aria-hidden="true" />
-              <span>Edit</span>
+              <span>{t('editBtn')}</span>
             </button>
             <button
               type="button"
@@ -123,19 +124,19 @@ export function AdminShiftsManagementCard({
               className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold motion-safe:transition-opacity hover:opacity-90 cursor-pointer ${
                 shift.active ? 'border-warning bg-warning-bg text-warning-text' : 'border-success bg-success-bg text-success-text'
               }`}
-              title={shift.active ? 'Deactivate shift' : 'Activate shift'}
+              title={shift.active ? t('deactivateShiftTitleAttr') : t('activateShiftTitleAttr')}
             >
               <Power size={14} aria-hidden="true" />
-              <span>{shift.active ? 'Deactivate' : 'Activate'}</span>
+              <span>{shift.active ? t('deactivateBtn') : t('activateBtn')}</span>
             </button>
           </div>
 
           <button
             type="button"
             onClick={() => onDelete(shift.id)}
-            aria-label={`Delete shift ${shift.name}`}
+            aria-label={t('deleteShiftAria', { name: shift.name })}
             className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-danger bg-danger-bg text-danger-text hover:opacity-90 motion-safe:transition-opacity cursor-pointer"
-            title={`Delete shift ${shift.name}`}
+            title={t('deleteShiftAria', { name: shift.name })}
           >
             <Trash2 size={14} aria-hidden="true" />
           </button>

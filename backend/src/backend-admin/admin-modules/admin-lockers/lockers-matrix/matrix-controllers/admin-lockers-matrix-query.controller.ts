@@ -11,11 +11,17 @@ import { AdminTenantId, AdminTenantScope, type AdminTenantContext, resolveAuthor
 
 import { mapAdminLockersMatrixListToRag } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-mappers/admin-lockers-matrix-rag.mapper.js';
 import { ADMIN_LOCKERS_MATRIX_RATE_TIER } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-constants/admin-lockers-matrix.constants.js';
-import { AdminLockersMatrixListQueryDto } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-dto/admin-lockers-matrix.dto.js';
+import {
+  AdminLockersMatrixListQueryDto,
+  AdminLockersPolicyQueryDto,
+} from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-dto/admin-lockers-matrix.dto.js';
 import { AdminLockersMatrixService } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-services/admin-lockers-matrix.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { AdminLockersMatrixDomain } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-domain/admin-lockers-matrix.domain.js';
+import type {
+  AdminLockerPolicyDomain,
+  AdminLockersMatrixDomain,
+} from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-domain/admin-lockers-matrix.domain.js';
 
 @ApiTags('Admin Lockers - Matrix')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -53,5 +59,20 @@ export class AdminLockersMatrixQueryController {
       return mapAdminLockersMatrixListToRag(res.data);
     }
     return res;
+  }
+
+  @Get('policy')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_LOCKERS_MATRIX_RATE_TIER)
+  @ApiOperation({ summary: 'Get locker pricing and key deposit policy for tenant/branch' })
+  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiQuery({ name: 'branchId', required: false })
+  async getPolicy(
+    @AdminTenantId() libraryId?: string,
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
+    @Query() query: AdminLockersPolicyQueryDto = new AdminLockersPolicyQueryDto(),
+  ): Promise<ApiSuccess<AdminLockerPolicyDomain>> {
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, query.branchId);
+    return this.service.getPolicy(libraryId, authorizedBranchId);
   }
 }

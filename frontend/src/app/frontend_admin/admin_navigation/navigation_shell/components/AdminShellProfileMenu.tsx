@@ -17,6 +17,9 @@ interface AdminShellProfileMenuProps {
   administratorLabel: string;
   myProfileLabel: string;
   logOutLabel: string;
+  roleLabel?: string;
+  statusLabel?: string;
+  onlineLabel?: string;
   onMouseEnter: () => void;
   onMouseLeave: () => void;
   onToggleOpen: () => void;
@@ -34,6 +37,9 @@ export function AdminShellProfileMenu({
   administratorLabel,
   myProfileLabel,
   logOutLabel,
+  roleLabel = 'Role:',
+  statusLabel = 'Status:',
+  onlineLabel = 'Online',
   onMouseEnter,
   onMouseLeave,
   onToggleOpen,
@@ -87,14 +93,14 @@ export function AdminShellProfileMenu({
 
           <div className="flex flex-col gap-1.5 py-1 text-xs">
             <div className="admin-profile-info-row">
-              <span className="text-text-secondary">Role:</span>
+              <span className="text-text-secondary">{roleLabel}</span>
               <span className="font-semibold text-text-primary">{administratorLabel}</span>
             </div>
             <div className="admin-profile-info-row">
-              <span className="text-text-secondary">Status:</span>
+              <span className="text-text-secondary">{statusLabel}</span>
               <span className="admin-profile-status-pill">
                 <span className="admin-status-pulse-dot" aria-hidden="true" />
-                Online
+                {onlineLabel}
               </span>
             </div>
           </div>

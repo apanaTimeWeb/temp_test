@@ -12,6 +12,7 @@ export interface AdminWhatsappLogSqlRow {
   branch_id: string;
   branch_name?: string | null;
   member_id: string | null;
+  student_name?: string | null;
   template_id: string | null;
   recipient_phone: string;
   status: string;
@@ -31,6 +32,7 @@ export function mapAdminWhatsappLogRow(row: AdminWhatsappLogSqlRow): AdminCommun
     branchId: row.branch_id,
     branchName: row.branch_name ?? null,
     memberId: row.member_id,
+    studentName: row.student_name ?? null,
     templateId: row.template_id,
     recipientPhone: row.recipient_phone,
     status: row.status as AdminWhatsappDeliveryStatusType,

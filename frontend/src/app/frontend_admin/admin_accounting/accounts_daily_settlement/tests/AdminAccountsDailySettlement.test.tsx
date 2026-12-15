@@ -13,11 +13,23 @@ FlagDiscrepancyFormSchema,
 } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/schemas/AdminAccountsDailySettlementSchemas';
 import { AdminAccountsDailySettlementHarness } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/tests/harness/AdminAccountsDailySettlementHarness';
 import {
-formatPaiseToRupees,
-formatSettlementDate,
+  formatPaiseToRupees,
+  formatSettlementDate,
 } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/utils/AdminAccountsDailySettlementFormatters';
 import { render,screen } from '@testing-library/react';
-import { describe,expect,it } from 'vitest';
+import { describe,expect,it,vi } from 'vitest';
+
+const { apiFetchMock } = vi.hoisted(() => ({
+  apiFetchMock: vi.fn(),
+}));
+
+vi.mock('@/lib/api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/api')>();
+  return {
+    ...actual,
+    apiFetch: apiFetchMock,
+  };
+});
 
 describe('Admin Accounts Daily Settlement Schemas & Utilities', () => {
   it('validates mock fixture records successfully against DailySettlementRecordSchema', () => {
@@ -84,6 +96,58 @@ describe('Admin Accounts Daily Settlement Localization Parity', () => {
     const enTableKeys = Object.keys(englishMessages.ADMIN_ACCOUNTS_DAILY_SETTLEMENT.TABLE);
     const hiTableKeys = Object.keys(hindiMessages.ADMIN_ACCOUNTS_DAILY_SETTLEMENT.TABLE);
     expect(hiTableKeys.sort()).toEqual(enTableKeys.sort());
+
+    expect(englishMessages.ADMIN_ACCOUNTS_DAILY_SETTLEMENT.LIVE_UNAVAILABLE.toLowerCase()).not.toContain('demonstration');
+    expect(englishMessages.ADMIN_ACCOUNTS_DAILY_SETTLEMENT.LIVE_UNAVAILABLE.toLowerCase()).not.toContain('simulated');
+  });
+
+  it('passes search, startDate, endDate, and limit query params and normalizes branchName + discrepancyReason', async () => {
+    const { fetchDailySettlements } = await import(
+      '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/api/admin_accounts_daily_settlement.api'
+    );
+    apiFetchMock.mockResolvedValueOnce({
+      success: true,
+      message: 'ADMIN.DAILY_SETTLEMENTS_LISTED',
+      requestId: 'req-daily-settlement-1',
+      statusCode: 200,
+      data: [
+        {
+          id: '11111111-1111-4111-8111-111111111111',
+          libraryId: '22222222-2222-4222-8222-222222222222',
+          branchId: '33333333-3333-4333-8333-333333333333',
+          branchName: 'Downtown Central',
+          settlementDate: '2026-12-13',
+          shiftName: 'Morning Shift',
+          managerId: '44444444-4444-4444-8444-444444444444',
+          managerName: 'Ravi Kumar',
+          openingCashMinor: '10000',
+          cashCollectedMinor: '50000',
+          upiCollectedMinor: '25000',
+          expensesPaidMinor: '5000',
+          expectedClosingCashMinor: '55000',
+          actualHandoverCashMinor: '52000',
+          differenceMinor: '-3000',
+          status: 'DISCREPANCY_FLAGGED',
+          discrepancyReason: 'CASH_SHORTAGE',
+          createdAt: '2026-12-13T10:00:00.000Z',
+        },
+      ],
+    });
+
+    const items = await fetchDailySettlements({
+      search: 'Ravi',
+      startDate: '2026-12-13',
+      endDate: '2026-12-13',
+      limit: 100,
+    });
+
+    const calledUrl = String(apiFetchMock.mock.calls[0]?.[0] ?? '');
+    expect(calledUrl).toContain('search=Ravi');
+    expect(calledUrl).toContain('startDate=2026-12-13');
+    expect(calledUrl).toContain('endDate=2026-12-13');
+    expect(calledUrl).toContain('limit=100');
+    expect(items[0]?.branchName).toBe('Downtown Central');
+    expect(items[0]?.discrepancyReason).toBe('CASH_SHORTAGE');
   });
 });
 

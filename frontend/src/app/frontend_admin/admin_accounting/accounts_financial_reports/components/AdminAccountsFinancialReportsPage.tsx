@@ -44,10 +44,11 @@ export function AdminAccountsFinancialReportsPage() {
     }
   }, [period, customStartDate, customEndDate, pathname, router, searchParams]);
 
-  const { isLoading, isError, errorMessage, refetch, rows, sourceMonthly, sourceCategories } = useAdminAccountsFinancialReportsData(period, customStartDate, customEndDate);
+  const { isLoading, isError, errorMessage, refetch, rows, sourceMonthly, sourceCategories, summary } =
+    useAdminAccountsFinancialReportsData(period, customStartDate, customEndDate);
 
-  const totalIncomeMinor = rows.reduce((sum, row) => sum + row.incomeMinor, 0);
-  const totalExpenseMinor = rows.reduce((sum, row) => sum + row.expenseMinor, 0);
+  const totalIncomeMinor = summary?.totalIncomeMinor ?? rows.reduce((sum, row) => sum + row.incomeMinor, 0);
+  const totalExpenseMinor = summary?.totalExpenseMinor ?? rows.reduce((sum, row) => sum + row.expenseMinor, 0);
 
   const exportSpec = useMemo(() => ({
     period,
@@ -220,6 +221,7 @@ export function AdminAccountsFinancialReportsPage() {
         customEndDate={customEndDate}
         monthlyRows={sourceMonthly}
         categories={sourceCategories}
+        summary={summary}
       />
     </div>
   );

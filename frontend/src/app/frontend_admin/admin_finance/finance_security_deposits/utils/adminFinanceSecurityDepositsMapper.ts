@@ -15,22 +15,28 @@ export function mapDepositRow(
   const st = String(r.status ?? 'held').trim().toUpperCase();
   const status: SecurityDepositStatus =
     st === 'REFUNDED' || st === 'SETTLED' ? 'refunded' : st === 'FORFEITED' ? 'forfeited' : 'held';
-  const rawName = r.memberName ?? r.studentName;
-  const rawCode = r.memberCode ?? r.smartId;
+  const rawName = r.studentName ?? r.memberName;
+  const rawCode = r.smartId ?? r.memberCode;
   const rawBranch = r.branchName ?? r.branch ?? selectedBranchName;
+  const rawDepositMinor = r.depositAmountMinor ?? r.amountMinor;
+  const rawDeductionMinor = r.deductionAmountMinor ?? r.deductedMinor;
+  const rawSeat = r.seatCode ?? r.seatNumber ?? r.seat;
+  const rawPhone = r.studentPhone ?? r.phone;
+  const currency = typeof r.currency === 'string' && /^[A-Z]{3}$/.test(r.currency) ? r.currency : 'INR';
   return {
     id: numericId,
     studentName: displayValue(typeof rawName === 'string' ? rawName : rawName != null ? String(rawName) : null),
     smartId: displayValue(typeof rawCode === 'string' ? rawCode : rawCode != null ? String(rawCode) : null),
-    depositAmount: r.amountMinor !== undefined ? Math.round(Number(r.amountMinor) / 100) : Number(r.depositAmount ?? 0),
+    depositAmount: rawDepositMinor !== undefined ? Number(rawDepositMinor) / 100 : Number(r.depositAmount ?? 0),
+    currency,
     collectedBy: displayValue(typeof r.collectedBy === 'string' ? r.collectedBy : null),
     collectedDate: String(r.collectedDate ?? r.createdAt ?? '').slice(0, 10),
-    deductionAmount: r.deductedMinor !== undefined ? Math.round(Number(r.deductedMinor) / 100) : Number(r.deductionAmount ?? 0),
+    deductionAmount: rawDeductionMinor !== undefined ? Number(rawDeductionMinor) / 100 : Number(r.deductionAmount ?? 0),
     deductionReason: r.deductionReason ? String(r.deductionReason) : undefined,
     status,
     refundedDate: r.refundedDate ? String(r.refundedDate).slice(0, 10) : undefined,
-    seat: r.seatNumber ? String(r.seatNumber) : r.seat ? String(r.seat) : undefined,
-    phone: r.phone ? String(r.phone) : undefined,
+    seat: rawSeat ? String(rawSeat) : undefined,
+    phone: rawPhone ? String(rawPhone) : undefined,
     branch: displayValue(typeof rawBranch === 'string' ? rawBranch : null),
   };
 }

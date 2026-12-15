@@ -32,6 +32,7 @@ export class AdminCommunicationNotificationCenterQueryController {
   @ApiQuery({ name: 'branchId', required: false })
   @ApiQuery({ name: 'category', required: false })
   @ApiQuery({ name: 'priority', required: false })
+  @ApiQuery({ name: 'highOnly', required: false })
   @ApiQuery({ name: 'unreadOnly', required: false })
   @ApiQuery({ name: 'format', required: false })
   @ApiQuery({ name: 'page', required: false })
@@ -52,6 +53,7 @@ export class AdminCommunicationNotificationCenterQueryController {
       query.page,
       query.limit,
       query.search,
+      query.highOnly,
     );
     if (query.format === 'rag') {
       return mapAdminCommunicationNotificationCenterListToRag(res.data);

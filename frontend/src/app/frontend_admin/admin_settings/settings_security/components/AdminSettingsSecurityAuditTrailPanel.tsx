@@ -150,7 +150,7 @@ export function AdminSettingsSecurityAuditTrailPanel() {
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
           <span>{error instanceof Error ? error.message : 'Failed to load anti-fraud audit trail'}</span>
           <button type="button" onClick={() => void reload()} className="inline-flex min-h-11 items-center rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover">
-            Retry
+            {t('RETRY')}
           </button>
         </div>
       )}
@@ -186,10 +186,11 @@ export function AdminSettingsSecurityAuditTrailPanel() {
             className="rounded-md border border-border-input bg-card px-3 py-1.5 text-xs sm:text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <option value="ALL">{t('AUDIT_ALL_ENTITIES')}</option>
-            <option value="FEE_DISCOUNT">Fee Overrides &amp; Discounts</option>
-            <option value="SEAT_STATUS">Seat Matrix Overrides</option>
-            <option value="PAYMENT">Cash Payment Adjustments</option>
-            <option value="SECURITY_DEPOSIT">Deposit Refunds</option>
+            <option value="FEE_DISCOUNT">{t('ENTITY_FEE_DISCOUNT')}</option>
+            <option value="SEAT_STATUS">{t('ENTITY_SEAT_STATUS')}</option>
+            <option value="PAYMENT">{t('ENTITY_PAYMENT')}</option>
+            <option value="SECURITY_DEPOSIT">{t('ENTITY_SECURITY_DEPOSIT')}</option>
+            <option value="EXPENSE_OVERRIDE">{t('ENTITY_EXPENSE_OVERRIDE')}</option>
           </select>
         </div>
       </div>
@@ -265,7 +266,7 @@ export function AdminSettingsSecurityAuditTrailPanel() {
             <AdminTablePagination
               page={page}
               pageSize={pageSize}
-              totalRows={filteredLogs.length}
+              totalCount={filteredLogs.length}
               onPageChange={setPage}
               onPageSizeChange={(newSize) => {
                 setPageSize(newSize);

@@ -68,10 +68,51 @@ describe('AdminDashboardOverview unit suite', () => {
 
     const libraryId = '11111111-1111-4111-8111-111111111111';
     const branchId = '22222222-2222-4222-8222-222222222222';
-    const res = await service.getOverview(libraryId, branchId);
+    const res = await service.getOverview(libraryId, branchId, 'custom', '2026-06-01', '2026-06-30');
     assert.equal(res.data.monthlyRevenueMinor, '150000');
     assert.equal(res.data.currency, 'INR');
     assert.equal(queries[0]?.params[0], libraryId);
     assert.equal(queries[0]?.params[1], branchId);
+    assert.equal(queries[0]?.params[2], '2026-06-01');
+    assert.equal(queries[0]?.params[3], '2026-06-30');
+  });
+
+  it('validates custom date range ordering and aggregates branch summary with real expenses and renewalRate', async () => {
+    const libraryId = '11111111-1111-4111-8111-111111111111';
+    const branchId = '22222222-2222-4222-8222-222222222222';
+    const mockManager = {
+      query: async () => [
+        {
+          branch_id: branchId,
+          branch_name: 'Karol Bagh Central',
+          city: 'New Delhi',
+          manager_name: 'Vikram Singh',
+          active_members: 45,
+          renewal_rate: 90,
+          occupied_seats: 40,
+          total_seats: 50,
+          revenue_minor: '4500000',
+          expenses_minor: '1200000',
+          open_complaints: 1,
+          currency: 'USD',
+        },
+      ],
+    } as unknown as EntityManager;
+    const mockDs = { isInitialized: true, manager: mockManager } as unknown as DataSource;
+    const service = new AdminDashboardOverviewService(mockDs, new AdminDashboardOverviewRepository());
+
+    await assert.rejects(
+      () => service.getOverview(libraryId, branchId, 'custom', '2026-06-30', '2026-06-01'),
+      AdminDashboardOverviewValidationException,
+    );
+
+    const summary = await service.getBranchSummary(libraryId, 'today', branchId);
+    assert.equal(summary.data.currency, 'USD');
+    assert.equal(summary.data.branchSummary[0]?.branchName, 'Karol Bagh Central');
+    assert.equal(summary.data.branchSummary[0]?.city, 'New Delhi');
+    assert.equal(summary.data.branchSummary[0]?.managerName, 'Vikram Singh');
+    assert.equal(summary.data.branchSummary[0]?.expensesMinor, '1200000');
+    assert.equal(summary.data.branchSummary[0]?.renewalRate, 90);
+    assert.equal(summary.data.branchSummary[0]?.openComplaints, 1);
   });
 });

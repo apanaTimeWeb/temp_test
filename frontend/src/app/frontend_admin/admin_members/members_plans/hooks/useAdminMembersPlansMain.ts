@@ -20,7 +20,7 @@ export function useAdminPlans(enabled = true) {
   const { selectedBranchId } = useAdminBranch();
   return useQuery({
     queryKey: ADMIN_PLANS_QUERY_KEYS.list({ branchId: selectedBranchId }),
-    queryFn: fetchAdminPlans,
+    queryFn: () => fetchAdminPlans({ limit: 100 }),
     placeholderData: keepPreviousData,
     enabled,
   });

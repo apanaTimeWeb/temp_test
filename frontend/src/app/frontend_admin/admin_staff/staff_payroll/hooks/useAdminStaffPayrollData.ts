@@ -22,16 +22,16 @@ export function useAdminStaffPayrollData(effectiveBranchId: string) {
     placeholderData: keepPreviousData,
     queryFn: async () => {
       const res = await fetchAdminStaffPayroll(effectiveBranchId);
-      if (!res.success || !Array.isArray(res.data)) throw new Error(res.message || 'Failed to load staff payroll.');
+      if (!res.success || !Array.isArray(res.data)) throw new Error(res.message || t('TOAST_LOAD_ERROR'));
       return normalizePayrollRecords(res.data);
     },
   });
 
   useEffect(() => {
     if (payrollQuery.isError && payrollQuery.error) {
-      toast.error(payrollQuery.error.message || 'Failed to load staff payroll.', { id: 'admin-staff-payroll-fetch-error' });
+      toast.error(payrollQuery.error.message || t('TOAST_LOAD_ERROR'), { id: 'admin-staff-payroll-fetch-error' });
     }
-  }, [payrollQuery.isError, payrollQuery.error]);
+  }, [payrollQuery.isError, payrollQuery.error, t]);
 
   const records = payrollQuery.data ?? [];
 
@@ -40,7 +40,7 @@ export function useAdminStaffPayrollData(effectiveBranchId: string) {
       const key = singleKeyRef.current ?? createIdempotencyKey();
       singleKeyRef.current = key;
       const res = await disburseAdminStaffPayroll(input, key);
-      if (!res.success) throw new Error(res.message || 'Failed to disburse salary');
+      if (!res.success) throw new Error(res.message || t('TOAST_DISBURSE_ERROR'));
       return res;
     },
     onSuccess: async (_data, input) => {
@@ -50,13 +50,13 @@ export function useAdminStaffPayrollData(effectiveBranchId: string) {
       toast.success(t('TOAST_DISBURSE_SUCCESS', { name: target?.staffName ?? 'Staff Member', amount: target?.netPayable.toLocaleString('en-IN') ?? '0' }), { id: 'admin-staff-payroll-disburse' });
     },
     onError: (err: Error) => {
-      toast.error(err.message || 'Failed to disburse salary', { id: 'admin-staff-payroll-disburse-error' });
+      toast.error(err.message || t('TOAST_DISBURSE_ERROR'), { id: 'admin-staff-payroll-disburse-error' });
     },
   });
 
   const disburseBulkMutation = useMutation({
     mutationFn: async (selectedMonth: string) => {
-      const pendingList = records.filter((r) => r.status !== 'DISBURSED' && (!selectedMonth || r.month === selectedMonth));
+      const pendingList = records.filter((r) => r.status === 'PENDING' && (!selectedMonth || r.month === selectedMonth));
       if (pendingList.length === 0) return { empty: true, succeededIds: [] as string[], totalDisbursedSum: 0 };
       const totalDisbursedSum = pendingList.reduce((acc, r) => acc + r.netPayable, 0);
       const bulkRef = `BULK-NEFT-${Date.now().toString().slice(-8)}`;
@@ -70,19 +70,19 @@ export function useAdminStaffPayrollData(effectiveBranchId: string) {
         }),
       );
       const succeededIds = results.flatMap((r) => (r.status === 'fulfilled' && r.value.ok ? [r.value.id] : []));
-      if (succeededIds.length === 0) throw new Error('Failed to bulk disburse payroll.');
+      if (succeededIds.length === 0) throw new Error(t('TOAST_BULK_ERROR'));
       return { empty: false, succeededIds, totalDisbursedSum };
     },
     onSuccess: async (result) => {
       if (result.empty) {
-        toast.info('All payroll records for this month are already disbursed', { id: 'admin-staff-payroll-bulk-none' });
+        toast.info(t('TOAST_BULK_NONE'), { id: 'admin-staff-payroll-bulk-none' });
         return;
       }
       await queryClient.invalidateQueries({ queryKey: ADMIN_STAFF_PAYROLL_QUERY_KEYS.all });
-      toast.success(`Bulk disbursed ₹${result.totalDisbursedSum.toLocaleString('en-IN')} to ${result.succeededIds.length} staff members`, { id: 'admin-staff-payroll-bulk-success' });
+      toast.success(t('TOAST_BULK_SUCCESS', { amount: result.totalDisbursedSum.toLocaleString('en-IN'), count: result.succeededIds.length }), { id: 'admin-staff-payroll-bulk-success' });
     },
     onError: (err: Error) => {
-      toast.error(err.message || 'Failed to bulk disburse payroll.', { id: 'admin-staff-payroll-bulk-error' });
+      toast.error(err.message || t('TOAST_BULK_ERROR'), { id: 'admin-staff-payroll-bulk-error' });
     },
   });
 

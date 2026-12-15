@@ -65,9 +65,12 @@ export function AdminStaffPayrollTable({ records, onOpenSlip, onOpenDisburse }: 
     });
   }, [records, sortField, sortDirection]);
 
+  const effectivePageCount = Math.max(1, Math.ceil(sortedRecords.length / pageSize));
+  const currentPage = Math.min(page, effectivePageCount - 1);
+
   const paginatedRecords = useMemo(
-    () => sortedRecords.slice(page * pageSize, (page + 1) * pageSize),
-    [sortedRecords, page, pageSize]
+    () => sortedRecords.slice(currentPage * pageSize, (currentPage + 1) * pageSize),
+    [sortedRecords, currentPage, pageSize]
   );
 
   const renderSortableHeader = (field: PayrollSortField, label: string, align: 'left' | 'right' = 'left') => {
@@ -148,7 +151,7 @@ export function AdminStaffPayrollTable({ records, onOpenSlip, onOpenDisburse }: 
                   <td className="px-3.5 py-2.5 text-right font-mono text-xs text-success-text font-bold whitespace-nowrap">+{formatAdminStaffPayrollCurrency(r.allowances)}</td>
                   <td className="px-3.5 py-2.5 text-right font-mono text-xs whitespace-nowrap">
                     {r.deductions > 0 ? <span className="font-bold text-danger-text">-{formatAdminStaffPayrollCurrency(r.deductions)}</span> : <span className="text-text-secondary font-normal">{formatAdminStaffPayrollCurrency(0)}</span>}
-                    {r.advanceSalaryDeduction > 0 && <div className="text-micro text-text-secondary font-sans font-normal mt-0.5">(Adv: -{formatAdminStaffPayrollCurrency(r.advanceSalaryDeduction)})</div>}
+                    {r.advanceSalaryDeduction > 0 && <div className="text-micro text-text-secondary font-sans font-normal mt-0.5">({t('ADV_PREFIX')}: -{formatAdminStaffPayrollCurrency(r.advanceSalaryDeduction)})</div>}
                   </td>
                   <td className="px-3.5 py-2.5 text-right whitespace-nowrap">
                     <span className="inline-flex items-center justify-end px-2.5 py-1 rounded-lg bg-success-bg border border-success font-mono text-xs font-bold text-success-text shadow-xs">{formatAdminStaffPayrollCurrency(r.netPayable)}</span>
@@ -166,31 +169,31 @@ export function AdminStaffPayrollTable({ records, onOpenSlip, onOpenDisburse }: 
                         {r.transactionRef && <span className="block font-mono text-micro text-text-secondary truncate max-w-[130px]">{r.transactionRef}</span>}
                       </div>
                     ) : r.status === 'PENDING' ? (
-                      <span className="inline-flex items-center gap-1 text-micro text-warning-text font-medium bg-warning-bg border border-warning px-2 py-0.5 rounded-md"><Clock size={11} /><span>Awaiting Auth</span></span>
+                      <span className="inline-flex items-center gap-1 text-micro text-warning-text font-medium bg-warning-bg border border-warning px-2 py-0.5 rounded-md"><Clock size={11} /><span>{t('AWAITING_AUTH')}</span></span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-micro text-info-text font-medium bg-info-bg border border-info px-2 py-0.5 rounded-md"><AlertCircle size={11} /><span>Hold Review</span></span>
+                      <span className="inline-flex items-center gap-1 text-micro text-info-text font-medium bg-info-bg border border-info px-2 py-0.5 rounded-md"><AlertCircle size={11} /><span>{t('HOLD_REVIEW')}</span></span>
                     )}
                   </td>
                   <td className="px-3.5 py-2.5 text-right whitespace-nowrap">
                     <div className="flex items-center justify-end gap-1.5">
-                      <button type="button" onClick={() => sharePayrollSlipWhatsApp(r)} title="Share Salary Slip on WhatsApp" aria-label="Share Salary Slip on WhatsApp" className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-success bg-success-bg px-2.5 py-2 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-all cursor-pointer shadow-xs">
-                        <MessageSquare size={13} /><span className="hidden xl:inline">WA</span>
+                      <button type="button" onClick={() => sharePayrollSlipWhatsApp(r)} title={t('TITLE_WA_SLIP')} aria-label={t('TITLE_WA_SLIP')} className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-success bg-success-bg px-2.5 py-2 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-all cursor-pointer shadow-xs">
+                        <MessageSquare size={13} /><span className="hidden xl:inline">{t('ACTION_WA_SHORT')}</span>
                       </button>
                       <button type="button" onClick={() => onOpenSlip(r)} title={t('ACTION_SLIP')} aria-label={t('ACTION_SLIP')} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold text-text-primary hover:bg-card-hover motion-safe:transition-all cursor-pointer shadow-xs">
-                        <FileText size={13} /><span className="hidden sm:inline">Slip</span>
+                        <FileText size={13} /><span className="hidden sm:inline">{t('ACTION_SLIP_SHORT')}</span>
                       </button>
                       <button
                         type="button"
-                        disabled={isDisbursed}
+                        disabled={r.status !== 'PENDING'}
                         onClick={() => onOpenDisburse(r)}
                         title={t('ACTION_DISBURSE')}
                         aria-label={t('ACTION_DISBURSE')}
                         className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold motion-safe:transition-all shadow-xs ${
-                          isDisbursed ? 'bg-surface border border-border text-text-disabled cursor-not-allowed' : 'bg-success hover:opacity-90 text-on-primary cursor-pointer'
+                          r.status !== 'PENDING' ? 'bg-surface border border-border text-text-disabled cursor-not-allowed' : 'bg-success hover:opacity-90 text-on-primary cursor-pointer'
                         }`}
                       >
                         {isDisbursed ? <CheckCircle2 size={13} /> : <Send size={13} />}
-                        <span>{isDisbursed ? 'Paid' : 'Disburse'}</span>
+                        <span>{isDisbursed ? t('ACTION_PAID') : r.status === 'ON_HOLD' ? t('STATUS_ON_HOLD') : t('ACTION_DISBURSE_SHORT')}</span>
                       </button>
                     </div>
                   </td>
@@ -200,7 +203,22 @@ export function AdminStaffPayrollTable({ records, onOpenSlip, onOpenDisburse }: 
           </tbody>
         </table>
       </div>
-      <AdminTablePagination page={page} pageSize={pageSize} totalRows={records.length} onPageChange={setPage} onPageSizeChange={(newPageSize) => { setPageSize(newPageSize); setPage(0); }} />
+      <AdminTablePagination
+        page={currentPage}
+        pageSize={pageSize}
+        totalCount={sortedRecords.length}
+        onPageChange={setPage}
+        onPageSizeChange={(newPageSize) => { setPageSize(newPageSize); setPage(0); }}
+        labels={{
+          showing: t('PAGINATION_SHOWING'),
+          of: t('PAGINATION_OF'),
+          results: t('PAGINATION_RESULTS'),
+          rowsPerPage: t('PAGINATION_ROWS_PER_PAGE'),
+          previous: t('PAGINATION_PREVIOUS'),
+          next: t('PAGINATION_NEXT'),
+          page: t('PAGINATION_PAGE'),
+        }}
+      />
     </div>
   );
 }

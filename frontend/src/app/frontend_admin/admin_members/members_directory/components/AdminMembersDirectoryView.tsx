@@ -164,9 +164,11 @@ export function AdminMembersDirectoryViewMAINDASHBOARDVIEWSSection({ model }: Ad
 
   const branchFilteredMembers = useMemo(() => {
     if (isAllBranches || !selectedBranch) return dummyMembers;
+    const branchIdTarget = selectedBranch.id;
     const branchNameLower = selectedBranch.name.toLowerCase().trim();
     return dummyMembers.filter((m) =>
-      m.branch ? m.branch.toLowerCase().trim() === branchNameLower || m.branch.toLowerCase().includes(branchNameLower) : false,
+      (m.branchId && m.branchId === branchIdTarget) ||
+      (m.branch ? m.branch.toLowerCase().trim() === branchNameLower || m.branch.toLowerCase().includes(branchNameLower) : false),
     );
   }, [isAllBranches, selectedBranch, dummyMembers]);
 
@@ -223,7 +225,7 @@ export function AdminMembersDirectoryViewMAINDASHBOARDVIEWSSection({ model }: Ad
         isOpen={isBulkImportOpen}
         onClose={() => setIsBulkImportOpen(false)}
         onImport={(newMembers) => handleBulkAddMembers(newMembers)}
-        defaultBranch={selectedBranch?.name || 'Main Branch'}
+        defaultBranch={selectedBranch?.name || ''}
       />
 
       <AdminMembersDirectoryBulkWhatsAppModal
@@ -258,8 +260,8 @@ export function AdminMembersDirectoryViewMAINDASHBOARDVIEWSSection({ model }: Ad
 
       <AdminMembersDirectoryMemberForm model={model} />
       <AdminMembersDirectorySecondaryViews model={model} />
-      {!viewingMember && activeTab === 'export' && <AdminMembersDirectoryDataToolsView key={activeTab} mode="export" members={dummyMembers} />}
-      {!viewingMember && activeTab === 'documents' && <AdminMembersDirectoryDataToolsView key={activeTab} mode="documents" members={dummyMembers} />}
+      {!viewingMember && activeTab === 'export' && <AdminMembersDirectoryDataToolsView key={activeTab} mode="export" members={branchFilteredMembers} />}
+      {!viewingMember && activeTab === 'documents' && <AdminMembersDirectoryDataToolsView key={activeTab} mode="documents" members={branchFilteredMembers} />}
 
       {model.viewingMember && (
         <AdminMembersDirectoryMemberDetailCard

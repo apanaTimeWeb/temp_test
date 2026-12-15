@@ -49,6 +49,7 @@ export function normalizeBackendExpenseRow(row: Record<string, unknown>, idx: nu
   const candidate: AdminAccountingExpense = {
     id: numericId,
     backendId,
+    branchId: typeof row.branchId === 'string' ? row.branchId : undefined,
     date: normalizeDate(row.expenseDate ?? row.date),
     category: normalizeCategory(row.categoryName ?? row.category),
     description: String(row.description ?? '').trim() || 'Operational Expense',
@@ -75,6 +76,8 @@ export function normalizeBackendExpenseRow(row: Record<string, unknown>, idx: nu
 export async function fetchAdminExpenses(params?: {
   branchId?: string;
   status?: string;
+  category?: string;
+  search?: string;
   startDate?: string;
   endDate?: string;
   page?: number;
@@ -83,6 +86,8 @@ export async function fetchAdminExpenses(params?: {
   const sp = new URLSearchParams();
   if (params?.branchId && params.branchId !== 'all') sp.set('branchId', params.branchId);
   if (params?.status && params.status !== 'all') sp.set('status', params.status);
+  if (params?.category && params.category !== 'all') sp.set('categoryName', params.category);
+  if (params?.search?.trim()) sp.set('search', params.search.trim());
   if (params?.startDate) sp.set('startDate', params.startDate);
   if (params?.endDate) sp.set('endDate', params.endDate);
   if (params?.page) sp.set('page', String(params.page));
@@ -158,4 +163,29 @@ export async function updateAdminExpenseApproval(
     throw new Error(res.message || 'Failed to update expense approval');
   }
   return res.data;
+}
+
+export async function deleteAdminExpense(
+  id: string,
+  idempotencyKey?: string,
+) {
+  const res = await apiFetch<{ id: string }>(ADMIN_ACCOUNTS_EXPENSES_API.DELETE(id), {
+    method: 'DELETE',
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+  });
+  if (!res.success) {
+    throw new Error(res.message || 'Failed to delete expense');
+  }
+  return res.data;
+}
+
+export async function fetchAdminExpenseCategories(): Promise<Array<{ id: string; libraryId: string; name: string; color: string }>> {
+  const res = await apiFetch<Array<{ id: string; libraryId: string; name: string; color: string }>>(
+    ADMIN_ACCOUNTS_EXPENSES_API.CATEGORIES,
+    { method: 'GET' },
+  );
+  if (!res.success) {
+    throw new Error(res.message || 'Failed to load expense categories');
+  }
+  return Array.isArray(res.data) ? res.data : [];
 }

@@ -22,6 +22,7 @@ interface SeatGapSqlRow {
   gap_days: number;
   monthly_price_minor: string | null;
   seat_status: string;
+  currency?: string | null;
 }
 
 /**
@@ -35,8 +36,22 @@ export class AdminAccountingSeatGapReportRepository {
     branchId?: string,
     shiftName?: string,
     statusFilter?: AdminAccountingSeatGapStatus,
+    search?: string,
+    startDate?: string,
+    endDate?: string,
   ): Promise<AdminAccountingSeatGapSummaryDomain> {
     const params: unknown[] = [libraryId];
+    let gapEndExpr = 'CURRENT_DATE';
+    let gapStartExpr = 'COALESCE(lm.max_expiry_date::date, s.updated_at::date)';
+    if (endDate) {
+      params.push(endDate);
+      gapEndExpr = `LEAST($${params.length}::date, CURRENT_DATE)`;
+    }
+    if (startDate) {
+      params.push(startDate);
+      gapStartExpr = `GREATEST($${params.length}::date, COALESCE(lm.max_expiry_date::date, s.updated_at::date))`;
+    }
+
     let sql = `
       SELECT
         s.id AS seat_id,
@@ -47,9 +62,10 @@ export class AdminAccountingSeatGapReportRepository {
         sh.name AS shift_name,
         s.zone_label AS floor_label,
         COALESCE(lm.max_expiry_date::text, s.updated_at::date::text) AS last_occupied_date,
-        GREATEST(0, (CURRENT_DATE - COALESCE(lm.max_expiry_date::date, s.updated_at::date)))::int AS gap_days,
+        GREATEST(0, (${gapEndExpr} - ${gapStartExpr}))::int AS gap_days,
         COALESCE(sh.monthly_price_minor, 0)::text AS monthly_price_minor,
-        s.status AS seat_status
+        s.status AS seat_status,
+        COALESCE((SELECT MAX(p.currency) FROM public.admin_payments p WHERE p.library_id = $1::uuid AND p.deleted_at IS NULL), 'INR') AS currency
       FROM public.admin_seats s
       LEFT JOIN public.branches b ON b.id = s.branch_id AND b.library_id = s.library_id AND b.deleted_at IS NULL
       LEFT JOIN public.admin_shifts sh ON sh.id = s.shift_id AND sh.library_id = s.library_id AND sh.branch_id = s.branch_id AND sh.deleted_at IS NULL
@@ -70,12 +86,21 @@ export class AdminAccountingSeatGapReportRepository {
     }
     if (shiftName) {
       params.push(shiftName);
-      sql += ` AND LOWER(COALESCE(sh.name, '')) = LOWER($${params.length})`;
+      sql += ` AND (LOWER(COALESCE(sh.name, '')) = LOWER($${params.length}) OR LOWER(COALESCE(sh.name, '')) LIKE LOWER($${params.length}) || ' %')`;
     }
     if (statusFilter === 'vacant') {
       sql += ` AND s.status = 'FREE'`;
     } else if (statusFilter === 'maintenance') {
       sql += ` AND s.status IN ('MAINTENANCE', 'BROKEN')`;
+    }
+    if (search?.trim()) {
+      params.push(`%${search.trim()}%`);
+      const p = `$${params.length}`;
+      sql += ` AND (s.seat_code ILIKE ${p} OR COALESCE(s.zone_label, '') ILIKE ${p} OR COALESCE(sh.name, '') ILIKE ${p} OR COALESCE(b.name, '') ILIKE ${p})`;
+    }
+    if (endDate) {
+      params.push(endDate);
+      sql += ` AND COALESCE(lm.max_expiry_date::date, s.updated_at::date) <= $${params.length}::date`;
     }
 
     sql += ` ORDER BY gap_days DESC, s.seat_code ASC LIMIT 500`;
@@ -85,6 +110,7 @@ export class AdminAccountingSeatGapReportRepository {
     let vacantSeats = 0;
     let maintenanceSeats = 0;
     let totalLoss = 0n;
+    const resolvedCurrency = rawRows[0]?.currency ?? 'INR';
 
     const rows: AdminAccountingSeatGapRowDomain[] = rawRows.map((row) => {
       const normalizedStatus: AdminAccountingSeatGapStatus =
@@ -118,7 +144,7 @@ export class AdminAccountingSeatGapReportRepository {
       vacantSeats,
       maintenanceSeats,
       totalRevenueLossMinor: totalLoss.toString(),
-      currency: 'INR',
+      currency: resolvedCurrency,
       rows,
     };
   }
