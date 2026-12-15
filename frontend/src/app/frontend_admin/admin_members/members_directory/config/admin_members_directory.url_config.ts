@@ -118,10 +118,4 @@ export const ADMIN_MEMBERS_EXPORT_PLAN_OPTIONS = [
   { labelKey: 'EXPORT_PLAN_STANDARD', value: 'Standard' },
 ] as const;
 
-export const ADMIN_MEMBERS_DOCUMENT_FIXTURES = [
-  { memberId: 'MEM-001', memberLabel: 'MEM-001 (John Doe)', type: 'Aadhar Card', date: '2026-01-15' },
-  { memberId: 'MEM-002', memberLabel: 'MEM-002 (Jane Smith)', type: 'College ID', date: '2026-01-20' },
-  { memberId: 'MEM-003', memberLabel: 'MEM-003 (Rahul Sharma)', type: 'Photo ID', date: '2026-02-05' },
-] as const;
-
 /** Dedicated TanStack Query key registry for this autonomous submodule. */

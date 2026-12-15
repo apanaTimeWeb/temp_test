@@ -5,7 +5,6 @@ import { render,screen,within } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { describe,expect,it,vi } from 'vitest';
 
 vi.mock('next/navigation', () => ({
@@ -14,7 +13,7 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
-const here = path.dirname(fileURLToPath(import.meta.url));
+const moduleDir = path.resolve(process.cwd(), 'src/app/frontend_admin/admin_dashboard/dashboard_overview');
 function renderOverview() {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
@@ -46,10 +45,10 @@ describe('Admin dashboard overview canonical route and behavior', () => {
 
   it('uses the canonical leaf route config and the domain redirect', () => {
     const routeConfig = readFileSync(
-      path.join(here, '../config/admin_dashboard_overview.url_config.ts'),
+      path.join(moduleDir, 'config/admin_dashboard_overview.url_config.ts'),
       'utf8',
     );
-    const domainRoute = readFileSync(path.join(here, '../../page.tsx'), 'utf8');
+    const domainRoute = readFileSync(path.resolve(process.cwd(), 'src/app/frontend_admin/admin_dashboard/page.tsx'), 'utf8');
     expect(routeConfig).toContain("ROOT: '/admin/admin_dashboard/dashboard_overview'");
     expect(domainRoute).toContain('redirect(ADMIN_DASHBOARD_OVERVIEW_CANONICAL_ROUTE)');
   });

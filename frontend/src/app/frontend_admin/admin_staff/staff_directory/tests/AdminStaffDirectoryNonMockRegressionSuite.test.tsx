@@ -166,8 +166,7 @@ describe("Consolidated from AdminStaffDirectoryNonMockRegressionSuite.test.tsx",
                 });
             });
             suite0_suite0_describe('Original suite: AdminStaffDirectoryContract.test.ts', () => {
-                const here = suite0_suite0_path.dirname(suite0_suite0_fileURLToPath(import.meta.url));
-                suite0_suite0_describe('staff directory boundary', () => { suite0_suite0_it('does not claim client-side authorization', () => { const source = suite0_suite0_readFileSync(suite0_suite0_path.join(here, '../page.tsx'), 'utf8'); suite0_suite0_expect(source).toContain('STAFF_DIRECTORY_NOTICE'); suite0_suite0_expect(source).toContain('/admin/admin_staff/staff_roles_permissions'); }); });
+                suite0_suite0_describe('staff directory boundary', () => { suite0_suite0_it('does not claim client-side authorization', () => { const source = suite0_suite0_readFileSync(suite0_suite0_path.resolve(process.cwd(), 'src/app/frontend_admin/admin_staff/staff_directory/page.tsx'), 'utf8'); suite0_suite0_expect(source).toContain('STAFF_DIRECTORY_NOTICE'); suite0_suite0_expect(source).toContain('/admin/admin_staff/staff_roles_permissions'); }); });
             });
             suite0_suite0_describe('Original suite: AdminStaffDirectoryCreateManagerSchema.test.ts', () => {
                 suite0_suite0_describe('AdminStaffDirectoryCreateManagerSchema', () => {
@@ -394,8 +393,7 @@ describe("Consolidated from AdminStaffDirectoryNonMockRegressionSuite.test.tsx",
                 });
             });
             suite0_suite1_describe('Original suite: AdminStaffDirectoryContract.test.ts', () => {
-                const here = suite0_suite1_path.dirname(suite0_suite1_fileURLToPath(import.meta.url));
-                suite0_suite1_describe('staff directory boundary', () => { suite0_suite1_it('does not claim client-side authorization', () => { const source = suite0_suite1_readFileSync(suite0_suite1_path.join(here, '../page.tsx'), 'utf8'); suite0_suite1_expect(source).toContain('STAFF_DIRECTORY_NOTICE'); suite0_suite1_expect(source).toContain('/admin/admin_staff/staff_roles_permissions'); }); });
+                suite0_suite1_describe('staff directory boundary', () => { suite0_suite1_it('does not claim client-side authorization', () => { const source = suite0_suite1_readFileSync(suite0_suite1_path.resolve(process.cwd(), 'src/app/frontend_admin/admin_staff/staff_directory/page.tsx'), 'utf8'); suite0_suite1_expect(source).toContain('STAFF_DIRECTORY_NOTICE'); suite0_suite1_expect(source).toContain('/admin/admin_staff/staff_roles_permissions'); }); });
             });
             suite0_suite1_describe('Original suite: AdminStaffDirectoryCreateManagerSchema.test.ts', () => {
                 suite0_suite1_describe('AdminStaffDirectoryCreateManagerSchema', () => {

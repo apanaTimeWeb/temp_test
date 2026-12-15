@@ -655,9 +655,9 @@ describe("Consolidated from AdminDashboardReportsContractStateRegression.test.ts
 
 
 suite1_describe('Original suite: AdminDashboardReportsContract.test.ts', () => {
-  const here = suite1_path.dirname(suite1_fileURLToPath(import.meta.url));
+  const moduleRoot = suite1_path.resolve(process.cwd(), 'src/app/frontend_admin/admin_dashboard/dashboard_reports');
   const read = (relativePath: string) => {
-    const requested = suite1_path.join(here, relativePath);
+    const requested = suite1_path.resolve(moduleRoot, relativePath);
     const candidate = [requested, `${requested}.tsx`, `${requested}.ts`, `${requested}.json`].find(suite1_existsSync);
     if (!candidate) throw new Error(`Expected source contract file at ${relativePath}.`);
     return suite1_readFileSync(candidate, 'utf8');
@@ -665,10 +665,10 @@ suite1_describe('Original suite: AdminDashboardReportsContract.test.ts', () => {
 
   suite1_describe('canonical dashboard reports contract', () => {
     suite1_it('keeps analytics sample metrics out of non-demo mode and labels pending live data', () => {
-      const analytics = read('../components/AdminDashboardReportsAnalyticsPanel');
-      const headerSection = read('../components/AdminDashboardReportsAnalyticsPageHeaderSection');
-      const library = read('../page');
-      const localeEn = read('../locales/admin_dashboard_reports_en.json');
+      const analytics = read('components/AdminDashboardReportsAnalyticsPanel');
+      const headerSection = read('components/AdminDashboardReportsAnalyticsPageHeaderSection');
+      const library = read('page');
+      const localeEn = read('locales/admin_dashboard_reports_en.json');
       suite1_expect(analytics).not.toContain('isFrontendDemoModeEnabled');
       suite1_expect(analytics).toContain('useAdminDashboardReportsAnalyticsViewState()');
       suite1_expect(headerSection).toContain('LIVE_UNAVAILABLE_BANNER');
@@ -681,7 +681,11 @@ suite1_describe('Original suite: AdminDashboardReportsContract.test.ts', () => {
       suite1_expect(Suite1_ADMIN_DASHBOARD_REPORTS_ROUTES.ROOT).toBe(canonicalRoute);
       suite1_expect(Suite1_ADMIN_DASHBOARD_REPORTS_ROUTES.ROOT).toBe(canonicalRoute);
       suite1_expect(Suite1_ADMIN_ROUTES.DASHBOARD_REPORTS).toBe(canonicalRoute);
-      suite1_expect(read('../../layout')).toContain('ADMIN_ROUTES.DASHBOARD_REPORTS');
+      const layoutSource = suite1_readFileSync(
+        suite1_path.resolve(process.cwd(), 'src/app/frontend_admin/admin_dashboard/layout.tsx'),
+        'utf8',
+      );
+      suite1_expect(layoutSource).toContain('ADMIN_ROUTES.DASHBOARD_REPORTS');
       suite1_expect(Suite1_ADMIN_DASHBOARD_REPORTS_ANALYTICS_QUERY_KEYS.all).toEqual(['admin_dashboard_reports']);
       suite1_expect(
         Suite1_ADMIN_DASHBOARD_REPORTS_ANALYTICS_QUERY_KEYS.list(
@@ -697,8 +701,8 @@ suite1_describe('Original suite: AdminDashboardReportsContract.test.ts', () => {
     });
 
     suite1_it('offers analytics and library views on a single canonical route with no retired URL link', () => {
-      const page = read('../page');
-      const library = read('../page');
+      const page = read('page');
+      const library = read('page');
       suite1_expect(page).toContain("'analytics' | 'library'");
       suite1_expect(page).toContain('AdminDashboardReportsAnalyticsPanel');
       suite1_expect(page).toContain('AdminDashboardReportsLibrary');
