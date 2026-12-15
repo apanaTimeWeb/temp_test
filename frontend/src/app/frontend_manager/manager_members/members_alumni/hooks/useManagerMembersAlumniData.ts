@@ -2,6 +2,7 @@
 
 import {
   createManagerAlumniRecord,
+  deleteManagerAlumniRecord,
   fetchManagerAlumniActiveMembers,
   fetchManagerAlumniRecords,
 } from '@/app/frontend_manager/manager_members/members_alumni/api/manager_members_alumni.api';
@@ -29,6 +30,7 @@ export function useManagerMembersAlumniData(scope: ManagerMembersAlumniTenantSco
   const tErrors = useTranslations('manager.manager_alumni.errors');
   const queryClient = useQueryClient();
   const createKeyRef = useRef<string | null>(null);
+  const deleteKeyRef = useRef<string | null>(null);
 
   const tenantScope = useMemo(
     () => ({ tenantId: scope.tenantId ?? null, branchId: scope.branchId ?? null, userId: scope.userId ?? null }),
@@ -94,6 +96,27 @@ export function useManagerMembersAlumniData(scope: ManagerMembersAlumniTenantSco
     },
   });
 
+  const deleteMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const key = deleteKeyRef.current ?? createIdempotencyKey();
+      deleteKeyRef.current = key;
+      const res = await deleteManagerAlumniRecord(id, key);
+      if (!res.success) {
+        throw new Error(res.message || tErrors('DELETE_FAILED'));
+      }
+      return res.data;
+    },
+    onSuccess: async () => {
+      deleteKeyRef.current = null;
+      await queryClient.invalidateQueries({ queryKey: MANAGER_MEMBERS_ALUMNI_QUERY_KEYS.records(tenantScope) });
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error && err.message ? err.message : tErrors('DELETE_FAILED'), {
+        id: 'alumni-delete-error',
+      });
+    },
+  });
+
   const createAlumni = useCallback(
     async (newRecord: MembersAlumniRow): Promise<{ ok: boolean; record?: MembersAlumniRow; error?: string }> => {
       createKeyRef.current = createIdempotencyKey();
@@ -108,7 +131,28 @@ export function useManagerMembersAlumniData(scope: ManagerMembersAlumniTenantSco
     [createMutation, tErrors],
   );
 
-  return { records, setRecords, createAlumni, isLoading: recordsQuery.isPending, isMutating: createMutation.isPending };
+  const deleteAlumni = useCallback(
+    async (id: string): Promise<{ ok: boolean; error?: string }> => {
+      deleteKeyRef.current = createIdempotencyKey();
+      try {
+        await deleteMutation.mutateAsync(id);
+        return { ok: true };
+      } catch (err) {
+        const msg = err instanceof Error && err.message ? err.message : tErrors('DELETE_FAILED');
+        return { ok: false, error: msg };
+      }
+    },
+    [deleteMutation, tErrors],
+  );
+
+  return {
+    records,
+    setRecords,
+    createAlumni,
+    deleteAlumni,
+    isLoading: recordsQuery.isPending,
+    isMutating: createMutation.isPending || deleteMutation.isPending,
+  };
 }
 
 /** Manages active student options for the Add Alumni modal via TanStack Query v5. */

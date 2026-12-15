@@ -73,14 +73,16 @@ describe('Manager Members Alumni Audit Regression Tests', () => {
     expect(content).not.toContain('>87.5%<');
   });
 
-  it('D1 & D4: ensures alumni additions are persisted to localStorage', () => {
+  it('D1 & D4: ensures alumni create and delete actions use live backend hooks and emit sync event', () => {
     const clientPath = join(
       __dirname,
       '../components/manager_members_alumni_views/ManagerMembersAlumniClient.tsx'
     );
     const content = readFileSync(clientPath, 'utf8');
-    expect(content).toContain('manager_alumni_records');
+    expect(content).toContain('createAlumni');
+    expect(content).toContain('deleteAlumni');
     expect(content).toContain('manager_alumni_created');
+    expect(content).not.toContain('writeStoredJsonList');
   });
 });
 

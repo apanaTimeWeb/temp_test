@@ -70,3 +70,10 @@ export async function createManagerAlumniRecord(body: Record<string, unknown>, i
   if (!parsed.success) return invalidContractResponse<{ id?: string }>(res.requestId);
   return { ...res, data: parsed.data };
 }
+
+export async function deleteManagerAlumniRecord(id: string, idempotencyKey: string) {
+  return apiFetch<{ id: string }>(MANAGER_MEMBERS_ALUMNI_API.DELETE(id), {
+    method: 'DELETE',
+    idempotencyKey,
+  });
+}

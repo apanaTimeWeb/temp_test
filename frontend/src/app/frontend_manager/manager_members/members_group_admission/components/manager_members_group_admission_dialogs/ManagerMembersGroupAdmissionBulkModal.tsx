@@ -1,11 +1,11 @@
 'use client';
-import type { RecentGroupAdmission } from '@/app/frontend_manager/manager_members/members_group_admission/components/manager_members_group_admission_tables/ManagerMembersGroupAdmissionRecentGroupsTable';
+import type { GroupStudentEntry as ManualGroupStudentEntry } from '@/app/frontend_manager/manager_members/members_group_admission/components/manager_members_group_admission_forms/ManagerMembersGroupAdmissionManualModal';
 import { autoAllocateAdjacentSeats } from '@/app/frontend_manager/manager_members/members_group_admission/utils/ManagerMembersGroupAdmissionAdjacentSeats';
 import { Armchair, CheckCircle2, FileSpreadsheet, Upload, Users, X } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
-interface GroupStudentEntry {
+interface BulkParsedCsvRow {
   id: string;
   name: string;
   phone: string;
@@ -18,19 +18,19 @@ interface GroupStudentEntry {
 interface ManagerMembersGroupAdmissionBulkModalProps {
   isOpen: boolean;
   onClose: () => void;
-  recentGroupsCount: number;
-  onConfirmBatch: (newBatch: RecentGroupAdmission) => void;
+  recentGroupsCount?: number;
+  onConfirmBatch: (batchName: string, students: ManualGroupStudentEntry[]) => Promise<boolean> | boolean | void;
 }
 
 export function ManagerMembersGroupAdmissionBulkModal({
   isOpen,
   onClose,
-  recentGroupsCount,
   onConfirmBatch,
 }: ManagerMembersGroupAdmissionBulkModalProps) {
   const [uploadedFile, setUploadedFile] = useState<File | null>(null);
-  const [parsedRows, setParsedRows] = useState<GroupStudentEntry[]>([]);
+  const [parsedRows, setParsedRows] = useState<BulkParsedCsvRow[]>([]);
   const [batchName, setBatchName] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   if (!isOpen) return null;
 
@@ -51,7 +51,7 @@ export function ManagerMembersGroupAdmissionBulkModal({
     reader.onload = (e) => {
       const text = e.target?.result as string;
       const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
-      const rows: GroupStudentEntry[] = [];
+      const rows: BulkParsedCsvRow[] = [];
       const startIndex = lines[0]?.toLowerCase().includes('name') ? 1 : 0;
       const totalCandidates = Math.max(1, lines.length - startIndex);
       const adjacentSeats = autoAllocateAdjacentSeats(totalCandidates, 'row-a');
@@ -75,7 +75,8 @@ export function ManagerMembersGroupAdmissionBulkModal({
     reader.readAsText(file);
   };
 
-  const confirmBulkUpload = () => {
+  const confirmBulkUpload = async () => {
+    if (isSubmitting) return;
     if (parsedRows.length === 0) {
       toast.error('Please select a valid CSV file with student records.', { id: 'group-bulk-empty' });
       return;
@@ -110,20 +111,31 @@ export function ManagerMembersGroupAdmissionBulkModal({
       return;
     }
 
-    const generatedBatchId = `GRP-${new Date().getFullYear()}-${Date.now().toString().slice(-4)}`;
-    const newBatch: RecentGroupAdmission = {
-      batchId: generatedBatchId,
-      batchName: batchName.trim() || 'Bulk Uploaded Batch',
-      date: new Date().toISOString().slice(0, 10),
-      count: parsedRows.length,
-      shift: parsedRows[0]?.shift || 'Morning',
-      status: 'Active',
-    };
-    onConfirmBatch(newBatch);
-    setUploadedFile(null);
-    setParsedRows([]);
-    setBatchName('');
-    onClose();
+    const confirmedBatchName = batchName.trim() || 'Bulk Uploaded Batch';
+    const mappedStudents: ManualGroupStudentEntry[] = parsedRows.map((row, idx) => ({
+      id: row.id,
+      name: row.name,
+      phone: row.phone,
+      email: row.email,
+      gender: 'Other',
+      guardianPhone: '',
+      preparationFor: '',
+      plan: row.plan,
+      shift: row.shift,
+      seatPreference: row.seat || `S-${String(idx + 1).padStart(2, '0')}`,
+    }));
+
+    setIsSubmitting(true);
+    try {
+      const ok = await onConfirmBatch(confirmedBatchName, mappedStudents);
+      if (ok === false) return;
+      setUploadedFile(null);
+      setParsedRows([]);
+      setBatchName('');
+      onClose();
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -210,7 +222,7 @@ export function ManagerMembersGroupAdmissionBulkModal({
           <button
             type="button"
             onClick={confirmBulkUpload}
-            disabled={parsedRows.length === 0}
+            disabled={parsedRows.length === 0 || isSubmitting}
             className="mgr-btn-primary flex items-center justify-center gap-2 text-xs py-2 px-3 disabled:opacity-50"
           >
             <CheckCircle2 size={16} /> Confirm & Import {parsedRows.length > 0 ? `(${parsedRows.length})` : ''}

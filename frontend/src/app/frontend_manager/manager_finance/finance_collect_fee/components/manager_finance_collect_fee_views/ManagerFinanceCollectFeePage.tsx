@@ -67,15 +67,24 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
 
   useEffect(() => {
     if (_routeQuery.id || _routeQuery.name || _routeQuery.smartId) {
-      const matched = liveStudents.find((s) => (_routeQuery.id && String(s.id) === String(_routeQuery.id)) || (_routeQuery.smartId && s.smartId.toLowerCase() === _routeQuery.smartId.toLowerCase()) || (_routeQuery.name && s.name.toLowerCase().includes(_routeQuery.name.toLowerCase())));
-      if (matched) { setSelectedStudent(matched); setSearch(matched.name); setValue('member', String(matched.id)); }
-      else if (_routeQuery.name) {
-        const fallback = { id: Number(_routeQuery.id) || 999, name: _routeQuery.name, smartId: _routeQuery.smartId || 'STU-PROMISE', phone: _routeQuery.phone || '9876543210', status: 'active' as const, dueAmount: Number(_routeQuery.amount) ? Number(_routeQuery.amount) * 100 : 0, plan: 'Regular Seat Plan', shift: 'General', seat: 'Desk S-01', validUpto: todayDateStr };
-        setSelectedStudent(fallback); setSearch(_routeQuery.name); setValue('member', String(fallback.id));
+      const matched = liveStudents.find(
+        (s) =>
+          (_routeQuery.id && String(s.id) === String(_routeQuery.id)) ||
+          (_routeQuery.smartId && s.smartId.toLowerCase() === _routeQuery.smartId.toLowerCase()) ||
+          (_routeQuery.name && s.name.toLowerCase().includes(_routeQuery.name.toLowerCase()))
+      );
+      if (matched) {
+        setSelectedStudent(matched);
+        setSearch(matched.name);
+        setValue('member', String(matched.id));
+      } else {
+        setSelectedStudent(null);
+        setSearch(_routeQuery.name || _routeQuery.smartId || '');
+        setValue('member', '');
       }
     }
     if (_routeQuery.amount) setDraftValue('amount', _routeQuery.amount);
-  }, [_routeQuery.id, _routeQuery.name, _routeQuery.smartId, _routeQuery.amount, _routeQuery.phone, todayDateStr, liveStudents]);
+  }, [_routeQuery.id, _routeQuery.name, _routeQuery.smartId, _routeQuery.amount, liveStudents, setDraftValue, setValue]);
 
   const billingCycleInfo = useMemo(() => calculateBillingCycleInfo(billingMonth || currentYearMonth, Number(monthsToRenew) || 1), [billingMonth, currentYearMonth, monthsToRenew]);
   const activeCategory = useMemo(() => MANAGER_FINANCE_FEE_CATEGORIES.find((c) => c.id === (feeCategory || 'seat_fee')) || MANAGER_FINANCE_FEE_CATEGORIES[0], [feeCategory]);

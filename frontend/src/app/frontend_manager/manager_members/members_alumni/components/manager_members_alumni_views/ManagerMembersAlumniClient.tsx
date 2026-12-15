@@ -12,20 +12,14 @@ import {
 import { useManagerMembersAlumniData } from '@/app/frontend_manager/manager_members/members_alumni/hooks/useManagerMembersAlumniData';
 import type { MembersAlumniRow } from '@/app/frontend_manager/manager_members/members_alumni/types/ManagerMembersAlumniComponentTypes';
 import { sanitizeManagerAlumniCsvCell } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniCsv';
-import {
-  formatAlumniDecimal,
-  readStoredJsonList,
-  writeStoredJsonList,
-} from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniDepositSettlement';
+import { formatAlumniDecimal } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniDepositSettlement';
 import { CheckCircle2, Download, Plus, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-const ALUMNI_STORAGE_KEY = 'manager_alumni_records';
-
 export function ManagerMembersAlumniClient() {
   const tManagerUi = useTranslations('manager.manager_alumni.ui');
-  const { records, setRecords, createAlumni } = useManagerMembersAlumniData();
+  const { records, createAlumni, deleteAlumni } = useManagerMembersAlumniData();
   const [deleteTarget, setDeleteTarget] = useState<MembersAlumniRow | null>(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -122,13 +116,15 @@ export function ManagerMembersAlumniClient() {
     if (target) setDeleteTarget(target);
   };
 
-  const handleConfirmDelete = () => {
+  const handleConfirmDelete = async () => {
     if (!deleteTarget) return;
     const { id, name } = deleteTarget;
     setDeleteTarget(null);
-    const updated = records.filter((r) => r.id !== id);
-    setRecords(updated);
-    writeStoredJsonList(ALUMNI_STORAGE_KEY, updated);
+    const result = await deleteAlumni(id);
+    if (!result.ok) {
+      setToastMsg(result.error || `Failed to remove ${name} from alumni directory.`);
+      return;
+    }
     try { window.dispatchEvent(new Event('manager_alumni_created')); } catch { /* fallback */ }
     setToastMsg(`Removed ${name} from alumni directory.`);
     if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);

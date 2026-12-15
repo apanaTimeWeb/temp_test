@@ -30,10 +30,7 @@ export function getGroupPlanOptions(): string[] {
   ];
 }
 
-export const INITIAL_RECENT_GROUPS: RecentGroupAdmission[] = [
-  { batchId: 'GRP-2026-001', batchName: 'UPSC Aspirants Study Circle', date: '2026-10-25', count: 6, shift: 'Morning', status: 'Active' },
-  { batchId: 'GRP-2026-002', batchName: 'Engineering Batch Semester Prep', date: '2026-10-20', count: 4, shift: 'Evening', status: 'Processed' },
-];
+export const INITIAL_RECENT_GROUPS: RecentGroupAdmission[] = [];
 
 export function loadStoredGroupAdmissions(): RecentGroupAdmission[] {
   if (typeof window === 'undefined') return INITIAL_RECENT_GROUPS;

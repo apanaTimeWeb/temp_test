@@ -6,16 +6,12 @@ import { ManagerMembersGroupAdmissionManualModal, type GroupStudentEntry } from 
 import {
   ManagerMembersGroupAdmissionRecentGroupsTable,
   type GroupSortField,
-  type RecentGroupAdmission,
 } from '@/app/frontend_manager/manager_members/members_group_admission/components/manager_members_group_admission_tables/ManagerMembersGroupAdmissionRecentGroupsTable';
 import { MANAGER_MEMBERS_GROUP_ADMISSION_ROUTES } from '@/app/frontend_manager/manager_members/members_group_admission/config/manager_members_group_admission.url_config';
 import { useManagerMembersGroupAdmissionData } from '@/app/frontend_manager/manager_members/members_group_admission/hooks/useManagerMembersGroupAdmissionData';
 import type { ManagerMembersGroupAdmissionGroupPageRouteProps } from '@/app/frontend_manager/manager_members/members_group_admission/types/ManagerMembersGroupAdmissionComponentTypes';
 import { sanitizeManagerGroupAdmissionCsvCell } from '@/app/frontend_manager/manager_members/members_group_admission/utils/ManagerMembersGroupAdmissionCsv';
-import {
-  formatGroupAdmissionInr,
-  persistGroupAdmissions,
-} from '@/app/frontend_manager/manager_members/members_group_admission/utils/ManagerMembersGroupAdmissionFormatAndStorage';
+import { formatGroupAdmissionInr } from '@/app/frontend_manager/manager_members/members_group_admission/utils/ManagerMembersGroupAdmissionFormatAndStorage';
 import { Download, FileSpreadsheet, Plus, Upload, Users2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -24,7 +20,7 @@ import { toast } from 'sonner';
 
 export default function ManagerMembersGroupAdmissionGroupPage(_routeQuery: ManagerMembersGroupAdmissionGroupPageRouteProps) {
   const tManagerUi = useTranslations('manager.manager_group_admission.ui');
-  const { recentGroups, submitManualBatch, refreshBatches } = useManagerMembersGroupAdmissionData();
+  const { recentGroups, submitManualBatch } = useManagerMembersGroupAdmissionData();
   const [showBulkModal, setShowBulkModal] = useState(false);
   const [showManualModal, setShowManualModal] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -86,10 +82,10 @@ export default function ManagerMembersGroupAdmissionGroupPage(_routeQuery: Manag
     toast.success('Sample CSV template downloaded successfully.', { id: 'group-csv-template' });
   };
 
-  const handleBulkConfirmBatch = (newBatch: RecentGroupAdmission) => {
-    persistGroupAdmissions([newBatch, ...recentGroups], newBatch);
-    void refreshBatches();
-    toast.success(`Bulk admission successful! Enrolled ${newBatch.count} members in batch ${newBatch.batchId}.`, { id: 'group-bulk-confirm' });
+  const handleBulkConfirmBatch = async (confirmedBatchName: string, students: GroupStudentEntry[]): Promise<boolean> => {
+    const ok = await submitManualBatch(confirmedBatchName, students);
+    if (ok) setShowBulkModal(false);
+    return ok;
   };
 
   const handleManualConfirm = async (confirmedBatchName: string, students: GroupStudentEntry[]) => {

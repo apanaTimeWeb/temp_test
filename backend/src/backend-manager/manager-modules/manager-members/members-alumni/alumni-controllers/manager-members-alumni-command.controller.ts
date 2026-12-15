@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Command controller for manager alumni records (Rule 48).
 // FLOW: HTTP request -> ManagerMembersAlumniCommandController -> ManagerMembersAlumniService -> response envelope
 
-import { Body, Controller, HttpCode, HttpStatus, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, HttpCode, HttpStatus, Param, ParseUUIDPipe, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiBearerAuth, ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
@@ -36,5 +36,18 @@ export class ManagerMembersAlumniCommandController {
     @Body() dto: CreateManagerAlumniRecordDto,
   ): Promise<ApiSuccess<ManagerMembersAlumniDomain>> {
     return this.service.createAlumniRecord(libraryId, dto);
+  }
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @Delete(':id')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_MEMBERS_ALUMNI_RATE_TIERS.WRITE)
+  @ApiOperation({ summary: 'Soft-delete an archived alumni record for the active library' })
+  deleteAlumniRecord(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+  ): Promise<ApiSuccess<{ id: string }>> {
+    return this.service.deleteAlumniRecord(libraryId, id);
   }
 }

@@ -221,4 +221,27 @@ export class ManagerMembersAlumniRepository {
       params,
     )) as Array<{ id: string; memberCode: string; name: string; phone: string; department: string | null; status: string }>;
   }
+
+  async deleteAlumniRecord(
+    manager: EntityManager,
+    libraryId: string,
+    id: string,
+  ): Promise<{ id: string }> {
+    const rows = (await manager.query(
+      `UPDATE public.manager_alumni_records
+          SET deleted_at = CURRENT_TIMESTAMP,
+              updated_at = CURRENT_TIMESTAMP
+        WHERE library_id = $1::uuid
+          AND id = $2::uuid
+          AND deleted_at IS NULL
+        RETURNING id`,
+      [libraryId, id],
+    )) as Array<{ id: string }>;
+
+    if (!rows[0]) {
+      throw new ManagerMembersAlumniNotFoundException('Alumni record not found');
+    }
+
+    return { id: rows[0].id };
+  }
 }

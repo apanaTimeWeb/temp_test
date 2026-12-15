@@ -133,4 +133,27 @@ export class ManagerMembersAlumniService {
       throw new ManagerMembersAlumniTransactionFailedException();
     }
   }
+
+  async deleteAlumniRecord(
+    libraryId: string | undefined,
+    id: string,
+  ): Promise<ApiSuccess<{ id: string }>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validId = this.assertUuid(id, 'id');
+    const ds = this.assertDb();
+
+    try {
+      const data = await ds.transaction((em) => this.repository.deleteAlumniRecord(em, validLibraryId, validId));
+      return {
+        success: true,
+        message: 'MANAGER.ALUMNI_DELETED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerMembersAlumniTransactionFailedException();
+    }
+  }
 }
