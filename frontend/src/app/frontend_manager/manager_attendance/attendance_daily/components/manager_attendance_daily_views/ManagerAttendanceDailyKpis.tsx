@@ -47,7 +47,7 @@ export function ManagerAttendanceDailyKpis({
             <p className="text-xs font-semibold text-text-secondary uppercase tracking-wider mb-1">
               {tManagerUi('total_students')}
             </p>
-            <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight font-sans">{filtered.length}</h3>
+            <h3 className="text-2xl sm:text-3xl font-extrabold text-text-primary tracking-tight font-sans">{filtered.length}</h3>
             <p className="mt-1 text-xs text-text-secondary">
               {shiftLabel(shift)} shift · {dateLabel}
             </p>

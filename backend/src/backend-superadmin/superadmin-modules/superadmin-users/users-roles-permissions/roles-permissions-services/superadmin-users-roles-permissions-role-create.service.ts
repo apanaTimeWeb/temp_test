@@ -1,7 +1,7 @@
-// RESPONSIBILITY: Application service for users-roles-permissions (role create): orchestrates SuperadminUsersRolesPermissionsWriteRepository; owns no SQL (Rule 7).
-// FLOW: SuperadminUsersRolesPermissionsCommandController | SuperadminUsersRolesPermissionsQueryController -> SuperadminUsersRolesPermissionsRoleCreateService -> SuperadminUsersRolesPermissionsWriteRepository
+// RESPONSIBILITY: Application service for users-roles-permissions CRUD, matrix updates, and security user directory lookup; owns no SQL.
+// FLOW: Controllers -> SuperadminUsersRolesPermissionsRoleCreateService -> RolesPermissionsRepositoryPort
 
-import { Injectable, Optional } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 
@@ -9,6 +9,8 @@ import { SUPERADMIN_USERS_ROLES_PERMISSIONS } from '@/backend-superadmin/superad
 import {
   SuperadminUsersRoleCreateSchema,
   SuperadminUsersRolePermissionUpdateSchema,
+  SuperadminUsersRolesListQuerySchema,
+  SuperadminUsersSecurityUsersQuerySchema,
 } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions/roles-permissions-dto/superadmin-users-roles-permissions-role-create-request.dto.js';
 import {
   SuperadminUsersRolesPermissionsConflictException,
@@ -18,46 +20,43 @@ import {
 import {
   SuperadminUsersRolesPermissionsWriteRepository,
   type RoleDefinitionRecord,
+  type RolesPermissionsActorContext,
+  type RolesPermissionsRepositoryPort,
 } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions/roles-permissions-repositories/superadmin-users-roles-permissions-write.repository.js';
 
 export type { RoleDefinitionRecord };
 
-/**
- * superadmin-users-roles-permissions-role-create.service implementation.
- */
 @Injectable()
 export class SuperadminUsersRolesPermissionsRoleCreateService {
-  private readonly repo: SuperadminUsersRolesPermissionsWriteRepository;
+  constructor(
+    @Inject(SuperadminUsersRolesPermissionsWriteRepository)
+    private readonly repo: RolesPermissionsRepositoryPort,
+  ) {}
 
-  constructor(@Optional() repository?: SuperadminUsersRolesPermissionsWriteRepository) {
-    this.repo = repository ?? new SuperadminUsersRolesPermissionsWriteRepository();
-  }
-
-  /**
-   * @description Seeds role definitions for isolated tests.
-   */
-  seed(roles: readonly RoleDefinitionRecord[]): void {
-    this.repo.seed(roles);
-  }
-
-  private assertAuth(actor: { actorId: string; roleId: string; permissions: readonly string[] }, perm: string) {
+  private assertAuth(actor: RolesPermissionsActorContext, perm: string) {
     assertSuperadminActor(actor, perm, 'USERS.ROLES.FORBIDDEN');
   }
 
   /**
-   * @description Lists active role definitions (optionally formatted for RAG).
+   * @description Lists active role definitions with server-side search, category filtering, pagination, and optional RAG formatting.
    */
-  async list(
-    actor: { actorId: string; roleId: string; permissions: readonly string[] },
-    format?: string,
-  ) {
+  async list(actor: RolesPermissionsActorContext, rawFilter?: unknown) {
     this.assertAuth(actor, SUPERADMIN_USERS_ROLES_PERMISSIONS.VIEW);
-    const items = await this.repo.findAllAsync();
-    if (format === 'rag') {
+    const normalizedFilter =
+      typeof rawFilter === 'string'
+        ? { format: rawFilter === 'rag' ? ('rag' as const) : ('json' as const) }
+        : (rawFilter ?? {});
+    const parsed = SuperadminUsersRolesListQuerySchema.safeParse(normalizedFilter);
+    if (!parsed.success) {
+      throw new SuperadminUsersRolesPermissionsValidationException(parsed.error.message);
+    }
+
+    if (parsed.data.format === 'rag') {
+      const allItems = await this.repo.findAllAsync();
       return {
         format: 'rag' as const,
-        total: items.length,
-        chunks: items.map((r) => ({
+        total: allItems.length,
+        chunks: allItems.map((r) => ({
           id: `role:${r.roleKey}`,
           source: 'superadmin-users-roles-permissions',
           text: `Role ${r.name} (${r.roleKey}): ${r.description}`,
@@ -65,13 +64,36 @@ export class SuperadminUsersRolesPermissionsRoleCreateService {
         })),
       };
     }
-    return { total: items.length, items };
+
+    const result = await this.repo.listPaginatedAsync({
+      search: parsed.data.search,
+      roleCategory: parsed.data.roleCategory,
+      page: parsed.data.page,
+      limit: parsed.data.limit,
+    });
+    const totalPages = Math.max(1, Math.ceil(result.total / result.limit));
+
+    return {
+      total: result.total,
+      page: result.page,
+      limit: result.limit,
+      items: result.items,
+      summary: result.summary,
+      meta: {
+        total: result.total,
+        page: result.page,
+        limit: result.limit,
+        totalPages,
+        hasNextPage: result.page < totalPages,
+        hasPrevPage: result.page > 1,
+      },
+    };
   }
 
   /**
-   * @description Creates a new custom role definition.
+   * @description Creates a new custom role definition and optionally copies permissions from a base template role.
    */
-  async create(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
+  async create(actor: RolesPermissionsActorContext, rawInput: unknown) {
     this.assertAuth(actor, SUPERADMIN_USERS_ROLES_PERMISSIONS.CREATE);
     const parsed = SuperadminUsersRoleCreateSchema.safeParse(rawInput);
     if (!parsed.success) {
@@ -85,20 +107,37 @@ export class SuperadminUsersRolesPermissionsRoleCreateService {
     if (existing) {
       throw new SuperadminUsersRolesPermissionsConflictException(`USERS.ROLES.ALREADY_EXISTS:${roleKey}`);
     }
+
+    let initialPermissions: Record<string, Record<string, boolean>> = {};
+    if (parsed.data.baseRoleKey) {
+      const template = await this.repo.findByKeyAsync(parsed.data.baseRoleKey);
+      if (template?.permissions) {
+        initialPermissions = JSON.parse(JSON.stringify(template.permissions)) as Record<
+          string,
+          Record<string, boolean>
+        >;
+      }
+    }
+
     const record: RoleDefinitionRecord = {
       roleKey,
       name: parsed.data.name,
+      roleCategory: parsed.data.roleCategory ?? 'custom_staff',
+      scope: parsed.data.scope ?? 'single_branch',
       description: parsed.data.description,
-      permissions: {},
-      updatedAt: new Date().toISOString(),
+      userCount: 0,
+      isSystemRole: false,
+      temporaryExpiryAllowed: true,
+      permissions: initialPermissions,
+      updatedAt: new Date().toISOString().slice(0, 10),
     };
-    return this.repo.saveAsync(record);
+    return this.repo.saveWithAuditAsync({ record, actor, operation: 'ROLE_CREATED' });
   }
 
   /**
    * @description Updates the permission matrix of an existing role.
    */
-  async updatePermissions(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
+  async updatePermissions(actor: RolesPermissionsActorContext, rawInput: unknown) {
     this.assertAuth(actor, SUPERADMIN_USERS_ROLES_PERMISSIONS.UPDATE);
     const parsed = SuperadminUsersRolePermissionUpdateSchema.safeParse(rawInput);
     if (!parsed.success) {
@@ -111,23 +150,70 @@ export class SuperadminUsersRolesPermissionsRoleCreateService {
     const updated: RoleDefinitionRecord = {
       ...existing,
       permissions: parsed.data.permissions,
-      updatedAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString().slice(0, 10),
     };
-    return this.repo.saveAsync(updated);
+    return this.repo.saveWithAuditAsync({
+      record: updated,
+      actor,
+      operation: 'ROLE_PERMISSIONS_UPDATED',
+    });
   }
 
   /**
    * @description Soft-deletes a custom role by roleKey.
    */
-  async deleteRole(actor: { actorId: string; roleId: string; permissions: readonly string[] }, roleKey: string) {
+  async deleteRole(actor: RolesPermissionsActorContext, roleKey: string) {
     this.assertAuth(actor, SUPERADMIN_USERS_ROLES_PERMISSIONS.UPDATE);
-    if (!roleKey || roleKey.trim().length === 0) {
+    const normalizedKey = roleKey?.trim() ?? '';
+    if (!normalizedKey) {
       throw new SuperadminUsersRolesPermissionsValidationException('USERS.ROLES.ROLE_KEY_REQUIRED');
     }
-    const deleted = await this.repo.softDeleteAsync(roleKey.trim());
-    if (!deleted) {
-      throw new SuperadminUsersRolesPermissionsNotFoundException(roleKey);
+    const existing = await this.repo.findByKeyAsync(normalizedKey);
+    if (!existing) {
+      throw new SuperadminUsersRolesPermissionsNotFoundException(normalizedKey);
     }
-    return { deleted: true, roleKey: roleKey.trim() };
+    if (existing.isSystemRole) {
+      throw new SuperadminUsersRolesPermissionsValidationException('USERS.ROLES.SYSTEM_ROLE_IMMUTABLE');
+    }
+    const deleted = await this.repo.softDeleteWithAuditAsync(normalizedKey, actor);
+    if (!deleted) {
+      throw new SuperadminUsersRolesPermissionsNotFoundException(normalizedKey);
+    }
+    return { deleted: true, roleKey: normalizedKey };
+  }
+
+  /**
+   * @description Lists platform & tenant users with role assignments, security locks, MFA status, sessions, and login history.
+   */
+  async listUsers(actor: RolesPermissionsActorContext, rawFilter?: unknown) {
+    this.assertAuth(actor, SUPERADMIN_USERS_ROLES_PERMISSIONS.VIEW);
+    const parsed = SuperadminUsersSecurityUsersQuerySchema.safeParse(rawFilter ?? {});
+    if (!parsed.success) {
+      throw new SuperadminUsersRolesPermissionsValidationException(parsed.error.message);
+    }
+    const result = await this.repo.listUsersPaginatedAsync({
+      search: parsed.data.search,
+      status: parsed.data.status,
+      page: parsed.data.page,
+      limit: parsed.data.limit,
+    });
+    const totalPages = Math.max(1, Math.ceil(result.total / result.limit));
+    return {
+      success: true,
+      data: result.items,
+      total: result.total,
+      page: result.page,
+      limit: result.limit,
+      summary: result.summary,
+      meta: {
+        total: result.total,
+        page: result.page,
+        limit: result.limit,
+        totalPages,
+        hasNextPage: result.page < totalPages,
+        hasPrevPage: result.page > 1,
+      },
+      message: 'OK',
+    };
   }
 }

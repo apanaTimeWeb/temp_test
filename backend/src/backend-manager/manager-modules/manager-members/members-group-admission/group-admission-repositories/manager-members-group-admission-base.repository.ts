@@ -30,6 +30,8 @@ interface GroupRow {
   total_fee_minor: string;
   currency: string;
   status: string;
+  created_at?: string;
+  shift_name?: string | null;
 }
 
 /**
@@ -50,6 +52,8 @@ export abstract class ManagerMembersGroupAdmissionRepositoryBase {
       totalFeeMinor: Number(row.total_fee_minor),
       currency: row.currency,
       status: row.status,
+      ...(row.shift_name ? { shiftName: row.shift_name } : {}),
+      ...(row.created_at ? { createdAt: row.created_at } : {}),
       ...(members ? { members } : {}),
     };
   }

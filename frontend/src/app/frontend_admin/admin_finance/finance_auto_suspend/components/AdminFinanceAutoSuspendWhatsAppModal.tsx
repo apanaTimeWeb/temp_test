@@ -27,9 +27,10 @@ export function AdminFinanceAutoSuspendWhatsAppModal({
 
   useEffect(() => {
     if (!isOpen || !student) return;
-    setPhone(student.phone || '9876543210');
+    setPhone(student.phone || '');
+    const branchLabel = student.branch && student.branch !== '—' ? student.branch : 'the library';
     setMessage(
-      `Dear ${student.studentName} (Smart ID: ${student.smartId}),\n\nThis is an official notice regarding your library membership at ${student.branch || 'Central Library'}.\n\nYour allotted seat ${student.seat} (${student.shift} Shift) is currently suspended due to pending subscription fee of ${formatAdminFinanceAutoSuspendCurrency(student.duesAmount || 1500)} (${student.daysOverdue} days overdue).\n\nKindly clear your pending balance online or at the reception desk to restore your turnstile gate access immediately.\n\nWarm regards,\nLibrary Administration`,
+      `Dear ${student.studentName} (Smart ID: ${student.smartId}),\n\nThis is an official notice regarding your library membership at ${branchLabel}.\n\nYour allotted seat ${student.seat} (${student.shift} Shift) is currently suspended due to pending subscription fee of ${formatAdminFinanceAutoSuspendCurrency(student.duesAmount, 0, student.currency)} (${student.daysOverdue} days overdue).\n\nKindly clear your pending balance online or at the reception desk to restore your turnstile gate access immediately.\n\nWarm regards,\nLibrary Administration`,
     );
   }, [isOpen, student]);
 
@@ -44,13 +45,17 @@ export function AdminFinanceAutoSuspendWhatsAppModal({
 
   const handleSendWhatsApp = () => {
     let clean = phone.replace(/\D/g, '');
+    if (clean.length < 7) {
+      toast.error('Please enter a valid mobile number before opening WhatsApp.', { id: 'admin-auto-suspend-wa-phone-error' });
+      return;
+    }
     if (clean.length === 11 && clean.startsWith('0')) clean = clean.slice(1);
     const targetPhone = clean.length === 10 ? `91${clean}` : clean;
     const url = `https://wa.me/${targetPhone}?text=${encodeURIComponent(message)}`;
     const popup = window.open(url, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;
     onSentSuccess(student.id);
-    toast.success(`WhatsApp reminder opened for ${student.studentName} (+91 ${clean})`, { id: 'admin-auto-suspend-wa-send' });
+    toast.success(`WhatsApp reminder opened for ${student.studentName} (${targetPhone})`, { id: 'admin-auto-suspend-wa-send' });
     onClose();
   };
 
@@ -90,7 +95,7 @@ export function AdminFinanceAutoSuspendWhatsAppModal({
               Seat {student.seat} · {student.shift}
             </span>
             <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded font-bold bg-danger-bg text-danger-text border border-danger">
-              {formatAdminFinanceAutoSuspendCurrency(student.duesAmount || 1500)} Due ({student.daysOverdue}d)
+              {formatAdminFinanceAutoSuspendCurrency(student.duesAmount, 0, student.currency)} Due ({student.daysOverdue}d)
             </span>
           </div>
         </div>
@@ -107,7 +112,7 @@ export function AdminFinanceAutoSuspendWhatsAppModal({
               id="admin-wa-phone-input"
               type="tel"
               inputMode="tel"
-              pattern="^[0-9+\-\s()]{7,15}$"
+              pattern="^[0-9+\s\(\)\-]{7,15}$"
               value={phone}
               onChange={(e) => setPhone(e.target.value.replace(/[^0-9+\-\s()]/g, ''))}
               placeholder="9876543210"

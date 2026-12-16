@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Application service for api-access-keys: enforces RBAC, lifecycle rules (cannot rotate revoked keys), and delegates persistence to SuperadminApiAccessKeysReadRepository.
 // FLOW: Controllers -> SuperadminApiAccessKeysService -> SuperadminApiAccessKeysReadRepository
 
-import { randomBytes, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 
 import { Injectable, Optional } from '@nestjs/common';
 import { z } from 'zod';
@@ -12,6 +12,7 @@ import {
   SUPERADMIN_API_ACCESS_KEYS_ERRORS,
   SUPERADMIN_API_ACCESS_KEYS_PERMISSIONS,
 } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/keys-constants/superadmin-api-access-keys-constants.js';
+import { createCandidateKeyMaterial } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/keys-domain/superadmin-api-access-keys-key-material.domain.js';
 import type { SuperadminApiAccessKeysApiKeyListResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/keys-dto/superadmin-api-access-keys-api-key-list-response.dto.js';
 import type { SuperadminApiAccessKeysFilterDto } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/keys-dto/superadmin-api-access-keys-filter.dto.js';
 import {
@@ -27,9 +28,11 @@ export type { ApiAccessKeyMetadataRecord };
 
 export const ApiAccessKeyCreateSchema = z
   .object({
-    libraryId: z.string().trim().min(1).max(128),
+    libraryId: z.string().trim().min(1).max(128).default('platform-global'),
     label: z.string().trim().min(3).max(80),
     scopes: z.array(z.string().trim().min(1)).min(1),
+    ipAllowlist: z.array(z.string().trim().min(1).max(64)).max(128).optional(),
+    rateLimitRpm: z.coerce.number().int().min(10).max(50000).optional(),
   })
   .strict();
 
@@ -39,6 +42,11 @@ export interface SuperadminApiAccessKeysActor {
   actorId: string;
   roleId: string;
   permissions: readonly string[];
+}
+
+export interface ApiAccessKeyIssueResult extends ApiAccessKeyMetadataRecord {
+  /** Ephemeral one-time secret returned only on issue/rotate; never persisted in PostgreSQL. */
+  readonly plainTextSecret: string;
 }
 
 /**
@@ -81,12 +89,12 @@ export class SuperadminApiAccessKeysService {
   }
 
   /**
-   * Issues a new active API access key metadata record.
+   * Issues a new active API access key metadata record with SHA-256 digest (returns plaintext once).
    */
   async issue(
     actor: SuperadminApiAccessKeysActor,
     rawInput: unknown,
-  ): Promise<ApiAccessKeyMetadataRecord> {
+  ): Promise<ApiAccessKeyIssueResult> {
     assertSuperadminActor(
       actor,
       SUPERADMIN_API_ACCESS_KEYS_PERMISSIONS.CREATE,
@@ -96,21 +104,34 @@ export class SuperadminApiAccessKeysService {
     if (!parsed.success) {
       throw new SuperadminApiAccessKeysValidationException(parsed.error.message);
     }
-    const keyPrefix = `libos_${randomBytes(4).toString('hex')}`;
+    const material = createCandidateKeyMaterial();
     const record: ApiAccessKeyMetadataRecord = {
       id: randomUUID(),
-      ...parsed.data,
-      keyPrefix,
+      libraryId: parsed.data.libraryId,
+      label: parsed.data.label,
+      scopes: parsed.data.scopes,
+      ...(parsed.data.ipAllowlist ? { ipAllowlist: parsed.data.ipAllowlist } : {}),
+      ...(parsed.data.rateLimitRpm !== undefined ? { rateLimitRpm: parsed.data.rateLimitRpm } : {}),
+      keyPrefix: material.keyPrefix,
+      keyHash: material.keyHash,
       status: 'ACTIVE',
       createdAt: new Date().toISOString(),
     };
-    return this.assertRepository().saveAsync(record);
+    const saved = await this.assertRepository().saveAsync(record, {
+      actorId: actor.actorId,
+      roleId: actor.roleId,
+      operation: 'API_ACCESS_KEY_ISSUE',
+    });
+    return {
+      ...saved,
+      plainTextSecret: material.plainTextSecret,
+    };
   }
 
   /**
-   * Rotates an active API access key prefix; rejects revoked keys.
+   * Rotates an active API access key prefix/digest; rejects revoked keys (returns new plaintext once).
    */
-  async rotate(actor: SuperadminApiAccessKeysActor, keyId: string): Promise<ApiAccessKeyMetadataRecord> {
+  async rotate(actor: SuperadminApiAccessKeysActor, keyId: string): Promise<ApiAccessKeyIssueResult> {
     assertSuperadminActor(
       actor,
       SUPERADMIN_API_ACCESS_KEYS_PERMISSIONS.CREATE,
@@ -125,12 +146,22 @@ export class SuperadminApiAccessKeysService {
     if (existing.status === 'REVOKED') {
       throw new SuperadminApiAccessKeysConflictException('Cannot rotate a revoked API access key');
     }
+    const material = createCandidateKeyMaterial();
     const rotated: ApiAccessKeyMetadataRecord = {
       ...existing,
-      keyPrefix: `libos_${randomBytes(4).toString('hex')}`,
+      keyPrefix: material.keyPrefix,
+      keyHash: material.keyHash,
       status: 'ACTIVE',
     };
-    return repo.saveAsync(rotated);
+    const saved = await repo.saveAsync(rotated, {
+      actorId: actor.actorId,
+      roleId: actor.roleId,
+      operation: 'API_ACCESS_KEY_ROTATE',
+    });
+    return {
+      ...saved,
+      plainTextSecret: material.plainTextSecret,
+    };
   }
 
   /**
@@ -152,6 +183,10 @@ export class SuperadminApiAccessKeysService {
       return existing;
     }
     const revoked: ApiAccessKeyMetadataRecord = { ...existing, status: 'REVOKED' };
-    return repo.saveAsync(revoked);
+    return repo.saveAsync(revoked, {
+      actorId: actor.actorId,
+      roleId: actor.roleId,
+      operation: 'API_ACCESS_KEY_REVOKE',
+    });
   }
 }

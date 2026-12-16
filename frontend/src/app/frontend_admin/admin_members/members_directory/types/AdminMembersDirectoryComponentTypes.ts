@@ -18,6 +18,7 @@ export interface AdminMembersMemberTableProps {
   filterStatus?: AdminMembersMember['status'];
   onSelectMember: (member: AdminMembersMember) => void;
   onAction: (action: string, member: AdminMembersMember) => void;
+  onDeleteMember?: (member: AdminMembersMember) => void;
   canMutate?: boolean;
   selectedIds?: string[];
   onToggleSelectOne?: (id: string) => void;

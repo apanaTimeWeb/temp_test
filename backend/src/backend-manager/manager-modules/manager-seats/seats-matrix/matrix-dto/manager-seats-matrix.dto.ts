@@ -4,7 +4,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Type } from 'class-transformer';
-import { IsIn, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
+import { IsIn, IsInt, IsNotEmpty, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
@@ -26,9 +26,10 @@ export class ManagerSeatsMatrixQueryDto extends PaginationQueryDto {
 }
 
 export class AllocateManagerSeatDto {
-  @ApiProperty()
+  @ApiPropertyOptional()
+  @IsOptional()
   @IsUUID('4')
-  branchId!: string;
+  branchId?: string;
 
   @ApiProperty()
   @IsUUID('4')
@@ -38,9 +39,16 @@ export class AllocateManagerSeatDto {
   @IsUUID('4')
   memberId!: string;
 
-  @ApiProperty()
+  @ApiPropertyOptional()
+  @IsOptional()
   @IsUUID('4')
-  shiftId!: string;
+  shiftId?: string;
+
+  @ApiPropertyOptional({ maxLength: 64 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  shiftName?: string;
 
   @ApiPropertyOptional({ maxLength: 255 })
   @IsOptional()
@@ -55,4 +63,63 @@ export class AllocateManagerSeatDto {
   @Min(1)
   @Max(3650)
   durationDays?: number;
+}
+
+export class CreateManagerMatrixSeatDto {
+  @ApiProperty({ maxLength: 32 })
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(32)
+  seatCode!: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsUUID('4')
+  branchId?: string;
+
+  @ApiPropertyOptional({ maxLength: 64 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  wing?: string;
+
+  @ApiPropertyOptional({ enum: ['FREE', 'MAINTENANCE'] })
+  @IsOptional()
+  @IsIn(['FREE', 'MAINTENANCE'])
+  status?: 'FREE' | 'MAINTENANCE';
+}
+
+export class UpdateManagerMatrixSeatDto {
+  @ApiPropertyOptional({ enum: ['FREE', 'MAINTENANCE'] })
+  @IsOptional()
+  @IsIn(['FREE', 'MAINTENANCE'])
+  status?: 'FREE' | 'MAINTENANCE';
+
+  @ApiPropertyOptional({ maxLength: 64 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  wing?: string;
+
+  @ApiPropertyOptional({ maxLength: 255 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  maintenanceNote?: string;
+}
+
+export class SwapManagerMatrixSeatsDto {
+  @ApiProperty()
+  @IsUUID('4')
+  sourceSeatId!: string;
+
+  @ApiProperty()
+  @IsUUID('4')
+  targetSeatId!: string;
+
+  @ApiPropertyOptional({ maxLength: 255 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  reason?: string;
 }

@@ -43,7 +43,7 @@ export function ManagerAccountsExpensesCategoryReview({
         {categories.map((category) => (
           <div
             key={category}
-            className="px-3 py-2 rounded-xl border border-border bg-surface-muted text-xs font-semibold text-text-primary flex items-center gap-2"
+            className="px-3 py-2 rounded-xl border border-border bg-surface-highlight text-xs font-semibold text-text-primary flex items-center gap-2"
           >
             <div className="w-2 h-2 rounded-full bg-primary" />
             <span>{category}</span>

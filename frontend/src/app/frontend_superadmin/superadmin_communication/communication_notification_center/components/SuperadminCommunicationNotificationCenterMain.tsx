@@ -23,8 +23,8 @@ export default function SuperadminCommunicationNotificationCenterMain() {
       data-testid="superadmin-communication-notification-center-main"
     >
       {/* Cyber ambient glow spotlights */}
-      <div className="pointer-events-none absolute -top-24 right-10 -z-10 h-80 w-80 rounded-full bg-indigo-600/10 blur-3xl" />
-      <div className="pointer-events-none absolute top-48 -left-12 -z-10 h-72 w-72 rounded-full bg-purple-600/10 blur-3xl" />
+      <div className="pointer-events-none absolute -top-24 right-10 -z-10 h-80 w-80 rounded-full bg-primary-subtle opacity-40 blur-3xl" />
+      <div className="pointer-events-none absolute top-48 -left-12 -z-10 h-72 w-72 rounded-full bg-purple-bg opacity-40 blur-3xl" />
 
       {/* Header */}
       <SuperadminCommunicationNotificationCenterHeader />

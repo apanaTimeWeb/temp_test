@@ -53,8 +53,8 @@ export async function requestBillingReportExport(params: {
   format: ExportFormatType;
   filters: SuperadminAnalyticsBillingReportsFilters;
   idempotencyKey: string;
-}): Promise<ApiResponse<{ downloadUrl?: string; message: string }>> {
-  const res = await apiFetch<{ downloadUrl?: string; message: string }>(
+}): Promise<ApiResponse<{ downloadUrl?: string; message: string; report?: BillingReportsOverviewData }>> {
+  const res = await apiFetch<{ downloadUrl?: string; message: string; report?: BillingReportsOverviewData }>(
     SUPERADMIN_ANALYTICS_BILLING_REPORTS_API.exportReport,
     {
       method: 'POST',

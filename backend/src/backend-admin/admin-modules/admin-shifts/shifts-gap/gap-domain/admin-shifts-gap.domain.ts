@@ -4,6 +4,7 @@
 export interface AdminShiftsGapItemDomain {
   readonly shiftId: string;
   readonly branchId: string;
+  readonly branchName?: string | null;
   readonly shiftName: string;
   readonly startTime: string;
   readonly endTime: string;
@@ -11,4 +12,6 @@ export interface AdminShiftsGapItemDomain {
   readonly occupiedSeats: number;
   readonly vacantSeats: number;
   readonly occupancyPercent: number;
+  readonly monthlyPriceMinor?: string;
+  readonly currency?: string;
 }

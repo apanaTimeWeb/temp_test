@@ -170,4 +170,40 @@ export class ManagerMembersReferralBonusService {
       throw new ManagerMembersReferralBonusTransactionFailedException();
     }
   }
+
+  async deleteReferralBonus(
+    libraryId: string | undefined,
+    id: string,
+  ): Promise<ApiSuccess<{ id: string; deleted: boolean }>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validId = this.assertUuid(id, 'id');
+    const ds = this.assertDb();
+
+    try {
+      const data = await ds.transaction((em) => this.repository.deleteReferralBonus(em, validLibraryId, validId));
+      return {
+        success: true,
+        message: 'MANAGER.REFERRAL_BONUS_DELETED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerMembersReferralBonusTransactionFailedException();
+    }
+  }
+
+  async listMemberOptions(libraryId?: string, branchId?: string) {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+    try {
+      const data = await this.repository.listMemberOptions(ds.manager, validLibraryId, validBranchId);
+      return { success: true as const, message: 'MANAGER.REFERRAL_MEMBER_OPTIONS_LISTED', data, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerMembersReferralBonusTransactionFailedException();
+    }
+  }
 }

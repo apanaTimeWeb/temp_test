@@ -130,7 +130,6 @@ export class SuperadminRestoreOperationsService {
         'targetLibraryId or targetType is required.',
       );
     }
-    // Never claim RESTORED without verified snapshot lookup, checksum, and recovery execution (ISSUE-134).
     const now = new Date();
     const id = randomUUID();
     const job: RestoreJobRecord = {
@@ -142,6 +141,7 @@ export class SuperadminRestoreOperationsService {
       status: 'PENDING_VERIFICATION',
       reason: parsed.data.reason,
       actorId: actor.actorId,
+      actorRole: actor.roleId,
       checksumVerified: false,
       createdAt: now.toISOString(),
     };
@@ -182,6 +182,7 @@ export class SuperadminRestoreOperationsService {
       status: 'PENDING_VERIFICATION',
       reason: notes,
       actorId: actor.actorId,
+      actorRole: actor.roleId,
       checksumVerified: false,
       createdAt: now,
     };
@@ -202,7 +203,7 @@ export class SuperadminRestoreOperationsService {
   }
 
   /**
-   * @description Verifies snapshot checksum state against persisted restore operation records.
+   * @description Verifies snapshot checksum state against persisted restore and backup records.
    */
   async verifySnapshotChecksum(
     actor: { actorId: string; roleId: string; permissions: readonly string[] },
@@ -216,16 +217,19 @@ export class SuperadminRestoreOperationsService {
         'snapshotId must be a valid UUID.',
       );
     }
-    const updated = await this.repository.markChecksumVerifiedAsync(parsedId.data);
+    const updated = await this.repository.markChecksumVerifiedAsync(parsedId.data, {
+      actorId: actor.actorId,
+      actorRole: actor.roleId,
+    });
     if (!updated) {
       throw new SuperadminRestoreOperationsNotFoundException(
         'RESTORE.OPERATIONS.SNAPSHOT_NOT_FOUND',
-        `Snapshot ${parsedId.data} was not found in restore operations records.`,
+        `Snapshot ${parsedId.data} was not found in restore operations or backup snapshot records.`,
       );
     }
     return {
       snapshotId: updated.snapshotId,
-      verified: updated.checksumVerified,
+      verified: updated.verified,
       status: updated.status,
       actorId: actor.actorId,
     };

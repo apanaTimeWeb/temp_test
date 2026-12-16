@@ -9,10 +9,16 @@ import { useLocale, useTranslations } from 'next-intl';
 const generateSparkline = (title: string) =>
   `M0,32 Q${15 + (title.length % 10)},${42 - (title.length % 15)} ${35 + (title.length % 10)},22 T${75 + (title.length % 10)},26 T${115 + (title.length % 10)},12 T150,6`;
 
-export function AdminAccountsFinancialReportsKpiCards({ totalIncomeMinor, totalExpenseMinor, period }: AdminAccountsFinancialReportsKpiCardsProps) {
+export function AdminAccountsFinancialReportsKpiCards({
+  totalIncomeMinor,
+  totalExpenseMinor,
+  totalRefundsMinor = 0,
+  netProfitMinor: netProfitOverride,
+  period,
+}: AdminAccountsFinancialReportsKpiCardsProps) {
   const locale = useLocale();
   const t = useTranslations('ADMIN_ACCOUNTING.FINANCIAL_REPORTS');
-  const netProfitMinor = totalIncomeMinor - totalExpenseMinor;
+  const netProfitMinor = netProfitOverride ?? totalIncomeMinor - totalExpenseMinor - totalRefundsMinor;
   const periodLabel = period === 'quarterly'
     ? t('PERIOD_QUARTERLY')
     : period === 'yearly'

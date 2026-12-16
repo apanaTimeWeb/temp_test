@@ -1,25 +1,28 @@
 'use client';
-// RESPONSIBILITY: AdminSecurityFailedLoginsPanel component owned by admin_security; responsibility folder: admin_security_failed_logins_panel.
+// RESPONSIBILITY: Displays live failed login attempts from the backend with search, sorting, and pagination.
+// DATA FLOW: AdminSettingsSecurityPage -> useAdminSecurityFailedLoginsQuery -> GET /api/v1/admin/settings/security/failed-logins.
 
+import { useAdminSecurityFailedLoginsQuery } from '@/app/frontend_admin/admin_settings/settings_security/hooks/useAdminSettingsSecurityPanels';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
-import { ArrowDown,ArrowUp,ArrowUpDown,Search } from 'lucide-react';
+import { displayValue } from '@/lib/display_value';
+import { format } from 'date-fns';
+import { ArrowDown, ArrowUp, ArrowUpDown, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useMemo,useState } from 'react';
+import { useMemo, useState } from 'react';
 
-interface FailedLoginItem {
-  id: string;
-  timeKey: string;
-  account: string;
-  ip: string;
-  reasonKey: string;
+type LoginSortField = 'occurredAt' | 'account' | 'ipAddress' | 'failureReason';
+
+function formatAttemptDate(value?: string | null): string {
+  if (!value) return '—';
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? displayValue(value) : format(d, 'dd MMM yyyy, hh:mm a');
 }
 
-/** Renders failed-login attempts as a semantic, horizontally scrollable table. */
 export default function AdminSecurityFailedLoginsPanel() {
   const t = useTranslations('ADMIN_SECURITY');
-  type LoginSortField = 'timeKey' | 'account' | 'ip' | 'reasonKey';
+  const { failedLogins, isLoading, isError, error, reload } = useAdminSecurityFailedLoginsQuery();
   const [sortField, setSortField] = useState<LoginSortField | null>(null);
-  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
+  const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
   const [searchQuery, setSearchQuery] = useState('');
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
@@ -27,23 +30,28 @@ export default function AdminSecurityFailedLoginsPanel() {
   const toggleSort = (field: LoginSortField) => {
     setPage(0);
     if (sortField === field) setSortDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'));
-    else { setSortField(field); setSortDirection('asc'); }
+    else {
+      setSortField(field);
+      setSortDirection('asc');
+    }
   };
 
   const filteredLogins = useMemo(() => {
-    const source: readonly FailedLoginItem[] = [];
-    if (!searchQuery.trim()) return source;
+    if (!searchQuery.trim()) return failedLogins;
     const q = searchQuery.toLowerCase().trim();
-    return source.filter(
-      (event) => event.account.toLowerCase().includes(q) || event.ip.toLowerCase().includes(q)
+    return failedLogins.filter(
+      (event) =>
+        event.account.toLowerCase().includes(q) ||
+        (event.ipAddress ?? '').toLowerCase().includes(q) ||
+        (event.failureReason ?? '').toLowerCase().includes(q),
     );
-  }, [searchQuery]);
+  }, [failedLogins, searchQuery]);
 
   const sortedLogins = useMemo(() => {
     if (!sortField) return filteredLogins;
     return [...filteredLogins].sort((a, b) => {
-      const aVal = a[sortField];
-      const bVal = b[sortField];
+      const aVal = String(a[sortField] ?? '');
+      const bVal = String(b[sortField] ?? '');
       const cmp = aVal.localeCompare(bVal, undefined, { numeric: true, sensitivity: 'base' });
       return sortDirection === 'asc' ? cmp : -cmp;
     });
@@ -51,7 +59,7 @@ export default function AdminSecurityFailedLoginsPanel() {
 
   const paginatedLogins = useMemo(
     () => sortedLogins.slice(page * pageSize, (page + 1) * pageSize),
-    [sortedLogins, page, pageSize]
+    [sortedLogins, page, pageSize],
   );
 
   const renderSortableHeader = (field: LoginSortField, label: string) => {
@@ -83,12 +91,17 @@ export default function AdminSecurityFailedLoginsPanel() {
     <section className="admin-card p-6" aria-labelledby="admin-security-failed-logins-title">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 id="admin-security-failed-logins-title" className="text-section-title font-semibold text-text-primary">{t('FAILED_LOGINS_TITLE')}</h2>
-          <p className="mt-1 text-sm text-text-secondary">{t('FAILED_LOGINS_TITLE')}</p>
+          <h2 id="admin-security-failed-logins-title" className="text-section-title font-semibold text-text-primary">
+            {t('FAILED_LOGINS_TITLE')}
+          </h2>
+          <p className="mt-1 text-sm text-text-secondary">
+            Authentication failures recorded for staff accounts in this library.
+          </p>
         </div>
         <div className="relative min-w-[220px] max-w-sm">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" />
-          <input maxLength={100}
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" aria-hidden="true" />
+          <input
+            maxLength={100}
             type="text"
             value={searchQuery}
             onChange={(e) => {
@@ -96,68 +109,87 @@ export default function AdminSecurityFailedLoginsPanel() {
               setPage(0);
             }}
             placeholder="Search by account or IP..."
-            className="w-full rounded-lg border border-border bg-card py-1.5 pl-9 pr-3 text-sm text-text-primary placeholder:text-text-tertiary focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+            className="w-full rounded-lg border border-border-input bg-card py-1.5 pl-9 pr-3 text-sm text-text-primary placeholder:text-text-tertiary focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
           />
         </div>
       </div>
-      <div className="mt-4 space-y-3 md:hidden">
-        {paginatedLogins.length === 0 ? (
-          <p className="py-4 text-center text-sm text-text-secondary">No failed logins found.</p>
-        ) : (
-          paginatedLogins.map((event) => (
-            <article key={event.id} className="rounded-lg border border-border p-4">
-              <dl className="grid grid-cols-1 gap-2 text-sm">
-                <div><dt className="text-text-secondary">{t('COLUMN_TIME')}</dt><dd className="text-text-primary">{t(event.timeKey)}</dd></div>
-                <div><dt className="text-text-secondary">{t('COLUMN_ACCOUNT')}</dt><dd className="break-words text-text-primary">{event.account}</dd></div>
-                <div><dt className="text-text-secondary">{t('COLUMN_IP')}</dt><dd className="break-all text-text-primary">{event.ip}</dd></div>
-                <div><dt className="text-text-secondary">{t('COLUMN_REASON')}</dt><dd><span className="admin-badge admin-badge-danger">{t(event.reasonKey)}</span></dd></div>
-              </dl>
-            </article>
-          ))
-        )}
-      </div>
-      <div className="w-full mt-4 hidden overflow-x-auto md:block">
-        <table className="w-full min-w-155 text-left text-sm">
-          <thead>
-            <tr className="h-12 bg-surface uppercase text-xs text-text-secondary font-semibold border-b border-border">
-              {renderSortableHeader('timeKey', t('COLUMN_TIME'))}
-              {renderSortableHeader('account', t('COLUMN_ACCOUNT'))}
-              {renderSortableHeader('ip', t('COLUMN_IP'))}
-              {renderSortableHeader('reasonKey', t('COLUMN_REASON'))}
-            </tr>
-          </thead>
-          <tbody>
+
+      {isError && (
+        <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
+          <span>{error instanceof Error ? error.message : 'Failed to load failed login attempts'}</span>
+          <button type="button" onClick={() => void reload()} className="inline-flex min-h-11 items-center rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover">
+            Retry
+          </button>
+        </div>
+      )}
+
+      {isLoading && failedLogins.length === 0 ? (
+        <div role="status" className="mt-4 p-6 text-center text-sm text-text-secondary">Loading failed login records...</div>
+      ) : (
+        <>
+          <div className="mt-4 space-y-3 md:hidden">
             {paginatedLogins.length === 0 ? (
-              <tr>
-                <td colSpan={4} className="p-6 text-center text-sm text-text-secondary">
-                  No failed logins matching search query.
-                </td>
-              </tr>
+              <p className="py-4 text-center text-sm text-text-secondary">No failed logins found.</p>
             ) : (
               paginatedLogins.map((event) => (
-                <tr key={event.id} className="h-12 border-b border-border text-text-primary motion-safe:transition-colors hover:bg-surface-hover even:bg-surface-zebra">
-                  <td className="p-3 text-text-primary">{t(event.timeKey)}</td>
-                  <td className="p-3 text-text-primary">{event.account}</td>
-                  <td className="p-3 text-text-secondary">{event.ip}</td>
-                  <td className="p-3"><span className="admin-badge admin-badge-danger">{t(event.reasonKey)}</span></td>
-                </tr>
+                <article key={event.id} className="rounded-lg border border-border p-4">
+                  <dl className="grid grid-cols-1 gap-2 text-sm">
+                    <div><dt className="text-text-secondary">{t('COLUMN_TIME')}</dt><dd className="text-text-primary">{formatAttemptDate(event.occurredAt)}</dd></div>
+                    <div><dt className="text-text-secondary">{t('COLUMN_ACCOUNT')}</dt><dd className="break-words text-text-primary">{displayValue(event.account)}</dd></div>
+                    <div><dt className="text-text-secondary">{t('COLUMN_IP')}</dt><dd className="break-all text-text-primary">{displayValue(event.ipAddress)}</dd></div>
+                    <div><dt className="text-text-secondary">{t('COLUMN_REASON')}</dt><dd><span className="admin-badge admin-badge-danger">{displayValue(event.failureReason, 'Invalid credentials')}</span></dd></div>
+                  </dl>
+                </article>
               ))
             )}
-          </tbody>
-        </table>
-        {sortedLogins.length > 0 && (
-          <AdminTablePagination
-            page={page}
-            pageSize={pageSize}
-            totalCount={sortedLogins.length}
-            onPageChange={setPage}
-            onPageSizeChange={(newSize: number) => {
-              setPageSize(newSize);
-              setPage(0);
-            }}
-          />
-        )}
-      </div>
+          </div>
+
+          <div className="w-full mt-4 hidden overflow-x-auto md:block">
+            <table className="w-full min-w-155 text-left text-sm">
+              <thead>
+                <tr className="h-12 bg-surface-highlight uppercase text-xs text-text-secondary font-semibold border-b border-border">
+                  {renderSortableHeader('occurredAt', t('COLUMN_TIME'))}
+                  {renderSortableHeader('account', t('COLUMN_ACCOUNT'))}
+                  {renderSortableHeader('ipAddress', t('COLUMN_IP'))}
+                  {renderSortableHeader('failureReason', t('COLUMN_REASON'))}
+                </tr>
+              </thead>
+              <tbody>
+                {paginatedLogins.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="p-6 text-center text-sm text-text-secondary">
+                      No failed logins matching search query.
+                    </td>
+                  </tr>
+                ) : (
+                  paginatedLogins.map((event) => (
+                    <tr key={event.id} className="h-12 border-b border-border text-text-primary motion-safe:transition-colors hover:bg-surface-hover even:bg-surface-zebra">
+                      <td className="p-3 text-text-primary">{formatAttemptDate(event.occurredAt)}</td>
+                      <td className="p-3 text-text-primary">{displayValue(event.account)}</td>
+                      <td className="p-3 text-text-secondary font-mono text-xs">{displayValue(event.ipAddress)}</td>
+                      <td className="p-3">
+                        <span className="admin-badge admin-badge-danger">{displayValue(event.failureReason, 'Invalid credentials')}</span>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+            {sortedLogins.length > 0 && (
+              <AdminTablePagination
+                page={page}
+                pageSize={pageSize}
+                totalCount={sortedLogins.length}
+                onPageChange={setPage}
+                onPageSizeChange={(newSize: number) => {
+                  setPageSize(newSize);
+                  setPage(0);
+                }}
+              />
+            )}
+          </div>
+        </>
+      )}
     </section>
   );
 }

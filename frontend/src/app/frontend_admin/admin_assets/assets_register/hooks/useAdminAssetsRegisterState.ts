@@ -1,6 +1,9 @@
 // hooks/useAdminAssetsRegisterState.ts
 'use client';
-import { fetchAdminAssets } from '@/app/frontend_admin/admin_assets/assets_register/api/admin_assets_register.api';
+import {
+  fetchAdminAssets,
+  fetchAdminAssetsKpis,
+} from '@/app/frontend_admin/admin_assets/assets_register/api/admin_assets_register.api';
 import { adminAssetsRegisterQueryKeys } from '@/app/frontend_admin/admin_assets/assets_register/api/admin_assets_register.query_keys';
 import { ADMIN_ASSET_CATEGORIES } from '@/app/frontend_admin/admin_assets/assets_register/config/admin_assets_register.url_config';
 import type { AdminAssetRecord, AdminAssetsRegisterFilterParams } from '@/app/frontend_admin/admin_assets/assets_register/types/AdminAssetsRegisterTypes';
@@ -67,9 +70,18 @@ export function useAdminAssetsRegisterState(
       fetchAdminAssets({
         branchId,
         category: VALID_CATEGORIES.has(categoryFilter) ? (categoryFilter as AssetCategoryFilter) : undefined,
+        amcStatus: tabFilter === 'ACTIVE_AMC' ? 'ACTIVE_AMC' : undefined,
         search: debouncedSearch.trim() || undefined,
+        limit: 100,
       }),
     initialData: initialRecords,
+    enabled: initialRecords === undefined,
+    placeholderData: keepPreviousData,
+  });
+
+  const kpisQuery = useQuery({
+    queryKey: adminAssetsRegisterQueryKeys.kpis(scope),
+    queryFn: () => fetchAdminAssetsKpis(),
     enabled: initialRecords === undefined,
     placeholderData: keepPreviousData,
   });
@@ -111,6 +123,7 @@ export function useAdminAssetsRegisterState(
 
   return {
     records,
+    kpis: initialRecords === undefined ? kpisQuery.data ?? null : null,
     isLoading: initialRecords === undefined ? query.isLoading : false,
     isFetching: query.isFetching,
     isError: query.isError,

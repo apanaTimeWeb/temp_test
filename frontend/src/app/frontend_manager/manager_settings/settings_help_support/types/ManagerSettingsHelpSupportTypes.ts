@@ -6,10 +6,12 @@ export type ManagerSettingsHelpSupportDocumentationCategory = 'All' | 'Student M
 
 export interface ManagerSettingsHelpSupportTicket {
   id: string;
+  backendId?: string;
+  branchId?: string;
   subject: string;
   category: string;
   priority: 'High' | 'Medium' | 'Low';
-  status: 'Open' | 'Closed';
+  status: 'Open' | 'In Progress' | 'Resolved' | 'Closed';
   date: string;
 }
 

@@ -89,7 +89,7 @@ export function ManagerAssetsRegisterAddModal({ isOpen, onClose, onAddAsset }: M
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black backdrop-blur-xs p-4 motion-safe:animate-in fade-in motion-safe:duration-fast"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-xs p-4 motion-safe:animate-in fade-in motion-safe:duration-fast"
       role="dialog"
       aria-modal="true"
       aria-labelledby="add-asset-title"
@@ -129,7 +129,7 @@ export function ManagerAssetsRegisterAddModal({ isOpen, onClose, onAddAsset }: M
           <div>
             <label htmlFor="asset-name" className="text-xs font-semibold text-text-secondary block mb-1">Asset Name / Model Description *</label>
             <input
-              maxLength={30}
+              maxLength={100}
               id="asset-name"
               type="text"
               className={`mgr-input w-full text-xs ${errors.name ? 'border-danger' : ''}`}
@@ -152,7 +152,6 @@ export function ManagerAssetsRegisterAddModal({ isOpen, onClose, onAddAsset }: M
               <div className="relative">
                 <IndianRupee size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
                 <input
-                  maxLength={30}
                   id="asset-value"
                   type="number"
                   step="0.01"
@@ -172,7 +171,6 @@ export function ManagerAssetsRegisterAddModal({ isOpen, onClose, onAddAsset }: M
             <div>
               <label htmlFor="asset-date" className="text-xs font-semibold text-text-secondary block mb-1">Purchase Date *</label>
               <input
-                maxLength={30}
                 id="asset-date"
                 type="date"
                 className={`mgr-input w-full text-xs ${errors.purchaseDate ? 'border-danger' : ''}`}
@@ -189,7 +187,7 @@ export function ManagerAssetsRegisterAddModal({ isOpen, onClose, onAddAsset }: M
           <div>
             <label htmlFor="asset-location" className="text-xs font-semibold text-text-secondary block mb-1">Installation Location *</label>
             <input
-              maxLength={30}
+              maxLength={120}
               id="asset-location"
               type="text"
               className={`mgr-input w-full text-xs ${errors.location ? 'border-danger' : ''}`}

@@ -26,6 +26,7 @@ interface AdminShellNotificationsMenuLabels {
   allCaughtUp: string;
   markAllRead: string;
   viewAll: string;
+  emptyState: string;
 }
 
 interface AdminShellNotificationsMenuProps {
@@ -60,6 +61,7 @@ export function AdminShellNotificationsMenu({
   const allCaughtUpLabel = labels?.allCaughtUp ?? 'All caught up';
   const markAllReadLabel = labels?.markAllRead ?? 'Mark all read';
   const viewAllLabel = labels?.viewAll ?? 'View All in Notification Center';
+  const emptyStateLabel = labels?.emptyState ?? 'No notifications yet';
 
   return (
     <div ref={menuRef} className="relative">
@@ -111,7 +113,12 @@ export function AdminShellNotificationsMenu({
           </div>
 
           <div className="max-h-72 divide-y divide-border overflow-y-auto">
-            {notifications.map((item) => (
+            {notifications.length === 0 ? (
+              <div className="px-4 py-8 text-center text-xs text-text-secondary" data-testid="admin-notifications-empty">
+                {emptyStateLabel}
+              </div>
+            ) : (
+              notifications.map((item) => (
               <button
                 key={item.id}
                 type="button"
@@ -154,7 +161,8 @@ export function AdminShellNotificationsMenu({
                   </div>
                 </div>
               </button>
-            ))}
+              ))
+            )}
           </div>
 
           <div className="border-t border-border bg-card p-2">

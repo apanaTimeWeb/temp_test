@@ -1,7 +1,7 @@
 'use client';
 
 import type { AdminFinanceRefund } from '@/app/frontend_admin/admin_finance/finance_refunds/types/AdminFinanceRefundsComponentTypes';
-import { formatAdminFinanceApiAmount, formatDate } from '@/app/frontend_admin/admin_finance/finance_refunds/utils/AdminFinanceRefundsFormat';
+import { formatAdminFinanceApiAmount, formatDate, formatRefundMajorAmount } from '@/app/frontend_admin/admin_finance/finance_refunds/utils/AdminFinanceRefundsFormat';
 import { buildRefundDetailPrintHtml } from '@/app/frontend_admin/admin_finance/finance_refunds/utils/adminFinanceRefundsPrintHtml';
 import { buildRefundNotificationMessage } from '@/app/frontend_admin/admin_finance/finance_refunds/utils/adminFinanceRefundsScope';
 import {
@@ -77,7 +77,7 @@ export function AdminFinanceRefundDetailModal({
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-md bg-surface-highlight px-2 py-0.5 text-xs font-medium text-text-primary">
                   <Building2 className="h-3 w-3" aria-hidden="true" />
-                  {refund.branchName ?? 'Downtown Central'}
+                  {refund.branchName || '—'}
                 </span>
               </div>
               <DialogTitle className="text-xl font-bold tracking-tight text-on-primary">Deposit Refund Claim</DialogTitle>
@@ -138,11 +138,11 @@ export function AdminFinanceRefundDetailModal({
               </div>
               <div>
                 <span className="text-text-secondary block">Allotted Branch</span>
-                <span className="font-medium text-text-primary mt-0.5 block">{refund.branchName ?? 'Downtown Central'}</span>
+                <span className="font-medium text-text-primary mt-0.5 block">{refund.branchName || '—'}</span>
               </div>
               <div>
                 <span className="text-text-secondary block">Payment Method</span>
-                <span className="font-medium text-text-primary mt-0.5 block">{refund.paymentMethod ?? 'Direct UPI'}</span>
+                <span className="font-medium text-text-primary mt-0.5 block">{refund.paymentMethod ?? '—'}</span>
               </div>
             </div>
           </div>
@@ -157,7 +157,7 @@ export function AdminFinanceRefundDetailModal({
               <div className="flex justify-between items-center py-1 border-b border-border">
                 <span className="text-text-secondary">Deduction (Damages/Dues):</span>
                 <span className={`font-semibold ${refund.deductionAmount > 0 ? 'text-danger-text' : 'text-text-secondary'}`}>
-                  {refund.deductionAmount > 0 ? `-${formattedDeduction}` : '₹0'}
+                  {refund.deductionAmount > 0 ? `-${formattedDeduction}` : formatRefundMajorAmount(0, refund.currencyCode ?? 'INR')}
                 </span>
               </div>
               <div className="flex justify-between items-center pt-1 font-bold text-sm">
@@ -182,13 +182,13 @@ export function AdminFinanceRefundDetailModal({
                 <div>
                   <span className="text-text-secondary block">Transaction UTR / Ref No</span>
                   <span className="font-mono font-bold text-primary">
-                    {refund.transactionUtr ?? '412398572104'}
+                    {refund.transactionUtr ?? '—'}
                   </span>
                 </div>
                 <div>
                   <span className="text-text-secondary block">Disbursement Channel</span>
                   <span className="font-medium text-text-primary">
-                    {refund.paymentMethod ?? 'UPI Instant Transfer'}
+                    {refund.paymentMethod ?? '—'}
                   </span>
                 </div>
                 {refund.beneficiaryAccount && (

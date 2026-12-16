@@ -116,4 +116,49 @@ describe('AdminSeatsMatrix unit suite', () => {
       ['maintenance', 'expiring', 'occupied', 'free'],
     );
   });
+
+  it('persists allocateSeat, vacateSeat, updateSeatShift, and getOptions cleanly', async () => {
+    const executedSql: string[] = [];
+    const manager = {
+      query: async (sql: string) => {
+        executedSql.push(sql);
+        if (sql.includes('FROM public.admin_shifts')) return [{ id: '44444444-4444-4444-8444-444444444444', name: 'Morning', startTime: '06:00', endTime: '12:00' }];
+        if (sql.includes('FROM public.admin_membership_plans')) return [{ id: '55555555-5555-4555-8555-555555555555', name: 'Monthly', durationDays: 30 }];
+        if (sql.includes('FROM public.admin_lockers')) return [{ id: '66666666-6666-4666-8666-666666666666', lockerCode: 'L-01' }];
+        if (sql.includes('FOR UPDATE')) return [{ id: SEAT_ID, branch_id: BRANCH_ID, seat_code: 'S-01', status: 'FREE' }];
+        if (sql.includes('FROM public.admin_members') && sql.includes('LIMIT 1') && sql.includes('SELECT 1 AS found')) return [];
+        if (sql.includes('FROM public.admin_members') && sql.includes('SELECT id::text')) return [];
+        if (sql.includes('SELECT id::text AS id, branch_id::text')) return [{ id: SEAT_ID, branch_id: BRANCH_ID }];
+        if (sql.includes('RETURNING id::text AS id')) return [{ id: SEAT_ID }];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const ds = {
+      isInitialized: true,
+      manager,
+      transaction: async <T>(fn: (m: EntityManager) => Promise<T>) => fn(manager),
+    } as unknown as DataSource;
+    const service = new AdminSeatsMatrixService(ds, new AdminSeatsMatrixRepository());
+
+    const opts = await service.getOptions(LIB_ID, BRANCH_ID);
+    assert.equal(opts.data.shifts[0]?.name, 'Morning');
+    assert.equal(opts.data.plans[0]?.name, 'Monthly');
+    assert.equal(opts.data.lockers[0]?.lockerCode, 'L-01');
+
+    const alloc = await service.allocateSeat(
+      LIB_ID,
+      SEAT_ID,
+      { studentName: 'Riya', shiftName: 'Morning', planName: 'Monthly', lockerCode: 'L-01' },
+      BRANCH_ID,
+    );
+    assert.equal(alloc.data.status, 'OCCUPIED');
+    assert.equal(executedSql.some((s) => s.includes('INSERT INTO public.admin_members')), true);
+
+    const shiftRes = await service.updateSeatShift(LIB_ID, SEAT_ID, { shiftName: 'Morning' }, BRANCH_ID);
+    assert.equal(shiftRes.data.shiftName, 'Morning');
+
+    const vacated = await service.vacateSeat(LIB_ID, SEAT_ID, BRANCH_ID);
+    assert.equal(vacated.data.status, 'FREE');
+    assert.equal(executedSql.some((s) => s.includes('SET seat_id = NULL')), true);
+  });
 });

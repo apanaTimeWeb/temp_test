@@ -1,6 +1,7 @@
 import { MANAGER_SETTINGS_HELP_SUPPORT_API } from '@/app/frontend_manager/manager_settings/settings_help_support/config/manager_settings_help_support.url_config';
 import {
   ManagerSettingsHelpSupportAnnouncementsListSchema,
+  ManagerSettingsHelpSupportSystemStatusSchema,
   ManagerSettingsHelpSupportTicketCreateResponseSchema,
   ManagerSettingsHelpSupportTicketsListSchema,
 } from '@/app/frontend_manager/manager_settings/settings_help_support/schemas/ManagerSettingsHelpSupportApiSchema';
@@ -49,6 +50,24 @@ export async function fetchManagerHelpSupportAnnouncements(): Promise<
   const parsed = ManagerSettingsHelpSupportAnnouncementsListSchema.safeParse(res.data);
   if (!parsed.success) {
     return invalidContractResponse<ManagerSettingsHelpSupportAnnouncement[]>(res.requestId);
+  }
+
+  return { ...res, data: parsed.data };
+}
+
+export async function fetchManagerHelpSupportSystemStatus() {
+  const res = await apiFetch<unknown>(MANAGER_SETTINGS_HELP_SUPPORT_API.SYSTEM_STATUS, {
+    method: 'GET',
+  });
+  if (!res.success) return res;
+
+  const parsed = ManagerSettingsHelpSupportSystemStatusSchema.safeParse(res.data);
+  if (!parsed.success) {
+    return invalidContractResponse<{
+      databaseConnected: boolean;
+      serverTimeUtc: string;
+      services: Array<{ name: string; status: string }>;
+    }>(res.requestId);
   }
 
   return { ...res, data: parsed.data };

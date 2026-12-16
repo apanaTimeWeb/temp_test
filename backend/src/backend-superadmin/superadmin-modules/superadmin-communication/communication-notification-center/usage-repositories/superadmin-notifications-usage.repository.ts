@@ -42,173 +42,89 @@ interface UsageAggregationRow {
  */
 @Injectable()
 export class SuperadminNotificationsUsageRepository {
-  private seededLogs: NotificationUsageSourceLog[] = [];
-  private seeded = false;
-
   constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
 
-  private assertReadableSource(): DataSource | null {
-    if (this.dataSource?.isInitialized) {
-      return this.dataSource;
+  private assertReady(): DataSource {
+    if (!this.dataSource?.isInitialized) {
+      throw new SuperadminNotificationsUsageInternalException(
+        'NOTIFICATIONS.USAGE.DATASOURCE_UNAVAILABLE',
+        'Authoritative PostgreSQL DataSource is not initialized for notification usage analytics.',
+      );
     }
-    if (this.seeded) {
-      return null;
-    }
-    throw new SuperadminNotificationsUsageInternalException(
-      'NOTIFICATIONS.USAGE.DATASOURCE_UNAVAILABLE',
-      'Authoritative PostgreSQL DataSource is not initialized for notification usage analytics.',
-    );
-  }
-
-  /**
-   * @description Seeds notification delivery log samples strictly for offline unit test harnesses.
-   */
-  seed(items: readonly NotificationUsageSourceLog[]): void {
-    this.seededLogs = [...items];
-    this.seeded = true;
+    return this.dataSource;
   }
 
   /**
    * @description Aggregates notification channel counts and delivery rate from PostgreSQL delivery logs.
    */
   async getSummaryAsync(filter: NotificationUsageFilter = {}): Promise<NotificationChannelUsageRecord> {
-    const ds = this.assertReadableSource();
+    const ds = this.assertReady();
 
-    if (ds) {
-      try {
-        const conditions: string[] = ['deleted_at IS NULL'];
-        const params: unknown[] = [];
+    try {
+      const conditions: string[] = ['deleted_at IS NULL'];
+      const params: unknown[] = [];
 
-        if (filter.days !== undefined) {
-          params.push(filter.days);
-          conditions.push(`sent_at >= NOW() - ($${params.length}::int * INTERVAL '1 day')`);
-        }
+      if (filter.days !== undefined) {
+        params.push(filter.days);
+        conditions.push(`sent_at >= NOW() - ($${params.length}::int * INTERVAL '1 day')`);
+      }
 
-        const whereClause = `WHERE ${conditions.join(' AND ')}`;
-        const rows = (await ds.query(
-          `SELECT
-             COUNT(*) FILTER (WHERE channel = 'EMAIL')::int AS email_sent,
-             COUNT(*) FILTER (WHERE channel = 'SMS')::int AS sms_sent,
-             COUNT(*) FILTER (WHERE channel = 'WHATSAPP')::int AS whatsapp_sent,
-             COUNT(*)::int AS total_sent,
-             COUNT(*) FILTER (WHERE status IN ('DELIVERED', 'SENT'))::int AS delivered_count,
-             CASE
-               WHEN COUNT(*) = 0 THEN 0
-               ELSE ROUND((COUNT(*) FILTER (WHERE status IN ('DELIVERED', 'SENT'))::numeric / COUNT(*)::numeric) * 100, 2)
-             END AS delivery_rate_percent
-           FROM public.superadmin_notifications_delivery_logs_records
-           ${whereClause}`,
-          params,
-        )) as UsageAggregationRow[];
+      const whereClause = `WHERE ${conditions.join(' AND ')}`;
+      const rows = (await ds.query(
+        `SELECT
+           COUNT(*) FILTER (WHERE channel = 'EMAIL')::int AS email_sent,
+           COUNT(*) FILTER (WHERE channel = 'SMS')::int AS sms_sent,
+           COUNT(*) FILTER (WHERE channel = 'WHATSAPP')::int AS whatsapp_sent,
+           COUNT(*)::int AS total_sent,
+           COUNT(*) FILTER (WHERE status IN ('DELIVERED', 'SENT'))::int AS delivered_count,
+           CASE
+             WHEN COUNT(*) = 0 THEN 0
+             ELSE ROUND((COUNT(*) FILTER (WHERE status IN ('DELIVERED', 'SENT'))::numeric / COUNT(*)::numeric) * 100, 2)
+           END AS delivery_rate_percent
+         FROM public.superadmin_notifications_delivery_logs_records
+         ${whereClause}`,
+        params,
+      )) as UsageAggregationRow[];
 
-        const row = rows[0];
-        if (!row) {
-          return {
-            emailSent: 0,
-            smsSent: 0,
-            whatsappSent: 0,
-            totalSent: 0,
-            deliveredCount: 0,
-            deliveryRatePercent: 0,
-            generatedAt: new Date().toISOString(),
-          };
-        }
-
+      const row = rows[0];
+      if (!row) {
         return {
-          emailSent: Number(row.email_sent ?? 0),
-          smsSent: Number(row.sms_sent ?? 0),
-          whatsappSent: Number(row.whatsapp_sent ?? 0),
-          totalSent: Number(row.total_sent ?? 0),
-          deliveredCount: Number(row.delivered_count ?? 0),
-          deliveryRatePercent: Number(row.delivery_rate_percent ?? 0),
+          emailSent: 0,
+          smsSent: 0,
+          whatsappSent: 0,
+          totalSent: 0,
+          deliveredCount: 0,
+          deliveryRatePercent: 0,
           generatedAt: new Date().toISOString(),
         };
-      } catch (err) {
-        if (err instanceof SuperadminNotificationsUsageInternalException) {
-          throw err;
-        }
-        throw new SuperadminNotificationsUsageInternalException(
-          'NOTIFICATIONS.USAGE.QUERY_FAILED',
-          'Failed to aggregate notification usage metrics from PostgreSQL delivery logs.',
-        );
       }
+
+      return {
+        emailSent: Number(row.email_sent ?? 0),
+        smsSent: Number(row.sms_sent ?? 0),
+        whatsappSent: Number(row.whatsapp_sent ?? 0),
+        totalSent: Number(row.total_sent ?? 0),
+        deliveredCount: Number(row.delivered_count ?? 0),
+        deliveryRatePercent: Number(row.delivery_rate_percent ?? 0),
+        generatedAt: new Date().toISOString(),
+      };
+    } catch (err) {
+      if (err instanceof SuperadminNotificationsUsageInternalException) {
+        throw err;
+      }
+      throw new SuperadminNotificationsUsageInternalException(
+        'NOTIFICATIONS.USAGE.QUERY_FAILED',
+        'Failed to aggregate notification usage metrics from PostgreSQL delivery logs.',
+      );
     }
-
-    const cutoffMs = filter.days !== undefined ? Date.now() - filter.days * 24 * 60 * 60 * 1000 : null;
-    const filtered = this.seededLogs.filter((item) => {
-      if (cutoffMs === null) return true;
-      const sentMs = Date.parse(item.sentAt);
-      return Number.isFinite(sentMs) && sentMs >= cutoffMs;
-    });
-
-    const emailSent = filtered.filter((item) => item.channel === 'EMAIL').length;
-    const smsSent = filtered.filter((item) => item.channel === 'SMS').length;
-    const whatsappSent = filtered.filter((item) => item.channel === 'WHATSAPP').length;
-    const totalSent = filtered.length;
-    const deliveredCount = filtered.filter((item) => item.status === 'DELIVERED' || item.status === 'SENT').length;
-    const deliveryRatePercent = totalSent === 0 ? 0 : Math.round((deliveredCount / totalSent) * 10000) / 100;
-
-    return {
-      emailSent,
-      smsSent,
-      whatsappSent,
-      totalSent,
-      deliveredCount,
-      deliveryRatePercent,
-      generatedAt: new Date().toISOString(),
-    };
   }
 
   /**
    * @description Aggregates full UI usage analytics (channels, daily volume, recent failures) from PostgreSQL.
    */
   async getUsageAnalyticsAsync(filter: NotificationUsageFilter = {}) {
+    const ds = this.assertReady();
     const summary = await this.getSummaryAsync(filter);
-    const ds = this.assertReadableSource();
-
-    const makeEmptyAnalytics = () => {
-      const totalFailed = Math.max(0, summary.totalSent - summary.deliveredCount);
-      const buildChannel = (channel: 'EMAIL' | 'SMS' | 'WHATSAPP', sentCount: number) => ({
-        channel,
-        sentCount,
-        deliveredCount: sentCount,
-        failedCount: 0,
-        monthlyQuota: channel === 'EMAIL' ? 50000 : channel === 'SMS' ? 10000 : 10000,
-        quotaUsedPercent: sentCount > 0 ? Math.min(100, Math.round((sentCount / (channel === 'EMAIL' ? 50000 : 10000)) * 1000) / 10) : 0,
-        deliverySuccessRate: summary.deliveryRatePercent,
-        costInMinorUnits: channel === 'EMAIL' ? sentCount * 10 : channel === 'SMS' ? sentCount * 25 : sentCount * 80,
-      });
-
-      return {
-        ...summary,
-        period: new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
-        totalDispatched: summary.totalSent,
-        totalDelivered: summary.deliveredCount,
-        totalFailed,
-        overallDeliveryRate: summary.deliveryRatePercent,
-        activeAutomatedTriggersCount: 0,
-        channels: {
-          email: buildChannel('EMAIL', summary.emailSent),
-          sms: buildChannel('SMS', summary.smsSent),
-          whatsapp: buildChannel('WHATSAPP', summary.whatsappSent),
-        },
-        dailyVolume: [] as Array<{ date: string; email: number; sms: number; whatsapp: number; failures: number }>,
-        recentFailures: [] as Array<{
-          id: string;
-          category: string;
-          channel: 'EMAIL' | 'SMS' | 'WHATSAPP';
-          recipientName: string;
-          targetAccountName?: string;
-          failureReason: string;
-          timestamp: string;
-          retryable: boolean;
-        }>,
-      };
-    };
-
-    if (!ds) {
-      return makeEmptyAnalytics();
-    }
 
     try {
       const days = filter.days ?? 30;
@@ -319,8 +235,7 @@ export class SuperadminNotificationsUsageRepository {
    * @description Lists non-deleted library accounts for notification dispatch targeting.
    */
   async listTargetAccountsAsync() {
-    const ds = this.assertReadableSource();
-    if (!ds) return [];
+    const ds = this.assertReady();
     try {
       const rows = (await ds.query(
         `SELECT

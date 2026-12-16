@@ -13,7 +13,10 @@ import {
 } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-mappers/admin-members-plans.mapper.js';
 
 import type { EntityManager } from 'typeorm';
-import type { AdminMembersPlanDomain } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-domain/admin-members-plans.domain.js';
+import type {
+  AdminMembersPlanDomain,
+  AdminMembersPricingRulesDomain,
+} from '@/backend-admin/admin-modules/admin-members/members-plans/plans-domain/admin-members-plans.domain.js';
 
 @Injectable()
 export class AdminMembersPlansRepository {
@@ -55,11 +58,13 @@ export class AdminMembersPlansRepository {
     const offsetIdx = dataParams.length;
 
     const rows = (await manager.query(
-      `SELECT id::text AS id, library_id::text AS library_id, name, price_minor::text AS price_minor, currency,
-              duration_label, duration_days, features, shift_rates_minor, multi_shift_discount,
-              branch_applicability, status, created_at
-       FROM public.admin_membership_plans${whereSql}
-       ORDER BY created_at DESC
+      `SELECT p.id::text AS id, p.library_id::text AS library_id, p.name, p.price_minor::text AS price_minor, p.currency,
+              p.duration_label, p.duration_days, p.features, p.shift_rates_minor, p.multi_shift_discount,
+              p.branch_applicability, p.status,
+              (SELECT COUNT(*)::int FROM public.admin_members am WHERE am.library_id = p.library_id AND am.plan_id = p.id AND am.status = 'ACTIVE' AND am.deleted_at IS NULL) AS subscribers,
+              p.created_at
+       FROM public.admin_membership_plans p${whereSql}
+       ORDER BY p.created_at DESC
        LIMIT $${limitIdx} OFFSET $${offsetIdx}`,
       dataParams,
     )) as AdminMembershipPlanDbRow[];
@@ -124,6 +129,7 @@ export class AdminMembersPlansRepository {
       features?: string[];
       shiftRatesMinor?: Record<string, number>;
       multiShiftDiscount?: string;
+      branchApplicability?: string;
       status?: string;
     },
   ): Promise<AdminMembersPlanDomain | null> {
@@ -136,7 +142,8 @@ export class AdminMembersPlansRepository {
            features = COALESCE($7::jsonb, features),
            shift_rates_minor = COALESCE($8::jsonb, shift_rates_minor),
            multi_shift_discount = COALESCE($9, multi_shift_discount),
-           status = COALESCE($10, status),
+           branch_applicability = COALESCE($10, branch_applicability),
+           status = COALESCE($11, status),
            revision = revision + 1,
            updated_at = CURRENT_TIMESTAMP
        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
@@ -153,6 +160,7 @@ export class AdminMembersPlansRepository {
         patch.features ? JSON.stringify(patch.features) : null,
         patch.shiftRatesMinor ? JSON.stringify(patch.shiftRatesMinor) : null,
         patch.multiShiftDiscount ?? null,
+        patch.branchApplicability ?? null,
         patch.status ?? null,
       ],
     )) as AdminMembershipPlanDbRow[];
@@ -171,5 +179,35 @@ export class AdminMembersPlansRepository {
       [libraryId, planId],
     )) as Array<{ id: string }>;
     return Boolean(rows[0]);
+  }
+
+  async getPricingRules(manager: EntityManager, libraryId: string): Promise<AdminMembersPricingRulesDomain | null> {
+    const rows = (await manager.query(
+      `SELECT config
+       FROM public.admin_library_pricing_rules
+       WHERE library_id = $1::uuid AND deleted_at IS NULL
+       LIMIT 1`,
+      [libraryId],
+    )) as Array<{ config: AdminMembersPricingRulesDomain }>;
+    return rows[0]?.config ?? null;
+  }
+
+  async upsertPricingRules(
+    manager: EntityManager,
+    libraryId: string,
+    config: AdminMembersPricingRulesDomain,
+  ): Promise<AdminMembersPricingRulesDomain> {
+    const rows = extractReturningRows(
+      await manager.query(
+        `INSERT INTO public.admin_library_pricing_rules (id, library_id, config, revision)
+         VALUES ($1::uuid, $2::uuid, $3::jsonb, 0)
+         ON CONFLICT (library_id) WHERE deleted_at IS NULL
+         DO UPDATE SET config = EXCLUDED.config, revision = admin_library_pricing_rules.revision + 1, updated_at = CURRENT_TIMESTAMP
+         RETURNING config`,
+        [randomUUID(), libraryId, JSON.stringify(config)],
+      ),
+    ) as Array<{ config: AdminMembersPricingRulesDomain }>;
+    if (!rows[0]) throw new InternalServerErrorException('PRICING_RULES_UPSERT_EMPTY');
+    return rows[0].config;
   }
 }

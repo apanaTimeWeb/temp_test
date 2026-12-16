@@ -4,6 +4,7 @@
 export interface ManagerEnquiryFollowUpDomain {
   id: string;
   date: string;
+  time?: string;
   by: string;
   remark: string;
 }

@@ -5,6 +5,8 @@ import type {
 import { z } from 'zod';
 
 const RawGapRowSchema = z.object({
+  id: z.string().optional(),
+  shiftId: z.string().optional(),
   seatNo: z.string().optional(),
   seatCode: z.string().optional(),
   shift: z.string().optional(),
@@ -25,15 +27,15 @@ const RawGapRowSchema = z.object({
 
 const RawLeadSchema = z.object({
   id: z.union([z.string(), z.number()]).transform(String),
-  name: z.string().optional().default('Lead'),
-  phone: z.string().optional().default(''),
-  preferredShift: z.string().optional().default('Morning'),
-  preferredFloor: z.string().optional().default('Any Floor'),
-  budget: z.string().optional().default('—'),
+  name: z.string().nullable().optional().transform((v) => v ?? 'Lead'),
+  phone: z.string().nullable().optional().transform((v) => v ?? ''),
+  preferredShift: z.string().nullable().optional().transform((v) => v ?? 'Morning'),
+  preferredFloor: z.string().nullable().optional().transform((v) => v ?? 'Any Floor'),
+  budget: z.string().nullable().optional().transform((v) => v ?? '—'),
   intent: z.string().optional(),
-  status: z.string().optional().default('New'),
-  enquiryDate: z.string().optional(),
-  createdAt: z.string().optional(),
+  status: z.string().nullable().optional().transform((v) => v ?? 'New'),
+  enquiryDate: z.string().nullable().optional(),
+  createdAt: z.string().nullable().optional(),
 }).passthrough();
 
 function normalizeGapRow(row: z.infer<typeof RawGapRowSchema>): GapRow {
@@ -44,6 +46,7 @@ function normalizeGapRow(row: z.infer<typeof RawGapRowSchema>): GapRow {
       ? `${row.occupiedSeats ?? 0}/${row.totalCapacity} (${row.occupancyPct ?? 0}%)`
       : '';
   return {
+    ...(row.id || row.shiftId ? { id: row.id ?? row.shiftId } : {}),
     seatNo: row.seatNo ?? row.seatCode ?? fallbackSeatNo,
     shift: shiftLabel,
     floor: row.floor,
@@ -105,3 +108,10 @@ export const ManagerSeatGapExportCsvSchema = z.object({
 }).passthrough();
 
 export type ManagerSeatGapExportCsvResult = z.infer<typeof ManagerSeatGapExportCsvSchema>;
+
+export const ManagerSeatGapStatusUpdateSchema = z.object({
+  id: z.string().optional(),
+  status: z.enum(['vacant', 'maintenance']).optional(),
+}).passthrough();
+
+export type ManagerSeatGapStatusUpdateResult = z.infer<typeof ManagerSeatGapStatusUpdateSchema>;

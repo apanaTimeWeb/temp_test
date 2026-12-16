@@ -17,7 +17,7 @@ export default function SuperadminBranchesOverviewTransferManagerModal({
 }: SuperadminBranchesOverviewTransferManagerModalProps) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('+91 ');
+  const [phone, setPhone] = useState('');
   const [reason, setReason] = useState('');
   const [error, setError] = useState('');
 
@@ -27,14 +27,26 @@ export default function SuperadminBranchesOverviewTransferManagerModal({
       setError('Please provide the new manager name, email, and transfer reason.');
       return;
     }
+    if (phone.trim() && phone.trim().replace(/\D/g, '').length < 10) {
+      setError('Please enter a valid 10+ digit contact phone number.');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError('Please enter a valid manager email address (e.g. name@domain.com).');
+      return;
+    }
+    if (reason.trim().length < 5) {
+      setError('Transfer reason must be at least 5 characters.');
+      return;
+    }
     onConfirmTransfer(branch.id, { name: name.trim(), email: email.trim(), phone: phone.trim() }, reason.trim());
     onClose();
   };
 
   return (
     <div className="fixed inset-0 z-40 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4 overflow-y-auto">
-      <div className="relative w-full max-w-md rounded-2xl border border-border bg-overlay p-6 shadow-dialog text-foreground">
-        <button type="button" onClick={onClose} className="absolute top-4 right-4 text-muted hover:text-foreground">
+      <div className="relative w-full max-w-md rounded-2xl border border-border bg-overlay p-6 shadow-dialog text-text-primary">
+        <button type="button" onClick={onClose} className="absolute top-4 right-4 text-text-secondary hover:text-text-primary">
           <X size={18} />
         </button>
 
@@ -43,14 +55,14 @@ export default function SuperadminBranchesOverviewTransferManagerModal({
             <UserCheck size={22} />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-foreground">Transfer Branch Manager</h2>
-            <p className="text-xs text-secondary">{branch.name} ({branch.code})</p>
+            <h2 className="text-lg font-bold text-text-primary">Transfer Branch Manager</h2>
+            <p className="text-xs text-text-secondary">{branch.name} ({branch.code})</p>
           </div>
         </div>
 
-        <div className="my-4 p-3 rounded-xl border border-border bg-card text-xs text-secondary">
-          <p className="text-muted">Current Manager:</p>
-          <p className="font-semibold text-foreground mt-0.5">{branch.managerName} ({branch.managerEmail})</p>
+        <div className="my-4 p-3 rounded-xl border border-border bg-card text-xs text-text-secondary">
+          <p className="text-text-secondary">Current Manager:</p>
+          <p className="font-semibold text-text-primary mt-0.5">{branch.managerName} ({branch.managerEmail})</p>
           <p className="text-xs text-text-secondary mt-1">Branch Manager role grants access strictly to this branch desk only.</p>
         </div>
 
@@ -65,7 +77,7 @@ export default function SuperadminBranchesOverviewTransferManagerModal({
               placeholder="e.g. Ramesh Kumar"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-foreground focus:border-primary outline-none"
+              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary focus:border-border-focus outline-none"
             />
           </div>
 
@@ -77,7 +89,7 @@ export default function SuperadminBranchesOverviewTransferManagerModal({
               placeholder="ramesh@libraryos.io"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-foreground focus:border-primary outline-none"
+              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary focus:border-border-focus outline-none"
             />
           </div>
 
@@ -88,9 +100,10 @@ export default function SuperadminBranchesOverviewTransferManagerModal({
               type="tel"
               inputMode="tel"
               pattern="^[0-9+\-\s()]{7,15}$"
+              placeholder="e.g. +91 98765 43210"
               value={phone}
               onChange={(e) => setPhone(e.target.value.replace(/[^0-9+\-\s()]/g, ''))}
-              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-foreground focus:border-primary outline-none"
+              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary focus:border-border-focus outline-none"
             />
           </div>
 
@@ -102,7 +115,7 @@ export default function SuperadminBranchesOverviewTransferManagerModal({
               placeholder="e.g. Relocation, role rotation, or new staff appointment..."
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-foreground placeholder:text-muted focus:border-primary outline-none"
+              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus outline-none"
             />
           </div>
 

@@ -65,9 +65,29 @@ export default function SuperadminDashboardOverviewInfrastructureHealth({
               <div>
                 <h3 className="text-sm font-bold text-text-primary flex items-center gap-2 flex-wrap">
                   <span>Server & Database Health</span>
-                  <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-bold bg-success-bg text-success-text border border-border">
-                    <span className="w-1.5 h-1.5 rounded-full bg-success motion-safe:animate-pulse" />
-                    All Systems Operational
+                  <span
+                    className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-bold border border-border ${
+                      health.serverStatus === 'healthy' && health.databaseStatus === 'healthy'
+                        ? 'bg-success-bg text-success-text'
+                        : health.serverStatus === 'down' || health.databaseStatus === 'down'
+                        ? 'bg-danger-bg text-danger-text'
+                        : 'bg-warning-bg text-warning-text'
+                    }`}
+                  >
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full motion-safe:animate-pulse ${
+                        health.serverStatus === 'healthy' && health.databaseStatus === 'healthy'
+                          ? 'bg-success'
+                          : health.serverStatus === 'down' || health.databaseStatus === 'down'
+                          ? 'bg-danger'
+                          : 'bg-warning'
+                      }`}
+                    />
+                    {health.serverStatus === 'healthy' && health.databaseStatus === 'healthy'
+                      ? 'All Systems Operational'
+                      : health.serverStatus === 'down' || health.databaseStatus === 'down'
+                      ? 'Database Offline'
+                      : 'Degraded Health'}
                   </span>
                 </h3>
                 <p className="text-xs text-text-secondary">Node runtime cluster, PostgreSQL replication, and cloud backup</p>
@@ -130,12 +150,14 @@ export default function SuperadminDashboardOverviewInfrastructureHealth({
                 </span>
                 <span className="inline-flex items-center gap-1 text-xs font-bold text-info-text">
                   <CheckCircle2 size={12} />
-                  Snapshot Completed ({health.lastBackup})
+                  {health.lastBackup && health.lastBackup !== '—'
+                    ? `Snapshot Completed (${health.lastBackup})`
+                    : 'Scheduled Backup Policy'}
                 </span>
               </div>
               <div className="flex items-center justify-between text-xs text-text-secondary flex-wrap gap-2">
                 <span>Archive: <strong className="text-text-primary">{health.backupSize}</strong></span>
-                <span>Target: <strong className="text-text-primary">AWS S3 (ap-south-1)</strong></span>
+                <span>Target: <strong className="text-text-primary">Managed PostgreSQL Storage</strong></span>
                 <Link
                   href={SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.DATA}
                   className="text-info-text hover:underline font-semibold"
@@ -184,7 +206,11 @@ export default function SuperadminDashboardOverviewInfrastructureHealth({
 
           {/* Ticket list */}
           <div className="mt-4 space-y-3">
-            {tickets.map((ticket) => (
+            {tickets.length === 0 ? (
+              <div className="p-4 rounded-xl border border-border bg-surface text-center text-xs text-text-secondary">
+                No open support tickets in queue.
+              </div>
+            ) : tickets.map((ticket) => (
               <Link
                 key={ticket.id}
                 href={SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.SUPPORT_TICKETS}
@@ -222,7 +248,7 @@ export default function SuperadminDashboardOverviewInfrastructureHealth({
         </div>
 
         <div className="mt-4 pt-3 border-t border-border flex flex-wrap items-center justify-between gap-2 text-xs text-text-secondary">
-          <span>Priority response SLA average: 18 mins</span>
+          <span>{tickets.length} open ticket(s) currently tracked</span>
           <Link href={SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.SUPPORT_TICKETS} className="text-primary-text hover:underline">
             Resolve All
           </Link>

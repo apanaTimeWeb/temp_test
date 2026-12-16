@@ -4,8 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import PublicAuthResetPasswordPage from '@/app/public_auth/auth_password_reset/components/PublicAuthResetPasswordPage';
 import { requirePublicAuthPasswordResetEndpointPath } from '@/app/public_auth/auth_password_reset/utils/PublicAuthPasswordResetUrlGuard';
 
-const mocks = vi.hoisted(() => ({ mutateAsync: vi.fn(), getKey: vi.fn(async () => 'synthetic-idempotency-key'), clearKey: vi.fn() }));
+const mocks = vi.hoisted(() => ({ mutateAsync: vi.fn(), getKey: vi.fn(async () => 'synthetic-idempotency-key'), clearKey: vi.fn(), push: vi.fn() }));
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: mocks.push, replace: vi.fn() }) }));
 vi.mock('@/app/public_auth/auth_password_reset/hooks/usePublicAuthPasswordResetMutation', () => ({
   usePublicAuthPasswordResetMutation: () => ({ mutateAsync: mocks.mutateAsync, isPending: false }),
   extractPublicAuthPasswordResetValidationErrors: () => [],
@@ -28,34 +29,22 @@ describe('PublicAuthResetPasswordPage critical controls', () => {
     expect(() => requirePublicAuthPasswordResetEndpointPath('https://example.invalid/reset')).toThrow();
     expect(() => requirePublicAuthPasswordResetEndpointPath('/api/auth/reset-password?token=bad')).toThrow();
   });
-  it('fills all six OTP digits and both password fields without submitting', () => {
+  it('never renders mock demo-fill controls in the production reset form', () => {
     vi.stubEnv('NODE_ENV', 'test');
-    vi.stubEnv('NEXT_PUBLIC_AUTH_DEMO_FILL_ENABLED', 'true');
-    render(<PublicAuthResetPasswordPage />);
-    fireEvent.click(screen.getByTestId('auth-reset-demo-fill'));
-    for (const [index, digit] of Array.from('123456'.split('').entries())) expect(screen.getByTestId(`auth-reset-otp-digit-${index + 1}-input`)).toHaveValue(digit);
-    expect(screen.getByTestId('auth-reset-otp-value')).toHaveValue('123456');
-    expect(screen.getByTestId('auth-reset-password-input')).toHaveValue('SyntheticPassword1');
-    expect(screen.getByTestId('auth-reset-confirm-password-input')).toHaveValue('SyntheticPassword1');
-    expect(mocks.mutateAsync).not.toHaveBeenCalled();
-  });
-
-  it('keeps OTP validation active after demo-filled digits are cleared', async () => {
-    vi.stubEnv('NODE_ENV', 'test');
-    vi.stubEnv('NEXT_PUBLIC_AUTH_DEMO_FILL_ENABLED', 'true');
-    render(<PublicAuthResetPasswordPage />);
-    fireEvent.click(screen.getByTestId('auth-reset-demo-fill'));
-    for (let index = 1; index <= 6; index += 1) fireEvent.change(screen.getByTestId(`auth-reset-otp-digit-${index}-input`), { target: { value: '' } });
-    fireEvent.click(screen.getByTestId('auth-reset-submit'));
-    expect(await screen.findByTestId('auth-reset-otp-validation-error')).toBeInTheDocument();
-    expect(mocks.mutateAsync).not.toHaveBeenCalled();
-  });
-
-  it('hides demo fill in production', () => {
-    vi.stubEnv('NODE_ENV', 'production');
     vi.stubEnv('NEXT_PUBLIC_AUTH_DEMO_FILL_ENABLED', 'true');
     render(<PublicAuthResetPasswordPage />);
     expect(screen.queryByTestId('auth-reset-demo-fill')).not.toBeInTheDocument();
+  });
+
+  it('guards dirty navigation when requesting a new recovery code', async () => {
+    render(<PublicAuthResetPasswordPage />);
+    await act(async () => {
+      fireEvent.change(screen.getByTestId('auth-reset-otp-digit-1-input'), { target: { value: '1' } });
+    });
+    fireEvent.click(screen.getByTestId('auth-reset-request-new-code-link'));
+    expect(await screen.findByTestId('auth-reset-leave-dialog')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('auth-reset-leave-confirm'));
+    expect(mocks.push).toHaveBeenCalledWith('/auth/forgot-password');
   });
 
   it('marks the OTP and both password fields as required', () => {

@@ -1,6 +1,8 @@
 import {
+  autoReleaseManagerRenewalSeats,
   exportManagerRenewalsReport,
   fetchManagerRenewals,
+  releaseManagerRenewalSeat,
   renewManagerStudentSubscription,
   sendManagerRenewalReminder,
 } from '@/app/frontend_manager/manager_finance/finance_renewals/api/manager_finance_renewals.api';
@@ -121,5 +123,33 @@ describe('manager_finance_renewals.api contracts', () => {
       expect(res.data.filename).toBe('renewals.csv');
       expect(res.data.count).toBe(1);
     }
+  });
+
+  it('forwards mandatory idempotencyKey on releaseManagerRenewalSeat and autoReleaseManagerRenewalSeats', async () => {
+    mockApiFetch.mockResolvedValueOnce({
+      success: true,
+      message: 'OK',
+      requestId: 'req-rel-1',
+      data: { releasedCount: 1, releasedIds: ['mem-1'] },
+    });
+    const single = await releaseManagerRenewalSeat('mem-1', 'idem-rel-1');
+    expect(single.success).toBe(true);
+    expect(apiModule.apiFetch).toHaveBeenCalledWith(
+      MANAGER_FINANCE_RENEWALS_API.RELEASE_SEAT('mem-1'),
+      { method: 'POST', idempotencyKey: 'idem-rel-1' },
+    );
+
+    mockApiFetch.mockResolvedValueOnce({
+      success: true,
+      message: 'OK',
+      requestId: 'req-rel-2',
+      data: { releasedCount: 3, releasedIds: ['mem-1', 'mem-2', 'mem-3'] },
+    });
+    const autoRes = await autoReleaseManagerRenewalSeats('idem-auto-2');
+    expect(autoRes.success).toBe(true);
+    expect(apiModule.apiFetch).toHaveBeenCalledWith(
+      MANAGER_FINANCE_RENEWALS_API.AUTO_RELEASE_SEATS,
+      { method: 'POST', idempotencyKey: 'idem-auto-2' },
+    );
   });
 });

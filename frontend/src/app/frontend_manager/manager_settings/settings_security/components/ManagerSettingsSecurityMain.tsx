@@ -36,6 +36,8 @@ export function ManagerSettingsSecurityMain({ initialTab }: ManagerSettingsSecur
     twoFactor,
     activeSessions,
     loginHistory,
+    isError,
+    refetch,
     updateTwoFactor: handleUpdateTwoFactor,
     revokeSession: handleRevokeSession,
     logoutAllOtherSessions: handleLogoutAllOtherSessions,
@@ -79,6 +81,22 @@ export function ManagerSettingsSecurityMain({ initialTab }: ManagerSettingsSecur
         twoFactor={twoFactor}
         activeSessions={activeSessions}
       />
+
+      {isError && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger/30 bg-danger-bg px-4 py-3 text-xs text-danger"
+        >
+          <span>Unable to load security settings. Please retry.</span>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="rounded-lg border border-danger/40 bg-card px-3 py-1 font-semibold text-danger hover:opacity-90"
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
       {/* Main Tabbed Container */}
       <div className="rounded-2xl border border-primary bg-card shadow-card overflow-hidden">

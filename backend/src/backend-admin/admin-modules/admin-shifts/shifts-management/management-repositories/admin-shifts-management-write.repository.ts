@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
+import { ADMIN_SHIFTS_MANAGEMENT_EVENTS } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-constants/admin-shifts-management-events.constants.js';
 
 import {
   AdminShiftsManagementMapper,
@@ -19,8 +20,34 @@ import type { AdminShiftsManagementDomain } from '@/backend-admin/admin-modules/
 export class AdminShiftsManagementWriteRepository {
   constructor(private readonly mapper: AdminShiftsManagementMapper) {}
 
+  private async insertAuditLog(
+    manager: EntityManager,
+    entry: {
+      libraryId: string;
+      actorId?: string;
+      operation: string;
+      resourceId: string;
+      reason: string;
+    },
+  ): Promise<void> {
+    await manager.query(
+      `INSERT INTO public.audit_logs
+        (id, actor_id, operation, occurred_at, outcome, resource_type, resource_id, request_id, reason, library_id)
+       VALUES ($1::uuid, $2::uuid, $3, NOW(), 'SUCCESS', 'SHIFT', $4, $5::uuid, $6, $7::uuid)`,
+      [
+        randomUUID(),
+        entry.actorId ?? null,
+        entry.operation,
+        entry.resourceId,
+        randomUUID(),
+        entry.reason,
+        entry.libraryId,
+      ],
+    );
+  }
+
   /**
-   * [Scope: TENANT_DB] Creates a new shift in a branch.
+   * [Scope: TENANT_DB] Creates a new shift in a branch and records an audit event.
    */
   async createShift(
     manager: EntityManager,
@@ -33,6 +60,7 @@ export class AdminShiftsManagementWriteRepository {
       monthlyFeeMinor: number;
       currency: string;
       capacity: number;
+      actorId?: string;
     },
   ): Promise<AdminShiftsManagementDomain> {
     const rows = extractReturningRows(await manager.query(
@@ -56,11 +84,19 @@ export class AdminShiftsManagementWriteRepository {
     )) as AdminShiftDbRow[];
 
     if (!rows[0]) throw new InternalServerErrorException('SHIFT_INSERT_EMPTY_RESULT');
-    return this.mapper.toDomain(rows[0]);
+    const created = this.mapper.toDomain(rows[0]);
+    await this.insertAuditLog(manager, {
+      libraryId: input.libraryId,
+      actorId: input.actorId,
+      operation: ADMIN_SHIFTS_MANAGEMENT_EVENTS.CREATED,
+      resourceId: created.id,
+      reason: `Created shift ${created.name} (${created.startTime}-${created.endTime}, capacity=${created.capacity})`,
+    });
+    return created;
   }
 
   /**
-   * [Scope: TENANT_DB] Updates an existing shift scoped to libraryId.
+   * [Scope: TENANT_DB] Updates an existing shift scoped to libraryId and records an audit event.
    */
   async updateShift(
     manager: EntityManager,
@@ -75,6 +111,7 @@ export class AdminShiftsManagementWriteRepository {
       status?: string;
     },
     branchId?: string,
+    actorId?: string,
   ): Promise<AdminShiftsManagementDomain | null> {
     const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_shifts
@@ -103,13 +140,28 @@ export class AdminShiftsManagementWriteRepository {
       ],
     )) as AdminShiftDbRow[];
 
-    return rows[0] ? this.mapper.toDomain(rows[0]) : null;
+    if (!rows[0]) return null;
+    const updated = this.mapper.toDomain(rows[0]);
+    await this.insertAuditLog(manager, {
+      libraryId,
+      actorId,
+      operation: ADMIN_SHIFTS_MANAGEMENT_EVENTS.UPDATED,
+      resourceId: updated.id,
+      reason: `Updated shift ${updated.name} (status=${updated.status}, capacity=${updated.capacity})`,
+    });
+    return updated;
   }
 
   /**
-   * [Scope: TENANT_DB] Soft-deletes a shift scoped to libraryId.
+   * [Scope: TENANT_DB] Soft-deletes a shift scoped to libraryId and records an audit event.
    */
-  async softDeleteShift(manager: EntityManager, libraryId: string, shiftId: string, branchId?: string): Promise<boolean> {
+  async softDeleteShift(
+    manager: EntityManager,
+    libraryId: string,
+    shiftId: string,
+    branchId?: string,
+    actorId?: string,
+  ): Promise<boolean> {
     const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_shifts
        SET deleted_at = clock_timestamp(), revision = revision + 1, updated_at = CURRENT_TIMESTAMP
@@ -117,6 +169,14 @@ export class AdminShiftsManagementWriteRepository {
        RETURNING id::text AS id`,
       [libraryId, shiftId, branchId ?? null],
     )) as Array<{ id: string }>;
-    return Boolean(rows[0]);
+    if (!rows[0]) return false;
+    await this.insertAuditLog(manager, {
+      libraryId,
+      actorId,
+      operation: ADMIN_SHIFTS_MANAGEMENT_EVENTS.DELETED,
+      resourceId: shiftId,
+      reason: `Soft-deleted shift ${shiftId}`,
+    });
+    return true;
   }
 }

@@ -9,18 +9,35 @@ import { OVERAGE_POLICIES, USAGE_TABLE_COLUMNS } from '@/app/frontend_superadmin
 interface SuperadminUsageOverviewTableProps {
   libraries: LibraryUsageRecord[];
   onSelectLibrary: (id: string) => void;
+  page?: number;
+  pageSize?: number;
+  totalItems?: number;
+  onPageChange?: (page: number) => void;
+  onPageSizeChange?: (size: number) => void;
 }
 
 export function SuperadminUsageOverviewTable({
   libraries,
   onSelectLibrary,
+  page: controlledPage,
+  pageSize: controlledPageSize,
+  totalItems,
+  onPageChange,
+  onPageSizeChange,
 }: SuperadminUsageOverviewTableProps) {
-  const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
+  const [localPage, setLocalPage] = useState(0);
+  const [localPageSize, setLocalPageSize] = useState(10);
+
+  const isServerPaginated =
+    typeof totalItems === 'number' && typeof onPageChange === 'function';
+  const activePage = isServerPaginated ? (controlledPage ?? 0) : localPage;
+  const activePageSize = isServerPaginated ? (controlledPageSize ?? 10) : localPageSize;
+  const activeTotal = isServerPaginated ? totalItems : libraries.length;
 
   const paginatedLibraries = useMemo(() => {
-    return libraries.slice(page * pageSize, (page + 1) * pageSize);
-  }, [libraries, page, pageSize]);
+    if (isServerPaginated) return libraries;
+    return libraries.slice(activePage * activePageSize, (activePage + 1) * activePageSize);
+  }, [isServerPaginated, libraries, activePage, activePageSize]);
   return (
     <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-card">
       <div className="w-full overflow-x-auto scrollbar-thin">
@@ -171,11 +188,18 @@ export function SuperadminUsageOverviewTable({
         </table>
       </div>
       <SuperadminTablePagination
-        page={page}
-        pageSize={pageSize}
-        totalItems={libraries.length}
-        onPageChange={setPage}
-        onPageSizeChange={setPageSize}
+        page={activePage}
+        pageSize={activePageSize}
+        totalItems={activeTotal}
+        onPageChange={(next) => (onPageChange ? onPageChange(next) : setLocalPage(next))}
+        onPageSizeChange={(nextSize) => {
+          if (onPageSizeChange) {
+            onPageSizeChange(nextSize);
+          } else {
+            setLocalPageSize(nextSize);
+            setLocalPage(0);
+          }
+        }}
         itemLabel="libraries"
       />
     </div>

@@ -10,7 +10,10 @@ export interface AdminSettingsProfileRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'email', 'contactEmail', 'contact_email',
+  'phone', 'contactPhone', 'contact_phone',
+  'mobile', 'ipAddress', 'ip_address',
+  'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
 ]);
 
 export function mapAdminSettingsProfileToRag(item: unknown, index = 0): AdminSettingsProfileRagDocument {
@@ -21,6 +24,7 @@ export function mapAdminSettingsProfileToRag(item: unknown, index = 0): AdminSet
   }
   const id = typeof rec.id === 'string' ? rec.id : 'admin-settings-profile-' + String(index);
   const title =
+    (typeof rec.libraryName === 'string' && rec.libraryName) ||
     (typeof rec.name === 'string' && rec.name) ||
     (typeof rec.title === 'string' && rec.title) ||
     (typeof rec.code === 'string' && rec.code) ||

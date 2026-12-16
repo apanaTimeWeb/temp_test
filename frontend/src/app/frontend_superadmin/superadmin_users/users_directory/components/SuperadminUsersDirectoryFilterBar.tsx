@@ -47,38 +47,38 @@ export default function SuperadminUsersDirectoryFilterBar({
   totalCount,
 }: SuperadminUsersDirectoryFilterBarProps) {
   return (
-    <div className="flex flex-col gap-3 p-4 rounded-2xl bg-card/90 border border-border/80 shadow-sm backdrop-blur-sm">
+    <div className="flex flex-col gap-3 p-4 rounded-2xl bg-card border border-border shadow-card backdrop-blur-sm">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="relative flex-1 min-w-[220px]">
-          <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-primary pointer-events-none" />
+          <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none" />
           <input
             maxLength={100}
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search user by name, username, email, phone, branch, role..."
-            className="w-full rounded-xl border border-border bg-background pl-10 pr-9 py-2 text-xs sm:text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary motion-safe:transition-colors"
+            className="w-full rounded-xl border border-border bg-input pl-10 pr-9 py-2 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-focus-ring motion-safe:transition-colors"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
               aria-label="Clear search"
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground motion-safe:transition-colors cursor-pointer"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer"
             >
-              <X size={14} className="text-destructive" />
+              <X size={14} className="text-danger-text" />
             </button>
           )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative flex items-center">
-            <Filter size={13} className="absolute left-2.5 text-primary pointer-events-none" />
+            <Filter size={13} className="absolute left-2.5 text-primary-text pointer-events-none" />
             <select
               value={roleFilter}
               onChange={(e) => setRoleFilter(e.target.value as SuperadminUsersDirectoryFilterBarProps['roleFilter'])}
               aria-label="Filter by role"
-              className="rounded-xl border border-border bg-background pl-7 pr-3 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none motion-safe:transition-colors cursor-pointer"
+              className="rounded-xl border border-border bg-input pl-7 pr-3 py-1.5 text-xs text-text-primary focus:border-border-focus focus:outline-none motion-safe:transition-colors cursor-pointer"
             >
               <option value="all">All Roles</option>
               <option value="SuperAdmin">SuperAdmin</option>
@@ -88,12 +88,12 @@ export default function SuperadminUsersDirectoryFilterBar({
           </div>
 
           <div className="relative flex items-center">
-            <CheckCircle size={13} className="absolute left-2.5 text-success pointer-events-none" />
+            <CheckCircle size={13} className="absolute left-2.5 text-success-text pointer-events-none" />
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value as SuperadminUsersDirectoryFilterBarProps['statusFilter'])}
               aria-label="Filter by status"
-              className="rounded-xl border border-border bg-background pl-7 pr-3 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none motion-safe:transition-colors cursor-pointer"
+              className="rounded-xl border border-border bg-input pl-7 pr-3 py-1.5 text-xs text-text-primary focus:border-border-focus focus:outline-none motion-safe:transition-colors cursor-pointer"
             >
               <option value="all">All Statuses</option>
               <option value="Active">Active</option>
@@ -102,12 +102,12 @@ export default function SuperadminUsersDirectoryFilterBar({
           </div>
 
           <div className="relative flex items-center">
-            <ShieldCheck size={13} className="absolute left-2.5 text-info pointer-events-none" />
+            <ShieldCheck size={13} className="absolute left-2.5 text-info-text pointer-events-none" />
             <select
               value={twoFactorFilter}
               onChange={(e) => setTwoFactorFilter(e.target.value as SuperadminUsersDirectoryFilterBarProps['twoFactorFilter'])}
               aria-label="Filter by 2FA"
-              className="rounded-xl border border-border bg-background pl-7 pr-3 py-1.5 text-xs text-foreground focus:border-primary focus:outline-none motion-safe:transition-colors cursor-pointer"
+              className="rounded-xl border border-border bg-input pl-7 pr-3 py-1.5 text-xs text-text-primary focus:border-border-focus focus:outline-none motion-safe:transition-colors cursor-pointer"
             >
               <option value="all">All 2FA</option>
               <option value="enabled">2FA Enabled</option>
@@ -140,7 +140,7 @@ export default function SuperadminUsersDirectoryFilterBar({
             <button
               type="button"
               onClick={resetAllFilters}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-destructive/30 bg-destructive/10 px-2.5 py-1.5 text-xs font-semibold text-destructive hover:bg-destructive/20 motion-safe:transition-colors cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-danger bg-danger-bg px-2.5 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
               title="Reset all active search and filters"
             >
               <RotateCcw size={12} />
@@ -150,11 +150,11 @@ export default function SuperadminUsersDirectoryFilterBar({
         </div>
       </div>
 
-      <div className="flex items-center justify-between text-xs text-muted-foreground pt-1 border-t border-border/60">
+      <div className="flex items-center justify-between text-xs text-text-secondary pt-1 border-t border-border">
         <span>
-          Showing <strong className="text-foreground">{filteredCount}</strong> of {totalCount} accounts
+          Showing <strong className="text-text-primary">{filteredCount}</strong> of {totalCount} accounts
         </span>
-        {hasActiveFilters && <span className="text-primary font-medium">Filters Applied</span>}
+        {hasActiveFilters && <span className="text-primary-text font-medium">Filters Applied</span>}
       </div>
     </div>
   );

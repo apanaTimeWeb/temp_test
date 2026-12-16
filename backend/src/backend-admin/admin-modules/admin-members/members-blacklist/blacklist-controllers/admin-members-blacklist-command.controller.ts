@@ -11,7 +11,7 @@ import { AdminTenantId, AdminTenantScope, resolveAuthorizedBranchId, type AdminT
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 
 import { ADMIN_MEMBERS_BLACKLIST_RATE_TIER } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-constants/admin-members-blacklist.constants.js';
-import { AdminMembersBlacklistCreateDto } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-dto/admin-members-blacklist.dto.js';
+import { AdminMembersBlacklistCreateDto, AdminMembersBlacklistRevokeDto } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-dto/admin-members-blacklist.dto.js';
 import { AdminMembersBlacklistService } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-services/admin-members-blacklist.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -53,7 +53,8 @@ export class AdminMembersBlacklistCommandController {
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @AdminTenantId() libraryId: string | undefined,
     @Param('id') id: string,
+    @Body() body?: AdminMembersBlacklistRevokeDto,
   ): Promise<ApiSuccess<AdminMembersBlacklistDomain>> {
-    return this.service.revokeEntry(libraryId, id, tenantContext?.branchId);
+    return this.service.revokeEntry(libraryId, id, tenantContext?.branchId, body, tenantContext?.actorId);
   }
 }

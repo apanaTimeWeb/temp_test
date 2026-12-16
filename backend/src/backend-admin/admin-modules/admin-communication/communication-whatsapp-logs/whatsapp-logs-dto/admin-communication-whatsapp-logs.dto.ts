@@ -3,7 +3,7 @@
 
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
-import { IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
+import { IsDateString, IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
@@ -95,6 +95,22 @@ export class AdminCommunicationWhatsappLogsListQueryDto extends PaginationQueryD
   @IsString()
   @MaxLength(32)
   messageType?: string;
+
+  @ApiPropertyOptional({ example: 'auto_api_single' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(32)
+  dispatchMode?: string;
+
+  @ApiPropertyOptional({ example: '2026-01-01' })
+  @IsOptional()
+  @IsDateString()
+  dateFrom?: string;
+
+  @ApiPropertyOptional({ example: '2026-12-31' })
+  @IsOptional()
+  @IsDateString()
+  dateTo?: string;
 
   @ApiPropertyOptional({ example: 'rag' })
   @IsOptional()

@@ -35,6 +35,12 @@ export class GroupAdmissionMemberItemDto {
   @Matches(/^[6-9]\d{9}$/, { message: 'Must be a valid 10-digit mobile number starting with 6-9' })
   phone!: string;
 
+  @ApiPropertyOptional({ maxLength: 160 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(160)
+  email?: string;
+
   @ApiProperty()
   @IsUUID('4')
   shiftId!: string;

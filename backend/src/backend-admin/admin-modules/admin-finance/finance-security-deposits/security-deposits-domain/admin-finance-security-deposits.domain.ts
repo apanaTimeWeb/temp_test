@@ -5,7 +5,11 @@ export interface AdminFinanceSecurityDepositDomain {
   readonly id: string;
   readonly libraryId: string;
   readonly branchId: string;
+  readonly branchName?: string;
   readonly memberId: string;
+  readonly studentName?: string;
+  readonly smartId?: string;
+  readonly studentPhone?: string;
   readonly depositAmountMinor: string;
   readonly deductionAmountMinor: string;
   readonly currency: string;

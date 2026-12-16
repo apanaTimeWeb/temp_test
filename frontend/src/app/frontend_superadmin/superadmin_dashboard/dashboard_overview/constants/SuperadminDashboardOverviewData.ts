@@ -2,128 +2,9 @@
 import type {
   SuperadminDashboardDataResponse,
   SuperadminDashboardRecentActivityItem,
-  SuperadminDashboardOverviewKpiCard,
 } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/types/SuperadminDashboardOverviewTypes';
 import { SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/config/superadmin_dashboard_overview.url_config';
-
-/**
- * 12 Top KPI Cards accurately answering the 12 platform overview metrics specified in module requirements.
- */
-export const SUPERADMIN_DASHBOARD_12_KPIS: SuperadminDashboardOverviewKpiCard[] = [
-  {
-    title: 'Total Library Accounts',
-    value: '248',
-    icon: 'building',
-    trend: '+18 this month',
-    subtitle: 'Total created libraries',
-    href: SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.LIBRARIES,
-    colorTheme: 'indigo',
-  },
-  {
-    title: 'Active Accounts',
-    value: '236',
-    icon: 'check_circle',
-    subtitle: 'Currently operational (95.2%)',
-    href: SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.LIBRARIES,
-    colorTheme: 'emerald',
-  },
-  {
-    title: 'Suspended Accounts',
-    value: '12',
-    icon: 'power_off',
-    alert: 'Action Required',
-    subtitle: 'Blocked/compliance hold',
-    href: SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.LIBRARIES,
-    colorTheme: 'rose',
-  },
-  {
-    title: 'Total Branches',
-    value: '612',
-    icon: 'git_branch',
-    trend: '+24 new',
-    subtitle: 'All libraries total branches',
-    href: SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.BRANCHES,
-    colorTheme: 'cyan',
-  },
-  {
-    title: 'Active Branches',
-    value: '589',
-    icon: 'store',
-    subtitle: 'Operational branches (96.2%)',
-    href: SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.BRANCHES,
-    colorTheme: 'teal',
-  },
-  {
-    title: 'Total Admins',
-    value: '248',
-    icon: 'shield_check',
-    subtitle: 'Library Admin accounts',
-    href: SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.USERS,
-    colorTheme: 'purple',
-  },
-  {
-    title: 'Total Staff',
-    value: '1,420',
-    icon: 'user_check',
-    trend: '+38 this week',
-    subtitle: 'All branch desk staff',
-    href: SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.USERS,
-    colorTheme: 'violet',
-  },
-  {
-    title: 'Total Members',
-    titleKey: 'COPY.ACTIVE_MEMBERS',
-    value: '84,500',
-    icon: 'groups',
-    trend: '+3,400 this week',
-    subtitle: 'Aggregated active members',
-    progress: 84,
-    href: SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.USAGE,
-    colorTheme: 'emerald',
-  },
-  {
-    title: 'Monthly Revenue',
-    titleKey: 'COPY.MONTHLY_REVENUE',
-    value: '₹18.5 Lakh',
-    valueMinor: 185000000,
-    currencyCode: 'INR',
-    icon: 'currency_rupee',
-    trend: '+16.2% MRR',
-    subtitle: 'Platform subscription billing',
-    progress: 92,
-    href: SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.BILLING,
-    colorTheme: 'amber',
-  },
-  {
-    title: 'Pending Payments',
-    value: '₹1.24 Lakh',
-    valueMinor: 12400000,
-    currencyCode: 'INR',
-    icon: 'receipt',
-    alert: '14 Unpaid Invoices',
-    subtitle: 'Overdue tenant balances',
-    href: SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.BILLING,
-    colorTheme: 'rose',
-  },
-  {
-    title: 'Expiring Subscriptions',
-    value: '18',
-    icon: 'pending_actions',
-    alert: 'Renewals in 7d',
-    subtitle: 'Upcoming renewals',
-    href: SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.PLANS,
-    colorTheme: 'amber',
-  },
-  {
-    title: 'Storage Usage',
-    value: '3.4 TB / 10 TB',
-    icon: 'hard_drive',
-    subtitle: '6.6 TB Available (R2 Cloud)',
-    progress: 34,
-    href: SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.USAGE,
-    colorTheme: 'sky',
-  },
-];
+import { SUPERADMIN_DASHBOARD_12_KPIS } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/constants/SuperadminDashboardOverviewKpiData';
 
 export const SUPERADMIN_DASHBOARD_INITIAL_DATA: SuperadminDashboardDataResponse = {
   kpiCards: SUPERADMIN_DASHBOARD_12_KPIS,
@@ -230,7 +111,7 @@ export const SUPERADMIN_DASHBOARD_INITIAL_DATA: SuperadminDashboardDataResponse 
 export const SUPERADMIN_DASHBOARD_INITIAL_ACTIVITIES: SuperadminDashboardRecentActivityItem[] = [
   {
     id: 'activity-1',
-    dotCls: 'bg-emerald-400',
+    dotCls: 'bg-success',
     title: 'New Library Registered',
     titleKey: 'COPY.SAMPLE_LIBRARY_REGISTERED',
     description: 'Demo Library A joined with Pro Plan',
@@ -241,7 +122,7 @@ export const SUPERADMIN_DASHBOARD_INITIAL_ACTIVITIES: SuperadminDashboardRecentA
   },
   {
     id: 'activity-2',
-    dotCls: 'bg-amber-400',
+    dotCls: 'bg-warning',
     title: 'Subscription Renewal Pending',
     titleKey: 'COPY.SAMPLE_SUBSCRIPTION_OVERDUE',
     description: 'Demo Library B — payment due tomorrow',
@@ -252,7 +133,7 @@ export const SUPERADMIN_DASHBOARD_INITIAL_ACTIVITIES: SuperadminDashboardRecentA
   },
   {
     id: 'activity-3',
-    dotCls: 'bg-rose-400',
+    dotCls: 'bg-danger',
     title: 'Support Ticket Escalated',
     titleKey: 'COPY.SAMPLE_SUPPORT_TICKET_OPENED',
     description: 'TKT-001 — Payment gateway timeout reported',
@@ -263,7 +144,7 @@ export const SUPERADMIN_DASHBOARD_INITIAL_ACTIVITIES: SuperadminDashboardRecentA
   },
   {
     id: 'activity-4',
-    dotCls: 'bg-sky-400',
+    dotCls: 'bg-info',
     title: 'System Automated Backup',
     titleKey: 'COPY.SAMPLE_BACKUP_EVENT',
     description: 'Daily database backup archive created successfully',
@@ -274,7 +155,7 @@ export const SUPERADMIN_DASHBOARD_INITIAL_ACTIVITIES: SuperadminDashboardRecentA
   },
   {
     id: 'activity-5',
-    dotCls: 'bg-purple-400',
+    dotCls: 'bg-primary',
     title: 'Enterprise Plan Renewed',
     titleKey: 'COPY.SAMPLE_PLAN_RENEWED',
     description: 'Demo Library C renewed annual license',
@@ -284,15 +165,3 @@ export const SUPERADMIN_DASHBOARD_INITIAL_ACTIVITIES: SuperadminDashboardRecentA
     href: SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.BILLING,
   },
 ];
-
-// Re-export operational datasets from the dedicated operational data module
-export {
-  SUPERADMIN_DASHBOARD_PENDING_BRANCHES,
-  SUPERADMIN_DASHBOARD_PENDING_UPGRADES,
-  SUPERADMIN_DASHBOARD_PLATFORM_ALERTS,
-  SUPERADMIN_DASHBOARD_INFRA_HEALTH,
-  SUPERADMIN_DASHBOARD_ADMIN_LOGINS,
-  SUPERADMIN_DASHBOARD_SUPERADMIN_ACTIVITIES,
-  SUPERADMIN_DASHBOARD_RECENT_BRANCHES,
-  SUPERADMIN_DASHBOARD_OPEN_TICKETS,
-} from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/constants/SuperadminDashboardOverviewOperationalData';

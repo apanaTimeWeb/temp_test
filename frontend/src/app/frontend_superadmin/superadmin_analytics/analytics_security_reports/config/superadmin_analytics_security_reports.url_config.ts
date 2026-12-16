@@ -3,9 +3,6 @@
 
 export const SUPERADMIN_ANALYTICS_SECURITY_REPORTS_ROUTES = {
   root: '/superadmin/superadmin_analytics/analytics_security_reports' as const,
-  platformReports: '/superadmin/superadmin_analytics/analytics_platform_reports' as const,
-  billingReports: '/superadmin/superadmin_analytics/analytics_billing_reports' as const,
-  usageReports: '/superadmin/superadmin_analytics/analytics_usage_reports' as const,
 } as const;
 
 export const SUPERADMIN_ANALYTICS_SECURITY_REPORTS_API = {

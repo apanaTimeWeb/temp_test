@@ -88,12 +88,13 @@ export class ManagerFinanceTrustScoresService {
     try {
       const rows = await this.repository.listTrustScoresForExport(ds.manager, validLibraryId, query);
       const escape = (val: string) => `"${val.replace(/"/g, '""')}"`;
-      const header = ['Smart ID', 'Name', 'Phone', 'Trust Score', 'Total Promises', 'Times Changed', 'Fulfilled', 'Badge'].join(',');
+      const header = ['Smart ID', 'Name', 'Phone', 'Shift', 'Trust Score', 'Total Promises', 'Times Changed', 'Fulfilled', 'Badge'].join(',');
       const lines = rows.map((r) =>
         [
           escape(r.smartId),
           escape(r.studentName),
-          escape(r.phone),
+          escape(r.phone ?? ''),
+          escape(r.shift ?? 'Full Day'),
           String(r.trustScore),
           String(r.totalPromises),
           String(r.timesChanged),

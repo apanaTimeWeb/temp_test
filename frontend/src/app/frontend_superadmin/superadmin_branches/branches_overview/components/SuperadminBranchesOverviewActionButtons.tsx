@@ -34,12 +34,12 @@ export default function SuperadminBranchesOverviewActionButtons({
   const isActive = branch.status === 'active';
 
   return (
-    <div className="flex items-center gap-1.5 flex-nowrap whitespace-nowrap shrink-0">
+    <div className="grid grid-cols-5 gap-1.5 w-[180px]">
       {/* 1. View Full Profile */}
       <button
         type="button"
         onClick={() => onView(branch)}
-        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-primary-subtle text-primary hover:text-foreground hover:bg-primary-subtle motion-safe:transition-colors shadow-xs motion-safe:active:scale-95 cursor-pointer shrink-0"
+        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-primary-subtle text-primary-text hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors shadow-xs motion-safe:active:scale-95 cursor-pointer shrink-0"
         title="View Full Branch Profile"
       >
         <Eye size={14} />
@@ -141,7 +141,7 @@ export default function SuperadminBranchesOverviewActionButtons({
         <button
           type="button"
           onClick={() => onDuplicate(branch)}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface text-secondary hover:text-foreground hover:bg-surface-elevated motion-safe:transition-colors shadow-xs motion-safe:active:scale-95 cursor-pointer shrink-0"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors shadow-xs motion-safe:active:scale-95 cursor-pointer shrink-0"
           title="Clone Branch Configuration"
         >
           <Copy size={14} />

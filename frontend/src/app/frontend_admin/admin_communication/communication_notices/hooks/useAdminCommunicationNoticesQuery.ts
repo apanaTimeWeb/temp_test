@@ -3,17 +3,44 @@
 
 import { ADMIN_COMMUNICATION_QUERY_KEYS } from '@/app/frontend_admin/admin_communication/communication_notices/api/admin_communication_notices.query_keys';
 import { fetchAdminCommunicationNotices } from '@/app/frontend_admin/admin_communication/communication_notices/api/admin_communication_notices_api';
+import type { NoticePriority } from '@/app/frontend_admin/admin_communication/communication_notices/types/AdminCommunicationNoticesComponentTypes';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
+
+export interface AdminCommunicationNoticesQueryFilters {
+  search?: string;
+  priority?: NoticePriority;
+  activeOnly?: boolean;
+  limit?: number;
+}
 
 /** Owns the module list query while leaving presentation and local filters in the view. */
 export default function useAdminCommunicationNoticesQuery(
   enabled = true,
-  scope?: { libraryId?: string | null; branchId?: string | null }
+  scope?: { libraryId?: string | null; branchId?: string | null },
+  filters?: AdminCommunicationNoticesQueryFilters,
 ) {
   const branchId = scope?.branchId ?? undefined;
+  const search = filters?.search?.trim() || undefined;
+  const limit = filters?.limit ?? 100;
   return useQuery({
-    queryKey: ADMIN_COMMUNICATION_QUERY_KEYS.list({ resource: 'notices' }, scope),
-    queryFn: () => fetchAdminCommunicationNotices(branchId ? { branchId } : undefined),
+    queryKey: ADMIN_COMMUNICATION_QUERY_KEYS.list(
+      {
+        resource: 'notices',
+        search,
+        priority: filters?.priority,
+        activeOnly: filters?.activeOnly,
+        limit,
+      },
+      scope,
+    ),
+    queryFn: () =>
+      fetchAdminCommunicationNotices({
+        branchId,
+        search,
+        priority: filters?.priority,
+        activeOnly: filters?.activeOnly,
+        limit,
+      }),
     enabled,
     placeholderData: keepPreviousData,
   });

@@ -22,6 +22,8 @@ import type {
 import type {
   ManagerWhatsappTemplatePreviewQueryDto,
   ManagerWhatsappTemplatesQueryDto,
+  SendTestManagerWhatsappTemplateDto,
+  UpdateManagerWhatsappTemplateDto,
 } from '@/backend-manager/manager-modules/manager-communication/communication-whatsapp-templates/whatsapp-templates-dto/manager-communication-whatsapp-templates.dto.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -92,6 +94,57 @@ export class ManagerCommunicationWhatsappTemplatesService {
         data,
         requestId: randomUUID(),
         statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerCommunicationWhatsappTemplatesTransactionFailedException();
+    }
+  }
+
+  async updateTemplate(
+    libraryId: string | undefined,
+    id: string,
+    dto: UpdateManagerWhatsappTemplateDto,
+  ): Promise<ApiSuccess<ManagerWhatsappTemplateDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validId = this.assertUuid(id, 'id');
+    const ds = this.assertDb();
+
+    try {
+      const data = await ds.transaction((em) => this.repository.updateTemplate(em, validLibraryId, validId, dto));
+      return {
+        success: true,
+        message: 'MANAGER.WHATSAPP_TEMPLATE_UPDATED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerCommunicationWhatsappTemplatesTransactionFailedException();
+    }
+  }
+
+  async sendTestMessage(
+    libraryId: string | undefined,
+    id: string,
+    dto: SendTestManagerWhatsappTemplateDto,
+  ): Promise<ApiSuccess<{ logId: string; templateId: string; phone: string; message: string; status: string }>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validId = this.assertUuid(id, 'id');
+    const validBranchId = dto.branchId?.trim() ? this.assertUuid(dto.branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+
+    try {
+      const data = await ds.transaction((em) =>
+        this.repository.sendTestMessage(em, validLibraryId, validId, { ...dto, branchId: validBranchId }),
+      );
+      return {
+        success: true,
+        message: 'MANAGER.WHATSAPP_TEST_QUEUED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.CREATED,
       };
     } catch (err) {
       if (err instanceof HttpException) throw err;

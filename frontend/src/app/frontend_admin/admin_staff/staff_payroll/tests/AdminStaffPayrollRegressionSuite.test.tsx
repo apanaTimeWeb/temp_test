@@ -1,7 +1,9 @@
 import { AdminStaffPayrollPage } from '@/app/frontend_admin/admin_staff/staff_payroll/components/AdminStaffPayrollPage';
 import { ADMIN_STAFF_PAYROLL_FIXTURES } from '@/app/frontend_admin/admin_staff/staff_payroll/mocks/fixtures/admin_staff_payroll.fixtures';
 import { AdminStaffPayrollHarness } from '@/app/frontend_admin/admin_staff/staff_payroll/tests/harness/AdminStaffPayrollHarness';
-import { fireEvent,render,screen } from '@testing-library/react';
+import { normalizePayrollRecords } from '@/app/frontend_admin/admin_staff/staff_payroll/utils/adminStaffPayrollNormalizer';
+import { disburseAdminStaffPayroll } from '@/app/frontend_admin/admin_staff/staff_payroll/api/admin_staff_payroll.api';
+import { fireEvent,render,screen,waitFor } from '@testing-library/react';
 import { afterEach,describe,expect,it,vi } from 'vitest';
 
 vi.mock('@/app/frontend_admin/admin_staff/staff_payroll/api/admin_staff_payroll.api', () => ({
@@ -96,5 +98,64 @@ describe('AdminStaffPayrollRegressionSuite', () => {
     fireEvent.click(closeBtn);
 
     expect(screen.queryByText('Monthly Employee Pay Slip')).toBeNull();
+  });
+
+  it('normalizes live backend minor-unit payroll DTOs accurately to rupees with bankDetails & roleLabel', () => {
+    const normalized = normalizePayrollRecords([
+      {
+        id: 'pay-live-1',
+        staffId: '33333333-3333-4333-8333-333333333333',
+        staffCode: 'STF-MGR-09',
+        staffName: 'Suresh Iyer',
+        roleLabel: 'Branch Manager',
+        branchId: 'BR-001',
+        branchName: 'Downtown Central',
+        payrollMonth: '2026-12',
+        grossAmountMinor: '2800000',
+        allowancesMinor: '350000',
+        deductionsMinor: '100000',
+        advanceSalaryDeductionMinor: '200000',
+        netAmountMinor: '2850000',
+        status: 'PENDING',
+        bankDetails: { accountNoMasked: 'XXXX4819', ifsc: 'HDFC0001248', bankName: 'HDFC Bank' },
+        attendanceStats: { totalWorkingDays: 26, presentDays: 25, absentDays: 1, leavesTaken: 0 },
+      },
+    ]);
+
+    expect(normalized[0]).toMatchObject({
+      staffId: 'STF-MGR-09',
+      role: 'Branch Manager',
+      month: '2026-12',
+      baseSalary: 28000,
+      allowances: 3500,
+      deductions: 1000,
+      advanceSalaryDeduction: 2000,
+      netPayable: 28500,
+      bankDetails: { accountNoMasked: 'XXXX4819', ifsc: 'HDFC0001248', bankName: 'HDFC Bank' },
+    });
+  });
+
+  it('bulk disburse only targets PENDING rows (excluding ON_HOLD) and status dropdown filters rows', async () => {
+    render(
+      <AdminStaffPayrollHarness>
+        <AdminStaffPayrollPage />
+      </AdminStaffPayrollHarness>,
+    );
+
+    await screen.findByText('Pooja Verma');
+
+    const bulkBtn = screen.getByTestId('admin-staff-payroll-bulk-disburse-btn');
+    // Fixture has 3 PENDING (pay-002, pay-003, pay-005) and 1 ON_HOLD (pay-006)
+    expect(bulkBtn.textContent).toContain('Bulk Disburse (3)');
+
+    fireEvent.click(bulkBtn);
+    await waitFor(() => {
+      expect(disburseAdminStaffPayroll).toHaveBeenCalledTimes(3);
+    });
+
+    const statusSelect = screen.getByLabelText('Filter Status');
+    fireEvent.change(statusSelect, { target: { value: 'ON_HOLD' } });
+    expect(screen.getByText('Deepak Choudhary')).toBeDefined();
+    expect(screen.queryByText('Pooja Verma')).toBeNull();
   });
 });

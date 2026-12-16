@@ -51,7 +51,7 @@ export function ManagerAssetsMaintenanceConfirmModal({
       aria-modal="true"
       aria-labelledby="maintenance-confirm-title"
       aria-describedby="maintenance-confirm-desc"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black backdrop-blur-xs motion-safe:animate-in fade-in motion-safe:duration-fast"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-xs motion-safe:animate-in fade-in motion-safe:duration-fast"
       onClick={(e) => {
         if (e.target === e.currentTarget) onCancel();
       }}
@@ -119,8 +119,8 @@ export function ManagerAssetsMaintenanceConfirmModal({
             ref={confirmBtnRef}
             type="button"
             onClick={onConfirm}
-            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-white text-xs font-semibold hover:opacity-95 motion-safe:transition-all cursor-pointer border ${
-              isCompleting ? 'mm-pill-routine-active' : 'mm-pill-preventive-active'
+            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold hover:opacity-95 motion-safe:transition-all cursor-pointer border ${
+              isCompleting ? 'mm-pill-routine-active text-on-success' : 'mm-pill-preventive-active text-on-info'
             }`}
           >
             {isCompleting ? <CheckCircle2 size={14} /> : <Wrench size={14} />}

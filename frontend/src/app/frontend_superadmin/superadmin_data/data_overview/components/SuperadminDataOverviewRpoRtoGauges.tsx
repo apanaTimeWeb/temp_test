@@ -1,10 +1,11 @@
 // components/SuperadminDataOverviewRpoRtoGauges.tsx
-// RESPONSIBILITY: Renders deep SLA metrics for RPO and RTO, restore sandbox drill status, and trigger controls. No direct fetch.
+// RESPONSIBILITY: Renders SLA metrics for RPO and RTO, restore sandbox drill status, and trigger controls. No direct fetch.
 'use client';
 
 import React from 'react';
-import { Clock, Play, RotateCcw, AlertTriangle, ShieldCheck, CheckCircle2 } from 'lucide-react';
+import { Clock, Play, RotateCcw, AlertTriangle, CheckCircle2 } from 'lucide-react';
 import type { SuperadminDataOverviewRpoRtoStatus } from '@/app/frontend_superadmin/superadmin_data/data_overview/types/superadmin_data_overview.types';
+import { formatTimestamp } from '@/app/frontend_superadmin/superadmin_data/data_overview/utils/superadmin_data_overview_formatters';
 import { displayValue } from '@/lib/display_value';
 
 interface SuperadminDataOverviewRpoRtoGaugesProps {
@@ -19,6 +20,8 @@ export function SuperadminDataOverviewRpoRtoGauges({
   isSimulatingDrill,
 }: SuperadminDataOverviewRpoRtoGaugesProps) {
   if (!rpoRto) return null;
+
+  const rpoMarginMinutes = Math.max(0, rpoRto.targetRpoMinutes - rpoRto.currentRpoMinutes);
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4" data-testid="data_overview-rpo-rto-gauges">
@@ -59,13 +62,15 @@ export function SuperadminDataOverviewRpoRtoGauges({
             <div className="text-xl font-black text-success-text mt-0.5">
               {displayValue(rpoRto.currentRpoMinutes)} mins
             </div>
-            <div className="text-xs text-success-text font-medium">Safe buffer: 10.8m margin</div>
+            <div className="text-xs text-success-text font-medium">
+              Safe buffer: {rpoMarginMinutes}m margin
+            </div>
           </div>
         </div>
 
         <div className="text-xs text-text-secondary bg-surface p-3 rounded-lg border border-border">
           <span className="text-text-primary font-semibold">Tenant Isolation Guarantee: </span>
-          Wal logs are segmented by tenant partition namespace. Restoring a point-in-time state for any single library executes without locking or rewinding sibling tenant databases.
+          WAL logs are segmented by tenant partition namespace. Restoring a point-in-time state for any single library executes without locking or rewinding sibling tenant databases.
         </div>
       </div>
 
@@ -113,7 +118,7 @@ export function SuperadminDataOverviewRpoRtoGauges({
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-surface p-3 rounded-lg border border-border">
           <div>
             <div className="text-xs text-text-secondary">Next Scheduled Automated Drill:</div>
-            <div className="text-xs font-semibold text-text-primary">{rpoRto.nextScheduledDrill}</div>
+            <div className="text-xs font-semibold text-text-primary">{formatTimestamp(rpoRto.nextScheduledDrill)}</div>
           </div>
           <button
             type="button"
@@ -129,7 +134,7 @@ export function SuperadminDataOverviewRpoRtoGauges({
               </>
             ) : (
               <>
-                <span className="p-1 rounded-md bg-surface text-on-primary border border-border/30 motion-safe:group-hover:scale-110 motion-safe:transition-transform">
+                <span className="p-1 rounded-md bg-surface text-text-primary border border-border/30 motion-safe:group-hover:scale-110 motion-safe:transition-transform">
                   <Play size={12} className="fill-current" />
                 </span>
                 <span>Run Sandbox Drill</span>

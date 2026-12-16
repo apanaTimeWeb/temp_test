@@ -1,78 +1,141 @@
+// RESPONSIBILITY: TanStack Query server-state hook for system_health_overview (polling, manual refresh, diagnostics, audited actions).
+// FLOW: SuperadminSystemHealthOverviewMain -> useSuperadminSystemHealthOverview -> superadmin_system_health_overview.api.ts
+
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { createIdempotencyKey } from '@/lib/api';
 import { logger } from '@/lib/logger';
-import { fetchSystemHealthOverview } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/api/superadmin_system_health_overview.api';
+import {
+  executeSystemHealthAction,
+  fetchSystemHealthOverview,
+  runSystemHealthDiagnostics,
+  type SystemHealthActionType,
+} from '@/app/frontend_superadmin/superadmin_system/system_health_overview/api/superadmin_system_health_overview.api';
+import { SUPERADMIN_SYSTEM_HEALTH_OVERVIEW_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/api/superadmin_system_health_overview.query_keys';
 
 export function useSuperadminSystemHealthOverview() {
+  const queryClient = useQueryClient();
   const [autoRefreshInterval, setAutoRefreshInterval] = useState<number>(15);
-  const [lastUpdated, setLastUpdated] = useState<Date>(() => new Date());
   const [refreshTrigger, setRefreshTrigger] = useState<number>(0);
-  const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
-  const [remoteHealth, setRemoteHealth] = useState<Record<string, unknown> | null>(null);
+  const [lastUpdated, setLastUpdated] = useState<Date>(() => new Date());
+  const idempotencyRef = useRef<{ action: string; key: string } | null>(null);
 
-  useEffect(() => {
-    let active = true;
-    setError(null);
-    void fetchSystemHealthOverview()
-      .then((res) => {
-        if (!active || !res || typeof res !== 'object' || Array.isArray(res)) return;
-        if ('success' in res && !res.success) {
-          const message = res.message || 'Failed to load system health overview';
-          setError(message);
-          toast.error(message, { id: 'superadmin:system_health:load-error' });
-          return;
-        }
-        const obj = res as unknown as Record<string, unknown>;
-        const unwrapped =
-          obj.data && typeof obj.data === 'object' && !Array.isArray(obj.data) && !('telemetry' in obj)
-            ? (obj.data as Record<string, unknown>)
-            : obj;
-        setRemoteHealth(unwrapped);
-      })
-      .catch((err) => {
-        logger.error('SystemHealthOverviewFetchError', err);
-        if (!active) return;
-        const message = err instanceof Error ? err.message : 'Failed to load system health overview';
-        setError(message);
-        toast.error(message, { id: 'superadmin:system_health:load-error' });
-      })
-      .finally(() => {
-        if (active) {
-          setLoading(false);
-          setIsRefreshing(false);
-        }
-      });
-    return () => { active = false; };
-  }, [refreshTrigger]);
-
-  const handleRefresh = useCallback(() => {
-    setIsRefreshing(true);
-    setLastUpdated(new Date());
-    setRefreshTrigger((prev) => prev + 1);
+  const getIdempotencyKey = useCallback((action: string) => {
+    if (idempotencyRef.current?.action === action) {
+      return idempotencyRef.current.key;
+    }
+    const key = createIdempotencyKey();
+    idempotencyRef.current = { action, key };
+    return key;
   }, []);
 
-  useEffect(() => {
-    if (autoRefreshInterval <= 0) return;
-    const interval = setInterval(() => {
+  const clearIdempotencyKey = useCallback((action: string) => {
+    if (idempotencyRef.current?.action === action) {
+      idempotencyRef.current = null;
+    }
+  }, []);
+
+  const healthQuery = useQuery({
+    queryKey: SUPERADMIN_SYSTEM_HEALTH_OVERVIEW_QUERY_KEYS.list({ scope: 'overview' }),
+    queryFn: async () => {
+      const data = await fetchSystemHealthOverview();
       setLastUpdated(new Date());
-      setRefreshTrigger((prev) => prev + 1);
-    }, autoRefreshInterval * 1000);
-    return () => clearInterval(interval);
-  }, [autoRefreshInterval]);
+      return data;
+    },
+    refetchInterval: autoRefreshInterval > 0 ? autoRefreshInterval * 1000 : false,
+  });
+
+  useEffect(() => {
+    if (healthQuery.error) {
+      logger.error('SystemHealthOverviewFetchError', healthQuery.error);
+      const message =
+        healthQuery.error instanceof Error
+          ? healthQuery.error.message
+          : 'Failed to load system health overview';
+      toast.error(message, { id: 'superadmin:system_health:load-error' });
+    }
+  }, [healthQuery.error]);
+
+  const handleRefresh = useCallback(() => {
+    setLastUpdated(new Date());
+    setRefreshTrigger((prev) => prev + 1);
+    void healthQuery.refetch();
+  }, [healthQuery]);
+
+  const diagnosticsMutation = useMutation({
+    mutationFn: async () => {
+      const key = getIdempotencyKey('diagnostics');
+      return runSystemHealthDiagnostics(key);
+    },
+    onSuccess: () => {
+      clearIdempotencyKey('diagnostics');
+    },
+  });
+
+  const actionMutation = useMutation({
+    mutationFn: async (payload: {
+      actionType: SystemHealthActionType;
+      targetId: string;
+      enabled?: boolean;
+    }) => {
+      const actionKey = `${payload.actionType}:${payload.targetId}:${String(payload.enabled ?? '')}`;
+      const key = getIdempotencyKey(actionKey);
+      const data = await executeSystemHealthAction(payload, key);
+      return { data, actionKey };
+    },
+    onSuccess: async ({ data, actionKey }) => {
+      clearIdempotencyKey(actionKey);
+      if (data.health) {
+        queryClient.setQueryData(
+          SUPERADMIN_SYSTEM_HEALTH_OVERVIEW_QUERY_KEYS.list({ scope: 'overview' }),
+          data.health,
+        );
+        setLastUpdated(new Date());
+      } else {
+        await queryClient.invalidateQueries({
+          queryKey: SUPERADMIN_SYSTEM_HEALTH_OVERVIEW_QUERY_KEYS.lists(),
+        });
+      }
+    },
+    onError: (err, payload) => {
+      const msg = err instanceof Error ? err.message : 'Operational action failed';
+      toast.error(msg, { id: `superadmin:system_health:action-error:${payload.actionType}` });
+    },
+  });
+
+  const runDiagnostics = useCallback(async () => {
+    return diagnosticsMutation.mutateAsync();
+  }, [diagnosticsMutation]);
+
+  const executeAction = useCallback(
+    async (payload: { actionType: SystemHealthActionType; targetId: string; enabled?: boolean }) => {
+      const result = await actionMutation.mutateAsync(payload);
+      return result.data;
+    },
+    [actionMutation],
+  );
+
+  const error =
+    healthQuery.error instanceof Error
+      ? healthQuery.error.message
+      : healthQuery.error
+        ? 'Failed to load system health overview'
+        : null;
 
   return {
     autoRefreshInterval,
     setAutoRefreshInterval,
     lastUpdated,
     refreshTrigger,
-    isRefreshing,
-    loading,
+    isRefreshing: healthQuery.isFetching && !healthQuery.isLoading,
+    loading: healthQuery.isLoading,
     error,
-    remoteHealth,
+    remoteHealth: (healthQuery.data as Record<string, unknown> | undefined) ?? null,
     handleRefresh,
+    runDiagnostics,
+    executeAction,
   };
 }

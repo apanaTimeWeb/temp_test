@@ -40,6 +40,25 @@ export class ManagerMembersGroupAdmissionQueryController {
     return result;
   }
 
+  @Get('branch-context')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_GROUP_ADMISSION_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'Get active branch context for group admission' })
+  getBranchContext(@ManagerTenantId() libraryId: string | undefined) {
+    return this.service.getBranchContext(libraryId);
+  }
+
+  @Get('options')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_GROUP_ADMISSION_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'Get plans, shifts, and free seats for group admission' })
+  getOptions(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Query() query: ManagerGroupAdmissionListQueryDto,
+  ) {
+    return this.service.getGroupOptions(libraryId, query.branchId);
+  }
+
   @Get(':id')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_GROUP_ADMISSION_RATE_TIERS.READ)

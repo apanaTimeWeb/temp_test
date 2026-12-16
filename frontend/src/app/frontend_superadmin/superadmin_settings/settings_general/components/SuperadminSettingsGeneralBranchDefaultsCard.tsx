@@ -13,7 +13,7 @@ export const SuperadminSettingsGeneralBranchDefaultsCard: FC = () => {
     <div className="rounded-2xl border border-border bg-card shadow-card p-6 space-y-6 hover:border-border-focus motion-safe:transition-all">
       <div className="flex items-center justify-between border-b border-border pb-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-warning-bg border border-warning text-warning-text">
             <Building2 size={20} />
           </div>
           <div>
@@ -21,7 +21,7 @@ export const SuperadminSettingsGeneralBranchDefaultsCard: FC = () => {
             <p className="text-xs text-text-secondary">Global defaults applied automatically when new libraries and branches are provisioned.</p>
           </div>
         </div>
-        <span className="rounded-full bg-amber-500/15 border border-amber-500/30 px-3 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300">
+        <span className="rounded-full bg-warning-bg border border-warning px-3 py-1 text-xs font-semibold text-warning-text">
           Operations
         </span>
       </div>
@@ -30,7 +30,7 @@ export const SuperadminSettingsGeneralBranchDefaultsCard: FC = () => {
         {/* Default Member Capacity */}
         <div className="space-y-1.5">
           <label htmlFor="settings-branch-capacity" className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-text-primary">
-            <Users size={13} className="text-amber-600 dark:text-amber-400" />
+            <Users size={13} className="text-warning-text" />
             Default Branch Capacity (Patrons)
           </label>
           <input maxLength={30}
@@ -38,25 +38,25 @@ export const SuperadminSettingsGeneralBranchDefaultsCard: FC = () => {
             type="number"
             min={10}
             max={50000}
-            className="w-full rounded-xl border border-indigo-500/25 bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary motion-safe:transition-all focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
             {...register('branchDefaults.defaultMemberCapacity', { valueAsNumber: true })}
             data-testid="superadmin-settings-branch-capacity-input"
           />
           {errors.branchDefaults?.defaultMemberCapacity?.message && (
-            <p className="text-xs text-rose-600 dark:text-rose-400" role="alert">{errors.branchDefaults.defaultMemberCapacity.message}</p>
+            <p className="text-xs text-danger-text" role="alert">{errors.branchDefaults.defaultMemberCapacity.message}</p>
           )}
         </div>
 
         {/* Opening Time */}
         <div className="space-y-1.5">
           <label htmlFor="settings-opening-time" className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-text-primary">
-            <Clock size={13} className="text-amber-600 dark:text-amber-400" />
+            <Clock size={13} className="text-warning-text" />
             Standard Opening Time (24h)
           </label>
           <input maxLength={30}
             id="settings-opening-time"
             type="time"
-            className="w-full rounded-xl border border-indigo-500/25 bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary motion-safe:transition-all focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
             {...register('branchDefaults.openingTime')}
             data-testid="superadmin-settings-opening-time-input"
           />
@@ -65,13 +65,13 @@ export const SuperadminSettingsGeneralBranchDefaultsCard: FC = () => {
         {/* Closing Time */}
         <div className="space-y-1.5">
           <label htmlFor="settings-closing-time" className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-text-primary">
-            <Clock size={13} className="text-amber-600 dark:text-amber-400" />
+            <Clock size={13} className="text-warning-text" />
             Standard Closing Time (24h)
           </label>
           <input maxLength={30}
             id="settings-closing-time"
             type="time"
-            className="w-full rounded-xl border border-indigo-500/25 bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary motion-safe:transition-all focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
             {...register('branchDefaults.closingTime')}
             data-testid="superadmin-settings-closing-time-input"
           />
@@ -84,7 +84,7 @@ export const SuperadminSettingsGeneralBranchDefaultsCard: FC = () => {
           </label>
           <select
             id="settings-slot-duration"
-            className="w-full rounded-xl border border-indigo-500/25 bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary motion-safe:transition-all focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
             {...register('branchDefaults.slotDurationMinutes', { valueAsNumber: true })}
             data-testid="superadmin-settings-slot-duration-select"
           >
@@ -106,7 +106,7 @@ export const SuperadminSettingsGeneralBranchDefaultsCard: FC = () => {
             type="number"
             min={0}
             max={120}
-            className="w-full rounded-xl border border-indigo-500/25 bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary motion-safe:transition-all focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
             {...register('branchDefaults.checkInGraceMinutes', { valueAsNumber: true })}
             data-testid="superadmin-settings-checkin-grace-input"
           />
@@ -116,12 +116,12 @@ export const SuperadminSettingsGeneralBranchDefaultsCard: FC = () => {
         {/* Weekend Schedule Mode */}
         <div className="space-y-1.5">
           <label htmlFor="settings-weekend-schedule" className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-text-primary">
-            <Calendar size={13} className="text-amber-600 dark:text-amber-400" />
+            <Calendar size={13} className="text-warning-text" />
             Default Weekend Operations
           </label>
           <select
             id="settings-weekend-schedule"
-            className="w-full rounded-xl border border-indigo-500/25 bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary motion-safe:transition-all focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
             {...register('branchDefaults.weekendSchedule')}
             data-testid="superadmin-settings-weekend-schedule-select"
           >
@@ -135,7 +135,7 @@ export const SuperadminSettingsGeneralBranchDefaultsCard: FC = () => {
         <div className="sm:col-span-2 lg:col-span-3 flex items-center justify-between rounded-xl border border-border bg-surface p-4">
           <div className="space-y-0.5">
             <span className="text-sm font-semibold text-text-primary flex items-center gap-2">
-              <CheckCircle2 size={16} className="text-emerald-600 dark:text-emerald-400" /> Auto-Approve New Member Registrations
+              <CheckCircle2 size={16} className="text-success-text" /> Auto-Approve New Member Registrations
             </span>
             <p className="text-xs text-text-secondary">
               When enabled, prospective students registering online are activated immediately without admin desk manual verification.
@@ -144,7 +144,7 @@ export const SuperadminSettingsGeneralBranchDefaultsCard: FC = () => {
           <input
             type="checkbox"
             id="settings-auto-approve-members"
-            className="h-5 w-5 rounded-md border-indigo-500/40 bg-input text-amber-500 accent-amber-500 focus:ring-amber-500/30 cursor-pointer"
+            className="h-5 w-5 rounded-md border-border bg-input accent-warning focus:ring-focus-ring cursor-pointer"
             {...register('branchDefaults.autoApproveMembers')}
             data-testid="superadmin-settings-auto-approve-checkbox"
           />

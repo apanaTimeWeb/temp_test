@@ -15,7 +15,10 @@ import { ManagerPaymentPromisesQueryDto } from '@/backend-manager/manager-module
 import { ManagerFinancePaymentPromisesService } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-services/manager-finance-payment-promises.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { ManagerFinancePaymentPromiseDomain } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-domain/manager-finance-payment-promises.domain.js';
+import type {
+  ManagerFinancePaymentPromiseCandidateDomain,
+  ManagerFinancePaymentPromiseDomain,
+} from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-domain/manager-finance-payment-promises.domain.js';
 
 @ApiTags('Manager Finance - Payment Promises')
 @ApiBearerAuth()
@@ -38,6 +41,16 @@ export class ManagerFinancePaymentPromisesQueryController {
       return mapManagerFinancePaymentPromisesListToRag(result) as ApiSuccess<ManagerFinancePaymentPromiseDomain[]>;
     }
     return result;
+  }
+
+  @Get('members')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_PAYMENT_PROMISES_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'List library members available for payment commitment creation' })
+  listMembers(
+    @ManagerTenantId() libraryId: string | undefined,
+  ): Promise<ApiSuccess<ManagerFinancePaymentPromiseCandidateDomain[]>> {
+    return this.service.listMemberCandidates(libraryId);
   }
 
   @Get('export-csv')

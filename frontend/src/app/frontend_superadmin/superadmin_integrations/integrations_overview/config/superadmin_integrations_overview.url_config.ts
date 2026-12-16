@@ -64,4 +64,9 @@ export const SUPERADMIN_INTEGRATIONS_OVERVIEW_API = {
   entitlementsList: '/api/v1/superadmin/integrations/entitlements' as const,
   /** PATCH: Update entitlement toggle per plan or account */
   entitlementUpdate: '/api/v1/superadmin/integrations/entitlements' as const,
+
+  /** GET: Registered library tenants for API guard testing */
+  libraries: '/api/v1/superadmin/integrations/libraries' as const,
+  /** POST: Evaluate live API guard policy */
+  apiGuardProbe: '/api/v1/superadmin/integrations/api-guard-probe' as const,
 } as const;

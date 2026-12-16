@@ -7,10 +7,11 @@ import { toast } from 'sonner';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import {
-  Plus, ShieldAlert, Receipt,
+  Plus, ShieldAlert, Receipt, RefreshCw,
   CreditCard, BarChart3, Zap, ShieldCheck,
 } from 'lucide-react';
 import SuperadminBillingInvoicesSemanticTable from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/components/SuperadminBillingInvoicesSemanticTable';
+import SuperadminBillingInvoicesListSkeleton from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/components/SuperadminBillingInvoicesListSkeleton';
 import {
   downloadSuperadminInvoicesCsv,
   downloadSuperadminInvoicesExcel,
@@ -29,11 +30,15 @@ export default function SuperadminBillingInvoicesPageClient({ initialFilter }: {
   const tCopy = useTranslations('SUPERADMIN_BILLING');
   const {
     invoices,
+    isLoading,
+    isFetching,
     isError,
     error,
     refetch,
     handleCreateInvoice,
     handleIssueCreditNote,
+    isCreating,
+    isIssuingCreditNote,
   } = useSuperadminBillingInvoices();
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -94,6 +99,16 @@ export default function SuperadminBillingInvoicesPageClient({ initialFilter }: {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void refetch()}
+              disabled={isLoading || isFetching}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-input text-text-primary hover:bg-surface-hover text-xs font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-all"
+              title="Refresh billing invoices"
+            >
+              <RefreshCw size={13} className={isLoading || isFetching ? 'motion-safe:animate-spin text-primary-text' : 'text-primary-text'} />
+              <span>Refresh</span>
+            </button>
             <button type="button" onClick={handleRunAutoInvoice} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-success-bg text-success-text hover:opacity-90 text-xs font-semibold cursor-pointer motion-safe:transition-all">
               <Zap size={13} /> <span>Run Auto-Invoice Job</span>
             </button>
@@ -150,7 +165,10 @@ export default function SuperadminBillingInvoicesPageClient({ initialFilter }: {
       )}
 
       {/* Invoices Workspace */}
-      <div className="space-y-6">
+      {isLoading ? (
+        <SuperadminBillingInvoicesListSkeleton />
+      ) : (
+        <div className="space-y-6">
           <SuperadminBillingInvoicesKpiCards invoices={invoices} />
           <SuperadminBillingInvoicesFilterBar
             searchQuery={searchQuery}
@@ -178,22 +196,36 @@ export default function SuperadminBillingInvoicesPageClient({ initialFilter }: {
           />
           <SuperadminBillingInvoicesSemanticTable rowData={filteredInvoices} columnDefs={colDefs} pagination paginationPageSize={10} />
         </div>
+      )}
 
-      <SuperadminBillingCreateInvoiceModal isOpen={isCreateOpen} onClose={() => setIsCreateOpen(false)} onCreate={handleCreateInvoice} nextInvoiceSequence={invoices.length + 1} />
+      <SuperadminBillingCreateInvoiceModal
+        isOpen={isCreateOpen}
+        onClose={() => setIsCreateOpen(false)}
+        onCreate={handleCreateInvoice}
+        isSubmitting={isCreating}
+        nextInvoiceSequence={
+          invoices.reduce((maxSeq, inv) => {
+            const match = /^INV-2026-(\d+)$/.exec(inv.invoiceNumber || inv.id);
+            const num = match ? Number(match[1]) : 0;
+            return num > maxSeq ? num : maxSeq;
+          }, 0) + 1
+        }
+      />
       <SuperadminBillingInvoiceDetailModal invoice={selectedInvoice} isOpen={isDetailOpen} onClose={() => setIsDetailOpen(false)} />
       <SuperadminPaymentFailureRulesModal isOpen={isFailureRulesOpen} onClose={() => setIsFailureRulesOpen(false)} />
       {creditNoteInvoice && (
         <SuperadminBillingCreditNoteModal
           invoice={creditNoteInvoice}
           onClose={() => setCreditNoteInvoice(null)}
-          onCreditNoteIssued={(cnId, amt, rsn) => {
+          isSubmitting={isIssuingCreditNote}
+          onCreditNoteIssued={(cnId, amt, rsn) =>
             handleIssueCreditNote({
-              invoiceId: creditNoteInvoice.id,
+              invoiceId: creditNoteInvoice.backendId ?? creditNoteInvoice.id,
               cnId,
               amount: amt,
               reason: rsn,
-            });
-          }}
+            })
+          }
         />
       )}
     </div>

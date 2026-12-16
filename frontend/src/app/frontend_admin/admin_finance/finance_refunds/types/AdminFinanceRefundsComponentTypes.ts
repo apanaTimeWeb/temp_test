@@ -22,6 +22,7 @@ export interface AdminFinanceRefund {
   branchId?: string;
   studentPhone?: string;
   studentEmail?: string;
+  createdAt?: string;
   transactionUtr?: string;
   beneficiaryAccount?: string;
   receiptNumber?: string;

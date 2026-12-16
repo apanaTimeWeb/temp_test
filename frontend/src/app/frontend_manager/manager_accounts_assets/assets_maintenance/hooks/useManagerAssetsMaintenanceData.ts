@@ -1,7 +1,13 @@
 'use client';
 // DATA FLOW: Tenant scope -> TanStack Query v5 maintenance orders & asset options -> assets_maintenance.api -> backend.
 
-import { createManagerAssetsMaintenanceOrder, fetchManagerAssetsMaintenance, fetchManagerMaintenanceAssets, updateManagerAssetsMaintenanceStatus } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/api/manager_assets_maintenance.api';
+import {
+  createManagerAssetsMaintenanceOrder,
+  deleteManagerAssetsMaintenanceOrder,
+  fetchManagerAssetsMaintenance,
+  fetchManagerMaintenanceAssets,
+  updateManagerAssetsMaintenanceStatus,
+} from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/api/manager_assets_maintenance.api';
 import { MANAGER_ASSETS_MAINTENANCE_QUERY_KEYS } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/api/manager_assets_maintenance.query_keys';
 import type { MaintenanceLogItem } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/components/ManagerAssetsMaintenanceTable';
 import { formatMaintenanceMinorInr } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/utils/ManagerAssetsMaintenanceExportHelpers';
@@ -14,6 +20,7 @@ export function useManagerAssetsMaintenanceData(libraryId?: string) {
   const queryClient = useQueryClient();
   const createKeyRef = useRef<string | null>(null);
   const statusKeyRef = useRef<{ id: string; key: string } | null>(null);
+  const deleteKeyRef = useRef<{ id: string; key: string } | null>(null);
   const listKey = MANAGER_ASSETS_MAINTENANCE_QUERY_KEYS.list(libraryId);
 
   const query = useQuery({
@@ -81,14 +88,36 @@ export function useManagerAssetsMaintenanceData(libraryId?: string) {
     },
   });
 
+  const deleteMutation = useMutation({
+    mutationFn: async (logId: number) => {
+      const target = logsList.find((l) => l.id === logId);
+      const idStr = target?.backendId ?? String(logId);
+      if (!deleteKeyRef.current || deleteKeyRef.current.id !== idStr) {
+        deleteKeyRef.current = { id: idStr, key: createIdempotencyKey() };
+      }
+      const res = await deleteManagerAssetsMaintenanceOrder(idStr, deleteKeyRef.current.key);
+      if (!res.success) throw new Error(res.message || 'Failed to delete maintenance order');
+      return { logId, assetName: target?.assetName ?? String(logId) };
+    },
+    onSuccess: async ({ logId, assetName }) => {
+      deleteKeyRef.current = null;
+      toast.success(`Maintenance record for "${assetName}" has been removed.`, {
+        id: `manager-maintenance-del-${logId}`,
+      });
+      await queryClient.invalidateQueries({ queryKey: MANAGER_ASSETS_MAINTENANCE_QUERY_KEYS.all });
+    },
+  });
+
   const createOrder = useCallback(
-    async (newLog: MaintenanceLogItem) => {
+    async (newLog: MaintenanceLogItem): Promise<boolean> => {
       try {
         await createMutation.mutateAsync(newLog);
+        return true;
       } catch (err) {
         toast.error(err instanceof Error ? err.message : 'Failed to create maintenance order', {
           id: 'manager-maintenance-create-error',
         });
+        return false;
       }
     },
     [createMutation],
@@ -110,18 +139,30 @@ export function useManagerAssetsMaintenanceData(libraryId?: string) {
   );
 
   const deleteOrder = useCallback(
-    (logId: number) => {
-      const target = logsList.find((l) => l.id === logId);
-      if (!target) return;
-      queryClient.setQueryData<MaintenanceLogItem[]>(listKey, (prev = []) => prev.filter((l) => l.id !== logId));
-      toast.success(`Maintenance record for "${target.assetName}" has been removed.`, {
-        id: `manager-maintenance-del-${logId}`,
-      });
+    async (logId: number): Promise<boolean> => {
+      try {
+        await deleteMutation.mutateAsync(logId);
+        return true;
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Failed to delete maintenance order', {
+          id: 'manager-maintenance-delete-error',
+        });
+        return false;
+      }
     },
-    [listKey, logsList, queryClient],
+    [deleteMutation],
   );
 
-  return { logsList, createOrder, updateOrderStatus, deleteOrder, isLoading: query.isLoading, isFetching: query.isFetching };
+  return {
+    logsList,
+    createOrder,
+    updateOrderStatus,
+    deleteOrder,
+    refetchLogs: query.refetch,
+    isLoading: query.isLoading,
+    isFetching: query.isFetching,
+    error: query.error instanceof Error ? query.error.message : null,
+  };
 }
 
 export function useManagerMaintenanceAssetOptions(isOpen: boolean, libraryId?: string) {

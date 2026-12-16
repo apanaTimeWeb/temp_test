@@ -57,10 +57,16 @@ export function ManagerAttendanceAbsenteeBulkWhatsAppModal({
   };
 
   const handleSendSingle = (item: ManagerAttendanceAbsenteeReportSampleAbsentee) => {
-    const rawPhone = item.parentPhone || '9876543210';
+    const rawPhone = item.parentPhone || '';
     let cleanPhone = rawPhone.replace(/\D/g, '');
     if (cleanPhone.length === 11 && cleanPhone.startsWith('0')) {
       cleanPhone = cleanPhone.slice(1);
+    }
+    if (cleanPhone.length < 10) {
+      toast.error(`No valid parent phone number on file for ${item.name}`, {
+        id: `absentee-whatsapp-nophone-${item.smartId}`,
+      });
+      return;
     }
     const targetPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
     const body = encodeURIComponent(personalize(selectedTemplate, item));
@@ -100,7 +106,7 @@ export function ManagerAttendanceAbsenteeBulkWhatsAppModal({
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-surface">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-success-bg text-white flex items-center justify-center shadow-sm">
+            <div className="w-10 h-10 rounded-xl bg-success text-on-success flex items-center justify-center shadow-sm">
               <MessageSquare size={20} />
             </div>
             <div>
@@ -108,7 +114,7 @@ export function ManagerAttendanceAbsenteeBulkWhatsAppModal({
                 <h2 id="bulk-absentee-whatsapp-title" className="text-base font-bold text-text-primary">
                   Bulk Absentee WhatsApp Alerts
                 </h2>
-                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-success-bg text-white">
+                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-success text-on-success">
                   {absentees.length} Absent Students
                 </span>
               </div>
@@ -208,7 +214,7 @@ export function ManagerAttendanceAbsenteeBulkWhatsAppModal({
 
                   <div>
                     {isOpened ? (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-success-bg text-white shadow-sm">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-success text-on-success shadow-sm">
                         <CheckCircle2 size={13} />
                         <span>Notified</span>
                       </span>
@@ -216,7 +222,7 @@ export function ManagerAttendanceAbsenteeBulkWhatsAppModal({
                       <button
                         type="button"
                         onClick={() => handleSendSingle(item)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-success-bg hover:bg-success-bg text-white shadow-sm motion-safe:transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-success hover:opacity-90 text-on-success shadow-sm motion-safe:transition-colors cursor-pointer"
                         title={`Send attendance alert to ${item.name}'s parent`}
                       >
                         <Send size={12} />
@@ -249,7 +255,7 @@ export function ManagerAttendanceAbsenteeBulkWhatsAppModal({
               <button
                 type="button"
                 onClick={onComplete}
-                className="px-4 py-2 rounded-xl text-xs font-bold bg-success-bg hover:bg-success-bg text-white shadow-sm motion-safe:transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-xl text-xs font-bold bg-success hover:opacity-90 text-on-success shadow-sm motion-safe:transition-colors cursor-pointer"
               >
                 All Done & Dismiss
               </button>

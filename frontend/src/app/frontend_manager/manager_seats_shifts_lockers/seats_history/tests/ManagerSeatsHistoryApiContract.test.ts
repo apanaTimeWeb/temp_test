@@ -54,4 +54,30 @@ describe('manager_seats_history.api contract', () => {
 
     await expect(fetchManagerSeatsHistory()).rejects.toThrow();
   });
+
+  it('normalizes backend New Admission / ACTIVE status variants cleanly', async () => {
+    mockApiFetch.mockResolvedValueOnce({
+      success: true,
+      requestId: 'req_hist_norm',
+      statusCode: 200,
+      message: 'ok',
+      data: [
+        {
+          seatNo: 'S-05',
+          studentName: 'Kabir',
+          smartId: 'SM-505',
+          shift: 'Morning',
+          occupiedFrom: '2026-04-01',
+          occupiedTill: 'Present',
+          duration: '30 days',
+          reason: 'New Admission',
+          status: 'ACTIVE',
+        },
+      ],
+    });
+
+    const rows = await fetchManagerSeatsHistory();
+    expect(rows[0]?.reason).toBe('Admission');
+    expect(rows[0]?.status).toBe('Active');
+  });
 });

@@ -28,6 +28,10 @@ export const BackupTriggerSchema = z
   .object({
     scope: z.enum(SUPERADMIN_BACKUP_SCOPES),
     libraryId: z.string().uuid().optional(),
+    snapshotLabel: z.string().trim().min(3).max(64).optional(),
+    dualCloudSync: z.boolean().optional(),
+    includeAuditLogs: z.boolean().optional(),
+    reason: z.string().trim().min(5).max(255).optional(),
   })
   .strict()
   .refine((v) => v.scope !== 'TENANT_SNAPSHOT' || Boolean(v.libraryId), {
@@ -41,6 +45,11 @@ export const BackupScheduleCreateSchema = z
     scope: z.enum(SUPERADMIN_BACKUP_SCOPES),
     libraryId: z.string().uuid().optional(),
     enabled: z.boolean().optional(),
+    isActive: z.boolean().optional(),
+    frequency: z.enum(['HOURLY_WAL', 'DAILY', 'TWICE_DAILY', 'WEEKLY']).optional(),
+    storageTarget: z.enum(['DUAL_REGION', 'PRIMARY_ONLY', 'GLACIER_ARCHIVE', 'AWS_S3_STANDARD']).optional(),
+    retentionDays: z.coerce.number().int().min(1).max(3650).optional(),
+    encryptionStandard: z.enum(['AES_256_GCM', 'CHACHA20']).optional(),
   })
   .strict()
   .refine((v) => v.scope !== 'TENANT_SNAPSHOT' || Boolean(v.libraryId), {
@@ -54,6 +63,11 @@ export const BackupScheduleUpdateSchema = z
     scope: z.enum(SUPERADMIN_BACKUP_SCOPES).optional(),
     libraryId: z.string().uuid().optional(),
     enabled: z.boolean().optional(),
+    isActive: z.boolean().optional(),
+    frequency: z.enum(['HOURLY_WAL', 'DAILY', 'TWICE_DAILY', 'WEEKLY']).optional(),
+    storageTarget: z.enum(['DUAL_REGION', 'PRIMARY_ONLY', 'GLACIER_ARCHIVE', 'AWS_S3_STANDARD']).optional(),
+    retentionDays: z.coerce.number().int().min(1).max(3650).optional(),
+    encryptionStandard: z.enum(['AES_256_GCM', 'CHACHA20']).optional(),
   })
   .strict();
 
@@ -136,10 +150,18 @@ export class SuperadminBackupOperationsService {
       kind: 'EXECUTION',
       scope: parsed.data.scope,
       libraryId: parsed.data.libraryId,
+      snapshotLabel: parsed.data.snapshotLabel,
+      dualCloudSync: parsed.data.dualCloudSync,
+      includeAuditLogs: parsed.data.includeAuditLogs,
+      reason: parsed.data.reason,
       status: 'QUEUED',
       createdAt: new Date().toISOString(),
     };
-    return this.assertRepository().saveAsync(entry);
+    return this.assertRepository().saveAsync(entry, {
+      actorId: actor.actorId,
+      operation: 'BACKUP.OPERATION.QUEUED',
+      detail: parsed.data.reason || `Queued ${parsed.data.scope} backup snapshot`,
+    });
   }
 
   /**
@@ -155,21 +177,31 @@ export class SuperadminBackupOperationsService {
     if (!parsed.success) {
       throw new SuperadminBackupOperationsValidationException(parsed.error.message);
     }
-    const enabled = parsed.data.enabled ?? true;
+    const enabled = parsed.data.enabled ?? parsed.data.isActive ?? true;
     const now = new Date().toISOString();
     const entry: BackupOperationRecord = {
       id: randomUUID(),
       kind: 'SCHEDULE',
       name: parsed.data.name,
+      frequency: parsed.data.frequency ?? 'DAILY',
       cronExpression: parsed.data.cronExpression,
       enabled,
+      isActive: enabled,
       scope: parsed.data.scope,
+      storageTarget: parsed.data.storageTarget ?? 'DUAL_REGION',
+      retentionDays: parsed.data.retentionDays ?? 30,
+      encryptionStandard: parsed.data.encryptionStandard ?? 'AES_256_GCM',
       libraryId: parsed.data.libraryId,
       status: enabled ? 'ACTIVE' : 'PAUSED',
+      nextRunTimestamp: 'Scheduled',
       createdAt: now,
       updatedAt: now,
     };
-    return this.assertRepository().saveAsync(entry);
+    return this.assertRepository().saveAsync(entry, {
+      actorId: actor.actorId,
+      operation: 'BACKUP.SCHEDULE.CREATED',
+      detail: `Created backup schedule ${entry.name}`,
+    });
   }
 
   /**
@@ -203,18 +235,27 @@ export class SuperadminBackupOperationsService {
     if (nextScope === 'TENANT_SNAPSHOT' && !nextLibraryId) {
       throw new SuperadminBackupOperationsValidationException('libraryId UUID is required for TENANT_SNAPSHOT');
     }
-    const nextEnabled = parsed.data.enabled ?? existing.enabled ?? true;
+    const nextEnabled = parsed.data.enabled ?? parsed.data.isActive ?? existing.enabled ?? existing.isActive ?? true;
     const updated: BackupOperationRecord = {
       ...existing,
       name: parsed.data.name ?? existing.name,
+      frequency: parsed.data.frequency ?? existing.frequency,
       cronExpression: parsed.data.cronExpression ?? existing.cronExpression,
       scope: nextScope,
+      storageTarget: parsed.data.storageTarget ?? existing.storageTarget,
+      retentionDays: parsed.data.retentionDays ?? existing.retentionDays,
+      encryptionStandard: parsed.data.encryptionStandard ?? existing.encryptionStandard,
       libraryId: nextLibraryId,
       enabled: nextEnabled,
+      isActive: nextEnabled,
       status: nextEnabled ? 'ACTIVE' : 'PAUSED',
       updatedAt: new Date().toISOString(),
     };
-    return repo.saveAsync(updated);
+    return repo.saveAsync(updated, {
+      actorId: actor.actorId,
+      operation: 'BACKUP.SCHEDULE.UPDATED',
+      detail: `Updated backup schedule ${updated.name ?? updated.id}`,
+    });
   }
 
   /**
@@ -238,14 +279,22 @@ export class SuperadminBackupOperationsService {
     if (!existing) {
       throw new SuperadminBackupOperationsNotFoundException(cleanId);
     }
-    const nextEnabled = !(existing.enabled ?? existing.status === 'ACTIVE');
+    const nextEnabled = !(existing.enabled ?? existing.isActive ?? existing.status === 'ACTIVE');
     const toggledAt = new Date().toISOString();
-    const saved = await repo.saveAsync({
-      ...existing,
-      enabled: nextEnabled,
-      status: nextEnabled ? 'ACTIVE' : 'PAUSED',
-      updatedAt: toggledAt,
-    });
+    const saved = await repo.saveAsync(
+      {
+        ...existing,
+        enabled: nextEnabled,
+        isActive: nextEnabled,
+        status: nextEnabled ? 'ACTIVE' : 'PAUSED',
+        updatedAt: toggledAt,
+      },
+      {
+        actorId: actor.actorId,
+        operation: 'BACKUP.SCHEDULE.TOGGLED',
+        detail: `Schedule ${existing.name ?? existing.id} ${nextEnabled ? 'ACTIVE' : 'PAUSED'}`,
+      },
+    );
     return {
       scheduleId: saved.id,
       enabled: nextEnabled,

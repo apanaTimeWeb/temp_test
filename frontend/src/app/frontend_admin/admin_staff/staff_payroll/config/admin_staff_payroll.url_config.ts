@@ -10,8 +10,26 @@ export const ADMIN_STAFF_PAYROLL_API = {
   SLIP: (id: string) => `/api/v1/admin/staff_payroll/${id}/slip`,
 } as const;
 
-export const PAYROLL_MONTHS = [
-  { id: '2026-11', label: 'November 2026' },
-  { id: '2026-10', label: 'October 2026' },
-  { id: '2026-09', label: 'September 2026' },
-] as const;
+export function getDynamicPayrollMonths(extraMonths: readonly string[] = []): Array<{ id: string; label: string }> {
+  const now = new Date();
+  const seen = new Set<string>();
+  const months: Array<{ id: string; label: string }> = [];
+  const fmt = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' });
+  for (let i = 0; i < 4; i += 1) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const id = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    if (!seen.has(id)) {
+      seen.add(id);
+      months.push({ id, label: fmt.format(d) });
+    }
+  }
+  for (const raw of extraMonths) {
+    if (!raw || seen.has(raw) || !/^\d{4}-(0[1-9]|1[0-2])$/.test(raw)) continue;
+    seen.add(raw);
+    const [y, m] = raw.split('-').map(Number);
+    months.push({ id: raw, label: fmt.format(new Date(y!, (m ?? 1) - 1, 1)) });
+  }
+  return months.sort((a, b) => b.id.localeCompare(a.id));
+}
+
+export const PAYROLL_MONTHS = getDynamicPayrollMonths();

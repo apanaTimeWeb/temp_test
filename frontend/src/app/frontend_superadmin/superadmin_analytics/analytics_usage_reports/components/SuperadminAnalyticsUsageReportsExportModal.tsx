@@ -8,10 +8,7 @@ import type {
   UsageReportTableRecord,
   UsageReportsOverviewData,
   ExportFormatType,
-  SuperadminAnalyticsUsageReportsFilters,
 } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/types/SuperadminAnalyticsUsageReportsTypes';
-import { requestUsageReportExport } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/api/superadmin_analytics_usage_reports.api';
-import { DEFAULT_USAGE_REPORTS_FILTERS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/constants/SuperadminAnalyticsUsageReportsConstants';
 import {
   exportUsageRecordsAsCsv,
   exportUsageRecordsAsExcel,
@@ -24,7 +21,7 @@ interface Props {
   onClose: () => void;
   records: UsageReportTableRecord[];
   overviewData?: UsageReportsOverviewData;
-  filters?: SuperadminAnalyticsUsageReportsFilters;
+  onExportReport?: (format: ExportFormatType) => Promise<UsageReportsOverviewData | void>;
 }
 
 export function SuperadminAnalyticsUsageReportsExportModal({
@@ -32,24 +29,18 @@ export function SuperadminAnalyticsUsageReportsExportModal({
   onClose,
   records,
   overviewData,
-  filters,
+  onExportReport,
 }: Props) {
   const [isExporting, setIsExporting] = useState(false);
 
   if (!isOpen) return null;
 
-  const syncBackendExport = async (format: ExportFormatType): Promise<void> => {
+  const syncBackendExport = async (format: ExportFormatType): Promise<UsageReportsOverviewData | undefined> => {
+    if (!onExportReport) return overviewData;
     setIsExporting(true);
     try {
-      const idempotencyKey =
-        typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-          ? crypto.randomUUID()
-          : `usage-export-${Date.now()}`;
-      await requestUsageReportExport({
-        format,
-        filters: filters ?? DEFAULT_USAGE_REPORTS_FILTERS,
-        idempotencyKey,
-      });
+      const exported = await onExportReport(format);
+      return exported ?? overviewData;
     } finally {
       setIsExporting(false);
     }
@@ -57,8 +48,9 @@ export function SuperadminAnalyticsUsageReportsExportModal({
 
   const handleExcelExport = async () => {
     try {
-      await syncBackendExport('excel');
-      exportUsageRecordsAsExcel(records, `usage_reports_${new Date().toISOString().slice(0, 10)}.xls`);
+      const exported = await syncBackendExport('excel');
+      const targetRecords = exported?.items ?? records;
+      exportUsageRecordsAsExcel(targetRecords, `usage_reports_${new Date().toISOString().slice(0, 10)}.xls`);
       toast.success('Excel usage report generated and downloaded', { id: 'export-excel-usage' });
       onClose();
     } catch (err) {
@@ -68,8 +60,9 @@ export function SuperadminAnalyticsUsageReportsExportModal({
 
   const handleCsvExport = async () => {
     try {
-      await syncBackendExport('csv');
-      exportUsageRecordsAsCsv(records, `usage_reports_${new Date().toISOString().slice(0, 10)}.csv`);
+      const exported = await syncBackendExport('csv');
+      const targetRecords = exported?.items ?? records;
+      exportUsageRecordsAsCsv(targetRecords, `usage_reports_${new Date().toISOString().slice(0, 10)}.csv`);
       toast.success('CSV usage report generated and downloaded', { id: 'export-csv-usage' });
       onClose();
     } catch (err) {
@@ -79,9 +72,10 @@ export function SuperadminAnalyticsUsageReportsExportModal({
 
   const handlePrint = async () => {
     try {
-      await syncBackendExport('print');
+      const exported = await syncBackendExport('print');
+      const targetRecords = exported?.items ?? records;
       toast.info('Opening print dialog for usage reports...', { id: 'print-usage' });
-      printUsageReportsRoster(records);
+      printUsageReportsRoster(targetRecords);
       onClose();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to prepare print view', { id: 'print-usage' });
@@ -90,9 +84,10 @@ export function SuperadminAnalyticsUsageReportsExportModal({
 
   const handlePdfExport = async () => {
     try {
-      await syncBackendExport('pdf');
+      const exported = await syncBackendExport('pdf');
+      const targetRecords = exported?.items ?? records;
       toast.info('Preparing formatted PDF document for usage reports...', { id: 'pdf-usage' });
-      printUsageReportsRoster(records);
+      printUsageReportsRoster(targetRecords);
       onClose();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to export PDF report', { id: 'pdf-usage' });
@@ -101,12 +96,14 @@ export function SuperadminAnalyticsUsageReportsExportModal({
 
   const handleJsonDownload = async () => {
     try {
-      await syncBackendExport('download');
-      if (overviewData) {
-        downloadUsageReportJson(overviewData, `usage_summary_${new Date().toISOString().slice(0, 10)}.json`);
+      const exported = await syncBackendExport('download');
+      const targetOverview = exported ?? overviewData;
+      const targetRecords = targetOverview?.items ?? records;
+      if (targetOverview) {
+        downloadUsageReportJson(targetOverview, `usage_summary_${new Date().toISOString().slice(0, 10)}.json`);
         toast.success('Full usage overview JSON downloaded', { id: 'download-json-usage' });
       } else {
-        exportUsageRecordsAsCsv(records, `usage_data_${new Date().toISOString().slice(0, 10)}.csv`);
+        exportUsageRecordsAsCsv(targetRecords, `usage_data_${new Date().toISOString().slice(0, 10)}.csv`);
         toast.success('Usage records dataset downloaded', { id: 'download-csv-usage' });
       }
       onClose();
@@ -152,8 +149,9 @@ export function SuperadminAnalyticsUsageReportsExportModal({
           <button
             type="button"
             onClick={handleExcelExport}
+            disabled={isExporting}
             data-testid="usage-export-excel-btn"
-            className="flex items-center gap-3 p-3.5 rounded-2xl border border-border bg-input hover:bg-surface-hover text-left motion-safe:transition-all cursor-pointer group motion-safe:active:scale-95 shadow-card"
+            className="flex items-center gap-3 p-3.5 rounded-2xl border border-border bg-input hover:bg-surface-hover text-left motion-safe:transition-all cursor-pointer group motion-safe:active:scale-95 shadow-card disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <div className="p-2.5 rounded-xl bg-success-bg text-success-text motion-safe:group-hover:scale-105 motion-safe:transition-transform">
               <FileSpreadsheet size={20} />
@@ -168,8 +166,9 @@ export function SuperadminAnalyticsUsageReportsExportModal({
           <button
             type="button"
             onClick={handleCsvExport}
+            disabled={isExporting}
             data-testid="usage-export-csv-btn"
-            className="flex items-center gap-3 p-3.5 rounded-2xl border border-border bg-input hover:bg-surface-hover text-left motion-safe:transition-all cursor-pointer group motion-safe:active:scale-95 shadow-card"
+            className="flex items-center gap-3 p-3.5 rounded-2xl border border-border bg-input hover:bg-surface-hover text-left motion-safe:transition-all cursor-pointer group motion-safe:active:scale-95 shadow-card disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <div className="p-2.5 rounded-xl bg-info-bg text-info-text motion-safe:group-hover:scale-105 motion-safe:transition-transform">
               <FileText size={20} />
@@ -184,8 +183,9 @@ export function SuperadminAnalyticsUsageReportsExportModal({
           <button
             type="button"
             onClick={handlePdfExport}
+            disabled={isExporting}
             data-testid="usage-export-pdf-btn"
-            className="flex items-center gap-3 p-3.5 rounded-2xl border border-border bg-input hover:bg-surface-hover text-left motion-safe:transition-all cursor-pointer group motion-safe:active:scale-95 shadow-card"
+            className="flex items-center gap-3 p-3.5 rounded-2xl border border-border bg-input hover:bg-surface-hover text-left motion-safe:transition-all cursor-pointer group motion-safe:active:scale-95 shadow-card disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <div className="p-2.5 rounded-xl bg-danger-bg text-danger-text motion-safe:group-hover:scale-105 motion-safe:transition-transform">
               <FileText size={20} />
@@ -200,8 +200,9 @@ export function SuperadminAnalyticsUsageReportsExportModal({
           <button
             type="button"
             onClick={handlePrint}
+            disabled={isExporting}
             data-testid="usage-export-print-btn"
-            className="flex items-center gap-3 p-3.5 rounded-2xl border border-border bg-input hover:bg-surface-hover text-left motion-safe:transition-all cursor-pointer group motion-safe:active:scale-95 shadow-card"
+            className="flex items-center gap-3 p-3.5 rounded-2xl border border-border bg-input hover:bg-surface-hover text-left motion-safe:transition-all cursor-pointer group motion-safe:active:scale-95 shadow-card disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <div className="p-2.5 rounded-xl bg-warning-bg text-warning-text motion-safe:group-hover:scale-105 motion-safe:transition-transform">
               <Printer size={20} />
@@ -218,8 +219,9 @@ export function SuperadminAnalyticsUsageReportsExportModal({
           <button
             type="button"
             onClick={handleJsonDownload}
+            disabled={isExporting}
             data-testid="usage-export-download-btn"
-            className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border border-border bg-primary-subtle hover:bg-surface-hover text-primary-text motion-safe:transition-all cursor-pointer shadow-card motion-safe:active:scale-95"
+            className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border border-border bg-primary-subtle hover:bg-surface-hover text-primary-text motion-safe:transition-all cursor-pointer shadow-card motion-safe:active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Download size={14} />
             <span>Download Raw Dataset</span>

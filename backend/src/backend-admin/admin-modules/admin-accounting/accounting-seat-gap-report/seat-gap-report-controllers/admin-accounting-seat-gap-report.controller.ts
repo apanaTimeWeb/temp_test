@@ -32,6 +32,9 @@ export class AdminAccountingSeatGapReportQueryController {
   @ApiQuery({ name: 'branchId', required: false })
   @ApiQuery({ name: 'shift', required: false })
   @ApiQuery({ name: 'status', required: false, enum: ['all', 'vacant', 'maintenance'] })
+  @ApiQuery({ name: 'search', required: false })
+  @ApiQuery({ name: 'startDate', required: false })
+  @ApiQuery({ name: 'endDate', required: false })
   @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
   async getSeatGapReport(
     @AdminTenantScope() tenantContext?: AdminTenantContext,
@@ -43,6 +46,9 @@ export class AdminAccountingSeatGapReportQueryController {
       resolveAuthorizedBranchId(tenantContext, query?.branchId),
       query?.shift,
       query?.status,
+      query?.search,
+      query?.startDate,
+      query?.endDate,
     );
     return query?.format === 'rag' ? mapAdminAccountingSeatGapReportListToRag([res.data]) : res;
   }

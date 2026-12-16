@@ -50,26 +50,43 @@ export class SuperadminBillingTransactionsLedgerReadRepository
 
     try {
       const rows = (await this.dataSource.query(
-        `SELECT id::text AS id, payload, updated_at
+        `SELECT id::text AS id, invoice_number, tenant, amount, subtotal, method, gateway, status, utr, invoice_date, updated_at
          FROM public.superadmin_billing_invoices_records
          WHERE deleted_at IS NULL
          ORDER BY updated_at DESC
          LIMIT 200`,
-      )) as Array<{ id: string; payload: Record<string, unknown>; updated_at: string }>;
+      )) as Array<{
+        id: string;
+        invoice_number?: string | null;
+        tenant?: string | null;
+        amount?: string | number | null;
+        subtotal?: string | number | null;
+        method?: string | null;
+        gateway?: string | null;
+        status?: string | null;
+        utr?: string | null;
+        invoice_date?: string | null;
+        updated_at: string;
+      }>;
 
       return rows.map((r) => {
-        const p = r.payload ?? {};
-        const amount = Number(p.amount ?? p.subtotal ?? 0);
+        const amount = Number(r.amount ?? r.subtotal ?? 0);
         const fee = Math.round(amount * 0.02);
-        const rawMethod = String(p.method ?? 'UPI');
-        const method = (['UPI', 'Card', 'Netbanking', 'Direct Transfer'].includes(rawMethod)
-          ? rawMethod
-          : 'UPI') as SuperadminPaymentTransactionRecord['method'];
-        const rawGateway = String(p.gateway ?? 'Razorpay');
+        const rawMethod = String(r.method ?? 'UPI').trim();
+        const methodLower = rawMethod.toLowerCase();
+        const method: SuperadminPaymentTransactionRecord['method'] =
+          methodLower === 'card'
+            ? 'Card'
+            : methodLower === 'netbanking' || methodLower === 'net banking'
+              ? 'Netbanking'
+              : methodLower === 'direct transfer' || methodLower === 'bank transfer'
+                ? 'Direct Transfer'
+                : 'UPI';
+        const rawGateway = String(r.gateway ?? 'Razorpay');
         const gateway = (['Razorpay', 'Stripe', 'Cashfree', 'Dynamic UPI QR'].includes(rawGateway)
           ? rawGateway
           : 'Razorpay') as SuperadminPaymentTransactionRecord['gateway'];
-        const rawStatus = String(p.status ?? 'Pending');
+        const rawStatus = String(r.status ?? 'Pending');
         const status: SuperadminPaymentTransactionRecord['status'] =
           rawStatus === 'Paid' || rawStatus === 'Success'
             ? 'Success'
@@ -79,17 +96,19 @@ export class SuperadminBillingTransactionsLedgerReadRepository
                 ? 'Refunded'
                 : 'Pending';
 
+        const invoiceRef = String(r.invoice_number && r.invoice_number.trim() ? r.invoice_number : r.id);
+
         return {
-          id: `TXN-${String(p.id ?? r.id).slice(-8).toUpperCase()}`,
-          invoiceId: String(p.id ?? r.id),
-          tenant: String(p.tenant ?? 'Library Tenant'),
-          date: String(p.date ?? (r.updated_at ? new Date(r.updated_at).toLocaleDateString('en-IN') : '—')),
+          id: `TXN-${invoiceRef.slice(-8).toUpperCase()}`,
+          invoiceId: invoiceRef,
+          tenant: String(r.tenant && r.tenant.trim() ? r.tenant : 'Library Tenant'),
+          date: String(r.invoice_date || (r.updated_at ? new Date(r.updated_at).toLocaleDateString('en-IN') : '—')),
           amount,
           fee,
           netAmount: Math.max(0, amount - fee),
           method,
           gateway,
-          utr: String(p.utr ?? `UTR${String(p.id ?? r.id).replace(/[^A-Z0-9]/gi, '').slice(-8)}`),
+          utr: String(r.utr ?? `UTR${invoiceRef.replace(/[^A-Z0-9]/gi, '').slice(-8)}`),
           status,
         };
       });

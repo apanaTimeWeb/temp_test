@@ -10,8 +10,9 @@ const RawExpenseSchema = z.object({
   description: z.string().optional().default(''),
   amountMinor: z.coerce.number().optional(),
   amount: z.coerce.number().optional(),
-  paidBy: z.string().optional().default('Manager'),
+  paidBy: z.string().nullable().optional().transform((v) => v ?? 'Manager'),
   mode: z.string().optional().default('CASH'),
+  isPettyCashRequest: z.boolean().optional(),
   source: z.string().optional(),
 }).passthrough();
 
@@ -23,6 +24,17 @@ function normalizeMode(raw: string): Expense['mode'] {
 
 function normalizeExpense(r: z.infer<typeof RawExpenseSchema>, idx: number): Expense {
   const numId = typeof r.id === 'number' ? r.id : Number.parseInt(String(r.id).replace(/\D/g, ''), 10);
+  const mode = normalizeMode(r.mode);
+  const source: Expense['source'] =
+    r.source === 'bank_direct' || r.source === 'petty_cash'
+      ? r.source
+      : typeof r.isPettyCashRequest === 'boolean'
+        ? r.isPettyCashRequest
+          ? 'petty_cash'
+          : 'bank_direct'
+        : mode === 'cash'
+          ? 'petty_cash'
+          : 'bank_direct';
   return {
     id: Number.isFinite(numId) && numId > 0 ? numId : idx + 1,
     backendId: String(r.id),
@@ -31,8 +43,8 @@ function normalizeExpense(r: z.infer<typeof RawExpenseSchema>, idx: number): Exp
     description: r.description,
     amount: r.amountMinor ?? r.amount ?? 0,
     paidBy: r.paidBy,
-    mode: normalizeMode(r.mode),
-    source: r.source === 'bank_direct' ? 'bank_direct' : 'petty_cash',
+    mode,
+    source,
   };
 }
 
@@ -49,7 +61,7 @@ export const ManagerExpensesListSchema = z
   });
 
 export const ManagerExpensesBranchInfoSchema = z.object({
-  branchId: z.string().optional(),
+  branchId: z.string().nullable().optional(),
 }).passthrough();
 
 export const ManagerExpensesExportCsvSchema = z.object({

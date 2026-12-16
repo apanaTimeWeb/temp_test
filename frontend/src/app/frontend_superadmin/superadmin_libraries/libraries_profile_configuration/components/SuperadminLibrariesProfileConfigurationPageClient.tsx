@@ -1,7 +1,8 @@
 'use client';
 /** Responsibility: Superadmin System Profile Page Client; keep this view focused on its named module UI responsibility and delegate domain/state logic to module-owned hooks. */
-/** Data-Flow: canonical route -> SuperadminLibrariesProfileConfigurationPageClient -> feature-local sample fixtures and local UI state -> preview rendering; no persistence is claimed. */
+/** Data-Flow: canonical route -> SuperadminLibrariesProfileConfigurationPageClient -> useSuperadminLibrariesProfileConfigurationForm -> /api/v1/superadmin/libraries/profile backend persistence. */
 
+import React, { useRef, useState } from 'react';
 import { useSuperadminLibrariesProfileConfigurationValidationMessage } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/hooks/useSuperadminLibrariesProfileConfigurationValidationMessage';
 import { useSuperadminLibrariesProfileConfigurationForm } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/hooks/useSuperadminLibrariesProfileConfigurationForm';
 import { SuperadminLibrariesProfileConfigurationCard as Card } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/components/SuperadminLibrariesProfileConfigurationCard';
@@ -22,23 +23,34 @@ import {
   CheckCircle2,
   AlertCircle,
   Check,
-  Award
+  Award,
+  RefreshCw,
 } from 'lucide-react';
 import SuperadminLibrariesProfileSecurityCard from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/components/SuperadminLibrariesProfileSecurityCard';
 import SuperadminLibrariesProfileDevicesCard from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/components/SuperadminLibrariesProfileDevicesCard';
 
+const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
+const ALLOWED_AVATAR_TYPES = new Set(['image/jpeg', 'image/png']);
+
 /**
  * Renders the superadmin profile configuration view.
- * Clean, cyber-luxury UI removing all clutter/synthetic dev warnings and breadcrumb tags.
  */
 export default function SuperadminLibrariesProfileConfigurationPageClient() {
   const translateValidationMessage = useSuperadminLibrariesProfileConfigurationValidationMessage();
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [avatarPreviewUrl, setAvatarPreviewUrl] = useState<string | null>(null);
   const {
     tCopy,
     register,
     handleSubmit,
     errors,
+    initials,
+    profileTelemetry,
+    isLoadingProfile,
+    isRefreshingProfile,
+    refetchProfile,
     isSavingProfile,
+    isChangingPassword,
     profilePreviewMessage,
     setProfilePreviewMessage,
     profileErrorMessage,
@@ -46,7 +58,30 @@ export default function SuperadminLibrariesProfileConfigurationPageClient() {
     avatarUploadMessage,
     setAvatarUploadMessage,
     handleSaveProfile,
+    handleChangePassword,
   } = useSuperadminLibrariesProfileConfigurationForm();
+
+  const handleAvatarFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!ALLOWED_AVATAR_TYPES.has(file.type)) {
+      setProfileErrorMessage('Avatar must be a PNG or JPG image.');
+      return;
+    }
+    if (file.size > MAX_AVATAR_BYTES) {
+      setProfileErrorMessage('Avatar file size must be 5MB or smaller.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setAvatarPreviewUrl(reader.result);
+        setProfileErrorMessage('');
+        setAvatarUploadMessage(`Selected "${file.name}" for local avatar preview.`);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
 
   return (
     <div className="space-y-8 w-full max-w-full min-w-0 pb-16">
@@ -64,7 +99,7 @@ export default function SuperadminLibrariesProfileConfigurationPageClient() {
                 </h1>
                 <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-border bg-success-bg px-2.5 py-0.5 text-xs font-semibold text-success-text">
                   <span className="h-1.5 w-1.5 rounded-full bg-success motion-safe:animate-pulse" />
-                  Online
+                  {profileTelemetry?.status ?? (isLoadingProfile ? 'Loading...' : 'Active')}
                 </span>
               </div>
               <p className="text-xs sm:text-sm text-text-secondary mt-1 max-w-xl">
@@ -73,13 +108,24 @@ export default function SuperadminLibrariesProfileConfigurationPageClient() {
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              variant="ghost"
+              disabled={isRefreshingProfile || isSavingProfile}
+              onClick={() => { void refetchProfile(); }}
+              data-testid="superadmin_libraries_profile_configuration-refresh-btn"
+              className="text-xs"
+            >
+              <RefreshCw size={14} className={isRefreshingProfile ? 'animate-spin' : ''} />
+              {isRefreshingProfile ? 'Refreshing...' : 'Refresh'}
+            </Button>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-success-bg px-3 py-1.5 text-xs font-semibold text-success-text shadow-xs">
               <ShieldCheck size={13} className="text-success-text" />
               Verified Superadmin
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-primary-subtle px-3 py-1.5 text-xs font-semibold text-primary-text shadow-xs">
               <Award size={13} className="text-primary-text" />
-              Root Authority
+              {profileTelemetry?.role ?? 'Root Authority'}
             </span>
           </div>
         </div>
@@ -87,22 +133,37 @@ export default function SuperadminLibrariesProfileConfigurationPageClient() {
         {/* Quick Identity Telemetry Bar */}
         <div className="mt-6 pt-5 border-t border-border grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
           <div>
-            <span className="text-text-secondary block font-medium">Access Tier</span>
-            <span className="text-text-primary font-semibold mt-0.5 block">Tier 0 (Unrestricted)</span>
+            <span className="text-text-secondary block font-medium">Access Role</span>
+            <span className="text-text-primary font-semibold mt-0.5 block">
+              {profileTelemetry?.role ?? (isLoadingProfile ? 'Loading...' : 'SUPERADMIN')}
+            </span>
           </div>
           <div>
             <span className="text-text-secondary block font-medium">2FA Protection</span>
             <span className="text-success-text font-semibold mt-0.5 flex items-center gap-1">
-              <Check size={12} /> Active (TOTP)
+              <Check size={12} />{' '}
+              {isLoadingProfile
+                ? 'Checking...'
+                : profileTelemetry?.mfaEnabled
+                  ? `Active (${profileTelemetry.mfaMethod || 'TOTP'})`
+                  : 'Not Enrolled'}
             </span>
           </div>
           <div>
-            <span className="text-text-secondary block font-medium">Active Session</span>
-            <span className="text-text-primary font-semibold mt-0.5 block">Current Workspace</span>
+            <span className="text-text-secondary block font-medium">Active Sessions</span>
+            <span className="text-text-primary font-semibold mt-0.5 block">
+              {isLoadingProfile
+                ? 'Loading...'
+                : profileTelemetry?.activeSessions && profileTelemetry.activeSessions.length > 0
+                  ? `${profileTelemetry.activeSessions.length} Active Session(s)`
+                  : 'Current JWT Session'}
+            </span>
           </div>
           <div>
-            <span className="text-text-secondary block font-medium">Security Clearance</span>
-            <span className="text-primary-text font-semibold mt-0.5 block">Level 5 (Platform Root)</span>
+            <span className="text-text-secondary block font-medium">Profile Revision</span>
+            <span className="text-primary-text font-semibold mt-0.5 block">
+              {profileTelemetry ? `Rev #${profileTelemetry.revision}` : isLoadingProfile ? 'Loading...' : 'Platform Root'}
+            </span>
           </div>
         </div>
       </div>
@@ -137,9 +198,22 @@ export default function SuperadminLibrariesProfileConfigurationPageClient() {
               {/* Avatar Section */}
               <div className="flex flex-col sm:flex-row items-center gap-5 p-4 rounded-xl border border-border bg-surface">
                 <div className="relative group">
-                  <div className="h-20 w-20 rounded-full bg-primary border-2 border-border-focus flex items-center justify-center text-on-primary text-2xl font-black shadow-card select-none">
-                    JD
+                  <div className="h-20 w-20 rounded-full bg-primary border-2 border-border-focus flex items-center justify-center text-on-primary text-2xl font-black shadow-card select-none overflow-hidden">
+                    {avatarPreviewUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={avatarPreviewUrl} alt="Superadmin avatar preview" className="h-full w-full object-cover" />
+                    ) : (
+                      initials
+                    )}
                   </div>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/png,image/jpeg"
+                    className="sr-only"
+                    aria-label="Choose profile avatar image"
+                    onChange={handleAvatarFileChange}
+                  />
                   <button
                     id="change-photo-btn"
                     type="button"
@@ -148,7 +222,7 @@ export default function SuperadminLibrariesProfileConfigurationPageClient() {
                     className="absolute inset-0 rounded-full bg-overlay-backdrop backdrop-blur-xs flex flex-col items-center justify-center text-on-primary opacity-0 group-hover:opacity-100 motion-safe:transition-opacity cursor-pointer"
                     data-testid="superadmin-system-system-profile-change-photo-btn-1"
                     onClick={() => {
-                      setAvatarUploadMessage('Avatar upload ready. Select JPG or PNG file under 5MB.');
+                      fileInputRef.current?.click();
                     }}
                   >
                     <Camera size={20} className="text-on-primary" />
@@ -283,10 +357,19 @@ export default function SuperadminLibrariesProfileConfigurationPageClient() {
         </Card>
 
         {/* ── Card 2: Password & Account Security ── */}
-        <SuperadminLibrariesProfileSecurityCard tCopy={tCopy} />
+        <SuperadminLibrariesProfileSecurityCard
+          tCopy={tCopy}
+          onChangePassword={handleChangePassword}
+          isChangingPassword={isChangingPassword}
+        />
 
         {/* ── Card 3: Two-Factor Auth & Session Security ── */}
-        <SuperadminLibrariesProfileDevicesCard />
+        <SuperadminLibrariesProfileDevicesCard
+          mfaEnabled={profileTelemetry?.mfaEnabled}
+          mfaMethod={profileTelemetry?.mfaMethod}
+          activeSessions={profileTelemetry?.activeSessions}
+          isLoading={isLoadingProfile}
+        />
       </div>
     </div>
   );

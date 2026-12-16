@@ -1,11 +1,27 @@
 import { SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_API } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/config/superadmin_communication_notification_center.url_config';
+import {
+  notificationUsageAnalyticsSchema,
+  tenantMessagingWalletSchema,
+  topUpTenantWalletSchema,
+} from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/schemas/SuperadminCommunicationNotificationCenterSchemas';
 import type {
   NotificationTargetAccount,
   NotificationTemplate,
   NotificationUsageAnalytics,
+  TenantMessagingWallet,
 } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/types/SuperadminCommunicationNotificationCenterNotificationTypes';
 import { apiFetch, type ApiResponse } from '@/lib/api';
 import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+
+function extractPayloadObject(res: unknown): Record<string, unknown> | null {
+  if (!res || typeof res !== 'object') return null;
+  const record = res as Record<string, unknown>;
+  if ('success' in record && record.success === false) return null;
+  if ('data' in record && record.data && typeof record.data === 'object' && !Array.isArray(record.data)) {
+    return record.data as Record<string, unknown>;
+  }
+  return record;
+}
 
 function normalizeTemplateRecord(raw: Record<string, unknown>): NotificationTemplate {
   const emptyVariant = (channel: 'EMAIL' | 'SMS' | 'WHATSAPP') => ({
@@ -47,7 +63,9 @@ export async function fetchSuperadminNotificationTemplates(): Promise<ApiRespons
       data: items.map((item) => normalizeTemplateRecord((item ?? {}) as Record<string, unknown>)),
     };
   }
-  if (res && res.success && Array.isArray(res.data)) return res as ApiResponse<NotificationTemplate[]>;
+  if (res && typeof res === 'object' && 'success' in res && res.success && Array.isArray((res as ApiResponse<NotificationTemplate[]>).data)) {
+    return res as ApiResponse<NotificationTemplate[]>;
+  }
   throw new Error((res as { message?: string })?.message || 'Failed to load notification templates');
 }
 
@@ -57,29 +75,52 @@ export async function updateSuperadminNotificationTemplate(
   payload: Partial<NotificationTemplate>,
   idempotencyKey: string
 ): Promise<ApiResponse<NotificationTemplate>> {
-  const res = await apiFetch<NotificationTemplate>(SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_API.updateTemplate(id), {
+  const res = await apiFetch<unknown>(SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_API.updateTemplate(id), {
     method: 'PATCH',
+    idempotencyKey,
     headers: {
       'Content-Type': 'application/json',
       'Idempotency-Key': idempotencyKey,
     },
     body: JSON.stringify({
       id,
-      name: payload.name ?? id,
-      description: payload.description ?? 'Updated notification template',
-      defaultPriority: payload.defaultPriority ?? 'NORMAL',
+      ...(payload.category ? { category: payload.category } : {}),
+      ...(payload.name ? { name: payload.name } : {}),
+      ...(payload.description ? { description: payload.description } : {}),
+      ...(payload.defaultPriority ? { defaultPriority: payload.defaultPriority } : {}),
+      ...(payload.supportedChannels ? { supportedChannels: payload.supportedChannels } : {}),
+      ...(payload.variables ? { variables: payload.variables } : {}),
+      ...(payload.channelTemplates ? { channelTemplates: payload.channelTemplates } : {}),
+      ...(typeof payload.active === 'boolean' ? { active: payload.active } : {}),
     }),
   });
-  if (res && res.success && res.data) return res;
+  const unwrapped = extractPayloadObject(res);
+  if (unwrapped && 'id' in unwrapped) {
+    return {
+      ...(res as ApiResponse<unknown>),
+      success: true,
+      data: normalizeTemplateRecord(unwrapped),
+    };
+  }
   throw new Error((res as { message?: string })?.message || 'Failed to update notification template');
 }
 
 /** Fetch notification channel usage & delivery analytics */
 export async function fetchSuperadminNotificationUsage(): Promise<ApiResponse<NotificationUsageAnalytics>> {
-  const res = await apiFetch<NotificationUsageAnalytics>(SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_API.usage, {
+  const res = await apiFetch<unknown>(SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_API.usage, {
     method: 'GET',
   });
-  if (res && res.success && res.data) return res;
+  const unwrapped = extractPayloadObject(res);
+  if (unwrapped) {
+    const parsed = notificationUsageAnalyticsSchema.safeParse(unwrapped);
+    if (parsed.success) {
+      return {
+        ...(res as ApiResponse<unknown>),
+        success: true,
+        data: parsed.data,
+      };
+    }
+  }
   throw new Error((res as { message?: string })?.message || 'Failed to load notification usage analytics');
 }
 
@@ -96,6 +137,64 @@ export async function fetchSuperadminTargetAccounts(): Promise<ApiResponse<Notif
       data: items as NotificationTargetAccount[],
     };
   }
-  if (res && res.success && Array.isArray(res.data)) return res as ApiResponse<NotificationTargetAccount[]>;
+  if (res && typeof res === 'object' && 'success' in res && res.success && Array.isArray((res as ApiResponse<NotificationTargetAccount[]>).data)) {
+    return res as ApiResponse<NotificationTargetAccount[]>;
+  }
   throw new Error((res as { message?: string })?.message || 'Failed to load target accounts');
+}
+
+/** Fetch per-library messaging escrow wallets from PostgreSQL */
+export async function fetchSuperadminTenantWallets(): Promise<ApiResponse<TenantMessagingWallet[]>> {
+  const res = await apiFetch<unknown>(SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_API.wallets, {
+    method: 'GET',
+  });
+  const items = extractSuperadminArray(res);
+  if (items) {
+    const validated: TenantMessagingWallet[] = [];
+    for (const item of items) {
+      const parsed = tenantMessagingWalletSchema.safeParse(item);
+      if (parsed.success) validated.push(parsed.data);
+    }
+    return {
+      ...(res as ApiResponse<unknown>),
+      success: true,
+      data: validated,
+    };
+  }
+  throw new Error((res as { message?: string })?.message || 'Failed to load tenant messaging wallets');
+}
+
+/** Atomically top up a library messaging escrow wallet in PostgreSQL */
+export async function topUpSuperadminTenantWallet(
+  libraryId: string,
+  amountInr: number,
+  idempotencyKey: string
+): Promise<ApiResponse<TenantMessagingWallet>> {
+  const inputCheck = topUpTenantWalletSchema.safeParse({ libraryId, amountInr });
+  if (!inputCheck.success) {
+    throw new Error(inputCheck.error.issues[0]?.message || 'Invalid wallet top-up request');
+  }
+
+  const res = await apiFetch<unknown>(SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_API.topUpWallet(libraryId), {
+    method: 'POST',
+    idempotencyKey,
+    headers: {
+      'Content-Type': 'application/json',
+      'Idempotency-Key': idempotencyKey,
+    },
+    body: JSON.stringify({ amountInr: inputCheck.data.amountInr }),
+  });
+
+  const unwrapped = extractPayloadObject(res);
+  if (unwrapped) {
+    const parsed = tenantMessagingWalletSchema.safeParse(unwrapped);
+    if (parsed.success) {
+      return {
+        ...(res as ApiResponse<unknown>),
+        success: true,
+        data: parsed.data,
+      };
+    }
+  }
+  throw new Error((res as { message?: string })?.message || 'Failed to top up tenant messaging wallet');
 }

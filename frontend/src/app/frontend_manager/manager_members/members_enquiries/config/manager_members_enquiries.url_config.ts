@@ -24,5 +24,7 @@ export const MANAGER_MEMBERS_ENQUIRIES_API = {
   DETAIL: (id: string) => `${API_ROOT}/${encodeURIComponent(id)}`,
   STATUS: (id: string) => `${API_ROOT}/${encodeURIComponent(id)}/status`,
   FOLLOW_UPS: (id: string) => `${API_ROOT}/${encodeURIComponent(id)}/follow-ups`,
-  BRANCH_INFO: '/api/v1/manager/settings/branch-info',
+  DELETE: (id: string) => `${API_ROOT}/${encodeURIComponent(id)}`,
+  BULK_DELETE: `${API_ROOT}/bulk-delete`,
+  BRANCH_INFO: '/api/v1/manager/members/enquiries/branch-context',
 } as const;

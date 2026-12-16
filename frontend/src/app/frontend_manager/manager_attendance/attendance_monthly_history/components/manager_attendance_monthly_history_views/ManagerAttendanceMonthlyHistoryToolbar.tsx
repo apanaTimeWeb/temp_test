@@ -42,7 +42,7 @@ export function ManagerAttendanceMonthlyHistoryToolbar({
               className={`px-3 py-1.5 text-xs rounded-xl font-semibold motion-safe:transition-all cursor-pointer whitespace-nowrap ${
                 selectedMonth === m.id
                   ? 'bg-primary text-on-primary shadow-xs'
-                  : 'bg-muted text-text-secondary hover:text-primary border border-border'
+                  : 'bg-surface-highlight text-text-secondary hover:text-primary border border-border'
               }`}
             >
               {m.label}
@@ -76,13 +76,13 @@ export function ManagerAttendanceMonthlyHistoryToolbar({
         <div className="relative flex-1 min-w-[220px]">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
           <input
-            maxLength={30}
+            maxLength={100}
             type="search"
             aria-label="Search member name, smart ID, or seat"
             placeholder="Search member name, smart ID, or seat..."
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="w-full pl-9 pr-8 py-2 bg-muted border border-border rounded-xl text-xs text-primary outline-none focus:border-primary focus:bg-card motion-safe:transition-all"
+            className="w-full pl-9 pr-8 py-2 bg-surface-highlight border border-border rounded-xl text-xs text-primary outline-none focus:border-primary focus:bg-card motion-safe:transition-all"
           />
           {searchQuery && (
             <button

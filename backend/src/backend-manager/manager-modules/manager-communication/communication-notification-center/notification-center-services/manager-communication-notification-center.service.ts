@@ -16,6 +16,7 @@ import { ManagerCommunicationNotificationCenterRepository } from '@/backend-mana
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerNotificationDomain } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-domain/manager-communication-notification-center.domain.js';
+import type { CreateManagerNotificationDto } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-dto/manager-communication-notification-center.dto.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -104,6 +105,98 @@ export class ManagerCommunicationNotificationCenterService {
       return {
         success: true,
         message: 'MANAGER.NOTIFICATIONS_CLEARED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerCommunicationNotificationTransactionFailedException();
+    }
+  }
+
+  async sendNotification(
+    libraryId: string | undefined,
+    dto: CreateManagerNotificationDto,
+  ): Promise<ApiSuccess<ManagerNotificationDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = dto.branchId?.trim() ? this.assertUuid(dto.branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+
+    try {
+      const data = await ds.transaction((em) =>
+        this.repository.sendNotification(em, validLibraryId, { ...dto, branchId: validBranchId }),
+      );
+      return {
+        success: true,
+        message: 'MANAGER.NOTIFICATION_SENT',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.CREATED,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerCommunicationNotificationTransactionFailedException();
+    }
+  }
+
+  async dismissNotification(
+    libraryId: string | undefined,
+    id: string,
+  ): Promise<ApiSuccess<{ deleted: boolean; id: string }>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validId = this.assertUuid(id, 'id');
+    const ds = this.assertDb();
+
+    try {
+      const data = await ds.transaction((em) => this.repository.dismissNotification(em, validLibraryId, validId));
+      return {
+        success: true,
+        message: 'MANAGER.NOTIFICATION_DISMISSED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerCommunicationNotificationTransactionFailedException();
+    }
+  }
+
+  async listMemberOptions(
+    libraryId?: string,
+    branchId?: string,
+  ): Promise<ApiSuccess<Array<{ id: string; memberCode: string; name: string; phone: string; seatCode: string | null; status: string }>>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+
+    try {
+      const data = await this.repository.listMemberOptions(ds.manager, validLibraryId, validBranchId);
+      return {
+        success: true,
+        message: 'MANAGER.NOTIFICATION_MEMBER_OPTIONS_LISTED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerCommunicationNotificationTransactionFailedException();
+    }
+  }
+
+  async listQuickTemplates(
+    libraryId?: string,
+  ): Promise<ApiSuccess<Array<{ id: string; templateKey: string; title: string; category: string | null; icon: string | null; body: string; dispatchMode: string }>>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const ds = this.assertDb();
+
+    try {
+      const data = await this.repository.listQuickTemplates(ds.manager, validLibraryId);
+      return {
+        success: true,
+        message: 'MANAGER.NOTIFICATION_QUICK_TEMPLATES_LISTED',
         data,
         requestId: randomUUID(),
         statusCode: HttpStatus.OK,

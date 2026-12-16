@@ -1,8 +1,9 @@
-// RESPONSIBILITY: NestJS module wiring for subscriptions-overview: registers its controllers, services, repositories and mappers.
+// RESPONSIBILITY: NestJS module wiring for subscriptions-overview with SuperadminCoreModule and factory DI.
 // FLOW: superadmin domain aggregator module -> SubscriptionsOverviewModule -> controllers/providers
 
 import { Module } from '@nestjs/common';
 
+import { SuperadminCoreModule } from '@/backend-superadmin/superadmin-core/superadmin-core.module.js';
 import { SuperadminSubscriptionsOverviewCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-controllers/superadmin-subscriptions-overview-command.controller.js';
 import { SuperadminSubscriptionsOverviewQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-controllers/superadmin-subscriptions-overview-query.controller.js';
 import { SuperadminSubscriptionsOverviewRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-mappers/superadmin-subscriptions-overview-rag.mapper.js';
@@ -19,6 +20,7 @@ import { SuperadminSubscriptionsOverviewSubscriptionSummaryQueryService } from '
 import { SuperadminSubscriptionsOverviewSubscriptionUpdateService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-subscription-update.service.js';
 
 @Module({
+  imports: [SuperadminCoreModule],
   controllers: [
     SuperadminSubscriptionsOverviewQueryController,
     SuperadminSubscriptionsOverviewCommandController,
@@ -29,12 +31,110 @@ import { SuperadminSubscriptionsOverviewSubscriptionUpdateService } from '@/back
     SuperadminSubscriptionsOverviewResponseMapper,
     SuperadminSubscriptionsOverviewRagMapper,
     SuperadminSubscriptionsOverviewAuthorizationService,
-    SuperadminSubscriptionsOverviewSubscriptionListQueryService,
-    SuperadminSubscriptionsOverviewSubscriptionSummaryQueryService,
-    SuperadminSubscriptionsOverviewSubscriptionCreateService,
-    SuperadminSubscriptionsOverviewSubscriptionUpdateService,
-    SuperadminSubscriptionsOverviewSubscriptionActionService,
-    SuperadminSubscriptionsOverviewSubscriptionHistoryService,
+    {
+      provide: SuperadminSubscriptionsOverviewSubscriptionListQueryService,
+      useFactory: (
+        auth: SuperadminSubscriptionsOverviewAuthorizationService,
+        repo: SuperadminSubscriptionsOverviewSearchRepository,
+        responseMapper: SuperadminSubscriptionsOverviewResponseMapper,
+        ragMapper: SuperadminSubscriptionsOverviewRagMapper,
+      ) =>
+        new SuperadminSubscriptionsOverviewSubscriptionListQueryService(
+          auth,
+          repo,
+          responseMapper,
+          ragMapper,
+        ),
+      inject: [
+        SuperadminSubscriptionsOverviewAuthorizationService,
+        SuperadminSubscriptionsOverviewSearchRepository,
+        SuperadminSubscriptionsOverviewResponseMapper,
+        SuperadminSubscriptionsOverviewRagMapper,
+      ],
+    },
+    {
+      provide: SuperadminSubscriptionsOverviewSubscriptionSummaryQueryService,
+      useFactory: (
+        auth: SuperadminSubscriptionsOverviewAuthorizationService,
+        repo: SuperadminSubscriptionsOverviewSearchRepository,
+        responseMapper: SuperadminSubscriptionsOverviewResponseMapper,
+      ) =>
+        new SuperadminSubscriptionsOverviewSubscriptionSummaryQueryService(
+          auth,
+          repo,
+          responseMapper,
+        ),
+      inject: [
+        SuperadminSubscriptionsOverviewAuthorizationService,
+        SuperadminSubscriptionsOverviewSearchRepository,
+        SuperadminSubscriptionsOverviewResponseMapper,
+      ],
+    },
+    {
+      provide: SuperadminSubscriptionsOverviewSubscriptionHistoryService,
+      useFactory: (
+        auth: SuperadminSubscriptionsOverviewAuthorizationService,
+        repo: SuperadminSubscriptionsOverviewSearchRepository,
+      ) => new SuperadminSubscriptionsOverviewSubscriptionHistoryService(auth, repo),
+      inject: [
+        SuperadminSubscriptionsOverviewAuthorizationService,
+        SuperadminSubscriptionsOverviewSearchRepository,
+      ],
+    },
+    {
+      provide: SuperadminSubscriptionsOverviewSubscriptionCreateService,
+      useFactory: (
+        auth: SuperadminSubscriptionsOverviewAuthorizationService,
+        repo: SuperadminSubscriptionsOverviewSearchRepository,
+        responseMapper: SuperadminSubscriptionsOverviewResponseMapper,
+      ) =>
+        new SuperadminSubscriptionsOverviewSubscriptionCreateService(
+          auth,
+          repo,
+          responseMapper,
+        ),
+      inject: [
+        SuperadminSubscriptionsOverviewAuthorizationService,
+        SuperadminSubscriptionsOverviewSearchRepository,
+        SuperadminSubscriptionsOverviewResponseMapper,
+      ],
+    },
+    {
+      provide: SuperadminSubscriptionsOverviewSubscriptionUpdateService,
+      useFactory: (
+        auth: SuperadminSubscriptionsOverviewAuthorizationService,
+        repo: SuperadminSubscriptionsOverviewSearchRepository,
+        responseMapper: SuperadminSubscriptionsOverviewResponseMapper,
+      ) =>
+        new SuperadminSubscriptionsOverviewSubscriptionUpdateService(
+          auth,
+          repo,
+          responseMapper,
+        ),
+      inject: [
+        SuperadminSubscriptionsOverviewAuthorizationService,
+        SuperadminSubscriptionsOverviewSearchRepository,
+        SuperadminSubscriptionsOverviewResponseMapper,
+      ],
+    },
+    {
+      provide: SuperadminSubscriptionsOverviewSubscriptionActionService,
+      useFactory: (
+        auth: SuperadminSubscriptionsOverviewAuthorizationService,
+        repo: SuperadminSubscriptionsOverviewSearchRepository,
+        responseMapper: SuperadminSubscriptionsOverviewResponseMapper,
+      ) =>
+        new SuperadminSubscriptionsOverviewSubscriptionActionService(
+          auth,
+          repo,
+          responseMapper,
+        ),
+      inject: [
+        SuperadminSubscriptionsOverviewAuthorizationService,
+        SuperadminSubscriptionsOverviewSearchRepository,
+        SuperadminSubscriptionsOverviewResponseMapper,
+      ],
+    },
     SuperadminSubscriptionsOverviewOrchestratorService,
   ],
   exports: [

@@ -3,6 +3,7 @@ import {
   deleteManagerExpense,
   exportManagerExpensesReport,
   fetchManagerExpenses,
+  fetchManagerExpensesBranchInfo,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/api/manager_accounts_expenses.api';
 import { MANAGER_ACCOUNTS_EXPENSES_API } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/config/manager_accounts_expenses.url_config';
 import { MANAGER_ACCOUNTS_EXPENSES_SCENARIOS } from '@/app/frontend_manager/manager_accounts_assets/accounts_expenses/mocks/scenarios/manager_accounts_expenses.scenarios';
@@ -99,6 +100,44 @@ describe('manager_accounts_expenses.api contracts', () => {
     if (res.success) {
       expect(res.data.filename).toBe('expenses.csv');
       expect(res.data.count).toBe(1);
+    }
+  });
+
+  it('derives bank_direct source from isPettyCashRequest=false and accepts nullable branchId', async () => {
+    mockApiFetch.mockResolvedValueOnce({
+      success: true,
+      message: 'OK',
+      requestId: 'req-5',
+      data: [
+        {
+          id: '550e8400-e29b-41d4-a716-446655440001',
+          expenseDate: '2026-04-12',
+          categoryName: 'Electricity',
+          description: 'Power Bill',
+          amountMinor: 250000,
+          paidBy: null,
+          mode: 'UPI',
+          isPettyCashRequest: false,
+        },
+      ],
+    });
+    const listRes = await fetchManagerExpenses();
+    expect(listRes.success).toBe(true);
+    if (listRes.success) {
+      expect(listRes.data[0].source).toBe('bank_direct');
+      expect(listRes.data[0].paidBy).toBe('Manager');
+    }
+
+    mockApiFetch.mockResolvedValueOnce({
+      success: true,
+      message: 'OK',
+      requestId: 'req-6',
+      data: { branchId: null },
+    });
+    const branchRes = await fetchManagerExpensesBranchInfo();
+    expect(branchRes.success).toBe(true);
+    if (branchRes.success) {
+      expect(branchRes.data.branchId).toBeNull();
     }
   });
 });

@@ -34,6 +34,7 @@ export class AdminMembersCouponsQueryController {
   @ApiQuery({ name: 'page', required: false })
   @ApiQuery({ name: 'limit', required: false })
   @ApiQuery({ name: 'search', required: false })
+  @ApiQuery({ name: 'branchApplicability', required: false })
   async listCoupons(
     @AdminTenantId() libraryId?: string,
     @Query() query: AdminMembersCouponsListQueryDto = new AdminMembersCouponsListQueryDto(),
@@ -44,6 +45,7 @@ export class AdminMembersCouponsQueryController {
       query.page,
       query.limit,
       query.search,
+      query.branchApplicability,
     );
     if (query.format === 'rag') {
       return mapAdminMembersCouponsListToRag(res.data);

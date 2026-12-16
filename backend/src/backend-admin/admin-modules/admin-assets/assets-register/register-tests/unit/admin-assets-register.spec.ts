@@ -60,6 +60,58 @@ describe('AdminAssetsRegister unit suite', () => {
     assert.equal(res.meta?.hasPrevPage, true);
     assert.equal(calls[0]?.params?.[0], LIBRARY_ID);
     assert.equal(calls[0]?.params?.[1], BRANCH_ID);
+
+    await service.listAssets(LIBRARY_ID, BRANCH_ID, undefined, undefined, undefined, 1, 50, 'DAIKIN');
+    const searchCall = calls.find((c) => c.sql.includes('ILIKE'));
+    assert.ok(searchCall);
+    assert.ok(searchCall.sql.includes('a.asset_code ILIKE'));
+    assert.equal(searchCall.sql.includes('a.asset_tag'), false);
+
+    const amcManager = {
+      query: async (sql: string, params?: unknown[]) => {
+        calls.push({ sql, params });
+        return [
+          {
+            id: '33333333-3333-4333-8333-333333333333',
+            library_id: LIBRARY_ID,
+            branch_id: BRANCH_ID,
+            branch_name: 'Main Center',
+            asset_code: 'AC-01',
+            name: 'Daikin AC',
+            category: 'AC_HVAC',
+            location_within_branch: 'Hall A',
+            purchase_date: '2026-01-01',
+            purchase_cost_minor: '4800000',
+            current_book_value_minor: '4500000',
+            currency: 'INR',
+            vendor_name: 'Daikin',
+            vendor_contact: '9876543210',
+            warranty_expiry_date: '2027-01-01',
+            amc_status: 'ACTIVE_AMC',
+            amc_vendor_name: 'UrbanCare',
+            amc_vendor_contact: '9999999999',
+            amc_expiry_date: '2027-12-31',
+            last_service_date: null,
+            next_scheduled_service_date: '2026-06-01',
+            status: 'OPERATIONAL',
+            serial_number: null,
+            notes: '4 quarterly preventive visits',
+            revision: 2,
+            created_at: '2026-01-01T00:00:00.000Z',
+            updated_at: '2026-01-02T00:00:00.000Z',
+          },
+        ];
+      },
+    } as unknown as EntityManager;
+    const amcService = new AdminAssetsRegisterService({ isInitialized: true, manager: amcManager } as unknown as DataSource, new AdminAssetsRegisterRepository());
+    const amcRes = await amcService.updateAmc(
+      LIBRARY_ID,
+      '33333333-3333-4333-8333-333333333333',
+      { amcStatus: 'ACTIVE_AMC', amcVendorName: 'UrbanCare', notes: '4 quarterly preventive visits' },
+      BRANCH_ID,
+    );
+    assert.equal(amcRes.data.branchName, 'Main Center');
+    assert.equal(amcRes.data.notes, '4 quarterly preventive visits');
   });
 
 });

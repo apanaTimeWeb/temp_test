@@ -21,7 +21,7 @@ describe('AdminSettingsProfileMain in live non-demo mode', () => {
 
   it('does not leak demo profile fixtures in non-demo mode', () => {
     renderWithQueryClient(<AdminSettingsProfileMain />);
-    expect(screen.getByText('Library Admin')).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Library Admin' })).toBeTruthy();
     expect(screen.queryByText('admin@smartlibrary.example')).toBeNull();
   });
 

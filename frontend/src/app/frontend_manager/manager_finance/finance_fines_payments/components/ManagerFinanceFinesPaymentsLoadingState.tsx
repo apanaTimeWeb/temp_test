@@ -14,8 +14,8 @@ export function ManagerFinanceFinesPaymentsLoadingState() {
 
       {/* Tabs & time horizon bar skeleton */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="h-11 w-72 max-w-full rounded-lg bg-surface-muted" />
-        <div className="h-11 w-64 max-w-full rounded-lg bg-surface-muted" />
+        <div className="h-11 w-72 max-w-full rounded-lg bg-skeleton-base" />
+        <div className="h-11 w-64 max-w-full rounded-lg bg-skeleton-base" />
       </div>
 
       {/* KPI cards skeleton */}
@@ -28,10 +28,10 @@ export function ManagerFinanceFinesPaymentsLoadingState() {
 
       {/* Filter bar + Table card skeleton */}
       <div className="rounded-xl border border-border bg-card p-4 space-y-3">
-        <div className="h-11 w-full rounded-md bg-surface-muted" />
-        <div className="h-12 w-full rounded-md bg-surface-muted" />
-        <div className="h-12 w-full rounded-md bg-surface-muted" />
-        <div className="h-12 w-full rounded-md bg-surface-muted" />
+        <div className="h-11 w-full rounded-md bg-skeleton-base" />
+        <div className="h-12 w-full rounded-md bg-skeleton-base" />
+        <div className="h-12 w-full rounded-md bg-skeleton-base" />
+        <div className="h-12 w-full rounded-md bg-skeleton-base" />
       </div>
     </div>
   );

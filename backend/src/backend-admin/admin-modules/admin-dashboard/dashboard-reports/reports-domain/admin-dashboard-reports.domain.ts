@@ -17,6 +17,7 @@ export interface AdminDashboardBranchSummaryRow {
   readonly occupiedSeats: number;
   readonly totalSeats: number;
   readonly revenueMinor: string;
+  readonly expenseMinor: string;
 }
 
 export interface AdminDashboardMonthlySeriesPoint {
@@ -24,6 +25,7 @@ export interface AdminDashboardMonthlySeriesPoint {
   readonly revenueMinor: string;
   readonly expenseMinor: string;
   readonly newMembers: number;
+  readonly exitedMembers: number;
 }
 
 export interface AdminDashboardReportsDomain {

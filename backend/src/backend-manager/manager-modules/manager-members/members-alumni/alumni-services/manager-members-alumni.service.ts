@@ -110,4 +110,63 @@ export class ManagerMembersAlumniService {
       throw new ManagerMembersAlumniTransactionFailedException();
     }
   }
+
+  async listActiveMembers(
+    libraryId?: string,
+    branchId?: string,
+  ): Promise<
+    ApiSuccess<
+      Array<{
+        id: string;
+        memberCode: string;
+        name: string;
+        phone: string;
+        department: string | null;
+        status: string;
+        seat: string | null;
+        securityDeposit: number;
+      }>
+    >
+  > {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+
+    try {
+      const data = await this.repository.listActiveMembers(ds.manager, validLibraryId, validBranchId);
+      return {
+        success: true,
+        message: 'MANAGER.ALUMNI_ACTIVE_MEMBERS_LISTED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerMembersAlumniTransactionFailedException();
+    }
+  }
+
+  async deleteAlumniRecord(
+    libraryId: string | undefined,
+    id: string,
+  ): Promise<ApiSuccess<{ id: string }>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validId = this.assertUuid(id, 'id');
+    const ds = this.assertDb();
+
+    try {
+      const data = await ds.transaction((em) => this.repository.deleteAlumniRecord(em, validLibraryId, validId));
+      return {
+        success: true,
+        message: 'MANAGER.ALUMNI_DELETED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerMembersAlumniTransactionFailedException();
+    }
+  }
 }

@@ -2314,6 +2314,9 @@ Find:
 * magic values
 * repeated labels where relevant
 * hardcoded defaults
+* hardcoded entity/catalog arrays in `<select>`, `<SearchableCombobox>`, or modal presets (SaaS plans, gyms/libraries, branches, shifts, users)
+* hardcoded KPI card trend percentages (`+8%`, `+18.4% MoM`) or static SLA subtitles (`99.99%`)
+* prefilled demo values inside Create/Onboarding form `defaultValues` / initial `useState` (Create forms MUST start empty `''` with `placeholder` hints)
 
 Determine what belongs in:
 
@@ -2666,6 +2669,8 @@ For each form inspect:
 * unsaved changes
 * destructive confirmation
 * accessibility
+* multi-step wizard step gating (`type="button"` `"Next"` / `"Continue"` handlers MUST validate active step fields via Zod / `trigger(stepFields)` — valid `@`+domain email, sanitized phone/PIN digits, companion `tempPassword` where onboarding provisions accounts — NEVER `.trim().length > 0` truthiness alone)
+* phone / PIN / OTP digit sanitization (`replace(/\D/g, '')` + bounded length) and strict email format validation
 
 For every issue explain:
 
@@ -5678,6 +5683,7 @@ Verify:
 - module URL config file;
 - no hardcoded backend URLs;
 - no literal route API strings scattered across hooks/components;
+- **strict 1-to-1 backend sub-module HTTP endpoint ownership** inside `[ROLE]_[SUBMODULE]_API` (never hardcode a sibling backend sub-module's route string into `url_config.ts` — e.g. calling `/api/v1/superadmin/users/directory` from `libraries_overview`; owned composite workflows call a dedicated endpoint on the paired backend sub-module);
 - dynamic path generation is centralized;
 - query parameter serialization remains explicit.
 
@@ -5774,7 +5780,10 @@ Verify:
 - reset only after success;
 - preserve entered data after failure;
 - file validation;
-- upload progress where supported.
+- upload progress where supported;
+- multi-step wizard `"Next"` / `"Continue"` step-gate schema validation (`trigger(stepFields)` + strict `@`/domain email & phone/PIN format checks, zero `.trim()` truthiness bypasses);
+- empty create-form initial state (`placeholder` hints instead of prefilled demo data);
+- complete companion credential fields (such as `tempPassword`) when onboarding flows provision new user accounts.
 
 ---
 
@@ -5915,9 +5924,9 @@ Explicitly audit:
    - 768px
    - 1280px+
    and narrow-view support where the design document requires it;
-65. hardened numeric inputs;
+65. hardened numeric, phone (`tel`), and PIN/OTP inputs (Zod bounds + `min`/`max`/`step` + digit sanitization stripping invalid letters);
 66. optimistic mutation reconciliation with authoritative server response;
-67. explicit API parameter propagation;
+67. explicit API parameter propagation AND query ceiling parity (sent `limit`, sort keys, and filter enums stay within backend DTO `@Max`/allowlist bounds so default fetches never trigger `400 ValidationPipe` failures);
 68. table headers/cells/colSpan exact alignment;
 69. social-brand tokens;
 70. interactive KPI cards where meaningful;
@@ -7772,13 +7781,13 @@ Before final delivery, the AI MUST literally verify:
 [ ] Web Rule 8 checked
 [ ] Web Rule 9 checked
 [ ] Web Rule 10 checked
-[ ] Web Rule 11 — Centralized URL Configuration (`config/[role]_[submodule].url_config.ts`) & Rule 4/13/40 — Autonomous Sub-Module Documentation Trio (`[role]_[submodule]_features.md` with ALL 22 canonical sections, `_forbidden.md`, `_theme_contract.md`) verified
+[ ] Web Rule 11 — Centralized URL Configuration (`config/[role]_[submodule].url_config.ts` with strict 1:1 paired backend sub-module endpoints — zero sibling-submodule HTTP coupling) & Rule 4/13/40 — Autonomous Sub-Module Documentation Trio (`[role]_[submodule]_features.md` with ALL 22 canonical sections, `_forbidden.md`, `_theme_contract.md`) verified
 [ ] Web Rule 12 checked
 [ ] Web Rule 13 checked
 [ ] Web Rule 14 checked
 [ ] Web Rule 15 checked
 [ ] Web Rule 15A checked
-[ ] Web Rule 15B checked
+[ ] Web Rule 15B — RHF v7 + Zod Form Architecture, Wizard Step-Gate Validation (`trigger(stepFields)`), Empty Create Defaults & Companion Account Credentials checked
 [ ] Web Rule 15C checked
 [ ] Web Rule 15D checked
 [ ] Web Rule 15E checked
@@ -7786,7 +7795,7 @@ Before final delivery, the AI MUST literally verify:
 [ ] Web Rule 17 — Centralized Error Interception checked
 [ ] Web Rule 18 — Enterprise Accessibility (WCAG 2.2 AA) checked
 [ ] Web Rule 19 — Interactive Data Tables (Clickable Rows & Keyboard Navigation) checked
-[ ] Web Rule 20 — Searchable Dropdowns for Large Datasets & Selection Controls checked
+[ ] Web Rule 20 — Searchable Dropdowns & Live API Entity Lookups (zero hardcoded entity/plan `<select>` arrays) checked
 [ ] Web Rule 21 — Real-Time Communication (In-House WebSocket Architecture) checked
 [ ] Web Rule 22 — Tenant Context & Centralized Headers (Multi-Tenancy) checked
 [ ] Web Rule 23 — Password Visibility Toggle checked
@@ -7831,9 +7840,9 @@ Before final delivery, the AI MUST literally verify:
 [ ] Web Rule 62 — Approved Dependency Guardrail (package.json check) checked
 [ ] Web Rule 63 — Zero Cross-Module Business Imports checked
 [ ] Web Rule 64 — Mobile-First Responsive Breakpoints (375px, 768px, 1280px+) checked
-[ ] Web Rule 65 — Hardened Numeric Inputs checked
+[ ] Web Rule 65 — Hardened Numeric/Phone/PIN Digit Sanitization checked
 [ ] Web Rule 66 — Optimistic Mutation Reconciliation with Server checked
-[ ] Web Rule 67 — Explicit API Parameter Propagation checked
+[ ] Web Rule 67 — Explicit API Parameter Propagation & Query Ceiling Parity checked
 [ ] Web Rule 68 — Table Header/Cell/ColSpan Alignment checked
 [ ] Web Rule 69 — Social-Brand Tokens checked
 [ ] Web Rule 70 — Interactive KPI Cards checked

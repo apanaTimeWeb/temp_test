@@ -1,0 +1,340 @@
+// RESPONSIBILITY: Explicit ordered runtime MASTER_DB migration registry across Core, PublicAuth, Superadmin, Branches, Admin, and Manager.
+// FLOW: run-master-migrations CLI -> MASTER_RUNTIME_MIGRATIONS -> TypeORM MigrationExecutor -> PostgreSQL
+
+import { CoreIdentityCreateGlobalUsers1796474027874 } from '@/core/identity/migrations/master/1796474027874-CoreIdentity-CreateGlobalUsers.js';
+import { CoreTenantRegistryCreateLibraryRegistry1796474027880 } from '@/core/tenant-registry/migrations/master/1796474027880-CoreTenantRegistry-CreateLibraryRegistry.js';
+import { CoreAuthorizationCreateRolePermissionAssignments1796474027886 } from '@/core/authorization/migrations/master/1796474027886-CoreAuthorization-CreateRolePermissionAssignments.js';
+import { CoreIdentityCreateIdentitySecurityRecords1796474027892 } from '@/core/identity/migrations/master/1796474027892-CoreIdentity-CreateIdentitySecurityRecords.js';
+import { CoreAuditCreateAuditRecords1796474027898 } from '@/core/audit/migrations/master/1796474027898-CoreAudit-CreateAuditRecords.js';
+import { CoreEventInfrastructureCreateEventsAndOutbox1796474027905 } from '@/core/event-infrastructure/migrations/master/1796474027905-CoreEventInfrastructure-CreateEventsAndOutbox.js';
+import { CoreIdempotencyCreateDurableIdempotency1796474027911 } from '@/core/idempotency/migrations/master/1796474027911-CoreIdempotency-CreateDurableIdempotency.js';
+import { SuperadminLibrariesOnboardingSetupCreateDrafts1796475552644 } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-migrations/1796475552644-SuperadminLibrariesOnboardingSetup-CreateDrafts.js';
+import { SuperadminBranchesOverviewCreateBranches1796475552645 } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-migrations/1796475552645-SuperadminBranchesOverview-CreateBranches.js';
+import { SuperadminBranchesOverviewEnforceTenantAndHistory1796476031685 } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-migrations/1796476031685-SuperadminBranchesOverview-EnforceTenantAndHistory.js';
+import { SuperadminPlansPricingCatalogCreatePlans1796476200001 } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-migrations/1796476200001-SuperadminPlansPricingCatalog-CreatePlans.js';
+import { SuperadminPlansPromotionsCreatePromotions1796476200002 } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-migrations/1796476200002-SuperadminPlansPromotions-CreatePromotions.js';
+import { SuperadminSubscriptionsOverviewCreateSubscriptions1796476200003 } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-migrations/1796476200003-SuperadminSubscriptionsOverview-CreateSubscriptions.js';
+import { SuperadminSubscriptionsOverviewAddInvoiceReferenceKey1796476400001 } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-migrations/1796476400001-SuperadminSubscriptionsOverview-AddInvoiceReferenceKey.js';
+import { SuperadminBillingInvoicesCreateDraftInvoices1796476400002 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-migrations/1796476400002-SuperadminBillingInvoices-CreateDraftInvoices.js';
+import { SuperadminAccountingFinancialLedgerCreatePlatformLedger1796476600001 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/financial-ledger-migrations/1796476600001-SuperadminAccountingFinancialLedger-CreatePlatformLedger.js';
+import { SuperadminBillingInvoicesCreateConditionalFinancialEvidence1796476800001 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-migrations/1796476800001-SuperadminBillingInvoices-CreateConditionalFinancialEvidence.js';
+import { SuperadminUsageQuotaRequestsCreateConditionalQuotaRequests1796477000001 } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-migrations/1796477000001-SuperadminUsageQuotaRequests-CreateConditionalQuotaRequests.js';
+import { CoreFeatureGovernanceCreateConditionalDefinitions1796477200001 } from '@/core/feature-governance/migrations/master/1796477200001-CoreFeatureGovernance-CreateConditionalDefinitions.js';
+import { SuperadminFeaturesOverviewCreateConditionalDefaults1796477200002 } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-migrations/1796477200002-SuperadminFeaturesOverview-CreateConditionalDefaults.js';
+import { SuperadminFeaturesTenantOverridesCreateConditionalOverrides1796477200003 } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/tenant-overrides-migrations/1796477200003-SuperadminFeaturesTenantOverrides-CreateConditionalOverrides.js';
+import { SuperadminFeaturesTenantOverridesCreateRecordsTable1796477200004 } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/tenant-overrides-migrations/1796477200004-SuperadminFeaturesTenantOverrides-CreateRecordsTable.js';
+import { SuperadminFeaturesOverviewCreateConditionalEntitlements1796477300001 } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-migrations/1796477300001-SuperadminFeaturesOverview-CreateConditionalEntitlements.js';
+import { SuperadminFeaturesOverviewCreateRecordsTable1796477300002 } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-migrations/1796477300002-SuperadminFeaturesOverview-CreateRecordsTable.js';
+import { SuperadminSecurityIpFirewallCreateConditionalSchema1796477400001 } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-migrations/1796477400001-SuperadminSecurityIpFirewall-CreateConditionalSchema.js';
+import { SuperadminSecurityIpFirewallCreateRecordsTable1796477400002 } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-ip-firewall/ip-firewall-migrations/1796477400002-SuperadminSecurityIpFirewall-CreateRecordsTable.js';
+import { SuperadminSecurityLoginSecurityCreateConditionalSchema1796477400002 } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-login-security/login-security-migrations/1796477400002-SuperadminSecurityLoginSecurity-CreateConditionalSchema.js';
+import { SuperadminSecurityLoginSecurityCreateRecordsTable1796477400003 } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-login-security/login-security-migrations/1796477400003-SuperadminSecurityLoginSecurity-CreateRecordsTable.js';
+import { SuperadminSecurityPasswordPolicyCreateConditionalSchema1796477400003 } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-password-policy/password-policy-migrations/1796477400003-SuperadminSecurityPasswordPolicy-CreateConditionalSchema.js';
+import { SuperadminSecurityMfaCreateConditionalSchema1796477400004 } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-migrations/1796477400004-SuperadminSecurityMfa-CreateConditionalSchema.js';
+import { SuperadminSecurityPasswordPolicyCreateRecordsTable1796477400004 } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-password-policy/password-policy-migrations/1796477400004-SuperadminSecurityPasswordPolicy-CreateRecordsTable.js';
+import { SuperadminSecurityMfaCreateRecordsTable1796477400005 } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-mfa/mfa-migrations/1796477400005-SuperadminSecurityMfa-CreateRecordsTable.js';
+import { SuperadminSecurityThreatsCreateConditionalSchema1796477400005 } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-threats/threats-migrations/1796477400005-SuperadminSecurityThreats-CreateConditionalSchema.js';
+import { SuperadminSecurityThreatsCreateRecordsTable1796477400006 } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-threats/threats-migrations/1796477400006-SuperadminSecurityThreats-CreateRecordsTable.js';
+import { SuperadminBackupOperationsCreateConditionalResilience1796477500001 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-backup-operations/operations-migrations/1796477500001-SuperadminBackupOperations-CreateConditionalResilience.js';
+import { SuperadminRestoreOperationsCreateConditionalResilience1796477500002 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-restore-operations/operations-migrations/1796477500002-SuperadminRestoreOperations-CreateConditionalResilience.js';
+import { SuperadminDataArchivalRetentionPolicyCreateConditionalResilience1796477500003 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-archive-retention/retention-policy-migrations/1796477500003-SuperadminDataArchivalRetentionPolicy-CreateConditionalResilience.js';
+import { SuperadminRestoreOperationsCreateRecordsTable1796477500003 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-restore-operations/operations-migrations/1796477500003-SuperadminRestoreOperations-CreateRecordsTable.js';
+import { SuperadminImportMigrationCreateConditionalTransfer1796477600001 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-import-migration/migration-migrations/1796477600001-SuperadminImportMigration-CreateConditionalTransfer.js';
+import { SuperadminExportManagementCreateConditionalTransfer1796477600002 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-export-management/management-migrations/1796477600002-SuperadminExportManagement-CreateConditionalTransfer.js';
+import { SuperadminImportMigrationCreateOperationalTables1796477600003 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-import-migration/migration-migrations/1796477600003-SuperadminImportMigration-CreateOperationalTables.js';
+import { SuperadminIntegrationsProvidersCreateConditionalProviderMetadata1796477700001 } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/providers-migrations/1796477700001-SuperadminIntegrationsProviders-CreateConditionalProviderMetadata.js';
+import { SuperadminIntegrationEntitlementsPlanAccessCreateConditionalEntitlements1796477700002 } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/plan-access-migrations/1796477700002-SuperadminIntegrationEntitlementsPlanAccess-CreateConditionalEntitlements.js';
+import { SuperadminApiAccessKeysCreateConditionalMetadata1796477700003 } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/keys-migrations/1796477700003-SuperadminApiAccessKeys-CreateConditionalMetadata.js';
+import { SuperadminIntegrationEntitlementsPlanAccessCreateRecordsTable1796477700003 } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/plan-access-migrations/1796477700003-SuperadminIntegrationEntitlementsPlanAccess-CreateRecordsTable.js';
+import { SuperadminApiRateLimitsPolicyCreateConditionalPolicy1796477700004 } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/policy-migrations/1796477700004-SuperadminApiRateLimitsPolicy-CreateConditionalPolicy.js';
+import { SuperadminIntegrationsProvidersCreateRecordsTable1796477700004 } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/providers-migrations/1796477700004-SuperadminIntegrationsProviders-CreateRecordsTable.js';
+import { SuperadminIntegrationsLogsCreateRecordsTable1796477700005 } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/logs-migrations/1796477700005-SuperadminIntegrationsLogs-CreateRecordsTable.js';
+import { SuperadminWebhooksEndpointsCreateConditionalEndpoints1796477700005 } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/endpoints-migrations/1796477700005-SuperadminWebhooksEndpoints-CreateConditionalEndpoints.js';
+import { SuperadminWebhookDeliveriesRetriesCreateConditionalDeliveries1796477700006 } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/retries-migrations/1796477700006-SuperadminWebhookDeliveriesRetries-CreateConditionalDeliveries.js';
+import { SuperadminCommunicationNoticesCreateConditionalNotices1796477800001 } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-migrations/1796477800001-SuperadminCommunicationNotices-CreateConditionalNotices.js';
+import { SuperadminMessagingWalletsCreditOverviewCreateRecordsTable1796477800001 } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/credit-overview-migrations/1796477800001-SuperadminMessagingWalletsCreditOverview-CreateRecordsTable.js';
+import { SuperadminNotificationsTemplatesCreateConditionalTemplates1796477800002 } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/templates-migrations/1796477800002-SuperadminNotificationsTemplates-CreateConditionalTemplates.js';
+import { SuperadminNotificationsOverviewDispatchCreateConditionalDispatch1796477800003 } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/overview-dispatch-migrations/1796477800003-SuperadminNotificationsOverviewDispatch-CreateConditionalDispatch.js';
+import { SuperadminNotificationsTemplatesCreateRecordsTable1796477800003 } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/templates-migrations/1796477800003-SuperadminNotificationsTemplates-CreateRecordsTable.js';
+import { SuperadminNotificationsDeliveryLogsCreateConditionalAttempts1796477800004 } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/delivery-logs-migrations/1796477800004-SuperadminNotificationsDeliveryLogs-CreateConditionalAttempts.js';
+import { SuperadminNotificationsDeliveryLogsCreateRecordsTable1796477800005 } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/delivery-logs-migrations/1796477800005-SuperadminNotificationsDeliveryLogs-CreateRecordsTable.js';
+import { SuperadminSupportTicketsCreateConditionalSupport1796477800005 } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-migrations/1796477800005-SuperadminSupportTickets-CreateConditionalSupport.js';
+import { SuperadminSupportTicketsCreateRecordsTable1796477800006 } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-migrations/1796477800006-SuperadminSupportTickets-CreateRecordsTable.js';
+import { SuperadminSettingsGeneralCreateConditionalSettings1796477900001 } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-migrations/1796477900001-SuperadminSettingsGeneral-CreateConditionalSettings.js';
+import { SuperadminSettingsBrandingCreateConditionalBranding1796477900002 } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding/branding-migrations/1796477900002-SuperadminSettingsBranding-CreateConditionalBranding.js';
+import { SuperadminSettingsBrandingCreateRecordsTable1796477900003 } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding/branding-migrations/1796477900003-SuperadminSettingsBranding-CreateRecordsTable.js';
+import { SuperadminSettingsLibraryConfigurationCreateConditionalDefaults1796477900003 } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration/library-configuration-migrations/1796477900003-SuperadminSettingsLibraryConfiguration-CreateConditionalDefaults.js';
+import { SuperadminPlansPromotionsCreateConditionalRedemptions1796477900004 } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-migrations/1796477900004-SuperadminPlansPromotions-CreateConditionalRedemptions.js';
+import { SuperadminSettingsGeneralCreateRecordsTable1796477900004 } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-migrations/1796477900004-SuperadminSettingsGeneral-CreateRecordsTable.js';
+import { SuperadminSettingsLibraryConfigurationCreateRecordsTable1796477900005 } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-library-configuration/library-configuration-migrations/1796477900005-SuperadminSettingsLibraryConfiguration-CreateRecordsTable.js';
+import { CoreAuditAddChangeEvidence1796478000000 } from '@/core/audit/migrations/master/1796478000000-CoreAudit-AddChangeEvidence.js';
+import { SuperadminSecurityActiveSessionsCreateRecordsTable1796478000001 } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-active-sessions/active-sessions-migrations/1796478000001-SuperadminSecurityActiveSessions-CreateRecordsTable.js';
+import { SuperadminSecurityAuditLogsCreateRecordsTable1796478000002 } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-audit-logs/audit-logs-migrations/1796478000002-SuperadminSecurityAuditLogs-CreateRecordsTable.js';
+import { SuperadminSystemHealthOverviewCreateStateTable1796478000008 } from '@/backend-superadmin/superadmin-modules/superadmin-system/system-health-overview/health-overview-migrations/1796478000008-SuperadminSystemHealthOverview-CreateStateTable.js';
+import { SuperadminCommunicationNoticesNoticeAudienceCreateConditional1796479500001 } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-migrations/1796479500001-SuperadminCommunicationNoticesNoticeAudience-CreateConditional.js';
+import { SuperadminNotificationsOverviewDispatchNotificationRecipientCreateConditional1796479500002 } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/overview-dispatch-migrations/1796479500002-SuperadminNotificationsOverviewDispatchNotificationRecipient-CreateConditional.js';
+import { CoreObservabilityIntegrationDiagnosticEventCreateConditional1796479500003 } from '@/core/observability/migrations/1796479500003-CoreObservabilityIntegrationDiagnosticEvent-CreateConditional.js';
+import { SuperadminNotificationsOverviewDispatchCreateRecordsTable1796479500003 } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/overview-dispatch-migrations/1796479500003-SuperadminNotificationsOverviewDispatch-CreateRecordsTable.js';
+import { CoreAuthorizationSupportAccessGrantCreateConditional1796479500004 } from '@/core/authorization/migrations/1796479500004-CoreAuthorizationSupportAccessGrant-CreateConditional.js';
+import { CoreIdentityAddSessionClientMetadata1796479600001 } from '@/core/identity/migrations/master/1796479600001-CoreIdentity-AddSessionClientMetadata.js';
+import { CoreAuditAddDeviceAndDetail1796479600002 } from '@/core/audit/migrations/master/1796479600002-CoreAudit-AddDeviceAndDetail.js';
+import { CoreTenantRegistryAddLibraryUiAndIndexes1796479600003 } from '@/core/tenant-registry/migrations/master/1796479600003-CoreTenantRegistry-AddLibraryUiAndIndexes.js';
+import { SuperadminLibrariesOnboardingSetupAddCreatorActiveIndex1796479600004 } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-onboarding-setup/onboarding-setup-migrations/1796479600004-SuperadminLibrariesOnboardingSetup-AddCreatorActiveIndex.js';
+import { SuperadminBranchesOverviewAddFieldsAndIndexes1796479600005 } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-migrations/1796479600005-SuperadminBranchesOverview-AddFieldsAndIndexes.js';
+import { SuperadminPlansPricingCatalogAddCatalogIndexes1796479600006 } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-pricing-catalog/pricing-catalog-migrations/1796479600006-SuperadminPlansPricingCatalog-AddCatalogIndexes.js';
+import { SuperadminPlansPromotionsAddActiveExpiryIndex1796479600007 } from '@/backend-superadmin/superadmin-modules/superadmin-plans/plans-promotions/promotions-migrations/1796479600007-SuperadminPlansPromotions-AddActiveExpiryIndex.js';
+import { SuperadminSubscriptionsOverviewAddLifecycleAndIndexes1796479600008 } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-migrations/1796479600008-SuperadminSubscriptionsOverview-AddLifecycleAndIndexes.js';
+import { SuperadminBillingInvoicesAddBillingCycleAndIndexes1796479600009 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-migrations/1796479600009-SuperadminBillingInvoices-AddBillingCycleAndIndexes.js';
+import { SuperadminSubscriptionsOverviewCreateRecordsTables1796479600009 } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-migrations/1796479600009-SuperadminSubscriptionsOverview-CreateRecordsTables.js';
+import { SuperadminAccountingFinancialLedgerAddTenantEntryIndex1796479600010 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/financial-ledger-migrations/1796479600010-SuperadminAccountingFinancialLedger-AddTenantEntryIndex.js';
+import { SuperadminUsageOverviewCreateRecordsTable1796479600010 } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-migrations/1796479600010-SuperadminUsageOverview-CreateRecordsTable.js';
+import { CoreIdentityAddUserLockAndSessionIndex1796479600011 } from '@/core/identity/migrations/master/1796479600011-CoreIdentity-AddUserLockAndSessionIndex.js';
+import { SuperadminUsageQuotaRequestsCreateRecordsTable1796479600011 } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-migrations/1796479600011-SuperadminUsageQuotaRequests-CreateRecordsTable.js';
+import { CoreAuditAddQueryIndexes1796479600012 } from '@/core/audit/migrations/master/1796479600012-CoreAudit-AddQueryIndexes.js';
+import { SuperadminUsersDirectoryCreateRecordsTable1796479600012 } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-migrations/1796479600012-SuperadminUsersDirectory-CreateRecordsTable.js';
+import { CoreEventInfrastructureAddOutboxPollIndex1796479600013 } from '@/core/event-infrastructure/migrations/master/1796479600013-CoreEventInfrastructure-AddOutboxPollIndex.js';
+import { SuperadminUsersRolesPermissionsCreateRecordsTable1796479600013 } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions/roles-permissions-migrations/1796479600013-SuperadminUsersRolesPermissions-CreateRecordsTable.js';
+import { CoreIdempotencyAddExpiryIndex1796479600014 } from '@/core/idempotency/migrations/master/1796479600014-CoreIdempotency-AddExpiryIndex.js';
+import { SuperadminUsersSecurityAccountsCreateTables1796479600014 } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions/security-accounts-migrations/1796479600014-SuperadminUsersSecurityAccounts-CreateTables.js';
+import { SuperadminWebhookDeliveriesRetriesCreateRecordsTable1796479600015 } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/retries-migrations/1796479600015-SuperadminWebhookDeliveriesRetries-CreateRecordsTable.js';
+import { SuperadminWebhooksEndpointsCreateRecordsTable1796479600016 } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/endpoints-migrations/1796479600016-SuperadminWebhooksEndpoints-CreateRecordsTable.js';
+import { SuperadminBillingInvoicesCreateInvoiceRecordsAndFailurePolicies1796479600017 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-migrations/1796479600017-SuperadminBillingInvoices-CreateInvoiceRecordsAndFailurePolicies.js';
+import { SuperadminCommunicationNoticesCreateNoticesRecords1796479600018 } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-migrations/1796479600018-SuperadminCommunicationNotices-CreateNoticesRecords.js';
+import { SuperadminBackupOperationsCreateRecordsTable1796479600019 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-backup-operations/operations-migrations/1796479600019-SuperadminBackupOperations-CreateRecordsTable.js';
+import { SuperadminMessagingWalletsCreditOverviewCreateTenantWalletsTable1796479600019 } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/credit-overview-migrations/1796479600019-SuperadminMessagingWalletsCreditOverview-CreateTenantWalletsTable.js';
+import { SuperadminDataArchivalRetentionPolicyCreatePoliciesRecordsTable1796479600020 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-archive-retention/retention-policy-migrations/1796479600020-SuperadminDataArchivalRetentionPolicy-CreatePoliciesRecordsTable.js';
+import { SuperadminExportManagementCreateJobsTable1796479600021 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-export-management/management-migrations/1796479600021-SuperadminExportManagement-CreateJobsTable.js';
+import { SuperadminExportManagementAddJobMetadataColumns1796479600022 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-export-management/management-migrations/1796479600022-SuperadminExportManagement-AddJobMetadataColumns.js';
+import { SuperadminImportMigrationAddBatchWorkflowColumns1796479600023 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-import-migration/migration-migrations/1796479600023-SuperadminImportMigration-AddBatchWorkflowColumns.js';
+import { SuperadminApiAccessKeysCreateRecordsTable1796479600024 } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/keys-migrations/1796479600024-SuperadminApiAccessKeys-CreateRecordsTable.js';
+import { SuperadminApiRateLimitsPolicyCreateRecordsTable1796479600025 } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/policy-migrations/1796479600025-SuperadminApiRateLimitsPolicy-CreateRecordsTable.js';
+import { SuperadminIntegrationsLogsAddDetailColumns1796479600026 } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/logs-migrations/1796479600026-SuperadminIntegrationsLogs-AddDetailColumns.js';
+import { SuperadminNavigationShellCreateTables1796479600027 } from '@/backend-superadmin/superadmin-modules/superadmin-navigation/navigation-shell/navigation-shell-migrations/1796479600027-SuperadminNavigationShell-CreateTables.js';
+import { AdminAccountingDailySettlementCreateTable1796500000001 } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-migrations/1796500000001-AdminAccountingDailySettlement-CreateTable.js';
+import { AdminAccountingExpensesCreateTables1796500000002 } from '@/backend-admin/admin-modules/admin-accounting/accounting-expenses/expenses-migrations/1796500000002-AdminAccountingExpenses-CreateTables.js';
+import { AdminAssetsRegisterCreateTable1796500000003 } from '@/backend-admin/admin-modules/admin-assets/assets-register/register-migrations/1796500000003-AdminAssetsRegister-CreateTable.js';
+import { AdminCommunicationComplaintsCreateTable1796500000004 } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-migrations/1796500000004-AdminCommunicationComplaints-CreateTable.js';
+import { AdminCommunicationNoticesCreateTable1796500000005 } from '@/backend-admin/admin-modules/admin-communication/communication-notices/notices-migrations/1796500000005-AdminCommunicationNotices-CreateTable.js';
+import { AdminCommunicationNotificationCenterCreateTable1796500000006 } from '@/backend-admin/admin-modules/admin-communication/communication-notification-center/notification-center-migrations/1796500000006-AdminCommunicationNotificationCenter-CreateTable.js';
+import { AdminCommunicationWhatsappLogsCreateTable1796500000007 } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-logs/whatsapp-logs-migrations/1796500000007-AdminCommunicationWhatsappLogs-CreateTable.js';
+import { AdminCommunicationWhatsappTemplatesCreateTable1796500000008 } from '@/backend-admin/admin-modules/admin-communication/communication-whatsapp-templates/whatsapp-templates-migrations/1796500000008-AdminCommunicationWhatsappTemplates-CreateTable.js';
+import { AdminFinanceAutoSuspendCreateTable1796500000009 } from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-migrations/1796500000009-AdminFinanceAutoSuspend-CreateTable.js';
+import { AdminFinancePaymentsCreateTable1796500000010 } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-migrations/1796500000010-AdminFinancePayments-CreateTable.js';
+import { AdminFinanceReferralsCreateTables1796500000011 } from '@/backend-admin/admin-modules/admin-finance/finance-referrals/referrals-migrations/1796500000011-AdminFinanceReferrals-CreateTables.js';
+import { AdminFinanceRefundsCreateTable1796500000012 } from '@/backend-admin/admin-modules/admin-finance/finance-refunds/refunds-migrations/1796500000012-AdminFinanceRefunds-CreateTable.js';
+import { AdminFinanceSecurityDepositsCreateTable1796500000013 } from '@/backend-admin/admin-modules/admin-finance/finance-security-deposits/security-deposits-migrations/1796500000013-AdminFinanceSecurityDeposits-CreateTable.js';
+import { AdminLockersMatrixCreateTable1796500000014 } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-migrations/1796500000014-AdminLockersMatrix-CreateTable.js';
+import { AdminMembersBlacklistCreateTable1796500000015 } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-migrations/1796500000015-AdminMembersBlacklist-CreateTable.js';
+import { AdminMembersCouponsCreateTable1796500000016 } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-migrations/1796500000016-AdminMembersCoupons-CreateTable.js';
+import { AdminMembersDirectoryCreateTable1796500000017 } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-migrations/1796500000017-AdminMembersDirectory-CreateTable.js';
+import { AdminMembersEnquiriesCreateTables1796500000018 } from '@/backend-admin/admin-modules/admin-members/members-enquiries/enquiries-migrations/1796500000018-AdminMembersEnquiries-CreateTables.js';
+import { AdminMembersPlansCreateTable1796500000019 } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-migrations/1796500000019-AdminMembersPlans-CreateTable.js';
+import { AdminSeatsManagementCreateTable1796500000020 } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-migrations/1796500000020-AdminSeatsManagement-CreateTable.js';
+import { AdminSettingsBranchesCreateTable1796500000021 } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-migrations/1796500000021-AdminSettingsBranches-CreateTable.js';
+import { AdminSettingsProfileCreateTable1796500000022 } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-migrations/1796500000022-AdminSettingsProfile-CreateTable.js';
+import { AdminSettingsSecurityCreateTables1796500000023 } from '@/backend-admin/admin-modules/admin-settings/settings-security/security-migrations/1796500000023-AdminSettingsSecurity-CreateTables.js';
+import { AdminSettingsSupportCreateTable1796500000024 } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-migrations/1796500000024-AdminSettingsSupport-CreateTable.js';
+import { AdminShiftsManagementCreateTable1796500000025 } from '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-migrations/1796500000025-AdminShiftsManagement-CreateTable.js';
+import { AdminStaffAttendanceCreateTables1796500000026 } from '@/backend-admin/admin-modules/admin-staff/staff-attendance/attendance-migrations/1796500000026-AdminStaffAttendance-CreateTables.js';
+import { AdminStaffDirectoryCreateTable1796500000027 } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-migrations/1796500000027-AdminStaffDirectory-CreateTable.js';
+import { AdminStaffPayrollCreateTable1796500000028 } from '@/backend-admin/admin-modules/admin-staff/staff-payroll/payroll-migrations/1796500000028-AdminStaffPayroll-CreateTable.js';
+import { AdminMembersPlansCreatePricingRulesTable1796500000031 } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-migrations/1796500000031-AdminMembersPlans-CreatePricingRulesTable.js';
+import { AdminLockersMatrixCreatePolicyTable1796500000032 } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-migrations/1796500000032-AdminLockersMatrix-CreatePolicyTable.js';
+import { AdminMembersBlacklistAddPardonColumns1796500000033 } from '@/backend-admin/admin-modules/admin-members/members-blacklist/blacklist-migrations/1796500000033-AdminMembersBlacklist-AddPardonColumns.js';
+import { AdminMembersCouponsPartialUniqueActiveCode1796500000034 } from '@/backend-admin/admin-modules/admin-members/members-coupons/coupons-migrations/1796500000034-AdminMembersCoupons-PartialUniqueActiveCode.js';
+import { AdminMembersDirectoryPartialUniqueAndWaivers1796500000035 } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-migrations/1796500000035-AdminMembersDirectory-PartialUniqueAndWaivers.js';
+import { AdminMembersPlansPartialUniqueActiveName1796500000036 } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-migrations/1796500000036-AdminMembersPlans-PartialUniqueActiveName.js';
+import { AdminSeatsManagementPartialUniqueActiveCode1796500000037 } from '@/backend-admin/admin-modules/admin-seats/seats-management/management-migrations/1796500000037-AdminSeatsManagement-PartialUniqueActiveCode.js';
+import { AdminSettingsBranchesAddressOverride1796500000038 } from '@/backend-admin/admin-modules/admin-settings/settings-branches/branches-migrations/1796500000038-AdminSettingsBranches-AddressOverride.js';
+import { ManagerAssetsMaintenanceCreateTable1796600000001 } from '@/backend-manager/manager-modules/manager-assets/assets-maintenance/maintenance-migrations/1796600000001-ManagerAssetsMaintenance-CreateTable.js';
+import { PublicAuthAccountRegistrationCreateTable1796600000001 } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-migrations/1796600000001-PublicAuthAccountRegistration-CreateTable.js';
+import { AdminAccountingDailySettlementAddDiscrepancyReason1796600000002 } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-migrations/1796600000002-AdminAccountingDailySettlement-AddDiscrepancyReason.js';
+import { PublicAuthPasswordRecoveryCreateOtpsTable1796600000002 } from '@/backend-public-auth/public-auth-modules/auth-password-recovery/password-recovery/recovery-migrations/1796600000002-PublicAuthPasswordRecovery-CreateOtpsTable.js';
+import { AdminCommunicationComplaintsAddStudentName1796600000003 } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-migrations/1796600000003-AdminCommunicationComplaints-AddStudentName.js';
+import { AdminFinancePaymentsCreateLedgerEntriesTable1796600000004 } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-migrations/1796600000004-AdminFinancePayments-CreateLedgerEntriesTable.js';
+import { SuperadminUsersAndSecurityAccountsConvertToRelational1796600000010 } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-migrations/1796600000010-SuperadminUsersAndSecurityAccounts-ConvertToRelational.js';
+import { SuperadminBillingSubscriptionsUsageConvertToRelational1796600000011 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-migrations/1796600000011-SuperadminBillingSubscriptionsUsage-ConvertToRelational.js';
+import { SuperadminCommunicationSupportFeaturesConvertToRelational1796600000012 } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-migrations/1796600000012-SuperadminCommunicationSupportFeatures-ConvertToRelational.js';
+import { SuperadminSecuritySuiteConvertToRelational1796600000013 } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-active-sessions/active-sessions-migrations/1796600000013-SuperadminSecuritySuite-ConvertToRelational.js';
+import { SuperadminIntegrationsAndDataOpsConvertToRelational1796600000014 } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/overview-migrations/1796600000014-SuperadminIntegrationsAndDataOps-ConvertToRelational.js';
+import { SuperadminSettingsAndHealthConvertToRelational1796600000015 } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding/branding-migrations/1796600000015-SuperadminSettingsAndHealth-ConvertToRelational.js';
+import { ManagerAttendanceDailyCreateTable1796600000020 } from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-migrations/1796600000020-ManagerAttendanceDaily-CreateTable.js';
+import { ManagerFinanceFinesPaymentsCreateTable1796600000021 } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-migrations/1796600000021-ManagerFinanceFinesPayments-CreateTable.js';
+import { ManagerFinancePaymentPromisesCreateTable1796600000022 } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-migrations/1796600000022-ManagerFinancePaymentPromises-CreateTable.js';
+import { ManagerFinanceSubscriptionsCreateTable1796600000023 } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-migrations/1796600000023-ManagerFinanceSubscriptions-CreateTable.js';
+import { ManagerFinanceTrustScoresCreateTable1796600000024 } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-migrations/1796600000024-ManagerFinanceTrustScores-CreateTable.js';
+import { ManagerMembersAlumniCreateTable1796600000025 } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-migrations/1796600000025-ManagerMembersAlumni-CreateTable.js';
+import { ManagerMembersGroupAdmissionCreateTable1796600000026 } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-migrations/1796600000026-ManagerMembersGroupAdmission-CreateTable.js';
+import { ManagerMembersIdCardGeneratorCreateTable1796600000027 } from '@/backend-manager/manager-modules/manager-members/members-id-card-generator/id-card-generator-migrations/1796600000027-ManagerMembersIdCardGenerator-CreateTable.js';
+import { ManagerSeatsHistoryCreateTable1796600000028 } from '@/backend-manager/manager-modules/manager-seats/seats-history/history-migrations/1796600000028-ManagerSeatsHistory-CreateTable.js';
+import { ManagerCoreIdempotencyCreateTable1796600000029 } from '@/backend-manager/manager-core/manager-migrations/1796600000029-ManagerCoreIdempotency-CreateTable.js';
+
+export const MASTER_RUNTIME_MIGRATIONS = [
+  CoreIdentityCreateGlobalUsers1796474027874,
+  CoreTenantRegistryCreateLibraryRegistry1796474027880,
+  CoreAuthorizationCreateRolePermissionAssignments1796474027886,
+  CoreIdentityCreateIdentitySecurityRecords1796474027892,
+  CoreAuditCreateAuditRecords1796474027898,
+  CoreEventInfrastructureCreateEventsAndOutbox1796474027905,
+  CoreIdempotencyCreateDurableIdempotency1796474027911,
+  SuperadminLibrariesOnboardingSetupCreateDrafts1796475552644,
+  SuperadminBranchesOverviewCreateBranches1796475552645,
+  SuperadminBranchesOverviewEnforceTenantAndHistory1796476031685,
+  SuperadminPlansPricingCatalogCreatePlans1796476200001,
+  SuperadminPlansPromotionsCreatePromotions1796476200002,
+  SuperadminSubscriptionsOverviewCreateSubscriptions1796476200003,
+  SuperadminSubscriptionsOverviewAddInvoiceReferenceKey1796476400001,
+  SuperadminBillingInvoicesCreateDraftInvoices1796476400002,
+  SuperadminAccountingFinancialLedgerCreatePlatformLedger1796476600001,
+  SuperadminBillingInvoicesCreateConditionalFinancialEvidence1796476800001,
+  SuperadminUsageQuotaRequestsCreateConditionalQuotaRequests1796477000001,
+  CoreFeatureGovernanceCreateConditionalDefinitions1796477200001,
+  SuperadminFeaturesOverviewCreateConditionalDefaults1796477200002,
+  SuperadminFeaturesTenantOverridesCreateConditionalOverrides1796477200003,
+  SuperadminFeaturesTenantOverridesCreateRecordsTable1796477200004,
+  SuperadminFeaturesOverviewCreateConditionalEntitlements1796477300001,
+  SuperadminFeaturesOverviewCreateRecordsTable1796477300002,
+  SuperadminSecurityIpFirewallCreateConditionalSchema1796477400001,
+  SuperadminSecurityIpFirewallCreateRecordsTable1796477400002,
+  SuperadminSecurityLoginSecurityCreateConditionalSchema1796477400002,
+  SuperadminSecurityLoginSecurityCreateRecordsTable1796477400003,
+  SuperadminSecurityPasswordPolicyCreateConditionalSchema1796477400003,
+  SuperadminSecurityMfaCreateConditionalSchema1796477400004,
+  SuperadminSecurityPasswordPolicyCreateRecordsTable1796477400004,
+  SuperadminSecurityMfaCreateRecordsTable1796477400005,
+  SuperadminSecurityThreatsCreateConditionalSchema1796477400005,
+  SuperadminSecurityThreatsCreateRecordsTable1796477400006,
+  SuperadminBackupOperationsCreateConditionalResilience1796477500001,
+  SuperadminRestoreOperationsCreateConditionalResilience1796477500002,
+  SuperadminDataArchivalRetentionPolicyCreateConditionalResilience1796477500003,
+  SuperadminRestoreOperationsCreateRecordsTable1796477500003,
+  SuperadminImportMigrationCreateConditionalTransfer1796477600001,
+  SuperadminExportManagementCreateConditionalTransfer1796477600002,
+  SuperadminImportMigrationCreateOperationalTables1796477600003,
+  SuperadminIntegrationsProvidersCreateConditionalProviderMetadata1796477700001,
+  SuperadminIntegrationEntitlementsPlanAccessCreateConditionalEntitlements1796477700002,
+  SuperadminApiAccessKeysCreateConditionalMetadata1796477700003,
+  SuperadminIntegrationEntitlementsPlanAccessCreateRecordsTable1796477700003,
+  SuperadminApiRateLimitsPolicyCreateConditionalPolicy1796477700004,
+  SuperadminIntegrationsProvidersCreateRecordsTable1796477700004,
+  SuperadminIntegrationsLogsCreateRecordsTable1796477700005,
+  SuperadminWebhooksEndpointsCreateConditionalEndpoints1796477700005,
+  SuperadminWebhookDeliveriesRetriesCreateConditionalDeliveries1796477700006,
+  SuperadminCommunicationNoticesCreateConditionalNotices1796477800001,
+  SuperadminMessagingWalletsCreditOverviewCreateRecordsTable1796477800001,
+  SuperadminNotificationsTemplatesCreateConditionalTemplates1796477800002,
+  SuperadminNotificationsOverviewDispatchCreateConditionalDispatch1796477800003,
+  SuperadminNotificationsTemplatesCreateRecordsTable1796477800003,
+  SuperadminNotificationsDeliveryLogsCreateConditionalAttempts1796477800004,
+  SuperadminNotificationsDeliveryLogsCreateRecordsTable1796477800005,
+  SuperadminSupportTicketsCreateConditionalSupport1796477800005,
+  SuperadminSupportTicketsCreateRecordsTable1796477800006,
+  SuperadminSettingsGeneralCreateConditionalSettings1796477900001,
+  SuperadminSettingsBrandingCreateConditionalBranding1796477900002,
+  SuperadminSettingsBrandingCreateRecordsTable1796477900003,
+  SuperadminSettingsLibraryConfigurationCreateConditionalDefaults1796477900003,
+  SuperadminPlansPromotionsCreateConditionalRedemptions1796477900004,
+  SuperadminSettingsGeneralCreateRecordsTable1796477900004,
+  SuperadminSettingsLibraryConfigurationCreateRecordsTable1796477900005,
+  CoreAuditAddChangeEvidence1796478000000,
+  SuperadminSecurityActiveSessionsCreateRecordsTable1796478000001,
+  SuperadminSecurityAuditLogsCreateRecordsTable1796478000002,
+  SuperadminSystemHealthOverviewCreateStateTable1796478000008,
+  SuperadminCommunicationNoticesNoticeAudienceCreateConditional1796479500001,
+  SuperadminNotificationsOverviewDispatchNotificationRecipientCreateConditional1796479500002,
+  CoreObservabilityIntegrationDiagnosticEventCreateConditional1796479500003,
+  SuperadminNotificationsOverviewDispatchCreateRecordsTable1796479500003,
+  CoreAuthorizationSupportAccessGrantCreateConditional1796479500004,
+  CoreIdentityAddSessionClientMetadata1796479600001,
+  CoreAuditAddDeviceAndDetail1796479600002,
+  CoreTenantRegistryAddLibraryUiAndIndexes1796479600003,
+  SuperadminLibrariesOnboardingSetupAddCreatorActiveIndex1796479600004,
+  SuperadminBranchesOverviewAddFieldsAndIndexes1796479600005,
+  SuperadminPlansPricingCatalogAddCatalogIndexes1796479600006,
+  SuperadminPlansPromotionsAddActiveExpiryIndex1796479600007,
+  SuperadminSubscriptionsOverviewAddLifecycleAndIndexes1796479600008,
+  SuperadminBillingInvoicesAddBillingCycleAndIndexes1796479600009,
+  SuperadminSubscriptionsOverviewCreateRecordsTables1796479600009,
+  SuperadminAccountingFinancialLedgerAddTenantEntryIndex1796479600010,
+  SuperadminUsageOverviewCreateRecordsTable1796479600010,
+  CoreIdentityAddUserLockAndSessionIndex1796479600011,
+  SuperadminUsageQuotaRequestsCreateRecordsTable1796479600011,
+  CoreAuditAddQueryIndexes1796479600012,
+  SuperadminUsersDirectoryCreateRecordsTable1796479600012,
+  CoreEventInfrastructureAddOutboxPollIndex1796479600013,
+  SuperadminUsersRolesPermissionsCreateRecordsTable1796479600013,
+  CoreIdempotencyAddExpiryIndex1796479600014,
+  SuperadminUsersSecurityAccountsCreateTables1796479600014,
+  SuperadminWebhookDeliveriesRetriesCreateRecordsTable1796479600015,
+  SuperadminWebhooksEndpointsCreateRecordsTable1796479600016,
+  SuperadminBillingInvoicesCreateInvoiceRecordsAndFailurePolicies1796479600017,
+  SuperadminCommunicationNoticesCreateNoticesRecords1796479600018,
+  SuperadminBackupOperationsCreateRecordsTable1796479600019,
+  SuperadminMessagingWalletsCreditOverviewCreateTenantWalletsTable1796479600019,
+  SuperadminDataArchivalRetentionPolicyCreatePoliciesRecordsTable1796479600020,
+  SuperadminExportManagementCreateJobsTable1796479600021,
+  SuperadminExportManagementAddJobMetadataColumns1796479600022,
+  SuperadminImportMigrationAddBatchWorkflowColumns1796479600023,
+  SuperadminApiAccessKeysCreateRecordsTable1796479600024,
+  SuperadminApiRateLimitsPolicyCreateRecordsTable1796479600025,
+  SuperadminIntegrationsLogsAddDetailColumns1796479600026,
+  SuperadminNavigationShellCreateTables1796479600027,
+  AdminAccountingDailySettlementCreateTable1796500000001,
+  AdminAccountingExpensesCreateTables1796500000002,
+  AdminAssetsRegisterCreateTable1796500000003,
+  AdminCommunicationComplaintsCreateTable1796500000004,
+  AdminCommunicationNoticesCreateTable1796500000005,
+  AdminCommunicationNotificationCenterCreateTable1796500000006,
+  AdminCommunicationWhatsappLogsCreateTable1796500000007,
+  AdminCommunicationWhatsappTemplatesCreateTable1796500000008,
+  AdminFinanceAutoSuspendCreateTable1796500000009,
+  AdminFinancePaymentsCreateTable1796500000010,
+  AdminFinanceReferralsCreateTables1796500000011,
+  AdminFinanceRefundsCreateTable1796500000012,
+  AdminFinanceSecurityDepositsCreateTable1796500000013,
+  AdminLockersMatrixCreateTable1796500000014,
+  AdminMembersBlacklistCreateTable1796500000015,
+  AdminMembersCouponsCreateTable1796500000016,
+  AdminMembersDirectoryCreateTable1796500000017,
+  AdminMembersEnquiriesCreateTables1796500000018,
+  AdminMembersPlansCreateTable1796500000019,
+  AdminSeatsManagementCreateTable1796500000020,
+  AdminSettingsBranchesCreateTable1796500000021,
+  AdminSettingsProfileCreateTable1796500000022,
+  AdminSettingsSecurityCreateTables1796500000023,
+  AdminSettingsSupportCreateTable1796500000024,
+  AdminShiftsManagementCreateTable1796500000025,
+  AdminStaffAttendanceCreateTables1796500000026,
+  AdminStaffDirectoryCreateTable1796500000027,
+  AdminStaffPayrollCreateTable1796500000028,
+  AdminMembersPlansCreatePricingRulesTable1796500000031,
+  AdminLockersMatrixCreatePolicyTable1796500000032,
+  AdminMembersBlacklistAddPardonColumns1796500000033,
+  AdminMembersCouponsPartialUniqueActiveCode1796500000034,
+  AdminMembersDirectoryPartialUniqueAndWaivers1796500000035,
+  AdminMembersPlansPartialUniqueActiveName1796500000036,
+  AdminSeatsManagementPartialUniqueActiveCode1796500000037,
+  AdminSettingsBranchesAddressOverride1796500000038,
+  ManagerAssetsMaintenanceCreateTable1796600000001,
+  PublicAuthAccountRegistrationCreateTable1796600000001,
+  AdminAccountingDailySettlementAddDiscrepancyReason1796600000002,
+  PublicAuthPasswordRecoveryCreateOtpsTable1796600000002,
+  AdminCommunicationComplaintsAddStudentName1796600000003,
+  AdminFinancePaymentsCreateLedgerEntriesTable1796600000004,
+  SuperadminUsersAndSecurityAccountsConvertToRelational1796600000010,
+  SuperadminBillingSubscriptionsUsageConvertToRelational1796600000011,
+  SuperadminCommunicationSupportFeaturesConvertToRelational1796600000012,
+  SuperadminSecuritySuiteConvertToRelational1796600000013,
+  SuperadminIntegrationsAndDataOpsConvertToRelational1796600000014,
+  SuperadminSettingsAndHealthConvertToRelational1796600000015,
+  ManagerAttendanceDailyCreateTable1796600000020,
+  ManagerFinanceFinesPaymentsCreateTable1796600000021,
+  ManagerFinancePaymentPromisesCreateTable1796600000022,
+  ManagerFinanceSubscriptionsCreateTable1796600000023,
+  ManagerFinanceTrustScoresCreateTable1796600000024,
+  ManagerMembersAlumniCreateTable1796600000025,
+  ManagerMembersGroupAdmissionCreateTable1796600000026,
+  ManagerMembersIdCardGeneratorCreateTable1796600000027,
+  ManagerSeatsHistoryCreateTable1796600000028,
+  ManagerCoreIdempotencyCreateTable1796600000029,
+] as const;

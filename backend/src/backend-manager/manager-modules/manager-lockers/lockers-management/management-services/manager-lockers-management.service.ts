@@ -18,6 +18,7 @@ import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerLockerItemDomain } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-domain/manager-lockers-management.domain.js';
 import type {
   AllotManagerLockerDto,
+  CreateManagerLockerDto,
   ManagerLockersListQueryDto,
   ReportLostLockerKeyDto,
 } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-dto/manager-lockers-management.dto.js';
@@ -144,6 +145,48 @@ export class ManagerLockersManagementService {
       return {
         success: true,
         message: 'MANAGER.LOCKER_LOST_KEY_REPORTED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerLockersManagementTransactionFailedException();
+    }
+  }
+
+  async createLocker(
+    libraryId: string | undefined,
+    dto: CreateManagerLockerDto,
+  ): Promise<ApiSuccess<ManagerLockerItemDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const ds = this.assertDb();
+
+    try {
+      const data = await ds.transaction((em) => this.repository.createLocker(em, validLibraryId, dto));
+      return {
+        success: true,
+        message: 'MANAGER.LOCKER_CREATED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.CREATED,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerLockersManagementTransactionFailedException();
+    }
+  }
+
+  async listMemberOptions(libraryId?: string, branchId?: string) {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+
+    try {
+      const data = await this.repository.listMemberOptions(ds.manager, validLibraryId, validBranchId);
+      return {
+        success: true as const,
+        message: 'MANAGER.LOCKER_MEMBER_OPTIONS_LISTED',
         data,
         requestId: randomUUID(),
         statusCode: HttpStatus.OK,

@@ -2,12 +2,13 @@
 // FLOW: Test runner -> superadmin_security/security_overview/tests/SuperadminSecurityOverviewAsyncStateContract.test.ts -> module-local test harness/fixtures -> assertions and regression evidence.
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-const COMPONENTS = resolve(__dirname, '../components');
+const MODULE_ROOT = resolve(
+  process.cwd(),
+  'src/app/frontend_superadmin/superadmin_security/security_overview',
+);
+const COMPONENTS = resolve(MODULE_ROOT, 'components');
 
 describe('security_overview async-state contract', () => {
   it('uses an accessible reduced-motion-safe loading skeleton', () => {
@@ -19,7 +20,7 @@ describe('security_overview async-state contract', () => {
   });
   it('documents only the live read-only overview data sources', () => {
     const page = readFileSync(resolve(COMPONENTS, 'SuperadminSecurityOverviewPageClient.tsx'), 'utf8');
-    const feature = readFileSync(resolve(__dirname, '../superadmin_security_overview_features.md'), 'utf8');
+    const feature = readFileSync(resolve(MODULE_ROOT, 'superadmin_security_overview_features.md'), 'utf8');
     expect(page).toContain('useSuperadminSecurityOverview');
     expect(page).toContain('failedLoginsCount');
     expect(page).toContain('activeSessionsCount');
@@ -34,8 +35,8 @@ describe('security_overview async-state contract', () => {
 
   it('provides safe localized error recovery and wires route boundaries', () => {
     const fallback = readFileSync(resolve(COMPONENTS, 'SuperadminSecurityOverviewErrorFallback.tsx'), 'utf8');
-    const loading = readFileSync(resolve(__dirname, '../loading.tsx'), 'utf8');
-    const error = readFileSync(resolve(__dirname, '../error.tsx'), 'utf8');
+    const loading = readFileSync(resolve(MODULE_ROOT, 'loading.tsx'), 'utf8');
+    const error = readFileSync(resolve(MODULE_ROOT, 'error.tsx'), 'utf8');
     expect(fallback).toContain('role="alert"');
     expect(fallback).toContain('COPY.MODULE_ROUTE_ERROR_MESSAGE');
     expect(fallback).not.toContain('error.stack');

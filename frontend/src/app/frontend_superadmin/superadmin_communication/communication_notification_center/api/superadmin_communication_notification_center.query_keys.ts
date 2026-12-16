@@ -12,4 +12,5 @@ export const SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_QUERY_KEYS = {
   template: (id: string) => [...SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_QUERY_KEYS.templates(), id] as const,
   usage: () => [...SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_QUERY_KEYS.all, 'usage'] as const,
   accounts: () => [...SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_QUERY_KEYS.all, 'accounts'] as const,
+  wallets: () => [...SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_QUERY_KEYS.all, 'wallets'] as const,
 } as const;

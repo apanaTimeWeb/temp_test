@@ -1,6 +1,7 @@
 'use client';
 /** Responsibility: Step B of Library Creation Wizard; provisions the main library admin account with zero-knowledge invitation tokens and mandatory MFA. */
-import { CheckCircle2, UserCheck, ShieldCheck, Mail, Phone, Lock, KeyRound } from 'lucide-react';
+import { useState } from 'react';
+import { CheckCircle2, UserCheck, ShieldCheck, Mail, Phone, KeyRound, Eye, EyeOff, RefreshCw } from 'lucide-react';
 import type { LibraryMainAdminAccount } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesCreateAccountTypes';
 
 interface StepAdminProps {
@@ -20,6 +21,16 @@ export default function SuperadminLibrariesCreateStepAdmin({
   defaultEmail,
   defaultOwner,
 }: StepAdminProps) {
+  const [showPassword, setShowPassword] = useState(false);
+
+  const handleGenerateTempPassword = () => {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+    const buf = new Uint32Array(8);
+    globalThis.crypto.getRandomValues(buf);
+    const randomPart = Array.from(buf, (n) => chars.charAt(n % chars.length)).join('');
+    onChange({ ...data, tempPassword: `Lib@${randomPart}` });
+    setShowPassword(true);
+  };
   const handleAutoFillFromOwner = () => {
     if (!data.adminName && defaultOwner) {
       data.adminName = defaultOwner;
@@ -31,11 +42,13 @@ export default function SuperadminLibrariesCreateStepAdmin({
       .split('@')[0]
       .toLowerCase()
       .replace(/[^a-z0-9_]/g, '');
+    const idSuffix =
+      globalThis.crypto?.randomUUID?.().replace(/-/g, '').slice(0, 4) ?? String(Date.now()).slice(-4);
     onChange({
       ...data,
       adminName: data.adminName || defaultOwner || '',
       adminEmail: data.adminEmail || defaultEmail || '',
-      loginId: derivedLoginId || `admin_${Math.floor(100 + Math.random() * 900)}`,
+      loginId: derivedLoginId || `admin_${idSuffix}`,
     });
   };
 
@@ -85,8 +98,14 @@ export default function SuperadminLibrariesCreateStepAdmin({
             placeholder="admin@apexlibrary.in"
             value={data.adminEmail}
             onChange={(e) => onChange({ ...data, adminEmail: e.target.value })}
+            aria-invalid={Boolean(data.adminEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.adminEmail.trim()))}
             className={INPUT_CLS}
           />
+          {data.adminEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.adminEmail.trim()) && (
+            <p className="text-xs text-danger-text mt-1 font-medium" role="alert">
+              Enter a valid email address (e.g. name@domain.com).
+            </p>
+          )}
         </div>
       </div>
 
@@ -146,6 +165,45 @@ export default function SuperadminLibrariesCreateStepAdmin({
             <option value="Suspended">Suspended</option>
           </select>
         </div>
+      </div>
+
+      {/* Row 4: Temporary Password */}
+      <div>
+        <div className="flex items-center justify-between mb-1">
+          <label className="flex items-center gap-1 text-xs font-semibold text-text-secondary">
+            <KeyRound size={11} className="text-purple-text" />
+            <span>Temporary Password</span>
+          </label>
+          <button
+            type="button"
+            onClick={handleGenerateTempPassword}
+            className="inline-flex items-center gap-1 text-xs font-bold text-primary-text hover:underline cursor-pointer"
+          >
+            <RefreshCw size={11} />
+            <span>Generate Password</span>
+          </button>
+        </div>
+        <div className="relative">
+          <input
+            maxLength={64}
+            type={showPassword ? 'text' : 'password'}
+            placeholder="Optional: set initial temporary password (min 8 chars)"
+            value={data.tempPassword ?? ''}
+            onChange={(e) => onChange({ ...data, tempPassword: e.target.value })}
+            className={`${INPUT_CLS} pr-10 font-mono`}
+          />
+          <button
+            type="button"
+            onClick={() => setShowPassword((prev) => !prev)}
+            aria-label={showPassword ? 'Hide password' : 'Show password'}
+            className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary p-1 cursor-pointer"
+          >
+            {showPassword ? <EyeOff size={14} /> : <Eye size={14} />}
+          </button>
+        </div>
+        <p className="text-xs text-text-secondary mt-1">
+          When set, the Main Admin account is created immediately in Users Directory and forced to reset this password on first login.
+        </p>
       </div>
 
       {/* Security Architecture Recommendation Callout */}

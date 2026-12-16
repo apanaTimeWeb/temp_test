@@ -26,6 +26,7 @@ function invalidContractResponse<T>(requestId: string): ApiResponse<T> {
 export interface FetchManagerFinesPaymentsParams {
   status?: string;
   search?: string;
+  limit?: number;
 }
 
 function buildQueryString(params?: FetchManagerFinesPaymentsParams): string {
@@ -33,6 +34,7 @@ function buildQueryString(params?: FetchManagerFinesPaymentsParams): string {
   const query = new URLSearchParams();
   if (params.status) query.set('status', params.status);
   if (params.search?.trim()) query.set('search', params.search.trim());
+  if (params.limit !== undefined) query.set('limit', String(params.limit));
   const qs = query.toString();
   return qs ? `?${qs}` : '';
 }
@@ -78,7 +80,12 @@ export async function collectManagerFine(
   const res = await apiFetch<unknown>(MANAGER_FINANCE_FINES_PAYMENTS_API.COLLECT(id), {
     method: 'POST',
     idempotencyKey,
-    body: JSON.stringify(body),
+    body: JSON.stringify({
+      mode: body.paymentMode,
+      amountPaidMinor: body.amountPaidMinor,
+      txnId: body.referenceId,
+      remark: body.referenceId ? `Ref: ${body.referenceId}` : undefined,
+    }),
   });
   if (!res.success) return res;
   const parsed = ManagerFinanceFineDomainSchema.safeParse(res.data);

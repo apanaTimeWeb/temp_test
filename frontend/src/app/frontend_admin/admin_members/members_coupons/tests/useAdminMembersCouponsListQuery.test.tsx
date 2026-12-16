@@ -10,6 +10,7 @@ const { fetchAdminCouponsMock } = vi.hoisted(() => ({
 vi.mock('@/app/frontend_admin/admin_members/members_coupons/api/admin_members_coupons_api', () => ({
   fetchAdminCoupons: fetchAdminCouponsMock,
   createAdminCoupon: vi.fn(),
+  updateAdminCoupon: vi.fn(),
   deleteAdminCoupon: vi.fn(),
 }));
 

@@ -4,14 +4,17 @@ import { ManagerSeatsHistoryAuditModal } from '@/app/frontend_manager/manager_se
 import type { ManagerSeatsHistoryRow } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_history/types/ManagerSeatsHistoryTypes';
 
 describe('Seats History Search by Student Name and Incident Audit Tool', () => {
+  const daysAgo = (days: number): string =>
+    new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
+
   const mockHistoryData: ManagerSeatsHistoryRow[] = [
     {
       seatNo: 'S-001',
       studentName: 'Rahul Sharma',
       smartId: 'LIB-1001',
       shift: 'Morning',
-      occupiedFrom: '2026-10-25',
-      occupiedTill: '2026-11-15',
+      occupiedFrom: daysAgo(25),
+      occupiedTill: daysAgo(5),
       duration: '21 days',
       reason: 'Admission',
     },
@@ -20,8 +23,8 @@ describe('Seats History Search by Student Name and Incident Audit Tool', () => {
       studentName: 'Aman Verma',
       smartId: 'LIB-1002',
       shift: 'Evening',
-      occupiedFrom: '2026-10-01',
-      occupiedTill: '2026-10-24',
+      occupiedFrom: daysAgo(65),
+      occupiedTill: daysAgo(40),
       duration: '24 days',
       reason: 'Seat Change',
     },
@@ -30,8 +33,8 @@ describe('Seats History Search by Student Name and Incident Audit Tool', () => {
       studentName: 'Priya Patel',
       smartId: 'LIB-1012',
       shift: 'Morning',
-      occupiedFrom: '2026-09-01',
-      occupiedTill: '2026-09-30',
+      occupiedFrom: daysAgo(95),
+      occupiedTill: daysAgo(70),
       duration: '30 days',
       reason: 'Admission',
     },

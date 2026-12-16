@@ -31,6 +31,7 @@ interface KpisRow {
   expired_amc_count: number;
   total_purchase_cost_minor: string;
   total_book_value_minor: string;
+  currency?: string | null;
 }
 
 /**
@@ -45,7 +46,7 @@ export abstract class AdminAssetsRegisterRepositoryBase {
     status?: string,
     amcStatus?: string,
     page = 1,
-    limit = 20,
+    limit = 50,
     search?: string,
   ): Promise<{ items: AdminAssetDomain[]; total: number }> {
     const params: unknown[] = [libraryId];
@@ -69,14 +70,17 @@ export abstract class AdminAssetsRegisterRepositoryBase {
     if (search) {
       params.push(`%${search}%`);
       const idx = `$${params.length}`;
-      filterSql += ` AND (a.name ILIKE ${idx} OR a.asset_tag ILIKE ${idx} OR a.serial_number ILIKE ${idx} OR a.vendor_name ILIKE ${idx})`;
+      filterSql += ` AND (a.name ILIKE ${idx} OR a.asset_code ILIKE ${idx} OR a.serial_number ILIKE ${idx} OR a.vendor_name ILIKE ${idx} OR b.name ILIKE ${idx})`;
     }
     const safePage = Number.isSafeInteger(page) && page >= 1 ? page : 1;
-    const safeLimit = Number.isSafeInteger(limit) ? Math.min(100, Math.max(1, limit)) : 20;
+    const safeLimit = Number.isSafeInteger(limit) ? Math.min(100, Math.max(1, limit)) : 50;
     const offset = (safePage - 1) * safeLimit;
 
     const countRows = (await manager.query(
-      `SELECT COUNT(*)::int AS total FROM public.admin_assets a WHERE a.library_id = $1::uuid AND a.deleted_at IS NULL${filterSql}`,
+      `SELECT COUNT(*)::int AS total
+         FROM public.admin_assets a
+         LEFT JOIN public.branches b ON b.id = a.branch_id AND b.library_id = a.library_id AND b.deleted_at IS NULL
+        WHERE a.library_id = $1::uuid AND a.deleted_at IS NULL${filterSql}`,
       params,
     )) as Array<{ total?: number }>;
     const total = Number(countRows[0]?.total ?? 0);
@@ -108,7 +112,8 @@ export abstract class AdminAssetsRegisterRepositoryBase {
          COUNT(*) FILTER (WHERE amc_status = 'ACTIVE_AMC')::int AS active_amc_count,
          COUNT(*) FILTER (WHERE amc_status = 'EXPIRED_NO_AMC')::int AS expired_amc_count,
          COALESCE(SUM(purchase_cost_minor), 0)::text AS total_purchase_cost_minor,
-         COALESCE(SUM(current_book_value_minor), 0)::text AS total_book_value_minor
+         COALESCE(SUM(current_book_value_minor), 0)::text AS total_book_value_minor,
+         COALESCE(MAX(currency), 'INR') AS currency
        FROM public.admin_assets
       WHERE library_id = $1::uuid AND deleted_at IS NULL${branchFilter}`,
       params,
@@ -123,6 +128,7 @@ export abstract class AdminAssetsRegisterRepositoryBase {
       expired_amc_count: 0,
       total_purchase_cost_minor: '0',
       total_book_value_minor: '0',
+      currency: 'INR',
     };
     return {
       totalAssets: row.total_assets,
@@ -134,7 +140,7 @@ export abstract class AdminAssetsRegisterRepositoryBase {
       expiredAmcCount: row.expired_amc_count,
       totalPurchaseCostMinor: row.total_purchase_cost_minor,
       totalBookValueMinor: row.total_book_value_minor,
-      currency: 'INR',
+      currency: row.currency ?? 'INR',
     };
   }
   /**

@@ -4,7 +4,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { Gauge, ArrowLeft } from 'lucide-react';
-import { SUPERADMIN_NAVIGATION_ROUTES } from '@/app/frontend_superadmin/superadmin_navigation/navigation_shell/config/superadmin_navigation_routes';
+import { SUPERADMIN_ANALYTICS_USAGE_REPORTS_ROUTES } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/config/superadmin_analytics_usage_reports.url_config';
 
 export default function SuperadminAnalyticsUsageReportsNotFound() {
   return (
@@ -17,7 +17,7 @@ export default function SuperadminAnalyticsUsageReportsNotFound() {
         <p className="mt-1 text-xs text-text-secondary">The requested usage report segment does not exist.</p>
       </div>
       <Link
-        href={SUPERADMIN_NAVIGATION_ROUTES.analytics_usage_reports}
+        href={SUPERADMIN_ANALYTICS_USAGE_REPORTS_ROUTES.root}
         className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold bg-primary text-on-primary hover:bg-primary-hover motion-safe:transition-all cursor-pointer"
       >
         <ArrowLeft size={14} />

@@ -2,6 +2,7 @@
 // RESPONSIBILITY: TanStack Query v5 mutation hooks for 1-click approving and rejecting quota requests.
 import { useRef } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { createIdempotencyKey } from '@/lib/api';
 import { SUPERADMIN_USAGE_QUOTA_REQUESTS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_usage/usage_quota_requests/api/superadmin_usage_quota_requests.query_keys';
 import {
   approveQuotaRequestApi,
@@ -20,9 +21,7 @@ export function useSuperadminUsageQuotaRequestsMutations() {
     if (idempotencyRef.current?.action === action) {
       return idempotencyRef.current.key;
     }
-    const key = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-      ? crypto.randomUUID()
-      : `${action}-${Date.now()}`;
+    const key = createIdempotencyKey();
     idempotencyRef.current = { action, key };
     return key;
   };
@@ -30,15 +29,11 @@ export function useSuperadminUsageQuotaRequestsMutations() {
   const approveMutation = useMutation({
     mutationFn: async (payload: ApproveQuotaRequestFormValues) => {
       const key = getIdempotencyKey(`approve-${payload.requestId}`);
-      const res = await approveQuotaRequestApi(payload, key);
-      if (res.success && res.data) {
-        idempotencyRef.current = null;
-        return res.data;
-      }
-      throw new Error((!res.success ? res.message : undefined) || 'Failed to approve quota request');
+      return approveQuotaRequestApi(payload, key);
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({
+    onSuccess: async () => {
+      idempotencyRef.current = null;
+      await queryClient.invalidateQueries({
         queryKey: SUPERADMIN_USAGE_QUOTA_REQUESTS_QUERY_KEYS.all,
       });
     },
@@ -47,15 +42,11 @@ export function useSuperadminUsageQuotaRequestsMutations() {
   const rejectMutation = useMutation({
     mutationFn: async (payload: RejectQuotaRequestFormValues) => {
       const key = getIdempotencyKey(`reject-${payload.requestId}`);
-      const res = await rejectQuotaRequestApi(payload, key);
-      if (res.success && res.data) {
-        idempotencyRef.current = null;
-        return res.data;
-      }
-      throw new Error((!res.success ? res.message : undefined) || 'Failed to reject quota request');
+      return rejectQuotaRequestApi(payload, key);
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({
+    onSuccess: async () => {
+      idempotencyRef.current = null;
+      await queryClient.invalidateQueries({
         queryKey: SUPERADMIN_USAGE_QUOTA_REQUESTS_QUERY_KEYS.all,
       });
     },

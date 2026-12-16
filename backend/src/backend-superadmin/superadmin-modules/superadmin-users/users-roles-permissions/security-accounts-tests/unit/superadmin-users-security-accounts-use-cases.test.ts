@@ -2,7 +2,6 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-
 import type { DataSource } from 'typeorm';
 
 import {
@@ -10,7 +9,12 @@ import {
   SuperadminUsersSecurityAccountsInternalException,
   SuperadminUsersSecurityAccountsValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions/security-accounts-exceptions/superadmin-users-security-accounts-exceptions.js';
-import { SuperadminUsersSecurityAccountsGovernanceRepository } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions/security-accounts-repositories/superadmin-users-security-accounts-governance.repository.js';
+import {
+  SuperadminUsersSecurityAccountsGovernanceRepository,
+  type LockedAccountEntry,
+  type SecurityAccountsRepositoryPort,
+  type TempElevationEntry,
+} from '@/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions/security-accounts-repositories/superadmin-users-security-accounts-governance.repository.js';
 import { SuperadminUsersSecurityAccountsGovernanceService } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions/security-accounts-services/superadmin-users-security-accounts-governance.service.js';
 
 const AUTHORIZED_ACTOR = {
@@ -19,15 +23,60 @@ const AUTHORIZED_ACTOR = {
   permissions: ['superadmin.users.security_accounts.lock', 'superadmin.users.security_accounts.elevate'],
 };
 
-test('users-security-accounts locks account and grants temporary elevation', async () => {
-  const service = new SuperadminUsersSecurityAccountsGovernanceService();
-  service.seed();
+function createTestSecurityRepoDouble(): SecurityAccountsRepositoryPort {
+  const locks = new Map<string, LockedAccountEntry>();
+  const elevations = new Map<string, TempElevationEntry>();
+  return {
+    async saveLockAsync(entry) {
+      locks.set(entry.userId, entry);
+      return entry;
+    },
+    async saveElevationAsync(entry) {
+      elevations.set(entry.userId, entry);
+      return entry;
+    },
+    async getLockAsync(userId) {
+      return locks.get(userId);
+    },
+    async getElevationAsync(userId) {
+      return elevations.get(userId);
+    },
+    async triggerPasswordResetAsync(userId) {
+      return {
+        userId,
+        email: `${userId}@example.com`,
+        dispatched: true,
+        message: `Password reset invitation link dispatched to ${userId}@example.com`,
+      };
+    },
+    async resetMfaAsync(userId) {
+      return { userId, mfaEnabled: false, mfaVerified: false };
+    },
+    async revokeSessionAsync(userId, sessionId) {
+      return { userId, sessionId, revokedCount: 1 };
+    },
+    async revokeAllSessionsAsync(userId) {
+      return { userId, revokedCount: 2 };
+    },
+  };
+}
+
+test('users-security-accounts locks, unlocks, resets password/MFA, revokes sessions, and grants elevation', async () => {
+  const service = new SuperadminUsersSecurityAccountsGovernanceService(createTestSecurityRepoDouble());
 
   const locked = await service.lockAccount(AUTHORIZED_ACTOR, {
     userId: 'usr-003',
+    locked: true,
     reason: 'Suspicious repeated failed logins',
   });
   assert.equal(locked.userId, 'usr-003');
+  assert.equal(locked.locked, true);
+
+  const unlocked = await service.lockAccount(AUTHORIZED_ACTOR, {
+    userId: 'usr-003',
+    locked: false,
+  });
+  assert.equal(unlocked.locked, false);
 
   const elevated = await service.grantTempElevation(AUTHORIZED_ACTOR, {
     userId: 'usr-002',
@@ -36,11 +85,22 @@ test('users-security-accounts locks account and grants temporary elevation', asy
     justification: 'Emergency weekend maintenance window',
   });
   assert.equal(elevated.elevatedRole, 'SuperAdmin');
+
+  const pwdReset = await service.triggerPasswordReset(AUTHORIZED_ACTOR, { userId: 'usr-002' });
+  assert.equal(pwdReset.dispatched, true);
+
+  const mfaReset = await service.resetMfa(AUTHORIZED_ACTOR, { userId: 'usr-002' });
+  assert.equal(mfaReset.mfaEnabled, false);
+
+  const revokedSingle = await service.revokeSession(AUTHORIZED_ACTOR, { userId: 'usr-002', sessionId: 'sess-1' });
+  assert.equal(revokedSingle.revokedCount, 1);
+
+  const revokedAll = await service.revokeAllSessions(AUTHORIZED_ACTOR, { userId: 'usr-002' });
+  assert.equal(revokedAll.revokedCount, 2);
 });
 
 test('users-security-accounts prevents self-lock and self-elevation', async () => {
-  const service = new SuperadminUsersSecurityAccountsGovernanceService();
-  service.seed();
+  const service = new SuperadminUsersSecurityAccountsGovernanceService(createTestSecurityRepoDouble());
 
   await assert.rejects(
     () =>
@@ -63,10 +123,10 @@ test('users-security-accounts prevents self-lock and self-elevation', async () =
   );
 });
 
-test('users-security-accounts repository fails closed when DataSource is unavailable and not seeded', async () => {
+test('users-security-accounts repository fails closed when DataSource is unavailable', async () => {
   const repo = new SuperadminUsersSecurityAccountsGovernanceRepository(undefined);
   await assert.rejects(
-    () => repo.saveLockAsync({ userId: 'u1', reason: 'test', lockedAt: new Date().toISOString() }),
+    () => repo.saveLockAsync({ userId: 'u1', locked: true, reason: 'test reason', lockedAt: new Date().toISOString() }),
     (err: unknown) => err instanceof SuperadminUsersSecurityAccountsInternalException,
   );
   await assert.rejects(
@@ -75,6 +135,10 @@ test('users-security-accounts repository fails closed when DataSource is unavail
   );
   await assert.rejects(
     () => repo.getLockAsync('u1'),
+    (err: unknown) => err instanceof SuperadminUsersSecurityAccountsInternalException,
+  );
+  await assert.rejects(
+    () => repo.triggerPasswordResetAsync('u1', AUTHORIZED_ACTOR),
     (err: unknown) => err instanceof SuperadminUsersSecurityAccountsInternalException,
   );
 });

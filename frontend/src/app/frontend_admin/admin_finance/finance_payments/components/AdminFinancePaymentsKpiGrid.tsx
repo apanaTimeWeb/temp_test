@@ -1,6 +1,7 @@
 'use client';
 
-import { CreditCard, IndianRupee, Receipt, TrendingUp } from 'lucide-react';
+import { CreditCard, Receipt, TrendingUp, Wallet } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 interface AdminFinancePaymentsKpiGridProps {
   totalCollected: string;
@@ -17,21 +18,22 @@ export function AdminFinancePaymentsKpiGrid({
   totalLateFee,
   timeRangeLabel,
 }: AdminFinancePaymentsKpiGridProps) {
+  const t = useTranslations('ADMIN_FINANCE_LEDGER_PAGES');
   const cards = [
     {
-      label: 'Total Collected',
+      label: t('KPI_TOTAL_COLLECTED'),
       value: totalCollected,
-      footer: `${timeRangeLabel} collections`,
+      footer: t('KPI_RANGE_COLLECTIONS', { range: timeRangeLabel }),
       surfaceCls: 'admin-kpi-surface--success',
       valueCls: 'text-success-text',
       iconCls: 'border-success bg-success-bg text-success-text',
       stroke: 'var(--chart-success)',
-      Icon: IndianRupee,
+      Icon: Wallet,
     },
     {
-      label: 'Transactions',
+      label: t('KPI_TRANSACTIONS'),
       value: validCount,
-      footer: 'Valid receipts issued',
+      footer: t('KPI_VALID_RECEIPTS'),
       surfaceCls: 'admin-kpi-surface--info',
       valueCls: 'text-text-primary',
       iconCls: 'border-info bg-info-bg text-info-text',
@@ -39,9 +41,9 @@ export function AdminFinancePaymentsKpiGrid({
       Icon: Receipt,
     },
     {
-      label: 'Digital Share',
+      label: t('KPI_DIGITAL_SHARE'),
       value: `${digitalShare}%`,
-      footer: 'UPI, card & netbanking',
+      footer: t('KPI_DIGITAL_MODES'),
       surfaceCls: 'admin-kpi-surface--primary',
       valueCls: 'text-text-primary',
       iconCls: 'border-border-focus bg-primary-subtle text-primary',
@@ -49,9 +51,9 @@ export function AdminFinancePaymentsKpiGrid({
       Icon: CreditCard,
     },
     {
-      label: 'Late Fees',
+      label: t('KPI_LATE_FEES'),
       value: totalLateFee,
-      footer: 'Accrued penalty revenue',
+      footer: t('KPI_LATE_FEE_SUB'),
       surfaceCls: 'admin-kpi-surface--warning',
       valueCls: 'text-warning-text',
       iconCls: 'border-warning bg-warning-bg text-warning-text',

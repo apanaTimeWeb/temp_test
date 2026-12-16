@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { PublicAuthHttpExceptionFilter } from '@/backend-public-auth/public-auth-core/public-auth-filters/public-auth-http-exception.filter.js';
+import { PublicAuthSignInRole } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-constants/public-auth-sign-in.constants.js';
+import { PublicAuthSignInCommandController } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-controllers/public-auth-sign-in-command.controller.js';
 import {
   PublicAuthSignInAccountLockedException,
   PublicAuthSignInDatabaseUnavailableException,
@@ -11,12 +14,14 @@ import {
 } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-exceptions/public-auth-sign-in.exceptions.js';
 import { PublicAuthSignInService } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-services/public-auth-sign-in.service.js';
 
+import type { ArgumentsHost } from '@nestjs/common';
 import type { DataSource } from 'typeorm';
 
 function createSignInDataSource(initialFailedCount = 0) {
   const attempts: Array<{ userId: string | null; status: string; reason: string | null }> = [];
   const sessions: Array<{ id: string; userId: string }> = [];
   const outbox: Array<{ eventType: string }> = [];
+  const auditLogs: Array<{ action: string; entityType: string }> = [];
   const idempotency = new Map<string, { requestFingerprint: string; responseStatus: number; responsePayload: unknown }>();
   let failedCount = initialFailedCount;
   const passwordHash = PublicAuthSignInService.hashPassword('Secret123');
@@ -38,6 +43,10 @@ function createSignInDataSource(initialFailedCount = 0) {
     }
     if (sql.includes('INSERT INTO public.outbox_events')) {
       outbox.push({ eventType: String(params[2]) });
+      return [];
+    }
+    if (sql.includes('INSERT INTO public.audit_logs')) {
+      auditLogs.push({ action: String(params[3]), entityType: String(params[4]) });
       return [];
     }
     if (sql.includes('FROM public.users')) {
@@ -73,11 +82,11 @@ function createSignInDataSource(initialFailedCount = 0) {
     },
   } as unknown as DataSource;
 
-  return { dataSource, attempts, sessions, outbox };
+  return { dataSource, attempts, sessions, outbox, auditLogs };
 }
 
 test('auth-sign-in verifies password via repositories/mapper, enforces lockout & role assignment, issues JWT, and persists failed attempts', async () => {
-  const { dataSource, attempts, sessions, outbox } = createSignInDataSource();
+  const { dataSource, attempts, sessions, outbox, auditLogs } = createSignInDataSource();
   const service = new PublicAuthSignInService(dataSource);
   const idemKey = '11111111-1111-4111-8111-111111111111';
 
@@ -88,6 +97,32 @@ test('auth-sign-in verifies password via repositories/mapper, enforces lockout &
   assert.ok(ok.requestId.length > 0);
   assert.equal(sessions.length, 1);
   assert.equal(outbox.some((e) => e.eventType === 'AUTH.SIGN_IN.SESSION_CREATED'), true);
+  assert.equal(auditLogs.some((e) => e.action === 'AUTH.SIGN_IN.SESSION_CREATED' && e.entityType === 'user_session'), true);
+
+  const controller = new PublicAuthSignInCommandController(service);
+  const replayed = await controller.login(undefined, idemKey, { email: 'owner@takshila.org', password: 'Secret123', role: PublicAuthSignInRole.SUPERADMIN });
+  assert.equal(replayed.success, true);
+
+  let capturedStatus = 0;
+  let capturedBody: Record<string, unknown> = {};
+  const filter = new PublicAuthHttpExceptionFilter();
+  filter.catch(new PublicAuthSignInInvalidCredentialsException(), {
+    switchToHttp: () => ({
+      getRequest: () => ({ headers: { 'x-request-id': 'req-login-1' } }),
+      getResponse: () => ({
+        headersSent: false,
+        setHeader: () => undefined,
+        status: (code: number) => ({
+          json: (body: Record<string, unknown>) => {
+            capturedStatus = code;
+            capturedBody = body;
+          },
+        }),
+      }),
+    }),
+  } as unknown as ArgumentsHost);
+  assert.equal(capturedStatus, 401);
+  assert.equal(capturedBody.errorCode, 'AUTH.SIGN_IN.INVALID_CREDENTIALS');
 
   await assert.rejects(
     () => service.login({ email: 'owner@takshila.org', password: 'Secret123', role: 'admin' }, idemKey),

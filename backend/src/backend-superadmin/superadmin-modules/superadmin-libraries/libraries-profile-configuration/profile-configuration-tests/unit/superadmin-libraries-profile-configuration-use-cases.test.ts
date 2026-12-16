@@ -28,11 +28,19 @@ test('profile query & update services enforce DTO validation, auth, and RAG proj
   assert.equal(res.data.fullName, 'Superadmin Lead');
   assert.match(await queryService.getProfileRag(actor), /Superadmin Lead/);
 
+  const passwordCalls: Array<{ actorId: string; idempotencyKey: string; meta?: unknown }> = [];
   const updateService = new SuperadminLibrariesProfileConfigurationLibraryProfileUpdateService(auth, {
     async updateProfile() {
       return { ...profile, revision: 1 };
     },
+    async changePassword(actorId, idempotencyKey, _currentPassword, _newPassword, meta) {
+      passwordCalls.push({ actorId, idempotencyKey, meta });
+    },
   });
+  await assert.rejects(
+    updateService.execute(actor, ' ', { fullName: 'Superadmin Lead', email: 'lead@libraryos.example', phone: '+91 9876543210' }),
+    /Idempotency-Key/i,
+  );
   await assert.rejects(
     updateService.execute(actor, '11111111-1111-4111-8111-111111111111', { fullName: 'A', email: 'bad', phone: 'x' }),
     /validation/i,
@@ -43,4 +51,19 @@ test('profile query & update services enforce DTO validation, auth, and RAG proj
     phone: '+91 9876543210',
   });
   assert.equal(updated.data.revision, 1);
+
+  await assert.rejects(
+    updateService.executePasswordChange(actor, '22222222-2222-4222-8222-222222222222', {
+      currentPassword: 'SamePassword!1',
+      newPassword: 'SamePassword!1',
+    }),
+    /differ/i,
+  );
+  const pwRes = await updateService.executePasswordChange(actor, '22222222-2222-4222-8222-222222222222', {
+    currentPassword: 'OldPassword!1',
+    newPassword: 'NewPassword!2',
+  });
+  assert.equal(pwRes.success, true);
+  assert.equal(passwordCalls.length, 1);
+  assert.equal(passwordCalls[0]?.actorId, 'a1');
 });

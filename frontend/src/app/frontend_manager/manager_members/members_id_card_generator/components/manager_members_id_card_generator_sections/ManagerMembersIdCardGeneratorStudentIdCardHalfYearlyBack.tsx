@@ -162,18 +162,18 @@ export function ManagerMembersIdCardGeneratorStudentIdCardHalfYearlyBack({
             <HyWifiQrSvgBack ssid={wifiSsid} password={data.wifiPassword} />
           </div>
           <div className="flex flex-col items-center gap-0.5 leading-tight">
-            <span className="text-[6.5px] font-bold text-info">Scan to Auto-Connect</span>
-            <span className="text-[5.5px] text-text-muted font-mono">Helpline: {helpdeskPhone}</span>
+            <span className="mgr-idcard-2xs font-bold text-info">Scan to Auto-Connect</span>
+            <span className="mgr-idcard-micro text-text-secondary font-mono">Helpline: {helpdeskPhone}</span>
           </div>
         </div>
       </div>
 
       {/* Back Bottom Footer */}
       <div className="hy-back-bottom">
-        <div className="flex items-center gap-2 text-[6.5px] text-text-muted">
+        <div className="flex items-center gap-2 mgr-idcard-2xs text-text-secondary">
           <span className="font-semibold text-text-secondary">Desk:</span>
           <span className="font-mono text-success">{helpdeskPhone}</span>
-          <span className="text-text-muted">·</span>
+          <span className="text-text-secondary">·</span>
           <span>help@lib.os</span>
         </div>
         <div className="hy-copyright">

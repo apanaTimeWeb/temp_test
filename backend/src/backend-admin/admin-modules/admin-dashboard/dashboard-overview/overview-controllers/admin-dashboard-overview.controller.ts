@@ -11,7 +11,10 @@ import { AdminTenantId, AdminTenantScope, type AdminTenantContext, resolveAuthor
 
 import { mapAdminDashboardOverviewListToRag } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-overview/overview-mappers/admin-dashboard-overview-rag.mapper.js';
 import { ADMIN_DASHBOARD_OVERVIEW_RATE_TIER } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-overview/overview-constants/admin-dashboard-overview.constants.js';
-import { AdminDashboardOverviewQueryDto } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-overview/overview-dto/admin-dashboard-overview.dto.js';
+import {
+  AdminDashboardBranchSummaryQueryDto,
+  AdminDashboardOverviewQueryDto,
+} from '@/backend-admin/admin-modules/admin-dashboard/dashboard-overview/overview-dto/admin-dashboard-overview.dto.js';
 import { AdminDashboardOverviewService } from '@/backend-admin/admin-modules/admin-dashboard/dashboard-overview/overview-services/admin-dashboard-overview.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -30,6 +33,9 @@ export class AdminDashboardOverviewQueryController {
   @ApiOperation({ summary: 'Get aggregated real-time Admin dashboard overview KPIs' })
   @ApiHeader({ name: 'x-library-id', required: true })
   @ApiQuery({ name: 'branchId', required: false })
+  @ApiQuery({ name: 'range', required: false })
+  @ApiQuery({ name: 'startDate', required: false })
+  @ApiQuery({ name: 'endDate', required: false })
   @ApiQuery({ name: 'format', required: false })
   async getOverview(
     @AdminTenantId() libraryId?: string,
@@ -37,10 +43,40 @@ export class AdminDashboardOverviewQueryController {
     @Query() query: AdminDashboardOverviewQueryDto = new AdminDashboardOverviewQueryDto(),
   ): Promise<ApiSuccess<AdminDashboardOverviewDomain> | unknown> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, query.branchId);
-    const res = await this.service.getOverview(libraryId, authorizedBranchId);
+    const res = await this.service.getOverview(
+      libraryId,
+      authorizedBranchId,
+      query.range,
+      query.startDate,
+      query.endDate,
+    );
     if (query.format === 'rag') {
       return mapAdminDashboardOverviewListToRag([res.data]);
     }
     return res;
+  }
+
+  @Get('branch-summary')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_DASHBOARD_OVERVIEW_RATE_TIER)
+  @ApiOperation({ summary: 'Get branch leaderboard summary for dashboard overview' })
+  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiQuery({ name: 'branchId', required: false })
+  @ApiQuery({ name: 'range', required: false, enum: ['today', 'this_week', 'this_month', 'thisMonth', 'last3Months', 'thisYear', 'custom'] })
+  @ApiQuery({ name: 'startDate', required: false })
+  @ApiQuery({ name: 'endDate', required: false })
+  getBranchSummary(
+    @AdminTenantId() libraryId?: string,
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
+    @Query() query: AdminDashboardBranchSummaryQueryDto = new AdminDashboardBranchSummaryQueryDto(),
+  ): Promise<ApiSuccess<unknown>> {
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, query.branchId);
+    return this.service.getBranchSummary(
+      libraryId,
+      query.range,
+      authorizedBranchId,
+      query.startDate,
+      query.endDate,
+    );
   }
 }

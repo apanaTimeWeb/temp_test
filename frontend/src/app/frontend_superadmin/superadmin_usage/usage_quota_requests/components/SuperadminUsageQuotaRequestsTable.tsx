@@ -27,6 +27,11 @@ interface SuperadminUsageQuotaRequestsTableProps {
   requests: QuotaUpgradeRequestRecord[];
   onApprove: (req: QuotaUpgradeRequestRecord) => void;
   onReject: (req: QuotaUpgradeRequestRecord) => void;
+  page?: number;
+  pageSize?: number;
+  totalItems?: number;
+  onPageChange?: (page: number) => void;
+  onPageSizeChange?: (size: number) => void;
 }
 
 function getResourceIcon(type: QuotaRequestResourceType) {
@@ -53,13 +58,25 @@ export function SuperadminUsageQuotaRequestsTable({
   requests,
   onApprove,
   onReject,
+  page: controlledPage,
+  pageSize: controlledPageSize,
+  totalItems,
+  onPageChange,
+  onPageSizeChange,
 }: SuperadminUsageQuotaRequestsTableProps) {
-  const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
+  const [localPage, setLocalPage] = useState(0);
+  const [localPageSize, setLocalPageSize] = useState(10);
+
+  const isServerPaginated =
+    typeof totalItems === 'number' && typeof onPageChange === 'function';
+  const activePage = isServerPaginated ? (controlledPage ?? 0) : localPage;
+  const activePageSize = isServerPaginated ? (controlledPageSize ?? 10) : localPageSize;
+  const activeTotal = isServerPaginated ? totalItems : requests.length;
 
   const paginatedRequests = useMemo(() => {
-    return requests.slice(page * pageSize, (page + 1) * pageSize);
-  }, [requests, page, pageSize]);
+    if (isServerPaginated) return requests;
+    return requests.slice(activePage * activePageSize, (activePage + 1) * activePageSize);
+  }, [isServerPaginated, requests, activePage, activePageSize]);
   return (
     <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-card">
       <div className="w-full overflow-x-auto">
@@ -184,11 +201,18 @@ export function SuperadminUsageQuotaRequestsTable({
         </table>
       </div>
       <SuperadminTablePagination
-        page={page}
-        pageSize={pageSize}
-        totalItems={requests.length}
-        onPageChange={setPage}
-        onPageSizeChange={setPageSize}
+        page={activePage}
+        pageSize={activePageSize}
+        totalItems={activeTotal}
+        onPageChange={(next) => (onPageChange ? onPageChange(next) : setLocalPage(next))}
+        onPageSizeChange={(nextSize) => {
+          if (onPageSizeChange) {
+            onPageSizeChange(nextSize);
+          } else {
+            setLocalPageSize(nextSize);
+            setLocalPage(0);
+          }
+        }}
         itemLabel="quota requests"
       />
     </div>

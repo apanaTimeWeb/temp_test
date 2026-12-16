@@ -29,4 +29,5 @@ export const SUPERADMIN_BILLING_INVOICES_API = {
   create: '/api/v1/superadmin/billing/invoices',
   update: (invoiceId: string) => `/api/v1/superadmin/billing/invoices/${invoiceId}`,
   creditNotes: '/api/v1/superadmin/billing/invoices/credit-notes',
+  libraries: '/api/v1/superadmin/billing/invoices/libraries',
 } as const;

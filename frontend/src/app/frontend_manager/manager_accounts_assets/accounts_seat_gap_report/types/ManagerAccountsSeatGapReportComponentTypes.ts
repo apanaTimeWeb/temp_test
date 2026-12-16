@@ -11,6 +11,7 @@ export type ManagerAccountsSeatGapReportPageProps = {
 export type ManagerAccountsSeatGapReportCategoryTone = 'primary' | 'success' | 'warning' | 'danger' | 'info' | 'purple';
 
 export type GapRow = {
+  id?: string;
   seatNo: string;
   shift: string;
   floor: string;

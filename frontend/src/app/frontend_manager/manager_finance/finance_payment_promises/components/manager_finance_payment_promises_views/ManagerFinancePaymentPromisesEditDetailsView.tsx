@@ -108,7 +108,7 @@ export function ManagerFinancePaymentPromisesEditDetailsView({
           <button
             type="button"
             onClick={onSwitchToEdit}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover text-text-primary-foreground shadow-xs motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover text-on-primary shadow-xs motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
             <Edit3 size={13} /> Edit Commitment
           </button>

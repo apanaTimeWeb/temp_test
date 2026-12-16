@@ -40,7 +40,7 @@ export function ManagerMembersReferralBonusTimeHorizonBar({
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <div className="inline-flex bg-muted p-1 rounded-xl border border-border flex-wrap gap-1">
+        <div className="inline-flex bg-surface-highlight p-1 rounded-xl border border-border flex-wrap gap-1">
           {timeHorizonOptions.map((opt) => (
             <button
               key={opt.id}
@@ -57,7 +57,7 @@ export function ManagerMembersReferralBonusTimeHorizonBar({
         </div>
 
         {timeHorizon === 'custom' && (
-          <div className="flex items-center gap-2 flex-wrap text-xs bg-muted p-1.5 rounded-lg border border-border">
+          <div className="flex items-center gap-2 flex-wrap text-xs bg-surface-highlight p-1.5 rounded-lg border border-border">
             <label className="flex items-center gap-1 text-text-secondary">
               <span>From:</span>
               <input maxLength={100}

@@ -16,17 +16,28 @@ export interface AdminAccountingFinancialReportCategoryRow {
   pct: number;
 }
 
+export interface AdminAccountsFinancialReportsSummary {
+  totalIncomeMinor: number;
+  totalExpenseMinor: number;
+  totalRefundsMinor: number;
+  netProfitMinor: number;
+  currency: string;
+}
+
 export interface AdminAccountsFinancialReportsDashboardProps {
   period: AdminAccountingFinancialReportPeriod;
   customStartDate?: string;
   customEndDate?: string;
   monthlyRows?: readonly AdminAccountingFinancialReportPeriodRow[];
   categories?: readonly AdminAccountingFinancialReportCategoryRow[];
+  summary?: AdminAccountsFinancialReportsSummary;
 }
 
 export interface AdminAccountsFinancialReportsKpiCardsProps {
   totalIncomeMinor: number;
   totalExpenseMinor: number;
+  totalRefundsMinor?: number;
+  netProfitMinor?: number;
   period?: AdminAccountingFinancialReportPeriod;
 }
 

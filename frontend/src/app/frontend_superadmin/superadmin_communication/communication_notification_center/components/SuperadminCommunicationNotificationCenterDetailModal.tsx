@@ -17,6 +17,7 @@ import {
   NOTIFICATION_STATUS_CONFIG,
 } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/constants/SuperadminCommunicationNotificationCenterNotificationConstants';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
+import { createIdempotencyKey } from '@/lib/api';
 
 export function SuperadminCommunicationNotificationCenterDetailModal() {
   const { selectedNotification, setSelectedNotification } = useSuperadminCommunicationNotificationCenterStore();
@@ -33,7 +34,7 @@ export function SuperadminCommunicationNotificationCenterDetailModal() {
 
   const handleRetry = async () => {
     setIsRetrying(true);
-    const idempotencyKey = `idemp-retry-detail-${selectedNotification.id}-${Date.now()}`;
+    const idempotencyKey = createIdempotencyKey();
     try {
       const res = await retryMutation.mutateAsync({ id: selectedNotification.id, idempotencyKey });
       setSelectedNotification(res);

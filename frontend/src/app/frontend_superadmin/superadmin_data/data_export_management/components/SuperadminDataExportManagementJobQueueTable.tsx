@@ -106,6 +106,7 @@ export function SuperadminDataExportManagementJobQueueTable({
             <option value="READY">Ready for Download</option>
             <option value="PROCESSING">Processing</option>
             <option value="QUEUED">Queued</option>
+            <option value="CANCELLED">Cancelled</option>
             <option value="FAILED">Failed</option>
           </select>
         </div>
@@ -203,6 +204,12 @@ export function SuperadminDataExportManagementJobQueueTable({
                       Failed
                     </span>
                   )}
+                  {job.status === 'CANCELLED' && (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-surface text-text-secondary border border-border">
+                      <XCircle className="w-3 h-3" />
+                      Cancelled
+                    </span>
+                  )}
                 </td>
 
                 <td className="py-3 px-4 font-mono text-text-primary">
@@ -262,7 +269,10 @@ export function SuperadminDataExportManagementJobQueueTable({
         pageSize={pageSize}
         totalItems={jobs.length}
         onPageChange={setPage}
-        onPageSizeChange={setPageSize}
+        onPageSizeChange={(next) => {
+          setPageSize(next);
+          setPage(0);
+        }}
         itemLabel="export jobs"
       />
     </div>

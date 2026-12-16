@@ -28,9 +28,9 @@ export function useSuperadminDashboardOverview() {
   const [filters, setFilters] = useState<SuperadminDashboardFilterState>(SUPERADMIN_DASHBOARD_INITIAL_FILTERS);
 
   const { data: overviewEnvelope, isFetching, isError, refetch } = useQuery({
-    queryKey: SUPERADMIN_DASHBOARD_OVERVIEW_QUERY_KEYS.all,
+    queryKey: [...SUPERADMIN_DASHBOARD_OVERVIEW_QUERY_KEYS.all, filters.timeRange],
     queryFn: async () => {
-      const res = await fetchSuperadminDashboardOverview();
+      const res = await fetchSuperadminDashboardOverview(filters.timeRange);
       if (!res.success) {
         throw new Error(res.message || 'Failed to load dashboard telemetry');
       }
@@ -64,14 +64,82 @@ export function useSuperadminDashboardOverview() {
     [counts, liveData, formattedMrr],
   );
 
+  const accountOptions = useMemo(
+    () => [
+      { value: 'all', label: 'All Accounts' },
+      ...Array.from(new Set((liveData.recentLibraries ?? []).map((lib) => lib.name).filter(Boolean))).map((name) => ({
+        value: name,
+        label: name,
+      })),
+    ],
+    [liveData.recentLibraries],
+  );
+
+  const branchOptions = useMemo(
+    () => [
+      { value: 'all', label: 'All Branches' },
+      ...Array.from(new Set((liveData.recentBranches ?? []).map((b) => b.branchName).filter(Boolean))).map((name) => ({
+        value: name,
+        label: name,
+      })),
+    ],
+    [liveData.recentBranches],
+  );
+
+  const planOptions = useMemo(
+    () => [
+      { value: 'all', label: 'All Plans' },
+      ...Array.from(new Set((liveData.recentLibraries ?? []).map((lib) => lib.plan).filter(Boolean))).map((plan) => ({
+        value: plan,
+        label: plan,
+      })),
+    ],
+    [liveData.recentLibraries],
+  );
+
   const activeLibraries = useMemo(() => {
     const libs = liveData.recentLibraries ?? [];
     return libs.filter((lib) => {
+      if (filters.account !== 'all' && lib.name.toLowerCase() !== filters.account.toLowerCase()) return false;
       if (filters.plan !== 'all' && lib.plan.toLowerCase() !== filters.plan.toLowerCase()) return false;
       if (filters.status !== 'all' && lib.status.toLowerCase() !== filters.status.toLowerCase()) return false;
       return true;
     });
   }, [liveData.recentLibraries, filters]);
+
+  const activeBranches = useMemo(() => {
+    const branches = liveData.recentBranches ?? [];
+    return branches.filter((b) => {
+      if (filters.account !== 'all' && b.libraryName.toLowerCase() !== filters.account.toLowerCase()) return false;
+      if (filters.branch !== 'all' && b.branchName.toLowerCase() !== filters.branch.toLowerCase()) return false;
+      if (filters.status !== 'all' && b.status.toLowerCase() !== filters.status.toLowerCase()) return false;
+      return true;
+    });
+  }, [liveData.recentBranches, filters]);
+
+  const activePendingBranches = useMemo(() => {
+    const items = liveData.pendingBranches ?? [];
+    if (filters.account === 'all') return items;
+    return items.filter((b) => b.libraryName.toLowerCase() === filters.account.toLowerCase());
+  }, [liveData.pendingBranches, filters.account]);
+
+  const activePendingUpgrades = useMemo(() => {
+    const items = liveData.pendingUpgrades ?? [];
+    if (filters.account === 'all') return items;
+    return items.filter((u) => u.libraryName.toLowerCase() === filters.account.toLowerCase());
+  }, [liveData.pendingUpgrades, filters.account]);
+
+  const activeAlerts = useMemo(() => {
+    const items = liveData.alerts ?? [];
+    if (filters.account === 'all') return items;
+    return items.filter((a) => (a.entityName ?? '').toLowerCase() === filters.account.toLowerCase());
+  }, [liveData.alerts, filters.account]);
+
+  const activeTickets = useMemo(() => {
+    const items = liveData.openTickets ?? [];
+    if (filters.account === 'all') return items;
+    return items.filter((t) => t.libraryName.toLowerCase() === filters.account.toLowerCase());
+  }, [liveData.openTickets, filters.account]);
 
   const handleRefresh = () => {
     void refetch();
@@ -88,6 +156,14 @@ export function useSuperadminDashboardOverview() {
     infraHealth: liveData.infraHealth ?? SUPERADMIN_DASHBOARD_DEFAULT_INFRA_HEALTH,
     activeKpis,
     activeLibraries,
+    activeBranches,
+    activePendingBranches,
+    activePendingUpgrades,
+    activeAlerts,
+    activeTickets,
+    accountOptions,
+    branchOptions,
+    planOptions,
     hasQueryError: isError,
     refreshing: isFetching,
     handleRefresh,

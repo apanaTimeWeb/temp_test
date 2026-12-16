@@ -111,4 +111,60 @@ export class ManagerAccountingSeatGapReportService {
       throw new ManagerAccountingSeatGapTransactionFailedException();
     }
   }
+
+  async listMatchingLeads(
+    libraryId?: string,
+    branchId?: string,
+    pagination?: { page?: number; limit?: number },
+  ): Promise<ApiSuccess<Array<{
+    id: string;
+    name: string;
+    phone: string;
+    preferredShift: string;
+    status: string;
+    enquiryDate: string | null;
+    createdAt: string;
+  }>>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+
+    try {
+      const data = await this.repository.listMatchingLeads(ds.manager, validLibraryId, validBranchId, pagination);
+      return {
+        success: true,
+        message: 'MANAGER.SEAT_GAP_MATCHING_LEADS_LOADED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerAccountingSeatGapTransactionFailedException();
+    }
+  }
+
+  async updateStatus(
+    libraryId: string | undefined,
+    id: string,
+    status: 'vacant' | 'maintenance',
+  ): Promise<ApiSuccess<{ id: string; status: 'vacant' | 'maintenance' }>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validId = this.assertUuid(id, 'id');
+    const ds = this.assertDb();
+
+    try {
+      const data = await ds.transaction((em) => this.repository.updateStatus(em, validLibraryId, validId, status));
+      return {
+        success: true,
+        message: 'MANAGER.SEAT_GAP_STATUS_UPDATED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerAccountingSeatGapTransactionFailedException();
+    }
+  }
 }

@@ -46,6 +46,8 @@ vi.mock('@/app/frontend_manager/manager_settings/settings_security/api/manager_s
   })),
   updateManagerSecuritySettings: vi.fn(async () => ({ success: true, data: {} })),
   changeManagerPassword: vi.fn(async () => ({ success: true, data: { updated: true, mustChangePassword: false } })),
+  revokeManagerSecuritySession: vi.fn(async (id: string) => ({ success: true, data: { revokedSessionId: id } })),
+  revokeOtherManagerSecuritySessions: vi.fn(async () => ({ success: true, data: { revokedCount: 1 } })),
 }));
 
 // Mock next/navigation

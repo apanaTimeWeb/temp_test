@@ -84,4 +84,77 @@ describe('AdminStaffDirectory unit suite', () => {
 
     await assert.rejects(() => service.updateStaff(LIB_ID, STAFF_ID, { name: '   ' }), AdminStaffDirectoryValidationException);
   });
+
+  it('strips extended PII keys (username, bankDetails, ipAddress) from RAG projection', () => {
+    const rag = mapAdminStaffDirectoryListToRag([
+      {
+        ...ADMINSTAFFDIRECTORY_8_STATES.populated.items[0],
+        username: 'vikram.s',
+        bankDetails: { accountNoMasked: 'XXXX1234', ifsc: 'HDFC0001234', bankName: 'HDFC' },
+        ipAddress: '10.0.0.5',
+      },
+    ]) as Array<{ metadata: Record<string, unknown> }>;
+
+    assert.equal('username' in rag[0].metadata, false);
+    assert.equal('bankDetails' in rag[0].metadata, false);
+    assert.equal('ipAddress' in rag[0].metadata, false);
+  });
+
+  it('writes transactional audit logs on updateStaff, deleteStaff, and revokeSession', async () => {
+    const auditEntries: Array<{ operation: string; actorId?: string | null; resourceId: string }> = [];
+    const repo = {
+      updateStaff: async () => ADMINSTAFFDIRECTORY_8_STATES.populated.items[0],
+      softDeleteStaff: async () => ({ id: STAFF_ID }),
+      revokeSession: async () => ({ id: '44444444-4444-4444-8444-444444444444' }),
+      insertAuditLog: async (_m: EntityManager, entry: { operation: string; actorId?: string | null; resourceId: string }) => {
+        auditEntries.push(entry);
+      },
+    } as unknown as AdminStaffDirectoryRepository;
+    const ds = {
+      isInitialized: true,
+      manager: {},
+      transaction: async (cb: (m: EntityManager) => Promise<unknown>) => cb({} as EntityManager),
+    } as unknown as DataSource;
+    const service = new AdminStaffDirectoryService(ds, repo);
+
+    await service.updateStaff(LIB_ID, STAFF_ID, { status: 'SUSPENDED' }, BRANCH_ID, '55555555-5555-4555-8555-555555555555');
+    await service.deleteStaff(LIB_ID, STAFF_ID, BRANCH_ID, '55555555-5555-4555-8555-555555555555');
+    await service.revokeSession(LIB_ID, '44444444-4444-4444-8444-444444444444', BRANCH_ID, '55555555-5555-4555-8555-555555555555');
+
+    assert.deepEqual(
+      auditEntries.map((e) => e.operation),
+      ['STAFF_STATUS_UPDATED', 'STAFF_DELETED', 'STAFF_SESSION_REVOKED'],
+    );
+    assert.equal(auditEntries[0]?.actorId, '55555555-5555-4555-8555-555555555555');
+  });
+
+  it('queries staff activity from public.audit_logs without nonexistent actor_role/detail columns', async () => {
+    const calls: string[] = [];
+    const repo = new AdminStaffDirectoryRepository();
+    const manager = {
+      query: async (sql: string) => {
+        calls.push(sql);
+        if (sql.includes('COUNT(*)')) return [{ total: 1 }];
+        return [
+          {
+            id: 'act-1',
+            staff_id: STAFF_ID,
+            actor_name: 'Admin',
+            operation: 'STAFF_UPDATED',
+            outcome: 'SUCCESS',
+            resource_type: 'STAFF',
+            resource_id: STAFF_ID,
+            detail: 'Updated staff profile',
+            occurred_at: '2026-01-01T00:00:00.000Z',
+          },
+        ];
+      },
+    } as unknown as EntityManager;
+
+    const result = await repo.listActivity(manager, LIB_ID, BRANCH_ID, STAFF_ID, 25, 0);
+    assert.equal(result.total, 1);
+    assert.equal(result.items[0]?.detail, 'Updated staff profile');
+    assert.equal(calls.some((sql) => sql.includes('actor_role') || sql.includes('al.detail')), false);
+    assert.equal(calls.some((sql) => sql.includes('al.reason AS detail')), true);
+  });
 });

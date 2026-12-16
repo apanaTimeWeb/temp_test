@@ -19,20 +19,29 @@ interface ManagerAttendanceMonthlyHistoryRegisterProps {
   students: Student[];
   onOpenStudentHistory: (student: Student) => void;
   initialMonth?: string;
+  selectedMonth?: string;
+  onSelectMonth?: (monthId: string) => void;
 }
 
 export function ManagerAttendanceMonthlyHistoryRegister({
   students,
   onOpenStudentHistory,
   initialMonth,
+  selectedMonth: controlledMonth,
+  onSelectMonth,
 }: ManagerAttendanceMonthlyHistoryRegisterProps) {
-  const [selectedMonth, setSelectedMonth] = useState<string>(initialMonth || '2026-11');
+  const [internalMonth, setInternalMonth] = useState<string>(initialMonth || '2026-11');
+  const selectedMonth = controlledMonth ?? internalMonth;
+  const setSelectedMonth = (nextMonth: string) => {
+    if (onSelectMonth) onSelectMonth(nextMonth);
+    else setInternalMonth(nextMonth);
+  };
   const [selectedShift, setSelectedShift] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
   useEffect(() => {
-    if (initialMonth) setSelectedMonth(initialMonth);
-  }, [initialMonth]);
+    if (initialMonth && !controlledMonth) setInternalMonth(initialMonth);
+  }, [initialMonth, controlledMonth]);
 
   const monthlySummaries: StudentMonthlyAttendanceSummary[] = useMemo(
     () => students.map((s) => getStudentMonthlyAttendance(s, selectedMonth)),
@@ -100,7 +109,7 @@ export function ManagerAttendanceMonthlyHistoryRegister({
         <div className="w-full overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead className="whitespace-nowrap">
-              <tr className="bg-muted text-text-secondary uppercase tracking-wider text-micro border-b border-border">
+              <tr className="bg-surface-highlight text-text-secondary uppercase tracking-wider text-micro border-b border-border">
                 <th className="py-3 px-4 font-semibold">Student Name &amp; ID</th>
                 <th className="py-3 px-4 font-semibold">Shift &amp; Seat</th>
                 <th className="py-3 px-4 font-semibold min-w-[160px]">Monthly Attendance %</th>
@@ -171,7 +180,7 @@ export function ManagerAttendanceMonthlyHistoryRegister({
                               {item.presentDays}/{item.totalWorkingDays} days
                             </span>
                           </div>
-                          <div className="w-full bg-muted rounded-full h-1.5 overflow-hidden border border-border">
+                          <div className="w-full bg-surface-highlight rounded-full h-1.5 overflow-hidden border border-border">
                             <div
                               className={`h-full rounded-full mgr-dynamic-width-${Math.min(100, Math.max(0, Math.round(item.attendanceRate)))} ${
                                 item.attendanceRate >= 85
@@ -221,7 +230,7 @@ export function ManagerAttendanceMonthlyHistoryRegister({
           </table>
         </div>
 
-        <div className="p-3 bg-muted border-t border-border flex items-center justify-between text-xs text-text-secondary">
+        <div className="p-3 bg-surface-highlight border-t border-border flex items-center justify-between text-xs text-text-secondary">
           <span>
             Showing {filtered.length} member records for {MONTH_OPTIONS.find((m) => m.id === selectedMonth)?.label}
           </span>

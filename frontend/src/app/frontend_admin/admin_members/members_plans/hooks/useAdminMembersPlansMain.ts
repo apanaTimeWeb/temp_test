@@ -4,8 +4,12 @@ import {
   createAdminPlan,
   deleteAdminPlan,
   fetchAdminPlans,
+  fetchAdminPricingRules,
+  saveAdminPricingRules,
   updateAdminPlan,
 } from '@/app/frontend_admin/admin_members/members_plans/api/admin_members_plans_api';
+import type { LibraryPricingConfig } from '@/app/frontend_admin/admin_members/members_plans/types/AdminMembersPlansComponentTypes';
+import { saveLibraryPricingConfig } from '@/app/frontend_admin/admin_members/members_plans/utils/AdminMembersPlansPricingEngine';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { createIdempotencyKey } from '@/app/frontend_admin/lib/api';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -16,7 +20,7 @@ export function useAdminPlans(enabled = true) {
   const { selectedBranchId } = useAdminBranch();
   return useQuery({
     queryKey: ADMIN_PLANS_QUERY_KEYS.list({ branchId: selectedBranchId }),
-    queryFn: fetchAdminPlans,
+    queryFn: () => fetchAdminPlans({ limit: 100 }),
     placeholderData: keepPreviousData,
     enabled,
   });
@@ -59,4 +63,31 @@ export function useAdminPlansMutations() {
     },
   });
   return { createMutation, updateMutation, deleteMutation } as const;
+}
+
+export function useAdminPricingRules(enabled = true) {
+  const { selectedBranchId } = useAdminBranch();
+  return useQuery({
+    queryKey: ADMIN_PLANS_QUERY_KEYS.pricingRules({ branchId: selectedBranchId }),
+    queryFn: fetchAdminPricingRules,
+    placeholderData: keepPreviousData,
+    enabled,
+  });
+}
+
+export function useAdminPricingRulesMutation() {
+  const queryClient = useQueryClient();
+  const saveKeyRef = useRef<string | null>(null);
+
+  return useMutation({
+    mutationFn: (payload: LibraryPricingConfig) => {
+      const key = saveKeyRef.current ?? (saveKeyRef.current = createIdempotencyKey());
+      return saveAdminPricingRules(payload, key);
+    },
+    onSuccess: (saved) => {
+      saveKeyRef.current = null;
+      saveLibraryPricingConfig(saved);
+      void queryClient.invalidateQueries({ queryKey: ADMIN_PLANS_QUERY_KEYS.all });
+    },
+  });
 }

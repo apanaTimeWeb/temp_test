@@ -1,5 +1,6 @@
 'use client';
 
+import { ManagerFinancePaymentPromisesLoadingState } from '@/app/frontend_manager/manager_finance/finance_payment_promises/components/ManagerFinancePaymentPromisesLoadingState';
 import { ManagerFinancePaymentPromisesAddModal } from '@/app/frontend_manager/manager_finance/finance_payment_promises/components/manager_finance_payment_promises_views/ManagerFinancePaymentPromisesAddModal';
 import ManagerFinancePaymentPromisesDueBanner from '@/app/frontend_manager/manager_finance/finance_payment_promises/components/manager_finance_payment_promises_views/ManagerFinancePaymentPromisesDueBanner';
 import ManagerFinancePaymentPromisesEditModal from '@/app/frontend_manager/manager_finance/finance_payment_promises/components/manager_finance_payment_promises_views/ManagerFinancePaymentPromisesEditModal';
@@ -34,7 +35,17 @@ export default function ManagerFinancePaymentPromisesPage(_routeQuery: ManagerFi
   // Formats Finance-facing dates: formatDate(p.expectedDate) and p.fulfilledDate ? formatDate(p.fulfilledDate) : '—'
   const { confirm, dialog: confirmDialog } = useManagerFinancePaymentPromisesConfirm();
   const todayDateStr = useMemo(() => new Date().toISOString().slice(0, 10), []);
-  const { promisesList, setPromisesList, markPromisePaid } = useManagerFinancePaymentPromisesData(todayDateStr);
+  const {
+    promisesList,
+    memberCandidates,
+    markPromisePaid,
+    createPromise,
+    updatePromise,
+    isLoading,
+    isCreating,
+    error,
+    refetch,
+  } = useManagerFinancePaymentPromisesData(todayDateStr);
   const [statusFilter, setStatusFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState(() => _routeQuery.name || _routeQuery.smartId || _routeQuery.phone || '');
   const [timeHorizon, setTimeHorizon] = useState<ManagerPromisesTimeHorizon>('all');
@@ -130,22 +141,51 @@ export default function ManagerFinancePaymentPromisesPage(_routeQuery: ManagerFi
     setEditRemarks(promise.remarks || '');
   };
 
-  const handleSavePromise = (e: React.FormEvent) => {
+  const handleSavePromise = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedPromise) return;
-    const updatedAmount = (Number(editAmount) || 0) * 100 || selectedPromise.promisedAmount;
-    setPromisesList((prev) => prev.map((item) => item.id === selectedPromise.id ? { ...item, promisedAmount: updatedAmount, expectedDate: editDate || item.expectedDate, remarks: editRemarks, timesChanged: item.timesChanged + 1 } : item));
-    showNotice(`Payment promise updated successfully for ${selectedPromise.studentName}!`);
-    setSelectedPromise(null);
+    const updatedAmount = Math.round((Number(editAmount) || 0) * 100) || selectedPromise.promisedAmount;
+    const targetId = selectedPromise.backendId ?? String(selectedPromise.id);
+    try {
+      await updatePromise({
+        id: targetId,
+        body: {
+          promisedAmountMinor: updatedAmount,
+          expectedDate: editDate || selectedPromise.expectedDate,
+          notes: editRemarks.trim() || undefined,
+        },
+      });
+      showNotice(`Payment promise updated successfully for ${selectedPromise.studentName}!`);
+      setSelectedPromise(null);
+    } catch {
+      // Toast handled in hook
+    }
   };
 
   const handleCollectThisAmount = (promise: ManagerFinancePaymentPromisesPaymentPromiseSample) => {
     const phoneParam = promise.phone ? `&phone=${encodeURIComponent(promise.phone)}` : '';
-    router.push(`${MANAGER_FINANCE_PAYMENT_PROMISES_ROUTES.COLLECT_FEE_TARGET}?id=${promise.id}&name=${encodeURIComponent(promise.studentName)}&smartId=${encodeURIComponent(promise.smartId)}&amount=${getPromiseMajorUnits(promise.promisedAmount)}&promiseId=${promise.id}${phoneParam}`);
+    const memberParam = encodeURIComponent(promise.memberId ?? String(promise.id));
+    router.push(`${MANAGER_FINANCE_PAYMENT_PROMISES_ROUTES.COLLECT_FEE_TARGET}?id=${memberParam}&name=${encodeURIComponent(promise.studentName)}&smartId=${encodeURIComponent(promise.smartId)}&amount=${getPromiseMajorUnits(promise.promisedAmount)}&promiseId=${encodeURIComponent(promise.backendId ?? String(promise.id))}${phoneParam}`);
   };
+
+  if (isLoading && promisesList.length === 0) {
+    return <ManagerFinancePaymentPromisesLoadingState />;
+  }
 
   return (
     <div className="space-y-6" data-route-view={_routeQuery.view} data-route-id={_routeQuery.id}>
+      {error && (
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-sm text-danger">
+          <span>{error}</span>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="px-3 py-1 rounded-lg border border-danger bg-card text-danger font-semibold text-xs hover:bg-danger hover:text-white cursor-pointer"
+          >
+            Retry
+          </button>
+        </div>
+      )}
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
           <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap">
@@ -196,7 +236,7 @@ export default function ManagerFinancePaymentPromisesPage(_routeQuery: ManagerFi
       <div className="flex flex-wrap items-center gap-2.5 p-3 rounded-xl bg-surface border border-border">
         <div className="relative w-full sm:w-72">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
-          <input maxLength={30} id="promises-search-input" name="searchQuery" type="text" placeholder="Search student name or Smart ID..." className="mgr-input !pl-10 !pr-9 text-xs w-full focus-visible:ring-2 focus-visible:ring-focus-ring outline-none" value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setPage(0); }} />
+          <input maxLength={100} id="promises-search-input" name="searchQuery" type="text" placeholder="Search student name or Smart ID..." className="mgr-input !pl-10 !pr-9 text-xs w-full focus-visible:ring-2 focus-visible:ring-focus-ring outline-none" value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setPage(0); }} />
           {searchQuery && (
             <button type="button" onClick={() => { setSearchQuery(''); setPage(0); }} className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary p-0.5 rounded cursor-pointer" title="Clear search">
               <X size={13} />
@@ -221,7 +261,14 @@ export default function ManagerFinancePaymentPromisesPage(_routeQuery: ManagerFi
         sortField={sortField} sortDirection={sortDirection} onToggleSort={(f) => { setPage(0); setSortField(f); setSortDirection((prev) => (sortField === f ? (prev === 'asc' ? 'desc' : 'asc') : 'asc')); }}
         onMarkPaid={handleMarkPaid} onCollectAmount={handleCollectThisAmount}
         onWhatsAppPromise={(p) => { openPromiseWhatsAppReminder(p); showNotice(`WhatsApp reminder opened for ${p.studentName}`); }}
-        onCallPromise={(p) => { window.location.href = `tel:${(p.phone || '9876543210').replace(/\D/g, '')}`; }}
+        onCallPromise={(p) => {
+          const digits = (p.phone || '').replace(/\D/g, '');
+          if (!digits) {
+            showNotice(`No phone number recorded for ${p.studentName}.`);
+            return;
+          }
+          window.location.href = `tel:${digits}`;
+        }}
         onOpenEdit={(p) => openModalWith(p, 'edit')} onOpenView={(p) => openModalWith(p, 'details')}
         startItem={totalRows === 0 ? 0 : effectivePage * pageSize + 1} endItem={Math.min((effectivePage + 1) * pageSize, totalRows)} totalRows={totalRows}
         effectivePage={effectivePage} pageCount={pageCount} onPrevPage={() => setPage(effectivePage - 1)} onNextPage={() => setPage(effectivePage + 1)}
@@ -232,11 +279,22 @@ export default function ManagerFinancePaymentPromisesPage(_routeQuery: ManagerFi
       <ManagerFinancePaymentPromisesAddModal
         isOpen={isAddModalOpen}
         onClose={() => setIsAddModalOpen(false)}
-        studentCandidates={promisesList.reduce<Array<{ id: string; name: string; phone?: string; status?: string }>>((acc, p) => {
-          if (!acc.some((item) => item.id === p.smartId)) acc.push({ id: p.smartId, name: p.studentName, phone: p.phone, status: p.status });
-          return acc;
-        }, [])}
-        onAddPromise={(p) => { setPromisesList([p, ...promisesList]); showNotice(`Payment commitment recorded for ${p.studentName} (${formatCurrency(p.promisedAmount)}) due on ${p.expectedDate}!`); }}
+        isSubmitting={isCreating}
+        studentCandidates={
+          memberCandidates.length > 0
+            ? memberCandidates
+            : promisesList.reduce<Array<{ id: string; smartId?: string; name: string; phone?: string; status?: string }>>((acc, p) => {
+                const candidateId = p.memberId ?? p.smartId;
+                if (!acc.some((item) => item.id === candidateId)) {
+                  acc.push({ id: candidateId, smartId: p.smartId, name: p.studentName, phone: p.phone, status: p.status });
+                }
+                return acc;
+              }, [])
+        }
+        onCreatePromise={async (body) => {
+          const created = await createPromise(body);
+          showNotice(`Payment commitment recorded for ${created.studentName} (${formatCurrency(created.promisedAmount)}) due on ${created.expectedDate}!`);
+        }}
       />
       {confirmDialog}
     </div>

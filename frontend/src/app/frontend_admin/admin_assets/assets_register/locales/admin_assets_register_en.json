@@ -2,7 +2,7 @@
   "ADMIN_ASSETS_REGISTER": {
     "TITLE": "Asset Register & AMC Maintenance Lifecycle",
     "SUBTITLE": "Govern high-value physical library infrastructure, warranty coverage, vendor AMC contracts, and preventative servicing schedules.",
-    "LIVE_UNAVAILABLE": "Running in demonstration mode. Live backend sync is simulated.",
+    "LIVE_UNAVAILABLE": "Unable to load live asset register data right now. Please retry.",
     "LOAD_FAILED": "Failed to load asset register.",
     "RETRY": "Retry",
     "LOADING_ARIA": "Loading asset register",

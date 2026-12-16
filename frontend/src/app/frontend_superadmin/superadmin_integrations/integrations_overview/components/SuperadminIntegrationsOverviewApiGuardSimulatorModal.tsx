@@ -1,9 +1,14 @@
-// RESPONSIBILITY: Developer and SuperAdmin API Guard Simulator demonstrating Zero-Trust API gatekeeping, rate-limiting, and HTTP 403/429 enforcement.
+// RESPONSIBILITY: Developer and SuperAdmin API Guard Verifier evaluating Zero-Trust API gatekeeping against live PostgreSQL tenant state.
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Terminal, Play, CheckCircle2, Copy } from 'lucide-react';
+import { X, Terminal, Play, CheckCircle2, Copy, Loader2 } from 'lucide-react';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
+import {
+  useSuperadminIntegrationsApiGuardProbe,
+  type HttpMethod,
+  type ProbeScenario,
+} from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/hooks/useSuperadminIntegrationsApiGuardProbe';
 
 interface ApiGuardSimulatorModalProps {
   isOpen: boolean;
@@ -19,53 +24,29 @@ const API_ENDPOINTS = [
   { path: '/api/v1/finance/payments/collect', name: 'Payment Gateway Execution', method: 'POST' },
 ] as const;
 
-type ProbeScenario = 'authorized' | 'feature_disabled' | 'rate_limit' | 'unauthorized' | 'ip_restricted';
-type HttpMethod = 'POST' | 'GET' | 'PUT' | 'DELETE';
-
-interface ApiGuardSimulationResult {
-  status: number;
-  allowed: boolean;
-  latencyMs: number;
-  curlCommand: string;
-  requestHeaders: Record<string, string>;
-  responsePayload: Record<string, unknown>;
-}
-
-function buildSimulationResponse(scenario: ProbeScenario, endpoint: string, tenant: string, method: string): ApiGuardSimulationResult {
-  const isOk = scenario === 'authorized';
-  const status = isOk ? 200 : scenario === 'feature_disabled' ? 403 : scenario === 'rate_limit' ? 429 : scenario === 'ip_restricted' ? 403 : 401;
-  const domain = `${tenant.toLowerCase().replace(/\s+/g, '-')}.libraryos.app`;
-  const curlCommand = `curl -X ${method} "https://api.libraryos.app${endpoint}" \\\n  -H "Authorization: Bearer sa_live_${scenario === 'unauthorized' ? 'expired' : 'valid_token'}" \\\n  -H "X-Tenant-Domain: ${domain}" \\\n  -H "Content-Type: application/json"`;
-
-  const requestHeaders = {
-    'Authorization': `Bearer sa_live_${scenario === 'unauthorized' ? 'expired' : 'valid_token'}`,
-    'X-Tenant-Domain': domain,
-    'X-Enforcement-Layer': 'PlatformZeroTrustGatekeeper',
-  };
-
-  const payloads: Record<ProbeScenario, Record<string, unknown>> = {
-    authorized: { success: true, statusCode: 200, message: `Authorized. Endpoint [${endpoint}] executed successfully.`, tenant, verdict: 'ALLOW' },
-    feature_disabled: { success: false, statusCode: 403, errorCode: 'FEATURE_DISABLED', error: 'Feature Disabled', message: `Target feature disabled for "${tenant}".`, verdict: 'KILLSWITCH' },
-    rate_limit: { success: false, statusCode: 429, errorCode: 'RATE_LIMIT_EXCEEDED', error: 'Too Many Requests', message: 'Quota of 120 RPM exceeded.', retryAfter: 42 },
-    ip_restricted: { success: false, statusCode: 403, errorCode: 'IP_FIREWALL_BLOCK', error: 'Forbidden Client IP', message: 'Client IP is not permitted.' },
-    unauthorized: { success: false, statusCode: 401, errorCode: 'INVALID_API_KEY', error: 'Unauthorized Access', message: 'API key is invalid or expired.' },
-  };
-
-  return { status, allowed: isOk, latencyMs: isOk ? 28 : 9, curlCommand, requestHeaders, responsePayload: payloads[scenario] };
-}
-
 export const SuperadminIntegrationsOverviewApiGuardSimulatorModal: React.FC<ApiGuardSimulatorModalProps> = ({ isOpen, onClose }) => {
   useModalScrollLock(isOpen);
   const [selectedEndpoint, setSelectedEndpoint] = useState<string>(API_ENDPOINTS[0].path);
   const [method, setMethod] = useState<HttpMethod>('GET');
   const [scenario, setScenario] = useState<ProbeScenario>('authorized');
-  const [tenantName, setTenantName] = useState<string>('Patna Central Reading Rooms');
   const [activeTab, setActiveTab] = useState<'response' | 'curl' | 'headers'>('response');
   const [copiedPayload, setCopiedPayload] = useState(false);
   const [copiedCurl, setCopiedCurl] = useState(false);
-  const [simulationResult, setSimulationResult] = useState<ApiGuardSimulationResult | null>(null);
   const copyCurlTimerRef = useRef<number | null>(null);
   const copyPayloadTimerRef = useRef<number | null>(null);
+
+  const {
+    libraries,
+    isLoadingLibraries,
+    librariesError,
+    selectedLibraryId,
+    setSelectedLibraryId,
+    runProbe,
+    resetProbeResult,
+    isProbing,
+    probeError,
+    simulationResult,
+  } = useSuperadminIntegrationsApiGuardProbe(isOpen);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape' && isOpen) onClose(); };
@@ -78,10 +59,6 @@ export const SuperadminIntegrationsOverviewApiGuardSimulatorModal: React.FC<ApiG
   }, [isOpen, onClose]);
 
   if (!isOpen) return null;
-
-  const handleRunSimulation = () => {
-    setSimulationResult(buildSimulationResponse(scenario, selectedEndpoint, tenantName, method));
-  };
 
   const copy = (text: string, isCurl: boolean) => {
     navigator.clipboard.writeText(text);
@@ -103,23 +80,45 @@ export const SuperadminIntegrationsOverviewApiGuardSimulatorModal: React.FC<ApiG
           <div className="flex items-center gap-3">
             <span className="p-2.5 rounded-xl bg-info-bg border border-border text-info-text"><Terminal size={20} /></span>
             <div>
-              <h2 className="text-base font-bold text-text-primary flex flex-wrap items-center gap-2">API Guard & Gatekeeper Simulator <span className="text-xs px-2 py-0.5 rounded-full bg-info-bg text-info-text font-bold uppercase border border-border">Developer Sandbox</span></h2>
-              <p className="text-xs text-text-secondary">Simulate API invocations, rate limits, and Zero-Trust policy gatekeeping (HTTP 200 / 403 / 429).</p>
+              <h2 className="text-base font-bold text-text-primary flex flex-wrap items-center gap-2">API Guard &amp; Gatekeeper Verifier <span className="text-xs px-2 py-0.5 rounded-full bg-info-bg text-info-text font-bold uppercase border border-border">Live Policy Probe</span></h2>
+              <p className="text-xs text-text-secondary">Verify live API entitlements, rate limits, and Zero-Trust gatekeeping against PostgreSQL (HTTP 200 / 403 / 429).</p>
             </div>
           </div>
           <button type="button" onClick={onClose} aria-label="Close modal" className="p-1.5 rounded-xl text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"><X size={18} /></button>
         </div>
 
         <div className="p-6 overflow-y-auto space-y-4">
+          {librariesError && (
+            <div role="alert" className="rounded-xl border border-danger bg-danger-bg p-3 text-xs text-danger-text">
+              {librariesError}
+            </div>
+          )}
+
           <div className="p-4 rounded-2xl border border-border bg-surface space-y-3 text-xs">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="text-text-secondary text-xs font-bold block mb-1">Target Tenant:</label>
-                <input maxLength={100} type="text" value={tenantName} onChange={(e) => setTenantName(e.target.value)} className="w-full px-3 py-1.5 rounded-xl border border-border bg-input text-text-primary text-xs focus:outline-hidden focus:ring-2 focus:ring-focus-ring" />
+                <select
+                  aria-label="Target Tenant"
+                  value={selectedLibraryId}
+                  onChange={(e) => { setSelectedLibraryId(e.target.value); resetProbeResult(); }}
+                  disabled={isLoadingLibraries || libraries.length === 0}
+                  className="w-full px-3 py-1.5 rounded-xl border border-border bg-input text-text-primary text-xs focus:outline-hidden focus:ring-2 focus:ring-focus-ring disabled:opacity-60"
+                >
+                  {libraries.length === 0 ? (
+                    <option value="">{isLoadingLibraries ? 'Loading libraries...' : 'No registered libraries'}</option>
+                  ) : (
+                    libraries.map((lib) => (
+                      <option key={lib.id} value={lib.id}>
+                        {lib.name}{lib.code ? ` (${lib.code})` : ''}
+                      </option>
+                    ))
+                  )}
+                </select>
               </div>
               <div>
-                <label className="text-text-secondary text-xs font-bold block mb-1">Simulation Scenario:</label>
-                <select value={scenario} onChange={(e) => { setScenario(e.target.value as ProbeScenario); setSimulationResult(null); }} className="w-full px-3 py-1.5 rounded-xl border border-border bg-input text-info-text font-semibold text-xs focus:outline-hidden focus:ring-2 focus:ring-focus-ring">
+                <label className="text-text-secondary text-xs font-bold block mb-1">Policy Scenario:</label>
+                <select value={scenario} onChange={(e) => { setScenario(e.target.value as ProbeScenario); resetProbeResult(); }} className="w-full px-3 py-1.5 rounded-xl border border-border bg-input text-info-text font-semibold text-xs focus:outline-hidden focus:ring-2 focus:ring-focus-ring">
                   <option value="authorized">Authorized Request (200 OK)</option>
                   <option value="feature_disabled">Feature/Module Disabled (403 Forbidden)</option>
                   <option value="rate_limit">Rate Limit Exceeded (429 Too Many Requests)</option>
@@ -130,7 +129,7 @@ export const SuperadminIntegrationsOverviewApiGuardSimulatorModal: React.FC<ApiG
             </div>
 
             <div>
-              <label className="text-text-secondary text-xs font-bold block mb-1">Probe Endpoint & Method:</label>
+              <label className="text-text-secondary text-xs font-bold block mb-1">Probe Endpoint &amp; Method:</label>
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                 <select value={method} onChange={(e) => setMethod(e.target.value as HttpMethod)} className="w-full sm:w-24 px-2.5 py-2 text-xs font-mono font-bold rounded-xl border border-border bg-input text-info-text focus:outline-hidden focus:ring-2 focus:ring-focus-ring">
                   <option value="GET">GET</option>
@@ -138,15 +137,27 @@ export const SuperadminIntegrationsOverviewApiGuardSimulatorModal: React.FC<ApiG
                   <option value="PUT">PUT</option>
                   <option value="DELETE">DELETE</option>
                 </select>
-                <select value={selectedEndpoint} onChange={(e) => { setSelectedEndpoint(e.target.value); setSimulationResult(null); }} className="flex-1 px-3 py-2 text-xs font-mono rounded-xl border border-border bg-input text-info-text focus:outline-hidden focus:ring-2 focus:ring-focus-ring">
+                <select value={selectedEndpoint} onChange={(e) => { setSelectedEndpoint(e.target.value); resetProbeResult(); }} className="flex-1 px-3 py-2 text-xs font-mono rounded-xl border border-border bg-input text-info-text focus:outline-hidden focus:ring-2 focus:ring-focus-ring">
                   {API_ENDPOINTS.map((ep) => (<option key={ep.path} value={ep.path}>{ep.name} ({ep.path})</option>))}
                 </select>
-                <button type="button" onClick={handleRunSimulation} className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold flex items-center justify-center gap-1.5 motion-safe:transition-all shadow-card shrink-0 cursor-pointer motion-safe:active:scale-95">
-                  <Play size={14} /><span>Send Request</span>
+                <button
+                  type="button"
+                  onClick={() => runProbe({ endpoint: selectedEndpoint, method, scenario })}
+                  disabled={isProbing || !selectedLibraryId}
+                  className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold flex items-center justify-center gap-1.5 motion-safe:transition-all shadow-card shrink-0 cursor-pointer motion-safe:active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  {isProbing ? <Loader2 size={14} className="motion-safe:animate-spin" /> : <Play size={14} />}
+                  <span>{isProbing ? 'Evaluating...' : 'Send Request'}</span>
                 </button>
               </div>
             </div>
           </div>
+
+          {probeError && (
+            <div role="alert" className="rounded-xl border border-danger bg-danger-bg p-3 text-xs text-danger-text">
+              {probeError}
+            </div>
+          )}
 
           {simulationResult && (
             <div className="space-y-2 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-150">

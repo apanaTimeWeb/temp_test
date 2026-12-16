@@ -23,6 +23,7 @@ import {
   exportAdminExpensesCsv,
   exportAdminExpensesExcel,
   filterAdminExpenses,
+  resolveExpenseTimeRangeDates,
 } from '@/app/frontend_admin/admin_accounting/accounts_expenses/utils/adminAccountsExpensesExports';
 import { AlertTriangle, Calendar, RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -87,6 +88,11 @@ export function AdminAccountsExpensesPage({ view = 'list' }: { view?: AdminAccou
     }
   }, [catFilter, statusFilter, timeRange, debouncedSearch, customStartDate, customEndDate, pathname, router, searchParams]);
 
+  const serverDateRange = useMemo(
+    () => resolveExpenseTimeRangeDates(timeRange, customStartDate, customEndDate),
+    [timeRange, customStartDate, customEndDate],
+  );
+
   const {
     expenses, isLoading, isError, errorMessage, refetch, selectedBranch, isAllBranches,
     isApprovingOrRejecting, handleAddExpense, handleDelete, handleApproveExpense, handleRejectExpense,
@@ -94,8 +100,8 @@ export function AdminAccountsExpensesPage({ view = 'list' }: { view?: AdminAccou
     status: statusFilter,
     category: catFilter,
     search: debouncedSearch,
-    startDate: timeRange === 'custom' ? customStartDate : undefined,
-    endDate: timeRange === 'custom' ? customEndDate : undefined,
+    startDate: serverDateRange.startDate,
+    endDate: serverDateRange.endDate,
   });
 
   const visibleExpenses = useMemo(
@@ -209,7 +215,7 @@ export function AdminAccountsExpensesPage({ view = 'list' }: { view?: AdminAccou
         confirmLabel={t('DELETE')}
         cancelLabel={t('CANCEL')}
         onCancel={() => setPendingDelete(null)}
-        onConfirm={() => { if (pendingDelete) handleDelete(); setPendingDelete(null); }}
+        onConfirm={() => { if (pendingDelete) void handleDelete(pendingDelete.id); setPendingDelete(null); }}
       />
       <AdminAccountsExpensesApprovalModal expense={pendingApprove} open={pendingApprove !== null} isSubmitting={isApprovingOrRejecting} onConfirm={(id) => { void handleApproveExpense(id, () => setPendingApprove(null)); }} onCancel={() => setPendingApprove(null)} />
       <AdminAccountsExpensesRejectionModal expense={pendingReject} open={pendingReject !== null} isSubmitting={isApprovingOrRejecting} onConfirm={(id, reason) => { void handleRejectExpense(id, reason, () => setPendingReject(null)); }} onCancel={() => setPendingReject(null)} />

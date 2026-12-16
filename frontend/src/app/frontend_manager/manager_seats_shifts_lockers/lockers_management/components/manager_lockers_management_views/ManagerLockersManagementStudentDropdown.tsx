@@ -4,6 +4,7 @@ import { Check, ChevronDown, Search, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 export interface LockerAssignableStudent {
+  uuid?: string;
   name: string;
   smartId: string;
   exam: string;
@@ -28,11 +29,13 @@ export const LOCKER_ASSIGNABLE_STUDENTS: LockerAssignableStudent[] = [
 interface ManagerLockersManagementStudentDropdownProps {
   selectedStudent: LockerAssignableStudent | null;
   onSelectStudent: (student: LockerAssignableStudent | null) => void;
+  students?: LockerAssignableStudent[];
 }
 
 export function ManagerLockersManagementStudentDropdown({
   selectedStudent,
   onSelectStudent,
+  students,
 }: ManagerLockersManagementStudentDropdownProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
@@ -48,7 +51,8 @@ export function ManagerLockersManagementStudentDropdown({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  const filteredStudents = LOCKER_ASSIGNABLE_STUDENTS.filter(
+  const candidatePool = students !== undefined ? students : LOCKER_ASSIGNABLE_STUDENTS;
+  const filteredStudents = candidatePool.filter(
     (s) =>
       s.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       s.smartId.toLowerCase().includes(searchTerm.toLowerCase()) ||

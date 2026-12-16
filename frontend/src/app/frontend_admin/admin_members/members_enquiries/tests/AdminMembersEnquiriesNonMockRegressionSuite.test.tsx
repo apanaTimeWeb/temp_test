@@ -7,7 +7,15 @@ import { act,render,renderHook,screen } from '@testing-library/react';
 import * as HarnessVitest from 'vitest';
 import { describe as __mergedDescribe,afterEach,describe,expect,it,vi } from 'vitest';
 
-import { ADMIN_ENQUIRIES_ROOT,ADMIN_ENQUIRIES_ROUTE_ENQUIRIES_ADD,ADMIN_ENQUIRIES_ROUTE_ENQUIRIES_ID } from '@/app/frontend_admin/admin_members/members_enquiries/config/admin_members_enquiries.url_config';
+import { ADMIN_ENQUIRIES_ROOT,ADMIN_ENQUIRIES_ROUTE_ENQUIRIES_ADD,ADMIN_ENQUIRIES_ROUTE_ENQUIRIES_ID,ADMIN_MEMBERS_ENQUIRIES_API } from '@/app/frontend_admin/admin_members/members_enquiries/config/admin_members_enquiries.url_config';
+import { fetchAdminEnquiries, fetchAdminEnquiryStaffOptions } from '@/app/frontend_admin/admin_members/members_enquiries/api/admin_members_enquiries_api';
+import { buildAdminEnquiriesExcel } from '@/app/frontend_admin/admin_members/members_enquiries/utils/AdminMembersEnquiriesExportHelpers';
+import { apiFetch } from '@/lib/api';
+
+vi.mock('@/lib/api', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/api')>();
+  return { ...actual, apiFetch: vi.fn() };
+});
 
 import useUnsavedChangesGuard from '@/app/frontend_admin/admin_members/members_enquiries/hooks/useAdminMembersEnquiriesUnsavedChangesGuard';
 
@@ -106,6 +114,52 @@ describe('useAdminMembersEnquiriesUnsavedChangesGuard', () => {
     const dirtyEvent = new Event('beforeunload', { cancelable: true });
     window.dispatchEvent(dirtyEvent);
     expect(dirtyEvent.defaultPrevented).toBe(true);
+  });
+});
+
+describe('AdminMembersEnquiries live API integration contracts', () => {
+  it('hydrates branchName, computes SLA flags from follow-up dates, passes branchId to staff options, and avoids hardcoded export defaults', async () => {
+    const todayStr = new Date().toISOString().slice(0, 10);
+    vi.mocked(apiFetch as (...args: unknown[]) => Promise<unknown>).mockResolvedValueOnce({
+      success: true,
+      message: 'OK',
+      requestId: 'req-e1',
+      data: [{
+        id: '33333333-3333-4333-8333-333333333333',
+        branchId: '22222222-2222-4222-8222-222222222222',
+        branchName: 'Central Wing',
+        name: 'Rohan',
+        phone: '9876543210',
+        status: 'FOLLOW_UP',
+        latestFollowUpDate: todayStr,
+        enquiryDate: todayStr,
+      }],
+    });
+    const list = await fetchAdminEnquiries('22222222-2222-4222-8222-222222222222', { limit: 100 });
+    expect(apiFetch).toHaveBeenCalledWith(
+      `${ADMIN_MEMBERS_ENQUIRIES_API.LIST}?branchId=22222222-2222-4222-8222-222222222222&limit=100`,
+      { method: 'GET' },
+    );
+    expect(list[0]?.branchId).toBe('22222222-2222-4222-8222-222222222222');
+    expect(list[0]?.preferredBranch).toBe('Central Wing');
+    expect(list[0]?.isToday).toBe(true);
+
+    vi.mocked(apiFetch as (...args: unknown[]) => Promise<unknown>).mockResolvedValueOnce({
+      success: true,
+      message: 'OK',
+      requestId: 'req-s1',
+      data: [{ id: 'st-1', name: 'Vikram', roleLabel: 'Manager' }],
+    });
+    const staff = await fetchAdminEnquiryStaffOptions('22222222-2222-4222-8222-222222222222');
+    expect(apiFetch).toHaveBeenCalledWith(
+      `${ADMIN_MEMBERS_ENQUIRIES_API.STAFF_USERS}?branchId=22222222-2222-4222-8222-222222222222`,
+      { method: 'GET' },
+    );
+    expect(staff[0]?.name).toBe('Vikram');
+
+    const excel = buildAdminEnquiriesExcel([{ id: '1', name: 'Rohan', phone: '9876543210', shift: '', status: 'New', addedDate: todayStr, handledBy: '', avatar: 'R' }]);
+    expect(excel).not.toContain('General');
+    expect(excel).not.toContain('Walk-in');
   });
 });
 });

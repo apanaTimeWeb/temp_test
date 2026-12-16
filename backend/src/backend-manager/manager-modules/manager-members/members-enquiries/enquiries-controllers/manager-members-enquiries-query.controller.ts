@@ -40,6 +40,16 @@ export class ManagerMembersEnquiriesQueryController {
     return result;
   }
 
+  @Get('branch-context')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_MEMBERS_ENQUIRIES_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'Get active branch context for CRM enquiry creation' })
+  getBranchContext(
+    @ManagerTenantId() libraryId: string | undefined,
+  ): Promise<ApiSuccess<{ branchId: string | null }>> {
+    return this.service.getBranchContext(libraryId);
+  }
+
   @Get(':id')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_MEMBERS_ENQUIRIES_RATE_TIERS.READ)

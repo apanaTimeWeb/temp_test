@@ -58,3 +58,36 @@ export function mapBackendTicketToUi(
     resolution,
   };
 }
+
+export function buildSupportTicketTransitionPayload(updated: SuperadminSupportTicket): Record<string, unknown> {
+  return {
+    status: updated.status,
+    priority: updated.priority,
+    assignedTo: updated.assignee,
+    ...(updated.escalation?.escalatedTo ? { escalatedTo: updated.escalation.escalatedTo } : {}),
+    ...(updated.escalation ? { escalation: updated.escalation } : {}),
+    ...(updated.resolution?.notes ? { resolutionNotes: updated.resolution.notes } : {}),
+    ...(updated.resolution ? { resolution: updated.resolution } : {}),
+    ...(updated.messages ? { messages: updated.messages, replies: updated.messages.length } : {}),
+    ...(updated.internalNotes ? { internalNotes: updated.internalNotes } : {}),
+    ...(updated.attachmentsList
+      ? { attachmentsList: updated.attachmentsList, hasAttachment: updated.attachmentsList.length > 0 }
+      : {}),
+    ...(updated.timeLimitedAccess ? { timeLimitedAccess: updated.timeLimitedAccess } : {}),
+  };
+}
+
+export function buildSupportTicketCreatePayload(newTicket: SuperadminSupportTicket): Record<string, unknown> {
+  return {
+    libraryId: newTicket.tenant.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'lib-default',
+    tenantName: newTicket.tenant.trim(),
+    category: newTicket.category,
+    priority: newTicket.priority,
+    subject: newTicket.subject.trim(),
+    ...(newTicket.desc?.trim() ? { desc: newTicket.desc.trim() } : {}),
+    ...(newTicket.contact?.trim() ? { contact: newTicket.contact.trim() } : {}),
+    ...(newTicket.phone?.trim() ? { phone: newTicket.phone.trim() } : {}),
+    ...(newTicket.email?.trim() ? { email: newTicket.email.trim() } : {}),
+    ...(newTicket.messages && newTicket.messages.length > 0 ? { messages: newTicket.messages } : {}),
+  };
+}

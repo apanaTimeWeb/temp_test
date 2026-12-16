@@ -277,7 +277,8 @@
         "MODULE_ERROR": "The module encountered an unexpected problem.",
         "MODULE_ERROR_TITLE": "Student Module Error",
         "LOAD_FAILED": "Unable to load alumni records. Please try again.",
-        "CREATE_FAILED": "Unable to archive alumni record. Please try again."
+        "CREATE_FAILED": "Unable to archive alumni record. Please try again.",
+        "DELETE_FAILED": "Unable to remove alumni record. Please try again."
       }
     }
   }

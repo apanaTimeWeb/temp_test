@@ -101,7 +101,61 @@ describe('AdminShiftsManagement unit suite', () => {
     await assert.rejects(() => service.deleteShift(LIB_ID, SHIFT_ID), AdminShiftsManagementConflictException);
 
     hasMembers = false;
-    const ok = await service.deleteShift(LIB_ID, SHIFT_ID, BRANCH_ID);
+    let capturedActorId: string | undefined;
+    (writeRepo as unknown as { softDeleteShift: (m: EntityManager, l: string, s: string, b?: string, a?: string) => Promise<boolean> }).softDeleteShift = async (
+      _m,
+      _l,
+      _s,
+      _b,
+      a,
+    ) => {
+      capturedActorId = a;
+      return true;
+    };
+    const ok = await service.deleteShift(LIB_ID, SHIFT_ID, BRANCH_ID, '44444444-4444-4444-8444-444444444444');
     assert.equal(ok.data.deleted, true);
+    assert.equal(capturedActorId, '44444444-4444-4444-8444-444444444444');
+  });
+
+  it('readRepository maps real occupancy and branchName and RAG strips extended PII', async () => {
+    let call = 0;
+    const manager = {
+      query: async () => {
+        call += 1;
+        if (call === 1) return [{ total: 1 }];
+        return [
+          {
+            id: SHIFT_ID,
+            library_id: LIB_ID,
+            branch_id: BRANCH_ID,
+            branch_name: 'Main Branch',
+            name: 'Morning Batch',
+            start_time: '06:00',
+            end_time: '12:00',
+            monthly_fee_minor: '80000',
+            currency: 'INR',
+            capacity: 40,
+            occupancy: 18,
+            status: 'ACTIVE',
+            created_at: '2026-12-01T00:00:00.000Z',
+          },
+        ];
+      },
+    } as unknown as EntityManager;
+
+    const { AdminShiftsManagementMapper } = await import(
+      '@/backend-admin/admin-modules/admin-shifts/shifts-management/management-mappers/admin-shifts-management.mapper.js'
+    );
+    const repo = new AdminShiftsManagementReadRepository(new AdminShiftsManagementMapper());
+    const listed = await repo.listByLibraryId(manager, LIB_ID, BRANCH_ID, 25, 0);
+    assert.equal(listed.total, 1);
+    assert.equal(listed.items[0].branchName, 'Main Branch');
+    assert.equal(listed.items[0].occupancy, 18);
+
+    const rag = mapAdminShiftsManagementListToRag([
+      { id: SHIFT_ID, name: 'Morning Batch', contactEmail: 'admin@lib.test', ipAddress: '10.0.0.5' },
+    ]) as Array<{ metadata: Record<string, unknown> }>;
+    assert.equal('contactEmail' in rag[0].metadata, false);
+    assert.equal('ipAddress' in rag[0].metadata, false);
   });
 });

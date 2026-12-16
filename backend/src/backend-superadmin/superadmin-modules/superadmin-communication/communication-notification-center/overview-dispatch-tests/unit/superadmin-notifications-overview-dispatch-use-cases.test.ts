@@ -13,9 +13,68 @@ const fullActor = {
   permissions: ['superadmin.notifications.dispatch.view', 'superadmin.notifications.dispatch.create'],
 };
 
+function createFakeDispatchDataSource() {
+  const store = new Map<string, Record<string, unknown>>();
+  const queries: string[] = [];
+  const execQuery = async (sql: string, params: unknown[] = []) => {
+    queries.push(sql);
+    if (sql.includes('INSERT INTO public.superadmin_notifications_dispatch_records')) {
+      store.set(String(params[0]), {
+        id: params[0],
+        category: params[1],
+        title: params[2],
+        message: params[3],
+        target_scope: params[4],
+        target_account_id: params[5],
+        target_role: params[6],
+        target_account: params[7] ? JSON.parse(String(params[7])) : null,
+        target_recipient: params[8] ? JSON.parse(String(params[8])) : null,
+        channels: params[9] ? JSON.parse(String(params[9])) : [],
+        priority: params[10],
+        status: params[11],
+        failure_reason: params[12],
+        retry_count: params[13],
+        max_retries: params[14],
+        created_at: params[15],
+        sent_at: params[16],
+        delivered_at: params[17],
+        last_retry_at: params[18],
+        idempotency_key: params[19],
+        is_read: params[20],
+      });
+      return [];
+    }
+    if (sql.includes('FROM public.libraries l') && sql.includes('INNER JOIN LATERAL')) {
+      return [
+        {
+          library_id: '11111111-1111-4111-8111-111111111111',
+          branch_id: '22222222-2222-4222-8222-222222222222',
+        },
+      ];
+    }
+    if (sql.includes('FROM public.superadmin_notifications_dispatch_records') && sql.includes('id = $1')) {
+      const hit = store.get(String(params[0]));
+      return hit ? [hit] : [];
+    }
+    if (sql.includes('FROM public.superadmin_notifications_dispatch_records')) {
+      return Array.from(store.values());
+    }
+    return [];
+  };
+  return {
+    queries,
+    ds: {
+      isInitialized: true,
+      query: execQuery,
+      transaction: async <T>(work: (m: { query: typeof execQuery }) => Promise<T>) =>
+        work({ query: execQuery }),
+    },
+  };
+}
+
 test('notifications-overview-dispatch validates channels, dispatches, retries, and emits RAG', async () => {
-  const repo = new SuperadminNotificationsOverviewDispatchReadRepository();
-  repo.seed([]);
+  const { ds, queries } = createFakeDispatchDataSource();
+  const repo = new SuperadminNotificationsOverviewDispatchReadRepository(ds as never);
   const service = new SuperadminNotificationsOverviewDispatchService(repo);
 
   const dispatched = await service.dispatch(fullActor, {
@@ -29,9 +88,14 @@ test('notifications-overview-dispatch validates channels, dispatches, retries, a
   });
   assert.equal(dispatched.status, 'DISPATCHED');
   assert.equal((await service.list(fullActor)).total, 1);
+  assert.ok(queries.some((q) => q.includes('INSERT INTO public.superadmin_notifications_delivery_logs_records')));
+  assert.ok(queries.some((q) => q.includes('INSERT INTO public.audit_logs')));
+  assert.ok(queries.some((q) => q.includes('INSERT INTO public.outbox_events')));
+  assert.ok(queries.some((q) => q.includes('INSERT INTO public.admin_notifications')));
 
   const retried = await service.retry(fullActor, dispatched.id);
   assert.equal(retried.status, 'DISPATCHED');
+  assert.equal(retried.retryCount, 1);
 
   const rag = SuperadminNotificationsOverviewDispatchRagMapper.toRagDocument([dispatched]);
   assert.equal(rag.format, 'rag');
@@ -42,9 +106,9 @@ test('notifications-overview-dispatch fails closed on uninitialized DataSource, 
   const unseededRepo = new SuperadminNotificationsOverviewDispatchReadRepository(undefined);
   await assert.rejects(() => unseededRepo.findAllAsync(), /not initialized/i);
 
-  const seededRepo = new SuperadminNotificationsOverviewDispatchReadRepository();
-  seededRepo.seed([]);
-  const service = new SuperadminNotificationsOverviewDispatchService(seededRepo);
+  const { ds } = createFakeDispatchDataSource();
+  const repo = new SuperadminNotificationsOverviewDispatchReadRepository(ds as never);
+  const service = new SuperadminNotificationsOverviewDispatchService(repo);
 
   await assert.rejects(
     () =>

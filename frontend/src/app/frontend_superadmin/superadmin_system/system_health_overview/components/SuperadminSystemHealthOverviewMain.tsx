@@ -15,6 +15,8 @@ export default function SuperadminSystemHealthOverviewMain() {
     error,
     remoteHealth,
     handleRefresh,
+    runDiagnostics,
+    executeAction,
   } = useSuperadminSystemHealthOverview();
 
   const remoteServices = Array.isArray(remoteHealth?.services) ? (remoteHealth.services as ServiceNode[]) : [];
@@ -35,13 +37,20 @@ export default function SuperadminSystemHealthOverviewMain() {
       )}
       <SuperadminSystemHealthOverviewHeaderStatus
         onRefresh={handleRefresh}
+        onRunDiagnostics={runDiagnostics}
         lastUpdated={lastUpdated}
         isRefreshing={isRefreshing}
         autoRefreshInterval={autoRefreshInterval}
         setAutoRefreshInterval={setAutoRefreshInterval}
         services={remoteServices}
+        remoteHealth={remoteHealth}
       />
-      <SuperadminSystemHealthOverviewDashboardSections refreshTrigger={refreshTrigger} remoteHealth={remoteHealth} onRefresh={handleRefresh} />
+      <SuperadminSystemHealthOverviewDashboardSections
+        refreshTrigger={refreshTrigger}
+        remoteHealth={remoteHealth}
+        onRefresh={handleRefresh}
+        onExecuteAction={executeAction}
+      />
     </div>
   );
 }

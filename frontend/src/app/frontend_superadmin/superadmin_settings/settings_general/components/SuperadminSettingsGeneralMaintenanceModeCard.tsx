@@ -28,8 +28,8 @@ export function SuperadminSettingsGeneralMaintenanceModeCard() {
         <div className="flex items-center gap-3">
           <div className={`flex h-10 w-10 items-center justify-center rounded-xl border ${
             isMaintenanceActive
-              ? 'bg-rose-500/20 border-rose-500/40 text-rose-400'
-              : 'bg-rose-500/15 border-rose-500/30 text-rose-400'
+              ? 'bg-danger-bg border-danger text-danger-text'
+              : 'bg-danger-bg border-border text-danger-text'
           }`}>
             <ShieldAlert size={20} aria-hidden="true" />
           </div>
@@ -45,12 +45,12 @@ export function SuperadminSettingsGeneralMaintenanceModeCard() {
         <div className="flex items-center gap-2">
           <Link
             href={SUPERADMIN_SETTINGS_GENERAL_ROUTES.systemHealthOverview}
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer no-underline"
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-danger-bg hover:bg-surface-hover border border-danger text-danger-text text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer no-underline"
           >
             <span>Open System Health 15</span>
             <ExternalLink size={12} />
           </Link>
-          <span className="rounded-full bg-rose-500/15 border border-rose-500/30 px-3 py-1 text-xs font-semibold text-rose-700 dark:text-rose-300">
+          <span className="rounded-full bg-danger-bg border border-danger px-3 py-1 text-xs font-semibold text-danger-text">
             Disaster Recovery
           </span>
         </div>
@@ -60,12 +60,12 @@ export function SuperadminSettingsGeneralMaintenanceModeCard() {
       {isMaintenanceActive && (
         <div
           role="alert"
-          className="p-4 rounded-xl bg-rose-50/60 dark:bg-rose-950/60 border border-rose-500/40 flex items-start gap-3 shadow-lg shadow-slate-200/60 dark:shadow-rose-950/40"
+          className="p-4 rounded-xl bg-danger-bg border border-danger flex items-start gap-3 shadow-card"
           data-testid="settings-maintenance-active-banner"
         >
-          <AlertTriangle className="text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" size={20} aria-hidden="true" />
+          <AlertTriangle className="text-danger-text shrink-0 mt-0.5" size={20} aria-hidden="true" />
           <div className="flex flex-col gap-1">
-            <span className="text-xs font-bold text-rose-700 dark:text-rose-300 uppercase tracking-wider">
+            <span className="text-xs font-bold text-danger-text uppercase tracking-wider">
               EMERGENCY MAINTENANCE IS CURRENTLY ACTIVE
             </span>
             <p className="text-xs text-text-primary leading-relaxed">
@@ -89,7 +89,7 @@ export function SuperadminSettingsGeneralMaintenanceModeCard() {
           id="settings-maintenance-toggle"
           type="checkbox"
           {...register('maintenance.enabled')}
-          className="h-5 w-5 rounded-md border-rose-500/40 bg-input text-rose-500 accent-rose-500 cursor-pointer"
+          className="h-5 w-5 rounded-md border-danger bg-input text-danger-text accent-danger cursor-pointer"
           data-testid="settings-maintenance-toggle-input"
         />
       </div>
@@ -98,20 +98,20 @@ export function SuperadminSettingsGeneralMaintenanceModeCard() {
         {/* Maintenance Message */}
         <div className="flex flex-col gap-2 md:col-span-2">
           <label htmlFor="settings-maintenance-message" className="text-xs font-bold uppercase tracking-wider text-text-primary">
-            Broadcast Maintenance Message <span className="text-rose-600 dark:text-rose-400">*</span>
+            Broadcast Maintenance Message <span className="text-danger-text">*</span>
           </label>
           <textarea maxLength={1000}
             id="settings-maintenance-message"
             rows={3}
             {...register('maintenance.message')}
             placeholder="e.g. System upgrade in progress. LibraryOS services will resume shortly."
-            className="w-full rounded-xl border border-indigo-500/25 bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 resize-y"
+            className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary motion-safe:transition-all focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring resize-y"
             aria-invalid={Boolean(errors.maintenance?.message)}
             aria-describedby={errors.maintenance?.message ? 'settings-maintenance-message-error' : undefined}
             data-testid="settings-maintenance-message-input"
           />
           {errors.maintenance?.message && (
-            <p id="settings-maintenance-message-error" className="text-xs text-rose-600 dark:text-rose-400" role="alert">
+            <p id="settings-maintenance-message-error" className="text-xs text-danger-text" role="alert">
               {errors.maintenance.message.message ?? 'Maintenance message is required when enabled.'}
             </p>
           )}
@@ -120,7 +120,7 @@ export function SuperadminSettingsGeneralMaintenanceModeCard() {
         {/* Estimated Downtime */}
         <div className="flex flex-col gap-2">
           <label htmlFor="settings-maintenance-downtime" className="text-xs font-bold uppercase tracking-wider text-text-primary flex items-center gap-1.5">
-            <Clock size={13} className="text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+            <Clock size={13} className="text-primary-text" aria-hidden="true" />
             Estimated Downtime Display
           </label>
           <input maxLength={30}
@@ -128,7 +128,7 @@ export function SuperadminSettingsGeneralMaintenanceModeCard() {
             type="text"
             placeholder="e.g. 45 Minutes, 2 Hours"
             {...register('maintenance.estimatedDowntime')}
-            className="w-full rounded-xl border border-indigo-500/25 bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary motion-safe:transition-all focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
             data-testid="settings-maintenance-downtime-input"
           />
         </div>
@@ -136,14 +136,14 @@ export function SuperadminSettingsGeneralMaintenanceModeCard() {
         {/* Emergency Bypass Key */}
         <div className="flex flex-col gap-2">
           <label htmlFor="settings-maintenance-bypass-key" className="text-xs font-bold uppercase tracking-wider text-text-primary flex items-center gap-1.5">
-            <KeyRound size={13} className="text-rose-600 dark:text-rose-400" aria-hidden="true" />
+            <KeyRound size={13} className="text-danger-text" aria-hidden="true" />
             Emergency Header Bypass Token
           </label>
           <input maxLength={30}
             id="settings-maintenance-bypass-key"
             type="text"
             {...register('maintenance.emergencyBypassKey')}
-            className="w-full rounded-xl border border-indigo-500/25 bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary font-mono motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary font-mono motion-safe:transition-all focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
             data-testid="settings-maintenance-bypass-key-input"
           />
         </div>
@@ -151,7 +151,7 @@ export function SuperadminSettingsGeneralMaintenanceModeCard() {
         {/* Whitelisted IP Addresses */}
         <div className="flex flex-col gap-2 md:col-span-2">
           <label htmlFor="settings-maintenance-ips" className="text-xs font-bold uppercase tracking-wider text-text-primary flex items-center gap-1.5">
-            <Network size={13} className="text-indigo-600 dark:text-indigo-400" aria-hidden="true" />
+            <Network size={13} className="text-primary-text" aria-hidden="true" />
             Whitelisted CIDRs & IP Addresses (Comma-separated)
           </label>
           <input maxLength={30}
@@ -159,7 +159,7 @@ export function SuperadminSettingsGeneralMaintenanceModeCard() {
             type="text"
             placeholder="103.24.120.0/24, 182.74.88.10/32"
             {...register('maintenance.whitelistedIps')}
-            className="w-full rounded-xl border border-indigo-500/25 bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary font-mono motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary font-mono motion-safe:transition-all focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
             data-testid="settings-maintenance-ips-input"
           />
           <span className="text-xs text-text-secondary">

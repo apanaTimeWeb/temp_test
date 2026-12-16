@@ -29,6 +29,7 @@ interface FollowUpRow {
   id: string;
   enquiry_id: string;
   follow_up_date: string;
+  time_label: string;
   by_staff_name: string | null;
   remark: string;
 }
@@ -60,7 +61,7 @@ export abstract class ManagerMembersEnquiriesRepositoryBase {
   async listEnquiries(
     manager: EntityManager,
     libraryId: string,
-    filters: { branchId?: string; status?: string; page?: number; limit?: number },
+    filters: { branchId?: string; status?: string; search?: string; page?: number; limit?: number },
   ): Promise<{ items: ManagerEnquiryDomain[]; total: number; page: number; limit: number }> {
     const params: unknown[] = [libraryId];
     let where = `library_id = $1::uuid AND deleted_at IS NULL`;
@@ -72,9 +73,13 @@ export abstract class ManagerMembersEnquiriesRepositoryBase {
       params.push(filters.status);
       where += ` AND status = $${params.length}`;
     }
+    if (filters.search?.trim()) {
+      params.push(`%${filters.search.trim()}%`);
+      where += ` AND (name ILIKE $${params.length} OR phone ILIKE $${params.length})`;
+    }
 
     const page = Math.max(1, Number(filters.page ?? 1));
-    const limit = Math.min(100, Math.max(1, Number(filters.limit ?? 25)));
+    const limit = Math.min(100, Math.max(1, Number(filters.limit ?? 100)));
     const offset = (page - 1) * limit;
 
     const countRows = (await manager.query(
@@ -100,7 +105,9 @@ export abstract class ManagerMembersEnquiriesRepositoryBase {
 
     const enquiryIds = rows.map((r) => r.id);
     const fuRows = (await manager.query(
-      `SELECT id, enquiry_id, follow_up_date::text, by_staff_name, remark
+      `SELECT id, enquiry_id, follow_up_date::text,
+              COALESCE(TO_CHAR(created_at, 'HH12:MI AM'), '—') AS time_label,
+              by_staff_name, remark
          FROM public.admin_enquiry_follow_ups
         WHERE library_id = $1::uuid AND enquiry_id = ANY($2::uuid[]) AND deleted_at IS NULL
         ORDER BY follow_up_date DESC, created_at DESC`,
@@ -113,6 +120,7 @@ export abstract class ManagerMembersEnquiriesRepositoryBase {
       list.push({
         id: fu.id,
         date: fu.follow_up_date,
+        time: fu.time_label || '—',
         by: fu.by_staff_name ?? 'Manager',
         remark: fu.remark,
       });
@@ -145,7 +153,9 @@ export abstract class ManagerMembersEnquiriesRepositoryBase {
     if (!rows[0]) throw new ManagerMembersEnquiriesNotFoundException('Enquiry not found');
 
     const fuRows = (await manager.query(
-      `SELECT id, enquiry_id, follow_up_date::text, by_staff_name, remark
+      `SELECT id, enquiry_id, follow_up_date::text,
+              COALESCE(TO_CHAR(created_at, 'HH12:MI AM'), '—') AS time_label,
+              by_staff_name, remark
          FROM public.admin_enquiry_follow_ups
         WHERE library_id = $1::uuid AND enquiry_id = $2::uuid AND deleted_at IS NULL
         ORDER BY follow_up_date DESC, created_at DESC`,
@@ -157,6 +167,7 @@ export abstract class ManagerMembersEnquiriesRepositoryBase {
       fuRows.map((fu) => ({
         id: fu.id,
         date: fu.follow_up_date,
+        time: fu.time_label || '—',
         by: fu.by_staff_name ?? 'Manager',
         remark: fu.remark,
       })),

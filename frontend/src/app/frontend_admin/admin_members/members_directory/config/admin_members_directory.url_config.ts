@@ -13,6 +13,8 @@ export const ADMIN_MEMBERS_DETAIL = (_id: string): null => null;
 export const ADMIN_MEMBERS_API_LIST = '/api/v1/admin/members' as const;
 
 export const ADMIN_MEMBERS_API_DETAIL = (id: string) => `${ADMIN_MEMBERS_API_LIST}/${encodeURIComponent(id)}` as const;
+export const ADMIN_MEMBERS_API_LEDGER = (id: string) => `${ADMIN_MEMBERS_API_LIST}/${encodeURIComponent(id)}/ledger` as const;
+export const ADMIN_MEMBERS_API_WAIVERS = (id: string) => `${ADMIN_MEMBERS_API_LIST}/${encodeURIComponent(id)}/waivers` as const;
 
 export const ADMIN_MEMBERS_UI_URLS = {
   ROOT: ADMIN_MEMBERS_ROOT,
@@ -38,7 +40,12 @@ export const MODULE_URLS = ADMIN_MEMBERS_UI_URLS;
 export const ADMIN_MEMBERS_DIRECTORY_ROUTES = { ROOT: ADMIN_MEMBERS_ROOT, DETAIL: ADMIN_MEMBERS_DETAIL } as const;
 
 /** Canonical API contract. Null values remain unavailable when no endpoint is verified. */
-export const ADMIN_MEMBERS_DIRECTORY_API = { LIST: ADMIN_MEMBERS_API_LIST, DETAIL: ADMIN_MEMBERS_API_DETAIL } as const;
+export const ADMIN_MEMBERS_DIRECTORY_API = {
+  LIST: ADMIN_MEMBERS_API_LIST,
+  DETAIL: ADMIN_MEMBERS_API_DETAIL,
+  LEDGER: ADMIN_MEMBERS_API_LEDGER,
+  WAIVERS: ADMIN_MEMBERS_API_WAIVERS,
+} as const;
 
 /** Compatibility constant retained for existing route consumers; its value is unchanged. */
 export const ADMIN_MEMBERS_DIRECTORY_CANONICAL_ROUTE = '/admin/admin_members/members_directory' as const;
@@ -111,12 +118,6 @@ export const ADMIN_MEMBERS_EXPORT_PLAN_OPTIONS = [
   { labelKey: 'EXPORT_PLAN_ALL', value: 'all' },
   { labelKey: 'EXPORT_PLAN_PREMIUM', value: 'Premium' },
   { labelKey: 'EXPORT_PLAN_STANDARD', value: 'Standard' },
-] as const;
-
-export const ADMIN_MEMBERS_DOCUMENT_FIXTURES = [
-  { memberId: 'MEM-001', memberLabel: 'MEM-001 (John Doe)', type: 'Aadhar Card', date: '2026-01-15' },
-  { memberId: 'MEM-002', memberLabel: 'MEM-002 (Jane Smith)', type: 'College ID', date: '2026-01-20' },
-  { memberId: 'MEM-003', memberLabel: 'MEM-003 (Rahul Sharma)', type: 'Photo ID', date: '2026-02-05' },
 ] as const;
 
 /** Dedicated TanStack Query key registry for this autonomous submodule. */

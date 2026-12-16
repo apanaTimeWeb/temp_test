@@ -4,6 +4,11 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { SuperadminIntegrationsOverviewMain } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/components/SuperadminIntegrationsOverviewMain';
+import {
+  IntegrationSummarySchema,
+  RateLimitPolicyResponseSchema,
+  WebhookEndpointResponseSchema,
+} from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/schemas/superadmin_integrations_overview.schema';
 import { useSuperadminIntegrationsOverviewStore } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/state/useSuperadminIntegrationsOverviewStore';
 import { setupIntegrationsOverviewMockServer } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/tests/harness/bootstrap';
 import SuperadminIntegrationsOverviewHarness from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/tests/harness/SuperadminIntegrationsOverviewHarness';
@@ -229,5 +234,57 @@ describe('Superadmin Integrations Overview Module Integration', () => {
 
     const cancelButton = screen.getByRole('button', { name: /Cancel/i });
     fireEvent.click(cancelButton);
+  });
+
+  it('triggers Refresh button, webhook test ping, and validates Zod response schemas', async () => {
+    render(
+      <SuperadminIntegrationsOverviewHarness>
+        <SuperadminIntegrationsOverviewMain />
+      </SuperadminIntegrationsOverviewHarness>
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /Refresh/i })).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Refresh/i }));
+
+    fireEvent.click(screen.getByRole('tab', { name: /Webhooks/i }));
+    await waitFor(() => {
+      expect(screen.getAllByRole('button', { name: /Test Ping/i }).length).toBeGreaterThan(0);
+    });
+    fireEvent.click(screen.getAllByRole('button', { name: /Test Ping/i })[0]);
+
+    expect(
+      IntegrationSummarySchema.safeParse({
+        totalGateways: 6,
+        activeGateways: 4,
+        testModeGateways: 1,
+        failedWebhooksCount: 2,
+        activeApiKeysCount: 3,
+        todayApiRequestsCount: 150,
+      }).success,
+    ).toBe(true);
+    expect(
+      RateLimitPolicyResponseSchema.safeParse({
+        requestsPerMinute: 300,
+        dailyQuota: 50000,
+        burstLimit: 50,
+        enforceIpAllowlist: true,
+        globalIpAllowlist: ['10.0.0.0/16'],
+      }).success,
+    ).toBe(true);
+    expect(
+      WebhookEndpointResponseSchema.safeParse({
+        id: 'wh_1',
+        url: 'https://api.example.com/hook',
+        description: 'ERP Hook',
+        events: ['tenant.created'],
+        secretMasked: 'whsec_••••1234',
+        isActive: true,
+        createdAt: '2026-12-15T00:00:00Z',
+        lastDeliveredAt: 'Never',
+        successRate: '100%',
+      }).success,
+    ).toBe(true);
   });
 });

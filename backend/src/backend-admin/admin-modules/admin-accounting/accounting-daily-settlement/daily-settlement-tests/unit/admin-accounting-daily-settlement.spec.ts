@@ -159,4 +159,98 @@ describe('AdminAccountingDailySettlement unit suite', () => {
       (err: unknown) => err instanceof AdminAccountingSettlementConflictException,
     );
   });
+
+  it('persists verifiedCashAmount and discrepancyReason with branchName mapping during verification', async () => {
+    const calls: Array<{ sql: string; params: unknown[] }> = [];
+    const manager = {
+      async query(sql: string, params: unknown[]) {
+        calls.push({ sql, params });
+        if (sql.includes('UPDATE public.admin_daily_settlements')) {
+          return [
+            {
+              id: '55555555-5555-4555-8555-555555555555',
+              library_id: LIBRARY_ID,
+              branch_id: BRANCH_ID,
+              branch_name: 'Main Center',
+              settlement_date: '2026-12-13',
+              shift_name: 'Evening Shift',
+              manager_id: MANAGER_ID,
+              manager_name: 'Ravi',
+              opening_cash_minor: '10000',
+              cash_collected_minor: '50000',
+              upi_collected_minor: '25000',
+              expenses_paid_minor: '5000',
+              expected_closing_cash_minor: '55000',
+              actual_handover_cash_minor: '52000',
+              difference_minor: '-3000',
+              currency: 'INR',
+              bank_deposit_slip_url: null,
+              bank_reference_number: null,
+              manager_notes: null,
+              admin_notes: 'Short by 30 INR',
+              status: 'DISCREPANCY_FLAGGED',
+              discrepancy_reason: 'CASH_SHORTAGE',
+              resolution_action: 'DEDUCT_SALARY',
+              approved_by: MANAGER_ID,
+              approved_at: '2026-12-13T11:30:00.000Z',
+              created_at: '2026-12-13T10:00:00.000Z',
+            },
+          ];
+        }
+        return [
+          {
+            id: '55555555-5555-4555-8555-555555555555',
+            library_id: LIBRARY_ID,
+            branch_id: BRANCH_ID,
+            branch_name: 'Main Center',
+            settlement_date: '2026-12-13',
+            shift_name: 'Evening Shift',
+            manager_id: MANAGER_ID,
+            manager_name: 'Ravi',
+            opening_cash_minor: '10000',
+            cash_collected_minor: '50000',
+            upi_collected_minor: '25000',
+            expenses_paid_minor: '5000',
+            expected_closing_cash_minor: '55000',
+            actual_handover_cash_minor: '55000',
+            difference_minor: '0',
+            currency: 'INR',
+            bank_deposit_slip_url: null,
+            bank_reference_number: null,
+            manager_notes: null,
+            admin_notes: null,
+            status: 'PENDING_APPROVAL',
+            discrepancy_reason: null,
+            resolution_action: null,
+            approved_by: null,
+            approved_at: null,
+            created_at: '2026-12-13T10:00:00.000Z',
+          },
+        ];
+      },
+    } as unknown as EntityManager;
+
+    const ds = { isInitialized: true, manager } as unknown as DataSource;
+    const service = new AdminAccountingDailySettlementService(ds, new AdminAccountingDailySettlementRepository());
+    const result = await service.verifySettlement(
+      LIBRARY_ID,
+      '55555555-5555-4555-8555-555555555555',
+      {
+        status: 'DISCREPANCY_FLAGGED',
+        resolutionAction: 'DEDUCT_SALARY',
+        discrepancyReason: 'CASH_SHORTAGE',
+        verifiedCashAmount: 52000,
+        adminNotes: 'Short by 30 INR',
+      },
+      BRANCH_ID,
+      MANAGER_ID,
+    );
+    assert.equal(result.data.branchName, 'Main Center');
+    assert.equal(result.data.discrepancyReason, 'CASH_SHORTAGE');
+    assert.equal(result.data.differenceMinor, '-3000');
+    const updateCall = calls.find((c) => c.sql.includes('UPDATE public.admin_daily_settlements'));
+    assert.ok(updateCall);
+    assert.equal(updateCall.params[7], 'CASH_SHORTAGE');
+    assert.equal(updateCall.params[8], 52000);
+  });
 });

@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Query & command controllers for persistent notification center (Rule 48).
 // FLOW: HTTP request -> AdminCommunicationNotificationCenterCommandController -> AdminCommunicationNotificationCenterService -> response envelope
 
-import { Body, Controller, HttpCode, HttpStatus, Param, Patch, Post, Query, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, Query, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
@@ -69,8 +69,24 @@ export class AdminCommunicationNotificationCenterCommandController {
   markRead(
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
-    @Param('id') id: string,
+    @Param('id', ParseUUIDPipe) id: string,
   ): Promise<ApiSuccess<AdminCommunicationNotificationDomain>> {
     return this.service.markRead(libraryId, id, tenantContext?.branchId);
+  }
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Unique idempotency key for safe retries' })
+  @Delete(':id')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_NOTIFICATION_CENTER_RATE_TIER)
+  @ApiOperation({ summary: 'Soft-delete/dismiss a single notification' })
+  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  dismissNotification(
+    @AdminTenantId() libraryId: string | undefined,
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<ApiSuccess<{ deleted: true; id: string }>> {
+    return this.service.dismissNotification(libraryId, id, tenantContext?.branchId);
   }
 }

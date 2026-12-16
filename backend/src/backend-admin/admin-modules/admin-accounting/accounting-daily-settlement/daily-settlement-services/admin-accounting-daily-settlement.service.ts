@@ -66,7 +66,7 @@ export class AdminAccountingDailySettlementService {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const page = rawQuery?.page && Number.isSafeInteger(Number(rawQuery.page)) && Number(rawQuery.page) >= 1 ? Number(rawQuery.page) : 1;
-    const limitRaw = rawQuery?.limit && Number.isSafeInteger(Number(rawQuery.limit)) ? Number(rawQuery.limit) : 20;
+    const limitRaw = rawQuery?.limit && Number.isSafeInteger(Number(rawQuery.limit)) ? Number(rawQuery.limit) : 50;
     const limit = Math.min(100, Math.max(1, limitRaw));
     const ds = this.assertDb();
     try {
@@ -197,22 +197,29 @@ export class AdminAccountingDailySettlementService {
 
     const ds = this.assertDb();
     try {
-      const existing = await this.repository.getById(ds.manager, validLibraryId, validId, validBranchId);
-      if (!existing) throw new AdminAccountingSettlementNotFoundException();
-      if (existing.status === 'APPROVED') throw new AdminAccountingSettlementConflictException();
-      const updated = await this.repository.verifySettlement(
-        ds.manager,
-        validLibraryId,
-        validId,
-        {
-          status: resolvedStatus,
-          resolutionAction: dto.resolutionAction ?? null,
-          approvedBy: validActorId ?? (dto.approvedBy?.trim() || 'ADMIN'),
-          adminNotes: dto.adminNotes?.trim() ?? null,
-        },
-        validBranchId,
-      );
-      if (!updated) throw new AdminAccountingSettlementConflictException();
+      const executeVerify = async (manager: typeof ds.manager) => {
+        const existing = await this.repository.getById(manager, validLibraryId, validId, validBranchId);
+        if (!existing) throw new AdminAccountingSettlementNotFoundException();
+        if (existing.status === 'APPROVED') throw new AdminAccountingSettlementConflictException();
+        const updated = await this.repository.verifySettlement(
+          manager,
+          validLibraryId,
+          validId,
+          {
+            status: resolvedStatus,
+            resolutionAction: dto.resolutionAction ?? null,
+            approvedBy: validActorId ?? (dto.approvedBy?.trim() || 'ADMIN'),
+            adminNotes: dto.adminNotes?.trim() ?? null,
+            discrepancyReason: dto.discrepancyReason?.trim() ?? null,
+            verifiedCashAmount: dto.verifiedCashAmount,
+          },
+          validBranchId,
+        );
+        if (!updated) throw new AdminAccountingSettlementConflictException();
+        return updated;
+      };
+      const updated =
+        typeof ds.transaction === 'function' ? await ds.transaction(executeVerify) : await executeVerify(ds.manager);
       return { success: true, message: 'ADMIN.DAILY_SETTLEMENT_VERIFIED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;

@@ -46,8 +46,8 @@ export function ManagerMembersReferralBonusTableRow({
                   <CheckCircle2 size={13} className="shrink-0 text-on-primary" /><span>Approve</span>
                 </button>
               )}
-              <button type="button" onClick={() => onApplyToRenewal(row)} className="inline-flex items-center gap-1.5 text-xs h-8 px-2.5 rounded-lg font-semibold bg-success hover:opacity-90 text-white shadow-sm motion-safe:transition-colors cursor-pointer" title={`Apply ${row.bonus} referral discount to ${row.referrer}'s next monthly fee renewal`} data-testid={`apply-renewal-btn-${row.id}`}>
-                <Receipt size={13} className="shrink-0 text-white" /><span>Apply to Renewal</span>
+              <button type="button" onClick={() => onApplyToRenewal(row)} className="inline-flex items-center gap-1.5 text-xs h-8 px-2.5 rounded-lg font-semibold bg-success hover:opacity-90 text-on-success shadow-sm motion-safe:transition-colors cursor-pointer" title={`Apply ${row.bonus} referral discount to ${row.referrer}'s next monthly fee renewal`} data-testid={`apply-renewal-btn-${row.id}`}>
+                <Receipt size={13} className="shrink-0 text-on-success" /><span>Apply to Renewal</span>
               </button>
             </>
           )}
@@ -86,8 +86,8 @@ export function ManagerMembersReferralBonusDeleteModal({
           <button type="button" onClick={onCancel} className="mgr-btn mgr-btn-secondary text-xs h-9 px-3 rounded-lg font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer">
             <X size={14} className="text-text-secondary shrink-0" /><span>Cancel</span>
           </button>
-          <button type="button" onClick={onConfirm} className="inline-flex items-center justify-center gap-1.5 text-xs h-9 px-3 rounded-lg font-semibold bg-danger text-white hover:opacity-90 motion-safe:transition-colors shadow-sm cursor-pointer">
-            <Trash2 size={14} className="text-white shrink-0" /><span>Delete</span>
+          <button type="button" onClick={onConfirm} className="inline-flex items-center justify-center gap-1.5 text-xs h-9 px-3 rounded-lg font-semibold bg-danger text-on-danger hover:opacity-90 motion-safe:transition-colors shadow-sm cursor-pointer">
+            <Trash2 size={14} className="text-on-danger shrink-0" /><span>Delete</span>
           </button>
         </div>
       </div>

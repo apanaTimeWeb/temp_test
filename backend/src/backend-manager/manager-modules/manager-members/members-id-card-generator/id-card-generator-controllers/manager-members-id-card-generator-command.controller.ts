@@ -38,6 +38,8 @@ export class ManagerMembersIdCardGeneratorCommandController {
     return this.service.generateCard(libraryId, dto);
   }
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
   @Patch(':id/print')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_ID_CARD_RATE_TIERS.WRITE)

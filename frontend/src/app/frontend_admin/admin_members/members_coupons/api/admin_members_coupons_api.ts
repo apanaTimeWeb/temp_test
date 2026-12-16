@@ -20,6 +20,7 @@ export function resolveAdminCouponsStatus(status: string | undefined, _isActive:
   const normalizedStatus = status?.trim().toLowerCase();
   if (normalizedStatus === 'exhausted') return 'Exhausted';
   if (normalizedStatus === 'expired') return 'Expired';
+  if (normalizedStatus === 'disabled') return 'Disabled';
   if (normalizedStatus === 'active') return 'Active';
   return ADMIN_COUPONS_STATUS_VALUES.find((candidate) => candidate.toLowerCase() === normalizedStatus) ?? ADMIN_COUPONS_UNKNOWN_STATUS;
 }
@@ -33,14 +34,16 @@ export function mapAdminCouponsApiRecords(records: readonly AdminCouponsApiRecor
       : normalizedDiscountType === 'flat'
         ? 'Flat'
         : 'Unknown';
+    const resolvedCurrencyCode = record.currencyCode ?? record.currency;
+    const resolvedAmountUnit = record.amountUnit ?? (typeof record.currency === 'string' ? 'major' : undefined);
 
     return {
       id: String(record.id),
       code: record.code,
       discount: record.discountValue,
       type,
-      ...(record.currencyCode ? { currencyCode: record.currencyCode } : {}),
-      ...(record.amountUnit ? { amountUnit: record.amountUnit } : {}),
+      ...(resolvedCurrencyCode ? { currencyCode: resolvedCurrencyCode } : {}),
+      ...(resolvedAmountUnit ? { amountUnit: resolvedAmountUnit } : {}),
       ...(typeof record.usedCount === 'number' ? { usedCount: record.usedCount } : {}),
       ...(typeof record.maxUses === 'number' ? { maxUses: record.maxUses } : {}),
       ...(typeof record.validUntil === 'string' && record.validUntil.length > 0 ? { expiry: record.validUntil.slice(0, 10) } : {}),
@@ -50,10 +53,19 @@ export function mapAdminCouponsApiRecords(records: readonly AdminCouponsApiRecor
   });
 }
 
-export async function fetchAdminCoupons(): Promise<AdminCouponsCoupon[]> {
+export async function fetchAdminCoupons(options?: { limit?: number; branchApplicability?: string }): Promise<AdminCouponsCoupon[]> {
   const endpoint = ADMIN_MEMBERS_COUPONS_API.LIST;
   if (!endpoint) throw new AdminCouponsApiContractMissingError();
-  const raw = await apiFetch<unknown>(endpoint);
+  const params = new URLSearchParams();
+  if (options?.limit && Number.isInteger(options.limit) && options.limit > 0) {
+    params.set('limit', String(options.limit));
+  }
+  if (options?.branchApplicability && options.branchApplicability.trim().length > 0) {
+    params.set('branchApplicability', options.branchApplicability.trim());
+  }
+  const query = params.toString();
+  const requestUrl = query.length > 0 ? `${endpoint}?${query}` : endpoint;
+  const raw = await apiFetch<unknown>(requestUrl);
   if (raw && typeof raw === 'object' && 'success' in raw && (raw as { success?: boolean }).success === false) {
     const msg = (raw as { message?: unknown }).message;
     throw new Error(typeof msg === 'string' && msg.trim().length > 0 ? msg : 'Failed to load coupons.');
@@ -67,6 +79,7 @@ export async function createAdminCoupon(
     code: string;
     discountType: 'FLAT' | 'PERCENT';
     discountValue: number;
+    currency?: string;
     maxUses?: number;
     validUntil?: string;
     branchApplicability?: string;

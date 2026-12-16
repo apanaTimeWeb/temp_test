@@ -33,11 +33,11 @@ export function exportBlacklistCsv(records: readonly AdminBlacklistRecord[], fil
       r.name || '',
       r.phone || '',
       r.reason || '',
-      r.blacklistedBy || (includeBranch ? 'Admin Operations' : ''),
+      r.blacklistedBy || '—',
       r.blacklistedOn || '',
       r.previousSeat || '',
     ];
-    if (includeBranch) base.push(r.branch || 'Main Branch');
+    if (includeBranch) base.push(r.branch || '—');
     base.push(r.status || 'Blacklisted');
     return base.map(escapeBlacklistCsvCell);
   });
@@ -66,11 +66,11 @@ export function exportBlacklistExcel(records: readonly AdminBlacklistRecord[], f
       r.name,
       r.phone || '—',
       r.reason,
-      r.blacklistedBy || (includeBranch ? 'Admin Operations' : 'Admin'),
+      r.blacklistedBy || '—',
       r.blacklistedOn || '—',
       r.previousSeat || '—',
     ];
-    if (includeBranch) base.push(r.branch || 'Main Branch');
+    if (includeBranch) base.push(r.branch || '—');
     base.push(r.status || 'Blacklisted');
     return base;
   });

@@ -8,5 +8,5 @@ export const MANAGER_ACCOUNTS_EXPENSES_API = {
   CREATE: '/api/v1/manager/accounts/expenses' as const,
   DELETE: (id: string) => `/api/v1/manager/accounts/expenses/${encodeURIComponent(id)}` as const,
   EXPORT_CSV: '/api/v1/manager/accounts/expenses/export-csv' as const,
-  BRANCH_INFO: '/api/v1/manager/settings/branch-info' as const,
+  BRANCH_INFO: '/api/v1/manager/accounts/expenses/branch-context' as const,
 } as const;

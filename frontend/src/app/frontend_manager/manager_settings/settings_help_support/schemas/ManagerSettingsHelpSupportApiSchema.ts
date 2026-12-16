@@ -6,6 +6,8 @@ import { z } from 'zod';
 
 const RawTicketSchema = z.object({
   id: z.string(),
+  ticketCode: z.string().optional(),
+  branchId: z.string().optional(),
   subject: z.string().optional().default(''),
   category: z.string().optional().default('General'),
   priority: z.string().optional().default('Medium'),
@@ -34,9 +36,11 @@ function normalizeTicketPriority(raw: string): 'High' | 'Medium' | 'Low' {
   return 'Medium';
 }
 
-function normalizeTicketStatus(raw: string): 'Open' | 'Closed' {
-  const lower = raw.trim().toLowerCase();
-  if (lower === 'closed' || lower === 'resolved') return 'Closed';
+function normalizeTicketStatus(raw: string): 'Open' | 'In Progress' | 'Resolved' | 'Closed' {
+  const lower = raw.trim().toLowerCase().replace(/_/g, ' ');
+  if (lower === 'closed') return 'Closed';
+  if (lower === 'resolved') return 'Resolved';
+  if (lower === 'in progress') return 'In Progress';
   return 'Open';
 }
 
@@ -48,7 +52,9 @@ export const ManagerSettingsHelpSupportTicketsListSchema = z
   .transform((payload): ManagerSettingsHelpSupportTicket[] => {
     const rows = Array.isArray(payload) ? payload : payload.items;
     return rows.map((r) => ({
-      id: r.id,
+      id: r.ticketCode ?? r.id,
+      ...(r.id ? { backendId: r.id } : {}),
+      ...(r.branchId ? { branchId: r.branchId } : {}),
       subject: r.subject,
       category: r.category,
       priority: normalizeTicketPriority(r.priority),
@@ -76,6 +82,22 @@ export const ManagerSettingsHelpSupportAnnouncementsListSchema = z
 
 export const ManagerSettingsHelpSupportTicketCreateResponseSchema = z
   .object({
+    ticketCode: z.string().optional(),
     ticketNumber: z.string().optional(),
+  })
+  .passthrough();
+
+export const ManagerSettingsHelpSupportSystemStatusSchema = z
+  .object({
+    databaseConnected: z.boolean(),
+    serverTimeUtc: z.string(),
+    services: z
+      .array(
+        z.object({
+          name: z.string(),
+          status: z.string(),
+        }),
+      )
+      .default([]),
   })
   .passthrough();

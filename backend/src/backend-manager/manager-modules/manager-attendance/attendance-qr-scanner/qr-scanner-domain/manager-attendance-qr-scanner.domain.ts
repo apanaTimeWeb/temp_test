@@ -7,10 +7,12 @@ export interface ManagerQrScanResultDomain {
   smartId: string;
   studentName: string;
   shift: string;
+  shiftWindow?: string | null;
   seat: string;
   attendanceDate: string;
   action: 'CHECK_IN' | 'CHECK_OUT';
   status: string;
   inTime: string | null;
   outTime: string | null;
+  overrideApplied?: boolean;
 }

@@ -1,12 +1,14 @@
 'use client';
 // RESPONSIBILITY: Render hero header with primary Create Branch CTA and export actions.
-import { GitBranch, Plus, ShieldCheck, Download, FileSpreadsheet, Printer, Armchair } from 'lucide-react';
+import { GitBranch, Plus, ShieldCheck, Download, FileSpreadsheet, Printer, Armchair, RefreshCw } from 'lucide-react';
 
 interface SuperadminBranchesOverviewHeaderProps {
   onCreateBranch: () => void;
   onExportCsv: () => void;
   onExportExcel: () => void;
   onPrint: () => void;
+  onRefresh?: () => void;
+  isRefreshing?: boolean;
 }
 
 export default function SuperadminBranchesOverviewHeader({
@@ -14,6 +16,8 @@ export default function SuperadminBranchesOverviewHeader({
   onExportCsv,
   onExportExcel,
   onPrint,
+  onRefresh,
+  isRefreshing = false,
 }: SuperadminBranchesOverviewHeaderProps) {
   return (
     <div className="w-full max-w-full min-w-0 rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card">
@@ -34,7 +38,7 @@ export default function SuperadminBranchesOverviewHeader({
           </div>
 
           <div>
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground flex items-center gap-2.5">
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-text-primary flex items-center gap-2.5">
               <GitBranch className="text-primary shrink-0" size={28} />
               <span>Branch Management — Complete Control</span>
             </h1>
@@ -47,10 +51,22 @@ export default function SuperadminBranchesOverviewHeader({
 
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
           <div className="flex items-center gap-1.5 self-start sm:self-auto">
+            {onRefresh && (
+              <button
+                type="button"
+                onClick={onRefresh}
+                disabled={isRefreshing}
+                className="p-2.5 rounded-xl border border-border bg-surface text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                title="Refresh Branch Directory"
+                aria-label="Refresh Branch Directory"
+              >
+                <RefreshCw size={15} className={isRefreshing ? 'motion-safe:animate-spin text-primary' : ''} />
+              </button>
+            )}
             <button
               type="button"
               onClick={onExportCsv}
-              className="p-2.5 rounded-xl border border-border bg-surface text-secondary hover:text-foreground hover:bg-surface-elevated motion-safe:transition-colors cursor-pointer"
+              className="p-2.5 rounded-xl border border-border bg-surface text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
               title="Export to CSV"
             >
               <Download size={15} />
@@ -58,7 +74,7 @@ export default function SuperadminBranchesOverviewHeader({
             <button
               type="button"
               onClick={onExportExcel}
-              className="p-2.5 rounded-xl border border-border bg-surface text-secondary hover:text-foreground hover:bg-surface-elevated motion-safe:transition-colors cursor-pointer"
+              className="p-2.5 rounded-xl border border-border bg-surface text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
               title="Export to Excel (.xls)"
             >
               <FileSpreadsheet size={15} />
@@ -66,7 +82,7 @@ export default function SuperadminBranchesOverviewHeader({
             <button
               type="button"
               onClick={onPrint}
-              className="p-2.5 rounded-xl border border-border bg-surface text-secondary hover:text-foreground hover:bg-surface-elevated motion-safe:transition-colors cursor-pointer"
+              className="p-2.5 rounded-xl border border-border bg-surface text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
               title="Print Branch Directory"
             >
               <Printer size={15} />

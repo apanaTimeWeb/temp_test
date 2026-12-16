@@ -31,7 +31,8 @@ export class AdminCommunicationComplaintsRepository {
     priority?: string,
     escalated?: boolean,
     page = 1,
-    limit = 20,
+    limit = 50,
+    search?: string,
   ): Promise<{ items: AdminCommunicationComplaintDomain[]; total: number }> {
     const params: unknown[] = [libraryId];
     let filterSql = '';
@@ -51,13 +52,21 @@ export class AdminCommunicationComplaintsRepository {
       params.push(escalated);
       filterSql += ` AND c.is_escalated_to_hq = $${params.length}`;
     }
+    if (search?.trim()) {
+      params.push(`%${search.trim()}%`);
+      const idx = `$${params.length}`;
+      filterSql += ` AND (c.subject ILIKE ${idx} OR c.description ILIKE ${idx} OR COALESCE(c.seat_number, '') ILIKE ${idx} OR COALESCE(c.student_name, '') ILIKE ${idx} OR COALESCE(c.student_phone, '') ILIKE ${idx} OR COALESCE(b.name, '') ILIKE ${idx})`;
+    }
 
     const safePage = Number.isSafeInteger(page) && page >= 1 ? page : 1;
-    const safeLimit = Number.isSafeInteger(limit) ? Math.min(100, Math.max(1, limit)) : 20;
+    const safeLimit = Number.isSafeInteger(limit) ? Math.min(100, Math.max(1, limit)) : 50;
     const offset = (safePage - 1) * safeLimit;
 
     const countRows = (await manager.query(
-      `SELECT COUNT(*)::int AS total FROM public.admin_complaints c WHERE c.library_id = $1::uuid AND c.deleted_at IS NULL${filterSql}`,
+      `SELECT COUNT(*)::int AS total
+         FROM public.admin_complaints c
+         LEFT JOIN public.branches b ON b.id = c.branch_id AND b.library_id = c.library_id AND b.deleted_at IS NULL
+        WHERE c.library_id = $1::uuid AND c.deleted_at IS NULL${filterSql}`,
       params,
     )) as Array<{ total?: number }>;
     const total = Number(countRows[0]?.total ?? 0);
@@ -85,6 +94,7 @@ export class AdminCommunicationComplaintsRepository {
       priority: AdminComplaintPriorityType;
       category: string | null;
       seatNumber: string | null;
+      studentName?: string | null;
       studentPhone: string | null;
     },
   ): Promise<AdminCommunicationComplaintDomain> {
@@ -99,11 +109,11 @@ export class AdminCommunicationComplaintsRepository {
     const rows = (await manager.query(
       `INSERT INTO public.admin_complaints (
         library_id, branch_id, member_id, anonymous, subject, description,
-        status, priority, category, seat_number, student_phone
+        status, priority, category, seat_number, student_name, student_phone
       ) VALUES (
         $1::uuid, $2::uuid, $3::uuid, $4, $5, $6,
-        'OPEN', $7, $8, $9, $10
-      ) RETURNING *`,
+        'OPEN', $7, $8, $9, $10, $11
+      ) RETURNING *, COALESCE((SELECT b.name FROM public.branches b WHERE b.id = branch_id AND b.library_id = library_id AND b.deleted_at IS NULL LIMIT 1), '') AS branch_name`,
       [
         input.libraryId,
         input.branchId,
@@ -114,6 +124,7 @@ export class AdminCommunicationComplaintsRepository {
         input.priority,
         input.category,
         input.seatNumber,
+        input.anonymous ? null : (input.studentName ?? null),
         input.anonymous ? null : input.studentPhone,
       ],
     )) as AdminComplaintSqlRow[];
@@ -159,7 +170,7 @@ export class AdminCommunicationComplaintsRepository {
 
     const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_complaints SET ${sets.join(', ')}
-        WHERE library_id = $1::uuid AND id = $2::uuid${branchPredicate} AND deleted_at IS NULL RETURNING *`,
+        WHERE library_id = $1::uuid AND id = $2::uuid${branchPredicate} AND deleted_at IS NULL RETURNING *, COALESCE((SELECT b.name FROM public.branches b WHERE b.id = branch_id AND b.library_id = library_id AND b.deleted_at IS NULL LIMIT 1), '') AS branch_name`,
       params,
     )) as AdminComplaintSqlRow[];
     if (rows.length === 0) throw new AdminCommunicationComplaintsNotFoundException();

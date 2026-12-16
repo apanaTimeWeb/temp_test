@@ -15,6 +15,8 @@ export interface ManagerSeatsHistoryToolbarProps {
   seatFilter: string;
   setSeatFilter: (value: string) => void;
   seatOptions: string[];
+  shiftOptions?: string[];
+  reasonOptions?: string[];
   shiftFilter: string;
   setShiftFilter: (value: string) => void;
   reasonFilter: string;
@@ -41,6 +43,8 @@ export function ManagerSeatsHistoryToolbar({
   seatFilter,
   setSeatFilter,
   seatOptions,
+  shiftOptions = ['Morning', 'Afternoon', 'Evening', 'Night', 'Full Day'],
+  reasonOptions = ['Admission', 'Shift Change', 'Seat Change'],
   shiftFilter,
   setShiftFilter,
   reasonFilter,
@@ -119,7 +123,7 @@ export function ManagerSeatsHistoryToolbar({
           <div className="relative flex-1 min-w-0">
             <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-primary pointer-events-none" />
             <input
-              maxLength={30}
+              maxLength={100}
               aria-label={tManagerUi('search_by_student_name_or_id')}
               data-testid="manager-seats-history-search-input"
               type="search"
@@ -199,11 +203,17 @@ export function ManagerSeatsHistoryToolbar({
           </div>
 
           <select aria-label="Filter by Shift" className="bg-surface text-text-primary text-xs font-semibold px-2.5 h-9 rounded-xl border border-border hover:border-primary focus:ring-1 focus:ring-primary motion-safe:transition-colors cursor-pointer shrink-0" value={shiftFilter} onChange={(e) => setShiftFilter(e.target.value)}>
-            <option value="all">⏱️ All Shifts</option><option value="Morning">Morning</option><option value="Afternoon">Afternoon</option><option value="Evening">Evening</option><option value="Night">Night</option><option value="Full Day">Full Day</option>
+            <option value="all">⏱️ All Shifts</option>
+            {shiftOptions.map((sh) => (
+              <option key={sh} value={sh}>{sh}</option>
+            ))}
           </select>
 
           <select aria-label="Filter by Reason" className="bg-surface text-text-primary text-xs font-semibold px-2.5 h-9 rounded-xl border border-border hover:border-primary focus:ring-1 focus:ring-primary motion-safe:transition-colors cursor-pointer shrink-0" value={reasonFilter} onChange={(e) => setReasonFilter(e.target.value)}>
-            <option value="all">📋 All Reasons</option><option value="Admission">Admission</option><option value="Shift Change">Shift Change</option><option value="Seat Change">Seat Change</option>
+            <option value="all">📋 All Reasons</option>
+            {reasonOptions.map((rs) => (
+              <option key={rs} value={rs}>{rs}</option>
+            ))}
           </select>
 
           <div className="flex items-center gap-1.5 px-2.5 h-9 rounded-xl border border-border bg-surface text-xs shrink-0">

@@ -58,7 +58,13 @@ export function SuperadminDataArchiveRetentionRulesTable({
             </tr>
           </thead>
           <tbody className="divide-y divide-border text-xs">
-            {paginatedRules.map((rule) => (
+            {paginatedRules.length === 0 ? (
+              <tr>
+                <td colSpan={7} className="py-8 px-4 text-center text-text-secondary">
+                  No retention rules configured yet.
+                </td>
+              </tr>
+            ) : paginatedRules.map((rule) => (
               <tr
                 key={rule.id}
                 className="hover:bg-surface-hover motion-safe:transition-colors"
@@ -152,7 +158,10 @@ export function SuperadminDataArchiveRetentionRulesTable({
         pageSize={pageSize}
         totalItems={rules.length}
         onPageChange={setPage}
-        onPageSizeChange={setPageSize}
+        onPageSizeChange={(next) => {
+          setPageSize(next);
+          setPage(0);
+        }}
         itemLabel="retention rules"
       />
     </div>

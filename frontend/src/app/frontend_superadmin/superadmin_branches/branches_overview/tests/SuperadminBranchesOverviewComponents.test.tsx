@@ -6,7 +6,7 @@ import SuperadminBranchesOverviewFilterBar from '@/app/frontend_superadmin/super
 import SuperadminBranchesOverviewCloseSafetyModal from '@/app/frontend_superadmin/superadmin_branches/branches_overview/components/SuperadminBranchesOverviewCloseSafetyModal';
 import SuperadminBranchesOverviewDetailsModal from '@/app/frontend_superadmin/superadmin_branches/branches_overview/components/SuperadminBranchesOverviewDetailsModal';
 import SuperadminBranchesOverviewTransferManagerModal from '@/app/frontend_superadmin/superadmin_branches/branches_overview/components/SuperadminBranchesOverviewTransferManagerModal';
-import { INITIAL_BRANCHES_DATA, SUPERADMIN_AVAILABLE_LIBRARIES } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/constants/SuperadminBranchesOverviewData';
+import { INITIAL_BRANCHES_DATA, SUPERADMIN_AVAILABLE_LIBRARIES } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/mocks/fixtures/superadmin_branches_overview_fixtures';
 
 describe('SuperadminBranchesOverview UI Components', () => {
   it('renders Header with title and Create Branch button', () => {
@@ -153,5 +153,37 @@ describe('SuperadminBranchesOverview UI Components', () => {
       expect.objectContaining({ name: 'Suman Sen', email: 'suman.sen@apexlib.in' }),
       'Promoted to regional lead'
     );
+  });
+
+  it('triggers Refresh callback in Header and exposes deactivated status in FilterBar', () => {
+    const onRefresh = vi.fn();
+    render(
+      <SuperadminBranchesOverviewHeader
+        onCreateBranch={vi.fn()}
+        onExportCsv={vi.fn()}
+        onExportExcel={vi.fn()}
+        onPrint={vi.fn()}
+        onRefresh={onRefresh}
+      />
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Refresh Branch Directory/i }));
+    expect(onRefresh).toHaveBeenCalledTimes(1);
+
+    render(
+      <SuperadminBranchesOverviewFilterBar
+        search=""
+        setSearch={vi.fn()}
+        selectedLibraryId="all"
+        setSelectedLibraryId={vi.fn()}
+        statusFilter="all"
+        setStatusFilter={vi.fn()}
+        availableLibraries={SUPERADMIN_AVAILABLE_LIBRARIES}
+        onReset={vi.fn()}
+        filteredCount={1}
+        totalCount={1}
+      />
+    );
+    expect(screen.getByPlaceholderText(/Search by branch name/i)).toHaveAttribute('maxLength', '100');
+    expect(screen.getByRole('option', { name: /Deactivated Only/i })).toBeInTheDocument();
   });
 });

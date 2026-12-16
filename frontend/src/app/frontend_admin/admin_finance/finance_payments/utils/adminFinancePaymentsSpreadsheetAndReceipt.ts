@@ -1,6 +1,16 @@
 import type { AdminFinancePayment } from '@/app/frontend_admin/admin_finance/finance_payments/types/AdminFinancePaymentsComponentTypes';
+import { resolvePaymentMajorAmount } from '@/app/frontend_admin/admin_finance/finance_payments/utils/AdminFinanceInvoiceCalculations';
 import { formatAdminFinanceApiAmount, formatDate } from '@/app/frontend_admin/admin_finance/finance_payments/utils/AdminFinancePaymentsFormat';
 import { toast } from 'sonner';
+
+function escapeReceiptHtml(value: unknown): string {
+  return String(value ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
 
 export function openFinanceMailtoClient(email: string, subject: string, body: string) {
   const anchor = document.createElement('a');
@@ -13,11 +23,24 @@ export function openFinanceMailtoClient(email: string, subject: string, body: st
 }
 
 export function exportFinancePaymentsExcel(visible: readonly AdminFinancePayment[]) {
-  const headers = ['Receipt No', 'Date', 'Student Name', 'Smart ID', 'Amount (INR)', 'Payment Mode', 'Txn ID', 'Late Fee', 'Received By', 'Status'];
-  const rows = visible.map((p) => [
-    p.receiptNumber, formatDate(p.date), p.studentName, p.smartId, p.amount,
-    p.mode.toUpperCase(), p.txnId || '—', p.lateFee || 0, p.receivedBy, p.status.toUpperCase(),
-  ]);
+  const headers = ['Receipt No', 'Date', 'Student Name', 'Smart ID', 'Amount', 'Currency', 'Payment Mode', 'Txn ID', 'Late Fee', 'Received By', 'Status'];
+  const rows = visible.map((p) => {
+    const ccy = p.currencyCode ?? 'INR';
+    const unit = p.amountUnit ?? 'major';
+    return [
+      p.receiptNumber,
+      formatDate(p.date),
+      p.studentName,
+      p.smartId,
+      resolvePaymentMajorAmount(p.amount, ccy, unit),
+      ccy,
+      p.mode.toUpperCase(),
+      p.txnId || '—',
+      p.lateFee ? resolvePaymentMajorAmount(p.lateFee, ccy, unit) : 0,
+      p.receivedBy,
+      p.status.toUpperCase(),
+    ];
+  });
   const html = `
     <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
     <head><meta http-equiv="content-type" content="text/plain; charset=UTF-8"/>
@@ -28,8 +51,8 @@ export function exportFinancePaymentsExcel(visible: readonly AdminFinancePayment
       </style>
     </head>
     <body><table>
-      <thead><tr>${headers.map((h) => `<th>${h}</th>`).join('')}</tr></thead>
-      <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${String(cell ?? '').replaceAll('<', '&lt;').replaceAll('>', '&gt;')}</td>`).join('')}</tr>`).join('')}</tbody>
+      <thead><tr>${headers.map((h) => `<th>${escapeReceiptHtml(h)}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeReceiptHtml(cell)}</td>`).join('')}</tr>`).join('')}</tbody>
     </table></body></html>
   `.trim();
   const blob = new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8' });
@@ -46,8 +69,10 @@ export function exportFinancePaymentsExcel(visible: readonly AdminFinancePayment
 }
 
 export function buildPaymentThermalReceiptHtml(payment: AdminFinancePayment) {
+  const ccy = payment.currencyCode ?? 'INR';
+  const unit = payment.amountUnit ?? 'major';
   return `
-    <!DOCTYPE html><html><head><title>Receipt - ${payment.receiptNumber}</title>
+    <!DOCTYPE html><html><head><title>Receipt - ${escapeReceiptHtml(payment.receiptNumber)}</title>
       <style>
         @page { size: 80mm 200mm; margin: 5mm; }
         body { font-family: 'Courier New', monospace; font-size: 11px; color: #000; margin: 0; padding: 10px; }
@@ -60,20 +85,20 @@ export function buildPaymentThermalReceiptHtml(payment: AdminFinancePayment) {
     </head>
     <body>
       <div class="center bold" style="font-size: 14px;">SMART LIBRARY SYSTEM</div>
-      <div class="center">${payment.branch ?? 'Main Branch'}</div><div class="divider"></div>
+      <div class="center">${escapeReceiptHtml(payment.branch || '—')}</div><div class="divider"></div>
       <div class="center bold" style="font-size: 12px;">FEE PAYMENT RECEIPT</div><div class="divider"></div>
-      <div class="row"><span>Receipt No:</span><span class="bold">${payment.receiptNumber}</span></div>
-      <div class="row"><span>Date:</span><span>${formatDate(payment.date)}</span></div>
-      <div class="row"><span>Student:</span><span class="bold">${payment.studentName}</span></div>
-      <div class="row"><span>Smart ID:</span><span>${payment.smartId}</span></div><div class="divider"></div>
+      <div class="row"><span>Receipt No:</span><span class="bold">${escapeReceiptHtml(payment.receiptNumber)}</span></div>
+      <div class="row"><span>Date:</span><span>${escapeReceiptHtml(formatDate(payment.date))}</span></div>
+      <div class="row"><span>Student:</span><span class="bold">${escapeReceiptHtml(payment.studentName)}</span></div>
+      <div class="row"><span>Smart ID:</span><span>${escapeReceiptHtml(payment.smartId)}</span></div><div class="divider"></div>
       <div class="row"><span>Description:</span><span>Subscription Fee</span></div>
-      <div class="row"><span>Payment Mode:</span><span class="bold">${payment.mode.toUpperCase()}</span></div>
-      ${payment.txnId ? `<div class="row"><span>Txn Ref:</span><span>${payment.txnId}</span></div>` : ''}
-      ${payment.lateFee && payment.lateFee > 0 ? `<div class="row"><span>Late Fee:</span><span>₹${payment.lateFee}</span></div>` : ''}
+      <div class="row"><span>Payment Mode:</span><span class="bold">${escapeReceiptHtml(payment.mode.toUpperCase())}</span></div>
+      ${payment.txnId ? `<div class="row"><span>Txn Ref:</span><span>${escapeReceiptHtml(payment.txnId)}</span></div>` : ''}
+      ${payment.lateFee && payment.lateFee > 0 ? `<div class="row"><span>Late Fee:</span><span>${escapeReceiptHtml(formatAdminFinanceApiAmount(payment.lateFee, ccy, unit))}</span></div>` : ''}
       <div class="divider"></div>
-      <div class="row total-row"><span>TOTAL PAID:</span><span>${formatAdminFinanceApiAmount(payment.amount, payment.currencyCode ?? 'INR', payment.amountUnit ?? 'major')}</span></div>
+      <div class="row total-row"><span>TOTAL PAID:</span><span>${escapeReceiptHtml(formatAdminFinanceApiAmount(payment.amount, ccy, unit))}</span></div>
       <div class="divider"></div>
-      <div class="row"><span>Received By:</span><span>${payment.receivedBy}</span></div>
+      <div class="row"><span>Received By:</span><span>${escapeReceiptHtml(payment.receivedBy)}</span></div>
       <div class="row"><span>Status:</span><span class="bold">PAID & VERIFIED</span></div>
       <div class="footer"><p>*** Thank You for Choosing Smart Library ***<br/>Knowledge is the best investment.</p></div>
       <script>window.onload = function() { window.print(); };</script>

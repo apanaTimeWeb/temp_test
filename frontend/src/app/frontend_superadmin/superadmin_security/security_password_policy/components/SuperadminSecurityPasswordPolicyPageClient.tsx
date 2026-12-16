@@ -2,7 +2,7 @@
 
 /** Responsibility: renders the superadmin_security Password Policy route UI; delegates data & mutations to useSuperadminSecurityPasswordPolicy. */
 import { useState } from 'react';
-import { AlertCircle, KeyRound, CheckCircle2, ShieldCheck, Clock } from 'lucide-react';
+import { AlertCircle, KeyRound, CheckCircle2, ShieldCheck, Clock, RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import SuperadminSecurityPasswordPolicyListSkeleton from '@/app/frontend_superadmin/superadmin_security/security_password_policy/components/SuperadminSecurityPasswordPolicyListSkeleton';
 import SuperadminSecurityPasswordPolicyPolicyPanels from '@/app/frontend_superadmin/superadmin_security/security_password_policy/components/SuperadminSecurityPasswordPolicyPolicyPanels';
@@ -11,13 +11,26 @@ import { useSuperadminSecurityPasswordPolicy } from '@/app/frontend_superadmin/s
 export default function SuperadminSecurityPasswordPolicyPageClient() {
   const tCopy = useTranslations('SUPERADMIN_SECURITY');
   const [activeTab] = useState('Password Policy');
-  const { loading, errorMessage, passwordForm, watchedValues, handleSave } = useSuperadminSecurityPasswordPolicy();
+  const {
+    loading,
+    isRefreshing,
+    saving,
+    errorMessage,
+    passwordForm,
+    watchedValues,
+    handleSave,
+    refetch,
+  } = useSuperadminSecurityPasswordPolicy();
 
   if (loading) {
     return <SuperadminSecurityPasswordPolicyListSkeleton />;
   }
 
-  const complexityFactors = 1 + (watchedValues.upper ? 1 : 0) + (watchedValues.symbol ? 1 : 0);
+  const complexityFactors =
+    (watchedValues.upper ? 1 : 0) +
+    (watchedValues.requireLowercase ? 1 : 0) +
+    (watchedValues.requireNumbers ? 1 : 0) +
+    (watchedValues.symbol ? 1 : 0);
 
   return (
     <div className="w-full max-w-full min-w-0 space-y-6 pb-12">
@@ -30,14 +43,6 @@ export default function SuperadminSecurityPasswordPolicyPageClient() {
           <p className="min-w-0 flex-1 leading-relaxed">{errorMessage}</p>
         </div>
       )}
-
-      {/* Notice Callout */}
-      <div className="flex items-start gap-3 rounded-2xl border border-warning bg-warning-bg p-4 text-sm text-warning-text" role="status">
-        <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
-        <p className="min-w-0 flex-1 leading-relaxed">
-          {tCopy('COPY.SECURITY_POLICIES_SESSIONS_API_KEY_PREFIXES_FIREWALL_RULES_AND_THREAT_ROWS_ARE_SAMPLE_PREVIEW_DATA_THIS_SCREEN_DOES_NOT_ENFORCE_POLICIES_OR_TERMINATE_SESSIONS_WITHOUT_VERIFIED_HOST_SECURITY_API_CONTRACTS')}
-        </p>
-      </div>
 
       {/* Hero Header */}
       <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card">
@@ -69,6 +74,15 @@ export default function SuperadminSecurityPasswordPolicyPageClient() {
               <CheckCircle2 size={15} className="shrink-0" aria-hidden="true" />
               <span>Min {watchedValues.length ?? 12} Characters</span>
             </div>
+            <button
+              type="button"
+              onClick={refetch}
+              disabled={isRefreshing}
+              className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface hover:bg-surface-hover px-3.5 py-2 text-xs font-semibold text-text-primary motion-safe:transition-all cursor-pointer disabled:opacity-50"
+            >
+              <RefreshCw size={14} className={isRefreshing ? 'animate-spin' : ''} aria-hidden="true" />
+              <span>{isRefreshing ? 'Refreshing...' : 'Refresh'}</span>
+            </button>
           </div>
         </div>
       </div>
@@ -93,8 +107,8 @@ export default function SuperadminSecurityPasswordPolicyPageClient() {
               <CheckCircle2 size={18} />
             </div>
           </div>
-          <div className="text-3xl font-extrabold text-success-text tabular-nums">{complexityFactors} Factors</div>
-          <div className="text-xs text-text-secondary mt-1">Uppercase, digit, symbol required</div>
+          <div className="text-3xl font-extrabold text-success-text tabular-nums">{complexityFactors} / 4 Factors</div>
+          <div className="text-xs text-text-secondary mt-1">Active character class rules</div>
         </div>
 
         <div className="rounded-2xl border border-border bg-card p-5 shadow-card hover:border-border-focus motion-safe:transition-all">
@@ -110,13 +124,15 @@ export default function SuperadminSecurityPasswordPolicyPageClient() {
 
         <div className="rounded-2xl border border-border bg-card p-5 shadow-card hover:border-border-focus motion-safe:transition-all">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider">Breach Detection</span>
+            <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider">Hashing Engine</span>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-primary-subtle text-primary-text">
               <ShieldCheck size={18} />
             </div>
           </div>
-          <div className="text-3xl font-extrabold text-primary-text tabular-nums">NIST SP</div>
-          <div className="text-xs text-text-secondary mt-1">800-63B dictionary filter</div>
+          <div className="text-3xl font-extrabold text-primary-text tabular-nums">
+            {watchedValues.hashingAlgorithm ?? 'Argon2id'}
+          </div>
+          <div className="text-xs text-text-secondary mt-1">NIST SP 800-63B compliant</div>
         </div>
       </div>
 
@@ -128,11 +144,11 @@ export default function SuperadminSecurityPasswordPolicyPageClient() {
       >
         <SuperadminSecurityPasswordPolicyPolicyPanels
           activeTab={activeTab}
-          loginRegister={(() => ({}) as never)}
-          loginErrors={{}}
           passwordRegister={passwordForm.register}
           passwordErrors={passwordForm.formState.errors}
-          twoFA={{ enabled: true, method: 'TOTP' }}
+          watchedValues={watchedValues}
+          setPolicyValue={passwordForm.setValue}
+          saving={saving}
           handleSave={handleSave}
         />
       </div>

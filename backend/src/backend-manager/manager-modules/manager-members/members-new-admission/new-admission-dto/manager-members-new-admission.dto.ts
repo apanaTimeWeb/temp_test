@@ -44,11 +44,13 @@ export class CreateManagerNewAdmissionDto {
   @ApiProperty() @IsUUID('4') planId!: string;
   @ApiProperty({ minimum: 1, maximum: 1000000000 }) @Type(() => Number) @IsInt() @Min(1) @Max(1000000000) amountPaidMinor!: number;
   @ApiPropertyOptional({ minimum: 0, maximum: 1000000000 }) @Type(() => Number) @IsOptional() @IsInt() @Min(0) @Max(1000000000) dueFeeMinor?: number;
+  @ApiPropertyOptional({ minimum: 0, maximum: 1000000000 }) @Type(() => Number) @IsOptional() @IsInt() @Min(0) @Max(1000000000) securityDepositMinor?: number;
   @ApiProperty({ maxLength: 32 }) @IsString() @IsNotEmpty() @MaxLength(32) paymentMode!: string;
   @ApiPropertyOptional({ enum: ['full', 'partial'] }) @IsOptional() @IsIn(['full', 'partial']) paymentType?: 'full' | 'partial';
   @ApiPropertyOptional() @IsOptional() @IsDateString() promiseDueDate?: string;
   @ApiPropertyOptional({ maxLength: 255 }) @IsOptional() @IsString() @MaxLength(255) promiseRemarks?: string;
   @ApiPropertyOptional() @IsOptional() @IsUUID('4') referredByMemberId?: string;
+  @ApiPropertyOptional({ maxLength: 120 }) @IsOptional() @IsString() @MaxLength(120) referredBy?: string;
   @ApiPropertyOptional() @IsOptional() @IsUUID('4') enquiryId?: string;
   @ApiPropertyOptional({ type: [ManagerAdmissionDocumentDto] }) @IsOptional() @IsArray() @ArrayMaxSize(20) @ValidateNested({ each: true }) @Type(() => ManagerAdmissionDocumentDto) documents?: ManagerAdmissionDocumentDto[];
 }

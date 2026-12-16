@@ -18,7 +18,7 @@ export default function PublicAuthPasswordResetOtpInput({ value, disabled, inval
   const [digits, setDigits] = useState(['', '', '', '', '', '']);
   const refs = useRef<Array<HTMLInputElement | null>>([]);
 
-  // Data-flow rationale: parent form values may be updated by demo-fill or reset; keep six visible slots synchronized without emitting a second change.
+  // Data-flow rationale: parent form state may reset or sync externally; keep six visible slots synchronized cleanly.
   useEffect(() => {
     const normalized = value.padEnd(6, ' ').slice(0, 6).split('').map((digit) => digit.trim());
     if (normalized.join('') !== digits.join('')) setDigits(normalized);
@@ -70,7 +70,7 @@ export default function PublicAuthPasswordResetOtpInput({ value, disabled, inval
             aria-label={`${digitLabel} ${index + 1}`}
             aria-invalid={invalid}
             aria-describedby={errorId}
-            className={`h-11 w-11 shrink-0 rounded-lg border bg-input text-center text-lg font-bold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${invalid ? 'border-danger' : 'border-border'} disabled:cursor-not-allowed disabled:bg-surface-highlight disabled:text-disabled`}
+            className={`h-11 w-11 shrink-0 rounded-lg border bg-input text-center text-lg font-bold text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus ${invalid ? 'border-danger' : 'border-border'} disabled:cursor-not-allowed disabled:bg-surface-highlight disabled:text-disabled`}
             disabled={disabled}
           />
         ))}

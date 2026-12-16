@@ -85,7 +85,7 @@ export class AdminAccountingExpensesService {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const page = rawQuery?.page && Number.isSafeInteger(Number(rawQuery.page)) && Number(rawQuery.page) >= 1 ? Number(rawQuery.page) : 1;
-    const limitRaw = rawQuery?.limit && Number.isSafeInteger(Number(rawQuery.limit)) ? Number(rawQuery.limit) : 20;
+    const limitRaw = rawQuery?.limit && Number.isSafeInteger(Number(rawQuery.limit)) ? Number(rawQuery.limit) : 50;
     const limit = Math.min(100, Math.max(1, limitRaw));
     const ds = this.assertDb();
     try {
@@ -94,8 +94,10 @@ export class AdminAccountingExpensesService {
         limit,
         status: rawQuery?.status,
         categoryId: rawQuery?.categoryId?.toLowerCase(),
+        categoryName: rawQuery?.categoryName?.trim() || undefined,
         startDate: rawQuery?.startDate?.slice(0, 10),
         endDate: rawQuery?.endDate?.slice(0, 10),
+        search: rawQuery?.search?.trim() || undefined,
       });
       return {
         success: true,
@@ -165,6 +167,28 @@ export class AdminAccountingExpensesService {
     }
   }
 
+  /**
+   * @description Loads single expense record by ID for tenant/branch.
+   */
+  async getExpenseById(
+    libraryId: string | undefined,
+    expenseId: string,
+    branchId?: string,
+  ): Promise<ApiSuccess<AdminAccountingExpenseDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validId = this.assertUuid(expenseId, 'expenseId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+    try {
+      const expense = await this.repository.getExpenseById(ds.manager, validLibraryId, validId, validBranchId);
+      if (!expense) throw new AdminAccountingExpensesNotFoundException();
+      return { success: true, message: 'ADMIN.EXPENSE_RETRIEVED', data: expense, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminAccountingExpensesTransactionFailedException();
+    }
+  }
+
   async approveOrReject(
     libraryId: string | undefined,
     expenseId: string,
@@ -183,22 +207,52 @@ export class AdminAccountingExpensesService {
 
     const ds = this.assertDb();
     try {
-      const existing = await this.repository.getExpenseById(ds.manager, validLibraryId, validId, validBranchId);
-      if (!existing) throw new AdminAccountingExpensesNotFoundException();
-      if (existing.status !== 'PENDING_APPROVAL') {
-        throw new AdminAccountingExpensesConflictException('Expense request has already been processed');
-      }
-      const updated = await this.repository.approveOrReject(
-        ds.manager,
-        validLibraryId,
-        validId,
-        dto.status,
-        validActorId ?? (dto.approvedBy?.trim() || 'ADMIN'),
-        dto.rejectionReason?.trim() ?? null,
-        validBranchId,
-      );
-      if (!updated) throw new AdminAccountingExpensesConflictException('Expense request has already been processed');
+      const executeApproval = async (manager: typeof ds.manager) => {
+        const existing = await this.repository.getExpenseById(manager, validLibraryId, validId, validBranchId);
+        if (!existing) throw new AdminAccountingExpensesNotFoundException();
+        if (existing.status !== 'PENDING_APPROVAL') {
+          throw new AdminAccountingExpensesConflictException('Expense request has already been processed');
+        }
+        const updated = await this.repository.approveOrReject(
+          manager,
+          validLibraryId,
+          validId,
+          dto.status,
+          validActorId ?? (dto.approvedBy?.trim() || 'ADMIN'),
+          dto.rejectionReason?.trim() ?? null,
+          validBranchId,
+        );
+        if (!updated) throw new AdminAccountingExpensesConflictException('Expense request has already been processed');
+        return updated;
+      };
+      const updated = typeof ds.transaction === 'function' ? await ds.transaction(executeApproval) : await executeApproval(ds.manager);
       return { success: true, message: 'ADMIN.EXPENSE_UPDATED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminAccountingExpensesTransactionFailedException();
+    }
+  }
+
+  /**
+   * @description Soft-deletes an expense record within tenant/branch scope.
+   */
+  async deleteExpense(
+    libraryId: string | undefined,
+    expenseId: string,
+    branchId?: string,
+  ): Promise<ApiSuccess<{ id: string }>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validId = this.assertUuid(expenseId, 'expenseId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+    try {
+      const executeDelete = async (manager: typeof ds.manager) => {
+        const deleted = await this.repository.softDeleteExpense(manager, validLibraryId, validId, validBranchId);
+        if (!deleted) throw new AdminAccountingExpensesNotFoundException();
+        return deleted;
+      };
+      const deleted = typeof ds.transaction === 'function' ? await ds.transaction(executeDelete) : await executeDelete(ds.manager);
+      return { success: true, message: 'ADMIN.EXPENSE_DELETED', data: deleted, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw new AdminAccountingExpensesTransactionFailedException();

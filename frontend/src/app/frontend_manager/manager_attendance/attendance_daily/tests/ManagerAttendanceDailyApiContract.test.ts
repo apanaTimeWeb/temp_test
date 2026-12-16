@@ -1,6 +1,7 @@
 import {
   bulkMarkManagerDailyAttendance,
   fetchManagerDailyAttendance,
+  markManagerDailyAttendance,
 } from '@/app/frontend_manager/manager_attendance/attendance_daily/api/manager_attendance_daily.api';
 import { MANAGER_ATTENDANCE_DAILY_SCENARIO_ROSTER } from '@/app/frontend_manager/manager_attendance/attendance_daily/mocks/scenarios/manager_attendance_daily.scenarios';
 import { apiFetch, type ApiResponse } from '@/lib/api';
@@ -65,6 +66,31 @@ describe('ManagerAttendanceDaily API Contract', () => {
     expect(mockedApiFetch).toHaveBeenCalledWith(
       '/api/v1/manager/attendance/daily/bulk-mark',
       expect.objectContaining({ method: 'POST', idempotencyKey: 'idem-att-1' }),
+    );
+  });
+
+  it('forwards mandatory idempotencyKey on single mark POST and handles checkout overstay clear', async () => {
+    mockedApiFetch.mockResolvedValueOnce({
+      success: true,
+      data: {
+        id: 'att-1',
+        memberId: 'mem-101',
+        studentName: 'Aarav Sharma',
+        status: 'CHECKED_OUT',
+        isOverstay: false,
+      },
+      message: 'Marked',
+      requestId: 'req-4',
+    });
+
+    const res = await markManagerDailyAttendance(
+      { memberId: 'mem-101', date: '2026-04-01', status: 'CHECKED_OUT', outTime: '14:15', isOverstay: false },
+      'idem-att-mark-1',
+    );
+    expect(res.success).toBe(true);
+    expect(mockedApiFetch).toHaveBeenCalledWith(
+      '/api/v1/manager/attendance/daily/mark',
+      expect.objectContaining({ method: 'POST', idempotencyKey: 'idem-att-mark-1' }),
     );
   });
 });

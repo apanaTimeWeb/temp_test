@@ -18,6 +18,7 @@ export interface AdminMembershipPlanDbRow {
   readonly multi_shift_discount: string | null;
   readonly branch_applicability: string | null;
   readonly status: string;
+  readonly subscribers?: number | string | null;
   readonly created_at: Date | string;
 }
 
@@ -37,6 +38,7 @@ export class AdminMembersPlansMapper {
       multiShiftDiscount: row.multi_shift_discount,
       branchApplicability: row.branch_applicability,
       status: row.status,
+      ...(row.subscribers !== undefined && row.subscribers !== null ? { subscribers: Number(row.subscribers) } : {}),
       createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at),
     };
   }

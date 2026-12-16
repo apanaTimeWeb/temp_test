@@ -1,4 +1,5 @@
 import AdminSettingsBranchesPanel from '@/app/frontend_admin/admin_settings/settings_branches/components/AdminSettingsBranchesPanel';
+import en from '@/app/frontend_admin/admin_settings/settings_branches/locales/admin_settings_branches_en.json';
 import { ADMIN_SETTINGS_BRANCHES_FIXTURES } from '@/app/frontend_admin/admin_settings/settings_branches/mocks/fixtures/admin_settings_branches.fixtures';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
@@ -13,7 +14,8 @@ function renderWithQueryClient(ui: ReactNode) {
 }
 
 vi.mock('next-intl', () => ({
-  useTranslations: () => (key: string) => key,
+  useTranslations: () => (key: string) =>
+    (en.ADMIN_BRANCHES as Record<string, string>)[key] ?? key,
 }));
 
 vi.mock('sonner', () => ({
@@ -43,6 +45,9 @@ vi.mock('@/app/frontend_admin/admin_settings/settings_branches/api/admin_setting
             ...(typeof body.managerName === 'string' ? { manager: body.managerName } : {}),
             ...(typeof body.timingLabel === 'string' ? { timing: body.timingLabel } : {}),
             ...(typeof body.totalCapacity === 'number' ? { totalCapacity: body.totalCapacity } : {}),
+            ...(typeof body.phone === 'string' ? { phone: body.phone } : {}),
+            ...(typeof body.email === 'string' ? { email: body.email } : {}),
+            ...(typeof body.address === 'string' ? { address: body.address } : {}),
           }
         : b,
     );
@@ -109,6 +114,32 @@ describe('Admin Settings Branches Controls', () => {
 
     await waitFor(() => {
       expect(screen.getAllByText('Vikram Singh').length).toBeGreaterThan(0);
+    });
+  });
+
+  it('persists phone, email, and address overrides through Save Branch Details', async () => {
+    const apiMod = await import('@/app/frontend_admin/admin_settings/settings_branches/api/admin_settings_branches.api');
+    renderWithQueryClient(<AdminSettingsBranchesPanel />);
+
+    const editBtn = await screen.findByTestId('admin-branch-edit-BR-001');
+    fireEvent.click(editBtn);
+
+    fireEvent.change(screen.getByPlaceholderText('e.g. +91 9876543210'), { target: { value: '+91 9998887776' } });
+    fireEvent.change(screen.getByPlaceholderText('e.g. central@library.org'), { target: { value: 'ops@branch.org' } });
+    fireEvent.change(screen.getByPlaceholderText('e.g. 123 Main Street, Central Plaza, City'), { target: { value: 'Sector 21, Plot 4' } });
+
+    fireEvent.click(screen.getByTestId('admin-save-branch-details-button'));
+
+    await waitFor(() => {
+      expect(apiMod.upsertAdminSettingsBranchEnvelope).toHaveBeenCalledWith(
+        'BR-001',
+        expect.objectContaining({
+          phone: '+91 9998887776',
+          email: 'ops@branch.org',
+          address: 'Sector 21, Plot 4',
+        }),
+        expect.any(String),
+      );
     });
   });
 });

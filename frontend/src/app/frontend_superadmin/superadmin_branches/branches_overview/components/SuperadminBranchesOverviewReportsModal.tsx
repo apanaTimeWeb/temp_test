@@ -10,12 +10,12 @@ interface SuperadminBranchesOverviewReportsModalProps {
 
 export default function SuperadminBranchesOverviewReportsModal({ branch, onClose }: SuperadminBranchesOverviewReportsModalProps) {
   const occupancyPercent = branch.capacity > 0 ? Math.round((branch.activeMembers / branch.capacity) * 100) : 0;
-  const estMonthlyRev = branch.activeMembers * 1200;
+  const pendingDues = Number(branch.memberDues ?? 0);
 
   return (
     <div className="fixed inset-0 z-40 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4 overflow-y-auto">
-      <div className="relative w-full max-w-lg rounded-2xl border border-border bg-overlay p-6 shadow-dialog text-foreground">
-        <button type="button" onClick={onClose} className="absolute top-4 right-4 text-muted hover:text-foreground">
+      <div className="relative w-full max-w-lg rounded-2xl border border-border bg-overlay p-6 shadow-dialog text-text-primary">
+        <button type="button" onClick={onClose} className="absolute top-4 right-4 text-text-secondary hover:text-text-primary">
           <X size={18} />
         </button>
 
@@ -24,8 +24,8 @@ export default function SuperadminBranchesOverviewReportsModal({ branch, onClose
             <BarChart2 size={22} />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-foreground">Branch-Wise Performance Analytics</h2>
-            <p className="text-xs text-secondary">{branch.name} ({branch.code})</p>
+            <h2 className="text-lg font-bold text-text-primary">Branch-Wise Performance Analytics</h2>
+            <p className="text-xs text-text-secondary">{branch.name} ({branch.code})</p>
           </div>
         </div>
 
@@ -35,11 +35,11 @@ export default function SuperadminBranchesOverviewReportsModal({ branch, onClose
             <div className="flex items-center gap-2.5">
               <IndianRupee size={16} className="text-warning" />
               <div>
-                <p className="text-xs font-semibold text-foreground">Monthly Member Subscriptions</p>
-                <p className="text-xs text-secondary">Estimated current run rate</p>
+                <p className="text-xs font-semibold text-text-primary">Pending Member Dues</p>
+                <p className="text-xs text-text-secondary">Outstanding receivables on record</p>
               </div>
             </div>
-            <span className="text-sm font-bold text-warning-text">₹{Number(estMonthlyRev ?? 0).toLocaleString()}</span>
+            <span className="text-sm font-bold text-warning-text">₹{pendingDues.toLocaleString('en-IN')}</span>
           </div>
 
           {/* Seat Occupancy */}
@@ -47,8 +47,8 @@ export default function SuperadminBranchesOverviewReportsModal({ branch, onClose
             <div className="flex items-center gap-2.5">
               <Armchair size={16} className="text-info-text" />
               <div>
-                <p className="text-xs font-semibold text-foreground">Real-Time Seat Occupancy</p>
-                <p className="text-xs text-secondary">{branch.activeMembers} of {branch.capacity} seats occupied</p>
+                <p className="text-xs font-semibold text-text-primary">Real-Time Seat Occupancy</p>
+                <p className="text-xs text-text-secondary">{branch.activeMembers} of {branch.capacity} seats occupied</p>
               </div>
             </div>
             <span className="text-sm font-bold text-info-text">{occupancyPercent}%</span>
@@ -59,8 +59,8 @@ export default function SuperadminBranchesOverviewReportsModal({ branch, onClose
             <div className="flex items-center gap-2.5">
               <Users size={16} className="text-success-text" />
               <div>
-                <p className="text-xs font-semibold text-foreground">Active Enrolled Students</p>
-                <p className="text-xs text-secondary">Checked-in & registered members</p>
+                <p className="text-xs font-semibold text-text-primary">Active Enrolled Students</p>
+                <p className="text-xs text-text-secondary">Checked-in & registered members</p>
               </div>
             </div>
             <span className="text-sm font-bold text-success-text">{branch.activeMembers}</span>
@@ -71,8 +71,8 @@ export default function SuperadminBranchesOverviewReportsModal({ branch, onClose
             <div className="flex items-center gap-2.5">
               <Armchair size={16} className="text-primary-text" />
               <div>
-                <p className="text-xs font-semibold text-foreground">Study Desks & Operational Units</p>
-                <p className="text-xs text-muted">Configured study hall infrastructure</p>
+                <p className="text-xs font-semibold text-text-primary">Study Desks & Operational Units</p>
+                <p className="text-xs text-text-secondary">Configured study hall infrastructure</p>
               </div>
             </div>
             <span className="text-sm font-bold text-primary">{branch.capacity} seats</span>
@@ -83,7 +83,7 @@ export default function SuperadminBranchesOverviewReportsModal({ branch, onClose
           <button
             type="button"
             onClick={onClose}
-            className="px-5 py-2 rounded-xl bg-surface hover:bg-surface-elevated border border-border text-xs font-bold text-foreground motion-safe:transition-colors cursor-pointer"
+            className="px-5 py-2 rounded-xl bg-surface hover:bg-surface-hover border border-border text-xs font-bold text-text-primary motion-safe:transition-colors cursor-pointer"
           >
             Close Analytics
           </button>

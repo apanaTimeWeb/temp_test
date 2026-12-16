@@ -1,9 +1,15 @@
 import { ADMIN_SHIFTS_MANAGEMENT_API } from '@/app/frontend_admin/admin_shifts/shifts_management/config/admin_shifts_management.url_config';
 import { apiFetch } from '@/lib/api';
 
-export async function fetchAdminShifts(branchId?: string) {
-  const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
-  return apiFetch<unknown>(`${ADMIN_SHIFTS_MANAGEMENT_API.LIST}${qs}`, { method: 'GET' });
+export async function fetchAdminShifts(branchId?: string, page = 1, limit = 100) {
+  const params = new URLSearchParams({
+    page: String(page),
+    limit: String(limit),
+  });
+  if (branchId && branchId !== 'all' && branchId !== 'ALL') {
+    params.set('branchId', branchId);
+  }
+  return apiFetch<unknown>(`${ADMIN_SHIFTS_MANAGEMENT_API.LIST}?${params.toString()}`, { method: 'GET' });
 }
 
 export async function createAdminShift(

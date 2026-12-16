@@ -7,10 +7,47 @@ export type AdminStaffDirectoryScenario = (typeof AdminStaffDirectoryScenarios)[
 
 export interface AdminStaffDirectoryAuditSectionProps {
   tab: Extract<AdminStaffDirectoryTab, AdminStaffDirectoryAuditSectionTabSubset>;
+  staffId?: string;
+}
+
+export interface AdminStaffSessionRecord {
+  id: string;
+  staffId: string;
+  managerName: string;
+  operatingSystem: string;
+  ipAddress: string;
+  location: string;
+  status: string;
+  lastSeenAt: string;
+}
+
+export interface AdminStaffLoginHistoryRecord {
+  id: string;
+  staffId: string;
+  managerName: string;
+  occurredAt: string;
+  status: string;
+  failureReason: string | null;
+  ipAddress: string;
+  device: string;
+}
+
+export interface AdminStaffActivityRecord {
+  id: string;
+  staffId: string | null;
+  actorName: string;
+  operation: string;
+  outcome: string;
+  resourceType: string | null;
+  resourceId: string | null;
+  detail: string | null;
+  occurredAt: string;
 }
 
 export interface AdminStaffDirectoryCreateManagerFormProps {
-  onCreate: (values: AdminStaffDirectoryCreateManagerFormValues) => AdminStaffDirectoryCreateManagerFormOnCreateSubset;
+  onCreate: (
+    values: AdminStaffDirectoryCreateManagerFormValues,
+  ) => AdminStaffDirectoryCreateManagerFormOnCreateSubset | Promise<AdminStaffDirectoryCreateManagerFormOnCreateSubset>;
   canCreate: boolean;
 }
 
@@ -22,6 +59,8 @@ export interface AdminStaffDirectoryManagerTableProps {
   tab?: Extract<AdminStaffDirectoryTab, AdminStaffDirectoryManagerTableTabSubset>;
   onSelectManager: (manager: AdminStaffDirectoryManager) => void;
   onUpdateStatus?: (managerId: string, status: AdminStaffDirectoryManager['status']) => void;
+  onDelete?: (managerId: string) => Promise<void> | void;
+  isDeleting?: boolean;
 }
 
 export interface AdminStaffDirectoryViewSIDEBARNAVIGATIONSectionProps {

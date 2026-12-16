@@ -54,7 +54,7 @@ export function ManagerLockersManagementStudentModal({
                     isPlanExpired
                       ? 'bg-warning-bg text-warning border border-warning-border'
                       : isOccupied
-                      ? 'bg-danger-subtle text-danger'
+                      ? 'bg-danger-bg text-danger'
                       : locker.status === 'Free'
                       ? 'bg-success-subtle text-success'
                       : 'bg-warning-subtle text-warning'

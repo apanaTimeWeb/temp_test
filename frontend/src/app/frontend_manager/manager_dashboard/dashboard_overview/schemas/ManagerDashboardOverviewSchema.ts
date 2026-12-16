@@ -99,6 +99,7 @@ export const ManagerDashboardOverviewDataSchema = z.object({
   ),
   recentEnquiries: z.array(
     z.object({
+      id: z.string().optional(),
       name: z.string().trim().min(1),
       phone: z.string(),
       status: z.enum(['New', 'Visited', 'Interested', 'Converted', 'Lost']),

@@ -2,6 +2,7 @@
 // FLOW: SuperadminLibrariesProfileConfigurationCommandController -> SuperadminLibrariesProfileConfigurationLibraryProfileUpdateService -> SuperadminLibrariesProfileConfigurationAuthorizationService | LibraryProfileWritePort
 
 import { Injectable, HttpStatus } from '@nestjs/common';
+import { z } from 'zod';
 
 import { LibraryProfileUpdateRequestSchema } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-dto/superadmin-libraries-profile-configuration-library-profile-update-request.dto.js';
 import { mapLibraryProfileToResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-mappers/superadmin-libraries-profile-configuration-response.mapper.js';
@@ -10,11 +11,31 @@ import { SuperadminLibrariesProfileConfigurationException } from '@/backend-supe
 import { SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-constants/superadmin-libraries-profile-configuration-constants.js';
 
 import type { StandalonePlatformActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/contracts/core-contracts.stub.js';
-import type { LibraryProfileConfigurationDomainRecord } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-types/superadmin-libraries-profile-configuration-types.js';
+import type {
+  LibraryProfileConfigurationDomainRecord,
+  ProfileWriteActorMeta,
+} from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-types/superadmin-libraries-profile-configuration-types.js';
 import type { SuperadminLibrariesProfileConfigurationCommandResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-dto/superadmin-libraries-profile-configuration-command-response.dto.js';
 
+const LibraryProfilePasswordChangeSchema = z.object({
+  currentPassword: z.string().min(1).max(128),
+  newPassword: z.string().min(8).max(128),
+});
+
 export interface LibraryProfileWritePort {
-  updateProfile(actorId: string, idempotencyKey: string, payload: unknown): Promise<LibraryProfileConfigurationDomainRecord>;
+  updateProfile(
+    actorId: string,
+    idempotencyKey: string,
+    payload: unknown,
+    meta?: ProfileWriteActorMeta,
+  ): Promise<LibraryProfileConfigurationDomainRecord>;
+  changePassword?(
+    actorId: string,
+    idempotencyKey: string,
+    currentPassword: string,
+    newPassword: string,
+    meta?: ProfileWriteActorMeta,
+  ): Promise<void>;
 }
 
 /**
@@ -33,6 +54,13 @@ export class SuperadminLibrariesProfileConfigurationLibraryProfileUpdateService 
     payload: unknown,
   ): Promise<SuperadminLibrariesProfileConfigurationCommandResponseDto> {
     this.auth.assertAuthorized(context);
+    if (!idempotencyKey || idempotencyKey.trim().length === 0) {
+      throw new SuperadminLibrariesProfileConfigurationException(
+        SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_CONSTANTS.ERROR_CODES.VALIDATION_FAILED,
+        'Idempotency-Key header is required.',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
     const parsed = LibraryProfileUpdateRequestSchema.safeParse(payload);
     if (!parsed.success) {
       throw new SuperadminLibrariesProfileConfigurationException(
@@ -41,7 +69,66 @@ export class SuperadminLibrariesProfileConfigurationLibraryProfileUpdateService 
         HttpStatus.BAD_REQUEST,
       );
     }
-    const updated = await this.writer.updateProfile(context.actorId, idempotencyKey, parsed.data);
-    return mapLibraryProfileToResponseDto(updated, context.requestId, HttpStatus.OK);
+    const updated = await this.writer.updateProfile(context.actorId, idempotencyKey.trim(), parsed.data, {
+      requestId: context.requestId,
+      roleId: context.roleId,
+      ipAddress: context.ipAddress,
+    });
+    const enriched = !updated.role && context.roleId ? { ...updated, role: context.roleId } : updated;
+    return mapLibraryProfileToResponseDto(enriched, context.requestId, HttpStatus.OK);
+  }
+
+  async executePasswordChange(
+    context: StandalonePlatformActorContext,
+    idempotencyKey: string,
+    payload: unknown,
+  ): Promise<{ success: true; message: string; requestId: string | null; statusCode: number }> {
+    this.auth.assertAuthorized(context);
+    if (!idempotencyKey || idempotencyKey.trim().length === 0) {
+      throw new SuperadminLibrariesProfileConfigurationException(
+        SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_CONSTANTS.ERROR_CODES.VALIDATION_FAILED,
+        'Idempotency-Key header is required.',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+    const parsed = LibraryProfilePasswordChangeSchema.safeParse(payload);
+    if (!parsed.success) {
+      throw new SuperadminLibrariesProfileConfigurationException(
+        SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_CONSTANTS.ERROR_CODES.VALIDATION_FAILED,
+        'Password update requires current password and a new password of at least 8 characters.',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+    if (parsed.data.currentPassword === parsed.data.newPassword) {
+      throw new SuperadminLibrariesProfileConfigurationException(
+        SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_CONSTANTS.ERROR_CODES.VALIDATION_FAILED,
+        'New master password must differ from current password.',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+    if (!this.writer.changePassword) {
+      throw new SuperadminLibrariesProfileConfigurationException(
+        'PROFILE.CONFIGURATION.INTERNAL_ERROR',
+        'Password update persistence is not configured.',
+        HttpStatus.INTERNAL_SERVER_ERROR,
+      );
+    }
+    await this.writer.changePassword(
+      context.actorId,
+      idempotencyKey.trim(),
+      parsed.data.currentPassword,
+      parsed.data.newPassword,
+      {
+        requestId: context.requestId,
+        roleId: context.roleId,
+        ipAddress: context.ipAddress,
+      },
+    );
+    return {
+      success: true,
+      message: 'Master security credentials updated successfully!',
+      requestId: context.requestId ?? null,
+      statusCode: HttpStatus.OK,
+    };
   }
 }

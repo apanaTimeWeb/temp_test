@@ -16,7 +16,7 @@ import { useForm, useWatch } from 'react-hook-form';
 interface ManagerAccountsExpensesAddExpenseModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onAddExpense: (expense: Expense, amount: number) => void;
+  onAddExpense: (expense: Expense, amount: number) => Promise<boolean> | boolean | void;
 }
 
 export function ManagerAccountsExpensesAddExpenseModal({
@@ -64,7 +64,7 @@ export function ManagerAccountsExpensesAddExpenseModal({
 
   if (!isOpen) return null;
 
-  const onSubmit = (data: ManagerAccountsExpensesAddExpenseModalFormData) => {
+  const onSubmit = async (data: ManagerAccountsExpensesAddExpenseModalFormData) => {
     const amt = Number(data.amount);
     const newExpense: Expense = {
       id: Date.now(),
@@ -79,9 +79,11 @@ export function ManagerAccountsExpensesAddExpenseModal({
       paidBy: data.paidBy?.trim() || 'Manager Counter',
     };
 
-    onAddExpense(newExpense, amt);
-    reset();
-    onClose();
+    const ok = await onAddExpense(newExpense, amt);
+    if (ok !== false) {
+      reset();
+      onClose();
+    }
   };
 
   return (
@@ -89,7 +91,7 @@ export function ManagerAccountsExpensesAddExpenseModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-add-expense-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black backdrop-blur-xs p-4 motion-safe:animate-in fade-in motion-safe:duration-fast"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-xs p-4 motion-safe:animate-in fade-in motion-safe:duration-fast"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -168,7 +170,6 @@ export function ManagerAccountsExpensesAddExpenseModal({
               <div className="relative">
                 <IndianRupee size={13} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
                 <input
-                  maxLength={30}
                   id="expense-amount-input"
                   type="number"
                   step="any"
@@ -191,7 +192,7 @@ export function ManagerAccountsExpensesAddExpenseModal({
                 Bill / Voucher # <span className="font-normal text-xs text-text-secondary">(Optional)</span>
               </label>
               <input
-                maxLength={30}
+                maxLength={50}
                 id="expense-voucher-input"
                 type="text"
                 placeholder="e.g. V-9901, REC-441"
@@ -212,7 +213,7 @@ export function ManagerAccountsExpensesAddExpenseModal({
               Disbursed By (Staff / Manager Name)
             </label>
             <input
-              maxLength={30}
+              maxLength={100}
               id="expense-paidby-input"
               type="text"
               placeholder="e.g. Branch Manager Satyam"
@@ -232,7 +233,7 @@ export function ManagerAccountsExpensesAddExpenseModal({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-text-primary-foreground text-xs font-semibold hover:bg-primary-hover shadow-xs motion-safe:transition-all cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-on-primary text-xs font-semibold hover:bg-primary-hover shadow-xs motion-safe:transition-all cursor-pointer"
             >
               {isSubmitting ? <ButtonLoader icon="receipt" /> : <CheckCircle size={14} />}
               <span>{isSubmitting ? 'Recording...' : 'Record Expense'}</span>

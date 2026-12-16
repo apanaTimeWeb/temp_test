@@ -176,4 +176,48 @@ export class ManagerMembersEnquiriesService {
       throw new ManagerMembersEnquiriesTransactionFailedException();
     }
   }
+
+  async bulkDeleteEnquiries(
+    libraryId: string | undefined,
+    ids: string[],
+  ): Promise<ApiSuccess<{ deletedIds: string[]; count: number }>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validIds = ids.map((id) => this.assertUuid(id, 'id'));
+    const ds = this.assertDb();
+
+    try {
+      const data = await ds.transaction((em) => this.repository.softDeleteEnquiries(em, validLibraryId, validIds));
+      return {
+        success: true,
+        message: 'MANAGER.ENQUIRIES_DELETED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerMembersEnquiriesTransactionFailedException();
+    }
+  }
+
+  async getBranchContext(
+    libraryId: string | undefined,
+  ): Promise<ApiSuccess<{ branchId: string | null }>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const ds = this.assertDb();
+
+    try {
+      const data = await this.repository.getBranchContext(ds.manager, validLibraryId);
+      return {
+        success: true,
+        message: 'MANAGER.ENQUIRIES_BRANCH_CONTEXT',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerMembersEnquiriesTransactionFailedException();
+    }
+  }
 }

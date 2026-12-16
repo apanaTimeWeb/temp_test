@@ -23,24 +23,24 @@ export default function SuperadminSecurityPasswordStrengthEvaluator() {
     if (hasSymbol) score += 15;
 
     let label = 'Very Weak';
-    let color = 'bg-rose-500';
+    let color = 'bg-danger';
     let crackTime = '< 1 second';
 
     if (score >= 90) {
       label = 'Unbreakable / Military Grade';
-      color = 'bg-emerald-400';
+      color = 'bg-success';
       crackTime = '12 Trillion Years';
     } else if (score >= 70) {
       label = 'Strong';
-      color = 'bg-teal-400';
+      color = 'bg-info';
       crackTime = '400,000 Years';
     } else if (score >= 45) {
       label = 'Moderate';
-      color = 'bg-amber-400';
+      color = 'bg-warning';
       crackTime = '3 Months';
     } else if (score > 20) {
       label = 'Weak';
-      color = 'bg-orange-400';
+      color = 'bg-warning';
       crackTime = '4 Hours';
     }
 

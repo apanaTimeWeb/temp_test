@@ -2,6 +2,7 @@
 
 import {
   createManagerAlumniRecord,
+  deleteManagerAlumniRecord,
   fetchManagerAlumniActiveMembers,
   fetchManagerAlumniRecords,
 } from '@/app/frontend_manager/manager_members/members_alumni/api/manager_members_alumni.api';
@@ -29,6 +30,7 @@ export function useManagerMembersAlumniData(scope: ManagerMembersAlumniTenantSco
   const tErrors = useTranslations('manager.manager_alumni.errors');
   const queryClient = useQueryClient();
   const createKeyRef = useRef<string | null>(null);
+  const deleteKeyRef = useRef<string | null>(null);
 
   const tenantScope = useMemo(
     () => ({ tenantId: scope.tenantId ?? null, branchId: scope.branchId ?? null, userId: scope.userId ?? null }),
@@ -68,13 +70,17 @@ export function useManagerMembersAlumniData(scope: ManagerMembersAlumniTenantSco
       createKeyRef.current = key;
       const res = await createManagerAlumniRecord(
         {
-          memberId: (newRecord as unknown as { memberId?: string }).memberId ?? newRecord.id,
+          memberId: newRecord.memberId ?? newRecord.id,
           leftDate: newRecord.leftDate,
           duration: newRecord.duration,
           exam: newRecord.exam,
           currentStatus: newRecord.currentStatus,
           ...(newRecord.designation ? { designation: newRecord.designation } : {}),
           ...(newRecord.testimonial ? { testimonial: newRecord.testimonial } : {}),
+          ...(newRecord.depositSettlementStatus ? { depositSettlementStatus: newRecord.depositSettlementStatus } : {}),
+          ...(typeof newRecord.depositAmount === 'number' && newRecord.depositAmount > 0
+            ? { depositAmountMinor: Math.round(newRecord.depositAmount * 100) }
+            : {}),
         },
         key,
       );
@@ -94,6 +100,27 @@ export function useManagerMembersAlumniData(scope: ManagerMembersAlumniTenantSco
     },
   });
 
+  const deleteMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const key = deleteKeyRef.current ?? createIdempotencyKey();
+      deleteKeyRef.current = key;
+      const res = await deleteManagerAlumniRecord(id, key);
+      if (!res.success) {
+        throw new Error(res.message || tErrors('DELETE_FAILED'));
+      }
+      return res.data;
+    },
+    onSuccess: async () => {
+      deleteKeyRef.current = null;
+      await queryClient.invalidateQueries({ queryKey: MANAGER_MEMBERS_ALUMNI_QUERY_KEYS.records(tenantScope) });
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error && err.message ? err.message : tErrors('DELETE_FAILED'), {
+        id: 'alumni-delete-error',
+      });
+    },
+  });
+
   const createAlumni = useCallback(
     async (newRecord: MembersAlumniRow): Promise<{ ok: boolean; record?: MembersAlumniRow; error?: string }> => {
       createKeyRef.current = createIdempotencyKey();
@@ -108,7 +135,31 @@ export function useManagerMembersAlumniData(scope: ManagerMembersAlumniTenantSco
     [createMutation, tErrors],
   );
 
-  return { records, setRecords, createAlumni, isLoading: recordsQuery.isPending, isMutating: createMutation.isPending };
+  const deleteAlumni = useCallback(
+    async (id: string): Promise<{ ok: boolean; error?: string }> => {
+      deleteKeyRef.current = createIdempotencyKey();
+      try {
+        await deleteMutation.mutateAsync(id);
+        return { ok: true };
+      } catch (err) {
+        const msg = err instanceof Error && err.message ? err.message : tErrors('DELETE_FAILED');
+        return { ok: false, error: msg };
+      }
+    },
+    [deleteMutation, tErrors],
+  );
+
+  return {
+    records,
+    setRecords,
+    createAlumni,
+    deleteAlumni,
+    isLoading: recordsQuery.isPending,
+    isError: recordsQuery.isError,
+    error: recordsQuery.error instanceof Error ? recordsQuery.error.message : null,
+    refetch: recordsQuery.refetch,
+    isMutating: createMutation.isPending || deleteMutation.isPending,
+  };
 }
 
 /** Manages active student options for the Add Alumni modal via TanStack Query v5. */
@@ -134,8 +185,11 @@ export function useManagerMembersAlumniActiveMembers(isOpen: boolean, scope: Man
         const r = raw as Record<string, unknown>;
         return {
           id: String(r.memberCode ?? r.id ?? ''),
+          memberUuid: typeof r.id === 'string' ? r.id : undefined,
           name: String(r.name ?? 'Member'),
           phone: String(r.phone ?? ''),
+          seat: typeof r.seat === 'string' ? r.seat : undefined,
+          securityDeposit: typeof r.securityDeposit === 'number' && r.securityDeposit > 0 ? r.securityDeposit : undefined,
           department: typeof r.department === 'string' ? r.department : undefined,
           status: String(r.status ?? 'Active'),
         };

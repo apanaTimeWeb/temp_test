@@ -8,7 +8,7 @@ export function ManagerSettingsBranchInfoContactsAndAudit({ branchData }: { bran
   return (
     <>
       <div className="mgr-branch-card-surface rounded-xl border p-4 space-y-3.5 shadow-sm">
-        <div className="flex items-center justify-between border-b border-border-default pb-2.5">
+        <div className="flex items-center justify-between border-b border-border pb-2.5">
           <div className="flex items-center gap-2">
             <PhoneCall size={15} className="text-info" />
             <h3 className="text-xs font-bold text-text-primary uppercase tracking-wider">
@@ -25,7 +25,7 @@ export function ManagerSettingsBranchInfoContactsAndAudit({ branchData }: { bran
                 <Phone size={13} />
               </div>
               <div className="min-w-0">
-                <span className="text-micro text-text-muted block">Branch Contact</span>
+                <span className="text-micro text-text-secondary block">Branch Contact</span>
                 <span className="font-mono font-bold text-text-primary text-xs truncate block">{branchData.phone}</span>
               </div>
             </div>
@@ -37,7 +37,7 @@ export function ManagerSettingsBranchInfoContactsAndAudit({ branchData }: { bran
                 <Mail size={13} />
               </div>
               <div className="min-w-0">
-                <span className="text-micro text-text-muted block">Branch Email</span>
+                <span className="text-micro text-text-secondary block">Branch Email</span>
                 <span className="font-medium text-text-primary text-xs truncate block">{branchData.email}</span>
               </div>
             </div>
@@ -84,7 +84,7 @@ export function ManagerSettingsBranchInfoContactsAndAudit({ branchData }: { bran
       </div>
 
       <div className="mgr-branch-card-surface rounded-xl border p-4 space-y-3 shadow-sm">
-        <div className="flex items-center justify-between border-b border-border-default pb-2">
+        <div className="flex items-center justify-between border-b border-border pb-2">
           <div className="flex items-center gap-2">
             <User size={15} className="text-warning" />
             <h3 className="text-xs font-bold text-text-primary uppercase tracking-wider">
@@ -94,7 +94,7 @@ export function ManagerSettingsBranchInfoContactsAndAudit({ branchData }: { bran
           <span className="text-micro font-mono text-success font-semibold">Authorized</span>
         </div>
 
-        <div className="flex items-center gap-3 p-2.5 rounded-lg bg-card border border-border-default">
+        <div className="flex items-center gap-3 p-2.5 rounded-lg bg-card border border-border">
           <div className="w-9 h-9 rounded-full bg-warning-bg border border-warning-border text-warning flex items-center justify-center font-bold text-xs shrink-0">
             {branchData.managerName
               ? branchData.managerName.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase()
@@ -102,33 +102,33 @@ export function ManagerSettingsBranchInfoContactsAndAudit({ branchData }: { bran
           </div>
           <div className="min-w-0 flex-1 leading-tight">
             <span className="text-xs font-bold text-text-primary block truncate">{branchData.managerName}</span>
-            <span className="text-micro text-text-muted block mt-0.5">Designated Branch Facility Manager</span>
+            <span className="text-micro text-text-secondary block mt-0.5">Designated Branch Facility Manager</span>
           </div>
         </div>
 
         <div className="space-y-1.5 text-micro pt-1">
-          <div className="flex items-center justify-between text-text-muted">
+          <div className="flex items-center justify-between text-text-secondary">
             <span className="flex items-center gap-1.5">
               <Calendar size={12} className="text-warning" />
               <span>Establishment Date:</span>
             </span>
-            <span className="font-semibold text-text-primary">{branchData.establishmentDate || '15 Aug 2021'}</span>
+            <span className="font-semibold text-text-primary">{branchData.establishmentDate || '—'}</span>
           </div>
 
-          <div className="flex items-center justify-between text-text-muted">
+          <div className="flex items-center justify-between text-text-secondary">
             <span className="flex items-center gap-1.5">
               <History size={12} className="text-accent" />
               <span>Profile Created:</span>
             </span>
-            <span className="font-semibold text-text-primary">{branchData.profileCreatedDate || '15 Jan 2023'}</span>
+            <span className="font-semibold text-text-primary">{branchData.profileCreatedDate || '—'}</span>
           </div>
 
-          <div className="flex items-center justify-between text-text-muted">
+          <div className="flex items-center justify-between text-text-secondary">
             <span className="flex items-center gap-1.5">
               <Clock size={12} className="text-info" />
               <span>Last System Sync:</span>
             </span>
-            <span className="font-semibold text-text-primary">{branchData.lastUpdatedDate || '25 Oct 2026'}</span>
+            <span className="font-semibold text-text-primary">{branchData.lastUpdatedDate || '—'}</span>
           </div>
         </div>
       </div>

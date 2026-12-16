@@ -28,6 +28,7 @@ export interface AdminBlacklistRecord {
   blacklistedOn: string;
   previousSeat: string;
   status: AdminBlacklistStatus;
+  branchId?: string;
   branch?: string;
   category?: DisciplinaryCategory;
   banScope?: BanScope;

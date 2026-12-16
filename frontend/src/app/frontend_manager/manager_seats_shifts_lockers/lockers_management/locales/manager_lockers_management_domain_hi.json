@@ -57,7 +57,7 @@
         "maintenance_update_unavailable_host_mutation_contract_no_d2475a": "रखरखाव अपडेट उपलब्ध नहीं है: होस्ट बदलाव कॉन्ट्रैक्ट उपलब्ध नहीं है।",
         "lockers": "लॉकर",
         "manage_locker_assignments_and_availability": "लॉकर आवंटन और उपलब्धता प्रबंधित करें",
-        "sample_data_only_writes_are_disabled_until_the_verified_8ca5b6": "केवल नमूना डेटा। सत्यापित होस्ट बदलाव कॉन्ट्रैक्ट मिलने तक डेटा लिखना अक्षम है।",
+        "sample_data_only_writes_are_disabled_until_the_verified_8ca5b6": "लाइव लॉकर आवंटन और स्थिति प्रबंधन सक्रिय है।",
         "add_locker": "लॉकर जोड़ें",
         "free": "खाली",
         "occupied": "भरा हुआ",

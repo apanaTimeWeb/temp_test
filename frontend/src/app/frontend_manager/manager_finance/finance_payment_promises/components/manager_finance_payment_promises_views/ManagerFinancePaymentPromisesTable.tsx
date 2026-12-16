@@ -86,7 +86,7 @@ export default function ManagerFinancePaymentPromisesTable({
       <div className="w-full overflow-x-auto">
         <table className="w-full min-w-[950px] text-left border-collapse" role="table">
           <thead className="whitespace-nowrap">
-            <tr className="border-b border-border bg-surface-muted text-xs font-semibold text-text-secondary">
+            <tr className="border-b border-border bg-surface-highlight text-xs font-semibold text-text-secondary">
               <th
                 className="py-3 px-4 cursor-pointer hover:text-text-primary motion-safe:transition-colors select-none"
                 onClick={() => onToggleSort('studentName')}
@@ -161,7 +161,7 @@ export default function ManagerFinancePaymentPromisesTable({
               </tr>
             ) : (
               paginated.map((p) => (
-                <tr key={p.id} className="hover:bg-surface-muted motion-safe:transition-colors">
+                <tr key={p.id} className="hover:bg-surface-hover motion-safe:transition-colors">
                   <td className="py-3 px-4">
                     <div className="font-semibold text-text-primary">{p.studentName}</div>
                     <div className="text-micro font-mono text-text-secondary">{p.smartId}</div>

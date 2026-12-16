@@ -1,6 +1,6 @@
 'use client';
 
-import type { VariableDiagnostics } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/utils/ManagerCommunicationWhatsappTemplatesPreviewHelpers';
+import type { VariableDiagnostics } from '@/app/frontend_manager/manager_communication/communication_whatsapp_templates/types/ManagerCommunicationWhatsappTemplatesComponentTypes';
 import { AlertCircle, AlertTriangle, CheckCheck } from 'lucide-react';
 
 interface ManagerCommunicationWhatsappTemplatesPreviewDiagnosticsProps {

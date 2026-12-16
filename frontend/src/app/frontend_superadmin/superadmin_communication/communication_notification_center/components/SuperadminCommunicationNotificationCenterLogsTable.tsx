@@ -27,9 +27,10 @@ import {
   NOTIFICATION_STATUS_CONFIG,
 } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/constants/SuperadminCommunicationNotificationCenterNotificationConstants';
 import type { NotificationRecord } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/types/SuperadminCommunicationNotificationCenterNotificationTypes';
+import { createIdempotencyKey } from '@/lib/api';
 
 export function SuperadminCommunicationNotificationCenterLogsTable() {
-  const { data: notifications, isLoading } = useSuperadminNotificationsQuery();
+  const { data: notifications, isLoading, isError, refetch } = useSuperadminNotificationsQuery();
   const { setSelectedNotification } = useSuperadminCommunicationNotificationCenterStore();
   const retryMutation = useRetryNotificationMutation();
   const [retryingId, setRetryingId] = useState<string | null>(null);
@@ -64,7 +65,7 @@ export function SuperadminCommunicationNotificationCenterLogsTable() {
   const handleRetry = async (record: NotificationRecord, e: React.MouseEvent) => {
     e.stopPropagation();
     setRetryingId(record.id);
-    const idempotencyKey = `idemp-retry-table-${record.id}-${Date.now()}`;
+    const idempotencyKey = createIdempotencyKey();
     try {
       await retryMutation.mutateAsync({ id: record.id, idempotencyKey });
     } finally {
@@ -77,6 +78,21 @@ export function SuperadminCommunicationNotificationCenterLogsTable() {
       <div className="p-8 rounded-2xl bg-card border border-border flex items-center justify-center text-text-secondary text-sm shadow-card">
         <RefreshCw className="w-5 h-5 motion-safe:animate-spin mr-2 text-primary-text" />
         <span>Loading delivery audit logs…</span>
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="p-6 rounded-2xl bg-danger-bg border border-border text-center space-y-3" role="alert">
+        <p className="text-sm font-semibold text-danger-text">Failed to load delivery audit logs</p>
+        <button
+          type="button"
+          onClick={() => refetch()}
+          className="px-4 py-2 rounded-xl bg-surface border border-border text-xs font-semibold text-text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-all"
+        >
+          Retry Fetch
+        </button>
       </div>
     );
   }
@@ -259,7 +275,10 @@ export function SuperadminCommunicationNotificationCenterLogsTable() {
           pageSize={pageSize}
           totalItems={filteredLogs.length}
           onPageChange={setPage}
-          onPageSizeChange={setPageSize}
+          onPageSizeChange={(nextSize) => {
+            setPageSize(nextSize);
+            setPage(0);
+          }}
           itemLabel="notifications"
         />
       </div>

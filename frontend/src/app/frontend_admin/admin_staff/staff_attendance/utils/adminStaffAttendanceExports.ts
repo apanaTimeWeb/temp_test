@@ -1,4 +1,5 @@
 import type { StaffAttendanceRecord } from '@/app/frontend_admin/admin_staff/staff_attendance/schemas/AdminStaffAttendanceSchema';
+import { displayValue } from '@/lib/display_value';
 import { toast } from 'sonner';
 
 function escapeCsvCell(value: unknown): string {
@@ -30,7 +31,7 @@ function triggerDownload(blob: Blob, filename: string): void {
 export function downloadStaffAttendanceCsv(records: readonly StaffAttendanceRecord[], selectedDate: string): void {
   const headers = ['Record ID', 'Staff Name', 'Role', 'Branch', 'Shift', 'Clock In', 'Clock Out', 'Total Hours', 'Status'];
   const rows = records.map((r) => [
-    escapeCsvCell(r.id), escapeCsvCell(r.staffName), escapeCsvCell(r.role), escapeCsvCell(r.branchName || 'Downtown Central'),
+    escapeCsvCell(r.id), escapeCsvCell(r.staffName), escapeCsvCell(r.role), escapeCsvCell(displayValue(r.branchName)),
     escapeCsvCell(r.shiftType), escapeCsvCell(r.clockIn || '—'), escapeCsvCell(r.clockOut || '—'), r.totalHours || 0, escapeCsvCell(r.status),
   ]);
   const csvContent = '\uFEFF' + [headers.map(escapeCsvCell).join(','), ...rows.map((row) => row.join(','))].join('\r\n');
@@ -40,7 +41,7 @@ export function downloadStaffAttendanceCsv(records: readonly StaffAttendanceReco
 
 export function downloadStaffAttendanceExcel(records: readonly StaffAttendanceRecord[], selectedDate: string): void {
   const headers = ['Record ID', 'Staff Name', 'Role', 'Branch', 'Shift', 'Clock In', 'Clock Out', 'Total Hours', 'Status'];
-  const rows = records.map((r) => [r.id, r.staffName, r.role, r.branchName || 'Downtown Central', r.shiftType, r.clockIn || '—', r.clockOut || '—', r.totalHours || 0, r.status]);
+  const rows = records.map((r) => [r.id, r.staffName, r.role, displayValue(r.branchName), r.shiftType, r.clockIn || '—', r.clockOut || '—', r.totalHours || 0, r.status]);
   const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40"><head><meta http-equiv="content-type" content="text/plain; charset=UTF-8"/><style>table{border-collapse:collapse;width:100%;font-family:sans-serif;font-size:12px;}th{background-color:#0f172a;color:#ffffff;font-weight:bold;padding:10px;border:1px solid #1e293b;text-align:left;}td{padding:8px;border:1px solid #cbd5e1;}tr:nth-child(even){background-color:#f8fafc;}</style></head><body><table><thead><tr>${headers.map((h) => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((row) => `<tr>${row.map((cell) => `<td>${escapeHtml(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table></body></html>`;
   triggerDownload(new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8' }), `staff-attendance-${selectedDate || 'records'}.xls`);
   toast.success(`Exported ${records.length} staff attendance records to Excel (.xls)`, { id: 'admin-staff-attendance-excel' });

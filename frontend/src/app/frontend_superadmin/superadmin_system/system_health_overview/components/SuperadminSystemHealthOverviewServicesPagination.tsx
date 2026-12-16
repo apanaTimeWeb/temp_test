@@ -52,18 +52,21 @@ export function SuperadminSystemHealthOverviewServicesPagination({
         </button>
 
         <div className="flex items-center gap-1">
-          {Array.from({ length: totalPages }).map((_, idx) => (
-            <button
-              key={idx}
-              type="button"
-              onClick={() => onPageChange(idx)}
-              className={`w-7 h-7 rounded-lg text-xs font-semibold motion-safe:transition-all cursor-pointer ${
-                page === idx ? 'bg-primary text-on-primary shadow-sm' : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
-              }`}
-            >
-              {idx + 1}
-            </button>
-          ))}
+          {Array.from({ length: totalPages }, (_, n) => n + 1).map((pageNum) => {
+            const pageIdx = pageNum - 1;
+            return (
+              <button
+                key={pageNum}
+                type="button"
+                onClick={() => onPageChange(pageIdx)}
+                className={`w-7 h-7 rounded-lg text-xs font-semibold motion-safe:transition-all cursor-pointer ${
+                  page === pageIdx ? 'bg-primary text-on-primary shadow-sm' : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
+                }`}
+              >
+                {pageNum}
+              </button>
+            );
+          })}
         </div>
 
         <button

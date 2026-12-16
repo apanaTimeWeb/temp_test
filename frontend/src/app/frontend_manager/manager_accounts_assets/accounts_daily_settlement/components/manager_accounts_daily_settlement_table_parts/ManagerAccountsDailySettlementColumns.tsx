@@ -115,8 +115,8 @@ export function createManagerAccountsDailySettlementColumns({
         <span
           className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-micro font-bold ${
             p.value === 'settled'
-              ? 'bg-success text-success dark:text-success border border-success'
-              : 'bg-warning text-warning dark:text-warning border border-warning'
+              ? 'bg-success-bg text-success-text border border-success-border'
+              : 'bg-warning-bg text-warning-text border border-warning-border'
           }`}
         >
           {p.value === 'settled' ? (
@@ -167,7 +167,7 @@ export function createManagerAccountsDailySettlementColumns({
                 Settle Shift
               </button>
             ) : (
-              <span className="inline-flex items-center gap-1 text-xs text-success dark:text-success font-semibold px-2 py-0.5 rounded bg-success border border-success">
+              <span className="inline-flex items-center gap-1 text-xs text-success-text font-semibold px-2 py-0.5 rounded bg-success-bg border border-success-border">
                 <CheckCircle2 size={12} /> Verified
               </span>
             )}

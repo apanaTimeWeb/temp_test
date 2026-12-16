@@ -3,21 +3,26 @@ import { z } from 'zod';
 export const ManagerFinanceCollectFeeStudentLookupItemSchema = z.object({
   id: z.union([z.string(), z.number()]).optional(),
   memberId: z.union([z.string(), z.number()]).optional(),
-  name: z.string().optional(),
-  fullName: z.string().optional(),
-  studentName: z.string().optional(),
-  smartId: z.string().optional(),
-  phone: z.string().optional(),
-  status: z.string().optional(),
-  dueAmountMinor: z.number().optional(),
-  dueAmount: z.number().optional(),
-  plan: z.string().optional(),
-  planName: z.string().optional(),
-  shift: z.string().optional(),
-  shiftName: z.string().optional(),
-  seat: z.string().optional(),
-  seatNumber: z.string().optional(),
-  validUpto: z.string().optional(),
+  name: z.string().nullable().optional(),
+  fullName: z.string().nullable().optional(),
+  studentName: z.string().nullable().optional(),
+  smartId: z.string().nullable().optional(),
+  phone: z.string().nullable().optional(),
+  status: z.string().nullable().optional(),
+  dueFeeMinor: z.coerce.number().nullable().optional(),
+  dueAmountMinor: z.coerce.number().nullable().optional(),
+  dueAmount: z.coerce.number().nullable().optional(),
+  totalPaidMinor: z.coerce.number().nullable().optional(),
+  feeStatus: z.string().nullable().optional(),
+  currency: z.string().nullable().optional(),
+  plan: z.string().nullable().optional(),
+  planName: z.string().nullable().optional(),
+  shift: z.string().nullable().optional(),
+  shiftName: z.string().nullable().optional(),
+  seat: z.string().nullable().optional(),
+  seatNumber: z.string().nullable().optional(),
+  validUpto: z.string().nullable().optional(),
+  expiryDate: z.string().nullable().optional(),
 }).passthrough();
 
 export const ManagerFinanceCollectFeeLookupResponseSchema = z.union([
@@ -27,5 +32,26 @@ export const ManagerFinanceCollectFeeLookupResponseSchema = z.union([
 
 export const ManagerFinanceCollectFeeSubmitResponseSchema = z.object({
   id: z.string().optional(),
+  paymentId: z.string().optional(),
   receiptNumber: z.string().optional(),
+  memberId: z.string().optional(),
+  amountMinor: z.coerce.number().optional(),
+  lateFeeMinor: z.coerce.number().optional(),
+  remainingDueMinor: z.coerce.number().optional(),
+  feeStatus: z.string().optional(),
+  paymentDate: z.string().optional(),
 }).passthrough();
+
+export const ManagerFinanceCollectFeeStudentPlanSchema = z.object({
+  studentId: z.string(),
+  smartId: z.string().nullable().optional(),
+  name: z.string().nullable().optional(),
+  planId: z.string().nullable().optional(),
+  planName: z.string().nullable().optional(),
+  planPriceMinor: z.coerce.number().optional(),
+  dueFeeMinor: z.coerce.number().optional(),
+  currency: z.string().nullable().optional(),
+  expiryDate: z.string().nullable().optional(),
+}).passthrough();
+
+export const ManagerFinanceCollectFeePaymentModesSchema = z.array(z.string());

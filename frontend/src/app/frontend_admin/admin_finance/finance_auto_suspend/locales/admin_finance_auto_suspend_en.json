@@ -67,6 +67,11 @@
     "NEXT_PAGE": "Next Page",
     "DAYS_DUE_BADGE": "{days} Days Due",
     "SEAT_PREFIX": "Seat {seat}",
-    "MOBILE_CARDS_ARIA": "Suspended students mobile cards"
+    "MOBILE_CARDS_ARIA": "Suspended students mobile cards",
+    "ACTION_WHATSAPP": "WhatsApp",
+    "ACTION_RESTORE": "Restore",
+    "ACTION_GATE_TEST": "Simulate Turnstile Gate QR Scan for {name}",
+    "SENT_PREFIX": "Sent",
+    "EMPTY_SUBTITLE": "Try adjusting your search criteria or shift filters."
   }
 }

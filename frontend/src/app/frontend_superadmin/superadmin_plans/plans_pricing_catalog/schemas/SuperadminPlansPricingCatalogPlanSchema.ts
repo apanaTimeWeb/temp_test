@@ -22,4 +22,44 @@ export const SUPERADMIN_SUBSCRIPTIONS_PLAN_SCHEMA = z.object({
   freeTrial: z.boolean().optional(),
   trialDays: z.number().int().min(0).max(90).optional(),
   tierType: z.enum(['Starter', 'Professional', 'Enterprise', 'Custom']).optional(),
+  isPopular: z.boolean().optional(),
+  active: z.boolean().optional(),
 }, { message: "SUPERADMIN_SUBSCRIPTIONS.VALIDATION.PROVIDE_VALID_FORM_DATA" });
+
+export const PricingCatalogPlanDtoSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  currency: z.string(),
+  monthlyMinor: z.string(),
+  halfYearlyMinor: z.string().nullable().optional().transform((v) => v ?? null),
+  yearlyMinor: z.string().nullable().optional().transform((v) => v ?? null),
+  branchLimit: z.number().nullable().optional().transform((v) => v ?? null),
+  memberLimit: z.number().nullable().optional().transform((v) => v ?? null),
+  adminLimit: z.number().nullable().optional().transform((v) => v ?? null),
+  staffLimit: z.number().nullable().optional().transform((v) => v ?? null),
+  smsCredits: z.number().nullable().optional().transform((v) => v ?? null),
+  whatsappCredits: z.number().nullable().optional().transform((v) => v ?? null),
+  storageLimitBytes: z.string().nullable().optional().transform((v) => v ?? null),
+  apiAccess: z.boolean().nullable().optional().transform((v) => v ?? null),
+  exportAccess: z.boolean().nullable().optional().transform((v) => v ?? null),
+  advancedReports: z.boolean().nullable().optional().transform((v) => v ?? null),
+  freeTrial: z.boolean().nullable().optional().transform((v) => v ?? null),
+  trialDays: z.number().nullable().optional().transform((v) => v ?? null),
+  backupPolicy: z.string().nullable().optional().transform((v) => v ?? null),
+  supportLevel: z.string().nullable().optional().transform((v) => v ?? null),
+  tierType: z.string().nullable().optional().transform((v) => v ?? null),
+  isPopular: z.boolean(),
+  active: z.boolean(),
+  revision: z.number(),
+});
+
+export const PricingCatalogPaginationMetaSchema = z.object({
+  total: z.number().int().min(0),
+  page: z.number().int().min(1),
+  limit: z.number().int().min(1),
+  totalPages: z.number().int().min(0),
+  hasNextPage: z.boolean(),
+  hasPrevPage: z.boolean(),
+});
+
+export type PricingCatalogPaginationMeta = z.infer<typeof PricingCatalogPaginationMetaSchema>;

@@ -41,7 +41,7 @@ describe('manager_communication_whatsapp_logs.api contracts', () => {
       expect(res.data[1].error).toBe('Recipient not on WhatsApp');
     }
     expect(apiModule.apiFetch).toHaveBeenCalledWith(
-      `${MANAGER_COMMUNICATION_WHATSAPP_LOGS_API.LIST}?status=DELIVERED`,
+      `${MANAGER_COMMUNICATION_WHATSAPP_LOGS_API.LIST}?limit=100&status=DELIVERED`,
       { method: 'GET' },
     );
   });

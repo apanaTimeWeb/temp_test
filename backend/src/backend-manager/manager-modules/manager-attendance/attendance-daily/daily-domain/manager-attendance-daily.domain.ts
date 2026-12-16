@@ -18,4 +18,7 @@ export interface ManagerAttendanceDailyRecordDomain {
   overstayMinutes: number;
   excused: boolean;
   leaveReason: string | null;
+  phone?: string | null;
+  consecutiveAbsentDays?: number;
+  shiftEnd?: string | null;
 }

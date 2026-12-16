@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Executes PostgreSQL read queries for superadmin billing analytics reports.
 // FLOW: SuperadminAnalyticsBillingReportsService -> SuperadminAnalyticsBillingReportsReadRepository -> PostgreSQL (superadmin_billing_invoices)
 
+import { randomUUID } from 'node:crypto';
+
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
@@ -9,8 +11,13 @@ import { SuperadminAnalyticsBillingReportsInternalException } from '@/backend-su
 
 import type { DataSource } from 'typeorm';
 
+const UUID_V4_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
 export interface BillingInvoiceTotalsFilter {
   readonly libraryId?: string;
+  readonly branchId?: string;
+  readonly status?: string;
+  readonly adminId?: string;
   readonly startDate?: string;
   readonly endDate?: string;
   readonly paymentStatus?: string;
@@ -226,6 +233,9 @@ export class SuperadminAnalyticsBillingReportsReadRepository {
       filter.paymentStatus ?? null,
       filter.plan ?? null,
       searchPattern,
+      filter.branchId ?? null,
+      filter.status ?? null,
+      filter.adminId ?? null,
     ];
 
     const whereClause = `
@@ -241,10 +251,13 @@ export class SuperadminAnalyticsBillingReportsReadRepository {
         OR COALESCE(l.name, i.billing_name, '') ILIKE $6::text
         OR COALESCE(pr.provider_reference, '') ILIKE $6::text
       )
+      AND ($7::text IS NULL OR COALESCE(NULLIF(BTRIM(i.billing_name), ''), 'Primary HQ') = $7::text)
+      AND ($8::text IS NULL OR UPPER(COALESCE(l.status, 'ACTIVE')) = UPPER($8::text))
+      AND ($9::text IS NULL OR COALESCE(NULLIF(BTRIM(l.owner_name), ''), l.name) = $9::text)
     `;
 
     try {
-      const [kpiRows, planRows, trendRows, countRows, itemRows, libRows, planOptRows] = await Promise.all([
+      const [kpiRows, planRows, trendRows, countRows, itemRows, libRows, branchRows, adminRows, planOptRows] = await Promise.all([
         ds.query(
           `SELECT
              COALESCE(SUM(i.amount_minor) FILTER (WHERE UPPER(COALESCE(i.payment_status, '')) = 'PAID'), 0)::text AS paid_minor,
@@ -253,8 +266,8 @@ export class SuperadminAnalyticsBillingReportsReadRepository {
              COALESCE(SUM(i.amount_minor) FILTER (WHERE UPPER(COALESCE(i.payment_status, 'PENDING')) IN ('PENDING', 'OVERDUE')), 0)::text AS pending_minor,
              COUNT(*) FILTER (WHERE UPPER(COALESCE(i.payment_status, '')) = 'FAILED')::int AS failed_count,
              COALESCE(SUM(i.amount_minor) FILTER (WHERE UPPER(COALESCE(i.payment_status, '')) = 'FAILED'), 0)::text AS failed_minor,
-             (SELECT COUNT(*)::int FROM public.superadmin_billing_credit_notes cn WHERE ($1::uuid IS NULL OR cn.library_id = $1::uuid)) AS refunds_count,
-             (SELECT COALESCE(SUM(cn.amount_minor), 0)::text FROM public.superadmin_billing_credit_notes cn WHERE ($1::uuid IS NULL OR cn.library_id = $1::uuid)) AS refund_minor
+             (SELECT COUNT(*)::int FROM public.superadmin_billing_credit_notes cn WHERE ($1::uuid IS NULL OR cn.library_id = $1::uuid) AND ($2::timestamptz IS NULL OR cn.created_at >= $2::timestamptz) AND ($3::timestamptz IS NULL OR cn.created_at <= $3::timestamptz)) AS refunds_count,
+             (SELECT COALESCE(SUM(cn.amount_minor), 0)::text FROM public.superadmin_billing_credit_notes cn WHERE ($1::uuid IS NULL OR cn.library_id = $1::uuid) AND ($2::timestamptz IS NULL OR cn.created_at >= $2::timestamptz) AND ($3::timestamptz IS NULL OR cn.created_at <= $3::timestamptz)) AS refund_minor
            FROM public.superadmin_billing_invoices i
            LEFT JOIN public.libraries l ON l.id = i.library_id AND l.deleted_at IS NULL
            LEFT JOIN public.superadmin_saas_subscriptions s ON s.id = i.subscription_id AND s.deleted_at IS NULL
@@ -360,7 +373,7 @@ export class SuperadminAnalyticsBillingReportsReadRepository {
            ) pr ON true
            WHERE ${whereClause}
            ORDER BY ${sortExpr} ${sortDir}, i.id DESC
-           LIMIT $7::int OFFSET $8::int`,
+           LIMIT $10::int OFFSET $11::int`,
           [...baseParams, limit, offset],
         ) as Promise<InvoiceItemRow[]>,
 
@@ -368,6 +381,27 @@ export class SuperadminAnalyticsBillingReportsReadRepository {
           `SELECT id::text AS id, name
            FROM public.libraries
            WHERE deleted_at IS NULL
+           ORDER BY name ASC
+           LIMIT 200`,
+        ) as Promise<IdNameRow[]>,
+
+        ds.query(
+          `SELECT DISTINCT
+             COALESCE(NULLIF(BTRIM(i.billing_name), ''), 'Primary HQ') AS id,
+             COALESCE(NULLIF(BTRIM(i.billing_name), ''), 'Primary HQ') AS name
+           FROM public.superadmin_billing_invoices i
+           WHERE i.deleted_at IS NULL
+           ORDER BY name ASC
+           LIMIT 200`,
+        ) as Promise<IdNameRow[]>,
+
+        ds.query(
+          `SELECT DISTINCT
+             COALESCE(NULLIF(BTRIM(l.owner_name), ''), l.name) AS id,
+             COALESCE(NULLIF(BTRIM(l.owner_name), ''), l.name) AS name
+           FROM public.libraries l
+           WHERE l.deleted_at IS NULL
+             AND NULLIF(BTRIM(COALESCE(l.owner_name, l.name)), '') IS NOT NULL
            ORDER BY name ASC
            LIMIT 200`,
         ) as Promise<IdNameRow[]>,
@@ -403,7 +437,11 @@ export class SuperadminAnalyticsBillingReportsReadRepository {
         const rawStatus = String(row.payment_status ?? 'PENDING').toUpperCase();
         const paymentStatus = (validStatuses.has(rawStatus) ? rawStatus : 'PENDING') as BillingReportTableRecordItem['paymentStatus'];
         const rawCycle = String(row.billing_cycle ?? 'MONTHLY').toUpperCase();
-        const billingCycle = (rawCycle === 'YEARLY' ? 'YEARLY' : rawCycle === 'HALF_YEARLY' ? 'QUARTERLY' : 'MONTHLY') as BillingReportTableRecordItem['billingCycle'];
+        const billingCycle = (rawCycle === 'YEARLY'
+          ? 'YEARLY'
+          : rawCycle === 'QUARTERLY' || rawCycle === 'HALF_YEARLY'
+            ? 'QUARTERLY'
+            : 'MONTHLY') as BillingReportTableRecordItem['billingCycle'];
 
         return {
           id: row.id,
@@ -449,10 +487,10 @@ export class SuperadminAnalyticsBillingReportsReadRepository {
         totalCount: Number(countRows[0]?.total_count ?? 0),
         filterOptions: {
           libraries: libRows.map((l) => ({ id: l.id, name: l.name })),
-          branches: [],
+          branches: branchRows.map((b) => ({ id: b.id, name: b.name })),
           plans: planOptRows.map((p) => p.name),
           paymentStatuses: ['PAID', 'PENDING', 'FAILED', 'REFUNDED', 'OVERDUE'],
-          admins: [],
+          admins: adminRows.map((a) => ({ id: a.id, name: a.name })),
         },
       };
     } catch (err) {
@@ -462,6 +500,82 @@ export class SuperadminAnalyticsBillingReportsReadRepository {
       throw new SuperadminAnalyticsBillingReportsInternalException(
         SUPERADMIN_ANALYTICS_BILLING_REPORTS_ERRORS.QUERY_FAILED,
         'Failed to load billing analytics overview from PostgreSQL.',
+      );
+    }
+  }
+
+  /**
+   * @description Persists an append-only audit log and transactional outbox event when a billing report is exported.
+   */
+  async recordExportAudit(input: {
+    readonly actorId: string;
+    readonly libraryId?: string;
+    readonly format: string;
+    readonly recordCount: number;
+    readonly reason?: string;
+  }): Promise<void> {
+    if (!this.dataSource || !this.dataSource.isInitialized || typeof this.dataSource.transaction !== 'function') {
+      return;
+    }
+
+    const auditId = randomUUID();
+    const outboxId = randomUUID();
+    const eventId = randomUUID();
+    const requestId = randomUUID();
+    const aggregateId = UUID_V4_REGEX.test(input.libraryId ?? '') ? input.libraryId! : requestId;
+    const candidateActorId = UUID_V4_REGEX.test(input.actorId) ? input.actorId.toLowerCase() : null;
+    const candidateLibraryId = UUID_V4_REGEX.test(input.libraryId ?? '') ? input.libraryId!.toLowerCase() : null;
+
+    try {
+      await this.dataSource.transaction('READ COMMITTED', async (manager) => {
+        const actorRows = candidateActorId
+          ? ((await manager.query(
+              `SELECT id FROM public.users WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
+              [candidateActorId],
+            )) as Array<{ id: string }>)
+          : [];
+        const verifiedActorId = actorRows[0]?.id ?? null;
+
+        await manager.query(
+          `INSERT INTO public.audit_logs (
+             id, actor_id, operation, occurred_at, outcome, resource_type, resource_id, request_id, reason, library_id
+           )
+           VALUES ($1, $2, $3, CURRENT_TIMESTAMP, 'SUCCESS', 'analytics_billing_report', $4, $5, $6, $7)`,
+          [
+            auditId,
+            verifiedActorId,
+            'ANALYTICS_BILLING_REPORT_EXPORTED',
+            input.format,
+            requestId,
+            input.reason ?? `Exported ${input.recordCount} billing analytics records (${input.format})`,
+            candidateLibraryId,
+          ],
+        );
+
+        await manager.query(
+          `INSERT INTO public.outbox_events (
+             id, event_id, event_type, aggregate_id, payload, schema_version, available_at, attempt_count, status
+           )
+           VALUES ($1, $2, $3, $4, $5::jsonb, 1, CURRENT_TIMESTAMP, 0, 'PENDING')`,
+          [
+            outboxId,
+            eventId,
+            'analytics.billing_report.exported',
+            aggregateId,
+            JSON.stringify({
+              actorId: verifiedActorId ?? input.actorId,
+              libraryId: candidateLibraryId,
+              format: input.format,
+              recordCount: input.recordCount,
+              exportedAt: new Date().toISOString(),
+            }),
+          ],
+        );
+      });
+    } catch (err) {
+      throw new SuperadminAnalyticsBillingReportsInternalException(
+        SUPERADMIN_ANALYTICS_BILLING_REPORTS_ERRORS.QUERY_FAILED,
+        err instanceof Error ? `Failed to record billing report export audit: ${err.message}` : 'Failed to record billing report export audit.',
       );
     }
   }

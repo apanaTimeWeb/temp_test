@@ -4,12 +4,16 @@
 
 import {
   createManagerPaymentPromise,
+  fetchManagerPaymentPromiseMembers,
   fetchManagerPaymentPromises,
   markManagerPaymentPromisePaid,
   updateManagerPaymentPromise,
 } from '@/app/frontend_manager/manager_finance/finance_payment_promises/api/manager_finance_payment_promises.api';
 import { MANAGER_FINANCE_PAYMENT_PROMISES_QUERY_KEYS } from '@/app/frontend_manager/manager_finance/finance_payment_promises/api/manager_finance_payment_promises.query_keys';
-import type { ManagerFinancePaymentPromisesPaymentPromiseSample } from '@/app/frontend_manager/manager_finance/finance_payment_promises/types/ManagerFinancePaymentPromisesTypes';
+import type {
+  ManagerFinancePaymentPromiseCandidate,
+  ManagerFinancePaymentPromisesPaymentPromiseSample,
+} from '@/app/frontend_manager/manager_finance/finance_payment_promises/types/ManagerFinancePaymentPromisesTypes';
 import { createIdempotencyKey } from '@/lib/api';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useRef, type SetStateAction } from 'react';
@@ -19,8 +23,8 @@ import { toast } from 'sonner';
 export function useManagerFinancePaymentPromisesData(_todayDateStr: string, libraryId?: string) {
   const queryClient = useQueryClient();
   const markPaidKeyRef = useRef<{ id: string; key: string } | null>(null);
-  const createKeyRef = useRef<string | null>(null);
-  const updateKeyRef = useRef<{ id: string; key: string } | null>(null);
+  const createKeyRef = useRef<{ sig: string; key: string } | null>(null);
+  const updateKeyRef = useRef<{ id: string; sig: string; key: string } | null>(null);
 
   const listKey = MANAGER_FINANCE_PAYMENT_PROMISES_QUERY_KEYS.list(libraryId);
 
@@ -35,6 +39,16 @@ export function useManagerFinancePaymentPromisesData(_todayDateStr: string, libr
         toast.error(msg, { id: 'payment-promises-load-error' });
         throw new Error(msg);
       }
+      return res.data;
+    },
+  });
+
+  const membersQuery = useQuery({
+    queryKey: [...MANAGER_FINANCE_PAYMENT_PROMISES_QUERY_KEYS.all, 'members', libraryId ?? null] as const,
+    staleTime: 60_000,
+    queryFn: async (): Promise<ManagerFinancePaymentPromiseCandidate[]> => {
+      const res = await fetchManagerPaymentPromiseMembers();
+      if (!res.success) return [];
       return res.data;
     },
   });
@@ -59,10 +73,11 @@ export function useManagerFinancePaymentPromisesData(_todayDateStr: string, libr
 
   const createMutation = useMutation({
     mutationFn: async (body: { memberId: string; promisedAmountMinor: number; expectedDate: string; notes?: string }) => {
-      if (!createKeyRef.current) {
-        createKeyRef.current = createIdempotencyKey();
+      const sig = JSON.stringify(body);
+      if (!createKeyRef.current || createKeyRef.current.sig !== sig) {
+        createKeyRef.current = { sig, key: createIdempotencyKey() };
       }
-      const res = await createManagerPaymentPromise(body, createKeyRef.current);
+      const res = await createManagerPaymentPromise(body, createKeyRef.current.key);
       if (!res.success) throw new Error(res.message || 'Failed to create payment promise.');
       return res.data;
     },
@@ -70,12 +85,18 @@ export function useManagerFinancePaymentPromisesData(_todayDateStr: string, libr
       createKeyRef.current = null;
       await queryClient.invalidateQueries({ queryKey: MANAGER_FINANCE_PAYMENT_PROMISES_QUERY_KEYS.all });
     },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : 'Failed to create payment promise.', {
+        id: 'payment-promises-create-error',
+      });
+    },
   });
 
   const updateMutation = useMutation({
     mutationFn: async (vars: { id: string; body: { expectedDate?: string; promisedAmountMinor?: number; notes?: string } }) => {
-      if (!updateKeyRef.current || updateKeyRef.current.id !== vars.id) {
-        updateKeyRef.current = { id: vars.id, key: createIdempotencyKey() };
+      const sig = JSON.stringify(vars.body);
+      if (!updateKeyRef.current || updateKeyRef.current.id !== vars.id || updateKeyRef.current.sig !== sig) {
+        updateKeyRef.current = { id: vars.id, sig, key: createIdempotencyKey() };
       }
       const res = await updateManagerPaymentPromise(vars.id, vars.body, updateKeyRef.current.key);
       if (!res.success) throw new Error(res.message || 'Failed to update payment promise.');
@@ -84,6 +105,11 @@ export function useManagerFinancePaymentPromisesData(_todayDateStr: string, libr
     onSuccess: async () => {
       updateKeyRef.current = null;
       await queryClient.invalidateQueries({ queryKey: MANAGER_FINANCE_PAYMENT_PROMISES_QUERY_KEYS.all });
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : 'Failed to update payment promise.', {
+        id: 'payment-promises-update-error',
+      });
     },
   });
 
@@ -114,12 +140,16 @@ export function useManagerFinancePaymentPromisesData(_todayDateStr: string, libr
 
   return {
     promisesList,
+    memberCandidates: membersQuery.data ?? [],
     setPromisesList,
     markPromisePaid,
     createPromise: createMutation.mutateAsync,
     updatePromise: updateMutation.mutateAsync,
     isLoading: query.isLoading,
     isFetching: query.isFetching,
+    isCreating: createMutation.isPending,
+    isUpdating: updateMutation.isPending,
     error: query.error instanceof Error ? query.error.message : null,
+    refetch: query.refetch,
   };
 }

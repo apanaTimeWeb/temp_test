@@ -1,5 +1,6 @@
-// RESPONSIBILITY: Typed API client for subscriptions_overview wired to backend /api/v1/superadmin/subscriptions/overview.
-// FLOW: Feature caller -> superadmin_subscriptions_overview.api.ts -> apiFetch -> backend SubscriptionsOverview controllers
+// RESPONSIBILITY: Typed API client for subscriptions_overview wired to /api/v1/superadmin/subscriptions/overview.
+// FLOW: Feature caller -> superadmin_subscriptions_overview.api.ts -> apiFetch -> backend controllers
+
 import { apiFetch, type ApiResponse } from '@/lib/api';
 import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/config/superadmin_subscriptions_overview.url_config';
 
@@ -20,7 +21,9 @@ export async function fetchSubscriptionsOverview(
           .map(([k, v]) => [k, String(v)]),
       ).toString()
     : '';
-  const url = qs ? `${SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API.list}?${qs}` : SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API.list;
+  const url = qs
+    ? `${SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API.list}?${qs}`
+    : SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API.list;
   return apiFetch<unknown[]>(url, { method: 'GET' });
 }
 
@@ -28,15 +31,26 @@ export async function fetchSubscriptionsSummary(): Promise<ApiResponse<unknown>>
   return apiFetch<unknown>(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API.summary, { method: 'GET' });
 }
 
+export async function fetchSubscriptionPlansCatalog(): Promise<ApiResponse<unknown[]>> {
+  return apiFetch<unknown[]>(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API.plansCatalog, { method: 'GET' });
+}
+
 export async function fetchSubscriptionDetail(subscriptionId: string): Promise<ApiResponse<unknown>> {
-  return apiFetch<unknown>(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API.detail(subscriptionId), { method: 'GET' });
+  return apiFetch<unknown>(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API.detail(subscriptionId), {
+    method: 'GET',
+  });
 }
 
 export async function fetchSubscriptionHistory(subscriptionId: string): Promise<ApiResponse<unknown[]>> {
-  return apiFetch<unknown[]>(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API.history(subscriptionId), { method: 'GET' });
+  return apiFetch<unknown[]>(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API.history(subscriptionId), {
+    method: 'GET',
+  });
 }
 
-export async function createSubscription(payload: Record<string, unknown>, idempotencyKey: string): Promise<ApiResponse<unknown>> {
+export async function createSubscription(
+  payload: Record<string, unknown>,
+  idempotencyKey: string,
+): Promise<ApiResponse<unknown>> {
   return apiFetch<unknown>(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API.create, {
     method: 'POST',
     body: JSON.stringify(payload),
@@ -50,7 +64,7 @@ export async function updateSubscription(
   payload: Record<string, unknown>,
   idempotencyKey: string,
 ): Promise<ApiResponse<unknown>> {
-  return apiFetch<ApiResponse<unknown>>(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API.update(subscriptionId), {
+  return apiFetch<unknown>(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API.update(subscriptionId), {
     method: 'PATCH',
     body: JSON.stringify(payload),
     idempotencyKey,
@@ -62,7 +76,7 @@ export async function applySubscriptionAction(
   payload: Record<string, unknown>,
   idempotencyKey: string,
 ): Promise<ApiResponse<unknown>> {
-  return apiFetch<ApiResponse<unknown>>(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API.actions, {
+  return apiFetch<unknown>(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API.actions, {
     method: 'POST',
     body: JSON.stringify(payload),
     idempotencyKey,

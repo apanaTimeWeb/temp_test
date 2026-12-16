@@ -1,5 +1,6 @@
 'use client';
 
+import { ManagerAttendanceDailyLoadingState } from '@/app/frontend_manager/manager_attendance/attendance_daily/components/manager_attendance_daily_empty_states/ManagerAttendanceDailyLoadingState';
 import { ManagerAttendanceDailyHeaderBanner } from '@/app/frontend_manager/manager_attendance/attendance_daily/components/manager_attendance_daily_views/ManagerAttendanceDailyHeaderBanner';
 import { ManagerAttendanceDailyKpis } from '@/app/frontend_manager/manager_attendance/attendance_daily/components/manager_attendance_daily_views/ManagerAttendanceDailyKpis';
 import { ManagerAttendanceDailyTable } from '@/app/frontend_manager/manager_attendance/attendance_daily/components/manager_attendance_daily_views/ManagerAttendanceDailyTable';
@@ -13,7 +14,7 @@ import { exportManagerAttendanceDailyCsv } from '@/app/frontend_manager/manager_
 import { Save } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 function toLocalDateInputValue(date: Date): string {
@@ -33,16 +34,22 @@ export default function ManagerAttendanceDailyPage({ view, id, name, phone, smar
   const [activeTab, setActiveTab] = useState<'roster' | 'turnover'>('roster');
   const [date, setDate] = useState(() => todayStr);
   const [shift, setShift] = useState('All');
-  const { students, setStatus, setField, evictOverstay: handleEvictOverstay, saveAttendance } = useManagerAttendanceDailyData(date);
-  const [searchQuery, setSearchQuery] = useState('');
+  const {
+    students,
+    setStatus,
+    setField,
+    evictOverstay: handleEvictOverstay,
+    updateTurnoverRecord,
+    saveAttendance,
+    refetchRoster,
+    isLoading,
+    isFetching,
+    isError,
+    error,
+  } = useManagerAttendanceDailyData(date);
+  const [searchQuery, setSearchQuery] = useState(() => smartId ?? name ?? phone ?? '');
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
-  const [isSyncing, setIsSyncing] = useState(false);
-  const syncTimerRef = useRef<number | null>(null);
-
-  useEffect(() => () => {
-    if (syncTimerRef.current !== null) window.clearTimeout(syncTimerRef.current);
-  }, []);
 
   const shiftLabels: Record<string, string> = {
     Morning: tManagerUi('morning'),
@@ -51,16 +58,17 @@ export default function ManagerAttendanceDailyPage({ view, id, name, phone, smar
   };
   const shiftLabel = (value: string) => (value === 'All' ? tManagerUi('all') : shiftLabels[value] ?? value);
 
-  const handleSyncAttendance = () => {
-    setIsSyncing(true);
-    if (syncTimerRef.current !== null) window.clearTimeout(syncTimerRef.current);
-    syncTimerRef.current = window.setTimeout(() => {
-      syncTimerRef.current = null;
-      setIsSyncing(false);
-      toast.success('Biometric turnstile entry logs synchronized', {
+  const handleSyncAttendance = async () => {
+    const res = await refetchRoster();
+    if (res.isError) {
+      toast.error(res.error instanceof Error ? res.error.message : 'Failed to synchronize attendance register', {
         id: 'attendance-daily-sync',
       });
-    }, 600);
+      return;
+    }
+    toast.success('Attendance roster synchronized with server database', {
+      id: 'attendance-daily-sync',
+    });
   };
 
   const filtered = useMemo(() => {
@@ -111,22 +119,38 @@ export default function ManagerAttendanceDailyPage({ view, id, name, phone, smar
     await saveAttendance(dateLabel, marked);
   };
 
+  const turnoverCount = useMemo(
+    () =>
+      students.filter(
+        (s) => Boolean(s.isOverstay) || (s.status === 'present' && Boolean(s.outTime) && s.outTime !== '—'),
+      ).length,
+    [students],
+  );
+
+  if (isLoading && students.length === 0) {
+    return <ManagerAttendanceDailyLoadingState />;
+  }
+
   return (
     <div className="space-y-6 w-full max-w-full" data-route-view={view} data-route-id={id}>
-      {/* ── Hidden Sample Warning for Contract Compliance ── */}
-      <p
-        className="hidden fin-input-hint fin-text-warning"
-        role="status"
-        data-testid="manager-engagement-attendance-contract-warning"
-      >
-        {tManagerUi('sample_attendance_only_status_edits_are_an_in_page_previ_f63093')}
-      </p>
+      {isError && students.length === 0 && (
+        <div role="alert" className="rounded-2xl border border-danger bg-danger-bg p-4 flex items-center justify-between gap-3">
+          <span className="text-xs font-semibold text-danger-text">{error ?? 'Failed to load daily attendance roster.'}</span>
+          <button
+            type="button"
+            onClick={() => void handleSyncAttendance()}
+            className="px-3 py-1.5 rounded-lg border border-danger bg-card text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer"
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
       <ManagerAttendanceDailyHeaderBanner
         title={tManagerUi('daily_attendance')}
         subtitle={tManagerUi('mark_attendance_for_all_enrolled_students_by_shift')}
-        isSyncing={isSyncing}
-        onSync={handleSyncAttendance}
+        isSyncing={isFetching}
+        onSync={() => void handleSyncAttendance()}
         onExportCsv={handleExportCsv}
         onPrint={handlePrint}
       />
@@ -156,12 +180,15 @@ export default function ManagerAttendanceDailyPage({ view, id, name, phone, smar
           }`}
         >
           <span>{tManagerUi('turnover_queue_tab')}</span>
-          <span className="rounded-full bg-danger-bg text-danger border border-border px-2 py-0.5 text-xs font-bold">3</span>
+          <span className="rounded-full bg-danger-bg text-danger border border-border px-2 py-0.5 text-xs font-bold">{turnoverCount}</span>
         </button>
       </div>
 
       {activeTab === 'turnover' ? (
-        <ManagerAttendanceDailyFloorTurnoverQueue />
+        <ManagerAttendanceDailyFloorTurnoverQueue
+          students={students}
+          onTurnoverAction={updateTurnoverRecord}
+        />
       ) : (
         <>
           <ManagerAttendanceDailyToolbar

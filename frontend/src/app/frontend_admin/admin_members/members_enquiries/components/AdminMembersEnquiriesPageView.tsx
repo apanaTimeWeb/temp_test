@@ -205,12 +205,6 @@ export default function AdminEnquiriesPageView() {
               <MessageSquare size={14} strokeWidth={2} aria-hidden="true" />
               <span>Bulk WhatsApp ({timeFiltered.length})</span>
             </button>
-            <button data-testid="admin_enquiries-AdminEnquiriesPageView-control-007" className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border bg-surface-highlight px-3.5 py-2 text-xs font-medium text-info-text hover:bg-surface-hover motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40" type="button" disabled title={t('SMS_TITLE')}>
-              <Smartphone size={14} strokeWidth={2} aria-hidden="true" /> {t('SMS')}
-            </button>
-            <button data-testid="admin_enquiries-AdminEnquiriesPageView-control-008" className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border bg-surface-highlight px-3.5 py-2 text-xs font-medium text-primary hover:bg-surface-hover motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40" type="button" disabled title={t('EMAIL_TITLE')}>
-              <Mail size={14} strokeWidth={2} aria-hidden="true" /> {t('EMAIL')}
-            </button>
           </div>
         </div>
 
@@ -278,7 +272,7 @@ export default function AdminEnquiriesPageView() {
         onNavigateFullPage={(id) => { setSelectedEnquiryModal(null); router.push(ADMIN_ENQUIRIES_URLS.ENQUIRY_DETAIL(id)); }}
       />
       <AdminMembersEnquiriesBulkWhatsAppModal isOpen={isBulkWhatsAppOpen} onClose={() => setIsBulkWhatsAppOpen(false)} enquiries={timeFiltered} />
-      <AdminMembersEnquiriesImportModal isOpen={isImportModalOpen} onClose={() => setIsImportModalOpen(false)} onImport={handleImportLeads} />
+      <AdminMembersEnquiriesImportModal isOpen={isImportModalOpen} onClose={() => setIsImportModalOpen(false)} onImport={handleImportLeads} defaultBranch="" />
     </div>
   );
 }

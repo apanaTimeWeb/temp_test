@@ -40,6 +40,17 @@ export class ManagerMembersDirectoryQueryController {
     return result;
   }
 
+  @Get('edit-options')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_MEMBERS_DIRECTORY_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'Get active plans, shifts, seats, and lockers for member profile editing' })
+  getEditOptions(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Query() query: ManagerMembersDirectoryListQueryDto,
+  ) {
+    return this.service.getEditOptions(libraryId, query.branchId);
+  }
+
   @Get('export-csv')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_MEMBERS_DIRECTORY_RATE_TIERS.READ)

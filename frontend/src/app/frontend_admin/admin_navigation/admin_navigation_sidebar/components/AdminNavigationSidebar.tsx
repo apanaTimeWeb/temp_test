@@ -197,10 +197,10 @@ export function AdminNavigationSidebar({
           {expanded && (
             <Link
               href={ADMIN_ROUTES.DASHBOARD}
-              className="admin-sidebar-brand-link group"
+              className="admin-sidebar-brand-link group min-w-0 flex-1"
               onClick={mobileOpen ? closeMobile : undefined}
             >
-              <span className="admin-sidebar-brand-mark" aria-hidden="true">
+              <span className="admin-sidebar-brand-mark shrink-0" aria-hidden="true">
                 <BookOpen size={18} strokeWidth={2.2} className="text-on-primary motion-safe:transition-transform motion-safe:duration-slow motion-safe:group-hover:scale-110" />
               </span>
               <div className="flex flex-col min-w-0 justify-center">
@@ -208,7 +208,7 @@ export function AdminNavigationSidebar({
                   <span className="text-text-primary font-extrabold tracking-tight">Library</span>
                   <span className="text-primary font-black ml-0.5">OS</span>
                 </span>
-                <span className="text-micro font-bold uppercase tracking-wider text-primary leading-none mt-1">
+                <span className="text-[10px] font-bold uppercase tracking-normal text-primary leading-none mt-1 truncate">
                   {t('ADMINISTRATOR') ?? 'Admin'}
                 </span>
               </div>

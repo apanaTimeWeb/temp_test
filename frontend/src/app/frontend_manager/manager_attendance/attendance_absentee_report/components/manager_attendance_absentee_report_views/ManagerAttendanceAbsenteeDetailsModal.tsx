@@ -201,7 +201,7 @@ export function ManagerAttendanceAbsenteeDetailsModal({
             <button
               type="button"
               onClick={() => onSendWhatsApp(absentee)}
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-success-bg hover:bg-success-bg text-white text-xs font-semibold shadow-xs cursor-pointer motion-safe:transition-all"
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-success hover:opacity-90 text-on-success text-xs font-semibold shadow-xs cursor-pointer motion-safe:transition-all"
             >
               <MessageSquare size={14} />
               <span>Send WhatsApp Notice</span>

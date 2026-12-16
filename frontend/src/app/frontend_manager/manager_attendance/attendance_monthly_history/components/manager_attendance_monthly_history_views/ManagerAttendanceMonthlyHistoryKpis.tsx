@@ -27,7 +27,7 @@ export function ManagerAttendanceMonthlyHistoryKpis({
           <span className="text-micro font-semibold uppercase tracking-wider text-text-secondary">
             Enrolled In Scope
           </span>
-          <div className="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white font-mono">{totalEnrolled}</div>
+          <div className="mt-2 text-2xl sm:text-3xl font-extrabold text-text-primary font-mono">{totalEnrolled}</div>
           <p className="text-micro text-text-secondary mt-0.5">Active members</p>
         </div>
       </div>

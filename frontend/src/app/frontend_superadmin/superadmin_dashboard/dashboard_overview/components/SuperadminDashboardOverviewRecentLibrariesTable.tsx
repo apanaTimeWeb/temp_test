@@ -10,25 +10,25 @@ import { SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES } from "@/app/frontend_superadmin/
 import { useTranslations } from 'next-intl';
 
 const PLAN_STYLES: Record<string, string> = {
-  Enterprise: 'bg-purple-bg text-purple border-border',
-  Pro:        'bg-info-bg text-info border-border',
-  Starter:    'bg-primary-subtle text-primary border-border',
-  Basic:      'bg-input text-secondary border-border',
+  Enterprise: 'bg-purple-bg text-purple-text border-border',
+  Pro:        'bg-info-bg text-info-text border-border',
+  Starter:    'bg-primary-subtle text-primary-text border-border',
+  Basic:      'bg-input text-text-secondary border-border',
 };
 
 const STATUS_STYLES: Record<string, { badge: string; dot?: string; label: string }> = {
   active: {
-    badge: 'bg-success-bg text-success border-border',
+    badge: 'bg-success-bg text-success-text border-border',
     dot: 'bg-success',
     label: 'Active',
   },
   setup: {
-    badge: 'bg-info-bg text-info border-border',
+    badge: 'bg-info-bg text-info-text border-border',
     dot: 'bg-info',
     label: 'In Setup',
   },
   inactive: {
-    badge: 'bg-danger-bg text-danger border-border',
+    badge: 'bg-danger-bg text-danger-text border-border',
     dot: 'bg-danger',
     label: 'Inactive',
   },
@@ -48,11 +48,11 @@ export default function SuperadminDashboardOverviewRecentLibrariesTable({ data }
       minWidth: 180,
       cellRenderer: (p: ICellRendererParams<Library>) => (
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs bg-info-bg text-info border border-border shrink-0 shadow-card">
+          <div className="w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs bg-info-bg text-info-text border border-border shrink-0 shadow-card">
             {p.data?.initials}
           </div>
           <div>
-            <span className="font-semibold text-primary text-sm block leading-tight">{p.data?.name}</span>
+            <span className="font-semibold text-text-primary text-sm block leading-tight">{p.data?.name}</span>
             {p.data?.city && <span className="text-xs text-text-secondary block mt-0.5">{p.data.city}</span>}
           </div>
         </div>
@@ -64,7 +64,7 @@ export default function SuperadminDashboardOverviewRecentLibrariesTable({ data }
       flex: 1.5,
       minWidth: 140,
       cellRenderer: (p: ICellRendererParams<Library>) => (
-        <span className="text-primary text-xs sm:text-sm font-medium">{p.data?.owner}</span>
+        <span className="text-text-primary text-xs sm:text-sm font-medium">{p.data?.owner}</span>
       ),
     },
     {
@@ -73,12 +73,12 @@ export default function SuperadminDashboardOverviewRecentLibrariesTable({ data }
       flex: 1.1,
       minWidth: 120,
       cellRenderer: (p: ICellRendererParams<Library>) => {
-        const count = p.data?.branches ?? 1;
+        const count = p.data?.branches ?? 0;
         return (
           <div className="flex items-center gap-1.5">
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-primary-subtle text-primary border border-border">
-              <Building2 size={12} className="text-primary" />
-              <span>{count} {count > 1 ? 'Branches' : 'Branch'}</span>
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-primary-subtle text-primary-text border border-border">
+              <Building2 size={12} className="text-primary-text" />
+              <span>{count} {count === 1 ? 'Branch' : 'Branches'}</span>
             </span>
           </div>
         );
@@ -131,12 +131,7 @@ export default function SuperadminDashboardOverviewRecentLibrariesTable({ data }
       minWidth: 100,
       cellRenderer: (p: ICellRendererParams<Library>) => {
         const value = p.data?.joinedAt ?? '';
-        if (value === '2 hours ago') return <span className="text-xs text-text-secondary">{t('COPY.TWO_HOURS_AGO')}</span>;
-        if (value === '3 days ago') return <span className="text-xs text-text-secondary">{t('COPY.THREE_DAYS_AGO')}</span>;
-        if (value === '1 week ago') return <span className="text-xs text-text-secondary">{t('COPY.ONE_WEEK_AGO')}</span>;
-        if (value === '2 weeks ago') return <span className="text-xs text-text-secondary">{t('COPY.TWO_WEEKS_AGO')}</span>;
-        if (value === '1 month ago') return <span className="text-xs text-text-secondary">{t('COPY.ONE_MONTH_AGO')}</span>;
-        return <span className="text-xs text-text-secondary">{value || t('COPY.ILLUSTRATIVE_TIME')}</span>;
+        return <span className="text-xs text-text-secondary">{value || '—'}</span>;
       },
     },
     {
@@ -187,10 +182,11 @@ export default function SuperadminDashboardOverviewRecentLibrariesTable({ data }
         <SuperadminDashboardOverviewSemanticTable<Library>
           rowData={data}
           columnDefs={colDefs}
+          pagination={true}
+          paginationPageSize={5}
           rowHeight={54}
           headerHeight={46}
           suppressCellFocus={true}
-          suppressPaginationPanel={true}
         />
       </div>
     </div>

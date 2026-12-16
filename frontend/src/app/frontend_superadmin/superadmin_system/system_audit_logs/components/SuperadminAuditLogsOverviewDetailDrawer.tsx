@@ -58,7 +58,7 @@ export default function SuperadminAuditLogsOverviewDetailDrawer({ log, onClose }
 
   const drawerContent = (
     <div
-      className="sa-panel-overlay fixed inset-0 z-[9999] bg-black/80 backdrop-blur-md flex justify-end motion-safe:animate-in fade-in motion-safe:duration-200"
+      className="sa-panel-overlay fixed inset-0 z-[9999] bg-overlay-backdrop backdrop-blur-md flex justify-end motion-safe:animate-in fade-in motion-safe:duration-200"
       role="presentation"
       onClick={onClose}
       data-testid="superadmin-superadmin-audit-logs-overview-detail-drawer-div-line-58"

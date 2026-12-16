@@ -113,7 +113,7 @@ export function ManagerCommunicationNotificationCenterHistoryInspectModal({
           <button
             type="button"
             onClick={() => onResend(row)}
-            className="mgr-btn-primary inline-flex items-center gap-1.5 text-xs font-semibold py-2 px-4 rounded-xl bg-primary text-text-primary-foreground hover:opacity-95 motion-safe:transition-all cursor-pointer shadow-xs"
+            className="mgr-btn-primary inline-flex items-center gap-1.5 text-xs font-semibold py-2 px-4 rounded-xl bg-primary text-on-primary hover:opacity-95 motion-safe:transition-all cursor-pointer shadow-xs"
           >
             <Send size={12} />
             <span>Resend Now</span>

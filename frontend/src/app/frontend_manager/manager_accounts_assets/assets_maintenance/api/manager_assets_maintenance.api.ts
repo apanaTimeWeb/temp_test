@@ -88,6 +88,18 @@ export async function updateManagerAssetsMaintenanceStatus(
   return { ...res, data: parsed.data };
 }
 
+export async function deleteManagerAssetsMaintenanceOrder(
+  id: string,
+  idempotencyKey: string,
+): Promise<ApiResponse<{ id?: string; deleted?: boolean }>> {
+  const res = await apiFetch<unknown>(MANAGER_ASSETS_MAINTENANCE_API.DELETE(id), {
+    method: 'DELETE',
+    idempotencyKey,
+  });
+  if (!res.success) return res;
+  return { ...res, data: (res.data ?? { deleted: true }) as { id?: string; deleted?: boolean } };
+}
+
 export async function exportManagerAssetsMaintenanceReport(): Promise<
   ApiResponse<ManagerAssetsMaintenanceExportCsvResult>
 > {

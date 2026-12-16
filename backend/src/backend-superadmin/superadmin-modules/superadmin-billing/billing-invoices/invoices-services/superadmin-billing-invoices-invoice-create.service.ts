@@ -59,7 +59,11 @@ export class SuperadminBillingInvoicesInvoiceCreateService {
     const input = parsed.data;
     const payloadHash = createHash('sha256').update(JSON.stringify(input)).digest('hex').slice(0, 16);
     const key = idempotencyKey?.trim() ? `${idempotencyKey.trim()}:${payloadHash}` : `${input.invoiceId}:${randomUUID()}`;
-    const runner = this.idempotency ?? this.stubs.idempotency;
+    const runner: BillingInvoicesIdempotencyPort =
+      this.idempotency ??
+      (this.repository.hasInitializedDataSource()
+        ? { execute: async (_k, _s, work) => work() }
+        : this.stubs.idempotency);
 
     return runner.execute(key, 'billing.invoices.create', async () => {
       if (await this.repository.findByIdOrNumberAsync(input.invoiceId)) {
@@ -124,17 +128,27 @@ export class SuperadminBillingInvoicesInvoiceCreateService {
 
       await this.repository.saveAsync(record);
 
-      await (this.audit ?? this.stubs.audit).record({
-        actor,
+      const persistedDurably = await this.repository.recordAuditAndOutboxAsync({
+        actorId: actor.actorId,
+        actorRole: actor.roleId,
         operation: SUPERADMIN_BILLING_INVOICES_EVENTS.INVOICE_CREATED,
+        entityType: 'billing_invoice',
         resourceId: id,
         payload: { invoiceNumber: record.invoiceNumber, amount: record.amount },
       });
-      await (this.outbox ?? this.stubs.outbox).publish(
-        SUPERADMIN_BILLING_INVOICES_EVENTS.INVOICE_CREATED,
-        id,
-        { invoiceNumber: record.invoiceNumber, revision: 0 },
-      );
+      if (!persistedDurably) {
+        await (this.audit ?? this.stubs.audit).record({
+          actor,
+          operation: SUPERADMIN_BILLING_INVOICES_EVENTS.INVOICE_CREATED,
+          resourceId: id,
+          payload: { invoiceNumber: record.invoiceNumber, amount: record.amount },
+        });
+        await (this.outbox ?? this.stubs.outbox).publish(
+          SUPERADMIN_BILLING_INVOICES_EVENTS.INVOICE_CREATED,
+          id,
+          { invoiceNumber: record.invoiceNumber, revision: 0 },
+        );
+      }
 
       return this.responseMapper.toCommandResponse({
         operation: 'create',

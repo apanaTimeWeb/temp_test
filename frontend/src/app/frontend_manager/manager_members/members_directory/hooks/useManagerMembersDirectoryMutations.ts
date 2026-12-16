@@ -1,11 +1,14 @@
 import {
+  graduateManagerMember,
   updateManagerMemberProfile,
   updateManagerMemberStatus,
 } from '@/app/frontend_manager/manager_members/members_directory/api/manager_members_directory.api';
 import { MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS } from '@/app/frontend_manager/manager_members/members_directory/api/manager_members_directory.query_keys';
 import type {
   ManagerMembersDirectoryBackendStatus,
+  ManagerMembersDirectoryGraduatePayload,
   ManagerMembersDirectoryRecord,
+  ManagerMembersDirectoryStatusOptions,
   ManagerMembersDirectoryTenantScope,
 } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
 import { createIdempotencyKey } from '@/lib/api';
@@ -20,6 +23,7 @@ export function useManagerMembersDirectoryMutations(tenantScope: ManagerMembersD
   const queryClient = useQueryClient();
   const profileKeyRef = useRef<string | null>(null);
   const statusKeyRef = useRef<string | null>(null);
+  const graduateKeyRef = useRef<string | null>(null);
 
   const profileMutation = useMutation({
     mutationFn: async (updatedMember: ManagerMembersDirectoryRecord) => {
@@ -40,6 +44,11 @@ export function useManagerMembersDirectoryMutations(tenantScope: ManagerMembersD
           guardian: updatedMember.guardian,
           emergencyContact: updatedMember.emergencyContact,
           remarks: updatedMember.remarks,
+          type: updatedMember.type,
+          expiryDate: updatedMember.expiryDate,
+          shift: updatedMember.shift,
+          seat: updatedMember.seat,
+          locker: updatedMember.locker,
         },
         key,
       );
@@ -58,10 +67,18 @@ export function useManagerMembersDirectoryMutations(tenantScope: ManagerMembersD
   });
 
   const statusMutation = useMutation({
-    mutationFn: async ({ id, status }: { id: string; status: ManagerMembersDirectoryBackendStatus }) => {
+    mutationFn: async ({
+      id,
+      status,
+      options,
+    }: {
+      id: string;
+      status: ManagerMembersDirectoryBackendStatus;
+      options?: ManagerMembersDirectoryStatusOptions;
+    }) => {
       const key = statusKeyRef.current ?? createIdempotencyKey();
       statusKeyRef.current = key;
-      const res = await updateManagerMemberStatus(id, status, key);
+      const res = await updateManagerMemberStatus(id, status, key, options);
       if (!res.success) throw new Error(res.message || tErrors('UPDATE_FAILED'));
       return res.data;
     },
@@ -76,20 +93,51 @@ export function useManagerMembersDirectoryMutations(tenantScope: ManagerMembersD
     },
   });
 
+  const graduateMutation = useMutation({
+    mutationFn: async ({ id, payload }: { id: string; payload: ManagerMembersDirectoryGraduatePayload }) => {
+      const key = graduateKeyRef.current ?? createIdempotencyKey();
+      graduateKeyRef.current = key;
+      const res = await graduateManagerMember(id, payload, key);
+      if (!res.success) throw new Error(res.message || tErrors('UPDATE_FAILED'));
+      return res.data;
+    },
+    onSuccess: async () => {
+      graduateKeyRef.current = null;
+      await queryClient.invalidateQueries({ queryKey: MANAGER_MEMBERS_DIRECTORY_QUERY_KEYS.lists(tenantScope) });
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error && err.message ? err.message : tErrors('UPDATE_FAILED'), {
+        id: 'members-directory-graduate-error',
+      });
+    },
+  });
+
   const updateMember = useCallback(async (updatedMember: ManagerMembersDirectoryRecord) => {
     if (!updatedMember.id) return;
     profileKeyRef.current = createIdempotencyKey();
     await profileMutation.mutateAsync(updatedMember);
   }, [profileMutation]);
 
-  const updateMemberStatus = useCallback(async (id: string, status: ManagerMembersDirectoryBackendStatus) => {
-    statusKeyRef.current = createIdempotencyKey();
-    await statusMutation.mutateAsync({ id, status });
-  }, [statusMutation]);
+  const updateMemberStatus = useCallback(
+    async (id: string, status: ManagerMembersDirectoryBackendStatus, options?: ManagerMembersDirectoryStatusOptions) => {
+      statusKeyRef.current = createIdempotencyKey();
+      await statusMutation.mutateAsync({ id, status, options });
+    },
+    [statusMutation],
+  );
+
+  const graduateMember = useCallback(
+    async (id: string, payload: ManagerMembersDirectoryGraduatePayload) => {
+      graduateKeyRef.current = createIdempotencyKey();
+      await graduateMutation.mutateAsync({ id, payload });
+    },
+    [graduateMutation],
+  );
 
   return {
     updateMember,
     updateMemberStatus,
-    isMutating: profileMutation.isPending || statusMutation.isPending,
+    graduateMember,
+    isMutating: profileMutation.isPending || statusMutation.isPending || graduateMutation.isPending,
   };
 }

@@ -11,8 +11,11 @@ export interface CreateManagerComplaintPayload {
   memberId?: string;
   subject: string;
   description: string;
+  category?: string;
   priority?: string;
-  seatTag?: string;
+  seatNumber?: string;
+  studentPhone?: string;
+  anonymous?: boolean;
 }
 
 export async function createManagerComplaint(
@@ -60,7 +63,7 @@ function toValidatedCalendarDate(value: string): string {
 }
 
 export async function fetchManagerCommunicationComplaints(): Promise<ManagerCommunicationComplaintsComplaint[]> {
-  const response = await apiFetch<unknown>(MANAGER_COMMUNICATION_COMPLAINTS_URL);
+  const response = await apiFetch<unknown>(`${MANAGER_COMMUNICATION_COMPLAINTS_URL}?limit=100`);
   if (!response.success) {
     throw new Error(response.message || 'Unable to load complaints.');
   }
@@ -72,6 +75,7 @@ export async function fetchManagerCommunicationComplaints(): Promise<ManagerComm
     OPEN: 'open',
     IN_PROGRESS: 'in_progress',
     'IN-PROGRESS': 'in_progress',
+    ESCALATED: 'in_progress',
     RESOLVED: 'resolved',
   };
   const preNormalized = rawItems.map((entry) => {

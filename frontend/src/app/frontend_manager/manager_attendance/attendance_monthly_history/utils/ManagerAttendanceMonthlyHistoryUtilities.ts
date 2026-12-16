@@ -20,6 +20,9 @@ export function getStudentMonthlyAttendance(
   student: Student,
   monthKey: string = '2026-11'
 ): StudentMonthlyAttendanceSummary {
+  if (student.monthlySummary && student.monthlySummary.month === monthKey) {
+    return student.monthlySummary;
+  }
   const [yearStr, monthStr] = monthKey.split('-');
   const year = parseInt(yearStr || '2026', 10);
   const monthIndex = parseInt(monthStr || '11', 10) - 1;

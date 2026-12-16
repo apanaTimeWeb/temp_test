@@ -238,7 +238,7 @@ export default function SuperadminLibrariesOverviewPanel({ lib, mode, onClose, o
         {/* Modal Scrollable Content */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 bg-card">
           <p id="superadmin-libraries-panel-description" className="text-xs text-text-secondary leading-relaxed">
-            {t('COPY.SAMPLE_FIXTURE_ONLY_EDITING_AND_STATUS_CHANGES_REMAIN_LOCAL_TO_THIS_PAGE_AND_ARE_NOT_SENT_TO_A_SERVER')}
+            Updates sync directly to the live PostgreSQL platform directory.
           </p>
 
           {saveError && (

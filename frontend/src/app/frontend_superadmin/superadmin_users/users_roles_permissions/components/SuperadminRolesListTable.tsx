@@ -1,5 +1,5 @@
 'use client';
-// RESPONSIBILITY: Semantic accessible table listing all roles with single-line horizontal actions.
+// RESPONSIBILITY: Semantic accessible table listing all roles with single-line horizontal actions and optional server-side pagination.
 import { useState, useMemo } from 'react';
 import { SuperadminTablePagination } from '@/app/frontend_superadmin/components/SuperadminTablePagination';
 import { Shield, Copy, Trash2, Edit3, Lock, Users } from 'lucide-react';
@@ -14,6 +14,11 @@ interface SuperadminRolesListTableProps {
   onEditPermissions: (role: RoleDefinition) => void;
   onDuplicateRole: (role: RoleDefinition) => void;
   onDeleteRole: (roleId: string) => void;
+  page?: number;
+  pageSize?: number;
+  totalItems?: number;
+  onPageChange?: (page: number) => void;
+  onPageSizeChange?: (pageSize: number) => void;
 }
 
 export default function SuperadminRolesListTable({
@@ -25,13 +30,27 @@ export default function SuperadminRolesListTable({
   onEditPermissions,
   onDuplicateRole,
   onDeleteRole,
+  page: controlledPage,
+  pageSize: controlledPageSize,
+  totalItems: controlledTotalItems,
+  onPageChange,
+  onPageSizeChange,
 }: SuperadminRolesListTableProps) {
-  const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
+  const [localPage, setLocalPage] = useState(0);
+  const [localPageSize, setLocalPageSize] = useState(10);
 
-  const paginatedRoles = useMemo(() => {
+  const isServerPaged = typeof controlledTotalItems === 'number' && typeof onPageChange === 'function';
+  const page = isServerPaged ? (controlledPage ?? 0) : localPage;
+  const pageSize = isServerPaged ? (controlledPageSize ?? 10) : localPageSize;
+  const totalItems = isServerPaged ? controlledTotalItems : roles.length;
+  const handlePageChange = onPageChange ?? setLocalPage;
+  const handlePageSizeChange = onPageSizeChange ?? setLocalPageSize;
+
+  const displayedRoles = useMemo(() => {
+    if (isServerPaged) return roles;
     return roles.slice(page * pageSize, (page + 1) * pageSize);
-  }, [roles, page, pageSize]);
+  }, [isServerPaged, roles, page, pageSize]);
+
   const getCategoryBadge = (category: RoleDefinition['roleCategory']) => {
     switch (category) {
       case 'internal_platform':
@@ -61,12 +80,16 @@ export default function SuperadminRolesListTable({
       {/* Search & Category Filter Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-card border border-border shadow-md">
         <div className="relative flex-1 min-w-[240px]">
-          <input maxLength={250}
+          <input
+            maxLength={250}
             type="search"
             placeholder="Search roles by name or description..."
             value={searchQuery}
-            onChange={(e) => { setSearchQuery(e.target.value); setPage(0); }}
-            className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-1 focus:ring-primary outline-none"
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              handlePageChange(0);
+            }}
+            className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:ring-1 focus:ring-focus-ring outline-none"
           />
         </div>
 
@@ -80,11 +103,14 @@ export default function SuperadminRolesListTable({
             <button
               key={cat.id}
               type="button"
-              onClick={() => { setCategoryFilter(cat.id); setPage(0); }}
+              onClick={() => {
+                setCategoryFilter(cat.id);
+                handlePageChange(0);
+              }}
               className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap motion-safe:transition-all cursor-pointer ${
                 categoryFilter === cat.id
-                  ? 'bg-primary text-primary-foreground shadow-xs font-bold'
-                  : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+                  ? 'bg-primary text-on-primary shadow-xs font-bold'
+                  : 'text-text-secondary hover:text-text-primary hover:bg-surface'
               }`}
             >
               {cat.label}
@@ -94,10 +120,10 @@ export default function SuperadminRolesListTable({
       </div>
 
       {/* Semantic Table */}
-      <div className="rounded-2xl border border-border bg-card shadow-md overflow-hidden">
+      <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
         <div className="w-full overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
-            <thead className="bg-surface text-foreground border-b border-border font-bold uppercase tracking-wider text-xs whitespace-nowrap">
+            <thead className="bg-surface text-text-primary border-b border-border font-bold uppercase tracking-wider text-xs whitespace-nowrap">
               <tr>
                 <th scope="col" className="py-3 px-4">Role Name & System Tag</th>
                 <th scope="col" className="py-3 px-4">Category</th>
@@ -108,31 +134,31 @@ export default function SuperadminRolesListTable({
                 <th scope="col" className="py-3 px-4 min-w-[200px] text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/50 text-foreground">
-              {roles.length === 0 ? (
+            <tbody className="divide-y divide-border text-text-primary">
+              {displayedRoles.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-muted-foreground">
+                  <td colSpan={7} className="py-12 text-center text-text-secondary">
                     No roles matched your search criteria.
                   </td>
                 </tr>
               ) : (
-                paginatedRoles.map((role) => (
+                displayedRoles.map((role) => (
                   <tr key={role.id} className="hover:bg-surface motion-safe:transition-colors">
                     {/* Role Name */}
                     <td className="py-3 px-4">
                       <div className="flex items-center gap-2">
-                        <div className="font-bold text-foreground text-sm">{role.name}</div>
+                        <div className="font-bold text-text-primary text-sm">{role.name}</div>
                         {role.isSystemRole ? (
-                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs bg-muted text-muted-foreground border border-border" title="System core role">
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs bg-surface text-text-secondary border border-border" title="System core role">
                             <Lock size={10} /> System
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs bg-warning-bg text-warning border border-warning">
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs bg-warning-bg text-warning-text border border-warning">
                             <Shield size={10} /> Custom
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-muted-foreground line-clamp-1 mt-0.5">{role.description}</p>
+                      <p className="text-xs text-text-secondary line-clamp-1 mt-0.5">{role.description}</p>
                     </td>
 
                     {/* Category */}
@@ -143,8 +169,8 @@ export default function SuperadminRolesListTable({
 
                     {/* Users */}
                     <td className="py-3 px-4 whitespace-nowrap">
-                      <span className="inline-flex items-center gap-1 text-foreground font-semibold">
-                        <Users size={12} className="text-primary" />
+                      <span className="inline-flex items-center gap-1 text-text-primary font-semibold">
+                        <Users size={12} className="text-primary-text" />
                         {role.userCount} users
                       </span>
                     </td>
@@ -152,46 +178,43 @@ export default function SuperadminRolesListTable({
                     {/* Temporary Expiry */}
                     <td className="py-3 px-4 whitespace-nowrap">
                       {role.temporaryExpiryAllowed ? (
-                        <span className="text-success font-medium">Supported</span>
+                        <span className="text-success-text font-medium">Supported</span>
                       ) : (
-                        <span className="text-muted-foreground">Permanent Only</span>
+                        <span className="text-text-secondary">Permanent Only</span>
                       )}
                     </td>
 
                     {/* Updated At */}
-                    <td className="py-3 px-4 whitespace-nowrap font-mono text-muted-foreground">{role.updatedAt}</td>
+                    <td className="py-3 px-4 whitespace-nowrap font-mono text-text-secondary">{role.updatedAt}</td>
 
                     {/* Single-line Horizontal Actions */}
                     <td className="py-3 px-4 whitespace-nowrap text-right">
                       <div className="flex items-center justify-end gap-1.5 flex-nowrap whitespace-nowrap">
-                        {/* 1. Edit Matrix */}
                         <button
                           type="button"
                           onClick={() => onEditPermissions(role)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-primary bg-primary-subtle text-primary hover:bg-primary-subtle motion-safe:transition-all font-semibold cursor-pointer shrink-0"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border bg-primary-subtle text-primary-text hover:bg-surface-hover motion-safe:transition-all font-semibold cursor-pointer shrink-0"
                           title="Open Action-Level Permission Matrix"
                         >
                           <Edit3 size={12} />
                           <span>Permissions</span>
                         </button>
 
-                        {/* 2. Duplicate Role */}
                         <button
                           type="button"
                           onClick={() => onDuplicateRole(role)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-info bg-info-bg text-info hover:bg-info-bg motion-safe:transition-all font-semibold cursor-pointer shrink-0"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-info bg-info-bg text-info-text hover:bg-surface-hover motion-safe:transition-all font-semibold cursor-pointer shrink-0"
                           title="Duplicate this role"
                         >
                           <Copy size={12} />
                           <span>Duplicate</span>
                         </button>
 
-                        {/* 3. Delete Custom Role */}
                         {!role.isSystemRole && (
                           <button
                             type="button"
                             onClick={() => onDeleteRole(role.id)}
-                            className="inline-flex items-center justify-center h-7 w-7 rounded-lg border border-destructive/30 bg-destructive/15 text-destructive hover:bg-destructive/25 motion-safe:transition-all cursor-pointer shrink-0"
+                            className="inline-flex items-center justify-center h-7 w-7 rounded-lg border border-danger bg-danger-bg text-danger-text hover:bg-surface-hover motion-safe:transition-all cursor-pointer shrink-0"
                             title="Delete custom role"
                           >
                             <Trash2 size={12} />
@@ -208,9 +231,12 @@ export default function SuperadminRolesListTable({
         <SuperadminTablePagination
           page={page}
           pageSize={pageSize}
-          totalItems={roles.length}
-          onPageChange={setPage}
-          onPageSizeChange={setPageSize}
+          totalItems={totalItems}
+          onPageChange={handlePageChange}
+          onPageSizeChange={(size) => {
+            handlePageSizeChange(size);
+            handlePageChange(0);
+          }}
           itemLabel="roles"
         />
       </div>

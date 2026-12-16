@@ -93,6 +93,7 @@ export function useManagerMembersGroupAdmissionData(scope: ManagerMembersGroupAd
         return {
           fullName: st.name.trim(),
           phone: st.phone.trim(),
+          ...(st.email?.trim() ? { email: st.email.trim() } : {}),
           shiftId: matchedShift.id,
           seatId: matchedSeat.id,
         };
@@ -114,7 +115,7 @@ export function useManagerMembersGroupAdmissionData(scope: ManagerMembersGroupAd
           coordinatorPhone,
           planId: selectedPlan.id,
           discountMinor: 0,
-          amountPaidMinor: planPriceMinor * members.length,
+          amountPaidMinor: Math.max(1, planPriceMinor * members.length),
           paymentMode: (students[0]?.paymentMode || 'CASH').toUpperCase(),
           members,
         })
@@ -141,6 +142,8 @@ export function useManagerMembersGroupAdmissionData(scope: ManagerMembersGroupAd
     submitManualBatch,
     refreshBatches,
     isLoading: batchesQuery.isPending || optionsQuery.isPending,
+    isError: batchesQuery.isError || optionsQuery.isError,
+    error: batchesQuery.error instanceof Error ? batchesQuery.error.message : optionsQuery.error instanceof Error ? optionsQuery.error.message : null,
     isSubmitting: createBatchMutation.isPending,
   };
 }

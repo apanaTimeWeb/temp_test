@@ -203,8 +203,8 @@ export function ManagerSeatsMatrixGridView({
                             isMaint
                               ? 'bg-surface text-text-secondary border border-border opacity-50'
                               : isBooked
-                                ? 'bg-danger text-white'
-                                : 'bg-success text-white'
+                                ? 'bg-danger text-on-danger'
+                                : 'bg-success text-on-success'
                           }`}
                         >
                           {letter}

@@ -46,7 +46,7 @@ export default function ManagerFinanceSecurityDepositsTimeHorizonBar({
 
       <div className="flex flex-wrap items-center gap-2">
         {/* Segmented Time Horizon Pills */}
-        <div className="inline-flex bg-surface-muted p-1 rounded-xl border border-border flex-wrap gap-1">
+        <div className="inline-flex bg-surface-highlight p-1 rounded-xl border border-border flex-wrap gap-1">
           {timeHorizonOptions.map((opt) => (
             <button
               key={opt.id}
@@ -54,7 +54,7 @@ export default function ManagerFinanceSecurityDepositsTimeHorizonBar({
               onClick={() => onChangeTimeHorizon(opt.id)}
               className={`min-h-8 px-2.5 sm:px-3 py-1 text-xs font-medium rounded-lg motion-safe:transition-all focus-visible:ring-2 focus-visible:ring-focus-ring outline-none ${
                 timeHorizon === opt.id
-                  ? 'bg-primary text-text-primary-foreground font-semibold shadow-sm'
+                  ? 'bg-primary text-on-primary font-semibold shadow-sm'
                   : 'text-text-secondary hover:text-text-primary'
               }`}
             >
@@ -65,7 +65,7 @@ export default function ManagerFinanceSecurityDepositsTimeHorizonBar({
 
         {/* Custom Date Range Picker */}
         {timeHorizon === 'custom' && (
-          <div className="flex items-center gap-2 flex-wrap text-xs bg-surface-muted p-1.5 rounded-lg border border-border">
+          <div className="flex items-center gap-2 flex-wrap text-xs bg-surface-highlight p-1.5 rounded-lg border border-border">
             <label className="flex items-center gap-1 text-text-secondary">
               <span>From:</span>
               <input maxLength={100}

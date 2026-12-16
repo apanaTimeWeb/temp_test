@@ -23,7 +23,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback,useState } from 'react';
 import { useForm } from 'react-hook-form';
 
-/** Creates an in-memory ticket confirmation only in explicit demo mode; no server ticket is implied. */
+/** Submits an administrative support ticket to the backend database and renders confirmation details. */
 export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportCreateTicketFormProps) {
   const t = useTranslations('ADMIN_SUPPORT');
   const router = useRouter();
@@ -43,8 +43,8 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
   const requestCancel = () => { if (isDirty) { setPendingHref(null); setShowDiscardDialog(true); return; } onCancel(); };
   const discardDraft = () => { const destination = pendingHref; reset({ category: 'other', priority: 'medium', subject: '', description: '' }); setPendingHref(null); setShowDiscardDialog(false); if (destination) router.push(destination); else onCancel(); };
 
-  const handleCreateTicket = handleSubmit((values) => {
-    void submitTicket(
+  const handleCreateTicket = handleSubmit(async (values) => {
+    await submitTicket(
       {
         branchId: selectedBranch?.id ?? branches[0]?.id,
         category: values.category,
@@ -60,6 +60,7 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
   });
 
   if (createdTicket) {
+    const ticketRef = createdTicket.ticketCode || createdTicket.id;
     return (
       <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card space-y-5" aria-labelledby="admin-support-ticket-created-title">
         <div className="flex items-center gap-3 border-b border-border pb-4">
@@ -67,13 +68,13 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
             <CheckCircle2 size={20} aria-hidden="true" />
           </div>
           <div>
-            <h2 id="admin-support-ticket-created-title" className="text-base font-bold text-text-primary">Support Ticket Created</h2>
-            <p className="text-xs text-text-secondary mt-0.5">Your ticket has been submitted to support.</p>
+            <h2 id="admin-support-ticket-created-title" className="text-base font-bold text-text-primary">{t('TICKET_CREATED_TITLE')}</h2>
+            <p className="text-xs text-text-secondary mt-0.5">{t('TICKET_CREATED_SUBTITLE')}</p>
           </div>
         </div>
 
         <p role="status" className="rounded-xl border border-success bg-success-bg p-3.5 text-xs text-success-text font-medium">
-          Ticket Reference: {createdTicket.id}
+          {t('TICKET_REFERENCE_LABEL', { ref: ticketRef })}
         </p>
 
         <dl className="grid gap-3.5 sm:grid-cols-2 rounded-2xl border border-border bg-surface-highlight p-4 sm:p-5">
@@ -121,7 +122,7 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
             <Ticket size={18} className="text-primary" aria-hidden="true" />
             <span>{t('CREATE_TICKET_TITLE')}</span>
           </h2>
-          <p className="text-xs text-text-secondary mt-0.5">Fill in issue particulars to open a new support ticket</p>
+          <p className="text-xs text-text-secondary mt-0.5">{t('CREATE_TICKET_SUBTITLE')}</p>
         </div>
         <button
           type="button"
@@ -218,7 +219,7 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
             id="admin-support-ticket-description"
             className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-focus-ring min-h-28 resize-y"
             placeholder={t('DESCRIPTION_PLACEHOLDER')}
-            maxLength={5000}
+            maxLength={4000}
             {...register('description')}
             aria-invalid={Boolean(errors.description)}
             aria-describedby={errors.description ? 'admin-support-ticket-description-error' : undefined}
@@ -257,7 +258,7 @@ export default function AdminSupportCreateTicketForm({ onCancel }: AdminSupportC
             disabled={isSubmitting}
           >
             <Send size={14} strokeWidth={2} aria-hidden="true" />
-            <span>Submit Ticket</span>
+            <span>{t('SUBMIT_TICKET')}</span>
           </button>
         </div>
       </form>

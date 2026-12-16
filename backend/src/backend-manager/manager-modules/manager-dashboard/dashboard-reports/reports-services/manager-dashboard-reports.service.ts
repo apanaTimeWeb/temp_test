@@ -54,6 +54,7 @@ export class ManagerDashboardReportsService {
     libraryId?: string,
     branchId?: string,
     range?: string,
+    customWindow?: { startDate?: string; endDate?: string },
   ): Promise<ApiSuccess<ManagerDashboardReportsDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
@@ -61,10 +62,18 @@ export class ManagerDashboardReportsService {
     if (!(MANAGER_DASHBOARD_REPORT_RANGES as readonly string[]).includes(normRange)) {
       throw new ManagerDashboardReportsValidationException('range must be This Week, This Month, or Last 30 Days');
     }
+    const startDate = customWindow?.startDate?.trim() || undefined;
+    const endDate = customWindow?.endDate?.trim() || undefined;
+    if (startDate && endDate && startDate > endDate) {
+      throw new ManagerDashboardReportsValidationException('startDate must not be after endDate');
+    }
 
     const ds = this.assertDb();
     try {
-      const data = await this.repository.getReports(ds.manager, validLibraryId, normRange, validBranchId);
+      const data = await this.repository.getReports(ds.manager, validLibraryId, normRange, validBranchId, {
+        startDate,
+        endDate,
+      });
       return {
         success: true,
         message: 'MANAGER.DASHBOARD_REPORTS_GENERATED',

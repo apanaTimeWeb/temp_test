@@ -58,7 +58,8 @@ export class AdminSeatsManagementCommandController {
     @Param('id') id: string,
     @Body() body: AdminSeatsUpdateRequestDto,
   ): Promise<ApiSuccess<AdminSeatsManagementDomain>> {
-    return this.service.updateSeat(libraryId, id, body, tenantContext?.branchId);
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext);
+    return this.service.updateSeat(libraryId, id, body, authorizedBranchId);
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -74,6 +75,7 @@ export class AdminSeatsManagementCommandController {
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Param('id') id: string,
   ): Promise<ApiSuccess<{ deleted: boolean }>> {
-    return this.service.deleteSeat(libraryId, id, tenantContext?.branchId);
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext);
+    return this.service.deleteSeat(libraryId, id, authorizedBranchId);
   }
 }

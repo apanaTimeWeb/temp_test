@@ -57,4 +57,15 @@ export class ManagerSeatsMatrixQueryController {
     }
     return result;
   }
+
+  @Get('candidates')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_SEATS_MATRIX_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'List active branch students available for seat allocation' })
+  listCandidates(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Query() query: ManagerSeatsMatrixQueryDto,
+  ) {
+    return this.service.listCandidates(libraryId, query.branchId);
+  }
 }

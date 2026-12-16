@@ -1,5 +1,6 @@
 'use client';
 
+import { ManagerAssetsRegisterLoadingState } from '@/app/frontend_manager/manager_accounts_assets/assets_register/components/ManagerAssetsRegisterLoadingState';
 import { ManagerAssetsRegisterAddModal } from '@/app/frontend_manager/manager_accounts_assets/assets_register/components/manager_assets_register_dialogs/ManagerAssetsRegisterAddModal';
 import { ManagerAssetsRegisterConfirmModal } from '@/app/frontend_manager/manager_accounts_assets/assets_register/components/manager_assets_register_dialogs/ManagerAssetsRegisterConfirmModal';
 import { ManagerAssetsRegisterDeleteDialog } from '@/app/frontend_manager/manager_accounts_assets/assets_register/components/manager_assets_register_dialogs/ManagerAssetsRegisterDeleteDialog';
@@ -24,7 +25,7 @@ import { toast } from 'sonner';
 export default function ManagerAssetsRegisterPage({ view, id }: ManagerAssetsRegisterMainProps) {
   const tManagerUi = useTranslations('manager.manager_assets.ui');
   const formatManagerAssetsCurrency = useManagerAssetsCurrencyFormatter();
-  const { assets, confirmAddAsset, toggleAssetStatus, removeAsset } = useManagerAssetsRegisterData();
+  const { assets, isLoading, isError, error, refetch, confirmAddAsset, toggleAssetStatus, removeAsset } = useManagerAssetsRegisterData();
   const [statusFilter, setStatusFilter] = useState('all');
   const [catFilter, setCatFilter] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -72,8 +73,8 @@ export default function ManagerAssetsRegisterPage({ view, id }: ManagerAssetsReg
     }
   };
 
-  const handleDeleteAsset = async (assetId: number) => {
-    await removeAsset(assetId);
+  const handleDeleteAsset = async (assetId: number): Promise<boolean> => {
+    return removeAsset(assetId);
   };
 
   const handleResetFilters = () => {
@@ -135,8 +136,24 @@ export default function ManagerAssetsRegisterPage({ view, id }: ManagerAssetsReg
   const effectivePage = Math.min(page, pageCount - 1);
   const paginated = sortedRows.slice(effectivePage * pageSize, (effectivePage + 1) * pageSize);
 
+  if (isLoading && assets.length === 0) {
+    return <ManagerAssetsRegisterLoadingState />;
+  }
+
   return (
     <div className="space-y-6" data-route-view={view} data-route-id={id}>
+      {isError && assets.length === 0 && (
+        <div role="alert" className="rounded-2xl border border-danger bg-danger-bg p-4 flex items-center justify-between gap-3">
+          <span className="text-xs font-semibold text-danger">{error ?? 'Failed to load assets register.'}</span>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="px-3 py-1.5 rounded-lg border border-danger bg-card text-xs font-semibold text-danger hover:bg-surface-hover cursor-pointer"
+          >
+            Retry
+          </button>
+        </div>
+      )}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-text-primary">{tManagerUi('asset_manager') || 'Asset Register'}</h1>
@@ -242,9 +259,9 @@ export default function ManagerAssetsRegisterPage({ view, id }: ManagerAssetsReg
       <ManagerAssetsRegisterDeleteDialog
         pendingDeleteAsset={pendingDeleteAsset}
         onCancel={() => setPendingDeleteAsset(null)}
-        onConfirmDelete={(assetId) => {
-          handleDeleteAsset(assetId);
-          setPendingDeleteAsset(null);
+        onConfirmDelete={async (assetId) => {
+          const ok = await handleDeleteAsset(assetId);
+          if (ok) setPendingDeleteAsset(null);
         }}
       />
     </div>

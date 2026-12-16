@@ -5,7 +5,12 @@ export interface AdminFinanceRefundDomain {
   readonly id: string;
   readonly libraryId: string;
   readonly branchId: string;
+  readonly branchName?: string | null;
   readonly memberId: string;
+  readonly studentName?: string | null;
+  readonly smartId?: string | null;
+  readonly studentPhone?: string | null;
+  readonly studentEmail?: string | null;
   readonly paymentId: string | null;
   readonly securityDepositId: string | null;
   readonly exitDate: string | null;

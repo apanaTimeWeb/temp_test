@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Query controller for manager member ID cards (Rule 48).
 // FLOW: HTTP request -> ManagerMembersIdCardGeneratorQueryController -> ManagerMembersIdCardGeneratorService -> response envelope
 
-import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata, UseGuards } from '@nestjs/common';
+import { Controller, Get, HttpCode, HttpStatus, Param, ParseUUIDPipe, Query, SetMetadata, UseGuards } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
@@ -38,5 +38,27 @@ export class ManagerMembersIdCardGeneratorQueryController {
       return mapManagerMembersIdCardGeneratorListToRag(result) as ApiSuccess<ManagerMemberIdCardDomain[]>;
     }
     return result;
+  }
+
+  @Get('candidates')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_ID_CARD_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'List branch members with active shift, seat, plan, and ID card print telemetry' })
+  listCandidates(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Query() query: ManagerIdCardListQueryDto,
+  ) {
+    return this.service.listCandidates(libraryId, query.branchId);
+  }
+
+  @Get(':id')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_ID_CARD_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'Get single member ID card profile by member UUID' })
+  getCandidateById(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+  ) {
+    return this.service.getCandidateById(libraryId, id);
   }
 }

@@ -120,7 +120,14 @@ export class ManagerAssetsRegisterService {
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.createAsset(em, validLibraryId, dto));
+      const data = await ds.transaction(async (em) => {
+        const resolvedBranchId =
+          dto.branchId ?? (await this.repository.resolveDefaultBranchId(em, validLibraryId)) ?? undefined;
+        if (!resolvedBranchId) {
+          throw new ManagerAssetsRegisterValidationException('Valid branchId UUID is required');
+        }
+        return this.repository.createAsset(em, validLibraryId, { ...dto, branchId: resolvedBranchId });
+      });
       return {
         success: true,
         message: 'MANAGER.ASSET_CREATED',

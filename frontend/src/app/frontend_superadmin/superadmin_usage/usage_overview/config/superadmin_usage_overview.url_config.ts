@@ -15,8 +15,9 @@ export const SUPERADMIN_USAGE_OVERVIEW_ROUTES = {
 export const SUPERADMIN_USAGE_OVERVIEW_API = {
   /** GET /api/v1/superadmin/usage/overview — all libraries 12-resource usage list */
   list: '/api/v1/superadmin/usage/overview' as const,
-  /** GET /api/v1/superadmin/usage/summary — system aggregate totals */
-  summary: '/api/v1/superadmin/usage/summary' as const,
-  /** GET /api/v1/superadmin/usage/libraries/:id — single library full 12-resource metrics */
-  detail: (libraryId: string) => `/api/v1/superadmin/usage/libraries/${libraryId}` as const,
+  /** GET /api/v1/superadmin/usage/overview/summary — system aggregate totals */
+  summary: '/api/v1/superadmin/usage/overview/summary' as const,
+  /** GET /api/v1/superadmin/usage/overview/libraries/:id — single library full 12-resource metrics */
+  detail: (libraryId: string) =>
+    `/api/v1/superadmin/usage/overview/libraries/${encodeURIComponent(libraryId)}` as const,
 } as const;

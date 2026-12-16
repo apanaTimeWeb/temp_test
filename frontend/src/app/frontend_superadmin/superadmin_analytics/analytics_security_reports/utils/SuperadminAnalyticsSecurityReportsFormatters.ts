@@ -56,6 +56,12 @@ export function exportSecurityRecordsAsCsv(records: SecurityReportTableRecord[],
   triggerBrowserDownload(csv, filename, 'text/csv;charset=utf-8;');
 }
 
+function resolveThemeCssColor(varName: string, fallback: string): string {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return fallback;
+  const val = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+  return val || fallback;
+}
+
 export function exportSecurityRecordsAsExcel(records: SecurityReportTableRecord[], filename = 'security_report.xls'): void {
   const headers = ['Timestamp', 'Event Type', 'Severity', 'Library Code', 'Library Name', 'Branch', 'Plan', 'Admin / User', 'Email', 'IP Address', 'Location', 'Details'];
   const rows = records.map((r) => [
@@ -63,12 +69,17 @@ export function exportSecurityRecordsAsExcel(records: SecurityReportTableRecord[
     r.branchName, r.plan, r.adminName, r.adminEmail, r.ipAddress, r.location, r.details,
   ]);
 
+  const headerBg = resolveThemeCssColor('--color-danger', 'rgb(153, 27, 27)');
+  const headerText = resolveThemeCssColor('--color-on-primary', 'white');
+  const borderCol = resolveThemeCssColor('--color-border', 'rgb(203, 213, 225)');
+  const zebraBg = resolveThemeCssColor('--color-card', 'rgb(254, 242, 242)');
+
   const html = `
     <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
     <head>
       <!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Security</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->
       <meta http-equiv="content-type" content="text/plain; charset=UTF-8"/>
-      <style>table { border-collapse: collapse; width: 100%; font-family: sans-serif; font-size: 12px; } th { background-color: #991b1b; color: #ffffff; font-weight: bold; padding: 8px; border: 1px solid #b91c1c; text-align: left; } td { padding: 6px; border: 1px solid #cbd5e1; } tr:nth-child(even) { background-color: #fef2f2; }</style>
+      <style>table { border-collapse: collapse; width: 100%; font-family: sans-serif; font-size: 12px; } th { background-color: ${headerBg}; color: ${headerText}; font-weight: bold; padding: 8px; border: 1px solid ${borderCol}; text-align: left; } td { padding: 6px; border: 1px solid ${borderCol}; } tr:nth-child(even) { background-color: ${zebraBg}; }</style>
     </head>
     <body>
       <table><thead><tr>${headers.map((h) => `<th>${h}</th>`).join('')}</tr></thead>

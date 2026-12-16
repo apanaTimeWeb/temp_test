@@ -15,16 +15,22 @@ function assertApiSuccess<T>(res: { success: boolean; data?: T; message?: string
 }
 
 export async function fetchAdminAutoSuspendRules(branchId?: string) {
-  const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
-  const res = await apiFetch<unknown>(`${ADMIN_FINANCE_AUTO_SUSPEND_API.RULES}${qs}`, { method: 'GET' });
+  const params = new URLSearchParams({ limit: '100' });
+  if (branchId && branchId.toUpperCase() !== 'ALL') {
+    params.set('branchId', branchId);
+  }
+  const res = await apiFetch<unknown>(`${ADMIN_FINANCE_AUTO_SUSPEND_API.RULES}?${params.toString()}`, { method: 'GET' });
   const data = assertApiSuccess(res, 'Failed to load auto-suspend rules.');
   const list = Array.isArray(data) ? data : [data];
   return z.array(AdminAutoSuspendRuleSchema).parse(list);
 }
 
 export async function fetchAdminSuspendedMembers(branchId?: string) {
-  const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
-  const res = await apiFetch<unknown>(`${ADMIN_FINANCE_AUTO_SUSPEND_API.MEMBERS}${qs}`, { method: 'GET' });
+  const params = new URLSearchParams({ limit: '100' });
+  if (branchId && branchId.toUpperCase() !== 'ALL') {
+    params.set('branchId', branchId);
+  }
+  const res = await apiFetch<unknown>(`${ADMIN_FINANCE_AUTO_SUSPEND_API.MEMBERS}?${params.toString()}`, { method: 'GET' });
   const data = assertApiSuccess(res, 'Failed to load suspended members.');
   const rows = Array.isArray(data)
     ? data
@@ -47,6 +53,8 @@ export async function upsertAdminAutoSuspendRules(
   body: {
     branchId?: string;
     overdueGraceDays?: number;
+    maxConsecutiveAbsentDays?: number;
+    releaseSeatOnSuspend?: boolean;
     enabled?: boolean;
     sendWhatsappWarning?: boolean;
   },

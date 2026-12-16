@@ -25,17 +25,31 @@ import {
 
 export const ExportJobRequestSchema = z
   .object({
-    dataset: z.enum(['SUBSCRIPTIONS', 'INVOICES', 'USAGE', 'AUDIT_LOGS']),
-    format: z.enum(['CSV', 'JSON', 'XLSX']),
+    dataset: z.enum(['SUBSCRIPTIONS', 'INVOICES', 'USAGE', 'AUDIT_LOGS']).optional(),
+    scope: z.enum(['TENANT', 'BRANCH']).optional(),
+    format: z.enum(['CSV', 'JSON', 'XLSX', 'ENCRYPTED_ZIP', 'CSV_ARCHIVE', 'SQL_DUMP']),
     libraryId: z.string().uuid().optional(),
+    tenantId: z.string().uuid().optional(),
+    branchId: z.string().uuid().nullable().optional(),
+    entities: z.array(z.string().trim().min(1).max(64)).min(1).optional(),
+    encryptionPassword: z.string().max(128).nullable().optional(),
     reason: z.string().trim().min(1).max(500).optional(),
   })
-  .strict();
+  .strict()
+  .refine(
+    (v) => Boolean(v.dataset) || Boolean(v.scope && (v.tenantId || v.libraryId)),
+    { message: 'Either dataset or scope + tenantId/libraryId must be provided' },
+  )
+  .refine(
+    (v) => v.scope !== 'BRANCH' || Boolean(v.branchId),
+    { message: 'branchId UUID is required when scope is BRANCH' },
+  );
 
 export const ExportJobFilterSchema = z
   .object({
     dataset: z.enum(['SUBSCRIPTIONS', 'INVOICES', 'USAGE', 'AUDIT_LOGS']).optional(),
-    format: z.enum(['CSV', 'JSON', 'XLSX']).optional(),
+    scope: z.enum(['TENANT', 'BRANCH']).optional(),
+    format: z.enum(['CSV', 'JSON', 'XLSX', 'ENCRYPTED_ZIP', 'CSV_ARCHIVE', 'SQL_DUMP']).optional(),
     status: z.enum(['QUEUED', 'PROCESSING', 'READY', 'CANCELLED', 'FAILED']).optional(),
     libraryId: z.string().uuid().optional(),
     page: z.coerce.number().int().min(1).max(1000).optional(),
@@ -165,13 +179,20 @@ export class SuperadminExportManagementService {
         parsed.error.message,
       );
     }
+    const scope = parsed.data.scope ?? (parsed.data.branchId ? 'BRANCH' : 'TENANT');
+    const libraryId = parsed.data.libraryId ?? parsed.data.tenantId ?? null;
+    const entities = parsed.data.entities ?? (parsed.data.dataset ? [parsed.data.dataset] : ['USAGE']);
+    const dataset = parsed.data.dataset ?? (scope === 'BRANCH' ? 'USAGE' : 'AUDIT_LOGS');
     // Never mark READY without generated artifact, checksum, and storage confirmation (ISSUE-129).
     return this.assertRepository().saveAsync({
       id: randomUUID(),
-      dataset: parsed.data.dataset,
+      dataset,
+      scope,
       format: parsed.data.format,
       status: 'QUEUED',
-      libraryId: parsed.data.libraryId ?? null,
+      libraryId,
+      branchId: parsed.data.branchId ?? null,
+      entities,
       requestedBy: actor.actorId,
       reason: parsed.data.reason ?? null,
     });

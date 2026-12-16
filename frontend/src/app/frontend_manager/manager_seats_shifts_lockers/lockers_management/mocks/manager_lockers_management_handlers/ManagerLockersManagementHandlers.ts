@@ -1,10 +1,7 @@
 import { MANAGER_LOCKERS_MANAGEMENT_API } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/config/manager_lockers_management.url_config';
 import {
-MANAGER_SEATS_SHIFTS_LOCKERS_ALLOCATIONS_FIXTURE,
-MANAGER_SEATS_SHIFTS_LOCKERS_EMPTY_FIXTURE,
-MANAGER_SEATS_SHIFTS_LOCKERS_HISTORY_FIXTURE,
-MANAGER_SEATS_SHIFTS_LOCKERS_LOCKERS_FIXTURE,
-MANAGER_SEATS_SHIFTS_LOCKERS_SEAT_MATRIX_FIXTURE,
+  MANAGER_SEATS_SHIFTS_LOCKERS_EMPTY_FIXTURE,
+  MANAGER_SEATS_SHIFTS_LOCKERS_LOCKERS_FIXTURE,
 } from '@/app/frontend_manager/manager_seats_shifts_lockers/lockers_management/mocks/manager_lockers_management_fixtures/ManagerLockersManagementApiFixtures';
 import { http,HttpResponse } from 'msw';
 
@@ -27,10 +24,7 @@ export function managerSeatsShiftsLockersTestResponse(request: Request, populate
   return HttpResponse.json(mode === 'empty' ? MANAGER_SEATS_SHIFTS_LOCKERS_EMPTY_FIXTURE : populated);
 }
 
-/** Read-only handlers mirror only existing GET URLs; no allocation or migration writes are invented. */
+/** Read-only handlers mirror only module-owned GET URLs. */
 export const managerSeatsShiftsLockersHandlers = [
-  http.get(`*${MANAGER_LOCKERS_MANAGEMENT_API.SEAT_MATRIX}`, ({ request }) => managerSeatsShiftsLockersTestResponse(request, MANAGER_SEATS_SHIFTS_LOCKERS_SEAT_MATRIX_FIXTURE)),
   http.get(`*${MANAGER_LOCKERS_MANAGEMENT_API.LOCKERS}`, ({ request }) => managerSeatsShiftsLockersTestResponse(request, MANAGER_SEATS_SHIFTS_LOCKERS_LOCKERS_FIXTURE)),
-  http.get(`*${MANAGER_LOCKERS_MANAGEMENT_API.ALLOCATIONS}`, ({ request }) => managerSeatsShiftsLockersTestResponse(request, MANAGER_SEATS_SHIFTS_LOCKERS_ALLOCATIONS_FIXTURE)),
-  http.get(`*${MANAGER_LOCKERS_MANAGEMENT_API.HISTORY}`, ({ request }) => managerSeatsShiftsLockersTestResponse(request, MANAGER_SEATS_SHIFTS_LOCKERS_HISTORY_FIXTURE)),
 ];

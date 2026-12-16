@@ -57,7 +57,7 @@ export function ManagerAttendanceDailyToolbar({
 
         <div className="flex flex-wrap items-center gap-2">
           {/* Quick Date Selectors: Today | Yesterday */}
-          <div className="inline-flex bg-muted p-1 rounded-xl border border-border">
+          <div className="inline-flex bg-surface-highlight p-1 rounded-xl border border-border">
             <button
               type="button"
               onClick={() => {
@@ -89,8 +89,8 @@ export function ManagerAttendanceDailyToolbar({
           </div>
 
           {/* Date Picker Input */}
-          <div className="flex items-center gap-1.5 bg-muted p-1 rounded-xl border border-border">
-            <input maxLength={30}
+          <div className="flex items-center gap-1.5 bg-surface-highlight p-1 rounded-xl border border-border">
+            <input
               id="rbg4-managerengagementattendancepage-103"
               type="date"
               className="px-2.5 py-1 bg-card border border-border rounded-lg text-xs font-semibold text-primary outline-none focus:border-primary cursor-pointer"
@@ -112,11 +112,11 @@ export function ManagerAttendanceDailyToolbar({
             {/* Search */}
             <div className="relative flex-1 min-w-[200px] max-w-sm">
               <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
-              <input maxLength={30}
+              <input maxLength={100}
                 id="daily-att-search"
                 type="text"
                 placeholder="Search student name or smart ID..."
-                className="w-full pl-9 pr-8 py-1.5 bg-muted border border-border rounded-lg text-xs text-primary outline-none focus:border-primary focus:bg-card"
+                className="w-full pl-9 pr-8 py-1.5 bg-surface-highlight border border-border rounded-lg text-xs text-primary outline-none focus:border-primary focus:bg-card"
                 value={searchQuery}
                 onChange={(e) => {
                   setSearchQuery(e.target.value);
@@ -142,7 +142,7 @@ export function ManagerAttendanceDailyToolbar({
             <div className="flex items-center gap-1.5">
               <select
                 id="rbg4-managerengagementattendancepage-108"
-                className="min-h-9 py-1 px-3 bg-muted border border-border rounded-lg text-xs font-medium text-primary outline-none focus:border-primary focus:bg-card cursor-pointer"
+                className="min-h-9 py-1 px-3 bg-input border border-border rounded-lg text-xs font-medium text-primary outline-none focus:border-primary focus:bg-card cursor-pointer"
                 value={shift}
                 onChange={(e) => {
                   setShift(e.target.value);

@@ -3,7 +3,7 @@
 import { ADMIN_PLANS_STATUS_VALUES } from '@/app/frontend_admin/admin_members/members_plans/config/admin_members_plans.url_config';
 import type { AdminPlansPlan } from '@/app/frontend_admin/admin_members/members_plans/schemas/AdminMembersPlansSchema';
 import { formatAdminPlansPrice } from '@/app/frontend_admin/admin_members/members_plans/utils/adminMembersPlansSpreadsheet';
-import { Building2, CheckCircle, Pencil, Trash2 } from 'lucide-react';
+import { Building2, CheckCircle, Pencil, Power, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 interface AdminMembersPlansPlanCardProps {
@@ -11,6 +11,8 @@ interface AdminMembersPlansPlanCardProps {
   locale: string;
   onEdit: (plan: AdminPlansPlan) => void;
   onDelete: (planId: string) => void;
+  onToggleStatus?: (plan: AdminPlansPlan) => void;
+  isTogglingStatus?: boolean;
 }
 
 export function AdminMembersPlansPlanCard({
@@ -18,6 +20,8 @@ export function AdminMembersPlansPlanCard({
   locale,
   onEdit,
   onDelete,
+  onToggleStatus,
+  isTogglingStatus = false,
 }: AdminMembersPlansPlanCardProps) {
   const t = useTranslations('ADMIN_PLANS');
   const localizedStatus =
@@ -27,12 +31,13 @@ export function AdminMembersPlansPlanCard({
         ? t('STATUS_INACTIVE')
         : t('STATUS_UNKNOWN');
   const isActive = plan.status === ADMIN_PLANS_STATUS_VALUES[0];
+  const branchLabel = !plan.branchApplicability || plan.branchApplicability === 'ALL' ? 'All Branches' : plan.branchApplicability;
   const branchBadgeClass =
-    !plan.branchApplicability || plan.branchApplicability === 'All Branches'
+    branchLabel === 'All Branches'
       ? 'border-info bg-info-bg text-info-text'
-      : plan.branchApplicability.includes('Downtown')
+      : branchLabel.includes('Downtown')
         ? 'border-success bg-success-bg text-success-text'
-        : plan.branchApplicability.includes('Westside')
+        : branchLabel.includes('Westside')
           ? 'border-warning bg-warning-bg text-warning-text'
           : 'border-border-focus bg-primary-subtle text-primary';
 
@@ -71,7 +76,7 @@ export function AdminMembersPlansPlanCard({
           </span>
           <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-micro font-medium ${branchBadgeClass}`}>
             <Building2 size={11} className="shrink-0" aria-hidden="true" />
-            <span>{plan.branchApplicability || 'All Branches'}</span>
+            <span>{branchLabel}</span>
           </span>
         </div>
 
@@ -89,6 +94,18 @@ export function AdminMembersPlansPlanCard({
       </div>
 
       <div className="mt-5 flex justify-end gap-1.5 border-t border-border pt-3">
+        {onToggleStatus && (
+          <button
+            type="button"
+            disabled={isTogglingStatus}
+            aria-label={`${isActive ? 'Deactivate' : 'Activate'} ${plan.name}`}
+            title={isActive ? 'Deactivate plan' : 'Activate plan'}
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-surface-highlight text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+            onClick={() => onToggleStatus(plan)}
+          >
+            <Power size={15} strokeWidth={2} aria-hidden="true" />
+          </button>
+        )}
         <button
           type="button"
           data-testid={`admin_plans-AdminMembersPlansMain-edit-${plan.id}`}

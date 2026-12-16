@@ -1,6 +1,11 @@
 'use client';
 
-import { fetchManagerSecuritySettings, updateManagerSecuritySettings } from '@/app/frontend_manager/manager_settings/settings_security/api/manager_settings_security.api';
+import {
+  fetchManagerSecuritySettings,
+  revokeManagerSecuritySession,
+  revokeOtherManagerSecuritySessions,
+  updateManagerSecuritySettings,
+} from '@/app/frontend_manager/manager_settings/settings_security/api/manager_settings_security.api';
 import { MANAGER_SETTINGS_SECURITY_QUERY_KEYS } from '@/app/frontend_manager/manager_settings/settings_security/api/manager_settings_security.query_keys';
 import { EMPTY_MANAGER_PROFILE, EMPTY_TWO_FACTOR_CONFIG } from '@/app/frontend_manager/manager_settings/settings_security/constants/ManagerSettingsSecurityConstants';
 import type { ManagerActiveSession, ManagerLoginHistoryEntry, ManagerProfileInfo, ManagerTwoFactorConfig } from '@/app/frontend_manager/manager_settings/settings_security/types/ManagerSettingsSecurityTypes';
@@ -18,6 +23,8 @@ export function useManagerSettingsSecurityData(libraryId?: string) {
   const [activeSessions, setActiveSessions] = useState<ManagerActiveSession[]>([]);
   const [loginHistory, setLoginHistory] = useState<ManagerLoginHistoryEntry[]>([]);
   const mfaKeyRef = useRef<string | null>(null);
+  const revokeKeyRef = useRef<string | null>(null);
+  const logoutAllKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
     try {
@@ -85,15 +92,91 @@ export function useManagerSettingsSecurityData(libraryId?: string) {
     },
   });
 
-  const updateTwoFactor = useCallback(async (next: ManagerTwoFactorConfig) => {
+  const updateTwoFactor = useCallback(async (next: ManagerTwoFactorConfig): Promise<boolean> => {
     if (next.enabled !== twoFactor.enabled) {
-      try { mfaKeyRef.current = createIdempotencyKey(); await mfaMutation.mutateAsync(next.enabled); } catch { return; }
+      try {
+        mfaKeyRef.current = createIdempotencyKey();
+        await mfaMutation.mutateAsync(next.enabled);
+      } catch {
+        return false;
+      }
     }
     setTwoFactor(next);
+    return true;
   }, [twoFactor.enabled, mfaMutation]);
 
-  const revokeSession = useCallback((sessionId: string) => { setActiveSessions((prev) => prev.filter((s) => s.id !== sessionId)); }, []);
-  const logoutAllOtherSessions = useCallback(() => { setActiveSessions((prev) => prev.filter((s) => s.isCurrent)); }, []);
+  const revokeSessionMutation = useMutation({
+    mutationFn: async (sessionId: string) => {
+      const key = revokeKeyRef.current ?? createIdempotencyKey();
+      revokeKeyRef.current = key;
+      const res = await revokeManagerSecuritySession(sessionId, key);
+      if (!res.success) throw new Error(res.message || 'Failed to revoke session');
+      return res.data;
+    },
+    onSuccess: (_data, sessionId) => {
+      revokeKeyRef.current = null;
+      setActiveSessions((prev) => prev.filter((s) => s.id !== sessionId));
+      void queryClient.invalidateQueries({ queryKey: MANAGER_SETTINGS_SECURITY_QUERY_KEYS.all });
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : 'Failed to revoke session', {
+        id: 'manager-security-revoke-session-error',
+      });
+    },
+  });
 
-  return { profile, twoFactor, activeSessions, loginHistory, isLoading: query.isPending, updateTwoFactor, revokeSession, logoutAllOtherSessions };
+  const logoutAllMutation = useMutation({
+    mutationFn: async () => {
+      const key = logoutAllKeyRef.current ?? createIdempotencyKey();
+      logoutAllKeyRef.current = key;
+      const res = await revokeOtherManagerSecuritySessions(key);
+      if (!res.success) throw new Error(res.message || 'Failed to terminate other sessions');
+      return res.data;
+    },
+    onSuccess: () => {
+      logoutAllKeyRef.current = null;
+      setActiveSessions((prev) => prev.filter((s) => s.isCurrent));
+      void queryClient.invalidateQueries({ queryKey: MANAGER_SETTINGS_SECURITY_QUERY_KEYS.all });
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : 'Failed to terminate other sessions', {
+        id: 'manager-security-logout-all-error',
+      });
+    },
+  });
+
+  const revokeSession = useCallback(async (sessionId: string): Promise<boolean> => {
+    try {
+      revokeKeyRef.current = createIdempotencyKey();
+      await revokeSessionMutation.mutateAsync(sessionId);
+      return true;
+    } catch {
+      return false;
+    }
+  }, [revokeSessionMutation]);
+
+  const logoutAllOtherSessions = useCallback(async (): Promise<boolean> => {
+    try {
+      logoutAllKeyRef.current = createIdempotencyKey();
+      await logoutAllMutation.mutateAsync();
+      return true;
+    } catch {
+      return false;
+    }
+  }, [logoutAllMutation]);
+
+  return {
+    profile,
+    twoFactor,
+    activeSessions,
+    loginHistory,
+    isLoading: query.isPending,
+    isError: query.isError,
+    refetch: query.refetch,
+    isRevokingSession: revokeSessionMutation.isPending,
+    isLoggingOutOthers: logoutAllMutation.isPending,
+    updateTwoFactor,
+    revokeSession,
+    logoutAllOtherSessions,
+  };
 }

@@ -1,4 +1,6 @@
 import {
+  fetchManagerCollectFeePaymentModes,
+  fetchManagerCollectFeeStudentPlan,
   lookupManagerCollectFeeStudents,
   submitManagerCollectFee,
 } from '@/app/frontend_manager/manager_finance/finance_collect_fee/api/manager_finance_collect_fee.api';
@@ -63,5 +65,69 @@ describe('ManagerFinanceCollectFee API Contract', () => {
       '/api/v1/manager/finance/collect-fee',
       expect.objectContaining({ method: 'POST', idempotencyKey: 'idem-collect-1' }),
     );
+  });
+
+  it('parses real backend lookup fields (dueFeeMinor, shiftName, seatNumber, validUpto) and plan/modes endpoints', async () => {
+    mockedApiFetch.mockResolvedValueOnce({
+      success: true,
+      data: [
+        {
+          id: '11111111-1111-4111-8111-111111111111',
+          smartId: 'LIB-501',
+          name: 'Meera',
+          phone: '9876500000',
+          branchId: '22222222-2222-4222-8222-222222222222',
+          planName: null,
+          shiftName: 'Morning',
+          seatNumber: 'S-10',
+          validUpto: '2026-12-31',
+          status: 'ACTIVE',
+          dueFeeMinor: 240000,
+          totalPaidMinor: 120000,
+          currency: 'INR',
+          feeStatus: 'DUE',
+        },
+      ],
+      message: 'OK',
+      requestId: 'req-4',
+    });
+
+    const lookupRes = await lookupManagerCollectFeeStudents('Meera');
+    expect(lookupRes.success).toBe(true);
+    if (lookupRes.success && Array.isArray(lookupRes.data)) {
+      expect(lookupRes.data[0].dueFeeMinor).toBe(240000);
+      expect(lookupRes.data[0].shiftName).toBe('Morning');
+      expect(lookupRes.data[0].seatNumber).toBe('S-10');
+    }
+
+    mockedApiFetch.mockResolvedValueOnce({
+      success: true,
+      data: {
+        studentId: '11111111-1111-4111-8111-111111111111',
+        planName: 'Monthly Pro',
+        planPriceMinor: 120000,
+        dueFeeMinor: 240000,
+        expiryDate: '2026-12-31',
+      },
+      message: 'OK',
+      requestId: 'req-5',
+    });
+    const planRes = await fetchManagerCollectFeeStudentPlan('11111111-1111-4111-8111-111111111111');
+    expect(planRes.success).toBe(true);
+    if (planRes.success) {
+      expect(planRes.data.dueFeeMinor).toBe(240000);
+    }
+
+    mockedApiFetch.mockResolvedValueOnce({
+      success: true,
+      data: ['CASH', 'UPI', 'CARD'],
+      message: 'OK',
+      requestId: 'req-6',
+    });
+    const modesRes = await fetchManagerCollectFeePaymentModes();
+    expect(modesRes.success).toBe(true);
+    if (modesRes.success) {
+      expect(modesRes.data).toEqual(['CASH', 'UPI', 'CARD']);
+    }
   });
 });

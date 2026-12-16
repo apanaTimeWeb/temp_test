@@ -23,13 +23,22 @@ interface PublicAuthRegistrationApiErrorMessages {
   connection: string;
   requestFailed: string;
   unexpected: string;
+  emailAlreadyRegistered?: string;
+  phoneAlreadyRegistered?: string;
+  idempotencyConflict?: string;
+  rateLimited?: string;
 }
 
-/** Typed API failure with filtered field details and no raw transport response. */
+/** Typed API failure with filtered field details and structured server errorCode (never raw prose). */
 export class PublicAuthRegistrationApiError extends Error {
   readonly validationErrors: readonly PublicAuthRegistrationValidationError[];
 
-  constructor(message: string, readonly code: PublicAuthRegistrationApiErrorCode, validationErrors: readonly PublicAuthRegistrationValidationError[] = []) {
+  constructor(
+    message: string,
+    readonly code: PublicAuthRegistrationApiErrorCode,
+    validationErrors: readonly PublicAuthRegistrationValidationError[] = [],
+    readonly errorCode?: string,
+  ) {
     super(message);
     this.name = 'PublicAuthRegistrationApiError';
     this.validationErrors = validationErrors.filter(
@@ -39,13 +48,27 @@ export class PublicAuthRegistrationApiError extends Error {
   }
 }
 
-/** Map transport failures to localized safe copy; never display raw server messages. */
+/** Map transport and structured errorCodes to localized safe copy; never display raw server messages. */
 export function getPublicAuthRegistrationApiErrorMessage(error: unknown, messages: PublicAuthRegistrationApiErrorMessages): string {
   if (!(error instanceof PublicAuthRegistrationApiError)) return messages.unexpected;
   if (error.code === 'CONFIGURATION') return messages.configuration;
   if (error.code === 'CONNECTION') return messages.connection;
   if (error.code === 'UNEXPECTED_RESPONSE') return messages.unexpected;
-  if (error.code === 'REQUEST_REJECTED') return messages.requestFailed;
+  if (error.code === 'REQUEST_REJECTED') {
+    if (error.errorCode === 'AUTH.REGISTRATION.EMAIL_ALREADY_REGISTERED' && messages.emailAlreadyRegistered) {
+      return messages.emailAlreadyRegistered;
+    }
+    if (error.errorCode === 'AUTH.REGISTRATION.PHONE_ALREADY_REGISTERED' && messages.phoneAlreadyRegistered) {
+      return messages.phoneAlreadyRegistered;
+    }
+    if (error.errorCode === 'AUTH.REGISTRATION.IDEMPOTENCY_CONFLICT' && messages.idempotencyConflict) {
+      return messages.idempotencyConflict;
+    }
+    if (error.errorCode === 'RATE_LIMIT.TOO_MANY_REQUESTS' && messages.rateLimited) {
+      return messages.rateLimited;
+    }
+    return messages.requestFailed;
+  }
   return messages.unexpected;
 }
 
@@ -87,11 +110,12 @@ export async function createPublicAuthRegistration(payload: PublicAuthRegistrati
 
   const envelope = parsedResponse.data;
   if (!response.ok || !envelope.success) {
-    // Preserve field identity for known form controls; server-provided text remains untrusted.
+    // Preserve field identity and structured errorCode; server-provided prose remains untrusted.
     throw new PublicAuthRegistrationApiError(
       'AUTH_REQUEST_REJECTED',
       'REQUEST_REJECTED',
       envelope.success ? [] : envelope.validationErrors ?? [],
+      envelope.success ? undefined : envelope.errorCode,
     );
   }
 

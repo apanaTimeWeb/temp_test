@@ -2,11 +2,13 @@
 // FLOW: Test runner -> superadmin_libraries/libraries_profile_configuration/tests/SuperadminLibrariesProfileConfigurationAsyncStateContract.test.ts -> module-local test harness/fixtures -> assertions and regression evidence.
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { resolve, dirname } from 'node:path';
+import { resolve } from 'node:path';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const componentsDir = resolve(here, '../components');
+const moduleRoot = resolve(
+  process.cwd(),
+  'src/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration',
+);
+const componentsDir = resolve(moduleRoot, 'components');
 
 describe('libraries_profile_configuration async-state contract', () => {
   it('uses an accessible reduced-motion-safe loading skeleton', () => {
@@ -18,8 +20,8 @@ describe('libraries_profile_configuration async-state contract', () => {
   });
   it('provides safe localized error recovery and wires route boundaries', () => {
     const fallback = readFileSync(resolve(componentsDir, 'SuperadminLibrariesProfileConfigurationErrorFallback.tsx'), 'utf8');
-    const loading = readFileSync(resolve(here, '../loading.tsx'), 'utf8');
-    const error = readFileSync(resolve(here, '../error.tsx'), 'utf8');
+    const loading = readFileSync(resolve(moduleRoot, 'loading.tsx'), 'utf8');
+    const error = readFileSync(resolve(moduleRoot, 'error.tsx'), 'utf8');
     expect(fallback).toContain('role="alert"');
     expect(fallback).toContain('COPY.MODULE_ROUTE_ERROR_MESSAGE');
     expect(fallback).not.toContain('error.stack');

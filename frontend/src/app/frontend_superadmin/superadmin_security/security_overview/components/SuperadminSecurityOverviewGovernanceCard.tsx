@@ -3,24 +3,23 @@
 'use client';
 
 import { AlertCircle, Clock, Eye, Key, Lock, Shield, UserCheck, Users } from 'lucide-react';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { toast } from 'sonner';
+import { useSuperadminSecurityGovernance } from '@/app/frontend_superadmin/superadmin_security/security_overview/hooks/useSuperadminSecurityGovernance';
 
 export const SuperadminSecurityOverviewGovernanceCard: React.FC = () => {
-  const [impersonateTarget, setImpersonateTarget] = useState('admin.delhi@libraryos.com');
+  const {
+    admins,
+    isLoadingAdmins,
+    adminsError,
+    impersonateTarget,
+    setImpersonateTarget,
+    startSession,
+    isStartingSession,
+  } = useSuperadminSecurityGovernance();
   const [impersonateDuration, setImpersonateDuration] = useState('15');
   const [isReadOnly, setIsReadOnly] = useState(true);
   const [mandatoryReason, setMandatoryReason] = useState('');
-  const [isStartingSession, setIsStartingSession] = useState(false);
-  const sessionTimerRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (sessionTimerRef.current !== null) {
-        window.clearTimeout(sessionTimerRef.current);
-      }
-    };
-  }, []);
 
   const emergencyAccounts = [
     {
@@ -37,27 +36,30 @@ export const SuperadminSecurityOverviewGovernanceCard: React.FC = () => {
     },
   ];
 
-  const handleStartImpersonation = (e: React.FormEvent) => {
+  const handleStartImpersonation = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!impersonateTarget) {
+      toast.error('Select a live admin or manager account from PostgreSQL first.', {
+        id: 'superadmin:security_overview:impersonate-target-error',
+      });
+      return;
+    }
     if (!mandatoryReason.trim() || mandatoryReason.trim().length < 10) {
       toast.error('Audit Compliance: Mandatory reason (minimum 10 characters) is required to impersonate.', {
         id: 'superadmin:security_overview:impersonate-reason-error',
       });
       return;
     }
-    setIsStartingSession(true);
-    if (sessionTimerRef.current !== null) {
-      window.clearTimeout(sessionTimerRef.current);
-    }
-    sessionTimerRef.current = window.setTimeout(() => {
-      sessionTimerRef.current = null;
-      setIsStartingSession(false);
-      toast.success(
-        `Time-Limited Impersonation Started for ${impersonateTarget} (${impersonateDuration} mins, ${isReadOnly ? 'Read-Only' : 'Read-Write'}). Session ID logged to Audit Trail.`,
-        { id: 'impersonate-started' }
-      );
+    try {
+      await startSession({
+        durationMinutes: Number(impersonateDuration) || 15,
+        readOnly: isReadOnly,
+        reason: mandatoryReason.trim(),
+      });
       setMandatoryReason('');
-    }, 600);
+    } catch {
+      // Error surfaced cleanly by mutation hook toast
+    }
   };
 
   return (
@@ -154,11 +156,17 @@ export const SuperadminSecurityOverviewGovernanceCard: React.FC = () => {
         </div>
 
         {/* Impersonation Controls Form */}
-        <form onSubmit={handleStartImpersonation} className="rounded-xl border border-border bg-surface p-4 space-y-2.5 text-xs">
+        <form onSubmit={(e) => void handleStartImpersonation(e)} className="rounded-xl border border-border bg-surface p-4 space-y-2.5 text-xs">
           <span className="font-semibold text-text-primary flex items-center gap-1.5">
             <Eye size={14} className="text-primary-text" />
             Time-Limited &amp; Logged Admin Impersonation
           </span>
+
+          {adminsError && (
+            <div role="alert" className="rounded-lg border border-danger bg-danger-bg px-2.5 py-1.5 text-xs text-danger-text">
+              {adminsError}
+            </div>
+          )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
@@ -167,11 +175,20 @@ export const SuperadminSecurityOverviewGovernanceCard: React.FC = () => {
                 aria-label="Target Admin Account"
                 value={impersonateTarget}
                 onChange={(e) => setImpersonateTarget(e.target.value)}
+                disabled={isLoadingAdmins || admins.length === 0}
                 className="w-full rounded-xl border border-border bg-input px-2.5 py-1.5 text-xs text-text-primary font-mono focus:outline-none focus:border-border-focus"
               >
-                <option value="admin.delhi@libraryos.com">admin.delhi@libraryos.com (Delhi Branch)</option>
-                <option value="admin.mumbai@libraryos.com">admin.mumbai@libraryos.com (Mumbai Branch)</option>
-                <option value="manager.bangalore@libraryos.com">manager.bangalore@libraryos.com</option>
+                {admins.length === 0 ? (
+                  <option value="">
+                    {isLoadingAdmins ? 'Loading directory admins...' : 'No active admin accounts found'}
+                  </option>
+                ) : (
+                  admins.map((admin) => (
+                    <option key={admin.id} value={admin.email}>
+                      {admin.email} ({admin.role} · {admin.branch})
+                    </option>
+                  ))
+                )}
               </select>
             </div>
 
@@ -222,7 +239,7 @@ export const SuperadminSecurityOverviewGovernanceCard: React.FC = () => {
           <div className="pt-1 flex justify-end">
             <button
               type="submit"
-              disabled={isStartingSession}
+              disabled={isStartingSession || isLoadingAdmins || !impersonateTarget}
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-bold text-xs shadow-card motion-safe:transition-all cursor-pointer active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed"
             >
               <Eye size={13} />

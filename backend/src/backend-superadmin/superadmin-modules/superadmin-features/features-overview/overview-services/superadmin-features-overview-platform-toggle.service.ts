@@ -72,7 +72,13 @@ export class SuperadminFeaturesOverviewPlatformToggleService {
       updatedAt: new Date().toISOString(),
     });
 
-    await this.repository.saveAsync(updated);
+    await this.repository.saveAsync(updated, {
+      actorId: actor.actorId,
+      actorRole: actor.roleId,
+      operation: SUPERADMIN_FEATURES_OVERVIEW_EVENTS.PLATFORM_DEFAULT_TOGGLED,
+      eventType: SUPERADMIN_FEATURES_OVERVIEW_EVENTS.PLATFORM_DEFAULT_TOGGLED,
+      payload: parsed.data,
+    });
 
     if (this.audit) {
       await this.audit.record({

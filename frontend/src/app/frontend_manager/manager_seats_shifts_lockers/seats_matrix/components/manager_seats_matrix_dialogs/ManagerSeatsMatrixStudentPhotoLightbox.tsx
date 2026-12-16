@@ -3,7 +3,7 @@
 import Image from 'next/image';
 
 interface ManagerSeatsMatrixStudentPhotoLightboxProps {
-  photoUrl: string;
+  photoUrl?: string;
   studentName: string;
   smartId: string;
   onClose: () => void;
@@ -16,6 +16,7 @@ export function ManagerSeatsMatrixStudentPhotoLightbox({
   smartId,
   onClose,
 }: ManagerSeatsMatrixStudentPhotoLightboxProps) {
+  const initials = studentName.split(' ').filter(Boolean).map((p) => p[0]).join('').slice(0, 2).toUpperCase() || 'ST';
   return (
     <div
       className="fixed inset-0 z-80 flex items-center justify-center bg-overlay-backdrop p-4"
@@ -25,8 +26,15 @@ export function ManagerSeatsMatrixStudentPhotoLightbox({
         className="relative max-w-sm w-full p-3.5 bg-card rounded-2xl border border-border shadow-2xl text-center space-y-3"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="relative w-full h-72 rounded-xl overflow-hidden bg-surface">
-          <Image src={photoUrl} alt={studentName} fill unoptimized sizes="384px" className="object-cover" />
+        <div className="relative w-full h-72 rounded-xl overflow-hidden bg-primary-subtle flex items-center justify-center">
+          {photoUrl ? (
+            <Image src={photoUrl} alt={studentName} fill unoptimized sizes="384px" className="object-cover" />
+          ) : (
+            <div className="flex flex-col items-center gap-2 text-primary">
+              <span className="text-4xl font-black tracking-wider">{initials}</span>
+              <span className="text-xs text-text-secondary font-medium">No profile photo uploaded</span>
+            </div>
+          )}
         </div>
         <div className="flex justify-between items-center px-1">
           <div>

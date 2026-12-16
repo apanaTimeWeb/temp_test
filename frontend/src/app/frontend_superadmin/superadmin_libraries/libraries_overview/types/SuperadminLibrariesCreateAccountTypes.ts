@@ -24,6 +24,7 @@ export interface LibraryMainAdminAccount {
   adminEmail: string;
   mobileNumber: string;
   loginId: string;
+  tempPassword?: string;
   role: 'Library Admin';
   passwordSetupMethod: 'secure_invitation_link';
   mfaEnforced: boolean;

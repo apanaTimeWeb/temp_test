@@ -26,11 +26,11 @@ export class AdminShiftsManagementReadRepository {
     offset = 0,
   ): Promise<{ items: AdminShiftsManagementDomain[]; total: number }> {
     const baseParams: unknown[] = branchId ? [libraryId, branchId] : [libraryId];
-    const branchClause = branchId ? ' AND branch_id = $2::uuid' : '';
+    const branchClause = branchId ? ' AND s.branch_id = $2::uuid' : '';
     const countRows = (await manager.query(
       `SELECT COUNT(*)::int AS total
-       FROM public.admin_shifts
-       WHERE library_id = $1::uuid${branchClause} AND deleted_at IS NULL`,
+       FROM public.admin_shifts s
+       WHERE s.library_id = $1::uuid${branchClause} AND s.deleted_at IS NULL`,
       baseParams,
     )) as Array<{ total: number }>;
     const total = Number(countRows[0]?.total ?? 0);
@@ -38,12 +38,20 @@ export class AdminShiftsManagementReadRepository {
     const limitIdx = baseParams.length + 1;
     const offsetIdx = baseParams.length + 2;
     const rows = (await manager.query(
-      `SELECT id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, name, start_time, end_time,
-              monthly_price_minor::text AS monthly_fee_minor, currency, capacity,
-              CASE WHEN active THEN 'ACTIVE' ELSE 'INACTIVE' END AS status, created_at
-       FROM public.admin_shifts
-       WHERE library_id = $1::uuid${branchClause} AND deleted_at IS NULL
-       ORDER BY start_time ASC, name ASC
+      `SELECT s.id::text AS id, s.library_id::text AS library_id, s.branch_id::text AS branch_id,
+              b.name AS branch_name, s.name, s.start_time, s.end_time,
+              s.monthly_price_minor::text AS monthly_fee_minor, s.currency, s.capacity,
+              COUNT(m.id)::int AS occupancy,
+              CASE WHEN s.active THEN 'ACTIVE' ELSE 'INACTIVE' END AS status, s.created_at
+       FROM public.admin_shifts s
+       LEFT JOIN public.branches b
+         ON b.id = s.branch_id AND b.library_id = s.library_id AND b.deleted_at IS NULL
+       LEFT JOIN public.admin_members m
+         ON m.shift_id = s.id AND m.library_id = s.library_id AND m.branch_id = s.branch_id AND m.status = 'ACTIVE' AND m.deleted_at IS NULL
+       WHERE s.library_id = $1::uuid${branchClause} AND s.deleted_at IS NULL
+       GROUP BY s.id, s.library_id, s.branch_id, b.name, s.name, s.start_time, s.end_time,
+                s.monthly_price_minor, s.currency, s.capacity, s.active, s.created_at
+       ORDER BY s.start_time ASC, s.name ASC
        LIMIT $${limitIdx} OFFSET $${offsetIdx}`,
       [...baseParams, limit, offset],
     )) as AdminShiftDbRow[];

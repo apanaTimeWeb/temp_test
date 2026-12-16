@@ -33,7 +33,10 @@ export class ManagerDashboardReportsQueryController {
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerDashboardReportsQueryDto,
   ): Promise<ApiSuccess<ManagerDashboardReportsDomain> | unknown> {
-    const res = await this.service.getReports(libraryId, query.branchId, query.range);
+    const res = await this.service.getReports(libraryId, query.branchId, query.range, {
+      startDate: query.startDate,
+      endDate: query.endDate,
+    });
     if (query.format === 'rag') {
       return mapManagerDashboardReportsListToRag([res.data]);
     }

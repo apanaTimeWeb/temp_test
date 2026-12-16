@@ -44,6 +44,7 @@ export class AdminStaffAttendanceRepository extends AdminStaffAttendanceReposito
       shiftType: string;
       timing: string;
       daysActive: string[];
+      actorId?: string;
     },
   ): Promise<AdminStaffRosterSlotDomain> {
     await this.assertBranchAndStaff(manager, input.libraryId, input.branchId, input.staffId);
@@ -54,7 +55,16 @@ export class AdminStaffAttendanceRepository extends AdminStaffAttendanceReposito
       RETURNING *`,
       [input.libraryId, input.branchId, input.staffId, input.shiftType, input.timing, JSON.stringify(input.daysActive)],
     )) as AdminStaffRosterSqlRow[];
-    return mapRosterRow(rows[0]!);
+    const created = mapRosterRow(rows[0]!);
+    await this.insertAuditLog(manager, {
+      libraryId: input.libraryId,
+      actorId: input.actorId,
+      operation: 'STAFF_ROSTER_CREATED',
+      resourceType: 'STAFF_ROSTER_SLOT',
+      resourceId: created.id,
+      reason: `${input.shiftType} (${input.timing})`,
+    });
+    return created;
   }
 
 
@@ -86,9 +96,10 @@ export class AdminStaffAttendanceRepository extends AdminStaffAttendanceReposito
     const limitIdx = params.length + 1;
     const offsetIdx = params.length + 2;
     const rows = (await manager.query(
-      `SELECT l.*, s.name AS staff_name
+      `SELECT l.*, s.name AS staff_name, s.role_label AS staff_role, b.name AS branch_name
          FROM public.admin_staff_leave_requests l
          LEFT JOIN public.admin_staff s ON s.id = l.staff_id AND s.library_id = l.library_id AND s.deleted_at IS NULL
+         LEFT JOIN public.branches b ON b.id = l.branch_id AND b.library_id = l.library_id AND b.deleted_at IS NULL
         ${whereSql}
         ORDER BY l.created_at DESC
         LIMIT $${limitIdx} OFFSET $${offsetIdx}`,
@@ -109,6 +120,7 @@ export class AdminStaffAttendanceRepository extends AdminStaffAttendanceReposito
       leaveType: AdminStaffLeaveType;
       daysCount: number;
       reason: string;
+      actorId?: string;
     },
   ): Promise<AdminStaffLeaveRequestDomain> {
     await this.assertBranchAndStaff(manager, input.libraryId, input.branchId, input.staffId);
@@ -128,7 +140,16 @@ export class AdminStaffAttendanceRepository extends AdminStaffAttendanceReposito
         input.reason,
       ],
     )) as AdminStaffLeaveSqlRow[];
-    return mapLeaveRow(rows[0]!);
+    const created = mapLeaveRow(rows[0]!);
+    await this.insertAuditLog(manager, {
+      libraryId: input.libraryId,
+      actorId: input.actorId,
+      operation: 'STAFF_LEAVE_CREATED',
+      resourceType: 'STAFF_LEAVE_REQUEST',
+      resourceId: created.id,
+      reason: `${input.leaveType} (${input.fromDate}..${input.toDate})`,
+    });
+    return created;
   }
 
 
@@ -138,6 +159,7 @@ export class AdminStaffAttendanceRepository extends AdminStaffAttendanceReposito
     id: string,
     status: 'APPROVED' | 'REJECTED',
     branchId?: string,
+    actorId?: string,
   ): Promise<AdminStaffLeaveRequestDomain> {
     const existingRows = (await manager.query(
       `SELECT status FROM public.admin_staff_leave_requests
@@ -158,6 +180,15 @@ export class AdminStaffAttendanceRepository extends AdminStaffAttendanceReposito
       [libraryId, id, status, branchId ?? null],
     )) as AdminStaffLeaveSqlRow[];
     if (rows.length === 0) throw new AdminStaffAttendanceConflictException();
-    return mapLeaveRow(rows[0]!);
+    const decided = mapLeaveRow(rows[0]!);
+    await this.insertAuditLog(manager, {
+      libraryId,
+      actorId,
+      operation: `STAFF_LEAVE_${status}`,
+      resourceType: 'STAFF_LEAVE_REQUEST',
+      resourceId: decided.id,
+      reason: `Leave ${decided.id} marked ${status}`,
+    });
+    return decided;
   }
 }

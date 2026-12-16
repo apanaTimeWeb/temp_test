@@ -188,29 +188,53 @@ export abstract class ManagerSeatsMatrixRepositoryBase {
     libraryId: string,
     dto: AllocateManagerSeatDto,
   ): Promise<ManagerSeatMatrixItemDomain> {
+    const branchClause = dto.branchId ? ' AND branch_id = $3::uuid' : '';
+    const seatParams: unknown[] = dto.branchId ? [libraryId, dto.seatId, dto.branchId] : [libraryId, dto.seatId];
     const seatRows = (await manager.query(
-      `SELECT id, status FROM public.admin_seats
-        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL
+      `SELECT id, branch_id, status FROM public.admin_seats
+        WHERE library_id = $1::uuid AND id = $2::uuid${branchClause} AND deleted_at IS NULL
         FOR UPDATE`,
-      [libraryId, dto.branchId, dto.seatId],
-    )) as Array<{ id: string; status: string }>;
+      seatParams,
+    )) as Array<{ id: string; branch_id: string; status: string }>;
     const targetSeat = seatRows[0];
     if (!targetSeat) throw new ManagerSeatsMatrixNotFoundException('Seat not found');
-    if (targetSeat.status !== 'AVAILABLE') {
-      throw new ManagerSeatsMatrixConflictException('Target seat is not available');
+    if (targetSeat.status !== 'FREE') {
+      throw new ManagerSeatsMatrixConflictException('Target seat is not free for allocation');
     }
+    const effectiveBranchId = dto.branchId ?? targetSeat.branch_id;
     const memberRows = (await manager.query(
-      `SELECT id, seat_id, locker_id FROM public.admin_members
+      `SELECT id, seat_id, locker_id, shift_id FROM public.admin_members
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND id = $3::uuid AND deleted_at IS NULL
         FOR UPDATE`,
-      [libraryId, dto.branchId, dto.memberId],
-    )) as Array<{ id: string; seat_id: string | null; locker_id: string | null }>;
+      [libraryId, effectiveBranchId, dto.memberId],
+    )) as Array<{ id: string; seat_id: string | null; locker_id: string | null; shift_id: string | null }>;
     const member = memberRows[0];
     if (!member) throw new ManagerSeatsMatrixNotFoundException('Member not found in branch');
+
+    let effectiveShiftId = dto.shiftId ?? member.shift_id;
+    if (!effectiveShiftId && dto.shiftName?.trim()) {
+      const shiftRows = (await manager.query(
+        `SELECT id FROM public.admin_shifts
+          WHERE library_id = $1::uuid AND LOWER(name) LIKE LOWER($2) AND deleted_at IS NULL
+          ORDER BY created_at ASC LIMIT 1`,
+        [libraryId, `%${dto.shiftName.trim()}%`],
+      )) as Array<{ id: string }>;
+      effectiveShiftId = shiftRows[0]?.id ?? null;
+    }
+    if (!effectiveShiftId) {
+      const fallbackShiftRows = (await manager.query(
+        `SELECT id FROM public.admin_shifts
+          WHERE library_id = $1::uuid AND deleted_at IS NULL
+          ORDER BY created_at ASC LIMIT 1`,
+        [libraryId],
+      )) as Array<{ id: string }>;
+      effectiveShiftId = fallbackShiftRows[0]?.id ?? null;
+    }
+
     const today = new Date().toISOString().slice(0, 10);
     if (member.seat_id) {
       await manager.query(
-        `UPDATE public.admin_seats SET status = 'AVAILABLE', updated_at = NOW()
+        `UPDATE public.admin_seats SET status = 'FREE', updated_at = NOW()
           WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
         [libraryId, member.seat_id],
       );
@@ -222,14 +246,14 @@ export abstract class ManagerSeatsMatrixRepositoryBase {
       );
     }
     await manager.query(
-      `UPDATE public.admin_seats SET status = 'OCCUPIED', shift_id = $3::uuid, updated_at = NOW()
+      `UPDATE public.admin_seats SET status = 'OCCUPIED', shift_id = COALESCE($3::uuid, shift_id), updated_at = NOW()
         WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [libraryId, dto.seatId, dto.shiftId],
+      [libraryId, dto.seatId, effectiveShiftId],
     );
     await manager.query(
-      `UPDATE public.admin_members SET seat_id = $3::uuid, shift_id = $4::uuid, updated_at = NOW()
+      `UPDATE public.admin_members SET seat_id = $3::uuid, shift_id = COALESCE($4::uuid, shift_id), updated_at = NOW()
         WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
-      [libraryId, dto.memberId, dto.seatId, dto.shiftId],
+      [libraryId, dto.memberId, dto.seatId, effectiveShiftId],
     );
     await manager.query(
       `INSERT INTO public.manager_seat_allocation_history (
@@ -238,10 +262,10 @@ export abstract class ManagerSeatsMatrixRepositoryBase {
       [
         randomUUID(),
         libraryId,
-        dto.branchId,
+        effectiveBranchId,
         dto.seatId,
         dto.memberId,
-        dto.shiftId,
+        effectiveShiftId,
         member.locker_id,
         today,
         dto.durationDays ?? 30,

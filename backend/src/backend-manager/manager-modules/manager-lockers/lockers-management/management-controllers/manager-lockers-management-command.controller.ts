@@ -13,6 +13,7 @@ import { ManagerTenantId } from '@/backend-manager/manager-core/manager-decorato
 import { MANAGER_LOCKERS_RATE_TIERS } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-constants/manager-lockers-management.constants.js';
 import {
   AllotManagerLockerDto,
+  CreateManagerLockerDto,
   ReportLostLockerKeyDto,
 } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-dto/manager-lockers-management.dto.js';
 import { ManagerLockersManagementService } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-services/manager-lockers-management.service.js';
@@ -30,6 +31,19 @@ export class ManagerLockersManagementCommandController {
 
   @UseInterceptors(IdempotencyInterceptor)
   @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @Post()
+  @HttpCode(HttpStatus.CREATED)
+  @SetMetadata('rateLimitTier', MANAGER_LOCKERS_RATE_TIERS.WRITE)
+  @ApiOperation({ summary: 'Create a physical locker in the branch' })
+  createLocker(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Body() dto: CreateManagerLockerDto,
+  ): Promise<ApiSuccess<ManagerLockerItemDomain>> {
+    return this.service.createLocker(libraryId, dto);
+  }
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
   @Post(':lockerId/allot')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_LOCKERS_RATE_TIERS.WRITE)
@@ -42,6 +56,8 @@ export class ManagerLockersManagementCommandController {
     return this.service.allotLocker(libraryId, lockerId, dto);
   }
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
   @Patch(':lockerId/release')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_LOCKERS_RATE_TIERS.WRITE)
@@ -53,6 +69,8 @@ export class ManagerLockersManagementCommandController {
     return this.service.releaseLocker(libraryId, lockerId);
   }
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
   @Patch(':lockerId/report-lost-key')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_LOCKERS_RATE_TIERS.WRITE)

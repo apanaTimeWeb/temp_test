@@ -47,7 +47,14 @@ export const ManagerFinanceFineDomainSchema = z.object({
   memberId: z.string().optional().default(''),
   smartId: z.string().optional().default(''),
   studentName: z.string().optional().default(''),
+  phone: z.string().nullable().optional().default(null),
+  email: z.string().nullable().optional().default(null),
+  planName: z.string().nullable().optional().default(null),
   paymentId: z.string().nullable().optional().default(null),
+  receiptNumber: z.string().nullable().optional().default(null),
+  txnId: z.string().nullable().optional().default(null),
+  paymentMode: z.string().nullable().optional().default(null),
+  collectedBy: z.string().nullable().optional().default(null),
   fineType: z.string().optional().default('Late Fee'),
   amountMinor: z.coerce.number().optional().default(0),
   waivedMinor: z.coerce.number().optional().default(0),
@@ -58,6 +65,15 @@ export const ManagerFinanceFineDomainSchema = z.object({
   status: z.string().optional().default('Pending'),
   paidAt: z.string().nullable().optional().default(null),
 }).passthrough();
+
+function formatModeLabel(mode: string | null | undefined): string {
+  const normalized = String(mode ?? 'CASH').trim().toUpperCase();
+  if (normalized === 'UPI') return 'UPI';
+  if (normalized === 'CARD') return 'Card';
+  if (normalized === 'BANK_TRANSFER' || normalized === 'BANK') return 'Bank Transfer';
+  if (normalized === 'CHEQUE') return 'Cheque';
+  return 'Cash';
+}
 
 export interface ManagerFinanceFinesPaymentsPayload {
   pendingFines: PendingFineRow[];
@@ -93,15 +109,34 @@ export const ManagerFinanceFinesPaymentsListSchema = z
       const normalizedStatus = row.status.toUpperCase();
       if (normalizedStatus === 'PAID' || normalizedStatus === 'COLLECTED') {
         const dateStr = row.paidAt ?? row.dueDate ?? '';
+        const modeLabel = formatModeLabel(row.paymentMode);
+        const receiptNum = row.receiptNumber ?? row.paymentId ?? row.id;
+        const collectedByLabel = row.collectedBy ?? 'Manager';
+        const netAmount = Math.max(0, row.amountMinor - row.waivedMinor);
         paymentHistory.push({
           id: row.id,
-          receipt: row.paymentId ?? row.id,
+          receipt: receiptNum,
           member: row.studentName,
           type: row.fineType,
-          amount: row.amountMinor,
-          mode: 'Cash',
+          amount: netAmount,
+          mode: modeLabel,
           date: dateStr,
-          collectedBy: 'Manager',
+          collectedBy: collectedByLabel,
+        });
+        receipts.push({
+          id: row.paymentId ?? row.id,
+          receiptNumber: receiptNum,
+          txnId: row.txnId ?? row.paymentId ?? row.id,
+          member: row.studentName,
+          phone: row.phone ?? '',
+          email: row.email ?? '',
+          plan: row.planName ?? row.fineType,
+          amount: netAmount,
+          lateFee: row.fineType.toUpperCase().includes('LATE') ? netAmount : 0,
+          mode: modeLabel,
+          date: dateStr,
+          collectedBy: collectedByLabel,
+          status: 'Valid',
         });
       } else if (normalizedStatus !== 'WAIVED') {
         pendingFines.push({

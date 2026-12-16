@@ -15,7 +15,10 @@ import { ManagerFinancePaymentPromisesRepository } from '@/backend-manager/manag
 
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { ManagerFinancePaymentPromiseDomain } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-domain/manager-finance-payment-promises.domain.js';
+import type {
+  ManagerFinancePaymentPromiseCandidateDomain,
+  ManagerFinancePaymentPromiseDomain,
+} from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-domain/manager-finance-payment-promises.domain.js';
 import type {
   CreateManagerPaymentPromiseDto,
   ManagerPaymentPromisesQueryDto,
@@ -73,6 +76,27 @@ export class ManagerFinancePaymentPromisesService {
           hasNextPage: page < totalPages,
           hasPrevPage: page > 1,
         },
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerFinancePaymentPromisesTransactionFailedException();
+    }
+  }
+
+  async listMemberCandidates(
+    libraryId: string | undefined,
+  ): Promise<ApiSuccess<ManagerFinancePaymentPromiseCandidateDomain[]>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const ds = this.assertDb();
+
+    try {
+      const data = await this.repository.listMemberCandidates(ds.manager, validLibraryId);
+      return {
+        success: true,
+        message: 'MANAGER.PAYMENT_PROMISE_MEMBERS_LISTED',
+        data,
         requestId: randomUUID(),
         statusCode: HttpStatus.OK,
       };

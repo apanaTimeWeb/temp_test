@@ -76,15 +76,15 @@ export function ManagerFinanceRenewalsBulkWhatsAppModal({
       >
         <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-surface">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-success text-text-primary-foreground flex items-center justify-center shadow-sm">
+            <div className="w-10 h-10 rounded-xl bg-success text-on-success flex items-center justify-center shadow-sm">
               <MessageSquare size={20} />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 id="bulk-renewals-whatsapp-title" className="text-base font-bold text-foreground">
+                <h2 id="bulk-renewals-whatsapp-title" className="text-base font-bold text-text-primary">
                   Bulk Renewal WhatsApp Reminders
                 </h2>
-                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-success text-text-primary-foreground">
+                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-success text-on-success">
                   {renewals.length} Students in Queue
                 </span>
               </div>
@@ -96,7 +96,7 @@ export function ManagerFinanceRenewalsBulkWhatsAppModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-text-secondary hover:text-foreground hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2"
+            className="p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2"
             aria-label="Close"
           >
             <X size={18} />
@@ -107,7 +107,7 @@ export function ManagerFinanceRenewalsBulkWhatsAppModal({
           <div className="p-3.5 rounded-xl bg-surface border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider block">Dispatch Progress</span>
-              <span className="text-sm font-bold text-foreground">
+              <span className="text-sm font-bold text-text-primary">
                 {openedCount} of {totalCount} Reminders Dispatched ({progressPct}%)
               </span>
             </div>
@@ -142,7 +142,7 @@ export function ManagerFinanceRenewalsBulkWhatsAppModal({
                   className={`px-3 py-1.5 text-xs rounded-xl border motion-safe:transition-colors cursor-pointer ${
                     selectedTemplate === tmpl.text
                       ? 'bg-primary text-on-primary border-primary font-bold shadow-xs'
-                      : 'bg-card border-border text-text-secondary hover:text-foreground hover:bg-surface-hover'
+                      : 'bg-card border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover'
                   }`}
                 >
                   {tmpl.label}
@@ -161,7 +161,7 @@ export function ManagerFinanceRenewalsBulkWhatsAppModal({
               rows={3}
               value={selectedTemplate}
               onChange={(e) => setSelectedTemplate(e.target.value)}
-              className="w-full text-xs px-3 py-2 rounded-xl border border-border bg-card text-foreground focus:outline-none focus:ring-1 focus:ring-focus-ring shadow-xs"
+              className="w-full text-xs px-3 py-2 rounded-xl border border-border bg-card text-text-primary focus:outline-none focus:ring-1 focus:ring-focus-ring shadow-xs"
             />
           </div>
 
@@ -173,8 +173,8 @@ export function ManagerFinanceRenewalsBulkWhatsAppModal({
                 <div key={r.id} className="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-surface-hover motion-safe:transition-colors">
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <p className="text-sm font-bold text-foreground">{r.studentName}</p>
-                      <span className="font-mono text-xs px-2 py-0.5 rounded bg-surface-muted text-text-secondary">{r.smartId}</span>
+                      <p className="text-sm font-bold text-text-primary">{r.studentName}</p>
+                      <span className="font-mono text-xs px-2 py-0.5 rounded bg-surface-highlight text-text-secondary">{r.smartId}</span>
                       <span className="text-xs text-text-secondary">{r.plan} • {r.shift}</span>
                     </div>
                     <div className="flex items-center gap-2 mt-1.5 flex-wrap text-xs">
@@ -221,7 +221,7 @@ export function ManagerFinanceRenewalsBulkWhatsAppModal({
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl text-xs font-semibold text-text-secondary hover:text-foreground hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2"
+              className="px-4 py-2 rounded-xl text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2"
             >
               Close
             </button>
@@ -229,7 +229,7 @@ export function ManagerFinanceRenewalsBulkWhatsAppModal({
               <button
                 type="button"
                 onClick={onComplete}
-                className="px-4 py-2 rounded-xl text-xs font-bold bg-success hover:opacity-90 text-text-primary-foreground shadow-sm motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success focus-visible:ring-offset-2"
+                className="px-4 py-2 rounded-xl text-xs font-bold bg-success hover:opacity-90 text-on-success shadow-sm motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success focus-visible:ring-offset-2"
               >
                 All Done &amp; Dismiss
               </button>

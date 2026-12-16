@@ -85,8 +85,8 @@ export const MOCK_SUPERADMIN_DATA_OVERVIEW_ACTIVITIES: SuperadminDataOverviewAct
 ];
 
 export const MOCK_SUPERADMIN_DATA_OVERVIEW_STORAGE: SuperadminDataOverviewStorageCategory[] = [
-  { category: 'PostgreSQL Tenant Databases', sizeGb: 214.2, percentage: 51.2, colorHex: '#ec4899' },
-  { category: 'Document & PDF Invoices', sizeGb: 112.5, percentage: 26.9, colorHex: '#38bdf8' },
-  { category: 'WAL Archive Logs', sizeGb: 58.4, percentage: 14.0, colorHex: '#facc15' },
-  { category: 'Cold Archive Snapshots', sizeGb: 33.4, percentage: 7.9, colorHex: '#a855f7' },
+  { category: 'PostgreSQL Tenant Databases', sizeGb: 214.2, percentage: 51.2, variant: 'primary' },
+  { category: 'Document & PDF Invoices', sizeGb: 112.5, percentage: 26.9, variant: 'info' },
+  { category: 'WAL Archive Logs', sizeGb: 58.4, percentage: 14.0, variant: 'warning' },
+  { category: 'Cold Archive Snapshots', sizeGb: 33.4, percentage: 7.9, variant: 'success' },
 ];

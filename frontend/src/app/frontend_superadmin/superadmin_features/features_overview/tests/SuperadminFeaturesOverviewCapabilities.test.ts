@@ -88,7 +88,19 @@ describe('Superadmin Features Overview - 16 Library Modules Registry', () => {
       const url = typeof input === 'string' ? input : input.toString();
       const payload = url.includes('tenant-overrides')
         ? { success: true, data: [], requestId: 'req-overrides' }
-        : { success: true, data: [{ moduleId: 'dashboard' }], requestId: 'req-modules' };
+        : {
+            success: true,
+            data: [
+              {
+                moduleId: 'dashboard',
+                platformDefault: true,
+                starterPlanAllowed: true,
+                professionalPlanAllowed: true,
+                enterprisePlanAllowed: true,
+              },
+            ],
+            requestId: 'req-modules',
+          };
       return new Response(JSON.stringify(payload), {
         status: 200,
         headers: { 'Content-Type': 'application/json' },

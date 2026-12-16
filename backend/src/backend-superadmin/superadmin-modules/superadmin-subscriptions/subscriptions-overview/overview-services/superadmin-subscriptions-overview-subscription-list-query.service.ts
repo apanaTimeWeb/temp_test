@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Application service for subscriptions-overview (subscription list query): orchestrates SuperadminSubscriptionsOverviewAuthorizationService, SuperadminSubscriptionsOverviewSearchRepository, SuperadminSubscriptionsOverviewResponseMapper, SuperadminSubscriptionsOverviewRagMapper; owns no SQL (Rule 7).
-// FLOW: SuperadminSubscriptionsOverviewOrchestratorService | SuperadminSubscriptionsOverviewQueryController -> SuperadminSubscriptionsOverviewSubscriptionListQueryService -> SuperadminSubscriptionsOverviewAuthorizationService | SuperadminSubscriptionsOverviewSearchRepository | SuperadminSubscriptionsOverviewResponseMapper | SuperadminSubscriptionsOverviewRagMapper
+// RESPONSIBILITY: Application service for subscriptions-overview (subscription list query): orchestrates authorization, PostgreSQL reads, and mappers; owns no SQL (Rule 7).
+// FLOW: QueryController | Orchestrator -> ListQueryService -> OverviewQueryStoragePort -> PostgreSQL
 
 import { Injectable } from '@nestjs/common';
 
@@ -17,23 +17,20 @@ import {
   type SuperadminSubscriptionsOverviewRagDocument,
 } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-mappers/superadmin-subscriptions-overview-rag.mapper.js';
 import { SuperadminSubscriptionsOverviewResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-mappers/superadmin-subscriptions-overview-response.mapper.js';
-import { SuperadminSubscriptionsOverviewSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-search.repository.js';
 import { SuperadminSubscriptionsOverviewAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-authorization.service.js';
 
 import type { SuperadminSubscriptionsOverviewSubscriptionListResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-dto/superadmin-subscriptions-overview-subscription-list-response.dto.js';
 import type {
+  OverviewQueryStoragePort,
   SuperadminActorContext,
   SuperadminSubscriptionViewRecord,
 } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-types/superadmin-subscriptions-overview-types.js';
 
-/**
- * superadmin-subscriptions-overview-subscription-list-query.service implementation.
- */
 @Injectable()
 export class SuperadminSubscriptionsOverviewSubscriptionListQueryService {
   constructor(
     private readonly auth: SuperadminSubscriptionsOverviewAuthorizationService,
-    private readonly repository: SuperadminSubscriptionsOverviewSearchRepository,
+    private readonly repository: OverviewQueryStoragePort,
     private readonly responseMapper: SuperadminSubscriptionsOverviewResponseMapper,
     private readonly ragMapper: SuperadminSubscriptionsOverviewRagMapper,
   ) {}
@@ -60,12 +57,15 @@ export class SuperadminSubscriptionsOverviewSubscriptionListQueryService {
       limit: filter.limit,
     });
 
+    const allItemsForSummary =
+      pageResult.allSummaryItems ?? (await this.repository.allAsync());
+
     const response = this.responseMapper.toListResponse({
       items: pageResult.items,
       total: pageResult.total,
       page: pageResult.page,
       limit: pageResult.limit,
-      allItemsForSummary: await this.repository.allAsync(),
+      allItemsForSummary,
     });
 
     if (filter.format === 'rag') {
@@ -89,5 +89,21 @@ export class SuperadminSubscriptionsOverviewSubscriptionListQueryService {
       throw new SuperadminSubscriptionsOverviewNotFoundException(subscriptionId);
     }
     return found;
+  }
+
+  async listPlans(actor: SuperadminActorContext): Promise<{
+    success: true;
+    data: readonly Record<string, unknown>[];
+    message: string;
+  }> {
+    this.auth.assertAuthorized(actor, SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS.VIEW);
+    const data = this.repository.listPlansCatalogAsync
+      ? await this.repository.listPlansCatalogAsync()
+      : [];
+    return {
+      success: true,
+      data,
+      message: 'Plans retrieved successfully',
+    };
   }
 }

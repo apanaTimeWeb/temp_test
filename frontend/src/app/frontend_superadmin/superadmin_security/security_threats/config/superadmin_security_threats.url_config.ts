@@ -1,24 +1,23 @@
-// RESPONSIBILITY: Define canonical route/configuration constants for security threats; it does not perform navigation or network I/O itself.
-// FLOW: Feature/navigation caller -> superadmin_security/security_threats/config/superadmin_security_threats.url_config.ts -> typed constants -> owning route or API caller.
-/** Public route contract for the Audit & Threats autonomous workflow; no API contract is inferred. */
+// RESPONSIBILITY: Define canonical route and verified API endpoint constants for security threats.
+// FLOW: Feature/navigation caller -> superadmin_security/security_threats/config/superadmin_security_threats.url_config.ts -> typed constants
+
 const SUPERADMIN_SECURITY_AUDIT_THREATS_URLS = {
   PAGE: '/superadmin/superadmin_security/security_threats',
   SCREEN: '/superadmin/superadmin_security/security_threats',
   DASHBOARD_OVERVIEW: '/superadmin/superadmin_dashboard/dashboard_overview',
 } as const;
 
-
-/** Canonical route contract; every value is retained from a pre-existing verified route constant. */
 export const SUPERADMIN_SECURITY_THREATS_ROUTES = {
-  SUPERADMIN_SECURITY_AUDIT_THREATS_URLS: SUPERADMIN_SECURITY_AUDIT_THREATS_URLS
+  SUPERADMIN_SECURITY_AUDIT_THREATS_URLS,
 } as const;
 
 export const SUPERADMIN_SECURITY_THREATS_API = {
   LIST: '/api/v1/superadmin/security/threats',
   CREATE: '/api/v1/superadmin/security/threats',
+  MITIGATE: (id: string | number) =>
+    `/api/v1/superadmin/security/threats/${encodeURIComponent(String(id))}/mitigate`,
 } as const;
 
-/** Leaf-local navigation route map copied verbatim from this page client. Route values are source-observed and must not imply backend behavior. */
 export const SUPERADMIN_NAVIGATION_ROUTES = {
   security_active_sessions: '/superadmin/superadmin_security/security_active_sessions',
   security_ip_firewall: '/superadmin/superadmin_security/security_ip_firewall',

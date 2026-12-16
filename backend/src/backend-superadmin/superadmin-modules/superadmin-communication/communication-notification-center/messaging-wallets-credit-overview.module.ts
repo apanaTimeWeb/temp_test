@@ -3,12 +3,18 @@
 
 import { Module } from '@nestjs/common';
 
-import { SuperadminMessagingWalletsCreditOverviewController } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/credit-overview-controllers/superadmin-messaging-wallets-credit-overview.controller.js';
+import {
+  SuperadminMessagingTenantWalletsController,
+  SuperadminMessagingWalletsCreditOverviewController,
+} from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/credit-overview-controllers/superadmin-messaging-wallets-credit-overview.controller.js';
 import { SuperadminMessagingWalletsCreditOverviewRepository } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/credit-overview-repositories/superadmin-messaging-wallets-credit-overview.repository.js';
 import { SuperadminMessagingWalletsCreditOverviewQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/credit-overview-services/superadmin-messaging-wallets-credit-overview-query.service.js';
 
 @Module({
-  controllers: [SuperadminMessagingWalletsCreditOverviewController],
+  controllers: [
+    SuperadminMessagingWalletsCreditOverviewController,
+    SuperadminMessagingTenantWalletsController,
+  ],
   providers: [
     SuperadminMessagingWalletsCreditOverviewRepository,
     SuperadminMessagingWalletsCreditOverviewQueryService,

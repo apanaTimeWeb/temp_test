@@ -19,6 +19,9 @@ export interface SuperadminInvoiceLineItem {
 
 export interface SuperadminBillingInvoiceSample {
   id: string;
+  backendId?: string;
+  invoiceNumber?: string;
+  libraryId?: string;
   tenant: string;
   legalName?: string;
   billingAddress?: string;
@@ -106,4 +109,16 @@ export interface SuperadminCreditNote {
   amount: number;
   reason: 'Cancellation' | 'Billing Error' | 'Goodwill Refund' | 'Plan Downgrade';
   status: 'Refunded' | 'Adjusted' | 'Pending';
+}
+
+export interface LibraryTenantOption {
+  id?: string;
+  name: string;
+  legalName: string;
+  gst: string;
+  billingAddress: string;
+  cityStatePin: string;
+  email: string;
+  phone: string;
+  defaultTaxType: 'intra' | 'inter';
 }

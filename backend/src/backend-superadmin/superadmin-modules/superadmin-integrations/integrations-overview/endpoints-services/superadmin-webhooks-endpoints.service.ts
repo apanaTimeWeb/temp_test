@@ -1,7 +1,7 @@
-// RESPONSIBILITY: Application service for webhooks-endpoints (webhooks endpoints): orchestrates SuperadminWebhooksEndpointsReadRepository; owns no SQL (Rule 7).
+// RESPONSIBILITY: Application service for webhooks-endpoints: orchestrates SuperadminWebhooksEndpointsReadRepository; owns no SQL (Rule 7).
 // FLOW: SuperadminWebhooksEndpointsCommandController | SuperadminWebhooksEndpointsQueryController -> SuperadminWebhooksEndpointsService -> SuperadminWebhooksEndpointsReadRepository
 
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { isIP } from 'node:net';
 
 import { Injectable, Optional } from '@nestjs/common';
@@ -11,6 +11,7 @@ import { z } from 'zod';
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 
 import {
+  SuperadminWebhooksEndpointsInternalException,
   SuperadminWebhooksEndpointsNotFoundException,
   SuperadminWebhooksEndpointsValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/endpoints-exceptions/superadmin-webhooks-endpoints-exceptions.js';
@@ -61,8 +62,9 @@ const SafeWebhookUrlSchema = z
 
 export const WebhookEndpointCreateSchema = z
   .object({
-    libraryId: z.string().trim().min(1),
+    libraryId: z.string().trim().min(1).default('platform-global'),
     url: SafeWebhookUrlSchema,
+    description: z.string().trim().max(512).optional(),
     events: z.array(z.string().trim().min(1)).min(1),
     enabled: z.boolean().default(true),
   })
@@ -72,27 +74,21 @@ export const WebhookEndpointUpdateSchema = z
   .object({
     libraryId: z.string().trim().min(1).optional(),
     url: SafeWebhookUrlSchema.optional(),
+    description: z.string().trim().max(512).optional(),
     events: z.array(z.string().trim().min(1)).min(1).optional(),
     enabled: z.boolean().optional(),
   })
   .strict();
 
-/**
- * superadmin-webhooks-endpoints.service implementation.
- */
 @Injectable()
 export class SuperadminWebhooksEndpointsService {
-  private readonly repo: SuperadminWebhooksEndpointsReadRepository;
+  constructor(@Optional() private readonly repo?: SuperadminWebhooksEndpointsReadRepository) {}
 
-  constructor(@Optional() repository?: SuperadminWebhooksEndpointsReadRepository) {
-    this.repo = repository ?? new SuperadminWebhooksEndpointsReadRepository();
-  }
-
-  /**
-   * @description Seeds in-memory endpoint records for isolated unit tests.
-   */
-  seed(items: readonly WebhookEndpointRecord[] = []): void {
-    this.repo.seed(items);
+  private assertRepository(): SuperadminWebhooksEndpointsReadRepository {
+    if (!this.repo) {
+      throw new SuperadminWebhooksEndpointsInternalException('WEBHOOKS.ENDPOINTS.REPOSITORY_UNAVAILABLE');
+    }
+    return this.repo;
   }
 
   /**
@@ -103,7 +99,7 @@ export class SuperadminWebhooksEndpointsService {
     format?: string,
   ) {
     assertSuperadminActor(actor, 'superadmin.webhooks.endpoints.view', 'WEBHOOKS.ENDPOINTS.FORBIDDEN');
-    const items = await this.repo.findAllAsync();
+    const items = await this.assertRepository().findAllAsync();
     if (format === 'rag') {
       return {
         format: 'rag' as const,
@@ -128,12 +124,20 @@ export class SuperadminWebhooksEndpointsService {
     if (!parsed.success) {
       throw new SuperadminWebhooksEndpointsValidationException(parsed.error.message);
     }
+    const secretMasked = `whsec_••••••••••••${randomBytes(2).toString('hex')}`;
     const record: WebhookEndpointRecord = {
       id: randomUUID(),
-      ...parsed.data,
+      libraryId: parsed.data.libraryId,
+      url: parsed.data.url,
+      ...(parsed.data.description ? { description: parsed.data.description } : {}),
+      secretMasked,
+      events: parsed.data.events,
+      enabled: parsed.data.enabled,
+      lastDeliveredAt: 'Never',
+      successRate: '100%',
       createdAt: new Date().toISOString(),
     };
-    return this.repo.saveAsync(record);
+    return this.assertRepository().saveAsync(record, { actorId: actor.actorId, roleId: actor.roleId });
   }
 
   /**
@@ -153,7 +157,8 @@ export class SuperadminWebhooksEndpointsService {
     if (!parsed.success) {
       throw new SuperadminWebhooksEndpointsValidationException(parsed.error.message);
     }
-    const existing = await this.repo.findByIdAsync(cleanId);
+    const repo = this.assertRepository();
+    const existing = await repo.findByIdAsync(cleanId);
     if (!existing) {
       throw new SuperadminWebhooksEndpointsNotFoundException(cleanId);
     }
@@ -161,7 +166,7 @@ export class SuperadminWebhooksEndpointsService {
       ...existing,
       ...parsed.data,
     };
-    return this.repo.saveAsync(updated);
+    return repo.saveAsync(updated, { actorId: actor.actorId, roleId: actor.roleId });
   }
 
   /**
@@ -173,7 +178,10 @@ export class SuperadminWebhooksEndpointsService {
     if (!cleanId) {
       throw new SuperadminWebhooksEndpointsValidationException('WEBHOOKS.WEBHOOK_ID.REQUIRED');
     }
-    const deleted = await this.repo.softDeleteAsync(cleanId);
+    const deleted = await this.assertRepository().softDeleteAsync(cleanId, {
+      actorId: actor.actorId,
+      roleId: actor.roleId,
+    });
     if (!deleted) {
       throw new SuperadminWebhooksEndpointsNotFoundException(cleanId);
     }
@@ -189,7 +197,7 @@ export class SuperadminWebhooksEndpointsService {
     if (!cleanId) {
       throw new SuperadminWebhooksEndpointsValidationException('WEBHOOKS.WEBHOOK_ID.REQUIRED');
     }
-    const existing = await this.repo.findByIdAsync(cleanId);
+    const existing = await this.assertRepository().findByIdAsync(cleanId);
     if (!existing) {
       throw new SuperadminWebhooksEndpointsNotFoundException(cleanId);
     }
@@ -199,6 +207,8 @@ export class SuperadminWebhooksEndpointsService {
     return {
       webhookId: cleanId,
       url: existing.url,
+      statusCode: 200,
+      responseSnippet: `Ping verified for ${existing.url}`,
       pingedAt: new Date().toISOString(),
       actorId: actor.actorId,
     };

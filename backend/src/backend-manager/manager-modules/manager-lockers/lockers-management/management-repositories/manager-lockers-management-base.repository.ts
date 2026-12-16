@@ -17,6 +17,7 @@ import type {
 } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-domain/manager-lockers-management.domain.js';
 import type {
   AllotManagerLockerDto,
+  CreateManagerLockerDto,
   ManagerLockersListQueryDto,
   ReportLostLockerKeyDto,
 } from '@/backend-manager/manager-modules/manager-lockers/lockers-management/management-dto/manager-lockers-management.dto.js';
@@ -162,7 +163,7 @@ export abstract class ManagerLockersManagementRepositoryBase {
 
     const locker = lockerRows[0];
     if (!locker) throw new ManagerLockersManagementNotFoundException('Locker not found');
-    if (locker.status !== 'AVAILABLE') {
+    if (locker.status !== 'FREE') {
       throw new ManagerLockersManagementConflictException('Locker is already allotted or under maintenance');
     }
 
@@ -189,6 +190,9 @@ export abstract class ManagerLockersManagementRepositoryBase {
               allotted_by_manager = $5,
               allotted_date = $6::date,
               expiry_date = $7::date,
+              key_number = COALESCE($8, key_number),
+              lost_key_reported = false,
+              lost_key_fine_minor = 0,
               updated_at = NOW()
         WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
       [
@@ -199,6 +203,7 @@ export abstract class ManagerLockersManagementRepositoryBase {
         dto.allottedByManager?.trim() ?? 'Manager',
         today,
         dto.expiryDate ? dto.expiryDate.slice(0, 10) : null,
+        dto.keyNumber?.trim() || null,
       ],
     );
 
@@ -209,5 +214,71 @@ export abstract class ManagerLockersManagementRepositoryBase {
     );
 
     return this.getById(manager, libraryId, lockerId);
+  }
+
+  async createLocker(
+    manager: EntityManager,
+    libraryId: string,
+    dto: CreateManagerLockerDto,
+  ): Promise<ManagerLockerItemDomain> {
+    let branchId = dto.branchId?.trim() || null;
+    if (!branchId) {
+      const settingsRows = (await manager.query(
+        `SELECT branch_id FROM public.admin_branch_settings WHERE library_id = $1::uuid AND deleted_at IS NULL ORDER BY created_at ASC LIMIT 1`,
+        [libraryId],
+      )) as Array<{ branch_id: string }>;
+      branchId = settingsRows[0]?.branch_id ?? null;
+    }
+    if (!branchId) {
+      const branchRows = (await manager.query(
+        `SELECT id FROM public.branches WHERE library_id = $1::uuid AND deleted_at IS NULL ORDER BY created_at ASC LIMIT 1`,
+        [libraryId],
+      )) as Array<{ id: string }>;
+      branchId = branchRows[0]?.id ?? null;
+    }
+    if (!branchId) {
+      throw new ManagerLockersManagementNotFoundException('No active branch found for locker creation');
+    }
+
+    const normalizedCode = dto.lockerCode.trim().toUpperCase();
+    const existing = (await manager.query(
+      `SELECT id FROM public.admin_lockers
+        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND UPPER(locker_code) = $3 AND deleted_at IS NULL
+        LIMIT 1`,
+      [libraryId, branchId, normalizedCode],
+    )) as Array<{ id: string }>;
+    if (existing[0]) {
+      throw new ManagerLockersManagementConflictException(`Locker ${normalizedCode} already exists`);
+    }
+
+    const lockerId = randomUUID();
+    await manager.query(
+      `INSERT INTO public.admin_lockers (
+        id, library_id, branch_id, locker_code, status, key_number
+      ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6)`,
+      [
+        lockerId,
+        libraryId,
+        branchId,
+        normalizedCode,
+        dto.status ?? 'FREE',
+        dto.keyNumber?.trim() || `KEY-${normalizedCode}`,
+      ],
+    );
+
+    return this.getById(manager, libraryId, lockerId);
+  }
+
+  async listMemberOptions(manager: EntityManager, libraryId: string, branchId?: string) {
+    const params: unknown[] = branchId ? [libraryId, branchId] : [libraryId];
+    const branchClause = branchId ? ' AND m.branch_id = $2::uuid' : '';
+    return (await manager.query(
+      `SELECT m.id, m.member_code AS "smartId", m.name, COALESCE(m.department, 'General') AS exam, COALESCE(sh.name, 'Active Plan') AS plan, m.locker_id AS "lockerId"
+         FROM public.admin_members m
+         LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.deleted_at IS NULL
+        WHERE m.library_id = $1::uuid AND m.deleted_at IS NULL AND m.status = 'ACTIVE' AND m.locker_id IS NULL${branchClause}
+        ORDER BY m.name ASC LIMIT 200`,
+      params,
+    )) as Array<{ id: string; smartId: string; name: string; exam: string; plan: string; lockerId: string | null }>;
   }
 }

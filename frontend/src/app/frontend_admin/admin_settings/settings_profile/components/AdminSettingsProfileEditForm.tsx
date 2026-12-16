@@ -1,10 +1,8 @@
 'use client';
 // RESPONSIBILITY: AdminProfileEditForm component owned by admin_profile; responsibility folder: admin_profile_forms.
 
-import {
-  useAdminSettingsProfileMutations,
-  useAdminSettingsProfileRecord,
-} from '@/app/frontend_admin/admin_settings/settings_profile/hooks/useAdminSettingsProfileData';
+import { useAdminSettingsProfileRecord } from '@/app/frontend_admin/admin_settings/settings_profile/hooks/useAdminSettingsProfileData';
+import { useAdminSettingsProfileMutations } from '@/app/frontend_admin/admin_settings/settings_profile/hooks/useAdminSettingsProfileMutations';
 import { AdminProfileEditSchema,getAdminProfileValidationMessageKey,type AdminProfileEditFormValues } from '@/app/frontend_admin/admin_settings/settings_profile/schemas/AdminSettingsProfileSchema';
 import type { AdminSettingsProfileFormProps } from '@/app/frontend_admin/admin_settings/settings_profile/types/AdminSettingsProfileTypes';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -45,19 +43,25 @@ export default function AdminProfileEditForm({ onDirtyChange }: AdminSettingsPro
       bio: typeof profile.bio === 'string' ? profile.bio : '',
     });
   }, [profile, reset]);
-  const handleValidateDraft = handleSubmit((values) => {
-    void saveProfile({
-      libraryName: values.fullName.trim(),
-      contactEmail: values.email.trim(),
-      contactPhone: values.phone.trim(),
-    })
-      .then(() => {
-        reset(values);
-        toast.success('Profile settings saved successfully.', { id: 'admin_settings-settings_profile-components-AdminSettingsProfileEditForm-toast-27-1' });
-      })
-      .catch((err) => {
-        toast.error(err instanceof Error ? err.message : 'Failed to save profile settings.', { id: 'admin_settings-settings_profile-components-AdminSettingsProfileEditForm-toast-27-1' });
+  const handleValidateDraft = handleSubmit(async (values) => {
+    const trimmedBio = values.bio.trim();
+    try {
+      await saveProfile({
+        libraryName: values.fullName.trim(),
+        contactEmail: values.email.trim(),
+        contactPhone: values.phone.trim(),
+        bio: trimmedBio,
       });
+      reset({
+        fullName: values.fullName.trim(),
+        phone: values.phone.trim(),
+        email: values.email.trim(),
+        bio: trimmedBio,
+      });
+      toast.success('Profile settings saved successfully.', { id: 'admin_settings-settings_profile-components-AdminSettingsProfileEditForm-toast-27-1' });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to save profile settings.', { id: 'admin_settings-settings_profile-components-AdminSettingsProfileEditForm-toast-27-1' });
+    }
   });
 
   return (
@@ -101,7 +105,7 @@ export default function AdminProfileEditForm({ onDirtyChange }: AdminSettingsPro
               <span className="text-danger-text" aria-hidden="true">*</span>
             </div>
             <div className="relative">
-              <input maxLength={30}
+              <input maxLength={120}
                 id="admin-profile-edit-name"
                 type="text"
                 autoComplete="name"
@@ -171,7 +175,7 @@ export default function AdminProfileEditForm({ onDirtyChange }: AdminSettingsPro
             </span>
           </div>
           <div className="relative">
-            <input maxLength={30}
+            <input maxLength={254}
               id="admin-profile-edit-email"
               type="email"
               autoComplete="email"
@@ -204,7 +208,7 @@ export default function AdminProfileEditForm({ onDirtyChange }: AdminSettingsPro
             </div>
             <span className="text-xs text-text-secondary">Optional</span>
           </div>
-          <textarea maxLength={1000}
+          <textarea maxLength={500}
             id="admin-profile-edit-bio"
             rows={4}
             className={`w-full rounded-xl border bg-input p-4 text-sm font-medium text-text-primary placeholder:text-text-secondary motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-focus-ring ${

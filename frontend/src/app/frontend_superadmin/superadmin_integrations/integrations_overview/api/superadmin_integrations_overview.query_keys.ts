@@ -12,4 +12,5 @@ export const SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS = {
   rateLimits: () => [...SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.all, 'rate_limits'] as const,
   logs: (filters?: Record<string, unknown>) => [...SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.all, 'logs', filters ?? {}] as const,
   entitlements: () => [...SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.all, 'entitlements'] as const,
+  libraries: () => [...SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.all, 'libraries'] as const,
 };

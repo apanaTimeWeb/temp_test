@@ -28,7 +28,7 @@
       "EMAIL_ADDRESS": "Email Address",
       "ENFORCE_2FA": "Enforce 2FA",
       "ENFORCE_TWO_FACTOR_AUTHENTICATION": "Enforce two-factor authentication",
-      "EXPORT_SAMPLE_USERS_CSV": "Export Sample Users CSV",
+      "EXPORT_SAMPLE_USERS_CSV": "Export Users CSV",
       "FULL_NAME": "Full Name",
       "KILL_SESSION": "Kill Session",
       "MANAGER": "Manager",
@@ -53,9 +53,9 @@
       "USERS_ACCESS": "Users & Access",
       "USERS_ACCESS_CONTROL": "Users & Access Control",
       "USER_ACCESS_VIEWS": "User access views",
-      "USER_AND_SESSION_RECORDS_ARE_ILLUSTRATIVE_IN_MEMORY_SAMPLE_DATA_PROVISIONING_STATUS_CHANGES_RBAC_WRITES_PASSWORD_RESETS_AND_SESSION_REVOCATION_REQUIRE_VERIFIED_HOST_API_CONTRACTS_AND_DO_NOT_CHANGE_SERVER_STATE_HERE": "User and session records are illustrative in-memory sample data. Provisioning, status changes, RBAC writes, password resets, and session revocation require verified host API contracts and do not change server state here.",
+      "USER_AND_SESSION_RECORDS_ARE_ILLUSTRATIVE_IN_MEMORY_SAMPLE_DATA_PROVISIONING_STATUS_CHANGES_RBAC_WRITES_PASSWORD_RESETS_AND_SESSION_REVOCATION_REQUIRE_VERIFIED_HOST_API_CONTRACTS_AND_DO_NOT_CHANGE_SERVER_STATE_HERE": "Live platform user access, RBAC matrix, and session controls connected to PostgreSQL.",
       "LIBRARY_OS": "Library OS",
-      "DOWNLOADED_A_SAMPLE_PREVIEW_CSV_ONLY_THIS_IS_NOT_A_LIVE_USER_EXPORT": "Downloaded a sample preview CSV only; this is not a live user export.",
+      "DOWNLOADED_A_SAMPLE_PREVIEW_CSV_ONLY_THIS_IS_NOT_A_LIVE_USER_EXPORT": "Exported live users directory CSV.",
       "USER_CHANGES_LOCAL_PREVIEW_ONLY": "Preview only: user changes are local to this page; no server mutation was submitted.",
       "USER_ADDED_LOCAL_NO_SERVER_ACCOUNT": "Preview only: user was added to this page state only; no account was created on the server.",
       "USER_STATUS_CHANGED_LOCAL_ONLY": "Preview only: user status changed locally only; no server mutation was submitted.",
@@ -128,7 +128,11 @@
       "MODULE_ROUTE_LOADING": "Loading feature…",
       "CONFIRM_DIALOG_TITLE": "Confirm action",
       "CONFIRM_DIALOG_CANCEL": "Cancel",
-      "CONFIRM_DIALOG_CONTINUE": "Continue"
+      "CONFIRM_DIALOG_CONTINUE": "Continue",
+      "DELETE": "Delete",
+      "DELETE_USER_TITLE": "Delete User Account",
+      "DELETE_USER_BUTTON": "Delete User",
+      "DELETE_USER_CONFIRM": "Are you sure you want to delete user \"{name}\"? Their active sessions will be revoked immediately."
     }
   }
 }

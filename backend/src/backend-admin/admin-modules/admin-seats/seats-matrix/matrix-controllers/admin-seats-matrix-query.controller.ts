@@ -15,7 +15,10 @@ import { AdminSeatsMatrixListQueryDto } from '@/backend-admin/admin-modules/admi
 import { AdminSeatsMatrixService } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-services/admin-seats-matrix.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { AdminSeatsMatrixCellDomain } from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-domain/admin-seats-matrix.domain.js';
+import type {
+  AdminSeatsMatrixCellDomain,
+  AdminSeatsMatrixOptionsDomain,
+} from '@/backend-admin/admin-modules/admin-seats/seats-matrix/matrix-domain/admin-seats-matrix.domain.js';
 
 @ApiTags('Admin Seats - Matrix')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -42,5 +45,20 @@ export class AdminSeatsMatrixQueryController {
       return mapAdminSeatsMatrixListToRag(res.data);
     }
     return res;
+  }
+
+  @Get('options')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_SEATS_MATRIX_RATE_TIER)
+  @ApiOperation({ summary: 'List shifts, membership plans, and free lockers for seat allocation' })
+  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiQuery({ name: 'branchId', required: false })
+  getOptions(
+    @AdminTenantId() libraryId?: string,
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
+    @Query('branchId') branchId?: string,
+  ): Promise<ApiSuccess<AdminSeatsMatrixOptionsDomain>> {
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, branchId);
+    return this.service.getOptions(libraryId, authorizedBranchId);
   }
 }

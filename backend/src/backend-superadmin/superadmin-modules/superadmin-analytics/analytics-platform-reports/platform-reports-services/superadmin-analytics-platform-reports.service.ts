@@ -136,6 +136,8 @@ export class SuperadminAnalyticsPlatformReportsService {
     const { startDate, endDate } = resolveDateBounds(filter);
     const repoFilter: PlatformLibraryLifecycleFilter = {
       libraryId: normalizeSentinel(filter.libraryId),
+      branchId: normalizeSentinel(filter.branchId),
+      adminId: normalizeSentinel(filter.adminId),
       startDate,
       endDate,
       status: normalizeSentinel(filter.status),
@@ -206,6 +208,8 @@ export class SuperadminAnalyticsPlatformReportsService {
     const mergedFilter: PlatformAnalyticsFilterInput = {
       ...(input.filters ?? {}),
       libraryId: input.libraryId ?? input.filters?.libraryId,
+      branchId: input.branchId ?? input.filters?.branchId,
+      adminId: input.adminId ?? input.filters?.adminId,
       startDate: input.startDate ?? input.filters?.startDate,
       endDate: input.endDate ?? input.filters?.endDate,
       dateRange: input.dateRange ?? input.filters?.dateRange,
@@ -219,6 +223,14 @@ export class SuperadminAnalyticsPlatformReportsService {
     const report = await this.getReport(actor, mergedFilter);
     const resolvedFormat: 'CSV' | 'JSON' =
       input.exportFormat ?? (input.format === 'json' || input.format === 'download' ? 'JSON' : 'CSV');
+
+    await this.readRepository?.recordExportAudit({
+      actorId: actor.actorId,
+      libraryId: normalizeSentinel(mergedFilter.libraryId),
+      format: resolvedFormat,
+      recordCount: report.items.length,
+    });
+
     return {
       exportedAt: new Date().toISOString(),
       format: resolvedFormat,

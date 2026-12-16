@@ -16,6 +16,10 @@ export const ADMIN_STAFF_DIRECTORY_ROUTES = {
 export const ADMIN_STAFF_DIRECTORY_API = {
   LIST: '/api/v1/admin/staff_users',
   DETAIL: (id: string) => `/api/v1/admin/staff_users/${encodeURIComponent(id)}`,
+  SESSIONS: '/api/v1/admin/staff_users/sessions',
+  REVOKE_SESSION: (sessionId: string) => `/api/v1/admin/staff_users/sessions/${encodeURIComponent(sessionId)}`,
+  HISTORY: '/api/v1/admin/staff_users/history',
+  ACTIVITY: '/api/v1/admin/staff_users/activity',
 } as const;
 
 export const ADMIN_STAFF_DIRECTORY_CANONICAL_ROUTE = ADMIN_STAFF_DIRECTORY_ROUTES.ROOT;

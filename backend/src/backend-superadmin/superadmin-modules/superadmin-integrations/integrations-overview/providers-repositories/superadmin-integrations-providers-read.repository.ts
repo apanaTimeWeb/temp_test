@@ -6,6 +6,10 @@ import { InjectDataSource } from '@nestjs/typeorm';
 
 import type { DataSource } from 'typeorm';
 
+import {
+  appendIntegrationsAuditAndOutbox,
+  runInIntegrationsTransaction,
+} from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/overview-repositories/integrations-overview-audit.helper.js';
 import { SuperadminIntegrationsProvidersInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/providers-exceptions/superadmin-integrations-providers-exceptions.js';
 import type { IntegrationProviderRecord } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/providers-types/superadmin-integrations-providers-record.types.js';
 
@@ -14,121 +18,161 @@ export interface ProviderFilter {
   readonly enabled?: boolean;
 }
 
+const PROVIDER_SELECT_COLUMNS =
+  'provider_key, enabled, environment, name, category, credentials_masked, notes, updated_at';
+
+interface IntegrationProviderRow {
+  readonly provider_key: string;
+  readonly enabled: boolean;
+  readonly environment: IntegrationProviderRecord['environment'];
+  readonly name: string | null;
+  readonly category: string | null;
+  readonly credentials_masked: IntegrationProviderRecord['credentialsMasked'] | string | null;
+  readonly notes: string | null;
+  readonly updated_at: Date | string;
+}
+
+function mapProviderRow(row: IntegrationProviderRow): IntegrationProviderRecord {
+  const credentialsMasked =
+    row.credentials_masked == null
+      ? undefined
+      : typeof row.credentials_masked === 'string'
+        ? (JSON.parse(row.credentials_masked) as IntegrationProviderRecord['credentialsMasked'])
+        : row.credentials_masked;
+  return {
+    providerKey: row.provider_key,
+    enabled: Boolean(row.enabled),
+    environment: row.environment,
+    ...(row.name != null ? { name: row.name } : {}),
+    ...(row.category != null ? { category: row.category } : {}),
+    ...(credentialsMasked !== undefined ? { credentialsMasked } : {}),
+    ...(row.notes != null ? { notes: row.notes } : {}),
+    updatedAt: row.updated_at instanceof Date ? row.updated_at.toISOString() : String(row.updated_at),
+  };
+}
+
 @Injectable()
 export class SuperadminIntegrationsProvidersReadRepository {
-  private readonly providers = new Map<string, IntegrationProviderRecord>();
-  private seeded = false;
-
   constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
 
-  private assertReadableSource(): DataSource | null {
-    if (this.dataSource?.isInitialized) {
-      return this.dataSource;
+  private assertDataSource(): DataSource {
+    if (!this.dataSource || !this.dataSource.isInitialized) {
+      throw new SuperadminIntegrationsProvidersInternalException(
+        'INTEGRATIONS.PROVIDERS.DATASOURCE_UNAVAILABLE',
+        'Authoritative PostgreSQL DataSource is not initialized for integration providers.',
+      );
     }
-    if (this.seeded) {
-      return null;
-    }
-    throw new SuperadminIntegrationsProvidersInternalException(
-      'INTEGRATIONS.PROVIDERS.DATASOURCE_UNAVAILABLE',
-      'Authoritative PostgreSQL DataSource is not initialized for integration providers.',
-    );
-  }
-
-  seed(records: readonly IntegrationProviderRecord[]): void {
-    this.providers.clear();
-    for (const record of records) {
-      this.providers.set(record.providerKey, record);
-    }
-    this.seeded = true;
+    return this.dataSource;
   }
 
   async findAllAsync(filter: ProviderFilter = {}): Promise<IntegrationProviderRecord[]> {
-    const ds = this.assertReadableSource();
-    if (ds) {
-      try {
-        const conditions: string[] = ['deleted_at IS NULL'];
-        const params: unknown[] = [];
+    const ds = this.assertDataSource();
+    try {
+      const conditions: string[] = ['deleted_at IS NULL'];
+      const params: unknown[] = [];
 
-        if (filter.environment) {
-          params.push(filter.environment);
-          conditions.push(`payload->>'environment' = $${params.length}`);
-        }
-        if (filter.enabled !== undefined) {
-          params.push(String(filter.enabled));
-          conditions.push(`payload->>'enabled' = $${params.length}`);
-        }
-
-        const rows = (await ds.query(
-          `SELECT payload FROM public.superadmin_integrations_providers_records
-           WHERE ${conditions.join(' AND ')}
-           ORDER BY provider_key ASC`,
-          params,
-        )) as Array<{ payload: IntegrationProviderRecord }>;
-        return rows.map((r) => r.payload);
-      } catch (error) {
-        if (error instanceof SuperadminIntegrationsProvidersInternalException) {
-          throw error;
-        }
-        throw new SuperadminIntegrationsProvidersInternalException(
-          'INTEGRATIONS.PROVIDERS.QUERY_FAILED',
-          'Failed to query integration providers from PostgreSQL.',
-        );
+      if (filter.environment) {
+        params.push(filter.environment);
+        conditions.push(`environment = $${params.length}`);
       }
-    }
+      if (filter.enabled !== undefined) {
+        params.push(Boolean(filter.enabled));
+        conditions.push(`enabled = $${params.length}`);
+      }
 
-    return Array.from(this.providers.values()).filter((item) => {
-      if (filter.environment && item.environment !== filter.environment) return false;
-      if (filter.enabled !== undefined && item.enabled !== filter.enabled) return false;
-      return true;
-    });
+      const rows = (await ds.query(
+        `SELECT ${PROVIDER_SELECT_COLUMNS} FROM public.superadmin_integrations_providers_records
+         WHERE ${conditions.join(' AND ')}
+         ORDER BY provider_key ASC`,
+        params,
+      )) as IntegrationProviderRow[];
+      return rows.map((r) => mapProviderRow(r));
+    } catch (error) {
+      if (error instanceof SuperadminIntegrationsProvidersInternalException) {
+        throw error;
+      }
+      throw new SuperadminIntegrationsProvidersInternalException(
+        'INTEGRATIONS.PROVIDERS.QUERY_FAILED',
+        'Failed to query integration providers from PostgreSQL.',
+      );
+    }
   }
 
   async findByKeyAsync(providerKey: string): Promise<IntegrationProviderRecord | null> {
-    const ds = this.assertReadableSource();
-    if (ds) {
-      try {
-        const rows = (await ds.query(
-          `SELECT payload FROM public.superadmin_integrations_providers_records
-           WHERE deleted_at IS NULL AND provider_key = $1
-           LIMIT 1`,
-          [providerKey],
-        )) as Array<{ payload: IntegrationProviderRecord }>;
-        return rows[0]?.payload ?? null;
-      } catch (error) {
-        if (error instanceof SuperadminIntegrationsProvidersInternalException) {
-          throw error;
-        }
-        throw new SuperadminIntegrationsProvidersInternalException(
-          'INTEGRATIONS.PROVIDERS.QUERY_FAILED',
-          'Failed to load integration provider from PostgreSQL.',
-        );
+    const ds = this.assertDataSource();
+    try {
+      const rows = (await ds.query(
+        `SELECT ${PROVIDER_SELECT_COLUMNS} FROM public.superadmin_integrations_providers_records
+         WHERE deleted_at IS NULL AND provider_key = $1
+         LIMIT 1`,
+        [providerKey],
+      )) as IntegrationProviderRow[];
+      return rows[0] ? mapProviderRow(rows[0]) : null;
+    } catch (error) {
+      if (error instanceof SuperadminIntegrationsProvidersInternalException) {
+        throw error;
       }
+      throw new SuperadminIntegrationsProvidersInternalException(
+        'INTEGRATIONS.PROVIDERS.QUERY_FAILED',
+        'Failed to load integration provider from PostgreSQL.',
+      );
     }
-    return this.providers.get(providerKey) ?? null;
   }
 
-  async saveAsync(record: IntegrationProviderRecord): Promise<IntegrationProviderRecord> {
-    const ds = this.assertReadableSource();
-    if (ds) {
-      try {
-        await ds.query(
-          `INSERT INTO public.superadmin_integrations_providers_records (provider_key, payload, updated_at)
-           VALUES ($1, $2::jsonb, NOW())
-           ON CONFLICT (provider_key) DO UPDATE SET payload = EXCLUDED.payload, deleted_at = NULL, updated_at = NOW()`,
-          [record.providerKey, JSON.stringify(record)],
+  async saveAsync(
+    record: IntegrationProviderRecord,
+    actor?: { actorId?: string; roleId?: string },
+  ): Promise<IntegrationProviderRecord> {
+    const ds = this.assertDataSource();
+    try {
+      await runInIntegrationsTransaction(ds, async (exec) => {
+        await exec(
+          `INSERT INTO public.superadmin_integrations_providers_records (
+             provider_key, enabled, environment, name, category, credentials_masked, notes, updated_at
+           )
+           VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, NOW())
+           ON CONFLICT (provider_key) DO UPDATE SET
+             enabled = EXCLUDED.enabled,
+             environment = EXCLUDED.environment,
+             name = EXCLUDED.name,
+             category = EXCLUDED.category,
+             credentials_masked = EXCLUDED.credentials_masked,
+             notes = EXCLUDED.notes,
+             deleted_at = NULL,
+             updated_at = NOW()`,
+          [
+            record.providerKey,
+            Boolean(record.enabled),
+            record.environment,
+            record.name ?? null,
+            record.category ?? null,
+            record.credentialsMasked ? JSON.stringify(record.credentialsMasked) : null,
+            record.notes ?? null,
+          ],
         );
-        return record;
-      } catch (error) {
-        if (error instanceof SuperadminIntegrationsProvidersInternalException) {
-          throw error;
-        }
-        throw new SuperadminIntegrationsProvidersInternalException(
-          'INTEGRATIONS.PROVIDERS.SAVE_FAILED',
-          'Failed to persist integration provider to PostgreSQL.',
-        );
+        await appendIntegrationsAuditAndOutbox(exec, {
+          actorId: actor?.actorId,
+          actorRole: actor?.roleId,
+          operation: 'INTEGRATION_PROVIDER_UPSERT',
+          eventType: 'superadmin.integration_provider.updated',
+          resourceType: 'integration_provider',
+          resourceId: record.providerKey,
+          newValue: {
+            providerKey: record.providerKey,
+            enabled: record.enabled,
+            environment: record.environment,
+          },
+        });
+      });
+      return record;
+    } catch (error) {
+      if (error instanceof SuperadminIntegrationsProvidersInternalException) {
+        throw error;
       }
+      throw new SuperadminIntegrationsProvidersInternalException(
+        'INTEGRATIONS.PROVIDERS.SAVE_FAILED',
+        'Failed to persist integration provider to PostgreSQL.',
+      );
     }
-    this.providers.set(record.providerKey, record);
-    return record;
   }
 }

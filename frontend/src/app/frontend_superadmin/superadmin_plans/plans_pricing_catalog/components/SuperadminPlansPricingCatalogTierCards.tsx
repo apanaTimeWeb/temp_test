@@ -19,6 +19,14 @@ export default function SuperadminPlansPricingCatalogTierCards({
   locale,
   t,
 }: SuperadminPlansPricingCatalogTierCardsProps) {
+  if (plans.length === 0) {
+    return (
+      <div className="rounded-2xl border border-border bg-card p-8 text-center text-sm text-text-secondary">
+        No SaaS pricing plans match the current catalog filter. Create a plan or clear filters to view tiers.
+      </div>
+    );
+  }
+
   return (
     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
       {plans.map((p) => {
@@ -67,7 +75,14 @@ export default function SuperadminPlansPricingCatalogTierCards({
                   <Package className="h-4 w-4" />
                 </div>
                 <div>
-                  <h3 className="text-xl font-bold text-text-primary">{p.name}</h3>
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-xl font-bold text-text-primary">{p.name}</h3>
+                    {p.active === false && (
+                      <span className="rounded bg-danger-bg px-1.5 py-0.5 text-xs font-semibold text-danger-text border border-border">
+                        Inactive
+                      </span>
+                    )}
+                  </div>
                   <span className="text-xs font-semibold text-text-secondary uppercase tracking-wide">
                     {p.tierType ?? (p.branches === 1 ? 'Starter Tier' : p.branches <= 3 ? 'Pro Tier' : 'Enterprise Tier')}
                   </span>

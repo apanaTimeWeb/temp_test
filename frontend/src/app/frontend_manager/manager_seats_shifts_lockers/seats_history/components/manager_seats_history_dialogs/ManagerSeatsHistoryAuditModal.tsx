@@ -29,6 +29,15 @@ export function ManagerSeatsHistoryAuditModal({
   const [copied, setCopied] = useState<boolean>(false);
   const copyTimerRef = useRef<number | null>(null);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    if (initialSeat) {
+      setSelectedSeat(initialSeat);
+    } else if (!selectedSeat && seatOptions.length > 0) {
+      setSelectedSeat(seatOptions[0]);
+    }
+  }, [isOpen, initialSeat, seatOptions, selectedSeat]);
+
   useEffect(() => () => {
     if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
   }, []);
@@ -144,7 +153,7 @@ export function ManagerSeatsHistoryAuditModal({
             <label htmlFor="audit-student-search" className="text-micro font-bold text-text-secondary uppercase tracking-wider">Filter By Student Name</label>
             <div className="relative">
               <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
-              <input maxLength={30} id="audit-student-search" data-testid="manager-audit-student-search" type="text" placeholder="Search student..." value={studentSearch} onChange={(e) => setStudentSearch(e.target.value)} className="w-full h-9 pl-7 pr-2.5 rounded-lg border border-border bg-card text-text-primary text-xs placeholder:text-text-secondary focus:outline-none focus:ring-1 focus:ring-primary" />
+              <input maxLength={100} id="audit-student-search" data-testid="manager-audit-student-search" type="text" placeholder="Search student..." value={studentSearch} onChange={(e) => setStudentSearch(e.target.value)} className="w-full h-9 pl-7 pr-2.5 rounded-lg border border-border bg-card text-text-primary text-xs placeholder:text-text-secondary focus:outline-none focus:ring-1 focus:ring-primary" />
             </div>
           </div>
         </div>
@@ -195,7 +204,7 @@ export function ManagerSeatsHistoryAuditModal({
           <p className="text-micro text-text-secondary hidden sm:block">Quickly isolate this seat and timeframe in the main history table.</p>
           <div className="flex items-center gap-2 ml-auto">
             <button type="button" onClick={onClose} className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface motion-safe:transition-colors cursor-pointer">Close</button>
-            <button type="button" data-testid="manager-audit-apply-filter-btn" onClick={handleApplyFilter} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-primary text-text-primary-foreground hover:opacity-90 motion-safe:transition-all shadow-sm cursor-pointer">
+            <button type="button" data-testid="manager-audit-apply-filter-btn" onClick={handleApplyFilter} className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-primary text-on-primary hover:opacity-90 motion-safe:transition-all shadow-sm cursor-pointer">
               <Filter size={13} /><span>Filter Main Table to Seat {selectedSeat}</span>
             </button>
           </div>

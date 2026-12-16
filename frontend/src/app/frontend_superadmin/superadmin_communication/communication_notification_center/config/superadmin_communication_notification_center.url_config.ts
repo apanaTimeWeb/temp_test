@@ -39,4 +39,6 @@ export const SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_API = {
   updateTemplate: (id: string) => `/api/v1/superadmin/communication/templates/${id}` as const,
   usage: '/api/v1/superadmin/communication/usage',
   accounts: '/api/v1/superadmin/communication/accounts',
+  wallets: '/api/v1/superadmin/communication/wallets',
+  topUpWallet: (libraryId: string) => `/api/v1/superadmin/communication/wallets/${libraryId}/top-up` as const,
 } as const;

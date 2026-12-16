@@ -1,27 +1,38 @@
 import { ADMIN_SETTINGS_BRANCHES_API } from '@/app/frontend_admin/admin_settings/settings_branches/config/admin_settings_branches.url_config';
-import { apiFetch as appApiFetch } from '@/app/frontend_admin/lib/api';
 import { apiFetch } from '@/lib/api';
 
-export async function fetchAdminSettingsBranches(branchId?: string) {
-  const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
-  return appApiFetch<unknown>(`${ADMIN_SETTINGS_BRANCHES_API.LIST}${qs}`);
+function extractBranchRows(data: unknown): Array<Record<string, unknown>> {
+  if (Array.isArray(data)) return data as Array<Record<string, unknown>>;
+  if (data && typeof data === 'object' && Array.isArray((data as { items?: unknown }).items)) {
+    return (data as { items: Array<Record<string, unknown>> }).items;
+  }
+  return [];
 }
 
 export async function fetchAdminSettingsBranchesEnvelope(branchId?: string) {
-  const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
-  return apiFetch<unknown>(`${ADMIN_SETTINGS_BRANCHES_API.LIST}${qs}`, { method: 'GET' });
-}
-
-export async function upsertAdminSettingsBranch(
-  branchId: string,
-  body: Record<string, unknown>,
-  idempotencyKey: string
-) {
-  return appApiFetch<unknown>(ADMIN_SETTINGS_BRANCHES_API.BY_ID(branchId), {
-    method: 'PUT',
-    idempotencyKey,
-    body: JSON.stringify(body),
-  });
+  const baseParams = new URLSearchParams({ limit: '100' });
+  if (branchId && branchId !== 'all' && branchId !== 'ALL') {
+    baseParams.set('branchId', branchId);
+  }
+  const combined: Array<Record<string, unknown>> = [];
+  let page = 1;
+  let totalPages = 1;
+  let lastRes: Awaited<ReturnType<typeof apiFetch<unknown>>> | null = null;
+  do {
+    const params = new URLSearchParams(baseParams);
+    params.set('page', String(page));
+    const res = await apiFetch<unknown>(`${ADMIN_SETTINGS_BRANCHES_API.LIST}?${params.toString()}`, { method: 'GET' });
+    lastRes = res;
+    if (!res.success) return res;
+    combined.push(...extractBranchRows(res.data));
+    const metaTotal = res.meta && typeof res.meta.totalPages === 'number' && res.meta.totalPages > 0 ? res.meta.totalPages : 1;
+    totalPages = metaTotal;
+    page += 1;
+  } while (page <= totalPages && page <= 20);
+  return {
+    ...lastRes!,
+    data: combined,
+  };
 }
 
 export async function upsertAdminSettingsBranchEnvelope(

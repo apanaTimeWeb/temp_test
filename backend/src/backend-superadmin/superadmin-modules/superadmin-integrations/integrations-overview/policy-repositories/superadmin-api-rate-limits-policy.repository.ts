@@ -6,6 +6,10 @@ import { InjectDataSource } from '@nestjs/typeorm';
 
 import type { DataSource } from 'typeorm';
 
+import {
+  appendIntegrationsAuditAndOutbox,
+  runInIntegrationsTransaction,
+} from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/overview-repositories/integrations-overview-audit.helper.js';
 import type { SuperadminApiRateLimitPlanCode } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/policy-constants/superadmin-api-rate-limits-policy-constants.js';
 import { SuperadminApiRateLimitsPolicyInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/policy-exceptions/superadmin-api-rate-limits-policy-exceptions.js';
 
@@ -13,11 +17,47 @@ export interface ApiRateLimitPolicyEntityRecord {
   readonly planCode: string;
   readonly requestsPerMinute: number;
   readonly burstLimit: number;
+  readonly dailyQuota?: number;
+  readonly enforceIpAllowlist?: boolean;
+  readonly globalIpAllowlist?: readonly string[];
   readonly updatedAt: string;
 }
 
 export interface ApiRateLimitPolicyFilter {
   planCode?: SuperadminApiRateLimitPlanCode;
+}
+
+const RATE_LIMIT_SELECT_COLUMNS =
+  'plan_code, requests_per_minute, burst_limit, daily_quota, enforce_ip_allowlist, global_ip_allowlist, updated_at';
+
+interface ApiRateLimitPolicyRow {
+  readonly plan_code: string;
+  readonly requests_per_minute: number;
+  readonly burst_limit: number;
+  readonly daily_quota: number | null;
+  readonly enforce_ip_allowlist: boolean;
+  readonly global_ip_allowlist: readonly string[] | string | null;
+  readonly updated_at: Date | string;
+}
+
+function mapRateLimitRow(row: ApiRateLimitPolicyRow): ApiRateLimitPolicyEntityRecord {
+  const allowlist =
+    row.global_ip_allowlist == null
+      ? undefined
+      : typeof row.global_ip_allowlist === 'string'
+        ? (JSON.parse(row.global_ip_allowlist) as readonly string[])
+        : Array.isArray(row.global_ip_allowlist)
+          ? row.global_ip_allowlist
+          : undefined;
+  return {
+    planCode: row.plan_code,
+    requestsPerMinute: Number(row.requests_per_minute ?? 60),
+    burstLimit: Number(row.burst_limit ?? 100),
+    ...(row.daily_quota != null ? { dailyQuota: Number(row.daily_quota) } : {}),
+    enforceIpAllowlist: Boolean(row.enforce_ip_allowlist),
+    ...(allowlist !== undefined ? { globalIpAllowlist: allowlist } : {}),
+    updatedAt: row.updated_at instanceof Date ? row.updated_at.toISOString() : String(row.updated_at),
+  };
 }
 
 /**
@@ -51,10 +91,10 @@ export class SuperadminApiRateLimitsPolicyRepository {
 
     try {
       const rows = (await ds.query(
-        `SELECT payload FROM public.superadmin_api_rate_limits_records WHERE ${conditions.join(' AND ')} ORDER BY plan_code ASC`,
+        `SELECT ${RATE_LIMIT_SELECT_COLUMNS} FROM public.superadmin_api_rate_limits_records WHERE ${conditions.join(' AND ')} ORDER BY plan_code ASC`,
         params,
-      )) as Array<{ payload: ApiRateLimitPolicyEntityRecord }>;
-      return rows.map((r) => r.payload);
+      )) as ApiRateLimitPolicyRow[];
+      return rows.map((r) => mapRateLimitRow(r));
     } catch (error: unknown) {
       if (error instanceof SuperadminApiRateLimitsPolicyInternalException) throw error;
       throw new SuperadminApiRateLimitsPolicyInternalException('Failed to query API rate-limit policies from PostgreSQL');
@@ -62,19 +102,56 @@ export class SuperadminApiRateLimitsPolicyRepository {
   }
 
   /**
-   * Inserts or updates a rate-limit policy record in PostgreSQL.
+   * Inserts or updates a rate-limit policy record in PostgreSQL with transactional audit + outbox.
    */
-  async saveAsync(record: ApiRateLimitPolicyEntityRecord): Promise<ApiRateLimitPolicyEntityRecord> {
+  async saveAsync(
+    record: ApiRateLimitPolicyEntityRecord,
+    actor?: { actorId?: string; roleId?: string },
+  ): Promise<ApiRateLimitPolicyEntityRecord> {
     const ds = this.assertReady();
     try {
-      const rows = (await ds.query(
-        `INSERT INTO public.superadmin_api_rate_limits_records (plan_code, payload, updated_at)
-         VALUES ($1, $2::jsonb, NOW())
-         ON CONFLICT (plan_code) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()
-         RETURNING payload`,
-        [record.planCode, JSON.stringify(record)],
-      )) as Array<{ payload?: ApiRateLimitPolicyEntityRecord }>;
-      return rows[0]?.payload ?? record;
+      return await runInIntegrationsTransaction(ds, async (exec) => {
+        const rows = (await exec(
+          `INSERT INTO public.superadmin_api_rate_limits_records (
+             plan_code, requests_per_minute, burst_limit, daily_quota,
+             enforce_ip_allowlist, global_ip_allowlist, updated_at
+           )
+           VALUES ($1, $2, $3, $4, $5, $6::jsonb, NOW())
+           ON CONFLICT (plan_code) DO UPDATE SET
+             requests_per_minute = EXCLUDED.requests_per_minute,
+             burst_limit = EXCLUDED.burst_limit,
+             daily_quota = EXCLUDED.daily_quota,
+             enforce_ip_allowlist = EXCLUDED.enforce_ip_allowlist,
+             global_ip_allowlist = EXCLUDED.global_ip_allowlist,
+             deleted_at = NULL,
+             updated_at = NOW()
+           RETURNING ${RATE_LIMIT_SELECT_COLUMNS}`,
+          [
+            record.planCode,
+            Number(record.requestsPerMinute),
+            Number(record.burstLimit),
+            record.dailyQuota ?? null,
+            Boolean(record.enforceIpAllowlist),
+            JSON.stringify(record.globalIpAllowlist ?? []),
+          ],
+        )) as ApiRateLimitPolicyRow[];
+        await appendIntegrationsAuditAndOutbox(exec, {
+          actorId: actor?.actorId,
+          actorRole: actor?.roleId,
+          operation: 'API_RATE_LIMIT_POLICY_UPSERT',
+          eventType: 'superadmin.api_rate_limit_policy.updated',
+          resourceType: 'api_rate_limit_policy',
+          resourceId: record.planCode,
+          newValue: {
+            planCode: record.planCode,
+            requestsPerMinute: record.requestsPerMinute,
+            burstLimit: record.burstLimit,
+            dailyQuota: record.dailyQuota,
+            enforceIpAllowlist: record.enforceIpAllowlist,
+          },
+        });
+        return rows[0] ? mapRateLimitRow(rows[0]) : record;
+      });
     } catch (error: unknown) {
       if (error instanceof SuperadminApiRateLimitsPolicyInternalException) throw error;
       throw new SuperadminApiRateLimitsPolicyInternalException('Failed to persist API rate-limit policy in PostgreSQL');

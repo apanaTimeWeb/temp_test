@@ -15,6 +15,7 @@ export interface AdminSettingsBranchDbRow {
   readonly city?: string | null;
   readonly address?: string | null;
   readonly phone?: string | null;
+  readonly email?: string | null;
   readonly manager_name: string | null;
   readonly timing_label: string | null;
   readonly total_capacity: number;
@@ -34,6 +35,7 @@ export class AdminSettingsBranchesMapper {
       ...(row.city !== undefined ? { city: row.city } : {}),
       ...(row.address !== undefined ? { address: row.address } : {}),
       ...(row.phone !== undefined ? { phone: row.phone } : {}),
+      ...(row.email !== undefined ? { email: row.email } : {}),
       manager: row.manager_name ?? '',
       timing: row.timing_label ?? '',
       managerName: row.manager_name,

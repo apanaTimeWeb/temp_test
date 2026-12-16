@@ -10,7 +10,10 @@ export interface AdminStaffDirectoryRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'email', 'contactEmail', 'contact_email', 'userEmail', 'user_email', 'actorEmail', 'actor_email',
+  'phone', 'phoneNumber', 'phone_number', 'mobile', 'mobileNumber', 'mobile_number', 'contactPhone', 'contact_phone',
+  'username', 'password', 'passwordHash', 'password_hash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'bankDetails', 'bank_details', 'accountNoMasked', 'ifsc', 'ipAddress', 'ip_address',
 ]);
 
 export function mapAdminStaffDirectoryToRag(item: unknown, index = 0): AdminStaffDirectoryRagDocument {
@@ -22,6 +25,8 @@ export function mapAdminStaffDirectoryToRag(item: unknown, index = 0): AdminStaf
   const id = typeof rec.id === 'string' ? rec.id : 'admin-staff-directory-' + String(index);
   const title =
     (typeof rec.name === 'string' && rec.name) ||
+    (typeof rec.managerName === 'string' && rec.managerName) ||
+    (typeof rec.actorName === 'string' && rec.actorName) ||
     (typeof rec.title === 'string' && rec.title) ||
     (typeof rec.code === 'string' && rec.code) ||
     id;

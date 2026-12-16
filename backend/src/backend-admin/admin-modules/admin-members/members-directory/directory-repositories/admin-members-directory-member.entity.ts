@@ -1,7 +1,7 @@
 // RESPONSIBILITY: TENANT_DB entity for enrolled library members with plan, shift, seat, and locker relationships.
 // FLOW: repositories -> AdminMembersDirectoryMemberEntity -> table admin_members
 
-import { Check, Column, Entity, Index, JoinColumn, ManyToOne, Unique } from 'typeorm';
+import { Check, Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
 
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
 
@@ -22,7 +22,7 @@ export enum AdminMemberFeeStatus {
  * TENANT_DB schema for enrolled library members and resource allocations.
  */
 @Entity('admin_members')
-@Unique('UQ_adm_members_gym_email', ['libraryId', 'email'])
+@Index('UQ_adm_members_gym_email_active', ['libraryId', 'email'], { unique: true, where: '"deleted_at" IS NULL' })
 @Index('IDX_adm_members_gym_branch_status', ['libraryId', 'branchId', 'status'])
 @Index('IDX_adm_members_master_user', ['masterUserId'])
 @Check('CHK_adm_members_paid_nonneg', 'total_paid_minor >= 0 AND due_fee_minor >= 0')

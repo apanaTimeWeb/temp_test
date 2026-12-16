@@ -13,16 +13,42 @@ import {
 import { SUPERADMIN_BILLING_INVOICES_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/api/superadmin_billing_invoices.query_keys';
 import type { SuperadminBillingInvoiceSample } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesTypes';
 
-function toCreateInvoicePayload(inv: SuperadminBillingInvoiceSample): Record<string, unknown> {
+function normalizeBillingInvoice(raw: unknown): SuperadminBillingInvoiceSample | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as Record<string, unknown>;
+  const rawId = typeof r.id === 'string' ? r.id.trim() : '';
+  const invoiceNumber = typeof r.invoiceNumber === 'string' ? r.invoiceNumber.trim() : '';
+  const displayId = invoiceNumber || rawId;
+  if (!displayId) return null;
+  const gatewayRaw = typeof r.gateway === 'string' ? r.gateway : undefined;
+  const gateway =
+    gatewayRaw === 'Razorpay' || gatewayRaw === 'Stripe' || gatewayRaw === 'UPI' || gatewayRaw === 'Direct Transfer'
+      ? gatewayRaw
+      : undefined;
   return {
-    invoiceId: /^INV-2026-\d{4}$/.test(inv.id) ? inv.id : `INV-2026-${String(Math.floor(1000 + Math.random() * 9000))}`,
+    ...(r as unknown as SuperadminBillingInvoiceSample),
+    id: displayId,
+    backendId: rawId || displayId,
+    invoiceNumber: invoiceNumber || undefined,
+    gateway,
+  };
+}
+
+function toCreateInvoicePayload(inv: SuperadminBillingInvoiceSample): Record<string, unknown> {
+  const shortDigits = String(
+    1000 + (parseInt(createIdempotencyKey().replace(/-/g, '').slice(0, 6), 16) % 9000),
+  );
+  const isUuid = typeof inv.libraryId === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(inv.libraryId.trim());
+  return {
+    invoiceId: /^INV-2026-\d{4}$/.test(inv.id) ? inv.id : `INV-2026-${shortDigits}`,
+    ...(isUuid ? { libraryId: inv.libraryId!.trim() } : {}),
     tenant: inv.tenant,
     ...(inv.legalName ? { legalName: inv.legalName } : {}),
     ...(inv.billingAddress ? { billingAddress: inv.billingAddress } : {}),
     ...(inv.cityStatePin ? { cityStatePin: inv.cityStatePin } : {}),
     ...(inv.gst && inv.gst.trim().length === 15 ? { gst: inv.gst.trim() } : {}),
     subtotal: Number(inv.subtotal || inv.amount || 1),
-    discount: 0,
+    discount: Number(inv.discount || 0),
     taxType: (inv.igst ?? 0) > 0 ? 'inter' : 'intra',
     method: inv.method || 'UPI',
     status: inv.status || 'Pending',
@@ -40,12 +66,12 @@ export function useSuperadminBillingInvoices() {
   const invoicesQuery = useQuery({
     queryKey: SUPERADMIN_BILLING_INVOICES_QUERY_KEYS.lists(),
     queryFn: async () => {
-      const res = await fetchBillingInvoices();
+      const res = await fetchBillingInvoices({ limit: 100 });
       if (!res.success) {
         throw new Error(res.message || 'Failed to load billing invoices');
       }
-      const items = extractSuperadminArray(res);
-      return (items as SuperadminBillingInvoiceSample[]) ?? [];
+      const items = extractSuperadminArray(res) ?? [];
+      return items.map(normalizeBillingInvoice).filter((x): x is SuperadminBillingInvoiceSample => x !== null);
     },
   });
 
@@ -90,19 +116,20 @@ export function useSuperadminBillingInvoices() {
     },
   });
 
-  const handleCreateInvoice = useCallback((inv: SuperadminBillingInvoiceSample) => {
+  const handleCreateInvoice = useCallback(async (inv: SuperadminBillingInvoiceSample) => {
     createKeyRef.current = createIdempotencyKey();
-    createMutation.mutate(inv);
+    await createMutation.mutateAsync(inv);
   }, [createMutation]);
 
-  const handleIssueCreditNote = useCallback((params: { invoiceId: string; cnId: string; amount: number; reason: string }) => {
+  const handleIssueCreditNote = useCallback(async (params: { invoiceId: string; cnId: string; amount: number; reason: string }) => {
     creditNoteKeyRef.current = createIdempotencyKey();
-    creditNoteMutation.mutate(params);
+    await creditNoteMutation.mutateAsync(params);
   }, [creditNoteMutation]);
 
   return {
     invoices: invoicesQuery.data ?? [],
     isLoading: invoicesQuery.isPending,
+    isFetching: invoicesQuery.isFetching,
     isError: invoicesQuery.isError,
     error: invoicesQuery.error,
     refetch: invoicesQuery.refetch,

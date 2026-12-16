@@ -31,12 +31,12 @@ export function AdminStaffAttendanceOverviewSection({ model }: Props) {
   const { filters, setTab, setStatusFilter, setSelectedShift, setSearchQuery, kpis } = model;
 
   const kpiCards = [
-    { label: t('KPI_TOTAL_STAFF'), value: kpis.totalStaff, sub: 'Total Roster Base', border: 'border-info', iconBg: 'border-info bg-info-bg text-info-text', valueClass: 'text-text-primary', Icon: Users },
-    { label: t('KPI_PRESENT'), value: kpis.presentCount, sub: 'Punched & On Floor', border: 'border-success', iconBg: 'border-success bg-success-bg text-success-text', valueClass: 'text-success-text', Icon: CheckCircle2 },
-    { label: t('KPI_LATE'), value: kpis.lateCount, sub: '> 15 min punch-in', border: 'border-warning', iconBg: 'border-warning bg-warning-bg text-warning-text', valueClass: 'text-warning-text', Icon: Clock },
-    { label: t('KPI_ABSENT'), value: kpis.absentCount, sub: 'Unreported absence', border: 'border-danger', iconBg: 'border-danger bg-danger-bg text-danger-text', valueClass: 'text-danger-text', Icon: UserX },
-    { label: t('KPI_ON_LEAVE'), value: kpis.onLeaveCount, sub: 'Approved leaves', border: 'border-primary', iconBg: 'border-primary bg-info-bg text-primary-text', valueClass: 'text-text-primary', Icon: CalendarCheck },
-    { label: t('KPI_ATTENDANCE_RATE'), value: `${kpis.attendanceRatePercent}%`, sub: 'Present vs Expected', border: 'border-purple-text', iconBg: 'border-purple-text bg-purple-bg text-purple-text', valueClass: 'text-purple-text', Icon: Building2 },
+    { label: t('KPI_TOTAL_STAFF'), value: kpis.totalStaff, sub: t('SUB_TOTAL_STAFF'), border: 'border-info', iconBg: 'border-info bg-info-bg text-info-text', valueClass: 'text-text-primary', Icon: Users },
+    { label: t('KPI_PRESENT'), value: kpis.presentCount, sub: t('SUB_PRESENT'), border: 'border-success', iconBg: 'border-success bg-success-bg text-success-text', valueClass: 'text-success-text', Icon: CheckCircle2 },
+    { label: t('KPI_LATE'), value: kpis.lateCount, sub: t('SUB_LATE'), border: 'border-warning', iconBg: 'border-warning bg-warning-bg text-warning-text', valueClass: 'text-warning-text', Icon: Clock },
+    { label: t('KPI_ABSENT'), value: kpis.absentCount, sub: t('SUB_ABSENT'), border: 'border-danger', iconBg: 'border-danger bg-danger-bg text-danger-text', valueClass: 'text-danger-text', Icon: UserX },
+    { label: t('KPI_ON_LEAVE'), value: kpis.onLeaveCount, sub: t('SUB_ON_LEAVE'), border: 'border-primary', iconBg: 'border-primary bg-info-bg text-primary-text', valueClass: 'text-text-primary', Icon: CalendarCheck },
+    { label: t('KPI_ATTENDANCE_RATE'), value: `${kpis.attendanceRatePercent}%`, sub: t('SUB_RATE'), border: 'border-purple-text', iconBg: 'border-purple-text bg-purple-bg text-purple-text', valueClass: 'text-purple-text', Icon: Building2 },
   ] as const;
 
   return (
@@ -63,50 +63,50 @@ export function AdminStaffAttendanceOverviewSection({ model }: Props) {
             onClick={() => downloadStaffAttendanceCsv(model.records, model.filters.selectedDate)}
             disabled={model.records.length === 0}
             className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-info bg-info-bg px-3 py-1.5 text-xs font-semibold text-info-text hover:opacity-90 motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40"
-            title="Export Attendance to CSV"
+            title={t('EXPORT_CSV')}
           >
             <Download size={14} strokeWidth={2} />
-            <span>CSV</span>
+            <span>{t('EXPORT_CSV')}</span>
           </button>
           <button
             type="button"
             onClick={() => downloadStaffAttendanceExcel(model.records, model.filters.selectedDate)}
             disabled={model.records.length === 0}
             className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-success bg-success-bg px-3 py-1.5 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40"
-            title="Export Attendance to Excel (.xls)"
+            title={t('EXPORT_EXCEL')}
           >
             <FileSpreadsheet size={14} strokeWidth={2} />
-            <span>Excel</span>
+            <span>{t('EXPORT_EXCEL')}</span>
           </button>
           <button
             type="button"
             onClick={() => printStaffAttendanceRoster(model.records, model.filters.selectedDate, kpis.attendanceRatePercent)}
             disabled={model.records.length === 0}
             className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-primary bg-info-bg px-3 py-1.5 text-xs font-semibold text-primary-text hover:opacity-90 motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40"
-            title="Print Attendance Roster"
+            title={t('EXPORT_PRINT')}
           >
             <Printer size={14} strokeWidth={2} />
-            <span>Print</span>
+            <span>{t('EXPORT_PRINT')}</span>
           </button>
           <button
             type="button"
             onClick={() => downloadMonthlyAttendanceRegisterCsv(model.records, model.filters.selectedDate)}
             disabled={model.records.length === 0}
             className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-info bg-info-bg px-3 py-1.5 text-xs font-semibold text-info-text hover:opacity-90 motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40"
-            title="Export Full Month Attendance Register (CSV)"
+            title={t('EXPORT_MONTHLY_CSV')}
           >
             <Download size={14} strokeWidth={2} />
-            <span>Monthly Register (CSV)</span>
+            <span>{t('EXPORT_MONTHLY_CSV')}</span>
           </button>
           <button
             type="button"
             onClick={() => downloadMonthlyAttendanceRegisterExcel(model.records, model.filters.selectedDate)}
             disabled={model.records.length === 0}
             className="inline-flex h-9 items-center justify-center gap-1.5 rounded-lg border border-purple-text bg-purple-bg px-3 py-1.5 text-xs font-semibold text-purple-text hover:opacity-90 motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-40"
-            title="Export Full Month Attendance Register (Excel .xls)"
+            title={t('EXPORT_MONTHLY_EXCEL')}
           >
             <FileSpreadsheet size={14} strokeWidth={2} />
-            <span>Monthly Register (Excel)</span>
+            <span>{t('EXPORT_MONTHLY_EXCEL')}</span>
           </button>
         </div>
 

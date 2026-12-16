@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Query controller for admin profile settings (Rule 48, Rule 116).
 // FLOW: HTTP request -> AdminSettingsProfileQueryController -> AdminSettingsProfileService -> response envelope
 
-import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata, UseGuards } from '@nestjs/common';
+import { Controller, Get, HttpCode, HttpStatus, Query, Req, SetMetadata, UseGuards } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
@@ -16,6 +16,11 @@ import { AdminSettingsProfileQueryDto } from '@/backend-admin/admin-modules/admi
 import { AdminSettingsProfileService } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-services/admin-settings-profile.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
+import type {
+  AdminSettingsProfileLoginHistoryDomain,
+  AdminSettingsProfileSessionDomain,
+  AdminSettingsProfileSubscriptionDomain,
+} from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-domain/admin-settings-profile.domain.js';
 
 @ApiTags('Admin Settings - Profile')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -40,5 +45,38 @@ export class AdminSettingsProfileQueryController {
       return mapAdminSettingsProfileListToRag([res.data]);
     }
     return res;
+  }
+
+  @Get('sessions')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_SETTINGS_PROFILE_RATE_TIER)
+  @ApiOperation({ summary: 'List active sessions for the authenticated admin account' })
+  listSessions(
+    @Req() req?: { user?: { actorId?: string; sub?: string; sessionId?: unknown; sid?: unknown } },
+  ): Promise<ApiSuccess<AdminSettingsProfileSessionDomain[]>> {
+    const userId = req?.user?.actorId ?? req?.user?.sub;
+    const rawSid = req?.user?.sessionId ?? req?.user?.sid;
+    const currentSessionId = typeof rawSid === 'string' ? rawSid : undefined;
+    return this.service.listSessions(userId, currentSessionId);
+  }
+
+  @Get('history')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_SETTINGS_PROFILE_RATE_TIER)
+  @ApiOperation({ summary: 'List login history for the authenticated admin account' })
+  listLoginHistory(
+    @Req() req?: { user?: { actorId?: string; sub?: string } },
+  ): Promise<ApiSuccess<AdminSettingsProfileLoginHistoryDomain[]>> {
+    const userId = req?.user?.actorId ?? req?.user?.sub;
+    return this.service.listLoginHistory(userId);
+  }
+
+  @Get('subscription')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_SETTINGS_PROFILE_RATE_TIER)
+  @ApiOperation({ summary: 'Get active SaaS subscription and real tenant quota usage' })
+  @ApiHeader({ name: 'x-library-id', required: true, description: 'Tenant library UUID' })
+  getSubscription(@AdminTenantId() libraryId?: string): Promise<ApiSuccess<AdminSettingsProfileSubscriptionDomain>> {
+    return this.service.getSubscription(libraryId);
   }
 }

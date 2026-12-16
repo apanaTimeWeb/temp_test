@@ -1,7 +1,8 @@
 'use client';
 /** Responsibility: Step C of Library Creation Wizard; manages multi-branch provisioning respecting dynamic plan branch limits (default max_branches = 3). */
 import { useState } from 'react';
-import { GitBranch, Plus, Trash2, Building, Clock, Users, ShieldCheck } from 'lucide-react';
+import { GitBranch, Plus, Trash2 } from 'lucide-react';
+import SuperadminLibrariesCreateStepBranchModules from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/components/SuperadminLibrariesCreateStepBranchModules';
 import type {
   LibraryBranchCreationItem,
   LibraryProvisioningPlan,
@@ -101,7 +102,7 @@ export default function SuperadminLibrariesCreateStepBranches({
       <div className="flex items-center gap-2 border-b border-border pb-2 overflow-x-auto">
         {branches.map((b, idx) => (
           <button
-            key={b.id || idx}
+            key={b.id || b.branchCode}
             type="button"
             onClick={() => setActiveTab(idx)}
             className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-2 motion-safe:transition-all cursor-pointer shrink-0 ${
@@ -194,8 +195,14 @@ export default function SuperadminLibrariesCreateStepBranches({
                 placeholder="branch1@apexlibrary.in"
                 value={currentBranch.branchEmail}
                 onChange={(e) => updateCurrent({ branchEmail: e.target.value })}
+                aria-invalid={Boolean(currentBranch.branchEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(currentBranch.branchEmail.trim()))}
                 className={INPUT_CLS}
               />
+              {currentBranch.branchEmail.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(currentBranch.branchEmail.trim()) && (
+                <p className="text-xs text-danger-text mt-1 font-medium" role="alert">
+                  Enter a valid email address (e.g. branch@domain.com).
+                </p>
+              )}
             </div>
             <div>
               <label className={LABEL_CLS}>Branch Manager</label>
@@ -243,57 +250,11 @@ export default function SuperadminLibrariesCreateStepBranches({
           </div>
 
           {/* Allowed Modules & Branch Specific Settings */}
-          <div className="p-3.5 rounded-xl border border-border bg-surface space-y-2.5">
-            <span className="text-xs font-bold text-info-text block">Allowed Modules for this Branch</span>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs text-text-secondary">
-              {Object.entries(currentBranch.allowedModules).map(([modKey, isAllowed]) => (
-                <label key={modKey} className="flex items-center gap-2 cursor-pointer capitalize">
-                  <input
-                    type="checkbox"
-                    checked={isAllowed}
-                    onChange={() => toggleModule(modKey as keyof LibraryBranchCreationItem['allowedModules'])}
-                    className="rounded border-border text-primary focus:ring-focus-ring"
-                  />
-                  <span>{modKey}</span>
-                </label>
-              ))}
-            </div>
-
-            <div className="pt-2 border-t border-border flex items-center justify-between text-xs text-text-secondary flex-wrap gap-2">
-              <div className="flex items-center gap-2">
-                <span>Capacity:</span>
-                <input
-                  type="number"
-                  min={10}
-                  max={5000}
-                  value={currentBranch.capacitySeats}
-                  onChange={(e) => updateCurrent({ capacitySeats: Number(e.target.value) })}
-                  className="w-20 rounded-lg border border-border bg-input px-2 py-1 text-xs text-text-primary font-bold"
-                />
-                <span>Seats</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <label className="flex items-center gap-1.5 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={currentBranch.hasAirConditioning}
-                    onChange={(e) => updateCurrent({ hasAirConditioning: e.target.checked })}
-                    className="rounded border-border text-primary"
-                  />
-                  <span>AC Cooling</span>
-                </label>
-                <label className="flex items-center gap-1.5 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={currentBranch.hasLockers}
-                    onChange={(e) => updateCurrent({ hasLockers: e.target.checked })}
-                    className="rounded border-border text-primary"
-                  />
-                  <span>Lockers</span>
-                </label>
-              </div>
-            </div>
-          </div>
+          <SuperadminLibrariesCreateStepBranchModules
+            branch={currentBranch}
+            onUpdate={updateCurrent}
+            onToggleModule={toggleModule}
+          />
         </div>
       )}
     </div>

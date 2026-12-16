@@ -1,7 +1,8 @@
 'use client';
-/** Responsibility: renders the superadmin_audit overview route UI; the module Main remains a thin composition boundary. */
+/** Responsibility: renders the superadmin_audit overview route UI (columns: id, time, user, entity, target, action, ip); the module Main remains a thin composition boundary. */
 import SuperadminAuditLogsOverviewSemanticTable from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/components/SuperadminAuditLogsOverviewSemanticTable';
-import { useState, useRef, useCallback, useMemo, useEffect } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
+import { SuperadminTablePagination } from '@/app/frontend_superadmin/components/SuperadminTablePagination';
 import { useSuperadminSystemAuditLogs } from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/hooks/useSuperadminSystemAuditLogs';
 import SuperadminAuditLogsListSkeleton from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/components/SuperadminAuditLogsListSkeleton';
 import SuperadminAuditLogsOverviewHeroHeader from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/components/SuperadminAuditLogsOverviewHeroHeader';
@@ -27,7 +28,21 @@ export default function SuperadminAuditLogsOverviewPageClient() {
   const [urlReady, setUrlReady] = useState(false);
   const [selected, setSelected] = useState<Log | null>(null);
   const previousFilterKeyRef = useRef<string | null>(null);
-  const { logs: remoteAuditLogs, loading, error, isRefreshing, reload, refresh } = useSuperadminSystemAuditLogs();
+  const {
+    logs: remoteAuditLogs,
+    total,
+    summary,
+    loading,
+    error,
+    isRefreshing,
+    reload,
+    refresh,
+  } = useSuperadminSystemAuditLogs({
+    action: actionFilter,
+    search: searchTerm,
+    page: pageIndex + 1,
+    limit: pageSize,
+  });
 
   const handleResetFilters = useCallback(() => {
     setSearchTerm('');
@@ -90,14 +105,7 @@ export default function SuperadminAuditLogsOverviewPageClient() {
     }
   }, [actionFilter, searchTerm, urlReady]);
 
-  const filtered = useMemo(() => {
-    const normalizedSearch = searchTerm.trim().toLocaleLowerCase();
-    return remoteAuditLogs.filter((log) => {
-      const matchesAction = actionFilter === 'All Actions' || log.action === actionFilter;
-      const searchable = `${log.id} ${log.time} ${log.user} ${log.entity} ${log.target} ${log.action} ${log.ip} ${log.reason ?? ''} ${log.requestId ?? ''}`.toLocaleLowerCase();
-      return matchesAction && (!normalizedSearch || searchable.includes(normalizedSearch));
-    });
-  }, [remoteAuditLogs, actionFilter, searchTerm]);
+  const filtered = remoteAuditLogs;
 
   const handleExportSampleCsv = useCallback(() => {
     if (filtered.length === 0) return;
@@ -106,7 +114,7 @@ export default function SuperadminAuditLogsOverviewPageClient() {
     const objectUrl = URL.createObjectURL(blob);
     const anchor = document.createElement('a');
     anchor.href = objectUrl;
-    anchor.download = 'superadmin-audit-logs-SAMPLE.csv';
+    anchor.download = 'superadmin-audit-logs.csv';
     anchor.setAttribute('aria-label', t('COPY.DOWNLOAD_SAMPLE_CSV_ARIA_LABEL'));
     document.body.append(anchor);
     anchor.click();
@@ -117,13 +125,7 @@ export default function SuperadminAuditLogsOverviewPageClient() {
   const closeSelected = useCallback(() => setSelected(null), []);
   const colDefs = useAuditLogsColumns({ t, onSelectLog: setSelected });
 
-  const stats = useMemo(() => {
-    const total = remoteAuditLogs.length;
-    const createdCount = remoteAuditLogs.filter((l) => l.action === 'Created').length;
-    const deletedCount = remoteAuditLogs.filter((l) => l.action === 'Deleted').length;
-    const uniqueActors = new Set(remoteAuditLogs.map((l) => l.user)).size;
-    return { total, createdCount, deletedCount, uniqueActors };
-  }, [remoteAuditLogs]);
+  const stats = summary;
 
   if (loading && remoteAuditLogs.length === 0) {
     return <SuperadminAuditLogsListSkeleton />;
@@ -158,7 +160,7 @@ export default function SuperadminAuditLogsOverviewPageClient() {
           onActionFilterChange={setActionFilter}
           hasActiveFilters={hasActiveFilters}
           onResetFilters={handleResetFilters}
-          filteredCount={filtered.length}
+          filteredCount={total}
           isRefreshing={isRefreshing}
           onRefresh={refresh}
           onExportCsv={handleExportSampleCsv}
@@ -174,13 +176,24 @@ export default function SuperadminAuditLogsOverviewPageClient() {
           <SuperadminAuditLogsOverviewSemanticTable<Log>
             rowData={filtered}
             columnDefs={colDefs}
-            pagination
-            paginationPageSize={pageSize}
+            pagination={false}
             getRowId={({ data }) => data.id}
             onRowClick={setSelected}
             hideFilter
-            pageIndex={pageIndex}
+          />
+        </div>
+
+        <div className="border-t border-border px-4 py-3 sm:px-5">
+          <SuperadminTablePagination
+            page={pageIndex}
+            pageSize={pageSize}
+            totalItems={total}
             onPageChange={setPageIndex}
+            onPageSizeChange={(size) => {
+              setPageSize(size);
+              setPageIndex(0);
+            }}
+            itemLabel="audit logs"
           />
         </div>
       </div>

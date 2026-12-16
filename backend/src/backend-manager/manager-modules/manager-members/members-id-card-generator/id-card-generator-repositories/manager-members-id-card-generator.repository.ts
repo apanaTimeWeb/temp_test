@@ -71,7 +71,7 @@ export class ManagerMembersIdCardGeneratorRepository {
     }
 
     const page = Math.max(1, Number(filters.page ?? 1));
-    const limit = Math.min(100, Math.max(1, Number(filters.limit ?? 25)));
+    const limit = Math.min(100, Math.max(1, Number(filters.limit ?? 100)));
     const offset = (page - 1) * limit;
 
     const countRows = (await manager.query(
@@ -185,5 +185,87 @@ export class ManagerMembersIdCardGeneratorRepository {
     );
 
     return this.getById(manager, libraryId, cardId);
+  }
+
+  async listCandidates(
+    manager: EntityManager,
+    libraryId: string,
+    branchId?: string,
+  ) {
+    const params: unknown[] = branchId ? [libraryId, branchId] : [libraryId];
+    const branchClause = branchId ? ' AND m.branch_id = $2::uuid' : '';
+    return manager.query(
+      `SELECT
+        m.id, m.member_code AS "smartId", m.name, COALESCE(NULLIF(TRIM(m.phone), ''), '0000000') AS phone, m.status,
+        COALESCE(m.join_date::text, TO_CHAR(m.created_at, 'YYYY-MM-DD')) AS joined, m.expiry_date::text AS "expiryDate",
+        m.department AS college, COALESCE(sh.name, 'Unassigned') AS shift,
+        COALESCE(s.seat_code, 'Unassigned') AS seat, lk.locker_code AS locker,
+        COALESCE(b.name, 'Library Branch') AS branch,
+        bs.wifi_ssid AS "wifiSsid", bs.wifi_password AS "wifiPassword",
+        bs.support_phone AS "helpdeskPhone", m.parent_phone AS "emergencyPhone",
+        COALESCE(sub.plan_name, m.category, 'Monthly') AS plan,
+        COALESCE(sub.due_minor, 0)::int AS "dueMinor", COALESCE(sub.currency, 'INR') AS currency,
+        idc.card_id AS "cardId", idc.card_number AS "cardNumber", COALESCE(idc.print_count, 0)::int AS "printCount"
+       FROM public.admin_members m
+       LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.deleted_at IS NULL
+       LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.library_id = m.library_id AND s.deleted_at IS NULL
+       LEFT JOIN public.admin_lockers lk ON lk.id = m.locker_id AND lk.library_id = m.library_id AND lk.deleted_at IS NULL
+       LEFT JOIN public.branches b ON b.id = m.branch_id AND b.library_id = m.library_id AND b.deleted_at IS NULL
+       LEFT JOIN public.admin_branch_settings bs ON bs.branch_id = m.branch_id AND bs.library_id = m.library_id AND bs.deleted_at IS NULL
+       LEFT JOIN LATERAL (
+         SELECT COALESCE(p.name, 'Monthly') AS plan_name, sub_i.due_amount_minor AS due_minor, sub_i.currency
+           FROM public.manager_member_subscriptions sub_i
+           LEFT JOIN public.admin_membership_plans p ON p.id = sub_i.plan_id AND p.library_id = sub_i.library_id AND p.deleted_at IS NULL
+          WHERE sub_i.library_id = m.library_id AND sub_i.member_id = m.id AND sub_i.deleted_at IS NULL
+          ORDER BY sub_i.created_at DESC LIMIT 1
+       ) sub ON true
+       LEFT JOIN LATERAL (
+         SELECT ic.id AS card_id, ic.card_number, ic.print_count
+           FROM public.manager_member_id_cards ic
+          WHERE ic.library_id = m.library_id AND ic.member_id = m.id AND ic.deleted_at IS NULL
+          ORDER BY ic.created_at DESC LIMIT 1
+       ) idc ON true
+      WHERE m.library_id = $1::uuid AND m.deleted_at IS NULL${branchClause}
+      ORDER BY m.name ASC LIMIT 300`,
+      params,
+    );
+  }
+
+  async getCandidateById(manager: EntityManager, libraryId: string, memberId: string) {
+    const rows = (await manager.query(
+      `SELECT m.id, m.member_code AS "smartId", m.name, COALESCE(NULLIF(TRIM(m.phone), ''), '0000000') AS phone, m.status,
+              COALESCE(m.join_date::text, TO_CHAR(m.created_at, 'YYYY-MM-DD')) AS joined, m.expiry_date::text AS "expiryDate",
+              m.department AS college, COALESCE(sh.name, 'Unassigned') AS shift,
+              COALESCE(s.seat_code, 'Unassigned') AS seat, lk.locker_code AS locker,
+              COALESCE(b.name, 'Library Branch') AS branch,
+              bs.wifi_ssid AS "wifiSsid", bs.wifi_password AS "wifiPassword",
+              bs.support_phone AS "helpdeskPhone", m.parent_phone AS "emergencyPhone",
+              COALESCE(sub.plan_name, m.category, 'Monthly') AS plan,
+              COALESCE(sub.due_minor, 0)::int AS "dueMinor", COALESCE(sub.currency, 'INR') AS currency,
+              idc.card_id AS "cardId", idc.card_number AS "cardNumber", COALESCE(idc.print_count, 0)::int AS "printCount"
+         FROM public.admin_members m
+         LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.deleted_at IS NULL
+         LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.library_id = m.library_id AND s.deleted_at IS NULL
+         LEFT JOIN public.admin_lockers lk ON lk.id = m.locker_id AND lk.library_id = m.library_id AND lk.deleted_at IS NULL
+         LEFT JOIN public.branches b ON b.id = m.branch_id AND b.library_id = m.library_id AND b.deleted_at IS NULL
+         LEFT JOIN public.admin_branch_settings bs ON bs.branch_id = m.branch_id AND bs.library_id = m.library_id AND bs.deleted_at IS NULL
+         LEFT JOIN LATERAL (
+           SELECT COALESCE(p.name, 'Monthly') AS plan_name, sub_i.due_amount_minor AS due_minor, sub_i.currency
+             FROM public.manager_member_subscriptions sub_i
+             LEFT JOIN public.admin_membership_plans p ON p.id = sub_i.plan_id AND p.library_id = sub_i.library_id AND p.deleted_at IS NULL
+            WHERE sub_i.library_id = m.library_id AND sub_i.member_id = m.id AND sub_i.deleted_at IS NULL
+            ORDER BY sub_i.created_at DESC LIMIT 1
+         ) sub ON true
+         LEFT JOIN LATERAL (
+           SELECT ic.id AS card_id, ic.card_number, ic.print_count
+             FROM public.manager_member_id_cards ic
+            WHERE ic.library_id = m.library_id AND ic.member_id = m.id AND ic.deleted_at IS NULL
+            ORDER BY ic.created_at DESC LIMIT 1
+         ) idc ON true
+        WHERE m.library_id = $1::uuid AND m.id = $2::uuid AND m.deleted_at IS NULL LIMIT 1`,
+      [libraryId, memberId],
+    )) as unknown[];
+    if (!rows[0]) throw new ManagerMembersIdCardNotFoundException('Member ID card profile not found');
+    return rows[0];
   }
 }

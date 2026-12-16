@@ -76,4 +76,61 @@ describe('AdminStaffAttendance unit suite', () => {
       AdminStaffAttendanceConflictException,
     );
   });
+
+  it('regularizeAttendance forwards checkInAt, checkOutAt, and actorId and RAG strips extended PII', async () => {
+    let capturedInput: Record<string, unknown> | undefined;
+    const repo = {
+      upsertAttendance: async (_m: EntityManager, input: Record<string, unknown>) => {
+        capturedInput = input;
+        return {
+          id: LEAVE_ID,
+          libraryId: LIB_ID,
+          branchId: BRANCH_ID,
+          staffId: '55555555-5555-4555-8555-555555555555',
+          staffName: 'Asha Rao',
+          attendanceDate: '2026-12-15',
+          shiftName: null,
+          shiftType: null,
+          shiftTiming: null,
+          totalHours: '8.00',
+          status: 'PRESENT',
+          checkInAt: input.checkInAt,
+          checkOutAt: input.checkOutAt,
+          regularizationNote: input.regularizationNote,
+          createdAt: '2026-12-15T00:00:00.000Z',
+          updatedAt: '2026-12-15T00:00:00.000Z',
+        };
+      },
+    } as unknown as AdminStaffAttendanceRepository;
+    const ds = {
+      isInitialized: true,
+      transaction: async <T>(fn: (m: EntityManager) => Promise<T>) => fn({} as EntityManager),
+    } as unknown as DataSource;
+    const service = new AdminStaffAttendanceService(ds, repo);
+
+    const res = await service.regularizeAttendance(
+      LIB_ID,
+      {
+        branchId: BRANCH_ID,
+        staffId: '55555555-5555-4555-8555-555555555555',
+        attendanceDate: '2026-12-15',
+        status: 'PRESENT',
+        regularizationNote: 'Manual clock adjustment',
+        checkInAt: '2026-12-15T07:00:00.000Z',
+        checkOutAt: '2026-12-15T15:00:00.000Z',
+      },
+      '44444444-4444-4444-8444-444444444444',
+    );
+    assert.equal(res.success, true);
+    assert.equal(capturedInput?.checkInAt, '2026-12-15T07:00:00.000Z');
+    assert.equal(capturedInput?.checkOutAt, '2026-12-15T15:00:00.000Z');
+    assert.equal(capturedInput?.actorId, '44444444-4444-4444-8444-444444444444');
+
+    const rag = mapAdminStaffAttendanceListToRag([
+      { id: LEAVE_ID, staffName: 'Asha Rao', contactEmail: 'asha@lib.test', ipAddress: '10.0.0.8' },
+    ]) as Array<{ title: string; metadata: Record<string, unknown> }>;
+    assert.equal(rag[0].title, 'Asha Rao');
+    assert.equal('contactEmail' in rag[0].metadata, false);
+    assert.equal('ipAddress' in rag[0].metadata, false);
+  });
 });

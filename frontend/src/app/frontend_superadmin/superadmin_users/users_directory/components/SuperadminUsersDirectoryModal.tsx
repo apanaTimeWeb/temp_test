@@ -148,22 +148,22 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
 
   return (
     <div
-      className="sa-wizard-modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm"
+      className="sa-wizard-modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-sm"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) requestCloseRef.current();
       }}
     >
       <div
         ref={dialogRef}
-        className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-card p-6 shadow-2xl backdrop-blur-md"
+        className="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-card p-6 shadow-dialog backdrop-blur-md"
         role="dialog"
         aria-modal="true"
         aria-labelledby="superadmin-user-modal-title"
         tabIndex={-1}
       >
-        <div className="flex items-center justify-between mb-5 pb-4 border-b border-border/80">
+        <div className="flex items-center justify-between mb-5 pb-4 border-b border-border">
           <h2 id="superadmin-user-modal-title" className="text-lg font-bold text-text-primary flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-subtle border border-primary text-primary">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-subtle border border-border text-primary-text">
               <Shield size={18} aria-hidden="true" />
             </div>
             <span>{editUser ? t('COPY.EDIT_USER_CONFIGURATION') : t('COPY.PROVISION_NEW_USER')}</span>
@@ -172,7 +172,7 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
             type="button"
             aria-label={t("COPY.CLOSE_USER_DIALOG")}
             onClick={() => requestCloseRef.current()}
-            className="rounded-lg p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground motion-safe:transition-colors cursor-pointer"
+            className="rounded-lg p-1.5 text-text-secondary hover:bg-surface hover:text-text-primary motion-safe:transition-colors cursor-pointer"
             data-testid="superadmin-users-users-close-user-dialog-1"
           >
             <X size={18} aria-hidden="true" />
@@ -183,11 +183,11 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
           <div className="space-y-4 mb-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="superadmin-user-full-name" className="text-xs font-semibold text-foreground block mb-1">{t("COPY.FULL_NAME")}</label>
+                <label htmlFor="superadmin-user-full-name" className="text-xs font-semibold text-text-primary block mb-1">{t("COPY.FULL_NAME")}</label>
                 <input maxLength={30}
                   id="superadmin-user-full-name"
                   autoComplete="name"
-                  className="w-full rounded-xl border border-border bg-background px-3.5 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                  className="w-full rounded-xl border border-border bg-input px-3.5 py-2 text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-focus-ring"
                   aria-invalid={Boolean(errors.name)}
                   aria-describedby={errors.name ? 'superadmin-user-full-name-error' : undefined}
                   {...nameRegister}
@@ -197,35 +197,35 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
                   }}
                   data-testid="superadmin-users-users-superadmin-user-full-name-2"
                 />
-                {errors.name?.message && <p id="superadmin-user-full-name-error" className="mt-1 text-xs text-destructive" role="alert">{translateValidationMessage(errors.name.message)}</p>}
+                {errors.name?.message && <p id="superadmin-user-full-name-error" className="mt-1 text-xs text-danger-text" role="alert">{translateValidationMessage(errors.name.message)}</p>}
               </div>
               <div>
-                <label htmlFor="superadmin-user-username" className="text-xs font-semibold text-foreground block mb-1">{t("COPY.USERNAME")}</label>
+                <label htmlFor="superadmin-user-username" className="text-xs font-semibold text-text-primary block mb-1">{t("COPY.USERNAME")}</label>
                 <input maxLength={30}
                   id="superadmin-user-username"
                   autoComplete="username"
-                  className="w-full rounded-xl border border-border bg-background px-3.5 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                  className="w-full rounded-xl border border-border bg-input px-3.5 py-2 text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-focus-ring"
                   aria-invalid={Boolean(errors.username)}
                   aria-describedby={errors.username ? 'superadmin-user-username-error' : undefined}
                   {...register('username')}
                   data-testid="superadmin-users-users-superadmin-user-username-3"
                 />
-                {errors.username?.message && <p id="superadmin-user-username-error" className="mt-1 text-xs text-destructive" role="alert">{translateValidationMessage(errors.username.message)}</p>}
+                {errors.username?.message && <p id="superadmin-user-username-error" className="mt-1 text-xs text-danger-text" role="alert">{translateValidationMessage(errors.username.message)}</p>}
               </div>
             </div>
             <div>
-              <label htmlFor="superadmin-user-email" className="text-xs font-semibold text-foreground block mb-1">{t("COPY.EMAIL_ADDRESS")}</label>
+              <label htmlFor="superadmin-user-email" className="text-xs font-semibold text-text-primary block mb-1">{t("COPY.EMAIL_ADDRESS")}</label>
               <input maxLength={30}
                 id="superadmin-user-email"
                 type="email"
                 autoComplete="email"
-                className="w-full rounded-xl border border-border bg-background px-3.5 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                className="w-full rounded-xl border border-border bg-input px-3.5 py-2 text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-focus-ring"
                 aria-invalid={Boolean(errors.email)}
                 aria-describedby={errors.email ? 'superadmin-user-email-error' : undefined}
                 {...register('email')}
                 data-testid="superadmin-users-users-superadmin-user-email-4"
               />
-              {errors.email?.message && <p id="superadmin-user-email-error" className="mt-1 text-xs text-destructive" role="alert">{translateValidationMessage(errors.email.message)}</p>}
+              {errors.email?.message && <p id="superadmin-user-email-error" className="mt-1 text-xs text-danger-text" role="alert">{translateValidationMessage(errors.email.message)}</p>}
             </div>
             <SuperadminUsersDirectoryModalAssignmentFields
               editUser={editUser}
@@ -241,10 +241,10 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
               translateValidationMessage={translateValidationMessage}
             />
           </div>
-          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-border/80">
+          <div className="flex flex-wrap justify-end gap-3 pt-4 border-t border-border">
             <button
               type="button"
-              className="px-4 py-2 rounded-xl border border-border bg-surface text-foreground hover:bg-muted text-xs sm:text-sm font-semibold motion-safe:transition-all cursor-pointer"
+              className="px-4 py-2 rounded-xl border border-border bg-surface text-text-primary hover:bg-surface-hover text-xs sm:text-sm font-semibold motion-safe:transition-all cursor-pointer"
               onClick={() => requestCloseRef.current()}
               data-testid="superadmin-users-users-cancel-8"
             >
@@ -252,7 +252,7 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
             </button>
             <button
               type="submit"
-              className="px-4 py-2 rounded-xl bg-primary hover:bg-primary text-primary-foreground font-semibold text-xs sm:text-sm shadow-md motion-safe:transition-all active:scale-95 cursor-pointer disabled:opacity-50"
+              className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs sm:text-sm shadow-card motion-safe:transition-all active:scale-95 cursor-pointer disabled:opacity-50"
               disabled={isSubmitting}
               data-testid="superadmin-users-users-saving-preview-9"
             >

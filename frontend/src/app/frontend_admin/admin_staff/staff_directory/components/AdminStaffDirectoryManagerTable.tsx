@@ -5,21 +5,27 @@ import type { AdminStaffDirectoryManager } from '@/app/frontend_admin/admin_staf
 import type { AdminStaffDirectoryManagerTableProps } from '@/app/frontend_admin/admin_staff/staff_directory/types/AdminStaffDirectoryComponentTypes';
 import { getAdminStaffDirectoryLastActiveLabel, maskAdminStaffDirectoryEmail, maskAdminStaffDirectoryPhone } from '@/app/frontend_admin/admin_staff/staff_directory/utils/AdminStaffDirectoryDisplayUtils';
 import { exportStaffDirectoryCsv, exportStaffDirectoryExcel, printStaffDirectoryRoster } from '@/app/frontend_admin/admin_staff/staff_directory/utils/adminStaffDirectoryExports';
+import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
+import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
+import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
+import DialogFooter from '@/app/frontend_admin/components/ui/dialog/DialogFooter';
+import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
-import { AlertCircle, ArrowDown, ArrowUp, ArrowUpDown, Download, Eye, FileSpreadsheet, Mail, MessageSquare, Printer, Search, UserCheck, UserX } from 'lucide-react';
+import { AlertCircle, ArrowDown, ArrowUp, ArrowUpDown, Download, Eye, FileSpreadsheet, Mail, MessageSquare, Printer, Search, Trash2, UserCheck, UserX } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 
 type ManagerSortField = 'name' | 'email' | 'branch' | 'lastActive' | 'status';
 
-export function AdminStaffDirectoryManagerTable({ managers, filterStatus, tab, onSelectManager, onUpdateStatus }: AdminStaffDirectoryManagerTableProps) {
+export function AdminStaffDirectoryManagerTable({ managers, filterStatus, tab, onSelectManager, onUpdateStatus, onDelete, isDeleting }: AdminStaffDirectoryManagerTableProps) {
   const t = useTranslations('ADMIN_STAFF_DIRECTORY');
   const [sortField, setSortField] = useAdminApplicationInfrastructureUrlQueryState<ManagerSortField | 'none'>('sort', 'none', { validValues: ['none', 'name', 'email', 'branch', 'lastActive', 'status'] });
   const [sortDirection, setSortDirection] = useAdminApplicationInfrastructureUrlQueryState<'asc' | 'desc'>('dir', 'asc', { validValues: ['asc', 'desc'] });
   const [page, setPage] = useAdminApplicationInfrastructureUrlQueryState<number>('page', 0);
   const [pageSize, setPageSize] = useAdminApplicationInfrastructureUrlQueryState<number>('pageSize', 10, { validValues: [10, 25, 50] });
   const [search, setSearch] = useAdminApplicationInfrastructureUrlQueryState<string>('q', '');
+  const [pendingDelete, setPendingDelete] = useState<AdminStaffDirectoryManager | null>(null);
 
   const activeSortField = sortField === 'none' ? null : sortField;
 
@@ -81,26 +87,39 @@ export function AdminStaffDirectoryManagerTable({ managers, filterStatus, tab, o
   };
 
   const renderStatusActionButtons = (manager: AdminStaffDirectoryManager, compact = false) => {
-    if (!onUpdateStatus) return null;
     const base = compact
       ? 'inline-flex min-h-11 items-center gap-1 rounded-lg border px-2.5 py-2 text-micro font-semibold motion-safe:transition-colors'
       : 'inline-flex min-h-11 px-3 items-center gap-1 rounded-md border text-xs font-semibold';
-    if (manager.status === 'Active') {
-      return (
-        <>
-          <button type="button" onClick={() => onUpdateStatus(manager.id, 'Suspended')} className={`${base} border-warning bg-warning-bg text-warning-text hover:opacity-90`} title="Suspend staff account">
-            <AlertCircle size={compact ? 12 : 13} /><span>Suspend</span>
-          </button>
-          <button type="button" onClick={() => onUpdateStatus(manager.id, 'Deactivated')} className={`${base} border-danger bg-danger-bg text-danger-text hover:opacity-90`} title="Deactivate staff account">
-            <UserX size={compact ? 12 : 13} /><span>Deactivate</span>
-          </button>
-        </>
-      );
-    }
     return (
-      <button type="button" onClick={() => onUpdateStatus(manager.id, 'Active')} className={`${base} border-success bg-success-bg text-success-text hover:opacity-90`} title={manager.status === 'Suspended' ? 'Activate staff account' : 'Reactivate staff account'}>
-        <UserCheck size={compact ? 12 : 13} /><span>{manager.status === 'Suspended' ? 'Activate' : 'Reactivate'}</span>
-      </button>
+      <>
+        {onUpdateStatus && (manager.status === 'Active' ? (
+          <>
+            <button type="button" onClick={() => onUpdateStatus(manager.id, 'Suspended')} className={`${base} border-warning bg-warning-bg text-warning-text hover:opacity-90`} title={t('ACTION_SUSPEND')}>
+              <AlertCircle size={compact ? 12 : 13} /><span>{t('ACTION_SUSPEND')}</span>
+            </button>
+            <button type="button" onClick={() => onUpdateStatus(manager.id, 'Deactivated')} className={`${base} border-danger bg-danger-bg text-danger-text hover:opacity-90`} title={t('ACTION_DEACTIVATE')}>
+              <UserX size={compact ? 12 : 13} /><span>{t('ACTION_DEACTIVATE')}</span>
+            </button>
+          </>
+        ) : (
+          <button type="button" onClick={() => onUpdateStatus(manager.id, 'Active')} className={`${base} border-success bg-success-bg text-success-text hover:opacity-90`} title={manager.status === 'Suspended' ? t('ACTION_ACTIVATE') : t('ACTION_REACTIVATE')}>
+            <UserCheck size={compact ? 12 : 13} /><span>{manager.status === 'Suspended' ? t('ACTION_ACTIVATE') : t('ACTION_REACTIVATE')}</span>
+          </button>
+        ))}
+        {onDelete && (
+          <button
+            type="button"
+            disabled={isDeleting}
+            onClick={() => setPendingDelete(manager)}
+            className={`${base} border-danger bg-card text-danger-text hover:bg-danger-bg disabled:opacity-50`}
+            aria-label={`${t('ACTION_DELETE')} ${manager.name}`}
+            title={`${t('ACTION_DELETE')} ${manager.name}`}
+          >
+            <Trash2 size={compact ? 12 : 13} />
+            {!compact && <span>{t('ACTION_DELETE')}</span>}
+          </button>
+        )}
+      </>
     );
   };
 
@@ -111,12 +130,12 @@ export function AdminStaffDirectoryManagerTable({ managers, filterStatus, tab, o
       <div className="p-4 border-b border-border flex flex-wrap items-center justify-between gap-3">
         <div className="relative flex-1 min-w-0 w-full sm:min-w-[240px] max-w-md">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-tertiary" />
-          <input maxLength={100} type="text" value={search} onChange={(e) => { setSearch(e.target.value); setPage(0); }} placeholder="Search staff by name, email, phone, branch..." aria-label="Search staff directory" className="min-h-11 w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-border bg-input text-text-primary placeholder:text-text-tertiary focus:outline-none focus:ring-2 focus:ring-primary" />
+          <input maxLength={100} type="text" value={search} onChange={(e) => { setSearch(e.target.value); setPage(0); }} placeholder={t('SEARCH_STAFF_PLACEHOLDER')} aria-label={t('SEARCH_STAFF_ARIA')} className="min-h-11 w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-border bg-input text-text-primary placeholder:text-text-tertiary focus:outline-none focus:ring-2 focus:ring-primary" />
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button type="button" onClick={() => printStaffDirectoryRoster(sortedManagers)} disabled={sortedManagers.length === 0} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors disabled:opacity-40" title="Print Staff Roster"><Printer size={14} className="text-text-secondary" /><span>Print Roster</span></button>
-          <button type="button" onClick={() => exportStaffDirectoryCsv(sortedManagers)} disabled={sortedManagers.length === 0} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors disabled:opacity-40" title="Export Staff CSV"><Download size={14} className="text-text-secondary" /><span>CSV</span></button>
-          <button type="button" onClick={() => exportStaffDirectoryExcel(sortedManagers)} disabled={sortedManagers.length === 0} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-success bg-success-bg px-3.5 py-2 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-colors disabled:opacity-40" title="Export Staff Excel"><FileSpreadsheet size={14} /><span>Excel</span></button>
+          <button type="button" onClick={() => printStaffDirectoryRoster(sortedManagers)} disabled={sortedManagers.length === 0} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors disabled:opacity-40" title={t('PRINT_ROSTER')}><Printer size={14} className="text-text-secondary" /><span>{t('PRINT_ROSTER')}</span></button>
+          <button type="button" onClick={() => exportStaffDirectoryCsv(sortedManagers)} disabled={sortedManagers.length === 0} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3.5 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors disabled:opacity-40" title={t('EXPORT_CSV')}><Download size={14} className="text-text-secondary" /><span>{t('EXPORT_CSV')}</span></button>
+          <button type="button" onClick={() => exportStaffDirectoryExcel(sortedManagers)} disabled={sortedManagers.length === 0} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-success bg-success-bg px-3.5 py-2 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-colors disabled:opacity-40" title={t('EXPORT_EXCEL')}><FileSpreadsheet size={14} /><span>{t('EXPORT_EXCEL')}</span></button>
         </div>
       </div>
 
@@ -141,8 +160,8 @@ export function AdminStaffDirectoryManagerTable({ managers, filterStatus, tab, o
                 </dl>
                 <div className="mt-3 flex flex-wrap gap-2 items-center">
                   <button type="button" className="min-h-11 rounded-md border border-border px-3 text-sm font-medium" onClick={() => onSelectManager(manager)}>{t('VIEW_MANAGER', { name: manager.name })}</button>
-                  <a href={`https://wa.me/91${manager.phone.replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(`Hello ${manager.name}, this is regarding Library Administration.`)}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 px-3 items-center gap-1.5 rounded-md border border-success bg-success-bg text-xs font-semibold text-success-text hover:opacity-90" title={`WhatsApp ${manager.name}`} aria-label={`WhatsApp ${manager.name}`}><MessageSquare size={14} /><span>WhatsApp</span></a>
-                  <a href={`mailto:${manager.email}?subject=${encodeURIComponent('Official Communication - Library Administration')}`} className="inline-flex min-h-11 px-3 items-center gap-1.5 rounded-md border border-info bg-info-bg text-xs font-semibold text-info-text hover:opacity-90" title={`Email ${manager.name}`} aria-label={`Email ${manager.name}`}><Mail size={14} /><span>Email</span></a>
+                  <a href={`https://wa.me/91${manager.phone.replace(/\D/g, '').slice(-10)}?text=${encodeURIComponent(`Hello ${manager.name}, this is regarding Library Administration.`)}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 px-3 items-center gap-1.5 rounded-md border border-success bg-success-bg text-xs font-semibold text-success-text hover:opacity-90" title={`${t('ACTION_WHATSAPP')} ${manager.name}`} aria-label={`${t('ACTION_WHATSAPP')} ${manager.name}`}><MessageSquare size={14} /><span>{t('ACTION_WHATSAPP')}</span></a>
+                  <a href={`mailto:${manager.email}?subject=${encodeURIComponent('Official Communication - Library Administration')}`} className="inline-flex min-h-11 px-3 items-center gap-1.5 rounded-md border border-info bg-info-bg text-xs font-semibold text-info-text hover:opacity-90" title={`${t('ACTION_EMAIL')} ${manager.name}`} aria-label={`${t('ACTION_EMAIL')} ${manager.name}`}><Mail size={14} /><span>{t('ACTION_EMAIL')}</span></a>
                   {renderStatusActionButtons(manager, false)}
                 </div>
               </article>
@@ -186,9 +205,54 @@ export function AdminStaffDirectoryManagerTable({ managers, filterStatus, tab, o
             </table>
           </div>
           <p id="admin-staff-users-row-actions-help" className="sr-only">{t('ROW_ACTIONS_BLOCKED')}</p>
-          <AdminTablePagination page={currentPage} pageSize={pageSize} totalRows={filteredManagers.length} onPageChange={setPage} onPageSizeChange={(newPageSize) => { setPageSize(newPageSize); setPage(0); }} />
+          <AdminTablePagination
+            page={currentPage}
+            pageSize={pageSize}
+            totalCount={filteredManagers.length}
+            onPageChange={setPage}
+            onPageSizeChange={(newPageSize) => { setPageSize(newPageSize); setPage(0); }}
+            labels={{
+              showing: t('PAGINATION_SHOWING'),
+              of: t('PAGINATION_OF'),
+              results: t('PAGINATION_RESULTS'),
+              rowsPerPage: t('PAGINATION_ROWS_PER_PAGE'),
+              previous: t('PREVIOUS'),
+              next: t('NEXT'),
+              page: t('PAGINATION_PAGE'),
+            }}
+          />
         </>
       )}
+
+      <Dialog open={Boolean(pendingDelete)} onOpenChange={(open) => { if (!open) setPendingDelete(null); }}>
+        <DialogContent className="space-y-4">
+          <DialogTitle>{t('DELETE_DIALOG_TITLE')}</DialogTitle>
+          <DialogDescription>
+            {pendingDelete ? t('DELETE_DIALOG_DESC', { name: pendingDelete.name }) : ''}
+          </DialogDescription>
+          <DialogFooter>
+            <button
+              type="button"
+              onClick={() => setPendingDelete(null)}
+              className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-text-primary"
+            >
+              {t('DELETE_CANCEL')}
+            </button>
+            <button
+              type="button"
+              disabled={isDeleting}
+              onClick={async () => {
+                if (!pendingDelete || !onDelete) return;
+                await onDelete(pendingDelete.id);
+                setPendingDelete(null);
+              }}
+              className="min-h-11 rounded-md bg-danger px-4 py-2 text-sm font-semibold text-on-primary disabled:opacity-50"
+            >
+              {isDeleting ? t('DELETING') : t('DELETE_CONFIRM')}
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 

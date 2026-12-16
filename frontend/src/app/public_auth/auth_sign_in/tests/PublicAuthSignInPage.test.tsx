@@ -33,40 +33,28 @@ describe('PublicAuthSignInPage critical controls', () => {
     expect(() => requirePublicAuthEndpointPath('https://example.invalid/login', 'NEXT_PUBLIC_AUTH_LOGIN_PATH')).toThrow();
     expect(() => requirePublicAuthEndpointPath('/api/auth/login?next=external', 'NEXT_PUBLIC_AUTH_LOGIN_PATH')).toThrow();
   });
-  afterEach(() => vi.unstubAllEnvs());
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    window.history.replaceState({}, '', '/');
+  });
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.mutateAsync.mockReset();
     mocks.mutateAsync.mockResolvedValue({ success: true, message: 'Accepted', data: null });
   });
 
-  it('fills every sign-in field only when the non-production demo flag is enabled', () => {
+  it('never renders mock demo-fill controls in the production sign-in form', () => {
     vi.stubEnv('NODE_ENV', 'test');
-    vi.stubEnv('NEXT_PUBLIC_AUTH_DEMO_FILL_ENABLED', 'true');
-    render(<PublicAuthSignInPage />);
-    fireEvent.click(screen.getByTestId('auth-login-demo-fill'));
-    expect(screen.getByTestId('auth-login-email-input')).toHaveValue('person@example.invalid');
-    expect(screen.getByTestId('auth-login-password-input')).toHaveValue('SyntheticPassword1');
-    expect(screen.getByTestId('auth-login-role-value')).toHaveValue('admin');
-    expect(mocks.mutateAsync).not.toHaveBeenCalled();
-  });
-
-  it('keeps schema validation active after demo values are edited to invalid input', async () => {
-    vi.stubEnv('NODE_ENV', 'test');
-    vi.stubEnv('NEXT_PUBLIC_AUTH_DEMO_FILL_ENABLED', 'true');
-    render(<PublicAuthSignInPage />);
-    fireEvent.click(screen.getByTestId('auth-login-demo-fill'));
-    fireEvent.change(screen.getByTestId('auth-login-email-input'), { target: { value: '' } });
-    fireEvent.click(screen.getByTestId('auth-login-submit'));
-    expect(await screen.findByTestId('auth-login-email-validation-error')).toBeInTheDocument();
-    expect(mocks.mutateAsync).not.toHaveBeenCalled();
-  });
-
-  it('does not render demo fill in production even if the flag is enabled', () => {
-    vi.stubEnv('NODE_ENV', 'production');
     vi.stubEnv('NEXT_PUBLIC_AUTH_DEMO_FILL_ENABLED', 'true');
     render(<PublicAuthSignInPage />);
     expect(screen.queryByTestId('auth-login-demo-fill')).not.toBeInTheDocument();
+  });
+
+  it('shows registration success banner when returning from signup and exposes create account link', async () => {
+    window.history.replaceState({}, '', '/auth/login?registered=1');
+    render(<PublicAuthSignInPage />);
+    expect(await screen.findByTestId('auth-login-registered-banner')).toHaveTextContent('LOGIN.registeredSuccess');
+    expect(screen.getByTestId('auth-login-signup-link')).toHaveAttribute('href', '/auth/signup');
   });
 
   it('marks required credentials semantically and exposes a localized required indicator', () => {
@@ -76,12 +64,20 @@ describe('PublicAuthSignInPage critical controls', () => {
     expect(screen.getAllByText('COMMON.required', { selector: '.sr-only' })).toHaveLength(2);
   });
 
-  it('updates selected role state and its accessible pressed state', () => {
+  it('updates selected role state without auto-prefilling credentials on load or role switch', () => {
+    vi.stubEnv('NODE_ENV', 'test');
+    vi.stubEnv('NEXT_PUBLIC_AUTH_DEMO_FILL_ENABLED', 'true');
     render(<PublicAuthSignInPage />);
+    const emailInput = screen.getByTestId('auth-login-email-input');
+    const passwordInput = screen.getByTestId('auth-login-password-input');
+    expect(emailInput).toHaveValue('');
+    expect(passwordInput).toHaveValue('');
+    fireEvent.change(emailInput, { target: { value: 'custom@example.invalid' } });
     const adminRole = screen.getByTestId('auth-login-role-admin-select');
     fireEvent.click(adminRole);
     expect(adminRole).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByTestId('auth-login-role-value')).toHaveValue('admin');
+    expect(emailInput).toHaveValue('custom@example.invalid');
   });
 
   it('toggles password visibility using the accessible control', () => {

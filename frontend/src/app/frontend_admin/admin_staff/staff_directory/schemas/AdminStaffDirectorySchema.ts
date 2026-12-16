@@ -4,11 +4,13 @@ import { z } from 'zod';
 
 export const AdminStaffDirectoryApiRecordSchema = z.object({
   id: z.union([z.string(), z.number()]),
+  branchId: z.string().optional(),
   name: z.string().trim().min(1),
   username: z.string().trim().min(1),
   email: z.string().trim().min(1),
   phone: z.string().trim().min(1),
   branch: z.string().trim().min(1),
+  role: z.string().optional(),
   status: z.enum(['Active', 'Suspended', 'Deactivated']),
   lastActive: z.string().trim().min(1),
 });
@@ -57,5 +59,5 @@ export type AdminStaffDirectoryCreateManagerFormValues = z.infer<typeof AdminSta
 export type AdminStaffDirectoryTab = 'all' | 'staff' | 'add' | 'active' | 'suspended' | 'deactivated' | 'sessions' | 'history' | 'activity';
 export type AdminStaffDirectoryManagerStatus = (typeof ADMIN_STAFF_DIRECTORY_MANAGER_STATUS_OPTIONS)[number];
 export interface AdminStaffDirectoryManager {
-  id: string; name: string; username: string; email: string; phone: string; branch: string; status: AdminStaffDirectoryManagerStatus; lastActive: string; role?: string;
+  id: string; branchId?: string; name: string; username: string; email: string; phone: string; branch: string; status: AdminStaffDirectoryManagerStatus; lastActive: string; role?: string;
 }

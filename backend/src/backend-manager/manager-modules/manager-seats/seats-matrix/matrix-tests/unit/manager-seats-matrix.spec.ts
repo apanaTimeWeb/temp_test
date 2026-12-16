@@ -91,6 +91,9 @@ describe('ManagerSeatsMatrix unit suite', () => {
 
     assert.match(cmdCtrl, /@ApiBearerAuth\(\)/);
     assert.match(cmdCtrl, /new ParseUUIDPipe\(\{ version: '4' \}\)/);
+    assert.match(cmdCtrl, /@Post\(\)/);
+    assert.match(cmdCtrl, /@Post\('swap'\)/);
+    assert.match(cmdCtrl, /@Patch\(':seatId'\)/);
     assert.doesNotMatch(cmdCtrl, /x-library-id/);
 
     assert.match(dtoSrc, /@IsIn\(\['json', 'rag'\]\)/);
@@ -100,6 +103,7 @@ describe('ManagerSeatsMatrix unit suite', () => {
     assert.match(sqlHelperSrc, /sh\.library_id = s\.library_id/);
     assert.match(sqlHelperSrc, /s\.library_id = m\.library_id/);
     assert.match(sqlHelperSrc, /lk\.library_id = m\.library_id/);
+    assert.match(baseRepoSrc, /targetSeat\.status !== 'FREE'/);
     assert.match(baseRepoSrc, /FOR UPDATE/);
   });
 });

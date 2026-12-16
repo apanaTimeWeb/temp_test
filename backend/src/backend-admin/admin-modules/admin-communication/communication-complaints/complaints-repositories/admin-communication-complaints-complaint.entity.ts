@@ -53,6 +53,9 @@ export class AdminCommunicationComplaintsComplaintEntity extends BaseBranchScope
   @Column({ name: 'seat_number', type: 'varchar', length: 40, nullable: true, comment: 'Related seat or locker label.' })
   declare seatNumber: string | null;
 
+  @Column({ name: 'student_name', type: 'varchar', length: 120, nullable: true, comment: 'Student display name snapshot.' })
+  declare studentName: string | null;
+
   @Column({ name: 'student_phone', type: 'varchar', length: 32, nullable: true, comment: 'Contact phone snapshot.' })
   declare studentPhone: string | null;
 

@@ -20,8 +20,17 @@ export default function ManagerSettingsHelpSupportPage() {
   const tManagerUi = useTranslations('manager.manager_help_support.ui');
   const locale = useLocale();
 
-  const { activeTab, setActiveTab, ticketTab, setTicketTab, myTickets, announcements } =
-    useManagerHelpSupportPageState();
+  const {
+    activeTab,
+    setActiveTab,
+    ticketTab,
+    setTicketTab,
+    myTickets,
+    announcements,
+    systemStatus,
+    isError,
+    refetch,
+  } = useManagerHelpSupportPageState();
   const [searchQuery, setSearchQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -141,6 +150,54 @@ export default function ManagerSettingsHelpSupportPage() {
         activeTab={activeTab}
         onSelect={setActiveTab}
       />
+
+      {isError && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger/30 bg-danger-bg px-4 py-3 text-xs text-danger"
+        >
+          <span>Unable to load support workspace data. Please retry.</span>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="rounded-lg border border-danger/40 bg-card-bg px-3 py-1 font-semibold text-danger hover:opacity-90"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
+      {systemStatus && (
+        <div
+          className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border-default bg-card-bg px-4 py-2.5 text-xs"
+          aria-label="Platform operational status"
+        >
+          <span className="font-semibold text-text-primary">
+            Platform Status:{' '}
+            <span
+              className={
+                systemStatus.databaseConnected ? 'text-success' : 'text-warning'
+              }
+            >
+              {systemStatus.databaseConnected ? 'OPERATIONAL' : 'DEGRADED'}
+            </span>
+          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            {systemStatus.services.map((svc) => (
+              <span
+                key={svc.name}
+                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-medium ${
+                  svc.status === 'OPERATIONAL'
+                    ? 'bg-success-bg text-success'
+                    : 'bg-warning-bg text-warning'
+                }`}
+              >
+                {svc.name}: {svc.status}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* ----------------- SUPPORT TICKETS ----------------- */}
       {activeTab === 'Support Tickets' && (

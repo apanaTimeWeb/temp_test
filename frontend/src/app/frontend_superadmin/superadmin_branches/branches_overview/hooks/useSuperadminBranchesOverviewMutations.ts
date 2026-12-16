@@ -71,12 +71,17 @@ export function useSuperadminBranchesOverviewMutations({
   }, [availableLibraries, branches, recordAudit, setBranches]);
 
   const updateBranch = useCallback((id: string, updates: Partial<SuperadminBranchRecord>) => {
-    setBranches((prev) => prev.map((b) => (b.id === id ? { ...b, ...updates, lastAuditAction: 'Details Updated' } : b)));
+    const previousBranches = branches;
+    const target = previousBranches.find((b) => b.id === id);
+    setBranches(previousBranches.map((b) => (b.id === id ? { ...b, ...updates, lastAuditAction: 'Details Updated' } : b)));
     void updateSuperadminBranchApi(id, {
-      ...(updates.name !== undefined ? { name: updates.name } : {}),
-      ...(updates.city !== undefined ? { city: updates.city } : {}),
-      ...(updates.state !== undefined ? { state: updates.state } : {}),
-      ...(updates.address !== undefined ? { address: updates.address } : {}),
+      ...(updates.name !== undefined && updates.name.trim() ? { name: updates.name.trim() } : {}),
+      ...(updates.city !== undefined && updates.city.trim() ? { city: updates.city.trim() } : {}),
+      ...(updates.state !== undefined && updates.state.trim() ? { state: updates.state.trim() } : {}),
+      ...(updates.address !== undefined && updates.address.trim() ? { address: updates.address.trim() } : {}),
+      ...(updates.pinCode !== undefined && updates.pinCode.trim() ? { pinCode: updates.pinCode.trim() } : {}),
+      ...(updates.phone !== undefined && updates.phone.trim() ? { phone: updates.phone.trim() } : {}),
+      ...(updates.email !== undefined && updates.email.trim() ? { email: updates.email.trim() } : {}),
       ...(updates.capacity !== undefined ? { capacity: Number(updates.capacity) } : {}),
       ...(updates.workingHours !== undefined ? { workingHours: updates.workingHours } : {}),
       ...(updates.weeklyHolidays !== undefined ? { weeklyHolidays: updates.weeklyHolidays } : {}),
@@ -84,23 +89,35 @@ export function useSuperadminBranchesOverviewMutations({
     }, createIdempotencyKey())
       .then((res) => {
         if (!res.success) {
+          setBranches(previousBranches);
           toast.error(res.message || 'Failed to update branch details', { id: `superadmin-branch-update-error:${id}` });
+          return;
         }
+        if (target) recordAudit({ branchId: target.id, branchCode: target.code, branchName: target.name, action: 'EDIT', performedBy: 'SuperAdmin', details: 'Address, contact or operational settings updated' });
       })
       .catch((err) => {
+        setBranches(previousBranches);
         toast.error(err instanceof Error ? err.message : 'Failed to update branch details', { id: `superadmin-branch-update-error:${id}` });
       });
-    const target = branches.find((b) => b.id === id);
-    if (target) recordAudit({ branchId: target.id, branchCode: target.code, branchName: target.name, action: 'EDIT', performedBy: 'SuperAdmin', details: 'Address, contact or operational settings updated' });
   }, [branches, recordAudit, setBranches]);
 
   const updateStatus = useCallback((id: string, status: BranchOperatingStatus, action: BranchAuditLog['action'], details: string, reason?: string, isArchived?: boolean) => {
-    setBranches((prev) => prev.map((b) => (b.id === id ? { ...b, status, ...(isArchived !== undefined ? { isArchived } : {}), lastAuditAction: details } : b)));
+    const previousBranches = branches;
+    const target = previousBranches.find((b) => b.id === id);
+    setBranches(previousBranches.map((b) => (b.id === id ? { ...b, status, ...(isArchived !== undefined ? { isArchived } : {}), lastAuditAction: details } : b)));
     void updateSuperadminBranchStatusApi(id, status, reason, createIdempotencyKey())
-      .then((res) => { if (!res.success) toast.error(res.message || 'Failed to update branch status', { id: `superadmin-branch-status-error:${id}` }); })
-      .catch((err) => { toast.error(err instanceof Error ? err.message : 'Failed to update branch status', { id: `superadmin-branch-status-error:${id}` }); });
-    const target = branches.find((b) => b.id === id);
-    if (target) recordAudit({ branchId: target.id, branchCode: target.code, branchName: target.name, action, performedBy: 'SuperAdmin', details, reason });
+      .then((res) => {
+        if (!res.success) {
+          setBranches(previousBranches);
+          toast.error(res.message || 'Failed to update branch status', { id: `superadmin-branch-status-error:${id}` });
+          return;
+        }
+        if (target) recordAudit({ branchId: target.id, branchCode: target.code, branchName: target.name, action, performedBy: 'SuperAdmin', details, reason });
+      })
+      .catch((err) => {
+        setBranches(previousBranches);
+        toast.error(err instanceof Error ? err.message : 'Failed to update branch status', { id: `superadmin-branch-status-error:${id}` });
+      });
   }, [branches, recordAudit, setBranches]);
 
   const activateBranch = useCallback((id: string) => updateStatus(id, 'active', 'ACTIVATE', 'Branch operational status set to Active'), [updateStatus]);
@@ -119,12 +136,22 @@ export function useSuperadminBranchesOverviewMutations({
   }, [branches, updateStatus]);
 
   const transferManager = useCallback((id: string, newManager: { name: string; email: string; phone: string }, reason: string) => {
-    setBranches((prev) => prev.map((b) => (b.id === id ? { ...b, managerName: newManager.name, managerEmail: newManager.email, managerPhone: newManager.phone, lastAuditAction: `Manager Transferred to ${newManager.name}` } : b)));
+    const previousBranches = branches;
+    const target = previousBranches.find((b) => b.id === id);
+    setBranches(previousBranches.map((b) => (b.id === id ? { ...b, managerName: newManager.name, managerEmail: newManager.email, managerPhone: newManager.phone, lastAuditAction: `Manager Transferred to ${newManager.name}` } : b)));
     void transferSuperadminBranchManagerApi(id, newManager.name, newManager.email, createIdempotencyKey(), { managerPhone: newManager.phone, reason })
-      .then((res) => { if (!res.success) toast.error(res.message || 'Failed to transfer branch manager', { id: `superadmin-branch-transfer-error:${id}` }); })
-      .catch((err) => { toast.error(err instanceof Error ? err.message : 'Failed to transfer branch manager', { id: `superadmin-branch-transfer-error:${id}` }); });
-    const target = branches.find((b) => b.id === id);
-    if (target) recordAudit({ branchId: target.id, branchCode: target.code, branchName: target.name, action: 'TRANSFER_MANAGER', performedBy: 'SuperAdmin', details: `Manager changed from "${target.managerName}" to "${newManager.name}"`, reason });
+      .then((res) => {
+        if (!res.success) {
+          setBranches(previousBranches);
+          toast.error(res.message || 'Failed to transfer branch manager', { id: `superadmin-branch-transfer-error:${id}` });
+          return;
+        }
+        if (target) recordAudit({ branchId: target.id, branchCode: target.code, branchName: target.name, action: 'TRANSFER_MANAGER', performedBy: 'SuperAdmin', details: `Manager changed from "${target.managerName}" to "${newManager.name}"`, reason });
+      })
+      .catch((err) => {
+        setBranches(previousBranches);
+        toast.error(err instanceof Error ? err.message : 'Failed to transfer branch manager', { id: `superadmin-branch-transfer-error:${id}` });
+      });
   }, [branches, recordAudit, setBranches]);
 
   const changeAdmin = useCallback((id: string, newAdmin: { name: string; email: string }) => {
@@ -134,9 +161,22 @@ export function useSuperadminBranchesOverviewMutations({
   }, [branches, recordAudit, setBranches]);
 
   const changePlan = useCallback((id: string, newPlan: string, capacity: number, allowedModules: Record<string, boolean>) => {
-    setBranches((prev) => prev.map((b) => (b.id === id ? { ...b, plan: newPlan, capacity, allowedModules, lastAuditAction: `Plan Quota Updated: ${newPlan}` } : b)));
-    const target = branches.find((b) => b.id === id);
-    if (target) recordAudit({ branchId: target.id, branchCode: target.code, branchName: target.name, action: 'CHANGE_PLAN', performedBy: 'SuperAdmin', details: `Plan changed to "${newPlan}", Capacity: ${capacity}` });
+    const previousBranches = branches;
+    const target = previousBranches.find((b) => b.id === id);
+    setBranches(previousBranches.map((b) => (b.id === id ? { ...b, plan: newPlan, capacity, allowedModules, lastAuditAction: `Plan Quota Updated: ${newPlan}` } : b)));
+    void updateSuperadminBranchApi(id, { capacity: Number(capacity), allowedModules }, createIdempotencyKey())
+      .then((res) => {
+        if (!res.success) {
+          setBranches(previousBranches);
+          toast.error(res.message || 'Failed to persist branch capacity/module updates', { id: `superadmin-branch-plan-error:${id}` });
+          return;
+        }
+        if (target) recordAudit({ branchId: target.id, branchCode: target.code, branchName: target.name, action: 'CHANGE_PLAN', performedBy: 'SuperAdmin', details: `Plan changed to "${newPlan}", Capacity: ${capacity}` });
+      })
+      .catch((err) => {
+        setBranches(previousBranches);
+        toast.error(err instanceof Error ? err.message : 'Failed to persist branch capacity/module updates', { id: `superadmin-branch-plan-error:${id}` });
+      });
   }, [branches, recordAudit, setBranches]);
 
   return { createBranch, updateBranch, activateBranch, suspendBranch, deactivateBranch, closeBranch, restoreBranch, transferManager, changeAdmin, changePlan };

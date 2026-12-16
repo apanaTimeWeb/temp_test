@@ -21,7 +21,7 @@ import { toast } from 'sonner';
 
 interface ManagerSettingsSecurityTwoFactorPanelProps {
   twoFactor: ManagerTwoFactorConfig;
-  onUpdateTwoFactor: (updated: ManagerTwoFactorConfig) => void;
+  onUpdateTwoFactor: (updated: ManagerTwoFactorConfig) => Promise<boolean> | void;
 }
 
 export function ManagerSettingsSecurityTwoFactorPanel({
@@ -73,17 +73,25 @@ export function ManagerSettingsSecurityTwoFactorPanel({
     codesTimerRef.current = window.setTimeout(() => { setCopiedCodes(false); codesTimerRef.current = null; }, 2000);
   };
 
-  const handleRegenerateCodes = () => {
-    const newCodes = Array.from({ length: 8 }, () => {
-      const rand1 = Math.floor(1000 + Math.random() * 9000);
-      const rand2 = Math.floor(1000 + Math.random() * 9000);
-      return `${rand1}-${rand2}`;
+  const generateBackupCodeBatch = (): string[] => {
+    const entropy = new Uint32Array(16);
+    if (typeof window !== 'undefined' && window.crypto?.getRandomValues) {
+      window.crypto.getRandomValues(entropy);
+    }
+    return Array.from({ length: 8 }, (_, idx) => {
+      const part1 = 1000 + ((entropy[idx * 2] ?? (idx + 1) * 1337) % 9000);
+      const part2 = 1000 + ((entropy[idx * 2 + 1] ?? (idx + 1) * 7331) % 9000);
+      return `${part1}-${part2}`;
     });
+  };
+
+  const handleRegenerateCodes = () => {
+    const newCodes = generateBackupCodeBatch();
     setBackupCodes(newCodes);
     toast.success('8 fresh backup codes generated!', { id: 'manager-security-regen-backup-codes' });
   };
 
-  const handleVerifyAndEnable = (e: React.FormEvent) => {
+  const handleVerifyAndEnable = async (e: React.FormEvent) => {
     e.preventDefault();
     setVerificationError('');
 
@@ -93,7 +101,12 @@ export function ManagerSettingsSecurityTwoFactorPanel({
       return;
     }
 
-    onUpdateTwoFactor({
+    const activeCodes = backupCodes.length > 0 ? backupCodes : generateBackupCodeBatch();
+    if (backupCodes.length === 0) {
+      setBackupCodes(activeCodes);
+    }
+
+    const ok = await onUpdateTwoFactor({
       ...twoFactor,
       enabled: true,
       lastVerified: new Date().toLocaleDateString('en-GB', {
@@ -101,20 +114,23 @@ export function ManagerSettingsSecurityTwoFactorPanel({
         month: 'short',
         year: 'numeric',
       }),
-      backupCodesRemaining: backupCodes.length,
+      backupCodesRemaining: activeCodes.length,
     });
+
+    if (ok === false) return;
 
     setIsSettingUp(false);
     setVerificationCode('');
     toast.success('Two-Factor Authentication enabled!', { id: 'manager-security-2fa-enabled' });
   };
 
-  const handleConfirmDisable = () => {
-    onUpdateTwoFactor({
+  const handleConfirmDisable = async () => {
+    const ok = await onUpdateTwoFactor({
       ...twoFactor,
       enabled: false,
       lastVerified: undefined,
     });
+    if (ok === false) return;
     setShowDisableModal(false);
     toast.success('Two-Factor Authentication disabled.', { id: 'manager-security-2fa-disabled' });
   };
@@ -151,7 +167,7 @@ export function ManagerSettingsSecurityTwoFactorPanel({
           ) : !isSettingUp ? (
             <button
               type="button" onClick={() => setIsSettingUp(true)}
-              className="inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-1.5 rounded-xl bg-primary hover:opacity-90 border border-primary text-text-primary-foreground motion-safe:transition-all cursor-pointer shadow-md"
+              className="inline-flex items-center gap-1.5 text-xs font-bold px-3.5 py-1.5 rounded-xl bg-primary hover:opacity-90 border border-primary text-on-primary motion-safe:transition-all cursor-pointer shadow-md"
             >
               <Smartphone size={13} />
               <span>Enable 2FA Now</span>

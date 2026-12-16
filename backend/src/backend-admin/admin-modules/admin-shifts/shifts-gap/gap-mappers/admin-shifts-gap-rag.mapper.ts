@@ -10,7 +10,28 @@ export interface AdminShiftsGapRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'email',
+  'contactEmail',
+  'contact_email',
+  'userEmail',
+  'user_email',
+  'actorEmail',
+  'actor_email',
+  'phone',
+  'mobile',
+  'phoneNumber',
+  'mobileNumber',
+  'contactPhone',
+  'contact_phone',
+  'ipAddress',
+  'ip_address',
+  'password',
+  'passwordHash',
+  'token',
+  'secret',
+  'otp',
+  'aadhaar',
+  'pan',
 ]);
 
 export function mapAdminShiftsGapToRag(item: unknown, index = 0): AdminShiftsGapRagDocument {
@@ -19,8 +40,12 @@ export function mapAdminShiftsGapToRag(item: unknown, index = 0): AdminShiftsGap
   for (const [k, v] of Object.entries(rec)) {
     if (!PII_KEYS.has(k)) metadata[k] = v;
   }
-  const id = typeof rec.id === 'string' ? rec.id : 'admin-shifts-gap-' + String(index);
+  const id =
+    (typeof rec.shiftId === 'string' && rec.shiftId) ||
+    (typeof rec.id === 'string' && rec.id) ||
+    'admin-shifts-gap-' + String(index);
   const title =
+    (typeof rec.shiftName === 'string' && rec.shiftName) ||
     (typeof rec.name === 'string' && rec.name) ||
     (typeof rec.title === 'string' && rec.title) ||
     (typeof rec.code === 'string' && rec.code) ||

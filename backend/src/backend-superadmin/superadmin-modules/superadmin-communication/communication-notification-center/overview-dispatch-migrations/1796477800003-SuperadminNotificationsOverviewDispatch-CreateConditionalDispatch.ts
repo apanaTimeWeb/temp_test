@@ -12,7 +12,7 @@ export class SuperadminNotificationsOverviewDispatchCreateConditionalDispatch179
     await q.query("CREATE INDEX \"IDX_sa_nt_dispatch_0\" ON public.superadmin_notifications_notifications(target_library_id)");
     await q.query("CREATE INDEX \"IDX_sa_nt_dispatch_1\" ON public.superadmin_notifications_notifications(target_user_id)");
     await q.query("CREATE INDEX \"IDX_sa_nt_dispatch_2\" ON public.superadmin_notifications_notifications(status,created_at)");
-    await q.query("CREATE FUNCTION public.block_sa_nt_dispatch_write() RETURNS trigger LANGUAGE plpgsql AS $ BEGIN RAISE EXCEPTION 'Conditional authority not activated' USING ERRCODE = '55000'; END; $");
+    await q.query("CREATE FUNCTION public.block_sa_nt_dispatch_write() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'Conditional authority not activated' USING ERRCODE = '55000'; END; $$");
     await q.query("CREATE TRIGGER sa_nt_dispatch_no_write BEFORE INSERT OR UPDATE OR DELETE ON public.superadmin_notifications_notifications FOR EACH STATEMENT EXECUTE FUNCTION public.block_sa_nt_dispatch_write()");
     await q.query("CREATE TRIGGER sa_nt_dispatch_no_truncate BEFORE TRUNCATE ON public.superadmin_notifications_notifications FOR EACH STATEMENT EXECUTE FUNCTION public.block_sa_nt_dispatch_write()");
   }

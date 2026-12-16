@@ -19,13 +19,27 @@ const RawCategoryRowSchema = z.object({
 }).passthrough();
 
 const RawFinancialReportPayloadSchema = z.object({
+  totalIncomeMinor: z.union([z.string(), z.number()]).optional(),
+  totalExpenseMinor: z.union([z.string(), z.number()]).optional(),
+  totalRefundsMinor: z.union([z.string(), z.number()]).optional(),
+  netProfitMinor: z.union([z.string(), z.number()]).optional(),
+  currency: z.string().optional(),
   monthly: z.array(RawMonthlyRowSchema).optional(),
   expenseByCategory: z.array(RawCategoryRowSchema).optional(),
 }).passthrough();
 
+export interface AdminFinancialReportSummary {
+  totalIncomeMinor: number;
+  totalExpenseMinor: number;
+  totalRefundsMinor: number;
+  netProfitMinor: number;
+  currency: string;
+}
+
 export interface AdminFinancialReportsNormalizedData {
   monthlyRows: AdminAccountingFinancialReportPeriodRow[];
   categories: AdminAccountingFinancialReportCategoryRow[];
+  summary: AdminFinancialReportSummary;
 }
 
 export async function fetchAdminFinancialReports(params?: {
@@ -37,8 +51,10 @@ export async function fetchAdminFinancialReports(params?: {
   if (params?.branchId && params.branchId !== 'all' && params.branchId !== 'ALL') {
     qs.set('branchId', params.branchId);
   }
-  if (params?.startDate && params?.endDate) {
+  if (params?.startDate) {
     qs.set('startDate', params.startDate);
+  }
+  if (params?.endDate) {
     qs.set('endDate', params.endDate);
   }
   const url = qs.toString()
@@ -67,5 +83,28 @@ export async function fetchAdminFinancialReports(params?: {
     pct: Number(c.pct ?? 0),
   }));
 
-  return { monthlyRows, categories };
+  const derivedIncome = monthlyRows.reduce((sum, item) => sum + item.incomeMinor, 0);
+  const derivedExpense = monthlyRows.reduce((sum, item) => sum + item.expenseMinor, 0);
+  const totalIncomeMinor =
+    parsed.data.totalIncomeMinor !== undefined ? Number(parsed.data.totalIncomeMinor) : derivedIncome;
+  const totalExpenseMinor =
+    parsed.data.totalExpenseMinor !== undefined ? Number(parsed.data.totalExpenseMinor) : derivedExpense;
+  const totalRefundsMinor =
+    parsed.data.totalRefundsMinor !== undefined ? Number(parsed.data.totalRefundsMinor) : 0;
+  const netProfitMinor =
+    parsed.data.netProfitMinor !== undefined
+      ? Number(parsed.data.netProfitMinor)
+      : totalIncomeMinor - totalExpenseMinor - totalRefundsMinor;
+
+  return {
+    monthlyRows,
+    categories,
+    summary: {
+      totalIncomeMinor: Number.isFinite(totalIncomeMinor) ? totalIncomeMinor : derivedIncome,
+      totalExpenseMinor: Number.isFinite(totalExpenseMinor) ? totalExpenseMinor : derivedExpense,
+      totalRefundsMinor: Number.isFinite(totalRefundsMinor) ? totalRefundsMinor : 0,
+      netProfitMinor: Number.isFinite(netProfitMinor) ? netProfitMinor : derivedIncome - derivedExpense,
+      currency: parsed.data.currency ?? 'INR',
+    },
+  };
 }

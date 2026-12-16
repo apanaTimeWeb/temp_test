@@ -28,9 +28,10 @@ export class ManagerComplaintsQueryDto extends PaginationQueryDto {
 }
 
 export class CreateManagerComplaintDto {
-  @ApiProperty()
+  @ApiPropertyOptional()
+  @IsOptional()
   @IsUUID('4')
-  branchId!: string;
+  branchId?: string;
 
   @ApiPropertyOptional()
   @IsOptional()
@@ -54,11 +55,11 @@ export class CreateManagerComplaintDto {
   @MaxLength(2000)
   description!: string;
 
-  @ApiProperty()
+  @ApiPropertyOptional()
+  @IsOptional()
   @IsString()
-  @IsNotEmpty()
   @MaxLength(64)
-  category!: string;
+  category?: string;
 
   @ApiPropertyOptional()
   @IsOptional()
@@ -71,6 +72,12 @@ export class CreateManagerComplaintDto {
   @IsString()
   @MaxLength(32)
   seatNumber?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(32)
+  studentPhone?: string;
 }
 
 export class ResolveManagerComplaintDto {

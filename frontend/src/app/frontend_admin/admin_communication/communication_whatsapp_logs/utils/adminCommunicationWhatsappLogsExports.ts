@@ -27,7 +27,7 @@ export function exportWhatsappLogsToCsv(visibleLogs: readonly AdminCommunication
     l.dispatchMode === 'auto_api_single' ? 'Server API (1x Auto)' : 'WhatsApp Web (Free)',
     l.status,
     l.error || 'None',
-    l.branch || 'Downtown',
+    l.branch || '—',
   ].map(escapeWhatsappCsvCell));
   const csvContent = '\uFEFF' + [headers.map(escapeWhatsappCsvCell).join(','), ...rows.map((e) => e.join(','))].join('\n');
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8' });
@@ -45,7 +45,7 @@ export function exportWhatsappLogsToExcel(visibleLogs: readonly AdminCommunicati
   const tableRows = visibleLogs
     .map(
       (l) =>
-        `<tr><td>#WA-00${escapeWhatsappHtml(l.id)}</td><td>${escapeWhatsappHtml(l.dateTime)}</td><td>${escapeWhatsappHtml(l.student)}</td><td>+91 ${escapeWhatsappHtml(l.phone)}</td><td>${escapeWhatsappHtml(l.type)}</td><td>${l.dispatchMode === 'auto_api_single' ? 'Server API (1x Auto)' : 'WhatsApp Web (Free)'}</td><td>${escapeWhatsappHtml(l.status)}</td><td>${escapeWhatsappHtml(l.error || 'None')}</td><td>${escapeWhatsappHtml(l.branch || 'Downtown')}</td></tr>`
+        `<tr><td>#WA-00${escapeWhatsappHtml(l.id)}</td><td>${escapeWhatsappHtml(l.dateTime)}</td><td>${escapeWhatsappHtml(l.student)}</td><td>+91 ${escapeWhatsappHtml(l.phone)}</td><td>${escapeWhatsappHtml(l.type)}</td><td>${l.dispatchMode === 'auto_api_single' ? 'Server API (1x Auto)' : 'WhatsApp Web (Free)'}</td><td>${escapeWhatsappHtml(l.status)}</td><td>${escapeWhatsappHtml(l.error || 'None')}</td><td>${escapeWhatsappHtml(l.branch || '—')}</td></tr>`
     )
     .join('');
   const excelHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"/></head><body><table border="1"><thead><tr style="background:#075e54;color:#fff;"><th>ID</th><th>Date</th><th>Student</th><th>Phone</th><th>Template</th><th>Dispatch Mode</th><th>Status</th><th>Error</th><th>Branch</th></tr></thead><tbody>${tableRows}</tbody></table></body></html>`;

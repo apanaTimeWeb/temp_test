@@ -83,7 +83,7 @@ export const updateTemplateSchema = z.object({
     }),
     sms: z.object({
       enabled: z.boolean(),
-      body: z.string().min(5, 'SMS body is required').max(160, 'SMS should typically be within 160 characters'),
+      body: z.string().min(5, 'SMS body is required').max(500, 'SMS body cannot exceed 500 characters'),
       dltTemplateId: z.string().optional(),
     }),
     whatsapp: z.object({
@@ -95,6 +95,73 @@ export const updateTemplateSchema = z.object({
 });
 
 export type UpdateTemplateSchema = z.infer<typeof updateTemplateSchema>;
+
+/** Zod schema for tenant messaging wallet top-up mutation */
+export const topUpTenantWalletSchema = z.object({
+  libraryId: z.string().uuid('Library ID must be a valid UUID'),
+  amountInr: z.number().int('Amount must be a whole INR integer').min(100, 'Minimum recharge is ₹100').max(500000, 'Maximum single recharge is ₹5,00,000'),
+});
+
+/** Zod schema for PostgreSQL tenant messaging wallet record */
+export const tenantMessagingWalletSchema = z.object({
+  id: z.string(),
+  tenant: z.string(),
+  code: z.string().optional().default(''),
+  plan: z.string().optional().default('Standard'),
+  balance: z.number(),
+  waCredits: z.number(),
+  smsCredits: z.number(),
+  monthlySpend: z.number(),
+  status: z.enum(['Healthy', 'Low', 'Critical']),
+  updatedAt: z.string().nullable().optional(),
+});
+
+const channelUsageMetricSchema = z.object({
+  channel: notificationChannelEnum,
+  sentCount: z.number(),
+  deliveredCount: z.number(),
+  failedCount: z.number(),
+  monthlyQuota: z.number(),
+  quotaUsedPercent: z.number(),
+  deliverySuccessRate: z.number(),
+  costInMinorUnits: z.number(),
+});
+
+/** Zod schema for notification usage & delivery analytics response */
+export const notificationUsageAnalyticsSchema = z.object({
+  period: z.string(),
+  totalDispatched: z.number(),
+  totalDelivered: z.number(),
+  totalFailed: z.number(),
+  overallDeliveryRate: z.number(),
+  activeAutomatedTriggersCount: z.number(),
+  channels: z.object({
+    email: channelUsageMetricSchema,
+    sms: channelUsageMetricSchema,
+    whatsapp: channelUsageMetricSchema,
+  }),
+  dailyVolume: z.array(
+    z.object({
+      date: z.string(),
+      email: z.number(),
+      sms: z.number(),
+      whatsapp: z.number(),
+      failures: z.number(),
+    })
+  ),
+  recentFailures: z.array(
+    z.object({
+      id: z.string(),
+      category: notificationCategoryEnum,
+      channel: notificationChannelEnum,
+      recipientName: z.string(),
+      targetAccountName: z.string().optional(),
+      failureReason: z.string(),
+      timestamp: z.string(),
+      retryable: z.boolean(),
+    })
+  ),
+});
 
 /** Status contract export for backward compatibility */
 export const SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_SCHEMA_CONTRACT_STATUS = {

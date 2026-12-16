@@ -62,4 +62,75 @@ describe('AdminMembersCoupons unit suite', () => {
     assert.equal(queries.length, 2);
     assert.equal(queries[0]?.params[0], libraryId);
   });
+
+  it('hydrates currencyCode/amountUnit on FLAT coupons, maps exhausted usage, and supports DISABLED status updates', async () => {
+    const libraryId = '11111111-1111-4111-8111-111111111111';
+    const couponId = '22222222-2222-4222-8222-222222222222';
+    const mockManager = {
+      query: async (sql: string, params: unknown[] = []) => {
+        if (sql.includes('COUNT(*)')) return [{ total: '2' }];
+        if (sql.includes('FROM public.admin_coupons')) {
+          return [
+            {
+              id: couponId,
+              library_id: libraryId,
+              code: 'FLAT500',
+              discount_type: 'FLAT',
+              discount_value: 500,
+              currency: 'INR',
+              used_count: 5,
+              max_uses: 50,
+              valid_until: '2027-12-31',
+              branch_applicability: 'All Branches',
+              status: 'ACTIVE',
+              created_at: new Date('2026-04-01T10:00:00Z'),
+            },
+            {
+              id: '33333333-3333-4333-8333-333333333333',
+              library_id: libraryId,
+              code: 'MAXED10',
+              discount_type: 'PERCENT',
+              discount_value: 10,
+              currency: 'INR',
+              used_count: 20,
+              max_uses: 20,
+              valid_until: '2027-12-31',
+              branch_applicability: 'North Wing',
+              status: 'ACTIVE',
+              created_at: new Date('2026-04-02T10:00:00Z'),
+            },
+          ];
+        }
+        if (sql.includes('UPDATE public.admin_coupons')) {
+          return [[{
+            id: couponId,
+            library_id: libraryId,
+            code: 'FLAT500',
+            discount_type: 'FLAT',
+            discount_value: 500,
+            currency: 'INR',
+            used_count: 5,
+            max_uses: 50,
+            valid_until: '2027-12-31',
+            branch_applicability: 'All Branches',
+            status: String(params[2]),
+            created_at: new Date('2026-04-01T10:00:00Z'),
+          }], 1];
+        }
+        return [];
+      },
+    } as unknown as EntityManager;
+
+    const mockDs = { isInitialized: true, manager: mockManager } as unknown as DataSource;
+    const repo = new AdminMembersCouponsRepository(new AdminMembersCouponsMapper());
+    const service = new AdminMembersCouponsService(mockDs, repo);
+
+    const listed = await service.listCoupons(libraryId, undefined, 1, 100);
+    assert.equal(listed.data[0].currencyCode, 'INR');
+    assert.equal(listed.data[0].amountUnit, 'major');
+    assert.equal(listed.data[1].status, 'EXHAUSTED');
+
+    const toggled = await service.updateCoupon(libraryId, couponId, { status: 'DISABLED' });
+    assert.equal(toggled.data.status, 'DISABLED');
+  });
 });

@@ -2,7 +2,10 @@ import { fireEvent,render,screen } from '@testing-library/react';
 import { describe,expect,it,vi } from 'vitest';
 import { AdminFinanceAutoSuspendKioskModal } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/components/AdminFinanceAutoSuspendKioskModal';
 import { AdminFinanceAutoSuspendTable } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/components/AdminFinanceAutoSuspendTable';
+import { AdminFinanceAutoSuspendWhatsAppModal } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/components/AdminFinanceAutoSuspendWhatsAppModal';
 import type { AdminFinanceAutoSuspendSuspendedStudent } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/types/AdminFinanceAutoSuspendTypes';
+import { filterAndSortSuspendedStudents } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/utils/adminFinanceAutoSuspendExport';
+import { mapSuspendedMemberRow } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/utils/adminFinanceAutoSuspendMapper';
 
 describe('AdminFinanceAutoSuspend Components', () => {
   const sampleDefaulters: AdminFinanceAutoSuspendSuspendedStudent[] = [
@@ -114,5 +117,58 @@ describe('AdminFinanceAutoSuspend Components', () => {
     const whatsappButtons = screen.getAllByRole('button', { name: /WhatsApp/i });
     fireEvent.click(whatsappButtons[0]);
     expect(onSendReminder).toHaveBeenCalledWith(sampleDefaulters[0]);
+  });
+
+  it('preserves branchId, planName, and dynamic currency without fabricating fallback dues or phones', () => {
+    const uuidMap: Record<number, string> = {};
+    const mapped = mapSuspendedMemberRow(
+      {
+        id: 'mem-1',
+        name: 'Karan Mehta',
+        memberCode: 'MEM-77',
+        phone: '',
+        branchId: 'branch-north',
+        branchName: 'North Wing',
+        planName: 'Night Owl',
+        seatNumber: 'C-09',
+        shiftName: 'Night',
+        duesAmount: 0,
+        currency: 'USD',
+        daysOverdue: 16,
+        updatedAt: '2026-04-05T10:00:00Z',
+      },
+      0,
+      undefined,
+      uuidMap,
+    );
+
+    expect(mapped.branchId).toBe('branch-north');
+    expect(mapped.planName).toBe('Night Owl');
+    expect(mapped.currency).toBe('USD');
+    expect(mapped.duesAmount).toBe(0);
+
+    const { filtered } = filterAndSortSuspendedStudents([mapped], {
+      searchQuery: '',
+      shiftFilter: 'all',
+      overdueFilter: 'all',
+      isAllBranches: false,
+      selectedBranch: { id: 'branch-south', name: 'Wing' },
+      sortField: null,
+      sortDirection: 'asc',
+    });
+    expect(filtered).toHaveLength(0);
+
+    render(
+      <AdminFinanceAutoSuspendWhatsAppModal
+        isOpen={true}
+        student={mapped}
+        onClose={vi.fn()}
+        onSentSuccess={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByDisplayValue('')).toHaveAttribute('id', 'admin-wa-phone-input');
+    expect(screen.queryByDisplayValue('9876543210')).toBeNull();
+    expect(screen.queryByText(/1,500/)).toBeNull();
   });
 });

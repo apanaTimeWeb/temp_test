@@ -2,7 +2,7 @@
 /**
  * @file useSuperadminDataRestoreOperations.ts
  * @description Master data hook orchestrating queries and mutations for Backup History,
- * Point-in-time Restore, and Sandbox Drills.
+ * Point-in-time Restore, Snapshot Checksum Verification, and Sandbox Drills.
  */
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -14,6 +14,7 @@ import {
   fetchDrillHistory,
   executeRestore,
   triggerSandboxDrill,
+  verifySnapshotChecksum,
 } from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/api/superadmin_data_restore_operations.api';
 import { useSuperadminDataRestoreOperationsStore } from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/state/useSuperadminDataRestoreOperationsStore';
 import type { RestoreExecutionRequest } from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/types/superadmin_data_restore_operations.types';
@@ -61,11 +62,11 @@ export function useSuperadminDataRestoreOperations() {
     onSuccess: (data) => {
       setActiveRestoreJobId(data.restoreJobId);
       closeRestoreModal();
-      toast.success('Restore operation queued for verification.');
+      toast.success('Restore operation queued for verification.', { id: 'restore-exec-ok' });
       queryClient.invalidateQueries({ queryKey: superadminDataRestoreOperationsKeys.all });
     },
     onError: (err: Error) => {
-      toast.error(err.message || 'Failed to execute restore operation.');
+      toast.error(err.message || 'Failed to execute restore operation.', { id: 'restore-exec-err' });
     },
   });
 
@@ -74,14 +75,33 @@ export function useSuperadminDataRestoreOperations() {
       triggerSandboxDrill(snapshotId, notes),
     onSuccess: () => {
       closeDrillModal();
-      toast.success('Sandbox disaster recovery drill triggered.');
+      toast.success('Sandbox disaster recovery drill triggered.', { id: 'restore-drill-ok' });
       queryClient.invalidateQueries({ queryKey: superadminDataRestoreOperationsKeys.drills() });
       queryClient.invalidateQueries({ queryKey: superadminDataRestoreOperationsKeys.overview() });
     },
     onError: (err: Error) => {
-      toast.error(err.message || 'Failed to trigger sandbox drill.');
+      toast.error(err.message || 'Failed to trigger sandbox drill.', { id: 'restore-drill-err' });
     },
   });
+
+  const verifyChecksumMutation = useMutation({
+    mutationFn: (snapshotId: string) => verifySnapshotChecksum(snapshotId),
+    onSuccess: () => {
+      toast.success('Snapshot SHA-256 checksum verified in PostgreSQL.', { id: 'verify-checksum-ok' });
+      queryClient.invalidateQueries({ queryKey: superadminDataRestoreOperationsKeys.all });
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || 'Failed to verify snapshot checksum.', { id: 'verify-checksum-err' });
+    },
+  });
+
+  const refetchAll = async () => {
+    await Promise.all([
+      overviewQuery.refetch(),
+      snapshotsQuery.refetch(),
+      drillsQuery.refetch(),
+    ]);
+  };
 
   return {
     overview: overviewQuery.data,
@@ -96,6 +116,9 @@ export function useSuperadminDataRestoreOperations() {
     isDrillsPending: drillsQuery.isPending,
     drillsError: drillsQuery.error,
 
+    isFetching: overviewQuery.isFetching || snapshotsQuery.isFetching || drillsQuery.isFetching,
+    refetchAll,
+
     executeRestore: restoreMutation.mutate,
     isRestoring: restoreMutation.isPending,
     restoreError: restoreMutation.error,
@@ -103,6 +126,9 @@ export function useSuperadminDataRestoreOperations() {
     triggerDrill: drillMutation.mutate,
     isTriggeringDrill: drillMutation.isPending,
     drillError: drillMutation.error,
+
+    verifyChecksum: verifyChecksumMutation.mutate,
+    isVerifyingChecksum: verifyChecksumMutation.isPending,
 
     // Store state & setters
     selectedSnapshot,
@@ -118,6 +144,7 @@ export function useSuperadminDataRestoreOperations() {
     closeRestoreModal,
     openDrillModal,
     closeDrillModal,
+    setActiveRestoreJobId,
     resetFilters,
   };
 }

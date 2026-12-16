@@ -39,4 +39,15 @@ export class ManagerLockersManagementQueryController {
     }
     return result;
   }
+
+  @Get('member-options')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_LOCKERS_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'List branch members eligible for locker allotment' })
+  listMemberOptions(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Query() query: ManagerLockersListQueryDto,
+  ) {
+    return this.service.listMemberOptions(libraryId, query.branchId);
+  }
 }

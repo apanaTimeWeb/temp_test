@@ -1,46 +1,46 @@
 'use client';
-import { useState, useEffect, useRef } from 'react';
-import { Activity, RefreshCw, ShieldCheck, Download, Stethoscope, Clock, CheckCircle2, Radio, FileText } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Activity, RefreshCw, ShieldCheck, Download, Stethoscope, CheckCircle2, Radio } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import SuperadminSystemHealthOverviewDiagnosticsModal from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthOverviewDiagnosticsModal';
 import SuperadminSystemHealthOverviewExportModal from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthOverviewExportModal';
 import type { ServiceNode } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthOverviewServicesTable';
+import type { SystemHealthDiagnosticStepResult } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/api/superadmin_system_health_overview.api';
+import type { SystemHealthTelemetryData } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/utils/SuperadminSystemHealthOverviewExportUtils';
 
 interface HeaderStatusProps {
   onRefresh?: () => void;
+  onRunDiagnostics?: () => Promise<{
+    steps: SystemHealthDiagnosticStepResult[];
+    completedAt: string;
+    totalDurationMs: number;
+  }>;
   lastUpdated?: Date;
   isRefreshing?: boolean;
   autoRefreshInterval?: number;
   setAutoRefreshInterval?: (interval: number) => void;
   services?: ServiceNode[];
+  remoteHealth?: Record<string, unknown> | null;
 }
 
 export default function SuperadminSystemHealthOverviewHeaderStatus({
   onRefresh,
+  onRunDiagnostics,
   lastUpdated = new Date(),
   isRefreshing = false,
   autoRefreshInterval = 15,
   setAutoRefreshInterval,
   services = [],
+  remoteHealth = null,
 }: HeaderStatusProps) {
   const t = useTranslations('SUPERADMIN_SYSTEM_HEALTH');
   const [diagnosticsOpen, setDiagnosticsOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
-  const [localRefreshing, setLocalRefreshing] = useState(false);
   const [secondsAgo, setSecondsAgo] = useState(0);
 
-  const refreshTimerRef = useRef<number | null>(null);
-
   useEffect(() => {
-    return () => {
-      if (refreshTimerRef.current !== null) {
-        window.clearTimeout(refreshTimerRef.current);
-      }
-    };
-  }, []);
-
-  useEffect(() => {
+    setSecondsAgo(0);
     const interval = setInterval(() => {
       setSecondsAgo((prev) => prev + 1);
     }, 1000);
@@ -57,7 +57,29 @@ export default function SuperadminSystemHealthOverviewHeaderStatus({
     });
   };
 
-  const refreshing = isRefreshing || localRefreshing;
+  const telemetryRaw =
+    remoteHealth?.telemetry && typeof remoteHealth.telemetry === 'object'
+      ? (remoteHealth.telemetry as Record<string, unknown>)
+      : null;
+
+  const healthyCount = services.filter((s) => s.status === 'Healthy').length;
+  const exportTelemetry: SystemHealthTelemetryData = {
+    rps: telemetryRaw && typeof telemetryRaw.dbConnections === 'number'
+      ? `${telemetryRaw.dbConnections} active DB conn`
+      : '—',
+    latency: telemetryRaw && typeof telemetryRaw.dbLatencyMs === 'number'
+      ? `${telemetryRaw.dbLatencyMs}ms`
+      : '—',
+    errorRate: services.length > 0
+      ? `${(((services.length - healthyCount) / services.length) * 100).toFixed(2)}%`
+      : '—',
+    webSockets: String(services.length),
+    uptime: services.length > 0
+      ? `${((healthyCount / services.length) * 100).toFixed(1)}%`
+      : '—',
+  };
+
+  const refreshing = isRefreshing;
 
   return (
     <>
@@ -69,7 +91,7 @@ export default function SuperadminSystemHealthOverviewHeaderStatus({
             <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-success-text" />
           </span>
           <span className="font-semibold text-success-text">{t("COPY.SYSTEM_OPERATIONAL")}</span>
-          <span className="text-success-text/60">•</span>
+          <span className="text-success-text" aria-hidden="true">•</span>
           <span className="text-text-primary">Cluster Telemetry Stream: <strong className="text-success-text">{services.length} Edge Nodes Online</strong></span>
         </div>
 
@@ -206,13 +228,16 @@ export default function SuperadminSystemHealthOverviewHeaderStatus({
       <SuperadminSystemHealthOverviewDiagnosticsModal
         isOpen={diagnosticsOpen}
         onClose={() => setDiagnosticsOpen(false)}
+        onRunDiagnostics={onRunDiagnostics}
       />
 
       {/* Export Modal */}
       <SuperadminSystemHealthOverviewExportModal
         isOpen={exportOpen}
         onClose={() => setExportOpen(false)}
+        telemetryData={exportTelemetry}
         services={services}
+        snapshotTime={lastUpdated}
       />
     </>
   );

@@ -75,4 +75,31 @@ describe('manager_settings_branch_info.api contract', () => {
     });
     expect(res.success).toBe(true);
   });
+
+  it('normalizes live backend column names (timingLabel, totalCapacity, totalFloors, shiftsCount)', async () => {
+    mockApiFetch.mockResolvedValueOnce({
+      success: true,
+      requestId: 'req_branch_live',
+      statusCode: 200,
+      message: 'ok',
+      data: {
+        branchId: '11111111-1111-4111-8111-111111111111',
+        branchName: 'North Wing',
+        branchCode: 'NW-01',
+        timingLabel: '07:00 AM - 11:00 PM',
+        totalCapacity: 180,
+        totalFloors: 3,
+        shiftsCount: 4,
+      },
+    });
+
+    const res = await fetchManagerBranchInfo();
+    expect(res.success).toBe(true);
+    if (res.success) {
+      expect(res.data.workingHours).toBe('07:00 AM - 11:00 PM');
+      expect(res.data.totalSeatingCapacity).toBe('180 Seats');
+      expect(res.data.totalFloors).toBe('3 Floors');
+      expect(res.data.totalShifts).toBe('4 Shifts');
+    }
+  });
 });

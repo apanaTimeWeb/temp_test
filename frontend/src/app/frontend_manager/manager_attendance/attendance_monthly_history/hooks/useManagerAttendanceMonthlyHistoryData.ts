@@ -42,5 +42,11 @@ export function useManagerAttendanceMonthlyHistoryData(
     },
   });
 
-  return { students: query.data ?? [], isLoading: query.isPending, isError: query.isError, refetch: query.refetch };
+  return {
+    students: query.data ?? [],
+    isLoading: query.isPending,
+    isError: query.isError,
+    error: query.error instanceof Error ? query.error.message : null,
+    refetch: query.refetch,
+  };
 }

@@ -13,9 +13,9 @@ export const MANAGER_MEMBERS_ALUMNI_ROUTES = {
   EDIT: (id: string) => `/frontend_manager/manager_members/members_directory?${new URLSearchParams({ view: 'edit', id }).toString()}`,
 } as const;
 export const MANAGER_MEMBERS_ALUMNI_API = {
-  LIST: '/students',
-  DETAIL: (id: string) => `/students/${encodeURIComponent(id)}`,
+  LIST: '/api/v1/manager/members/alumni',
   RECORDS: '/api/v1/manager/members/alumni',
-  MEMBERS_DIRECTORY: '/api/v1/manager/members/directory',
+  DELETE: (id: string) => `/api/v1/manager/members/alumni/${encodeURIComponent(id)}`,
+  MEMBERS_DIRECTORY: '/api/v1/manager/members/alumni/active-members',
 } as const;
 

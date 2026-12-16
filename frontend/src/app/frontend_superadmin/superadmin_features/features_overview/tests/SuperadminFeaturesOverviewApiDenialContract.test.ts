@@ -1,6 +1,6 @@
 // RESPONSIBILITY: Contract tests for Backend API Denial Enforcement (HTTP 403 FEATURE_DISABLED).
 import { describe, it, expect } from 'vitest';
-import { simulateApiGuardEvaluation } from '@/app/frontend_superadmin/superadmin_features/features_overview/utils/superadmin_features_overview_utils';
+import { simulateApiGuardEvaluation } from '@/app/frontend_superadmin/superadmin_features/features_overview/utils/superadmin_features_overview_simulation_utils';
 import type { EffectiveAccessResult } from '@/app/frontend_superadmin/superadmin_features/features_overview/types/superadmin_features_overview.types';
 
 describe('Superadmin Features Overview - API Denial Enforcement Contract', () => {

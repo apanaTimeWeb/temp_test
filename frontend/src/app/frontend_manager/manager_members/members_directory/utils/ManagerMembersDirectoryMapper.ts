@@ -31,6 +31,19 @@ export function mapManagerDirectoryRows(data: unknown): ManagerMembersDirectoryR
       shift: r.shiftName ? String(r.shiftName) : r.shift ? String(r.shift) : undefined,
       floor: r.floor ? String(r.floor) : undefined,
       locker: r.lockerNumber ? String(r.lockerNumber) : r.locker ? String(r.locker) : undefined,
+      address: typeof r.address === 'string' && r.address ? r.address : undefined,
+      dob: typeof r.dob === 'string' && r.dob ? r.dob.slice(0, 10) : undefined,
+      gender: typeof r.gender === 'string' && r.gender ? r.gender : undefined,
+      department: typeof r.department === 'string' && r.department ? r.department : undefined,
+      college: typeof r.college === 'string' && r.college ? r.college : undefined,
+      preparationFor: typeof r.preparationFor === 'string' && r.preparationFor ? r.preparationFor : undefined,
+      guardian: typeof r.guardian === 'string' && r.guardian ? r.guardian : undefined,
+      emergencyContact: typeof r.emergencyContact === 'string' && r.emergencyContact ? r.emergencyContact : undefined,
+      remarks: typeof r.remarks === 'string' && r.remarks ? r.remarks : undefined,
+      referralPoints: typeof r.referralPoints === 'number' ? r.referralPoints : undefined,
+      referredBy: typeof r.referredBy === 'string' && r.referredBy ? r.referredBy : undefined,
+      isFrozen: typeof r.isFrozen === 'boolean' ? r.isFrozen : undefined,
+      documents: Array.isArray(r.documents) ? (r.documents as ManagerMembersDirectoryRecord['documents']) : undefined,
     };
   });
 }

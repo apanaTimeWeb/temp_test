@@ -16,9 +16,13 @@ export const SUPERADMIN_USERS_ROLES_PERMISSIONS_API = {
   CREATE_ROLE: '/api/v1/superadmin/users/roles-permissions',
   UPDATE_MATRIX: '/api/v1/superadmin/users/roles-permissions/matrix',
   DELETE_ROLE: (roleKey: string) => `/api/v1/superadmin/users/roles-permissions/${encodeURIComponent(roleKey)}`,
+  USERS_DIRECTORY: '/api/v1/superadmin/users/roles-permissions/users',
   LOCK_ACCOUNT: '/api/v1/superadmin/users/security-accounts/lock',
   TEMP_ELEVATION: '/api/v1/superadmin/users/security-accounts/temp-elevation',
-  USERS_DIRECTORY: '/api/v1/superadmin/users/directory',
+  PASSWORD_RESET: '/api/v1/superadmin/users/security-accounts/password-reset',
+  RESET_MFA: '/api/v1/superadmin/users/security-accounts/reset-mfa',
+  REVOKE_SESSION: '/api/v1/superadmin/users/security-accounts/sessions/revoke',
+  REVOKE_ALL_SESSIONS: '/api/v1/superadmin/users/security-accounts/sessions/revoke-all',
 } as const;
 
 export const SUPERADMIN_NAVIGATION_ROUTES = {

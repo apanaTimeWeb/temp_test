@@ -108,6 +108,16 @@ export class AdminStaffAttendanceRegularizeDto {
   @IsString()
   @MaxLength(12)
   totalHours?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsDateString()
+  checkInAt?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsDateString()
+  checkOutAt?: string;
 }
 
 export class AdminStaffRosterUpsertDto {

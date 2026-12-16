@@ -53,4 +53,10 @@ export class ApproveManagerReferralBonusDto {
   @IsString()
   @MaxLength(32)
   method?: string;
+
+  @ApiPropertyOptional({ maxLength: 255 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  notes?: string;
 }

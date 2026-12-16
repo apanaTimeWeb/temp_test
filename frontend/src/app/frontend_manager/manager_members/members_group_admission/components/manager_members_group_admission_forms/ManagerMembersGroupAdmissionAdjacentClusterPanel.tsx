@@ -35,7 +35,7 @@ export function ManagerMembersGroupAdmissionAdjacentClusterPanel({
         <button
           type="button"
           onClick={() => onAllocateAdjacent(selectedClusterId)}
-          className="px-3 py-1.5 rounded-lg bg-primary hover:bg-primary-hover text-white text-xs font-bold shadow-xs flex items-center justify-center gap-1.5 motion-safe:transition-colors cursor-pointer shrink-0"
+          className="px-3 py-1.5 rounded-lg bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-xs flex items-center justify-center gap-1.5 motion-safe:transition-colors cursor-pointer shrink-0"
           title="Allocate contiguous adjacent seats for all students in this batch"
         >
           <Users size={14} />

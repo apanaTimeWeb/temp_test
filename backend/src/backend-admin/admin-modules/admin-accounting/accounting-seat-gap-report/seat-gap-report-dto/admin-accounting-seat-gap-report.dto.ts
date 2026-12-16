@@ -3,7 +3,7 @@
 
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
-import { IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
+import { IsDateString, IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
 
 export class AdminAccountingSeatGapReportQueryDto {
   @ApiPropertyOptional({ format: 'uuid' })
@@ -21,6 +21,22 @@ export class AdminAccountingSeatGapReportQueryDto {
   @IsOptional()
   @IsIn(['all', 'vacant', 'maintenance'])
   declare status?: 'all' | 'vacant' | 'maintenance';
+
+  @ApiPropertyOptional({ maxLength: 120 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  declare search?: string;
+
+  @ApiPropertyOptional({ example: '2026-12-01' })
+  @IsOptional()
+  @IsDateString()
+  declare startDate?: string;
+
+  @ApiPropertyOptional({ example: '2026-12-31' })
+  @IsOptional()
+  @IsDateString()
+  declare endDate?: string;
 
   @ApiPropertyOptional({ enum: ['json', 'rag'] })
   @IsOptional()

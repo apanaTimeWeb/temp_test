@@ -32,11 +32,11 @@ export function SuperadminDataOverviewQuickBackupModal({
   } = useForm<SuperadminDataQuickBackupPayload>({
     resolver: zodResolver(SuperadminDataQuickBackupPayloadSchema),
     defaultValues: {
-      snapshotName: `instant-snap-${new Date().toISOString().slice(0, 10)}`,
+      snapshotName: '',
       backupType: 'FULL_PLATFORM',
       encryptionMode: 'AES_256_GCM',
       dualRegionSync: true,
-      reason: 'Manual pre-deployment disaster recovery baseline',
+      reason: '',
     },
   });
 
@@ -81,8 +81,9 @@ export function SuperadminDataOverviewQuickBackupModal({
         {/* ── Modal Form ── */}
         <form onSubmit={handleSubmit(handleFormSubmit)} className="p-5 space-y-4 text-xs">
           <div>
-            <label className="block font-semibold text-text-primary mb-1">Snapshot Identifier</label>
-            <input maxLength={100}
+            <label className="block font-semibold text-text-primary mb-1">Snapshot Identifier *</label>
+            <input
+              maxLength={64}
               type="text"
               {...register('snapshotName')}
               className="w-full px-3 py-2 rounded-lg bg-input border border-border text-text-primary focus:outline-hidden focus:ring-2 focus:ring-focus-ring font-mono text-xs"
@@ -107,24 +108,25 @@ export function SuperadminDataOverviewQuickBackupModal({
 
           <div className="p-3 rounded-lg bg-surface border border-border flex items-center justify-between gap-3">
             <div>
-              <div className="font-semibold text-text-primary">Dual-Region Cross Cloud Replication</div>
-              <div className="text-xs text-text-secondary">AWS us-east-1 + Cloudflare R2 eu-central</div>
+              <div className="font-semibold text-text-primary">Dual-Region Cross-Replica Sync</div>
+              <div className="text-xs text-text-secondary">Replicate encrypted snapshot across primary & standby zones</div>
             </div>
             <input
               type="checkbox"
               {...register('dualRegionSync')}
-              aria-label="Enable dual-region cross cloud replication"
+              aria-label="Enable dual-region cross-replica sync"
               className="w-4 h-4 rounded text-primary-text focus:ring-focus-ring shrink-0"
             />
           </div>
 
           <div>
-            <label className="block font-semibold text-text-primary mb-1">Audit Reason / Change Memo</label>
-            <textarea maxLength={1000}
+            <label className="block font-semibold text-text-primary mb-1">Audit Reason / Change Memo *</label>
+            <textarea
+              maxLength={255}
               rows={2}
               {...register('reason')}
               className="w-full px-3 py-2 rounded-lg bg-input border border-border text-text-primary focus:outline-hidden focus:ring-2 focus:ring-focus-ring text-xs"
-              placeholder="Reason for triggering on-demand snapshot"
+              placeholder="Enter audit justification for triggering an on-demand snapshot"
             />
             {errors.reason && (
               <span className="text-danger-text text-xs mt-1 block">{errors.reason.message}</span>
@@ -132,7 +134,7 @@ export function SuperadminDataOverviewQuickBackupModal({
           </div>
 
           <div className="text-xs text-text-secondary">
-            Encryption: <span className="text-purple-text font-mono">AES-256-GCM Hardware-Accelerated</span>. RPO drift resets to zero on completion.
+            Encryption: <span className="text-purple-text font-mono">AES-256-GCM Hardware-Accelerated</span>. RPO drift resets on completion.
           </div>
 
           {/* ── Actions ── */}

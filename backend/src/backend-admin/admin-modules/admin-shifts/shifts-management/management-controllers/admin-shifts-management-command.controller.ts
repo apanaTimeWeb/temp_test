@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Command controller for admin shifts management (Rule 48).
 // FLOW: HTTP request -> AdminShiftsManagementCommandController -> AdminShiftsManagementService -> response envelope
 
-import { Body, Controller, Delete, HttpCode, HttpStatus, Param, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, HttpCode, HttpStatus, Param, Patch, Post, Req, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
@@ -38,10 +38,12 @@ export class AdminShiftsManagementCommandController {
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Body() body: AdminShiftsCreateRequestDto,
+    @Req() req?: { user?: { actorId?: string; sub?: string } },
   ): Promise<ApiSuccess<AdminShiftsManagementDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
     const scopedBody = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
-    return this.service.createShift(libraryId, scopedBody);
+    const actorId = req?.user?.actorId ?? req?.user?.sub;
+    return this.service.createShift(libraryId, scopedBody, actorId);
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -57,8 +59,10 @@ export class AdminShiftsManagementCommandController {
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Param('id') id: string,
     @Body() body: AdminShiftsUpdateRequestDto,
+    @Req() req?: { user?: { actorId?: string; sub?: string } },
   ): Promise<ApiSuccess<AdminShiftsManagementDomain>> {
-    return this.service.updateShift(libraryId, id, body, tenantContext?.branchId);
+    const actorId = req?.user?.actorId ?? req?.user?.sub;
+    return this.service.updateShift(libraryId, id, body, tenantContext?.branchId, actorId);
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -73,7 +77,9 @@ export class AdminShiftsManagementCommandController {
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Param('id') id: string,
+    @Req() req?: { user?: { actorId?: string; sub?: string } },
   ): Promise<ApiSuccess<{ deleted: boolean }>> {
-    return this.service.deleteShift(libraryId, id, tenantContext?.branchId);
+    const actorId = req?.user?.actorId ?? req?.user?.sub;
+    return this.service.deleteShift(libraryId, id, tenantContext?.branchId, actorId);
   }
 }

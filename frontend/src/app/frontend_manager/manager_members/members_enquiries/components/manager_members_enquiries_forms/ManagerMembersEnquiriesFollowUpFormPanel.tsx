@@ -57,11 +57,10 @@ export function ManagerMembersEnquiriesFollowUpFormPanel({
     {unsavedConfirmDialog}
     <div className="crm-card">
       <h3 className="crm-section-label">{title}</h3>
-      <p className="crm-contract-warning" role="status" data-testid="manager-crm-followup-contract-warning">{unavailableTitle}</p>
-      <form onSubmit={(event) => event.preventDefault()} noValidate className="crm-form-stack">
+      <form onSubmit={(event) => { event.preventDefault(); handleManualAdd(); }} noValidate className="crm-form-stack">
         <div className="crm-field">
           <label htmlFor="crm-followup-date" className="crm-label crm-label--required">{dateLabel}</label>
-          <input maxLength={30}
+          <input
             id="crm-followup-date"
             type="date"
             min={minimumDate}
@@ -84,13 +83,9 @@ export function ManagerMembersEnquiriesFollowUpFormPanel({
           />
           {remarkError && <p id="crm-followup-remark-error" className="crm-error" role="alert">{remarkError.message}</p>}
         </div>
-        <button type="submit" className="crm-btn-primary crm-btn-full cursor-not-allowed opacity-60" disabled title={unavailableTitle}>
-          <Plus size={15} />{submitLabel}
-        </button>
         <button
-          type="button"
-          onClick={handleManualAdd}
-          className="crm-btn-primary crm-btn-full mt-2 bg-primary text-on-primary"
+          type="submit"
+          className="crm-btn-primary crm-btn-full mt-2 bg-primary text-on-primary cursor-pointer"
           data-testid="manager-crm-manual-followup-btn"
         >
           <Plus size={15} /> Log Follow-up to Timeline

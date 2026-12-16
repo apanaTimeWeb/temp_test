@@ -29,12 +29,10 @@ export interface FetchManagerAutoSuspendParams {
 }
 
 function buildQueryString(params?: FetchManagerAutoSuspendParams): string {
-  if (!params) return '';
-  const query = new URLSearchParams();
-  if (params.status) query.set('status', params.status);
-  if (params.search?.trim()) query.set('search', params.search.trim());
-  const qs = query.toString();
-  return qs ? `?${qs}` : '';
+  const query = new URLSearchParams({ limit: '100' });
+  if (params?.status) query.set('status', params.status);
+  if (params?.search?.trim()) query.set('search', params.search.trim());
+  return `?${query.toString()}`;
 }
 
 export async function fetchManagerAutoSuspendList(

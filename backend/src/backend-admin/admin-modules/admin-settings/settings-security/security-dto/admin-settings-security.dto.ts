@@ -77,3 +77,22 @@ export class AdminSettingsSecurityListQueryDto extends PaginationQueryDto {
   @IsUUID()
   declare branchId?: string;
 }
+
+export class AdminSettingsSecurityEventsQueryDto extends PaginationQueryDto {
+  @ApiPropertyOptional({ enum: ['all', 'password', 'account', '2fa', 'session'] })
+  @IsOptional()
+  @IsIn(['all', 'password', 'account', '2fa', 'session'])
+  declare category?: 'all' | 'password' | 'account' | '2fa' | 'session';
+}
+
+export class AdminSettingsSecurityUpdateUserStatusDto {
+  @ApiProperty({ enum: ['ACTIVE', 'LOCKED'] })
+  @IsIn(['ACTIVE', 'LOCKED'])
+  declare status: 'ACTIVE' | 'LOCKED';
+
+  @ApiPropertyOptional({ maxLength: 500 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  declare reason?: string;
+}

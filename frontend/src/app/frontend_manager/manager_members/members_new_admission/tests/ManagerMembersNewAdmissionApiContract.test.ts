@@ -70,11 +70,40 @@ describe('ManagerMembersNewAdmission API Contract', () => {
       requestId: 'req-4',
     });
 
-    const res = await submitManagerNewAdmission({ fullName: 'Aarav' }, 'idem-admit-1');
+    const payload = {
+      fullName: 'Aarav',
+      department: 'UPSC',
+      securityDepositMinor: 100000,
+      promiseRemarks: 'Pay by Friday',
+      referredBy: 'SM-1001',
+      documents: [{ id: 'doc-1', type: 'Aadhaar', fileName: 'aadhaar.pdf', status: 'Verified', uploadDate: '2026-04-01' }],
+    };
+    const res = await submitManagerNewAdmission(payload, 'idem-admit-1');
     expect(res.success).toBe(true);
     expect(mockedApiFetch).toHaveBeenCalledWith(
       '/api/v1/manager/members/new-admission',
-      expect.objectContaining({ method: 'POST', idempotencyKey: 'idem-admit-1' }),
+      expect.objectContaining({ method: 'POST', idempotencyKey: 'idem-admit-1', body: JSON.stringify(payload) }),
     );
+  });
+
+  it('coerces string minor units in admission options schema', async () => {
+    mockedApiFetch.mockResolvedValueOnce({
+      success: true,
+      data: {
+        plans: [{ id: 'plan-1', name: 'Monthly', priceMinor: '120000', durationDays: '30' }],
+        shifts: [],
+        availableSeats: [],
+        availableLockers: [],
+      },
+      message: 'OK',
+      requestId: 'req-5',
+    });
+
+    const res = await fetchManagerNewAdmissionOptions('branch-1');
+    expect(res.success).toBe(true);
+    if (res.success) {
+      expect(res.data.plans[0]?.priceMinor).toBe(120000);
+      expect(res.data.plans[0]?.durationDays).toBe(30);
+    }
   });
 });

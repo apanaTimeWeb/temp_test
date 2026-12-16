@@ -13,6 +13,6 @@ describe('collect fee unsaved-changes confirmation', () => {
     expect(pageSource).toContain('{unsavedConfirmDialog}');
     expect(confirmSource).toContain('role="alertdialog"');
     expect(confirmSource).toContain('aria-modal="true"');
-    expect(confirmSource).toContain('<h2 id={titleId} className="text-lg font-semibold text-foreground">{pending.message}</h2>');
+    expect(confirmSource).toContain('<h2 id={titleId} className="text-lg font-semibold text-text-primary">{pending.message}</h2>');
   });
 });

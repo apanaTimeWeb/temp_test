@@ -29,8 +29,17 @@ describe('useSuperadminLibrariesOverview', () => {
 
     const { result } = renderHook(() => useSuperadminLibrariesOverview());
     await waitFor(() => expect(result.current.libraries.length).toBeGreaterThan(0));
+    expect(librariesApi.fetchLibrariesDirectory).toHaveBeenCalledWith({ limit: 100 });
     await act(async () => { await result.current.toggleStatus(first.id); });
     expect(result.current.libraries.find((item) => item.id === first.id)?.status).not.toBe(first.status);
     await expect(result.current.toggleStatus('missing-id')).rejects.toThrow(/Library not found|no longer available/i);
+  });
+
+  it('rejects empty city or code instead of inventing fallback location values', async () => {
+    const initial = SUPERADMIN_LIBRARIES_INITIAL_FIXTURES.map((item) => ({ ...item }));
+    vi.mocked(librariesApi.fetchLibrariesDirectory).mockResolvedValueOnce({ success: true, data: initial } as never);
+    const { result } = renderHook(() => useSuperadminLibrariesOverview());
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    await expect(result.current.createLibrary({ code: 'LIB99', name: 'Test Library', city: '' })).rejects.toThrow(/City/i);
   });
 });

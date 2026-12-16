@@ -48,9 +48,17 @@ export class ManagerSeatsHistoryRepository {
       params.push(query.status.trim().toUpperCase());
       where += ` AND h.status = $${params.length}`;
     }
+    if (query.reason?.trim()) {
+      params.push(`%${query.reason.trim()}%`);
+      where += ` AND h.reason ILIKE $${params.length}`;
+    }
+    if (query.search?.trim()) {
+      params.push(`%${query.search.trim()}%`);
+      where += ` AND (s.seat_code ILIKE $${params.length} OR m.name ILIKE $${params.length} OR m.member_code ILIKE $${params.length})`;
+    }
 
     const page = Math.max(1, Number(query.page ?? 1));
-    const limit = Math.min(100, Math.max(1, Number(query.limit ?? 25)));
+    const limit = Math.min(100, Math.max(1, Number(query.limit ?? 100)));
     const offset = (page - 1) * limit;
 
     const countRows = (await manager.query(

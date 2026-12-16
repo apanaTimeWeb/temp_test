@@ -1,24 +1,75 @@
 import { ADMIN_SEATS_MANAGEMENT_API } from '@/app/frontend_admin/admin_seats/seats_management/config/admin_seats_management.url_config';
 import { apiFetch } from '@/lib/api';
 
-export async function fetchAdminSeats(branchId?: string): Promise<Array<Record<string, unknown>>> {
-  const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
-  const res = await apiFetch<unknown>(`${ADMIN_SEATS_MANAGEMENT_API.LIST}${qs}`, { method: 'GET' });
-  if (!res.success) {
-    throw new Error(res.message || 'Failed to load seats');
+export type AdminSeatBackendStatus = 'FREE' | 'OCCUPIED' | 'EXPIRING' | 'MAINTENANCE' | 'BROKEN';
+
+function extractSeatRows(data: unknown): Array<Record<string, unknown>> {
+  if (Array.isArray(data)) return data as Array<Record<string, unknown>>;
+  if (data && typeof data === 'object' && Array.isArray((data as { items?: unknown }).items)) {
+    return (data as { items: Array<Record<string, unknown>> }).items;
   }
-  const rows = Array.isArray(res.data)
-    ? res.data
-    : res.data && typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-      ? ((res.data as { items: unknown[] }).items)
-      : [];
-  return rows as Array<Record<string, unknown>>;
+  return [];
+}
+
+export async function fetchAdminSeats(branchId?: string): Promise<Array<Record<string, unknown>>> {
+  const baseParams = new URLSearchParams({ limit: '100' });
+  if (branchId && branchId !== 'all' && branchId !== 'ALL') {
+    baseParams.set('branchId', branchId);
+  }
+  const allRows: Array<Record<string, unknown>> = [];
+  let page = 1;
+  let totalPages = 1;
+  do {
+    const params = new URLSearchParams(baseParams);
+    params.set('page', String(page));
+    const res = await apiFetch<unknown>(`${ADMIN_SEATS_MANAGEMENT_API.LIST}?${params.toString()}`, {
+      method: 'GET',
+    });
+    if (!res.success) {
+      throw new Error(res.message || 'Failed to load seats');
+    }
+    allRows.push(...extractSeatRows(res.data));
+    const metaTotalPages =
+      res.meta && typeof res.meta.totalPages === 'number' && res.meta.totalPages > 0
+        ? res.meta.totalPages
+        : 1;
+    totalPages = metaTotalPages;
+    page += 1;
+  } while (page <= totalPages && page <= 20);
+  return allRows;
+}
+
+export async function createAdminSeat(
+  body: {
+    branchId: string;
+    seatCode: string;
+    zoneLabel?: string;
+    status?: AdminSeatBackendStatus;
+    maintenanceNote?: string;
+  },
+  idempotencyKey: string,
+): Promise<unknown> {
+  const res = await apiFetch<unknown>(ADMIN_SEATS_MANAGEMENT_API.LIST, {
+    method: 'POST',
+    idempotencyKey,
+    body: JSON.stringify(body),
+  });
+  if (!res.success) {
+    throw new Error(res.message || 'Failed to create seat');
+  }
+  return res.data;
 }
 
 export async function updateAdminSeatStatus(
   seatId: string,
-  body: { status: 'MAINTENANCE' | 'FREE'; lastMaintenanceDate: string },
-  idempotencyKey: string
+  body: {
+    seatCode?: string;
+    zoneLabel?: string;
+    status?: AdminSeatBackendStatus;
+    maintenanceNote?: string;
+    lastMaintenanceDate?: string;
+  },
+  idempotencyKey: string,
 ): Promise<unknown> {
   const res = await apiFetch<unknown>(ADMIN_SEATS_MANAGEMENT_API.BY_ID(seatId), {
     method: 'PATCH',
@@ -27,6 +78,17 @@ export async function updateAdminSeatStatus(
   });
   if (!res.success) {
     throw new Error(res.message || 'Failed to update seat status');
+  }
+  return res.data;
+}
+
+export async function deleteAdminSeat(seatId: string, idempotencyKey: string): Promise<unknown> {
+  const res = await apiFetch<unknown>(ADMIN_SEATS_MANAGEMENT_API.BY_ID(seatId), {
+    method: 'DELETE',
+    idempotencyKey,
+  });
+  if (!res.success) {
+    throw new Error(res.message || 'Failed to delete seat');
   }
   return res.data;
 }

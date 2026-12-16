@@ -68,6 +68,11 @@ export function useSuperadminIntegrationsOverviewMutations() {
       [],
       'test-ping',
     ),
+    testWebhook: createToastMutation(
+      (id: string) => testWebhookPing(id, createIdempotencyKey()),
+      [],
+      'test-wh',
+    ),
     createWebhook: createToastMutation(
       (payload: WebhookCreatePayload) => createWebhookEndpoint(payload, createIdempotencyKey()),
       [SUPERADMIN_INTEGRATIONS_OVERVIEW_KEYS.webhooks()],

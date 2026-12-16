@@ -22,7 +22,7 @@ export default function DomainLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="w-full max-w-full min-w-0 p-0">
-      <nav aria-label={t('COPY.NAVIGATION_SECONDARY')} className="mb-6 border-b border-indigo-500/20" data-testid="superadmin_plans-secondary-navigation">
+      <nav aria-label={t('COPY.NAVIGATION_SECONDARY')} className="mb-6 border-b border-border" data-testid="superadmin_plans-secondary-navigation">
         <ul className="flex min-w-0 flex-wrap gap-2" role="list">
           {routes.map((route) => {
             const active = pathname === route.href;
@@ -32,14 +32,14 @@ export default function DomainLayout({ children }: { children: ReactNode }) {
                 <Link
                   href={route.href}
                   aria-current={active ? 'page' : undefined}
-                  className={`inline-flex items-center gap-2 rounded-t-xl px-4 py-2.5 text-xs sm:text-sm font-semibold motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${
+                  className={`inline-flex items-center gap-2 rounded-t-xl px-4 py-2.5 text-xs sm:text-sm font-semibold motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
                     active
-                      ? 'border-b-2 border-indigo-400 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 shadow-xs'
-                      : 'border-b-2 border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800/40'
+                      ? 'border-b-2 border-primary bg-primary-subtle text-primary-text shadow-xs'
+                      : 'border-b-2 border-transparent text-text-secondary hover:text-text-primary hover:bg-surface-hover'
                   }`}
                   data-testid={`superadmin_plans-secondary-link-${route.key}`}
                 >
-                  <Icon className={`h-4 w-4 ${active ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500'}`} />
+                  <Icon className={`h-4 w-4 ${active ? 'text-primary-text' : 'text-text-secondary'}`} />
                   <span>{route.label}</span>
                 </Link>
               </li>

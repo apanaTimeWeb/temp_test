@@ -25,16 +25,15 @@ import {
   PUBLIC_AUTH_INTERNAL_URLS,
   PUBLIC_AUTH_ROLE_REDIRECTS,
 } from '@/app/public_auth/auth_sign_in/config/public_auth_sign_in_url_config';
-import { PUBLIC_AUTH_SIGN_IN_DEMO } from '@/app/public_auth/auth_sign_in/mocks/fixtures/PublicAuthSignInFixtures';
 import {
   createPublicAuthLoginSchema,
   type PublicAuthLoginFormData,
 } from '@/app/public_auth/auth_sign_in/schemas/PublicAuthSignInValidationSchemas';
 
 const ROLES: RoleOptionConfig[] = [
-  { id: 'superadmin', label: 'Super Admin', email: 'superadmin@library.com', password: 'Password@123', icon: '👑' },
-  { id: 'admin', label: 'Admin', email: 'admin@library.com', password: 'Password@123', icon: '⚡' },
-  { id: 'manager', label: 'Manager', email: 'manager@library.com', password: 'Password@123', icon: '👥' },
+  { id: 'superadmin', label: 'superadmin', icon: '👑' },
+  { id: 'admin', label: 'admin', icon: '⚡' },
+  { id: 'manager', label: 'manager', icon: '👥' },
 ];
 
 /** LibraryOS multi-branch sign-in screen with role prefill, validation, and session bootstrap. */
@@ -44,18 +43,22 @@ export default function PublicAuthSignInPage() {
   const [showPw, setShowPw] = useState(false);
   const [selectedRole, setSelectedRole] = useState<RoleOptionConfig>(ROLES[0]);
   const [loginSuccess, setLoginSuccess] = useState(false);
+  const [registeredNotice, setRegisteredNotice] = useState(false);
   const redirectTimeoutRef = useRef<number | null>(null);
 
   useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('registered') === '1') {
+        setRegisteredNotice(true);
+      }
+    }
     return () => {
       if (redirectTimeoutRef.current !== null) {
         window.clearTimeout(redirectTimeoutRef.current);
       }
     };
   }, []);
-
-  const isProduction = process.env.NODE_ENV === 'production';
-  const demoFillEnabled = !isProduction && process.env.NEXT_PUBLIC_AUTH_DEMO_FILL_ENABLED === 'true';
 
   const { getKey, clearKey } = usePublicAuthIdempotencyKey();
   const loginMutation = usePublicAuthLoginMutation();
@@ -79,8 +82,8 @@ export default function PublicAuthSignInPage() {
   } = useForm<PublicAuthLoginFormData>({
     resolver: zodResolver(validationSchema),
     defaultValues: {
-      email: demoFillEnabled ? ROLES[0].email : '',
-      password: demoFillEnabled ? ROLES[0].password : '',
+      email: '',
+      password: '',
       role: 'superadmin',
     },
   });
@@ -92,19 +95,7 @@ export default function PublicAuthSignInPage() {
 
   const handleRoleSelect = (role: RoleOptionConfig) => {
     setSelectedRole(role);
-    if (demoFillEnabled) {
-      setValue('email', role.email, { shouldValidate: false, shouldDirty: true });
-      setValue('password', role.password, { shouldValidate: false, shouldDirty: true });
-    }
     setValue('role', role.id, { shouldValidate: true, shouldDirty: true });
-  };
-
-  const handleDemoFill = () => {
-    setValue('email', PUBLIC_AUTH_SIGN_IN_DEMO.email, { shouldValidate: true, shouldDirty: true });
-    setValue('password', PUBLIC_AUTH_SIGN_IN_DEMO.password, { shouldValidate: true, shouldDirty: true });
-    setValue('role', PUBLIC_AUTH_SIGN_IN_DEMO.role, { shouldValidate: true, shouldDirty: true });
-    const matched = ROLES.find((r) => r.id === PUBLIC_AUTH_SIGN_IN_DEMO.role);
-    if (matched) setSelectedRole(matched);
   };
 
   const isBusy = loginMutation.isPending || isSubmitting;
@@ -158,11 +149,17 @@ export default function PublicAuthSignInPage() {
       if (validationErrors.length === 0 || hasUnknownField) {
         setError('root.server', {
           type: 'server',
-          message: resolvePublicAuthLoginErrorMessage(error, {
+            message: resolvePublicAuthLoginErrorMessage(error, {
             configuration: t('errors.configuration'),
             connection: t('errors.connection'),
             requestFailed: t('errors.requestFailed'),
             unexpected: t('errors.unexpected'),
+            invalidCredentials: t('errors.invalidCredentials'),
+            accountLocked: t('errors.accountLocked'),
+            accountInactive: t('errors.accountInactive'),
+            roleNotAssigned: t('errors.roleNotAssigned'),
+            idempotencyConflict: t('errors.idempotencyConflict'),
+            rateLimited: t('errors.rateLimited'),
           }),
         });
       }
@@ -170,7 +167,7 @@ export default function PublicAuthSignInPage() {
   };
 
   return (
-    <main className="login-bg min-h-screen lg:h-screen lg:max-h-screen lg:overflow-hidden flex text-primary relative">
+    <main className="login-bg min-h-screen lg:h-screen lg:max-h-screen overflow-x-hidden lg:overflow-hidden flex text-text-primary relative">
       <div className="absolute inset-0 dot-grid opacity-35 pointer-events-none" />
       <div className="aurora-orb-1" />
       <div className="aurora-orb-2" />
@@ -183,32 +180,31 @@ export default function PublicAuthSignInPage() {
         <div className="w-full max-w-sm">
           <div className="lg:hidden flex justify-center items-center gap-2.5 mb-5">
             <span className="brand-logo-mark" aria-hidden="true">
-              <BookOpen size={18} strokeWidth={2.2} className="text-primary-foreground drop-shadow-xs" />
+              <BookOpen size={18} strokeWidth={2.2} className="text-on-primary drop-shadow-xs" />
             </span>
-            <span className="text-xl font-extrabold tracking-tight text-primary flex items-center">
+            <span className="text-xl font-extrabold tracking-tight text-text-primary flex items-center">
               <span>Library</span>
-              <span className="text-primary font-black ml-0.5">OS</span>
+              <span className="text-primary-text font-black ml-0.5">OS</span>
             </span>
           </div>
 
           <div className="glass-login rounded-2xl p-6 sm:p-7">
             <div className="text-center mb-4">
-              <div className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-primary-subtle border border-primary/30 mb-2.5 shadow-md">
-                <Lock size={18} className="text-primary" />
+              <div className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-primary-subtle border border-border mb-2.5 shadow-md">
+                <Lock size={18} className="text-primary-text" />
               </div>
-              <h2 className="text-xl font-extrabold tracking-tight text-primary">Sign In</h2>
-              <p className="text-secondary text-xs mt-0.5">Select your role to access your workspace</p>
+              <h2 className="text-xl font-extrabold tracking-tight text-text-primary">{t('LOGIN.formTitle')}</h2>
+              <p className="text-secondary text-xs mt-0.5">{t('LOGIN.intro')}</p>
             </div>
 
-            {demoFillEnabled && (
-              <div className="mb-3 flex justify-end">
-                <button
-                  data-testid="auth-login-demo-fill" type="button" disabled={isBusy} onClick={handleDemoFill}
-                  className="rounded-full border border-primary/30 bg-primary-subtle px-3 py-0.5 text-xs font-semibold text-primary hover:opacity-90 motion-safe:transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
-                >
-                  {t('COMMON.demoFill')}
-                </button>
-              </div>
+            {registeredNotice && (
+              <p
+                data-testid="auth-login-registered-banner"
+                role="status"
+                className="mb-3 rounded-xl border border-success bg-success-bg px-3 py-2 text-xs text-success-text text-center"
+              >
+                {t('LOGIN.registeredSuccess')}
+              </p>
             )}
 
             <PublicAuthSignInRoleSelector
@@ -225,6 +221,7 @@ export default function PublicAuthSignInPage() {
               showPw={showPw}
               onTogglePw={() => setShowPw((prev) => !prev)}
               forgotPasswordHref={PUBLIC_AUTH_INTERNAL_URLS.FORGOT_PASSWORD}
+              signupHref={PUBLIC_AUTH_INTERNAL_URLS.SIGNUP}
               requiredLabel={t('COMMON.required')}
               hidePasswordLabel={t('PASSWORD.hide')}
               showPasswordLabel={t('PASSWORD.show')}

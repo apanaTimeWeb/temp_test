@@ -5,9 +5,10 @@ export type AdminCommunicationWhatsappLogsScenario = 'ACTIVE' | 'EMPTY' | 'SERVE
 export type AdminCommunicationWhatsappLogType = 'welcome' | 'fee_reminder' | 'receipt' | 'notice' | 'renewal';
 export type AdminCommunicationWhatsappLogStatus = 'Pending' | 'Sent' | 'Delivered' | 'Failed';
 
-/** Typed read-only sample record used only in explicit frontend demo mode. */
+/** Typed WhatsApp dispatch log record synchronized with backend domain. */
 export interface AdminCommunicationWhatsappLog {
   id: string;
+  branchId?: string;
   dateTime: string;
   phone: string;
   student: string;

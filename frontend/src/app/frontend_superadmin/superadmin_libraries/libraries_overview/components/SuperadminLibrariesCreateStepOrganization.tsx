@@ -23,8 +23,10 @@ export default function SuperadminLibrariesCreateStepOrganization({
 }: StepOrganizationProps) {
   const generateUniqueCode = () => {
     const cityPrefix = data.city ? data.city.slice(0, 3).toUpperCase() : 'LIB';
-    const randomNum = Math.floor(1000 + Math.random() * 9000);
-    const candidate = `${cityPrefix}-${randomNum}`;
+    const suffix =
+      globalThis.crypto?.randomUUID?.().replace(/-/g, '').slice(0, 4).toUpperCase() ??
+      String(Date.now()).slice(-4);
+    const candidate = `${cityPrefix}-${suffix}`;
     onChange({ ...data, libraryCode: candidate });
   };
 
@@ -156,8 +158,14 @@ export default function SuperadminLibrariesCreateStepOrganization({
             placeholder="admin@apexlibrary.in"
             value={data.emailAddress}
             onChange={(e) => onChange({ ...data, emailAddress: e.target.value })}
+            aria-invalid={Boolean(data.emailAddress.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.emailAddress.trim()))}
             className={INPUT_CLS}
           />
+          {data.emailAddress.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.emailAddress.trim()) && (
+            <p className="text-xs text-danger-text mt-1 font-medium" role="alert">
+              Enter a valid email address (e.g. name@domain.com).
+            </p>
+          )}
         </div>
       </div>
 

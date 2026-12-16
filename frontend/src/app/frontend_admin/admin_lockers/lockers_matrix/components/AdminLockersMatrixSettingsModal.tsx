@@ -8,7 +8,7 @@ import {
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
-import { AlertCircle, IndianRupee, KeyRound, Save, ShieldCheck, X } from 'lucide-react';
+import { AlertCircle, KeyRound, Save, ShieldCheck, Wallet, X } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
@@ -19,6 +19,7 @@ export interface LockerPricingPolicy {
   lostKeyFee: number;
   lateFeePerDay: number;
   branchName: string;
+  currency?: string;
 }
 
 export interface AdminLockersMatrixSettingsModalProps {
@@ -73,8 +74,8 @@ export function AdminLockersMatrixSettingsModal({
       lostKeyFee: Number(lostKeyFee),
       lateFeePerDay: Number(lateFeePerDay),
       branchName,
+      currency: currentPolicy.currency,
     });
-    toast.success('Locker rent & caution deposit settings saved successfully!', { id: 'admin-lockers-settings-saved' });
     onClose();
   };
 
@@ -114,7 +115,7 @@ export function AdminLockersMatrixSettingsModal({
                 onClick={() => applyPreset(200, 500, 150, 20)}
                 className="rounded-lg border border-border bg-card px-2.5 py-1 text-xs text-text-secondary hover:text-text-primary hover:border-border-focus motion-safe:transition-colors"
               >
-                Standard (₹200/mo · ₹500 Dep)
+                Standard ({formatAdminLockersMatrixCurrency(200, locale)}/mo · {formatAdminLockersMatrixCurrency(500, locale)} Dep)
               </button>
               <button
                 type="button"
@@ -136,7 +137,7 @@ export function AdminLockersMatrixSettingsModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
               <label htmlFor="locker-monthly-rent" className="text-xs font-semibold text-text-secondary flex items-center gap-1.5">
-                <IndianRupee size={13} className="text-primary" aria-hidden="true" />
+                <Wallet size={13} className="text-primary" aria-hidden="true" />
                 <span>{t('monthlyLockerRentLabel', { currency: currencySymbol })}</span>
               </label>
               <input

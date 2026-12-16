@@ -52,7 +52,7 @@ export default function SuperadminBranchesOverviewCreateModal({
       }}
     >
       <div
-        className="relative w-full max-w-4xl rounded-2xl border border-border bg-overlay p-6 shadow-dialog text-foreground max-h-[90vh] overflow-hidden flex flex-col motion-safe:animate-in zoom-in-95 motion-safe:duration-200 ease-out"
+        className="relative w-full max-w-4xl rounded-2xl border border-border bg-overlay p-6 shadow-dialog text-text-primary max-h-[90vh] overflow-hidden flex flex-col motion-safe:animate-in zoom-in-95 motion-safe:duration-200 ease-out"
         role="dialog"
         aria-modal="true"
         onClick={(e) => e.stopPropagation()}
@@ -60,7 +60,7 @@ export default function SuperadminBranchesOverviewCreateModal({
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 text-muted hover:text-foreground p-1 rounded-lg hover:bg-surface-elevated motion-safe:transition-colors cursor-pointer"
+          className="absolute top-4 right-4 text-text-secondary hover:text-text-primary p-1 rounded-lg hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
         >
           <X size={18} />
         </button>
@@ -72,7 +72,7 @@ export default function SuperadminBranchesOverviewCreateModal({
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-lg font-bold text-foreground">Create New Branch (SuperAdmin Only)</h2>
+              <h2 className="text-lg font-bold text-text-primary">Create New Branch (SuperAdmin Only)</h2>
               <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-success-bg text-success-text border border-border">
                 PROVISIONING
               </span>
@@ -91,7 +91,7 @@ export default function SuperadminBranchesOverviewCreateModal({
         <form onSubmit={handleSubmit} className="my-4 space-y-4 max-h-[70vh] overflow-y-auto pr-1 text-xs">
           {/* Library Account Selection */}
           <div className="p-3.5 rounded-xl border border-border bg-surface">
-            <label className="block text-xs font-bold text-foreground mb-1 flex items-center gap-1.5">
+            <label className="block text-xs font-bold text-text-primary mb-1 flex items-center gap-1.5">
               <Building2 size={13} className="text-primary" />
               <span>Parent Library Account (Strict Tenant Scope) *</span>
             </label>
@@ -122,7 +122,7 @@ export default function SuperadminBranchesOverviewCreateModal({
                 placeholder="e.g. Connaught Place Premier Hub"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full rounded-xl border border-border bg-input p-2.5 text-xs text-foreground placeholder:text-muted focus:border-primary outline-none"
+                className="w-full rounded-xl border border-border bg-input p-2.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus outline-none"
               />
             </div>
             <div className="p-3 rounded-xl border border-border bg-card">
@@ -134,7 +134,7 @@ export default function SuperadminBranchesOverviewCreateModal({
                 placeholder="e.g. BR-DEL-01"
                 value={code}
                 onChange={(e) => setCode(e.target.value.toUpperCase())}
-                className="w-full rounded-xl border border-border bg-input p-2.5 text-xs text-foreground uppercase font-mono placeholder:text-muted focus:border-primary outline-none"
+                className="w-full rounded-xl border border-border bg-input p-2.5 text-xs text-text-primary uppercase font-mono placeholder:text-text-secondary focus:border-border-focus outline-none"
               />
             </div>
           </div>

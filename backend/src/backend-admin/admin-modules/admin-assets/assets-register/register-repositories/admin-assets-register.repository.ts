@@ -104,7 +104,7 @@ export class AdminAssetsRegisterRepository extends AdminAssetsRegisterRepository
     }
 
     const rows = extractReturningRows(await manager.query(
-      `UPDATE public.admin_assets SET ${sets.join(', ')} WHERE library_id = $1::uuid AND id = $2::uuid${branchPredicate} AND deleted_at IS NULL RETURNING *`,
+      `UPDATE public.admin_assets SET ${sets.join(', ')} WHERE library_id = $1::uuid AND id = $2::uuid${branchPredicate} AND deleted_at IS NULL RETURNING *, COALESCE((SELECT b.name FROM public.branches b WHERE b.id = branch_id AND b.library_id = library_id AND b.deleted_at IS NULL LIMIT 1), '') AS branch_name`,
       params,
     )) as AdminAssetSqlRow[];
     if (rows.length === 0) throw new AdminAssetsRegisterNotFoundException();
@@ -123,6 +123,7 @@ export class AdminAssetsRegisterRepository extends AdminAssetsRegisterRepository
       amcExpiryDate?: string | null;
       lastServiceDate?: string | null;
       nextScheduledServiceDate?: string | null;
+      notes?: string | null;
     },
     branchId?: string,
   ): Promise<AdminAssetDomain> {
@@ -149,6 +150,10 @@ export class AdminAssetsRegisterRepository extends AdminAssetsRegisterRepository
       params.push(input.nextScheduledServiceDate);
       sets.push(`next_scheduled_service_date = $${params.length}::date`);
     }
+    if (input.notes !== undefined) {
+      params.push(input.notes);
+      sets.push(`notes = $${params.length}`);
+    }
 
     let amcBranchPredicate = '';
     if (branchId) {
@@ -157,7 +162,7 @@ export class AdminAssetsRegisterRepository extends AdminAssetsRegisterRepository
     }
 
     const rows = extractReturningRows(await manager.query(
-      `UPDATE public.admin_assets SET ${sets.join(', ')} WHERE library_id = $1::uuid AND id = $2::uuid${amcBranchPredicate} AND deleted_at IS NULL RETURNING *`,
+      `UPDATE public.admin_assets SET ${sets.join(', ')} WHERE library_id = $1::uuid AND id = $2::uuid${amcBranchPredicate} AND deleted_at IS NULL RETURNING *, COALESCE((SELECT b.name FROM public.branches b WHERE b.id = branch_id AND b.library_id = library_id AND b.deleted_at IS NULL LIMIT 1), '') AS branch_name`,
       params,
     )) as AdminAssetSqlRow[];
     if (rows.length === 0) throw new AdminAssetsRegisterNotFoundException();

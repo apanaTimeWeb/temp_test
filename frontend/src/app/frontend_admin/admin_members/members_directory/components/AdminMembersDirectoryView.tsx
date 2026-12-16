@@ -10,7 +10,12 @@ import AdminMembersDirectoryMemberForm from '@/app/frontend_admin/admin_members/
 import AdminMembersMemberTable from '@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectoryMemberTable';
 import AdminMembersDirectorySecondaryViews from '@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectorySecondaryViews';
 import { ADMIN_MEMBERS_STATUS_VALUES } from '@/app/frontend_admin/admin_members/members_directory/config/admin_members_directory.url_config';
-import type { AdminMembersDetailTab } from '@/app/frontend_admin/admin_members/members_directory/schemas/AdminMembersDirectorySchema';
+import type { AdminMembersDetailTab, AdminMembersMember } from '@/app/frontend_admin/admin_members/members_directory/schemas/AdminMembersDirectorySchema';
+import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
+import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
+import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
+import DialogFooter from '@/app/frontend_admin/components/ui/dialog/DialogFooter';
+import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import type {
   AdminMembersDirectoryDataToolsViewProps,
   AdminMembersDirectoryViewMAINDASHBOARDVIEWSSectionProps,
@@ -155,12 +160,15 @@ export function AdminMembersDirectoryViewMAINDASHBOARDVIEWSSection({ model }: Ad
   const [selectedMemberIds, setSelectedMemberIds] = useState<string[]>([]);
   const [isBulkWhatsAppOpen, setIsBulkWhatsAppOpen] = useState(false);
   const [isBulkImportOpen, setIsBulkImportOpen] = useState(false);
+  const [memberToDelete, setMemberToDelete] = useState<AdminMembersMember | null>(null);
 
   const branchFilteredMembers = useMemo(() => {
     if (isAllBranches || !selectedBranch) return dummyMembers;
+    const branchIdTarget = selectedBranch.id;
     const branchNameLower = selectedBranch.name.toLowerCase().trim();
     return dummyMembers.filter((m) =>
-      m.branch ? m.branch.toLowerCase().trim() === branchNameLower || m.branch.toLowerCase().includes(branchNameLower) : false,
+      (m.branchId && m.branchId === branchIdTarget) ||
+      (m.branch ? m.branch.toLowerCase().trim() === branchNameLower || m.branch.toLowerCase().includes(branchNameLower) : false),
     );
   }, [isAllBranches, selectedBranch, dummyMembers]);
 
@@ -204,6 +212,7 @@ export function AdminMembersDirectoryViewMAINDASHBOARDVIEWSSection({ model }: Ad
             filterStatus={memberListConfig.filterStatus}
             onSelectMember={openMemberDetails}
             onAction={handleAction}
+            onDeleteMember={setMemberToDelete}
             canMutate={true}
             selectedIds={selectedMemberIds}
             onToggleSelectOne={toggleSelectOne}
@@ -216,7 +225,7 @@ export function AdminMembersDirectoryViewMAINDASHBOARDVIEWSSection({ model }: Ad
         isOpen={isBulkImportOpen}
         onClose={() => setIsBulkImportOpen(false)}
         onImport={(newMembers) => handleBulkAddMembers(newMembers)}
-        defaultBranch={selectedBranch?.name || 'Main Branch'}
+        defaultBranch={selectedBranch?.name || ''}
       />
 
       <AdminMembersDirectoryBulkWhatsAppModal
@@ -225,10 +234,34 @@ export function AdminMembersDirectoryViewMAINDASHBOARDVIEWSSection({ model }: Ad
         members={selectedMemberIds.length > 0 ? branchFilteredMembers.filter((m) => selectedMemberIds.includes(m.id)) : branchFilteredMembers}
       />
 
+      <Dialog open={Boolean(memberToDelete)} onOpenChange={(open) => { if (!open) setMemberToDelete(null); }}>
+        <DialogContent className="space-y-4">
+          <DialogTitle>Delete Member Record</DialogTitle>
+          <DialogDescription>
+            {memberToDelete ? `Permanently deactivate and remove ${memberToDelete.name} from the directory?` : ''}
+          </DialogDescription>
+          <DialogFooter>
+            <button type="button" onClick={() => setMemberToDelete(null)} className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-text-primary">Cancel</button>
+            <button
+              type="button"
+              disabled={model.isDeleting}
+              onClick={async () => {
+                if (!memberToDelete) return;
+                await model.handleDeleteMember(memberToDelete.id);
+                setMemberToDelete(null);
+              }}
+              className="min-h-11 rounded-md bg-danger px-4 py-2 text-sm font-semibold text-on-primary disabled:opacity-50"
+            >
+              {model.isDeleting ? 'Deleting...' : 'Delete Member'}
+            </button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       <AdminMembersDirectoryMemberForm model={model} />
       <AdminMembersDirectorySecondaryViews model={model} />
-      {!viewingMember && activeTab === 'export' && <AdminMembersDirectoryDataToolsView key={activeTab} mode="export" members={dummyMembers} />}
-      {!viewingMember && activeTab === 'documents' && <AdminMembersDirectoryDataToolsView key={activeTab} mode="documents" members={dummyMembers} />}
+      {!viewingMember && activeTab === 'export' && <AdminMembersDirectoryDataToolsView key={activeTab} mode="export" members={branchFilteredMembers} />}
+      {!viewingMember && activeTab === 'documents' && <AdminMembersDirectoryDataToolsView key={activeTab} mode="documents" members={branchFilteredMembers} />}
 
       {model.viewingMember && (
         <AdminMembersDirectoryMemberDetailCard

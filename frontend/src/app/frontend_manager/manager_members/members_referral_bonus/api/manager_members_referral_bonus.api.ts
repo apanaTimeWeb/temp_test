@@ -2,6 +2,8 @@ import { MANAGER_MEMBERS_REFERRAL_BONUS_API } from '@/app/frontend_manager/manag
 import {
   ManagerMembersReferralApproveResponseSchema,
   ManagerMembersReferralCreateResponseSchema,
+  ManagerMembersReferralDeleteResponseSchema,
+  ManagerMembersReferralExportCsvSchema,
   ManagerMembersReferralListSchema,
   ManagerMembersReferralMembersListSchema,
 } from '@/app/frontend_manager/manager_members/members_referral_bonus/schemas/ManagerMembersReferralBonusApiSchema';
@@ -36,15 +38,38 @@ export async function fetchManagerReferralBonusMembers() {
   return { ...res, data: parsed.data };
 }
 
-export async function approveManagerReferralBonus(id: string, idempotencyKey: string) {
+export async function approveManagerReferralBonus(
+  id: string,
+  idempotencyKey: string,
+  body: { redeemAmountMinor?: number; method?: string; notes?: string } = {},
+) {
   const res = await apiFetch<unknown>(MANAGER_MEMBERS_REFERRAL_BONUS_API.APPROVE(id), {
     method: 'PATCH',
     idempotencyKey,
-    body: JSON.stringify({}),
+    body: JSON.stringify(body),
   });
   if (!res.success) return res;
   const parsed = ManagerMembersReferralApproveResponseSchema.safeParse(res.data);
   if (!parsed.success) return invalidContractResponse(res.requestId);
+  return { ...res, data: parsed.data };
+}
+
+export async function deleteManagerReferralBonus(id: string, idempotencyKey: string) {
+  const res = await apiFetch<unknown>(MANAGER_MEMBERS_REFERRAL_BONUS_API.DELETE(id), {
+    method: 'DELETE',
+    idempotencyKey,
+  });
+  if (!res.success) return res;
+  const parsed = ManagerMembersReferralDeleteResponseSchema.safeParse(res.data);
+  if (!parsed.success) return invalidContractResponse<{ id?: string; deleted?: boolean }>(res.requestId);
+  return { ...res, data: parsed.data };
+}
+
+export async function exportManagerReferralBonusCsv() {
+  const res = await apiFetch<unknown>(MANAGER_MEMBERS_REFERRAL_BONUS_API.EXPORT_CSV, { method: 'GET' });
+  if (!res.success) return res;
+  const parsed = ManagerMembersReferralExportCsvSchema.safeParse(res.data);
+  if (!parsed.success) return invalidContractResponse<{ filename: string; csv: string; count: number }>(res.requestId);
   return { ...res, data: parsed.data };
 }
 

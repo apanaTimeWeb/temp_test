@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createHash } from 'node:crypto';
 
+import { PublicAuthHttpExceptionFilter } from '@/backend-public-auth/public-auth-core/public-auth-filters/public-auth-http-exception.filter.js';
+import { PublicAuthPasswordResetCommandController } from '@/backend-public-auth/public-auth-modules/auth-password-reset/password-reset/reset-controllers/public-auth-password-reset-command.controller.js';
 import {
   PublicAuthPasswordResetDatabaseUnavailableException,
   PublicAuthPasswordResetIdempotencyConflictException,
@@ -10,6 +12,7 @@ import {
 } from '@/backend-public-auth/public-auth-modules/auth-password-reset/password-reset/reset-exceptions/public-auth-password-reset.exceptions.js';
 import { PublicAuthPasswordResetService } from '@/backend-public-auth/public-auth-modules/auth-password-reset/password-reset/reset-services/public-auth-password-reset.service.js';
 
+import type { ArgumentsHost } from '@nestjs/common';
 import type { DataSource } from 'typeorm';
 
 test('auth-password-reset consumes identity-bound OTP, updates user password, revokes sessions, and emits outbox events', async () => {
@@ -18,6 +21,7 @@ test('auth-password-reset consumes identity-bound OTP, updates user password, re
   let passwordUpdated = false;
   let sessionsRevoked = false;
   const outbox: Array<{ eventType: string }> = [];
+  const auditLogs: Array<{ action: string; entityType: string }> = [];
   const idempotency = new Map<string, { requestFingerprint: string; responseStatus: number; responsePayload: unknown }>();
 
   const query = async (sql: string, params: unknown[] = []) => {
@@ -37,6 +41,10 @@ test('auth-password-reset consumes identity-bound OTP, updates user password, re
     }
     if (sql.includes('INSERT INTO public.outbox_events')) {
       outbox.push({ eventType: String(params[2]) });
+      return [];
+    }
+    if (sql.includes('INSERT INTO public.audit_logs')) {
+      auditLogs.push({ action: String(params[3]), entityType: String(params[4]) });
       return [];
     }
     if (sql.includes('FROM public.users')) {
@@ -81,6 +89,32 @@ test('auth-password-reset consumes identity-bound OTP, updates user password, re
   assert.equal(sessionsRevoked, true);
   assert.equal(outbox.some((e) => e.eventType === 'AUTH.PASSWORD_RESET.COMPLETED'), true);
   assert.equal(outbox.some((e) => e.eventType === 'AUTH.PASSWORD_RESET.SESSIONS_REVOKED'), true);
+  assert.equal(auditLogs.some((e) => e.action === 'AUTH.PASSWORD_RESET.COMPLETED' && e.entityType === 'user_credential'), true);
+
+  const controller = new PublicAuthPasswordResetCommandController(service);
+  const replay = await controller.resetPassword(undefined, key1, { identity: 'owner@takshila.org', otp: '482910', newPassword: 'NewPassword1' });
+  assert.equal(replay.success, true);
+
+  let capturedStatus = 0;
+  let capturedBody: Record<string, unknown> = {};
+  const filter = new PublicAuthHttpExceptionFilter();
+  filter.catch(new PublicAuthPasswordResetOtpInvalidException(), {
+    switchToHttp: () => ({
+      getRequest: () => ({ headers: { 'x-request-id': 'req-rst-1' } }),
+      getResponse: () => ({
+        headersSent: false,
+        setHeader: () => undefined,
+        status: (code: number) => ({
+          json: (body: Record<string, unknown>) => {
+            capturedStatus = code;
+            capturedBody = body;
+          },
+        }),
+      }),
+    }),
+  } as unknown as ArgumentsHost);
+  assert.equal(capturedStatus, 401);
+  assert.equal(capturedBody.errorCode, 'AUTH.PASSWORD_RESET.OTP_INVALID_OR_EXPIRED');
 
   await assert.rejects(
     () => service.resetPassword({ identity: 'owner@takshila.org', otp: '482910', newPassword: 'NewPassword2' }),

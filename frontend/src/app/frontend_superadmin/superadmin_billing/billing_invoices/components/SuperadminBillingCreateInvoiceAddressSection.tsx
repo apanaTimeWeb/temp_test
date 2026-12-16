@@ -60,7 +60,7 @@ export default function SuperadminBillingCreateInvoiceAddressSection({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label className="block font-semibold text-text-secondary mb-1">Billing Street Address</label>
-          <input maxLength={250}
+          <input maxLength={200}
             type="text"
             placeholder="e.g. Plot 15, Knowledge Park"
             value={billingAddress}

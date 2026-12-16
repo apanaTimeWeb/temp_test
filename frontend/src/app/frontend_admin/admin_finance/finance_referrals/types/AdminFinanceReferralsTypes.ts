@@ -3,8 +3,10 @@ export interface ReferralPayoutVoucher {
   referrerId: number;
   studentName: string;
   smartId: string;
+  studentPhone?: string;
   branch: string;
   amountMinor: number;
+  currency?: string;
   mode: 'fee_adjustment' | 'cash_upi';
   subChannel?: string;
   utrReference?: string;
@@ -22,6 +24,9 @@ export type AdminFinanceDemoReferrer = {
   bonusEarned: number;
   redeemed: number;
   balance: number;
+  currency?: string;
+  branchId?: string;
   branch?: string;
   phone?: string;
+  latestVoucher?: ReferralPayoutVoucher;
 };

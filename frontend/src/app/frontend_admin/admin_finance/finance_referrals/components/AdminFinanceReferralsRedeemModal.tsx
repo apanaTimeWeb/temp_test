@@ -6,9 +6,8 @@ import { formatAdminFinanceReferralsInr, getAdminFinanceReferralsCurrencySymbol 
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
-import { AlertCircle, CheckCircle2, CreditCard, Gift, IndianRupee, Receipt, X } from 'lucide-react';
+import { AlertCircle, CheckCircle2, CreditCard, Gift, Receipt, Wallet, X } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
-import { toast } from 'sonner';
 
 interface AdminFinanceReferralsRedeemModalProps {
   referrer: AdminFinanceDemoReferrer | null;
@@ -46,9 +45,9 @@ export function AdminFinanceReferralsRedeemModal({
     if (referrer) {
       const maxRupees = Math.round(referrer.balance / 100);
       setAmountRupees(maxRupees);
-      setCreditNoteNo(`CR-REF-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`);
-      setUtrNumber(`41${Math.floor(1000000000 + Math.random() * 9000000000)}`);
-      setStudentUpi(`${referrer.name.toLowerCase().replace(/\s+/g, '')}@okaxis`);
+      setCreditNoteNo(`CR-REF-${new Date().getFullYear()}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`);
+      setUtrNumber('');
+      setStudentUpi('');
       setNotes(
         mode === 'fee_adjustment'
           ? 'Credit note generated to adjust against upcoming desk subscription invoice'
@@ -60,16 +59,17 @@ export function AdminFinanceReferralsRedeemModal({
 
   if (!isOpen || !referrer) return null;
 
+  const ccy = referrer.currency ?? 'INR';
   const maxBalanceRupees = Math.round(referrer.balance / 100);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (amountRupees <= 0) {
-      setError(`Please enter a valid redemption amount greater than ${formatAdminFinanceReferralsInr(0)}.`);
+      setError(`Please enter a valid redemption amount greater than ${formatAdminFinanceReferralsInr(0, 0, ccy)}.`);
       return;
     }
     if (amountRupees > maxBalanceRupees) {
-      setError(`Amount cannot exceed the available balance of ${formatAdminFinanceReferralsInr(maxBalanceRupees)}.`);
+      setError(`Amount cannot exceed the available balance of ${formatAdminFinanceReferralsInr(maxBalanceRupees, 0, ccy)}.`);
       return;
     }
     if (mode === 'cash_upi' && subChannel === 'UPI' && !utrNumber.trim()) {
@@ -85,12 +85,6 @@ export function AdminFinanceReferralsRedeemModal({
     };
 
     onConfirmRedeem(referrer.id, amountMinor, mode, notes, voucherMeta);
-    toast.success(
-      `Disbursed ₹${amountRupees.toLocaleString('en-IN')} referral bonus for ${referrer.name} (${
-        mode === 'fee_adjustment' ? `Credit Note ${creditNoteNo}` : `${subChannel} Payout Voucher`
-      })`,
-      { id: 'admin-finance-referrals-redeem' },
-    );
     onClose();
   };
 
@@ -106,7 +100,7 @@ export function AdminFinanceReferralsRedeemModal({
                   Referral Reward Clearance &amp; Voucher
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-md bg-surface-highlight px-2 py-0.5 text-xs font-medium text-text-primary">
-                  {referrer.branch ?? 'Downtown Central'}
+                  {referrer.branch || '—'}
                 </span>
               </div>
               <DialogTitle className="text-xl font-bold tracking-tight text-on-primary">Disburse Referral Bonus</DialogTitle>
@@ -129,15 +123,15 @@ export function AdminFinanceReferralsRedeemModal({
           <div className="grid grid-cols-3 gap-3 rounded-xl border border-border bg-surface-highlight p-3.5 text-center">
             <div>
               <span className="text-micro text-text-secondary block">Total Earned</span>
-              <span className="text-sm font-bold text-text-primary mt-0.5 block font-mono">{formatAdminFinanceCurrency(referrer.bonusEarned)}</span>
+              <span className="text-sm font-bold text-text-primary mt-0.5 block font-mono">{formatAdminFinanceCurrency(referrer.bonusEarned, ccy)}</span>
             </div>
             <div className="border-x border-border">
               <span className="text-micro text-text-secondary block">Already Redeemed</span>
-              <span className="text-sm font-bold text-text-secondary mt-0.5 block font-mono">{formatAdminFinanceCurrency(referrer.redeemed)}</span>
+              <span className="text-sm font-bold text-text-secondary mt-0.5 block font-mono">{formatAdminFinanceCurrency(referrer.redeemed, ccy)}</span>
             </div>
             <div>
               <span className="text-micro text-success-text font-semibold block">Available Balance</span>
-              <span className="text-base font-extrabold text-success-text mt-0.5 block font-mono">{formatAdminFinanceCurrency(referrer.balance)}</span>
+              <span className="text-base font-extrabold text-success-text mt-0.5 block font-mono">{formatAdminFinanceCurrency(referrer.balance, ccy)}</span>
             </div>
           </div>
 
@@ -176,7 +170,7 @@ export function AdminFinanceReferralsRedeemModal({
                 }`}
               >
                 <div className="flex items-center gap-1.5 font-semibold text-xs text-text-primary">
-                  <IndianRupee className="h-4 w-4 text-primary" aria-hidden="true" />
+                  <Wallet className="h-4 w-4 text-primary" aria-hidden="true" />
                   <span>Disburse Cash / UPI (पेआउट वाउचर)</span>
                 </div>
                 <p className="text-micro text-text-secondary leading-tight">
@@ -195,7 +189,7 @@ export function AdminFinanceReferralsRedeemModal({
                 <span className="font-mono text-xs font-bold text-success-text">{creditNoteNo}</span>
               </div>
               <p className="text-micro text-text-secondary">
-                This {formatAdminFinanceReferralsInr(amountRupees)} credit will be automatically applied to {referrer.name}&apos;s ledger and subtracted from their next monthly fee receipt.
+                This {formatAdminFinanceReferralsInr(amountRupees, 0, ccy)} credit will be automatically applied to {referrer.name}&apos;s ledger and subtracted from their next monthly fee receipt.
               </p>
             </div>
           ) : (
@@ -227,13 +221,13 @@ export function AdminFinanceReferralsRedeemModal({
 
           <div className="space-y-1.5">
             <div className="flex justify-between items-center">
-              <label htmlFor="redeem-amount" className="text-xs font-bold uppercase tracking-wider text-text-secondary">Redemption Amount ({getAdminFinanceReferralsCurrencySymbol()} INR)</label>
+              <label htmlFor="redeem-amount" className="text-xs font-bold uppercase tracking-wider text-text-secondary">Redemption Amount ({getAdminFinanceReferralsCurrencySymbol(ccy)} {ccy})</label>
               <button type="button" onClick={() => setAmountRupees(maxBalanceRupees)} className="text-micro text-primary hover:underline font-medium">
-                Max Available ({formatAdminFinanceReferralsInr(maxBalanceRupees)})
+                Max Available ({formatAdminFinanceReferralsInr(maxBalanceRupees, 0, ccy)})
               </button>
             </div>
             <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary font-bold text-sm">{getAdminFinanceReferralsCurrencySymbol()}</span>
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary font-bold text-sm">{getAdminFinanceReferralsCurrencySymbol(ccy)}</span>
               <input id="redeem-amount" type="number" min="1" max={maxBalanceRupees} value={amountRupees || ''} onChange={(e) => { setAmountRupees(Number(e.target.value)); setError(null); }} className="w-full pl-8 pr-3 py-2 text-sm rounded-lg border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-primary font-mono font-semibold" placeholder="Enter amount..." required />
             </div>
           </div>

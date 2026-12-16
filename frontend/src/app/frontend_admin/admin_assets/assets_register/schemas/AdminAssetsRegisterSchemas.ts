@@ -53,7 +53,15 @@ export const CreateAssetFormSchema = z.object({
   purchaseDate: z.string().min(1, 'Purchase date is required'),
   purchaseCostPaise: z.number().int().positive('Purchase cost must be positive'),
   vendorName: z.string().min(2, 'Vendor name is required'),
-  vendorContact: z.string().min(5, 'Vendor phone/contact is required'),
+  vendorContact: z
+    .string()
+    .trim()
+    .min(5, 'Vendor phone/contact is required')
+    .max(60, 'Vendor contact must be 60 characters or fewer')
+    .refine((value) => {
+      const digits = value.replace(/\D/g, '');
+      return (digits.length >= 8 && digits.length <= 15 && /^[+()\d.\s-]+$/.test(value)) || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+    }, 'Enter a valid 8–15 digit phone number or email address'),
   warrantyExpiryDate: z.string().min(1, 'Warranty expiry date is required'),
   amcStatus: AdminAssetAmcStatusSchema,
   amcVendorName: z.string().optional(),
@@ -66,7 +74,15 @@ export const CreateAssetFormSchema = z.object({
 export const UpdateAmcFormSchema = z.object({
   amcStatus: AdminAssetAmcStatusSchema,
   amcVendorName: z.string().min(2, 'AMC Vendor name is required'),
-  amcVendorContact: z.string().min(5, 'AMC Vendor contact is required'),
+  amcVendorContact: z
+    .string()
+    .trim()
+    .min(5, 'AMC Vendor contact is required')
+    .max(60, 'AMC Vendor contact must be 60 characters or fewer')
+    .refine((value) => {
+      const digits = value.replace(/\D/g, '');
+      return (digits.length >= 8 && digits.length <= 15 && /^[+()\d.\s-]+$/.test(value)) || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+    }, 'Enter a valid 8–15 digit phone number or email address'),
   amcExpiryDate: z.string().min(1, 'Contract expiry date is required'),
   nextScheduledServiceDate: z.string().optional(),
   notes: z.string().optional(),

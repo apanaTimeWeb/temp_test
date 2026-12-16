@@ -5,6 +5,7 @@
  */
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import { superadminDataExportManagementKeys } from '@/app/frontend_superadmin/superadmin_data/data_export_management/api/superadmin_data_export_management.query_keys';
 import {
   fetchExportOverview,
@@ -59,24 +60,39 @@ export function useSuperadminDataExportManagement() {
 
   const exportMutation = useMutation({
     mutationFn: (payload: CreateExportPayload) => triggerDataExport(payload),
-    onSuccess: () => {
+    onSuccess: (job) => {
+      toast.success(`Export job ${job.exportNumber} queued successfully`, { id: `export-queued-${job.id}` });
       closeExportModal();
       queryClient.invalidateQueries({ queryKey: superadminDataExportManagementKeys.jobs() });
       queryClient.invalidateQueries({ queryKey: superadminDataExportManagementKeys.overview() });
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : 'Failed to trigger export job', { id: 'export-trigger-err' });
     },
   });
 
   const cancelMutation = useMutation({
     mutationFn: (id: string) => cancelExportJob(id),
     onSuccess: () => {
+      toast.success('Export job cancelled', { id: 'export-cancel-ok' });
       queryClient.invalidateQueries({ queryKey: superadminDataExportManagementKeys.jobs() });
+      queryClient.invalidateQueries({ queryKey: superadminDataExportManagementKeys.overview() });
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : 'Failed to cancel export job', { id: 'export-cancel-err' });
     },
   });
+
+  const refetchAll = () => {
+    void Promise.all([overviewQuery.refetch(), jobsQuery.refetch(), tenantsQuery.refetch(), branchesQuery.refetch()]);
+  };
 
   return {
     overview: overviewQuery.data,
     isOverviewPending: overviewQuery.isPending,
     overviewError: overviewQuery.error,
+    isRefreshing: overviewQuery.isFetching || jobsQuery.isFetching,
+    refetchAll,
 
     jobs: jobsQuery.data ?? [],
     isJobsPending: jobsQuery.isPending,

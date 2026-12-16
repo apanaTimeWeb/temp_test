@@ -39,4 +39,25 @@ export class ManagerCommunicationNotificationCenterQueryController {
     }
     return res;
   }
+
+  @Get('member-options')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_NOTIFICATION_CENTER_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'List branch member options for notification broadcast composition' })
+  listMemberOptions(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Query() query: ManagerNotificationCenterQueryDto,
+  ) {
+    return this.service.listMemberOptions(libraryId, query.branchId);
+  }
+
+  @Get('quick-templates')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_NOTIFICATION_CENTER_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'List active message templates for quick notification composition' })
+  listQuickTemplates(
+    @ManagerTenantId() libraryId: string | undefined,
+  ) {
+    return this.service.listQuickTemplates(libraryId);
+  }
 }

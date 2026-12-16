@@ -18,10 +18,10 @@ export function ManagerAttendanceQrEarlyWarningBanner({
     <div
       role="alertdialog"
       aria-labelledby="early-entry-title"
-      className="p-4 sm:p-5 rounded-2xl border-2 border-danger bg-danger text-danger space-y-3 motion-safe:animate-in motion-safe:fade-in"
+      className="p-4 sm:p-5 rounded-2xl border-2 border-danger bg-danger-bg text-danger-text space-y-3 motion-safe:animate-in motion-safe:fade-in"
     >
       <div className="flex items-start gap-3">
-        <div className="p-2 rounded-xl bg-danger text-on-primary shrink-0">
+        <div className="p-2 rounded-xl bg-danger text-on-danger shrink-0">
           <ShieldAlert size={22} />
         </div>
         <div className="flex-1">

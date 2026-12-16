@@ -94,17 +94,24 @@ export default function AdminMembersDirectoryBulkImportModal({
       const branch = branchIdx >= 0 && values[branchIdx] ? values[branchIdx] : defaultBranch;
       const isValidName = name.length >= 2;
       const isValidPhone = phone.replace(/\D/g, '').length >= 10;
+      const isValidEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 
       rows.push({
         name,
         phone,
-        email: email || `${name.toLowerCase().replace(/\s+/g, '.') || 'student'}@example.com`,
+        email: email.trim(),
         shift,
         plan,
         seat: seat || undefined,
         branch,
-        isValid: isValidName && isValidPhone,
-        validationError: !isValidName ? 'Missing student name' : !isValidPhone ? 'Invalid 10-digit phone' : undefined,
+        isValid: isValidName && isValidPhone && isValidEmail,
+        validationError: !isValidName
+          ? 'Missing student name'
+          : !isValidPhone
+            ? 'Invalid 10-digit phone'
+            : !isValidEmail
+              ? 'Missing/invalid email address'
+              : undefined,
       });
     }
 

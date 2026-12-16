@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Application service for integrations-logs (integrations logs): orchestrates SuperadminIntegrationsLogsStoreRepository; owns no SQL (Rule 7).
+// RESPONSIBILITY: Application service for integrations-logs: orchestrates SuperadminIntegrationsLogsStoreRepository; owns no SQL (Rule 7).
 // FLOW: SuperadminIntegrationsLogsController -> SuperadminIntegrationsLogsService -> SuperadminIntegrationsLogsStoreRepository
 
 import { Injectable } from '@nestjs/common';
@@ -30,9 +30,6 @@ export const IntegrationLogFilterSchema = z
 
 const LogIdSchema = z.string().trim().min(1).max(128);
 
-/**
- * superadmin-integrations-logs.service implementation.
- */
 @Injectable()
 export class SuperadminIntegrationsLogsService {
   constructor(private readonly repository: SuperadminIntegrationsLogsStoreRepository) {}
@@ -45,10 +42,6 @@ export class SuperadminIntegrationsLogsService {
       );
     }
     return this.repository;
-  }
-
-  seed(items: readonly IntegrationDiagnosticLog[]): void {
-    this.assertRepository().seed(items);
   }
 
   async list(

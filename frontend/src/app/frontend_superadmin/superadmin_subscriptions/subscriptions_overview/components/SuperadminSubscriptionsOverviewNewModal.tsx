@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PlusCircle, X, Check } from 'lucide-react';
 import type { SuperadminSubscriptionRecord } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/types/SuperadminSubscriptionsOverviewTypes';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
@@ -9,21 +9,32 @@ interface SuperadminSubscriptionsOverviewNewModalProps {
   isOpen: boolean;
   onClose: () => void;
   onCreate: (record: SuperadminSubscriptionRecord) => void;
+  planCatalog?: Array<{ name: string; price: number; branches: number }>;
+  plansLoading?: boolean;
 }
 
 export default function SuperadminSubscriptionsOverviewNewModal({
   isOpen,
   onClose,
   onCreate,
+  planCatalog = [],
+  plansLoading = false,
 }: SuperadminSubscriptionsOverviewNewModalProps) {
   const [tenantName, setTenantName] = useState('');
   const [adminEmail, setAdminEmail] = useState('');
-  const [selectedPlan, setSelectedPlan] = useState('Professional');
+  const [selectedPlan, setSelectedPlan] = useState('');
   const [cycle, setCycle] = useState<'Monthly' | 'Yearly'>('Monthly');
   const [isTrial, setIsTrial] = useState(false);
-  const [customPrice, setCustomPrice] = useState(2999);
+  const [customPrice, setCustomPrice] = useState(0);
   const [couponCode, setCouponCode] = useState('');
-  const [branchesCount, setBranchesCount] = useState(3);
+  const [branchesCount, setBranchesCount] = useState(1);
+
+  useEffect(() => {
+    if (!isOpen || planCatalog.length === 0) return;
+    setSelectedPlan((prev) => prev || planCatalog[0].name);
+    setCustomPrice((prev) => (prev > 0 ? prev : planCatalog[0].price));
+    setBranchesCount((prev) => (prev > 1 ? prev : planCatalog[0].branches));
+  }, [isOpen, planCatalog]);
 
   if (!isOpen) return null;
 
@@ -64,16 +75,16 @@ export default function SuperadminSubscriptionsOverviewNewModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 overflow-y-auto" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4 overflow-y-auto" onClick={onClose}>
       <div
-        className="w-full max-w-lg rounded-2xl border border-indigo-500/30 bg-card p-5 sm:p-6 shadow-2xl space-y-4"
+        className="w-full max-w-lg rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-dialog space-y-4"
         role="dialog"
         aria-modal="true"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between pb-3 border-b border-indigo-500/20">
+        <div className="flex items-center justify-between pb-3 border-b border-border">
           <div className="flex items-center gap-2">
-            <PlusCircle size={20} className="text-indigo-600 dark:text-indigo-400" />
+            <PlusCircle size={20} className="text-primary-text" />
             <h2 className="text-base sm:text-lg font-bold text-text-primary">Provision SaaS Subscription</h2>
           </div>
           <button type="button" onClick={onClose} className="text-text-secondary hover:text-text-primary p-1">
@@ -92,7 +103,7 @@ export default function SuperadminSubscriptionsOverviewNewModal({
               placeholder="e.g. Apex Central Library"
               value={tenantName}
               onChange={(e) => setTenantName(e.target.value)}
-              className="w-full rounded-xl border border-indigo-500/25 bg-surface px-3 py-2 text-text-primary focus:border-indigo-500"
+              className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-text-primary focus:border-border-focus"
             />
           </div>
 
@@ -106,7 +117,7 @@ export default function SuperadminSubscriptionsOverviewNewModal({
               placeholder="e.g. billing@apexlib.org"
               value={adminEmail}
               onChange={(e) => setAdminEmail(e.target.value)}
-              className="w-full rounded-xl border border-indigo-500/25 bg-surface px-3 py-2 text-text-primary focus:border-indigo-500"
+              className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-text-primary focus:border-border-focus"
             />
           </div>
 
@@ -114,22 +125,22 @@ export default function SuperadminSubscriptionsOverviewNewModal({
             <div>
               <label className="block font-semibold text-text-primary mb-1">Select SaaS Plan</label>
               <SearchableCombobox
-                options={[
-                  { value: 'Free Tier', label: 'Free Community Tier (₹0/mo)' },
-                  { value: 'Starter', label: 'Starter (1 Branch · ₹999/mo)' },
-                  { value: 'Professional', label: 'Professional (3 Branches · ₹2,999/mo)' },
-                  { value: 'Enterprise', label: 'Enterprise (10 Branches · ₹4,999/mo)' },
-                ]}
+                options={planCatalog.map<ComboboxOption>((p) => ({
+                  value: p.name,
+                  label: `${p.name} (${p.branches} ${p.branches === 1 ? 'Branch' : 'Branches'} · ₹${p.price.toLocaleString('en-IN')}/mo)`,
+                }))}
                 value={selectedPlan}
                 onChange={(val) => {
                   setSelectedPlan(val);
-                  if (val === 'Free Tier') { setCustomPrice(0); setBranchesCount(1); }
-                  if (val === 'Starter') { setCustomPrice(999); setBranchesCount(1); }
-                  if (val === 'Professional') { setCustomPrice(2999); setBranchesCount(3); }
-                  if (val === 'Enterprise') { setCustomPrice(4999); setBranchesCount(10); }
+                  const found = planCatalog.find((p) => p.name === val);
+                  if (found) {
+                    setCustomPrice(found.price);
+                    setBranchesCount(found.branches);
+                  }
                 }}
-                placeholder="Select SaaS Plan..."
+                placeholder={plansLoading ? 'Loading SaaS plans...' : planCatalog.length === 0 ? 'No SaaS plans found' : 'Select SaaS Plan...'}
                 searchPlaceholder="Search plan..."
+                disabled={plansLoading}
                 clearable={false}
                 countLabel="plans"
               />
@@ -141,7 +152,7 @@ export default function SuperadminSubscriptionsOverviewNewModal({
                 min={1}
                 value={branchesCount}
                 onChange={(e) => setBranchesCount(Number(e.target.value))}
-                className="w-full rounded-xl border border-indigo-500/25 bg-surface px-3 py-2 text-text-primary"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-text-primary"
               />
             </div>
           </div>
@@ -152,7 +163,7 @@ export default function SuperadminSubscriptionsOverviewNewModal({
               <select
                 value={cycle}
                 onChange={(e) => setCycle(e.target.value as 'Monthly' | 'Yearly')}
-                className="w-full rounded-xl border border-indigo-500/25 bg-input px-3 py-2 text-text-primary"
+                className="w-full rounded-xl border border-border bg-input px-3 py-2 text-text-primary"
               >
                 <option value="Monthly">Monthly</option>
                 <option value="Yearly">Yearly (Save ~17%)</option>
@@ -165,7 +176,7 @@ export default function SuperadminSubscriptionsOverviewNewModal({
                 min={0}
                 value={customPrice}
                 onChange={(e) => setCustomPrice(Number(e.target.value))}
-                className="w-full rounded-xl border border-indigo-500/25 bg-surface px-3 py-2 text-text-primary"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-text-primary"
               />
             </div>
           </div>
@@ -178,7 +189,7 @@ export default function SuperadminSubscriptionsOverviewNewModal({
                 placeholder="e.g. LAUNCH50"
                 value={couponCode}
                 onChange={(e) => setCouponCode(e.target.value)}
-                className="w-full rounded-xl border border-indigo-500/25 bg-surface px-3 py-2 text-text-primary uppercase"
+                className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-text-primary uppercase"
               />
             </div>
             <div className="flex items-center pt-5">
@@ -187,24 +198,24 @@ export default function SuperadminSubscriptionsOverviewNewModal({
                   type="checkbox"
                   checked={isTrial}
                   onChange={(e) => setIsTrial(e.target.checked)}
-                  className="rounded text-indigo-600 h-4 w-4"
+                  className="rounded accent-primary h-4 w-4"
                 />
-                <span className="font-semibold text-amber-700 dark:text-amber-300">Start with 14-Day Free Trial</span>
+                <span className="font-semibold text-warning-text">Start with 14-Day Free Trial</span>
               </label>
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-indigo-500/20">
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-border">
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-border/80 bg-card/80 px-4 py-2 font-semibold text-text-primary hover:bg-surface-hover"
+              className="rounded-xl border border-border bg-card px-4 py-2 font-semibold text-text-primary hover:bg-surface-hover"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 px-5 py-2 font-semibold text-white shadow-md active:scale-95"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-primary hover:bg-primary-hover px-5 py-2 font-semibold text-on-primary shadow-card active:scale-95"
             >
               <Check size={14} />
               <span>Create Subscription</span>

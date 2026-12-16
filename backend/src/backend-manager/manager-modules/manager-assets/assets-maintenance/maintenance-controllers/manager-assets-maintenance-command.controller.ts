@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Query & Command controllers for manager asset maintenance logs (Rule 48).
 // FLOW: HTTP request -> ManagerAssetsMaintenanceCommandController -> ManagerAssetsMaintenanceService -> response envelope
 
-import { Body, Controller, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, HttpCode, HttpStatus, Param, ParseUUIDPipe, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiBearerAuth, ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
@@ -41,6 +41,8 @@ export class ManagerAssetsMaintenanceCommandController {
     return this.service.createLog(libraryId, dto);
   }
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
   @Patch(':id/status')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_ASSETS_MAINTENANCE_RATE_TIERS.WRITE)
@@ -51,5 +53,16 @@ export class ManagerAssetsMaintenanceCommandController {
     @Body() dto: UpdateManagerAssetMaintenanceStatusDto,
   ): Promise<ApiSuccess<ManagerAssetMaintenanceDomain>> {
     return this.service.updateStatus(libraryId, id, dto);
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_ASSETS_MAINTENANCE_RATE_TIERS.WRITE)
+  @ApiOperation({ summary: 'Soft delete a maintenance ticket log' })
+  deleteLog(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+  ): Promise<ApiSuccess<{ id: string; deleted: boolean }>> {
+    return this.service.deleteLog(libraryId, id);
   }
 }

@@ -9,6 +9,7 @@ export interface AdminCommunicationWhatsappLogDomain {
   readonly branchId: string;
   readonly branchName: string | null;
   readonly memberId: string | null;
+  readonly studentName: string | null;
   readonly templateId: string | null;
   readonly recipientPhone: string;
   readonly status: AdminWhatsappDeliveryStatusType;

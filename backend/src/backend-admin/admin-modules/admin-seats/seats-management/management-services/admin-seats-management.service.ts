@@ -198,6 +198,10 @@ export class AdminSeatsManagementService {
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
     try {
+      const occupied = await this.readRepository.hasActiveOccupant(ds.manager, validLibraryId, validSeatId);
+      if (occupied) {
+        throw new AdminSeatsManagementValidationException('Unassign active student before deleting seat');
+      }
       const deleted = await this.writeRepository.softDeleteSeat(ds.manager, validLibraryId, validSeatId, validBranchId);
       if (!deleted) throw new AdminSeatsManagementNotFoundException();
       return { success: true, message: 'ADMIN.SEAT_DELETED', data: { deleted: true }, requestId: randomUUID(), statusCode: HttpStatus.OK };

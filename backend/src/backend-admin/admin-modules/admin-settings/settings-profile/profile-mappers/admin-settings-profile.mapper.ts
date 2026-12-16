@@ -3,8 +3,32 @@
 
 import { Injectable } from '@nestjs/common';
 
-import type { AdminSettingsProfileDomain } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-domain/admin-settings-profile.domain.js';
+import type {
+  AdminSettingsProfileDomain,
+  AdminSettingsProfileLoginHistoryDomain,
+  AdminSettingsProfileSessionDomain,
+} from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-domain/admin-settings-profile.domain.js';
 import type { AdminSettingsProfileResponseDto } from '@/backend-admin/admin-modules/admin-settings/settings-profile/profile-dto/admin-settings-profile-response.dto.js';
+
+export interface AdminProfileSessionDbRow {
+  readonly id: string;
+  readonly device: string;
+  readonly browser: string | null;
+  readonly location: string | null;
+  readonly ip_address: string | null;
+  readonly last_seen_at: Date | string;
+  readonly started_at: Date | string | null;
+}
+
+export interface AdminProfileLoginHistoryDbRow {
+  readonly id: string;
+  readonly occurred_at: Date | string;
+  readonly ip_address: string | null;
+  readonly device: string | null;
+  readonly browser: string | null;
+  readonly status: string;
+  readonly failure_reason: string | null;
+}
 
 export interface AdminSettingsProfileDbRow {
   readonly id: string;
@@ -50,5 +74,30 @@ export class AdminSettingsProfileMapper {
 
   toResponseDto(domain: AdminSettingsProfileDomain): AdminSettingsProfileResponseDto {
     return { ...domain };
+  }
+
+  toSessionDomain(row: AdminProfileSessionDbRow, currentSessionId?: string): AdminSettingsProfileSessionDomain {
+    return {
+      id: row.id,
+      device: row.device,
+      browser: row.browser,
+      location: row.location,
+      ipAddress: row.ip_address,
+      lastSeenAt: row.last_seen_at instanceof Date ? row.last_seen_at.toISOString() : String(row.last_seen_at),
+      startedAt: row.started_at ? (row.started_at instanceof Date ? row.started_at.toISOString() : String(row.started_at)) : null,
+      current: Boolean(currentSessionId && row.id.toLowerCase() === currentSessionId.toLowerCase()),
+    };
+  }
+
+  toLoginHistoryDomain(row: AdminProfileLoginHistoryDbRow): AdminSettingsProfileLoginHistoryDomain {
+    return {
+      id: row.id,
+      occurredAt: row.occurred_at instanceof Date ? row.occurred_at.toISOString() : String(row.occurred_at),
+      ipAddress: row.ip_address,
+      device: row.device,
+      browser: row.browser,
+      status: row.status.toUpperCase() === 'SUCCESS' ? 'SUCCESS' : 'FAILED',
+      failureReason: row.failure_reason,
+    };
   }
 }

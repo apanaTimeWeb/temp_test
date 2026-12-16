@@ -7,6 +7,7 @@ import { ConflictException, Injectable, InternalServerErrorException } from '@ne
 
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 
+import { AdminFinancePaymentsConflictException } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-exceptions/admin-finance-payments.exceptions.js';
 import {
   AdminFinancePaymentsMapper,
   type AdminPaymentDbRow,
@@ -33,27 +34,32 @@ export class AdminFinancePaymentsRepository {
     search?: string,
   ): Promise<{ items: AdminFinancePaymentDomain[]; total: number }> {
     const params: unknown[] = [libraryId];
-    let whereSql = ` WHERE library_id = $1::uuid AND deleted_at IS NULL`;
+    let whereSql = ` WHERE p.library_id = $1::uuid AND p.deleted_at IS NULL`;
     if (branchId) {
       params.push(branchId);
-      whereSql += ` AND branch_id = $${params.length}::uuid`;
+      whereSql += ` AND p.branch_id = $${params.length}::uuid`;
     }
     if (status) {
       params.push(status);
-      whereSql += ` AND status = $${params.length}`;
+      whereSql += ` AND p.status = $${params.length}`;
     }
     if (mode) {
       params.push(mode);
-      whereSql += ` AND mode = $${params.length}`;
+      whereSql += ` AND p.mode = $${params.length}`;
     }
     if (search) {
       params.push(`%${search}%`);
       const idx = params.length;
-      whereSql += ` AND (receipt_number ILIKE $${idx} OR COALESCE(txn_id, '') ILIKE $${idx} OR COALESCE(remark, '') ILIKE $${idx})`;
+      whereSql += ` AND (p.receipt_number ILIKE $${idx} OR COALESCE(p.txn_id, '') ILIKE $${idx} OR COALESCE(p.remark, '') ILIKE $${idx} OR COALESCE(m.name, '') ILIKE $${idx} OR COALESCE(m.member_code, '') ILIKE $${idx})`;
     }
 
+    const fromJoinSql = `
+       FROM public.admin_payments p
+       LEFT JOIN public.admin_members m ON m.id = p.member_id AND m.library_id = p.library_id AND m.deleted_at IS NULL
+       LEFT JOIN public.branches b ON b.id = p.branch_id AND b.library_id = p.library_id AND b.deleted_at IS NULL`;
+
     const countRows = (await manager.query(
-      `SELECT COUNT(*)::text AS total FROM public.admin_payments${whereSql}`,
+      `SELECT COUNT(*)::text AS total${fromJoinSql}${whereSql}`,
       params,
     )) as Array<{ total: string }>;
     const total = Number.parseInt(countRows[0]?.total ?? '0', 10) || 0;
@@ -65,12 +71,13 @@ export class AdminFinancePaymentsRepository {
     const offsetIdx = dataParams.length;
 
     const rows = (await manager.query(
-      `SELECT id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, receipt_number,
-              member_id::text AS member_id, coupon_id::text AS coupon_id, payment_date::text AS payment_date,
-              amount_minor::text AS amount_minor, late_fee_minor::text AS late_fee_minor, currency,
-              mode, txn_id, received_by, status, remark, created_at
-       FROM public.admin_payments${whereSql}
-       ORDER BY payment_date DESC, created_at DESC
+      `SELECT p.id::text AS id, p.library_id::text AS library_id, p.branch_id::text AS branch_id, p.receipt_number,
+              p.member_id::text AS member_id, m.name AS student_name, m.member_code AS smart_id,
+              m.phone AS student_phone, m.email AS student_email, b.name AS branch_name,
+              p.coupon_id::text AS coupon_id, p.payment_date::text AS payment_date,
+              p.amount_minor::text AS amount_minor, p.late_fee_minor::text AS late_fee_minor, p.currency,
+              p.mode, p.txn_id, p.received_by, p.status, p.remark, p.created_at${fromJoinSql}${whereSql}
+       ORDER BY p.payment_date DESC, p.created_at DESC
        LIMIT $${limitIdx} OFFSET $${offsetIdx}`,
       dataParams,
     )) as AdminPaymentDbRow[];
@@ -110,14 +117,20 @@ export class AdminFinancePaymentsRepository {
     },
   ): Promise<AdminFinancePaymentDomain> {
     const receiptNumber = `REC-${new Date().getUTCFullYear()}-${randomInt(10000, 99999)}`;
-    const rows = (await manager.query(
+    const rows = extractReturningRows(await manager.query(
       `INSERT INTO public.admin_payments
         (id, library_id, branch_id, receipt_number, member_id, coupon_id, payment_date, amount_minor, late_fee_minor,
          currency, mode, txn_id, received_by, status, remark, revision)
        VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5::uuid, $6::uuid, $7::date, $8::bigint, $9::bigint,
                $10, $11, $12, $13, 'PAID', $14, 0)
        RETURNING id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, receipt_number,
-                 member_id::text AS member_id, coupon_id::text AS coupon_id, payment_date::text AS payment_date,
+                 member_id::text AS member_id,
+                 (SELECT name FROM public.admin_members WHERE id = admin_payments.member_id AND library_id = admin_payments.library_id AND deleted_at IS NULL LIMIT 1) AS student_name,
+                 (SELECT member_code FROM public.admin_members WHERE id = admin_payments.member_id AND library_id = admin_payments.library_id AND deleted_at IS NULL LIMIT 1) AS smart_id,
+                 (SELECT phone FROM public.admin_members WHERE id = admin_payments.member_id AND library_id = admin_payments.library_id AND deleted_at IS NULL LIMIT 1) AS student_phone,
+                 (SELECT email FROM public.admin_members WHERE id = admin_payments.member_id AND library_id = admin_payments.library_id AND deleted_at IS NULL LIMIT 1) AS student_email,
+                 (SELECT name FROM public.branches WHERE id = admin_payments.branch_id AND library_id = admin_payments.library_id AND deleted_at IS NULL LIMIT 1) AS branch_name,
+                 coupon_id::text AS coupon_id, payment_date::text AS payment_date,
                  amount_minor::text AS amount_minor, late_fee_minor::text AS late_fee_minor, currency,
                  mode, txn_id, received_by, status, remark, created_at`,
       [
@@ -144,7 +157,7 @@ export class AdminFinancePaymentsRepository {
       `UPDATE public.admin_members
        SET total_paid_minor = total_paid_minor + $3::bigint,
            due_fee_minor = GREATEST(0, due_fee_minor - $3::bigint),
-           fee_status = CASE WHEN GREATEST(0, due_fee_minor - $3::bigint) = 0 THEN 'PAID' ELSE 'DUE' END,
+           fee_status = (CASE WHEN GREATEST(0, due_fee_minor - $3::bigint) = 0 THEN 'PAID' ELSE 'DUE' END)::admin_members_fee_status_enum,
            revision = revision + 1,
            updated_at = CURRENT_TIMESTAMP
        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
@@ -189,12 +202,29 @@ export class AdminFinancePaymentsRepository {
        SET status = 'REVERSED', revision = revision + 1, updated_at = CURRENT_TIMESTAMP
        WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND status IN ('PAID', 'COMPLETED') AND deleted_at IS NULL
        RETURNING id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, receipt_number,
-                 member_id::text AS member_id, coupon_id::text AS coupon_id, payment_date::text AS payment_date,
+                 member_id::text AS member_id,
+                 (SELECT name FROM public.admin_members WHERE id = admin_payments.member_id AND library_id = admin_payments.library_id AND deleted_at IS NULL LIMIT 1) AS student_name,
+                 (SELECT member_code FROM public.admin_members WHERE id = admin_payments.member_id AND library_id = admin_payments.library_id AND deleted_at IS NULL LIMIT 1) AS smart_id,
+                 (SELECT phone FROM public.admin_members WHERE id = admin_payments.member_id AND library_id = admin_payments.library_id AND deleted_at IS NULL LIMIT 1) AS student_phone,
+                 (SELECT email FROM public.admin_members WHERE id = admin_payments.member_id AND library_id = admin_payments.library_id AND deleted_at IS NULL LIMIT 1) AS student_email,
+                 (SELECT name FROM public.branches WHERE id = admin_payments.branch_id AND library_id = admin_payments.library_id AND deleted_at IS NULL LIMIT 1) AS branch_name,
+                 coupon_id::text AS coupon_id, payment_date::text AS payment_date,
                  amount_minor::text AS amount_minor, late_fee_minor::text AS late_fee_minor, currency,
                  mode, txn_id, received_by, status, remark, created_at`,
       [libraryId, paymentId, branchId ?? null],
     )) as AdminPaymentDbRow[];
-    if (!rows[0]) return null;
+    if (!rows[0]) {
+      const existing = (await manager.query(
+        `SELECT status::text AS status FROM public.admin_payments
+         WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
+         LIMIT 1`,
+        [libraryId, paymentId, branchId ?? null],
+      )) as Array<{ status: string }>;
+      if (existing[0]) {
+        throw new AdminFinancePaymentsConflictException();
+      }
+      return null;
+    }
 
     const rev = rows[0];
     await manager.query(

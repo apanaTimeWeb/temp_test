@@ -20,7 +20,54 @@ export interface ManagerSecurityAlertDomain {
   createdAt: string;
 }
 
+export interface ManagerSecurityProfileDomain {
+  name: string;
+  role: string;
+  email: string;
+  phone: string;
+  branchName: string;
+  branchCode: string;
+  accountCreated: string;
+  lastPasswordChanged: string;
+}
+
+export interface ManagerSecurityTwoFactorDomain {
+  enabled: boolean;
+  secretKey: string;
+  qrPayload: string;
+  backupCodesRemaining: number;
+  lastVerified?: string;
+}
+
+export interface ManagerSecurityActiveSessionDomain {
+  id: string;
+  device: string;
+  browser: string;
+  os: string;
+  ip: string;
+  location: string;
+  lastActive: string;
+  isCurrent: boolean;
+  deviceType: 'desktop' | 'mobile' | 'tablet';
+}
+
+export interface ManagerSecurityLoginHistoryDomain {
+  id: string;
+  timestamp: string;
+  ip: string;
+  device: string;
+  browser: string;
+  location: string;
+  status: 'success' | 'failed';
+  failureReason?: string;
+}
+
 export interface ManagerSettingsSecurityOverviewDomain {
   policy: ManagerSecurityPolicyDomain;
   recentAlerts: ManagerSecurityAlertDomain[];
+  profile?: ManagerSecurityProfileDomain;
+  mfaRequired?: boolean;
+  twoFactor?: ManagerSecurityTwoFactorDomain;
+  activeSessions?: ManagerSecurityActiveSessionDomain[];
+  loginHistory?: ManagerSecurityLoginHistoryDomain[];
 }

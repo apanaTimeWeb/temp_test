@@ -3,12 +3,14 @@
 // FLOW: SuperadminCommunicationNoticesPageClient -> SuperadminCommunicationNoticesHeader.
 
 import React from 'react';
-import { Bell, CheckCircle2, Clock, Download, FileSpreadsheet, Plus, Printer, Radio } from 'lucide-react';
+import { Bell, CheckCircle2, Clock, Download, FileSpreadsheet, Plus, Printer, Radio, RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 interface NoticesHeaderProps {
   stats: { total: number; active: number; expired: number };
   matchedCount: number;
+  isFetching?: boolean;
+  onRefresh?: () => void;
   onOpenAdd: () => void;
   onExportCsv: () => void;
   onExportExcel?: () => void;
@@ -18,6 +20,8 @@ interface NoticesHeaderProps {
 export function SuperadminCommunicationNoticesHeader({
   stats,
   matchedCount,
+  isFetching = false,
+  onRefresh,
   onOpenAdd,
   onExportCsv,
   onExportExcel,
@@ -48,6 +52,19 @@ export function SuperadminCommunicationNoticesHeader({
 
         {/* Global Toolbar Buttons */}
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          {onRefresh && (
+            <button
+              type="button"
+              onClick={onRefresh}
+              disabled={isFetching}
+              aria-label="Refresh notices"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface border border-border hover:bg-surface-hover text-text-primary text-xs font-medium motion-safe:transition-all shadow-sm cursor-pointer motion-safe:active:scale-95 disabled:opacity-50"
+              title="Refresh notices"
+            >
+              <RefreshCw className={`w-4 h-4 text-primary-text ${isFetching ? 'motion-safe:animate-spin' : ''}`} />
+              <span>{isFetching ? 'Refreshing…' : 'Refresh'}</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={onExportCsv}

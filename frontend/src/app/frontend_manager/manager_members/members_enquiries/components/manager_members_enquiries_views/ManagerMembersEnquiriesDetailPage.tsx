@@ -37,6 +37,7 @@ export default function ManagerMembersEnquiriesDetailPage({ id }: ManagerMembers
   const [followUpDirty, setFollowUpDirty] = useState(false);
   const [isLostModalOpen, setIsLostModalOpen] = useState(false);
   const [currentStatus, setCurrentStatus] = useState<ManagerMembersEnquiriesEnquiryStatus | null>(null);
+  const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
   const [lostInfo, setLostInfo] = useState<{ reason: string; date: string } | null>(null);
   const navigateWithUnsavedChanges = (href: string) => {
     if (!followUpDirty) { router.push(href); return; }
@@ -57,24 +58,8 @@ export default function ManagerMembersEnquiriesDetailPage({ id }: ManagerMembers
     }
   });
 
-  const handleAddFollowUp = (data: { date: string; remark: string }) => {
-    void addFollowUp(data);
-    const newEntry = {
-      id: `local-flw-${Date.now()}`,
-      date: data.date,
-      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      remark: data.remark,
-      by: 'Manager (Desk)',
-    };
-    setLocalFollowUps((prev) => {
-      const updated = [newEntry, ...prev];
-      try {
-        writeBrowserSessionStorageItem(`manager_crm_followups_${id}`, JSON.stringify(updated));
-      } catch {
-        // Safe storage fallback
-      }
-      return updated;
-    });
+  const handleAddFollowUp = async (data: { date: string; remark: string }) => {
+    await addFollowUp(data);
   };
 
   if (enquiryQuery.isPending) {
@@ -116,19 +101,21 @@ export default function ManagerMembersEnquiriesDetailPage({ id }: ManagerMembers
     navigateWithUnsavedChanges(MANAGER_MEMBERS_ENQUIRIES_ROUTES.ADMISSION_CONVERSION(enquiry.id));
   };
 
-  const handleConfirmLost = (reason: string, notes?: string) => {
+  const handleConfirmLost = async (reason: string, notes?: string) => {
     const todayStr = new Date().toISOString().slice(0, 10);
     const remarkText = notes
       ? `Marked as Lost | Reason: ${reason} | Note: ${notes}`
       : `Marked as Lost | Reason: ${reason}`;
-    void changeStatus('Lost', reason);
-    handleAddFollowUp({ date: todayStr, remark: remarkText });
-    setCurrentStatus('Lost');
-    setLostInfo({ reason, date: todayStr });
-    try {
-      writeBrowserSessionStorageItem(`manager_crm_lost_${id}`, JSON.stringify({ reason, notes, date: todayStr }));
-    } catch {
-      // Storage fallback
+    const ok = await changeStatus('Lost', reason);
+    if (ok) {
+      await handleAddFollowUp({ date: todayStr, remark: remarkText });
+      setCurrentStatus('Lost');
+      setLostInfo({ reason, date: todayStr });
+      try {
+        writeBrowserSessionStorageItem(`manager_crm_lost_${id}`, JSON.stringify({ reason, notes, date: todayStr }));
+      } catch {
+        // Storage fallback
+      }
     }
   };
 
@@ -150,7 +137,6 @@ export default function ManagerMembersEnquiriesDetailPage({ id }: ManagerMembers
     {unsavedConfirmDialog}
 <div className="crm-page">
       <div className="crm-detail-topbar"><button type="button" className="crm-btn-icon crm-btn-icon-back" onClick={() => navigateWithUnsavedChanges(MANAGER_MEMBERS_ENQUIRIES_ROUTES.LIST)} title={tManagerUi('back_to_pipeline')} aria-label={tManagerUi('back_to_pipeline_dfdf61')}><ArrowLeft size={18} /></button><nav className="crm-breadcrumb">{tManagerUi('crm_enquiries')} <span className="crm-breadcrumb-current">{enquiry.name}</span></nav></div>
-      <p className="crm-contract-warning" role="status" data-testid="manager-crm-detail-contract-warning">{tManagerUi('crm_mutations_unavailable_host_contract')}</p>
       <div className="crm-detail-grid">
         <div className="crm-detail-left">
           <ManagerMembersEnquiriesEnquiryProfileCard
@@ -185,15 +171,24 @@ export default function ManagerMembersEnquiriesDetailPage({ id }: ManagerMembers
             status={effectiveStatus}
             statusOptions={MANAGER_CRM_STATUS_OPTIONS}
             statusLabels={statusLabels}
-            unavailableMessage={tManagerUi('crm_mutations_unavailable_host_contract')}
             currentStatusLabel={tManagerUi('current_status')}
-            updateUnavailableLabel={tManagerUi('crm_update_unavailable')}
+            updateLabel={tManagerUi('update')}
+            onChangeStatus={async (nextStatus) => {
+              setIsUpdatingStatus(true);
+              try {
+                const ok = await changeStatus(nextStatus);
+                if (ok) setCurrentStatus(nextStatus);
+              } finally {
+                setIsUpdatingStatus(false);
+              }
+            }}
+            isUpdatingStatus={isUpdatingStatus}
             actionsLabel={tManagerUi('actions')}
             onConvert={handleConvert}
             alreadyConvertedLabel={tManagerUi('already_converted')}
             convertLabel={tManagerUi('convert_to_admission')}
             alreadyLostLabel={tManagerUi('already_marked_lost')}
-            markLostUnavailableLabel={tManagerUi('crm_mark_lost_unavailable')}
+            markLostUnavailableLabel={tManagerUi('mark_as_lost_028c11')}
             onMarkLost={() => setIsLostModalOpen(true)}
             onSendDemoPass={handleSendDemoPass}
             onSendLocation={handleSendLocation}
@@ -206,8 +201,7 @@ export default function ManagerMembersEnquiriesDetailPage({ id }: ManagerMembers
             title={tManagerUi('add_follow_up')}
             dateLabel={tManagerUi('follow_up_date')}
             remarkLabel={tManagerUi('remark')}
-            unavailableTitle={tManagerUi('crm_mutations_unavailable_host_contract')}
-            submitLabel={tManagerUi('crm_follow_up_unavailable')}
+            submitLabel={tManagerUi('add_follow_up')}
             nextFollowUpLabel={tManagerUi('next_follow_up')}
             nextFollowUpStatus={nextFollowUpLabel}
             nextFollowUpStatusClassName={nextFollowUpClass}

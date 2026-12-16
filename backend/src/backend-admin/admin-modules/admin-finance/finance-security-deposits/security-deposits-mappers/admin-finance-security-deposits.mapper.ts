@@ -9,7 +9,11 @@ export interface AdminSecurityDepositDbRow {
   readonly id: string;
   readonly library_id: string;
   readonly branch_id: string;
+  readonly branch_name?: string | null;
   readonly member_id: string;
+  readonly student_name?: string | null;
+  readonly smart_id?: string | null;
+  readonly student_phone?: string | null;
   readonly deposit_amount_minor: string;
   readonly deduction_amount_minor: string;
   readonly currency: string;
@@ -29,7 +33,11 @@ export class AdminFinanceSecurityDepositsMapper {
       id: row.id,
       libraryId: row.library_id,
       branchId: row.branch_id,
+      ...(row.branch_name ? { branchName: row.branch_name } : {}),
       memberId: row.member_id,
+      ...(row.student_name ? { studentName: row.student_name } : {}),
+      ...(row.smart_id ? { smartId: row.smart_id } : {}),
+      ...(row.student_phone ? { studentPhone: row.student_phone } : {}),
       depositAmountMinor: String(row.deposit_amount_minor),
       deductionAmountMinor: String(row.deduction_amount_minor),
       currency: row.currency,

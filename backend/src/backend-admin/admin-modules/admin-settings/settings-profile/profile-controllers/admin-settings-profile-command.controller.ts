@@ -1,8 +1,8 @@
 // RESPONSIBILITY: Command controller for admin profile settings mutations (Rule 48, Rule 116).
 // FLOW: HTTP request -> AdminSettingsProfileCommandController -> AdminSettingsProfileService -> response envelope
 
-import { Body, Controller, HttpCode, HttpStatus, Patch, Req, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Delete, HttpCode, HttpStatus, Param, Patch, Req, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
@@ -54,5 +54,20 @@ export class AdminSettingsProfileCommandController {
   ): Promise<ApiSuccess<{ updated: boolean; mustChangePassword: boolean }>> {
     const userId = req.user?.actorId ?? req.user?.sub;
     return this.service.changePassword(userId, body);
+  }
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Unique idempotency key for safe retries' })
+  @Delete('sessions/:sessionId')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_SETTINGS_PROFILE_RATE_TIER)
+  @ApiOperation({ summary: 'Revoke a specific session owned by the authenticated admin account' })
+  @ApiParam({ name: 'sessionId', format: 'uuid' })
+  revokeSession(
+    @Req() req: { user?: { actorId?: string; sub?: string } },
+    @Param('sessionId') sessionId: string,
+  ): Promise<ApiSuccess<{ id: string }>> {
+    const userId = req.user?.actorId ?? req.user?.sub;
+    return this.service.revokeSession(userId, sessionId);
   }
 }

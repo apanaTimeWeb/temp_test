@@ -2,7 +2,7 @@
 // FLOW: HTTP request -> SuperadminSecurityActiveSessionsCommandController -> SuperadminSecurityActiveSessionsService -> response envelope
 
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { Controller, Delete, Param, Req, UseGuards, UseInterceptors, UsePipes } from '@nestjs/common';
+import { Controller, Delete, HttpCode, HttpStatus, Param, Post, Req, UseFilters, UseGuards, UseInterceptors, UsePipes } from '@nestjs/common';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
@@ -10,12 +10,14 @@ import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/super
 import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import { SuperadminIdempotencyInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-idempotency.interceptor.js';
 import { SuperadminValidationPipe } from '@/backend-superadmin/superadmin-core/superadmin-pipes/superadmin-core-validation.pipe.js';
+import { CoreApiExceptionFilter } from '@/core/http/filters/core-api-exception.filter.js';
 
 import { SuperadminSecurityActiveSessionsService } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-active-sessions/active-sessions-services/superadmin-security-active-sessions.service.js';
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
 @UsePipes(new SuperadminValidationPipe())
+@UseFilters(CoreApiExceptionFilter)
 @UseInterceptors(SuperadminIdempotencyInterceptor)
 @ApiBearerAuth()
 @ApiTags('Superadmin - security-active-sessions')
@@ -23,8 +25,18 @@ import { SuperadminSecurityActiveSessionsService } from '@/backend-superadmin/su
 export class SuperadminSecurityActiveSessionsCommandController {
   constructor(private readonly service: SuperadminSecurityActiveSessionsService) {}
 
-  private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
+  private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined>; ip?: string }) {
     return resolveVerifiedSuperadminActor(req);
+  }
+
+  @ApiOperation({ summary: 'POST revoke all security-active-sessions' })
+  @ApiResponse({ status: 200, description: 'All active sessions revoked.' })
+  @HttpCode(HttpStatus.OK)
+  @Post('revoke-all')
+  revokeAll(
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined>; ip?: string },
+  ) {
+    return this.service.revokeAll(this.extractActor(req));
   }
 
   @ApiOperation({ summary: 'DELETE security-active-sessions (:sessionId)' })
@@ -35,7 +47,7 @@ export class SuperadminSecurityActiveSessionsCommandController {
   @ApiResponse({ status: 404, description: 'Active session not found.' })
   @Delete(':sessionId')
   revoke(
-    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined>; ip?: string },
     @Param('sessionId') sessionId: string,
   ) {
     return this.service.revoke(this.extractActor(req), sessionId);

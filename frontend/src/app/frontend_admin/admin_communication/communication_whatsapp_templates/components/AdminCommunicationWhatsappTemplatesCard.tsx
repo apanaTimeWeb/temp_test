@@ -3,7 +3,7 @@
 import { ADMIN_COMMUNICATION_WHATSAPP_TEMPLATE_MAX_CHARACTERS } from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/constants/AdminCommunicationWhatsappTemplatesConstants';
 import type { AdminCommunicationWhatsappTemplate } from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/types/AdminCommunicationWhatsappTemplatesWhatsappTemplateTypes';
 import { ADMIN_BRAND_CONFIG } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminBrandConfig';
-import { CheckCheck, Clock, Copy, Edit2, Send, Server, ShieldCheck, Smartphone } from 'lucide-react';
+import { CheckCheck, Clock, Copy, Edit2, Send, Server, ShieldCheck, Smartphone, Trash2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 export interface AdminCommunicationWhatsappTemplatesCardProps {
@@ -12,6 +12,7 @@ export interface AdminCommunicationWhatsappTemplatesCardProps {
   onCopy: (body: string, label: string) => void;
   onEdit: (template: AdminCommunicationWhatsappTemplate) => void;
   onTest: (id: string) => void;
+  onDelete?: (template: AdminCommunicationWhatsappTemplate) => void;
   formatPreview: (body: string) => string;
 }
 
@@ -21,6 +22,7 @@ export function AdminCommunicationWhatsappTemplatesCard({
   onCopy,
   onEdit,
   onTest,
+  onDelete,
   formatPreview,
 }: AdminCommunicationWhatsappTemplatesCardProps) {
   const t = useTranslations('ADMIN_COMMUNICATION');
@@ -145,6 +147,18 @@ export function AdminCommunicationWhatsappTemplatesCard({
             <Edit2 size={13} />
             <span>{t('WHATSAPP_EDIT_SHORT')}</span>
           </button>
+          {onDelete && (
+            <button
+              type="button"
+              data-testid={`admin_communication-delete-template-${template.id}`}
+              onClick={() => onDelete(template)}
+              aria-label={t('WHATSAPP_DELETE_TEMPLATE')}
+              title={t('WHATSAPP_DELETE_TEMPLATE')}
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-danger bg-danger-bg text-danger-text hover:opacity-90 motion-safe:transition-all cursor-pointer"
+            >
+              <Trash2 size={13} />
+            </button>
+          )}
           <button
             type="button"
             onClick={() => onTest(template.id)}

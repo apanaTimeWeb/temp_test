@@ -108,4 +108,36 @@ export class PublicAuthRegistrationWriteRepository {
       [randomUUID(), randomUUID(), input.eventType, input.aggregateId, JSON.stringify(input.payload)],
     );
   }
+
+  /**
+   * [Scope: MASTER_DB] Appends a PII-safe transactional record into `public.audit_logs` (Rule 30).
+   */
+  async insertAuditLog(
+    manager: EntityManager,
+    input: {
+      actorId: string;
+      actorRole: string;
+      operation: string;
+      resourceType: string;
+      resourceId: string;
+      detail: string;
+      newValue: Record<string, unknown>;
+    },
+  ): Promise<void> {
+    await manager.query(
+      `INSERT INTO public.audit_logs
+        (id, actor_id, actor_role, operation, occurred_at, outcome, resource_type, resource_id, detail, new_value, created_at)
+       VALUES ($1::uuid, $2::uuid, $3, $4, clock_timestamp(), 'SUCCESS', $5, $6, $7, $8::jsonb, clock_timestamp())`,
+      [
+        randomUUID(),
+        input.actorId,
+        input.actorRole,
+        input.operation,
+        input.resourceType,
+        input.resourceId,
+        input.detail,
+        JSON.stringify(input.newValue),
+      ],
+    );
+  }
 }

@@ -6,6 +6,7 @@ import { useSuperadminBranchesOverview } from '@/app/frontend_superadmin/superad
 import SuperadminBranchesOverviewHeader from '@/app/frontend_superadmin/superadmin_branches/branches_overview/components/SuperadminBranchesOverviewHeader';
 import SuperadminBranchesOverviewKpiCards from '@/app/frontend_superadmin/superadmin_branches/branches_overview/components/SuperadminBranchesOverviewKpiCards';
 import SuperadminBranchesOverviewFilterBar from '@/app/frontend_superadmin/superadmin_branches/branches_overview/components/SuperadminBranchesOverviewFilterBar';
+import SuperadminBranchesOverviewListSkeleton from '@/app/frontend_superadmin/superadmin_branches/branches_overview/components/SuperadminBranchesOverviewListSkeleton';
 import SuperadminBranchesOverviewSemanticTable from '@/app/frontend_superadmin/superadmin_branches/branches_overview/components/SuperadminBranchesOverviewSemanticTable';
 import SuperadminBranchesOverviewActionButtons from '@/app/frontend_superadmin/superadmin_branches/branches_overview/components/SuperadminBranchesOverviewActionButtons';
 import SuperadminBranchesOverviewCreateModal from '@/app/frontend_superadmin/superadmin_branches/branches_overview/components/SuperadminBranchesOverviewCreateModal';
@@ -29,6 +30,12 @@ export default function SuperadminBranchesOverviewPageClient() {
     branches,
     filteredBranches,
     auditLogs,
+    isLoading,
+    isFetching,
+    isError,
+    error,
+    refetch,
+    loadBranchAuditLogs,
     search,
     setSearch,
     selectedLibraryId,
@@ -88,7 +95,8 @@ export default function SuperadminBranchesOverviewPageClient() {
   };
 
   const handleDuplicate = async (b: SuperadminBranchRecord) => {
-    const newCode = `BR-CLONE-${Math.floor(100 + Math.random() * 900)}`;
+    const suffix = globalThis.crypto?.randomUUID?.().replace(/-/g, '').slice(0, 4).toUpperCase() || Date.now().toString(36).slice(-4).toUpperCase();
+    const newCode = `BR-CLONE-${suffix}`;
     const result = await createBranch({
       ...b,
       code: newCode,
@@ -127,72 +135,95 @@ export default function SuperadminBranchesOverviewPageClient() {
         onExportCsv={handleExportCsv}
         onExportExcel={handleExportExcel}
         onPrint={handlePrint}
+        onRefresh={() => void refetch()}
+        isRefreshing={isLoading || isFetching}
       />
 
-      {/* KPI Cards */}
-      <SuperadminBranchesOverviewKpiCards branches={branches} />
+      {isError && (
+        <div className="p-4 rounded-2xl border border-border bg-danger-bg text-danger-text text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2" role="alert">
+          <span>Failed to load branches: {error instanceof Error ? error.message : 'Server error'}</span>
+          <button type="button" onClick={() => void refetch()} className="font-bold underline hover:no-underline cursor-pointer self-start sm:self-auto">
+            Retry Query
+          </button>
+        </div>
+      )}
 
-      {/* Filter & Search Bar */}
-      <SuperadminBranchesOverviewFilterBar
-        search={search}
-        setSearch={setSearch}
-        selectedLibraryId={selectedLibraryId}
-        setSelectedLibraryId={setSelectedLibraryId}
-        statusFilter={statusFilter}
-        setStatusFilter={setStatusFilter}
-        availableLibraries={availableLibraries}
-        onReset={() => {
-          setSearch('');
-          setSelectedLibraryId('all');
-          setStatusFilter('all');
-        }}
-        onExportCsv={handleExportCsv}
-        onExportExcel={handleExportExcel}
-        onPrint={handlePrint}
-        filteredCount={filteredBranches.length}
-        totalCount={branches.length}
-      />
+      {isLoading ? (
+        <SuperadminBranchesOverviewListSkeleton />
+      ) : (
+        <>
+          {/* KPI Cards */}
+          <SuperadminBranchesOverviewKpiCards branches={branches} />
 
-      {/* Paginated Accessible Table */}
-      <SuperadminBranchesOverviewSemanticTable
-        branches={filteredBranches}
-        onView={(b) => setDetailsTarget(b)}
-        onEdit={(b) => setEditTarget(b)}
-        onActivate={(id) => {
-          activateBranch(id);
-          showToast('Branch operational status updated to Active.');
-        }}
-        onSuspend={(b) => setSuspendTarget(b)}
-        onCloseSafety={(b) => setSafetyCloseTarget(b)}
-        onRestore={(id) => {
-          restoreBranch(id);
-          showToast('Archived branch successfully restored to active status.');
-        }}
-        onTransferManager={(b) => setTransferTarget(b)}
-        onViewActivity={(b) => setActivityTarget(b)}
-        onViewReports={(b) => setReportsTarget(b)}
-        renderActionButtons={(branch) => (
-          <SuperadminBranchesOverviewActionButtons
-            branch={branch}
+          {/* Filter & Search Bar */}
+          <SuperadminBranchesOverviewFilterBar
+            search={search}
+            setSearch={setSearch}
+            selectedLibraryId={selectedLibraryId}
+            setSelectedLibraryId={setSelectedLibraryId}
+            statusFilter={statusFilter}
+            setStatusFilter={setStatusFilter}
+            availableLibraries={availableLibraries}
+            onReset={() => {
+              setSearch('');
+              setSelectedLibraryId('all');
+              setStatusFilter('all');
+            }}
+            onExportCsv={handleExportCsv}
+            onExportExcel={handleExportExcel}
+            onPrint={handlePrint}
+            filteredCount={filteredBranches.length}
+            totalCount={branches.length}
+          />
+
+          {/* Paginated Accessible Table */}
+          <SuperadminBranchesOverviewSemanticTable
+            branches={filteredBranches}
             onView={(b) => setDetailsTarget(b)}
             onEdit={(b) => setEditTarget(b)}
             onActivate={(id) => {
               activateBranch(id);
-              showToast('Branch activated.');
+              showToast('Branch operational status updated to Active.');
             }}
             onSuspend={(b) => setSuspendTarget(b)}
             onCloseSafety={(b) => setSafetyCloseTarget(b)}
             onRestore={(id) => {
               restoreBranch(id);
-              showToast('Branch restored.');
+              showToast('Archived branch successfully restored to active status.');
             }}
             onTransferManager={(b) => setTransferTarget(b)}
-            onViewActivity={(b) => setActivityTarget(b)}
+            onViewActivity={(b) => {
+              setActivityTarget(b);
+              void loadBranchAuditLogs(b.id);
+            }}
             onViewReports={(b) => setReportsTarget(b)}
-            onDuplicate={handleDuplicate}
+            renderActionButtons={(branch) => (
+              <SuperadminBranchesOverviewActionButtons
+                branch={branch}
+                onView={(b) => setDetailsTarget(b)}
+                onEdit={(b) => setEditTarget(b)}
+                onActivate={(id) => {
+                  activateBranch(id);
+                  showToast('Branch activated.');
+                }}
+                onSuspend={(b) => setSuspendTarget(b)}
+                onCloseSafety={(b) => setSafetyCloseTarget(b)}
+                onRestore={(id) => {
+                  restoreBranch(id);
+                  showToast('Branch restored.');
+                }}
+                onTransferManager={(b) => setTransferTarget(b)}
+                onViewActivity={(b) => {
+                  setActivityTarget(b);
+                  void loadBranchAuditLogs(b.id);
+                }}
+                onViewReports={(b) => setReportsTarget(b)}
+                onDuplicate={handleDuplicate}
+              />
+            )}
           />
-        )}
-      />
+        </>
+      )}
 
       {/* Modals */}
       <SuperadminBranchesOverviewCreateModal

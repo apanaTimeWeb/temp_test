@@ -31,6 +31,7 @@ export function ManagerMembersDirectoryProfileSection({
   member,
   onUpdateMember,
   onUpdateStatus,
+  onGraduateMember,
   initialEdit,
   onBack,
 }: ManagerMembersDirectoryProfileSectionProps) {
@@ -86,7 +87,10 @@ export function ManagerMembersDirectoryProfileSection({
       }
     }
     if (onUpdateStatus) {
-      await onUpdateStatus(member.id, 'ON_LEAVE');
+      await onUpdateStatus(member.id, 'ON_LEAVE', {
+        expiryDate: newExpiry !== member.expiryDate ? newExpiry : undefined,
+        releaseSeat: details.releaseSeatBuffer,
+      });
     } else {
       await onUpdateMember?.({ ...member, status: 'On Leave', isFrozen: true, leaveDetails: details, expiryDate: newExpiry });
     }
@@ -115,8 +119,28 @@ export function ManagerMembersDirectoryProfileSection({
     });
   };
 
-  const handleGraduateMember = (targetMember: ManagerMembersDirectoryRecord, details: ManagerGraduateAlumniDetails) => {
-    graduateMemberToAlumni(targetMember, details, onUpdateMember);
+  const handleGraduateMember = async (targetMember: ManagerMembersDirectoryRecord, details: ManagerGraduateAlumniDetails) => {
+    if (onGraduateMember) {
+      await onGraduateMember(targetMember.id, {
+        leftDate: details.leftDate,
+        duration: details.duration || '12 Months',
+        exam: details.exam,
+        currentStatus: details.currentStatus,
+        ...(details.designation ? { designation: details.designation } : {}),
+        ...(details.testimonial ? { testimonial: details.testimonial } : {}),
+        releaseSeat: details.releaseSeat,
+        depositSettlementStatus: details.depositSettlementStatus,
+        ...(typeof details.depositAmount === 'number' && details.depositAmount > 0
+          ? { depositAmountMinor: Math.round(details.depositAmount * 100) }
+          : {}),
+      });
+      toast.success(
+        `🎉 ${targetMember.name} graduated to Alumni! ${details.releaseSeat && targetMember.seat ? `Seat ${targetMember.seat} released.` : ''}`,
+        { id: `manager-members-graduate-${targetMember.id}` },
+      );
+    } else {
+      graduateMemberToAlumni(targetMember, details, onUpdateMember);
+    }
     setIsGraduateModalOpen(false);
   };
 
@@ -170,7 +194,7 @@ export function ManagerMembersDirectoryProfileSection({
         <label className="sr-only" htmlFor="manager-members-profile-search">{tManagerUi('member_id_or_name')}</label>
         <div className="relative flex-1 min-w-0">
           <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-primary pointer-events-none z-10" />
-          <input maxLength={30} id="manager-members-profile-search" type="search" className="mgr-input !pl-10 text-xs sm:text-sm w-full" placeholder={tManagerUi('enter_member_id_or_name_e_g_lib_001')} value={searchValue} onChange={(e) => onSearchChange(e.target.value)} />
+          <input maxLength={100} id="manager-members-profile-search" type="search" className="mgr-input !pl-10 text-xs sm:text-sm w-full" placeholder={tManagerUi('enter_member_id_or_name_e_g_lib_001')} value={searchValue} onChange={(e) => onSearchChange(e.target.value)} />
           {searchValue && (
             <button type="button" onClick={() => onSearchChange('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-primary motion-safe:transition-colors cursor-pointer p-0.5" title="Clear search">
               <X size={13} />
@@ -256,7 +280,7 @@ export function ManagerMembersDirectoryProfileSection({
           <ManagerMembersDirectoryEditModal member={member} isOpen={isEditModalOpen} onClose={() => setIsEditModalOpen(false)} onSave={handleSaveMember} />
           <ManagerMembersDirectoryGraduateAlumniModal isOpen={isGraduateModalOpen} onClose={() => setIsGraduateModalOpen(false)} member={member} onGraduate={handleGraduateMember} />
           <ManagerMembersDirectoryFreezeModal isOpen={isFreezeModalOpen} onClose={() => setIsFreezeModalOpen(false)} member={member} onConfirmFreeze={handleConfirmFreeze} />
-          <ManagerMembersDirectoryDocLightbox isZoomed={isZoomed} setIsZoomed={setIsZoomed} selectedDocPreview={selectedDocPreview} setSelectedDocPreview={setSelectedDocPreview} mockPhotoUrl="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=500&auto=format&fit=crop&q=80" memberName={member.name} memberId={member.id} memberJoinDate={member.joinDate} />
+          <ManagerMembersDirectoryDocLightbox isZoomed={isZoomed} setIsZoomed={setIsZoomed} selectedDocPreview={selectedDocPreview} setSelectedDocPreview={setSelectedDocPreview} memberName={member.name} memberId={member.id} memberJoinDate={member.joinDate} />
         </>
       )}
     </section>

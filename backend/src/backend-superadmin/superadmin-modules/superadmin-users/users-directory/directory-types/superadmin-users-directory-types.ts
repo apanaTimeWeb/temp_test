@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Type definitions for users-directory.
-// FLOW: SuperadminUsersDirectoryAuthorizationService | SuperadminUsersDirectoryBulkWhatsappDispatchService | SuperadminUsersDirectoryCommandController | SuperadminUsersDirectoryCommandResponseDto | +7 more -> superadmin-users-directory-types.ts
+// RESPONSIBILITY: Type definitions and repository/audit ports for users-directory.
+// FLOW: Controllers/Services/Repositories -> superadmin-users-directory-types.ts
 
 export type SuperadminDirectoryRole = 'SuperAdmin' | 'Admin' | 'Manager';
 export type SuperadminUserStatus = 'Active' | 'Locked' | 'Suspended';
@@ -33,4 +33,62 @@ export interface UsersDirectoryActorContext {
   readonly roleId: string;
   readonly permissions: readonly string[];
   readonly requestId: string;
+  readonly ipAddress?: string | null;
+}
+
+export interface UsersDirectoryAuditPort {
+  record(entry: {
+    actor: UsersDirectoryActorContext;
+    operation: string;
+    resourceId: string;
+    payload: Record<string, unknown>;
+  }): Promise<void>;
+}
+
+export interface UsersDirectoryListQueryFilters {
+  readonly search?: string;
+  readonly role?: string;
+  readonly status?: string;
+  readonly twoFactor?: 'all' | 'enabled' | 'disabled';
+  readonly branch?: string;
+  readonly page: number;
+  readonly limit: number;
+}
+
+export interface UsersDirectoryRepositoryPort {
+  allAsync(): Promise<readonly SuperadminDirectoryUserRecord[]>;
+  findByIdAsync(id: string): Promise<SuperadminDirectoryUserRecord | null>;
+  findByIdsAsync(ids: readonly string[]): Promise<readonly SuperadminDirectoryUserRecord[]>;
+  findByUsernameOrEmailAsync(username: string, email: string): Promise<SuperadminDirectoryUserRecord | null>;
+  listAsync(filters: UsersDirectoryListQueryFilters): Promise<{
+    items: readonly SuperadminDirectoryUserRecord[];
+    total: number;
+    page: number;
+    limit: number;
+    summary: UsersDirectoryKpiSummary;
+  }>;
+  saveWithAuditAsync(params: {
+    record: SuperadminDirectoryUserRecord;
+    operation: 'CREATE_DIRECTORY_USER' | 'UPDATE_DIRECTORY_USER' | 'UPDATE_DIRECTORY_USER_STATUS';
+    actor: UsersDirectoryActorContext;
+    passwordHash?: string;
+    isTemporaryPassword?: boolean;
+  }): Promise<void>;
+  updateByIdAsync(
+    id: string,
+    patch: Partial<Pick<SuperadminDirectoryUserRecord, 'name' | 'username' | 'email' | 'role' | 'branch' | 'twoFactor' | 'status'>>,
+    actor: UsersDirectoryActorContext,
+    operation: 'UPDATE_DIRECTORY_USER' | 'UPDATE_DIRECTORY_USER_STATUS',
+  ): Promise<SuperadminDirectoryUserRecord | undefined>;
+  softDeleteByIdAsync(
+    id: string,
+    actor: UsersDirectoryActorContext,
+  ): Promise<SuperadminDirectoryUserRecord | undefined>;
+  recordWhatsappDispatchAsync(params: {
+    actor: UsersDirectoryActorContext;
+    eligibleUserIds: readonly string[];
+    skippedCount: number;
+    messageLength: number;
+  }): Promise<void>;
+  listLibrariesAsync(search?: string): Promise<ReadonlyArray<{ id: string; name: string; code: string; city: string }>>;
 }

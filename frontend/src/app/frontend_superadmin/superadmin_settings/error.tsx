@@ -17,14 +17,14 @@ export default function SuperadminSettingsRootError({ error, reset }: DomainErro
       <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-danger-bg text-danger border border-danger-border">
         <AlertTriangle size={24} />
       </div>
-      <h3 className="mt-4 text-base font-bold text-foreground">Settings Domain Error</h3>
-      <p className="mt-1.5 text-xs text-danger">
+      <h3 className="mt-4 text-base font-bold text-text-primary">Settings Domain Error</h3>
+      <p className="mt-1.5 text-xs text-danger-text">
         {error.message || 'An unexpected error occurred in the Global Settings domain.'}
       </p>
       <button
         type="button"
         onClick={reset}
-        className="mt-5 inline-flex items-center gap-2 rounded-xl bg-danger px-4 py-2 text-xs font-semibold text-white hover:bg-danger motion-safe:transition-colors cursor-pointer"
+        className="mt-5 inline-flex items-center gap-2 rounded-xl bg-danger px-4 py-2 text-xs font-semibold text-on-danger hover:brightness-110 motion-safe:transition-colors cursor-pointer"
       >
         <RotateCcw size={14} />
         <span>Try Again</span>

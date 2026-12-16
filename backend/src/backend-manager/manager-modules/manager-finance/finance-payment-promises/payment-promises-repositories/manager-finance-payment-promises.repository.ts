@@ -8,7 +8,10 @@ import { ConflictException, Injectable } from '@nestjs/common';
 import { ManagerFinancePaymentPromisesNotFoundException } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-exceptions/manager-finance-payment-promises.exceptions.js';
 
 import type { EntityManager } from 'typeorm';
-import type { ManagerFinancePaymentPromiseDomain } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-domain/manager-finance-payment-promises.domain.js';
+import type {
+  ManagerFinancePaymentPromiseCandidateDomain,
+  ManagerFinancePaymentPromiseDomain,
+} from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-domain/manager-finance-payment-promises.domain.js';
 import type {
   CreateManagerPaymentPromiseDto,
   ManagerPaymentPromisesQueryDto,
@@ -31,8 +34,17 @@ export class ManagerFinancePaymentPromisesRepository {
       where += ` AND p.branch_id = $${params.length}::uuid`;
     }
     if (query.status?.trim()) {
-      params.push(query.status.trim().toUpperCase());
-      where += ` AND p.status = $${params.length}`;
+      const upperStatus = query.status.trim().toUpperCase();
+      if (upperStatus === 'OVERDUE') {
+        where += ` AND ((p.status = 'PENDING' AND p.expected_date < CURRENT_DATE) OR p.status = 'OVERDUE')`;
+      } else {
+        params.push(upperStatus);
+        where += ` AND p.status = $${params.length}`;
+      }
+    }
+    if (query.search?.trim()) {
+      params.push(`%${query.search.trim()}%`);
+      where += ` AND (m.name ILIKE $${params.length} OR m.member_code ILIKE $${params.length})`;
     }
     return { where, params };
   }
@@ -44,7 +56,7 @@ export class ManagerFinancePaymentPromisesRepository {
   ): Promise<{ items: ManagerFinancePaymentPromiseDomain[]; total: number; page: number; limit: number }> {
     const { where, params } = this.buildWhere(libraryId, query);
     const page = Math.max(1, Number(query.page ?? 1));
-    const limit = Math.min(100, Math.max(1, Number(query.limit ?? 25)));
+    const limit = Math.min(100, Math.max(1, Number(query.limit ?? 100)));
     const offset = (page - 1) * limit;
 
     const countRows = (await manager.query(
@@ -64,7 +76,9 @@ export class ManagerFinancePaymentPromisesRepository {
         m.member_code AS "smartId", m.name AS "studentName", m.phone,
         p.promised_amount_minor::int AS "promisedAmountMinor",
         p.currency, p.expected_date::text AS "expectedDate",
-        p.times_changed AS "timesChanged", p.status,
+        (p.expected_date - CURRENT_DATE)::int AS "daysUntilDue",
+        p.times_changed AS "timesChanged",
+        CASE WHEN p.status = 'PENDING' AND p.expected_date < CURRENT_DATE THEN 'OVERDUE' ELSE p.status END AS status,
         p.fulfilled_date::text AS "fulfilledDate", p.notes
        FROM public.manager_payment_promises p
        JOIN public.admin_members m
@@ -80,6 +94,32 @@ export class ManagerFinancePaymentPromisesRepository {
     return { items: rows, total: countRows[0]?.total ?? 0, page, limit };
   }
 
+  async listMemberCandidates(
+    manager: EntityManager,
+    libraryId: string,
+  ): Promise<ManagerFinancePaymentPromiseCandidateDomain[]> {
+    return (await manager.query(
+      `SELECT
+        m.id,
+        m.member_code AS "smartId",
+        m.name,
+        m.phone,
+        COALESCE(s.seat_code, 'Unassigned') AS seat,
+        COALESCE(m.status, 'ACTIVE') AS status,
+        COALESCE(m.due_fee_minor, 0)::int AS "dueFeeMinor"
+       FROM public.admin_members m
+       LEFT JOIN public.admin_seats s
+         ON s.id = m.seat_id
+        AND s.library_id = m.library_id
+        AND s.deleted_at IS NULL
+      WHERE m.library_id = $1::uuid
+        AND m.deleted_at IS NULL
+      ORDER BY COALESCE(m.due_fee_minor, 0) DESC, m.name ASC
+      LIMIT 100`,
+      [libraryId],
+    )) as ManagerFinancePaymentPromiseCandidateDomain[];
+  }
+
   async listPromisesForExport(
     manager: EntityManager,
     libraryId: string,
@@ -92,7 +132,9 @@ export class ManagerFinancePaymentPromisesRepository {
         m.member_code AS "smartId", m.name AS "studentName", m.phone,
         p.promised_amount_minor::int AS "promisedAmountMinor",
         p.currency, p.expected_date::text AS "expectedDate",
-        p.times_changed AS "timesChanged", p.status,
+        (p.expected_date - CURRENT_DATE)::int AS "daysUntilDue",
+        p.times_changed AS "timesChanged",
+        CASE WHEN p.status = 'PENDING' AND p.expected_date < CURRENT_DATE THEN 'OVERDUE' ELSE p.status END AS status,
         p.fulfilled_date::text AS "fulfilledDate", p.notes
        FROM public.manager_payment_promises p
        JOIN public.admin_members m
@@ -117,7 +159,9 @@ export class ManagerFinancePaymentPromisesRepository {
         m.member_code AS "smartId", m.name AS "studentName", m.phone,
         p.promised_amount_minor::int AS "promisedAmountMinor",
         p.currency, p.expected_date::text AS "expectedDate",
-        p.times_changed AS "timesChanged", p.status,
+        (p.expected_date - CURRENT_DATE)::int AS "daysUntilDue",
+        p.times_changed AS "timesChanged",
+        CASE WHEN p.status = 'PENDING' AND p.expected_date < CURRENT_DATE THEN 'OVERDUE' ELSE p.status END AS status,
         p.fulfilled_date::text AS "fulfilledDate", p.notes
        FROM public.manager_payment_promises p
        JOIN public.admin_members m

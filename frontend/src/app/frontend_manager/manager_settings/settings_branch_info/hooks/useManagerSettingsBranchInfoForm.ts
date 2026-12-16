@@ -5,7 +5,7 @@ import {
   updateManagerBranchInfo,
 } from '@/app/frontend_manager/manager_settings/settings_branch_info/api/manager_settings_branch_info.api';
 import { MANAGER_SETTINGS_BRANCH_INFO_QUERY_KEYS } from '@/app/frontend_manager/manager_settings/settings_branch_info/api/manager_settings_branch_info.query_keys';
-import { DEFAULT_BRANCH_CURRENCY } from '@/app/frontend_manager/manager_settings/settings_branch_info/constants/ManagerSettingsBranchInfoConstants';
+import { EMPTY_BRANCH_INFO_DRAFT } from '@/app/frontend_manager/manager_settings/settings_branch_info/constants/ManagerSettingsBranchInfoConstants';
 import {
   managerBranchInfoDraftSchema,
   type ManagerSettingsBranchInfoDraft,
@@ -16,33 +16,6 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
-
-const EMPTY_BRANCH_INFO_DRAFT: ManagerSettingsBranchInfoDraft = {
-  branchName: '',
-  branchCode: '',
-  address: '',
-  phone: '',
-  email: '',
-  managerName: '',
-  workingHours: '',
-  libraryLogo: '',
-  establishmentDate: '',
-  libraryType: '',
-  totalSeatingCapacity: '',
-  totalFloors: '',
-  totalShifts: '',
-  timezone: '',
-  currency: DEFAULT_BRANCH_CURRENCY,
-  supportPhone: '',
-  supportEmail: '',
-  profileCreatedDate: '',
-  lastUpdatedDate: '',
-  wifiSsid: '',
-  wifiPassword: '',
-  wifiSecurity: 'WPA',
-  wifiFrequency: '',
-  wifiInstructions: '',
-};
 
 /** Encapsulates the branch info form, live backend loading, and validation state. */
 export function useManagerBranchInfoForm(libraryId?: string) {
@@ -137,14 +110,59 @@ export function useManagerBranchInfoForm(libraryId?: string) {
     }
   });
 
+  const loadedBranchId = (query.data as { branchId?: string } | undefined)?.branchId ?? libraryId;
+
+  const wifiMutation = useMutation({
+    mutationFn: async (wifi: { ssid: string; password: string; security: 'WPA' | 'WEP' | 'nopass' }) => {
+      const key = updateKeyRef.current ?? createIdempotencyKey();
+      updateKeyRef.current = key;
+      const res = await updateManagerBranchInfo(
+        {
+          ...(loadedBranchId ? { branchId: loadedBranchId } : {}),
+          wifiSsid: wifi.ssid,
+          wifiPassword: wifi.password,
+          wifiSecurity: wifi.security,
+        },
+        key,
+      );
+      if (!res.success) {
+        throw new Error(res.message || 'Failed to save Wi-Fi credentials');
+      }
+      return res.data;
+    },
+    onSuccess: () => {
+      updateKeyRef.current = null;
+      void queryClient.invalidateQueries({ queryKey: MANAGER_SETTINGS_BRANCH_INFO_QUERY_KEYS.all });
+      toast.success('Wi-Fi credentials saved.', { id: 'wifi-config-saved' });
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : 'Failed to save Wi-Fi credentials', {
+        id: 'wifi-config-save-error',
+      });
+    },
+  });
+
+  const saveWifiSettings = async (wifi: { ssid: string; password: string; security: 'WPA' | 'WEP' | 'nopass' }) => {
+    try {
+      updateKeyRef.current = createIdempotencyKey();
+      await wifiMutation.mutateAsync(wifi);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
   return {
     register,
     errors,
     isDirty,
     isDraftValidated,
     isLoading: query.isPending,
-    isSaving: updateMutation.isPending,
+    isError: query.isError,
+    refetch: query.refetch,
+    isSaving: updateMutation.isPending || wifiMutation.isPending,
     branchData,
+    saveWifiSettings,
     onValidateLocalDraft,
   };
 }

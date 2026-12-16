@@ -8,6 +8,7 @@ export interface ManagerFinanceTrustScoreDomain {
   smartId: string;
   studentName: string;
   phone: string;
+  shift: string;
   trustScore: number;
   totalPromises: number;
   timesChanged: number;

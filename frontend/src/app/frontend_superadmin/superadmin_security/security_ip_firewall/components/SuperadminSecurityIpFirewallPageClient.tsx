@@ -2,7 +2,7 @@
 
 /** Responsibility: renders the superadmin_security IP Firewall route UI; delegates data & mutations to useSuperadminSecurityIpFirewall. */
 import { useState } from 'react';
-import { AlertCircle, Globe, Flame, Ban, ShieldCheck } from 'lucide-react';
+import { AlertCircle, Globe, Flame, Ban, ShieldCheck, RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import SuperadminSecurityIpFirewallEmptyState from '@/app/frontend_superadmin/superadmin_security/security_ip_firewall/components/SuperadminSecurityIpFirewallEmptyState';
 import SuperadminSecurityIpFirewallListSkeleton from '@/app/frontend_superadmin/superadmin_security/security_ip_firewall/components/SuperadminSecurityIpFirewallListSkeleton';
@@ -15,15 +15,33 @@ export default function SuperadminSecurityIpFirewallPageClient() {
   const {
     ipRules,
     loading,
+    isRefreshing,
+    isCreating,
+    isExporting,
     errorMessage,
     newIp,
     setNewIp,
+    newAction,
+    setNewAction,
+    newReason,
+    setNewReason,
+    actionFilter,
+    setActionFilter,
+    searchQuery,
+    setSearchQuery,
+    page,
+    setPage,
+    pageSize,
+    setPageSize,
+    totalItems,
+    totalRulesCount,
     blockedCount,
     allowedCount,
+    deletingIpId,
     handleAddIp,
-    handleForceLogout,
+    handleDeleteIp,
     handleExportLogs,
-    showToast,
+    refetch,
   } = useSuperadminSecurityIpFirewall();
 
   if (loading && ipRules.length === 0) {
@@ -42,20 +60,11 @@ export default function SuperadminSecurityIpFirewallPageClient() {
         </div>
       )}
 
-      {!errorMessage && ipRules.length === 0 && <SuperadminSecurityIpFirewallEmptyState filtered />}
-
-      {/* Notice Callout */}
-      <div
-        className="flex items-start gap-3 rounded-2xl border border-warning bg-warning-bg p-4 text-sm text-warning-text"
-        role="status"
-      >
-        <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
-        <p className="min-w-0 flex-1 leading-relaxed">
-          {tCopy(
-            'COPY.SECURITY_POLICIES_SESSIONS_API_KEY_PREFIXES_FIREWALL_RULES_AND_THREAT_ROWS_ARE_SAMPLE_PREVIEW_DATA_THIS_SCREEN_DOES_NOT_ENFORCE_POLICIES_OR_TERMINATE_SESSIONS_WITHOUT_VERIFIED_HOST_SECURITY_API_CONTRACTS',
-          )}
-        </p>
-      </div>
+      {!errorMessage && ipRules.length === 0 && (
+        <SuperadminSecurityIpFirewallEmptyState
+          filtered={Boolean(searchQuery.trim() || actionFilter !== 'ALL')}
+        />
+      )}
 
       {/* Hero Header */}
       <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card">
@@ -85,8 +94,17 @@ export default function SuperadminSecurityIpFirewallPageClient() {
             </div>
             <div className="flex items-center gap-2 rounded-xl border border-border bg-primary-subtle px-3.5 py-2 text-xs font-bold text-primary-text">
               <Globe size={15} className="shrink-0" aria-hidden="true" />
-              <span>{ipRules.length} IP Rules Active</span>
+              <span>{totalRulesCount} IP Rules Active</span>
             </div>
+            <button
+              type="button"
+              onClick={refetch}
+              disabled={isRefreshing}
+              className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface hover:bg-surface-hover px-3.5 py-2 text-xs font-semibold text-text-primary motion-safe:transition-all cursor-pointer disabled:opacity-50"
+            >
+              <RefreshCw size={14} className={isRefreshing ? 'animate-spin' : ''} aria-hidden="true" />
+              <span>{isRefreshing ? 'Refreshing...' : 'Refresh'}</span>
+            </button>
           </div>
         </div>
       </div>
@@ -100,7 +118,7 @@ export default function SuperadminSecurityIpFirewallPageClient() {
               <Globe size={18} />
             </div>
           </div>
-          <div className="text-3xl font-extrabold text-purple-text tabular-nums">{ipRules.length}</div>
+          <div className="text-3xl font-extrabold text-purple-text tabular-nums">{totalRulesCount}</div>
           <div className="text-xs text-text-secondary mt-1">Configured subnets &amp; CIDRs</div>
         </div>
 
@@ -148,13 +166,26 @@ export default function SuperadminSecurityIpFirewallPageClient() {
           activeTab={activeTab}
           newIp={newIp}
           setNewIp={setNewIp}
+          newAction={newAction}
+          setNewAction={setNewAction}
+          newReason={newReason}
+          setNewReason={setNewReason}
+          actionFilter={actionFilter}
+          setActionFilter={setActionFilter}
+          searchQuery={searchQuery}
+          setSearchQuery={setSearchQuery}
           ipRules={ipRules}
-          sessions={[]}
-          failedLogins={[]}
+          page={page}
+          pageSize={pageSize}
+          totalItems={totalItems}
+          onPageChange={(nextZeroIndexed) => setPage(nextZeroIndexed + 1)}
+          onPageSizeChange={setPageSize}
+          isCreating={isCreating}
+          isExporting={isExporting}
           handleAddIp={handleAddIp}
-          handleForceLogout={handleForceLogout}
+          handleDeleteIp={handleDeleteIp}
           handleExportLogs={handleExportLogs}
-          showToast={showToast}
+          deletingIpId={deletingIpId}
         />
       </div>
     </div>

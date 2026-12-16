@@ -53,4 +53,10 @@ export class SuperadminFeaturesOverviewPlatformModuleStateQueryService {
     }
     return response;
   }
+
+  async listLibraries(actor: FeaturesOverviewActorContext) {
+    this.auth.assertAuthorized(actor, SUPERADMIN_FEATURES_OVERVIEW_PERMISSIONS.VIEW);
+    const data = await this.repository.listTenantsAsync();
+    return { success: true, data, message: 'OK' };
+  }
 }

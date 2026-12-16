@@ -39,4 +39,15 @@ export class ManagerMembersAlumniQueryController {
     }
     return result;
   }
+
+  @Get('active-members')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_MEMBERS_ALUMNI_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'List active members eligible for graduation archival' })
+  listActiveMembers(
+    @ManagerTenantId() libraryId: string | undefined,
+    @Query() query: ManagerMembersAlumniListQueryDto,
+  ) {
+    return this.service.listActiveMembers(libraryId, query.branchId);
+  }
 }

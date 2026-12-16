@@ -1,68 +1,95 @@
-// RESPONSIBILITY: Manage users directory live API loading and compose mutation handlers.
+// RESPONSIBILITY: TanStack Query server-state hook for users directory with server pagination and filtering.
 // DATA FLOW: SuperadminUsersDirectoryPageClient -> useSuperadminUsersDirectoryData -> API -> backend controller.
-import { useCallback, useEffect, useState } from 'react';
-import { toast } from 'sonner';
-import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+
+import { useEffect, useMemo, useState } from 'react';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { fetchUsersDirectory } from '@/app/frontend_superadmin/superadmin_users/users_directory/api/superadmin_users_directory.api';
+import { SUPERADMIN_USERS_DIRECTORY_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_users/users_directory/api/superadmin_users_directory.query_keys';
 import { useSuperadminUsersDirectoryMutations } from '@/app/frontend_superadmin/superadmin_users/users_directory/hooks/useSuperadminUsersDirectoryMutations';
-import type { SuperadminUserData } from '@/app/frontend_superadmin/superadmin_users/users_directory/types/SuperadminUsersDirectoryTypes';
+import type { UsersDirectorySummaryContract } from '@/app/frontend_superadmin/superadmin_users/users_directory/schemas/SuperadminUsersDirectorySchema';
 
-export function useSuperadminUsersDirectoryData(showToast: (msg: string) => void) {
-  const [users, setUsers] = useState<SuperadminUserData[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [isError, setIsError] = useState<boolean>(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+export interface UseSuperadminUsersDirectoryParams {
+  search?: string;
+  role?: string;
+  status?: string;
+  twoFactor?: 'all' | 'enabled' | 'disabled';
+  branch?: string;
+  page?: number;
+  limit?: number;
+  showToast: (msg: string) => void;
+}
 
-  const loadUsers = useCallback(async (isMounted?: () => boolean) => {
-    setIsLoading(true);
-    setIsError(false);
-    setErrorMessage(null);
-    try {
-      const res = await fetchUsersDirectory();
-      if (isMounted && !isMounted()) return;
-      const items = extractSuperadminArray(res);
-      if (res && typeof res === 'object' && 'success' in res && res.success === false) {
-        const msg = (res as { message?: string }).message || 'Failed to load users directory';
-        setIsError(true);
-        setErrorMessage(msg);
-        toast.error(msg, { id: 'superadmin:superadmin_users:users_directory:load_error' });
-        return;
-      }
-      if (!items) {
-        const msg = (res as { message?: string } | null)?.message || 'Failed to load users directory';
-        setIsError(true);
-        setErrorMessage(msg);
-        toast.error(msg, { id: 'superadmin:superadmin_users:users_directory:load_error' });
-        return;
-      }
-      setUsers(items as SuperadminUserData[]);
-    } catch (err) {
-      if (isMounted && !isMounted()) return;
-      const msg = err instanceof Error ? err.message : 'Failed to load users directory';
-      setIsError(true);
-      setErrorMessage(msg);
-      toast.error(msg, { id: 'superadmin:superadmin_users:users_directory:load_error' });
-    } finally {
-      if (!isMounted || isMounted()) {
-        setIsLoading(false);
-      }
-    }
-  }, []);
+const EMPTY_SUMMARY: UsersDirectorySummaryContract = {
+  totalUsers: 0,
+  activeCount: 0,
+  lockedCount: 0,
+  twoFactorEnabledCount: 0,
+  superAdminCount: 0,
+};
 
-  // Effect contract: load live users directory on mount; cleanup prevents stale state updates.
-  useEffect(() => {
-    let active = true;
-    void loadUsers(() => active);
-    return () => { active = false; };
-  }, [loadUsers]);
-
-  const refetch = useCallback(() => loadUsers(), [loadUsers]);
-  const { saveUser, toggleUserStatus } = useSuperadminUsersDirectoryMutations({
-    users,
-    setUsers,
-    refetch,
+export function useSuperadminUsersDirectoryData(params: UseSuperadminUsersDirectoryParams) {
+  const {
+    search = '',
+    role = 'all',
+    status = 'all',
+    twoFactor = 'all',
+    branch = 'all',
+    page = 1,
+    limit = 10,
     showToast,
+  } = params;
+
+  const [debouncedSearch, setDebouncedSearch] = useState(search);
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search.trim()), 250);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  const queryFilters = useMemo(
+    () => ({
+      search: debouncedSearch,
+      role,
+      status,
+      twoFactor,
+      branch,
+      page,
+      limit,
+    }),
+    [debouncedSearch, role, status, twoFactor, branch, page, limit],
+  );
+
+  const directoryQuery = useQuery({
+    queryKey: SUPERADMIN_USERS_DIRECTORY_QUERY_KEYS.list(queryFilters),
+    queryFn: () => fetchUsersDirectory(queryFilters),
+    placeholderData: keepPreviousData,
   });
 
-  return { users, isLoading, isError, errorMessage, refetch, saveUser, toggleUserStatus };
+  const users = directoryQuery.data?.items ?? [];
+  const total = directoryQuery.data?.total ?? users.length;
+  const summary = directoryQuery.data?.summary ?? EMPTY_SUMMARY;
+
+  const errorMessage =
+    directoryQuery.error instanceof Error
+      ? directoryQuery.error.message
+      : directoryQuery.error
+        ? 'Failed to load users directory'
+        : null;
+
+  const mutations = useSuperadminUsersDirectoryMutations({ showToast });
+
+  return {
+    users,
+    total,
+    summary,
+    isLoading: directoryQuery.isLoading,
+    isRefreshing: directoryQuery.isFetching && !directoryQuery.isLoading,
+    isError: directoryQuery.isError,
+    errorMessage,
+    refetch: () => directoryQuery.refetch(),
+    saveUser: mutations.saveUser,
+    toggleUserStatus: mutations.toggleUserStatus,
+    deleteUser: mutations.deleteUser,
+    recordWhatsappDispatch: mutations.recordWhatsappDispatch,
+    isRecordingWhatsapp: mutations.isRecordingWhatsapp,
+  };
 }

@@ -7,7 +7,14 @@ export interface ManagerFinanceFineDomain {
   memberId: string;
   smartId: string;
   studentName: string;
+  phone: string | null;
+  email: string | null;
+  planName: string | null;
   paymentId: string | null;
+  receiptNumber: string | null;
+  txnId: string | null;
+  paymentMode: string | null;
+  collectedBy: string | null;
   fineType: string;
   amountMinor: number;
   waivedMinor: number;

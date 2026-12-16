@@ -13,7 +13,13 @@ export const SUPERADMIN_BACKUP_OPERATIONS_PERMISSIONS = {
   TRIGGER: 'superadmin.backup.trigger',
 } as const;
 
-export const SUPERADMIN_BACKUP_SCOPES = ['PLATFORM_FULL', 'TENANT_SNAPSHOT'] as const;
+export const SUPERADMIN_BACKUP_SCOPES = [
+  'PLATFORM_FULL',
+  'TENANT_SNAPSHOT',
+  'FULL_PLATFORM',
+  'TENANT_DATABASES',
+  'BINARY_BLOBS',
+] as const;
 export type SuperadminBackupScope = (typeof SUPERADMIN_BACKUP_SCOPES)[number];
 
 export const SUPERADMIN_BACKUP_STATUSES = ['QUEUED', 'RUNNING', 'COMPLETED', 'FAILED'] as const;

@@ -5,6 +5,7 @@ import { Injectable } from '@nestjs/common';
 
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 
+import { SUPERADMIN_BILLING_OUTSTANDING_REPORTS_UPDATE_PERMISSION } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-revenue-reports/outstanding-revenue-reports-constants/superadmin-billing-outstanding-revenue-reports-constants.js';
 import { SuperadminBillingOutstandingRevenueReportsLateFeeSchema } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-revenue-reports/outstanding-revenue-reports-dto/superadmin-billing-outstanding-revenue-reports-late-fee-request.dto.js';
 import {
   SuperadminOutstandingRevenueReportsForbiddenException,
@@ -26,8 +27,20 @@ export class SuperadminBillingOutstandingRevenueReportsCommandService {
     rawInput: unknown,
   ): Promise<AppliedLateFeeRecord> {
     try {
-      assertSuperadminActor(actor, 'BILLING_INVOICES_UPDATE');
-    } catch {
+      assertSuperadminActor(actor);
+      const perms = actor?.permissions ?? [];
+      if (
+        !perms.includes(SUPERADMIN_BILLING_OUTSTANDING_REPORTS_UPDATE_PERMISSION) &&
+        !perms.includes('superadmin.billing.invoices.update')
+      ) {
+        throw new SuperadminOutstandingRevenueReportsForbiddenException(
+          'Insufficient superadmin permissions to apply late fee',
+        );
+      }
+    } catch (err) {
+      if (err instanceof SuperadminOutstandingRevenueReportsForbiddenException) {
+        throw err;
+      }
       throw new SuperadminOutstandingRevenueReportsForbiddenException(
         'Insufficient superadmin permissions to apply late fee',
       );
@@ -38,6 +51,9 @@ export class SuperadminBillingOutstandingRevenueReportsCommandService {
       throw new SuperadminOutstandingRevenueReportsValidationException(parsed.error.message);
     }
 
-    return this.writeRepository.applyLateFee(parsed.data.invoiceId, parsed.data.feeAmountInr);
+    return this.writeRepository.applyLateFee(parsed.data.invoiceId, parsed.data.feeAmountInr, {
+      actorId: String(actor?.actorId ?? ''),
+      actorRole: String(actor?.roleId ?? 'SUPERADMIN'),
+    });
   }
 }

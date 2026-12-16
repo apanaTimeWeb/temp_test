@@ -43,4 +43,50 @@ describe('ManagerDashboardOverviewDataSchema', () => {
     expect(result.actionItems[0].showRenew).toBe(true);
     expect(result.actionItems[1].href).toBe('/frontend_manager/manager_members/members_enquiries');
   });
+
+  it('validates liveShift, cashDrawer, operationalAlerts, and birthdays widgets from backend', () => {
+    const result = ManagerDashboardOverviewDataSchema.parse({
+      kpiData: [],
+      seatData: [],
+      actionItems: [],
+      recentAdmissions: [],
+      recentEnquiries: [{ id: 'enq-1', name: 'Riya', phone: '9876543210', status: 'New' }],
+      liveShift: {
+        currentShiftName: 'Morning Shift',
+        shiftTiming: '06:00 - 14:00',
+        timeRemaining: 'Ends 14:00',
+        activeOccupancy: 12,
+        totalCapacity: 40,
+        overstayCount: 1,
+      },
+      cashDrawer: {
+        cashInDrawerMinor: 150000,
+        digitalCollectionsMinor: 250000,
+        totalCollectionsMinor: 400000,
+        currency: 'INR',
+        settlementStatus: 'pending',
+      },
+      operationalAlerts: {
+        dropoutRiskCount: 2,
+        facilityTicketsCount: 1,
+        hotLeadsCount: 4,
+      },
+      birthdays: [
+        {
+          id: 'mem-1',
+          name: 'Aarav',
+          smartId: 'LIB-101',
+          seat: 'A-12',
+          shift: 'Morning',
+          branch: 'Main',
+          phone: '9876543210',
+          age: 22,
+        },
+      ],
+    });
+    expect(result.liveShift?.currentShiftName).toBe('Morning Shift');
+    expect(result.cashDrawer?.totalCollectionsMinor).toBe(400000);
+    expect(result.operationalAlerts?.facilityTicketsCount).toBe(1);
+    expect(result.birthdays).toHaveLength(1);
+  });
 });

@@ -44,10 +44,11 @@ export function AdminAccountsFinancialReportsPage() {
     }
   }, [period, customStartDate, customEndDate, pathname, router, searchParams]);
 
-  const { isLoading, isError, errorMessage, refetch, rows, sourceMonthly, sourceCategories } = useAdminAccountsFinancialReportsData(period, customStartDate, customEndDate);
+  const { isLoading, isError, errorMessage, refetch, rows, sourceMonthly, sourceCategories, summary } =
+    useAdminAccountsFinancialReportsData(period, customStartDate, customEndDate);
 
-  const totalIncomeMinor = rows.reduce((sum, row) => sum + row.incomeMinor, 0);
-  const totalExpenseMinor = rows.reduce((sum, row) => sum + row.expenseMinor, 0);
+  const totalIncomeMinor = summary?.totalIncomeMinor ?? rows.reduce((sum, row) => sum + row.incomeMinor, 0);
+  const totalExpenseMinor = summary?.totalExpenseMinor ?? rows.reduce((sum, row) => sum + row.expenseMinor, 0);
 
   const exportSpec = useMemo(() => ({
     period,
@@ -184,7 +185,6 @@ export function AdminAccountsFinancialReportsPage() {
           <div className="flex flex-wrap items-center gap-2">
             <label htmlFor="custom-report-start" className="sr-only">{t('START_DATE_SR')}</label>
             <input
-              maxLength={30}
               id="custom-report-start"
               type="date"
               aria-label={t('START_DATE_ARIA')}
@@ -195,7 +195,6 @@ export function AdminAccountsFinancialReportsPage() {
             <span className="text-xs text-text-secondary">{t('RANGE_TO')}</span>
             <label htmlFor="custom-report-end" className="sr-only">{t('END_DATE_SR')}</label>
             <input
-              maxLength={30}
               id="custom-report-end"
               type="date"
               aria-label={t('END_DATE_ARIA')}
@@ -222,6 +221,7 @@ export function AdminAccountsFinancialReportsPage() {
         customEndDate={customEndDate}
         monthlyRows={sourceMonthly}
         categories={sourceCategories}
+        summary={summary}
       />
     </div>
   );

@@ -2,7 +2,12 @@
 // DATA FLOW: settings_support route/container -> this hook -> owning module components; state and query updates return through explicit typed callbacks.
 
 import { ADMIN_SETTINGS_SUPPORT_QUERY_KEYS } from '@/app/frontend_admin/admin_settings/settings_support/api/admin_settings_support.query_keys';
-import { createAdminSupportTicket, fetchAdminSupportTickets } from '@/app/frontend_admin/admin_settings/settings_support/api/admin_settings_support.api';
+import {
+  createAdminSupportTicket,
+  fetchAdminSupportTicketDetail,
+  fetchAdminSupportTickets,
+  type AdminSupportTicketDto,
+} from '@/app/frontend_admin/admin_settings/settings_support/api/admin_settings_support.api';
 import { createIdempotencyKey } from '@/lib/api';
 import { displayValue } from '@/lib/display_value';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -10,18 +15,26 @@ import { useTranslations } from 'next-intl';
 import { useCallback, useRef } from 'react';
 import { toast } from 'sonner';
 
+export type SupportTicketPriority = 'low' | 'medium' | 'high' | 'critical';
+export type SupportTicketLifecycleStatus = 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'CLOSED';
+
 export interface LiveSupportTicketItem {
   id: string;
+  ticketCode: string;
   subject: string;
+  description: string;
   category: string;
-  priority: 'high' | 'medium' | 'low';
+  priority: SupportTicketPriority;
   status: 'open' | 'resolved';
+  rawStatus: SupportTicketLifecycleStatus;
   replies: number;
+  superadminTicketId: string | null;
   date: string;
 }
 
 export interface CreatedSupportTicketItem {
   id: string;
+  ticketCode?: string;
   category: string;
   priority: string;
   subject: string;
@@ -29,22 +42,45 @@ export interface CreatedSupportTicketItem {
   createdAt: string;
 }
 
+function normalizePriority(rawPriority: unknown): SupportTicketPriority {
+  const p = String(rawPriority ?? 'MEDIUM').toUpperCase();
+  if (p === 'URGENT' || p === 'CRITICAL') return 'critical';
+  if (p === 'HIGH') return 'high';
+  if (p === 'LOW') return 'low';
+  return 'medium';
+}
+
+function normalizeRawStatus(rawStatus: unknown): SupportTicketLifecycleStatus {
+  const s = String(rawStatus ?? 'OPEN').toUpperCase();
+  if (s === 'IN_PROGRESS' || s === 'RESOLVED' || s === 'CLOSED') return s;
+  return 'OPEN';
+}
+
+function mapTicketDto(raw: Record<string, unknown>): LiveSupportTicketItem {
+  const rawStatus = normalizeRawStatus(raw.status);
+  const ticketCode = typeof raw.ticketCode === 'string' && raw.ticketCode.trim() ? raw.ticketCode.trim() : '';
+  return {
+    id: String(raw.id ?? ''),
+    ticketCode,
+    subject: displayValue(raw.subject),
+    description: typeof raw.description === 'string' ? raw.description : '',
+    category: displayValue(raw.category),
+    priority: normalizePriority(raw.priority),
+    status: rawStatus === 'RESOLVED' || rawStatus === 'CLOSED' ? 'resolved' : 'open',
+    rawStatus,
+    replies: Number(raw.repliesCount ?? raw.replies ?? 0),
+    superadminTicketId: typeof raw.superadminTicketId === 'string' ? raw.superadminTicketId : null,
+    date: displayValue(String(raw.createdAt ?? '').slice(0, 10)),
+  };
+}
+
 function mapRawTickets(data: unknown): LiveSupportTicketItem[] {
-  const rows = Array.isArray(data) ? data : data && typeof data === 'object' && Array.isArray((data as { items?: unknown }).items) ? (data as { items: unknown[] }).items : [];
-  return rows.map((raw) => {
-    const r = raw as Record<string, unknown>;
-    const rawStatus = String(r.status ?? 'OPEN').toUpperCase();
-    const rawPriority = String(r.priority ?? 'MEDIUM').toUpperCase();
-    return {
-      id: String(r.id ?? ''),
-      subject: displayValue(r.subject),
-      category: displayValue(r.category),
-      priority: rawPriority === 'HIGH' || rawPriority === 'URGENT' ? 'high' : rawPriority === 'LOW' ? 'low' : 'medium',
-      status: rawStatus === 'RESOLVED' || rawStatus === 'CLOSED' ? 'resolved' : 'open',
-      replies: Number(r.repliesCount ?? r.replies ?? 0),
-      date: displayValue(String(r.createdAt ?? '').slice(0, 10)),
-    };
-  });
+  const rows = Array.isArray(data)
+    ? data
+    : data && typeof data === 'object' && Array.isArray((data as { items?: unknown }).items)
+      ? (data as { items: unknown[] }).items
+      : [];
+  return rows.map((raw) => mapTicketDto((raw ?? {}) as Record<string, unknown>));
 }
 
 export function useAdminSupportTicketsData(selectedBranchId?: string) {
@@ -52,7 +88,7 @@ export function useAdminSupportTicketsData(selectedBranchId?: string) {
     queryKey: ADMIN_SETTINGS_SUPPORT_QUERY_KEYS.list({ branchId: selectedBranchId }),
     placeholderData: keepPreviousData,
     queryFn: async (): Promise<LiveSupportTicketItem[]> => {
-      const res = await fetchAdminSupportTickets(selectedBranchId);
+      const res = await fetchAdminSupportTickets(selectedBranchId, 1, 100);
       if (!res.success) {
         throw new Error(res.message || 'Failed to load support tickets.');
       }
@@ -67,6 +103,30 @@ export function useAdminSupportTicketsData(selectedBranchId?: string) {
     isError: ticketsQuery.isError,
     error: ticketsQuery.error,
     reload: ticketsQuery.refetch,
+  };
+}
+
+export function useAdminSupportTicketDetail(ticketId: string | null) {
+  const detailQuery = useQuery({
+    queryKey: ADMIN_SETTINGS_SUPPORT_QUERY_KEYS.detail(ticketId ?? ''),
+    enabled: Boolean(ticketId),
+    queryFn: async (): Promise<LiveSupportTicketItem | null> => {
+      if (!ticketId) return null;
+      const res = await fetchAdminSupportTicketDetail(ticketId);
+      if (!res.success) {
+        throw new Error(res.message || 'Failed to load ticket detail.');
+      }
+      if (!res.data) return null;
+      return mapTicketDto(res.data as unknown as Record<string, unknown>);
+    },
+  });
+
+  return {
+    ticket: detailQuery.data ?? null,
+    isLoading: detailQuery.isLoading,
+    isError: detailQuery.isError,
+    error: detailQuery.error,
+    reload: detailQuery.refetch,
   };
 }
 
@@ -98,7 +158,7 @@ export function useAdminCreateSupportTicket() {
       onCreated: (ticket: CreatedSupportTicketItem) => void,
     ) => {
       if (!params.branchId) {
-        toast.error('No active branch selected for support ticket.', { id: 'admin-settings-support-ticket-create-error' });
+        toast.error(t('BRANCH_REQUIRED'), { id: 'admin-settings-support-ticket-create-error' });
         return;
       }
       const idempotencyKey = createKeyRef.current ?? (createKeyRef.current = createIdempotencyKey());
@@ -113,19 +173,26 @@ export function useAdminCreateSupportTicket() {
           },
           idempotencyKey,
         });
-        const createdId = res.data && typeof res.data === 'object' && 'id' in res.data ? String((res.data as Record<string, unknown>).id) : `SUP-${Date.now()}`;
+        const dataRec = (res.data ?? null) as Partial<AdminSupportTicketDto> | null;
+        const createdId = dataRec?.id ? String(dataRec.id) : '';
+        const ticketCode = dataRec?.ticketCode ? String(dataRec.ticketCode) : undefined;
         const ticket: CreatedSupportTicketItem = {
-          id: createdId,
+          id: createdId || ticketCode || '',
+          ...(ticketCode ? { ticketCode } : {}),
           category: params.category,
           priority: params.priority,
           subject: params.subject.trim(),
           description: params.description.trim(),
-          createdAt: new Date().toISOString(),
+          createdAt: dataRec?.createdAt ?? new Date().toISOString(),
         };
         onCreated(ticket);
-        toast.success(`Support ticket created (${ticket.id})`, { id: 'admin-settings-support-ticket-created' });
+        toast.success(t('TICKET_CREATED_TOAST', { ref: ticketCode || createdId }), {
+          id: 'admin-settings-support-ticket-created',
+        });
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : t('SUBMIT_BLOCKED'), { id: 'admin-settings-support-ticket-create-error' });
+        toast.error(err instanceof Error ? err.message : t('SUBMIT_BLOCKED'), {
+          id: 'admin-settings-support-ticket-create-error',
+        });
       }
     },
     [createMutation, t],

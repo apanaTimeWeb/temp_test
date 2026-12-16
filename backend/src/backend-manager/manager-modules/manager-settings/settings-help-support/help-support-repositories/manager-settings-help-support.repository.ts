@@ -28,7 +28,7 @@ export class ManagerSettingsHelpSupportRepository {
     query: ManagerHelpSupportQueryDto,
   ): Promise<{ items: ManagerSupportTicketDomain[]; total: number; page: number; limit: number }> {
     const page = Math.max(1, Number(query.page ?? 1));
-    const limit = Math.min(100, Math.max(1, Number(query.limit ?? 20)));
+    const limit = Math.min(100, Math.max(1, Number(query.limit ?? 50)));
     const offset = (page - 1) * limit;
 
     const params: unknown[] = [libraryId];
@@ -87,6 +87,25 @@ export class ManagerSettingsHelpSupportRepository {
     libraryId: string,
     dto: CreateManagerSupportTicketDto,
   ): Promise<ManagerSupportTicketDomain> {
+    let branchId = dto.branchId?.trim() || null;
+    if (!branchId) {
+      const settingsRows = (await manager.query(
+        `SELECT branch_id FROM public.admin_branch_settings WHERE library_id = $1::uuid AND deleted_at IS NULL ORDER BY created_at ASC LIMIT 1`,
+        [libraryId],
+      )) as Array<{ branch_id: string }>;
+      branchId = settingsRows[0]?.branch_id ?? null;
+    }
+    if (!branchId) {
+      const branchRows = (await manager.query(
+        `SELECT id FROM public.branches WHERE library_id = $1::uuid AND deleted_at IS NULL ORDER BY created_at ASC LIMIT 1`,
+        [libraryId],
+      )) as Array<{ id: string }>;
+      branchId = branchRows[0]?.id ?? null;
+    }
+    if (!branchId) {
+      throw new ManagerSettingsHelpSupportNotFoundException('No active branch found for support ticket');
+    }
+
     const id = randomUUID();
     const ticketCode = `TKT-${randomUUID().slice(0, 8).toUpperCase()}`;
 
@@ -97,7 +116,7 @@ export class ManagerSettingsHelpSupportRepository {
       [
         id,
         libraryId,
-        dto.branchId,
+        branchId,
         ticketCode,
         dto.category.trim(),
         dto.subject.trim(),
@@ -115,7 +134,7 @@ export class ManagerSettingsHelpSupportRepository {
     query: ManagerHelpSupportQueryDto,
   ): Promise<{ items: ManagerSupportAnnouncementDomain[]; total: number; page: number; limit: number }> {
     const page = Math.max(1, Number(query.page ?? 1));
-    const limit = Math.min(100, Math.max(1, Number(query.limit ?? 20)));
+    const limit = Math.min(100, Math.max(1, Number(query.limit ?? 50)));
     const offset = (page - 1) * limit;
 
     const params: unknown[] = [libraryId];

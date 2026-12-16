@@ -17,7 +17,7 @@ describe('help and support unsaved ticket confirmation', () => {
     expect(formSource).toContain('{unsavedConfirmDialog}');
     expect(confirmSource).toContain('role="alertdialog"');
     expect(confirmSource).toContain('aria-modal="true"');
-    expect(confirmSource).toContain('<h2 id={titleId} className="text-lg font-semibold text-foreground">{pending.message}</h2>');
+    expect(confirmSource).toContain('<h2 id={titleId} className="text-lg font-semibold text-text-primary">{pending.message}</h2>');
     expect(confirmSource).toContain("event.key === 'Escape'");
   });
 });

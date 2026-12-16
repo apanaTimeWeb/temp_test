@@ -118,7 +118,7 @@ export default function ManagerFinanceFinesPaymentsDashboardTab({
                 <span className="text-text-primary">UPI / QR Code</span>
                 <span className="text-success">62% (Instant)</span>
               </div>
-              <div className="w-full bg-surface-muted rounded-full h-2">
+              <div className="w-full bg-surface-highlight rounded-full h-2">
                 <div className="bg-success h-2 rounded-full w-[62%]" />
               </div>
             </div>
@@ -127,7 +127,7 @@ export default function ManagerFinanceFinesPaymentsDashboardTab({
                 <span className="text-text-primary">Cash Counter</span>
                 <span className="text-warning">26% (Physical Vault)</span>
               </div>
-              <div className="w-full bg-surface-muted rounded-full h-2">
+              <div className="w-full bg-surface-highlight rounded-full h-2">
                 <div className="bg-warning h-2 rounded-full w-[26%]" />
               </div>
             </div>
@@ -136,7 +136,7 @@ export default function ManagerFinanceFinesPaymentsDashboardTab({
                 <span className="text-text-primary">Debit / Credit Card &amp; Bank</span>
                 <span className="text-text-primary">12% (POS / NetBanking)</span>
               </div>
-              <div className="w-full bg-surface-muted rounded-full h-2">
+              <div className="w-full bg-surface-highlight rounded-full h-2">
                 <div className="bg-primary h-2 rounded-full w-[12%]" />
               </div>
             </div>

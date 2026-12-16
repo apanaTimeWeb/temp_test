@@ -50,6 +50,12 @@ export class AdminAssetsRegisterUpdateAmcDto {
   @IsOptional()
   @IsDateString()
   nextScheduledServiceDate?: string;
+
+  @ApiPropertyOptional({ maxLength: 1000 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  notes?: string;
 }
 
 export class AdminAssetsRegisterListQueryDto extends PaginationQueryDto {

@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 
 import { LibraryCreateRequestSchema } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-dto/superadmin-libraries-overview-library-create-request.dto.js';
 import { LibraryAccountCreateRequestSchema } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-dto/superadmin-libraries-overview-account-create-request.dto.js';
+import { LibraryImpersonationRequestSchema } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-dto/superadmin-libraries-overview-impersonation-request.dto.js';
 import { parseDirectoryCommand } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-dto/superadmin-libraries-overview-library-update-request.dto.js';
 import { buildLibrariesOverviewKpiSummary } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-domain/superadmin-libraries-overview-read-model.domain.js';
 import { mapLibrariesOverviewToRagMarkdown } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-mappers/superadmin-libraries-overview-rag.mapper.js';
@@ -46,6 +47,15 @@ test('library create and account create schemas reject unknown keys and accept v
     { adminPanelEnabled: true, managerModules: { attendance: true } },
   );
   assert.equal(settingsCmd.kind, 'settings');
+
+  const validImp = LibraryImpersonationRequestSchema.safeParse({
+    reason: 'Diagnosing branch sync issue',
+    ticketRef: 'INC-204',
+  });
+  assert.equal(validImp.success, true);
+
+  const shortImp = LibraryImpersonationRequestSchema.safeParse({ reason: 'ab' });
+  assert.equal(shortImp.success, false);
 });
 
 test('KPI projection, PII-safe RAG markdown, and expired session guard behave deterministically', () => {

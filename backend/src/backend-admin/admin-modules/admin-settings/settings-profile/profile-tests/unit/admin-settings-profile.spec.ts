@@ -99,4 +99,78 @@ describe('AdminSettingsProfile unit suite', () => {
     assert.equal(ok.data.mustChangePassword, false);
     assert.ok(capture.updatedHash.includes(':'));
   });
+
+  it('redacts contactEmail, contactPhone, and ipAddress in RAG projection and uses libraryName as title', () => {
+    const rag = mapAdminSettingsProfileListToRag([
+      {
+        id: LIB_ID,
+        libraryName: 'Takshila Central Library',
+        contactEmail: 'owner@takshila.org',
+        contactPhone: '+919876543210',
+        ipAddress: '192.0.2.10',
+        businessTimezone: 'Asia/Kolkata',
+      },
+    ]) as Array<{ title: string; metadata: Record<string, unknown> }>;
+
+    assert.equal(rag[0].title, 'Takshila Central Library');
+    assert.equal('contactEmail' in rag[0].metadata, false);
+    assert.equal('contactPhone' in rag[0].metadata, false);
+    assert.equal('ipAddress' in rag[0].metadata, false);
+    assert.equal(rag[0].metadata.businessTimezone, 'Asia/Kolkata');
+  });
+
+  it('updateProfile trims and persists bio and derived initials', async () => {
+    const mapper = new AdminSettingsProfileMapper();
+    const captured: Record<string, unknown>[] = [];
+    const readRepo = {
+      findByLibraryId: async () => null,
+      findLibraryFallback: async () => ({
+        id: LIB_ID,
+        name: 'Takshila Central Library',
+        contact_email: 'owner@takshila.org',
+        contact_phone: '+919876543210',
+      }),
+    } as unknown as AdminSettingsProfileReadRepository;
+    const writeRepo = {
+      upsertProfile: async (_m: EntityManager, input: Record<string, unknown>) => {
+        captured.push(input);
+        return mapper.toDomain({
+          id: LIB_ID,
+          library_id: LIB_ID,
+          library_name: String(input.libraryName),
+          initials: String(input.initials),
+          contact_email: String(input.contactEmail),
+          contact_phone: String(input.contactPhone),
+          business_timezone: 'Asia/Kolkata',
+          currency_code: 'INR',
+          logo_url: null,
+          bio: input.bio === undefined ? null : String(input.bio),
+          license_key: null,
+          saas_subscription_status: 'Active',
+          saas_plan_id: null,
+          saas_subscription_id: null,
+          platform_config_default_id: null,
+          updated_at: new Date().toISOString(),
+        });
+      },
+    } as unknown as AdminSettingsProfileWriteRepository;
+    const ds = {
+      isInitialized: true,
+      transaction: async <T>(fn: (m: EntityManager) => Promise<T>) => fn({} as EntityManager),
+    } as unknown as DataSource;
+    const service = new AdminSettingsProfileService(ds, readRepo, writeRepo, mapper);
+
+    const res = await service.updateProfile(LIB_ID, {
+      libraryName: 'Takshila Study Hall',
+      contactEmail: 'ADMIN@takshila.org',
+      contactPhone: '+919876543210',
+      bio: '  Updated library bio  ',
+    });
+
+    assert.equal(res.success, true);
+    assert.equal(captured[0].bio, 'Updated library bio');
+    assert.equal(captured[0].initials, 'TS');
+    assert.equal(res.data.bio, 'Updated library bio');
+    assert.equal(res.data.contactEmail, 'admin@takshila.org');
+  });
 });

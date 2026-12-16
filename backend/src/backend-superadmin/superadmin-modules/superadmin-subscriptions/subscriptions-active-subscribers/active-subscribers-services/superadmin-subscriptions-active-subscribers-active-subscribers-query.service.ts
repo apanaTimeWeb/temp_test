@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Application service for subscriptions-active-subscribers (active subscribers query): orchestrates SuperadminSubscriptionsActiveSubscribersAuthorizationService, SuperadminSubscriptionsActiveSubscribersReadRepository, SuperadminSubscriptionsActiveSubscribersResponseMapper, SuperadminSubscriptionsActiveSubscribersRagMapper; owns no SQL (Rule 7).
-// FLOW: SuperadminSubscriptionsActiveSubscribersQueryCommandController | SuperadminSubscriptionsActiveSubscribersQueryQueryController -> SuperadminSubscriptionsActiveSubscribersActiveSubscribersQueryService -> SuperadminSubscriptionsActiveSubscribersAuthorizationService | SuperadminSubscriptionsActiveSubscribersReadRepository | SuperadminSubscriptionsActiveSubscribersResponseMapper | SuperadminSubscriptionsActiveSubscribersRagMapper
+// RESPONSIBILITY: Application service for subscriptions-active-subscribers (query): orchestrates authorization, PostgreSQL list/summary reads, and response/RAG mapping; owns no SQL (Rule 7).
+// FLOW: QueryController -> SuperadminSubscriptionsActiveSubscribersActiveSubscribersQueryService -> ActiveSubscribersReadStoragePort -> PostgreSQL
 
 import { Injectable } from '@nestjs/common';
 
@@ -11,20 +11,19 @@ import {
   type SuperadminSubscriptionsActiveSubscribersRagDocument,
 } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-mappers/superadmin-subscriptions-active-subscribers-rag.mapper.js';
 import { SuperadminSubscriptionsActiveSubscribersResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-mappers/superadmin-subscriptions-active-subscribers-response.mapper.js';
-import { SuperadminSubscriptionsActiveSubscribersReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-repositories/superadmin-subscriptions-active-subscribers-read.repository.js';
 import { SuperadminSubscriptionsActiveSubscribersAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-services/superadmin-subscriptions-active-subscribers-authorization.service.js';
 
 import type { SuperadminSubscriptionsActiveSubscribersActiveSubscribersResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-dto/superadmin-subscriptions-active-subscribers-active-subscribers-response.dto.js';
-import type { SuperadminActiveSubscribersActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-types/superadmin-subscriptions-active-subscribers-types.js';
+import type {
+  ActiveSubscribersReadStoragePort,
+  SuperadminActiveSubscribersActorContext,
+} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-types/superadmin-subscriptions-active-subscribers-types.js';
 
-/**
- * superadmin-subscriptions-active-subscribers-active-subscribers-query.service implementation.
- */
 @Injectable()
 export class SuperadminSubscriptionsActiveSubscribersActiveSubscribersQueryService {
   constructor(
     private readonly auth: SuperadminSubscriptionsActiveSubscribersAuthorizationService,
-    private readonly repository: SuperadminSubscriptionsActiveSubscribersReadRepository,
+    private readonly repository: ActiveSubscribersReadStoragePort,
     private readonly responseMapper: SuperadminSubscriptionsActiveSubscribersResponseMapper,
     private readonly ragMapper: SuperadminSubscriptionsActiveSubscribersRagMapper,
   ) {}
@@ -60,7 +59,7 @@ export class SuperadminSubscriptionsActiveSubscribersActiveSubscribersQueryServi
       total: pageResult.total,
       page: pageResult.page,
       limit: pageResult.limit,
-      allItemsForSummary: this.repository.all(),
+      allItemsForSummary: pageResult.allSummaryItems,
     });
 
     if (parsed.data.format === 'rag') {

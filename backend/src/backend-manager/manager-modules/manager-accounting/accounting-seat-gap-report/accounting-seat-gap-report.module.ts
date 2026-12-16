@@ -3,12 +3,13 @@
 
 import { Module } from '@nestjs/common';
 
+import { ManagerAccountingSeatGapReportCommandController } from '@/backend-manager/manager-modules/manager-accounting/accounting-seat-gap-report/seat-gap-report-controllers/manager-accounting-seat-gap-report-command.controller.js';
 import { ManagerAccountingSeatGapReportQueryController } from '@/backend-manager/manager-modules/manager-accounting/accounting-seat-gap-report/seat-gap-report-controllers/manager-accounting-seat-gap-report.controller.js';
 import { ManagerAccountingSeatGapReportRepository } from '@/backend-manager/manager-modules/manager-accounting/accounting-seat-gap-report/seat-gap-report-repositories/manager-accounting-seat-gap-report.repository.js';
 import { ManagerAccountingSeatGapReportService } from '@/backend-manager/manager-modules/manager-accounting/accounting-seat-gap-report/seat-gap-report-services/manager-accounting-seat-gap-report.service.js';
 
 @Module({
-  controllers: [ManagerAccountingSeatGapReportQueryController],
+  controllers: [ManagerAccountingSeatGapReportQueryController, ManagerAccountingSeatGapReportCommandController],
   providers: [ManagerAccountingSeatGapReportRepository, ManagerAccountingSeatGapReportService],
   exports: [ManagerAccountingSeatGapReportService],
 })

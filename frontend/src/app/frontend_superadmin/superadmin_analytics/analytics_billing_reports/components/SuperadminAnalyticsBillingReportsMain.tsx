@@ -22,9 +22,11 @@ export function SuperadminAnalyticsBillingReportsMain() {
     reportData,
     filteredRecords,
     isPending,
+    isFetching,
     isError,
     error,
     refetch,
+    exportReport,
     selectedRecord,
     setSelectedRecord,
     isExportModalOpen,
@@ -56,11 +58,11 @@ export function SuperadminAnalyticsBillingReportsMain() {
             <button
               type="button"
               onClick={() => refetch()}
-              disabled={isPending}
+              disabled={isPending || isFetching}
               className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-input border border-border hover:border-border-focus hover:bg-surface-hover text-text-primary text-xs font-semibold motion-safe:transition-all shadow-card cursor-pointer disabled:opacity-50 motion-safe:active:scale-95"
               title="Refresh billing data"
             >
-              <RefreshCw size={13} className={isPending ? 'motion-safe:animate-spin text-primary-text' : 'text-primary-text'} />
+              <RefreshCw size={13} className={isPending || isFetching ? 'motion-safe:animate-spin text-primary-text' : 'text-primary-text'} />
               <span>Refresh</span>
             </button>
 
@@ -113,7 +115,7 @@ export function SuperadminAnalyticsBillingReportsMain() {
       {/* ── 4. Detailed Financial Invoices Table ── */}
       <SuperadminAnalyticsBillingReportsTable
         records={filteredRecords}
-        isLoading={isPending}
+        isLoading={isPending || isFetching}
         selectedRecord={selectedRecord}
         onSelectRecord={setSelectedRecord}
         totalCount={reportData?.totalCount ?? filteredRecords.length}
@@ -134,7 +136,7 @@ export function SuperadminAnalyticsBillingReportsMain() {
         onClose={() => setIsExportModalOpen(false)}
         records={filteredRecords}
         overviewData={reportData ?? undefined}
-        filters={filters}
+        onExportReport={exportReport}
       />
     </div>
   );

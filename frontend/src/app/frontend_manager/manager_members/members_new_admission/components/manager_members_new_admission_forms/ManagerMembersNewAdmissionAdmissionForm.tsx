@@ -15,10 +15,14 @@ import { useManagerMembersNewAdmissionUnsavedChangesGuard } from '@/app/frontend
 import { consumeEnquiryConversionPrefill, formatAdmissionInr, persistCompletedAdmission } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionStorageAndFormat';
 import type { DynamicPlanOption } from '@/app/frontend_manager/manager_members/members_new_admission/types/ManagerMembersNewAdmissionComponentTypes';
 import { useManagerMembersNewAdmissionLiveData } from '@/app/frontend_manager/manager_members/members_new_admission/hooks/useManagerMembersNewAdmissionLiveData';
-import { calculateAdmissionFee, getLibraryPricingConfig, type LibraryPricingConfig } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionPricingEngine';
-import { useRouter } from 'next/navigation';
+import type { LibraryPricingConfig } from '@/app/frontend_manager/manager_members/members_new_admission/types/ManagerMembersNewAdmissionPricingTypes';
+import { calculateAdmissionFee } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionPricingEngine';
+import { getLibraryPricingConfig } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionPricingStorage';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export default function ManagerMembersNewAdmissionAdmissionForm() {
   const tManagerUi = useTranslations('manager.manager_new_admission.ui');
@@ -31,24 +35,33 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
   const [pricingConfig, setPricingConfig] = useState<LibraryPricingConfig>(() => getLibraryPricingConfig());
   const { register, watch, setValue, reset, formState: { errors, isDirty, isValid } } = form;
   const router = useRouter();
+  const searchParams = useSearchParams();
   useManagerMembersNewAdmissionUnsavedChangesGuard({ isDirty, confirm, router, tManagerUi, replayAnchorOnConfirm: true });
 
   const [conversionOrigin, setConversionOrigin] = useState<{ enquiryId: string; name: string } | null>(null);
-  const { liveOptions, submitLiveAdmission } = useManagerMembersNewAdmissionLiveData();
+  const { liveOptions, submitLiveAdmission, isOptionsError, refetchOptions } = useManagerMembersNewAdmissionLiveData();
+  const urlEnquiryId = searchParams.get('enquiryId')?.trim() || '';
+  const urlEnquiryName = searchParams.get('name')?.trim() || '';
 
   useEffect(() => {
     const parsed = consumeEnquiryConversionPrefill();
-    if (!parsed) return;
-    if (parsed.name) setValue('fullName', parsed.name, { shouldValidate: true, shouldDirty: true });
-    if (parsed.phone) setValue('phone', parsed.phone, { shouldValidate: true, shouldDirty: true });
-    if (parsed.shift && parsed.shift !== 'Not specified') {
-      setValue('shift', parsed.shift, { shouldValidate: true, shouldDirty: true });
+    if (parsed) {
+      if (parsed.name) setValue('fullName', parsed.name, { shouldValidate: true, shouldDirty: true });
+      if (parsed.phone) setValue('phone', parsed.phone, { shouldValidate: true, shouldDirty: true });
+      if (parsed.shift && parsed.shift !== 'Not specified') {
+        setValue('shift', parsed.shift, { shouldValidate: true, shouldDirty: true });
+      }
+      if (parsed.notes) {
+        setValue('remarks', `Converted from Enquiry: ${parsed.notes}`, { shouldValidate: false, shouldDirty: true });
+      }
+      setConversionOrigin({ enquiryId: parsed.enquiryId || urlEnquiryId || 'ENQ', name: parsed.name || urlEnquiryName || 'Candidate' });
+      return;
     }
-    if (parsed.notes) {
-      setValue('remarks', `Converted from Enquiry: ${parsed.notes}`, { shouldValidate: false, shouldDirty: true });
+    if (urlEnquiryId) {
+      if (urlEnquiryName) setValue('fullName', urlEnquiryName, { shouldValidate: true, shouldDirty: false });
+      setConversionOrigin({ enquiryId: urlEnquiryId, name: urlEnquiryName || 'Enquiry Lead' });
     }
-    setConversionOrigin({ enquiryId: parsed.enquiryId || 'ENQ', name: parsed.name || 'Candidate' });
-  }, [setValue]);
+  }, [setValue, urlEnquiryId, urlEnquiryName]);
 
   useEffect(() => {
     const handlePriceUpdate = () => setPricingConfig(getLibraryPricingConfig());
@@ -160,7 +173,7 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
       isPartial,
       expectedDueDate,
       secDepositNum,
-      enquiryId: conversionOrigin?.enquiryId,
+      enquiryId: UUID_REGEX.test(conversionOrigin?.enquiryId ?? '') ? conversionOrigin?.enquiryId : undefined,
     });
     setIsSubmitting(false);
     if (!studentData) return;
@@ -185,6 +198,22 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
           conversionOrigin={conversionOrigin}
           onDismissConversionOrigin={() => setConversionOrigin(null)}
         />
+
+        {isOptionsError ? (
+          <div
+            role="alert"
+            className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+          >
+            <span>Failed to load live admission options (plans, shifts, seats, lockers).</span>
+            <button
+              type="button"
+              onClick={() => void refetchOptions()}
+              className="rounded-md border border-destructive/40 bg-background px-3 py-1 text-xs font-medium text-foreground hover:bg-muted"
+            >
+              Retry
+            </button>
+          </div>
+        ) : null}
 
         <form onSubmit={submit} noValidate className="w-full max-w-full min-w-0">
           <div className="mgr-admission-layout w-full max-w-full min-w-0">

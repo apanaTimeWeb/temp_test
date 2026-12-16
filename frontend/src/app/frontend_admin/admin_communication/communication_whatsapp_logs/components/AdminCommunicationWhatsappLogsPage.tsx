@@ -58,6 +58,9 @@ export function AdminCommunicationWhatsappLogsPage() {
     useAdminCommunicationWhatsappLogsData(showToast, handleRetrySuccess, {
       status: statusFilter,
       messageType: typeFilter,
+      dispatchMode: dispatchModeFilter,
+      dateFrom,
+      dateTo,
       search,
     });
 
@@ -75,7 +78,11 @@ export function AdminCommunicationWhatsappLogsPage() {
   const branchFilteredLogs = useMemo(() => {
     if (isAllBranches || !selectedBranch) return logs;
     return logs.filter(
-      (l) => !l.branch || l.branch.toLowerCase().includes(selectedBranch.name.toLowerCase()) || selectedBranch.name.toLowerCase().includes(l.branch.toLowerCase())
+      (l) =>
+        (l.branchId && l.branchId === selectedBranch.id) ||
+        !l.branch ||
+        l.branch.toLowerCase().includes(selectedBranch.name.toLowerCase()) ||
+        selectedBranch.name.toLowerCase().includes(l.branch.toLowerCase())
     );
   }, [isAllBranches, selectedBranch, logs]);
 
@@ -90,6 +97,13 @@ export function AdminCommunicationWhatsappLogsPage() {
     }),
     [branchFilteredLogs, typeFilter, statusFilter, dispatchModeFilter, search, dateFrom, dateTo]
   );
+
+  const totalPages = Math.max(1, Math.ceil(visibleLogs.length / 10));
+  useEffect(() => {
+    if (urlTablePage0 >= totalPages) {
+      setUrlTablePage0(0);
+    }
+  }, [urlTablePage0, totalPages, setUrlTablePage0]);
 
   const copyToClipboard = (text: string) => {
     if (navigator?.clipboard?.writeText) {
@@ -270,22 +284,12 @@ export function AdminCommunicationWhatsappLogsPage() {
                   <div className="flex items-center justify-between gap-2 border-t border-border pt-2 text-xs">
                     <span className="font-mono text-text-secondary">{displayValue(log.dateTime)}</span>
                     <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => setViewLog(log)}
-                        className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-text-primary hover:bg-surface-hover"
-                      >
-                        <Eye size={14} aria-hidden="true" />
-                        <span>{t('WHATSAPP_VIEW_SHORT')}</span>
+                      <button type="button" onClick={() => setViewLog(log)} className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-text-primary hover:bg-surface-hover">
+                        <Eye size={14} aria-hidden="true" /><span>{t('WHATSAPP_VIEW_SHORT')}</span>
                       </button>
                       {log.status === 'Failed' && (
-                        <button
-                          type="button"
-                          onClick={() => handleRetry(log.id)}
-                          className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-warning bg-warning-bg px-3 text-xs font-semibold text-warning-text hover:opacity-90"
-                        >
-                          <RotateCcw size={14} aria-hidden="true" />
-                          <span>{t('WHATSAPP_RETRY_BTN')}</span>
+                        <button type="button" onClick={() => handleRetry(log.id)} className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-warning bg-warning-bg px-3 text-xs font-semibold text-warning-text hover:opacity-90">
+                          <RotateCcw size={14} aria-hidden="true" /><span>{t('WHATSAPP_RETRY_BTN')}</span>
                         </button>
                       )}
                     </div>

@@ -1,27 +1,29 @@
 'use client';
-// RESPONSIBILITY: AdminSecurityDeviceSessionsPanel component owned by admin_security; responsibility folder: admin_security_device_sessions_panel.
+// RESPONSIBILITY: Displays active staff device sessions and enforces single/bulk revocation via live backend API.
+// DATA FLOW: AdminSettingsSecurityPage -> useAdminSecuritySessions -> DELETE /api/v1/admin/settings/security/sessions.
 
+import { useAdminSecuritySessions } from '@/app/frontend_admin/admin_settings/settings_security/hooks/useAdminSettingsSecuritySessions';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
-import { ArrowDown,ArrowUp,ArrowUpDown,LogOut,ShieldAlert } from 'lucide-react';
+import { displayValue } from '@/lib/display_value';
+import { format } from 'date-fns';
+import { ArrowDown, ArrowUp, ArrowUpDown, Loader2, LogOut, ShieldAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useMemo,useState } from 'react';
+import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
-interface DeviceSessionItem {
-  id: string;
-  managerKey: string;
-  deviceKey: string;
-  locationKey: string;
-  ip: string;
-  dateKey: string;
+type DeviceSortField = 'userName' | 'device' | 'ipAddress' | 'lastSeenAt';
+
+function formatDeviceDate(value?: string | null): string {
+  if (!value) return '—';
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? displayValue(value) : format(d, 'dd MMM yyyy, hh:mm a');
 }
 
-/** Renders active device sessions with immediate admin-directed session revocation / force-logout capability. */
 export default function AdminSecurityDeviceSessionsPanel() {
   const t = useTranslations('ADMIN_SECURITY');
-  const [deviceSessions, setDeviceSessions] = useState<readonly DeviceSessionItem[]>([]);
+  const { sessions, isLoading, isError, error, reload, isRevoking, revokeSession, revokeSessions } =
+    useAdminSecuritySessions();
 
-  type DeviceSortField = 'managerKey' | 'deviceKey' | 'ip' | 'dateKey';
   const [sortField, setSortField] = useState<DeviceSortField | null>(null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
   const [page, setPage] = useState(0);
@@ -30,34 +32,52 @@ export default function AdminSecurityDeviceSessionsPanel() {
   const toggleSort = (field: DeviceSortField) => {
     setPage(0);
     if (sortField === field) setSortDirection((prev) => (prev === 'asc' ? 'desc' : 'asc'));
-    else { setSortField(field); setSortDirection('asc'); }
+    else {
+      setSortField(field);
+      setSortDirection('asc');
+    }
   };
 
   const sortedDevices = useMemo(() => {
-    if (!sortField) return deviceSessions;
-    return [...deviceSessions].sort((a, b) => {
-      const aVal = a[sortField];
-      const bVal = b[sortField];
+    if (!sortField) return sessions;
+    return [...sessions].sort((a, b) => {
+      const aVal = String(a[sortField] ?? '');
+      const bVal = String(b[sortField] ?? '');
       const cmp = aVal.localeCompare(bVal, undefined, { numeric: true, sensitivity: 'base' });
       return sortDirection === 'asc' ? cmp : -cmp;
     });
-  }, [deviceSessions, sortField, sortDirection]);
+  }, [sessions, sortField, sortDirection]);
 
   const paginatedDevices = useMemo(
     () => sortedDevices.slice(page * pageSize, (page + 1) * pageSize),
-    [sortedDevices, page, pageSize]
+    [sortedDevices, page, pageSize],
   );
 
-  const handleRevokeSession = (sessionId: string, deviceName: string, ip: string) => {
-    setDeviceSessions((prev) => prev.filter((d) => d.id !== sessionId));
-    toast.success(`Session for ${deviceName} (${ip}) terminated and forced logout successfully`, { id: `admin-security-device-revoke-${sessionId}` });
+  const handleRevokeSession = async (sessionId: string, deviceName: string, ip: string | null) => {
+    try {
+      await revokeSession(sessionId);
+      toast.success(`Session for ${deviceName} (${displayValue(ip)}) terminated successfully`, {
+        id: `admin-security-device-revoke-${sessionId}`,
+      });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to revoke device session', {
+        id: `admin-security-device-revoke-error-${sessionId}`,
+      });
+    }
   };
 
-  const handleRevokeAllSessions = () => {
-    if (deviceSessions.length === 0) return;
-    const count = deviceSessions.length;
-    setDeviceSessions([]);
-    toast.success(`All ${count} active device sessions terminated immediately`, { id: 'admin-security-device-revoke-all' });
+  const handleRevokeAllSessions = async () => {
+    if (sessions.length === 0) return;
+    try {
+      const res = await revokeSessions('other');
+      toast.success(`Terminated ${res?.revokedCount ?? 0} device session(s)`, {
+        id: 'admin-security-device-revoke-all',
+      });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to terminate device sessions', {
+        id: 'admin-security-device-revoke-all-error',
+      });
+    }
   };
 
   const renderSortableHeader = (field: DeviceSortField, label: string) => {
@@ -92,50 +112,67 @@ export default function AdminSecurityDeviceSessionsPanel() {
           <h2 id="admin-security-device-sessions-title" className="text-section-title font-semibold text-text-primary">
             {t('DEVICE_SESSIONS_TITLE')}
           </h2>
-          <p className="mt-1 text-sm text-text-secondary">{t('DEVICE_SESSIONS_DESCRIPTION')}</p>
+          <p className="mt-1 text-sm text-text-secondary">
+            Active authenticated browsers and mobile devices across your tenant.
+          </p>
         </div>
-        {deviceSessions.length > 0 && (
+        {sessions.filter((s) => !s.current).length > 0 && (
           <button
             type="button"
-            onClick={handleRevokeAllSessions}
+            disabled={isRevoking}
+            onClick={() => void handleRevokeAllSessions()}
             data-testid="admin-security-revoke-all-sessions-btn"
-            className="inline-flex items-center gap-2 rounded-xl border border-danger bg-danger-bg px-3.5 py-2 text-xs font-semibold text-danger-text hover:opacity-90 motion-safe:transition-opacity shadow-card"
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-danger bg-danger-bg px-3.5 py-2 text-xs font-semibold text-danger-text hover:opacity-90 disabled:opacity-50 motion-safe:transition-opacity shadow-card"
           >
-            <ShieldAlert size={15} aria-hidden="true" />
-            <span>Revoke All Devices ({deviceSessions.length})</span>
+            {isRevoking ? <Loader2 size={15} className="motion-safe:animate-spin" aria-hidden="true" /> : <ShieldAlert size={15} aria-hidden="true" />}
+            <span>Revoke Other Devices ({sessions.filter((s) => !s.current).length})</span>
           </button>
         )}
       </div>
 
-      {deviceSessions.length === 0 ? (
+      {isError && (
+        <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
+          <span>{error instanceof Error ? error.message : 'Failed to load device sessions'}</span>
+          <button type="button" onClick={() => void reload()} className="inline-flex min-h-11 items-center rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover">
+            Retry
+          </button>
+        </div>
+      )}
+
+      {isLoading && sessions.length === 0 ? (
+        <div role="status" className="mt-6 p-8 text-center text-sm text-text-secondary">Loading active device sessions...</div>
+      ) : sessions.length === 0 ? (
         <div className="mt-6 flex flex-col items-center justify-center rounded-xl border border-dashed border-border p-10 text-center">
           <p className="font-medium text-text-primary">No active device sessions</p>
-          <p className="mt-1 text-sm text-text-secondary">All suspicious or unauthorized devices have been logged out.</p>
+          <p className="mt-1 text-sm text-text-secondary">All signed-out or revoked devices have been cleared.</p>
         </div>
       ) : (
         <>
           <div className="mt-4 space-y-3 md:hidden">
-            {deviceSessions.map((device) => (
+            {paginatedDevices.map((device) => (
               <article key={device.id} className="rounded-lg border border-border p-4">
                 <dl className="grid grid-cols-1 gap-2 text-sm">
-                  <div><dt className="text-text-secondary">{t('COLUMN_MANAGER')}</dt><dd className="text-text-primary font-medium">{t(device.managerKey)}</dd></div>
-                  <div><dt className="text-text-secondary">{t('COLUMN_DEVICE')}</dt><dd className="text-text-primary">{t(device.deviceKey)}</dd></div>
-                  <div><dt className="text-text-secondary">{t('COLUMN_LOCATION_IP')}</dt><dd className="break-words text-text-primary">{t(device.locationKey)} ({device.ip})</dd></div>
-                  <div><dt className="text-text-secondary">{t('COLUMN_FIRST_SEEN')}</dt><dd className="text-text-primary">{t(device.dateKey)}</dd></div>
-                  <div>
-                    <dt className="text-text-secondary">{t('COLUMN_ACTION')}</dt>
-                    <dd className="pt-1">
-                      <button
-                        type="button"
-                        className="admin-btn-ghost-danger min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-danger bg-danger-bg text-danger-text hover:opacity-90 motion-safe:transition-opacity"
-                        onClick={() => handleRevokeSession(device.id, t(device.deviceKey), device.ip)}
-                        data-testid={`admin_security-control-revoke-mobile-${device.id}`}
-                      >
-                        <LogOut size={14} />
-                        <span>{t('REVOKE')}</span>
-                      </button>
-                    </dd>
-                  </div>
+                  <div><dt className="text-text-secondary">{t('COLUMN_MANAGER')}</dt><dd className="text-text-primary font-medium">{displayValue(device.userName)}</dd></div>
+                  <div><dt className="text-text-secondary">{t('COLUMN_DEVICE')}</dt><dd className="text-text-primary">{displayValue(device.device)}{device.browser ? ` / ${device.browser}` : ''}</dd></div>
+                  <div><dt className="text-text-secondary">{t('COLUMN_LOCATION_IP')}</dt><dd className="break-words text-text-primary">{displayValue(device.location, 'Unknown')} ({displayValue(device.ipAddress)})</dd></div>
+                  <div><dt className="text-text-secondary">{t('COLUMN_FIRST_SEEN')}</dt><dd className="text-text-primary">{formatDeviceDate(device.lastSeenAt)}</dd></div>
+                  {!device.current && (
+                    <div>
+                      <dt className="text-text-secondary">{t('COLUMN_ACTION')}</dt>
+                      <dd className="pt-1">
+                        <button
+                          type="button"
+                          disabled={isRevoking}
+                          className="admin-btn-ghost-danger min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-danger bg-danger-bg text-danger-text hover:opacity-90 disabled:opacity-50 motion-safe:transition-opacity"
+                          onClick={() => void handleRevokeSession(device.id, displayValue(device.device), device.ipAddress)}
+                          data-testid={`admin_security-control-revoke-mobile-${device.id}`}
+                        >
+                          <LogOut size={14} aria-hidden="true" />
+                          <span>{t('REVOKE')}</span>
+                        </button>
+                      </dd>
+                    </div>
+                  )}
                 </dl>
               </article>
             ))}
@@ -145,48 +182,49 @@ export default function AdminSecurityDeviceSessionsPanel() {
             <table className="w-full min-w-190 text-left text-sm">
               <thead>
                 <tr className="h-12 bg-surface-highlight uppercase text-xs text-text-secondary font-semibold border-b border-border">
-                  {renderSortableHeader('managerKey', t('COLUMN_MANAGER'))}
-                  {renderSortableHeader('deviceKey', t('COLUMN_DEVICE'))}
-                  {renderSortableHeader('ip', t('COLUMN_LOCATION_IP'))}
-                  {renderSortableHeader('dateKey', t('COLUMN_FIRST_SEEN'))}
+                  {renderSortableHeader('userName', t('COLUMN_MANAGER'))}
+                  {renderSortableHeader('device', t('COLUMN_DEVICE'))}
+                  {renderSortableHeader('ipAddress', t('COLUMN_LOCATION_IP'))}
+                  {renderSortableHeader('lastSeenAt', t('COLUMN_FIRST_SEEN'))}
                   <th scope="col" className="p-3 text-right">{t('COLUMN_ACTION')}</th>
                 </tr>
               </thead>
               <tbody>
                 {paginatedDevices.map((device) => (
                   <tr key={device.id} className="h-12 border-b border-border text-text-primary motion-safe:transition-colors hover:bg-surface-hover even:bg-surface-zebra">
-                    <td className="p-3 text-text-primary font-medium">{t(device.managerKey)}</td>
-                    <td className="p-3 text-text-primary">{t(device.deviceKey)}</td>
-                    <td className="p-3 text-text-secondary">{t(device.locationKey)} ({device.ip})</td>
-                    <td className="p-3 text-text-secondary">{t(device.dateKey)}</td>
+                    <td className="p-3 text-text-primary font-medium">{displayValue(device.userName)}</td>
+                    <td className="p-3 text-text-primary">{displayValue(device.device)}{device.browser ? ` / ${device.browser}` : ''}</td>
+                    <td className="p-3 text-text-secondary">{displayValue(device.location, 'Unknown')} ({displayValue(device.ipAddress)})</td>
+                    <td className="p-3 text-text-secondary">{formatDeviceDate(device.lastSeenAt)}</td>
                     <td className="p-3 text-right">
-                      <button
-                        type="button"
-                        data-testid={`admin_security-AdminSettingsSecurityMain-control-revoke-${device.id}`}
-                        className="admin-btn-ghost-danger min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-danger bg-danger-bg text-danger-text hover:opacity-90 motion-safe:transition-opacity"
-                        onClick={() => handleRevokeSession(device.id, t(device.deviceKey), device.ip)}
-                        title="Force logout this device session"
-                      >
-                        <LogOut size={14} />
-                        <span>{t('REVOKE')}</span>
-                      </button>
+                      {!device.current && (
+                        <button
+                          type="button"
+                          disabled={isRevoking}
+                          data-testid={`admin_security-AdminSettingsSecurityMain-control-revoke-${device.id}`}
+                          className="admin-btn-ghost-danger min-h-11 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-danger bg-danger-bg text-danger-text hover:opacity-90 disabled:opacity-50 motion-safe:transition-opacity"
+                          onClick={() => void handleRevokeSession(device.id, displayValue(device.device), device.ipAddress)}
+                          title="Force logout this device session"
+                        >
+                          <LogOut size={14} aria-hidden="true" />
+                          <span>{t('REVOKE')}</span>
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            {deviceSessions.length > 0 && (
-              <AdminTablePagination
-                page={page}
-                pageSize={pageSize}
-                totalCount={deviceSessions.length}
-                onPageChange={setPage}
-                onPageSizeChange={(newSize: number) => {
-                  setPageSize(newSize);
-                  setPage(0);
-                }}
-              />
-            )}
+            <AdminTablePagination
+              page={page}
+              pageSize={pageSize}
+              totalCount={sortedDevices.length}
+              onPageChange={setPage}
+              onPageSizeChange={(newSize: number) => {
+                setPageSize(newSize);
+                setPage(0);
+              }}
+            />
           </div>
         </>
       )}

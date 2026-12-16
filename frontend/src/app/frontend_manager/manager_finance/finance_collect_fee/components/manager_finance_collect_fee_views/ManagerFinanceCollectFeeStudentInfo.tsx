@@ -62,7 +62,7 @@ export default function ManagerFinanceCollectFeeStudentInfo({
       </div>
 
       {isSuspended && (
-        <div className="p-3 bg-danger border border-danger rounded-lg flex items-start gap-2.5 text-xs text-danger" role="alert">
+        <div className="p-3 bg-danger-bg border border-danger-border rounded-lg flex items-start gap-2.5 text-xs text-danger-text" role="alert">
           <AlertTriangle size={16} className="shrink-0 mt-0.5" />
           <div>
             <span className="font-semibold block">Caution: Student Account is Suspended</span>
@@ -72,7 +72,7 @@ export default function ManagerFinanceCollectFeeStudentInfo({
       )}
 
       {isExpired && (
-        <div className="p-3 bg-warning border border-warning rounded-lg flex items-start gap-2.5 text-xs text-warning" role="status">
+        <div className="p-3 bg-warning-bg border border-warning-border rounded-lg flex items-start gap-2.5 text-xs text-warning-text" role="status">
           <AlertCircle size={16} className="shrink-0 mt-0.5" />
           <div>
             <span className="font-semibold block">Membership Expired ({selectedStudent.validUpto})</span>
@@ -101,7 +101,7 @@ export default function ManagerFinanceCollectFeeStudentInfo({
                   className={`text-xs px-2.5 py-1 rounded-md font-medium cursor-pointer motion-safe:transition-colors flex items-center gap-1 ${
                     activeCollectionType === 'dues'
                       ? 'bg-danger text-on-danger font-semibold shadow-xs'
-                      : 'bg-card border border-border hover:bg-muted text-text-primary'
+                      : 'bg-card border border-border hover:bg-surface-hover text-text-primary'
                   }`}
                   title="Auto-fetch and clear the full pending due amount"
                 >
@@ -114,7 +114,7 @@ export default function ManagerFinanceCollectFeeStudentInfo({
                   className={`text-xs px-2.5 py-1 rounded-md font-medium cursor-pointer motion-safe:transition-colors flex items-center gap-1 ${
                     activeCollectionType === 'partial'
                       ? 'bg-warning text-on-primary font-semibold shadow-xs'
-                      : 'bg-card border border-border hover:bg-muted text-text-primary'
+                      : 'bg-card border border-border hover:bg-surface-hover text-text-primary'
                   }`}
                   title="Make a partial payment toward this due"
                 >
@@ -127,7 +127,7 @@ export default function ManagerFinanceCollectFeeStudentInfo({
                   className={`text-xs px-2.5 py-1 rounded-md font-medium cursor-pointer motion-safe:transition-colors flex items-center gap-1 ${
                     activeCollectionType === 'monthly'
                       ? 'bg-primary text-on-primary font-semibold shadow-xs'
-                      : 'bg-card border border-border hover:bg-muted text-text-primary'
+                      : 'bg-card border border-border hover:bg-surface-hover text-text-primary'
                   }`}
                   title={`Pay for next month renewal (${formatCollectFeeInr(1200)})`}
                 >
@@ -150,7 +150,7 @@ export default function ManagerFinanceCollectFeeStudentInfo({
           </div>
         </div>
       ) : (
-        <div className="p-2.5 rounded-lg border border-success bg-success flex items-center justify-between text-xs text-success">
+        <div className="p-2.5 rounded-lg border border-success-border bg-success-bg flex items-center justify-between text-xs text-success-text">
           <span className="font-medium flex items-center gap-1.5">
             <CheckCircle size={14} />
             <span>All past dues cleared (Dues: {formatCollectFeeInr(0, true)})</span>

@@ -12,11 +12,13 @@ export const MANAGER_MEMBERS_DIRECTORY_STATUSES = [
   'SUSPENDED',
   'BLOCKED',
   'PENDING',
+  'ON_LEAVE',
 ] as const;
 
 export const MANAGER_MEMBERS_DIRECTORY_EVENTS = {
   STATUS_UPDATED: 'manager.members.directory.status_updated',
   PROFILE_UPDATED: 'manager.members.directory.profile_updated',
+  GRADUATED: 'manager.members.directory.graduated',
 } as const;
 
 export const MANAGER_MEMBERS_DIRECTORY_ERRORS = {

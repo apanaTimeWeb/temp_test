@@ -142,7 +142,7 @@ export const SuperadminIntegrationsOverviewEntitlementsPanel: React.FC<
                               <div
                                 className={`pointer-events-none absolute inset-x-2.5 top-1/2 -translate-y-1/2 h-1 rounded-full motion-safe:transition-all motion-safe:duration-300 ${
                                   isAllowed
-                                    ? 'bg-card/60'
+                                    ? 'bg-surface'
                                     : 'bg-border'
                                 }`}
                               />

@@ -69,6 +69,30 @@ describe('auth_account_registration API contract safety', () => {
     expect(api.getPublicAuthRegistrationApiErrorMessage(caught, { configuration: 'Configuration', connection: 'Connection', requestFailed: 'Request failed', unexpected: 'Unexpected' })).not.toContain('Untrusted server detail');
   });
 
+  it('maps structured AUTH.REGISTRATION.* error codes to safe localized messages', async () => {
+    vi.mocked(apiFetch).mockResolvedValueOnce(makeResponse({
+      success: false,
+      message: 'Raw conflict detail',
+      data: null,
+      errorCode: 'AUTH.REGISTRATION.EMAIL_ALREADY_REGISTERED',
+    }, false));
+
+    let caught: unknown;
+    try {
+      await api.createPublicAuthRegistration({ ownerName: 'Audit User', libraryName: 'Example Library', email: 'person@example.invalid', phone: '+919876543210', password: 'SyntheticPassword1' } as const, 'synthetic-idempotency-key');
+    } catch (error) {
+      caught = error;
+    }
+
+    expect(api.getPublicAuthRegistrationApiErrorMessage(caught, {
+      configuration: 'Configuration',
+      connection: 'Connection',
+      requestFailed: 'Request failed',
+      unexpected: 'Unexpected',
+      emailAlreadyRegistered: 'Email already registered',
+    })).toBe('Email already registered');
+  });
+
   it('classifies a transport rejection as a connection failure', async () => {
     vi.mocked(apiFetch).mockRejectedValueOnce(new Error('private network detail'));
 

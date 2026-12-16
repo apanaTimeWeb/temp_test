@@ -21,6 +21,31 @@ function unwrapManagerApiResponse<T>(response: ApiResponse<T>, fallbackMessage: 
   return response.data;
 }
 
+const BACKEND_STATUS_TO_UI: Record<string, ManagerMembersEnquiriesEnquiryStatus> = {
+  NEW: 'New',
+  FOLLOW_UP: 'Interested',
+  INTERESTED: 'Interested',
+  VISITED: 'Visited',
+  CONVERTED: 'Converted',
+  LOST: 'Lost',
+};
+
+function preNormalizeEnquiryRow(row: unknown): unknown {
+  if (!row || typeof row !== 'object') return row;
+  const r = row as Record<string, unknown>;
+  const rawStatus = typeof r.status === 'string' ? r.status.trim().toUpperCase() : '';
+  const st = BACKEND_STATUS_TO_UI[rawStatus] ?? (typeof r.status === 'string' ? r.status : 'New');
+  const hb = typeof r.createdAt === 'string' && typeof r.handledBy === 'string' ? { name: r.handledBy } : r.handledBy;
+  const followUps = Array.isArray(r.followUps)
+    ? r.followUps.map((f) => {
+        if (!f || typeof f !== 'object') return f;
+        const fu = f as Record<string, unknown>;
+        return { ...fu, time: typeof fu.time === 'string' && fu.time ? fu.time : '—' };
+      })
+    : r.followUps;
+  return { ...r, status: st, handledBy: hb, followUps };
+}
+
 export async function fetchManagerMembersEnquiries(): Promise<ManagerMembersEnquiriesEnquiry[]> {
   const response = await apiFetch<unknown>(MANAGER_MEMBERS_ENQUIRIES_API.LIST);
   if (response && typeof response === 'object' && 'success' in response) {
@@ -28,20 +53,7 @@ export async function fetchManagerMembersEnquiries(): Promise<ManagerMembersEnqu
       unwrapManagerApiResponse(response, 'Unable to load CRM enquiries.');
     }
     const rawItems = Array.isArray(response.data) ? response.data : [];
-    const statusNorm: Record<string, string> = {
-      NEW: 'New',
-      VISITED: 'Visited',
-      INTERESTED: 'Interested',
-      CONVERTED: 'Converted',
-      LOST: 'Lost',
-    };
-    const preNormalized = rawItems.map((row) => {
-      if (!row || typeof row !== 'object') return row;
-      const r = row as Record<string, unknown>;
-      const st = typeof r.status === 'string' ? (statusNorm[r.status.trim().toUpperCase()] ?? r.status) : 'New';
-      const hb = typeof r.createdAt === 'string' && typeof r.handledBy === 'string' ? { name: r.handledBy } : r.handledBy;
-      return { ...r, status: st, handledBy: hb };
-    });
+    const preNormalized = rawItems.map((row) => preNormalizeEnquiryRow(row));
     return managerCrmEnquiryResponseSchema.parse(preNormalized).map((item) => normalizeManagerEnquiriesEnquiry(item));
   }
   throw new Error('Unable to load CRM enquiries.');
@@ -53,7 +65,9 @@ export async function fetchManagerEnquiriesEnquiryById(id: string): Promise<Mana
     if (!response.success) {
       unwrapManagerApiResponse(response, 'Unable to load the selected CRM enquiry.');
     }
-    return normalizeManagerEnquiriesEnquiry((managerCrmEnquirySchema.or(managerCrmNormalizedEnquirySchema)).parse(response.data));
+    return normalizeManagerEnquiriesEnquiry(
+      (managerCrmEnquirySchema.or(managerCrmNormalizedEnquirySchema)).parse(preNormalizeEnquiryRow(response.data)),
+    );
   }
   throw new Error('Unable to load the selected CRM enquiry.');
 }
@@ -80,7 +94,9 @@ export async function createManagerEnquiriesEnquiry(
     body: JSON.stringify(input),
   });
   const data = unwrapManagerApiResponse(response as ApiResponse<unknown>, 'Unable to create CRM enquiry.');
-  return normalizeManagerEnquiriesEnquiry((managerCrmEnquirySchema.or(managerCrmNormalizedEnquirySchema)).parse(data));
+  return normalizeManagerEnquiriesEnquiry(
+    (managerCrmEnquirySchema.or(managerCrmNormalizedEnquirySchema)).parse(preNormalizeEnquiryRow(data)),
+  );
 }
 
 export async function updateManagerEnquiriesEnquiryStatus(
@@ -102,7 +118,9 @@ export async function updateManagerEnquiriesEnquiryStatus(
     body: JSON.stringify({ status: statusMap[status] ?? 'NEW', ...(reason ? { reason } : {}) }),
   });
   const data = unwrapManagerApiResponse(response as ApiResponse<unknown>, 'Unable to update CRM enquiry status.');
-  return normalizeManagerEnquiriesEnquiry((managerCrmEnquirySchema.or(managerCrmNormalizedEnquirySchema)).parse(data));
+  return normalizeManagerEnquiriesEnquiry(
+    (managerCrmEnquirySchema.or(managerCrmNormalizedEnquirySchema)).parse(preNormalizeEnquiryRow(data)),
+  );
 }
 
 export async function createManagerEnquiriesEnquiryFollowUp(
@@ -116,5 +134,19 @@ export async function createManagerEnquiriesEnquiryFollowUp(
     body: JSON.stringify(input),
   });
   const data = unwrapManagerApiResponse(response as ApiResponse<unknown>, 'Unable to add enquiry follow-up.');
-  return normalizeManagerEnquiriesEnquiry((managerCrmEnquirySchema.or(managerCrmNormalizedEnquirySchema)).parse(data));
+  return normalizeManagerEnquiriesEnquiry(
+    (managerCrmEnquirySchema.or(managerCrmNormalizedEnquirySchema)).parse(preNormalizeEnquiryRow(data)),
+  );
+}
+
+export async function deleteManagerEnquiriesBulk(
+  ids: string[],
+  idempotencyKey: string,
+): Promise<{ deletedIds: string[]; count: number }> {
+  const response = await apiFetch<{ deletedIds: string[]; count: number }>(MANAGER_MEMBERS_ENQUIRIES_API.BULK_DELETE, {
+    method: 'POST',
+    idempotencyKey,
+    body: JSON.stringify({ ids }),
+  });
+  return unwrapManagerApiResponse(response, 'Unable to delete selected enquiries.');
 }

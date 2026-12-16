@@ -42,6 +42,12 @@ export function ManagerSeatsHistoryClient() {
   const seatOptions: string[] = Array.from(
     new Set<string>(seatHistoryData.map((history: ManagerSeatsHistoryRow) => history.seatNo))
   ).sort((a, b) => a.localeCompare(b));
+  const shiftOptions: string[] = Array.from(
+    new Set<string>(seatHistoryData.map((history: ManagerSeatsHistoryRow) => history.shift).filter(Boolean))
+  ).sort((a, b) => a.localeCompare(b));
+  const reasonOptions: string[] = Array.from(
+    new Set<string>(seatHistoryData.map((history: ManagerSeatsHistoryRow) => String(history.reason)).filter((r) => r && r !== 'unknown'))
+  ).sort((a, b) => a.localeCompare(b));
 
   const normalizedSearch = debouncedSearch.trim().toLowerCase();
 
@@ -84,11 +90,13 @@ export function ManagerSeatsHistoryClient() {
         }
       }
 
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const effectiveTill = h.occupiedTill === 'Present' ? todayIso : h.occupiedTill;
       const matchHorizon =
-        !cutoffDateStr || h.occupiedTill >= cutoffDateStr || h.occupiedFrom >= cutoffDateStr;
+        !cutoffDateStr || effectiveTill >= cutoffDateStr || h.occupiedFrom >= cutoffDateStr;
 
       const matchFrom = !dateFrom || h.occupiedFrom >= dateFrom;
-      const matchTo = !dateTo || h.occupiedTill <= dateTo;
+      const matchTo = !dateTo || effectiveTill <= dateTo;
       return matchSeat && matchShift && matchReason && matchSearch && matchHorizon && matchFrom && matchTo;
     });
   }, [seatHistoryData, seatFilter, shiftFilter, reasonFilter, normalizedSearch, searchScope, cutoffDateStr, dateFrom, dateTo]);
@@ -121,7 +129,7 @@ export function ManagerSeatsHistoryClient() {
       sanitizeManagerSeatHistoryCsvCell(h.reason),
       sanitizeManagerSeatHistoryCsvCell(h.status ?? 'Active'),
     ]);
-    const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const csvContent = `\uFEFF${[headers.join(','), ...rows.map((r) => r.join(','))].join('\n')}`;
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -130,7 +138,7 @@ export function ManagerSeatsHistoryClient() {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     toast.success('Seat history exported successfully', { id: 'manager-seat-history-export-success' });
   };
 
@@ -166,6 +174,8 @@ export function ManagerSeatsHistoryClient() {
         seatFilter={seatFilter}
         setSeatFilter={setSeatFilter}
         seatOptions={seatOptions}
+        shiftOptions={shiftOptions}
+        reasonOptions={reasonOptions}
         shiftFilter={shiftFilter}
         setShiftFilter={setShiftFilter}
         reasonFilter={reasonFilter}

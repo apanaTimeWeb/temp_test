@@ -1,7 +1,8 @@
+import { getPublicAuthRuntimeConfig } from '@/lib/env';
 import type { PublicAuthRole } from '@/app/public_auth/auth_sign_in/utils/PublicAuthSignInConstants';
 
-/** Host-owned login endpoint. Empty means the host has not configured it. */
-export const PUBLIC_AUTH_LOGIN_URL = process.env.NEXT_PUBLIC_AUTH_LOGIN_PATH ?? '';
+/** Centralized runtime-configured login endpoint path (Rule 46). */
+export const PUBLIC_AUTH_LOGIN_URL = getPublicAuthRuntimeConfig().NEXT_PUBLIC_AUTH_LOGIN_PATH;
 
 /** Existing public links remain unchanged. The host rewrite table is documented in the domain integration guide. */
 export const PUBLIC_AUTH_INTERNAL_URLS = {

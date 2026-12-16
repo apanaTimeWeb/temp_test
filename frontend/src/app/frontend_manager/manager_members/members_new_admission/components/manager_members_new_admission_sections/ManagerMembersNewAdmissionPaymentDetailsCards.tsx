@@ -63,7 +63,6 @@ export function ManagerMembersNewAdmissionSecurityDepositCard({
         <div className="mgr-input-icon-wrap flex-1">
           <IndianRupee size={18} strokeWidth={2} className="mgr-input-icon text-text-secondary" />
           <input
-            maxLength={30}
             id="admission-security-deposit"
             {...register('securityDeposit')}
             type="number"

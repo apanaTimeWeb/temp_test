@@ -35,24 +35,24 @@ export function printSuperadminBranchesRoster(
         <style>
           @page { size: landscape; margin: 8mm 6mm; }
           * { box-sizing: border-box; }
-          body { font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #0f172a; margin: 0; padding: 10px; font-size: 8.5pt; line-height: 1.25; }
-          .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #0369a1; padding-bottom: 8px; margin-bottom: 8px; }
-          .title { font-size: 15px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: #0369a1; }
-          .subtitle { font-size: 9.5px; color: #64748b; margin-top: 2px; }
-          .meta { font-size: 8.5px; text-align: right; color: #475569; }
+          body { font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: rgb(15, 23, 42); margin: 0; padding: 10px; font-size: 8.5pt; line-height: 1.25; }
+          .header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid rgb(3, 105, 161); padding-bottom: 8px; margin-bottom: 8px; }
+          .title { font-size: 15px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: rgb(3, 105, 161); }
+          .subtitle { font-size: 9.5px; color: rgb(100, 116, 139); margin-top: 2px; }
+          .meta { font-size: 8.5px; text-align: right; color: rgb(71, 85, 105); }
           .kpi-strip { display: flex; gap: 8px; margin-bottom: 8px; }
-          .kpi-chip { flex: 1; padding: 4px 8px; background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 4px; font-size: 8.5px; }
-          .kpi-chip strong { font-size: 10.5px; color: #0369a1; display: block; }
+          .kpi-chip { flex: 1; padding: 4px 8px; background: rgb(240, 249, 255); border: 1px solid rgb(186, 230, 253); border-radius: 4px; font-size: 8.5px; }
+          .kpi-chip strong { font-size: 10.5px; color: rgb(3, 105, 161); display: block; }
           table { width: 100%; border-collapse: collapse; font-size: 8pt; table-layout: fixed; }
-          th { background-color: #f1f5f9; color: #0f172a; text-align: left; padding: 4px 5px; border: 1px solid #cbd5e1; font-weight: 700; text-transform: uppercase; font-size: 7.5pt; }
-          td { padding: 4px 5px; border: 1px solid #e2e8f0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+          th { background-color: rgb(241, 245, 249); color: rgb(15, 23, 42); text-align: left; padding: 4px 5px; border: 1px solid rgb(203, 213, 225); font-weight: 700; text-transform: uppercase; font-size: 7.5pt; }
+          td { padding: 4px 5px; border: 1px solid rgb(226, 232, 240); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
           tr { page-break-inside: avoid; }
-          tr:nth-child(even) { background-color: #f8fafc; }
+          tr:nth-child(even) { background-color: rgb(248, 250, 252); }
           .badge { display: inline-block; padding: 1px 4px; border-radius: 3px; font-size: 7.5px; font-weight: 700; text-transform: uppercase; }
-          .badge-active { background: #dcfce7; color: #15803d; }
-          .badge-suspended { background: #fef3c7; color: #b45309; }
-          .badge-closed { background: #f1f5f9; color: #64748b; }
-          .footer { margin-top: 10px; font-size: 8px; color: #94a3b8; display: flex; justify-content: space-between; border-top: 1px solid #e2e8f0; padding-top: 4px; }
+          .badge-active { background: rgb(220, 252, 231); color: rgb(21, 128, 61); }
+          .badge-suspended { background: rgb(254, 243, 199); color: rgb(180, 83, 9); }
+          .badge-closed { background: rgb(241, 245, 249); color: rgb(100, 116, 139); }
+          .footer { margin-top: 10px; font-size: 8px; color: rgb(148, 163, 184); display: flex; justify-content: space-between; border-top: 1px solid rgb(226, 232, 240); padding-top: 4px; }
         </style>
       </head>
       <body>

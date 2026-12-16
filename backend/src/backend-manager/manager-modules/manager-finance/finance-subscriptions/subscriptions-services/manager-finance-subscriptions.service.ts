@@ -16,7 +16,11 @@ import { ManagerFinanceSubscriptionsRepository } from '@/backend-manager/manager
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerFinanceSubscriptionDomain } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-domain/manager-finance-subscriptions.domain.js';
-import type { ManagerFinanceSubscriptionsQueryDto } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-dto/manager-finance-subscriptions.dto.js';
+import type {
+  ManagerFinanceSubscriptionsQueryDto,
+  RenewManagerSubscriptionDto,
+  UpgradeManagerSubscriptionDto,
+} from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-dto/manager-finance-subscriptions.dto.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -156,6 +160,54 @@ export class ManagerFinanceSubscriptionsService {
       return {
         success: true,
         message: 'MANAGER.SUBSCRIPTION_CANCELLED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerFinanceSubscriptionsTransactionFailedException();
+    }
+  }
+
+  async renewSubscription(
+    libraryId: string | undefined,
+    id: string,
+    dto: RenewManagerSubscriptionDto,
+  ): Promise<ApiSuccess<ManagerFinanceSubscriptionDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validId = this.assertUuid(id, 'id');
+    const ds = this.assertDb();
+
+    try {
+      const data = await ds.transaction((em) => this.repository.renewSubscription(em, validLibraryId, validId, dto));
+      return {
+        success: true,
+        message: 'MANAGER.SUBSCRIPTION_RENEWED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerFinanceSubscriptionsTransactionFailedException();
+    }
+  }
+
+  async upgradeSubscription(
+    libraryId: string | undefined,
+    id: string,
+    dto: UpgradeManagerSubscriptionDto,
+  ): Promise<ApiSuccess<ManagerFinanceSubscriptionDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validId = this.assertUuid(id, 'id');
+    const ds = this.assertDb();
+
+    try {
+      const data = await ds.transaction((em) => this.repository.upgradeSubscription(em, validLibraryId, validId, dto));
+      return {
+        success: true,
+        message: 'MANAGER.SUBSCRIPTION_UPGRADED',
         data,
         requestId: randomUUID(),
         statusCode: HttpStatus.OK,

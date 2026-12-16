@@ -2,6 +2,7 @@
 // Responsibility: AdminFinanceRefundsTimeHorizonBar component owned by admin_finance_refunds.
 
 import { Calendar } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 export type AdminFinanceRefundsTimeHorizon = 'all' | 'today' | 'this_week' | 'this_month' | 'custom';
 
@@ -26,21 +27,22 @@ export function AdminFinanceRefundsTimeHorizonBar({
   timeRangeLabel,
   count,
 }: AdminFinanceRefundsTimeHorizonBarProps) {
+  const t = useTranslations('ADMIN_FINANCE_LEDGER_PAGES');
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-3 shadow-card">
       <div className="flex flex-wrap items-center gap-2">
         <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-text-secondary">
           <Calendar size={14} className="text-primary shrink-0" aria-hidden="true" />
-          Period:
+          {t('PERIOD_LABEL')}
         </span>
         <div className="flex flex-wrap items-center gap-1 rounded-lg bg-surface-highlight p-1 border border-border">
           {(
             [
-              { id: 'all', label: 'All Time' },
-              { id: 'today', label: 'Today' },
-              { id: 'this_week', label: 'This Week' },
-              { id: 'this_month', label: 'This Month' },
-              { id: 'custom', label: 'Custom' },
+              { id: 'all', label: t('RANGE_ALL') },
+              { id: 'today', label: t('RANGE_TODAY') },
+              { id: 'this_week', label: t('RANGE_THIS_WEEK') },
+              { id: 'this_month', label: t('RANGE_THIS_MONTH') },
+              { id: 'custom', label: t('RANGE_CUSTOM') },
             ] as const
           ).map((item) => (
             <button
@@ -64,16 +66,16 @@ export function AdminFinanceRefundsTimeHorizonBar({
               type="date"
               value={customStartDate}
               onChange={(e) => setCustomStartDate(e.target.value)}
-              aria-label="Start date"
+              aria-label={t('START_DATE')}
               className="rounded-lg border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-primary"
             />
-            <span className="text-text-secondary">to</span>
+            <span className="text-text-secondary">{t('DATE_TO')}</span>
             <input
               maxLength={100}
               type="date"
               value={customEndDate}
               onChange={(e) => setCustomEndDate(e.target.value)}
-              aria-label="End date"
+              aria-label={t('END_DATE')}
               className="rounded-lg border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-primary"
             />
           </div>
@@ -82,9 +84,9 @@ export function AdminFinanceRefundsTimeHorizonBar({
 
       <div className="flex items-center gap-2">
         <span className="inline-flex items-center gap-1 rounded-full bg-primary-subtle px-2.5 py-0.5 text-xs font-semibold text-primary">
-          Scope: {timeRangeLabel}
+          {t('SCOPE_LABEL')} {timeRangeLabel}
         </span>
-        <span className="text-xs text-text-secondary">({count} records)</span>
+        <span className="text-xs text-text-secondary">{t('RECORDS_COUNT', { count })}</span>
       </div>
     </div>
   );

@@ -2,6 +2,7 @@
 // FLOW: Feature caller -> superadmin_libraries_overview.api.ts -> apiFetch -> backend LibraryDirectory controllers
 import { apiFetch, type ApiResponse } from '@/lib/api';
 import { SUPERADMIN_LIBRARIES_OVERVIEW_API } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/config/superadmin_libraries_overview.url_config';
+import { LibraryDirectoryRowResponseSchema } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/schemas/SuperadminLibrariesOverviewSchema';
 
 export const SUPERADMIN_LIBRARIES_OVERVIEW_API_CONTRACT_STATUS = {
   status: 'VERIFIED',
@@ -21,7 +22,14 @@ export async function fetchLibrariesDirectory(
       ).toString()
     : '';
   const url = qs ? `${SUPERADMIN_LIBRARIES_OVERVIEW_API.list}?${qs}` : SUPERADMIN_LIBRARIES_OVERVIEW_API.list;
-  return apiFetch<unknown[]>(url, { method: 'GET' });
+  const res = await apiFetch<unknown[]>(url, { method: 'GET' });
+  if (res.success && Array.isArray(res.data)) {
+    const parsed = LibraryDirectoryRowResponseSchema.array().safeParse(res.data);
+    if (parsed.success) {
+      return { ...res, data: parsed.data };
+    }
+  }
+  return res;
 }
 
 export async function fetchLibraryPlans(): Promise<ApiResponse<unknown[]>> {
@@ -83,5 +91,46 @@ export async function updateLibrarySettings(
     body: JSON.stringify(payload),
     idempotencyKey,
     headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey, 'If-Match': `"${ifMatchRevision}"` },
+  });
+}
+
+export async function createLibraryAdminAccount(
+  libraryId: string,
+  payload: Record<string, unknown>,
+  idempotencyKey: string,
+): Promise<ApiResponse<unknown>> {
+  return apiFetch<ApiResponse<unknown>>(SUPERADMIN_LIBRARIES_OVERVIEW_API.createAdminAccount(libraryId), {
+    method: 'POST',
+    body: JSON.stringify(payload),
+    idempotencyKey,
+    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+  });
+}
+
+export async function startLibraryImpersonation(
+  libraryId: string,
+  payload: { reason: string; ticketRef?: string },
+  idempotencyKey: string,
+): Promise<ApiResponse<unknown>> {
+  return apiFetch<ApiResponse<unknown>>(SUPERADMIN_LIBRARIES_OVERVIEW_API.impersonate(libraryId), {
+    method: 'POST',
+    body: JSON.stringify(payload),
+    idempotencyKey,
+    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+  });
+}
+
+export async function deleteLibraryDirectoryEntry(
+  id: string,
+  idempotencyKey: string,
+  ifMatchRevision?: number,
+): Promise<ApiResponse<unknown>> {
+  return apiFetch<ApiResponse<unknown>>(SUPERADMIN_LIBRARIES_OVERVIEW_API.delete(id), {
+    method: 'DELETE',
+    idempotencyKey,
+    headers: {
+      'Idempotency-Key': idempotencyKey,
+      ...(typeof ifMatchRevision === 'number' ? { 'If-Match': `"${ifMatchRevision}"` } : {}),
+    },
   });
 }

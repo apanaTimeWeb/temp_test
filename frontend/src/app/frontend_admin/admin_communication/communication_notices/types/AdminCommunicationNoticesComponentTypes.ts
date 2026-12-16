@@ -15,6 +15,7 @@ export type NoticePriority = 'STANDARD' | 'URGENT' | 'EMERGENCY';
 
 export interface Notice {
   id: string;
+  branchId?: string;
   title: string;
   message: string;
   validTill: string;

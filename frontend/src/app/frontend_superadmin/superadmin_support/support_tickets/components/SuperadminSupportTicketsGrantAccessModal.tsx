@@ -33,7 +33,7 @@ export default function SuperadminSupportTicketsGrantAccessModal({
 
   return (
     <div
-      className="fixed inset-0 z-[10000] bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto motion-safe:animate-in fade-in motion-safe:duration-150"
+      className="fixed inset-0 z-[10000] bg-overlay-backdrop backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto motion-safe:animate-in fade-in motion-safe:duration-150"
       onClick={(e) => {
         if (e.target === e.currentTarget) setShowGrantAccessModal(false);
       }}

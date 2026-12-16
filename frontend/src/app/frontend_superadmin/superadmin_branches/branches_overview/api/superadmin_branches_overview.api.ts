@@ -4,7 +4,11 @@ import type { SuperadminBranchRecord, SuperadminBranchAuditLog } from '@/app/fro
 import { SUPERADMIN_BRANCHES_OVERVIEW_API } from '@/app/frontend_superadmin/superadmin_branches/branches_overview/config/superadmin_branches_overview.url_config';
 
 export async function fetchSuperadminBranchesApi(): Promise<ApiResponse<SuperadminBranchRecord[]>> {
-  return apiFetch<SuperadminBranchRecord[]>(SUPERADMIN_BRANCHES_OVERVIEW_API.list, { method: 'GET' });
+  return apiFetch<SuperadminBranchRecord[]>(`${SUPERADMIN_BRANCHES_OVERVIEW_API.list}?limit=100`, { method: 'GET' });
+}
+
+export async function fetchSuperadminBranchAuditLogsApi(branchId: string): Promise<ApiResponse<SuperadminBranchAuditLog[]>> {
+  return apiFetch<SuperadminBranchAuditLog[]>(SUPERADMIN_BRANCHES_OVERVIEW_API.auditLogs(branchId), { method: 'GET' });
 }
 
 export async function fetchSuperadminBranchesLibrariesApi(): Promise<ApiResponse<unknown>> {
@@ -25,7 +29,12 @@ export async function createSuperadminBranchApi(
 
 export async function updateSuperadminBranchApi(
   branchId: string,
-  payload: Partial<Pick<SuperadminBranchRecord, 'name' | 'city' | 'address' | 'capacity' | 'workingHours' | 'weeklyHolidays' | 'allowedModules'>>,
+  payload: Partial<
+    Pick<
+      SuperadminBranchRecord,
+      'name' | 'city' | 'state' | 'address' | 'pinCode' | 'phone' | 'email' | 'capacity' | 'workingHours' | 'weeklyHolidays' | 'allowedModules'
+    >
+  >,
   idempotencyKey = createIdempotencyKey(),
 ): Promise<ApiResponse<SuperadminBranchRecord>> {
   return apiFetch<SuperadminBranchRecord>(SUPERADMIN_BRANCHES_OVERVIEW_API.update(branchId), {
@@ -78,7 +87,7 @@ export async function transferSuperadminBranchManagerApi(
       branchId,
       newManagerName: managerName.trim(),
       newManagerEmail: managerEmail.trim(),
-      newManagerPhone: (extra?.managerPhone ?? '+919876543210').trim(),
+      ...(extra?.managerPhone?.trim() ? { newManagerPhone: extra.managerPhone.trim() } : {}),
       reason: extra?.reason && extra.reason.trim().length >= 5 ? extra.reason.trim() : 'Manager reassigned by SuperAdmin',
     }),
     idempotencyKey,

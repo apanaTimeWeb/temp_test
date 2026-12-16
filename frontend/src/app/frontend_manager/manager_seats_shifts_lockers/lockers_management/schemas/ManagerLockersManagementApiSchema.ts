@@ -17,3 +17,28 @@ export const ManagerLockersManagementListSchema = z
     const rows = Array.isArray(payload) ? payload : payload.items;
     return rows.map((row) => mapManagerLockerRow(row));
   });
+
+const RawLockerMemberOptionSchema = z.object({
+  id: z.string().optional(),
+  smartId: z.string().optional(),
+  memberCode: z.string().optional(),
+  name: z.string().optional(),
+  exam: z.string().optional(),
+  plan: z.string().optional(),
+}).passthrough();
+
+export const ManagerLockersManagementMemberOptionsSchema = z
+  .union([
+    z.array(RawLockerMemberOptionSchema),
+    z.object({ items: z.array(RawLockerMemberOptionSchema) }).passthrough(),
+  ])
+  .transform((payload) => {
+    const rows = Array.isArray(payload) ? payload : payload.items;
+    return rows.map((r) => ({
+      uuid: typeof r.id === 'string' ? r.id : '',
+      smartId: String(r.smartId ?? r.memberCode ?? r.id ?? ''),
+      name: String(r.name ?? 'Member'),
+      exam: String(r.exam ?? 'General'),
+      plan: String(r.plan ?? 'Active Plan'),
+    }));
+  });

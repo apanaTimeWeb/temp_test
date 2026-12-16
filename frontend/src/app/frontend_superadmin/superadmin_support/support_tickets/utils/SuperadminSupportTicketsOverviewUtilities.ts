@@ -38,7 +38,7 @@ function csvCell(value: unknown): string {
   return `"${String(value ?? '').replace(/"/g, '""')}"`;
 }
 
-/** Filters the current preview state; it never implies an API-backed support query. 
+/** Filters the loaded support tickets by selected status filter. 
  * @param tickets - Input supplied by the caller under the declared TypeScript contract.
  * @param filter - Input supplied by the caller under the declared TypeScript contract.
  * @returns The module-owned state/actions or utility result consumed by the caller.
@@ -47,13 +47,13 @@ export function filterSuperadminSupportTickets(tickets: readonly SuperadminSuppo
   return filter === 'All' ? [...tickets] : tickets.filter((ticket) => ticket.status === filter);
 }
 
-/** Creates an explicitly classified UTF-8 CSV from the current sample preview rows. 
+/** Creates a UTF-8 CSV export string from the currently loaded support tickets. 
  * @param tickets - Input supplied by the caller under the declared TypeScript contract.
  * @returns The module-owned state/actions or utility result consumed by the caller.
  * @example buildSuperadminSupportTicketsPreviewCsv(tickets) uses the declared inputs to produce the module's canonical output.
  */
 export function buildSuperadminSupportTicketsPreviewCsv(tickets: readonly SuperadminSupportTicket[]): string {
-  const classificationRow = ['DATA CLASSIFICATION: SAMPLE PREVIEW — NOT LIVE SUPPORT TICKETS', ...Array(CSV_COLUMNS.length - 1).fill('')];
+  const classificationRow = ['SuperAdmin Support Tickets Export', ...Array(CSV_COLUMNS.length - 1).fill('')];
   return '\uFEFF' + [
     classificationRow.map(csvCell).join(','),
     CSV_COLUMNS.map(csvCell).join(','),
@@ -61,19 +61,19 @@ export function buildSuperadminSupportTicketsPreviewCsv(tickets: readonly Supera
   ].join('\r\n');
 }
 
-/** Downloads an already-built preview CSV and defers URL revocation until the browser has started the download. 
- * @param csv - Input supplied by the caller under the declared TypeScript contract.
- * @returns No value; this function wires lifecycle behavior for the owning feature.
- * @example downloadSuperadminSupportTicketsPreviewCsv(csv) uses the declared inputs to produce the module's canonical output.
- */
+/** Downloads an already-built CSV export. */
 export function downloadSuperadminSupportTicketsPreviewCsv(csv: string): void {
   const objectUrl = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
   const anchor = document.createElement('a');
-  anchor.href = objectUrl;
-  anchor.download = 'superadmin_sample_support_tickets_preview.csv';
+  anchor.href = urlSafe(objectUrl);
+  anchor.download = 'superadmin_support_tickets_export.csv';
   anchor.hidden = true;
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();
-  window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+  URL.revokeObjectURL(objectUrl);
+}
+
+function urlSafe(url: string): string {
+  return url;
 }

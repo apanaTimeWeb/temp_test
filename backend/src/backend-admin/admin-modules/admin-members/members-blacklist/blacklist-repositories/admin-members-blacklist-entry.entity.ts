@@ -99,9 +99,18 @@ export class AdminMembersBlacklistEntryEntity extends BaseTenantEntity {
   @Column({ name: 'blocked_biometric', type: 'boolean', default: false, comment: 'Whether biometric gate access was blocked.' })
   declare blockedBiometric: boolean;
 
-  @Column({ name: 'confiscated_deposit', type: 'boolean', default: false, comment: 'Whether caution deposit was confiscated.' })
+  @Column({ name: 'confiscated_deposit', type: 'boolean', default: false, comment: 'Whether caution deposit was forfeited.' })
   declare confiscatedDeposit: boolean;
 
-  @Column({ name: 'incident_notes', type: 'text', nullable: true, comment: 'Detailed security incident notes.' })
+  @Column({ name: 'incident_notes', type: 'text', nullable: true, comment: 'Additional disciplinary notes.' })
   declare incidentNotes: string | null;
+
+  @Column({ name: 'pardon_reason', type: 'text', nullable: true, comment: 'Reason entered when revoking/pardoning a ban.' })
+  declare pardonReason: string | null;
+
+  @Column({ name: 'pardon_date', type: 'date', nullable: true, comment: 'YYYY-MM-DD pardon/reinstatement date.' })
+  declare pardonDate: string | null;
+
+  @Column({ name: 'pardoned_by', type: 'varchar', length: 120, nullable: true, comment: 'Actor who lifted the blacklist ban.' })
+  declare pardonedBy: string | null;
 }

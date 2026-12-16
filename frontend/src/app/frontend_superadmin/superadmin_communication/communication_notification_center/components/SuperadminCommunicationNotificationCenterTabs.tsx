@@ -14,7 +14,10 @@ import {
   useSuperadminCommunicationNotificationCenterStore,
   type NotificationCenterTab,
 } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/state/useSuperadminCommunicationNotificationCenterStore';
-import { useSuperadminNotificationsQuery } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/hooks/useSuperadminCommunicationNotificationCenterQueries';
+import {
+  useSuperadminNotificationsQuery,
+  useSuperadminTemplatesQuery,
+} from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/hooks/useSuperadminCommunicationNotificationCenterQueries';
 
 interface TabItem {
   id: NotificationCenterTab;
@@ -27,6 +30,7 @@ interface TabItem {
 export function SuperadminCommunicationNotificationCenterTabs() {
   const { activeTab, setActiveTab } = useSuperadminCommunicationNotificationCenterStore();
   const { data: notifications } = useSuperadminNotificationsQuery();
+  const { data: templates } = useSuperadminTemplatesQuery();
 
   // Sync tab with URL search param on mount & change
   useEffect(() => {
@@ -39,7 +43,7 @@ export function SuperadminCommunicationNotificationCenterTabs() {
     } else if (requestedTab === 'payment-reminders') {
       if (activeTab !== 'overview') setActiveTab('overview');
     } else {
-      const validTabs: NotificationCenterTab[] = ['overview', 'templates', 'logs', 'usage'];
+      const validTabs: NotificationCenterTab[] = ['overview', 'templates', 'logs', 'usage', 'wallet'];
       if (validTabs.includes(requestedTab as NotificationCenterTab) && requestedTab !== activeTab) {
         setActiveTab(requestedTab as NotificationCenterTab);
       }
@@ -61,7 +65,12 @@ export function SuperadminCommunicationNotificationCenterTabs() {
 
   const tabs: TabItem[] = [
     { id: 'overview', label: 'Notification Cockpit', icon: BellRing },
-    { id: 'templates', label: 'Multi-Channel Templates', icon: FileText, badge: '10' },
+    {
+      id: 'templates',
+      label: 'Multi-Channel Templates',
+      icon: FileText,
+      badge: templates?.length ? String(templates.length) : undefined,
+    },
     {
       id: 'logs',
       label: 'Delivery Audit Logs',

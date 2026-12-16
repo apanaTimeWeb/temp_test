@@ -12,6 +12,7 @@ export interface AdminEnquiryDbRow {
   readonly id: string;
   readonly library_id: string;
   readonly branch_id: string;
+  readonly branch_name?: string | null;
   readonly name: string;
   readonly phone: string;
   readonly preferred_shift: string | null;
@@ -22,6 +23,7 @@ export interface AdminEnquiryDbRow {
   readonly notes: string | null;
   readonly enquiry_date: string | null;
   readonly converted_member_id: string | null;
+  readonly latest_follow_up_date?: string | null;
   readonly created_at: Date | string;
 }
 
@@ -41,6 +43,7 @@ export class AdminMembersEnquiriesMapper {
       id: row.id,
       libraryId: row.library_id,
       branchId: row.branch_id,
+      ...(row.branch_name ? { branchName: row.branch_name } : {}),
       name: row.name,
       phone: row.phone,
       preferredShift: row.preferred_shift,
@@ -51,6 +54,7 @@ export class AdminMembersEnquiriesMapper {
       notes: row.notes,
       enquiryDate: row.enquiry_date,
       convertedMemberId: row.converted_member_id,
+      ...(row.latest_follow_up_date ? { latestFollowUpDate: row.latest_follow_up_date } : {}),
       createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at),
       ...(followUps ? { followUps } : {}),
     };

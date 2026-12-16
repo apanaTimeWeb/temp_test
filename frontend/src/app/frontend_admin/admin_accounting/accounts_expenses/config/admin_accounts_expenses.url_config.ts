@@ -10,8 +10,10 @@ export const ADMIN_ACCOUNTS_EXPENSES_ROUTES = {
 export const ADMIN_ACCOUNTS_EXPENSES_API = {
   LIST: '/api/v1/admin/accounting/expenses',
   CATEGORIES: '/api/v1/admin/accounting/expenses/categories',
+  DETAIL: (id: string) => `/api/v1/admin/accounting/expenses/${encodeURIComponent(id)}`,
   CREATE: '/api/v1/admin/accounting/expenses',
   APPROVAL: (id: string) => `/api/v1/admin/accounting/expenses/${encodeURIComponent(id)}/approval`,
+  DELETE: (id: string) => `/api/v1/admin/accounting/expenses/${encodeURIComponent(id)}`,
 } as const;
 
 export const ADMIN_ACCOUNTING_EXPENSE_CATEGORIES = [

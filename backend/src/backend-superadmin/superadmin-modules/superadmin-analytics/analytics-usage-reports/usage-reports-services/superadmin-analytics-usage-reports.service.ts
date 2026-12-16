@@ -44,21 +44,33 @@ function resolveDateBounds(filter?: Pick<SuperadminAnalyticsUsageReportsFilterDt
   }
   const now = new Date();
   switch (filter?.dateRange) {
+    case 'TODAY':
     case 'today': {
       const start = new Date(now);
       start.setUTCHours(0, 0, 0, 0);
       return { startDate: start.toISOString(), endDate: now.toISOString() };
     }
+    case 'THIS_WEEK':
     case 'last_7_days':
       return { startDate: new Date(now.getTime() - 7 * 86_400_000).toISOString(), endDate: now.toISOString() };
+    case 'THIS_MONTH':
+    case 'LAST_30_DAYS':
     case 'last_30_days':
       return { startDate: new Date(now.getTime() - 30 * 86_400_000).toISOString(), endDate: now.toISOString() };
+    case 'LAST_MONTH': {
+      const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1, 0, 0, 0, 0));
+      const end = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 0, 23, 59, 59, 999));
+      return { startDate: start.toISOString(), endDate: end.toISOString() };
+    }
+    case 'LAST_90_DAYS':
     case 'last_90_days':
       return { startDate: new Date(now.getTime() - 90 * 86_400_000).toISOString(), endDate: now.toISOString() };
+    case 'THIS_YEAR':
     case 'this_year': {
       const start = new Date(Date.UTC(now.getUTCFullYear(), 0, 1, 0, 0, 0, 0));
       return { startDate: start.toISOString(), endDate: now.toISOString() };
     }
+    case 'ALL_TIME':
     case 'all_time':
     default:
       return {};
@@ -104,6 +116,8 @@ export class SuperadminAnalyticsUsageReportsService {
     const { startDate, endDate } = resolveDateBounds(filter);
     const repoFilter: UsageMetricsFilter = {
       libraryId: normalizeSentinel(filter?.libraryId),
+      adminId: normalizeSentinel(filter?.adminId),
+      branchId: normalizeSentinel(filter?.branchId),
       startDate,
       endDate,
       status: normalizeSentinel(filter?.status),
@@ -170,6 +184,8 @@ export class SuperadminAnalyticsUsageReportsService {
     const mergedFilter: Partial<SuperadminAnalyticsUsageReportsFilterDto> = {
       ...(request?.filters ?? {}),
       libraryId: request?.libraryId ?? request?.filters?.libraryId,
+      adminId: request?.filters?.adminId,
+      branchId: request?.filters?.branchId,
       startDate: request?.startDate ?? request?.filters?.startDate,
       endDate: request?.endDate ?? request?.filters?.endDate,
       dateRange: request?.filters?.dateRange,
@@ -183,6 +199,14 @@ export class SuperadminAnalyticsUsageReportsService {
     const report = await this.getReport(actor, mergedFilter);
     const format: SuperadminAnalyticsUsageReportsExportFormat =
       request?.exportFormat ?? (request?.format === 'json' || request?.format === 'download' ? 'JSON' : 'CSV');
+
+    await this.readRepository?.recordExportAudit?.({
+      actorId: actor.actorId,
+      libraryId: normalizeSentinel(mergedFilter.libraryId),
+      format,
+      recordCount: report.items?.length ?? 0,
+    });
+
     return {
       exportedAt: new Date().toISOString(),
       format,

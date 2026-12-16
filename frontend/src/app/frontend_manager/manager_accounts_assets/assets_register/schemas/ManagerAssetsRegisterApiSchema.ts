@@ -5,12 +5,13 @@ const RawAssetSchema = z.object({
   id: z.union([z.number(), z.string()]),
   name: z.string().optional().default(''),
   category: z.string().optional().default('General'),
-  purchaseDate: z.string().optional().default(''),
+  purchaseDate: z.string().nullable().optional().transform((v) => v ?? ''),
   purchaseValue: z.coerce.number().optional(),
   purchaseCostMinor: z.coerce.number().optional(),
   currentValue: z.coerce.number().optional(),
-  location: z.string().optional(),
-  locationWithinBranch: z.string().optional(),
+  currentBookValueMinor: z.coerce.number().optional(),
+  location: z.string().nullable().optional(),
+  locationWithinBranch: z.string().nullable().optional(),
   status: z.string().optional().default('active'),
 }).passthrough();
 
@@ -36,7 +37,7 @@ function normalizeAsset(row: z.infer<typeof RawAssetSchema>, idx: number): Manag
     category: row.category,
     purchaseDate: row.purchaseDate,
     purchaseValue: purchaseVal,
-    currentValue: row.currentValue ?? purchaseVal,
+    currentValue: row.currentValue ?? row.currentBookValueMinor ?? purchaseVal,
     location: row.location ?? row.locationWithinBranch ?? 'Main Hall',
     status: normalizeStatus(row.status),
   };

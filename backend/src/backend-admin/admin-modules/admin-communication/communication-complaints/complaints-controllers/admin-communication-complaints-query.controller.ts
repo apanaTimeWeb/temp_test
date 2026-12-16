@@ -20,7 +20,7 @@ import type { AdminCommunicationComplaintDomain } from '@/backend-admin/admin-mo
 @ApiTags('Admin Communication - Complaints')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(AdminRole.ADMIN, AdminRole.LIBRARY_OWNER)
-@Controller(['api/v1/admin/communication/complaints', 'communication/complaints'])
+@Controller('api/v1/admin/communication/complaints')
 export class AdminCommunicationComplaintsQueryController {
   constructor(private readonly service: AdminCommunicationComplaintsService) {}
 
@@ -33,6 +33,7 @@ export class AdminCommunicationComplaintsQueryController {
   @ApiQuery({ name: 'status', required: false })
   @ApiQuery({ name: 'priority', required: false })
   @ApiQuery({ name: 'escalated', required: false })
+  @ApiQuery({ name: 'search', required: false })
   @ApiQuery({ name: 'page', required: false, type: Number })
   @ApiQuery({ name: 'limit', required: false, type: Number })
   @ApiQuery({ name: 'format', required: false })
@@ -50,6 +51,7 @@ export class AdminCommunicationComplaintsQueryController {
       query?.escalated,
       query?.page,
       query?.limit,
+      query?.search,
     );
     if (query?.format === 'rag') {
       return mapAdminCommunicationComplaintsListToRag(res.data);

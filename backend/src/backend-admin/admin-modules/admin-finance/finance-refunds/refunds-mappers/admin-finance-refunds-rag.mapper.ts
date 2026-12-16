@@ -10,7 +10,7 @@ export interface AdminFinanceRefundsRagDocument {
 }
 
 const PII_KEYS = new Set([
-  'email', 'phone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
+  'email', 'studentEmail', 'phone', 'studentPhone', 'mobile', 'password', 'passwordHash', 'token', 'secret', 'otp', 'aadhaar', 'pan',
 ]);
 
 export function mapAdminFinanceRefundsToRag(item: unknown, index = 0): AdminFinanceRefundsRagDocument {

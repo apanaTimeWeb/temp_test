@@ -150,7 +150,7 @@ export function AdminCommunicationNoticeModal({
                   {t('NOTICE_TITLE_LABEL')} <span className="text-danger-text">*</span>
                 </label>
                 <input
-                  maxLength={30}
+                  maxLength={160}
                   id="admin-communication-notice-title"
                   className="min-h-11 border-border bg-input text-body text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50 py-2 px-3 border rounded w-full"
                   placeholder={t('NOTICE_TITLE_PLACEHOLDER')}
@@ -218,7 +218,6 @@ export function AdminCommunicationNoticeModal({
                   {t('NOTICE_VALID_TILL_LABEL')} <span className="text-danger-text">*</span>
                 </label>
                 <input
-                  maxLength={30}
                   id="admin-communication-notice-valid-till"
                   type="date"
                   className="min-h-11 border-border bg-input text-body text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50 py-2 px-3 border rounded w-full"
@@ -268,6 +267,7 @@ export function AdminCommunicationNoticeModal({
                 </button>
                 <button
                   type="submit"
+                  disabled={noticeForm.formState.isSubmitting}
                   data-testid="admin_communication-page-control-007"
                   className={`min-h-11 px-4 py-2 font-semibold rounded motion-safe:transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${isEmergency ? 'bg-danger text-on-primary hover:opacity-90 shadow-lg' : 'bg-primary text-on-primary hover:bg-primary-hover'}`}
                 >

@@ -1532,7 +1532,7 @@
 /* Auto-suspend KPI cards extracted out of JSX */
 .fin-autosuspend-kpi-card--sky {
   border-color: rgba(14, 165, 233, 0.4);
-  background: linear-gradient(135deg, rgba(8, 47, 73, 0.8), var(--color-info-bg), rgba(12, 74, 110, 0.6));
+  background: var(--color-info-bg);
   box-shadow: 0 10px 15px -3px rgba(8, 47, 73, 0.4);
 }
 .fin-autosuspend-kpi-card--sky .fin-autosuspend-kpi-icon { background: rgba(14, 165, 233, 0.2); color: var(--color-info); border-color: rgba(14, 165, 233, 0.4); }
@@ -1542,7 +1542,7 @@
 
 .fin-autosuspend-kpi-card--rose {
   border-color: rgba(244, 63, 94, 0.4);
-  background: linear-gradient(135deg, rgba(76, 5, 25, 0.8), var(--color-danger-bg), rgba(136, 19, 55, 0.6));
+  background: var(--color-danger-bg);
   box-shadow: 0 10px 15px -3px rgba(76, 5, 25, 0.4);
 }
 .fin-autosuspend-kpi-card--rose .fin-autosuspend-kpi-icon { background: rgba(244, 63, 94, 0.2); color: var(--color-danger); border-color: rgba(244, 63, 94, 0.4); }
@@ -1552,7 +1552,7 @@
 
 .fin-autosuspend-kpi-card--emerald {
   border-color: rgba(16, 185, 129, 0.4);
-  background: linear-gradient(135deg, rgba(2, 44, 34, 0.8), var(--color-success-bg), rgba(6, 78, 59, 0.6));
+  background: var(--color-success-bg);
   box-shadow: 0 10px 15px -3px rgba(2, 44, 34, 0.4);
 }
 .fin-autosuspend-kpi-card--emerald .fin-autosuspend-kpi-icon { background: rgba(16, 185, 129, 0.2); color: var(--color-success); border-color: rgba(16, 185, 129, 0.4); }
@@ -1562,7 +1562,7 @@
 
 .fin-autosuspend-kpi-card--purple {
   border-color: rgba(168, 85, 247, 0.4);
-  background: linear-gradient(135deg, rgba(59, 7, 100, 0.8), var(--color-purple-bg), rgba(88, 28, 135, 0.6));
+  background: var(--color-purple-bg);
   box-shadow: 0 10px 15px -3px rgba(59, 7, 100, 0.4);
 }
 .fin-autosuspend-kpi-card--purple .fin-autosuspend-kpi-icon { background: rgba(168, 85, 247, 0.2); color: var(--color-purple-text); border-color: rgba(168, 85, 247, 0.4); }

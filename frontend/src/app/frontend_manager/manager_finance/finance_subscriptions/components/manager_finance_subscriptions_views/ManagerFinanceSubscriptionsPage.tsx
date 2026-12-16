@@ -1,5 +1,6 @@
 'use client';
 
+import { ManagerFinanceSubscriptionsLoadingState } from '@/app/frontend_manager/manager_finance/finance_subscriptions/components/manager_finance_subscriptions_empty_states/ManagerFinanceSubscriptionsLoadingState';
 import ManagerFinanceSubscriptionsDetailModal from '@/app/frontend_manager/manager_finance/finance_subscriptions/components/manager_finance_subscriptions_views/ManagerFinanceSubscriptionsDetailModal';
 import ManagerFinanceSubscriptionsHeader from '@/app/frontend_manager/manager_finance/finance_subscriptions/components/manager_finance_subscriptions_views/ManagerFinanceSubscriptionsHeader';
 import ManagerFinanceSubscriptionsKpiGrid from '@/app/frontend_manager/manager_finance/finance_subscriptions/components/manager_finance_subscriptions_views/ManagerFinanceSubscriptionsKpiGrid';
@@ -32,7 +33,17 @@ export default function ManagerFinanceSubscriptionsPage(_routeQuery: ManagerFina
   const statusFilter = urlFilters.status;
   const planFilter = urlFilters.plan;
   const shiftFilter = urlFilters.shift;
-  const { rows, setRows } = useManagerFinanceSubscriptionsData();
+  const {
+    rows,
+    isLoading,
+    isError,
+    error,
+    refetch,
+    renewSubscription,
+    upgradeSubscription,
+    cancelSubscription,
+    isCancelling,
+  } = useManagerFinanceSubscriptionsData();
   const [selectedSub, setSelectedSub] = useState<(typeof rows)[0] | null>(null);
   const [renewingSub, setRenewingSub] = useState<(typeof rows)[0] | null>(null);
   const [upgradingSub, setUpgradingSub] = useState<(typeof rows)[0] | null>(null);
@@ -82,8 +93,20 @@ export default function ManagerFinanceSubscriptionsPage(_routeQuery: ManagerFina
     countWithDues: rows.filter((r) => r.due > 0).length,
   }), [rows]);
 
+  if (isLoading && rows.length === 0) {
+    return <ManagerFinanceSubscriptionsLoadingState />;
+  }
+
   return (
     <div className="space-y-6" data-route-view={_routeQuery.view} data-route-id={_routeQuery.id}>
+      {isError && (
+        <div role="alert" className="mgr-card p-3 border border-danger-border bg-danger-bg text-danger flex items-center justify-between gap-3 text-xs">
+          <span>{(error as Error | null)?.message || 'Unable to load subscriptions from server.'}</span>
+          <button type="button" onClick={() => void refetch()} className="mgr-btn-ghost mgr-btn-sm">
+            Retry
+          </button>
+        </div>
+      )}
       <p className="hidden" data-testid="manager-finance-subscriptions-sample-warning" role="status">
         {tManagerUi('subscription_rows_and_amounts_are_illustrative_sample_da_4b9c16')}
       </p>
@@ -95,7 +118,7 @@ export default function ManagerFinanceSubscriptionsPage(_routeQuery: ManagerFina
         onQuickRenew={() => { const urgent = [...rows].sort((a, b) => a.daysLeft - b.daysLeft)[0] || rows[0]; if (urgent) setRenewingSub(urgent); }}
         onExportCsv={() => { exportSubscriptionsCsv(rows); setActionFeedback('Subscriptions CSV exported successfully.'); }}
         onPrint={() => { if (typeof window !== 'undefined') window.print(); setActionFeedback('Subscription summary report sent to printer.'); }}
-        onImport={() => setActionFeedback('Subscription importer verified: 7 member subscription records loaded.')}
+        onImport={() => { void refetch(); setActionFeedback(`Subscription directory synced: ${rows.length} member subscription records verified.`); }}
         onWhatsApp={() => {
           const activeCount = rows.filter((r) => r.status === 'active').length;
           const expiringCount = rows.filter((r) => r.status === 'active' && r.daysLeft <= 15).length;
@@ -119,7 +142,7 @@ export default function ManagerFinanceSubscriptionsPage(_routeQuery: ManagerFina
       <div className="flex flex-wrap items-center gap-2.5 p-3 rounded-xl bg-surface border border-border">
         <div className="relative w-full sm:w-64">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
-          <input maxLength={30} type="text" placeholder="Search student, smart ID, plan..." className="mgr-input !pl-10 !pr-9 text-xs w-full" value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setPage(0); }} />
+          <input maxLength={100} type="text" placeholder="Search student, smart ID, plan..." className="mgr-input !pl-10 !pr-9 text-xs w-full" value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setPage(0); }} />
           {searchQuery && (
             <button type="button" onClick={() => { setSearchQuery(''); setPage(0); }} className="absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-primary p-0.5 rounded cursor-pointer" title="Clear search">
               <X size={13} />
@@ -164,12 +187,40 @@ export default function ManagerFinanceSubscriptionsPage(_routeQuery: ManagerFina
         labels={{ student: tManagerUi('student'), smartId: tManagerUi('smart_id'), plan: tManagerUi('plan'), startDate: tManagerUi('start_date'), endDate: tManagerUi('end_date'), daysLeft: tManagerUi('days_left'), baseInr: tManagerUi('base_inr'), discountInr: tManagerUi('discount_inr'), totalInr: tManagerUi('total_inr'), paidInr: tManagerUi('paid_inr'), dueInr: tManagerUi('due_inr'), status: tManagerUi('status'), actions: tManagerUi('actions'), noSubscriptions: tManagerUi('no_subscriptions_found'), renewalUnavailable: tManagerUi('renewal_unavailable'), renewalUnavailableHint: tManagerUi('renewal_unavailable_this_is_a_sample_subscription_withou_4070ba'), view: tManagerUi('view'), daysAgoCount: (count) => tManagerUi('days_ago_count', { count }), daysCount: (count) => tManagerUi('days_count', { count }), translateStatus: (s) => tManagerUi(s) }}
       />
 
-      <ManagerFinanceSubscriptionsDetailModal subscription={selectedSub} onClose={() => setSelectedSub(null)} onRenewClick={(s) => setRenewingSub(s)} formatDate={formatDate} formatCurrency={formatCurrency} />
-      <ManagerFinanceSubscriptionsRenewModal subscription={renewingSub} onClose={() => setRenewingSub(null)} onRenewSuccess={(renewed, msg) => { setRows((prev) => prev.map((r) => (r.id === renewed.id ? renewed : r))); setActionFeedback(msg); }} formatDate={formatDate} formatCurrency={formatCurrency} />
+      <ManagerFinanceSubscriptionsDetailModal
+        subscription={selectedSub}
+        onClose={() => setSelectedSub(null)}
+        onRenewClick={(s) => setRenewingSub(s)}
+        isCancelling={isCancelling}
+        onCancelSubscription={async (sub) => {
+          await cancelSubscription(String(sub.id));
+          setSelectedSub(null);
+          setActionFeedback(`Subscription for ${sub.studentName} cancelled successfully.`);
+        }}
+        formatDate={formatDate}
+        formatCurrency={formatCurrency}
+      />
+      <ManagerFinanceSubscriptionsRenewModal
+        subscription={renewingSub}
+        onClose={() => setRenewingSub(null)}
+        onRenewSubmit={(id, body) => renewSubscription({ id, ...body })}
+        onRenewSuccess={(_renewed, msg) => { setActionFeedback(msg); }}
+        formatDate={formatDate}
+        formatCurrency={formatCurrency}
+      />
       <ManagerFinanceSubscriptionsUpgradeModal
         isOpen={Boolean(upgradingSub)} subscription={upgradingSub} onClose={() => setUpgradingSub(null)}
-        onConfirmUpgrade={(id, newPlanName, newShift, netPayable) => {
-          setRows((prev) => prev.map((r) => (r.id === id ? { ...r, plan: newPlanName, shift: newShift, total: r.total + netPayable * 100, paid: r.paid + netPayable * 100 } : r)));
+        onConfirmUpgradeAsync={async (id, newPlanName, newShift, netPayable, paymentMode) => {
+          await upgradeSubscription({
+            id: String(id),
+            newPlanName,
+            newShiftName: newShift,
+            netPayableMinor: Math.max(0, Math.round(netPayable * 100)),
+            paymentMode,
+          });
+          return true;
+        }}
+        onConfirmUpgrade={(_id, newPlanName, newShift) => {
           setActionFeedback(`Subscription upgraded to ${newShift} (${newPlanName}) successfully.`);
         }}
       />

@@ -28,7 +28,7 @@ export function SuperadminDataBackupOperationsFullSnapshotCard({
           </span>
         </div>
         <p className="text-xs text-text-secondary leading-relaxed">
-          Generates an atomic, point-in-time image of all 48 tenant PostgreSQL databases, binary object storage, and active WAL records. Replicated synchronously to secondary disaster recovery regions with hardware-level AES-256-GCM encryption.
+          Generates an atomic, point-in-time image of all tenant PostgreSQL databases, binary object storage, and active WAL records. Replicated synchronously to secondary disaster recovery regions with hardware-level AES-256-GCM encryption.
         </p>
         <div className="flex flex-wrap items-center gap-4 pt-1 text-xs text-text-secondary">
           <span className="inline-flex items-center gap-1">

@@ -2,13 +2,14 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as apiModule from '@/lib/api';
 import {
   createManagerAssetsMaintenanceOrder,
+  deleteManagerAssetsMaintenanceOrder,
   exportManagerAssetsMaintenanceReport,
   fetchManagerAssetsMaintenance,
   fetchManagerMaintenanceAssets,
   updateManagerAssetsMaintenanceStatus,
-} from '../api/manager_assets_maintenance.api';
-import { MANAGER_ASSETS_MAINTENANCE_API } from '../config/manager_assets_maintenance.url_config';
-import { MANAGER_ASSETS_MAINTENANCE_SCENARIOS } from '../mocks/scenarios/manager_assets_maintenance.scenarios';
+} from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/api/manager_assets_maintenance.api';
+import { MANAGER_ASSETS_MAINTENANCE_API } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/config/manager_assets_maintenance.url_config';
+import { MANAGER_ASSETS_MAINTENANCE_SCENARIOS } from '@/app/frontend_manager/manager_accounts_assets/assets_maintenance/mocks/scenarios/manager_assets_maintenance.scenarios';
 
 vi.mock('@/lib/api', () => ({
   apiFetch: vi.fn(),
@@ -149,5 +150,47 @@ describe('manager_assets_maintenance.api contract', () => {
     if (res.success) {
       expect(res.data.filename).toBe('maintenance.csv');
     }
+  });
+
+  it('deletes a maintenance order with idempotencyKey and handles nullable scheduledDate/vendorName', async () => {
+    const logId = '550e8400-e29b-41d4-a716-446655440010';
+    mockApiFetch.mockResolvedValueOnce({
+      success: true,
+      requestId: 'req_mnt_nullable',
+      statusCode: 200,
+      message: 'ok',
+      data: [
+        {
+          id: logId,
+          assetName: 'Water Dispenser',
+          issue: 'Filter replacement',
+          reportedDate: '2026-04-12',
+          scheduledDate: null,
+          vendorName: null,
+          costMinor: 0,
+          status: 'PENDING',
+        },
+      ],
+    });
+    const listRes = await fetchManagerAssetsMaintenance();
+    expect(listRes.success).toBe(true);
+    if (listRes.success) {
+      expect(listRes.data[0].scheduledDate).toBe('');
+      expect(listRes.data[0].vendor).toBe('');
+    }
+
+    mockApiFetch.mockResolvedValueOnce({
+      success: true,
+      requestId: 'req_mnt_del',
+      statusCode: 200,
+      message: 'deleted',
+      data: { id: logId, deleted: true },
+    });
+    const delRes = await deleteManagerAssetsMaintenanceOrder(logId, 'idem-del-1');
+    expect(delRes.success).toBe(true);
+    expect(mockApiFetch).toHaveBeenCalledWith(MANAGER_ASSETS_MAINTENANCE_API.DELETE(logId), {
+      method: 'DELETE',
+      idempotencyKey: 'idem-del-1',
+    });
   });
 });

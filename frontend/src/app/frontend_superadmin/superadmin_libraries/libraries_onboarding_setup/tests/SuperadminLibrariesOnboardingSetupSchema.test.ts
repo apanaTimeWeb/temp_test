@@ -24,7 +24,13 @@ describe('SuperadminSetupWizardSchema', () => {
     expect(plansSchema.safeParse({ plans: [{ name: 'Monthly', days: 30.5, price: 100 }] }).success).toBe(false);
   });
   it('uses the project-locked Zod v3 constructor options', () => {
-    const source = readFileSync(resolve(__dirname, '../schemas/SuperadminLibrariesOnboardingSetupSchema.ts'), 'utf8');
+    const source = readFileSync(
+      resolve(
+        process.cwd(),
+        'src/app/frontend_superadmin/superadmin_libraries/libraries_onboarding_setup/schemas/SuperadminLibrariesOnboardingSetupSchema.ts',
+      ),
+      'utf8',
+    );
     expect(source).toContain('required_error:');
     expect(source).toContain('invalid_type_error:');
     expect(source).not.toContain('{ error:');

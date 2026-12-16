@@ -18,7 +18,29 @@ import { SUPERADMIN_NAVIGATION_ROUTES } from '@/app/frontend_superadmin/superadm
  */
 export default function SuperadminNavigationShellMain({ children }: { children: React.ReactNode }) {
   const t = useTranslations('SUPERADMIN_SHELL');
-  const { pathname, sidebarOpen, setSidebarOpen, isMobileViewport, verifiedPath, density, setDensity, isSuperadminRoute } = useSuperadminNavigationShellState();
+  const {
+    pathname,
+    sidebarOpen,
+    setSidebarOpen,
+    sidebarCollapsed,
+    toggleSidebar,
+    isMobileViewport,
+    verifiedPath,
+    density,
+    setDensity,
+    isSuperadminRoute,
+    userName,
+    userEmail,
+    userRole,
+    userStatus,
+    alerts,
+    unreadAlertsCount,
+    isLoadingAlerts,
+    alertsError,
+    refreshAlerts,
+    handleMarkAlertRead,
+    handleMarkAllAlertsRead,
+  } = useSuperadminNavigationShellState();
 
   if (!isSuperadminRoute) return <>{children}</>;
 
@@ -37,7 +59,7 @@ export default function SuperadminNavigationShellMain({ children }: { children: 
 
   return (
     <div className="superadmin-theme" data-density={density}>
-      <div className="sa-shell">
+      <div className={`sa-shell ${!isMobileViewport && sidebarCollapsed ? 'sa-shell--sidebar-collapsed' : ''}`}>
         <button
           type="button"
           className={`sa-sidebar-mobile-overlay ${sidebarOpen ? 'sa-sidebar-mobile-overlay--visible' : ''}`}
@@ -47,9 +69,25 @@ export default function SuperadminNavigationShellMain({ children }: { children: 
           disabled={!sidebarOpen}
           tabIndex={sidebarOpen ? 0 : -1}
          data-testid="superadmin-navigation-main-close-navigation-menu-1"/>
-        <SuperadminNavigationShellSidebar open={sidebarOpen} mobileViewport={isMobileViewport} />
+        <SuperadminNavigationShellSidebar open={sidebarOpen} mobileViewport={isMobileViewport} collapsed={sidebarCollapsed} />
         <div className="sa-shell-content">
-          <SuperadminNavigationShellHeader menuExpanded={sidebarOpen} onMenuClick={() => setSidebarOpen(o => !o)} density={density} onDensityChange={setDensity} />
+          <SuperadminNavigationShellHeader
+            menuExpanded={isMobileViewport ? sidebarOpen : !sidebarCollapsed}
+            onMenuClick={toggleSidebar}
+            density={density}
+            onDensityChange={setDensity}
+            userName={userName}
+            userEmail={userEmail}
+            userRole={userRole}
+            userStatus={userStatus}
+            alerts={alerts}
+            unreadAlertsCount={unreadAlertsCount}
+            isLoadingAlerts={isLoadingAlerts}
+            alertsError={alertsError}
+            onRefreshAlerts={refreshAlerts}
+            onMarkAlertRead={handleMarkAlertRead}
+            onMarkAllAlertsRead={handleMarkAllAlertsRead}
+          />
           <main className="sa-shell-main sa-page-animate">
             <SuperadminNavigationShellPreviewNotice />
             {children}

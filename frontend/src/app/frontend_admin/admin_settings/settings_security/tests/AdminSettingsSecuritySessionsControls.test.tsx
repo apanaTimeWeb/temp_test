@@ -1,7 +1,8 @@
 import { ADMIN_NAVIGATION_GROUPS } from '@/app/frontend_admin/admin_navigation/admin_navigation_sidebar/config/admin_navigation_sidebar_navigation_constants';
-import AdminSecurityDeviceSessionsPanel from '@/app/frontend_admin/admin_settings/settings_security/components/AdminSettingsSecurityDeviceSessionsPanel';
 import { ADMIN_ROUTES } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminApplicationRoutes';
-import { render, screen } from '@testing-library/react';
+import AdminSecurityDeviceSessionsPanel from '@/app/frontend_admin/admin_settings/settings_security/components/AdminSettingsSecurityDeviceSessionsPanel';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('next-intl', () => ({
@@ -16,6 +17,12 @@ vi.mock('sonner', () => ({
   },
 }));
 
+vi.mock('@/app/frontend_admin/admin_settings/settings_security/api/admin_settings_security.api', () => ({
+  fetchAdminSecuritySessions: vi.fn(async () => ({ success: true, data: [] })),
+  revokeAdminSecuritySession: vi.fn(async () => ({ success: true, data: { id: 's1' } })),
+  revokeOtherAdminSecuritySessions: vi.fn(async () => ({ success: true, data: { revokedCount: 0 } })),
+}));
+
 describe('Admin Settings Security Sessions & Navigation Controls', () => {
   it('includes Settings Security in sidebar navigation submodules under settings group', () => {
     const settingsGroup = ADMIN_NAVIGATION_GROUPS.find((g) => g.id === 'settings');
@@ -28,10 +35,17 @@ describe('Admin Settings Security Sessions & Navigation Controls', () => {
     expect(securitySub?.href).toBe('/admin/admin_settings/settings_security');
   });
 
-  it('renders device sessions empty state when no live device sessions exist', () => {
-    render(<AdminSecurityDeviceSessionsPanel />);
+  it('renders device sessions empty state when no live device sessions exist', async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <AdminSecurityDeviceSessionsPanel />
+      </QueryClientProvider>,
+    );
 
-    expect(screen.getByText('No active device sessions')).toBeDefined();
+    await waitFor(() => {
+      expect(screen.getByText('No active device sessions')).toBeDefined();
+    });
     expect(screen.queryAllByRole('button', { name: 'REVOKE' })).toHaveLength(0);
   });
 });

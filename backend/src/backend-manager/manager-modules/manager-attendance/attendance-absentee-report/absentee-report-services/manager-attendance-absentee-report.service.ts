@@ -16,7 +16,10 @@ import { ManagerAttendanceAbsenteeReportRepository } from '@/backend-manager/man
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerAbsenteeReportRowDomain } from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-domain/manager-attendance-absentee-report.domain.js';
-import type { ManagerAbsenteeReportQueryDto } from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-dto/manager-attendance-absentee-report.dto.js';
+import type {
+  ManagerAbsenteeReportQueryDto,
+  SetAbsenteeExcusedLeaveDto,
+} from '@/backend-manager/manager-modules/manager-attendance/attendance-absentee-report/absentee-report-dto/manager-attendance-absentee-report.dto.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -153,6 +156,32 @@ export class ManagerAttendanceAbsenteeReportService {
       return {
         success: true,
         message: 'MANAGER.ABSENTEE_PARENT_NOTIFIED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerAttendanceAbsenteeReportTransactionFailedException();
+    }
+  }
+
+  async setExcusedLeave(
+    libraryId: string | undefined,
+    memberId: string,
+    dto: SetAbsenteeExcusedLeaveDto,
+  ): Promise<ApiSuccess<ManagerAbsenteeReportRowDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validMemberId = this.assertUuid(memberId, 'memberId');
+    const ds = this.assertDb();
+
+    try {
+      const data = await ds.transaction((em) =>
+        this.repository.setExcusedLeave(em, validLibraryId, validMemberId, dto),
+      );
+      return {
+        success: true,
+        message: 'MANAGER.ABSENTEE_EXCUSED_LEAVE_UPDATED',
         data,
         requestId: randomUUID(),
         statusCode: HttpStatus.OK,

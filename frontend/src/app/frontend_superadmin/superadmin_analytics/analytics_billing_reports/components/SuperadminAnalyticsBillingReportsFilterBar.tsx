@@ -33,7 +33,7 @@ export function SuperadminAnalyticsBillingReportsFilterBar({
 }: Props) {
   const libraries = filterOptions?.libraries ?? [];
   const branches = filterOptions?.branches ?? [];
-  const plans = filterOptions?.plans ?? ['Starter Plan', 'Professional Plan', 'Enterprise Elite', 'Multi-Branch Pro'];
+  const plans = filterOptions?.plans ?? [];
   const paymentStatuses = filterOptions?.paymentStatuses ?? ['PAID', 'PENDING', 'FAILED', 'REFUNDED', 'OVERDUE'];
   const admins = filterOptions?.admins ?? [];
 
@@ -43,7 +43,7 @@ export function SuperadminAnalyticsBillingReportsFilterBar({
         {/* Search */}
         <div className="relative flex-1 min-w-0 max-w-lg">
           <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
-          <input maxLength={30}
+          <input maxLength={100}
             type="text"
             placeholder="Search by invoice number, library, transaction ID..."
             value={searchInput}
@@ -154,8 +154,10 @@ export function SuperadminAnalyticsBillingReportsFilterBar({
           >
             <option value="ALL" className="bg-popover text-text-primary">All Statuses</option>
             <option value="ACTIVE" className="bg-popover text-text-primary">Active</option>
+            <option value="TRIAL" className="bg-popover text-text-primary">Trial</option>
+            <option value="MAINTENANCE" className="bg-popover text-text-primary">Maintenance</option>
             <option value="SUSPENDED" className="bg-popover text-text-primary">Suspended</option>
-            <option value="LOCKED" className="bg-popover text-text-primary">Locked</option>
+            <option value="DRAFT" className="bg-popover text-text-primary">Draft</option>
           </select>
         </label>
 

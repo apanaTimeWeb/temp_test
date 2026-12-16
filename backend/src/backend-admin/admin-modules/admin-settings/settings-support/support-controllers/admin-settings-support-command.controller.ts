@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Command controller for admin support tickets (Rule 48, Rule 116).
 // FLOW: HTTP request -> AdminSettingsSupportCommandController -> AdminSettingsSupportService -> response envelope
 
-import { Body, Controller, HttpCode, HttpStatus, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Post, Req, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
@@ -35,9 +35,11 @@ export class AdminSettingsSupportCommandController {
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Body() body: AdminSettingsSupportCreateTicketDto,
+    @Req() req?: { user?: { actorId?: string; sub?: string } },
   ): Promise<ApiSuccess<AdminSettingsSupportTicketDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
     const scopedBody = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
-    return this.service.createTicket(libraryId, scopedBody);
+    const actorId = req?.user?.actorId ?? req?.user?.sub;
+    return this.service.createTicket(libraryId, scopedBody, actorId);
   }
 }

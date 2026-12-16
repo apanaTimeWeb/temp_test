@@ -1,4 +1,5 @@
-import { calculateAdmissionFee,getLibraryPricingConfig } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionPricingEngine';
+import { calculateAdmissionFee } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionPricingEngine';
+import { getLibraryPricingConfig } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionPricingStorage';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe,expect,it } from 'vitest';

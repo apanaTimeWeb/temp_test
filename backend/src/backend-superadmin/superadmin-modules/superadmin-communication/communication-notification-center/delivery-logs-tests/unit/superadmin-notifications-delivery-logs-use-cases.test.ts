@@ -13,13 +13,27 @@ const fullActor = {
   permissions: ['superadmin.notifications.delivery_logs.view'],
 };
 
+function createFakeDataSource() {
+  const rows = [
+    { id: 'dl-1', channel: 'WHATSAPP', recipient: '+919800000001', status: 'DELIVERED', sent_at: '2026-06-01T00:00:00.000Z' },
+    { id: 'dl-2', channel: 'EMAIL', recipient: 'a@b.com', status: 'SENT', sent_at: '2026-06-01T00:00:00.000Z' },
+  ];
+  return {
+    isInitialized: true,
+    async query(sql: string, params: unknown[] = []) {
+      const channelFilter = sql.includes('channel = $1') ? String(params[0]) : null;
+      const filtered = channelFilter ? rows.filter((r) => r.channel === channelFilter) : rows;
+      if (sql.includes('COUNT(*)')) {
+        return [{ total: filtered.length }];
+      }
+      return filtered;
+    },
+  };
+}
+
 test('notifications-delivery-logs filters by channel, status, projects RAG, and enforces authz', async () => {
-  const repo = new SuperadminNotificationsDeliveryLogsRepository();
+  const repo = new SuperadminNotificationsDeliveryLogsRepository(createFakeDataSource() as never);
   const service = new SuperadminNotificationsDeliveryLogsService(repo);
-  service.seed([
-    { id: 'dl-1', channel: 'WHATSAPP', recipient: '+919800000001', status: 'DELIVERED', sentAt: '2026-06-01T00:00:00.000Z' },
-    { id: 'dl-2', channel: 'EMAIL', recipient: 'a@b.com', status: 'SENT', sentAt: '2026-06-01T00:00:00.000Z' },
-  ]);
 
   const wa = await service.list(fullActor, 'WHATSAPP');
   assert.equal(wa.total, 1);

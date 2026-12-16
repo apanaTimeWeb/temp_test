@@ -37,7 +37,7 @@ export class ManagerAssetsMaintenanceRepository {
     }
 
     const page = Math.max(1, query.page ?? 1);
-    const limit = Math.min(100, Math.max(1, query.limit ?? 20));
+    const limit = Math.min(100, Math.max(1, query.limit ?? 100));
     const offset = (page - 1) * limit;
     params.push(limit, offset);
 
@@ -51,7 +51,7 @@ export class ManagerAssetsMaintenanceRepository {
         l.scheduled_date::text AS "scheduledDate",
         l.completed_date::text AS "completedDate",
         l.vendor_name AS "vendorName",
-        l.cost_minor::int AS "costMinor",
+        l.cost_minor::double precision AS "costMinor",
         l.currency, l.status
        FROM public.manager_asset_maintenance_logs l
        JOIN public.admin_assets a ON a.id = l.asset_id AND a.library_id = l.library_id AND a.deleted_at IS NULL
@@ -79,7 +79,7 @@ export class ManagerAssetsMaintenanceRepository {
         l.scheduled_date::text AS "scheduledDate",
         l.completed_date::text AS "completedDate",
         l.vendor_name AS "vendorName",
-        l.cost_minor::int AS "costMinor",
+        l.cost_minor::double precision AS "costMinor",
         l.currency, l.status
        FROM public.manager_asset_maintenance_logs l
        JOIN public.admin_assets a ON a.id = l.asset_id AND a.library_id = l.library_id AND a.deleted_at IS NULL
@@ -112,7 +112,7 @@ export class ManagerAssetsMaintenanceRepository {
     await manager.query(
       `INSERT INTO public.manager_asset_maintenance_logs (
         id, library_id, branch_id, asset_id, issue, reported_date, scheduled_date, vendor_name, cost_minor, currency, status
-      ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5, $6::date, $7::date, $8, $9::bigint, $10, 'OPEN')`,
+      ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5, $6::date, $7::date, $8, $9::bigint, $10, 'PENDING')`,
       [
         id,
         libraryId,
@@ -174,7 +174,7 @@ export class ManagerAssetsMaintenanceRepository {
           `INSERT INTO public.admin_expenses (
             id, library_id, branch_id, expense_date, category_name, description, amount_minor,
             currency, paid_by, mode, vendor_name, status
-          ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::date, 'Maintenance', $5, $6::bigint, $7, 'Manager', 'CASH', $8, 'PENDING')`,
+          ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::date, 'Maintenance', $5, $6::bigint, $7, 'Manager', 'CASH', $8, 'PENDING_APPROVAL')`,
           [
             expenseId,
             libraryId,
@@ -208,5 +208,43 @@ export class ManagerAssetsMaintenanceRepository {
     );
 
     return this.findLogById(manager, libraryId, id);
+  }
+
+  async listAssetOptions(
+    manager: EntityManager,
+    libraryId: string,
+    branchId?: string,
+  ): Promise<Array<{ id: string; name: string; category: string; locationWithinBranch: string | null; status: string }>> {
+    const params: unknown[] = [libraryId];
+    let where = `library_id = $1::uuid AND deleted_at IS NULL`;
+    if (branchId) {
+      params.push(branchId);
+      where += ` AND branch_id = $${params.length}::uuid`;
+    }
+    return (await manager.query(
+      `SELECT id, name, category, location_within_branch AS "locationWithinBranch", status
+         FROM public.admin_assets
+        WHERE ${where}
+        ORDER BY name ASC
+        LIMIT 200`,
+      params,
+    )) as Array<{ id: string; name: string; category: string; locationWithinBranch: string | null; status: string }>;
+  }
+
+  async softDeleteLog(
+    manager: EntityManager,
+    libraryId: string,
+    id: string,
+  ): Promise<{ id: string; deleted: boolean }> {
+    const raw = await manager.query(
+      `UPDATE public.manager_asset_maintenance_logs
+          SET deleted_at = NOW(), updated_at = NOW()
+        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+        RETURNING id`,
+      [libraryId, id],
+    );
+    const updated = (Array.isArray(raw[0]) ? raw[0] : raw) as Array<{ id: string }>;
+    if (!updated[0]) throw new ManagerAssetsMaintenanceNotFoundException('Maintenance log not found');
+    return { id: updated[0].id, deleted: true };
   }
 }

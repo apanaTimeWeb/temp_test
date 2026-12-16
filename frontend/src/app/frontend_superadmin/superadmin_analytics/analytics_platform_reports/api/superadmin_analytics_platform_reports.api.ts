@@ -53,8 +53,8 @@ export async function requestPlatformReportExport(params: {
   format: ExportFormatType;
   filters: SuperadminAnalyticsPlatformReportsFilters;
   idempotencyKey: string;
-}): Promise<ApiResponse<{ downloadUrl?: string; message: string }>> {
-  const res = await apiFetch<{ downloadUrl?: string; message: string }>(
+}): Promise<ApiResponse<{ downloadUrl?: string; message: string; report?: PlatformReportsOverviewData }>> {
+  const res = await apiFetch<{ downloadUrl?: string; message: string; report?: PlatformReportsOverviewData }>(
     SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_API.exportReport,
     {
       method: 'POST',

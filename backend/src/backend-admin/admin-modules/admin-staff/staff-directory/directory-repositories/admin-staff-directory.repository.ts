@@ -12,12 +12,21 @@ import {
 } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-exceptions/admin-staff-directory.exceptions.js';
 import { type AdminStaffSqlRow, mapAdminStaffRowToDomain } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-mappers/admin-staff-directory.mapper.js';
 import { AdminStaffDirectoryRepositoryBase } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-repositories/admin-staff-directory-base.repository.js';
+import {
+  queryStaffActivity,
+  queryStaffLoginHistory,
+  queryStaffSessions,
+  revokeStaffSessionInDb,
+} from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-repositories/admin-staff-directory-audit-queries.repository.js';
 
 import type { EntityManager } from 'typeorm';
 import type {
   AdminStaffAccountStatus,
+  AdminStaffActivityDomain,
   AdminStaffBankDetailsDomain,
   AdminStaffDirectoryDomain,
+  AdminStaffLoginHistoryDomain,
+  AdminStaffSessionDomain,
 } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-domain/admin-staff-directory.domain.js';
 
 /**
@@ -86,10 +95,30 @@ export class AdminStaffDirectoryRepository extends AdminStaffDirectoryRepository
     params.push(authorizedBranchId ?? null);
     const branchPred = `$${params.length}::uuid`;
     const rows = extractReturningRows(await manager.query(
-      `UPDATE public.admin_staff SET ${sets.join(', ')} WHERE library_id = $1::uuid AND id = $2::uuid AND (${branchPred} IS NULL OR branch_id = ${branchPred}) AND deleted_at IS NULL RETURNING *`,
+      `WITH updated AS (
+         UPDATE public.admin_staff SET ${sets.join(', ')}
+          WHERE library_id = $1::uuid AND id = $2::uuid AND (${branchPred} IS NULL OR branch_id = ${branchPred}) AND deleted_at IS NULL
+          RETURNING *
+       )
+       SELECT u.*, b.name AS branch_name
+         FROM updated u
+         LEFT JOIN public.branches b ON b.id = u.branch_id AND b.library_id = u.library_id AND b.deleted_at IS NULL`,
       params,
     )) as AdminStaffSqlRow[];
     if (rows.length === 0) throw new AdminStaffDirectoryNotFoundException();
+    if (patch.status !== undefined && rows[0]!.master_user_id) {
+      await manager.query(
+        `UPDATE public.users SET status = $2, updated_at = NOW() WHERE id = $1::uuid AND deleted_at IS NULL`,
+        [rows[0]!.master_user_id, patch.status],
+      );
+      if (patch.status !== 'ACTIVE') {
+        await manager.query(
+          `UPDATE public.user_sessions SET status = 'REVOKED', revoked_at = NOW(), updated_at = NOW()
+            WHERE user_id = $1::uuid AND revoked_at IS NULL AND deleted_at IS NULL`,
+          [rows[0]!.master_user_id],
+        );
+      }
+    }
     return mapAdminStaffRowToDomain(rows[0]!);
   }
 
@@ -97,10 +126,58 @@ export class AdminStaffDirectoryRepository extends AdminStaffDirectoryRepository
   async softDeleteStaff(manager: EntityManager, libraryId: string, id: string, branchId?: string): Promise<{ id: string }> {
     const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_staff SET deleted_at = NOW(), status = 'DEACTIVATED', revision = revision + 1, updated_at = NOW()
-        WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL RETURNING id`,
+        WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL RETURNING id, master_user_id::text AS master_user_id`,
       [libraryId, id, branchId ?? null],
-    )) as Array<{ id: string }>;
+    )) as Array<{ id: string; master_user_id: string | null }>;
     if (rows.length === 0) throw new AdminStaffDirectoryNotFoundException();
+    if (rows[0]!.master_user_id) {
+      await manager.query(
+        `UPDATE public.users SET status = 'DEACTIVATED', deleted_at = NOW(), updated_at = NOW() WHERE id = $1::uuid AND deleted_at IS NULL`,
+        [rows[0]!.master_user_id],
+      );
+      await manager.query(
+        `UPDATE public.user_sessions SET status = 'REVOKED', revoked_at = NOW(), updated_at = NOW()
+          WHERE user_id = $1::uuid AND revoked_at IS NULL AND deleted_at IS NULL`,
+        [rows[0]!.master_user_id],
+      );
+    }
     return { id: rows[0]!.id };
+  }
+
+  listSessions(
+    manager: EntityManager,
+    libraryId: string,
+    branchId: string | undefined,
+    staffId: string | undefined,
+    limit: number,
+    offset: number,
+  ): Promise<{ items: AdminStaffSessionDomain[]; total: number }> {
+    return queryStaffSessions(manager, libraryId, branchId, staffId, limit, offset);
+  }
+
+  revokeSession(manager: EntityManager, libraryId: string, sessionId: string, branchId?: string): Promise<{ id: string }> {
+    return revokeStaffSessionInDb(manager, libraryId, sessionId, branchId);
+  }
+
+  listLoginHistory(
+    manager: EntityManager,
+    libraryId: string,
+    branchId: string | undefined,
+    staffId: string | undefined,
+    limit: number,
+    offset: number,
+  ): Promise<{ items: AdminStaffLoginHistoryDomain[]; total: number }> {
+    return queryStaffLoginHistory(manager, libraryId, branchId, staffId, limit, offset);
+  }
+
+  listActivity(
+    manager: EntityManager,
+    libraryId: string,
+    branchId: string | undefined,
+    staffId: string | undefined,
+    limit: number,
+    offset: number,
+  ): Promise<{ items: AdminStaffActivityDomain[]; total: number }> {
+    return queryStaffActivity(manager, libraryId, branchId, staffId, limit, offset);
   }
 }

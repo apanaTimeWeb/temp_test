@@ -7,6 +7,11 @@ export interface AdminFinancePaymentDomain {
   readonly branchId: string;
   readonly receiptNumber: string;
   readonly memberId: string;
+  readonly studentName?: string | null;
+  readonly smartId?: string | null;
+  readonly studentPhone?: string | null;
+  readonly studentEmail?: string | null;
+  readonly branchName?: string | null;
   readonly couponId: string | null;
   readonly paymentDate: string;
   readonly amountMinor: string;

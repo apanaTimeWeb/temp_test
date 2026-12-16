@@ -37,7 +37,7 @@ function statusBadge(status: AttendanceMonthlyHistoryMonthStatus) {
       );
     case 'holiday':
       return (
-        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-micro font-medium bg-slate-500 text-slate-500 border border-border">
+        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-micro font-medium bg-surface-highlight text-text-secondary border border-border">
           Sunday / Off
         </span>
       );
@@ -53,7 +53,7 @@ export function ManagerAttendanceMonthlyHistoryCalendarGrid({
   if (activeView === 'calendar') {
     return (
       <div className="border border-border rounded-xl bg-card overflow-hidden">
-        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-1.5 p-3 sm:p-4 bg-muted">
+        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-1.5 p-3 sm:p-4 bg-surface-highlight">
           {dailyLogs.map((log) => {
             const isFilteredOut = statusFilter !== 'all' && log.status !== statusFilter;
             return (
@@ -77,7 +77,7 @@ export function ManagerAttendanceMonthlyHistoryCalendarGrid({
                 </div>
                 <div className="my-0.5">{statusBadge(log.status)}</div>
                 <div className="text-micro font-mono text-text-secondary pt-1 border-t border-border flex items-center justify-between">
-                  <span>{log.inTime !== '—' ? `${log.inTime}` : 'No Punch'}</span>
+                  <span>{log.inTime && log.inTime !== '—' && log.inTime !== '-' ? `${log.inTime}` : 'No Punch'}</span>
                   {log.studyHours > 0 && <span className="font-semibold text-primary">{log.studyHours}h</span>}
                 </div>
               </div>
@@ -92,7 +92,7 @@ export function ManagerAttendanceMonthlyHistoryCalendarGrid({
     <div className="w-full border border-border rounded-xl bg-card overflow-x-auto">
       <table className="w-full text-left text-xs border-collapse">
         <thead className="whitespace-nowrap">
-          <tr className="bg-muted text-text-secondary uppercase tracking-wider text-micro border-b border-border">
+          <tr className="bg-surface-highlight text-text-secondary uppercase tracking-wider text-micro border-b border-border">
             <th className="py-2.5 px-3 font-semibold">Date & Day</th>
             <th className="py-2.5 px-3 font-semibold">Status</th>
             <th className="py-2.5 px-3 font-semibold">In Time</th>

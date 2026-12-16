@@ -2,26 +2,30 @@ import { z } from 'zod';
 
 const RawNotificationSchema = z.object({
   id: z.union([z.string(), z.number()]).transform(String),
-  title: z.string().optional().default(''),
-  message: z.string().optional(),
-  body: z.string().optional(),
-  desc: z.string().optional(),
-  createdAt: z.string().optional(),
-  time: z.string().optional(),
-  category: z.string().optional().default('General'),
+  branchId: z.string().optional().nullable(),
+  title: z.string().optional().nullable().default(''),
+  message: z.string().optional().nullable(),
+  body: z.string().optional().nullable(),
+  desc: z.string().optional().nullable(),
+  createdAt: z.string().optional().nullable(),
+  time: z.string().optional().nullable(),
+  category: z.string().optional().nullable().default('General'),
+  priority: z.string().optional().nullable(),
+  icon: z.string().optional().nullable(),
+  actionLink: z.string().optional().nullable(),
   isRead: z.boolean().optional().default(false),
-  channel: z.string().optional().default('WhatsApp'),
-  recipient: z.string().optional().default(''),
-  status: z.string().optional().default('Sent'),
+  channel: z.string().optional().nullable().default('WhatsApp'),
+  recipient: z.string().optional().nullable().default(''),
+  status: z.string().optional().nullable().default('Delivered'),
 }).passthrough();
 
 const RawMemberOptionSchema = z.object({
   id: z.union([z.string(), z.number()]).optional(),
-  memberCode: z.union([z.string(), z.number()]).optional(),
+  memberCode: z.union([z.string(), z.number()]).optional().nullable(),
   name: z.string().optional().default('Member'),
-  phone: z.string().optional().default(''),
-  seatCode: z.string().optional(),
-  seat: z.string().optional(),
+  phone: z.string().optional().nullable().default(''),
+  seatCode: z.string().optional().nullable(),
+  seat: z.string().optional().nullable(),
   status: z.string().optional().default('Active'),
 }).passthrough();
 
@@ -38,6 +42,11 @@ export const ManagerNotificationsClearAllSchema = z.object({
   cleared: z.boolean().optional().default(true),
 }).passthrough();
 
+export const ManagerNotificationDismissSchema = z.object({
+  deleted: z.boolean().optional().default(true),
+  id: z.union([z.string(), z.number()]).optional(),
+}).passthrough();
+
 export const ManagerNotificationMembersListSchema = z
   .union([
     z.array(RawMemberOptionSchema),
@@ -48,11 +57,30 @@ export const ManagerNotificationMembersListSchema = z
     return rows.map((row) => ({
       id: String(row.memberCode ?? row.id ?? ''),
       name: row.name,
-      phone: row.phone,
-      seat: row.seatCode ?? row.seat,
+      phone: row.phone ?? '',
+      seat: row.seatCode ?? row.seat ?? undefined,
       status: row.status,
     }));
   });
 
+const RawQuickTemplateSchema = z.object({
+  id: z.union([z.string(), z.number()]).transform(String),
+  templateKey: z.string().optional().default(''),
+  title: z.string().min(1),
+  category: z.string().optional().nullable().default('Manual member notification'),
+  icon: z.string().optional().nullable(),
+  body: z.string().default(''),
+  dispatchMode: z.string().optional().nullable(),
+}).passthrough();
+
+export const ManagerNotificationQuickTemplatesListSchema = z
+  .union([
+    z.array(RawQuickTemplateSchema),
+    z.object({ items: z.array(RawQuickTemplateSchema) }).passthrough(),
+  ])
+  .transform((payload) => (Array.isArray(payload) ? payload : payload.items));
+
 export type ManagerNotificationRawRecord = z.infer<typeof RawNotificationSchema>;
 export type ManagerNotificationsClearAllResult = z.infer<typeof ManagerNotificationsClearAllSchema>;
+export type ManagerNotificationDismissResult = z.infer<typeof ManagerNotificationDismissSchema>;
+export type ManagerNotificationQuickTemplateRecord = z.infer<typeof RawQuickTemplateSchema>;

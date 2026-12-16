@@ -61,9 +61,9 @@ export function exportPlansCsv(visiblePlans: readonly AdminPlansPlan[]): void {
 }
 
 export function exportPlansExcel(visiblePlans: readonly AdminPlansPlan[]): void {
-  const headers = ['Plan ID', 'Plan Name', 'Price (INR)', 'Duration', 'Days', 'Status', 'Subscribers', 'Branch', 'Features'];
+  const headers = ['Plan ID', 'Plan Name', 'Price', 'Currency', 'Duration', 'Days', 'Status', 'Subscribers', 'Branch', 'Features'];
   const rows = visiblePlans.map((p) => [
-    p.id, p.name, p.price, p.duration, p.durationDays, p.status, p.subscribers,
+    p.id, p.name, p.price, p.currencyCode || 'INR', p.duration, p.durationDays, p.status, p.subscribers,
     p.branchApplicability || 'All Branches', p.features.join(' | '),
   ]);
   const html = `

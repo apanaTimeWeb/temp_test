@@ -17,6 +17,47 @@ function unwrapManagerApiResponse<T>(response: ApiResponse<T>, fallbackMessage: 
   return response.data;
 }
 
+function normalizeCandidateRow(item: unknown): Record<string, unknown> {
+  const r = (item ?? {}) as Record<string, unknown>;
+  const rawStatus = String(r.status ?? 'Active').toLowerCase();
+  const status =
+    rawStatus === 'expired'
+      ? 'Expired'
+      : rawStatus === 'suspended'
+        ? 'Suspended'
+        : rawStatus === 'blocked'
+          ? 'Blocked'
+          : 'Active';
+  const optStr = (val: unknown) => (typeof val === 'string' && val.trim() ? val.trim() : undefined);
+  const joinedVal = optStr(r.joined) ?? optStr(r.joinDate) ?? new Date().toISOString().slice(0, 10);
+  const phoneVal = optStr(r.phone) ?? '0000000';
+  return {
+    ...r,
+    id: String(r.id ?? ''),
+    smartId: String(r.smartId ?? r.memberCode ?? r.id ?? ''),
+    name: String(r.name ?? ''),
+    phone: phoneVal,
+    shift: String(r.shift ?? r.shiftName ?? 'Unassigned'),
+    seat: String(r.seat ?? r.seatCode ?? 'Unassigned'),
+    status,
+    plan: String(r.plan ?? r.planName ?? r.type ?? 'Standard'),
+    dueMinor: typeof r.dueMinor === 'number' ? Math.trunc(r.dueMinor) : 0,
+    currency: String(r.currency ?? 'INR'),
+    joined: joinedVal,
+    locker: optStr(r.locker),
+    expiryDate: optStr(r.expiryDate),
+    branch: optStr(r.branch),
+    college: optStr(r.college),
+    wifiSsid: optStr(r.wifiSsid),
+    wifiPassword: optStr(r.wifiPassword),
+    helpdeskPhone: optStr(r.helpdeskPhone),
+    emergencyPhone: optStr(r.emergencyPhone),
+    cardId: optStr(r.cardId),
+    cardNumber: optStr(r.cardNumber),
+    printCount: typeof r.printCount === 'number' ? Math.trunc(r.printCount) : undefined,
+  };
+}
+
 export async function fetchManagerIdCardGenerator(): Promise<ManagerStudent[]> {
   const response = await apiFetch<unknown>(MANAGER_MEMBERS_ID_CARD_GENERATOR_API.LIST);
   if (response && typeof response === 'object' && 'success' in response) {
@@ -28,33 +69,7 @@ export async function fetchManagerIdCardGenerator(): Promise<ManagerStudent[]> {
       : Array.isArray((response.data as { items?: unknown[] } | null)?.items)
         ? (response.data as { items: unknown[] }).items
         : [];
-    const normalized = rawList.map((item) => {
-      const r = (item ?? {}) as Record<string, unknown>;
-      const rawStatus = String(r.status ?? 'Active').toLowerCase();
-      const status =
-        rawStatus === 'expired'
-          ? 'Expired'
-          : rawStatus === 'suspended'
-            ? 'Suspended'
-            : rawStatus === 'blocked'
-              ? 'Blocked'
-              : 'Active';
-      return {
-        ...r,
-        id: String(r.id ?? ''),
-        smartId: String(r.smartId ?? r.memberCode ?? r.id ?? ''),
-        name: String(r.name ?? ''),
-        phone: String(r.phone ?? ''),
-        shift: String(r.shift ?? r.shiftName ?? 'Unassigned'),
-        seat: String(r.seat ?? r.seatCode ?? 'Unassigned'),
-        status,
-        plan: String(r.plan ?? r.planName ?? r.type ?? 'Standard'),
-        dueMinor: typeof r.dueMinor === 'number' ? Math.trunc(r.dueMinor) : 0,
-        currency: String(r.currency ?? 'INR'),
-        joined: String(r.joined ?? r.joinDate ?? ''),
-      };
-    });
-    return ManagerMembersIdCardGeneratorListResponseSchema.parse(normalized);
+    return ManagerMembersIdCardGeneratorListResponseSchema.parse(rawList.map(normalizeCandidateRow));
   }
   throw new Error('Unable to load student records.');
 }
@@ -65,7 +80,25 @@ export async function fetchManagerStudentById(id: string): Promise<ManagerStuden
     if (!response.success) {
       unwrapManagerApiResponse(response, 'Unable to load the selected student.');
     }
-    return ManagerStudentDetailResponseSchema.parse(response.data);
+    return ManagerStudentDetailResponseSchema.parse(normalizeCandidateRow(response.data));
   }
   throw new Error('Unable to load the selected student.');
+}
+
+export async function generateManagerIdCard(
+  body: { memberId: string; templateCode?: string },
+  idempotencyKey: string,
+) {
+  return apiFetch<unknown>(MANAGER_MEMBERS_ID_CARD_GENERATOR_API.ISSUE, {
+    method: 'POST',
+    idempotencyKey,
+    body: JSON.stringify(body),
+  });
+}
+
+export async function recordManagerIdCardPrint(cardId: string, idempotencyKey: string) {
+  return apiFetch<unknown>(MANAGER_MEMBERS_ID_CARD_GENERATOR_API.RECORD_PRINT(cardId), {
+    method: 'PATCH',
+    idempotencyKey,
+  });
 }

@@ -1,4 +1,5 @@
 'use client';
+import { ManagerFinanceTrustScoresLoadingState } from '@/app/frontend_manager/manager_finance/finance_trust_scores/components/ManagerFinanceTrustScoresLoadingState';
 import ManagerFinanceTrustScoresKpiGrid from '@/app/frontend_manager/manager_finance/finance_trust_scores/components/manager_finance_trust_scores_views/ManagerFinanceTrustScoresKpiGrid';
 import { ManagerFinanceTrustScoresTable, type TrustSortField } from '@/app/frontend_manager/manager_finance/finance_trust_scores/components/manager_finance_trust_scores_views/ManagerFinanceTrustScoresTable';
 import { useManagerFinanceTrustScoresData } from '@/app/frontend_manager/manager_finance/finance_trust_scores/hooks/useManagerFinanceTrustScoresData';
@@ -19,7 +20,7 @@ const URL_FILTERS = {
 
 export default function ManagerFinanceTrustScoresTrustScorePage(_routeQuery: ManagerFinanceTrustScoresRouteQueryProps) {
   const tManagerUi = useTranslations('manager.manager_trust_scores.ui');
-  const { students } = useManagerFinanceTrustScoresData();
+  const { students, isLoading, isError, error, refetch } = useManagerFinanceTrustScoresData();
   const { values: urlFilters, setValue: setUrlFilter } = useManagerTrustScoresUrlFilters(URL_FILTERS);
   const levelFilter = urlFilters.level;
   const shiftFilter = urlFilters.shift;
@@ -53,7 +54,7 @@ export default function ManagerFinanceTrustScoresTrustScorePage(_routeQuery: Man
   const filtered = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return students.filter((s) => {
-      const lm = levelFilter === 'all' || s.badge === levelFilter;
+      const lm = levelFilter === 'all' || s.badge.toLowerCase() === levelFilter;
       const sm = shiftFilter === 'all' || s.shift === shiftFilter;
       const qm = !q || s.studentName.toLowerCase().includes(q) || s.smartId.toLowerCase().includes(q);
       return lm && sm && qm;
@@ -86,6 +87,10 @@ export default function ManagerFinanceTrustScoresTrustScorePage(_routeQuery: Man
     if (typeof window !== 'undefined') window.print();
   };
 
+  if (isLoading && students.length === 0) {
+    return <ManagerFinanceTrustScoresLoadingState />;
+  }
+
   return (
     <div
       className="space-y-6"
@@ -93,6 +98,14 @@ export default function ManagerFinanceTrustScoresTrustScorePage(_routeQuery: Man
       data-route-view={_routeQuery.view}
       data-route-id={_routeQuery.id}
     >
+      {isError && (
+        <div role="alert" className="fin-card p-3 border border-danger-border bg-danger-bg text-danger flex items-center justify-between gap-3 text-xs">
+          <span>{error || 'Unable to load trust scores from server.'}</span>
+          <button type="button" onClick={() => void refetch()} className="mgr-btn-ghost mgr-btn-sm">
+            Retry
+          </button>
+        </div>
+      )}
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
           <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap">
@@ -153,7 +166,7 @@ export default function ManagerFinanceTrustScoresTrustScorePage(_routeQuery: Man
         <div className="relative w-full sm:w-72">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
           <input
-            maxLength={30}
+            maxLength={100}
             id="trust-scores-search-input"
             name="searchQuery"
             type="search"

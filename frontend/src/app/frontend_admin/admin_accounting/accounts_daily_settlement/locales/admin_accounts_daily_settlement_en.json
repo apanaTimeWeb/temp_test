@@ -13,7 +13,7 @@
     "DIRECT_COUNTER": "Direct Counter",
     "REAUDIT_CLEAR": "Re-audit & Clear",
     "PRINT_SUMMARY": "Print Summary",
-    "LIVE_UNAVAILABLE": "Running in demonstration mode. Live backend sync is simulated.",
+    "LIVE_UNAVAILABLE": "Unable to connect to the live settlement service right now.",
     "TABS": {
       "ALL": "All Settlements",
       "PENDING": "Pending Approval",

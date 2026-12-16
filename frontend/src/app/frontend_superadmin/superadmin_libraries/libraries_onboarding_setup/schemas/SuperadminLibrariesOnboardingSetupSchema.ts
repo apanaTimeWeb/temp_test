@@ -35,3 +35,17 @@ export const planSchema = z.object({
 export const plansSchema = z.object({
   plans: z.array(planSchema, { required_error: "SUPERADMIN_SETUP_WIZARD.VALIDATION.PROVIDE_A_VALID_LIST", invalid_type_error: "SUPERADMIN_SETUP_WIZARD.VALIDATION.PROVIDE_A_VALID_LIST" }).min(1, "SUPERADMIN_SETUP_WIZARD.VALIDATION.AT_LEAST_ONE_PLAN_REQUIRED"),
 }, { required_error: "SUPERADMIN_SETUP_WIZARD.VALIDATION.PROVIDE_VALID_FORM_DATA", invalid_type_error: "SUPERADMIN_SETUP_WIZARD.VALIDATION.PROVIDE_VALID_FORM_DATA" });
+
+export const onboardingStateResponseSchema = z.object({
+  id: z.string().min(1),
+  libraryId: z.string().min(1),
+  currentStep: z.coerce.number().int().min(1).max(5),
+  completedSteps: z.array(z.coerce.number().int()).default([]),
+  skipped: z.boolean().default(false),
+  completed: z.boolean().default(false),
+  revision: z.coerce.number().int().min(0).default(0),
+  branch: branchDetailsSchema.optional(),
+  shifts: shiftsSchema.optional(),
+  seats: seatsSchema.optional(),
+  plans: plansSchema.optional(),
+});

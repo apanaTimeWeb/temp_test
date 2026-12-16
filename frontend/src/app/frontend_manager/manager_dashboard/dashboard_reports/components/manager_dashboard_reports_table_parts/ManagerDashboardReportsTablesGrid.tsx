@@ -128,10 +128,10 @@ export function ManagerDashboardReportsTablesGrid({
           const val = String(p.value);
           const colorClass =
             val === 'High'
-              ? 'bg-success text-success border-success'
+              ? 'bg-success-bg text-success-text border-success-border'
               : val === 'Good'
-              ? 'bg-info text-info border-info'
-              : 'bg-warning text-warning border-warning';
+              ? 'bg-info-bg text-info-text border-info-border'
+              : 'bg-warning-bg text-warning-text border-warning-border';
           return (
             <span className={`inline-block px-2 py-0.5 rounded-full text-micro font-bold border ${colorClass}`}>
               {val} Margin

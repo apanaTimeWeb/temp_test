@@ -38,7 +38,7 @@ export default function SuperadminBillingInvoicesFilterBar({
       {/* Search Bar */}
       <div className="relative flex-1 min-w-[200px]">
         <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none" />
-        <input maxLength={30}
+        <input maxLength={120}
           type="search"
           placeholder="Search invoice ID, tenant..."
           value={searchQuery}
@@ -65,6 +65,7 @@ export default function SuperadminBillingInvoicesFilterBar({
         <option value="Pending" className="bg-popover text-text-primary">Pending</option>
         <option value="Partially Paid" className="bg-popover text-text-primary">Partially Paid</option>
         <option value="Failed" className="bg-popover text-text-primary">Failed</option>
+        <option value="Refunded" className="bg-popover text-text-primary">Refunded</option>
       </select>
 
       {/* Method Filter */}
@@ -78,6 +79,7 @@ export default function SuperadminBillingInvoicesFilterBar({
         <option value="UPI" className="bg-popover text-text-primary">UPI</option>
         <option value="Card" className="bg-popover text-text-primary">Card</option>
         <option value="NetBanking" className="bg-popover text-text-primary">Net Banking</option>
+        <option value="Bank Transfer" className="bg-popover text-text-primary">Bank Transfer</option>
       </select>
 
       {/* Reset Button */}

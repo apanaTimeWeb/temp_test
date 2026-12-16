@@ -16,6 +16,7 @@ import { ManagerFinanceRenewalsRepository } from '@/backend-manager/manager-modu
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type {
+  ManagerFinanceRenewalReleaseSeatResultDomain,
   ManagerFinanceRenewalResultDomain,
   ManagerFinanceRenewalRowDomain,
 } from '@/backend-manager/manager-modules/manager-finance/finance-renewals/renewals-domain/manager-finance-renewals.domain.js';
@@ -162,6 +163,50 @@ export class ManagerFinanceRenewalsService {
       return {
         success: true,
         message: 'MANAGER.RENEWAL_REMINDER_SENT',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerFinanceRenewalsTransactionFailedException();
+    }
+  }
+
+  async releaseSeat(
+    libraryId: string | undefined,
+    id: string,
+  ): Promise<ApiSuccess<ManagerFinanceRenewalReleaseSeatResultDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validId = this.assertUuid(id, 'id');
+    const ds = this.assertDb();
+
+    try {
+      const data = await ds.transaction((em) => this.repository.releaseSeat(em, validLibraryId, validId));
+      return {
+        success: true,
+        message: 'MANAGER.RENEWAL_SEAT_RELEASED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerFinanceRenewalsTransactionFailedException();
+    }
+  }
+
+  async autoReleaseSeats(
+    libraryId: string | undefined,
+  ): Promise<ApiSuccess<ManagerFinanceRenewalReleaseSeatResultDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const ds = this.assertDb();
+
+    try {
+      const data = await ds.transaction((em) => this.repository.autoReleaseSeats(em, validLibraryId));
+      return {
+        success: true,
+        message: 'MANAGER.RENEWAL_SEATS_AUTO_RELEASED',
         data,
         requestId: randomUUID(),
         statusCode: HttpStatus.OK,

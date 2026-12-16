@@ -46,7 +46,7 @@ export function SuperadminSettingsGeneralUploadRestrictionsCard() {
     >
       <div className="flex items-center justify-between border-b border-border pb-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-400">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-info-bg border border-info text-info-text">
             <HardDrive size={20} aria-hidden="true" />
           </div>
           <div>
@@ -58,7 +58,7 @@ export function SuperadminSettingsGeneralUploadRestrictionsCard() {
             </p>
           </div>
         </div>
-        <span className="rounded-full bg-cyan-500/15 border border-cyan-500/30 px-3 py-1 text-xs font-semibold text-cyan-700 dark:text-cyan-300">
+        <span className="rounded-full bg-info-bg border border-info px-3 py-1 text-xs font-semibold text-info-text">
           Security Policy
         </span>
       </div>
@@ -82,9 +82,9 @@ export function SuperadminSettingsGeneralUploadRestrictionsCard() {
                   onClick={() => toggleExtension(ext)}
                   aria-pressed={isSelected}
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border motion-safe:transition-all cursor-pointer ${
-                    isSelected
-                      ? 'bg-cyan-500/20 border-cyan-500/40 text-cyan-700 dark:text-cyan-300 shadow-sm'
-                      : 'bg-surface border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover'
+                      isSelected
+                        ? 'bg-info-bg border-info text-info-text shadow-sm'
+                        : 'bg-surface border-border text-text-secondary hover:text-text-primary hover:bg-surface-hover'
                   }`}
                   data-testid={`settings-upload-ext-${ext.replace('.', '')}`}
                 >
@@ -95,7 +95,7 @@ export function SuperadminSettingsGeneralUploadRestrictionsCard() {
             })}
           </div>
           {errors.uploadRestrictions?.allowedExtensions && (
-            <p className="text-xs text-rose-600 dark:text-rose-400" role="alert">
+            <p className="text-xs text-danger-text" role="alert">
               At least one allowed extension must be designated.
             </p>
           )}
@@ -107,7 +107,7 @@ export function SuperadminSettingsGeneralUploadRestrictionsCard() {
             <label htmlFor="settings-max-file-size" className="text-xs font-bold uppercase tracking-wider text-text-primary">
               Max Single File Size (MB)
             </label>
-            <span className="text-xs font-bold text-cyan-700 dark:text-cyan-300 bg-cyan-500/15 border border-cyan-500/30 px-2.5 py-0.5 rounded-lg">
+            <span className="text-xs font-bold text-info-text bg-info-bg border border-info px-2.5 py-0.5 rounded-lg">
               {maxFileSize} MB
             </span>
           </div>
@@ -118,7 +118,7 @@ export function SuperadminSettingsGeneralUploadRestrictionsCard() {
             max={100}
             step={1}
             {...register('uploadRestrictions.maxFileSizeMb', { valueAsNumber: true })}
-            className="w-full accent-cyan-400 cursor-pointer"
+            className="w-full accent-info cursor-pointer"
             data-testid="settings-upload-max-file-size"
           />
           <div className="flex justify-between text-xs text-text-secondary font-medium">
@@ -127,7 +127,7 @@ export function SuperadminSettingsGeneralUploadRestrictionsCard() {
             <span>100 MB (Enterprise)</span>
           </div>
           {errors.uploadRestrictions?.maxFileSizeMb && (
-            <p className="text-xs text-rose-600 dark:text-rose-400" role="alert">
+            <p className="text-xs text-danger-text" role="alert">
               File size cap must be between 1 and 100 MB.
             </p>
           )}
@@ -139,7 +139,7 @@ export function SuperadminSettingsGeneralUploadRestrictionsCard() {
             <label htmlFor="settings-branch-storage-quota" className="text-xs font-bold uppercase tracking-wider text-text-primary">
               Branch Total Storage Quota (GB)
             </label>
-            <span className="text-xs font-bold text-cyan-700 dark:text-cyan-300 bg-cyan-500/15 border border-cyan-500/30 px-2.5 py-0.5 rounded-lg">
+            <span className="text-xs font-bold text-info-text bg-info-bg border border-info px-2.5 py-0.5 rounded-lg">
               {storageQuota} GB
             </span>
           </div>
@@ -150,7 +150,7 @@ export function SuperadminSettingsGeneralUploadRestrictionsCard() {
             max={500}
             step={5}
             {...register('uploadRestrictions.branchStorageQuotaGb', { valueAsNumber: true })}
-            className="w-full accent-cyan-400 cursor-pointer"
+            className="w-full accent-info cursor-pointer"
             data-testid="settings-upload-branch-quota"
           />
           <div className="flex justify-between text-xs text-text-secondary font-medium">
@@ -159,7 +159,7 @@ export function SuperadminSettingsGeneralUploadRestrictionsCard() {
             <span>500 GB (Tier 3)</span>
           </div>
           {errors.uploadRestrictions?.branchStorageQuotaGb && (
-            <p className="text-xs text-rose-600 dark:text-rose-400" role="alert">
+            <p className="text-xs text-danger-text" role="alert">
               Branch quota must be between 1 and 500 GB.
             </p>
           )}
@@ -169,7 +169,7 @@ export function SuperadminSettingsGeneralUploadRestrictionsCard() {
         <div className="flex flex-col gap-3 md:col-span-2 pt-2 border-t border-border">
           <div className="flex items-center justify-between p-3.5 rounded-xl border border-border bg-surface">
             <div className="flex items-start gap-3">
-              <ShieldCheck className="text-cyan-600 dark:text-cyan-400 mt-0.5" size={18} aria-hidden="true" />
+              <ShieldCheck className="text-info-text mt-0.5" size={18} aria-hidden="true" />
               <div>
                 <span className="text-xs font-bold text-text-primary block">
                   Automated ClamAV Virus & Malware Scan
@@ -183,14 +183,14 @@ export function SuperadminSettingsGeneralUploadRestrictionsCard() {
               type="checkbox"
               id="settings-virus-scanning"
               {...register('uploadRestrictions.virusScanningEnabled')}
-              className="h-4 w-4 rounded-md border-indigo-500/40 bg-input text-cyan-600 dark:text-cyan-400 accent-cyan-400 cursor-pointer"
+              className="h-4 w-4 rounded-md border-border bg-input text-info-text accent-info cursor-pointer"
               data-testid="settings-upload-virus-scan"
             />
           </div>
 
           <div className="flex items-center justify-between p-3.5 rounded-xl border border-border bg-surface">
             <div className="flex items-start gap-3">
-              <HardDrive className="text-cyan-600 dark:text-cyan-400 mt-0.5" size={18} aria-hidden="true" />
+              <HardDrive className="text-info-text mt-0.5" size={18} aria-hidden="true" />
               <div>
                 <span className="text-xs font-bold text-text-primary block">
                   Automatic Client WebP Compression
@@ -204,7 +204,7 @@ export function SuperadminSettingsGeneralUploadRestrictionsCard() {
               type="checkbox"
               id="settings-auto-compress"
               {...register('uploadRestrictions.autoCompressImages')}
-              className="h-4 w-4 rounded-md border-indigo-500/40 bg-input text-cyan-600 dark:text-cyan-400 accent-cyan-400 cursor-pointer"
+              className="h-4 w-4 rounded-md border-border bg-input text-info-text accent-info cursor-pointer"
               data-testid="settings-upload-auto-compress"
             />
           </div>

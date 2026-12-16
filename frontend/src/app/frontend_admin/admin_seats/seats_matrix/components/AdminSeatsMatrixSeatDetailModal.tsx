@@ -1,6 +1,7 @@
 'use client';
 
 import { AdminSeatsMatrixOccupiedPanel } from '@/app/frontend_admin/admin_seats/seats_matrix/components/AdminSeatsMatrixOccupiedPanel';
+import { useAdminSeatMatrixOptions } from '@/app/frontend_admin/admin_seats/seats_matrix/hooks/useAdminSeatsMatrixSeatMatrix';
 import type { AdminSeatMatrixSeatMatrixViewModel } from '@/app/frontend_admin/admin_seats/seats_matrix/types/AdminSeatsMatrixTypes';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
@@ -9,26 +10,13 @@ import { addDays, format } from 'date-fns';
 import { Armchair, Building2, CheckCircle2, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
-const PLAN_OPTIONS = [
-  'Full Day Dedicated Desk',
-  'Flexi Shift Half Day',
-  'Night Owl Special',
-  'Weekend Warrior Pass',
-  'Monthly Reserved Cabin',
-];
-
-const SHIFT_OPTIONS = ['Morning', 'Afternoon', 'Evening', 'Night', 'Full Day'] as const;
-type SeatShiftOption = (typeof SHIFT_OPTIONS)[number];
-
-function parseShiftOption(val: string): SeatShiftOption {
-  return SHIFT_OPTIONS.find((item) => item === val) ?? 'Full Day';
-}
+const DEFAULT_SHIFT_OPTIONS = ['Morning', 'Afternoon', 'Evening', 'Night', 'Full Day'] as const;
 
 export interface SeatAllocationInput {
   student: string;
   smartId: string;
   phone: string;
-  shift: SeatShiftOption;
+  shift: string;
   plan: string;
   locker: string;
   expiry: string;
@@ -36,6 +24,7 @@ export interface SeatAllocationInput {
 
 interface AdminSeatsMatrixSeatDetailModalProps {
   selectedSeat: AdminSeatMatrixSeatMatrixViewModel | null;
+  isMutating?: boolean;
   onClose: () => void;
   onAllocate: (data: SeatAllocationInput) => void;
   onVacate: () => void;
@@ -45,31 +34,39 @@ interface AdminSeatsMatrixSeatDetailModalProps {
 
 export function AdminSeatsMatrixSeatDetailModal({
   selectedSeat,
+  isMutating = false,
   onClose,
   onAllocate,
   onVacate,
   onToggleMaintenance,
   onQuickShiftChange,
 }: AdminSeatsMatrixSeatDetailModalProps) {
+  const optionsQuery = useAdminSeatMatrixOptions(selectedSeat?.branchId);
+  const shiftChoices = (optionsQuery.data?.shifts ?? []).length > 0
+    ? optionsQuery.data!.shifts.map((s) => s.name)
+    : [...DEFAULT_SHIFT_OPTIONS];
+  const planChoices = (optionsQuery.data?.plans ?? []).map((p) => p.name);
+  const lockerChoices = (optionsQuery.data?.lockers ?? []).map((l) => l.lockerCode);
+
   const [assignStudent, setAssignStudent] = useState('');
   const [assignSmartId, setAssignSmartId] = useState('');
   const [assignPhone, setAssignPhone] = useState('');
-  const [assignShift, setAssignShift] = useState<SeatShiftOption>('Full Day');
-  const [assignPlan, setAssignPlan] = useState(PLAN_OPTIONS[0]);
+  const [assignShift, setAssignShift] = useState<string>(DEFAULT_SHIFT_OPTIONS[4]);
+  const [assignPlan, setAssignPlan] = useState('');
   const [assignLocker, setAssignLocker] = useState('');
   const [assignExpiry, setAssignExpiry] = useState(() => format(addDays(new Date(), 30), 'yyyy-MM-dd'));
 
   useEffect(() => {
     if (selectedSeat && selectedSeat.status === 'free') {
-      const generatedId = `SL-${selectedSeat.branchId || 'BR'}-${Date.now().toString().slice(-4)}`;
       setAssignStudent('');
-      setAssignSmartId(generatedId);
+      setAssignSmartId('');
       setAssignPhone('');
-      setAssignShift('Full Day');
-      setAssignPlan(PLAN_OPTIONS[0]);
-      setAssignLocker(`L-${selectedSeat.id}`);
+      setAssignShift(shiftChoices[0] ?? 'Full Day');
+      setAssignPlan(planChoices[0] ?? '');
+      setAssignLocker('');
       setAssignExpiry(format(addDays(new Date(), 30), 'yyyy-MM-dd'));
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedSeat]);
 
   if (!selectedSeat) return null;
@@ -108,7 +105,7 @@ export function AdminSeatsMatrixSeatDetailModal({
               <DialogTitle className="text-base font-bold text-text-primary">Desk S-{selectedSeat.id}</DialogTitle>
               <p className="text-xs text-text-secondary flex items-center gap-1 mt-0.5">
                 <Building2 size={12} className="text-primary" aria-hidden="true" />
-                {selectedSeat.branchName || 'Downtown Central'}
+                {selectedSeat.branchName || '—'}
               </p>
             </div>
           </div>
@@ -140,7 +137,7 @@ export function AdminSeatsMatrixSeatDetailModal({
                 Student Full Name <span className="text-danger-text">*</span>
               </label>
               <input
-                maxLength={30}
+                maxLength={120}
                 id="admin-seat-student"
                 type="text"
                 required
@@ -159,7 +156,7 @@ export function AdminSeatsMatrixSeatDetailModal({
                   type="tel"
                   maxLength={15}
                   inputMode="tel"
-                  pattern="^[0-9+\-\s()]{7,15}$"
+                  pattern="^[0-9+\s\(\)\-]{7,15}$"
                   value={assignPhone}
                   onChange={(e) => setAssignPhone(e.target.value.replace(/[^0-9+\-\s()]/g, ''))}
                   placeholder="9876543210"
@@ -169,7 +166,7 @@ export function AdminSeatsMatrixSeatDetailModal({
               <div className="space-y-1.5">
                 <label className="block text-xs font-semibold uppercase tracking-wider text-text-secondary" htmlFor="admin-seat-smartid">Smart ID / Card</label>
                 <input
-                  maxLength={30}
+                  maxLength={60}
                   id="admin-seat-smartid"
                   type="text"
                   value={assignSmartId}
@@ -185,10 +182,10 @@ export function AdminSeatsMatrixSeatDetailModal({
                 <select
                   id="admin-seat-shift"
                   value={assignShift}
-                  onChange={(e) => setAssignShift(parseShiftOption(e.target.value))}
+                  onChange={(e) => setAssignShift(e.target.value)}
                   className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none cursor-pointer"
                 >
-                  {SHIFT_OPTIONS.map((sh) => (<option key={sh} value={sh}>{sh}</option>))}
+                  {shiftChoices.map((sh) => (<option key={sh} value={sh}>{sh}</option>))}
                 </select>
               </div>
               <div className="space-y-1.5">
@@ -199,7 +196,8 @@ export function AdminSeatsMatrixSeatDetailModal({
                   onChange={(e) => setAssignPlan(e.target.value)}
                   className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none cursor-pointer"
                 >
-                  {PLAN_OPTIONS.map((pl) => (<option key={pl} value={pl}>{pl}</option>))}
+                  <option value="">{planChoices.length > 0 ? 'Select plan' : 'No active plan (default)'}</option>
+                  {planChoices.map((pl) => (<option key={pl} value={pl}>{pl}</option>))}
                 </select>
               </div>
             </div>
@@ -207,15 +205,27 @@ export function AdminSeatsMatrixSeatDetailModal({
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <label className="block text-xs font-semibold uppercase tracking-wider text-text-secondary" htmlFor="admin-seat-locker">Locker (Optional)</label>
-                <input
-                  maxLength={30}
-                  id="admin-seat-locker"
-                  type="text"
-                  value={assignLocker}
-                  onChange={(e) => setAssignLocker(e.target.value)}
-                  placeholder="e.g. L-04"
-                  className="w-full rounded-xl border border-border bg-input px-3.5 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none font-mono"
-                />
+                {lockerChoices.length > 0 ? (
+                  <select
+                    id="admin-seat-locker"
+                    value={assignLocker}
+                    onChange={(e) => setAssignLocker(e.target.value)}
+                    className="w-full rounded-xl border border-border bg-input px-3.5 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none font-mono"
+                  >
+                    <option value="">None</option>
+                    {lockerChoices.map((code) => (<option key={code} value={code}>{code}</option>))}
+                  </select>
+                ) : (
+                  <input
+                    maxLength={30}
+                    id="admin-seat-locker"
+                    type="text"
+                    value={assignLocker}
+                    onChange={(e) => setAssignLocker(e.target.value)}
+                    placeholder="Optional locker code"
+                    className="w-full rounded-xl border border-border bg-input px-3.5 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none font-mono"
+                  />
+                )}
               </div>
               <div className="space-y-1.5">
                 <label className="block text-xs font-semibold uppercase tracking-wider text-text-secondary" htmlFor="admin-seat-expiry">Valid Until Date</label>
@@ -232,8 +242,9 @@ export function AdminSeatsMatrixSeatDetailModal({
             <div className="flex flex-wrap items-center justify-between gap-2.5 pt-4 border-t border-border">
               <button
                 type="button"
+                disabled={isMutating}
                 onClick={() => onToggleMaintenance('maintenance')}
-                className="rounded-xl border border-warning bg-warning-bg px-3 py-2 text-xs font-semibold text-warning-text hover:opacity-90 motion-safe:transition-opacity"
+                className="rounded-xl border border-warning bg-warning-bg px-3 py-2 text-xs font-semibold text-warning-text hover:opacity-90 motion-safe:transition-opacity disabled:opacity-50"
               >
                 Mark Maintenance
               </button>
@@ -241,7 +252,7 @@ export function AdminSeatsMatrixSeatDetailModal({
                 <button type="button" onClick={onClose} className="rounded-xl border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover hover:text-text-primary">
                   Cancel
                 </button>
-                <button type="submit" className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors">
+                <button type="submit" disabled={isMutating} className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors disabled:opacity-50">
                   <CheckCircle2 size={15} aria-hidden="true" />
                   <span>Allocate Seat</span>
                 </button>
@@ -251,6 +262,8 @@ export function AdminSeatsMatrixSeatDetailModal({
         ) : (
           <AdminSeatsMatrixOccupiedPanel
             selectedSeat={selectedSeat}
+            shiftOptions={shiftChoices}
+            isMutating={isMutating}
             onClose={onClose}
             onVacate={onVacate}
             onToggleMaintenance={onToggleMaintenance}

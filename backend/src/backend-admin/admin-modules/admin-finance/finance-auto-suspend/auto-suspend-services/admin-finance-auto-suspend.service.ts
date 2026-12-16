@@ -14,6 +14,7 @@ import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.
 import { AdminFinanceAutoSuspendUpsertDto } from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-dto/admin-finance-auto-suspend.dto.js';
 import {
   AdminFinanceAutoSuspendDatabaseUnavailableException,
+  AdminFinanceAutoSuspendNotFoundException,
   AdminFinanceAutoSuspendTransactionFailedException,
   AdminFinanceAutoSuspendValidationException,
 } from '@/backend-admin/admin-modules/admin-finance/finance-auto-suspend/auto-suspend-exceptions/admin-finance-auto-suspend.exceptions.js';
@@ -91,26 +92,29 @@ export class AdminFinanceAutoSuspendService {
 
     const ds = this.assertDb();
     try {
-      const saved = await this.repository.upsertRule(ds.manager, {
-        libraryId: validLibraryId,
-        branchId: dto.branchId.toLowerCase(),
-        enabled: dto.enabled ?? true,
-        overdueGraceDays: dto.overdueGraceDays ?? dto.feeOverdueThresholdDays ?? 7,
-        maxConsecutiveAbsentDays: dto.maxConsecutiveAbsentDays ?? dto.absenteeThresholdDays ?? 14,
-        releaseSeatOnSuspend: dto.releaseSeatOnSuspend ?? dto.autoReleaseSeat ?? false,
+      return await ds.transaction(async (manager) => {
+        const saved = await this.repository.upsertRule(manager, {
+          libraryId: validLibraryId,
+          branchId: dto.branchId.toLowerCase(),
+          enabled: dto.enabled ?? true,
+          overdueGraceDays: dto.overdueGraceDays ?? dto.feeOverdueThresholdDays ?? 7,
+          maxConsecutiveAbsentDays: dto.maxConsecutiveAbsentDays ?? dto.absenteeThresholdDays ?? 14,
+          releaseSeatOnSuspend: dto.releaseSeatOnSuspend ?? dto.autoReleaseSeat ?? false,
+        });
+        if (!saved) throw new AdminFinanceAutoSuspendNotFoundException();
+        return {
+          success: true,
+          message: 'ADMIN.AUTO_SUSPEND_RULE_UPDATED',
+          data: {
+            ...saved,
+            absenteeThresholdDays: saved.maxConsecutiveAbsentDays,
+            feeOverdueThresholdDays: saved.overdueGraceDays,
+            autoReleaseSeat: saved.releaseSeatOnSuspend,
+          } as typeof saved,
+          requestId: randomUUID(),
+          statusCode: HttpStatus.OK,
+        };
       });
-      return {
-        success: true,
-        message: 'ADMIN.AUTO_SUSPEND_RULE_UPDATED',
-        data: {
-          ...saved,
-          absenteeThresholdDays: saved.maxConsecutiveAbsentDays,
-          feeOverdueThresholdDays: saved.overdueGraceDays,
-          autoReleaseSeat: saved.releaseSeatOnSuspend,
-        } as typeof saved,
-        requestId: randomUUID(),
-        statusCode: HttpStatus.OK,
-      };
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw new AdminFinanceAutoSuspendTransactionFailedException();
@@ -125,6 +129,79 @@ export class AdminFinanceAutoSuspendService {
       return await ds.transaction(async (manager) => {
         const suspendedCount = await this.repository.executeAutoSuspend(manager, validLibraryId, validBranchId);
         return { success: true, message: 'ADMIN.AUTO_SUSPEND_EXECUTED', data: { suspendedCount }, requestId: randomUUID(), statusCode: HttpStatus.OK };
+      });
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminFinanceAutoSuspendTransactionFailedException();
+    }
+  }
+
+  /**
+   * @description Lists suspended members scoped to auto-suspend workflow.
+   */
+  async listSuspendedMembers(
+    libraryId?: string,
+    branchId?: string,
+    page?: number,
+    limit?: number,
+  ): Promise<ApiSuccess<unknown[]>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const { page: safePage, limit: safeLimit } = parseNumberedPage({
+      ...(page !== undefined ? { page } : {}),
+      limit: limit ?? 50,
+    });
+    const ds = this.assertDb();
+    try {
+      const { items, total } = await this.repository.listSuspendedMembers(
+        ds.manager,
+        validLibraryId,
+        validBranchId,
+        safePage,
+        safeLimit,
+      );
+      return {
+        success: true,
+        message: 'ADMIN.AUTO_SUSPEND_MEMBERS_LISTED',
+        data: items,
+        meta: buildPaginationMeta(total, safePage, safeLimit),
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminFinanceAutoSuspendTransactionFailedException();
+    }
+  }
+
+  /**
+   * @description Restores a suspended member back to ACTIVE status.
+   */
+  async restoreMember(
+    libraryId: string | undefined,
+    memberId: string,
+    branchId?: string,
+  ): Promise<ApiSuccess<{ id: string; status: string }>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validMemberId = this.assertUuid(memberId, 'memberId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+    try {
+      return await ds.transaction(async (manager) => {
+        const restored = await this.repository.restoreSuspendedMember(
+          manager,
+          validLibraryId,
+          validMemberId,
+          validBranchId,
+        );
+        if (!restored) throw new AdminFinanceAutoSuspendNotFoundException();
+        return {
+          success: true,
+          message: 'ADMIN.AUTO_SUSPEND_MEMBER_RESTORED',
+          data: restored,
+          requestId: randomUUID(),
+          statusCode: HttpStatus.OK,
+        };
       });
     } catch (err) {
       if (err instanceof HttpException) throw err;

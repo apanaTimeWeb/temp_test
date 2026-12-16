@@ -2,7 +2,7 @@
 // FLOW: HTTP PATCH /schedules/:id -> SuperadminValidationPipe -> SuperadminBackupOperationsScheduleUpdateRequestDto
 
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsBoolean, IsIn, IsOptional, IsString, IsUUID, MaxLength, MinLength } from 'class-validator';
+import { IsBoolean, IsIn, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min, MinLength } from 'class-validator';
 
 import {
   SUPERADMIN_BACKUP_SCOPES,
@@ -41,4 +41,31 @@ export class SuperadminBackupOperationsScheduleUpdateRequestDto {
   @IsOptional()
   @IsBoolean()
   enabled?: boolean;
+
+  @ApiPropertyOptional({ description: 'Frontend alias for enabled flag.' })
+  @IsOptional()
+  @IsBoolean()
+  isActive?: boolean;
+
+  @ApiPropertyOptional({ description: 'Updated schedule frequency preset.' })
+  @IsOptional()
+  @IsIn(['HOURLY_WAL', 'DAILY', 'TWICE_DAILY', 'WEEKLY'])
+  frequency?: 'HOURLY_WAL' | 'DAILY' | 'TWICE_DAILY' | 'WEEKLY';
+
+  @ApiPropertyOptional({ description: 'Updated storage cluster.' })
+  @IsOptional()
+  @IsIn(['DUAL_REGION', 'PRIMARY_ONLY', 'GLACIER_ARCHIVE', 'AWS_S3_STANDARD'])
+  storageTarget?: 'DUAL_REGION' | 'PRIMARY_ONLY' | 'GLACIER_ARCHIVE' | 'AWS_S3_STANDARD';
+
+  @ApiPropertyOptional({ description: 'Updated retention window in days.' })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(3650)
+  retentionDays?: number;
+
+  @ApiPropertyOptional({ description: 'Updated cipher standard.' })
+  @IsOptional()
+  @IsIn(['AES_256_GCM', 'CHACHA20'])
+  encryptionStandard?: 'AES_256_GCM' | 'CHACHA20';
 }

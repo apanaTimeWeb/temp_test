@@ -94,4 +94,25 @@ export class ManagerMembersNewAdmissionService {
       throw new ManagerNewAdmissionTransactionFailedException();
     }
   }
+
+  async getBranchContext(
+    libraryId?: string,
+  ): Promise<ApiSuccess<{ branchId: string | null }>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const ds = this.assertDb();
+
+    try {
+      const data = await this.repository.getBranchContext(ds.manager, validLibraryId);
+      return {
+        success: true,
+        message: 'MANAGER.NEW_ADMISSION_BRANCH_CONTEXT',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerNewAdmissionTransactionFailedException();
+    }
+  }
 }

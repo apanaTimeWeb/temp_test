@@ -9,24 +9,37 @@ import type { SuperadminBillingInvoiceSample } from '@/app/frontend_superadmin/s
 interface SuperadminBillingCreditNoteModalProps {
   invoice: SuperadminBillingInvoiceSample;
   onClose: () => void;
-  onCreditNoteIssued: (creditNoteId: string, amount: number, reason: string) => void;
+  onCreditNoteIssued: (creditNoteId: string, amount: number, reason: string) => Promise<void> | void;
+  isSubmitting?: boolean;
 }
 
 export default function SuperadminBillingCreditNoteModal({
   invoice,
   onClose,
   onCreditNoteIssued,
+  isSubmitting = false,
 }: SuperadminBillingCreditNoteModalProps) {
   useModalScrollLock(true);
   const [amount, setAmount] = useState<number>(invoice.amount);
   const [reason, setReason] = useState<'Cancellation' | 'Billing Error' | 'Goodwill Refund' | 'Plan Downgrade'>('Cancellation');
   const [notes, setNotes] = useState('');
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
-  const handleIssue = (e: React.FormEvent) => {
+  const handleIssue = async (e: React.FormEvent) => {
     e.preventDefault();
-    const cnId = `CN-2026-${Math.floor(1000 + Math.random() * 9000)}`;
-    onCreditNoteIssued(cnId, amount, reason);
-    onClose();
+    setSubmitError(null);
+    if (!Number.isFinite(amount) || amount < 1 || amount > invoice.amount) {
+      setSubmitError(`Credit amount must be between ₹1 and ₹${invoice.amount.toLocaleString('en-IN')}.`);
+      return;
+    }
+    const suffix = globalThis.crypto?.randomUUID?.().replace(/-/g, '').slice(0, 6).toUpperCase() || Date.now().toString(36).toUpperCase();
+    const cnId = `CN-2026-${suffix}`;
+    try {
+      await onCreditNoteIssued(cnId, amount, reason);
+      onClose();
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : 'Failed to issue credit note.');
+    }
   };
 
   const modalContent = (
@@ -61,6 +74,11 @@ export default function SuperadminBillingCreditNoteModal({
         </div>
 
         <form onSubmit={handleIssue} className="space-y-4 text-xs">
+          {submitError && (
+            <div className="rounded-xl border border-border bg-danger-bg p-3 text-xs text-danger-text" role="alert">
+              {submitError}
+            </div>
+          )}
           <div className="p-3 rounded-xl border border-border bg-primary-subtle grid grid-cols-1 sm:grid-cols-2 gap-2 text-text-primary">
             <div>
               <span className="text-text-secondary block text-xs">Original Invoice Amount:</span>
@@ -113,16 +131,18 @@ export default function SuperadminBillingCreditNoteModal({
           <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-end gap-3 pt-3 border-t border-border">
             <button
               type="button"
+              disabled={isSubmitting}
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-border bg-input text-text-primary hover:bg-surface-hover text-xs font-semibold cursor-pointer"
+              className="px-4 py-2 rounded-xl border border-border bg-input text-text-primary hover:bg-surface-hover text-xs font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-4 py-2 rounded-xl bg-warning hover:opacity-90 text-on-warning text-xs font-bold cursor-pointer"
+              disabled={isSubmitting}
+              className="px-4 py-2 rounded-xl bg-warning hover:opacity-90 text-on-warning text-xs font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Issue Credit Note
+              {isSubmitting ? 'Issuing...' : 'Issue Credit Note'}
             </button>
           </div>
         </form>

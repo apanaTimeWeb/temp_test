@@ -1,5 +1,8 @@
 import { ADMIN_LOCKERS_URLS } from '@/app/frontend_admin/admin_lockers/lockers_matrix/config/admin_lockers_matrix.url_config';
-import { AdminLockersLockerListSchema } from '@/app/frontend_admin/admin_lockers/lockers_matrix/schemas/AdminLockersMatrixApiSchema';
+import {
+  AdminLockersLockerListSchema,
+  AdminLockersPolicySchema,
+} from '@/app/frontend_admin/admin_lockers/lockers_matrix/schemas/AdminLockersMatrixApiSchema';
 import { apiFetch } from '@/lib/api';
 import { parseApiResponseData } from '@/lib/apiSchema';
 
@@ -26,9 +29,27 @@ function normalizeLockersEnvelope(rawPayload: unknown): unknown {
 }
 
 export async function fetchAdminLockersLockers(branchId?: string) {
-  const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
-  const payload = await apiFetch<unknown>(`${ADMIN_LOCKERS_URLS.LOCKERS}${qs}`);
+  const qs = new URLSearchParams({ limit: '100' });
+  if (branchId && branchId.toUpperCase() !== 'ALL') {
+    qs.set('branchId', branchId);
+  }
+  const payload = await apiFetch<unknown>(`${ADMIN_LOCKERS_URLS.LOCKERS}?${qs.toString()}`);
   return parseApiResponseData(normalizeLockersEnvelope(payload), AdminLockersLockerListSchema);
+}
+
+export async function createAdminLockerMatrix(
+  payload: { branchId: string; lockerCode: string },
+  idempotencyKey: string,
+) {
+  const res = await apiFetch<{ success?: boolean; message?: string; data?: unknown }>(ADMIN_LOCKERS_URLS.LOCKERS, {
+    method: 'POST',
+    idempotencyKey,
+    body: JSON.stringify(payload),
+  });
+  if (!res.success) {
+    throw new Error(res.message && res.message.trim().length > 0 ? res.message : 'Failed to create locker');
+  }
+  return res;
 }
 
 export async function updateAdminLockerMatrix(
@@ -36,9 +57,15 @@ export async function updateAdminLockerMatrix(
   patch: {
     status?: string;
     allottedMemberId?: string;
+    studentName?: string;
+    smartId?: string;
     allottedByManager?: string;
     allottedDate?: string;
     expiryDate?: string;
+    keyNumber?: string;
+    seatNumber?: string;
+    lostKeyReported?: boolean;
+    lostKeyFineMinor?: number;
   },
   idempotencyKey: string,
 ) {
@@ -51,4 +78,29 @@ export async function updateAdminLockerMatrix(
     throw new Error(res.message && res.message.trim().length > 0 ? res.message : 'Failed to update locker status');
   }
   return res;
+}
+
+export async function fetchAdminLockerPolicy(branchId?: string) {
+  const qs = branchId && branchId.toUpperCase() !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
+  const payload = await apiFetch<unknown>(`${ADMIN_LOCKERS_URLS.POLICY}${qs}`);
+  return parseApiResponseData(payload, AdminLockersPolicySchema);
+}
+
+export async function saveAdminLockerPolicy(
+  payload: {
+    branchId?: string;
+    monthlyRentMinor: number;
+    securityDepositMinor: number;
+    lostKeyFeeMinor: number;
+    lateFeePerDayMinor: number;
+    currency?: string;
+  },
+  idempotencyKey: string,
+) {
+  const res = await apiFetch<unknown>(ADMIN_LOCKERS_URLS.POLICY, {
+    method: 'PUT',
+    idempotencyKey,
+    body: JSON.stringify(payload),
+  });
+  return parseApiResponseData(res, AdminLockersPolicySchema);
 }

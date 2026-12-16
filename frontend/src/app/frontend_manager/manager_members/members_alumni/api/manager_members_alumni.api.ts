@@ -43,12 +43,6 @@ export async function fetchManagerAlumni(): Promise<ManagerStudent[]> {
   return ManagerMembersAlumniListResponseSchema.parse(data);
 }
 
-export async function fetchManagerStudentById(id: string): Promise<ManagerStudent> {
-  const response = await apiFetch<unknown>(MANAGER_MEMBERS_ALUMNI_API.DETAIL(id));
-  const data = unwrapManagerApiResponse(response, 'Unable to load the selected student.');
-  return ManagerStudentDetailResponseSchema.parse(data);
-}
-
 export async function fetchManagerAlumniRecords() {
   const res = await apiFetch<unknown>(MANAGER_MEMBERS_ALUMNI_API.RECORDS, { method: 'GET' });
   if (!res.success) return res;
@@ -75,4 +69,11 @@ export async function createManagerAlumniRecord(body: Record<string, unknown>, i
   const parsed = ManagerMembersAlumniCreateResponseSchema.safeParse(res.data);
   if (!parsed.success) return invalidContractResponse<{ id?: string }>(res.requestId);
   return { ...res, data: parsed.data };
+}
+
+export async function deleteManagerAlumniRecord(id: string, idempotencyKey: string) {
+  return apiFetch<{ id: string }>(MANAGER_MEMBERS_ALUMNI_API.DELETE(id), {
+    method: 'DELETE',
+    idempotencyKey,
+  });
 }

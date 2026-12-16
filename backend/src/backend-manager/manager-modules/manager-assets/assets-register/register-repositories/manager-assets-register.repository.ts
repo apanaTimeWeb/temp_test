@@ -37,7 +37,7 @@ export class ManagerAssetsRegisterRepository {
     }
 
     const page = Math.max(1, query.page ?? 1);
-    const limit = Math.min(100, Math.max(1, query.limit ?? 20));
+    const limit = Math.min(100, Math.max(1, query.limit ?? 100));
     const offset = (page - 1) * limit;
     params.push(limit, offset);
 
@@ -46,8 +46,8 @@ export class ManagerAssetsRegisterRepository {
         id, branch_id AS "branchId", asset_code AS "assetCode", name, category,
         location_within_branch AS "locationWithinBranch",
         purchase_date::text AS "purchaseDate",
-        purchase_cost_minor::int AS "purchaseCostMinor",
-        current_book_value_minor::int AS "currentBookValueMinor",
+        purchase_cost_minor::double precision AS "purchaseCostMinor",
+        current_book_value_minor::double precision AS "currentBookValueMinor",
         currency, vendor_name AS "vendorName",
         warranty_expiry_date::text AS "warrantyExpiryDate",
         amc_status AS "amcStatus", status, serial_number AS "serialNumber", notes
@@ -71,8 +71,8 @@ export class ManagerAssetsRegisterRepository {
         id, branch_id AS "branchId", asset_code AS "assetCode", name, category,
         location_within_branch AS "locationWithinBranch",
         purchase_date::text AS "purchaseDate",
-        purchase_cost_minor::int AS "purchaseCostMinor",
-        current_book_value_minor::int AS "currentBookValueMinor",
+        purchase_cost_minor::double precision AS "purchaseCostMinor",
+        current_book_value_minor::double precision AS "currentBookValueMinor",
         currency, vendor_name AS "vendorName",
         warranty_expiry_date::text AS "warrantyExpiryDate",
         amc_status AS "amcStatus", status, serial_number AS "serialNumber", notes
@@ -111,16 +111,42 @@ export class ManagerAssetsRegisterRepository {
         assetCode,
         dto.name.trim(),
         dto.category.trim(),
-        dto.locationWithinBranch?.trim() ?? null,
+        dto.locationWithinBranch?.trim() || 'Main Reading Hall',
         purchaseDate,
         dto.purchaseCostMinor,
-        dto.vendorName?.trim() ?? null,
+        dto.vendorName?.trim() || 'Direct Purchase',
         dto.serialNumber?.trim() ?? null,
         dto.notes?.trim() ?? null,
       ],
     );
 
     return this.findAssetById(manager, libraryId, id);
+  }
+
+  async resolveDefaultBranchId(
+    manager: EntityManager,
+    libraryId: string,
+  ): Promise<string | null> {
+    const settingsRows = (await manager.query(
+      `SELECT branch_id AS "branchId"
+         FROM public.admin_branch_settings
+        WHERE library_id = $1::uuid AND deleted_at IS NULL
+        ORDER BY created_at ASC
+        LIMIT 1`,
+      [libraryId],
+    )) as Array<{ branchId: string }>;
+    if (settingsRows[0]?.branchId) {
+      return settingsRows[0].branchId;
+    }
+    const branchRows = (await manager.query(
+      `SELECT id AS "branchId"
+         FROM public.branches
+        WHERE library_id = $1::uuid AND deleted_at IS NULL
+        ORDER BY created_at ASC
+        LIMIT 1`,
+      [libraryId],
+    )) as Array<{ branchId: string }>;
+    return branchRows[0]?.branchId ?? null;
   }
 
   async updateAsset(

@@ -26,7 +26,16 @@ export function extractPublicAuthPasswordResetValidationErrors(error: unknown) {
 
 export function resolvePublicAuthPasswordResetErrorMessage(
   error: unknown,
-  labels: { configuration: string; connection: string; requestFailed: string; unexpected: string },
+  labels: {
+    configuration: string;
+    connection: string;
+    requestFailed: string;
+    unexpected: string;
+    otpInvalidOrExpired?: string;
+    otpAttemptsExceeded?: string;
+    idempotencyConflict?: string;
+    rateLimited?: string;
+  },
 ) {
   return getPublicAuthPasswordResetApiErrorMessage(error, labels);
 }

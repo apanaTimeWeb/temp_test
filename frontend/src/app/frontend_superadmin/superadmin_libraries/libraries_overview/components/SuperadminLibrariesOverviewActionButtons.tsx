@@ -1,7 +1,7 @@
 'use client';
 /** Responsibility: Renders horizontal non-wrapping action controls for a library row with tooltips and test-ids. */
 import type { SuperadminLibrariesLibrary } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesOverviewTypes';
-import { Edit2, Eye, ShieldAlert, CheckCircle, MessageSquare, Mail, Building2, Sliders, KeyRound, UserCheck, Copy} from 'lucide-react';
+import { Edit2, Eye, ShieldAlert, CheckCircle, MessageSquare, Mail, Building2, Sliders, KeyRound, UserCheck, Copy, Trash2 } from 'lucide-react';
 
 interface SuperadminLibrariesOverviewActionButtonsProps {
   library: SuperadminLibrariesLibrary;
@@ -14,7 +14,8 @@ interface SuperadminLibrariesOverviewActionButtonsProps {
   onToggleAdminPanel: (id: string) => void;
   onImpersonate?: (lib: SuperadminLibrariesLibrary) => void;
   onDuplicate?: (lib: SuperadminLibrariesLibrary) => void;
-  showToast: (msg: string) => void;
+  onDelete?: (lib: SuperadminLibrariesLibrary) => void;
+  showToast: (msg: string, isErr?: boolean) => void;
 }
 
 export default function SuperadminLibrariesOverviewActionButtons({
@@ -28,13 +29,14 @@ export default function SuperadminLibrariesOverviewActionButtons({
   onToggleAdminPanel,
   onImpersonate,
   onDuplicate,
+  onDelete,
   showToast,
 }: SuperadminLibrariesOverviewActionButtonsProps) {
   const isActive = String(library.status ?? '').toUpperCase() === 'ACTIVE';
   const isAdminOn = library.adminPanelEnabled ?? true;
 
   return (
-    <div className="flex items-center gap-1.5 flex-nowrap whitespace-nowrap shrink-0">
+    <div className="grid grid-cols-5 gap-1.5 w-[184px]">
       {/* 1. View Details */}
       <button
         type="button"
@@ -82,8 +84,12 @@ export default function SuperadminLibrariesOverviewActionButtons({
         aria-label={`Send WhatsApp to ${library.owner}`}
         onClick={(e) => {
           e.stopPropagation();
-          const raw = library.phone || '9876543210';
+          const raw = library.phone || '';
           let digits = raw.replace(/\D/g, '');
+          if (!digits) {
+            showToast(`No phone number registered for "${library.name}".`, true);
+            return;
+          }
           if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
           const phone = digits.length === 10 ? `91${digits}` : digits;
           const msg = `Hello ${library.owner}, greetings from Smart Library SaaS SuperAdmin regarding your facility "${library.name}".`;
@@ -166,6 +172,20 @@ export default function SuperadminLibrariesOverviewActionButtons({
           title="Duplicate Library Configuration"
         >
           <Copy size={14} strokeWidth={2} />
+        </button>
+      )}
+
+      {/* 12. Soft-Delete Library */}
+      {onDelete && (
+        <button
+          type="button"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-danger-bg text-danger-text hover:bg-danger hover:text-on-danger motion-safe:transition-all shadow-xs active:scale-95 cursor-pointer shrink-0"
+          aria-label={`Delete ${library.name}`}
+          onClick={(e) => { e.stopPropagation(); onDelete(library); }}
+          title="Delete Library"
+          data-testid={`superadmin-libraries-libraries-overview-delete-library-${testIdSuffix}`}
+        >
+          <Trash2 size={14} strokeWidth={2} />
         </button>
       )}
     </div>

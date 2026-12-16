@@ -88,6 +88,14 @@ export class SuperadminImportMigrationQueryController {
     return this.service.listBatches(this.extractActor(req), filter);
   }
 
+  @ApiOperation({ summary: 'GET import-migration (libraries)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Registered library tenants for data import ingestion.' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient permissions.' })
+  @Get('libraries')
+  getLibraries(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
+    return this.service.listLibraries(this.extractActor(req));
+  }
+
   @ApiOperation({ summary: 'GET import-migration (batches/errors.csv)' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Import validation errors exported as CSV.' })
   @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient permissions.' })

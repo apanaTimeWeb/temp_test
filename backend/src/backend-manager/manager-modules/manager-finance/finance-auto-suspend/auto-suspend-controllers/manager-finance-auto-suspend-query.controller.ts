@@ -15,7 +15,7 @@ import { ManagerAutoSuspendQueryDto } from '@/backend-manager/manager-modules/ma
 import { ManagerFinanceAutoSuspendService } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-services/manager-finance-auto-suspend.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { ManagerFinanceAutoSuspendItemDomain } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-domain/manager-finance-auto-suspend.domain.js';
+import type { ManagerFinanceAutoSuspendListPayloadDomain } from '@/backend-manager/manager-modules/manager-finance/finance-auto-suspend/auto-suspend-domain/manager-finance-auto-suspend.domain.js';
 
 @ApiTags('Manager Finance - Auto Suspend')
 @ApiBearerAuth()
@@ -32,10 +32,10 @@ export class ManagerFinanceAutoSuspendQueryController {
   async listQueue(
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerAutoSuspendQueryDto,
-  ): Promise<ApiSuccess<ManagerFinanceAutoSuspendItemDomain[]> | unknown> {
+  ): Promise<ApiSuccess<ManagerFinanceAutoSuspendListPayloadDomain> | unknown> {
     const res = await this.service.listQueue(libraryId, query);
     if (query.format === 'rag') {
-      return mapManagerFinanceAutoSuspendListToRag(res.data);
+      return mapManagerFinanceAutoSuspendListToRag(res.data.items);
     }
     return res;
   }

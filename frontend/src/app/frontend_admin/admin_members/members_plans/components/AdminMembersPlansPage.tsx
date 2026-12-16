@@ -39,7 +39,7 @@ export default function AdminPlansPage() {
   const visiblePlans = useMemo(
     () =>
       plans.filter((plan) => {
-        if (!isAllBranches && selectedBranch && plan.branchApplicability && plan.branchApplicability !== 'All Branches') {
+        if (!isAllBranches && selectedBranch && plan.branchApplicability && plan.branchApplicability !== 'All Branches' && plan.branchApplicability !== 'ALL') {
           const bName = plan.branchApplicability.toLowerCase();
           const sName = selectedBranch.name.toLowerCase();
           if (!bName.includes(sName) && !sName.includes(bName)) return false;
@@ -103,6 +103,25 @@ export default function AdminPlansPage() {
     };
     if (editing && editingId) updateMutation.mutate({ id: editingId, payload }, callbacks);
     else createMutation.mutate(payload, callbacks);
+  };
+
+  const handleToggleStatus = (plan: AdminPlansPlan) => {
+    const nextStatus = plan.status === 'Active' ? 'INACTIVE' : 'ACTIVE';
+    updateMutation.mutate(
+      { id: plan.id, payload: { status: nextStatus } },
+      {
+        onSuccess: (saved) => {
+          toast.success(t('DEMO_PLAN_UPDATED', { name: saved.name }), {
+            id: 'admin_members-members_plans-components-AdminMembersPlansPage-toast-48-2',
+          });
+        },
+        onError: (err) => {
+          toast.error(err instanceof Error ? err.message : t('PERSISTENCE_BLOCKED'), {
+            id: 'admin_members-members_plans-components-AdminMembersPlansPage-toast-35-1',
+          });
+        },
+      },
+    );
   };
 
   const handleDelete = () => {
@@ -200,7 +219,7 @@ export default function AdminPlansPage() {
       {!plansQuery.isPending && !plansQuery.isError && visiblePlans.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
           {visiblePlans.map((plan) => (
-            <AdminMembersPlansPlanCard key={plan.id} plan={plan} locale={locale} onEdit={handleEdit} onDelete={setDeleteId} />
+            <AdminMembersPlansPlanCard key={plan.id} plan={plan} locale={locale} onEdit={handleEdit} onDelete={setDeleteId} onToggleStatus={handleToggleStatus} isTogglingStatus={updateMutation.isPending} />
           ))}
         </div>
       ) : null}

@@ -35,8 +35,17 @@ export class ManagerFinanceSecurityDepositsRepository {
       where += ` AND d.branch_id = $${params.length}::uuid`;
     }
     if (query.status?.trim()) {
-      params.push(query.status.trim().toUpperCase());
-      where += ` AND d.status = $${params.length}`;
+      const upperStatus = query.status.trim().toUpperCase();
+      if (upperStatus === 'HELD') {
+        where += ` AND d.status IN ('HELD', 'PARTIAL_DEDUCTED')`;
+      } else {
+        params.push(upperStatus);
+        where += ` AND d.status = $${params.length}`;
+      }
+    }
+    if (query.search?.trim()) {
+      params.push(`%${query.search.trim()}%`);
+      where += ` AND (m.name ILIKE $${params.length} OR m.member_code ILIKE $${params.length} OR COALESCE(d.seat_code, '') ILIKE $${params.length})`;
     }
     return { where, params };
   }
@@ -48,7 +57,7 @@ export class ManagerFinanceSecurityDepositsRepository {
   ): Promise<{ items: ManagerFinanceSecurityDepositDomain[]; total: number; page: number; limit: number }> {
     const { where, params } = this.buildWhere(libraryId, query);
     const page = Math.max(1, Number(query.page ?? 1));
-    const limit = Math.min(100, Math.max(1, Number(query.limit ?? 25)));
+    const limit = Math.min(100, Math.max(1, Number(query.limit ?? 100)));
     const offset = (page - 1) * limit;
 
     const countRows = (await manager.query(
@@ -69,7 +78,7 @@ export class ManagerFinanceSecurityDepositsRepository {
         d.deposit_amount_minor::int AS "depositAmountMinor",
         d.deduction_amount_minor::int AS "deductionAmountMinor",
         GREATEST(0, d.deposit_amount_minor - d.deduction_amount_minor)::int AS "refundableMinor",
-        d.currency, d.deduction_reason AS "deductionReason",
+        d.currency, d.collected_by AS "collectedBy", d.deduction_reason AS "deductionReason",
         d.collected_date::text AS "collectedDate",
         d.refunded_date::text AS "refundedDate",
         d.seat_code AS "seatCode", d.status
@@ -100,7 +109,7 @@ export class ManagerFinanceSecurityDepositsRepository {
         d.deposit_amount_minor::int AS "depositAmountMinor",
         d.deduction_amount_minor::int AS "deductionAmountMinor",
         GREATEST(0, d.deposit_amount_minor - d.deduction_amount_minor)::int AS "refundableMinor",
-        d.currency, d.deduction_reason AS "deductionReason",
+        d.currency, d.collected_by AS "collectedBy", d.deduction_reason AS "deductionReason",
         d.collected_date::text AS "collectedDate",
         d.refunded_date::text AS "refundedDate",
         d.seat_code AS "seatCode", d.status
@@ -128,7 +137,7 @@ export class ManagerFinanceSecurityDepositsRepository {
         d.deposit_amount_minor::int AS "depositAmountMinor",
         d.deduction_amount_minor::int AS "deductionAmountMinor",
         GREATEST(0, d.deposit_amount_minor - d.deduction_amount_minor)::int AS "refundableMinor",
-        d.currency, d.deduction_reason AS "deductionReason",
+        d.currency, d.collected_by AS "collectedBy", d.deduction_reason AS "deductionReason",
         d.collected_date::text AS "collectedDate",
         d.refunded_date::text AS "refundedDate",
         d.seat_code AS "seatCode", d.status
@@ -173,7 +182,7 @@ export class ManagerFinanceSecurityDepositsRepository {
       throw new ManagerFinanceSecurityDepositsValidationException('Deduction exceeds deposit amount');
     }
 
-    const nextStatus = totalDeduction === depositAmount ? 'FORFEITED' : 'PARTIAL_DEDUCTED';
+    const nextStatus = totalDeduction === depositAmount ? 'FORFEITED' : 'HELD';
     await manager.query(
       `UPDATE public.admin_security_deposits
           SET deduction_amount_minor = $3::bigint,
@@ -230,16 +239,18 @@ export class ManagerFinanceSecurityDepositsRepository {
     if (refundable > 0) {
       await manager.query(
         `INSERT INTO public.admin_refunds (
-          id, library_id, branch_id, refund_number, member_id, security_deposit_id,
-          amount_minor, currency, mode, refund_date, reason, approved_by, status
-        ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5::uuid, $6::uuid, $7::bigint, $8, $9, $10::date, $11, 'Manager', 'PROCESSED')`,
+          id, library_id, branch_id, member_id, security_deposit_id,
+          deposit_held_minor, deduction_amount_minor, refund_amount_minor,
+          currency, payment_method, processed_date, reason, processed_by, status
+        ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6::bigint, $7::bigint, $8::bigint, $9, $10, $11::date, $12, 'Manager', 'PROCESSED')`,
         [
           randomUUID(),
           libraryId,
           dep.branch_id,
-          `RFD-DEP-${Date.now()}-${randomUUID().slice(0, 6).toUpperCase()}`,
           dep.member_id,
           dep.id,
+          Number(dep.deposit_amount_minor),
+          Number(dep.deduction_amount_minor),
           refundable,
           dep.currency || 'INR',
           dto.mode?.trim() || 'CASH',

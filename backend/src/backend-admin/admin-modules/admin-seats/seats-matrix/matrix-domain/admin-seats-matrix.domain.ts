@@ -7,10 +7,21 @@ export interface AdminSeatsMatrixCellDomain {
   readonly zoneLabel: string | null;
   readonly shiftId: string | null;
   readonly branchId: string;
+  readonly branchName: string | null;
   readonly hardwareStatus: string;
   readonly occupancyStatus: 'free' | 'occupied' | 'expiring' | 'maintenance';
   readonly studentName: string | null;
   readonly memberCode: string | null;
+  readonly phone: string | null;
   readonly shiftName: string | null;
+  readonly planName: string | null;
+  readonly lockerCode: string | null;
+  readonly validFrom: string | null;
   readonly expiryDate: string | null;
+}
+
+export interface AdminSeatsMatrixOptionsDomain {
+  readonly shifts: ReadonlyArray<{ id: string; name: string; startTime: string; endTime: string }>;
+  readonly plans: ReadonlyArray<{ id: string; name: string; durationDays: number }>;
+  readonly lockers: ReadonlyArray<{ id: string; lockerCode: string }>;
 }

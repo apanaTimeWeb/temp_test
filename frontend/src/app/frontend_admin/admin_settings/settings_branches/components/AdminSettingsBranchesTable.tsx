@@ -5,11 +5,13 @@ import type {
   AdminSettingsBranchRecord,
 } from '@/app/frontend_admin/admin_settings/settings_branches/types/AdminSettingsBranchesTypes';
 import { ArrowDown, ArrowUp, ArrowUpDown, Clock, Edit3, Phone, Power, Users } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 interface AdminSettingsBranchesTableProps {
   rows: AdminSettingsBranchRecord[];
   sortField: AdminBranchSortField | null;
   sortDirection: 'asc' | 'desc';
+  isUpdating?: boolean;
   onToggleSort: (field: AdminBranchSortField) => void;
   onEdit: (branch: AdminSettingsBranchRecord) => void;
   onToggleStatus: (branchId: string) => void;
@@ -19,10 +21,12 @@ export function AdminSettingsBranchesTable({
   rows,
   sortField,
   sortDirection,
+  isUpdating = false,
   onToggleSort,
   onEdit,
   onToggleStatus,
 }: AdminSettingsBranchesTableProps) {
+  const t = useTranslations('ADMIN_BRANCHES');
   const renderSortableHeader = (field: AdminBranchSortField, label: string) => {
     const isActive = sortField === field;
     return (
@@ -53,17 +57,17 @@ export function AdminSettingsBranchesTable({
       <table className="w-full text-sm text-left">
         <thead>
           <tr className="h-12 bg-surface-highlight uppercase text-xs text-text-secondary font-semibold border-b border-border">
-            {renderSortableHeader('name', 'Branch')}
-            {renderSortableHeader('manager', 'Manager')}
+            {renderSortableHeader('name', t('COL_BRANCH'))}
+            {renderSortableHeader('manager', t('COL_MANAGER'))}
             <th scope="col" className="px-4 py-3 whitespace-nowrap text-left text-xs uppercase tracking-wider text-text-secondary font-semibold">
-              Address &amp; Timings
+              {t('COL_ADDRESS_TIMINGS')}
             </th>
             <th scope="col" className="px-4 py-3 whitespace-nowrap text-left text-xs uppercase tracking-wider text-text-secondary font-semibold">
-              Capacity &amp; Contact
+              {t('COL_CAPACITY_CONTACT')}
             </th>
-            {renderSortableHeader('status', 'Status')}
+            {renderSortableHeader('status', t('COL_STATUS'))}
             <th scope="col" className="px-4 py-3 whitespace-nowrap text-right text-xs uppercase tracking-wider text-text-secondary font-semibold">
-              Actions
+              {t('COL_ACTIONS')}
             </th>
           </tr>
         </thead>
@@ -102,7 +106,7 @@ export function AdminSettingsBranchesTable({
                     {branch.totalCapacity ? (
                       <div>
                         <span className="inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-primary-subtle text-primary border border-border-focus">
-                          <Users size={11} aria-hidden="true" /> {branch.totalCapacity} Seats
+                          <Users size={11} aria-hidden="true" /> {branch.totalCapacity} {t('SEATS_SUFFIX')}
                         </span>
                       </div>
                     ) : null}
@@ -111,32 +115,34 @@ export function AdminSettingsBranchesTable({
                 <td className="px-4 py-3">
                   <span className={`rounded-full px-2.5 py-1 text-xs font-semibold inline-flex items-center gap-1.5 border ${isActive ? 'bg-success-bg text-success-text border-success' : 'bg-danger-bg text-danger-text border-danger'}`}>
                     <span className={`h-1.5 w-1.5 rounded-full ${isActive ? 'bg-success motion-safe:animate-pulse' : 'bg-danger'}`} />
-                    {branch.status}
+                    {isActive ? t('ACTIVE_LABEL') : t('INACTIVE_LABEL')}
                   </span>
                 </td>
                 <td className="px-4 py-3 text-right">
                   <div className="inline-flex items-center justify-end gap-2">
                     <button
                       type="button"
+                      disabled={isUpdating}
                       onClick={() => onEdit(branch)}
                       data-testid={`admin-branch-edit-${branch.id}`}
-                      className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shadow-card"
-                      title="Edit branch details (address, timings, phone, capacity)"
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shadow-card disabled:opacity-50"
+                      title={t('EDIT_DETAILS')}
                     >
                       <Edit3 size={13} className="text-primary" aria-hidden="true" />
-                      <span>Edit</span>
+                      <span>{t('EDIT')}</span>
                     </button>
                     <button
                       type="button"
+                      disabled={isUpdating}
                       onClick={() => onToggleStatus(branch.id)}
                       data-testid={`admin-branch-toggle-${branch.id}`}
-                      className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 shadow-card ${
+                      className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 shadow-card disabled:opacity-50 ${
                         isActive ? 'border-danger bg-danger-bg text-danger-text hover:opacity-90 focus-visible:ring-focus-ring' : 'border-success bg-success-bg text-success-text hover:opacity-90 focus-visible:ring-focus-ring'
                       }`}
-                      title={isActive ? 'Deactivate branch' : 'Activate branch'}
+                      title={isActive ? t('DEACTIVATE') : t('ACTIVATE')}
                     >
                       <Power size={13} aria-hidden="true" />
-                      <span>{isActive ? 'Deactivate' : 'Activate'}</span>
+                      <span>{isActive ? t('DEACTIVATE') : t('ACTIVATE')}</span>
                     </button>
                   </div>
                 </td>

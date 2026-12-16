@@ -42,6 +42,9 @@ export class AdminSettingsBranchesBranchSettingEntity extends BaseBranchScopedEn
   @Column({ name: 'support_email', type: 'varchar', length: 254, nullable: true, comment: 'Branch student support email.' })
   declare supportEmail: string | null;
 
+  @Column({ name: 'address_override', type: 'text', nullable: true, comment: 'Admin-managed operational address override.' })
+  declare addressOverride: string | null;
+
   @Column({ name: 'wifi_ssid', type: 'varchar', length: 120, nullable: true, comment: 'Student Wi-Fi SSID.' })
   declare wifiSsid: string | null;
 

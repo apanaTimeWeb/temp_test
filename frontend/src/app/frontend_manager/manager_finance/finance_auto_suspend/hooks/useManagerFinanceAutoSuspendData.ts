@@ -96,14 +96,37 @@ export function useManagerFinanceAutoSuspendData(libraryId?: string) {
     [restoreMutation],
   );
 
+  const suspendStudent = useCallback(
+    async (student: SuspendedStudent, reason?: string) => {
+      try {
+        await suspendMutation.mutateAsync({
+          studentId: student.backendId ?? String(student.id),
+          reason,
+        });
+        toast.success(`Student ${student.studentName} (${student.smartId}) suspended.`, {
+          id: 'autosuspend-suspend-success',
+        });
+        return true;
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : 'Failed to suspend student', {
+          id: 'autosuspend-suspend-error',
+        });
+        return false;
+      }
+    },
+    [suspendMutation],
+  );
+
   return {
     config: query.data?.config ?? EMPTY_CONFIG,
     suspended: query.data?.rows ?? [],
     restoreStudent,
-    suspendStudent: suspendMutation.mutateAsync,
+    suspendStudent,
     isLoading: query.isLoading,
     isFetching: query.isFetching,
     isRestoring: restoreMutation.isPending,
+    isSuspending: suspendMutation.isPending,
     error: query.error instanceof Error ? query.error.message : null,
+    refetch: query.refetch,
   };
 }

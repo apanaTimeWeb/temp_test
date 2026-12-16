@@ -5,10 +5,12 @@ export interface AdminSeatsManagementDomain {
   readonly id: string;
   readonly libraryId: string;
   readonly branchId: string;
+  readonly branchName?: string | null;
   readonly seatCode: string;
   readonly zoneLabel: string | null;
   readonly shiftId: string | null;
   readonly status: string;
+  readonly assignedTo?: string | null;
   readonly maintenanceNote: string | null;
   readonly lastMaintenanceDate: string | null;
   readonly createdAt: string;

@@ -1,52 +1,66 @@
 # Manager End-to-End Testing Flow (Phase-Wise Master Playbook)
 
-> **Purpose:** Complete, zero-optional, dependency-ordered testing guide for **100% of Manager** (all **8 Domain Containers**, **36 Leaf UI Pages**, **all Modals/Dialogs/Filters/Exports**, **Admin → Manager Provisioning Handoff**, **Manager → Admin Cross-Portal Sync**, and **Backend APIs**) — usable by both **Human QA** and **Autonomous AI Agents**.
+> **Purpose:** Complete, zero-gap, dependency-ordered testing playbook for **100% of Manager** (all **8 Business Domain Containers**, **36 Leaf UI Pages** + `manager_navigation` shell, **all Modals/Dialogs/Filters/Pagination/Exports**, **Admin → Manager Provisioning Handoff**, **Manager → Admin Cross-Portal Sync**, **UI Geometry/Button Shape/Spacing**, and **Mobile/Tablet/Desktop Responsiveness**) — usable by both **Human QA** and **Autonomous AI Agents** as the final sign-off gate before client delivery.
 > **Base URLs:**
-> - Frontend: `http://localhost:3000/manager/...` (rewritten to `/frontend_manager/...` via `next.config.mjs`)
+> - Frontend: `http://localhost:3000/manager/...` (rewritten to `/frontend_manager/...`)
 > - Backend API: `/api/v1/manager/...` (Auth: `/api/auth/login`)
 > - Admin Prerequisite API: `/api/v1/admin/...`
 
 ---
 
 ## Pre-Flight Checklist (Before Phase 0)
-- [ ] Backend (`npm run build:plans-host` + `npm run start:plans-host`) and Frontend (`npm run dev`) running (`http://localhost:3000` reachable, `NEXT_PUBLIC_FRONTEND_DEMO_MODE=false`).
-- [ ] PostgreSQL `manager_*` and `admin_*` tables synced in `library_os_master` (including `id DEFAULT gen_random_uuid()` on all 10 `manager_*` tables).
-- [ ] Browser `localStorage` cleared before starting fresh cross-portal login tests.
-
-## Strict Pass/Fail Gates (Enforced on Every Step)
-1. **Network & Silent UI/Envelope Gate:** Zero unexpected `4xx`/`5xx` responses (`400 VALIDATION.DTO.FAILED`, `401`, `403`, `404`, `500 SYSTEM.REQUEST.FAILED`, `501 CONTRACT_NOT_FOUND_IN_WEB_ZIP`), AND even when HTTP returns `200`/`304`, verify `document.querySelectorAll('[role="alert"]')` and error toasts (`[data-sonner-toast]`) show **zero** `"Failed to load..."`, `"Unexpected response..."`, or `"Service Error"` banners.
-2. **Console & Null-Safety Gate:** Zero uncaught JS exceptions, `TypeError`s (including `.toLowerCase()` or `.toLocaleString()` on nullable fields during search/render), or `IntlError: MISSING_MESSAGE` — **re-check console after opening every modal and submitting every mutation**, not just on initial page load.
-3. **Reload Persistence & Clean `isDirty` Reset Gate:** Every `POST` / `PUT` / `PATCH` / `DELETE` mutation must be verified after a **full page reload** (`F5`) — confirm no spurious `beforeunload` ("unsaved changes") prompt fires after saving, and the saved value/row renders from PostgreSQL (never reverting to client defaults).
-4. **Search, Filter, Sort, Combobox & Pagination Gate:** On every list/table screen, test search typing (including rows with nullable fields), `SearchableCombobox` open/search/select/clear, shift/status filters, and Next/Prev pagination.
-5. **Negative & Boundary Validation Gate:** On every form/modal, test empty required submits, invalid formats (bad phone, email, negative/zero fee/expense/fine amount, mismatched passwords), and duplicate/unavailable seat/locker conflicts (`400`/`409`) — verify inline/toast errors surface cleanly without crashing.
-6. **Currency & Identity Gate:** Monetary amounts must match minor-unit conversion (`₹1,500` → `₹1,500.00`); header/profile/logout modal must display the real authenticated Manager name, email, and branch (never hardcoded `"Ram"`, `"manager@library.com"`, or `"Main Branch"`).
-7. **Live Copy Gate:** No stale `"demo only"`, `"contract not supplied"`, or `"host mutation contract"` blockers in active live flows.
+- [ ] Backend and Frontend production/dev servers running (`http://localhost:3000` reachable, `NEXT_PUBLIC_FRONTEND_DEMO_MODE=false`, PostgreSQL & Redis healthy).
+- [ ] PostgreSQL `manager_*`, `admin_*`, `public.branches`, and `superadmin_*` tables synced via `npm --prefix backend run db:migrate` (all 167 master runtime migrations including `id DEFAULT gen_random_uuid()` on all `manager_*` tables).
+- [ ] Browser storage cleared before starting fresh cross-portal login tests; real browser (`chrome-devtools-mcp` / Playwright) ready with Console, Network, and Mobile Device Emulation (`375×812`, `768×1024`, `1024×768`, `1440×900`) enabled.
 
 ---
 
-## Phase 0: Superadmin + Admin Prerequisites & Manager Handoff (Mandatory)
+## Strict Pass/Fail Gates (Enforced on Every Step)
+
+1. **Network & Silent UI/Envelope Gate:** Zero unexpected `4xx`/`5xx` responses (`400 VALIDATION.DTO.FAILED`, `401`, `403`, `404`, `500 SYSTEM.REQUEST.FAILED`, `501`), AND even when HTTP returns `200`/`304`, verify `document.querySelectorAll('[role="alert"]')` and error toasts (`[data-sonner-toast]`) show **zero** `"Failed to load..."`, `"Unexpected response..."`, or `"Service Error"` banners.
+2. **Console & Null-Safety Gate:** Zero uncaught JS exceptions, `TypeError`s (including `.toLowerCase()` or `.toLocaleString()` on nullable fields during search/render), or `IntlError: MISSING_MESSAGE` — **re-check console after opening every modal and submitting every mutation**.
+3. **Reload Persistence & Clean `isDirty` Reset Gate:** Every `POST` / `PUT` / `PATCH` / `DELETE` mutation must be verified after a **full page reload (`F5`)** — confirm zero spurious `beforeunload` ("unsaved changes") prompt fires after saving, and saved data reloads directly from PostgreSQL (never reverting to client defaults or RAM state).
+4. **Search, Filter, Sort, Combobox, Refresh & Pagination Gate:** On every list/table screen, test search typing (including rows with nullable fields), `SearchableCombobox` open/search/select/clear, shift/status filters, **Refresh** button re-fetch, and `<ManagerTablePagination>` Next/Prev + page-size switching.
+5. **Negative, Boundary & Conflict Validation Gate:** On every form/modal, test empty required submits, invalid formats (bad phone, email, negative/zero fee/expense/fine/deduction amount, mismatched passwords, invalid QR/CSV), and conflict states (`409` duplicate seat/locker/code, over-deduction/over-refund `400`, swapping same seat) — verify inline/toast errors surface cleanly without crashing.
+6. **Currency & Identity Gate:** Monetary amounts match minor-unit conversion (`₹1,500` → `₹1,500.00`, never `₹15.00`); header/profile/logout display real authenticated Manager name, email, and branch (never `"Ram"`, `"manager@library.com"`, or `"Main Branch"`).
+7. **Live Copy Gate:** No stale `"demo only"`, `"contract not supplied"`, or `"host mutation contract"` blockers in active live flows.
+8. **1:1 Ownership, Branch Scope Isolation & Idempotency Gate:** All write requests (`POST`, `PATCH`, `PUT`, `DELETE`) target strictly the module's own `/api/v1/manager/...` endpoints with a deterministic `Idempotency-Key` UUID header (zero client RAM/`localStorage` fallbacks), and attempting to read/mutate a sibling branch returns `403`/fails closed.
+9. **Bilingual (`en` / `hi`) Localization Gate:** Toggling language updates module headings, table headers, pagination labels, modals, and status badges cleanly in both `en` and `hi` with zero raw keys.
+10. **Audit Logs & `?format=rag` PII Gate:** Critical mutations persist transactional rows in `public.audit_logs` with real `actor_id`; `?format=rag` responses redact sensitive PII fields.
+11. **UI Geometry, Button Shapes, Alignment & Component Spacing Gate:**
+    - Action buttons share consistent height & corner radius (`rounded-xl`/`rounded-lg`), aligned vertical baselines, `whitespace-nowrap` on horizontal table action labels, and visible gap (`>= 6px–12px`) between adjacent buttons/pills/cards (zero touching borders or clipped icons).
+    - Submit buttons show disabled/loading state while mutating; modals remain within `max-h-[90vh]` with internal scrolling and working Close (`X`) / `Escape` dismissal.
+12. **Responsive Mobile (`375×812`), Tablet (`768×1024`), Small Laptop (`1024×768`) & Error Boundary Gate:**
+    - Zero horizontal page overflow (`document.documentElement.scrollWidth <= window.innerWidth`) on mobile, tablet, and desktop — critical for desk Managers using Mobile/Tablet for **QR Scanner**, **Attendance**, **Collect Fee**, **Seats Matrix**, **Lockers**, and **Daily Settlement**.
+    - Wide tables scroll inside `overflow-x-auto` card containers; simulated `500`/offline errors render `role="alert"` fallback + working **Retry** (`loading.tsx`, `error.tsx`, `not-found.tsx`).
+
+---
+
+## Phase 0: Superadmin + Admin Prerequisites, Manager Handoff & Branch Isolation (Mandatory)
 
 > **Execution Rule:** Manager is branch-scoped and depends on **Library, Branch, Shifts, Seats, Lockers, Plans, Coupons, Notices, WhatsApp Templates, Assets**, and **Branch Manager Credentials** provisioned in Superadmin & Admin.
 
 | Step | Portal / Screen | Frontend URL | Backend Endpoint | What to Test & Expected Result | Status |
 |---|---|---|---|---|---|
-| 0.1 | **Superadmin & Admin Baseline** | `/superadmin/...` & `/admin/...` | `/api/v1/superadmin/...`, `/api/v1/admin/...` | Ensure Phase 0–3 of `ADMIN_E2E_TESTING_FLOW.md` are completed: active Library + Subscription + Branch (`Main Campus`) + Shifts (`Morning`, `Evening`) + Seats (`1`–`5`) + Membership Plan (`Full Day AC`) + Coupon (`E2E20`). | [ ] |
-| 0.2 | **Admin Creates Notices, Templates & Assets** | `/admin/admin_communication/communication_notices`, `communication_whatsapp_templates`, `/admin/admin_assets/assets_register` | `POST /api/v1/admin/communication/notices`, `.../whatsapp/templates`, `/api/v1/admin/assets` | Create at least 1 Admin Notice, 1 WhatsApp Template, and 1 Branch Asset (`Main Campus`) so Manager can view/use them downstream. | [ ] |
-| 0.3 | **Admin Provisions Branch Manager** | `http://localhost:3000/admin/admin_staff/staff_directory?view=add` | `POST /api/v1/admin/staff_users` | Create a Branch Manager (e.g. `E2E Manager`, username `e2e_mgr_01`, email `e2e.mgr01@library.com`, phone `9876543211`, branch `Main Campus`). Capture the generated temporary password from the appointment modal (`201 Created`; provisions both `admin_staff` and `public.users` with `role='manager'` + `is_temporary_password=true`). | [ ] |
-| 0.4 | **Manager First Login & Forced Password Reset** | `http://localhost:3000/auth/login` → `/manager/manager_settings/settings_security?tab=password&forcePasswordReset=1` | `POST /api/auth/login` → `PATCH /api/v1/manager/settings/security/password` | Sign out of Admin. Sign in as `e2e.mgr01@library.com` with role `manager` and the temp password (`mustChangePassword: true`). Verify automatic redirect to forced password reset. Submit current + new + confirm password (`200 OK`) and verify redirect to `/manager`, then sign out and re-login with the **new** password (`mustChangePassword: false`). | [ ] |
-| 0.5 | **Manager Dashboard Baseline** | `http://localhost:3000/manager/manager_dashboard/dashboard_overview` | `GET /api/v1/manager/dashboard/overview` | Verify `200 OK` (zero `401`/`403`/`500` and zero console errors). Header displays real Manager name, email, and branch (NOT `"Ram"` / `"manager@library.com"` / `"Main Branch"`). | [ ] |
+| 0.1 | **Superadmin & Admin Baseline** | `/superadmin/...` & `/admin/...` | `/api/v1/superadmin/...`, `/api/v1/admin/...` | Complete Phase 0–3 of `ADMIN_E2E_TESTING_FLOW.md`: active Library + Subscription + Branch (`Main Campus`) + Shifts (`Morning`, `Evening`) + Seats (`1`–`5`) + Membership Plan (`Full Day AC`) + Coupon (`E2E20`). | [ ] |
+| 0.2 | **Admin Creates Notices, Templates & Assets** | `/admin/admin_communication/communication_notices`, `communication_whatsapp_templates`, `/admin/admin_assets/assets_register` | `POST /api/v1/admin/communication/notices`, `.../whatsapp/templates`, `/api/v1/admin/assets` | Create at least 1 Admin Notice, 1 WhatsApp Template, and 1 Branch Asset (`Main Campus`, e.g. `Dell Monitor`) so Manager can view/use them downstream. | [ ] |
+| 0.3 | **Admin Provisions Branch Manager** | `http://localhost:3000/admin/admin_staff/staff_directory?view=add` | `POST /api/v1/admin/staff_users` | Create a Branch Manager (e.g. `E2E Manager`, username `e2e_mgr_01`, email `e2e.mgr01@library.com`, phone `9876543211`, branch `Main Campus`). Capture generated temporary password (`201 Created`; provisions `public.users` with `role='manager'` + `is_temporary_password=true`). | [ ] |
+| 0.4 | **Manager First Login & Forced Password Reset** | `http://localhost:3000/auth/login` → `/manager/manager_settings/settings_security?tab=password&forcePasswordReset=1` | `POST /api/auth/login` → `PATCH /api/v1/manager/settings/security/password` | Sign out of Admin. Verify `/auth/login` inputs start **empty** with placeholders (zero auto-prefill) and switching role tabs preserves entered email. **Negative:** wrong temp password rejected safely. **Positive:** sign in with temp password (`mustChangePassword: true`) → redirect to forced password reset → submit current + new + confirm password (`200 OK`) → sign out & re-login with new password (`mustChangePassword: false`). | [ ] |
+| 0.5 | **Manager Dashboard Overview Baseline** | `http://localhost:3000/manager/manager_dashboard/dashboard_overview` | `GET /api/v1/manager/navigation/profile`<br>`GET /api/v1/manager/dashboard/overview`<br>`GET /api/v1/manager/dashboard/kpis`<br>`GET /api/v1/manager/dashboard/recent-activity`<br>`GET /api/v1/manager/dashboard/occupancy-summary`<br>`GET /api/v1/manager/dashboard/quick-stats` | Verify `200 OK` across all overview endpoints (zero `401`/`403`/`500`, zero console errors). Header displays real Manager name, email, and branch (NOT `"Ram"` / `"manager@library.com"` / `"Main Branch"`), and Cash Drawer card reflects DB settlement totals. | [ ] |
+| 0.6 | **Branch Scope Isolation Negative Probe** | DevTools / API Request (`?branchId=<other_branch_id>`) | `/api/v1/manager/members/directory`, `/api/v1/manager/finance/collect-fee` | Using Branch A Manager JWT, attempt reading/mutating a different branch's `branchId` → confirm backend enforces assigned branch scope (`403` / zero cross-branch data leak). | [ ] |
 
 ---
 
-## Phase 0.5: Manager Shell, Sidebar, Theme & Domain Redirects
+## Phase 0.5: Manager Shell, Sidebar, Theme & Component Verification (`manager_navigation/navigation`)
 
 | Step | Feature / Control | Target File / Scope | What to Test & Expected Result | Status |
 |---|---|---|---|---|
-| 0.5.1 | **Sidebar Default Expansion & Collapse** | `ManagerNavigationNavigationSidebar.tsx` | At desktop (`1440x900`), verify sidebar is horizontally expanded; toggle collapse/expand and test sidebar search (`ManagerNavigationSidebarSearch.tsx`). | [ ] |
-| 0.5.2 | **Mobile Sidebar Drawer** | `<= 767px` viewport | Open mobile menu button, navigate, and close with `Escape`/backdrop. | [ ] |
-| 0.5.3 | **Profile Menu & Logout Modal** | `ManagerNavigationNavigationHeader.tsx`, `ManagerNavigationSidebarLogoutModal.tsx` | Verify real Manager name & email in dropdown and Logout modal; test `Cancel` keeps session active. | [ ] |
-| 0.5.4 | **Light / Dark Theme Toggle** | `ThemeToggle` | Toggle Light ↔ Dark mode across cards, tables, and modals; verify high-contrast text (`rgb(15, 23, 42)` on `rgb(248, 250, 252)` in Light Mode, `rgb(255, 255, 255)` on `rgb(3, 7, 18)` in Dark Mode — zero white-on-white headings). | [ ] |
-| 0.5.5 | **Domain Root Redirects (`8` domains)** | `/manager`, `/manager/manager_<domain>` | Verify `/manager` and all 8 domain roots resolve cleanly to their primary leaf pages without 404. | [ ] |
+| 0.5.1 | **Sidebar Default Expansion & Collapse** | `ManagerNavigationNavigationSidebar.tsx` | At desktop (`1440×900`), verify sidebar starts horizontally expanded; toggle collapse/expand and test sidebar search (`ManagerNavigationSidebarSearch.tsx`). | [ ] |
+| 0.5.2 | **Mobile Sidebar Drawer (`375px`)** | `<= 767px` viewport | Open mobile menu button, navigate between modules, verify drawer auto-closes on navigation and closes via `Escape`/backdrop with zero page horizontal scroll. | [ ] |
+| 0.5.3 | **Profile Menu & Logout Modal** | `ManagerNavigationNavigationHeader.tsx`, `ManagerNavigationSidebarLogoutModal.tsx` | Verify real Manager name & email in dropdown and Logout modal; confirm `Cancel` vs `Log out` button alignment/spacing (`>= 8px`) and `Cancel` keeps session active. | [ ] |
+| 0.5.4 | **Light / Dark Theme Toggle** | `ThemeProvider` (`ThemeToggle`) | Toggle Light ↔ Dark mode across cards, tables, and modals; verify high-contrast text (`rgb(15, 23, 42)` on `rgb(248, 250, 252)` in Light Mode, `rgb(255, 255, 255)` on `rgb(3, 7, 18)` in Dark Mode — zero white-on-white headings). | [ ] |
+| 0.5.5 | **Domain Root Redirects (`8` domains)** | `/manager`, `/manager/manager_<domain>` | Verify `/manager` and all 8 business domain roots resolve cleanly to their primary leaf pages without 404. | [ ] |
+| 0.5.6 | **Header Notification Bell** | `GET /api/v1/manager/navigation/notifications`<br>`PATCH .../notifications/:id/read`<br>`POST .../notifications/clear-all` | Open top-bar Notification Bell, mark single unread item read (`PATCH 200`), click **Clear All** (`POST 200`), and hard-reload to confirm persisted state. | [ ] |
 
 ---
 
@@ -54,9 +68,9 @@
 
 | Step | Submodule / Screen | Frontend URL | Backend Endpoint | What to Test & Expected Result | Status |
 |---|---|---|---|---|---|
-| 1.1 | **Branch Info** | `/manager/manager_settings/settings_branch_info` | `GET` / `PATCH /api/v1/manager/settings/branch-info` | Verify `Main Campus` details (from Admin `settings_branches`) load (`200 OK`). Update operational info if editable and reload to verify persistence. | [ ] |
-| 1.2 | **Security Settings** | `/manager/manager_settings/settings_security` | `GET /api/v1/manager/settings/security`<br>`PATCH /api/v1/manager/settings/security` | Verify `200 OK`, session/security controls render cleanly, update policy if applicable. | [ ] |
-| 1.3 | **Help & Support** | `/manager/manager_settings/settings_help_support` | `GET /api/v1/manager/settings/help-support/tickets`<br>`POST /api/v1/manager/settings/help-support/tickets` | **Negative:** Submit empty ticket subject/description → inline errors block submit. **Positive:** View announcements/system status, submit a branch support ticket (`POST 201`), test pagination, and hard-reload to confirm persistence. | [ ] |
+| 1.1 | **Branch Info & Wi-Fi QR** | `/manager/manager_settings/settings_branch_info` | `GET` / `PATCH /api/v1/manager/settings/branch-info` | Verify `Main Campus` details (from Admin `settings_branches`) load (`200 OK`), open **Wi-Fi QR Modal** (check QR rendering & button spacing on mobile), update editable operational info, hard-reload to confirm DB persistence. | [ ] |
+| 1.2 | **Security Settings (4 Tabs: Password, 2FA, Sessions, History)** | `/manager/manager_settings/settings_security` | `GET` / `PATCH /api/v1/manager/settings/security`<br>`PATCH .../password`<br>`DELETE .../sessions/:sessionId`<br>`POST .../sessions/revoke-others` | **Negative:** mismatched/weak/wrong current password rejected cleanly (`400`/`401`); invalid 2FA OTP rejected. **Positive:** navigate all tabs (`?tab=password`, `?tab=2fa` QR setup & verify, `?tab=sessions` single revoke & bulk revoke-others, `?tab=history`), hard-reload confirms session/2FA persistence. | [ ] |
+| 1.3 | **Help & Support** | `/manager/manager_settings/settings_help_support` | `GET` / `POST /api/v1/manager/settings/help-support/tickets`<br>`GET .../tickets/:id`, `.../announcements`, `.../system-status` | **Negative:** Submit empty ticket subject/description → inline errors block submit. **Positive:** View announcements & system status, submit a branch support ticket (`POST 201`), inspect detail (`:id`), pagination, Refresh, and hard-reload persistence check. | [ ] |
 
 ---
 
@@ -64,9 +78,9 @@
 
 | Step | Submodule / Screen | Frontend URL | Backend Endpoint | What to Test & Expected Result | Status |
 |---|---|---|---|---|---|
-| 2.1 | **Seats Matrix** | `/manager/manager_seats_shifts_lockers/seats_matrix` | `GET /api/v1/manager/seats/matrix`<br>`POST /api/v1/manager/seats/matrix/allocate`<br>`PATCH /api/v1/manager/seats/matrix/:seatId/release` | Verify seats `1`–`5` and shifts (`Morning`, `Evening`) created in Admin appear (`200 OK`). Filter by shift, inspect seat detail modal, allocate/release seat. | [ ] |
-| 2.2 | **Seats History** | `/manager/manager_seats_shifts_lockers/seats_history` | `GET /api/v1/manager/seats/history` | Verify seat allocation/release history loads (`200 OK`), filters and pagination work. | [ ] |
-| 2.3 | **Lockers Management** | `/manager/manager_seats_shifts_lockers/lockers_management` | `GET /api/v1/manager/lockers`<br>`POST /api/v1/manager/lockers/:lockerId/allot`<br>`PATCH /api/v1/manager/lockers/:lockerId/release` | View/manage lockers for `Main Campus`, allot/release locker (`report-lost-key`), test pagination/filters, reload to verify persistence. | [ ] |
+| 2.1 | **Seats Matrix (Config/History Tabs, Add, Swap, Allocate/Release)** | `/manager/manager_seats_shifts_lockers/seats_matrix` | `GET /api/v1/manager/seats/matrix`, `/allocations`, `/candidates`<br>`POST /api/v1/manager/seats/matrix`<br>`PATCH .../matrix/:seatId`<br>`POST .../allocate`, `.../swap`<br>`PATCH .../matrix/:seatId/release` | **Negative:** duplicate seat code (`409`), allocating an already-occupied seat, or swapping seat onto itself blocked cleanly. **Positive:** seats `1`–`5` & Admin shifts (`Morning`, `Evening`) appear (`200 OK`); filter by shift, switch Config & History tabs, add/edit seat (`AddModal`), inspect `StudentProfileModal`, swap seats (`SwapModal`), allocate & release seat, verify mobile seat grid legibility & button spacing. | [ ] |
+| 2.2 | **Seats History** | `/manager/manager_seats_shifts_lockers/seats_history` | `GET /api/v1/manager/seats/history` | Verify seat allocation/release history loads (`200 OK`), open **Audit Modal**, test date/type filters, Refresh & pagination. | [ ] |
+| 2.3 | **Lockers Management (Add, Settings, Allot, Lost Key, Release)** | `/manager/manager_seats_shifts_lockers/lockers_management` | `GET` / `POST /api/v1/manager/lockers`<br>`GET .../member-options`<br>`POST .../:lockerId/allot`<br>`PATCH .../:lockerId/{report-lost-key,release}` | **Negative:** duplicate locker code (`409`), negative fee/deposit, or double-allotting an occupied locker blocked cleanly. **Positive:** add locker, configure fee/penalty, allot locker with key tag & member expiry (`SearchableCombobox`), inspect `StudentModal`, **Report Lost Key**, vacate/release (`VacateModal`), pagination/filters, hard-reload persistence check. | [ ] |
 
 ---
 
@@ -74,13 +88,13 @@
 
 | Step | Submodule / Screen | Frontend URL | Backend Endpoint | What to Test & Expected Result | Status |
 |---|---|---|---|---|---|
-| 3.1 | **Enquiries (CRM)** | `/manager/manager_members/members_enquiries` | `GET` / `POST /api/v1/manager/members/enquiries`<br>`PATCH /api/v1/manager/members/enquiries/:id/status`<br>`POST /api/v1/manager/members/enquiries/:id/follow-ups` | Verify Admin/Manager enquiries load (`200 OK`), create a walk-in enquiry, log follow-up, update status, test pagination/filters, reload to verify persistence. | [ ] |
-| 3.2 | **New Admission (Single Member)** | `/manager/manager_members/members_new_admission` | `GET /api/v1/manager/members/new-admission/options`<br>`POST /api/v1/manager/members/new-admission` | **Negative:** Submit with missing required student name/phone or invalid phone/email → validation blocks submit. **Positive:** Enroll a student (e.g. `Rohan Mehta`) selecting Admin-created **Plan (`Full Day AC`)**, **Shift (`Morning`)**, **Seat (`2`)**, optional **Coupon (`E2E20`)**, and payment mode (`201 Created`), then verify student appears in `members_directory` after reload. | [ ] |
-| 3.3 | **Group Admission** | `/manager/manager_members/members_group_admission` | `GET` / `POST /api/v1/manager/members/group-admission` | Enroll a 2+ member group batch (`201 Created`), reload to verify persistence. | [ ] |
-| 3.4 | **Members Directory** | `/manager/manager_members/members_directory` | `GET /api/v1/manager/members/directory`<br>`PATCH /api/v1/manager/members/directory/:id`<br>`PATCH /api/v1/manager/members/directory/:id/status` | Verify `Rohan Mehta` & group members appear (`200 OK`), edit member profile/status, test pagination/filters & CSV export (`export-csv`). | [ ] |
-| 3.5 | **ID Card Generator** | `/manager/manager_members/members_id_card_generator` | `GET` / `POST /api/v1/manager/members/id-cards`<br>`PATCH /api/v1/manager/members/id-cards/:id/print` | Generate and mark printed an ID card for `Rohan Mehta`, test pagination, reload to verify persistence. | [ ] |
-| 3.6 | **Referral Bonus** | `/manager/manager_members/members_referral_bonus` | `GET` / `POST /api/v1/manager/members/referral-bonus`<br>`PATCH /api/v1/manager/members/referral-bonus/:id/approve` | Record/approve a referral bonus claim (`201`/`200`), test pagination & CSV export (`export-csv`). | [ ] |
-| 3.7 | **Alumni Records** | `/manager/manager_members/members_alumni` | `GET` / `POST /api/v1/manager/members/alumni` | Archive/record an alumni entry (`201`), reload to verify persistence. | [ ] |
+| 3.1 | **Enquiries (CRM, Lost Reason, Bulk Actions)** | `/manager/manager_members/members_enquiries` | `GET .../enquiries/branch-context`, `.../enquiries`, `.../:id`<br>`POST .../enquiries`, `.../:id/follow-ups`, `.../bulk-delete`<br>`PATCH .../:id/status`, `DELETE .../:id` | **Negative:** empty name or invalid 10-digit phone blocked; marking Lost without reason blocked. **Positive:** create walk-in enquiry (`201`), inspect detail (`:id`), log follow-up, test **LostReasonModal**, **BulkWhatsAppModal**, **Bulk Delete** / single **Delete** confirmation, pagination/filters, hard-reload persistence check. | [ ] |
+| 3.2 | **New Admission (Single Member)** | `/manager/manager_members/members_new_admission` | `GET .../new-admission/{branch-context,options}`<br>`POST /api/v1/manager/members/new-admission` | **Negative:** empty required student name/phone, bad phone/email, or invalid coupon code blocked cleanly. **Positive:** enroll `Rohan Mehta` selecting Admin **Plan (`Full Day AC`)**, **Shift (`Morning`)**, **Seat (`2`)**, **Coupon (`E2E20`)**, and payment mode (`201 Created`) → verify `Rohan Mehta` appears in `members_directory` & occupies Seat `2` after reload. Test mobile multi-section form flow (`375px`). | [ ] |
+| 3.3 | **Group Admission (Manual Batch & Bulk CSV Import)** | `/manager/manager_members/members_group_admission` | `GET .../group-admission/{branch-context,options}`<br>`GET` / `POST .../group-admission`, `.../:id` | Verify fresh DB shows real DB batches only (zero hardcoded `"UPSC Aspirants Study Circle"` fake batches). **Negative:** uploading non-`.csv` file, duplicate 10-digit phone, or invalid phone blocked cleanly. **Positive:** **Manual Entry** (2+ member group `POST 201` + inspect `:id`) + **Bulk CSV Modal** (download template → upload `.csv` → preview adjacent seats → **Confirm & Import** `POST 201`), hard-reload confirms batch persists in PostgreSQL. | [ ] |
+| 3.4 | **Members Directory (Edit, Photo KYC, Leave/Freeze, Graduate, Privacy)** | `/manager/manager_members/members_directory` | `GET .../members/directory`, `.../edit-options`, `.../:id`<br>`PATCH .../:id`, `.../:id/status`<br>`POST .../:id/graduate`, `GET .../export-csv` | **Negative:** invalid phone/email edit or graduating an already-graduated alumni blocked (`400`/`409`). **Positive:** `Rohan Mehta` & group members display with masked sensitive phone (`maskSensitiveData`), inspect detail (`:id`), edit profile (`PATCH`), **PhotoKycModal**, **Freeze / Resume Leave Modal**, **Graduate to Alumni** (`POST .../graduate`), **BulkWhatsAppModal**, pagination/filters, Refresh & CSV export. | [ ] |
+| 3.5 | **ID Card Generator & Bulk Dispatch** | `/manager/manager_members/members_id_card_generator` | `GET .../id-cards/{candidates,:id}`<br>`GET` / `POST .../id-cards`<br>`PATCH .../id-cards/:id/print` | Load candidates, generate & mark printed ID card for `Rohan Mehta`, toggle front/back preview, inspect card (`:id`), test **Bulk Dispatch Modal**, pagination, Refresh & reload persistence. | [ ] |
+| 3.6 | **Referral Bonus (Horizons, Add, Approve, Renewal, Delete)** | `/manager/manager_members/members_referral_bonus` | `GET .../referral-bonus/{member-options,export-csv}`<br>`GET` / `POST .../referral-bonus`<br>`PATCH .../:id/approve`, `DELETE .../:id` | **Negative:** zero/negative bonus amount or self-referral blocked; approving already-approved bonus returns `409`. **Positive:** test time-horizon filter pills (`All Time`, `Today`, `This Week`, `This Month`, `Custom`), add referral (`201`), **Approve & Credit** (`PATCH 200`), **Apply to Renewal Modal**, delete (`DELETE`), pagination, CSV export & reload persistence. | [ ] |
+| 3.7 | **Alumni Records (Add, Filters, Delete in DB)** | `/manager/manager_members/members_alumni` | `GET .../alumni/active-members`<br>`GET` / `POST .../alumni`<br>`DELETE /api/v1/manager/members/alumni/:id` | Open `ManagerMembersAlumniAddModal` (loads `active-members`), record alumni (`201`), test Year/Exam/Status filters, dynamic KPI cards & CSV export. Click **Delete** → confirm modal (`DELETE 200` soft-delete), **hard-reload** → confirm deleted alumni stays gone (not restored from `localStorage`). | [ ] |
 
 ---
 
@@ -88,10 +102,10 @@
 
 | Step | Submodule / Screen | Frontend URL | Backend Endpoint | What to Test & Expected Result | Status |
 |---|---|---|---|---|---|
-| 4.1 | **Daily Attendance** | `/manager/manager_attendance/attendance_daily` | `GET /api/v1/manager/attendance/daily`<br>`POST /api/v1/manager/attendance/daily/mark`<br>`POST /api/v1/manager/attendance/daily/bulk-mark` | Mark `Rohan Mehta` Present (`200`/`201`), test pagination/filters & CSV export (`export-csv`), reload to confirm persistence. | [ ] |
-| 4.2 | **QR Scanner** | `/manager/manager_attendance/attendance_qr_scanner` | `GET /api/v1/manager/attendance/qr-scanner/recent`<br>`POST /api/v1/manager/attendance/qr-scanner/scan`<br>`POST /api/v1/manager/attendance/qr-scanner/verify` | Verify scanner UI, recent scans, & check-in submission (`200`/`201`). | [ ] |
-| 4.3 | **Monthly History** | `/manager/manager_attendance/attendance_monthly_history` | `GET /api/v1/manager/attendance/monthly-history` | Verify `200 OK`, month/member filters, pagination, & CSV export (`export-csv`) reflect Phase 4.1 check-in. | [ ] |
-| 4.4 | **Absentee Report** | `/manager/manager_attendance/attendance_absentee_report` | `GET /api/v1/manager/attendance/absentee-report`<br>`POST /api/v1/manager/attendance/absentee-report/send-alerts`<br>`POST /api/v1/manager/attendance/absentee-report/:memberId/notify-parent` | Verify `200 OK`, pagination, CSV export (`export-csv`), and follow-up/alert action. | [ ] |
+| 4.1 | **Daily Attendance** | `/manager/manager_attendance/attendance_daily` | `GET /api/v1/manager/attendance/daily`, `.../export-csv`<br>`POST .../mark`, `.../bulk-mark` | **Negative:** marking invalid member/empty selection blocked cleanly. **Positive:** mark `Rohan Mehta` Present (`200`/`201`), test bulk-mark, status/shift filters, pagination, Refresh & CSV export, reload persistence. | [ ] |
+| 4.2 | **QR Scanner & Kiosk Unlock** | `/manager/manager_attendance/attendance_qr_scanner` | `GET /api/v1/manager/attendance/qr-scanner/recent`<br>`POST .../{scan,verify}` | **Negative:** empty/invalid QR token returns safe inline/toast error without crash. **Positive:** scanner viewport + buttons fit cleanly on `375×812` mobile, test `ManagerAttendanceQrKioskUnlockModal`, manual Smart ID check-in (`200`/`201`), & verify recent scans list updates. | [ ] |
+| 4.3 | **Monthly History** | `/manager/manager_attendance/attendance_monthly_history` | `GET /api/v1/manager/attendance/monthly-history`, `.../:id`, `.../export-csv` | Verify `200 OK`, open **Member History Modal** (`GET .../:id`), test month/member filters, pagination, Refresh & CSV export reflecting Phase 4.1 check-in. | [ ] |
+| 4.4 | **Absentee Report (Excused Leave, Alerts, Bulk WhatsApp)** | `/manager/manager_attendance/attendance_absentee_report` | `GET .../absentee-report`, `.../export-csv`<br>`PATCH .../:memberId/excused-leave`<br>`POST .../send-alerts`, `.../:memberId/notify-parent` | Verify `200 OK`, open **Details Modal** & **BulkWhatsAppModal**, toggle **Excused Leave** (`PATCH 200`), trigger follow-up & parent alert (`POST`), pagination, Refresh & CSV export. | [ ] |
 
 ---
 
@@ -99,14 +113,14 @@
 
 | Step | Submodule / Screen | Frontend URL | Backend Endpoint | What to Test & Expected Result | Status |
 |---|---|---|---|---|---|
-| 5.1 | **Collect Fee** | `/manager/manager_finance/finance_collect_fee` | `GET /api/v1/manager/finance/collect-fee/lookup`<br>`POST /api/v1/manager/finance/collect-fee` | **Negative:** Submit `amount <= 0` or missing member → blocked cleanly. **Positive:** Lookup `Rohan Mehta`, collect monthly fee (`₹1,500`, UPI/Cash) (`201 Created`) and verify receipt/persistence. | [ ] |
-| 5.2 | **Renewals** | `/manager/manager_finance/finance_renewals` | `GET /api/v1/manager/finance/renewals`<br>`POST /api/v1/manager/finance/renewals/:id/reminder`<br>`POST /api/v1/manager/finance/renewals/:id/renew` | View due renewals, trigger reminder or renew a subscription (`200`/`201`), test pagination & CSV export (`export-csv`). | [ ] |
-| 5.3 | **Subscriptions** | `/manager/manager_finance/finance_subscriptions` | `GET /api/v1/manager/finance/subscriptions`<br>`PATCH /api/v1/manager/finance/subscriptions/:id/cancel` | Inspect active subscriptions (`200 OK`), test detail view, cancel modal, pagination & CSV export (`export-csv`). | [ ] |
-| 5.4 | **Payment Promises** | `/manager/manager_finance/finance_payment_promises` | `GET` / `POST /api/v1/manager/finance/payment-promises`<br>`PATCH /api/v1/manager/finance/payment-promises/:id`<br>`POST /api/v1/manager/finance/payment-promises/:id/mark-paid` | Create a payment promise, mark paid (`200`/`201`), test pagination & CSV export (`export-csv`), reload to confirm persistence. | [ ] |
-| 5.5 | **Fines & Payments** | `/manager/manager_finance/finance_fines_payments` | `GET /api/v1/manager/finance/fines-payments`<br>`POST /api/v1/manager/finance/fines-payments/:id/collect`<br>`PATCH /api/v1/manager/finance/fines-payments/:id/waive` | Collect or waive a fine (`200 OK`), test pagination & CSV export (`export-csv`). | [ ] |
-| 5.6 | **Security Deposits** | `/manager/manager_finance/finance_security_deposits` | `GET /api/v1/manager/finance/security-deposits`<br>`POST /api/v1/manager/finance/security-deposits/:id/deduct`<br>`POST /api/v1/manager/finance/security-deposits/:id/refund` | View held deposits, test deduct/refund flow (`200 OK`), pagination & CSV export (`export-csv`). | [ ] |
-| 5.7 | **Trust Scores** | `/manager/manager_finance/finance_trust_scores` | `GET /api/v1/manager/finance/trust-scores` | Verify `200 OK`, inspect member trust score breakdown, pagination & CSV export (`export-csv`). | [ ] |
-| 5.8 | **Auto-Suspend** | `/manager/manager_finance/finance_auto_suspend` | `GET /api/v1/manager/finance/auto-suspend`<br>`POST /api/v1/manager/finance/auto-suspend/:id/suspend`<br>`POST /api/v1/manager/finance/auto-suspend/:id/reinstate` | Verify `200 OK`, test suspend/reinstate action, pagination & CSV export (`export-csv`). | [ ] |
+| 5.1 | **Collect Fee & Query Prefill Safety** | `/manager/manager_finance/finance_collect_fee` | `GET .../collect-fee/{lookup,student/:studentId/plan,payment-modes}`<br>`POST /api/v1/manager/finance/collect-fee` | **Negative:** submit `amount <= 0` or missing member blocked; open `?name=NonExistentUser&amount=500` and verify search prefills **without fabricating any fake student** (`STU-PROMISE` / `id: 999` / `Desk S-01` must NOT appear). **Positive:** lookup `Rohan Mehta`, load active plan & payment modes, collect fee (`₹1,500`, UPI/Cash `POST 201`), inspect **Post-Payment Receipt Modal** (`₹1,500.00`) & verify mobile form ergonomics. | [ ] |
+| 5.2 | **Renewals (Reminder, Renew, Seat Release, Bulk WhatsApp)** | `/manager/manager_finance/finance_renewals` | `GET .../renewals`, `.../export-csv`<br>`POST .../renewals/:id/{reminder,renew,release-seat}`, `.../release-seats/auto` | **Negative:** renewing without valid plan/amount blocked cleanly. **Positive:** trigger reminder or renew subscription (`200`/`201`), test `BulkWhatsAppModal`, single & auto seat release, pagination, Refresh & CSV export. | [ ] |
+| 5.3 | **Subscriptions (Detail, Renew, Upgrade, Cancel)** | `/manager/manager_finance/finance_subscriptions` | `GET .../subscriptions`, `.../:id`, `.../export-csv`<br>`POST .../:id/{renew,upgrade}`, `PATCH .../:id/cancel` | **Negative:** upgrading/cancelling an already-cancelled subscription handled cleanly (`409`). **Positive:** inspect `DetailModal`, test `RenewModal`, `UpgradeModal`, `CancelModal`, pagination, CSV export & reload persistence. | [ ] |
+| 5.4 | **Payment Promises** | `/manager/manager_finance/finance_payment_promises` | `GET .../payment-promises/{members,export-csv}`, `.../payment-promises`<br>`POST`/`PATCH .../payment-promises`, `.../:id`, `.../:id/mark-paid` | **Negative:** `amount <= 0` or past promised date blocked cleanly; marking an already-paid promise paid returns `409`. **Positive:** load members, create (`AddModal`), edit (`EditModal`), **Mark Paid** (`POST`), pagination, CSV export & reload persistence. | [ ] |
+| 5.5 | **Fines & Payments (Dashboard/Ledger Tabs, Receipt)** | `/manager/manager_finance/finance_fines_payments` | `GET .../fines-payments`, `.../export-csv`<br>`POST .../:id/collect`, `PATCH .../:id/waive` | **Negative:** collecting/waiving already-settled fine returns `409`. **Positive:** switch Dashboard & Ledger tabs, collect/waive fine (`200 OK`), inspect `ReceiptModal`, pagination, CSV export & reload persistence. | [ ] |
+| 5.6 | **Security Deposits** | `/manager/manager_finance/finance_security_deposits` | `GET .../security-deposits`, `.../export-csv`<br>`POST .../:id/{deduct,refund}` | **Negative:** deduction/refund exceeding held deposit (`400`) or submitting **Exit Clearance & Refund** without checking all 5 checklist items blocked cleanly. **Positive:** view held deposits, test partial **Deduct** (`POST .../deduct` `200`, stays `HELD` with deduction reason) & **Exit Clearance & Refund** (`POST .../refund` `200` → `REFUNDED` + Admin sync), pagination, CSV export & reload persistence. | [ ] |
+| 5.7 | **Trust Scores** | `/manager/manager_finance/finance_trust_scores` | `GET .../trust-scores`, `.../:smartId`, `.../export-csv` | Verify `200 OK`, inspect individual member breakdown (`GET .../:smartId`), filter/search, pagination, Refresh & CSV export. | [ ] |
+| 5.8 | **Auto-Suspend (Suspend, Reinstate, Kiosk & WhatsApp)** | `/manager/manager_finance/finance_auto_suspend` | `GET .../auto-suspend`, `.../export-csv`<br>`POST .../:id/{suspend,reinstate}` | **Negative:** suspending already-suspended or reinstating active member handled cleanly. **Positive:** open `KioskModal` & `WhatsAppModal`, suspend & reinstate member, pagination, CSV export & reload persistence. | [ ] |
 
 ---
 
@@ -114,11 +128,11 @@
 
 | Step | Submodule / Screen | Frontend URL | Backend Endpoint | What to Test & Expected Result | Status |
 |---|---|---|---|---|---|
-| 6.1 | **Daily Settlement** | `/manager/manager_accounts_assets/accounts_daily_settlement` | `GET /api/v1/manager/accounts/daily-settlements`<br>`GET /api/v1/manager/accounts/daily-settlements/kpis`<br>`POST /api/v1/manager/accounts/daily-settlements/:shift/settle` | **Negative:** Negative handover cash amount blocked. **Positive:** Submit daily shift cash handover (`201 Created`) reflecting Phase 5.1 fee collection, test pagination & CSV export (`export-csv`), hard-reload to confirm persistence. | [ ] |
-| 6.2 | **Branch Expenses** | `/manager/manager_accounts_assets/accounts_expenses` | `GET` / `POST /api/v1/manager/accounts/expenses`<br>`DELETE /api/v1/manager/accounts/expenses/:id` | **Negative:** Empty title or `amount <= 0` blocked. **Positive:** Record a branch expense (`201 Created`), test pagination & CSV export (`export-csv`), hard-reload to verify persistence. | [ ] |
-| 6.3 | **Seat Gap Report** | `/manager/manager_accounts_assets/accounts_seat_gap_report` | `GET /api/v1/manager/accounts/seat-gap-report` | Verify `200 OK`, pagination & CSV export (`export-csv`) reflecting occupied vs vacant seats from Phase 2–3. | [ ] |
-| 6.4 | **Assets Register** | `/manager/manager_accounts_assets/assets_register` | `GET` / `POST /api/v1/manager/assets/register`<br>`PATCH /api/v1/manager/assets/register/:id` | Verify Admin-created asset (`Dell Monitor`) appears (`200 OK`), add/update an asset (`201`), test pagination & CSV export (`export-csv`). | [ ] |
-| 6.5 | **Assets Maintenance** | `/manager/manager_accounts_assets/assets_maintenance` | `GET` / `POST /api/v1/manager/assets/maintenance`<br>`PATCH /api/v1/manager/assets/maintenance/:id/status` | Log a maintenance ticket for `Dell Monitor` (`201`), mark fixed (`200 OK`), test pagination & CSV export (`export-csv`), reload to confirm persistence. | [ ] |
+| 6.1 | **Daily Settlement (Denomination & Handover Tabs)** | `/manager/manager_accounts_assets/accounts_daily_settlement` | `GET .../daily-settlements`, `/kpis`, `/export-csv`<br>`POST /api/v1/manager/accounts/daily-settlements/:shift/settle` | **Negative:** negative denomination counts or negative handover cash amount blocked cleanly. **Positive:** open `DenominationAndHandoverModal` (both tabs) even when table has **0 existing rows** (first shift of the day → submits `POST .../Morning/settle` `200`) + `ConfirmModal`, inspect `DetailsModal`, verify Admin Approve / Flag Discrepancy sync on reload, pagination, CSV export & hard-reload persistence check. | [ ] |
+| 6.2 | **Branch Expenses** | `/manager/manager_accounts_assets/accounts_expenses` | `GET .../expenses/branch-context`, `.../expenses`, `.../export-csv`<br>`POST .../expenses`, `DELETE .../:id` | **Negative:** empty title or `amount <= 0` blocked cleanly. **Positive:** record branch expense via `AddExpenseModal` (`POST 201`), inspect `DetailsModal`, soft-delete scratch expense (`DELETE 200`), pagination, CSV export & reload persistence check. | [ ] |
+| 6.3 | **Seat Gap Report (Matching Leads & Retarget)** | `/manager/manager_accounts_assets/accounts_seat_gap_report` | `GET .../seat-gap-report`, `/matching-leads`, `/export-csv`<br>`PATCH .../:id/status` | Verify `200 OK`, inspect `DetailsModal` & `RetargetModal` (loading `matching-leads`), update status (`PATCH 200`), pagination, Refresh & CSV export reflecting Phase 2–3 occupancy. | [ ] |
+| 6.4 | **Assets Register** | `/manager/manager_accounts_assets/assets_register` | `GET` / `POST /api/v1/manager/assets/register`, `.../export-csv`<br>`PATCH` / `DELETE .../:id` | **Negative:** empty asset name/code or negative cost blocked cleanly. **Positive:** verify Admin-created asset (`Dell Monitor`) renders (`200 OK`), add/edit asset (`201`/`200`), soft-delete scratch asset (`DeleteDialog`), pagination, CSV export & reload persistence. | [ ] |
+| 6.5 | **Assets Maintenance** | `/manager/manager_accounts_assets/assets_maintenance` | `GET .../maintenance/asset-options`, `.../maintenance`, `.../export-csv`<br>`POST .../maintenance`, `PATCH .../:id/status`, `DELETE .../:id` | **Negative:** empty issue summary or invalid asset selection blocked. **Positive:** log maintenance ticket for `Dell Monitor` from `asset-options` (`POST 201`), mark resolved (`PATCH .../status`), delete test ticket (`DeleteDialog`), pagination, CSV export & reload persistence. | [ ] |
 
 ---
 
@@ -126,13 +140,13 @@
 
 | Step | Submodule / Screen | Frontend URL | Backend Endpoint | What to Test & Expected Result | Status |
 |---|---|---|---|---|---|
-| 7.1 | **Complaints** | `/manager/manager_communication/communication_complaints` | `GET` / `POST /api/v1/manager/communication/complaints`<br>`PATCH /api/v1/manager/communication/complaints/:id/status` | Log a student complaint (`201`), update status, test pagination, reload to confirm persistence. | [ ] |
-| 7.2 | **Notification Center** | `/manager/manager_communication/communication_notification_center` | `GET /api/v1/manager/communication/notifications`<br>`PATCH /api/v1/manager/communication/notifications/:id/read`<br>`POST /api/v1/manager/communication/notifications/clear-all` | Verify Admin notices/notifications load (`200 OK`), mark read, clear all, test pagination. | [ ] |
-| 7.3 | **WhatsApp Templates** | `/manager/manager_communication/communication_whatsapp_templates` | `GET /api/v1/manager/communication/whatsapp-templates`<br>`GET /api/v1/manager/communication/whatsapp-templates/:id/preview` | Verify Admin templates appear (`200 OK`), test template preview & pagination. | [ ] |
-| 7.4 | **WhatsApp Logs** | `/manager/manager_communication/communication_whatsapp_logs` | `GET /api/v1/manager/communication/whatsapp-logs`<br>`POST /api/v1/manager/communication/whatsapp-logs/:id/resend` | Verify `200 OK`, filters, pagination, CSV export (`export-csv`), log inspection & resend action work. | [ ] |
-| 7.5 | **Manager Reports** | `/manager/manager_dashboard/dashboard_reports` | `GET /api/v1/manager/reports` | Verify `200 OK`, switch date ranges, verify Phase 3–6 metrics. | [ ] |
-| 7.6 | **Final Manager Dashboard Overview** | `/manager/manager_dashboard/dashboard_overview` | `GET /api/v1/manager/dashboard/overview` | Confirm KPIs, occupancy, recent activity, and quick stats match Phases 2–7 with zero `[role="alert"]` banners. | [ ] |
-| 7.7 | **Full Logout & Auth Guard** | Header Profile Menu → **Log out** → `/auth/login` | `ManagerNavigationSidebarLogoutModal.tsx` | Open profile menu → click **Log out** → confirm logout modal → verify redirect to `/auth/login` and session cleared; navigate to `/manager/manager_dashboard/dashboard_overview` → verify backend returns `401 Unauthorized` (no protected data leaked). | [ ] |
+| 7.1 | **Complaints** | `/manager/manager_communication/communication_complaints` | `GET .../complaints/member-options`, `.../complaints`<br>`POST .../complaints`, `PATCH .../:id/status` | **Negative:** empty subject/description or blank resolution note blocked. **Positive:** log student complaint from `member-options` (`POST 201`), inspect `ViewModal`, resolve via `ResolveModal` (`PATCH .../status`), pagination, Refresh & reload persistence check. | [ ] |
+| 7.2 | **Notification Center** | `/manager/manager_communication/communication_notification_center` | `GET .../notifications/member-options`, `.../notifications/quick-templates`, `.../notifications`<br>`POST .../notifications`, `.../clear-all`<br>`PATCH .../:id/read`, `DELETE .../:id` | **Negative:** empty title/message blocked on compose. **Positive:** verify Superadmin & Admin notifications appear (`200 OK`), quick templates load from DB (`GET .../quick-templates` from `public.admin_whatsapp_templates`), compose & send announcement (`POST`), inspect `FlyerModal` & `HistoryInspectModal`, mark read, delete (`DELETE`), clear all, pagination & reload check. | [ ] |
+| 7.3 | **WhatsApp Templates (Preview, Edit & Test Send)** | `/manager/manager_communication/communication_whatsapp_templates` | `GET .../whatsapp-templates`, `.../:id/preview`<br>`PATCH .../:id`, `POST .../:id/test` | Verify Admin templates appear (`200 OK`), preview (`:id/preview`), edit template (`PATCH`), **Negative:** invalid phone on Test Send blocked; **Positive:** send test via `TestModal` (`POST .../test`), pagination & Refresh. | [ ] |
+| 7.4 | **WhatsApp Logs** | `/manager/manager_communication/communication_whatsapp_logs` | `GET .../whatsapp-logs`, `.../export-csv`<br>`POST .../:id/resend` | Verify `200 OK`, filters, pagination, Refresh, CSV export, `WhatsappLogDetailsDialog` inspection & **Resend** action (`POST .../:id/resend`). | [ ] |
+| 7.5 | **Manager Reports** | `/manager/manager_dashboard/dashboard_reports` | `GET /api/v1/manager/dashboard/reports` | Verify `200 OK`, switch date ranges, verify charts/metrics reflect Phases 3–6 and render cleanly on mobile (`375px`). | [ ] |
+| 7.6 | **Final Manager Dashboard Overview** | `/manager/manager_dashboard/dashboard_overview` | `GET /api/v1/manager/dashboard/overview` | Confirm KPIs, occupancy, recent activity, Cash Drawer & quick stats match Phases 2–7 with zero `[role="alert"]` banners. | [ ] |
+| 7.7 | **Full Logout & Auth Guard** | Header Profile Menu → **Log out** → `/auth/login` | `ManagerNavigationSidebarLogoutModal.tsx` | Log out → session cleared & redirect to `/auth/login`; unauthenticated request to `/api/v1/manager/dashboard/overview` returns `401 Unauthorized` (zero data leak). | [ ] |
 
 ---
 
@@ -140,14 +154,159 @@
 
 | Step | Admin Screen | What to Verify | Status |
 |---|---|---|---|
-| 8.1 | `/admin/admin_members/members_directory` | Members enrolled in Manager Phase 3.2–3.3 (`Rohan Mehta` & group) appear live in Admin directory. | [ ] |
-| 8.2 | `/admin/admin_finance/finance_payments` | Fee collected in Manager Phase 5.1 appears in Admin Payments ledger. | [ ] |
-| 8.3 | `/admin/admin_accounting/accounts_daily_settlement` | Cash settlement submitted in Manager Phase 6.1 appears in Admin Pending Approval queue; approve it. | [ ] |
-| 8.4 | `/admin/admin_accounting/accounts_expenses` & `admin_communication/communication_complaints` | Branch expense (Phase 6.2) appears in Admin **Pending Approvals** → click **Approve & Release** (or **Reject**) (`PATCH .../approval [200]`), hard-reload to confirm status persists; complaint (Phase 7.1) appears in Admin → click **Resolve** (`PATCH .../status [200]`) and verify status persists. | [ ] |
-| 8.5 | `/admin/admin_dashboard/dashboard_overview` | Admin KPIs (Active Members, Occupied Seats, Monthly Revenue) reflect all Manager operations. | [ ] |
+| 8.1 | `/admin/admin_members/members_directory` & `members_enquiries` | Members enrolled in Manager Phase 3.2–3.3 (`Rohan Mehta` & Manual/CSV group) and walk-in enquiry from Phase 3.1 appear live in Admin. | [ ] |
+| 8.2 | `/admin/admin_lockers/lockers_matrix`, `/admin/admin_finance/finance_payments` & `finance_security_deposits` | Locker allotment (Phase 2.3), fee collected (Phase 5.1), and deposit deductions/refunds (Phase 5.6) reflect accurately in Admin ledgers. | [ ] |
+| 8.3 | `/admin/admin_accounting/accounts_daily_settlement` | Cash settlement submitted in Manager Phase 6.1 appears in Admin Pending Approval queue; test both **Approve** (`PATCH .../approve`) and flagging **Discrepancy** on a 2nd shift (`PATCH .../flag-discrepancy`), then reload **Manager** `/manager/manager_accounts_assets/accounts_daily_settlement` to confirm `APPROVED` / `DISCREPANCY` status reflects back cleanly. | [ ] |
+| 8.4 | `/admin/admin_accounting/accounts_expenses` & `admin_communication/communication_complaints` | Branch expense (Phase 6.2) appears in Admin **Pending Approvals** → **Approve & Release** (or **Reject** / **Delete** a scratch expense) (`PATCH .../approval`, `DELETE .../:id`) → **hard-reload Manager `accounts_expenses`** and confirm status (`APPROVED`/`REJECTED`/deleted) syncs back. Student complaint (Phase 7.1) appears in Admin → **Resolve** (`PATCH .../status`) → confirm **Manager `communication_complaints`** displays `Resolved` on reload. | [ ] |
+| 8.5 | `/admin/admin_settings/settings_support` & `/admin/admin_assets/assets_register` | Branch ticket created in Manager `settings_help_support` (Phase 1.3) appears in Admin `settings_support`; Asset created/updated/deleted in Manager (`assets_register` Phase 6.4) reflects in Admin `assets_register` (and vice versa) after reload. | [ ] |
+| 8.6 | **Bidirectional Delete & Access Lock Check (Admin → Manager)** | Admin **soft-deletes** a scratch Plan/Coupon/Shift/Seat/Notice/Member OR **suspends/locks** Manager account (`staff_directory` / `settings_security`) → confirm deleted items vanish from Manager `new_admission` / `seats_matrix` / `members_directory` after reload and locked Manager receives `401`/`403` until re-activated. | [ ] |
+| 8.7 | `/admin/admin_dashboard/dashboard_overview` | Admin KPIs (Active Members, Occupied Seats, Monthly Revenue) reflect all Manager operations cleanly. | [ ] |
+| 8.8 | **Manager 2FA Enable ↔ Superadmin Reset MFA** (`public.user_mfa_enrollments`) | Enable TOTP 2FA in Manager `settings_security?tab=2fa` → Superadmin sees Enabled in `users_roles_permissions` (**User Security & Sessions**) / `security_mfa` → Superadmin clicks **Reset MFA Token** → reload Manager `settings_security?tab=2fa` and confirm MFA reverted to Pending/Disabled. | [ ] |
+| 8.9 | **Admin Auto-Suspend Rules → Manager** (`public.admin_auto_suspend_rules`) | Admin updates grace days/rule in `/admin/admin_finance/finance_auto_suspend` → hard-reload Manager `finance_auto_suspend` and confirm updated rule/grace days reflect. | [ ] |
+| 8.10 | **Security Policy & Fraud Alert Sync** (`public.admin_security_policies` / `admin_security_fraud_alerts`) | Verify lockout/security policy edits and fraud alerts stay consistent between Admin and Manager `settings_security` after reload. | [ ] |
+| 8.11 | **Manager Branch Info / Wi-Fi QR → Admin** (`public.admin_branch_settings`) | Update editable branch info in Manager `settings_branch_info` → hard-reload Admin `settings_branches` and confirm updated values appear. | [ ] |
+| 8.12 | **Referrals & Payout Vouchers Sync** (`public.admin_referrals` / `admin_referral_payout_vouchers`) | Referral created/approved in Manager `members_referral_bonus` appears in Admin `finance_referrals`; payout voucher issued in Admin reflects back in Manager after reload. | [ ] |
+| 8.13 | **Refunds & Security Deposits Sync** (`public.admin_refunds` / `admin_security_deposits`) | Deposit deductions/refunds recorded in Manager `finance_security_deposits` match exact minor-unit INR amounts in Admin `finance_refunds` & `finance_security_deposits` after reload. | [ ] |
+| 8.14 | **WhatsApp Logs & Templates Sync** (`public.admin_whatsapp_logs` / `admin_whatsapp_templates`) | Manager test/alert/reminder logs appear in Admin `communication_whatsapp_logs` (with retry); Manager template edits sync to Admin; Admin template soft-deletes remove from Manager. | [ ] |
+| 8.15 | **Notifications Dispatch, Read & Dismiss Sync** (`public.admin_notifications`) | Superadmin/Admin/Manager dispatched notifications, read/unread state, and dismissals (`DELETE`) stay synced across Superadmin, Manager, and Admin `communication_notification_center` & header bell after reload. | [ ] |
+
+---
+
+## Phase 8B: Cross-Role RBAC Negative Matrix, Idempotency Replay & Field Edge Cases (Mandatory Security Gate)
+
+| Step | Probe / Edge Case | Expected HTTP / UI / DB Result | Status |
+|---|---|---|---|
+| 8B.1 | **Unauthenticated Access** → `GET /api/v1/manager/dashboard/overview`, `POST /api/v1/manager/finance/collect-fee` | Strictly `401 Unauthorized` (zero data leak). | [ ] |
+| 8B.2 | **Manager JWT → Admin API** (`GET /api/v1/admin/staff_payroll`, `PATCH /api/v1/admin/accounts/daily-settlements/:id/approve`) | Strictly `403 Forbidden`. | [ ] |
+| 8B.3 | **Manager JWT → Superadmin API** (`GET /api/v1/superadmin/dashboard/overview`, `POST /api/v1/superadmin/users/security-accounts/lock`) | Strictly `403 Forbidden`. | [ ] |
+| 8B.4 | **Cross-Branch Scope Spoof** (Branch A Manager JWT requesting Branch B `branchId` on `/api/v1/manager/members/directory` & `/api/v1/manager/finance/collect-fee`) | Strictly `403 Forbidden` or scoped strictly to Branch A (zero Branch B rows leaked). | [ ] |
+| 8B.5 | **Idempotency-Key Replay Proof** (replay identical `POST` with same `Idempotency-Key` UUID header on **Collect Fee**, **New Admission**, and **Daily Settlement**) | Returns consistent response without `500`, and PostgreSQL contains strictly **1** created payment / admission / settlement row. | [ ] |
+| 8B.6 | **QR Scanner Camera Permission Denied Fallback** (`attendance_qr_scanner`) | Deny camera permission in browser (`375×812` & desktop) → shows clear non-crashing permission banner/fallback; manual Smart ID check-in continues to work cleanly. | [ ] |
+| 8B.7 | **Offline / Network Drop Recovery & Double-Click Protection** (**Collect Fee**, **New Admission**, **Daily Settlement**) | Toggle DevTools **Offline** on submit → clean error toast/banner with retry (zero silent loss or blank crash); restore network and rapid double-click **Submit** → button stays disabled (`isPending`) and commits strictly **1** DB row. | [ ] |
+
+---
+
+## Phase 9: Responsive Mobile, UI Geometry, Button Shape, Spacing & Error Boundary Audit (Client-Signoff Gate)
+
+> **Why this phase exists:** Library Desk Managers routinely operate from phones & tablets as well as desktop counters — execute these explicit layout, button shape, spacing, and responsiveness checks across representative Manager screens (`dashboard_overview`, `seats_matrix`, `lockers_management`, `members_new_admission`, `members_directory`, `attendance_qr_scanner`, `attendance_daily`, `finance_collect_fee`, `accounts_daily_settlement`, `communication_notification_center`):
+
+| Step | Audit Area | Viewports / Mode | Concrete Verification Criteria (Pass/Fail) | Status |
+|---|---|---|---|---|
+| 9.1 | **Mobile Portrait (`375 × 812`)** | `375×812` + Touch Emulation | Verify `document.documentElement.scrollWidth <= window.innerWidth` (**zero horizontal page overflow**); cards stack into 1 column; header/filter action buttons wrap below headings cleanly; QR scanner, New Admission, Collect Fee, and Denomination Calculator fit comfortably without clipping; mobile drawer opens/closes smoothly. | [ ] |
+| 9.2 | **Tablet & Small Laptop (`768 × 1024`, `1024 × 768`)** | `768×1024`, `1024×768` | KPI grids render clean `2–3` columns with matched card heights; toolbar filters & time horizons wrap cleanly without overlapping `<ManagerTablePagination>`. | [ ] |
+| 9.3 | **Desktop (`1440 × 900`)** | `1440×900` | Clean desk counter workspace spacing, balanced container max-width, sticky headers intact inside scrollable modals. | [ ] |
+| 9.4 | **Button Shape, Sizing, Baselines & Adjacent Gap** | Forms, Modals, Seat Grid, Table Row Actions | Inspect button groups (`Cancel` + `Save`, `Collect` + `Waive`, `Approve` + `Delete`, `Mark Present`/`Absent`, KPI/Filter tabs): verify consistent corner radius (`rounded-lg`/`rounded-xl`), aligned baselines, **minimum `6px–12px` visual gap between neighboring buttons**, `whitespace-nowrap` on horizontal table actions, and visible disabled (`opacity-50`) spinner feedback during pending writes. | [ ] |
+| 9.5 | **Table & Seat Matrix Containment** | All Data Tables + Seats/Lockers Grids | Wide tables (`Members`, `Renewals`, `Settlements`, `Trust Scores`, `WhatsApp Logs`) stay bounded inside `overflow-x-auto` card containers; header columns (`th`) stay single-line with readable padding. | [ ] |
+| 9.6 | **Modal / Drawer Containment & Focus Order** | Seat Swap, Photo KYC, ID Card Preview, Collect Fee Receipt, Denomination Handover | Open modals on both `1440×900` and `375×812`: dialog stays within `max-h-[90vh]`, internal body scrolls without hiding footer action buttons, and Close (`X`) + `Escape` + backdrop dismiss cleanly. | [ ] |
+| 9.7 | **Light / Dark Contrast & Bilingual (`en` ↔ `hi`)** | Both Themes & Locales | Verify high-contrast text in Light & Dark modes across KPI cards, tables, status pills (`PRESENT`/`ABSENT`/`PAID`/`LOCKED`/`EXCUSED`), `SearchableCombobox` popovers, and validation alerts; switch `en` ↔ `hi` with zero raw translation keys. | [ ] |
+| 9.8 | **Error Recovery & Invalid Route Boundaries** | `loading.tsx`, `error.tsx`, `not-found.tsx` | Simulate temporary `500` API error → loading skeleton transitions cleanly to localized `role="alert"` error banner with working **Retry** button; visit `/manager/manager_members/nonexistent-subpage` → clean `not-found` screen with Dashboard return link. | [ ] |
+| 9.9 | **Automated UI Geometry, Button Shape, Spacing & Overflow Probe** | DevTools Console / `chrome-devtools-mcp evaluate_script` at `375×812`, `768×1024`, `1024×768`, `1440×900` | Run the snippet below on each core desk screen + open modal; confirm `overflowX === false`, `clippedButtons.length === 0`, `crowdedPairs.length === 0`, `overlappingPairs.length === 0`, `alerts.length === 0`, and `missingAria.length === 0`. | [ ] |
+| 9.10 | **End-of-Test Cleanup & Client `GO / NO-GO` Sign-Off** | Scratch Data + Settings/Theme/Locale | Delete scratch `E2E*` test records (enquiries, alumni, maintenance tickets, expenses, notifications, assets); reset mutated branch info, 2FA test enrollment, theme, and locale (`en`); fill sign-off sheet below. | [ ] |
+
+### Runnable UI Geometry, Button Shape, Spacing & Overflow Snippet (Paste into DevTools / `evaluate_script`)
+```js
+(() => {
+  const vis = (el) => {
+    const s = getComputedStyle(el), r = el.getBoundingClientRect();
+    return s.display !== 'none' && s.visibility !== 'hidden' && Number(s.opacity) > 0 && r.width > 0 && r.height > 0;
+  };
+  const btns = [...document.querySelectorAll('button, a[role="button"], [role="button"]')].filter(vis);
+  const clippedButtons = btns.filter(b => b.scrollWidth > b.clientWidth + 2).map(b => b.innerText.trim() || b.getAttribute('aria-label'));
+  const missingAria = btns.filter(b => !b.innerText.trim() && !b.getAttribute('aria-label') && !b.getAttribute('title')).length;
+  const crowdedPairs = [], overlappingPairs = [], shapeDrift = [];
+  const radii = [...new Set(btns.filter(b => b.innerText.trim()).map(b => getComputedStyle(b).borderRadius))];
+  for (let i = 0; i < btns.length; i++) {
+    const a = btns[i].getBoundingClientRect();
+    for (let j = i + 1; j < btns.length; j++) {
+      const b = btns[j].getBoundingClientRect();
+      if (Math.abs(a.top - b.top) < Math.min(a.height, b.height) * 0.6) {
+        const gapX = Math.max(b.left - a.right, a.left - b.right);
+        const gapY = Math.max(b.top - a.bottom, a.top - b.bottom);
+        if (gapX < 0 && gapY < 0) overlappingPairs.push([btns[i].innerText.trim(), btns[j].innerText.trim()]);
+        else if (gapX >= 0 && gapX < 6 && btns[i].parentElement === btns[j].parentElement) crowdedPairs.push([btns[i].innerText.trim(), btns[j].innerText.trim(), Math.round(gapX)]);
+      }
+    }
+  }
+  const modalsClipped = [...document.querySelectorAll('[role="dialog"]')].filter(vis).filter(m => {
+    const r = m.getBoundingClientRect();
+    return r.right > window.innerWidth + 1 || r.left < -1 || r.height > window.innerHeight + 1;
+  }).length;
+  if (radii.length > 4) shapeDrift.push(...radii);
+  return {
+    viewport: `${window.innerWidth}x${window.innerHeight}`,
+    overflowX: document.documentElement.scrollWidth > window.innerWidth + 1,
+    scrollWidth: document.documentElement.scrollWidth,
+    innerWidth: window.innerWidth,
+    alerts: [...document.querySelectorAll('[role="alert"]')].map(a => a.innerText.trim()).filter(Boolean),
+    clippedButtons,
+    crowdedPairs,
+    overlappingPairs,
+    missingAria,
+    modalsClipped,
+    buttonRadiiCount: radii.length,
+    shapeDrift,
+  };
+})();
+```
+
+### Final Client Hand-Off Sign-Off Sheet (Manager)
+| Gate | Status (`PASS` / `FAIL`) | Evidence / Reviewer Notes | Date |
+|---|---|---|---|
+| All `36/36` Leaf Pages + `37/37` Modules (`68` Controllers) Verified | `[ ] PASS  [ ] FAIL` | | |
+| Bidirectional Cross-Portal Sync (`8.1`–`8.15`) Verified | `[ ] PASS  [ ] FAIL` | | |
+| RBAC, Idempotency & Edge Cases (`8B.1`–`8B.7`) Verified | `[ ] PASS  [ ] FAIL` | | |
+| UI Geometry, Button Shape, Spacing & Mobile (`9.1`–`9.9`) Verified | `[ ] PASS  [ ] FAIL` | | |
+| Scratch Test Data Cleaned & Settings Restored (`9.10`) | `[ ] PASS  [ ] FAIL` | | |
+| **Release Recommendation** | **`[ ] GO  [ ] NO-GO`** | **Tester / Approver:** | |
+
+---
+
+## Backend API Verification Matrix (`37` Logical Manager Modules / `68` Controllers: `1` Navigation + `36` Business Submodules)
+> Every row enforces 1:1 module ownership, real PostgreSQL persistence, `?format=rag` PII redaction, and `Idempotency-Key` support on write operations.
+
+| # | Controller / Module | Base / Owning Endpoints | Phase | Status |
+| :--- | :--- | :--- | :--- | :--- |
+| 0 | **Navigation Shell** | `/api/v1/manager/navigation` (`profile`, `notifications`, `:id/read`, `clear-all`) | Phase 0.5 | [ ] |
+| 1 | **Dashboard Overview** | `/api/v1/manager/dashboard/overview`, `/kpis`, `/recent-activity`, `/occupancy-summary`, `/quick-stats` | Phase 0.5 / 7.6 | [ ] |
+| 2 | **Dashboard Reports** | `/api/v1/manager/dashboard/reports` | Phase 7.5 | [ ] |
+| 3 | **Settings: Branch Info** | `/api/v1/manager/settings/branch-info` | Phase 1.1 | [ ] |
+| 4 | **Settings: Security** | `/api/v1/manager/settings/security` (`/password`, `/sessions/:sessionId`, `/sessions/revoke-others`) | Phase 0.4 / 1.2 | [ ] |
+| 5 | **Settings: Help & Support** | `/api/v1/manager/settings/help-support` (`/tickets`, `/tickets/:id`, `/announcements`, `/system-status`) | Phase 1.3 | [ ] |
+| 6 | **Seats: Matrix** | `/api/v1/manager/seats/matrix` (`/allocations`, `/candidates`, `/allocate`, `/swap`, `/:seatId/release`) | Phase 2.1 | [ ] |
+| 7 | **Seats: History** | `/api/v1/manager/seats/history` | Phase 2.2 | [ ] |
+| 8 | **Lockers Management** | `/api/v1/manager/lockers` (`/member-options`, `/:lockerId/allot`, `/:lockerId/report-lost-key`, `/:lockerId/release`) | Phase 2.3 | [ ] |
+| 9 | **Members: Enquiries** | `/api/v1/manager/members/enquiries` (`/branch-context`, `/:id`, `/:id/status`, `/:id/follow-ups`, `/bulk-delete`) | Phase 3.1 | [ ] |
+| 10 | **Members: New Admission** | `/api/v1/manager/members/new-admission` (`/branch-context`, `/options`) | Phase 3.2 | [ ] |
+| 11 | **Members: Group Admission** | `/api/v1/manager/members/group-admission` (`/branch-context`, `/options`, `/:id`) | Phase 3.3 | [ ] |
+| 12 | **Members: Directory** | `/api/v1/manager/members/directory` (`/edit-options`, `/:id`, `/:id/status`, `/:id/graduate`, `/export-csv`) | Phase 3.4 | [ ] |
+| 13 | **Members: ID Card Generator** | `/api/v1/manager/members/id-cards` (`/candidates`, `/:id`, `/:id/print`) | Phase 3.5 | [ ] |
+| 14 | **Members: Referral Bonus** | `/api/v1/manager/members/referral-bonus` (`/member-options`, `/:id/approve`, `/:id`, `/export-csv`) | Phase 3.6 | [ ] |
+| 15 | **Members: Alumni** | `/api/v1/manager/members/alumni` (`/active-members`, `/:id`) | Phase 3.7 | [ ] |
+| 16 | **Attendance: Daily** | `/api/v1/manager/attendance/daily` (`/mark`, `/bulk-mark`, `/export-csv`) | Phase 4.1 | [ ] |
+| 17 | **Attendance: QR Scanner** | `/api/v1/manager/attendance/qr-scanner` (`/recent`, `/scan`, `/verify`) | Phase 4.2 | [ ] |
+| 18 | **Attendance: Monthly History** | `/api/v1/manager/attendance/monthly-history` (`/:id`, `/export-csv`) | Phase 4.3 | [ ] |
+| 19 | **Attendance: Absentee Report** | `/api/v1/manager/attendance/absentee-report` (`/:id/notify-parent`, `/:id/excused-leave`, `/send-alerts`, `/export-csv`) | Phase 4.4 | [ ] |
+| 20 | **Finance: Collect Fee** | `/api/v1/manager/finance/collect-fee` (`/lookup`, `/student/:studentId/plan`, `/payment-modes`) | Phase 5.1 | [ ] |
+| 21 | **Finance: Renewals** | `/api/v1/manager/finance/renewals` (`/:id/reminder`, `/:id/renew`, `/release-seats/auto`, `/:id/release-seat`, `/export-csv`) | Phase 5.2 | [ ] |
+| 22 | **Finance: Subscriptions** | `/api/v1/manager/finance/subscriptions` (`/:id`, `/:id/renew`, `/:id/upgrade`, `/:id/cancel`, `/export-csv`) | Phase 5.3 | [ ] |
+| 23 | **Finance: Payment Promises** | `/api/v1/manager/finance/payment-promises` (`/members`, `/:id`, `/:id/mark-paid`, `/export-csv`) | Phase 5.4 | [ ] |
+| 24 | **Finance: Fines & Payments** | `/api/v1/manager/finance/fines-payments` (`/:id/collect`, `/:id/waive`, `/export-csv`) | Phase 5.5 | [ ] |
+| 25 | **Finance: Security Deposits** | `/api/v1/manager/finance/security-deposits` (`/:id/deduct`, `/:id/refund`, `/export-csv`) | Phase 5.6 | [ ] |
+| 26 | **Finance: Trust Scores** | `/api/v1/manager/finance/trust-scores` (`/:smartId`, `/export-csv`) | Phase 5.7 | [ ] |
+| 27 | **Finance: Auto-Suspend** | `/api/v1/manager/finance/auto-suspend` (`/:id/suspend`, `/:id/reinstate`, `/export-csv`) | Phase 5.8 | [ ] |
+| 28 | **Accounts: Daily Settlement** | `/api/v1/manager/accounts/daily-settlements` (`/kpis`, `/:shift/settle`, `/export-csv`) | Phase 6.1 | [ ] |
+| 29 | **Accounts: Branch Expenses** | `/api/v1/manager/accounts/expenses` (`/branch-context`, `/:id`, `/export-csv`) | Phase 6.2 | [ ] |
+| 30 | **Accounts: Seat Gap Report** | `/api/v1/manager/accounts/seat-gap-report` (`/matching-leads`, `/:id/status`, `/export-csv`) | Phase 6.3 | [ ] |
+| 31 | **Assets: Register** | `/api/v1/manager/assets/register` (`/:id`, `/export-csv`) | Phase 6.4 | [ ] |
+| 32 | **Assets: Maintenance** | `/api/v1/manager/assets/maintenance` (`/asset-options`, `/:id/status`, `/:id`, `/export-csv`) | Phase 6.5 | [ ] |
+| 33 | **Communication: Complaints** | `/api/v1/manager/communication/complaints` (`/member-options`, `/:id/status`) | Phase 7.1 | [ ] |
+| 34 | **Communication: Notification Center** | `/api/v1/manager/communication/notifications` (`/member-options`, `/:id/read`, `/clear-all`, `/:id`) | Phase 7.2 | [ ] |
+| 35 | **Communication: WhatsApp Templates** | `/api/v1/manager/communication/whatsapp-templates` (`/:id/preview`, `/:id`, `/:id/test`) | Phase 7.3 | [ ] |
+| 36 | **Communication: WhatsApp Logs** | `/api/v1/manager/communication/whatsapp-logs` (`/:id/resend`, `/export-csv`) | Phase 7.4 | [ ] |
 
 ---
 
 ## Complete Coverage Ledger
 - **Frontend Leaf Pages Covered:** `36 / 36` active Manager leaf pages (`2` Dashboard + `7` Members + `4` Attendance + `3` Seats/Shifts/Lockers + `8` Finance + `5` Accounts/Assets + `4` Communication + `3` Settings) + `/auth/login` + Admin/Superadmin Phase 0 & Phase 8 cross-portal checks.
 - **Domain Root Redirects (`8` domains):** `manager_dashboard`, `manager_members`, `manager_attendance`, `manager_seats_shifts_lockers`, `manager_finance`, `manager_accounts_assets`, `manager_communication`, `manager_settings`.
+- **Backend Controllers Covered:** `37 / 37` logical Manager modules (`68 / 68` NestJS controller files: `1` Navigation Shell + `36` Business submodules).

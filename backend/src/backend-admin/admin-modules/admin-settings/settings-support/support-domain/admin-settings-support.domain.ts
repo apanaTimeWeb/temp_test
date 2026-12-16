@@ -15,3 +15,13 @@ export interface AdminSettingsSupportTicketDomain {
   readonly superadminTicketId: string | null;
   readonly createdAt: string;
 }
+
+export interface AdminSettingsSupportAnnouncementDomain {
+  readonly id: string;
+  readonly title: string;
+  readonly message: string;
+  readonly priority: string;
+  readonly category: string;
+  readonly publishedAt: string;
+  readonly validTill: string | null;
+}

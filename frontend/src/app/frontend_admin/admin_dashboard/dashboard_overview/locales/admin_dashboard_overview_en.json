@@ -118,6 +118,7 @@
     "CLEAR_CUSTOM_DATES": "Clear custom dates",
     "REALIZED_TODAY_SUB": "Realized today (Network)",
     "REALIZED_WEEK_SUB": "Realized this week (Network)",
+    "REALIZED_MONTH_SUB": "Realized this month (Network)",
     "KPI_BRANCHES_TITLE": "Operating Branches",
     "KPI_BRANCHES_TREND_ALL": "+1 this quarter",
     "KPI_BRANCHES_TREND_SINGLE": "Branch Active",

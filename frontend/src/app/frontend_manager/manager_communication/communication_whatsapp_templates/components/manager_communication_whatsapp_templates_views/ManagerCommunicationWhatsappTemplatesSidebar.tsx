@@ -39,7 +39,7 @@ export function ManagerCommunicationWhatsappTemplatesSidebar({
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
         {templates.map((t) => {
-          const config = templateConfigs[t.id] || templateConfigs.welcome;
+          const config = templateConfigs[t.templateKey ?? t.id] || templateConfigs.welcome;
           const isActive = activeId === t.id;
           return (
             <button

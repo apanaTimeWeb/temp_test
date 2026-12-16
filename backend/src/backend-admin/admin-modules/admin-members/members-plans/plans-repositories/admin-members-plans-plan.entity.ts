@@ -1,7 +1,7 @@
 // RESPONSIBILITY: TENANT_DB entity for library membership plans.
 // FLOW: repositories -> AdminMembersPlansPlanEntity -> table admin_membership_plans
 
-import { Check, Column, Entity, Index, Unique } from 'typeorm';
+import { Check, Column, Entity, Index } from 'typeorm';
 
 import { BaseTenantEntity } from '@/core/entities/base-tenant.entity.js';
 
@@ -14,7 +14,7 @@ export enum AdminMembershipPlanStatus {
  * TENANT_DB schema for tenant membership plans and shift-specific rates.
  */
 @Entity('admin_membership_plans')
-@Unique('UQ_adm_mem_plans_gym_name', ['libraryId', 'name'])
+@Index('UQ_adm_mem_plans_gym_name_active', ['libraryId', 'name'], { unique: true, where: '"deleted_at" IS NULL' })
 @Index('IDX_adm_mem_plans_gym_status', ['libraryId', 'status'])
 @Check('CHK_adm_mem_plans_price_nonneg', 'price_minor >= 0')
 @Check('CHK_adm_mem_plans_days_pos', 'duration_days > 0')

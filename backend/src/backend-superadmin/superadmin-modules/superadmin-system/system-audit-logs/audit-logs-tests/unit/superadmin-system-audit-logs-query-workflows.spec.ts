@@ -2,15 +2,15 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-
 import type { DataSource } from 'typeorm';
 
 import { SystemAuditLogsInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-system/system-audit-logs/audit-logs-exceptions/superadmin-system-audit-logs-exceptions.js';
-import {
-  SuperadminSystemAuditLogsStoreRepository,
-  type SystemAuditLogRecord,
-} from '@/backend-superadmin/superadmin-modules/superadmin-system/system-audit-logs/audit-logs-repositories/superadmin-system-audit-logs-store.repository.js';
+import { SuperadminSystemAuditLogsStoreRepository } from '@/backend-superadmin/superadmin-modules/superadmin-system/system-audit-logs/audit-logs-repositories/superadmin-system-audit-logs-store.repository.js';
 import { SuperadminSystemAuditLogsService } from '@/backend-superadmin/superadmin-modules/superadmin-system/system-audit-logs/audit-logs-services/superadmin-system-audit-logs.service.js';
+import type {
+  SystemAuditLogRecord,
+  SystemAuditLogsRepositoryPort,
+} from '@/backend-superadmin/superadmin-modules/superadmin-system/system-audit-logs/audit-logs-types/superadmin-system-audit-logs-types.js';
 
 const AUTHORIZED_ACTOR = {
   actorId: 'superadmin-1',
@@ -43,9 +43,41 @@ const SAMPLE_LOGS: SystemAuditLogRecord[] = [
   },
 ];
 
-test('list returns filtered and paginated seeded audit logs', async () => {
-  const service = new SuperadminSystemAuditLogsService();
-  service.seed(SAMPLE_LOGS);
+function createRepositoryDouble(items: readonly SystemAuditLogRecord[] = SAMPLE_LOGS): SystemAuditLogsRepositoryPort {
+  return {
+    async listPaginated(filter = {}) {
+      const page = Math.max(1, filter.page ?? 1);
+      const limit = Math.max(1, filter.limit ?? 25);
+      const filtered = items.filter((row) => {
+        if (filter.action && filter.action !== 'All Actions' && row.action !== filter.action) return false;
+        if (filter.actorId && row.actorId !== filter.actorId) return false;
+        if (filter.libraryId && row.libraryId !== filter.libraryId) return false;
+        if (filter.search) {
+          const needle = filter.search.toLowerCase();
+          const haystack = `${row.action} ${row.actorId} ${row.resourceType ?? ''} ${row.resourceId ?? ''} ${row.detail ?? ''}`.toLowerCase();
+          if (!haystack.includes(needle)) return false;
+        }
+        return true;
+      });
+      const offset = (page - 1) * limit;
+      return {
+        total: filtered.length,
+        page,
+        limit,
+        summary: {
+          total: filtered.length,
+          createdCount: filtered.filter((r) => r.action.includes('CREATE')).length,
+          deletedCount: filtered.filter((r) => r.action.includes('DELETE')).length,
+          uniqueActors: new Set(filtered.map((r) => r.actorId)).size,
+        },
+        items: filtered.slice(offset, offset + limit),
+      };
+    },
+  };
+}
+
+test('list returns filtered and paginated audit logs via repository port', async () => {
+  const service = new SuperadminSystemAuditLogsService(createRepositoryDouble());
 
   const all = await service.list(AUTHORIZED_ACTOR);
   assert.equal('items' in all, true);
@@ -68,8 +100,7 @@ test('list returns filtered and paginated seeded audit logs', async () => {
 });
 
 test('list supports ?format=rag response formatting', async () => {
-  const service = new SuperadminSystemAuditLogsService();
-  service.seed(SAMPLE_LOGS);
+  const service = new SuperadminSystemAuditLogsService(createRepositoryDouble());
 
   const rag = await service.list(AUTHORIZED_ACTOR, { format: 'rag', search: 'pricing' });
   assert.equal('chunks' in rag, true);
@@ -82,8 +113,7 @@ test('list supports ?format=rag response formatting', async () => {
 });
 
 test('list rejects actors without superadmin.system.audit_logs.view permission', async () => {
-  const service = new SuperadminSystemAuditLogsService();
-  service.seed(SAMPLE_LOGS);
+  const service = new SuperadminSystemAuditLogsService(createRepositoryDouble());
 
   await assert.rejects(
     () =>
@@ -96,7 +126,7 @@ test('list rejects actors without superadmin.system.audit_logs.view permission',
   );
 });
 
-test('repository fails closed when DataSource is unavailable and not seeded', async () => {
+test('repository fails closed when DataSource is unavailable', async () => {
   const repo = new SuperadminSystemAuditLogsStoreRepository(undefined);
   await assert.rejects(
     () => repo.listPaginated(),
@@ -129,7 +159,7 @@ test('repository queries public.audit_logs with parameterized filters and count'
     query: async (sql: string, params?: unknown[]) => {
       calls.push({ sql, params });
       if (sql.includes('COUNT(*)')) {
-        return [{ total: 1 }];
+        return [{ total: 1, created_count: 0, deleted_count: 0, unique_actors: 1 }];
       }
       return [SAMPLE_LOGS[0]];
     },
@@ -146,6 +176,7 @@ test('repository queries public.audit_logs with parameterized filters and count'
   assert.equal(res.total, 1);
   assert.equal(res.page, 2);
   assert.equal(res.limit, 25);
+  assert.equal(res.summary.uniqueActors, 1);
   assert.equal(res.items.length, 1);
   assert.equal(calls.length, 2);
   assert.match(calls[0].sql, /FROM public\.audit_logs/);

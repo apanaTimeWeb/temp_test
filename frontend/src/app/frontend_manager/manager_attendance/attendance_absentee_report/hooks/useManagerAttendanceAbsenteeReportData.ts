@@ -5,6 +5,7 @@ import {
   fetchManagerAbsenteeReport,
   notifyManagerAbsenteeParent,
   sendManagerAbsenteeAlerts,
+  setManagerAbsenteeExcusedLeave,
 } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/api/manager_attendance_absentee_report.api';
 import { MANAGER_ATTENDANCE_ABSENTEE_REPORT_QUERY_KEYS } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/api/manager_attendance_absentee_report.query_keys';
 import type {
@@ -36,7 +37,10 @@ function mapAbsenteeRows(data: unknown): ManagerAttendanceAbsenteeReportSampleAb
       lastSeen: String(r.lastAttendanceDate ?? r.lastSeen ?? '—').slice(0, 10),
       parentPhone: String(r.parentPhone ?? r.emergencyContact ?? r.phone ?? '—'),
       parentEmail: String(r.parentEmail ?? ''),
-      notified: Boolean(r.alerted ?? r.notified ?? false),
+      notified: Boolean(r.parentNotified ?? r.alerted ?? r.notified ?? false),
+      excused: Boolean(r.excused ?? false),
+      leaveReason: r.leaveReason ? String(r.leaveReason) : undefined,
+      leaveDuration: r.leaveDuration ? String(r.leaveDuration) : undefined,
     };
   });
 }
@@ -46,6 +50,7 @@ export function useManagerAttendanceAbsenteeReportData(scope: ManagerAttendanceA
   const queryClient = useQueryClient();
   const notifyKeyRef = useRef<string | null>(null);
   const bulkAlertKeyRef = useRef<string | null>(null);
+  const excusedKeyRef = useRef<string | null>(null);
 
   const tenantScope = useMemo(
     () => ({ tenantId: scope.tenantId ?? null, branchId: scope.branchId ?? null, userId: scope.userId ?? null }),
@@ -70,9 +75,13 @@ export function useManagerAttendanceAbsenteeReportData(scope: ManagerAttendanceA
 
   const notifyMutation = useMutation({
     mutationFn: async (item: ManagerAttendanceAbsenteeReportSampleAbsentee) => {
-      const key = notifyKeyRef.current ?? createIdempotencyKey();
+      const targetId = String(item.id);
+      const key =
+        notifyKeyRef.current && notifyKeyRef.current.startsWith(`${targetId}:`)
+          ? notifyKeyRef.current
+          : `${targetId}:${createIdempotencyKey()}`;
       notifyKeyRef.current = key;
-      const res = await notifyManagerAbsenteeParent(String(item.id), key);
+      const res = await notifyManagerAbsenteeParent(targetId, key);
       if (!res.success) throw new Error(res.message || tErrors('NOTIFY_FAILED'));
       return item;
     },
@@ -108,29 +117,105 @@ export function useManagerAttendanceAbsenteeReportData(scope: ManagerAttendanceA
     },
   });
 
+  const excusedMutation = useMutation({
+    mutationFn: async (vars: {
+      memberId: string;
+      studentSmartId: string;
+      excused: boolean;
+      reason?: string;
+      duration?: string;
+    }) => {
+      const opTag = `${vars.memberId}:${vars.excused}`;
+      const key =
+        excusedKeyRef.current && excusedKeyRef.current.startsWith(`${opTag}:`)
+          ? excusedKeyRef.current
+          : `${opTag}:${createIdempotencyKey()}`;
+      excusedKeyRef.current = key;
+      const res = await setManagerAbsenteeExcusedLeave(
+        vars.memberId,
+        {
+          excused: vars.excused,
+          leaveReason: vars.reason,
+          leaveDuration: vars.duration,
+        },
+        key,
+      );
+      if (!res.success) throw new Error(res.message || 'Failed to update excused leave status');
+      return vars;
+    },
+    onSuccess: async (vars) => {
+      excusedKeyRef.current = null;
+      await queryClient.invalidateQueries({ queryKey: listKey });
+      if (vars.excused) {
+        toast.success(`Absence for ${vars.studentSmartId} marked as Excused / On Leave (${vars.reason})`, {
+          id: `absentee-excused-${vars.studentSmartId}`,
+        });
+      } else {
+        toast.info(`Excused status revoked for ${vars.studentSmartId}`, {
+          id: `absentee-revoke-${vars.studentSmartId}`,
+        });
+      }
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error && err.message ? err.message : 'Failed to update excused leave status', {
+        id: 'absentee-excused-error',
+      });
+    },
+  });
+
   const notifyParent = useCallback(async (item: ManagerAttendanceAbsenteeReportSampleAbsentee): Promise<boolean> => {
-    notifyKeyRef.current = createIdempotencyKey();
     return notifyMutation.mutateAsync(item).then(() => true).catch(() => false);
   }, [notifyMutation]);
 
   const dispatchBulkAlerts = useCallback(async (_filteredIds: Set<string>): Promise<void> => {
-    bulkAlertKeyRef.current = createIdempotencyKey();
     await bulkAlertMutation.mutateAsync().catch(() => undefined);
   }, [bulkAlertMutation]);
 
-  const markExcused = useCallback((studentSmartId: string, reason: string, duration?: string) => {
-    queryClient.setQueryData<ManagerAttendanceAbsenteeReportSampleAbsentee[]>(listKey, (prev = []) =>
-      prev.map((r) => (r.smartId === studentSmartId ? { ...r, excused: true, leaveReason: reason, leaveDuration: duration || '10 Days' } : r)),
-    );
-    toast.success(`Absence for ${studentSmartId} marked as Excused / On Leave (${reason})`, { id: `absentee-excused-${studentSmartId}` });
-  }, [listKey, queryClient]);
+  const markExcused = useCallback(
+    async (studentSmartId: string, reason: string, duration?: string): Promise<boolean> => {
+      const rows = reportQuery.data ?? [];
+      const target = rows.find((r) => r.smartId === studentSmartId || r.id === studentSmartId);
+      if (!target?.id) {
+        toast.error(`Cannot persist leave: member record not found for ${studentSmartId}`, {
+          id: 'absentee-excused-missing',
+        });
+        return false;
+      }
+      return excusedMutation
+        .mutateAsync({
+          memberId: String(target.id),
+          studentSmartId,
+          excused: true,
+          reason,
+          duration: duration || '10 Days',
+        })
+        .then(() => true)
+        .catch(() => false);
+    },
+    [excusedMutation, reportQuery.data],
+  );
 
-  const revokeExcused = useCallback((studentSmartId: string) => {
-    queryClient.setQueryData<ManagerAttendanceAbsenteeReportSampleAbsentee[]>(listKey, (prev = []) =>
-      prev.map((r) => (r.smartId === studentSmartId ? { ...r, excused: false, leaveReason: undefined } : r)),
-    );
-    toast.info(`Excused status revoked for ${studentSmartId}`, { id: `absentee-revoke-${studentSmartId}` });
-  }, [listKey, queryClient]);
+  const revokeExcused = useCallback(
+    async (studentSmartId: string): Promise<boolean> => {
+      const rows = reportQuery.data ?? [];
+      const target = rows.find((r) => r.smartId === studentSmartId || r.id === studentSmartId);
+      if (!target?.id) {
+        toast.error(`Cannot revoke leave: member record not found for ${studentSmartId}`, {
+          id: 'absentee-revoke-missing',
+        });
+        return false;
+      }
+      return excusedMutation
+        .mutateAsync({
+          memberId: String(target.id),
+          studentSmartId,
+          excused: false,
+        })
+        .then(() => true)
+        .catch(() => false);
+    },
+    [excusedMutation, reportQuery.data],
+  );
 
   return {
     rowsList: reportQuery.data ?? [],
@@ -138,6 +223,9 @@ export function useManagerAttendanceAbsenteeReportData(scope: ManagerAttendanceA
     dispatchBulkAlerts,
     markExcused,
     revokeExcused,
+    refetchReport: reportQuery.refetch,
     isLoading: reportQuery.isPending,
+    isError: reportQuery.isError,
+    error: reportQuery.error instanceof Error ? reportQuery.error.message : null,
   };
 }

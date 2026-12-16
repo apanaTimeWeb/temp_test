@@ -18,6 +18,7 @@ import {
 import {
   AdminFinanceReferralsConflictException,
   AdminFinanceReferralsDatabaseUnavailableException,
+  AdminFinanceReferralsNotFoundException,
   AdminFinanceReferralsTransactionFailedException,
   AdminFinanceReferralsValidationException,
 } from '@/backend-admin/admin-modules/admin-finance/finance-referrals/referrals-exceptions/admin-finance-referrals.exceptions.js';
@@ -64,13 +65,27 @@ export class AdminFinanceReferralsService {
     branchId?: string,
     page?: number,
     limit?: number,
+    dateFrom?: string,
+    dateTo?: string,
+    search?: string,
   ): Promise<ApiSuccess<AdminFinanceReferralDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const { page: safePage, limit: safeLimit } = parseNumberedPage({ ...(page !== undefined ? { page } : {}), ...(limit !== undefined ? { limit } : {}) });
+    const safeDateFrom = dateFrom?.trim() && /^\d{4}-\d{2}-\d{2}/.test(dateFrom.trim()) ? dateFrom.trim().slice(0, 10) : undefined;
+    const safeDateTo = dateTo?.trim() && /^\d{4}-\d{2}-\d{2}/.test(dateTo.trim()) ? dateTo.trim().slice(0, 10) : undefined;
     const ds = this.assertDb();
     try {
-      const { items, total } = await this.repository.listByLibraryId(ds.manager, validLibraryId, validBranchId, safePage, safeLimit);
+      const { items, total } = await this.repository.listByLibraryId(
+        ds.manager,
+        validLibraryId,
+        validBranchId,
+        safePage,
+        safeLimit,
+        safeDateFrom,
+        safeDateTo,
+        search?.trim() || undefined,
+      );
       return {
         success: true,
         message: 'ADMIN.FINANCE_REFERRALS_LISTED',
@@ -107,6 +122,7 @@ export class AdminFinanceReferralsService {
           bonusEarnedMinor: dto.bonusEarnedMinor,
           currency: dto.currency ?? 'INR',
         });
+        if (!created) throw new AdminFinanceReferralsNotFoundException();
         return { success: true, message: 'ADMIN.FINANCE_REFERRAL_CREATED', data: created, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
       });
     } catch (err) {

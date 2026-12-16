@@ -2,8 +2,9 @@
 // FLOW: HTTP request -> SuperadminLibrariesProfileConfigurationCommandController -> SuperadminLibrariesProfileConfigurationLibraryProfileUpdateService -> response envelope
 
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { Body, Controller, Headers, HttpStatus, Patch, Put, Req, UseGuards, UseFilters, UsePipes } from '@nestjs/common';
+import { Body, Controller, Headers, HttpCode, HttpStatus, Patch, Post, Put, Req, UseGuards, UseFilters, UsePipes } from '@nestjs/common';
 
+import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
@@ -14,6 +15,27 @@ import { SuperadminLibrariesProfileConfigurationLibraryProfileUpdateService } fr
 
 import type { StandalonePlatformActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/contracts/core-contracts.stub.js';
 import type { SuperadminLibrariesProfileConfigurationCommandResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-profile-configuration/profile-configuration-dto/superadmin-libraries-profile-configuration-command-response.dto.js';
+
+type AuthenticatedProfileRequest = {
+  user?: Record<string, unknown>;
+  headers?: Record<string, string | string[] | undefined>;
+  ip?: string;
+};
+
+function toActorContext(req: AuthenticatedProfileRequest): StandalonePlatformActorContext {
+  const verified = resolveVerifiedSuperadminActor(req);
+  const rawExp = req?.user?.expiresAtMs;
+  const expiresAtMs =
+    typeof rawExp === 'number' && Number.isFinite(rawExp) ? rawExp : Date.now() + 3_600_000;
+  return {
+    actorId: verified.actorId,
+    sessionId: verified.sessionId,
+    requestId: verified.requestId,
+    expiresAtMs,
+    roleId: verified.roleId,
+    ipAddress: verified.ipAddress,
+  };
+}
 
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
 @ApiBearerAuth()
@@ -31,11 +53,11 @@ export class SuperadminLibrariesProfileConfigurationCommandController {
   @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Profile not found.' })
   @Patch()
   async updateProfile(
-    @Req() req: { user?: StandalonePlatformActorContext },
+    @Req() req: AuthenticatedProfileRequest,
     @Headers('idempotency-key') idempotencyKey: string,
     @Body() body: unknown,
   ): Promise<SuperadminLibrariesProfileConfigurationCommandResponseDto> {
-    return this.updateService.execute(req.user as StandalonePlatformActorContext, idempotencyKey, body);
+    return this.updateService.execute(toActorContext(req), idempotencyKey, body);
   }
 
   @ApiOperation({ summary: 'PUT libraries-profile-configuration (root)' })
@@ -44,10 +66,24 @@ export class SuperadminLibrariesProfileConfigurationCommandController {
   @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Profile not found.' })
   @Put()
   async replaceProfile(
-    @Req() req: { user?: StandalonePlatformActorContext },
+    @Req() req: AuthenticatedProfileRequest,
     @Headers('idempotency-key') idempotencyKey: string,
     @Body() body: unknown,
   ): Promise<SuperadminLibrariesProfileConfigurationCommandResponseDto> {
-    return this.updateService.execute(req.user as StandalonePlatformActorContext, idempotencyKey, body);
+    return this.updateService.execute(toActorContext(req), idempotencyKey, body);
+  }
+
+  @ApiOperation({ summary: 'POST libraries-profile-configuration (password)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Master password updated successfully.' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid password payload or current password mismatch.' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Profile not found.' })
+  @HttpCode(HttpStatus.OK)
+  @Post('password')
+  async changePassword(
+    @Req() req: AuthenticatedProfileRequest,
+    @Headers('idempotency-key') idempotencyKey: string,
+    @Body() body: unknown,
+  ): Promise<{ success: true; message: string; requestId: string | null; statusCode: number }> {
+    return this.updateService.executePasswordChange(toActorContext(req), idempotencyKey, body);
   }
 }

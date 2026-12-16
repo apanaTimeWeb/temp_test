@@ -8,6 +8,7 @@ export const ADMIN_SETTINGS_SUPPORT_ROUTES = { ROOT: '/admin/admin_settings/sett
 export const ADMIN_SETTINGS_SUPPORT_API = {
   LIST: '/api/v1/admin/support',
   CREATE: '/api/v1/admin/support',
+  ANNOUNCEMENTS: '/api/v1/admin/support/announcements',
   DETAIL: (id: string) => `/api/v1/admin/support/${encodeURIComponent(id)}`,
 } as const;
 

@@ -1,8 +1,8 @@
 import AdminSettingsSupportMain from '@/app/frontend_admin/admin_settings/settings_support/components/AdminSettingsSupportPage';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent,render,screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { afterEach,describe,expect,it,vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 function renderWithQueryClient(ui: ReactNode) {
   const client = new QueryClient({
@@ -14,19 +14,39 @@ function renderWithQueryClient(ui: ReactNode) {
 vi.mock('next-intl', () => ({
   useTranslations: (namespace: string) => (key: string) => `${namespace}.${key}`,
 }));
-vi.mock('@/lib/runtimeFeatures', () => ({ isFrontendDemoModeEnabled: () => false }));
+vi.mock('@/app/frontend_admin/admin_settings/settings_support/api/admin_settings_support.api', () => ({
+  fetchAdminSupportTickets: vi.fn(async () => ({ success: true, data: [] })),
+  fetchAdminSupportTicketDetail: vi.fn(async () => ({ success: true, data: null })),
+  createAdminSupportTicket: vi.fn(async () => ({ success: true, data: { id: 'T1' } })),
+  fetchAdminSupportAnnouncements: vi.fn(async () => ({
+    success: true,
+    data: [
+      {
+        id: 'ann-1',
+        title: 'Scheduled Billing Maintenance',
+        message: 'Automatic backup maintenance completed cleanly.',
+        priority: 'STANDARD',
+        category: 'Operational Bulletin',
+        publishedAt: '2026-12-10T09:00:00.000Z',
+        validTill: null,
+      },
+    ],
+  })),
+}));
 
-describe('AdminSettingsSupportMain without a support API contract', () => {
+describe('AdminSettingsSupportMain live tickets and announcements', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('renders the live tickets panel without demo mock data when demo mode is disabled', () => {
+  it('renders the live tickets panel without demo mock data', () => {
     renderWithQueryClient(<AdminSettingsSupportMain />);
     expect(screen.getByRole('heading', { name: 'ADMIN_SUPPORT.TICKETS_TITLE' })).toBeTruthy();
   });
 
-  it('shows explicit terminal states for unavailable announcement feeds', () => {
+  it('loads and renders live platform announcements on the announcements tab', async () => {
     renderWithQueryClient(<AdminSettingsSupportMain />);
     fireEvent.click(screen.getByTestId('admin_support-AdminSettingsSupportMain-navigation-announcements'));
-    expect(screen.getByRole('heading', { name: 'ADMIN_SUPPORT.UNAVAILABLE_ANNOUNCEMENTS_TITLE' })).toBeTruthy();
+    await waitFor(() => {
+      expect(screen.getByText('Scheduled Billing Maintenance')).toBeTruthy();
+    });
   });
 });

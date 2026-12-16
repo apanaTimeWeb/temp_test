@@ -2,11 +2,13 @@
 // FLOW: Test runner -> superadmin_subscriptions/subscriptions_overview/tests/SuperadminSubscriptionsOverviewAsyncStateContract.test.ts -> module-local test harness/fixtures -> assertions and regression evidence.
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const COMPONENTS = resolve(__dirname, '../components');
+const MODULE_ROOT = resolve(
+  process.cwd(),
+  'src/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview',
+);
+const COMPONENTS = resolve(MODULE_ROOT, 'components');
 
 describe('subscriptions_overview async-state contract', () => {
   it('uses an accessible reduced-motion-safe loading skeleton', () => {
@@ -18,8 +20,8 @@ describe('subscriptions_overview async-state contract', () => {
   });
   it('provides safe localized error recovery and wires route boundaries', () => {
     const fallback = readFileSync(resolve(COMPONENTS, 'SuperadminSubscriptionsOverviewErrorFallback.tsx'), 'utf8');
-    const loading = readFileSync(resolve(__dirname, '../loading.tsx'), 'utf8');
-    const error = readFileSync(resolve(__dirname, '../error.tsx'), 'utf8');
+    const loading = readFileSync(resolve(MODULE_ROOT, 'loading.tsx'), 'utf8');
+    const error = readFileSync(resolve(MODULE_ROOT, 'error.tsx'), 'utf8');
     expect(fallback).toContain('role="alert"');
     expect(fallback).toContain('COPY.MODULE_ROUTE_ERROR_MESSAGE');
     expect(fallback).not.toContain('error.stack');

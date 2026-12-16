@@ -1,15 +1,9 @@
-// RESPONSIBILITY: Application service for subscriptions-overview (subscription update): orchestrates SuperadminSubscriptionsOverviewAuthorizationService, SuperadminSubscriptionsOverviewSearchRepository, SuperadminSubscriptionsOverviewResponseMapper, CoreIdempotencyPort, CoreAuditPort, CoreOutboxPort; owns no SQL (Rule 7).
-// FLOW: SuperadminSubscriptionsOverviewCommandController | SuperadminSubscriptionsOverviewOrchestratorService -> SuperadminSubscriptionsOverviewSubscriptionUpdateService -> SuperadminSubscriptionsOverviewAuthorizationService | SuperadminSubscriptionsOverviewSearchRepository | SuperadminSubscriptionsOverviewResponseMapper | CoreIdempotencyPort | CoreAuditPort | CoreOutboxPort
+// RESPONSIBILITY: Application service for subscriptions-overview (update): validates revision and atomically persists via OverviewQueryStoragePort.
+// FLOW: CommandController -> UpdateService -> OverviewQueryStoragePort -> PostgreSQL
 
 import { randomUUID } from 'node:crypto';
-
 import { Injectable, Optional } from '@nestjs/common';
 
-import type {
-  CoreAuditPort,
-  CoreIdempotencyPort,
-  CoreOutboxPort,
-} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/contracts/core-contracts.stub.js';
 import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-constants/superadmin-subscriptions-overview-constants.js';
 import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_EVENTS } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-constants/superadmin-subscriptions-overview-events.constants.js';
 import {
@@ -23,23 +17,24 @@ import {
   SuperadminSubscriptionsOverviewValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-exceptions/superadmin-subscriptions-overview-exceptions.js';
 import { SuperadminSubscriptionsOverviewResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-mappers/superadmin-subscriptions-overview-response.mapper.js';
-import { SuperadminSubscriptionsOverviewSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-search.repository.js';
 import { SuperadminSubscriptionsOverviewAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-authorization.service.js';
 
 import type { SuperadminSubscriptionsOverviewCommandResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-dto/superadmin-subscriptions-overview-command-response.dto.js';
 import type {
+  CoreAuditPort,
+  CoreIdempotencyPort,
+  CoreOutboxPort,
+  OverviewQueryStoragePort,
   SuperadminActorContext,
+  SuperadminSubscriptionHistoryEntry,
   SuperadminSubscriptionViewRecord,
 } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-types/superadmin-subscriptions-overview-types.js';
 
-/**
- * superadmin-subscriptions-overview-subscription-update.service implementation.
- */
 @Injectable()
 export class SuperadminSubscriptionsOverviewSubscriptionUpdateService {
   constructor(
     private readonly auth: SuperadminSubscriptionsOverviewAuthorizationService,
-    private readonly repository: SuperadminSubscriptionsOverviewSearchRepository,
+    private readonly repository: OverviewQueryStoragePort,
     private readonly responseMapper: SuperadminSubscriptionsOverviewResponseMapper,
     @Optional() private readonly idempotency?: CoreIdempotencyPort,
     @Optional() private readonly audit?: CoreAuditPort,
@@ -104,8 +99,7 @@ export class SuperadminSubscriptionsOverviewSubscriptionUpdateService {
         updatedAt: now,
       });
 
-      await this.repository.save(updated);
-      await this.repository.appendHistory({
+      const historyEntry: SuperadminSubscriptionHistoryEntry = {
         id: randomUUID(),
         subscriptionId: existing.id,
         actorId: actor.actorId,
@@ -115,21 +109,37 @@ export class SuperadminSubscriptionsOverviewSubscriptionUpdateService {
         reason: null,
         revision: nextRevision,
         occurredAt: now,
-      });
+      };
+
+      const auditPayload = { revision: nextRevision, mrr: nextMrr, plan: updated.planName };
+
+      if (this.repository.commitMutationWithHistoryAsync) {
+        await this.repository.commitMutationWithHistoryAsync({
+          actor,
+          record: updated,
+          history: historyEntry,
+          operation: SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_EVENTS.SUBSCRIPTION_UPDATED,
+          eventType: SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_EVENTS.SUBSCRIPTION_UPDATED,
+          auditPayload,
+        });
+      } else {
+        await this.repository.save(updated);
+        await this.repository.appendHistory(historyEntry);
+      }
 
       if (this.audit) {
         await this.audit.record({
           actor,
           operation: SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_EVENTS.SUBSCRIPTION_UPDATED,
           resourceId: existing.id,
-          payload: { revision: nextRevision, mrr: nextMrr },
+          payload: auditPayload,
         });
       }
       if (this.outbox) {
         await this.outbox.publish(
           SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_EVENTS.SUBSCRIPTION_UPDATED,
           existing.id,
-          { revision: nextRevision },
+          auditPayload,
         );
       }
 
@@ -140,6 +150,7 @@ export class SuperadminSubscriptionsOverviewSubscriptionUpdateService {
         eventType: SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_EVENTS.SUBSCRIPTION_UPDATED,
       });
     };
+
     return this.idempotency ? this.idempotency.execute(key, 'subscriptions.overview.update', run) : run();
   }
 }

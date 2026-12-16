@@ -47,7 +47,8 @@ export function ManagerCommunicationComplaintsResolveModal({
   if (!isOpen || !complaint) return null;
 
   const studentName = complaint.student || 'Student';
-  const cleanPhone = (complaint.phone || '9876543210').replace(/\D/g, '');
+  const cleanPhone = (complaint.phone || '').replace(/\D/g, '');
+  const hasValidPhone = cleanPhone.length >= 10;
   const targetPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
   const locationTag = complaint.seatTag || 'General Study Area';
 
@@ -61,6 +62,12 @@ export function ManagerCommunicationComplaintsResolveModal({
   const handleResolveAndOpenWhatsApp = () => {
     if (!resolutionNote.trim()) {
       toast.error('Please enter a brief resolution note.', { id: 'manager-complaints-resolve-note-error' });
+      return;
+    }
+    if (!hasValidPhone) {
+      toast.error('No student WhatsApp phone number is recorded for this complaint.', {
+        id: 'manager-complaints-resolve-no-phone',
+      });
       return;
     }
     const encoded = encodeURIComponent(previewMessage);
@@ -77,8 +84,9 @@ export function ManagerCommunicationComplaintsResolveModal({
       toast.error('Please enter a brief resolution note.', { id: 'manager-complaints-resolve-note-empty' });
       return;
     }
-    onConfirmResolve(complaint.id, resolutionNote.trim(), notifyStudent, false);
-    if (notifyStudent) {
+    const shouldNotify = notifyStudent && hasValidPhone;
+    onConfirmResolve(complaint.id, resolutionNote.trim(), shouldNotify, false);
+    if (shouldNotify) {
       toast.success(
         `Complaint #${complaint.id} marked Resolved. Automated WhatsApp notification sent to ${studentName} (+91 ${cleanPhone})!`,
         { id: 'manager-complaints-resolve-auto-wa' }
@@ -139,7 +147,7 @@ export function ManagerCommunicationComplaintsResolveModal({
             </div>
             <div className="flex items-center gap-1.5">
               <Phone size={12} className="text-text-secondary shrink-0" />
-              <span className="font-mono">+91 {cleanPhone}</span>
+              <span className="font-mono">{hasValidPhone ? `+91 ${cleanPhone}` : 'No phone on record'}</span>
             </div>
           </div>
         </div>
@@ -211,7 +219,7 @@ export function ManagerCommunicationComplaintsResolveModal({
             <button
               type="button"
               onClick={handleResolveAndOpenWhatsApp}
-              className="px-4 py-2 rounded-xl text-xs font-bold bg-success hover:bg-success-bg text-text-primary-foreground shadow-md motion-safe:transition-all cursor-pointer flex items-center gap-1.5"
+              className="px-4 py-2 rounded-xl text-xs font-bold bg-success hover:opacity-90 text-on-success shadow-md motion-safe:transition-all cursor-pointer flex items-center gap-1.5"
             >
               <Send size={13} />
               <span>Resolve & WhatsApp</span>

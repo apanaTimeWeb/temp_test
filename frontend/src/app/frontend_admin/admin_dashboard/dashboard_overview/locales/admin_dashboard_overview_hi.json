@@ -118,6 +118,7 @@
     "CLEAR_CUSTOM_DATES": "कस्टम तिथियाँ साफ़ करें",
     "REALIZED_TODAY_SUB": "आज प्राप्त (नेटवर्क)",
     "REALIZED_WEEK_SUB": "इस सप्ताह प्राप्त (नेटवर्क)",
+    "REALIZED_MONTH_SUB": "इस माह प्राप्त (नेटवर्क)",
     "KPI_BRANCHES_TITLE": "सक्रिय शाखाएँ",
     "KPI_BRANCHES_TREND_ALL": "इस तिमाही +1",
     "KPI_BRANCHES_TREND_SINGLE": "शाखा सक्रिय",

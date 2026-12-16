@@ -15,14 +15,9 @@ export interface AdminSeatsMatrixBulkGenerateModalProps {
   onClose: () => void;
   onGenerate: (newSeats: AdminSeatMatrixSeatMatrixViewModel[]) => void;
   defaultBranchName?: string;
+  availableBranches?: ReadonlyArray<{ id: string; name: string }>;
   existingSeatIds: string[];
 }
-
-const BRANCH_OPTIONS = [
-  { id: 'BR-01', name: 'Downtown Central' },
-  { id: 'BR-02', name: 'Westside Branch' },
-  { id: 'BR-03', name: 'North Hub' },
-];
 
 type DefaultSeatStatus = 'free' | 'maintenance';
 
@@ -30,10 +25,16 @@ export default function AdminSeatsMatrixBulkGenerateModal({
   isOpen,
   onClose,
   onGenerate,
-  defaultBranchName = 'Downtown Central',
+  defaultBranchName = '',
+  availableBranches = [],
   existingSeatIds,
 }: AdminSeatsMatrixBulkGenerateModalProps) {
-  const [selectedBranch, setSelectedBranch] = useState(defaultBranchName);
+  const branchChoices = availableBranches.length > 0
+    ? availableBranches
+    : defaultBranchName
+      ? [{ id: defaultBranchName, name: defaultBranchName }]
+      : [];
+  const [selectedBranch, setSelectedBranch] = useState(defaultBranchName || branchChoices[0]?.name || '');
   const [prefix, setPrefix] = useState('');
   const [startNum, setStartNum] = useState(1);
   const [endNum, setEndNum] = useState(50);
@@ -60,7 +61,7 @@ export default function AdminSeatsMatrixBulkGenerateModal({
       return;
     }
 
-    const branchObj = BRANCH_OPTIONS.find((b) => b.name === selectedBranch) || { id: 'BR-01', name: selectedBranch };
+    const branchObj = branchChoices.find((b) => b.name === selectedBranch) || { id: selectedBranch || 'default', name: selectedBranch || 'Primary Branch' };
     const generatedSeats: AdminSeatMatrixSeatMatrixViewModel[] = [];
     const duplicates: string[] = [];
 
@@ -149,7 +150,7 @@ export default function AdminSeatsMatrixBulkGenerateModal({
               </label>
               <SearchableCombobox
                 id="bulk-seat-branch"
-                options={BRANCH_OPTIONS.map((b): ComboboxOption => ({ value: b.name, label: b.name }))}
+                options={branchChoices.map((b): ComboboxOption => ({ value: b.name, label: b.name }))}
                 value={selectedBranch}
                 onChange={setSelectedBranch}
                 placeholder="Select branch..."

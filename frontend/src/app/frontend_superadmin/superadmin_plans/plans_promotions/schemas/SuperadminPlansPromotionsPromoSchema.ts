@@ -26,3 +26,30 @@ export const SuperadminBillingPromoSchema = z.object({
  * Defines the public SuperadminBillingPromoFormValues contract for plans promotions. Optionality and nullability follow the declared fields; no additional backend guarantees are implied.
  */
 export type SuperadminBillingPromoFormValues = z.infer<typeof SuperadminBillingPromoSchema>;
+
+export const PromotionsItemDtoSchema = z.object({
+  id: z.string(),
+  code: z.string(),
+  description: z.string().nullable().optional().transform((v) => v ?? null),
+  active: z.boolean(),
+  discountKind: z.enum(['PERCENT', 'FIXED', 'PERCENTAGE', 'FIXED_MINOR']),
+  discountAmountMinor: z.string().nullable().optional().transform((v) => v ?? null),
+  currency: z.string().nullable().optional().transform((v) => v ?? null),
+  discountPercent: z.union([z.string(), z.number()]).nullable().optional().transform((v) => v ?? null),
+  expiresAt: z.string().nullable().optional().transform((v) => v ?? null),
+  maxUses: z.number().nullable().optional().transform((v) => v ?? null),
+  usesCount: z.number().optional().default(0),
+  status: z.string().optional(),
+  revision: z.number(),
+});
+
+export const PromotionsPaginationMetaSchema = z.object({
+  total: z.number().int().min(0),
+  page: z.number().int().min(1),
+  limit: z.number().int().min(1),
+  totalPages: z.number().int().min(0),
+  hasNextPage: z.boolean(),
+  hasPrevPage: z.boolean(),
+});
+
+export type PromotionsPaginationMeta = z.infer<typeof PromotionsPaginationMetaSchema>;

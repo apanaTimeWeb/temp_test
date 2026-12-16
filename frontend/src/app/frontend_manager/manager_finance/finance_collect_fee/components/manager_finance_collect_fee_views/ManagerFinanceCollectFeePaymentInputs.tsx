@@ -81,7 +81,6 @@ export default function ManagerFinanceCollectFeePaymentInputs({
             <span className="fin-text-danger">*</span>
           </label>
           <input
-            maxLength={30}
             id="manager-collect-fee-payment-date"
             type="date"
             max={todayDateStr}
@@ -114,7 +113,6 @@ export default function ManagerFinanceCollectFeePaymentInputs({
           <div className="relative mt-1">
             <IndianRupee size={14} className="absolute left-3 top-1/2 -translate-y-1/2 fin-icon-muted" />
             <input
-              maxLength={30}
               id="rbg4-managerfinancecollectfeepage-137"
               type="number"
               min="0.01"
@@ -182,7 +180,7 @@ export default function ManagerFinanceCollectFeePaymentInputs({
             <span className="text-micro text-text-secondary">Mandatory for {mode.toUpperCase()}</span>
           </label>
           <input
-            maxLength={30}
+            maxLength={100}
             id="rbg4-managerfinancecollectfeepage-155"
             className={`fin-input w-full mt-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${isTxnIdMissing && (isSubmitted || txnId !== '') ? 'border-danger bg-danger' : ''}`}
             placeholder={
@@ -212,7 +210,7 @@ export default function ManagerFinanceCollectFeePaymentInputs({
         <div className="relative mt-1">
           <UserCheck size={14} className="absolute left-3 top-1/2 -translate-y-1/2 fin-icon-muted" />
           <input
-            maxLength={30}
+            maxLength={100}
             id="rbg4-managerfinancecollectfeepage-collected-by"
             type="text"
             className="fin-input fin-input--pl8"

@@ -13,12 +13,16 @@ import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interce
 import { ADMIN_MEMBERS_DIRECTORY_RATE_TIER } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-constants/admin-members-directory.constants.js';
 import {
   AdminMembersDirectoryCreateDto,
+  AdminMembersDirectoryGrantWaiverDto,
   AdminMembersDirectoryUpdateDto,
 } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-dto/admin-members-directory.dto.js';
 import { AdminMembersDirectoryService } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-services/admin-members-directory.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { AdminMembersDirectoryDomain } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-domain/admin-members-directory.domain.js';
+import type {
+  AdminMembersDirectoryDomain,
+  AdminMemberWaiverDomain,
+} from '@/backend-admin/admin-modules/admin-members/members-directory/directory-domain/admin-members-directory.domain.js';
 
 @ApiTags('Admin Members - Directory')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -59,6 +63,23 @@ export class AdminMembersDirectoryCommandController {
     @Body() body: AdminMembersDirectoryUpdateDto,
   ): Promise<ApiSuccess<AdminMembersDirectoryDomain>> {
     return this.service.updateMember(libraryId, id, body, tenantContext?.branchId);
+  }
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @Post(':id/waivers')
+  @HttpCode(HttpStatus.CREATED)
+  @SetMetadata('rateLimitTier', ADMIN_MEMBERS_DIRECTORY_RATE_TIER)
+  @ApiOperation({ summary: 'Grant a fee waiver or concession for a member' })
+  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  grantWaiver(
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
+    @AdminTenantId() libraryId: string | undefined,
+    @Param('id') id: string,
+    @Body() body: AdminMembersDirectoryGrantWaiverDto,
+  ): Promise<ApiSuccess<AdminMemberWaiverDomain>> {
+    return this.service.grantWaiver(libraryId, id, body, tenantContext?.branchId);
   }
 
   @UseInterceptors(IdempotencyInterceptor)

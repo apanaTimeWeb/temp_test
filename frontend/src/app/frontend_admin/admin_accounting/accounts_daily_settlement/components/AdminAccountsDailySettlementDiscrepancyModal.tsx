@@ -7,6 +7,7 @@ import type {
   FlagDiscrepancyPayload,
 } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/types/AdminAccountsDailySettlementTypes';
 import { formatPaiseToRupees } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/utils/AdminAccountsDailySettlementFormatters';
+import { displayValue } from '@/lib/display_value';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
@@ -157,11 +158,11 @@ export function AdminAccountsDailySettlementDiscrepancyModal({
             <div className="grid grid-cols-2 gap-2">
               <div>
                 <span className="text-text-secondary">Branch:</span>
-                <p className="font-semibold text-text-primary">{record.branchName}</p>
+                <p className="font-semibold text-text-primary">{displayValue(record.branchName)}</p>
               </div>
               <div>
                 <span className="text-text-secondary">Manager:</span>
-                <p className="font-semibold text-text-primary">{record.managerName}</p>
+                <p className="font-semibold text-text-primary">{displayValue(record.managerName)}</p>
               </div>
             </div>
 
@@ -230,7 +231,7 @@ export function AdminAccountsDailySettlementDiscrepancyModal({
                         <span>{card.title}</span>
                       </div>
                       <p className="text-xs text-text-secondary leading-tight">
-                        {card.desc(record.managerName)}
+                        {card.desc(displayValue(record.managerName))}
                       </p>
                     </div>
                   </label>

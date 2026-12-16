@@ -1,0 +1,210 @@
+'use client';
+
+import { ADMIN_SEATS_MANAGEMENT_STATUS_OPTIONS } from '@/app/frontend_admin/admin_seats/seats_management/constants/AdminSeatsManagementConstants';
+import type { Seat, SeatStatus } from '@/app/frontend_admin/admin_seats/seats_management/types/AdminSeatsManagementComponentTypes';
+import { X } from 'lucide-react';
+import { useEffect, useState, type FormEvent } from 'react';
+
+interface BranchOption {
+  readonly id: string;
+  readonly name: string;
+}
+
+interface AdminSeatFormModalProps {
+  open: boolean;
+  editingSeat: Seat | null;
+  branches: readonly BranchOption[];
+  defaultBranchId: string;
+  isSubmitting: boolean;
+  t: (key: string, values?: Record<string, string | number>) => string;
+  onClose: () => void;
+  onSubmit: (payload: {
+    branchId: string;
+    seatCode: string;
+    zoneLabel: string;
+    status: SeatStatus;
+    maintenanceNote: string;
+  }) => Promise<void>;
+}
+
+export function AdminSeatFormModal({
+  open,
+  editingSeat,
+  branches,
+  defaultBranchId,
+  isSubmitting,
+  t,
+  onClose,
+  onSubmit,
+}: AdminSeatFormModalProps) {
+  const [branchId, setBranchId] = useState(defaultBranchId);
+  const [seatCode, setSeatCode] = useState('');
+  const [zoneLabel, setZoneLabel] = useState('');
+  const [status, setStatus] = useState<SeatStatus>('Working');
+  const [maintenanceNote, setMaintenanceNote] = useState('');
+  const [validationError, setValidationError] = useState('');
+
+  useEffect(() => {
+    if (!open) return;
+    setValidationError('');
+    if (editingSeat) {
+      setBranchId(editingSeat.branchId ?? defaultBranchId);
+      setSeatCode(editingSeat.seatNo === '—' ? '' : editingSeat.seatNo);
+      setZoneLabel(editingSeat.zoneLabel ?? '');
+      setStatus(editingSeat.status);
+      setMaintenanceNote(editingSeat.maintenanceNote ?? '');
+    } else {
+      setBranchId(defaultBranchId || branches[0]?.id || '');
+      setSeatCode('');
+      setZoneLabel('');
+      setStatus('Working');
+      setMaintenanceNote('');
+    }
+  }, [open, editingSeat, defaultBranchId, branches]);
+
+  if (!open) return null;
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    const trimmedCode = seatCode.trim();
+    if (!trimmedCode) {
+      setValidationError(t('seatNumberRequiredError'));
+      return;
+    }
+    if (!editingSeat && !branchId) {
+      setValidationError(t('branchRequiredError'));
+      return;
+    }
+    setValidationError('');
+    await onSubmit({
+      branchId,
+      seatCode: trimmedCode.toUpperCase(),
+      zoneLabel: zoneLabel.trim(),
+      status,
+      maintenanceNote: maintenanceNote.trim(),
+    });
+  };
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="admin-seat-form-title"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop p-4 backdrop-blur-sm"
+      data-testid="admin-seat-form-modal"
+    >
+      <div className="w-full max-w-md rounded-2xl border border-border bg-overlay p-6 shadow-dialog">
+        <div className="flex items-center justify-between gap-3 border-b border-border pb-3">
+          <h2 id="admin-seat-form-title" className="text-lg font-bold text-text-primary">
+            {editingSeat ? t('editSeatTitle') : t('addSeatTitle')}
+          </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t('close')}
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border text-text-secondary hover:bg-surface-hover hover:text-text-primary"
+          >
+            <X size={18} aria-hidden="true" />
+          </button>
+        </div>
+
+        <form onSubmit={(e) => void handleSubmit(e)} className="mt-4 space-y-4">
+          {!editingSeat && (
+            <label className="block space-y-1.5">
+              <span className="text-xs font-semibold text-text-secondary">{t('branch')}</span>
+              <select
+                value={branchId}
+                onChange={(e) => setBranchId(e.target.value)}
+                aria-label={t('branch')}
+                className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                <option value="">{t('branch')}</option>
+                {branches.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+
+          <label className="block space-y-1.5">
+            <span className="text-xs font-semibold text-text-secondary">{t('seatNumber')}</span>
+            <input
+              type="text"
+              maxLength={32}
+              value={seatCode}
+              onChange={(e) => setSeatCode(e.target.value)}
+              placeholder="A-01"
+              className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            />
+          </label>
+
+          <label className="block space-y-1.5">
+            <span className="text-xs font-semibold text-text-secondary">{t('zoneFloorLabel')}</span>
+            <input
+              type="text"
+              maxLength={64}
+              value={zoneLabel}
+              onChange={(e) => setZoneLabel(e.target.value)}
+              placeholder={t('zoneFloorPlaceholder')}
+              className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            />
+          </label>
+
+          <label className="block space-y-1.5">
+            <span className="text-xs font-semibold text-text-secondary">{t('status')}</span>
+            <select
+              value={status}
+              onChange={(e) => setStatus(e.target.value as SeatStatus)}
+              aria-label={t('status')}
+              className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              {ADMIN_SEATS_MANAGEMENT_STATUS_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {t(opt.labelKey)}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="block space-y-1.5">
+            <span className="text-xs font-semibold text-text-secondary">{t('maintenanceNoteLabel')}</span>
+            <input
+              type="text"
+              maxLength={255}
+              value={maintenanceNote}
+              onChange={(e) => setMaintenanceNote(e.target.value)}
+              placeholder={t('maintenanceNotePlaceholder')}
+              className="min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            />
+          </label>
+
+          {validationError && (
+            <p role="alert" className="text-xs font-medium text-danger-text">
+              {validationError}
+            </p>
+          )}
+
+          <div className="flex items-center justify-end gap-2 border-t border-border pt-4">
+            <button
+              type="button"
+              onClick={onClose}
+              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-hover"
+            >
+              {t('cancel')}
+            </button>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              data-testid="admin-seat-form-submit"
+              className="inline-flex min-h-11 items-center justify-center rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary hover:opacity-95 disabled:opacity-50"
+            >
+              {t('save')}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}

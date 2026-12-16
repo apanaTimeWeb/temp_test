@@ -11,6 +11,8 @@ import { validateSync } from 'class-validator';
 
 import { PUBLIC_AUTH_PASSWORD_RECOVERY_EVENTS } from '@/backend-public-auth/public-auth-modules/auth-password-recovery/password-recovery/recovery-constants/public-auth-password-recovery-events.constants.js';
 import {
+  PUBLIC_AUTH_PASSWORD_RECOVERY_AUDIT_ACTION,
+  PUBLIC_AUTH_PASSWORD_RECOVERY_DEFAULT_ACTOR_ROLE,
   PUBLIC_AUTH_PASSWORD_RECOVERY_OTP_MAX_ATTEMPTS,
   PUBLIC_AUTH_PASSWORD_RECOVERY_OTP_TTL_MINUTES,
 } from '@/backend-public-auth/public-auth-modules/auth-password-recovery/password-recovery/recovery-constants/public-auth-password-recovery.constants.js';
@@ -144,6 +146,16 @@ export class PublicAuthPasswordRecoveryService {
               deliveryPending: true,
             },
           });
+
+          await this.writeRepository.insertAuditLog(manager, {
+            actorId: match.userId,
+            actorRole: PUBLIC_AUTH_PASSWORD_RECOVERY_DEFAULT_ACTOR_ROLE,
+            operation: PUBLIC_AUTH_PASSWORD_RECOVERY_AUDIT_ACTION,
+            resourceType: 'password_reset_otp',
+            resourceId: otpId,
+            detail: 'Password recovery OTP issued',
+            newValue: { otpId, channel: match.channel },
+          });
         }
 
         // Never reveal whether the identity exists in MASTER_DB.
@@ -158,10 +170,11 @@ export class PublicAuthPasswordRecoveryService {
           statusCode: HttpStatus.OK,
         };
 
-        if (suppliedKey) {
+        // Only persist into idempotency_keys when matched userId satisfies FK_idempotency_keys_users_actor_id.
+        if (suppliedKey && match) {
           await this.writeRepository.saveIdempotencyRecord(manager, {
             idempotencyKey: suppliedKey,
-            actorId: match?.userId ?? '',
+            actorId: match.userId,
             requestFingerprint,
             responseStatus: HttpStatus.OK,
             responsePayload: response,

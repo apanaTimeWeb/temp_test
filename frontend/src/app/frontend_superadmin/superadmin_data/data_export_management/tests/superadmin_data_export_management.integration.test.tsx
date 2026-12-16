@@ -89,4 +89,27 @@ describe('SuperadminDataExportManagement Integration Tests', () => {
       expect(screen.getByText(/Data Entities to Include/i)).toBeDefined();
     });
   });
+
+  it('validates export request and response Zod schemas', async () => {
+    const schemas = await import('@/app/frontend_superadmin/superadmin_data/data_export_management/schemas/superadmin_data_export_management.schemas');
+    expect(
+      schemas.CreateExportSchema.safeParse({
+        scope: 'BRANCH',
+        tenantId: '11111111-1111-4111-8111-111111111111',
+        branchId: '',
+        format: 'ENCRYPTED_ZIP',
+        entities: ['catalogs'],
+        reason: 'Valid compliance export',
+      }).success
+    ).toBe(false);
+    expect(
+      schemas.TenantOptionResponseSchema.safeParse({
+        libraryId: '11111111-1111-4111-8111-111111111111',
+        name: 'Central Library',
+        code: 'CEN',
+        totalBranches: 2,
+        recordCount: 100,
+      }).success
+    ).toBe(true);
+  });
 });

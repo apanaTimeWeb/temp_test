@@ -13,9 +13,33 @@ function assertApiSuccess<T>(res: { success: boolean; data?: T; message?: string
   return res.data;
 }
 
-export async function fetchAdminSecurityDeposits(branchId?: string) {
-  const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
-  const res = await apiFetch<unknown>(`${ADMIN_FINANCE_SECURITY_DEPOSITS_API.LIST}${qs}`, { method: 'GET' });
+export interface FetchAdminSecurityDepositsParams {
+  branchId?: string;
+  status?: string;
+  search?: string;
+  dateFrom?: string;
+  dateTo?: string;
+  page?: number;
+  limit?: number;
+}
+
+export async function fetchAdminSecurityDeposits(
+  branchIdOrParams?: string | FetchAdminSecurityDepositsParams,
+) {
+  const params: FetchAdminSecurityDepositsParams =
+    typeof branchIdOrParams === 'string'
+      ? { branchId: branchIdOrParams }
+      : (branchIdOrParams ?? {});
+  const qs = new URLSearchParams();
+  qs.set('limit', String(params.limit ?? 100));
+  if (params.page && params.page > 0) qs.set('page', String(params.page));
+  if (params.branchId && params.branchId.toUpperCase() !== 'ALL') qs.set('branchId', params.branchId);
+  if (params.status && params.status.trim().toLowerCase() !== 'all') qs.set('status', params.status.trim().toUpperCase());
+  if (params.search && params.search.trim()) qs.set('search', params.search.trim());
+  if (params.dateFrom && params.dateFrom.trim()) qs.set('dateFrom', params.dateFrom.trim());
+  if (params.dateTo && params.dateTo.trim()) qs.set('dateTo', params.dateTo.trim());
+  const querySuffix = qs.toString() ? `?${qs.toString()}` : '';
+  const res = await apiFetch<unknown>(`${ADMIN_FINANCE_SECURITY_DEPOSITS_API.LIST}${querySuffix}`, { method: 'GET' });
   const data = assertApiSuccess(res, 'Failed to load security deposits.');
   const rows = Array.isArray(data)
     ? data
@@ -28,7 +52,7 @@ export async function fetchAdminSecurityDeposits(branchId?: string) {
 export async function settleAdminSecurityDeposit(
   depositId: string,
   body: {
-    status: 'REFUNDED' | 'FORFEITED';
+    status: 'HELD' | 'REFUNDED' | 'FORFEITED';
     deductionAmountMinor: number;
     deductionReason?: string;
     refundedDate?: string;

@@ -1,3 +1,4 @@
+import { MANAGER_NAVIGATION_NAVIGATION_API } from '@/app/frontend_manager/manager_navigation/navigation/config/manager_navigation_navigation.url_config';
 import { MANAGER_NAVIGATION_HREFS,MANAGER_NAVIGATION_ITEMS } from '@/app/frontend_manager/manager_navigation/navigation/constants/ManagerNavigationNavigationConstants';
 import { describe,expect,it } from 'vitest';
 
@@ -15,5 +16,12 @@ describe('manager navigation route contract', () => {
   it('exposes a non-empty list of canonical hrefs', () => {
     expect(MANAGER_NAVIGATION_HREFS.length).toBeGreaterThan(0);
     expect(MANAGER_NAVIGATION_HREFS.every((href) => href.startsWith('/frontend_manager/'))).toBe(true);
+  });
+
+  it('keeps all API endpoints strictly scoped to /api/v1/manager/navigation', () => {
+    expect(MANAGER_NAVIGATION_NAVIGATION_API.NOTIFICATIONS_LIST).toBe('/api/v1/manager/navigation/notifications');
+    expect(MANAGER_NAVIGATION_NAVIGATION_API.NOTIFICATION_READ('n-1')).toBe('/api/v1/manager/navigation/notifications/n-1/read');
+    expect(MANAGER_NAVIGATION_NAVIGATION_API.NOTIFICATIONS_CLEAR_ALL).toBe('/api/v1/manager/navigation/notifications/clear-all');
+    expect(MANAGER_NAVIGATION_NAVIGATION_API.PROFILE).toBe('/api/v1/manager/navigation/profile');
   });
 });

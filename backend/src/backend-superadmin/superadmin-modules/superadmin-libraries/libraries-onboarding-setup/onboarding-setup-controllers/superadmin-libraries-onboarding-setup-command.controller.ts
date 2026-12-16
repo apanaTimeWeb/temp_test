@@ -2,11 +2,13 @@
 // FLOW: HTTP request -> SuperadminLibrariesOnboardingSetupCommandController -> SuperadminLibrariesOnboardingSetupOnboardingSaveService -> response envelope
 
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { Body, Controller, Headers, HttpStatus, Post, Req, UseGuards, UseFilters, UsePipes } from '@nestjs/common';
+import { Body, Controller, Headers, HttpStatus, Post, Req, UseGuards, UseFilters, UseInterceptors, UsePipes } from '@nestjs/common';
 
+import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
+import { SuperadminIdempotencyInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-idempotency.interceptor.js';
 import { SuperadminValidationPipe } from '@/backend-superadmin/superadmin-core/superadmin-pipes/superadmin-core-validation.pipe.js';
 import { CoreApiExceptionFilter } from '@/core/http/filters/core-api-exception.filter.js';
 
@@ -21,6 +23,7 @@ import type { SuperadminLibrariesOnboardingSetupCommandResponseDto } from '@/bac
 @Controller('api/v1/superadmin/libraries/onboarding')
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @UsePipes(new SuperadminValidationPipe())
+@UseInterceptors(SuperadminIdempotencyInterceptor)
 @UseFilters(CoreApiExceptionFilter)
 export class SuperadminLibrariesOnboardingSetupCommandController {
   constructor(private readonly saveService: SuperadminLibrariesOnboardingSetupOnboardingSaveService) {}
@@ -32,10 +35,23 @@ export class SuperadminLibrariesOnboardingSetupCommandController {
   @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient permissions.' })
   @Post('save')
   async saveStep(
-    @Req() req: { user?: OnboardingActorContext },
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
     @Headers('idempotency-key') idempotencyKey: string,
     @Body() body: unknown,
   ): Promise<SuperadminLibrariesOnboardingSetupCommandResponseDto> {
-    return this.saveService.execute(req.user as OnboardingActorContext, idempotencyKey, body);
+    const actor = resolveVerifiedSuperadminActor(req);
+    const expiresAtMs =
+      typeof req.user?.expiresAtMs === 'number'
+        ? req.user.expiresAtMs
+        : typeof req.user?.exp === 'number'
+          ? req.user.exp * 1000
+          : Date.now() + 60_000;
+    const ctx: OnboardingActorContext = {
+      actorId: actor.actorId,
+      sessionId: actor.sessionId,
+      requestId: actor.requestId,
+      expiresAtMs,
+    };
+    return this.saveService.execute(ctx, idempotencyKey, body);
   }
 }

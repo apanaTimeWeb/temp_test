@@ -102,9 +102,9 @@ export default function SuperadminSupportTicketsDetailTabs({
           </div>
 
           <div className="grid gap-2.5">
-            {attachments.map((att, idx) => (
+            {attachments.map((att) => (
               <div
-                key={idx}
+                key={`${att.name}-${att.uploadedAt}`}
                 className="p-3.5 rounded-xl border border-border bg-card hover:border-border-focus flex items-center justify-between motion-safe:transition-colors"
               >
                 <div className="flex items-center gap-3 min-w-0">

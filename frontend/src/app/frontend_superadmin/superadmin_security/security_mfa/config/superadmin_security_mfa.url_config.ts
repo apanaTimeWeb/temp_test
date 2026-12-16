@@ -16,6 +16,11 @@ export const SUPERADMIN_SECURITY_MFA_ROUTES = {
 export const SUPERADMIN_SECURITY_MFA_API = {
   GET: '/api/v1/superadmin/security/mfa',
   UPDATE: '/api/v1/superadmin/security/mfa',
+  RECOVERY_CODES: '/api/v1/superadmin/security/mfa/recovery-codes',
+  REGENERATE_RECOVERY_CODES: '/api/v1/superadmin/security/mfa/recovery-codes/regenerate',
+  ENROLLMENTS: '/api/v1/superadmin/security/mfa/enrollments',
+  TEST_AUTH: (id: string) =>
+    `/api/v1/superadmin/security/mfa/enrollments/${encodeURIComponent(id)}/test-auth`,
 } as const;
 
 /** Leaf-local navigation route map copied verbatim from this page client. Route values are source-observed and must not imply backend behavior. */

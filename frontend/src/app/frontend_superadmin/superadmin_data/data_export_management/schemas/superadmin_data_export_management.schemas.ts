@@ -27,4 +27,56 @@ export const CreateExportSchema = z.object({
   }
 );
 
+export const ExportOverviewResponseSchema = z.object({
+  activeJobsCount: z.coerce.number().nonnegative().optional().default(0),
+  completedTodayCount: z.coerce.number().nonnegative().optional().default(0),
+  totalStorageUsedBytes: z.coerce.number().nonnegative().optional().default(0),
+  totalExportsGenerated: z.coerce.number().nonnegative().optional().default(0),
+  totalJobs: z.coerce.number().nonnegative().optional(),
+  queuedJobs: z.coerce.number().nonnegative().optional(),
+  processingJobs: z.coerce.number().nonnegative().optional(),
+  readyJobs: z.coerce.number().nonnegative().optional(),
+});
+
+export const TenantOptionResponseSchema = z.object({
+  id: z.string().optional(),
+  libraryId: z.string().optional(),
+  name: z.string(),
+  code: z.string().optional().default(''),
+  totalBranches: z.coerce.number().nonnegative().optional().default(0),
+  recordCount: z.coerce.number().nonnegative().optional().default(0),
+});
+
+export const BranchOptionResponseSchema = z.object({
+  id: z.string().optional(),
+  branchId: z.string().optional(),
+  tenantId: z.string().optional(),
+  libraryId: z.string().optional(),
+  name: z.string(),
+  code: z.string().optional().default(''),
+  recordCount: z.coerce.number().nonnegative().optional().default(0),
+});
+
+export const ExportJobResponseSchema = z.object({
+  id: z.string().min(1),
+  exportNumber: z.string().optional(),
+  scope: z.enum(['TENANT', 'BRANCH']).optional().default('TENANT'),
+  tenantId: z.string().optional(),
+  libraryId: z.string().nullable().optional(),
+  tenantName: z.string().optional().default('Platform'),
+  branchId: z.string().nullable().optional().default(null),
+  branchName: z.string().nullable().optional().default(null),
+  format: z.string().optional().default('CSV_ARCHIVE'),
+  entities: z.array(z.string()).optional().default([]),
+  sizeBytes: z.coerce.number().nullable().optional().default(null),
+  sha256Checksum: z.string().nullable().optional().default(null),
+  downloadUrl: z.string().nullable().optional().default(null),
+  status: z.enum(['READY', 'PROCESSING', 'QUEUED', 'FAILED', 'CANCELLED']).optional().default('QUEUED'),
+  progressPercent: z.coerce.number().optional().default(0),
+  createdAt: z.string(),
+  expiresAt: z.string().optional(),
+  requestedBy: z.string().nullable().optional().default('SuperAdmin'),
+  errorMessage: z.string().nullable().optional().default(null),
+});
+
 export type CreateExportFormData = z.infer<typeof CreateExportSchema>;

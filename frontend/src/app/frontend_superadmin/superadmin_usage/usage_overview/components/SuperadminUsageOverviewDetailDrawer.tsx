@@ -67,7 +67,7 @@ export function SuperadminUsageOverviewDetailDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-[150] flex items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-md motion-safe:animate-in fade-in motion-safe:duration-200"
+      className="fixed inset-0 z-[150] flex items-center justify-center p-3 sm:p-5 bg-overlay-backdrop backdrop-blur-md motion-safe:animate-in fade-in motion-safe:duration-200"
       onClick={onClose}
       role="dialog"
       aria-modal="true"

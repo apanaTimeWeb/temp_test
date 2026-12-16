@@ -10,7 +10,7 @@ export const ManagerTransferRequestSchema = z
     branchId: z.string().uuid(),
     newManagerName: z.string().trim().min(2).max(120),
     newManagerEmail: z.string().trim().email().max(254),
-    newManagerPhone: z.string().trim().min(10).max(24),
+    newManagerPhone: z.string().trim().min(10).max(24).optional(),
     reason: z.string().trim().min(5).max(500),
   })
   .strict();
@@ -23,7 +23,7 @@ export class SuperadminBranchesOverviewManagerTransferRequestDto {
   @ApiProperty()
   declare newManagerEmail: string;
   @ApiProperty()
-  declare newManagerPhone: string;
+  declare newManagerPhone?: string;
   @ApiProperty()
   declare reason: string;
 }

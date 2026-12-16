@@ -60,13 +60,14 @@ export class AdminCommunicationComplaintsService {
     priority?: string,
     escalated?: string,
     page = 1,
-    limit = 20,
+    limit = 50,
+    search?: string,
   ): Promise<ApiSuccess<AdminCommunicationComplaintDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const escalatedFlag = escalated === 'true' ? true : escalated === 'false' ? false : undefined;
     const safePage = Number.isSafeInteger(Number(page)) && Number(page) >= 1 ? Number(page) : 1;
-    const safeLimit = Number.isSafeInteger(Number(limit)) ? Math.min(100, Math.max(1, Number(limit))) : 20;
+    const safeLimit = Number.isSafeInteger(Number(limit)) ? Math.min(100, Math.max(1, Number(limit))) : 50;
     const ds = this.assertDb();
     try {
       const { items, total } = await this.repository.listComplaints(
@@ -78,6 +79,7 @@ export class AdminCommunicationComplaintsService {
         escalatedFlag,
         safePage,
         safeLimit,
+        search?.trim() || undefined,
       );
       return {
         success: true,
@@ -114,18 +116,21 @@ export class AdminCommunicationComplaintsService {
 
     const ds = this.assertDb();
     try {
-      const created = await this.repository.createComplaint(ds.manager, {
-        libraryId: validLibraryId,
-        branchId: dto.branchId.toLowerCase(),
-        memberId: dto.memberId?.toLowerCase() ?? null,
-        anonymous: Boolean(dto.anonymous),
-        subject,
-        description,
-        priority: dto.priority ?? 'MEDIUM',
-        category: dto.category?.trim() ?? null,
-        seatNumber: dto.seatNumber?.trim() ?? null,
-        studentPhone: dto.studentPhone?.trim() ?? null,
-      });
+      const executeCreate = (manager: typeof ds.manager) =>
+        this.repository.createComplaint(manager, {
+          libraryId: validLibraryId,
+          branchId: dto.branchId.toLowerCase(),
+          memberId: dto.memberId?.toLowerCase() ?? null,
+          anonymous: Boolean(dto.anonymous),
+          subject,
+          description,
+          priority: dto.priority ?? 'MEDIUM',
+          category: dto.category?.trim() ?? null,
+          seatNumber: dto.seatNumber?.trim() ?? null,
+          studentName: dto.studentName?.trim() || null,
+          studentPhone: dto.studentPhone?.trim() ?? null,
+        });
+      const created = typeof ds.transaction === 'function' ? await ds.transaction(executeCreate) : await executeCreate(ds.manager);
       return { success: true, message: 'ADMIN.COMPLAINT_CREATED', data: created, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
     } catch (err) {
       if (err instanceof HttpException) throw err;
@@ -138,10 +143,12 @@ export class AdminCommunicationComplaintsService {
     id: string,
     rawInput: unknown,
     branchId?: string,
+    trustedActorId?: string,
   ): Promise<ApiSuccess<AdminCommunicationComplaintDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const validActorId = trustedActorId?.trim() ? trustedActorId.trim().toLowerCase() : undefined;
     if (!rawInput || typeof rawInput !== 'object') {
       throw new AdminCommunicationComplaintsValidationException('Invalid status payload');
     }
@@ -149,20 +156,25 @@ export class AdminCommunicationComplaintsService {
     const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
     if (errors.length > 0) throw new AdminCommunicationComplaintsValidationException('Validation failed');
 
+    const resolvedByValue =
+      dto.resolvedBy?.trim() ?? (dto.status === 'RESOLVED' ? validActorId ?? 'ADMIN' : undefined);
+
     const ds = this.assertDb();
     try {
-      const updated = await this.repository.updateStatus(
-        ds.manager,
-        validLibraryId,
-        validId,
-        {
-          status: dto.status,
-          isEscalatedToHq: dto.isEscalatedToHq,
-          resolvedBy: dto.resolvedBy?.trim(),
-          resolvedNote: dto.resolvedNote?.trim(),
-        },
-        validBranchId,
-      );
+      const executeUpdate = (manager: typeof ds.manager) =>
+        this.repository.updateStatus(
+          manager,
+          validLibraryId,
+          validId,
+          {
+            status: dto.status,
+            isEscalatedToHq: dto.isEscalatedToHq,
+            resolvedBy: resolvedByValue,
+            resolvedNote: dto.resolvedNote?.trim(),
+          },
+          validBranchId,
+        );
+      const updated = typeof ds.transaction === 'function' ? await ds.transaction(executeUpdate) : await executeUpdate(ds.manager);
       return { success: true, message: 'ADMIN.COMPLAINT_UPDATED', data: updated, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;

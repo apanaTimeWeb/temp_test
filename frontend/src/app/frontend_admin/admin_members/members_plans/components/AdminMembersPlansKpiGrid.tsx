@@ -35,7 +35,7 @@ export function AdminMembersPlansKpiGrid({ plans }: AdminMembersPlansKpiGridProp
       value:
         plans.length > 0
           ? `${Math.round(plans.reduce((a, b) => a + (b.durationDays || 30), 0) / plans.length)} Days`
-          : '30 Days',
+          : '—',
       icon: Clock,
       surfaceCls: 'admin-kpi-surface--warning',
       iconBox: 'bg-warning-bg border-warning text-warning-text',

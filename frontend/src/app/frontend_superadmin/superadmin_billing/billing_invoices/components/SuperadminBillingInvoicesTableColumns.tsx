@@ -84,11 +84,15 @@ export function useSuperadminBillingInvoicesColumns({
             <button
               type="button"
               onClick={() => {
-                const raw = inv.phone || '9876543210';
+                const raw = (inv.phone || '').trim();
                 let digits = raw.replace(/\D/g, '');
                 if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
+                if (!digits) {
+                  showToast(`No phone number on file for ${inv.tenant}. Update library profile before sharing on WhatsApp.`);
+                  return;
+                }
                 const phone = digits.length === 10 ? `91${digits}` : digits;
-                const msg = `Hello ${inv.tenant}, your Smart Library tax invoice ${inv.id} for ₹${inv.amount.toLocaleString('en-IN')} (Due: ${inv.dueDate}) is ready.`;
+                const msg = `Hello ${inv.tenant}, your Smart Library tax invoice ${inv.id} for ₹${inv.amount.toLocaleString('en-IN')} (Due: ${inv.dueDate || 'Upon Receipt'}) is ready.`;
                 const popup = window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
                 if (popup) popup.opener = null;
                 showToast(`Opened WhatsApp invoice share for ${inv.tenant} (Zero API Cost)`);
@@ -102,7 +106,11 @@ export function useSuperadminBillingInvoicesColumns({
             <button
               type="button"
               onClick={() => {
-                const email = inv.email || `accounts@${inv.tenant.toLowerCase().replace(/\s+/g, '')}.in`;
+                const email = (inv.email || '').trim();
+                if (!email) {
+                  showToast(`No billing email on file for ${inv.tenant}. Update library profile before sending email.`);
+                  return;
+                }
                 const subject = `Smart Library SaaS Tax Invoice #${inv.id} - ${inv.tenant}`;
                 const body = `Dear ${inv.tenant},\n\nPlease find your official SaaS subscription tax invoice #${inv.id} for ₹${inv.amount.toLocaleString('en-IN')}.\nDue Date: ${inv.dueDate || 'Upon Receipt'}\nStatus: ${inv.status}\n\nThank you for partnering with Smart Library!\nSaaS Finance Team`;
                 window.location.href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;

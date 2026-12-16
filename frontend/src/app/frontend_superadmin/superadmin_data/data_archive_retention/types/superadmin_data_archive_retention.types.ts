@@ -41,10 +41,13 @@ export interface ArchivedRecordItem {
   sizeBytes: number;
   originalCreatedAt: string;
   purgeScheduledAt: string | null;
+  status?: string;
 }
 
 export interface UpdateRetentionRulePayload {
   ruleId: string;
+  entityType?: RetentionEntityType;
+  description?: string;
   retentionPeriodDays: number;
   postRetentionAction: RetentionAction;
   targetStorageTier: StorageTier;

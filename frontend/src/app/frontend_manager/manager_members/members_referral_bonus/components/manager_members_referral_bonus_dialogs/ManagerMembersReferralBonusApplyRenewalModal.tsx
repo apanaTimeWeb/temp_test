@@ -163,7 +163,7 @@ export function ManagerMembersReferralBonusApplyRenewalModal({
             </div>
             <div className="mgr-input-icon-wrap relative">
               <IndianRupee size={15} className="mgr-input-icon absolute left-3 top-1/2 -translate-y-1/2 text-success pointer-events-none" />
-              <input maxLength={30} id="renewal-discount-input" type="number" min="50" max={standardFee} step="50" required className="mgr-input mgr-input-with-icon !pl-10 text-xs w-full h-9 font-mono" value={discountAmount} onChange={(e) => setDiscountAmount(Math.max(0, parseInt(e.target.value, 10) || 0))} />
+              <input id="renewal-discount-input" type="number" min="50" max={standardFee} step="50" required className="mgr-input mgr-input-with-icon !pl-10 text-xs w-full h-9 font-mono" value={discountAmount} onChange={(e) => setDiscountAmount(Math.max(0, parseInt(e.target.value, 10) || 0))} />
             </div>
           </div>
 
@@ -194,7 +194,7 @@ export function ManagerMembersReferralBonusApplyRenewalModal({
 
           <div className="flex flex-col-reverse sm:flex-row justify-end items-center gap-2 sm:gap-3 pt-3 border-t border-border">
             <button type="button" onClick={onClose} className="px-4 py-2 text-xs font-semibold rounded-xl border border-border text-text-secondary hover:text-primary hover:bg-surface-zebra motion-safe:transition-colors cursor-pointer w-full sm:w-auto">Cancel</button>
-            <button type="submit" className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-success hover:opacity-90 text-white shadow-sm motion-safe:transition-colors cursor-pointer w-full sm:w-auto">
+            <button type="submit" className="inline-flex items-center justify-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-success hover:opacity-90 text-on-success shadow-sm motion-safe:transition-colors cursor-pointer w-full sm:w-auto">
               <Check size={14} /><span>Apply to Next Renewal</span>
             </button>
           </div>

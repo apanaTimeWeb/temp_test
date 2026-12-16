@@ -12,7 +12,7 @@ export class SuperadminBillingInvoicesAddBillingCycleAndIndexes1796479600009 imp
       'ALTER TABLE public."superadmin_billing_invoices" ADD COLUMN IF NOT EXISTS "billing_cycle" text',
     );
     await queryRunner.query(
-      'ALTER TABLE public."superadmin_billing_invoices" ADD CONSTRAINT "CHK_sa_invoices_billing_cycle" CHECK (billing_cycle IS NULL OR billing_cycle IN (\'MONTHLY\',\'HALF_YEARLY\',\'YEARLY\'))',
+      'DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = \'CHK_sa_invoices_billing_cycle\') THEN ALTER TABLE public."superadmin_billing_invoices" ADD CONSTRAINT "CHK_sa_invoices_billing_cycle" CHECK (billing_cycle IS NULL OR billing_cycle IN (\'MONTHLY\',\'HALF_YEARLY\',\'YEARLY\')); END IF; END $$',
     );
     await queryRunner.query(
       'CREATE INDEX IF NOT EXISTS "IDX_sa_invoices_due_date_active" ON public."superadmin_billing_invoices" ("due_date") WHERE deleted_at IS NULL',

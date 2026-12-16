@@ -47,6 +47,41 @@ export class AdminCommunicationNoticeCreateDto {
   channels?: string[];
 }
 
+export class AdminCommunicationNoticeUpdateDto {
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
+  branchId?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(160)
+  title?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(4000)
+  message?: string;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsDateString()
+  validTill?: string;
+
+  @ApiPropertyOptional({ enum: ADMIN_NOTICE_PRIORITY_VALUES })
+  @IsOptional()
+  @IsIn(ADMIN_NOTICE_PRIORITY_VALUES)
+  priority?: AdminNoticePriorityType;
+
+  @ApiPropertyOptional({ type: [String] })
+  @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  channels?: string[];
+}
+
 export class AdminCommunicationNoticesListQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
@@ -62,6 +97,13 @@ export class AdminCommunicationNoticesListQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsIn(['true', 'false'])
   activeOnly?: 'true' | 'false';
+
+  @ApiPropertyOptional({ description: 'Search by notice title, message, or branch name' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(160)
+  search?: string;
+
   @ApiPropertyOptional({ enum: ['json', 'rag'] })
   @IsOptional()
   @IsIn(['json', 'rag'])

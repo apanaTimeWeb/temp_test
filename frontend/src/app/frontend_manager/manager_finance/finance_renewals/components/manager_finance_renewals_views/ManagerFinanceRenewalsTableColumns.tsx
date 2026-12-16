@@ -87,7 +87,7 @@ export function buildRenewalColumns({
             <button
               type="button"
               onClick={() => onRenewStudent(row.id, row.studentName)}
-              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded bg-success hover:opacity-90 text-text-primary-foreground shadow-sm motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success focus-visible:ring-offset-2"
+              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded bg-success hover:opacity-90 text-on-success shadow-sm motion-safe:transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success focus-visible:ring-offset-2"
               title={`Renew subscription for ${row.studentName}`}
             >
               <RotateCcw size={12} /> Renew

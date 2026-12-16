@@ -107,7 +107,7 @@ export function ManagerMembersNewAdmissionSuccessBanner({
               type="button"
               onClick={() => setShowWhatsAppConfirm(true)}
               aria-label="Send Welcome and ID Card via WhatsApp to student"
-              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-success hover:opacity-90 text-white shadow-sm motion-safe:transition-colors cursor-pointer"
+              className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-bold bg-success hover:opacity-90 text-on-success shadow-sm motion-safe:transition-colors cursor-pointer"
               title="Resend ID Card via WhatsApp Web (Free • Zero API Cost)"
             >
               <MessageSquare size={15} />
@@ -195,7 +195,7 @@ export function ManagerMembersNewAdmissionSuccessBanner({
               <button
                 type="button"
                 onClick={handleConfirmSendWhatsApp}
-                className="px-4 py-2 text-xs font-bold rounded-lg bg-success hover:opacity-90 text-white shadow-sm"
+                className="px-4 py-2 text-xs font-bold rounded-lg bg-success hover:opacity-90 text-on-success shadow-sm"
               >
                 Send via WhatsApp
               </button>

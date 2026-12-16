@@ -7,6 +7,7 @@ import {
   dispatchSuperadminNotification,
   retrySuperadminNotification,
   updateSuperadminNotificationTemplate,
+  topUpSuperadminTenantWallet,
 } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/api/superadmin_communication_notification_center.api';
 import { SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/api/superadmin_communication_notification_center.query_keys';
 import type {
@@ -93,6 +94,40 @@ export function useUpdateTemplateMutation() {
     onError: (error) => {
       toast.error(error instanceof Error ? error.message : 'Failed to update template', {
         id: 'template-error',
+      });
+    },
+  });
+}
+
+/** Mutation hook to atomically top up a library messaging escrow wallet in PostgreSQL */
+export function useTopUpTenantWalletMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({
+      libraryId,
+      amountInr,
+      idempotencyKey,
+    }: {
+      libraryId: string;
+      amountInr: number;
+      idempotencyKey: string;
+    }) => {
+      const res = await topUpSuperadminTenantWallet(libraryId, amountInr, idempotencyKey);
+      if (!res.success) throw new Error(res.message);
+      return res.data;
+    },
+    onSuccess: (data) => {
+      toast.success(`Wallet topped up for ${data.tenant}. New balance: ₹${data.balance.toLocaleString('en-IN')}`, {
+        id: `wallet-topup-${data.id}`,
+      });
+      queryClient.invalidateQueries({
+        queryKey: SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_QUERY_KEYS.wallets(),
+      });
+    },
+    onError: (error) => {
+      toast.error(error instanceof Error ? error.message : 'Failed to recharge tenant wallet', {
+        id: 'wallet-topup-error',
       });
     },
   });

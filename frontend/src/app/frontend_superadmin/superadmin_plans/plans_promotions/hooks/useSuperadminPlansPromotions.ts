@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Own query, mutations, RHF v7 form, and derived KPI state for Superadmin Plans Promotions.
+// RESPONSIBILITY: Own query, mutations, pagination, RHF v7 form, and derived KPI state for Superadmin Plans Promotions.
 // DATA FLOW: API (fetchPromotions/createPromotion/updatePromotion) -> TanStack Query -> useSuperadminPlansPromotions -> SuperadminPlansPromotionsPageClient.
 'use client';
 
@@ -10,7 +10,11 @@ import { useLocale, useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
 import { createIdempotencyKey } from '@/lib/api';
-import { SuperadminBillingPromoSchema, type SuperadminBillingPromoFormValues } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/schemas/SuperadminPlansPromotionsPromoSchema';
+import {
+  SuperadminBillingPromoSchema,
+  type PromotionsPaginationMeta,
+  type SuperadminBillingPromoFormValues,
+} from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/schemas/SuperadminPlansPromotionsPromoSchema';
 import type { SuperadminBillingPromoSample } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/types/SuperadminPlansPromotionsTypes';
 import {
   fetchPromotions,
@@ -25,20 +29,24 @@ import { useSuperadminPlansPromotionsUnsavedChangesGuard } from '@/app/frontend_
 import {
   buildPromoCreatePayload,
   buildPromoTogglePayload,
+  mapPromoDtoToFormValues,
   mapPromoDtoToView,
 } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/utils/SuperadminPlansPromotionsMappers';
+
+const DEFAULT_PAGE_LIMIT = 12;
 
 export function useSuperadminPlansPromotions() {
   const confirm = useSuperadminPlansPromotionsConfirm();
   const tCopy = useTranslations('SUPERADMIN_BILLING');
   const locale = useLocale();
   const queryClient = useQueryClient();
-  const createKeyRef = useRef<string | null>(null);
+  const saveKeyRef = useRef<string | null>(null);
+  const [page, setPage] = useState(1);
 
-  const { data: promosEnvelope, isPending, error } = useQuery({
-    queryKey: SUPERADMIN_PLANS_PROMOTIONS_QUERY_KEYS.list({}),
+  const { data: promosEnvelope, isPending, isFetching, error, refetch } = useQuery({
+    queryKey: SUPERADMIN_PLANS_PROMOTIONS_QUERY_KEYS.list({ page, limit: DEFAULT_PAGE_LIMIT }),
     queryFn: async () => {
-      const res = await fetchPromotions();
+      const res = await fetchPromotions({ page, limit: DEFAULT_PAGE_LIMIT });
       if (!res.success) throw new Error(res.message || 'Failed to load promotions');
       return res;
     },
@@ -54,8 +62,22 @@ export function useSuperadminPlansPromotions() {
     [rawPromos, locale],
   );
 
+  const meta: PromotionsPaginationMeta = useMemo(
+    () =>
+      promosEnvelope?.meta ?? {
+        total: rawPromos.length,
+        page,
+        limit: DEFAULT_PAGE_LIMIT,
+        totalPages: Math.max(1, Math.ceil(rawPromos.length / DEFAULT_PAGE_LIMIT)),
+        hasNextPage: false,
+        hasPrevPage: page > 1,
+      },
+    [promosEnvelope?.meta, rawPromos.length, page],
+  );
+
   const [promoPreview, setPromoPreview] = useState<SuperadminBillingPromoFormValues | null>(null);
   const [showModal, setShowModal] = useState(false);
+  const [editingPromo, setEditingPromo] = useState<SuperadminPlansPromotionsItemDto | null>(null);
 
   const { register, handleSubmit, reset, formState: { errors, isDirty } } = useForm<SuperadminBillingPromoFormValues>({
     resolver: zodResolver(SuperadminBillingPromoSchema),
@@ -83,13 +105,27 @@ export function useSuperadminPlansPromotions() {
   const updatePromoMutation = useMutation({
     mutationFn: async ({ id, payload, key, ifMatchRevision }: { id: string; payload: SuperadminPlansPromotionsCreatePayload; key: string; ifMatchRevision: number }) => {
       const res = await updatePromotion(id, payload, key, ifMatchRevision);
-      if (!res.success) throw new Error(res.message || 'Failed to update coupon status.');
+      if (!res.success) throw new Error(res.message || 'Failed to update coupon.');
       return res;
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: SUPERADMIN_PLANS_PROMOTIONS_QUERY_KEYS.all });
     },
   });
+
+  const openCreateModal = useCallback(() => {
+    setEditingPromo(null);
+    saveKeyRef.current = null;
+    reset({ code: '', discount: '', expiry: '', maxUses: 100 });
+    setShowModal(true);
+  }, [reset]);
+
+  const openEditModal = useCallback((dto: SuperadminPlansPromotionsItemDto) => {
+    setEditingPromo(dto);
+    saveKeyRef.current = null;
+    reset(mapPromoDtoToFormValues(dto));
+    setShowModal(true);
+  }, [reset]);
 
   const handleTogglePromoActive = async (dto: SuperadminPlansPromotionsItemDto) => {
     const nextActive = !dto.active;
@@ -105,21 +141,32 @@ export function useSuperadminPlansPromotions() {
   const requestClosePromo = useCallback(async () => {
     if (isDirty && !(await confirm(tCopy('COPY.UNSAVED_CHANGES_WARNING')))) return;
     reset({ code: '', discount: '', expiry: '', maxUses: 100 });
+    setEditingPromo(null);
     setShowModal(false);
   }, [confirm, isDirty, reset, tCopy]);
 
   const handleSavePromo = async (values: SuperadminBillingPromoFormValues) => {
-    const payload = buildPromoCreatePayload(values);
-    if (!createKeyRef.current) createKeyRef.current = createIdempotencyKey();
+    const payload = buildPromoCreatePayload(values, editingPromo);
+    if (!saveKeyRef.current) saveKeyRef.current = createIdempotencyKey();
     try {
-      await createPromoMutation.mutateAsync({ payload, key: createKeyRef.current });
-      createKeyRef.current = null;
+      if (editingPromo) {
+        await updatePromoMutation.mutateAsync({
+          id: editingPromo.id,
+          payload,
+          key: saveKeyRef.current,
+          ifMatchRevision: editingPromo.revision ?? 0,
+        });
+      } else {
+        await createPromoMutation.mutateAsync({ payload, key: saveKeyRef.current });
+      }
+      saveKeyRef.current = null;
       setPromoPreview(values);
+      setEditingPromo(null);
       setShowModal(false);
       reset({ code: '', discount: '', expiry: '', maxUses: 100 });
-      showToast(`Promotion "${payload.code}" saved`);
+      showToast(editingPromo ? `Promotion "${payload.code}" updated` : `Promotion "${payload.code}" created`);
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Failed to create promotion', true);
+      showToast(err instanceof Error ? err.message : 'Failed to save promotion', true);
     }
   };
 
@@ -129,10 +176,14 @@ export function useSuperadminPlansPromotions() {
   const expiredCount = useMemo(() => promos.filter((p) => p.status !== 'Active').length, [promos]);
 
   return {
-    tCopy, locale, promos, rawPromoById, promoPreview, setPromoPreview, showModal, setShowModal,
-    isLoading: isPending, errorMessage: error instanceof Error ? error.message : null,
+    tCopy, locale, promos, rawPromoById, meta, page, setPage,
+    promoPreview, setPromoPreview, showModal, setShowModal, editingPromo,
+    isLoading: isPending,
+    isRefreshing: isFetching && !isPending,
+    refetchPromos: refetch,
+    errorMessage: error instanceof Error ? error.message : null,
     register, handleSubmit, reset, errors, createPromoMutation, updatePromoMutation,
-    handleTogglePromoActive, requestClosePromo, handleSavePromo,
+    openCreateModal, openEditModal, handleTogglePromoActive, requestClosePromo, handleSavePromo,
     activeCount, totalUses, totalMaxUses, expiredCount,
   };
 }

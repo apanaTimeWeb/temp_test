@@ -53,5 +53,5 @@ export const SUPERADMIN_NAVIGATION_EXTENDED_ROUTES = {
   settings_library_configuration: '/superadmin/superadmin_settings/settings_library_configuration',
   settings_overview: '/superadmin/superadmin_settings/settings_general',
   settings_branding: '/superadmin/superadmin_settings/settings_branding',
-  profile_overview: '/superadmin/superadmin_users/users_directory',
+  profile_overview: '/superadmin/superadmin_libraries/libraries_profile_configuration',
 } as const;

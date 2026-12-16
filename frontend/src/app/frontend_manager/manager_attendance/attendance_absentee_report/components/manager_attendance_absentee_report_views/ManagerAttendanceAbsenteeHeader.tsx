@@ -55,7 +55,7 @@ export function ManagerAttendanceAbsenteeHeader({
         <button
           type="button"
           onClick={onOpenBulkWhatsApp}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-success-bg hover:bg-success-bg text-white shadow-xs motion-safe:transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-success hover:opacity-90 text-on-success shadow-xs motion-safe:transition-colors cursor-pointer"
           title="Launch bulk WhatsApp alerts queue for absentees"
         >
           <MessageSquare size={14} />

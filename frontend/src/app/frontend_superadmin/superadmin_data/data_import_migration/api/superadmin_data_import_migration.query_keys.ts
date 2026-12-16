@@ -11,4 +11,5 @@ export const superadminDataImportMigrationKeys = {
     [...superadminDataImportMigrationKeys.all, 'batches', filters ?? {}] as const,
   batchDetail: (batchId: string) =>
     [...superadminDataImportMigrationKeys.all, 'batches', batchId] as const,
+  libraries: () => [...superadminDataImportMigrationKeys.all, 'libraries'] as const,
 };

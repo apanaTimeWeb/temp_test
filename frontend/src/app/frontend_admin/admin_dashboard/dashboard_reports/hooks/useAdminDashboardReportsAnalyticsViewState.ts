@@ -48,7 +48,10 @@ export default function useAdminDashboardReportsAnalyticsViewState() {
     [pathname, router, searchParams],
   );
 
-  const normalizedBranchId = selectedBranchId !== 'all' ? selectedBranchId : undefined;
+  const normalizedBranchId =
+    !isAllBranches && selectedBranchId && selectedBranchId.toUpperCase() !== 'ALL'
+      ? selectedBranchId
+      : undefined;
   const query = useQuery<AdminDashboardReportsAnalyticsDataset>({
     queryKey: ADMIN_DASHBOARD_REPORTS_ANALYTICS_QUERY_KEYS.list(
       { branchId: normalizedBranchId ?? 'all' },

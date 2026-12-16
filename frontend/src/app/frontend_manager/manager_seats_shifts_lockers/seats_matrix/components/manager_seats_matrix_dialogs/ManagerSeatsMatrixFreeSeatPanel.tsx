@@ -5,11 +5,11 @@ import { CheckCircle, UserPlus, Wrench } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useMemo, useState } from 'react';
 import { MANAGER_SEATS_MATRIX_ROUTES } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/config/manager_seats_matrix.url_config';
-import { REGISTERED_STUDENT_CANDIDATES } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/constants/ManagerSeatsMatrixConstants';
-import type { SeatData, ShiftType } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
+import type { RegisteredStudentCandidate, SeatData, ShiftType } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
 
 export interface ManagerSeatsMatrixFreeSeatPanelProps {
   selectedSeat: SeatData;
+  candidates?: RegisteredStudentCandidate[];
   isAssigning: boolean;
   setIsAssigning: (val: boolean) => void;
   studentName: string;
@@ -25,6 +25,7 @@ export interface ManagerSeatsMatrixFreeSeatPanelProps {
 /** Vacant seat status banner, quick allocation workflow, and maintenance toggle actions. */
 export function ManagerSeatsMatrixFreeSeatPanel({
   selectedSeat,
+  candidates = [],
   isAssigning,
   setIsAssigning,
   studentName,
@@ -41,23 +42,23 @@ export function ManagerSeatsMatrixFreeSeatPanel({
 
   const studentOptions: ComboboxOption[] = useMemo(
     () =>
-      REGISTERED_STUDENT_CANDIDATES.map((student) => ({
+      candidates.map((student) => ({
         value: student.name,
         label: student.name,
         subLabel: `${student.smartId} · ${student.exam}`,
         badge: `${student.preferredShift} Shift`,
       })),
-    []
+    [candidates]
   );
 
   const selectedCandidate = useMemo(
-    () => REGISTERED_STUDENT_CANDIDATES.find((s) => s.name === studentName),
-    [studentName]
+    () => candidates.find((s) => s.name === studentName),
+    [candidates, studentName]
   );
 
   const handleSelectCandidate = (val: string) => {
     setStudentName(val);
-    const found = REGISTERED_STUDENT_CANDIDATES.find((s) => s.name === val);
+    const found = candidates.find((s) => s.name === val);
     if (found) {
       setStudentShift(found.preferredShift);
     }
@@ -145,7 +146,7 @@ export function ManagerSeatsMatrixFreeSeatPanel({
                 New / Walk-in Student Full Name
               </label>
               <input
-                maxLength={30}
+                maxLength={100}
                 id="quick-student-name"
                 type="text"
                 required

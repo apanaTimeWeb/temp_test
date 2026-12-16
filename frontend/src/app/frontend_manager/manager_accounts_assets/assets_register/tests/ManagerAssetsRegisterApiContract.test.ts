@@ -6,9 +6,9 @@ import {
   exportManagerAssetsRegisterReport,
   fetchManagerAssetsRegister,
   updateManagerAssetStatus,
-} from '../api/manager_assets_register.api';
-import { MANAGER_ASSETS_REGISTER_API } from '../config/manager_assets_register.url_config';
-import { MANAGER_ASSETS_REGISTER_SCENARIOS } from '../mocks/scenarios/manager_assets_register.scenarios';
+} from '@/app/frontend_manager/manager_accounts_assets/assets_register/api/manager_assets_register.api';
+import { MANAGER_ASSETS_REGISTER_API } from '@/app/frontend_manager/manager_accounts_assets/assets_register/config/manager_assets_register.url_config';
+import { MANAGER_ASSETS_REGISTER_SCENARIOS } from '@/app/frontend_manager/manager_accounts_assets/assets_register/mocks/scenarios/manager_assets_register.scenarios';
 
 vi.mock('@/lib/api', () => ({
   apiFetch: vi.fn(),
@@ -144,6 +144,35 @@ describe('manager_assets_register.api contract', () => {
     expect(res.success).toBe(true);
     if (res.success) {
       expect(res.data.filename).toBe('assets_register.csv');
+    }
+  });
+
+  it('maps nullable purchaseDate/locationWithinBranch and currentBookValueMinor from backend rows', async () => {
+    mockApiFetch.mockResolvedValueOnce({
+      success: true,
+      requestId: 'req_reg_nullable',
+      statusCode: 200,
+      message: 'ok',
+      data: [
+        {
+          id: '550e8400-e29b-41d4-a716-446655440022',
+          name: 'UPS System',
+          category: 'Electronics',
+          purchaseDate: null,
+          purchaseCostMinor: 3200000,
+          currentBookValueMinor: 2500000,
+          locationWithinBranch: null,
+          status: 'WORKING',
+        },
+      ],
+    });
+    const res = await fetchManagerAssetsRegister();
+    expect(res.success).toBe(true);
+    if (res.success) {
+      expect(res.data[0].purchaseDate).toBe('');
+      expect(res.data[0].currentValue).toBe(2500000);
+      expect(res.data[0].location).toBe('Main Hall');
+      expect(res.data[0].status).toBe('active');
     }
   });
 });

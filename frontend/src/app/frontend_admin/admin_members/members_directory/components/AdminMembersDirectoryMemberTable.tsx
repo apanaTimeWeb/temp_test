@@ -14,7 +14,7 @@ import {
 import { printAdminMembersRoster } from '@/app/frontend_admin/admin_members/members_directory/utils/adminMembersDirectoryRosterPrint';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { displayValue } from '@/lib/display_value';
-import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Eye, Mail, MessageSquare, Pencil, RotateCcw } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, Eye, Mail, MessageSquare, Pencil, RotateCcw, Trash2 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
@@ -31,6 +31,7 @@ export default function AdminMembersMemberTable({
   filterStatus,
   onSelectMember,
   onAction,
+  onDeleteMember,
   canMutate = true,
   selectedIds = [],
   onToggleSelectOne,
@@ -248,13 +249,7 @@ export default function AdminMembersMemberTable({
                         <button type="button" className="min-h-11 min-w-11 rounded-lg border border-info bg-info-bg text-info-text hover:opacity-90 inline-flex items-center justify-center motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer" aria-label={t('ACTION_VIEW_MEMBER', { name: member.name })} title="View member details" onClick={() => onSelectMember(member)}>
                           <Eye size={17} strokeWidth={2} aria-hidden="true" />
                         </button>
-                        <button
-                          type="button"
-                          className="min-h-11 min-w-11 rounded-lg border border-border bg-surface-highlight text-text-primary hover:bg-surface-hover inline-flex items-center justify-center motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer"
-                          aria-label={`${t('ACTION_EDIT_MEMBER')} ${member.name}`}
-                          title={canMutate ? t('ACTION_EDIT_MEMBER') : t('ACTION_EDIT_API_REQUIRED')}
-                          onClick={() => onAction('edit', member)}
-                        >
+                        <button type="button" className="min-h-11 min-w-11 rounded-lg border border-border bg-surface-highlight text-text-primary hover:bg-surface-hover inline-flex items-center justify-center motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary cursor-pointer" aria-label={`${t('ACTION_EDIT_MEMBER')} ${member.name}`} title={canMutate ? t('ACTION_EDIT_MEMBER') : t('ACTION_EDIT_API_REQUIRED')} onClick={() => onAction('edit', member)}>
                           <Pencil size={15} strokeWidth={2} aria-hidden="true" />
                         </button>
                         <button
@@ -263,18 +258,21 @@ export default function AdminMembersMemberTable({
                           title="Chat on WhatsApp"
                           aria-label={`Chat with ${member.name} on WhatsApp`}
                           onClick={() => {
-                            if (onQuickWhatsApp) onQuickWhatsApp(member);
-                            else {
-                              const digits = (member.phone || '').replace(/\D/g, '');
-                              const clean = digits.length === 11 && digits.startsWith('0') ? digits.slice(1) : digits;
-                              const phone = clean.length === 10 ? `91${clean}` : clean;
-                              const popup = window.open(`https://wa.me/${phone}?text=${encodeURIComponent(`Hello ${member.name}, greetings from Smart Library admin!`)}`, '_blank', 'noopener,noreferrer');
-                              if (popup) popup.opener = null;
-                            }
+                            if (onQuickWhatsApp) { onQuickWhatsApp(member); return; }
+                            const digits = (member.phone || '').replace(/\D/g, '');
+                            const clean = digits.length === 11 && digits.startsWith('0') ? digits.slice(1) : digits;
+                            const phone = clean.length === 10 ? `91${clean}` : clean;
+                            const popup = window.open(`https://wa.me/${phone}?text=${encodeURIComponent(`Hello ${member.name}, greetings from Smart Library admin!`)}`, '_blank', 'noopener,noreferrer');
+                            if (popup) popup.opener = null;
                           }}
                         >
                           <MessageSquare size={17} strokeWidth={2} aria-hidden="true" />
                         </button>
+                        {onDeleteMember && (
+                          <button type="button" className="min-h-11 min-w-11 rounded-lg border border-danger bg-danger-bg text-danger-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary inline-flex items-center justify-center motion-safe:transition-opacity cursor-pointer" title={`Delete ${member.name}`} aria-label={`Delete ${member.name}`} onClick={() => onDeleteMember(member)}>
+                            <Trash2 size={15} strokeWidth={2} aria-hidden="true" />
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -287,14 +285,7 @@ export default function AdminMembersMemberTable({
       )}
 
       {filteredMembers.length > 0 && (
-        <AdminMembersDirectoryTablePagination
-          currentPage={currentPage}
-          pageSize={pageSize}
-          pageCount={pageCount}
-          totalCount={sortedMembers.length}
-          onPageSizeChange={(size) => { setPageSize(size); setPage(0); }}
-          onPageChange={setPage}
-        />
+        <AdminMembersDirectoryTablePagination currentPage={currentPage} pageSize={pageSize} pageCount={pageCount} totalCount={sortedMembers.length} onPageSizeChange={(size) => { setPageSize(size); setPage(0); }} onPageChange={setPage} />
       )}
     </div>
   );

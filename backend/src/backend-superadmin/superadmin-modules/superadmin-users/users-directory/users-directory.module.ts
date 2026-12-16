@@ -1,8 +1,9 @@
-// RESPONSIBILITY: NestJS module wiring for users-directory: registers its controllers, services, repositories and mappers.
+// RESPONSIBILITY: NestJS module wiring for users-directory with SuperadminCoreModule and explicit factory DI.
 // FLOW: superadmin domain aggregator module -> UsersDirectoryModule -> controllers/providers
 
 import { Module } from '@nestjs/common';
 
+import { SuperadminCoreModule } from '@/backend-superadmin/superadmin-core/superadmin-core.module.js';
 import { SuperadminUsersDirectoryCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-controllers/superadmin-users-directory-command.controller.js';
 import { SuperadminUsersDirectoryQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-controllers/superadmin-users-directory-query.controller.js';
 import { SuperadminUsersDirectoryRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-mappers/superadmin-users-directory-rag.mapper.js';
@@ -13,6 +14,7 @@ import { SuperadminUsersDirectoryBulkWhatsappDispatchService } from '@/backend-s
 import { SuperadminUsersDirectoryUserCreateService } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-services/superadmin-users-directory-user-create.service.js';
 
 @Module({
+  imports: [SuperadminCoreModule],
   controllers: [
     SuperadminUsersDirectoryQueryController,
     SuperadminUsersDirectoryCommandController,
@@ -22,8 +24,32 @@ import { SuperadminUsersDirectoryUserCreateService } from '@/backend-superadmin/
     SuperadminUsersDirectoryResponseMapper,
     SuperadminUsersDirectoryRagMapper,
     SuperadminUsersDirectoryAuthorizationService,
-    SuperadminUsersDirectoryUserCreateService,
-    SuperadminUsersDirectoryBulkWhatsappDispatchService,
+    {
+      provide: SuperadminUsersDirectoryUserCreateService,
+      useFactory: (
+        auth: SuperadminUsersDirectoryAuthorizationService,
+        repo: SuperadminUsersDirectorySearchRepository,
+        responseMapper: SuperadminUsersDirectoryResponseMapper,
+        ragMapper: SuperadminUsersDirectoryRagMapper,
+      ) => new SuperadminUsersDirectoryUserCreateService(auth, repo, responseMapper, ragMapper),
+      inject: [
+        SuperadminUsersDirectoryAuthorizationService,
+        SuperadminUsersDirectorySearchRepository,
+        SuperadminUsersDirectoryResponseMapper,
+        SuperadminUsersDirectoryRagMapper,
+      ],
+    },
+    {
+      provide: SuperadminUsersDirectoryBulkWhatsappDispatchService,
+      useFactory: (
+        auth: SuperadminUsersDirectoryAuthorizationService,
+        repo: SuperadminUsersDirectorySearchRepository,
+      ) => new SuperadminUsersDirectoryBulkWhatsappDispatchService(auth, repo),
+      inject: [
+        SuperadminUsersDirectoryAuthorizationService,
+        SuperadminUsersDirectorySearchRepository,
+      ],
+    },
   ],
   exports: [
     SuperadminUsersDirectoryUserCreateService,

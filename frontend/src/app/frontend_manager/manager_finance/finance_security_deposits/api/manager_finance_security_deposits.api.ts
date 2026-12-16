@@ -55,11 +55,15 @@ export async function refundManagerSecurityDeposit(
   id: string,
   paymentMode: string,
   idempotencyKey: string,
+  reason?: string,
 ): Promise<ApiResponse<ManagerFinanceSecurityDepositsSampleDeposit>> {
   const res = await apiFetch<unknown>(MANAGER_FINANCE_SECURITY_DEPOSITS_API.REFUND(id), {
     method: 'POST',
     idempotencyKey,
-    body: JSON.stringify({ paymentMode }),
+    body: JSON.stringify({
+      mode: paymentMode,
+      ...(reason?.trim() ? { reason: reason.trim() } : {}),
+    }),
   });
   if (!res.success) return res;
   const parsed = ManagerFinanceSecurityDepositItemSchema.safeParse(res.data);

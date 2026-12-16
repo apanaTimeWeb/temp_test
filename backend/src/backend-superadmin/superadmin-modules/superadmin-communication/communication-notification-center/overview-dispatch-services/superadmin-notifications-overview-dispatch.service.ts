@@ -39,6 +39,13 @@ export const SuperadminNotificationDispatchSchema = z
       .default('ALL_ROLES'),
     channels: z.array(z.enum(['EMAIL', 'SMS', 'WHATSAPP'])).min(1),
     priority: z.enum(['LOW', 'NORMAL', 'HIGH', 'URGENT']).default('NORMAL'),
+    testRecipient: z
+      .object({
+        email: z.string().trim().optional(),
+        phone: z.string().trim().optional(),
+      })
+      .optional()
+      .nullable(),
   })
   .strict()
   .superRefine((val, ctx) => {
@@ -53,8 +60,11 @@ export const SuperadminNotificationDispatchSchema = z
 
 const DispatchIdSchema = z.string().uuid();
 
-import type { NotificationDispatchRecord } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/overview-dispatch-types/superadmin-notifications-overview-dispatch-record.types.js';
-export type { NotificationDispatchRecord };
+import type {
+  NotificationDispatchFilter,
+  NotificationDispatchRecord,
+} from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notification-center/overview-dispatch-types/superadmin-notifications-overview-dispatch-record.types.js';
+export type { NotificationDispatchFilter, NotificationDispatchRecord };
 
 /**
  * superadmin-notifications-overview-dispatch.service implementation.
@@ -77,9 +87,12 @@ export class SuperadminNotificationsOverviewDispatchService {
     return this.repo;
   }
 
-  async list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
+  async list(
+    actor: { actorId: string; roleId: string; permissions: readonly string[] },
+    filter: NotificationDispatchFilter = {},
+  ) {
     this.assertAuth(actor, 'superadmin.notifications.dispatch.view');
-    const items = await this.assertRepository().findAllAsync();
+    const items = await this.assertRepository().findAllAsync(filter);
     return { total: items.length, items };
   }
 
@@ -92,17 +105,49 @@ export class SuperadminNotificationsOverviewDispatchService {
         parsed.error.message,
       );
     }
+    const repo = this.assertRepository();
+    const targetAccountId = parsed.data.targetAccountId ?? null;
+    const targetAccount =
+      targetAccountId && typeof repo.lookupTargetAccountAsync === 'function'
+        ? await repo.lookupTargetAccountAsync(targetAccountId)
+        : null;
+    const nowIso = new Date().toISOString();
+    const id = randomUUID();
     const record: NotificationDispatchRecord = {
-      id: randomUUID(),
+      id,
       category: parsed.data.category,
       title: parsed.data.title,
+      message: parsed.data.message,
       targetScope: parsed.data.targetScope,
+      targetAccountId,
+      targetRole: parsed.data.targetRole,
+      targetAccount,
+      targetRecipient: {
+        name: targetAccount?.name ?? (parsed.data.targetScope === 'GLOBAL' ? 'All Platform Libraries' : parsed.data.targetRole),
+        email: parsed.data.testRecipient?.email || targetAccount?.email || undefined,
+        phone: parsed.data.testRecipient?.phone || targetAccount?.phone || undefined,
+        role: parsed.data.targetRole,
+      },
       channels: parsed.data.channels,
       priority: parsed.data.priority,
       status: 'DISPATCHED',
-      createdAt: new Date().toISOString(),
+      failureReason: null,
+      retryCount: 0,
+      maxRetries: 3,
+      createdAt: nowIso,
+      sentAt: nowIso,
+      deliveredAt: null,
+      lastRetryAt: null,
+      idempotencyKey: id,
+      read: true,
     };
-    return this.assertRepository().saveAsync(record);
+    return repo.saveAsync(record, {
+      actorId: actor.actorId,
+      actorRole: actor.roleId,
+      operation: 'COMMUNICATION.NOTIFICATION.DISPATCHED',
+      oldValue: null,
+      recordDeliveryLogs: true,
+    });
   }
 
   async retry(actor: { actorId: string; roleId: string; permissions: readonly string[] }, id: string) {
@@ -122,10 +167,21 @@ export class SuperadminNotificationsOverviewDispatchService {
         `Notification dispatch ${parsedId.data} was not found.`,
       );
     }
+    const nowIso = new Date().toISOString();
     const retried: NotificationDispatchRecord = {
       ...existing,
       status: 'DISPATCHED',
+      failureReason: null,
+      retryCount: (existing.retryCount ?? 0) + 1,
+      lastRetryAt: nowIso,
+      sentAt: existing.sentAt ?? nowIso,
     };
-    return repo.saveAsync(retried);
+    return repo.saveAsync(retried, {
+      actorId: actor.actorId,
+      actorRole: actor.roleId,
+      operation: 'COMMUNICATION.NOTIFICATION.RETRIED',
+      oldValue: existing,
+      recordDeliveryLogs: true,
+    });
   }
 }

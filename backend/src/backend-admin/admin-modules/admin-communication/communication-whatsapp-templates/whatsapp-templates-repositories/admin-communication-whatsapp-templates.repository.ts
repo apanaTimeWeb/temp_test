@@ -94,10 +94,10 @@ export class AdminCommunicationWhatsappTemplatesRepository {
       [input.libraryId, input.templateKey],
     )) as Array<{ id: string }>;
     if (dup.length > 0) {
-      throw new AdminWhatsappTemplatesConflictException('Template key already exists for this gym');
+      throw new AdminWhatsappTemplatesConflictException('Template key already exists for this library');
     }
 
-    const rows = (await manager.query(
+    const rows = extractReturningRows(await manager.query(
       `INSERT INTO public.admin_whatsapp_templates (
         library_id, template_key, title, category, icon, body, trigger_event, dispatch_mode
       ) VALUES ($1::uuid, $2, $3, $4, $5, $6, $7, $8)

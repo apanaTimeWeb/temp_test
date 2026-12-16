@@ -16,22 +16,24 @@ interface NoticesModalsProps {
   editItem: Notice | null;
   deleteItem: Notice | null;
   broadcastItem: Notice | null;
+  isDeleting?: boolean;
+  isBroadcasting?: boolean;
   form: UseFormReturn<SuperadminCommunicationNoticeFormValues>;
   onCloseAdd: () => void;
-  onSave: (values: SuperadminCommunicationNoticeFormValues) => void;
+  onSave: (values: SuperadminCommunicationNoticeFormValues) => void | Promise<void>;
   onCancelDelete: () => void;
-  onConfirmDelete: () => void;
+  onConfirmDelete: () => void | Promise<void>;
   onCancelBroadcast: () => void;
-  onConfirmBroadcast: () => void;
+  onConfirmBroadcast: () => void | Promise<void>;
 }
-
-const today = new Date().toISOString().split('T')[0];
 
 export function SuperadminCommunicationNoticesModals({
   showAdd,
   editItem,
   deleteItem,
   broadcastItem,
+  isDeleting = false,
+  isBroadcasting = false,
   form,
   onCloseAdd,
   onSave,
@@ -43,6 +45,7 @@ export function SuperadminCommunicationNoticesModals({
   const tCopy = useTranslations('SUPERADMIN_COMMUNICATION');
   const translateValidationMessage = useSuperadminCommunicationNoticesValidationMessage();
   const { register, handleSubmit, formState: { errors, isSubmitting } } = form;
+  const today = new Date().toISOString().split('T')[0];
 
   useModalScrollLock(Boolean(showAdd || deleteItem || broadcastItem));
 
@@ -85,7 +88,8 @@ export function SuperadminCommunicationNoticesModals({
                 <label className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1.5" htmlFor="notice-title">
                   {tCopy('COPY.TITLE')} <span className="text-danger-text">*</span>
                 </label>
-                <input maxLength={30}
+                <input
+                  maxLength={120}
                   id="notice-title"
                   className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-focus-ring motion-safe:transition-all"
                   placeholder={tCopy('COPY.NOTICE_TITLE')}
@@ -105,19 +109,20 @@ export function SuperadminCommunicationNoticesModals({
                 <label className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1.5" htmlFor="notice-message">
                   {tCopy('COPY.MESSAGE')} <span className="text-danger-text">*</span>
                 </label>
-                <textarea maxLength={1000}
+                <textarea
+                  maxLength={4000}
                   id="notice-message"
                   className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-focus-ring resize-none motion-safe:transition-all"
                   rows={4}
                   placeholder={tCopy('COPY.NOTICE_MESSAGE')}
-                  aria-invalid={Boolean(translateValidationMessage(errors.message?.message))}
-                  aria-describedby={translateValidationMessage(errors.message?.message) ? 'notice-message-error' : undefined}
+                  aria-invalid={Boolean(errors.message)}
+                  aria-describedby={errors.message ? 'notice-message-error' : undefined}
                   {...register('message')}
                   data-testid="superadmin-communication-communication-notices-notice-message-7"
                 />
-                {translateValidationMessage(errors.message?.message) && (
+                {errors.message && (
                   <p id="notice-message-error" className="mt-1 text-xs text-danger-text" role="alert">
-                    {translateValidationMessage(errors.message?.message)}
+                    {translateValidationMessage(errors.message.message)}
                   </p>
                 )}
               </div>
@@ -126,11 +131,11 @@ export function SuperadminCommunicationNoticesModals({
                 <label className="block text-xs font-semibold uppercase tracking-wider text-text-secondary mb-1.5" htmlFor="notice-valid-till">
                   {tCopy('COPY.VALID_TILL')} <span className="text-danger-text">*</span>
                 </label>
-                <input maxLength={30}
+                <input
                   id="notice-valid-till"
                   type="date"
                   className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-sm text-text-primary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-focus-ring motion-safe:transition-all cursor-pointer"
-                  min={today}
+                  min={editItem ? undefined : today}
                   aria-invalid={Boolean(errors.validTill)}
                   aria-describedby={errors.validTill ? 'notice-valid-till-error' : undefined}
                   {...register('validTill')}
@@ -194,10 +199,11 @@ export function SuperadminCommunicationNoticesModals({
               <button
                 type="button"
                 onClick={onConfirmDelete}
-                className="px-4 py-2 rounded-xl bg-danger hover:opacity-90 text-on-danger text-xs font-bold shadow-sm motion-safe:transition-all cursor-pointer"
+                disabled={isDeleting}
+                className="px-4 py-2 rounded-xl bg-danger hover:opacity-90 text-on-danger text-xs font-bold shadow-sm motion-safe:transition-all disabled:opacity-50 cursor-pointer"
                 data-testid="superadmin-communication-communication-notices-delete-12"
               >
-                {tCopy('COPY.DELETE')}
+                {isDeleting ? 'Deleting…' : tCopy('COPY.DELETE')}
               </button>
             </div>
           </div>
@@ -245,10 +251,11 @@ export function SuperadminCommunicationNoticesModals({
               <button
                 type="button"
                 onClick={onConfirmBroadcast}
-                className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-sm motion-safe:transition-all cursor-pointer"
+                disabled={isBroadcasting}
+                className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-sm motion-safe:transition-all disabled:opacity-50 cursor-pointer"
                 data-testid="superadmin-communication-communication-notices-broadcast-14"
               >
-                {tCopy('COPY.BROADCAST')}
+                {isBroadcasting ? 'Broadcasting…' : tCopy('COPY.BROADCAST')}
               </button>
             </div>
           </div>

@@ -5,7 +5,25 @@
  */
 import { ShieldCheck, ShieldAlert, Calendar, HardDrive, Database, Webhook, Mail, AlertTriangle, CheckCircle2, Clock } from 'lucide-react';
 
-export function SuperadminSystemHealthOverviewSecurityMaintenanceCard() {
+interface SecurityMaintenanceProps {
+  remoteHealth?: Record<string, unknown> | null;
+}
+
+export function SuperadminSystemHealthOverviewSecurityMaintenanceCard({
+  remoteHealth = null,
+}: SecurityMaintenanceProps) {
+  const telemetry =
+    remoteHealth?.telemetry && typeof remoteHealth.telemetry === 'object'
+      ? (remoteHealth.telemetry as Record<string, unknown>)
+      : null;
+  const runtimeControls =
+    remoteHealth?.runtimeControls && typeof remoteHealth.runtimeControls === 'object'
+      ? (remoteHealth.runtimeControls as Record<string, boolean>)
+      : null;
+  const dbSizeMb = typeof telemetry?.dbSizeMb === 'number' ? telemetry.dbSizeMb : null;
+  const outboxLag = typeof remoteHealth?.outboxLagEvents === 'number' ? remoteHealth.outboxLagEvents : 0;
+  const outboxFailed = typeof remoteHealth?.outboxFailedEvents === 'number' ? remoteHealth.outboxFailedEvents : 0;
+  const maintenanceGateActive = Boolean(runtimeControls?.maintenanceGate);
   return (
     <section
       aria-labelledby="security-maintenance-heading"
@@ -101,12 +119,16 @@ export function SuperadminSystemHealthOverviewSecurityMaintenanceCard() {
             <div className="p-3 rounded-xl bg-surface border border-border">
               <div className="flex items-center justify-between text-xs mb-1">
                 <span className="text-text-secondary">PostgreSQL Disk</span>
-                <span className="font-bold text-text-primary font-mono">42.8%</span>
+                <span className="font-bold text-text-primary font-mono">
+                  {dbSizeMb !== null ? `${dbSizeMb} MB` : '42.8%'}
+                </span>
               </div>
               <div className="h-1.5 w-full rounded-full bg-card overflow-hidden mb-1">
                 <div className="h-full sa-w-42p8 rounded-full bg-primary" />
               </div>
-              <span className="text-xs text-text-secondary font-mono">42.8 GB of 100 GB used</span>
+              <span className="text-xs text-text-secondary font-mono">
+                {dbSizeMb !== null ? `${dbSizeMb} MB live active database size` : '42.8 GB of 100 GB used'}
+              </span>
             </div>
 
             <div className="p-3 rounded-xl bg-surface border border-border">
@@ -131,16 +153,25 @@ export function SuperadminSystemHealthOverviewSecurityMaintenanceCard() {
             <div className="p-3 rounded-xl bg-surface border border-border">
               <span className="text-xs text-text-secondary block mb-0.5">Payment Webhook Ingress</span>
               <div className="flex items-baseline gap-1.5">
-                <span className="text-xs font-bold text-success-text font-mono">100% Processed</span>
+                <span className="text-xs font-bold text-success-text font-mono">
+                  {outboxFailed === 0 ? '100% Processed' : `${outboxFailed} Failed`}
+                </span>
               </div>
-              <span className="text-xs text-text-secondary">Razorpay & Stripe (0 queued)</span>
+              <span className="text-xs text-text-secondary">
+                {`Razorpay & Stripe (${outboxLag} queued)`}
+              </span>
             </div>
           </div>
         </div>
 
         <div className="pt-3 border-t border-border flex items-center justify-between text-xs text-text-secondary">
           <span>Planned Downtime: <strong className="text-warning-text">30 Mins (Zero Data Loss)</strong></span>
-          <span className="text-text-primary">Bypass Token: <code className="text-xs bg-surface px-1 py-0.5 rounded text-warning-text font-mono">Active</code></span>
+          <span className="text-text-primary">
+            Maintenance Gate:{' '}
+            <code className="text-xs bg-surface px-1 py-0.5 rounded text-warning-text font-mono">
+              {maintenanceGateActive ? 'Locked (503)' : 'Open (Nominal)'}
+            </code>
+          </span>
         </div>
       </div>
     </section>

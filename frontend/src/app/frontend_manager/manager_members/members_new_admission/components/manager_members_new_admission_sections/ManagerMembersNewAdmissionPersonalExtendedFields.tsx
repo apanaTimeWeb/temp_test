@@ -58,7 +58,6 @@ export function ManagerMembersNewAdmissionPersonalExtendedFields({
         <div className="mgr-input-icon-wrap">
           <Calendar size={18} strokeWidth={2} className="mgr-input-icon" />
           <input
-            maxLength={30}
             id="admission-dob"
             {...register('dob')}
             type="date"
@@ -83,7 +82,7 @@ export function ManagerMembersNewAdmissionPersonalExtendedFields({
         <label className="mgr-label" htmlFor="admission-parent-name">Parent / Guardian Name</label>
         <div className="mgr-input-icon-wrap">
           <User size={18} strokeWidth={2} className="mgr-input-icon" />
-          <input maxLength={30} id="admission-parent-name" {...register('parentName')} type="text" className="mgr-input mgr-input-with-icon" placeholder="e.g. Guardian Full Name (Father/Mother)" />
+          <input maxLength={100} id="admission-parent-name" {...register('parentName')} type="text" className="mgr-input mgr-input-with-icon" placeholder="e.g. Guardian Full Name (Father/Mother)" />
         </div>
       </div>
 
@@ -126,7 +125,7 @@ export function ManagerMembersNewAdmissionPersonalExtendedFields({
         </label>
         <div className="mgr-input-icon-wrap">
           <GraduationCap size={18} strokeWidth={2} className="mgr-input-icon" />
-          <input maxLength={30} id="admission-college" {...register('college')} type="text" className="mgr-input mgr-input-with-icon" placeholder="e.g. Delhi University / Self-Study" />
+          <input maxLength={120} id="admission-college" {...register('college')} type="text" className="mgr-input mgr-input-with-icon" placeholder="e.g. Delhi University / Self-Study" />
         </div>
       </div>
 
@@ -153,7 +152,7 @@ export function ManagerMembersNewAdmissionPersonalExtendedFields({
         <div className="mgr-input-icon-wrap">
           <Building size={18} strokeWidth={2} className="mgr-input-icon text-primary" />
           <input
-            maxLength={30}
+            maxLength={100}
             id="admission-branch"
             type="text"
             readOnly
@@ -185,7 +184,7 @@ export function ManagerMembersNewAdmissionPersonalExtendedFields({
         <label className="mgr-label" htmlFor="admission-medical-issues">Medical Issues / Allergies (Optional)</label>
         <div className="mgr-input-icon-wrap">
           <Activity size={18} strokeWidth={2} className="mgr-input-icon text-warning" />
-          <input maxLength={30} id="admission-medical-issues" {...register('medicalIssues')} type="text" className="mgr-input mgr-input-with-icon" placeholder="e.g. Asthma, Dust Allergy, None" />
+          <input maxLength={120} id="admission-medical-issues" {...register('medicalIssues')} type="text" className="mgr-input mgr-input-with-icon" placeholder="e.g. Asthma, Dust Allergy, None" />
         </div>
       </div>
 
@@ -194,7 +193,7 @@ export function ManagerMembersNewAdmissionPersonalExtendedFields({
         <label className="mgr-label" htmlFor="admission-disability">Disability / Special Needs (Optional)</label>
         <div className="mgr-input-icon-wrap">
           <Accessibility size={18} strokeWidth={2} className="mgr-input-icon" />
-          <input maxLength={30} id="admission-disability" {...register('disability')} type="text" className="mgr-input mgr-input-with-icon" placeholder="e.g. Wheelchair access, None" />
+          <input maxLength={120} id="admission-disability" {...register('disability')} type="text" className="mgr-input mgr-input-with-icon" placeholder="e.g. Wheelchair access, None" />
         </div>
       </div>
 

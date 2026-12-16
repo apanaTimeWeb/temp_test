@@ -40,6 +40,7 @@ export function AdminFinanceSecurityDepositsRefundModal({
 
   if (!refundTarget) return null;
 
+  const currency = refundTarget.currency ?? 'INR';
   const allCleared = Object.values(checklist).every(Boolean);
 
   const toggleCheck = (key: keyof typeof checklist) => {
@@ -106,28 +107,28 @@ export function AdminFinanceSecurityDepositsRefundModal({
             <div className="flex justify-between pt-2 border-t border-border">
               <span className="text-text-secondary">Gross Deposit Held:</span>
               <span className="font-bold text-text-primary">
-                {formatAdminFinanceSecurityDepositsCurrency(refundTarget.depositAmount)}
+                {formatAdminFinanceSecurityDepositsCurrency(refundTarget.depositAmount, 0, currency)}
               </span>
             </div>
 
             {refundTarget.deductionAmount > 0 && (
               <div className="flex justify-between text-danger-text">
                 <span>Previous Deductions ({refundTarget.deductionReason}):</span>
-                <span>- {formatAdminFinanceSecurityDepositsCurrency(refundTarget.deductionAmount)}</span>
+                <span>- {formatAdminFinanceSecurityDepositsCurrency(refundTarget.deductionAmount, 0, currency)}</span>
               </div>
             )}
 
             {hasDamageDeduction && (
               <div className="flex justify-between text-danger-text">
                 <span>Inspection Damage Deduction:</span>
-                <span>- {formatAdminFinanceSecurityDepositsCurrency(damageAmount)}</span>
+                <span>- {formatAdminFinanceSecurityDepositsCurrency(damageAmount, 0, currency)}</span>
               </div>
             )}
 
             <div className="flex justify-between text-sm font-extrabold text-success-text pt-1.5 border-t border-border">
               <span>Net Refund Payable:</span>
               <span data-testid="net-refund-payable-amount">
-                {formatAdminFinanceSecurityDepositsCurrency(netRefundAmount)}
+                {formatAdminFinanceSecurityDepositsCurrency(netRefundAmount, 0, currency)}
               </span>
             </div>
           </div>
@@ -255,7 +256,7 @@ export function AdminFinanceSecurityDepositsRefundModal({
               }`}
             >
               <CheckCircle size={14} aria-hidden="true" />
-              <span>Confirm & Disburse {formatAdminFinanceSecurityDepositsCurrency(netRefundAmount)}</span>
+              <span>Confirm & Disburse {formatAdminFinanceSecurityDepositsCurrency(netRefundAmount, 0, currency)}</span>
             </button>
           </div>
         </form>

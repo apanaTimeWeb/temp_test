@@ -34,18 +34,31 @@ function escapeCouponsCsvCell(value: unknown): string {
   return `"${safeText.replaceAll('"', '""')}"`;
 }
 
+export function formatFlatCouponAmount(coupon: Pick<AdminCouponsCoupon, 'discount' | 'type' | 'currencyCode' | 'amountUnit'>): string {
+  if (coupon.type === 'Percent') return `${coupon.discount}%`;
+  const currency = coupon.currencyCode && /^[A-Z]{3}$/.test(coupon.currencyCode) ? coupon.currencyCode : 'INR';
+  const fractionDigits = new Intl.NumberFormat('en-IN', { style: 'currency', currency }).resolvedOptions().maximumFractionDigits ?? 2;
+  const majorAmount = coupon.amountUnit === 'minor' ? coupon.discount / (10 ** fractionDigits) : coupon.discount;
+  return new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency,
+    maximumFractionDigits: Number.isInteger(majorAmount) ? 0 : fractionDigits,
+  }).format(majorAmount);
+}
+
 export function exportCouponsCsv(filteredCoupons: readonly AdminCouponsCoupon[]): void {
-  const headers = ['Coupon ID', 'Code', 'Discount', 'Type', 'Valid Until', 'Max Uses', 'Used Count', 'Branch', 'Status'];
+  const headers = ['Coupon ID', 'Code', 'Discount', 'Currency', 'Type', 'Valid Until', 'Max Uses', 'Used Count', 'Branch', 'Status'];
   const rows = filteredCoupons.map((c) => [
     c.id,
     c.code,
     c.discount,
+    c.type === 'Percent' ? '%' : (c.currencyCode || 'INR'),
     c.type,
     c.expiry || '',
     c.maxUses ?? '',
     c.usedCount ?? 0,
     c.branchApplicability || 'All Branches',
-    c.status || 'Active',
+    c.status || '—',
   ].map(escapeCouponsCsvCell));
   const csvContent = '\uFEFF' + [headers.map(escapeCouponsCsvCell).join(','), ...rows.map((row) => row.join(','))].join('\r\n');
   const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8' });
@@ -61,17 +74,18 @@ export function exportCouponsCsv(filteredCoupons: readonly AdminCouponsCoupon[])
 }
 
 export function exportCouponsExcel(filteredCoupons: readonly AdminCouponsCoupon[]): void {
-  const headers = ['Coupon ID', 'Code', 'Discount', 'Type', 'Valid Until', 'Max Uses', 'Used Count', 'Branch', 'Status'];
+  const headers = ['Coupon ID', 'Code', 'Discount', 'Currency', 'Type', 'Valid Until', 'Max Uses', 'Used Count', 'Branch', 'Status'];
   const rows = filteredCoupons.map((c) => [
     c.id,
     c.code,
-    c.type === 'Percent' ? `${c.discount}%` : `₹${c.discount}`,
+    formatFlatCouponAmount(c),
+    c.type === 'Percent' ? '%' : (c.currencyCode || 'INR'),
     c.type,
     c.expiry || '—',
-    c.maxUses ?? 'Unlimited',
+    c.maxUses ?? '—',
     c.usedCount ?? 0,
     c.branchApplicability || 'All Branches',
-    c.status || 'Active',
+    c.status || '—',
   ]);
   const html = `
     <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">

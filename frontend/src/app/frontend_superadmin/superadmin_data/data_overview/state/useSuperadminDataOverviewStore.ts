@@ -2,14 +2,16 @@
 // DATA FLOW: UI Action -> useSuperadminDataOverviewStore -> Modal / Filter toggles
 import { create } from 'zustand';
 
+export type DataOverviewActivityFilter = 'ALL' | 'BACKUP' | 'RESTORE' | 'EXPORT' | 'IMPORT' | 'ARCHIVE';
+
 interface SuperadminDataOverviewState {
   isQuickBackupModalOpen: boolean;
   isSimulatingDrill: boolean;
-  activityFilter: 'ALL' | 'BACKUP' | 'RESTORE' | 'EXPORT' | 'IMPORT';
+  activityFilter: DataOverviewActivityFilter;
   selectedCategory: string | null;
   openQuickBackupModal: () => void;
   closeQuickBackupModal: () => void;
-  setActivityFilter: (filter: 'ALL' | 'BACKUP' | 'RESTORE' | 'EXPORT' | 'IMPORT') => void;
+  setActivityFilter: (filter: DataOverviewActivityFilter) => void;
   setSelectedCategory: (category: string | null) => void;
   setIsSimulatingDrill: (running: boolean) => void;
   resetState: () => void;

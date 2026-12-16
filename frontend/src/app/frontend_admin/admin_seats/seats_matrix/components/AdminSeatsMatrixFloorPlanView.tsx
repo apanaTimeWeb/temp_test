@@ -56,13 +56,8 @@ export function AdminSeatsMatrixFloorPlanView({
       minWidth: 160,
       sortable: true,
       cellRenderer: ({ data }) => {
-        const b = data.branchName || 'Downtown Central';
-        const lower = b.toLowerCase();
-        const cls = lower.includes('downtown')
-          ? 'border-success bg-success-bg text-success-text'
-          : lower.includes('westside')
-            ? 'border-warning bg-warning-bg text-warning-text'
-            : 'border-border-focus bg-primary-subtle text-primary';
+        const b = data.branchName || '—';
+        const cls = 'border-border-focus bg-primary-subtle text-primary';
         return (
           <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${cls}`}>
             <Building2 size={11} aria-hidden="true" /> {b}
@@ -218,7 +213,7 @@ export function AdminSeatsMatrixFloorPlanView({
                     data-testid={`admin_seat_matrix-seat-${seat.id}`}
                     onClick={() => onSelectSeat(seat)}
                     className={`group relative flex flex-col justify-between rounded-xl border p-2.5 text-xs font-semibold motion-safe:transition-transform motion-safe:duration-200 cursor-pointer shadow-card min-h-[105px] text-left ${cardBorderBg}`}
-                    title={seat.student ? `${seat.student} (${seat.smartId || 'ID'}) · ${seat.shift || 'Full Day'} · Expires: ${seat.expiry || 'Active'}` : isMaint ? 'Under Maintenance' : `Seat S-${seat.id} Available for Allocation`}
+                    title={seat.student ? `${seat.student}${seat.smartId ? ` (${seat.smartId})` : ''} · ${seat.shift || '—'} · Expires: ${seat.expiry || '—'}` : isMaint ? 'Under Maintenance' : `Seat S-${seat.id} Available for Allocation`}
                   >
                     <div className="flex items-center justify-between w-full">
                       <span className="font-mono text-xs font-bold tracking-wider text-text-primary">S-{seat.id}</span>
@@ -244,7 +239,7 @@ export function AdminSeatsMatrixFloorPlanView({
                           <span>+ Allocate</span>
                         </div>
                       )}
-                      <div className="text-micro text-text-secondary truncate mt-0.5">{seat.branchName || 'Downtown'}</div>
+                      <div className="text-micro text-text-secondary truncate mt-0.5">{seat.branchName || '—'}</div>
                     </div>
 
                     <div className="flex items-center justify-between w-full pt-1.5 border-t border-border text-micro font-mono font-bold">

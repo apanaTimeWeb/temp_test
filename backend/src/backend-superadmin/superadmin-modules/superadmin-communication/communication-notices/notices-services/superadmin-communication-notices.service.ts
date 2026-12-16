@@ -85,6 +85,18 @@ export class SuperadminCommunicationNoticesService {
     }
   }
 
+  private resolveStatus(validTill: string): 'ACTIVE' | 'EXPIRED' {
+    const todayUtc = new Date().toISOString().slice(0, 10);
+    return validTill >= todayUtc ? 'ACTIVE' : 'EXPIRED';
+  }
+
+  private normalizeNotice(record: CommunicationNoticeRecord): CommunicationNoticeRecord {
+    return {
+      ...record,
+      status: this.resolveStatus(record.validTill),
+    };
+  }
+
   /**
    * Lists communication notices in JSON or compact RAG markdown format.
    */
@@ -96,7 +108,8 @@ export class SuperadminCommunicationNoticesService {
     | { format: 'rag'; module: 'superadmin-communication-notices'; document: string }
   > {
     this.assertAuth(actor, 'superadmin.communication.notices.view');
-    const items = await this.assertRepository().findAllAsync();
+    const rawItems = await this.assertRepository().findAllAsync();
+    const items = rawItems.map((n) => this.normalizeNotice(n));
     if (format === 'rag') {
       const lines = [
         '# Superadmin Communication Notices',
@@ -112,7 +125,7 @@ export class SuperadminCommunicationNoticesService {
   }
 
   /**
-   * Publishes a new active communication notice.
+   * Publishes a new communication notice with PostgreSQL + audit/outbox persistence.
    */
   async publish(actor: SuperadminCommunicationNoticesActor, rawInput: unknown): Promise<CommunicationNoticeRecord> {
     this.assertAuth(actor, 'superadmin.communication.notices.create');
@@ -123,10 +136,18 @@ export class SuperadminCommunicationNoticesService {
     const notice: CommunicationNoticeRecord = {
       id: randomUUID(),
       ...parsed.data,
-      status: 'ACTIVE',
+      postedBy: actor.actorId,
+      status: this.resolveStatus(parsed.data.validTill),
       createdAt: new Date().toISOString(),
     };
-    return this.assertRepository().saveAsync(notice);
+    const saved = await this.assertRepository().saveAsync(notice, {
+      actorId: actor.actorId,
+      actorRole: actor.roleId,
+      operation: 'COMMUNICATION.NOTICE.CREATED',
+      oldValue: null,
+      newValue: notice as unknown as Record<string, unknown>,
+    });
+    return this.normalizeNotice(saved);
   }
 
   /**
@@ -148,11 +169,20 @@ export class SuperadminCommunicationNoticesService {
     if (!existing) {
       throw new SuperadminCommunicationNoticesNotFoundException(id);
     }
+    const nextValidTill = parsed.data.validTill ?? existing.validTill;
     const updated: CommunicationNoticeRecord = {
       ...existing,
       ...parsed.data,
+      status: this.resolveStatus(nextValidTill),
     };
-    return repo.saveAsync(updated);
+    const saved = await repo.saveAsync(updated, {
+      actorId: actor.actorId,
+      actorRole: actor.roleId,
+      operation: 'COMMUNICATION.NOTICE.UPDATED',
+      oldValue: existing,
+      newValue: updated as unknown as Record<string, unknown>,
+    });
+    return this.normalizeNotice(saved);
   }
 
   /**
@@ -161,7 +191,18 @@ export class SuperadminCommunicationNoticesService {
   async remove(actor: SuperadminCommunicationNoticesActor, id: string): Promise<{ id: string; deleted: true }> {
     this.assertAuth(actor, 'superadmin.communication.notices.delete');
     this.assertValidNoticeId(id);
-    const deleted = await this.assertRepository().softDeleteAsync(id);
+    const repo = this.assertRepository();
+    const existing = await repo.findByIdAsync(id);
+    if (!existing) {
+      throw new SuperadminCommunicationNoticesNotFoundException(id);
+    }
+    const deleted = await repo.softDeleteAsync(id, {
+      actorId: actor.actorId,
+      actorRole: actor.roleId,
+      operation: 'COMMUNICATION.NOTICE.DELETED',
+      oldValue: existing,
+      newValue: { id, deleted: true },
+    });
     if (!deleted) {
       throw new SuperadminCommunicationNoticesNotFoundException(id);
     }
@@ -181,8 +222,16 @@ export class SuperadminCommunicationNoticesService {
     }
     const updated: CommunicationNoticeRecord = {
       ...existing,
+      status: this.resolveStatus(existing.validTill),
       lastBroadcastAt: new Date().toISOString(),
     };
-    return repo.saveAsync(updated);
+    const saved = await repo.saveAsync(updated, {
+      actorId: actor.actorId,
+      actorRole: actor.roleId,
+      operation: 'COMMUNICATION.NOTICE.BROADCAST',
+      oldValue: existing,
+      newValue: updated as unknown as Record<string, unknown>,
+    });
+    return this.normalizeNotice(saved);
   }
 }

@@ -19,6 +19,7 @@ export const ADMIN_LOCKER_MATRIX_STATUS_CLASS = {
 interface AdminLockersMatrixDetailModalProps {
   locker: AdminLockersLockerMatrixViewModel | null;
   branchName?: string;
+  monthlyRent?: number;
   onClose: () => void;
   onAllocate?: (data: {
     student: string;
@@ -34,9 +35,19 @@ interface AdminLockersMatrixDetailModalProps {
 
 const SHIFT_OPTIONS = ['Full Day Dedicated', 'Morning Shift', 'Afternoon Shift', 'Evening Shift', 'Night Owl'];
 
+function getLocalThirtyDayExpiry(): string {
+  const d = new Date();
+  d.setDate(d.getDate() + 30);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
 export function AdminLockersMatrixDetailModal({
   locker,
   branchName,
+  monthlyRent = 200,
   onClose,
   onAllocate,
   onVacate,
@@ -46,24 +57,21 @@ export function AdminLockersMatrixDetailModal({
   const [smartId, setSmartId] = useState('');
   const [phone, setPhone] = useState('');
   const [shift, setShift] = useState(SHIFT_OPTIONS[0]);
-  const [monthlyFee, setMonthlyFee] = useState(300);
-  const [expiryDate, setExpiryDate] = useState(() => {
-    const d = new Date();
-    d.setDate(d.getDate() + 30);
-    return d.toISOString().slice(0, 10);
-  });
+  const [monthlyFee, setMonthlyFee] = useState(monthlyRent);
+  const [expiryDate, setExpiryDate] = useState(getLocalThirtyDayExpiry);
   const [formError, setFormError] = useState<string | null>(null);
 
   useEffect(() => {
     if (locker) {
       setStudentName('');
-      setSmartId(`SL-${locker.id}-${Math.floor(1000 + Math.random() * 9000)}`);
+      setSmartId('');
       setPhone('');
       setShift(SHIFT_OPTIONS[0]);
-      setMonthlyFee(300);
+      setMonthlyFee(monthlyRent);
+      setExpiryDate(getLocalThirtyDayExpiry());
       setFormError(null);
     }
-  }, [locker]);
+  }, [locker, monthlyRent]);
 
   const handleAllocateSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -77,7 +85,7 @@ export function AdminLockersMatrixDetailModal({
       phone: phone.trim() || undefined,
       shift,
       expiry: expiryDate,
-      fee: Number(monthlyFee) || 300,
+      fee: Number(monthlyFee) || monthlyRent,
     });
   };
 
@@ -173,8 +181,8 @@ export function AdminLockersMatrixDetailModal({
                     maxLength={15}
                     type="tel"
                     inputMode="tel"
-                    pattern="^[0-9+\-\s()]{7,15}$"
-                    placeholder="9876543210"
+                    pattern="^[0-9+\s\(\)\-]{7,15}$"
+                    placeholder="e.g. 98XXXXXX10"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value.replace(/[^0-9+\-\s()]/g, ''))}
                     className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary font-mono focus:border-border-focus focus:outline-none"
@@ -202,7 +210,7 @@ export function AdminLockersMatrixDetailModal({
                 </div>
                 <div>
                   <label htmlFor="locker-alloc-fee" className="block text-micro font-semibold uppercase tracking-wider text-text-secondary mb-1">
-                    Monthly Locker Fee (₹)
+                    Monthly Locker Fee
                   </label>
                   <input
                     id="locker-alloc-fee"
@@ -260,6 +268,7 @@ export function AdminLockersMatrixDetailModal({
           ) : (
             <AdminLockersMatrixOccupiedPanel
               locker={locker}
+              monthlyRent={monthlyRent}
               onClose={onClose}
               onVacate={onVacate}
               onSetMaintenance={onSetMaintenance}

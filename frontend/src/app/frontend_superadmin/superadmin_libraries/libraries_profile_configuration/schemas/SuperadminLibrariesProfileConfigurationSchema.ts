@@ -12,3 +12,44 @@ export const SuperadminLibrariesProfileConfigurationSchema = z.object({
  * Defines the public SuperadminSystemProfileFormValues contract for libraries profile configuration. Optionality and nullability follow the declared fields; no additional backend guarantees are implied.
  */
 export type SuperadminSystemProfileFormValues = z.infer<typeof SuperadminLibrariesProfileConfigurationSchema>;
+
+export const LibraryProfileSessionSummarySchema = z.object({
+  id: z.string(),
+  device: z.string(),
+  browser: z.string().nullable().optional(),
+  location: z.string().nullable().optional(),
+  ipAddress: z.string().nullable().optional(),
+  lastSeenAt: z.string(),
+  status: z.string(),
+});
+
+export const LibraryProfileRecordSchema = z.object({
+  id: z.string(),
+  fullName: z.string(),
+  email: z.string(),
+  phone: z.string().nullable().optional().transform((v) => v ?? ''),
+  revision: z.number(),
+  role: z.string().optional(),
+  status: z.string().optional(),
+  mfaEnabled: z.boolean().optional(),
+  mfaMethod: z.string().nullable().optional(),
+  activeSessions: z.array(LibraryProfileSessionSummarySchema).optional(),
+});
+
+export type LibraryProfileSessionSummary = z.infer<typeof LibraryProfileSessionSummarySchema>;
+export type LibraryProfileRecord = z.infer<typeof LibraryProfileRecordSchema>;
+
+export const LibraryProfileApiResponseSchema = z.object({
+  success: z.boolean(),
+  message: z.string().optional(),
+  data: LibraryProfileRecordSchema.optional(),
+  requestId: z.string().nullable().optional(),
+  statusCode: z.number().optional(),
+});
+
+export const LibraryProfilePasswordResponseSchema = z.object({
+  success: z.boolean(),
+  message: z.string().optional(),
+  requestId: z.string().nullable().optional(),
+  statusCode: z.number().optional(),
+});

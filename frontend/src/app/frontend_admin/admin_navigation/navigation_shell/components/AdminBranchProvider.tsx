@@ -1,12 +1,10 @@
 'use client';
 import {
 ALL_BRANCHES_ID,
-DEFAULT_ADMIN_BRANCHES,
 type AdminBranchItem,
 } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminBranchConstants';
-import { fetchAdminSettingsBranchesEnvelope } from '@/app/frontend_admin/admin_settings/settings_branches/api/admin_settings_branches.api';
+import { fetchAdminNavigationBranches } from '@/app/frontend_admin/admin_navigation/navigation_shell/api/admin_navigation_shell.api';
 import { readBrowserStorageItem,writeBrowserStorageItem } from '@/lib/browserStorage';
-import { isFrontendDemoModeEnabled } from '@/lib/runtimeFeatures';
 import { createContext,useContext,useEffect,useMemo,useState,type ReactNode } from 'react';
 
 export interface AdminBranchContextValue {
@@ -64,16 +62,13 @@ export function AdminBranchProvider({
   initialBranches?: readonly AdminBranchItem[];
   defaultBranchId?: string;
 }) {
-  const isDemoMode = isFrontendDemoModeEnabled();
-  const [branches, setBranches] = useState<readonly AdminBranchItem[]>(() =>
-    initialBranches ?? (isDemoMode ? DEFAULT_ADMIN_BRANCHES : []),
-  );
+  const [branches, setBranches] = useState<readonly AdminBranchItem[]>(() => initialBranches ?? []);
   const [selectedBranchId, setSelectedBranchIdState] = useState<string>(() => defaultBranchId ?? ALL_BRANCHES_ID);
 
   useEffect(() => {
-    if (isDemoMode || initialBranches) return;
+    if (initialBranches) return;
     let active = true;
-    void fetchAdminSettingsBranchesEnvelope()
+    void fetchAdminNavigationBranches()
       .then((res) => {
         if (!active || !res.success || !res.data) return;
         const rows = Array.isArray(res.data)
@@ -105,16 +100,16 @@ export function AdminBranchProvider({
     return () => {
       active = false;
     };
-  }, [defaultBranchId, initialBranches, isDemoMode]);
+  }, [defaultBranchId, initialBranches]);
 
   useEffect(() => {
-    if (!defaultBranchId && (isDemoMode || initialBranches)) {
+    if (!defaultBranchId && initialBranches) {
       const initial = resolveInitialBranch(branches);
       if (initial && initial !== ALL_BRANCHES_ID) {
         setSelectedBranchIdState(initial);
       }
     }
-  }, [branches, defaultBranchId, initialBranches, isDemoMode]);
+  }, [branches, defaultBranchId, initialBranches]);
 
   const setSelectedBranchId = (branchId: string) => {
     setSelectedBranchIdState(branchId);

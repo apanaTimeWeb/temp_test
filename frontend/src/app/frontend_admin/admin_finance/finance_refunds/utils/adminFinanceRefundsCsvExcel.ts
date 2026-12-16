@@ -1,11 +1,11 @@
 import type { AdminFinanceRefund } from '@/app/frontend_admin/admin_finance/finance_refunds/types/AdminFinanceRefundsComponentTypes';
-import { formatDate } from '@/app/frontend_admin/admin_finance/finance_refunds/utils/AdminFinanceRefundsFormat';
+import { formatDate, resolveRefundMajorAmount } from '@/app/frontend_admin/admin_finance/finance_refunds/utils/AdminFinanceRefundsFormat';
 import { escapeRefundHtml } from '@/app/frontend_admin/admin_finance/finance_refunds/utils/adminFinanceRefundsScope';
 import { toast } from 'sonner';
 
 const EXPORT_HEADERS = [
   'Ref ID', 'Student Name', 'Smart ID', 'Branch', 'Exit Date',
-  'Deposit Held (INR)', 'Deductions (INR)', 'Net Refund (INR)',
+  'Currency', 'Deposit Held', 'Deductions', 'Net Refund',
   'Status', 'Payment Method', 'Processed Date', 'Rejection Reason',
 ];
 
@@ -29,20 +29,25 @@ function escapeRefundCsvCell(value: unknown): string {
 }
 
 export function exportAdminFinanceRefundsCsv(refunds: AdminFinanceRefund[], fallbackBranchName?: string): void {
-  const rows = refunds.map((r) => [
-    r.id,
-    r.studentName,
-    r.smartId,
-    r.branchName ?? fallbackBranchName ?? 'Downtown Central',
-    r.exitDate ? formatDate(r.exitDate) : '—',
-    r.depositHeld,
-    r.deductionAmount,
-    r.netRefund,
-    r.status.toUpperCase(),
-    r.paymentMethod ?? '—',
-    r.processedDate ? formatDate(r.processedDate) : '—',
-    r.rejectionReason ?? '—',
-  ].map(escapeRefundCsvCell));
+  const rows = refunds.map((r) => {
+    const currencyCode = r.currencyCode ?? 'INR';
+    const unit = r.amountUnit ?? 'major';
+    return [
+      r.id,
+      r.studentName,
+      r.smartId,
+      r.branchName ?? fallbackBranchName ?? '—',
+      r.exitDate ? formatDate(r.exitDate) : '—',
+      currencyCode,
+      resolveRefundMajorAmount(r.depositHeld, currencyCode, unit),
+      resolveRefundMajorAmount(r.deductionAmount, currencyCode, unit),
+      resolveRefundMajorAmount(r.netRefund, currencyCode, unit),
+      r.status.toUpperCase(),
+      r.paymentMethod ?? '—',
+      r.processedDate ? formatDate(r.processedDate) : '—',
+      r.rejectionReason ?? '—',
+    ].map(escapeRefundCsvCell);
+  });
   const csv = [EXPORT_HEADERS.map(escapeRefundCsvCell).join(','), ...rows.map((row) => row.join(','))].join('\n');
   triggerRefundDownload(
     new Blob([csv], { type: 'text/csv;charset=utf-8' }),
@@ -52,20 +57,25 @@ export function exportAdminFinanceRefundsCsv(refunds: AdminFinanceRefund[], fall
 }
 
 export function exportAdminFinanceRefundsExcel(refunds: AdminFinanceRefund[], fallbackBranchName?: string): void {
-  const rows = refunds.map((r) => [
-    r.id,
-    r.studentName,
-    r.smartId,
-    r.branchName ?? fallbackBranchName ?? 'Downtown Central',
-    r.exitDate ? formatDate(r.exitDate) : '—',
-    r.depositHeld,
-    r.deductionAmount,
-    r.netRefund,
-    r.status.toUpperCase(),
-    r.paymentMethod ?? '—',
-    r.processedDate ? formatDate(r.processedDate) : '—',
-    r.rejectionReason ?? '—',
-  ]);
+  const rows = refunds.map((r) => {
+    const currencyCode = r.currencyCode ?? 'INR';
+    const unit = r.amountUnit ?? 'major';
+    return [
+      r.id,
+      r.studentName,
+      r.smartId,
+      r.branchName ?? fallbackBranchName ?? '—',
+      r.exitDate ? formatDate(r.exitDate) : '—',
+      currencyCode,
+      resolveRefundMajorAmount(r.depositHeld, currencyCode, unit),
+      resolveRefundMajorAmount(r.deductionAmount, currencyCode, unit),
+      resolveRefundMajorAmount(r.netRefund, currencyCode, unit),
+      r.status.toUpperCase(),
+      r.paymentMethod ?? '—',
+      r.processedDate ? formatDate(r.processedDate) : '—',
+      r.rejectionReason ?? '—',
+    ];
+  });
   const html = `
     <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
     <head><meta http-equiv="content-type" content="text/plain; charset=UTF-8"/>

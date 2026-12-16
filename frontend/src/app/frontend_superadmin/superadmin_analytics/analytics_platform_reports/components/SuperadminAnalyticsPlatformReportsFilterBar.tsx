@@ -35,7 +35,7 @@ export function SuperadminAnalyticsPlatformReportsFilterBar({
 }: Props) {
   const libraries = filterOptions?.libraries ?? [];
   const branches = filterOptions?.branches ?? [];
-  const plans = filterOptions?.plans ?? ['Starter Plan', 'Professional Plan', 'Enterprise Elite', 'Multi-Branch Pro'];
+  const plans = filterOptions?.plans ?? [];
   const statuses = filterOptions?.statuses ?? ['ACTIVE', 'SUSPENDED', 'INACTIVE', 'CHURNED'];
   const paymentStatuses = filterOptions?.paymentStatuses ?? ['PAID', 'PENDING', 'FAILED', 'OVERDUE'];
   const admins = filterOptions?.admins ?? [];
@@ -46,7 +46,7 @@ export function SuperadminAnalyticsPlatformReportsFilterBar({
         {/* Search */}
         <div className="relative flex-1 min-w-0 max-w-lg">
           <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-info-text pointer-events-none" />
-          <input maxLength={30}
+          <input maxLength={100}
             type="text"
             placeholder="Search by library name, code, admin, city..."
             value={searchInput}

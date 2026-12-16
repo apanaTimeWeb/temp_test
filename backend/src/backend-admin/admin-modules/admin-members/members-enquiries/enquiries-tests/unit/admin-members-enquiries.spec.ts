@@ -57,4 +57,60 @@ describe('AdminMembersEnquiries unit suite', () => {
     assert.equal(queries.length, 2);
     assert.equal(queries[0]?.params[0], libraryId);
   });
+
+  it('hydrates branchName and latestFollowUpDate and clears stale lostReason on status recovery', async () => {
+    const libraryId = '11111111-1111-4111-8111-111111111111';
+    const branchId = '22222222-2222-4222-8222-222222222222';
+    const enquiryId = '33333333-3333-4333-8333-333333333333';
+    const queries: Array<{ sql: string; params: unknown[] }> = [];
+    const baseRow = {
+      id: enquiryId,
+      library_id: libraryId,
+      branch_id: branchId,
+      branch_name: 'Central Hall',
+      name: 'Rohan',
+      phone: '9876543210',
+      preferred_shift: 'Morning',
+      source: 'Walk-in',
+      handled_by: 'Vikram',
+      status: 'FOLLOW_UP',
+      lost_reason: null,
+      notes: 'Interested',
+      enquiry_date: '2026-12-10',
+      converted_member_id: null,
+      latest_follow_up_date: '2026-12-15',
+      created_at: '2026-12-10T00:00:00.000Z',
+    };
+    const mockManager = {
+      query: async (sql: string, params: unknown[] = []) => {
+        queries.push({ sql, params });
+        if (sql.includes('UPDATE public.admin_enquiries')) return [baseRow];
+        if (sql.includes('INSERT INTO public.admin_enquiry_follow_ups')) {
+          return [{ id: '44444444-4444-4444-8444-444444444444', enquiry_id: enquiryId, follow_up_date: '2026-12-16', remark: 'Called back', by_staff_name: 'Vikram', created_at: '2026-12-15T10:00:00.000Z' }];
+        }
+        if (sql.includes('FROM public.admin_enquiry_follow_ups')) return [];
+        if (sql.includes('FROM public.admin_enquiries e')) return [baseRow];
+        return [];
+      },
+    } as unknown as EntityManager;
+    const mockDs = {
+      isInitialized: true,
+      manager: mockManager,
+      transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb(mockManager),
+    } as unknown as DataSource;
+    const repo = new AdminMembersEnquiriesRepository(new AdminMembersEnquiriesMapper());
+    const service = new AdminMembersEnquiriesService(mockDs, repo);
+
+    const updated = await service.updateStatus(libraryId, enquiryId, { status: 'FOLLOW_UP' });
+    assert.equal(updated.data.status, 'FOLLOW_UP');
+    assert.equal(updated.data.lostReason, null);
+    assert.equal(queries.some((q) => q.sql.includes("CASE WHEN $3 = 'LOST'")), true);
+
+    const fu = await service.addFollowUp(libraryId, enquiryId, { followUpDate: '2026-12-16', remark: 'Called back', byStaff: 'Vikram' });
+    assert.equal(fu.data.byStaff, 'Vikram');
+
+    const mapped = new AdminMembersEnquiriesMapper().toDomain(baseRow);
+    assert.equal(mapped.branchName, 'Central Hall');
+    assert.equal(mapped.latestFollowUpDate, '2026-12-15');
+  });
 });

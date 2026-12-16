@@ -21,7 +21,12 @@ import { SuperadminFeaturesTenantOverridesQueryService } from '@/backend-superad
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
 @ApiBearerAuth()
 @ApiTags('Superadmin - features-tenant-overrides')
-@Controller([SUPERADMIN_FEATURES_TENANT_OVERRIDES_ROUTE_PREFIX, `api/v1/${SUPERADMIN_FEATURES_TENANT_OVERRIDES_ROUTE_PREFIX}`])
+@Controller([
+  SUPERADMIN_FEATURES_TENANT_OVERRIDES_ROUTE_PREFIX,
+  `api/v1/${SUPERADMIN_FEATURES_TENANT_OVERRIDES_ROUTE_PREFIX}`,
+  'superadmin/features/overview/tenant-overrides',
+  'api/v1/superadmin/features/overview/tenant-overrides',
+])
 export class SuperadminFeaturesTenantOverridesQueryController {
   constructor(private readonly service: SuperadminFeaturesTenantOverridesQueryService) {}
 

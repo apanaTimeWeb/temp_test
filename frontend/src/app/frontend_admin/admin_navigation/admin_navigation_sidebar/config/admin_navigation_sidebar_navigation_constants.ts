@@ -1,40 +1,16 @@
 import { ADMIN_NAVIGATION_URLS } from '@/app/frontend_admin/admin_navigation/admin_navigation_sidebar/config/admin_navigation_sidebar.url_config';
-import type { AdminNavItem } from '@/app/frontend_admin/admin_navigation/admin_navigation_sidebar/types/AdminNavigationSidebarTypes';
+import type {
+  AdminNavItem,
+  AdminNavigationGroup,
+} from '@/app/frontend_admin/admin_navigation/admin_navigation_sidebar/types/AdminNavigationSidebarTypes';
 import { ADMIN_ROUTES } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminApplicationRoutes';
 import {
-AlertCircle,
-Armchair,
-Award,
-Ban,
-BarChart,
-BarChart2,
-Bell,
-Building,
-Building2,
-CalendarCheck,
-Clock,
-CreditCard,
-DollarSign,
-FileText,
-History,
-LayoutDashboard,
-LayoutGrid,
-LifeBuoy,
-MessageCircle,
-MessageSquare,
-Phone,
-Receipt,
-RotateCcw,
-Settings,
-ShieldAlert,
-ShieldCheck,
-TrendingUp,
-UserCheck,
-UserCog,
-Users,
-Users2,
-WalletCards,
-type LucideIcon
+  AlertCircle, Armchair, Award, Ban, BarChart, BarChart2, Bell,
+  Building, Building2, CalendarCheck, Clock, CreditCard, DollarSign,
+  FileText, History, LayoutDashboard, LayoutGrid, LifeBuoy,
+  MessageCircle, MessageSquare, Phone, Receipt, RotateCcw,
+  Settings, ShieldAlert, ShieldCheck, TrendingUp, UserCheck,
+  UserCog, Users, Users2, WalletCards,
 } from 'lucide-react';
 
 /** One primary sidebar destination per approved business domain; child features navigate in domain secondary navigation. */
@@ -51,22 +27,6 @@ export const ADMIN_SIDEBAR_NAV: AdminNavItem[] = [
   { href: ADMIN_NAVIGATION_URLS.STAFF, icon: UserCog, label: 'Staff', labelKey: 'STAFF' },
   { href: ADMIN_NAVIGATION_URLS.SETTINGS, icon: Settings, label: 'Settings', labelKey: 'SETTINGS' },
 ];
-
-export interface AdminNavigationSubItem {
-  href: string;
-  icon: LucideIcon;
-  label: string;
-  labelKey: string;
-}
-
-export interface AdminNavigationGroup {
-  id: string;
-  primaryHref: string;
-  labelKey: string;
-  label: string;
-  icon: LucideIcon;
-  submodules: AdminNavigationSubItem[];
-}
 
 export const ADMIN_NAVIGATION_GROUPS: AdminNavigationGroup[] = [
   {

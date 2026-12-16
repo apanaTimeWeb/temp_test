@@ -89,7 +89,7 @@ export function ManagerMembersNewAdmissionAdmissionDocumentSection({
               type="text"
               value={docNumber}
               onChange={handleDocNumberChange}
-              maxLength={30}
+              maxLength={100}
               placeholder="e.g. 5489 1234 5678"
               className="mgr-input"
             />

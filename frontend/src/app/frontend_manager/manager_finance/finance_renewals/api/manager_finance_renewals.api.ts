@@ -1,9 +1,11 @@
 import { MANAGER_FINANCE_RENEWALS_API } from '@/app/frontend_manager/manager_finance/finance_renewals/config/manager_finance_renewals.url_config';
 import {
+  ManagerFinanceRenewalReleaseResultSchema,
   ManagerFinanceRenewalReminderResultSchema,
   ManagerFinanceRenewalResultSchema,
   ManagerFinanceRenewalsExportCsvSchema,
   ManagerFinanceRenewalsListPayloadSchema,
+  type ManagerFinanceRenewalReleaseResult,
   type ManagerFinanceRenewalReminderResult,
   type ManagerFinanceRenewalResult,
   type ManagerFinanceRenewalsExportCsvResult,
@@ -56,7 +58,7 @@ export async function fetchManagerRenewals(
 
 export async function renewManagerStudentSubscription(
   id: string,
-  body: { planId: string; amountPaidMinor: number; paymentMode: string },
+  body: { planId?: string; amountPaidMinor: number; paymentMode: string },
   idempotencyKey: string,
 ): Promise<ApiResponse<ManagerFinanceRenewalResult>> {
   const res = await apiFetch<unknown>(MANAGER_FINANCE_RENEWALS_API.RENEW(id), {
@@ -84,6 +86,37 @@ export async function sendManagerRenewalReminder(
   const parsed = ManagerFinanceRenewalReminderResultSchema.safeParse(res.data);
   if (!parsed.success) {
     return invalidContractResponse<ManagerFinanceRenewalReminderResult>(res.requestId);
+  }
+  return { ...res, data: parsed.data };
+}
+
+export async function releaseManagerRenewalSeat(
+  id: string,
+  idempotencyKey: string,
+): Promise<ApiResponse<ManagerFinanceRenewalReleaseResult>> {
+  const res = await apiFetch<unknown>(MANAGER_FINANCE_RENEWALS_API.RELEASE_SEAT(id), {
+    method: 'POST',
+    idempotencyKey,
+  });
+  if (!res.success) return res;
+  const parsed = ManagerFinanceRenewalReleaseResultSchema.safeParse(res.data);
+  if (!parsed.success) {
+    return invalidContractResponse<ManagerFinanceRenewalReleaseResult>(res.requestId);
+  }
+  return { ...res, data: parsed.data };
+}
+
+export async function autoReleaseManagerRenewalSeats(
+  idempotencyKey: string,
+): Promise<ApiResponse<ManagerFinanceRenewalReleaseResult>> {
+  const res = await apiFetch<unknown>(MANAGER_FINANCE_RENEWALS_API.AUTO_RELEASE_SEATS, {
+    method: 'POST',
+    idempotencyKey,
+  });
+  if (!res.success) return res;
+  const parsed = ManagerFinanceRenewalReleaseResultSchema.safeParse(res.data);
+  if (!parsed.success) {
+    return invalidContractResponse<ManagerFinanceRenewalReleaseResult>(res.requestId);
   }
   return { ...res, data: parsed.data };
 }

@@ -81,7 +81,7 @@ export function AdminBlacklistFormDialog({ open, onOpenChange, onSubmit }: Admin
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label htmlFor="admin-blacklist-name" className="admin-label">{t('NAME_LABEL')}</label>
-              <input maxLength={30} id="admin-blacklist-name" {...register('name')} placeholder="Student Full Name" className="admin-input" aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'admin-blacklist-name-error' : undefined} required autoComplete="name" />
+              <input maxLength={120} id="admin-blacklist-name" {...register('name')} placeholder="Student Full Name" className="admin-input" aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'admin-blacklist-name-error' : undefined} required autoComplete="name" />
               {errors.name && <p id="admin-blacklist-name-error" className="admin-error" role="alert">{errors.name.message}</p>}
             </div>
             <div>
@@ -90,11 +90,11 @@ export function AdminBlacklistFormDialog({ open, onOpenChange, onSubmit }: Admin
                 id="admin-blacklist-phone"
                 {...register('phone', {
                   onChange: (e) => {
-                    e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10);
+                    e.target.value = e.target.value.replace(/\D/g, '').slice(0, 15);
                   },
                 })}
-                maxLength={10}
-                placeholder="10-digit mobile"
+                maxLength={15}
+                placeholder="10-15 digit mobile"
                 className="admin-input font-mono"
                 aria-invalid={Boolean(errors.phone)}
                 aria-describedby={errors.phone ? 'admin-blacklist-phone-error' : undefined}
@@ -180,11 +180,11 @@ export function AdminBlacklistFormDialog({ open, onOpenChange, onSubmit }: Admin
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label htmlFor="admin-blacklist-location" className="admin-label">Incident Hall / Location</label>
-              <input maxLength={30} id="admin-blacklist-location" {...register('incidentLocation')} placeholder="e.g. Silent Study Hall A, 2nd Floor" className="admin-input" />
+              <input maxLength={160} id="admin-blacklist-location" {...register('incidentLocation')} placeholder="e.g. Silent Study Hall A, 2nd Floor" className="admin-input" />
             </div>
             <div>
               <label htmlFor="admin-blacklist-fir" className="admin-label">Police Complaint / FIR Ref (Optional)</label>
-              <input maxLength={30} id="admin-blacklist-fir" {...register('firRefNo')} placeholder="e.g. FIR-2026-SEC-092" className="admin-input" />
+              <input maxLength={60} id="admin-blacklist-fir" {...register('firRefNo')} placeholder="e.g. FIR-2026-SEC-092" className="admin-input" />
             </div>
           </div>
 

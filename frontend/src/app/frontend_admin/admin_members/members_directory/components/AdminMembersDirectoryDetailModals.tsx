@@ -2,12 +2,12 @@
 
 import type { AdminMembersMember } from '@/app/frontend_admin/admin_members/members_directory/schemas/AdminMembersDirectorySchema';
 import {
-  printWaiverSlipHtml,
   type DocPreview,
   type ReceiptPreview,
   type WaiverCategory,
   type WaiverSlipPreview,
-} from '@/app/frontend_admin/admin_members/members_directory/utils/adminMembersDirectoryDetailPrint';
+} from '@/app/frontend_admin/admin_members/members_directory/utils/adminMembersDirectoryDetailData';
+import { printWaiverSlipHtml } from '@/app/frontend_admin/admin_members/members_directory/utils/adminMembersDirectoryDetailHtml';
 import { getAdminMembersDirectoryCurrencySymbol } from '@/app/frontend_admin/admin_members/members_directory/utils/formatAdminMembersDirectoryCurrency';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
@@ -56,7 +56,7 @@ export function AdminMembersDirectoryDetailModals({
   onCloseWaiverSlip,
 }: AdminMembersDirectoryDetailModalsProps) {
   const t = useTranslations('ADMIN_MEMBERS');
-  const currencySymbol = getAdminMembersDirectoryCurrencySymbol(useLocale());
+  const currencySymbol = getAdminMembersDirectoryCurrencySymbol(useLocale(), member.currencyCode ?? 'INR');
   return (
     <>
       <Dialog open={previewDoc !== null} onOpenChange={(open) => { if (!open) onCloseDoc(); }}>

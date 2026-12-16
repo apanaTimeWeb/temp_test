@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Application service for usage-quota-requests (quota request reject): orchestrates SuperadminUsageQuotaRequestsAuthorizationService, SuperadminUsageQuotaRequestsSearchRepository; owns no SQL (Rule 7).
-// FLOW: SuperadminUsageQuotaRequestsOrchestratorService -> SuperadminUsageQuotaRequestsQuotaRequestRejectService -> SuperadminUsageQuotaRequestsAuthorizationService | SuperadminUsageQuotaRequestsSearchRepository
+// RESPONSIBILITY: Application service for rejecting quota expansion requests with transactional audit persistence.
+// FLOW: Orchestrator -> RejectService -> QuotaRequestsRepositoryPort
 
 import { Injectable } from '@nestjs/common';
 
@@ -10,28 +10,21 @@ import {
   SuperadminUsageQuotaRequestsNotFoundException,
   SuperadminUsageQuotaRequestsValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-exceptions/superadmin-usage-quota-requests-exceptions.js';
-import { SuperadminUsageQuotaRequestsSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-repositories/superadmin-usage-quota-requests-search.repository.js';
 import { SuperadminUsageQuotaRequestsAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-services/superadmin-usage-quota-requests-authorization.service.js';
 
 import type {
   QuotaRequestRecord,
   QuotaRequestsActorContext,
+  QuotaRequestsRepositoryPort,
 } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-types/superadmin-usage-quota-requests-types.js';
 
-/**
- * superadmin-usage-quota-requests-quota-request-reject.service implementation.
- */
 @Injectable()
 export class SuperadminUsageQuotaRequestsQuotaRequestRejectService {
   constructor(
     private readonly auth: SuperadminUsageQuotaRequestsAuthorizationService,
-    private readonly repository: SuperadminUsageQuotaRequestsSearchRepository,
+    private readonly repository: QuotaRequestsRepositoryPort,
   ) {}
 
-  /**
-   * @description Executes execute operation.
-   * @returns Promise resolving to the operation result.
-   */
   async execute(actor: QuotaRequestsActorContext, rawInput: unknown): Promise<QuotaRequestRecord> {
     this.auth.assertAuthorized(actor, SUPERADMIN_USAGE_QUOTA_REQUESTS_PERMISSIONS.REJECT);
     const parsed = SuperadminUsageQuotaRequestRejectSchema.safeParse(rawInput);
@@ -56,7 +49,7 @@ export class SuperadminUsageQuotaRequestsQuotaRequestRejectService {
       reviewedAt: new Date().toISOString(),
       reviewedBy: actor.actorId,
     });
-    await this.repository.saveAsync(updated);
+    await this.repository.saveAsync(updated, 'REJECT_QUOTA_REQUEST', actor);
     return updated;
   }
 }

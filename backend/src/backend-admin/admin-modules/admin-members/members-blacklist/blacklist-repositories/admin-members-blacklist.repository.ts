@@ -32,23 +32,27 @@ export class AdminMembersBlacklistRepository {
     search?: string,
   ): Promise<{ items: AdminMembersBlacklistDomain[]; total: number }> {
     const params: unknown[] = [libraryId];
-    let whereSql = ` WHERE library_id = $1::uuid AND deleted_at IS NULL`;
+    let whereSql = ` WHERE bl.library_id = $1::uuid AND bl.deleted_at IS NULL`;
     if (branchId) {
       params.push(branchId);
-      whereSql += ` AND branch_id = $${params.length}::uuid`;
+      whereSql += ` AND bl.branch_id = $${params.length}::uuid`;
     }
     if (status) {
       params.push(status);
-      whereSql += ` AND status = $${params.length}`;
+      whereSql += ` AND bl.status = $${params.length}`;
     }
     if (search) {
       params.push(`%${search}%`);
       const idx = params.length;
-      whereSql += ` AND (student_name ILIKE $${idx} OR phone ILIKE $${idx} OR reason ILIKE $${idx})`;
+      whereSql += ` AND (bl.student_name ILIKE $${idx} OR bl.phone ILIKE $${idx} OR bl.reason ILIKE $${idx} OR COALESCE(b.name, '') ILIKE $${idx})`;
     }
 
+    const fromSql =
+      ` FROM public.admin_blacklist_entries bl` +
+      ` LEFT JOIN public.branches b ON b.id = bl.branch_id AND b.deleted_at IS NULL`;
+
     const countRows = (await manager.query(
-      `SELECT COUNT(*)::text AS total FROM public.admin_blacklist_entries${whereSql}`,
+      `SELECT COUNT(*)::text AS total${fromSql}${whereSql}`,
       params,
     )) as Array<{ total: string }>;
     const total = Number.parseInt(countRows[0]?.total ?? '0', 10) || 0;
@@ -60,13 +64,14 @@ export class AdminMembersBlacklistRepository {
     const offsetIdx = dataParams.length;
 
     const rows = (await manager.query(
-      `SELECT id::text AS id, library_id::text AS library_id, member_id::text AS member_id, branch_id::text AS branch_id,
-              student_name, phone, reason, category, ban_scope, ban_duration, blacklisted_by,
-              blacklisted_on::text AS blacklisted_on, previous_seat, status, ban_valid_until::text AS ban_valid_until,
-              incident_date::text AS incident_date, incident_location, fir_ref_no,
-              revoked_seat, revoked_locker, blocked_biometric, confiscated_deposit, incident_notes, created_at
-       FROM public.admin_blacklist_entries${whereSql}
-       ORDER BY created_at DESC
+      `SELECT bl.id::text AS id, bl.library_id::text AS library_id, bl.member_id::text AS member_id,
+              bl.branch_id::text AS branch_id, b.name AS branch_name,
+              bl.student_name, bl.phone, bl.reason, bl.category, bl.ban_scope, bl.ban_duration, bl.blacklisted_by,
+              bl.blacklisted_on::text AS blacklisted_on, bl.previous_seat, bl.status, bl.ban_valid_until::text AS ban_valid_until,
+              bl.incident_date::text AS incident_date, bl.incident_location, bl.fir_ref_no,
+              bl.revoked_seat, bl.revoked_locker, bl.blocked_biometric, bl.confiscated_deposit, bl.incident_notes,
+              bl.pardon_reason, bl.pardon_date::text AS pardon_date, bl.pardoned_by, bl.created_at${fromSql}${whereSql}
+       ORDER BY bl.created_at DESC
        LIMIT $${limitIdx} OFFSET $${offsetIdx}`,
       dataParams,
     )) as AdminBlacklistDbRow[];
@@ -74,7 +79,7 @@ export class AdminMembersBlacklistRepository {
   }
 
   /**
-   * [Scope: TENANT_DB] Creates a blacklist record and blocks the linked member if memberId is supplied.
+   * [Scope: TENANT_DB] Creates a blacklist record and blocks the linked member if memberId or matching phone exists.
    */
   async createBlacklistEntry(
     manager: EntityManager,
@@ -101,6 +106,21 @@ export class AdminMembersBlacklistRepository {
       incidentNotes: string | null;
     },
   ): Promise<AdminMembersBlacklistDomain> {
+    let resolvedMemberId = input.memberId;
+    if (!resolvedMemberId) {
+      const normalizedDigits = input.phone.replace(/\D/g, '').slice(-10);
+      if (normalizedDigits.length >= 7) {
+        const matched = (await manager.query(
+          `SELECT id::text AS id FROM public.admin_members
+           WHERE library_id = $1::uuid AND deleted_at IS NULL
+             AND RIGHT(REGEXP_REPLACE(COALESCE(phone, ''), '\D', '', 'g'), 10) = $2
+           LIMIT 1`,
+          [input.libraryId, normalizedDigits],
+        )) as Array<{ id: string }>;
+        if (matched[0]?.id) resolvedMemberId = matched[0].id;
+      }
+    }
+
     const rows = (await manager.query(
       `INSERT INTO public.admin_blacklist_entries
         (id, library_id, member_id, branch_id, student_name, phone, reason, category, ban_scope, ban_duration,
@@ -110,14 +130,16 @@ export class AdminMembersBlacklistRepository {
                $11, CURRENT_DATE, $12, 'BLACKLISTED', $13::date, $14::date, $15,
                $16, $17, $18, $19, $20, $21, 0)
        RETURNING id::text AS id, library_id::text AS library_id, member_id::text AS member_id, branch_id::text AS branch_id,
+                 (SELECT b.name FROM public.branches b WHERE b.id = branch_id AND b.deleted_at IS NULL LIMIT 1) AS branch_name,
                  student_name, phone, reason, category, ban_scope, ban_duration, blacklisted_by,
                  blacklisted_on::text AS blacklisted_on, previous_seat, status, ban_valid_until::text AS ban_valid_until,
                  incident_date::text AS incident_date, incident_location, fir_ref_no,
-                 revoked_seat, revoked_locker, blocked_biometric, confiscated_deposit, incident_notes, created_at`,
+                 revoked_seat, revoked_locker, blocked_biometric, confiscated_deposit, incident_notes,
+                 pardon_reason, pardon_date::text AS pardon_date, pardoned_by, created_at`,
       [
         randomUUID(),
         input.libraryId,
-        input.memberId,
+        resolvedMemberId,
         input.branchId,
         input.studentName,
         input.phone,
@@ -141,7 +163,7 @@ export class AdminMembersBlacklistRepository {
 
     if (!rows[0]) throw new InternalServerErrorException('BLACKLIST_INSERT_EMPTY_RESULT');
 
-    if (input.memberId) {
+    if (resolvedMemberId) {
       await manager.query(
         `UPDATE public.admin_members
          SET status = 'BLOCKED',
@@ -150,7 +172,7 @@ export class AdminMembersBlacklistRepository {
              revision = revision + 1,
              updated_at = CURRENT_TIMESTAMP
          WHERE library_id = $1::uuid AND id = $2::uuid AND ($5::uuid IS NULL OR branch_id = $5::uuid) AND deleted_at IS NULL`,
-        [input.libraryId, input.memberId, input.revokedSeat, input.revokedLocker, input.branchId],
+        [input.libraryId, resolvedMemberId, input.revokedSeat, input.revokedLocker, input.branchId],
       );
     }
 
@@ -158,21 +180,51 @@ export class AdminMembersBlacklistRepository {
   }
 
   /**
-   * [Scope: TENANT_DB] Revokes an active blacklist ban.
+   * [Scope: TENANT_DB] Revokes an active blacklist ban and restores linked member access if no active bans remain.
    */
-  async revokeBlacklistEntry(manager: EntityManager, libraryId: string, entryId: string, branchId?: string): Promise<AdminMembersBlacklistDomain | null> {
+  async revokeBlacklistEntry(
+    manager: EntityManager,
+    libraryId: string,
+    entryId: string,
+    branchId?: string,
+    pardon?: { pardonReason?: string; pardonedBy?: string },
+  ): Promise<AdminMembersBlacklistDomain | null> {
     const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_blacklist_entries
-       SET status = 'REVOKED', revision = revision + 1, updated_at = CURRENT_TIMESTAMP
+       SET status = 'REVOKED',
+           pardon_reason = COALESCE($4, pardon_reason),
+           pardon_date = CURRENT_DATE,
+           pardoned_by = COALESCE($5, pardoned_by),
+           revision = revision + 1,
+           updated_at = CURRENT_TIMESTAMP
        WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
        RETURNING id::text AS id, library_id::text AS library_id, member_id::text AS member_id, branch_id::text AS branch_id,
+                 (SELECT b.name FROM public.branches b WHERE b.id = branch_id AND b.deleted_at IS NULL LIMIT 1) AS branch_name,
                  student_name, phone, reason, category, ban_scope, ban_duration, blacklisted_by,
                  blacklisted_on::text AS blacklisted_on, previous_seat, status, ban_valid_until::text AS ban_valid_until,
                  incident_date::text AS incident_date, incident_location, fir_ref_no,
-                 revoked_seat, revoked_locker, blocked_biometric, confiscated_deposit, incident_notes, created_at`,
-      [libraryId, entryId, branchId ?? null],
+                 revoked_seat, revoked_locker, blocked_biometric, confiscated_deposit, incident_notes,
+                 pardon_reason, pardon_date::text AS pardon_date, pardoned_by, created_at`,
+      [libraryId, entryId, branchId ?? null, pardon?.pardonReason ?? null, pardon?.pardonedBy ?? null],
     )) as AdminBlacklistDbRow[];
 
-    return rows[0] ? this.mapper.toDomain(rows[0]) : null;
+    const updated = rows[0];
+    if (!updated) return null;
+
+    if (updated.member_id) {
+      await manager.query(
+        `UPDATE public.admin_members m
+         SET status = 'ACTIVE', revision = m.revision + 1, updated_at = CURRENT_TIMESTAMP
+         WHERE m.library_id = $1::uuid AND m.id = $2::uuid AND m.status = 'BLOCKED' AND m.deleted_at IS NULL
+           AND NOT EXISTS (
+             SELECT 1 FROM public.admin_blacklist_entries e2
+             WHERE e2.library_id = $1::uuid AND e2.member_id = $2::uuid AND e2.id <> $3::uuid
+               AND e2.status = 'BLACKLISTED' AND e2.deleted_at IS NULL
+           )`,
+        [libraryId, updated.member_id, updated.id],
+      );
+    }
+
+    return this.mapper.toDomain(updated);
   }
 }

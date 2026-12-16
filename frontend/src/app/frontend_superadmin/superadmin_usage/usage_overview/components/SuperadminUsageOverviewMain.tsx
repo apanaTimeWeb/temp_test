@@ -12,8 +12,12 @@ import { useSuperadminUsageOverviewDetail } from '@/app/frontend_superadmin/supe
 import { useSuperadminUsageOverviewStore } from '@/app/frontend_superadmin/superadmin_usage/usage_overview/state/useSuperadminUsageOverviewStore';
 
 export default function SuperadminUsageOverviewMain() {
-  const { libraries, summary, isPending, isError, refetch } = useSuperadminUsageOverviewList();
+  const { libraries, total, summary, isPending, isFetching, isError, refetch } = useSuperadminUsageOverviewList();
   const {
+    page,
+    pageSize,
+    setPage,
+    setPageSize,
     selectedLibraryId,
     isDetailDrawerOpen,
     openDetailDrawer,
@@ -49,7 +53,10 @@ export default function SuperadminUsageOverviewMain() {
 
       {/* ── 3. Filters & Category Navigation ── */}
       <div className="space-y-4">
-        <SuperadminUsageOverviewFilters />
+        <SuperadminUsageOverviewFilters
+          onRefresh={refetch}
+          isRefreshing={isFetching && !isPending}
+        />
 
         {/* ── 4. Main Quota Consumption Table / Empty State ── */}
         {isPending ? (
@@ -61,6 +68,11 @@ export default function SuperadminUsageOverviewMain() {
         ) : (
           <SuperadminUsageOverviewTable
             libraries={libraries}
+            page={page}
+            pageSize={pageSize}
+            totalItems={total}
+            onPageChange={setPage}
+            onPageSizeChange={setPageSize}
             onSelectLibrary={openDetailDrawer}
           />
         )}

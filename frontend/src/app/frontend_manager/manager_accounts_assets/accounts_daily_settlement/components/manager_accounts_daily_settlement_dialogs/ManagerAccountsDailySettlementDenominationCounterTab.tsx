@@ -57,10 +57,10 @@ export function ManagerAccountsDailySettlementDenominationCounterTab({
         <div
           className={`p-3.5 rounded-xl border shadow-xs space-y-1 ${
             discrepancy === 0
-              ? 'bg-success border-success text-success dark:text-success'
+              ? 'bg-success-bg border-success-border text-success-text'
               : discrepancy > 0
-              ? 'bg-warning border-warning text-warning dark:text-warning'
-              : 'bg-danger border-danger text-danger dark:text-danger'
+              ? 'bg-warning-bg border-warning-border text-warning-text'
+              : 'bg-danger-bg border-danger-border text-danger-text'
           }`}
         >
           <span className="text-micro font-semibold uppercase tracking-wider block">Cash Discrepancy</span>

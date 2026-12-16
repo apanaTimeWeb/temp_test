@@ -41,49 +41,49 @@ export function AdminAccountsExpensesApprovalModal({
           </DialogHeader>
 
           {/* Request Details Box */}
-          <div className="rounded-lg border border-border bg-muted p-3.5 text-xs space-y-2">
+          <div className="rounded-lg border border-border bg-surface-highlight p-3.5 text-xs space-y-2">
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <span className="text-muted-foreground">{t('BRANCH')}:</span>
-                <p className="font-semibold text-foreground">{displayValue(expense.branchName)}</p>
+                <span className="text-text-secondary">{t('BRANCH')}:</span>
+                <p className="font-semibold text-text-primary">{displayValue(expense.branchName)}</p>
               </div>
               <div>
-                <span className="text-muted-foreground">{t('REQUESTED_BY')}:</span>
-                <p className="font-semibold text-foreground">{displayValue(expense.requestedBy ?? expense.paidBy)}</p>
+                <span className="text-text-secondary">{t('REQUESTED_BY')}:</span>
+                <p className="font-semibold text-text-primary">{displayValue(expense.requestedBy ?? expense.paidBy)}</p>
               </div>
             </div>
 
             {expense.vendorName && (
               <div className="border-t border-border pt-2">
-                <span className="text-muted-foreground">Vendor / Payee:</span>
-                <p className="font-semibold text-foreground">{expense.vendorName}</p>
+                <span className="text-text-secondary">Vendor / Payee:</span>
+                <p className="font-semibold text-text-primary">{expense.vendorName}</p>
               </div>
             )}
 
             <div className="grid grid-cols-2 gap-2 border-t border-border pt-2">
               <div>
-                <span className="text-muted-foreground">{t('CATEGORY')}:</span>
-                <p className="text-foreground font-medium">{expense.category}</p>
+                <span className="text-text-secondary">{t('CATEGORY')}:</span>
+                <p className="text-text-primary font-medium">{expense.category}</p>
               </div>
               <div>
-                <span className="text-muted-foreground">{t('AMOUNT')}:</span>
-                <p className="font-mono text-base font-bold text-foreground">
+                <span className="text-text-secondary">{t('AMOUNT')}:</span>
+                <p className="font-mono text-base font-bold text-text-primary">
                   {formatAdminAccountingCurrency(expense.amount, locale)}
                 </p>
               </div>
             </div>
 
             <div className="border-t border-border pt-2">
-              <span className="text-muted-foreground">{t('DESCRIPTION')}:</span>
-              <p className="text-foreground">{expense.description}</p>
+              <span className="text-text-secondary">{t('DESCRIPTION')}:</span>
+              <p className="text-text-primary">{expense.description}</p>
               {expense.notes && (
-                <p className="text-xs text-muted-foreground mt-0.5 italic">{expense.notes}</p>
+                <p className="text-xs text-text-secondary mt-0.5 italic">{expense.notes}</p>
               )}
             </div>
 
             {expense.receiptUrl && (
               <div className="border-t border-border pt-2 flex items-center justify-between">
-                <span className="text-muted-foreground">Attached Quotation / Bill:</span>
+                <span className="text-text-secondary">Attached Quotation / Bill:</span>
                 <a
                   href={expense.receiptUrl}
                   target="_blank"
@@ -102,7 +102,7 @@ export function AdminAccountsExpensesApprovalModal({
               type="button"
               disabled={isSubmitting}
               onClick={onCancel}
-              className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-foreground hover:bg-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60"
+              className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-text-primary hover:bg-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60"
             >
               {t('CANCEL')}
             </button>

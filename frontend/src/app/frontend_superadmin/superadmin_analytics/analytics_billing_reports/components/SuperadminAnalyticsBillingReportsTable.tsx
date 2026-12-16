@@ -58,7 +58,7 @@ export function SuperadminAnalyticsBillingReportsTable({
           <h3 className="text-sm font-bold text-text-primary tracking-tight flex items-center gap-2">
             <span>Platform Invoices & Billing Ledger</span>
             <span className="px-2 py-0.5 rounded-full bg-primary-subtle border border-border text-primary-text font-mono text-xs font-semibold">
-              {records.length} records
+              {count} records
             </span>
           </h3>
           <p className="text-xs text-text-secondary mt-0.5">High-level payment settlements, SaaS invoices, and subscription collections</p>
@@ -83,7 +83,16 @@ export function SuperadminAnalyticsBillingReportsTable({
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
-            {pagedRecords.map((r) => {
+            {isLoading && pagedRecords.length === 0 ? (
+              Array.from({ length: 5 }).map((_, idx) => (
+                <tr key={`skeleton-${idx}`} className="motion-safe:animate-pulse">
+                  <td colSpan={7} className="py-4 px-4">
+                    <div className="h-4 rounded bg-input w-full" />
+                  </td>
+                </tr>
+              ))
+            ) : (
+              pagedRecords.map((r) => {
               const statusCfg = BILLING_PAYMENT_STATUS_COLORS[r.paymentStatus] ?? { bg: 'bg-input border-border', text: 'text-text-secondary' };
               const isSelected = selectedRecord?.id === r.id;
 
@@ -146,7 +155,8 @@ export function SuperadminAnalyticsBillingReportsTable({
                   </td>
                 </tr>
               );
-            })}
+            })
+            )}
           </tbody>
         </table>
       </div>

@@ -24,4 +24,29 @@ export const SuperadminFullPlatformBackupRequestSchema = z.object({
   reason: z.string().min(5, 'Audit memo must be at least 5 characters').max(255),
 });
 
+export const SuperadminBackupScheduleRecordSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().optional(),
+  frequency: z.enum(['HOURLY_WAL', 'DAILY', 'TWICE_DAILY', 'WEEKLY']).optional().default('DAILY'),
+  cronExpression: z.string().optional().default('0 2 * * *'),
+  scope: z.string().optional().default('FULL_PLATFORM'),
+  storageTarget: z.string().optional().default('DUAL_REGION'),
+  retentionDays: z.coerce.number().int().min(1).max(3650).optional().default(30),
+  encryptionStandard: z.enum(['AES_256_GCM', 'CHACHA20']).optional().default('AES_256_GCM'),
+  isActive: z.boolean().optional(),
+  enabled: z.boolean().optional(),
+  status: z.string().optional(),
+  lastRunTimestamp: z.string().optional(),
+  lastRunStatus: z.enum(['SUCCESS', 'FAILED', 'IN_PROGRESS']).optional(),
+  nextRunTimestamp: z.string().optional(),
+  createdAt: z.string().optional(),
+});
+
+export const SuperadminFullBackupResponseSchema = z.object({
+  snapshotId: z.string().optional(),
+  id: z.string().optional(),
+  status: z.string().optional().default('QUEUED'),
+  estimatedCompletionTime: z.string().optional().default('2 minutes'),
+});
+
 export type SuperadminFullPlatformBackupFormValues = z.infer<typeof SuperadminFullPlatformBackupRequestSchema>;

@@ -35,8 +35,16 @@ export class SuperadminLibrariesOnboardingSetupOnboardingStateQueryService {
     libraryId: string,
   ): Promise<SuperadminLibrariesOnboardingSetupOnboardingStateResponseDto> {
     this.auth.assertAuthorized(context);
-    const state = await this.reader.findByLibraryId(libraryId);
-    if (!state) throw new OnboardingDraftNotFoundException(libraryId);
+    const state =
+      (await this.reader.findByLibraryId(libraryId)) ?? {
+        id: libraryId,
+        libraryId,
+        currentStep: 1,
+        completedSteps: [],
+        skipped: false,
+        completed: false,
+        revision: 0,
+      };
     return mapOnboardingStateToResponseDto(state, context.requestId);
   }
 

@@ -28,7 +28,7 @@ export function SuperadminCommunicationNotificationCenterOverviewKpis({
         </div>
         <div className="mt-3 flex items-baseline justify-between gap-2">
           <p className="text-3xl font-black tracking-tight text-info-text">
-            {usage?.totalDispatched.toLocaleString() ?? '28,450'}
+            {(usage?.totalDispatched ?? 0).toLocaleString()}
           </p>
           <span className="inline-flex items-center text-xs font-semibold text-info-text bg-info-bg border border-border px-2.5 py-0.5 rounded-full">
             3 Channels
@@ -37,7 +37,7 @@ export function SuperadminCommunicationNotificationCenterOverviewKpis({
         <div className="mt-2.5 flex items-center gap-1.5 text-xs">
           <span className="inline-flex items-center gap-1.5 font-semibold rounded-full px-2.5 py-0.5 border text-success-text bg-success-bg border-border">
             <span className="w-1.5 h-1.5 rounded-full bg-success motion-safe:animate-pulse" />
-            ↑ 12% vs last cycle
+            {usage?.period ?? 'Current Cycle'} • Live PG Volume
           </span>
         </div>
       </div>
@@ -54,7 +54,7 @@ export function SuperadminCommunicationNotificationCenterOverviewKpis({
         </div>
         <div className="mt-3 flex items-baseline justify-between gap-2">
           <p className="text-3xl font-black tracking-tight text-success-text">
-            {usage?.overallDeliveryRate ?? 98.35}%
+            {usage?.overallDeliveryRate ?? 0}%
           </p>
           <span className="inline-flex items-center text-xs font-semibold text-success-text bg-success-bg border border-border px-2.5 py-0.5 rounded-full">
             SLA Compliant
@@ -63,7 +63,7 @@ export function SuperadminCommunicationNotificationCenterOverviewKpis({
         <div className="mt-2.5 flex items-center gap-1.5 text-xs">
           <span className="inline-flex items-center gap-1.5 font-semibold rounded-full px-2.5 py-0.5 border text-success-text bg-success-bg border-border">
             <span className="w-1.5 h-1.5 rounded-full bg-success" />
-            {usage?.totalDelivered.toLocaleString() ?? '27,980'} delivered
+            {(usage?.totalDelivered ?? 0).toLocaleString()} delivered
           </span>
         </div>
       </div>
@@ -112,7 +112,7 @@ export function SuperadminCommunicationNotificationCenterOverviewKpis({
         </div>
         <div className="mt-3 flex items-baseline justify-between gap-2">
           <p className="text-3xl font-black tracking-tight text-purple-text">
-            10
+            {usage?.activeAutomatedTriggersCount ?? 0}
           </p>
           <span className="inline-flex items-center text-xs font-semibold text-purple-text bg-purple-bg border border-border px-2.5 py-0.5 rounded-full">
             All Active

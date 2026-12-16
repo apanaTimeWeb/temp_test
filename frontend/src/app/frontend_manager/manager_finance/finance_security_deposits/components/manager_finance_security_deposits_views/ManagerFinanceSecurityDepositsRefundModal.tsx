@@ -147,7 +147,7 @@ export default function ManagerFinanceSecurityDepositsRefundModal({
           </div>
 
           {/* Property Damage Deduction Section */}
-          <div className="p-3 bg-surface-muted rounded-xl border border-border space-y-2">
+          <div className="p-3 bg-surface-highlight rounded-xl border border-border space-y-2">
             <label className="flex items-center justify-between cursor-pointer select-none">
               <span className="text-xs font-semibold text-text-primary">Property Damage Deduction?</span>
               <input

@@ -39,6 +39,11 @@ vi.mock('@/app/frontend_admin/admin_communication/communication_notices/api/admi
     return { success: true, data: created };
   }),
   deleteAdminCommunicationNotice: vi.fn(async () => ({ success: true, data: null })),
+  updateAdminCommunicationNotice: vi.fn(async (_id: string, body: Record<string, unknown>) => ({ success: true, data: body })),
+  broadcastAdminCommunicationNotice: vi.fn(async (id: string) => ({
+    success: true,
+    data: { id, title: 'Emergency', recipientCount: 12, channels: ['WHATSAPP'], broadcastedAt: new Date().toISOString() },
+  })),
 }));
 
 vi.mock('@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider', async (importOriginal) => {

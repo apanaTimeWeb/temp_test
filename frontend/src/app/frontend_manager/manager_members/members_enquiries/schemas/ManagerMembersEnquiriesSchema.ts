@@ -27,7 +27,11 @@ export const managerCrmMarkLostSchema = z.object({ reason: z.string().optional()
 export type ManagerMembersEnquiriesMarkLostFormData = z.infer<typeof managerCrmMarkLostSchema>;
 
 export const managerCrmFollowUpSchema = z.object({
-  id: z.string(), date: z.string(), time: z.string(), by: z.string(), remark: z.string(),
+  id: z.string(),
+  date: z.string(),
+  time: z.string().optional().default('—'),
+  by: z.string(),
+  remark: z.string(),
 });
 export const managerCrmEnquirySchema = z.object({
   id: z.string(),

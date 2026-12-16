@@ -16,16 +16,16 @@ export function downloadSuperadminInvoicesExcel(
   const tableRows = invoices
     .map((inv, idx) => {
       const isPaid = inv.status === 'Paid';
-      const statusColor = isPaid ? '#059669' : '#e11d48';
+      const statusColor = isPaid ? 'rgb(5, 150, 105)' : 'rgb(225, 29, 72)';
       return `
-      <tr style="background-color: ${idx % 2 === 0 ? '#ffffff' : '#f8fafc'};">
-        <td style="padding: 8px; border: 1px solid #cbd5e1; font-weight: bold; font-family: monospace;">${escapeHtml(inv.id)}</td>
-        <td style="padding: 8px; border: 1px solid #cbd5e1;">${escapeHtml(inv.tenant)}</td>
-        <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: center;">${escapeHtml(inv.date)}</td>
-        <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: right; font-weight: bold;">₹${inv.amount.toLocaleString('en-IN')}</td>
-        <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: center; color: ${statusColor}; font-weight: bold;">${escapeHtml(inv.status)}</td>
-        <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: center;">${escapeHtml(inv.method)}</td>
-        <td style="padding: 8px; border: 1px solid #cbd5e1; font-family: monospace; font-size: 10pt;">${escapeHtml(inv.gst)}</td>
+      <tr style="background-color: ${idx % 2 === 0 ? 'rgb(255, 255, 255)' : 'rgb(248, 250, 252)'};">
+        <td style="padding: 8px; border: 1px solid rgb(203, 213, 225); font-weight: bold; font-family: monospace;">${escapeHtml(inv.id)}</td>
+        <td style="padding: 8px; border: 1px solid rgb(203, 213, 225);">${escapeHtml(inv.tenant)}</td>
+        <td style="padding: 8px; border: 1px solid rgb(203, 213, 225); text-align: center;">${escapeHtml(inv.date)}</td>
+        <td style="padding: 8px; border: 1px solid rgb(203, 213, 225); text-align: right; font-weight: bold;">₹${inv.amount.toLocaleString('en-IN')}</td>
+        <td style="padding: 8px; border: 1px solid rgb(203, 213, 225); text-align: center; color: ${statusColor}; font-weight: bold;">${escapeHtml(inv.status)}</td>
+        <td style="padding: 8px; border: 1px solid rgb(203, 213, 225); text-align: center;">${escapeHtml(inv.method)}</td>
+        <td style="padding: 8px; border: 1px solid rgb(203, 213, 225); font-family: monospace; font-size: 10pt;">${escapeHtml(inv.gst)}</td>
       </tr>`;
     })
     .join('');
@@ -38,7 +38,7 @@ export function downloadSuperadminInvoicesExcel(
     <style>
       body { font-family: Calibri, Arial, sans-serif; font-size: 11pt; }
       table { border-collapse: collapse; width: 100%; }
-      th { background-color: #4f46e5; color: #ffffff; padding: 10px; font-weight: bold; border: 1px solid #4338ca; text-align: left; }
+      th { background-color: rgb(79, 70, 229); color: white; padding: 10px; font-weight: bold; border: 1px solid rgb(67, 56, 202); text-align: left; }
     </style>
   </head>
   <body>

@@ -3,6 +3,8 @@ import * as apiModule from '@/lib/api';
 import {
   changeManagerPassword,
   fetchManagerSecuritySettings,
+  revokeManagerSecuritySession,
+  revokeOtherManagerSecuritySessions,
   updateManagerSecuritySettings,
 } from '../api/manager_settings_security.api';
 import { MANAGER_SETTINGS_SECURITY_API } from '../config/manager_settings_security.url_config';
@@ -96,5 +98,37 @@ describe('manager_settings_security.api contract', () => {
       body: JSON.stringify(body),
     });
     expect(res.success).toBe(true);
+  });
+
+  it('revokes single and bulk manager sessions with idempotency keys', async () => {
+    mockApiFetch
+      .mockResolvedValueOnce({
+        success: true,
+        requestId: 'req_sec_rev1',
+        statusCode: 200,
+        message: 'revoked',
+        data: { revokedSessionId: 'sess-123' },
+      })
+      .mockResolvedValueOnce({
+        success: true,
+        requestId: 'req_sec_rev_all',
+        statusCode: 200,
+        message: 'revoked others',
+        data: { revokedCount: 2 },
+      });
+
+    const singleRes = await revokeManagerSecuritySession('sess-123', 'idem-rev-1');
+    expect(mockApiFetch).toHaveBeenCalledWith(
+      MANAGER_SETTINGS_SECURITY_API.REVOKE_SESSION('sess-123'),
+      { method: 'DELETE', idempotencyKey: 'idem-rev-1' },
+    );
+    expect(singleRes.success).toBe(true);
+
+    const bulkRes = await revokeOtherManagerSecuritySessions('idem-rev-all');
+    expect(mockApiFetch).toHaveBeenCalledWith(
+      MANAGER_SETTINGS_SECURITY_API.REVOKE_OTHER_SESSIONS,
+      { method: 'POST', idempotencyKey: 'idem-rev-all', body: JSON.stringify({}) },
+    );
+    expect(bulkRes.success).toBe(true);
   });
 });

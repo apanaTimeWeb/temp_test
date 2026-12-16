@@ -1,6 +1,7 @@
 'use client';
 // RESPONSIBILITY: Owns the secondary member-directory tab views and their demo-only local forms.
 
+import AdminMembersDirectoryBulkImportModal from '@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectoryBulkImportModal';
 import { AdminMembersDirectoryRenewalsTabView } from '@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectoryRenewalsTabView';
 import type { AdminMembersCategory, AdminMembersDemoMutationResult, AdminMembersDepartment } from '@/app/frontend_admin/admin_members/members_directory/schemas/AdminMembersDirectorySchema';
 import type { AdminMembersDirectorySecondaryViewsProps } from '@/app/frontend_admin/admin_members/members_directory/types/AdminMembersDirectoryComponentTypes';
@@ -21,6 +22,7 @@ export default function AdminMembersDirectorySecondaryViews({ model }: AdminMemb
   const [departmentName, setDepartmentName] = useState('');
   const [departmentHead, setDepartmentHead] = useState('');
   const [departmentError, setDepartmentError] = useState<string | null>(null);
+  const [showImportModal, setShowImportModal] = useState(false);
 
   type DeptSortField = 'name' | 'head' | 'members';
   const [deptSortField, setDeptSortField] = useState<DeptSortField | null>(null);
@@ -224,8 +226,38 @@ export default function AdminMembersDirectorySecondaryViews({ model }: AdminMemb
         <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-primary-subtle text-primary" aria-hidden="true"><UploadCloud size={22} /></div>
         <h2 id="admin-members-import-title" className="mb-3 text-2xl font-bold text-text-primary">{t('IMPORT_TITLE')}</h2>
         <p className="mt-2 text-text-secondary">{t('IMPORT_DESCRIPTION')}</p>
-        <p className="mt-3 rounded-md border border-warning bg-warning-bg p-4 text-warning-text" role="status">{t('IMPORT_UNAVAILABLE')}</p>
-        <button type="button" className="admin-btn-ghost mt-3 min-h-11" disabled title={t('IMPORT_TEMPLATE_BLOCKED')}><DownloadCloud size={18} aria-hidden="true" /> {t('IMPORT_TEMPLATE')}</button>
+        <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+          <button type="button" className="admin-btn-primary min-h-11" onClick={() => setShowImportModal(true)}>
+            <UploadCloud size={18} aria-hidden="true" /> {t('BULK_IMPORT_CSV')}
+          </button>
+          <button
+            type="button"
+            className="admin-btn-ghost min-h-11"
+            onClick={() => {
+              const csv = '\uFEFF"Full Name","Mobile Number","Email Address","Shift","Plan Type","Seat Number","Branch"\r\n';
+              if (typeof window !== 'undefined' && typeof URL.createObjectURL === 'function') {
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'smart_library_members_import_template.csv';
+                link.click();
+                URL.revokeObjectURL(url);
+              }
+              toast.success('Sample CSV template downloaded.', { id: 'admin-members-import-template' });
+            }}
+          >
+            <DownloadCloud size={18} aria-hidden="true" /> {t('IMPORT_TEMPLATE')}
+          </button>
+        </div>
+        <AdminMembersDirectoryBulkImportModal
+          isOpen={showImportModal}
+          onClose={() => setShowImportModal(false)}
+          onImport={(members) => {
+            model.handleBulkAddMembers(members);
+            setShowImportModal(false);
+          }}
+        />
       </section>
     );
   }

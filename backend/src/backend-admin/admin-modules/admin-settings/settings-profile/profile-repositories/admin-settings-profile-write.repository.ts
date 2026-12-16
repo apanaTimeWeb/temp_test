@@ -92,7 +92,7 @@ export class AdminSettingsProfileWriteRepository {
     try {
       await manager.query(
         `UPDATE public.superadmin_users_directory_records
-         SET payload = jsonb_set(payload, '{isTemporaryPassword}', 'false'::jsonb),
+         SET is_temporary_password = false,
              updated_at = NOW()
          WHERE lower(email) = lower($1) AND deleted_at IS NULL`,
         [email],
@@ -100,5 +100,25 @@ export class AdminSettingsProfileWriteRepository {
     } catch {
       // Directory table may not exist in isolated admin-only test environments
     }
+  }
+
+  /**
+   * [Scope: MASTER_DB] Revokes an active session owned by the authenticated user.
+   */
+  async revokeUserSession(manager: EntityManager, userId: string, sessionId: string): Promise<{ id: string } | null> {
+    const rows = extractReturningRows(await manager.query(
+      `UPDATE public.user_sessions
+       SET status = 'REVOKED',
+           revoked_at = NOW(),
+           updated_at = NOW(),
+           revision = revision + 1
+       WHERE id = $2::uuid
+         AND user_id = $1::uuid
+         AND deleted_at IS NULL
+         AND revoked_at IS NULL
+       RETURNING id::text AS id`,
+      [userId, sessionId],
+    )) as Array<{ id: string }>;
+    return rows[0] ?? null;
   }
 }

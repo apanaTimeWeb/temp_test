@@ -11,8 +11,22 @@ export const SuperadminCommunicationNoticeResponseSchema = z.object({
   id: SuperadminCommunicationIdentifierSchema,
   title: z.string().optional(),
   message: z.string().optional(),
+  postedBy: z.string().optional(),
+  status: z.string().optional(),
   createdAt: z.string().optional(),
   validTill: z.string().optional(),
+  lastBroadcastAt: z.string().optional(),
 }).passthrough();
 
 export const SuperadminCommunicationNoticesResponseSchema = z.array(SuperadminCommunicationNoticeResponseSchema);
+
+export const SuperadminCommunicationNoticeDeleteResponseSchema = z.object({
+  id: SuperadminCommunicationIdentifierSchema,
+  deleted: z.boolean().optional(),
+}).passthrough();
+
+export const SuperadminCommunicationMutationEnvelopeSchema = z.object({
+  success: z.boolean().optional(),
+  message: z.string().optional(),
+  data: z.unknown().optional(),
+}).passthrough();

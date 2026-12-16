@@ -5,6 +5,7 @@ export type TemplateDispatchChannel = 'auto_api_single' | 'manual_free_web';
 
 export interface Template {
   id: string;
+  templateKey?: string;
   label: string;
   icon: string;
   body: string;
@@ -22,6 +23,14 @@ export interface StudentSampleProfile {
   libraryname: string;
   phone: string;
   seat: string;
+}
+
+export interface VariableDiagnostics {
+  totalTokens: number;
+  validTokens: string[];
+  aliasTokens: { token: string; suggested: string }[];
+  unknownTokens: string[];
+  isAllValid: boolean;
 }
 
 // RESPONSIBILITY: Render the ManagerCommunicationWhatsappTemplates feature view and preserve route query context.

@@ -1,7 +1,7 @@
 'use client';
 // RESPONSIBILITY: AdminProfilePasswordForm component owned by admin_profile; responsibility folder: admin_profile_forms.
 
-import { useAdminSettingsProfileMutations } from '@/app/frontend_admin/admin_settings/settings_profile/hooks/useAdminSettingsProfileData';
+import { useAdminSettingsProfileMutations } from '@/app/frontend_admin/admin_settings/settings_profile/hooks/useAdminSettingsProfileMutations';
 import { AdminProfilePasswordSchema,getAdminProfileValidationMessageKey,type AdminProfilePasswordFormValues } from '@/app/frontend_admin/admin_settings/settings_profile/schemas/AdminSettingsProfileSchema';
 import { ADMIN_ROUTES } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminApplicationRoutes';
 import type { AdminSettingsProfileFormProps } from '@/app/frontend_admin/admin_settings/settings_profile/types/AdminSettingsProfileTypes';
@@ -85,7 +85,7 @@ export default function AdminProfilePasswordForm({ onDirtyChange }: AdminSetting
             <span className="text-danger-text" aria-hidden="true">*</span>
           </div>
           <div className="relative">
-            <input maxLength={30}
+            <input maxLength={128}
               id="admin-profile-current-password"
               type={showCurrentPassword ? 'text' : 'password'}
               autoComplete="current-password"
@@ -128,7 +128,7 @@ export default function AdminProfilePasswordForm({ onDirtyChange }: AdminSetting
               <span className="text-danger-text" aria-hidden="true">*</span>
             </div>
             <div className="relative">
-              <input maxLength={30}
+              <input maxLength={128}
                 id="admin-profile-new-password"
                 type={showNewPassword ? 'text' : 'password'}
                 autoComplete="new-password"
@@ -169,7 +169,7 @@ export default function AdminProfilePasswordForm({ onDirtyChange }: AdminSetting
               <span className="text-danger-text" aria-hidden="true">*</span>
             </div>
             <div className="relative">
-              <input maxLength={30}
+              <input maxLength={128}
                 id="admin-profile-confirm-password"
                 type={showConfirmPassword ? 'text' : 'password'}
                 autoComplete="new-password"

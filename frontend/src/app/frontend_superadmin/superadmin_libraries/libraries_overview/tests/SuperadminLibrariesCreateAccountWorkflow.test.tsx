@@ -61,8 +61,10 @@ describe('SuperAdmin Library Account & Admin Panel Creation Workflow', () => {
     // Step A: Fill Organization Details
     expect(screen.getByText('Section A: Library & Organization Details')).toBeTruthy();
     const nameInput = screen.getByPlaceholderText('e.g. Apex Knowledge Hub');
+    const codeInput = screen.getByPlaceholderText('e.g. APX-DEL-101');
     await act(async () => {
       fireEvent.change(nameInput, { target: { value: 'Imperial Reading Lounge' } });
+      fireEvent.change(codeInput, { target: { value: 'IMP-DEL-101' } });
     });
 
     // Click Continue to Step B
@@ -75,9 +77,11 @@ describe('SuperAdmin Library Account & Admin Panel Creation Workflow', () => {
     expect(screen.getByText('Section B: Main Admin Account Creation')).toBeTruthy();
     const adminNameInput = screen.getByPlaceholderText('e.g. Rajesh Sharma');
     const adminEmailInput = screen.getByPlaceholderText('admin@apexlibrary.in');
+    const loginIdInput = screen.getByPlaceholderText('e.g. rajesh_apex');
     await act(async () => {
       fireEvent.change(adminNameInput, { target: { value: 'Siddharth Verma' } });
       fireEvent.change(adminEmailInput, { target: { value: 'siddharth@imperial.in' } });
+      fireEvent.change(loginIdInput, { target: { value: 'siddharth_imp' } });
     });
 
     // Continue to Step C
@@ -88,6 +92,11 @@ describe('SuperAdmin Library Account & Admin Panel Creation Workflow', () => {
     // Step C: Verify Branch Provisioning & Quota (max_branches = 3)
     expect(screen.getByText('Section C: Branch Provisioning')).toBeTruthy();
     expect(screen.getByText(/Plan Quota: 1 of 3 Branches/i)).toBeTruthy();
+
+    const branchNameInput = screen.getByPlaceholderText('e.g. South Extension Main Branch');
+    await act(async () => {
+      fireEvent.change(branchNameInput, { target: { value: 'Main Campus' } });
+    });
 
     // Add 2nd branch
     const addBranchBtn = screen.getByText('Add Branch');

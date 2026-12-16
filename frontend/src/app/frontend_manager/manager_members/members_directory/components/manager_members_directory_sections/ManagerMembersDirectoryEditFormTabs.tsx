@@ -1,6 +1,8 @@
-﻿'use client';
+'use client';
 // RESPONSIBILITY: Tab field views for editing member profile attributes with multi-shift support and seat/locker dropdowns.
 
+import { useMemo } from 'react';
+import { useManagerMembersDirectoryAllEditOptions } from '@/app/frontend_manager/manager_members/members_directory/hooks/useManagerMembersDirectoryEditOptions';
 import type { ManagerMembersDirectoryRecord } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
 import { Check } from 'lucide-react';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
@@ -29,19 +31,40 @@ const GOALS = ['UPSC Civil Services', 'State PSC', 'SSC CGL / CHSL', 'Banking / 
 const INPUT_CLS = 'mgr-input w-full focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 outline-none';
 
 export function ManagerMembersDirectoryEditFormTabs({ activeTab, formData, onChange, errorId }: ManagerMembersDirectoryEditFormTabsProps) {
+  const editOptions = useManagerMembersDirectoryAllEditOptions();
+  const planOptions = editOptions.plans;
+  const livePlans = useMemo(
+    () => Array.from(new Set(planOptions.map((p) => String(p?.name ?? '').trim()).filter(Boolean))),
+    [planOptions],
+  );
+  const liveSeats = useMemo(() => {
+    const dbSeats = (editOptions.availableSeats ?? []).map((s) => s.seatCode).filter(Boolean);
+    return Array.from(new Set([...(formData.seat ? [formData.seat] : []), ...(dbSeats.length > 0 ? dbSeats : SEAT_PRESETS)]));
+  }, [editOptions.availableSeats, formData.seat]);
+  const liveLockers = useMemo(() => {
+    const dbLockers = (editOptions.availableLockers ?? []).map((l) => l.lockerCode).filter(Boolean);
+    return Array.from(
+      new Set([
+        ...(formData.locker && formData.locker !== 'None' ? [formData.locker] : []),
+        ...(dbLockers.length > 0 ? dbLockers : LOCKER_PRESETS),
+      ]),
+    );
+  }, [editOptions.availableLockers, formData.locker]);
+
   if (activeTab === 'personal') {
     return (
       <div className="space-y-3.5">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
             <label htmlFor="edit-member-name" className="block text-xs font-semibold text-text-secondary mb-1">Student Full Name *</label>
-            <input maxLength={30} id="edit-member-name" type="text" required aria-required="true" aria-describedby={errorId} className={INPUT_CLS} value={formData.name} onChange={(e) => onChange('name', e.target.value)} />
+            <input maxLength={100} id="edit-member-name" type="text" required aria-required="true" aria-describedby={errorId} className={INPUT_CLS} value={formData.name} onChange={(e) => onChange('name', e.target.value)} />
           </div>
           <div>
             <label htmlFor="edit-member-phone" className="block text-xs font-semibold text-text-secondary mb-1">Phone Number (10 Digits) *</label>
             <input
               id="edit-member-phone"
               type="tel"
+              inputMode="numeric"
               maxLength={10}
               required
               aria-required="true"
@@ -55,7 +78,7 @@ export function ManagerMembersDirectoryEditFormTabs({ activeTab, formData, onCha
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
             <label htmlFor="edit-member-email" className="block text-xs font-semibold text-text-secondary mb-1">Email Address</label>
-            <input maxLength={30} id="edit-member-email" type="email" className={INPUT_CLS} value={formData.email || ''} onChange={(e) => onChange('email', e.target.value)} />
+            <input maxLength={160} id="edit-member-email" type="email" className={INPUT_CLS} value={formData.email || ''} onChange={(e) => onChange('email', e.target.value)} />
           </div>
           <div>
             <label htmlFor="edit-member-gender" className="block text-xs font-semibold text-text-secondary mb-1">Gender</label>
@@ -94,8 +117,8 @@ export function ManagerMembersDirectoryEditFormTabs({ activeTab, formData, onCha
       onChange('shift', consolidated);
     };
 
-    const allSeats = formData.seat && !SEAT_PRESETS.includes(formData.seat) ? [formData.seat, ...SEAT_PRESETS] : SEAT_PRESETS;
-    const allLockers = formData.locker && formData.locker !== 'None' && !LOCKER_PRESETS.includes(formData.locker) ? [formData.locker, ...LOCKER_PRESETS] : LOCKER_PRESETS;
+    const allSeats = liveSeats;
+    const allLockers = liveLockers;
 
     return (
       <div className="space-y-4">
@@ -196,13 +219,14 @@ export function ManagerMembersDirectoryEditFormTabs({ activeTab, formData, onCha
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
             <label htmlFor="edit-member-guardian" className="block text-xs font-semibold text-text-secondary mb-1">Parent / Guardian Name</label>
-            <input maxLength={30} id="edit-member-guardian" type="text" placeholder="Guardian Full Name" className={INPUT_CLS} value={formData.guardian || ''} onChange={(e) => onChange('guardian', e.target.value)} />
+            <input maxLength={100} id="edit-member-guardian" type="text" placeholder="Guardian Full Name" className={INPUT_CLS} value={formData.guardian || ''} onChange={(e) => onChange('guardian', e.target.value)} />
           </div>
           <div>
             <label htmlFor="edit-member-emergency" className="block text-xs font-semibold text-text-secondary mb-1">Guardian Emergency Contact (Optional)</label>
             <input
               id="edit-member-emergency"
               type="tel"
+              inputMode="numeric"
               maxLength={10}
               placeholder="10-digit mobile number"
               className={`${INPUT_CLS} font-mono`}
@@ -221,7 +245,7 @@ export function ManagerMembersDirectoryEditFormTabs({ activeTab, formData, onCha
           </div>
           <div>
             <label htmlFor="edit-member-department" className="block text-xs font-semibold text-text-secondary mb-1">Course / College / Department</label>
-            <input maxLength={30} id="edit-member-department" type="text" placeholder="B.Tech / General Studies" className={INPUT_CLS} value={formData.department || ''} onChange={(e) => onChange('department', e.target.value)} />
+            <input maxLength={120} id="edit-member-department" type="text" placeholder="B.Tech / General Studies" className={INPUT_CLS} value={formData.department || ''} onChange={(e) => onChange('department', e.target.value)} />
           </div>
         </div>
       </div>
@@ -234,7 +258,12 @@ export function ManagerMembersDirectoryEditFormTabs({ activeTab, formData, onCha
         <div>
           <label htmlFor="edit-member-plan" className="block text-xs font-semibold text-text-secondary mb-1">Membership Plan</label>
           <select id="edit-member-plan" className={INPUT_CLS} value={formData.type} onChange={(e) => onChange('type', e.target.value)}>
-            <option value="Basic">Basic</option><option value="Pro">Pro</option><option value="Enterprise">Enterprise</option>
+            {formData.type && !livePlans.includes(formData.type) && (
+              <option value={formData.type}>{formData.type}</option>
+            )}
+            {livePlans.map((planName) => (
+              <option key={planName} value={planName}>{planName}</option>
+            ))}
           </select>
         </div>
         <div>

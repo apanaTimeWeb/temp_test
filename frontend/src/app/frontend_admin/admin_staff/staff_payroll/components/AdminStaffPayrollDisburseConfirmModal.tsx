@@ -108,11 +108,11 @@ export function AdminStaffPayrollDisburseConfirmModal({
                 <p className="text-sm font-bold text-text-primary">{record.staffName}</p>
                 <p className="text-xs text-text-secondary">{record.role} · {record.branchName}</p>
                 <p className="mt-1 text-micro text-text-disabled">
-                  Bank: {record.bankDetails.bankName} ({record.bankDetails.accountNoMasked})
+                  {t('LABEL_BANK_SHORT')}: {record.bankDetails.bankName} ({record.bankDetails.accountNoMasked})
                 </p>
               </div>
               <div className="text-right">
-                <span className="text-xs text-text-secondary">Net Payable:</span>
+                <span className="text-xs text-text-secondary">{t('LABEL_NET_PAYABLE')}:</span>
                 <p className="text-xl font-extrabold text-primary">
                   {formatAdminStaffPayrollCurrency(record.netPayable)}
                 </p>

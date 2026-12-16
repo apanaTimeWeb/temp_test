@@ -13,3 +13,70 @@ export const SUPERADMINSECURITYOVERVIEW_API_CONTRACT_STATUS = {
 export async function fetchSecurityOverview(): Promise<ApiResponse<unknown>> {
   return apiFetch<unknown>(SUPERADMIN_SECURITY_OVERVIEW_API.GET);
 }
+
+export interface SecurityIsolationLibraryOption {
+  id: string;
+  code: string;
+  name: string;
+}
+
+export interface SecurityIsolationProbeResult {
+  status: number;
+  code: string;
+  message: string;
+  blocked: boolean;
+  timestamp: string;
+}
+
+export async function fetchSecurityIsolationLibraries(): Promise<ApiResponse<SecurityIsolationLibraryOption[]>> {
+  return apiFetch<SecurityIsolationLibraryOption[]>(SUPERADMIN_SECURITY_OVERVIEW_API.LIBRARIES, {
+    method: 'GET',
+  });
+}
+
+export async function runSecurityIsolationProbe(
+  payload: { sourceLibraryId: string; targetLibraryId: string; endpoint: string },
+  idempotencyKey: string,
+): Promise<ApiResponse<SecurityIsolationProbeResult>> {
+  return apiFetch<SecurityIsolationProbeResult>(SUPERADMIN_SECURITY_OVERVIEW_API.ISOLATION_PROBE, {
+    method: 'POST',
+    idempotencyKey,
+    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+    body: JSON.stringify(payload),
+  });
+}
+
+export interface SecurityGovernanceAdminOption {
+  id: string;
+  email: string;
+  name: string;
+  role: string;
+  branch: string;
+}
+
+export interface SecurityImpersonationResult {
+  sessionId: string;
+  targetEmail: string;
+  durationMinutes: number;
+  readOnly: boolean;
+  expiresAt: string;
+  loggedAt: string;
+}
+
+export async function fetchSecurityOverviewAdmins(): Promise<ApiResponse<SecurityGovernanceAdminOption[]>> {
+  return apiFetch<SecurityGovernanceAdminOption[]>(SUPERADMIN_SECURITY_OVERVIEW_API.ADMINS, {
+    method: 'GET',
+  });
+}
+
+export async function startSecurityImpersonation(
+  payload: { targetEmail: string; durationMinutes: number; readOnly: boolean; reason: string },
+  idempotencyKey: string,
+): Promise<ApiResponse<SecurityImpersonationResult>> {
+  return apiFetch<SecurityImpersonationResult>(SUPERADMIN_SECURITY_OVERVIEW_API.IMPERSONATION, {
+    method: 'POST',
+    idempotencyKey,
+    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+    body: JSON.stringify(payload),
+  });
+}

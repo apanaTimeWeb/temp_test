@@ -88,14 +88,68 @@ describe('manager_finance_fines_payments.api contracts', () => {
 
     const collectRes = await collectManagerFine(
       'fine-2',
-      { amountPaidMinor: 400, paymentMode: 'CASH' },
+      { amountPaidMinor: 400, paymentMode: 'CASH', referenceId: 'TXN-99' },
       'idem-collect-2',
     );
     expect(collectRes.success).toBe(true);
     expect(apiModule.apiFetch).toHaveBeenCalledWith(
       MANAGER_FINANCE_FINES_PAYMENTS_API.COLLECT('fine-2'),
-      expect.objectContaining({ method: 'POST', idempotencyKey: 'idem-collect-2' }),
+      expect.objectContaining({
+        method: 'POST',
+        idempotencyKey: 'idem-collect-2',
+        body: JSON.stringify({
+          mode: 'CASH',
+          amountPaidMinor: 400,
+          txnId: 'TXN-99',
+          remark: 'Ref: TXN-99',
+        }),
+      }),
     );
+  });
+
+  it('populates both paymentHistory and receipts for PAID backend domain rows', async () => {
+    mockApiFetch.mockResolvedValueOnce({
+      success: true,
+      message: 'OK',
+      requestId: 'req-paid',
+      data: [
+        {
+          id: 'fine-paid-1',
+          branchId: 'b-1',
+          memberId: 'm-1',
+          smartId: 'LIB-101',
+          studentName: 'Rohan Gupta',
+          phone: '9876543210',
+          email: 'rohan@example.com',
+          planName: 'Monthly Pro',
+          paymentId: 'pay-1',
+          receiptNumber: 'RCP-FINE-100',
+          txnId: 'UPI-123',
+          paymentMode: 'UPI',
+          collectedBy: 'Satyam',
+          fineType: 'Late Fee',
+          amountMinor: 25000,
+          waivedMinor: 0,
+          currency: 'INR',
+          daysOverdue: 5,
+          dueDate: '2026-10-01',
+          waiveReason: null,
+          status: 'PAID',
+          paidAt: '2026-10-02',
+        },
+      ],
+    });
+
+    const res = await fetchManagerFinesPayments();
+    expect(res.success).toBe(true);
+    if (res.success) {
+      expect(res.data.paymentHistory).toHaveLength(1);
+      expect(res.data.paymentHistory[0].receipt).toBe('RCP-FINE-100');
+      expect(res.data.paymentHistory[0].mode).toBe('UPI');
+      expect(res.data.receipts).toHaveLength(1);
+      expect(res.data.receipts[0].receiptNumber).toBe('RCP-FINE-100');
+      expect(res.data.receipts[0].plan).toBe('Monthly Pro');
+    }
   });
 
   it('validates CSV export payload on exportManagerFinesReport', async () => {

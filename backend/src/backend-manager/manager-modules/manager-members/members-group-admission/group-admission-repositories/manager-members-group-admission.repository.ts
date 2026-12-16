@@ -114,7 +114,7 @@ export class ManagerMembersGroupAdmissionRepository extends ManagerMembersGroupA
           dto.branchId,
           memberCode,
           item.fullName.trim(),
-          `${memberCode.toLowerCase()}@member.local`,
+          item.email?.trim() ? item.email.trim().toLowerCase() : `${memberCode.toLowerCase()}@member.local`,
           item.phone.trim(),
           dto.planId,
           item.shiftId,

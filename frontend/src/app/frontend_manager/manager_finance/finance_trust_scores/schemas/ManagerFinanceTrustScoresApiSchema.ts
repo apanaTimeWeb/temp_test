@@ -3,27 +3,38 @@ import { z } from 'zod';
 
 const RawTrustScoreRowSchema = z.object({
   rank: z.coerce.number().optional(),
-  studentName: z.string().optional().default(''),
-  smartId: z.string().optional().default(''),
-  shift: z.string().optional().default('Full Day'),
-  trustScore: z.coerce.number().optional().default(0),
-  totalPromises: z.coerce.number().optional().default(0),
-  timesChanged: z.coerce.number().optional().default(0),
-  fulfilledCount: z.coerce.number().optional().default(0),
-  badge: z.string().optional().default('Standard'),
+  studentName: z.string().nullable().optional(),
+  smartId: z.string().nullable().optional(),
+  shift: z.string().nullable().optional(),
+  trustScore: z.coerce.number().nullable().optional(),
+  totalPromises: z.coerce.number().nullable().optional(),
+  timesChanged: z.coerce.number().nullable().optional(),
+  fulfilledCount: z.coerce.number().nullable().optional(),
+  badge: z.string().nullable().optional(),
 }).passthrough();
 
+function normalizeBadge(rawBadge: string | null | undefined, score: number): string {
+  const lowered = (rawBadge ?? '').trim().toLowerCase();
+  if (lowered === 'reliable' || lowered === 'moderate' || lowered === 'low') {
+    return lowered;
+  }
+  if (score >= 70) return 'reliable';
+  if (score >= 40) return 'moderate';
+  return 'low';
+}
+
 function normalizeRow(row: z.infer<typeof RawTrustScoreRowSchema>, index: number): TrustScoreStudentRecord {
+  const trustScore = Number(row.trustScore ?? 0);
   return {
     rank: row.rank ?? index + 1,
-    studentName: row.studentName,
-    smartId: row.smartId,
-    shift: row.shift ?? 'Full Day',
-    trustScore: row.trustScore,
-    totalPromises: row.totalPromises,
-    timesChanged: row.timesChanged,
-    fulfilledCount: row.fulfilledCount,
-    badge: row.badge,
+    studentName: row.studentName?.trim() || 'Student',
+    smartId: row.smartId?.trim() || '',
+    shift: row.shift?.trim() || 'Full Day',
+    trustScore,
+    totalPromises: Number(row.totalPromises ?? 0),
+    timesChanged: Number(row.timesChanged ?? 0),
+    fulfilledCount: Number(row.fulfilledCount ?? 0),
+    badge: normalizeBadge(row.badge, trustScore),
   };
 }
 

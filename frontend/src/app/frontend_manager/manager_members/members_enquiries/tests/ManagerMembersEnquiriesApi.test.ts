@@ -1,4 +1,11 @@
-import { createManagerEnquiriesEnquiry,createManagerEnquiriesEnquiryFollowUp,fetchManagerEnquiriesEnquiryById,fetchManagerMembersEnquiries,updateManagerEnquiriesEnquiryStatus } from '@/app/frontend_manager/manager_members/members_enquiries/api/manager_members_enquiries.api';
+import {
+  createManagerEnquiriesEnquiry,
+  createManagerEnquiriesEnquiryFollowUp,
+  deleteManagerEnquiriesBulk,
+  fetchManagerEnquiriesEnquiryById,
+  fetchManagerMembersEnquiries,
+  updateManagerEnquiriesEnquiryStatus,
+} from '@/app/frontend_manager/manager_members/members_enquiries/api/manager_members_enquiries.api';
 import { MANAGER_MEMBERS_ENQUIRIES_API } from '@/app/frontend_manager/manager_members/members_enquiries/config/manager_members_enquiries.url_config';
 import { getManagerEnquiriesMockEnquiries,getManagerEnquiriesMockEnquiry } from '@/app/frontend_manager/manager_members/members_enquiries/mocks/manager_members_enquiries_fixtures/ManagerMembersEnquiriesFixtures';
 import { managerCrmEnquiryResponseSchema,managerCrmNormalizedEnquirySchema } from '@/app/frontend_manager/manager_members/members_enquiries/schemas/ManagerMembersEnquiriesSchema';
@@ -79,5 +86,43 @@ describe('CRM API response envelope failures', () => {
   it('propagates list failure metadata rather than parsing null data', async () => {
     managerCrmApiFetchMock.mockResolvedValueOnce({ success: false, message: 'CRM service unavailable', data: null, errorCode: 'CRM_UNAVAILABLE', statusCode: 503, requestId: 'test-failure' });
     await expect(fetchManagerMembersEnquiries()).rejects.toThrow('CRM service unavailable');
+  });
+
+  it('normalizes FOLLOW_UP status, string handledBy, and missing follow-up time from backend detail/status payloads', async () => {
+    managerCrmApiFetchMock.mockResolvedValueOnce({
+      success: true,
+      message: 'ok',
+      requestId: 'test-follow-up-norm',
+      data: {
+        id: 'enq-uuid-1',
+        name: 'Vikram Singh',
+        phone: '9876543210',
+        preferredShift: 'Morning',
+        source: 'Walk-In',
+        handledBy: 'Front Desk',
+        status: 'FOLLOW_UP',
+        createdAt: '2026-12-01',
+        followUps: [{ id: 'fu-1', date: '2026-12-05', by: 'Manager', remark: 'Will visit tomorrow' }],
+      },
+    });
+    const detail = await fetchManagerEnquiriesEnquiryById('enq-uuid-1');
+    expect(detail.status).toBe('Interested');
+    expect(detail.handledBy).toBe('Front Desk');
+    expect(detail.followUps[0].time).toBe('—');
+  });
+
+  it('sends bulk delete POST with mandatory Idempotency-Key', async () => {
+    managerCrmApiFetchMock.mockResolvedValueOnce({
+      success: true,
+      message: 'Deleted',
+      requestId: 'test-bulk-del',
+      data: { deletedIds: ['enq-uuid-1'], count: 1 },
+    });
+    const res = await deleteManagerEnquiriesBulk(['enq-uuid-1'], 'idem-bulk-del-1');
+    expect(res.count).toBe(1);
+    expect(managerCrmApiFetchMock).toHaveBeenCalledWith(
+      MANAGER_MEMBERS_ENQUIRIES_API.BULK_DELETE,
+      expect.objectContaining({ method: 'POST', idempotencyKey: 'idem-bulk-del-1' }),
+    );
   });
 });

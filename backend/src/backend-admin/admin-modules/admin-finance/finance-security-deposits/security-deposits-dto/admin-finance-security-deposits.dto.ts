@@ -45,15 +45,15 @@ export class AdminFinanceSecurityDepositCreateDto {
 }
 
 export class AdminFinanceSecurityDepositSettleDto {
-  @ApiPropertyOptional({ enum: ['REFUNDED', 'FORFEITED'] })
+  @ApiPropertyOptional({ enum: ['HELD', 'REFUNDED', 'FORFEITED'] })
   @IsOptional()
-  @IsIn(['REFUNDED', 'FORFEITED'])
-  declare status?: 'REFUNDED' | 'FORFEITED';
+  @IsIn(['HELD', 'REFUNDED', 'FORFEITED'])
+  declare status?: 'HELD' | 'REFUNDED' | 'FORFEITED';
 
-  @ApiPropertyOptional({ enum: ['REFUNDED', 'FORFEITED'] })
+  @ApiPropertyOptional({ enum: ['HELD', 'REFUNDED', 'FORFEITED'] })
   @IsOptional()
-  @IsIn(['REFUNDED', 'FORFEITED'])
-  declare action?: 'REFUNDED' | 'FORFEITED';
+  @IsIn(['HELD', 'REFUNDED', 'FORFEITED'])
+  declare action?: 'HELD' | 'REFUNDED' | 'FORFEITED';
 
   @ApiPropertyOptional({ default: 0, minimum: 0 })
   @IsOptional()
@@ -100,4 +100,14 @@ export class AdminFinanceSecurityDepositsListQueryDto extends PaginationQueryDto
   @IsString()
   @MaxLength(120)
   search?: string;
+
+  @ApiPropertyOptional({ example: '2026-04-01' })
+  @IsOptional()
+  @IsDateString()
+  declare dateFrom?: string;
+
+  @ApiPropertyOptional({ example: '2026-04-30' })
+  @IsOptional()
+  @IsDateString()
+  declare dateTo?: string;
 }

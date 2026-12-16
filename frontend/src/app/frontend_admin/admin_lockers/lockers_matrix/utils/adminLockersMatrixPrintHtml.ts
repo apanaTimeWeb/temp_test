@@ -38,6 +38,14 @@ export function printLockersMatrixRoster(
   }
   printWindow.opener = null;
   const dateStr = escapeLockerHtml(new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }));
+  const currency = pricingPolicy.currency ?? 'INR';
+  const fmtMoney = (amount: number) => {
+    try {
+      return new Intl.NumberFormat('en-IN', { style: 'currency', currency, maximumFractionDigits: 0 }).format(amount);
+    } catch {
+      return `${currency} ${amount}`;
+    }
+  };
   const html = `
     <!DOCTYPE html><html><head><title>Smart Library - Locker Allotment & Custody Roster</title><style>${LOCKER_ROSTER_CSS}</style></head>
       <body>
@@ -45,14 +53,14 @@ export function printLockersMatrixRoster(
           <div><div class="title">Smart Library Network · Locker Asset Custody & Allotment Roster</div><div class="subtitle">Branch: ${escapeLockerHtml(activeBranchFilter)} · Total Lockers: ${visibleLockers.length} · Free: ${stats.free} · Occupied: ${stats.occupied}</div></div>
           <div style="font-size: 11px; text-align: right; color: #475569;"><div><strong>Generated:</strong> ${dateStr}</div><div><strong>Custodian:</strong> Front Desk Administration</div></div>
         </div>
-        <div class="policy"><strong>Active Policy:</strong> Monthly Rent: ₹${pricingPolicy.monthlyRent} · Key Security Deposit: ₹${pricingPolicy.securityDeposit} (Refundable) · Lost Key Replacement: ₹${pricingPolicy.lostKeyFee}</div>
+        <div class="policy"><strong>Active Policy:</strong> Monthly Rent: ${escapeLockerHtml(fmtMoney(pricingPolicy.monthlyRent))} · Key Security Deposit: ${escapeLockerHtml(fmtMoney(pricingPolicy.securityDeposit))} (Refundable) · Lost Key Replacement: ${escapeLockerHtml(fmtMoney(pricingPolicy.lostKeyFee))}</div>
         <table>
           <thead><tr><th>Locker #</th><th>Branch</th><th>Status</th><th>Student Name</th><th>Smart ID</th><th>Phone</th><th>Shift Plan</th><th>Expiry Date</th><th>Allotted By</th></tr></thead>
           <tbody>
             ${visibleLockers.map((l) => `
               <tr>
                 <td><strong style="color:#4338ca;">#${escapeLockerHtml(l.id)}</strong></td>
-                <td>${escapeLockerHtml(l.branchName || 'Downtown Central')}</td>
+                <td>${escapeLockerHtml(l.branchName || '—')}</td>
                 <td><span class="badge badge-${escapeLockerHtml(l.status)}">${escapeLockerHtml(l.status)}</span></td>
                 <td>${escapeLockerHtml(l.student || '—')}</td><td>${escapeLockerHtml(l.smartId || '—')}</td><td>${escapeLockerHtml(l.phone || '—')}</td>
                 <td>${escapeLockerHtml(l.shift || '—')}</td><td>${escapeLockerHtml(l.expiry || '—')}</td><td>${escapeLockerHtml(l.allottedByManager || '—')}</td>

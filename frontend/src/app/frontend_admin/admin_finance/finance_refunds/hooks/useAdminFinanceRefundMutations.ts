@@ -12,7 +12,7 @@ import { createIdempotencyKey } from '@/lib/api';
 
 interface UpdateRefundVars {
   idStr: string;
-  payload: { status: 'APPROVED' | 'PROCESSED' | 'REJECTED'; rejectionReason?: string };
+  payload: { status: 'APPROVED' | 'PROCESSED' | 'REJECTED'; rejectionReason?: string; paymentMethod?: string };
   idempotencyKey: string;
 }
 
@@ -95,7 +95,7 @@ export function useAdminFinanceRefundMutations() {
       onConfirmed?.();
     };
     statusMutation.mutate(
-      { idStr, payload: { status: 'PROCESSED' }, idempotencyKey },
+      { idStr, payload: { status: 'PROCESSED', paymentMethod: payload.paymentMethod }, idempotencyKey },
       {
         onSuccess: () => {
           applyDisbursed();

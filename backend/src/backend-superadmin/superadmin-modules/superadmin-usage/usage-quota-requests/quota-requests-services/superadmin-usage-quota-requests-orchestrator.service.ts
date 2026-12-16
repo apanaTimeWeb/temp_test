@@ -8,7 +8,10 @@ import { SuperadminUsageQuotaRequestsQuotaRequestKpisQueryService } from '@/back
 import { SuperadminUsageQuotaRequestsQuotaRequestListQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-services/superadmin-usage-quota-requests-quota-request-list-query.service.js';
 import { SuperadminUsageQuotaRequestsQuotaRequestRejectService } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-services/superadmin-usage-quota-requests-quota-request-reject.service.js';
 
-import type { QuotaRequestsActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-types/superadmin-usage-quota-requests-types.js';
+import type {
+  QuotaRequestsActorContext,
+  QuotaRequestsListFilter,
+} from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-types/superadmin-usage-quota-requests-types.js';
 
 /**
  * superadmin-usage-quota-requests-orchestrator.service implementation.
@@ -26,7 +29,7 @@ export class SuperadminUsageQuotaRequestsOrchestratorService {
    * @description Executes list operation.
    * @returns Operation result.
    */
-  list(actor: QuotaRequestsActorContext, filter?: { status?: string; format?: 'json' | 'rag' }) {
+  list(actor: QuotaRequestsActorContext, filter?: QuotaRequestsListFilter) {
     return this.listQuery.execute(actor, filter);
   }
 

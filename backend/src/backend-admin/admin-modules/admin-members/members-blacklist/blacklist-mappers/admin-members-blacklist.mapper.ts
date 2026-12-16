@@ -10,6 +10,7 @@ export interface AdminBlacklistDbRow {
   readonly library_id: string;
   readonly member_id: string | null;
   readonly branch_id: string | null;
+  readonly branch_name?: string | null;
   readonly student_name: string;
   readonly phone: string;
   readonly reason: string;
@@ -29,6 +30,9 @@ export interface AdminBlacklistDbRow {
   readonly blocked_biometric: boolean;
   readonly confiscated_deposit: boolean;
   readonly incident_notes: string | null;
+  readonly pardon_reason?: string | null;
+  readonly pardon_date?: string | null;
+  readonly pardoned_by?: string | null;
   readonly created_at: Date | string;
 }
 
@@ -40,6 +44,7 @@ export class AdminMembersBlacklistMapper {
       libraryId: row.library_id,
       memberId: row.member_id,
       branchId: row.branch_id,
+      ...(row.branch_name ? { branchName: row.branch_name } : {}),
       studentName: row.student_name,
       phone: row.phone,
       reason: row.reason,
@@ -59,6 +64,9 @@ export class AdminMembersBlacklistMapper {
       blockedBiometric: Boolean(row.blocked_biometric),
       confiscatedDeposit: Boolean(row.confiscated_deposit),
       incidentNotes: row.incident_notes,
+      pardonReason: row.pardon_reason ?? null,
+      pardonDate: row.pardon_date ?? null,
+      pardonedBy: row.pardoned_by ?? null,
       createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at),
     };
   }

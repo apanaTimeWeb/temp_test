@@ -2,7 +2,10 @@
 // DATA FLOW: AdminSeatsMatrixPage -> useAdminSeatMatrixSeatMatrix -> admin_seats_matrix_api -> backend.
 
 import { ADMIN_SEAT_MATRIX_QUERY_KEYS } from '@/app/frontend_admin/admin_seats/seats_matrix/api/admin_seats_matrix.query_keys';
-import { fetchAdminSeatMatrixSeatMatrix } from '@/app/frontend_admin/admin_seats/seats_matrix/api/admin_seats_matrix_api';
+import {
+  fetchAdminSeatMatrixOptions,
+  fetchAdminSeatMatrixSeatMatrix,
+} from '@/app/frontend_admin/admin_seats/seats_matrix/api/admin_seats_matrix_api';
 import { ADMIN_SEAT_MATRIX_STATUS } from '@/app/frontend_admin/admin_seats/seats_matrix/config/admin_seats_matrix.url_config';
 import type { AdminSeatMatrixSeatMatrixViewModel } from '@/app/frontend_admin/admin_seats/seats_matrix/types/AdminSeatsMatrixTypes';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
@@ -47,5 +50,13 @@ export function useAdminSeatMatrixSeatMatrix() {
         };
       });
     },
+  });
+}
+
+export function useAdminSeatMatrixOptions(branchId?: string) {
+  return useQuery({
+    queryKey: ADMIN_SEAT_MATRIX_QUERY_KEYS.list({ branchId }, { resource: 'seat-matrix-options' }),
+    queryFn: () => fetchAdminSeatMatrixOptions(branchId),
+    staleTime: 60_000,
   });
 }

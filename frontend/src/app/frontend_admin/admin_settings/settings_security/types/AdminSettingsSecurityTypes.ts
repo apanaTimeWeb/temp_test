@@ -38,11 +38,64 @@ export type AdminSecuritySemanticTone = 'info' | 'danger' | 'success' | 'warning
 
 export interface AdminSecurityEvent {
   id: string;
-  timeKey: string;
-  actionKey: string;
-  userKey: string;
+  timeKey?: string;
+  actionKey?: string;
+  userKey?: string;
+  operation?: string;
+  outcome?: string;
+  actorName?: string;
+  actorEmail?: string | null;
+  reason?: string | null;
+  ipAddress?: string | null;
+  occurredAt?: string;
   category: AdminSecurityEventCategory;
   tone: AdminSecuritySemanticTone;
+}
+
+export interface AdminSecurityPolicyRecord {
+  id: string;
+  libraryId: string;
+  mfaRequired: boolean;
+  sessionTimeoutMinutes: number;
+  maxFailedAttempts: number;
+  ipAllowlist: string[];
+  updatedAt: string;
+}
+
+export interface AdminSecuritySessionRecord {
+  id: string;
+  userId: string;
+  userName: string;
+  userEmail: string;
+  userRole: string;
+  device: string;
+  browser: string | null;
+  location: string | null;
+  ipAddress: string | null;
+  lastSeenAt: string;
+  startedAt: string | null;
+  current: boolean;
+}
+
+export interface AdminSecurityFailedLoginRecord {
+  id: string;
+  userId: string | null;
+  account: string;
+  ipAddress: string | null;
+  device: string | null;
+  browser: string | null;
+  failureReason: string | null;
+  occurredAt: string;
+}
+
+export interface AdminSecurityManagedUserRecord {
+  id: string;
+  displayName: string;
+  email: string;
+  role: string;
+  status: 'ACTIVE' | 'LOCKED';
+  lockedAt: string | null;
+  lockReason: string | null;
 }
 
 export interface AdminSettingsSecurityHarnessProps {

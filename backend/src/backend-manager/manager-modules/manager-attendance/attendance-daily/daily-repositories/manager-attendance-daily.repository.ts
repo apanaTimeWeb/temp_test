@@ -21,6 +21,7 @@ interface AttendanceRow {
   member_code: string;
   student_name: string;
   shift_name: string | null;
+  shift_end: string | null;
   seat_code: string | null;
   attendance_date: string;
   status: string;
@@ -31,6 +32,8 @@ interface AttendanceRow {
   overstay_minutes: number;
   excused: boolean;
   leave_reason: string | null;
+  phone: string | null;
+  consecutive_absent_days: number;
 }
 
 /**
@@ -46,6 +49,7 @@ export class ManagerAttendanceDailyRepository {
       smartId: row.member_code,
       studentName: row.student_name,
       shift: row.shift_name ?? 'Full Day',
+      shiftEnd: row.shift_end,
       seat: row.seat_code ?? 'Unassigned',
       attendanceDate: row.attendance_date,
       status: row.status,
@@ -56,6 +60,8 @@ export class ManagerAttendanceDailyRepository {
       overstayMinutes: row.overstay_minutes ?? 0,
       excused: Boolean(row.excused),
       leaveReason: row.leave_reason,
+      phone: row.phone,
+      consecutiveAbsentDays: row.consecutive_absent_days ?? 0,
     };
   }
 
@@ -82,7 +88,7 @@ export class ManagerAttendanceDailyRepository {
     }
 
     const page = Math.max(1, query.page ?? 1);
-    const limit = Math.min(100, Math.max(1, query.limit ?? 20));
+    const limit = Math.min(100, Math.max(1, query.limit ?? 100));
     const offset = (page - 1) * limit;
     params.push(limit, offset);
 
@@ -94,6 +100,7 @@ export class ManagerAttendanceDailyRepository {
         m.member_code,
         m.name AS student_name,
         sh.name AS shift_name,
+        sh.end_time AS shift_end,
         s.seat_code,
         COALESCE(a.attendance_date::text, $2::text) AS attendance_date,
         COALESCE(a.status::text, 'NOT_MARKED') AS status,
@@ -103,7 +110,9 @@ export class ManagerAttendanceDailyRepository {
         COALESCE(a.is_overstay, false) AS is_overstay,
         COALESCE(a.overstay_minutes, 0) AS overstay_minutes,
         COALESCE(a.excused, false) AS excused,
-        a.leave_reason
+        a.leave_reason,
+        m.phone,
+        COALESCE(m.consecutive_absent_days, 0)::int AS consecutive_absent_days
        FROM public.admin_members m
        LEFT JOIN public.manager_member_attendances a
          ON a.library_id = m.library_id
@@ -144,6 +153,15 @@ export class ManagerAttendanceDailyRepository {
       [libraryId, dto.memberId, targetDate],
     )) as Array<{ id: string }>;
 
+    const resolvedOverstay =
+      dto.isOverstay !== undefined
+        ? dto.isOverstay
+        : dto.status === 'OVERSTAY'
+          ? true
+          : dto.status === 'CHECKED_OUT'
+            ? false
+            : null;
+
     let recordId: string;
     if (existing[0]) {
       recordId = existing[0].id;
@@ -151,10 +169,12 @@ export class ManagerAttendanceDailyRepository {
         `UPDATE public.manager_member_attendances
             SET status = $3,
                 in_time = COALESCE($4, in_time),
-                out_time = COALESCE($5, out_time),
+                out_time = CASE WHEN $5::varchar IS NOT NULL THEN NULLIF($5::varchar, '') ELSE out_time END,
                 check_in_method = COALESCE($6, check_in_method),
                 excused = COALESCE($7, excused),
                 leave_reason = COALESCE($8, leave_reason),
+                is_overstay = COALESCE($9, is_overstay),
+                overstay_minutes = CASE WHEN $9 = false THEN 0 ELSE overstay_minutes END,
                 updated_at = NOW()
           WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
         [
@@ -166,6 +186,7 @@ export class ManagerAttendanceDailyRepository {
           dto.checkInMethod ?? 'MANUAL',
           dto.excused ?? null,
           dto.leaveReason ?? null,
+          resolvedOverstay,
         ],
       );
     } else {
@@ -176,7 +197,7 @@ export class ManagerAttendanceDailyRepository {
           status, in_time, out_time, check_in_method, is_overstay, overstay_minutes, excused, leave_reason
         ) VALUES (
           $1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6::uuid, $7::date,
-          $8, $9, $10, $11, false, 0, $12, $13
+          $8, $9, NULLIF($10::varchar, ''), $11, $12, 0, $13, $14
         )`,
         [
           recordId,
@@ -190,6 +211,7 @@ export class ManagerAttendanceDailyRepository {
           dto.inTime ?? (dto.status === 'ABSENT' ? null : new Date().toTimeString().slice(0, 5)),
           dto.outTime ?? null,
           dto.checkInMethod ?? 'MANUAL',
+          resolvedOverstay ?? false,
           dto.excused ?? false,
           dto.leaveReason ?? null,
         ],
@@ -220,6 +242,7 @@ export class ManagerAttendanceDailyRepository {
         m.member_code,
         m.name AS student_name,
         sh.name AS shift_name,
+        sh.end_time AS shift_end,
         s.seat_code,
         a.attendance_date::text AS attendance_date,
         a.status::text AS status,
@@ -229,7 +252,9 @@ export class ManagerAttendanceDailyRepository {
         COALESCE(a.is_overstay, false) AS is_overstay,
         COALESCE(a.overstay_minutes, 0) AS overstay_minutes,
         COALESCE(a.excused, false) AS excused,
-        a.leave_reason
+        a.leave_reason,
+        m.phone,
+        COALESCE(m.consecutive_absent_days, 0)::int AS consecutive_absent_days
        FROM public.manager_member_attendances a
        JOIN public.admin_members m ON m.id = a.member_id AND m.library_id = a.library_id AND m.deleted_at IS NULL
        LEFT JOIN public.admin_shifts sh ON sh.id = COALESCE(a.shift_id, m.shift_id) AND sh.library_id = a.library_id AND sh.deleted_at IS NULL

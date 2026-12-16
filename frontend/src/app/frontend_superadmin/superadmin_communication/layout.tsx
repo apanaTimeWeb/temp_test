@@ -11,16 +11,16 @@ const TAB_CONFIG = {
   notification_center: {
     icon: BellRing,
     label: 'Notification Center',
-    activeColor: 'text-violet-600 dark:text-violet-400',
-    border: 'border-violet-500',
-    bg: 'bg-violet-500/15',
+    activeColor: 'text-purple-text',
+    border: 'border-border-focus',
+    bg: 'bg-purple-bg',
   },
   notices: {
     icon: Bell,
     label: 'Notices',
-    activeColor: 'text-sky-600 dark:text-sky-400',
-    border: 'border-sky-500',
-    bg: 'bg-sky-500/15',
+    activeColor: 'text-info-text',
+    border: 'border-info',
+    bg: 'bg-info-bg',
   },
 } as const;
 
@@ -51,7 +51,7 @@ export default function DomainLayout({ children }: { children: ReactNode }) {
         data-testid="superadmin_communication-secondary-navigation"
       >
         <ul
-          className="flex min-w-max items-center gap-2 p-1.5 rounded-2xl bg-slate-50/80 dark:bg-slate-950/80 border border-indigo-500/20 backdrop-blur-md shadow-xl"
+          className="flex min-w-max items-center gap-2 p-1.5 rounded-2xl bg-card border border-border backdrop-blur-md shadow-card"
           role="list"
         >
           {routes.map((route) => {
@@ -64,12 +64,12 @@ export default function DomainLayout({ children }: { children: ReactNode }) {
                   aria-current={active ? 'page' : undefined}
                   className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold motion-safe:transition-all motion-safe:duration-200 cursor-pointer ${
                     active
-                      ? `${route.bg} ${route.activeColor} border ${route.border} shadow-lg shadow-indigo-500/10 font-bold`
-                      : 'border border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-200 hover:bg-white/[0.05]'
+                      ? `${route.bg} ${route.activeColor} border ${route.border} shadow-card font-bold`
+                      : 'border border-transparent text-text-secondary hover:text-text-primary hover:bg-surface-hover'
                   }`}
                   data-testid={`superadmin_communication-secondary-link-${route.key}`}
                 >
-                  <Icon size={16} className={active ? route.activeColor : 'text-slate-600 dark:text-slate-400'} />
+                  <Icon size={16} className={active ? route.activeColor : 'text-text-secondary'} />
                   <span>{route.label}</span>
                 </Link>
               </li>

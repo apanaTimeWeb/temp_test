@@ -1,5 +1,6 @@
 import {
   fetchManagerHelpSupportAnnouncements,
+  fetchManagerHelpSupportSystemStatus,
   fetchManagerHelpSupportTickets,
 } from '@/app/frontend_manager/manager_settings/settings_help_support/api/manager_settings_help_support.api';
 import { MANAGER_SETTINGS_HELP_SUPPORT_QUERY_KEYS } from '@/app/frontend_manager/manager_settings/settings_help_support/api/manager_settings_help_support.query_keys';
@@ -50,6 +51,14 @@ export function useManagerHelpSupportPageState(libraryId?: string) {
     placeholderData: keepPreviousData,
   });
 
+  const systemStatusQuery = useQuery({
+    queryKey: MANAGER_SETTINGS_HELP_SUPPORT_QUERY_KEYS.systemStatus(libraryId),
+    queryFn: async () => {
+      const res = await fetchManagerHelpSupportSystemStatus();
+      return res.success ? res.data : null;
+    },
+  });
+
   useEffect(() => {
     if (ticketsQuery.isError && ticketsQuery.error) {
       toast.error(
@@ -84,6 +93,14 @@ export function useManagerHelpSupportPageState(libraryId?: string) {
     setDocumentationCategory,
     myTickets: ticketsQuery.data ?? [],
     announcements: announcementsQuery.data ?? [],
+    systemStatus: systemStatusQuery.data ?? null,
     isLoading: ticketsQuery.isPending || announcementsQuery.isPending,
+    isError: ticketsQuery.isError || announcementsQuery.isError,
+    refetch: () =>
+      Promise.all([
+        ticketsQuery.refetch(),
+        announcementsQuery.refetch(),
+        systemStatusQuery.refetch(),
+      ]),
   };
 }

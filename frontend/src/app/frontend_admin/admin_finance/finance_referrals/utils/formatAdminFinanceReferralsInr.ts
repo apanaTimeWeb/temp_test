@@ -5,20 +5,26 @@ function resolveFinanceLocale(): string {
   return 'en-IN';
 }
 
-export function formatAdminFinanceReferralsInr(amountRupees: number, decimals = 0): string {
-  const safeAmount = Number.isFinite(amountRupees) ? amountRupees : 0;
+export function formatAdminFinanceReferralsInr(
+  amountMajor: number,
+  decimals = 0,
+  currencyCode = 'INR',
+): string {
+  const safeAmount = Number.isFinite(amountMajor) ? amountMajor : 0;
+  const safeCurrency = currencyCode && /^[A-Z]{3}$/.test(currencyCode.trim().toUpperCase()) ? currencyCode.trim().toUpperCase() : 'INR';
   return new Intl.NumberFormat(resolveFinanceLocale(), {
     style: 'currency',
-    currency: 'INR',
+    currency: safeCurrency,
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
   }).format(safeAmount);
 }
 
-export function getAdminFinanceReferralsCurrencySymbol(): string {
+export function getAdminFinanceReferralsCurrencySymbol(currencyCode = 'INR'): string {
+  const safeCurrency = currencyCode && /^[A-Z]{3}$/.test(currencyCode.trim().toUpperCase()) ? currencyCode.trim().toUpperCase() : 'INR';
   const parts = new Intl.NumberFormat(resolveFinanceLocale(), {
     style: 'currency',
-    currency: 'INR',
+    currency: safeCurrency,
   }).formatToParts(0);
-  return parts.find((p) => p.type === 'currency')?.value ?? 'INR';
+  return parts.find((p) => p.type === 'currency')?.value ?? safeCurrency;
 }

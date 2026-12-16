@@ -4,13 +4,15 @@
 /** Centralized public-auth rate-limit tier identifier (ISSUE-132). */
 export const PUBLIC_AUTH_REGISTRATION_RATE_TIER = 'PUBLIC_AUTH_STRICT' as const;
 
-/** Lifecycle status values for `public.public_auth_registrations`. */
+/** Lifecycle status values matching `CHK_public_auth_registrations_status` in `public.public_auth_registrations`. */
 export enum PublicAuthRegistrationStatus {
   PENDING_WIZARD = 'PENDING_WIZARD',
   COMPLETED = 'COMPLETED',
-  EXPIRED = 'EXPIRED',
-  REJECTED = 'REJECTED',
+  CANCELLED = 'CANCELLED',
 }
+
+export const PUBLIC_AUTH_REGISTRATION_AUDIT_ACTION = 'AUTH.REGISTRATION.CREATED' as const;
+export const PUBLIC_AUTH_REGISTRATION_DEFAULT_ACTOR_ROLE = 'ADMIN' as const;
 
 /** Machine-readable error codes and i18n keys for account registration. */
 export const PUBLIC_AUTH_REGISTRATION_ERRORS = {

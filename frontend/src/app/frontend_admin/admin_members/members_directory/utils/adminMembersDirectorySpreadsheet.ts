@@ -42,11 +42,11 @@ export function downloadAdminMembersDemoCsv(members: readonly AdminMembersMember
 
 /** Builds an HTML/XML Excel spreadsheet from member records. */
 export function buildAdminMembersDemoExcel(members: readonly AdminMembersMember[]): string {
-  const headers = ['Member ID', 'Full Name', 'Phone', 'Email', 'Branch', 'Plan', 'Seat', 'Shift', 'Locker', 'Status', 'Fee Status', 'Due (INR)', 'Expiry Date'];
+  const headers = ['Member ID', 'Full Name', 'Phone', 'Email', 'Branch', 'Plan', 'Seat', 'Shift', 'Locker', 'Status', 'Fee Status', 'Due Amount', 'Currency', 'Expiry Date'];
   const rows = members.map((m) => [
-    m.id, m.name, m.phone, m.email, m.branch || 'Downtown Central', m.plan,
-    m.seat || 'Unassigned', m.shift || 'General', m.locker || '—', m.status,
-    m.feeStatus || 'Paid', m.dueFeeMinor ? (m.dueFeeMinor / 100).toFixed(2) : '0.00', m.expiryDate || '—',
+    m.id, m.name, m.phone, m.email, m.branch || '—', m.plan,
+    m.seat || 'Unassigned', m.shift || '—', m.locker || '—', m.status,
+    m.feeStatus || 'Paid', m.dueFeeMinor ? (m.dueFeeMinor / 100).toFixed(2) : '0.00', m.currencyCode || 'INR', m.expiryDate || '—',
   ]);
   return `
     <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">

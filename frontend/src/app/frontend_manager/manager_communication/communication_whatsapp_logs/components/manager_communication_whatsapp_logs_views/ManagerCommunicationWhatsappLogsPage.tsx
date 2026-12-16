@@ -1,10 +1,11 @@
 'use client';
 
-import { Download, Printer, RotateCw, ShieldCheck } from 'lucide-react';
+import { AlertCircle, Download, Printer, RotateCw, ShieldCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
+import { ManagerCommunicationWhatsappLogsLoadingState } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/components/ManagerCommunicationWhatsappLogsLoadingState';
 import '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/components/manager_communication_whatsapp_logs_styles/ManagerCommunicationWhatsappLogsManager_whatsapp_logs.css';
 import { ManagerCommunicationWhatsappLogsWhatsappLogDetailsDialog } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/components/manager_communication_whatsapp_logs_dialogs/ManagerCommunicationWhatsappLogsWhatsappLogDetailsDialog';
 import ManagerCommunicationWhatsappLogsNativeTable from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/components/manager_communication_whatsapp_logs_table_parts/ManagerCommunicationWhatsappLogsNativeTable';
@@ -19,7 +20,7 @@ import type {
 
 export default function ManagerCommunicationWhatsappLogsPage(_routeQuery: ManagerCommunicationWhatsappLogsRouteQueryProps) {
   const tManagerUi = useTranslations('manager.manager_whatsapp_logs.ui');
-  const { logs: sourceLogs, refreshLogs } = useManagerCommunicationWhatsappLogsData();
+  const { logs: sourceLogs, refreshLogs, resendLog, isLoading, isResending, error } = useManagerCommunicationWhatsappLogsData();
 
   const [typeFilter, setTypeFilter] = useState('All');
   const [channelFilter, setChannelFilter] = useState('All');
@@ -106,7 +107,21 @@ export default function ManagerCommunicationWhatsappLogsPage(_routeQuery: Manage
   const sentCount = sourceLogs.filter((l) => l.status === 'Sent').length;
   const failedCount = sourceLogs.filter((l) => l.status === 'Failed').length;
 
-  const colDefs = useMemo(() => buildLogColumns({ tManagerUi, onViewLog: setViewLog }), [tManagerUi]);
+  const handleResendLog = useCallback(
+    (log: WaLog) => {
+      void resendLog(log.id).catch(() => undefined);
+    },
+    [resendLog],
+  );
+
+  const colDefs = useMemo(
+    () => buildLogColumns({ tManagerUi, onViewLog: setViewLog, onResendLog: handleResendLog, isResending }),
+    [tManagerUi, handleResendLog, isResending],
+  );
+
+  if (isLoading && sourceLogs.length === 0) {
+    return <ManagerCommunicationWhatsappLogsLoadingState />;
+  }
 
   return (
     <div
@@ -185,6 +200,22 @@ export default function ManagerCommunicationWhatsappLogsPage(_routeQuery: Manage
         onResetFilters={handleResetFilters}
         tManagerUi={tManagerUi}
       />
+
+      {error && (
+        <div className="p-4 rounded-xl border border-danger-border bg-danger-bg/60 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs text-danger-text">
+            <AlertCircle size={16} />
+            <span>{error}</span>
+          </div>
+          <button
+            type="button"
+            onClick={handleRefresh}
+            className="px-3 py-1 rounded-lg border border-border bg-card text-xs font-semibold text-primary hover:bg-surface-hover cursor-pointer"
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
       <div className="mgr-card overflow-hidden border border-border">
         <ManagerCommunicationWhatsappLogsNativeTable

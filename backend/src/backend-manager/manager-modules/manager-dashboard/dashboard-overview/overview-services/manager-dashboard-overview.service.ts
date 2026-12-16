@@ -49,13 +49,14 @@ export class ManagerDashboardOverviewService {
   async getOverview(
     libraryId?: string,
     branchId?: string,
+    filters?: { timeRange?: string; startDate?: string; endDate?: string },
   ): Promise<ApiSuccess<ManagerDashboardOverviewDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const ds = this.assertDb();
 
     try {
-      const data = await this.repository.getOverview(ds.manager, validLibraryId, validBranchId);
+      const data = await this.repository.getOverview(ds.manager, validLibraryId, validBranchId, filters);
       return {
         success: true,
         message: 'MANAGER.DASHBOARD_OVERVIEW_LOADED',

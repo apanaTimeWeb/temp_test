@@ -31,7 +31,7 @@ export default function AdminAccountingSeatGapFilterSection({
           <div className="relative">
             <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" aria-hidden="true" />
             <input
-              maxLength={30}
+              maxLength={120}
               id="seat-gap-search"
               type="text"
               placeholder={t('SEARCH_PLACEHOLDER')}

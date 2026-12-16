@@ -1,11 +1,15 @@
 // RESPONSIBILITY: Guard the password-policy simple-form geometry rule at the owning feature boundary.
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { resolve, dirname } from 'node:path';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const source = readFileSync(resolve(here, '../components/SuperadminSecurityPasswordPolicyPolicyPanels.tsx'), 'utf8');
+const source = readFileSync(
+  resolve(
+    process.cwd(),
+    'src/app/frontend_superadmin/superadmin_security/security_password_policy/components/SuperadminSecurityPasswordPolicyPolicyPanels.tsx',
+  ),
+  'utf8',
+);
 
 describe('security_password_policy simple form layout', () => {
   it('keeps the policy form layout organized and responsive', () => {

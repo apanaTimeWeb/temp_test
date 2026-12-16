@@ -2,6 +2,7 @@ import { MANAGER_ATTENDANCE_DAILY_API } from '@/app/frontend_manager/manager_att
 import {
   ManagerAttendanceDailyBulkMarkResponseSchema,
   ManagerAttendanceDailyListApiSchema,
+  ManagerAttendanceDailyRecordItemSchema,
 } from '@/app/frontend_manager/manager_attendance/attendance_daily/schemas/ManagerAttendanceDailyApiSchema';
 import { apiFetch, type ApiResponse } from '@/lib/api';
 
@@ -24,6 +25,28 @@ export async function fetchManagerDailyAttendance(date: string) {
   });
   if (!res.success) return res;
   const parsed = ManagerAttendanceDailyListApiSchema.safeParse(res.data);
+  if (!parsed.success) return invalidContractResponse(res.requestId);
+  return { ...res, data: parsed.data };
+}
+
+export async function markManagerDailyAttendance(
+  record: {
+    memberId: string;
+    date?: string;
+    status: string;
+    inTime?: string;
+    outTime?: string;
+    isOverstay?: boolean;
+  },
+  idempotencyKey: string,
+) {
+  const res = await apiFetch<unknown>(MANAGER_ATTENDANCE_DAILY_API.MARK, {
+    method: 'POST',
+    idempotencyKey,
+    body: JSON.stringify(record),
+  });
+  if (!res.success) return res;
+  const parsed = ManagerAttendanceDailyRecordItemSchema.safeParse(res.data ?? {});
   if (!parsed.success) return invalidContractResponse(res.requestId);
   return { ...res, data: parsed.data };
 }

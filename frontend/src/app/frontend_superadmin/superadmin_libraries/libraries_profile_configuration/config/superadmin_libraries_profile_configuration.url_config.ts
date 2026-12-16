@@ -17,4 +17,5 @@ export const SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_ROUTES = {
 export const SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_API = {
   getProfile: '/api/v1/superadmin/libraries/profile',
   updateProfile: '/api/v1/superadmin/libraries/profile',
+  changePassword: '/api/v1/superadmin/libraries/profile/password',
 } as const;

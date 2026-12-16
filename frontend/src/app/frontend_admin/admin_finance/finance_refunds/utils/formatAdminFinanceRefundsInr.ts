@@ -5,11 +5,16 @@ function resolveFinanceLocale(): string {
   return 'en-IN';
 }
 
-export function formatAdminFinanceRefundsInr(amountRupees: number, decimals = 0): string {
+export function formatAdminFinanceRefundsInr(
+  amountRupees: number,
+  decimals = 0,
+  currencyCode = 'INR',
+): string {
   const safeAmount = Number.isFinite(amountRupees) ? amountRupees : 0;
+  const safeCurrency = currencyCode && /^[A-Z]{3}$/.test(currencyCode) ? currencyCode : 'INR';
   return new Intl.NumberFormat(resolveFinanceLocale(), {
     style: 'currency',
-    currency: 'INR',
+    currency: safeCurrency,
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
   }).format(safeAmount);

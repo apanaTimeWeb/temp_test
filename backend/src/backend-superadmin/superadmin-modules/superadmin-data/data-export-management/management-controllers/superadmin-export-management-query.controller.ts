@@ -72,6 +72,7 @@ export class SuperadminExportManagementQueryController {
   @Get('jobs')
   getJobs(
     @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Query('scope') scope?: string,
     @Query('dataset') dataset?: string,
     @Query('status') status?: string,
     @Query('libraryId') libraryId?: string,
@@ -81,6 +82,7 @@ export class SuperadminExportManagementQueryController {
   ) {
     const resolvedLib = libraryId ?? tenantId;
     const filter = {
+      ...(scope && scope !== 'ALL' ? { scope } : {}),
       ...(dataset && dataset !== 'ALL' ? { dataset } : {}),
       ...(status && status !== 'ALL' ? { status } : {}),
       ...(resolvedLib && resolvedLib !== 'ALL' ? { libraryId: resolvedLib } : {}),

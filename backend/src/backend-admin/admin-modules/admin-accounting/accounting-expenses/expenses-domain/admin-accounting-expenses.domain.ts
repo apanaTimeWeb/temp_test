@@ -12,6 +12,7 @@ export interface AdminAccountingExpenseDomain {
   readonly id: string;
   readonly libraryId: string;
   readonly branchId: string;
+  readonly branchName?: string;
   readonly expenseDate: string;
   readonly categoryId: string | null;
   readonly categoryName: string;

@@ -138,6 +138,9 @@ export class SuperadminAnalyticsBillingReportsService {
     const { startDate, endDate } = resolveDateBounds(filter);
     const repoFilter: BillingInvoiceTotalsFilter = {
       libraryId: normalizeSentinel(filter.libraryId),
+      branchId: normalizeSentinel(filter.branchId),
+      status: normalizeSentinel(filter.status),
+      adminId: normalizeSentinel(filter.adminId),
       startDate,
       endDate,
       paymentStatus: normalizeSentinel(filter.paymentStatus),
@@ -212,6 +215,9 @@ export class SuperadminAnalyticsBillingReportsService {
     const mergedFilter: BillingAnalyticsFilterInput = {
       ...(input.filters ?? {}),
       libraryId: input.libraryId ?? input.filters?.libraryId,
+      branchId: input.branchId ?? input.filters?.branchId,
+      status: input.status ?? input.filters?.status,
+      adminId: input.adminId ?? input.filters?.adminId,
       startDate: input.startDate ?? input.filters?.startDate,
       endDate: input.endDate ?? input.filters?.endDate,
       dateRange: input.dateRange ?? input.filters?.dateRange,
@@ -224,6 +230,14 @@ export class SuperadminAnalyticsBillingReportsService {
     const report = await this.getReport(actor, mergedFilter);
     const resolvedFormat: 'CSV' | 'JSON' =
       input.exportFormat ?? (input.format === 'json' || input.format === 'download' ? 'JSON' : 'CSV');
+
+    await this.readRepository?.recordExportAudit({
+      actorId: actor.actorId,
+      libraryId: normalizeSentinel(mergedFilter.libraryId),
+      format: resolvedFormat,
+      recordCount: report.items.length,
+    });
+
     return {
       exportedAt: new Date().toISOString(),
       format: resolvedFormat,

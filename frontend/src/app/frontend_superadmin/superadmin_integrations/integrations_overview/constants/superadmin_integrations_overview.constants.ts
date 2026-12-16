@@ -55,13 +55,6 @@ export const API_KEY_STATUSES = {
 
 export type ApiKeyStatus = (typeof API_KEY_STATUSES)[keyof typeof API_KEY_STATUSES];
 
-export const DEFAULT_RATE_LIMITS = {
-  requestsPerMinute: 300,
-  dailyQuota: 50000,
-  burstLimit: 50,
-  enforceIpAllowlist: true,
-} as const;
-
 export const INTEGRATION_TABS = [
   { id: 'gateways', label: 'Connected Providers', icon: 'Layers' },
   { id: 'webhooks', label: 'Webhooks & Retries', icon: 'Webhook' },

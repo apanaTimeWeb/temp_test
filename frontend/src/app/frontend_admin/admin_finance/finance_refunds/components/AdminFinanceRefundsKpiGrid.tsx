@@ -2,11 +2,12 @@
 // Responsibility: AdminFinanceRefundsKpiGrid component owned by admin_finance_refunds.
 
 import { formatAdminFinanceApiAmount } from '@/app/frontend_admin/admin_finance/finance_refunds/utils/AdminFinanceRefundsFormat';
-import { CheckCircle2, Clock, IndianRupee, XCircle } from 'lucide-react';
+import { CheckCircle2, Clock, Wallet, XCircle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 interface AdminFinanceRefundsKpiGridProps {
   totalRefunded: number;
+  currencyCode?: string;
   pendingCount: number;
   approvedCount: number;
   rejectedCount: number;
@@ -15,6 +16,7 @@ interface AdminFinanceRefundsKpiGridProps {
 
 export function AdminFinanceRefundsKpiGrid({
   totalRefunded,
+  currencyCode = 'INR',
   pendingCount,
   approvedCount,
   rejectedCount,
@@ -25,18 +27,18 @@ export function AdminFinanceRefundsKpiGrid({
   const cards = [
     {
       label: t('TOTAL_REFUNDED'),
-      value: formatAdminFinanceApiAmount(totalRefunded, 'INR', 'major'),
-      footer: `${timeRangeLabel} disbursements`,
+      value: formatAdminFinanceApiAmount(totalRefunded, currencyCode, 'major'),
+      footer: t('KPI_DISBURSEMENTS', { period: timeRangeLabel }),
       surfaceCls: 'admin-kpi-surface--success',
       valueCls: 'text-success-text',
       iconCls: 'border-success bg-success-bg text-success-text',
       stroke: 'var(--chart-success)',
-      Icon: IndianRupee,
+      Icon: Wallet,
     },
     {
       label: t('PENDING'),
       value: pendingCount,
-      footer: 'Awaiting verification',
+      footer: t('KPI_AWAITING'),
       surfaceCls: 'admin-kpi-surface--warning',
       valueCls: 'text-warning-text',
       iconCls: 'border-warning bg-warning-bg text-warning-text',
@@ -46,7 +48,7 @@ export function AdminFinanceRefundsKpiGrid({
     {
       label: t('APPROVED'),
       value: approvedCount,
-      footer: 'Ready for settlement',
+      footer: t('KPI_READY'),
       surfaceCls: 'admin-kpi-surface--primary',
       valueCls: 'text-text-primary',
       iconCls: 'border-border-focus bg-primary-subtle text-primary',
@@ -56,7 +58,7 @@ export function AdminFinanceRefundsKpiGrid({
     {
       label: t('REJECTED'),
       value: rejectedCount,
-      footer: 'Declined claims',
+      footer: t('KPI_DECLINED'),
       surfaceCls: 'admin-kpi-surface--danger',
       valueCls: 'text-danger-text',
       iconCls: 'border-danger bg-danger-bg text-danger-text',

@@ -6,16 +6,17 @@ import { z } from 'zod';
 
 const RawWhatsappTemplateSchema = z.object({
   id: z.union([z.string(), z.number()]).transform(String),
-  label: z.string().optional(),
-  title: z.string().optional(),
+  templateKey: z.string().nullable().optional(),
+  label: z.string().nullable().optional(),
+  title: z.string().nullable().optional(),
   icon: z.string().nullable().optional(),
   body: z.string().optional().default(''),
-  dispatchChannel: z.string().optional(),
-  dispatchMode: z.string().optional(),
-  renderedPreview: z.string().optional(),
+  dispatchChannel: z.string().nullable().optional(),
+  dispatchMode: z.string().nullable().optional(),
+  renderedPreview: z.string().nullable().optional(),
 }).passthrough();
 
-function normalizeDispatchChannel(raw: string | undefined): TemplateDispatchChannel | undefined {
+function normalizeDispatchChannel(raw: string | null | undefined): TemplateDispatchChannel | undefined {
   if (!raw) return undefined;
   const lower = raw.trim().toLowerCase();
   if (lower === 'auto_api_single' || lower === 'api') return 'auto_api_single';
@@ -26,12 +27,15 @@ function normalizeDispatchChannel(raw: string | undefined): TemplateDispatchChan
 function normalizeTemplate(row: z.infer<typeof RawWhatsappTemplateSchema>): Template {
   return {
     id: row.id,
+    templateKey: row.templateKey ?? undefined,
     label: row.label ?? row.title ?? '',
     icon: row.icon ?? 'message-square',
     body: row.body,
     dispatchChannel: normalizeDispatchChannel(row.dispatchChannel ?? row.dispatchMode),
   };
 }
+
+export const ManagerWhatsappTemplateItemSchema = RawWhatsappTemplateSchema.transform(normalizeTemplate);
 
 export const ManagerWhatsappTemplatesListSchema = z
   .union([
@@ -48,4 +52,13 @@ export const ManagerWhatsappTemplatePreviewSchema = RawWhatsappTemplateSchema.tr
   renderedPreview: row.renderedPreview ?? row.body,
 }));
 
+export const ManagerWhatsappTemplateTestResponseSchema = z.object({
+  logId: z.string().optional(),
+  templateId: z.string().optional(),
+  phone: z.string(),
+  message: z.string().optional(),
+  status: z.string().optional(),
+}).passthrough();
+
 export type ManagerWhatsappTemplatePreviewResult = z.infer<typeof ManagerWhatsappTemplatePreviewSchema>;
+export type ManagerWhatsappTemplateTestResult = z.infer<typeof ManagerWhatsappTemplateTestResponseSchema>;

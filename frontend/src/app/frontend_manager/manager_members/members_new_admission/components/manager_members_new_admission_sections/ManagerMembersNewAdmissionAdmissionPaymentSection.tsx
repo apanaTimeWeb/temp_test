@@ -112,7 +112,7 @@ export function ManagerMembersNewAdmissionAdmissionPaymentSection({
             <label className="mgr-label" htmlFor="admission-coupon">Coupon Code <span className="text-text-secondary font-normal text-xs">(Optional)</span></label>
             <div className="mgr-input-icon-wrap">
               <Tag size={18} strokeWidth={2} className="mgr-input-icon text-text-secondary" />
-              <input maxLength={30} id="admission-coupon" {...register('couponCode')} type="text" className="mgr-input mgr-input-with-icon uppercase" placeholder="e.g. WELCOME100 / FESTIVE" />
+              <input maxLength={50} id="admission-coupon" {...register('couponCode')} type="text" className="mgr-input mgr-input-with-icon uppercase" placeholder="e.g. WELCOME100 / FESTIVE" />
             </div>
           </div>
 

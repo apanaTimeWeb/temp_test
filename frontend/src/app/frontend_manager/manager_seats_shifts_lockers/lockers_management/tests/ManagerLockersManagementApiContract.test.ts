@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as apiModule from '@/lib/api';
 import {
   allotManagerLocker,
+  createManagerLocker,
+  fetchManagerLockerMemberOptions,
   fetchManagerLockers,
   releaseManagerLocker,
   reportManagerLockerLostKey,
@@ -131,5 +133,38 @@ describe('manager_lockers_management.api contract', () => {
       },
     );
     expect(res.success).toBe(true);
+  });
+
+  it('createManagerLocker & fetchManagerLockerMemberOptions enforce backend contract and map uuid/minor units', async () => {
+    mockApiFetch
+      .mockResolvedValueOnce({
+        success: true,
+        requestId: 'req_lock_create',
+        statusCode: 201,
+        message: 'created',
+        data: { uuid: '11111111-1111-4111-8111-111111111111', id: 'L-99', status: 'free', keyNumber: 'KEY-L-99', allottedDate: '2026-04-01', location: 'S-12', lostKeyFineMinor: 15000 },
+      })
+      .mockResolvedValueOnce({
+        success: true,
+        requestId: 'req_lock_members',
+        statusCode: 200,
+        message: 'ok',
+        data: [{ id: '22222222-2222-4222-8222-222222222222', smartId: 'SM-101', name: 'Riya', exam: 'UPSC', plan: 'Morning' }],
+      });
+
+    const created = await createManagerLocker({ lockerCode: 'L-99', keyNumber: 'KEY-L-99' }, 'idem-lock-create-1');
+    expect(created.success).toBe(true);
+    if (created.success) {
+      expect(created.data.backendId).toBe('11111111-1111-4111-8111-111111111111');
+      expect(created.data.assignedSince).toBe('2026-04-01');
+      expect(created.data.seatNo).toBe('S-12');
+      expect(created.data.lostKeyFine).toBe(150);
+    }
+
+    const memRes = await fetchManagerLockerMemberOptions();
+    expect(memRes.success).toBe(true);
+    if (memRes.success) {
+      expect(memRes.data[0]?.uuid).toBe('22222222-2222-4222-8222-222222222222');
+    }
   });
 });

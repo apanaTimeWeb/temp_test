@@ -13,7 +13,7 @@ Edit3,
 Eye
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useMemo,useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 interface Props {
   records: StaffAttendanceRecord[];
@@ -28,6 +28,10 @@ export function AdminStaffAttendanceLogTable({ records, onInspect, onRegularize 
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
+
+  useEffect(() => {
+    setPage(0);
+  }, [records.length]);
 
   const toggleSort = (field: AttendanceSortField) => {
     setPage(0);
@@ -156,7 +160,7 @@ export function AdminStaffAttendanceLogTable({ records, onInspect, onRegularize 
                     )}
                   </td>
                   <td className="px-4 py-3 font-mono text-xs text-text-primary">
-                    {r.totalHours ? `${r.totalHours} hrs` : '—'}
+                    {r.totalHours !== null && r.totalHours !== undefined ? t('HOURS_SUFFIX', { hours: r.totalHours }) : '—'}
                   </td>
                   <td className="px-4 py-3">
                     <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${statusBadgeClass}`}>
@@ -192,13 +196,24 @@ export function AdminStaffAttendanceLogTable({ records, onInspect, onRegularize 
         </table>
       </div>
       <AdminTablePagination
+        id="admin-staff-attendance-logs-page-size"
         page={page}
         pageSize={pageSize}
         totalRows={records.length}
+        totalCount={records.length}
         onPageChange={setPage}
         onPageSizeChange={(newPageSize) => {
           setPageSize(newPageSize);
           setPage(0);
+        }}
+        labels={{
+          showing: t('PAGINATION_SHOWING'),
+          of: t('PAGINATION_OF'),
+          results: t('PAGINATION_RESULTS'),
+          rowsPerPage: t('PAGINATION_ROWS_PER_PAGE'),
+          previous: t('PAGINATION_PREVIOUS'),
+          next: t('PAGINATION_NEXT'),
+          page: t('PAGINATION_PAGE'),
         }}
       />
     </div>

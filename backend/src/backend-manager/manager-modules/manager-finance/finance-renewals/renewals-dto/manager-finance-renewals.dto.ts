@@ -22,6 +22,18 @@ export class ManagerFinanceRenewalsListQueryDto extends PaginationQueryDto {
   @Max(365)
   daysAhead?: number;
 
+  @ApiPropertyOptional({ maxLength: 32 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(32)
+  filter?: string;
+
+  @ApiPropertyOptional({ maxLength: 100 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  search?: string;
+
   @ApiPropertyOptional({ enum: ['json', 'rag'] })
   @IsOptional()
   @IsIn(['json', 'rag'])
@@ -29,9 +41,10 @@ export class ManagerFinanceRenewalsListQueryDto extends PaginationQueryDto {
 }
 
 export class RenewManagerMemberDto {
-  @ApiProperty()
+  @ApiPropertyOptional()
+  @IsOptional()
   @IsUUID('4')
-  planId!: string;
+  planId?: string;
 
   @ApiProperty({ minimum: 1, maximum: 1000000000 })
   @Type(() => Number)

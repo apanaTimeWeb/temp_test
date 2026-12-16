@@ -25,6 +25,16 @@ import type { ManagerNewAdmissionOptionsDomain } from '@/backend-manager/manager
 export class ManagerMembersNewAdmissionQueryController {
   constructor(private readonly service: ManagerMembersNewAdmissionService) {}
 
+  @Get('branch-context')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_NEW_ADMISSION_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'Get active branch context for new member admission' })
+  getBranchContext(
+    @ManagerTenantId() libraryId: string | undefined,
+  ): Promise<ApiSuccess<{ branchId: string | null }>> {
+    return this.service.getBranchContext(libraryId);
+  }
+
   @Get('options')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_NEW_ADMISSION_RATE_TIERS.READ)

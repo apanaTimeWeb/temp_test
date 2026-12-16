@@ -9,8 +9,8 @@ export default function SuperadminCommunicationRootNotFound() {
         <Bell size={28} />
       </div>
       <div>
-        <h1 className="text-xl sm:text-2xl font-bold text-foreground">Communication View Not Found</h1>
-        <p className="mt-1.5 text-xs sm:text-sm text-secondary max-w-md mx-auto">
+        <h1 className="text-xl sm:text-2xl font-bold text-text-primary">Communication View Not Found</h1>
+        <p className="mt-1.5 text-xs sm:text-sm text-text-secondary max-w-md mx-auto">
           The requested communication or notification view could not be found. Return to Notification Center.
         </p>
       </div>

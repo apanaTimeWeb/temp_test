@@ -1,7 +1,12 @@
-// RESPONSIBILITY: Define the typed API/query boundary for system audit logs.
-// FLOW: Feature caller -> superadmin_system/system_audit_logs/api/superadmin_audit_logs_overview.api.ts -> apiFetch -> backend controller.
-import { apiFetch, type ApiResponse } from '@/lib/api';
+// RESPONSIBILITY: Define the typed API/query boundary for system audit logs with Zod validation.
+// FLOW: useSuperadminSystemAuditLogs -> superadmin_audit_logs_overview.api.ts -> apiFetch -> backend controller.
+
+import { apiFetch } from '@/lib/api';
 import { SUPERADMIN_SYSTEM_AUDIT_LOGS_API } from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/config/superadmin_audit_logs.url_config';
+import {
+  SystemAuditLogsListResponseSchema,
+  type SystemAuditLogsListContract,
+} from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/schemas/SuperadminAuditLogsSchema';
 
 export const SUPERADMINAUDITLOGSOVERVIEW_API_CONTRACT_STATUS = {
   status: 'VERIFIED',
@@ -10,6 +15,47 @@ export const SUPERADMINAUDITLOGSOVERVIEW_API_CONTRACT_STATUS = {
   endpoints: SUPERADMIN_SYSTEM_AUDIT_LOGS_API,
 } as const;
 
-export async function fetchSystemAuditLogs(): Promise<ApiResponse<unknown>> {
-  return apiFetch<unknown>(SUPERADMIN_SYSTEM_AUDIT_LOGS_API.LIST);
+export interface FetchSystemAuditLogsParams {
+  action?: string;
+  search?: string;
+  page?: number;
+  limit?: number;
+}
+
+function unwrapEnvelope(raw: unknown): unknown {
+  if (!raw || typeof raw !== 'object') return raw;
+  const obj = raw as Record<string, unknown>;
+  if ('success' in obj && obj.success === false) {
+    const message =
+      typeof obj.message === 'string' && obj.message.trim()
+        ? obj.message
+        : 'Failed to load system audit logs';
+    throw new Error(message);
+  }
+  if ('data' in obj && obj.data && typeof obj.data === 'object') {
+    return obj.data;
+  }
+  return raw;
+}
+
+export async function fetchSystemAuditLogs(
+  params?: FetchSystemAuditLogsParams,
+): Promise<SystemAuditLogsListContract> {
+  const qs = new URLSearchParams();
+  if (params?.action && params.action !== 'All Actions') qs.set('action', params.action);
+  if (params?.search?.trim()) qs.set('search', params.search.trim());
+  if (params?.page) qs.set('page', String(params.page));
+  if (params?.limit) qs.set('limit', String(params.limit));
+
+  const queryString = qs.toString();
+  const url = queryString
+    ? `${SUPERADMIN_SYSTEM_AUDIT_LOGS_API.LIST}?${queryString}`
+    : SUPERADMIN_SYSTEM_AUDIT_LOGS_API.LIST;
+
+  const res = await apiFetch<unknown>(url);
+  const parsed = SystemAuditLogsListResponseSchema.safeParse(unwrapEnvelope(res));
+  if (!parsed.success) {
+    throw new Error(parsed.error.issues[0]?.message ?? 'Invalid audit logs response');
+  }
+  return parsed.data;
 }

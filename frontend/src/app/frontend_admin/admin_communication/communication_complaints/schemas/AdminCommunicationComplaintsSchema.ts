@@ -45,6 +45,7 @@ export const AdminCommunicationComplaintApiSchema = z.object({
   category: z.string().nullable().optional(),
   isEscalatedToHq: z.boolean().optional(),
   seatNumber: z.string().nullable().optional(),
+  studentName: z.string().nullable().optional(),
   studentPhone: z.string().nullable().optional(),
   resolvedBy: z.string().nullable().optional(),
   resolvedDate: z.string().nullable().optional(),

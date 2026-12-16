@@ -118,4 +118,27 @@ export class ManagerCommunicationComplaintsService {
       throw new ManagerCommunicationComplaintsTransactionFailedException();
     }
   }
+
+  async listMemberOptions(
+    libraryId: string | undefined,
+    branchId?: string,
+  ): Promise<ApiSuccess<Array<{ id: string; memberCode: string; name: string; phone: string; seatCode: string | null; shiftName: string | null; status: string }>>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+
+    try {
+      const data = await this.repository.listMemberOptions(ds.manager, validLibraryId, validBranchId);
+      return {
+        success: true,
+        message: 'MANAGER.COMPLAINTS_MEMBER_OPTIONS_LISTED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerCommunicationComplaintsTransactionFailedException();
+    }
+  }
 }

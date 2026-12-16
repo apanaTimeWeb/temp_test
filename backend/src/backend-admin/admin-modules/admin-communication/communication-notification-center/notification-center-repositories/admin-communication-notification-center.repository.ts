@@ -35,6 +35,7 @@ export class AdminCommunicationNotificationCenterRepository {
     page = 1,
     limit = 25,
     search?: string,
+    highOnly?: boolean,
   ): Promise<{ items: AdminCommunicationNotificationDomain[]; total: number }> {
     const params: unknown[] = [libraryId];
     let whereSql = ` WHERE n.library_id = $1::uuid AND n.deleted_at IS NULL`;
@@ -46,7 +47,9 @@ export class AdminCommunicationNotificationCenterRepository {
       params.push(category);
       whereSql += ` AND LOWER(n.category) = LOWER($${params.length})`;
     }
-    if (priority) {
+    if (highOnly) {
+      whereSql += ` AND n.priority IN ('HIGH', 'URGENT')`;
+    } else if (priority) {
       params.push(priority);
       whereSql += ` AND n.priority = $${params.length}`;
     }
@@ -56,11 +59,14 @@ export class AdminCommunicationNotificationCenterRepository {
     if (search) {
       params.push(`%${search}%`);
       const idx = params.length;
-      whereSql += ` AND (n.title ILIKE $${idx} OR n.message ILIKE $${idx} OR n.category ILIKE $${idx})`;
+      whereSql += ` AND (n.title ILIKE $${idx} OR n.message ILIKE $${idx} OR n.category ILIKE $${idx} OR COALESCE(b.name, '') ILIKE $${idx})`;
     }
 
     const countRows = (await manager.query(
-      `SELECT COUNT(*)::text AS total FROM public.admin_notifications n${whereSql}`,
+      `SELECT COUNT(*)::text AS total
+         FROM public.admin_notifications n
+         LEFT JOIN public.branches b ON b.id = n.branch_id AND b.library_id = n.library_id AND b.deleted_at IS NULL
+       ${whereSql}`,
       params,
     )) as Array<{ total: string }>;
     const total = Number.parseInt(countRows[0]?.total ?? '0', 10) || 0;
@@ -102,14 +108,15 @@ export class AdminCommunicationNotificationCenterRepository {
       [input.branchId, input.libraryId],
     )) as Array<{ id: string }>;
     if (branchCheck.length === 0) {
-      throw new AdminNotificationCenterValidationException('Referenced branchId does not exist for this gym');
+      throw new AdminNotificationCenterValidationException('Referenced branchId does not exist for this library');
     }
 
-    const rows = (await manager.query(
+    const rows = extractReturningRows(await manager.query(
       `INSERT INTO public.admin_notifications (
         library_id, branch_id, title, message, category, priority, icon, action_link, is_read
       ) VALUES ($1::uuid, $2::uuid, $3, $4, $5, $6, $7, $8, false)
-      RETURNING *`,
+      RETURNING *,
+        (SELECT b.name FROM public.branches b WHERE b.id = admin_notifications.branch_id AND b.library_id = admin_notifications.library_id AND b.deleted_at IS NULL LIMIT 1) AS branch_name`,
       [
         input.libraryId,
         input.branchId,
@@ -133,7 +140,8 @@ export class AdminCommunicationNotificationCenterRepository {
       `UPDATE public.admin_notifications
           SET is_read = true, updated_at = NOW(), revision = revision + 1
         WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
-        RETURNING *`,
+        RETURNING *,
+          (SELECT b.name FROM public.branches b WHERE b.id = admin_notifications.branch_id AND b.library_id = admin_notifications.library_id AND b.deleted_at IS NULL LIMIT 1) AS branch_name`,
       [libraryId, id, branchId ?? null],
     )) as AdminNotificationSqlRow[];
     if (rows.length === 0) throw new AdminNotificationCenterNotFoundException();
@@ -155,5 +163,17 @@ export class AdminCommunicationNotificationCenterRepository {
       params,
     )) as Array<{ id: string }>;
     return { updatedCount: rows.length };
+  }
+
+  async dismissNotification(manager: EntityManager, libraryId: string, id: string, branchId?: string): Promise<{ deleted: true; id: string }> {
+    const rows = extractReturningRows(await manager.query(
+      `UPDATE public.admin_notifications
+          SET deleted_at = NOW(), updated_at = NOW(), revision = revision + 1
+        WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
+        RETURNING id`,
+      [libraryId, id, branchId ?? null],
+    )) as Array<{ id: string }>;
+    if (rows.length === 0) throw new AdminNotificationCenterNotFoundException();
+    return { deleted: true, id: rows[0]!.id };
   }
 }

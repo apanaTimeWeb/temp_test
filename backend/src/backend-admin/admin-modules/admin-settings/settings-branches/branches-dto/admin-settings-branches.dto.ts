@@ -37,6 +37,36 @@ export class AdminSettingsBranchUpsertRequestDto {
   @IsOptional()
   @IsIn(['ACTIVE', 'INACTIVE'])
   declare status?: 'ACTIVE' | 'INACTIVE';
+
+  @ApiPropertyOptional({ example: '+91 9876543210', maxLength: 32 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(32)
+  declare phone?: string;
+
+  @ApiPropertyOptional({ example: '+91 9876543210', maxLength: 32 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(32)
+  declare supportPhone?: string;
+
+  @ApiPropertyOptional({ example: 'branch@library.org', maxLength: 254 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(254)
+  declare email?: string;
+
+  @ApiPropertyOptional({ example: 'branch@library.org', maxLength: 254 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(254)
+  declare supportEmail?: string;
+
+  @ApiPropertyOptional({ maxLength: 1000 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  declare address?: string;
 }
 
 export class AdminSettingsBranchResponseDto {
@@ -63,6 +93,9 @@ export class AdminSettingsBranchResponseDto {
 
   @ApiPropertyOptional({ nullable: true })
   declare phone?: string | null;
+
+  @ApiPropertyOptional({ nullable: true })
+  declare email?: string | null;
 
   @ApiPropertyOptional()
   declare manager?: string;

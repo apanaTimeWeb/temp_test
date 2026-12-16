@@ -68,12 +68,13 @@ function normalizeAssetKpisEnvelope(rawPayload: unknown): unknown {
 }
 
 function buildQueryString(params?: AdminAssetsRegisterFilterParams): string {
-  if (!params) return '';
   const query = new URLSearchParams();
-  if (params.branchId && params.branchId !== 'ALL') query.set('branchId', params.branchId);
-  if (params.category && params.category !== 'ALL') query.set('category', params.category);
-  if (params.amcStatus && params.amcStatus !== 'ALL') query.set('amcStatus', params.amcStatus);
-  if (params.search) query.set('search', params.search);
+  if (params?.branchId && params.branchId !== 'ALL') query.set('branchId', params.branchId);
+  if (params?.category && params.category !== 'ALL') query.set('category', params.category);
+  if (params?.status && params.status !== 'ALL') query.set('status', params.status);
+  if (params?.amcStatus && params.amcStatus !== 'ALL') query.set('amcStatus', params.amcStatus);
+  if (params?.search) query.set('search', params.search);
+  query.set('limit', String(params?.limit ?? 100));
   const qs = query.toString();
   return qs ? `?${qs}` : '';
 }
@@ -100,7 +101,19 @@ export async function fetchAdminAssetsKpis(): Promise<AdminAssetsRegisterKpiSumm
 /** Adds a new asset to central register */
 export async function createAdminAsset(payload: CreateAssetPayload, idempotencyKey?: string): Promise<AdminAssetRecord> {
   const resolvedKey = idempotencyKey ?? createIdempotencyKey();
-  const { branchName: _branchName, purchaseCost, purchaseCostPaise, warrantyExpiryDate, ...rest } = payload as CreateAssetPayload & {
+  const {
+    branchName: _branchName,
+    purchaseCost,
+    purchaseCostPaise,
+    purchaseDate,
+    warrantyExpiryDate,
+    amcExpiryDate,
+    vendorContact,
+    amcVendorContact,
+    serialNumber,
+    notes,
+    ...rest
+  } = payload as CreateAssetPayload & {
     branchName?: string;
     purchaseCost?: number;
     purchaseCostPaise?: number;
@@ -108,7 +121,13 @@ export async function createAdminAsset(payload: CreateAssetPayload, idempotencyK
   };
   const dtoBody = {
     ...rest,
-    ...(warrantyExpiryDate ? { warrantyExpiryDate } : {}),
+    ...(purchaseDate?.trim() ? { purchaseDate: purchaseDate.trim() } : {}),
+    ...(warrantyExpiryDate?.trim() ? { warrantyExpiryDate: warrantyExpiryDate.trim() } : {}),
+    ...(amcExpiryDate?.trim() ? { amcExpiryDate: amcExpiryDate.trim() } : {}),
+    ...(vendorContact?.trim() ? { vendorContact: vendorContact.trim() } : {}),
+    ...(amcVendorContact?.trim() ? { amcVendorContact: amcVendorContact.trim() } : {}),
+    ...(serialNumber?.trim() ? { serialNumber: serialNumber.trim() } : {}),
+    ...(notes?.trim() ? { notes: notes.trim() } : {}),
     purchaseCostMinor: String(rest.purchaseCostMinor ?? purchaseCost ?? purchaseCostPaise ?? 0),
   };
   const response = await apiFetch<unknown>(ADMIN_ASSETS_REGISTER_API.create, {
@@ -122,7 +141,13 @@ export async function createAdminAsset(payload: CreateAssetPayload, idempotencyK
 /** Updates AMC warranty contract and scheduled maintenance lifecycle */
 export async function updateAdminAssetAmc(payload: UpdateAmcPayload, idempotencyKey?: string): Promise<AdminAssetRecord> {
   const resolvedKey = idempotencyKey ?? createIdempotencyKey();
-  const { assetId, notes: _notes, ...dtoBody } = payload as UpdateAmcPayload & { notes?: string };
+  const { assetId, amcExpiryDate, nextScheduledServiceDate, notes, ...rest } = payload;
+  const dtoBody = {
+    ...rest,
+    ...(amcExpiryDate?.trim() ? { amcExpiryDate: amcExpiryDate.trim() } : {}),
+    ...(nextScheduledServiceDate?.trim() ? { nextScheduledServiceDate: nextScheduledServiceDate.trim() } : {}),
+    ...(notes?.trim() ? { notes: notes.trim() } : {}),
+  };
   const response = await apiFetch<unknown>(ADMIN_ASSETS_REGISTER_API.updateAmc(assetId), {
     method: 'PATCH',
     idempotencyKey: resolvedKey,

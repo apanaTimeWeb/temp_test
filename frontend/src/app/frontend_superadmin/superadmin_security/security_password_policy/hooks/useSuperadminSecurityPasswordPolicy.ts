@@ -6,7 +6,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
 import { useTranslations } from 'next-intl';
 import { createIdempotencyKey } from '@/lib/api';
-import { extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import {
   fetchPasswordPolicy,
   updatePasswordPolicy,
@@ -20,15 +19,20 @@ const INITIAL_PASSWORD_POLICY: SuperadminSecurityPasswordPolicy = {
   symbol: true,
   length: 12,
   expiry: 90,
+  requireNumbers: true,
+  requireLowercase: true,
+  preventHistoryCount: 5,
+  hashingAlgorithm: 'Argon2id',
 };
 
 /**
- * Owns live password policy loading, Zod-validated RHF state,
- * unsaved-changes guarding, and idempotent PUT updates.
+ * Owns live password policy loading across all 8 complexity/hashing controls,
+ * Zod-validated RHF state, unsaved-changes guarding, refresh, and idempotent PUT updates.
  */
 export function useSuperadminSecurityPasswordPolicy() {
   const tCopy = useTranslations('SUPERADMIN_SECURITY');
   const [loading, setLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const saveKeyRef = useRef<string | null>(null);
@@ -44,35 +48,53 @@ export function useSuperadminSecurityPasswordPolicy() {
     tCopy('COPY.UNSAVED_CHANGES_WARNING'),
   );
 
-  useEffect(() => {
-    let active = true;
-    setLoading(true);
-    setErrorMessage(null);
-    void fetchPasswordPolicy()
-      .then((res) => {
-        if (res && typeof res === 'object' && 'success' in res && !res.success) {
-          throw new Error(res.message || 'Failed to load password policy');
-        }
-        const payloadObj = extractSuperadminObject(res);
-        if (active && payloadObj) {
+  const loadPolicy = useCallback(
+    async (background = false, signal?: { active: boolean }) => {
+      if (background) {
+        setIsRefreshing(true);
+      } else {
+        setLoading(true);
+      }
+      setErrorMessage(null);
+      try {
+        const data = await fetchPasswordPolicy();
+        if (!signal || signal.active) {
           passwordForm.reset({
-            ...INITIAL_PASSWORD_POLICY,
-            ...(payloadObj as Partial<SuperadminSecurityPasswordPolicy>),
+            upper: data.upper,
+            symbol: data.symbol,
+            length: data.length,
+            expiry: data.expiry,
+            requireNumbers: data.requireNumbers,
+            requireLowercase: data.requireLowercase,
+            preventHistoryCount: data.preventHistoryCount,
+            hashingAlgorithm: data.hashingAlgorithm,
           });
         }
-      })
-      .catch((err) => {
+      } catch (err) {
         const msg = err instanceof Error ? err.message : 'Failed to load password policy';
-        if (active) setErrorMessage(msg);
+        if (!signal || signal.active) setErrorMessage(msg);
         toast.error(msg, { id: 'superadmin:security_password_policy:load-error' });
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+      } finally {
+        if (!signal || signal.active) {
+          setLoading(false);
+          setIsRefreshing(false);
+        }
+      }
+    },
+    [passwordForm],
+  );
+
+  useEffect(() => {
+    const signal = { active: true };
+    void loadPolicy(false, signal);
     return () => {
-      active = false;
+      signal.active = false;
     };
-  }, [passwordForm]);
+  }, [loadPolicy]);
+
+  const refetch = useCallback(() => {
+    void loadPolicy(true);
+  }, [loadPolicy]);
 
   const handleSave = useCallback(() => {
     void passwordForm.handleSubmit(async (data) => {
@@ -80,21 +102,19 @@ export function useSuperadminSecurityPasswordPolicy() {
       const key = saveKeyRef.current ?? createIdempotencyKey();
       saveKeyRef.current = key;
       try {
-        const res = await updatePasswordPolicy(
-          {
-            upper: Boolean(data.upper),
-            symbol: Boolean(data.symbol),
-            length: Number(data.length),
-            expiry: Number(data.expiry),
-          },
-          key,
-        );
-        if (res && typeof res === 'object' && 'success' in res && !res.success) {
-          throw new Error(res.message || 'Failed to update password policy');
-        }
+        const saved = await updatePasswordPolicy(data, key);
         saveKeyRef.current = null;
-        passwordForm.reset(data);
-        toast.success('Password policy updated.', {
+        passwordForm.reset({
+          upper: saved.upper,
+          symbol: saved.symbol,
+          length: saved.length,
+          expiry: saved.expiry,
+          requireNumbers: saved.requireNumbers,
+          requireLowercase: saved.requireLowercase,
+          preventHistoryCount: saved.preventHistoryCount,
+          hashingAlgorithm: saved.hashingAlgorithm,
+        });
+        toast.success('Password policy saved to PostgreSQL.', {
           id: 'superadmin:security_password_policy:update-success',
         });
       } catch (err) {
@@ -111,10 +131,12 @@ export function useSuperadminSecurityPasswordPolicy() {
 
   return {
     loading,
+    isRefreshing,
     saving,
     errorMessage,
     passwordForm,
     watchedValues,
     handleSave,
+    refetch,
   };
 }

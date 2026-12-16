@@ -4,7 +4,7 @@
 import type { AdminFinanceDemoReferrer } from '@/app/frontend_admin/admin_finance/finance_referrals/types/AdminFinanceReferralsTypes';
 import { formatAdminFinanceCurrency } from '@/app/frontend_admin/admin_finance/finance_referrals/utils/AdminFinanceReferralsFormat';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
-import { ArrowDown, ArrowUp, ArrowUpDown, CheckCircle2, IndianRupee, Receipt } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, CheckCircle2, Receipt, Wallet } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
 export type ReferralsSortField = 'name' | 'referredCount' | 'bonusEarned' | 'redeemed' | 'balance';
@@ -107,15 +107,15 @@ export function AdminFinanceReferralsTable({
                   </div>
                   <div>
                     <dt className="text-text-secondary">{t('BONUS_EARNED')}</dt>
-                    <dd className="font-bold text-success-text">{formatAdminFinanceCurrency(r.bonusEarned)}</dd>
+                    <dd className="font-bold text-success-text">{formatAdminFinanceCurrency(r.bonusEarned, r.currency ?? 'INR')}</dd>
                   </div>
                   <div>
                     <dt className="text-text-secondary">{t('REDEEMED')}</dt>
-                    <dd className="font-mono text-text-primary">{formatAdminFinanceCurrency(r.redeemed)}</dd>
+                    <dd className="font-mono text-text-primary">{formatAdminFinanceCurrency(r.redeemed, r.currency ?? 'INR')}</dd>
                   </div>
                   <div>
                     <dt className="text-text-secondary">{t('BALANCE')}</dt>
-                    <dd className="font-bold text-text-primary">{formatAdminFinanceCurrency(r.balance)}</dd>
+                    <dd className="font-bold text-text-primary">{formatAdminFinanceCurrency(r.balance, r.currency ?? 'INR')}</dd>
                   </div>
                 </dl>
                 <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border">
@@ -143,7 +143,7 @@ export function AdminFinanceReferralsTable({
                       onClick={() => onRedeem?.(r)}
                       className="inline-flex min-h-11 flex-1 items-center justify-center gap-1 rounded-lg border border-success bg-success-bg px-3 text-xs font-semibold text-success-text cursor-pointer"
                     >
-                      <IndianRupee size={14} aria-hidden="true" />
+                      <Wallet size={14} aria-hidden="true" />
                       <span>{t('REDEEM')}</span>
                     </button>
                   ) : null}
@@ -174,7 +174,7 @@ export function AdminFinanceReferralsTable({
             {renderSortableHeader('bonusEarned', t('BONUS_EARNED'), 'right')}
             {renderSortableHeader('redeemed', t('REDEEMED'), 'right')}
             {renderSortableHeader('balance', t('BALANCE'), 'right')}
-            <th className="text-right py-3 px-4">Actions</th>
+            <th className="text-right py-3 px-4">{t('ACTIONS')}</th>
           </tr>
         </thead>
         <tbody>
@@ -239,9 +239,9 @@ export function AdminFinanceReferralsTable({
                     )}
                   </td>
                   <td className="py-3 px-4 text-center font-bold text-body text-text-primary font-mono">{r.referredNames.length}</td>
-                  <td className="py-3 px-4 text-right text-success-text font-bold font-mono">{formatAdminFinanceCurrency(r.bonusEarned)}</td>
-                  <td className="py-3 px-4 text-right text-body text-text-primary font-mono">{formatAdminFinanceCurrency(r.redeemed)}</td>
-                  <td className="py-3 px-4 text-right font-bold text-body text-text-primary font-mono">{formatAdminFinanceCurrency(r.balance)}</td>
+                  <td className="py-3 px-4 text-right text-success-text font-bold font-mono">{formatAdminFinanceCurrency(r.bonusEarned, r.currency ?? 'INR')}</td>
+                  <td className="py-3 px-4 text-right text-body text-text-primary font-mono">{formatAdminFinanceCurrency(r.redeemed, r.currency ?? 'INR')}</td>
+                  <td className="py-3 px-4 text-right font-bold text-body text-text-primary font-mono">{formatAdminFinanceCurrency(r.balance, r.currency ?? 'INR')}</td>
                   <td className="py-3 px-4 text-right">
                     <div className="inline-flex items-center justify-end gap-1.5">
                       {r.redeemed > 0 && onViewVoucher && (
@@ -264,7 +264,7 @@ export function AdminFinanceReferralsTable({
                           title="Disburse / Redeem Referral Bonus"
                           aria-label={`Redeem referral bonus for ${r.name}`}
                         >
-                          <IndianRupee size={12} strokeWidth={2.5} aria-hidden="true" />
+                          <Wallet size={12} strokeWidth={2.5} aria-hidden="true" />
                           <span>{t('REDEEM')}</span>
                         </button>
                       ) : (

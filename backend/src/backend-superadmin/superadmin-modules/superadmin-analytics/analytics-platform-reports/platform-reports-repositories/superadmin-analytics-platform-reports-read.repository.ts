@@ -1,6 +1,8 @@
 // RESPONSIBILITY: Executes PostgreSQL read queries for superadmin platform analytics reports.
 // FLOW: SuperadminAnalyticsPlatformReportsService -> SuperadminAnalyticsPlatformReportsReadRepository -> PostgreSQL (libraries)
 
+import { randomUUID } from 'node:crypto';
+
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
@@ -9,8 +11,12 @@ import { SuperadminAnalyticsPlatformReportsInternalException } from '@/backend-s
 
 import type { DataSource } from 'typeorm';
 
+const UUID_V4_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
 export interface PlatformLibraryLifecycleFilter {
   readonly libraryId?: string;
+  readonly branchId?: string;
+  readonly adminId?: string;
   readonly startDate?: string;
   readonly endDate?: string;
   readonly status?: string;
@@ -82,11 +88,13 @@ interface LibraryLifecycleRow {
   readonly active_cnt?: number;
   readonly churned_cnt?: number;
   readonly total_cnt?: number;
+  readonly total_branches?: number;
 }
 
 interface PlatformGrowthRow {
   readonly period?: string | null;
   readonly new_libraries?: number | string | null;
+  readonly new_branches?: number | string | null;
   readonly active_total?: number | string | null;
 }
 
@@ -104,6 +112,7 @@ interface PlatformLibraryItemRow {
   readonly owner_name?: string | null;
   readonly contact_email?: string | null;
   readonly plan_name?: string | null;
+  readonly branch_count?: number | string | null;
   readonly branch_limit?: number | string | null;
   readonly status?: string | null;
   readonly payment_status?: string | null;
@@ -180,7 +189,7 @@ export class SuperadminAnalyticsPlatformReportsReadRepository {
 
     try {
       const [libs] = (await ds.query(
-        `SELECT count(*) FILTER (WHERE UPPER(status) = 'ACTIVE')::int AS active_cnt,
+        `SELECT count(*) FILTER (WHERE UPPER(status) IN ('ACTIVE', 'TRIAL'))::int AS active_cnt,
                 count(*) FILTER (WHERE UPPER(status) IN ('SUSPENDED', 'ARCHIVED', 'CHURNED'))::int AS churned_cnt,
                 count(*)::int AS total_cnt
          FROM public.libraries
@@ -227,6 +236,8 @@ export class SuperadminAnalyticsPlatformReportsReadRepository {
       filter.plan ?? null,
       filter.paymentStatus ?? null,
       searchPattern,
+      filter.adminId ?? null,
+      filter.branchId ?? null,
     ];
 
     const whereClause = `
@@ -234,7 +245,14 @@ export class SuperadminAnalyticsPlatformReportsReadRepository {
       AND ($1::uuid IS NULL OR l.id = $1::uuid)
       AND ($2::timestamptz IS NULL OR l.created_at >= $2::timestamptz)
       AND ($3::timestamptz IS NULL OR l.created_at <= $3::timestamptz)
-      AND ($4::text IS NULL OR UPPER(l.status) = UPPER($4::text))
+      AND (
+        $4::text IS NULL
+        OR (UPPER($4::text) = 'ACTIVE' AND UPPER(l.status) IN ('ACTIVE', 'TRIAL'))
+        OR (UPPER($4::text) = 'SUSPENDED' AND UPPER(l.status) = 'SUSPENDED')
+        OR (UPPER($4::text) = 'CHURNED' AND UPPER(l.status) IN ('CHURNED', 'ARCHIVED'))
+        OR (UPPER($4::text) = 'INACTIVE' AND UPPER(l.status) NOT IN ('ACTIVE', 'TRIAL', 'SUSPENDED', 'CHURNED', 'ARCHIVED'))
+        OR UPPER(l.status) = UPPER($4::text)
+      )
       AND ($5::text IS NULL OR COALESCE(p.name, 'Standard') = $5::text)
       AND ($6::text IS NULL OR UPPER(COALESCE(inv.payment_status, 'PENDING')) = UPPER($6::text))
       AND (
@@ -244,10 +262,17 @@ export class SuperadminAnalyticsPlatformReportsReadRepository {
         OR COALESCE(l.city, '') ILIKE $7::text
         OR COALESCE(l.contact_email, '') ILIKE $7::text
       )
+      AND ($8::text IS NULL OR COALESCE(NULLIF(BTRIM(l.owner_name), ''), l.name) = $8::text)
+      AND ($9::text IS NULL OR COALESCE(NULLIF(BTRIM(l.city), ''), 'Default') = $9::text)
     `;
 
     const joinsClause = `
       FROM public.libraries l
+      LEFT JOIN LATERAL (
+        SELECT count(*)::int AS branch_count
+        FROM public.branches b
+        WHERE b.library_id = l.id AND b.deleted_at IS NULL
+      ) br ON true
       LEFT JOIN LATERAL (
         SELECT s.plan_id
         FROM public.superadmin_saas_subscriptions s
@@ -266,11 +291,12 @@ export class SuperadminAnalyticsPlatformReportsReadRepository {
     `;
 
     try {
-      const [countSummaryRows, growthRows, statusRows, totalCountRows, itemRows, libOptRows, planOptRows] = await Promise.all([
+      const [countSummaryRows, growthRows, statusRows, totalCountRows, itemRows, libOptRows, branchOptRows, adminOptRows, planOptRows] = await Promise.all([
         ds.query(
           `SELECT count(*) FILTER (WHERE UPPER(l.status) IN ('ACTIVE', 'TRIAL'))::int AS active_cnt,
                   count(*) FILTER (WHERE UPPER(l.status) IN ('SUSPENDED', 'ARCHIVED', 'CHURNED'))::int AS churned_cnt,
-                  count(*)::int AS total_cnt
+                  count(*)::int AS total_cnt,
+                  COALESCE(SUM(COALESCE(br.branch_count, 0)), 0)::int AS total_branches
            ${joinsClause}
            WHERE ${whereClause}`,
           baseParams,
@@ -279,6 +305,7 @@ export class SuperadminAnalyticsPlatformReportsReadRepository {
         ds.query(
           `SELECT TO_CHAR(DATE_TRUNC('month', l.created_at), 'YYYY-MM') AS period,
                   count(*)::int AS new_libraries,
+                  COALESCE(SUM(COALESCE(br.branch_count, 0)), 0)::int AS new_branches,
                   count(*) FILTER (WHERE UPPER(l.status) IN ('ACTIVE', 'TRIAL'))::int AS active_total
            ${joinsClause}
            WHERE ${whereClause}
@@ -317,6 +344,7 @@ export class SuperadminAnalyticsPlatformReportsReadRepository {
              l.owner_name,
              l.contact_email,
              COALESCE(p.name, 'Standard') AS plan_name,
+             COALESCE(br.branch_count, 0) AS branch_count,
              COALESCE(p.branch_limit, 1) AS branch_limit,
              l.status,
              COALESCE(inv.payment_status, 'PENDING') AS payment_status,
@@ -325,12 +353,28 @@ export class SuperadminAnalyticsPlatformReportsReadRepository {
            ${joinsClause}
            WHERE ${whereClause}
            ORDER BY ${sortExpr} ${sortDir}, l.id DESC
-           LIMIT $8::int OFFSET $9::int`,
+           LIMIT $10::int OFFSET $11::int`,
           [...baseParams, limit, offset],
         ) as Promise<PlatformLibraryItemRow[]>,
 
         ds.query(
           `SELECT id::text AS id, name FROM public.libraries WHERE deleted_at IS NULL ORDER BY name ASC LIMIT 200`,
+        ) as Promise<IdNameRow[]>,
+
+        ds.query(
+          `SELECT DISTINCT NULLIF(BTRIM(city), '') AS id, NULLIF(BTRIM(city), '') AS name
+           FROM public.libraries
+           WHERE deleted_at IS NULL AND NULLIF(BTRIM(city), '') IS NOT NULL
+           ORDER BY name ASC LIMIT 200`,
+        ) as Promise<IdNameRow[]>,
+
+        ds.query(
+          `SELECT DISTINCT
+             COALESCE(NULLIF(BTRIM(owner_name), ''), name) AS id,
+             COALESCE(NULLIF(BTRIM(owner_name), ''), name) AS name
+           FROM public.libraries
+           WHERE deleted_at IS NULL AND NULLIF(BTRIM(COALESCE(owner_name, name)), '') IS NOT NULL
+           ORDER BY name ASC LIMIT 200`,
         ) as Promise<IdNameRow[]>,
 
         ds.query(
@@ -362,7 +406,7 @@ export class SuperadminAnalyticsPlatformReportsReadRepository {
         },
         kpis: {
           totalLibraries,
-          totalBranches: totalLibraries,
+          totalBranches: Number(summary.total_branches ?? totalLibraries),
           activeAccounts: activeCount,
           activeAccountsRate,
           growthRate: totalLibraries > 0 ? Number((100 - churnRate).toFixed(1)) : 0,
@@ -373,7 +417,7 @@ export class SuperadminAnalyticsPlatformReportsReadRepository {
         growthTimeline: growthRows.map((g) => ({
           period: String(g.period ?? ''),
           newLibraries: Number(g.new_libraries ?? 0),
-          newBranches: Number(g.new_libraries ?? 0),
+          newBranches: Number(g.new_branches ?? g.new_libraries ?? 0),
           activeTotal: Number(g.active_total ?? 0),
         })),
         statusDistribution,
@@ -381,7 +425,7 @@ export class SuperadminAnalyticsPlatformReportsReadRepository {
           id: row.id,
           libraryName: row.name ?? 'Unnamed Library',
           libraryCode: row.code ?? '',
-          branchCount: Number(row.branch_limit ?? 1),
+          branchCount: Number(row.branch_count ?? row.branch_limit ?? 0),
           city: row.city ?? '',
           state: row.state ?? '',
           adminName: row.owner_name ?? 'Platform Owner',
@@ -395,11 +439,11 @@ export class SuperadminAnalyticsPlatformReportsReadRepository {
         totalCount: Number(totalCountRows[0]?.total_count ?? 0),
         filterOptions: {
           libraries: libOptRows.map((l) => ({ id: l.id, name: l.name })),
-          branches: [],
+          branches: branchOptRows.map((b) => ({ id: b.id, name: b.name })),
           plans: planOptRows.map((p) => p.name),
           statuses: ['ACTIVE', 'SUSPENDED', 'INACTIVE', 'CHURNED'],
           paymentStatuses: ['PAID', 'PENDING', 'FAILED', 'OVERDUE'],
-          admins: [],
+          admins: adminOptRows.map((a) => ({ id: a.id, name: a.name })),
         },
       };
     } catch (err) {
@@ -409,6 +453,79 @@ export class SuperadminAnalyticsPlatformReportsReadRepository {
       throw new SuperadminAnalyticsPlatformReportsInternalException(
         SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_ERRORS.QUERY_FAILED,
         'Failed to load platform analytics overview from PostgreSQL.',
+      );
+    }
+  }
+
+  /**
+   * @description Persists append-only audit log and transactional outbox event on platform analytics export.
+   */
+  async recordExportAudit(input: {
+    readonly actorId: string;
+    readonly libraryId?: string;
+    readonly format: string;
+    readonly recordCount: number;
+  }): Promise<void> {
+    if (!this.dataSource || !this.dataSource.isInitialized || typeof this.dataSource.transaction !== 'function') {
+      return;
+    }
+
+    const auditId = randomUUID();
+    const outboxId = randomUUID();
+    const eventId = randomUUID();
+    const requestId = randomUUID();
+    const aggregateId = UUID_V4_REGEX.test(input.libraryId ?? '') ? input.libraryId! : requestId;
+    const candidateActorId = UUID_V4_REGEX.test(input.actorId) ? input.actorId.toLowerCase() : null;
+    const candidateLibraryId = UUID_V4_REGEX.test(input.libraryId ?? '') ? input.libraryId!.toLowerCase() : null;
+
+    try {
+      await this.dataSource.transaction('READ COMMITTED', async (manager) => {
+        const actorRows = candidateActorId
+          ? ((await manager.query(
+              `SELECT id FROM public.users WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
+              [candidateActorId],
+            )) as Array<{ id: string }>)
+          : [];
+        const verifiedActorId = actorRows[0]?.id ?? null;
+
+        await manager.query(
+          `INSERT INTO public.audit_logs (
+             id, actor_id, operation, occurred_at, outcome, resource_type, resource_id, request_id, reason, library_id
+           )
+           VALUES ($1, $2, 'ANALYTICS_PLATFORM_REPORT_EXPORTED', CURRENT_TIMESTAMP, 'SUCCESS', 'analytics_platform_report', $3, $4, $5, $6)`,
+          [
+            auditId,
+            verifiedActorId,
+            input.format,
+            requestId,
+            `Exported ${input.recordCount} platform analytics records (${input.format})`,
+            candidateLibraryId,
+          ],
+        );
+
+        await manager.query(
+          `INSERT INTO public.outbox_events (
+             id, event_id, event_type, aggregate_id, payload, schema_version, available_at, attempt_count, status
+           )
+           VALUES ($1, $2, 'analytics.platform_report.exported', $3, $4::jsonb, 1, CURRENT_TIMESTAMP, 0, 'PENDING')`,
+          [
+            outboxId,
+            eventId,
+            aggregateId,
+            JSON.stringify({
+              actorId: verifiedActorId ?? input.actorId,
+              libraryId: candidateLibraryId,
+              format: input.format,
+              recordCount: input.recordCount,
+              exportedAt: new Date().toISOString(),
+            }),
+          ],
+        );
+      });
+    } catch (err) {
+      throw new SuperadminAnalyticsPlatformReportsInternalException(
+        SUPERADMIN_ANALYTICS_PLATFORM_REPORTS_ERRORS.QUERY_FAILED,
+        err instanceof Error ? `Failed to record platform export audit: ${err.message}` : 'Failed to record platform export audit.',
       );
     }
   }

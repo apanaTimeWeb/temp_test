@@ -3,24 +3,24 @@ import { z } from 'zod';
 
 const RawWhatsappLogSchema = z.object({
   id: z.union([z.string(), z.number()]).transform(String),
-  dateTime: z.string().optional(),
-  createdAt: z.string().optional(),
-  student: z.string().optional(),
+  dateTime: z.string().nullable().optional(),
+  createdAt: z.string().nullable().optional(),
+  student: z.string().nullable().optional(),
   studentName: z.string().nullable().optional(),
-  phone: z.string().optional(),
-  recipientPhone: z.string().optional(),
-  type: z.string().optional(),
-  messageType: z.string().optional(),
-  channelType: z.string().optional(),
-  dispatchMode: z.string().optional(),
-  message: z.string().optional(),
-  messageContent: z.string().optional(),
-  status: z.string().optional().default('Sent'),
-  error: z.string().optional(),
+  phone: z.string().nullable().optional(),
+  recipientPhone: z.string().nullable().optional(),
+  type: z.string().nullable().optional(),
+  messageType: z.string().nullable().optional(),
+  channelType: z.string().nullable().optional(),
+  dispatchMode: z.string().nullable().optional(),
+  message: z.string().nullable().optional(),
+  messageContent: z.string().nullable().optional(),
+  status: z.string().nullable().optional().default('Sent'),
+  error: z.string().nullable().optional(),
   errorMessage: z.string().nullable().optional(),
 }).passthrough();
 
-function normalizeType(raw: string | undefined): WaLog['type'] {
+function normalizeType(raw: string | null | undefined): WaLog['type'] {
   const lower = (raw ?? 'notice').trim().toLowerCase();
   if (lower === 'welcome' || lower === 'fee_reminder' || lower === 'receipt' || lower === 'notice' || lower === 'renewal') {
     return lower;
@@ -28,8 +28,8 @@ function normalizeType(raw: string | undefined): WaLog['type'] {
   return 'notice';
 }
 
-function normalizeStatus(raw: string): WaLog['status'] {
-  const lower = raw.trim().toLowerCase();
+function normalizeStatus(raw: string | null | undefined): WaLog['status'] {
+  const lower = (raw ?? 'sent').trim().toLowerCase();
   if (lower === 'delivered') return 'Delivered';
   if (lower === 'pending' || lower === 'queued') return 'Pending';
   if (lower === 'failed' || lower === 'error') return 'Failed';
@@ -43,7 +43,7 @@ function normalizeRow(row: z.infer<typeof RawWhatsappLogSchema>): WaLog {
     student: row.student ?? row.studentName ?? '',
     phone: row.phone ?? row.recipientPhone ?? '',
     type: normalizeType(row.type ?? row.messageType),
-    channelType: row.channelType ?? row.dispatchMode,
+    channelType: row.channelType ?? row.dispatchMode ?? undefined,
     message: row.message ?? row.messageContent ?? '',
     status: normalizeStatus(row.status),
     error: row.error ?? row.errorMessage ?? undefined,

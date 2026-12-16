@@ -40,7 +40,7 @@ export class ManagerFinanceCollectFeeRepository {
     }
 
     const page = Math.max(1, query.page ?? 1);
-    const limit = Math.min(100, Math.max(1, query.limit ?? 25));
+    const limit = Math.min(100, Math.max(1, query.limit ?? 100));
     const offset = (page - 1) * limit;
     params.push(limit, offset);
 
@@ -48,11 +48,17 @@ export class ManagerFinanceCollectFeeRepository {
       `SELECT
         m.id, m.member_code AS "smartId", m.name, m.phone, m.branch_id AS "branchId",
         p.name AS "planName",
+        COALESCE(s.name, 'General') AS "shiftName",
+        COALESCE(st.seat_code, 'Unassigned') AS "seatNumber",
+        m.expiry_date::text AS "validUpto",
+        COALESCE(m.status, 'ACTIVE') AS "status",
         COALESCE(m.due_fee_minor, 0)::int AS "dueFeeMinor",
         COALESCE(m.total_paid_minor, 0)::int AS "totalPaidMinor",
         m.currency, m.fee_status AS "feeStatus"
        FROM public.admin_members m
        LEFT JOIN public.admin_membership_plans p ON p.id = m.plan_id AND p.library_id = m.library_id AND p.deleted_at IS NULL
+       LEFT JOIN public.admin_shifts s ON s.id = m.shift_id AND s.library_id = m.library_id AND s.deleted_at IS NULL
+       LEFT JOIN public.admin_seats st ON st.id = m.seat_id AND st.library_id = m.library_id AND st.deleted_at IS NULL
       WHERE ${where}
       ORDER BY m.due_fee_minor DESC, m.name ASC
       LIMIT $${params.length - 1}::int OFFSET $${params.length}::int`,

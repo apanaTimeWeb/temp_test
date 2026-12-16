@@ -1,6 +1,6 @@
 'use client';
 
-import { Clock, Eye, Server, MessageCircle, AlertCircle, CheckCheck, Send, Coins, Megaphone, Receipt, RotateCcw } from 'lucide-react';
+import { Clock, Eye, Server, MessageCircle, AlertCircle, CheckCheck, Send, RotateCcw } from 'lucide-react';
 import type { NativeCellParams } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/components/manager_communication_whatsapp_logs_table_parts/ManagerCommunicationWhatsappLogsNativeTable';
 import type { WaLog } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/types/ManagerCommunicationWhatsappLogsComponentTypes';
 import { maskManagerWhatsappLogsPhone } from '@/app/frontend_manager/manager_communication/communication_whatsapp_logs/utils/ManagerCommunicationWhatsappLogsUtilities';
@@ -8,9 +8,11 @@ import { maskManagerWhatsappLogsPhone } from '@/app/frontend_manager/manager_com
 export interface BuildLogColumnsParams {
   tManagerUi: (k: string) => string;
   onViewLog: (log: WaLog) => void;
+  onResendLog?: (log: WaLog) => void;
+  isResending?: boolean;
 }
 
-export function buildLogColumns({ tManagerUi, onViewLog }: BuildLogColumnsParams) {
+export function buildLogColumns({ tManagerUi, onViewLog, onResendLog, isResending = false }: BuildLogColumnsParams) {
   return [
     {
       field: 'dateTime',
@@ -102,19 +104,36 @@ export function buildLogColumns({ tManagerUi, onViewLog }: BuildLogColumnsParams
     },
     {
       headerName: tManagerUi('actions'),
-      width: 90,
+      width: 170,
       sortable: false,
-      cellRenderer: (p: NativeCellParams) => (
-        <button
-          type="button"
-          onClick={() => onViewLog(p.data as WaLog)}
-          className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg border border-primary bg-primary-soft hover:bg-primary-soft text-text-primary motion-safe:transition-colors cursor-pointer"
-          title="View Delivery Details"
-        >
-          <Eye size={12} className="text-text-primary" />
-          <span>View</span>
-        </button>
-      ),
+      cellRenderer: (p: NativeCellParams) => {
+        const log = p.data as WaLog;
+        return (
+          <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => onViewLog(log)}
+              className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg border border-primary bg-primary-soft hover:bg-primary-soft text-text-primary motion-safe:transition-colors cursor-pointer"
+              title="View Delivery Details"
+            >
+              <Eye size={12} className="text-text-primary" />
+              <span>View</span>
+            </button>
+            {onResendLog && (
+              <button
+                type="button"
+                disabled={isResending}
+                onClick={() => onResendLog(log)}
+                className="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded-lg border border-border bg-card hover:bg-surface-hover text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer disabled:opacity-50"
+                title="Re-queue WhatsApp Message"
+              >
+                <RotateCcw size={11} />
+                <span>Resend</span>
+              </button>
+            )}
+          </div>
+        );
+      },
     },
   ];
 }

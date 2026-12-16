@@ -4,13 +4,23 @@ import { ButtonLoader } from '@/app/frontend_manager/components/ManagerLoader';
 import { ManagerFinanceSubscriptionsRenewDurationSelector } from '@/app/frontend_manager/manager_finance/finance_subscriptions/components/manager_finance_subscriptions_views/ManagerFinanceSubscriptionsRenewDurationSelector';
 import type { SubscriptionListRecord } from '@/app/frontend_manager/manager_finance/finance_subscriptions/types/ManagerFinanceSubscriptionsComponentTypes';
 import { Calendar,RefreshCw,User,X } from 'lucide-react';
-import React,{ useEffect, useRef, useState } from 'react';
+import React,{ useEffect, useState } from 'react';
 
 export type SubscriptionRecord = SubscriptionListRecord;
 
 export interface ManagerFinanceSubscriptionsRenewModalProps {
   subscription: SubscriptionRecord | null;
   onClose: () => void;
+  onRenewSubmit?: (
+    id: string,
+    body: {
+      months: number;
+      amountPaidMinor: number;
+      discountMinor: number;
+      paymentMode: string;
+      referenceNo?: string;
+    }
+  ) => Promise<SubscriptionRecord>;
   onRenewSuccess: (renewed: SubscriptionRecord, message: string) => void;
   formatDate: (date: string) => string;
   formatCurrency: (amount: number) => string;
@@ -36,6 +46,7 @@ function addMonthsToDate(dateStr: string, months: number): string {
 export default function ManagerFinanceSubscriptionsRenewModal({
   subscription,
   onClose,
+  onRenewSubmit,
   onRenewSuccess,
   formatDate,
   formatCurrency,
@@ -44,9 +55,6 @@ export default function ManagerFinanceSubscriptionsRenewModal({
   const [paymentMode, setPaymentMode] = useState<string>('UPI');
   const [referenceNo, setReferenceNo] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const submitTimerRef = useRef<number | null>(null);
-
-  useEffect(() => () => { if (submitTimerRef.current !== null) window.clearTimeout(submitTimerRef.current); }, []);
 
   useEffect(() => {
     if (!subscription) return;
@@ -80,12 +88,12 @@ export default function ManagerFinanceSubscriptionsRenewModal({
 
   // Pricing calculation based on subscription plan base
   const selectedDuration = RENEWAL_DURATIONS.find((d) => d.months === selectedMonths) || RENEWAL_DURATIONS[0];
-  const monthlyBaseMinor = subscription.plan.toLowerCase().includes('premium') ? 1500000 : 800000;
+  const monthlyBaseMinor = subscription.base > 0 ? subscription.base : subscription.plan.toLowerCase().includes('premium') ? 150000 : 80000;
   const grossTotalMinor = monthlyBaseMinor * selectedMonths;
   const discountMinor = Math.round((grossTotalMinor * selectedDuration.discountPercent) / 100);
   const netTotalMinor = grossTotalMinor - discountMinor;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
 
@@ -102,16 +110,26 @@ export default function ManagerFinanceSubscriptionsRenewModal({
       status: 'active',
     };
 
-    if (submitTimerRef.current !== null) window.clearTimeout(submitTimerRef.current);
-    submitTimerRef.current = window.setTimeout(() => {
-      submitTimerRef.current = null;
+    try {
+      const saved = onRenewSubmit
+        ? await onRenewSubmit(String(subscription.id), {
+            months: selectedMonths,
+            amountPaidMinor: netTotalMinor,
+            discountMinor,
+            paymentMode: paymentMode.toUpperCase(),
+            referenceNo: referenceNo.trim() || undefined,
+          })
+        : renewedRecord;
       onRenewSuccess(
-        renewedRecord,
-        `Subscription successfully renewed for ${subscription.studentName} for ${selectedDuration.label} until ${formatDate(newEndDate)}!`
+        saved,
+        `Subscription successfully renewed for ${subscription.studentName} for ${selectedDuration.label} until ${formatDate(saved.endDate || newEndDate)}!`
       );
-      setIsSubmitting(false);
       onClose();
-    }, 250);
+    } catch {
+      // Error feedback is handled by mutation hook.
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (

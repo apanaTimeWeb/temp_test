@@ -117,7 +117,7 @@ export default function ManagerFinanceCollectFeeDurationSelector({
         ) : (
           <div className="space-y-1 mt-1">
             <div className="flex gap-2 items-center">
-              <input maxLength={30}
+              <input
                 id="manager-collect-fee-custom-duration"
                 name="customDurationMonths"
                 type="number"
@@ -148,7 +148,7 @@ export default function ManagerFinanceCollectFeeDurationSelector({
       </div>
 
       {(coverageLabel || nextDueDateFormatted) && (
-        <div className="bg-muted border border-border rounded-lg p-2.5 text-xs space-y-1.5">
+        <div className="bg-surface-highlight border border-border rounded-lg p-2.5 text-xs space-y-1.5">
           {coverageLabel && (
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-2">
               <span className="text-text-secondary font-medium shrink-0">Billing Period:</span>

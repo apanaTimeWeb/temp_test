@@ -32,6 +32,14 @@ export default function SuperadminDashboardOverviewMain() {
     infraHealth,
     activeKpis,
     activeLibraries,
+    activeBranches,
+    activePendingBranches,
+    activePendingUpgrades,
+    activeAlerts,
+    activeTickets,
+    accountOptions,
+    branchOptions,
+    planOptions,
     hasQueryError,
     refreshing,
     handleRefresh,
@@ -102,24 +110,30 @@ export default function SuperadminDashboardOverviewMain() {
         </div>
       </div>
 
-      {/* Preview / Contract Status Alert */}
+      {/* API Error / Contract Status Alert */}
       {!available && (
         <div
           data-testid="dashboard-overview-api-unavailable"
-          className="mb-6 rounded-xl border border-border bg-warning-bg p-4 text-xs sm:text-sm text-warning-text flex items-center justify-between gap-3 shadow-card"
-          role="status"
+          className="mb-6 rounded-xl border border-border bg-danger-bg p-4 text-xs sm:text-sm text-danger-text flex flex-wrap items-center justify-between gap-3 shadow-card"
+          role="alert"
           aria-live="polite"
         >
           <div className="flex items-center gap-2.5 min-w-0">
-            <AlertCircle size={17} className="text-warning-text shrink-0" />
+            <AlertCircle size={17} className="text-danger-text shrink-0" />
             <div className="min-w-0">
-              <span className="font-bold text-warning-text mr-2">{t('COPY.DASHBOARD_READ_CONTRACT_UNAVAILABLE_TITLE')}:</span>
-              <span className="text-warning-text opacity-90">{t('COPY.DASHBOARD_READ_CONTRACT_UNAVAILABLE_MESSAGE')}</span>
+              <span className="font-bold text-danger-text mr-2">{t('COPY.DASHBOARD_READ_CONTRACT_UNAVAILABLE_TITLE')}:</span>
+              <span className="text-danger-text opacity-90">{t('COPY.DASHBOARD_READ_CONTRACT_UNAVAILABLE_MESSAGE')}</span>
             </div>
           </div>
-          <span className="shrink-0 px-2 py-0.5 rounded-md text-badge font-bold bg-warning-bg text-warning-text border border-border">
-            Preview Mode
-          </span>
+          {hasQueryError && (
+            <button
+              type="button"
+              onClick={handleRefresh}
+              className="shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold bg-surface text-text-primary border border-border hover:bg-surface-hover cursor-pointer"
+            >
+              Retry Telemetry
+            </button>
+          )}
         </div>
       )}
 
@@ -128,6 +142,9 @@ export default function SuperadminDashboardOverviewMain() {
         filters={filters}
         onChange={setFilters}
         onReset={handleResetFilters}
+        accountOptions={accountOptions}
+        branchOptions={branchOptions}
+        planOptions={planOptions}
       />
 
       {/* ─── 12 Top KPI Cards Grid (Clickable to detailed listings) ─── */}
@@ -135,17 +152,17 @@ export default function SuperadminDashboardOverviewMain() {
 
       {/* ─── Pending Requests: Branch Creation & Upgrade Requests ─── */}
       <SuperadminDashboardOverviewPendingRequests
-        branchRequests={liveData.pendingBranches ?? []}
-        upgradeRequests={liveData.pendingUpgrades ?? []}
+        branchRequests={activePendingBranches}
+        upgradeRequests={activePendingUpgrades}
       />
 
       {/* ─── Critical Operational Alerts (Payment Failures, Expiring Subs, Failed Logins, Job Failures) ─── */}
-      <SuperadminDashboardOverviewCriticalAlerts alerts={liveData.alerts ?? []} />
+      <SuperadminDashboardOverviewCriticalAlerts alerts={activeAlerts} />
 
       {/* ─── Infrastructure Health (Server, DB, Backup) & Open Support Tickets with SLA ─── */}
       <SuperadminDashboardOverviewInfrastructureHealth
         health={infraHealth}
-        tickets={liveData.openTickets ?? []}
+        tickets={activeTickets}
       />
 
       {/* ─── Latest Admin Logins & Root SuperAdmin Activity Audit ─── */}
@@ -157,7 +174,7 @@ export default function SuperadminDashboardOverviewMain() {
       {/* ─── Recent Tables: Recent Libraries & Recently Created Branches ─── */}
       <section className="space-y-6 mb-6" aria-label="Tenant Registrations and Branch Deployments">
         <SuperadminDashboardOverviewRecentLibrariesTable data={activeLibraries} />
-        <SuperadminDashboardOverviewRecentBranchesTable branches={liveData.recentBranches ?? []} />
+        <SuperadminDashboardOverviewRecentBranchesTable branches={activeBranches} />
       </section>
 
       {/* ─── Platform Activity Event Stream ─── */}

@@ -64,6 +64,20 @@ export class ManagerMembersNewAdmissionRepository extends ManagerMembersNewAdmis
     const expiryDt = new Date();
     expiryDt.setUTCDate(expiryDt.getUTCDate() + (plan.duration_days || 30));
     const expiryDate = expiryDt.toISOString().slice(0, 10);
+    let resolvedReferrerId: string | null = dto.referredByMemberId ?? null;
+    if (!resolvedReferrerId && dto.referredBy?.trim()) {
+      const refQuery = dto.referredBy.trim();
+      const refRows = (await manager.query(
+        `SELECT id
+           FROM public.admin_members
+          WHERE library_id = $1::uuid
+            AND deleted_at IS NULL
+            AND (LOWER(member_code) = LOWER($2) OR phone = $2 OR LOWER(name) = LOWER($2))
+          LIMIT 1`,
+        [libraryId, refQuery],
+      )) as Array<{ id: string }>;
+      resolvedReferrerId = refRows[0]?.id ?? null;
+    }
     const insertedRows = (await manager.query(
       SQL_QUERY_3,
       [
@@ -91,7 +105,7 @@ export class ManagerMembersNewAdmissionRepository extends ManagerMembersNewAdmis
         dto.gender?.trim() || null,
         dto.parentPhone?.trim() || null,
         dto.parentEmail?.trim() || null,
-        dto.referredByMemberId ?? null,
+        resolvedReferrerId,
         admissionGroupId ?? null,
         JSON.stringify(dto.documents ?? []),
         dto.enquiryId ?? null,
@@ -160,6 +174,23 @@ export class ManagerMembersNewAdmissionRepository extends ManagerMembersNewAdmis
         normalizedMode,
       ],
     );
+    if (dto.securityDepositMinor && dto.securityDepositMinor > 0) {
+      await manager.query(
+        `INSERT INTO public.admin_security_deposits (
+          id, library_id, branch_id, member_id, deposit_amount_minor, deduction_amount_minor, currency, collected_by, collected_date, seat_code, status
+        ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::bigint, 0, $6, 'Front Desk', $7::date, $8, 'HELD')`,
+        [
+          randomUUID(),
+          libraryId,
+          dto.branchId,
+          memberId,
+          dto.securityDepositMinor,
+          plan.currency || 'INR',
+          joinDate,
+          seat.seat_code ?? null,
+        ],
+      );
+    }
     if (dueMinor > 0 && dto.promiseDueDate) {
       await manager.query(
         `INSERT INTO public.manager_payment_promises (
@@ -193,5 +224,31 @@ export class ManagerMembersNewAdmissionRepository extends ManagerMembersNewAdmis
       expiryDate: m.expiry_date, totalPaidMinor: Number(m.total_paid_minor),
       dueFeeMinor: Number(m.due_fee_minor), currency: m.currency,
     };
+  }
+
+  async getBranchContext(
+    manager: EntityManager,
+    libraryId: string,
+  ): Promise<{ branchId: string | null }> {
+    const settingsRows = (await manager.query(
+      `SELECT branch_id AS "branchId"
+         FROM public.admin_branch_settings
+        WHERE library_id = $1::uuid AND deleted_at IS NULL
+        ORDER BY created_at ASC
+        LIMIT 1`,
+      [libraryId],
+    )) as Array<{ branchId: string }>;
+    if (settingsRows[0]?.branchId) {
+      return { branchId: settingsRows[0].branchId };
+    }
+    const branchRows = (await manager.query(
+      `SELECT id AS "branchId"
+         FROM public.branches
+        WHERE library_id = $1::uuid AND deleted_at IS NULL
+        ORDER BY created_at ASC
+        LIMIT 1`,
+      [libraryId],
+    )) as Array<{ branchId: string }>;
+    return { branchId: branchRows[0]?.branchId ?? null };
   }
 }

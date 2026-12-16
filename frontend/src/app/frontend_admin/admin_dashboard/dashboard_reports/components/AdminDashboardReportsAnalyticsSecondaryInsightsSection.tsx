@@ -10,7 +10,9 @@ import { Activity,ArrowDown,ArrowUp,ArrowUpDown,Building2,Trophy,Users } from 'l
 import { useTheme } from 'next-themes';
 import { useTranslations } from 'next-intl';
 import dynamic from 'next/dynamic';
-import { useMemo,useState } from 'react';
+import { useEffect,useMemo,useState } from 'react';
+
+const BRANCH_SUMMARY_PAGE_SIZE = 10;
 
 /** Accessible translated loading surface for the asynchronously loaded report charts. */
 function AdminDashboardReportsAnalyticsChartLoadingState() {
@@ -57,10 +59,12 @@ export default function AdminDashboardReportsAnalyticsSecondaryInsightsSection({
   type BranchSortField = 'branch' | 'revenueMinor' | 'expenseMinor' | 'profit' | 'students' | 'occupancy';
   const [sortField, setSortField] = useState<BranchSortField>('profit');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
+  const [branchPage, setBranchPage] = useState(1);
 
   const toggleSort = (field: BranchSortField) => {
     if (sortField === field) setSortDirection((prev) => (prev === 'desc' ? 'asc' : 'desc'));
     else { setSortField(field); setSortDirection('desc'); }
+    setBranchPage(1);
   };
 
   const sortedBranches = useMemo(() => {
@@ -78,6 +82,16 @@ export default function AdminDashboardReportsAnalyticsSecondaryInsightsSection({
       return sortDirection === 'asc' ? diff : -diff;
     });
   }, [branches, sortField, sortDirection]);
+
+  const branchTotalPages = Math.max(1, Math.ceil(sortedBranches.length / BRANCH_SUMMARY_PAGE_SIZE));
+  useEffect(() => {
+    if (branchPage > branchTotalPages) setBranchPage(1);
+  }, [branchPage, branchTotalPages]);
+
+  const paginatedBranches = sortedBranches.slice(
+    (branchPage - 1) * BRANCH_SUMMARY_PAGE_SIZE,
+    branchPage * BRANCH_SUMMARY_PAGE_SIZE,
+  );
 
   const renderSortableHeader = (field: BranchSortField, label: string) => {
     const isActive = sortField === field;
@@ -148,7 +162,7 @@ export default function AdminDashboardReportsAnalyticsSecondaryInsightsSection({
         {branches.length === 0 ? <AdminEmptyState title={t('BRANCH_SUMMARY_EMPTY_TITLE')} description={t('BRANCH_SUMMARY_EMPTY_DESCRIPTION')} /> : (
           <>
             <div className="grid gap-3 md:hidden">
-              {sortedBranches.map((row: AdminDashboardReportsAnalyticsBranchSummaryRow, index: number) => (
+              {paginatedBranches.map((row: AdminDashboardReportsAnalyticsBranchSummaryRow, index: number) => (
                 <article key={`mobile-${row.branch}`} className="rounded-xl border border-border bg-surface-highlight p-4 shadow-card">
                   <div className="flex items-center justify-between">
                     <h3 className="font-bold text-text-primary">{row.branch}</h3>
@@ -188,23 +202,24 @@ export default function AdminDashboardReportsAnalyticsSecondaryInsightsSection({
                     {renderSortableHeader('occupancy', t('TABLE_OCCUPANCY'))}
                   </tr>
                 </thead>
-                <tbody>{sortedBranches.map((row: AdminDashboardReportsAnalyticsBranchSummaryRow, index: number) => {
+                <tbody>{paginatedBranches.map((row: AdminDashboardReportsAnalyticsBranchSummaryRow, index: number) => {
                   const profit = row.revenueMinor - row.expenseMinor;
+                  const globalRank = (branchPage - 1) * BRANCH_SUMMARY_PAGE_SIZE + index + 1;
                   return (
                     <tr key={row.branch} className="h-12 border-b border-border text-text-primary hover:bg-surface-hover motion-safe:transition-colors">
                       <th scope="row" className="p-3 font-medium text-text-primary">
                         <div className="flex items-center gap-2.5">
                           <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-bold border ${
-                            index === 0
+                            globalRank === 1
                               ? 'bg-warning-bg text-warning-text border-warning shadow-card'
-                              : index === 1
+                              : globalRank === 2
                               ? 'bg-surface-highlight text-text-primary border-border'
-                              : index === 2
+                              : globalRank === 3
                               ? 'bg-primary-subtle text-primary border-border-focus'
                               : 'bg-card text-text-secondary border-border'
                           }`}>
-                            {index === 0 ? <Trophy size={11} className="text-warning-text" aria-hidden="true" /> : null}
-                            #{index + 1}
+                            {globalRank === 1 ? <Trophy size={11} className="text-warning-text" aria-hidden="true" /> : null}
+                            #{globalRank}
                           </span>
                           <span className="font-bold text-text-primary">{row.branch}</span>
                         </div>
@@ -228,6 +243,29 @@ export default function AdminDashboardReportsAnalyticsSecondaryInsightsSection({
                 })}</tbody>
               </table>
             </div>
+            {branchTotalPages > 1 && (
+              <div className="mt-4 flex items-center justify-between pt-3 border-t border-border">
+                <span className="text-xs text-text-secondary">{branchPage} / {branchTotalPages}</span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={branchPage <= 1}
+                    onClick={() => setBranchPage((p) => Math.max(1, p - 1))}
+                    className="min-h-11 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-card-hover disabled:opacity-40 disabled:cursor-not-allowed"
+                  >
+                    ‹
+                  </button>
+                  <button
+                    type="button"
+                    disabled={branchPage >= branchTotalPages}
+                    onClick={() => setBranchPage((p) => Math.min(branchTotalPages, p + 1))}
+                    className="min-h-11 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-card-hover disabled:opacity-40 disabled:cursor-not-allowed"
+                  >
+                    ›
+                  </button>
+                </div>
+              </div>
+            )}
           </>
         )}
       </section>

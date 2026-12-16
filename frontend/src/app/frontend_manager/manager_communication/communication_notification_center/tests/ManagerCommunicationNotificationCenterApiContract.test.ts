@@ -1,8 +1,11 @@
 import {
   clearAllManagerNotifications,
+  dismissManagerNotification,
   fetchManagerNotificationMembers,
   fetchManagerNotifications,
+  fetchManagerQuickTemplates,
   markManagerNotificationRead,
+  sendManagerNotification,
 } from '@/app/frontend_manager/manager_communication/communication_notification_center/api/manager_communication_notification_center.api';
 import { MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API } from '@/app/frontend_manager/manager_communication/communication_notification_center/config/manager_communication_notification_center.url_config';
 import { MANAGER_COMMUNICATION_NOTIFICATION_CENTER_SCENARIOS } from '@/app/frontend_manager/manager_communication/communication_notification_center/mocks/scenarios/manager_communication_notification_center.scenarios';
@@ -33,6 +36,10 @@ describe('manager_communication_notification_center.api contracts', () => {
     });
 
     const res = await fetchManagerNotifications();
+    expect(apiModule.apiFetch).toHaveBeenCalledWith(
+      `${MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API.LIST}?limit=100`,
+      { method: 'GET' },
+    );
     expect(res.success).toBe(true);
     if (res.success) {
       expect(res.data).toHaveLength(1);
@@ -97,5 +104,66 @@ describe('manager_communication_notification_center.api contracts', () => {
       expect(res.data[0].id).toBe('LIB-1001');
       expect(res.data[0].seat).toBe('A-10');
     }
+  });
+
+  it('sends notification with idempotencyKey and handles nullable icon/actionLink rows', async () => {
+    mockApiFetch.mockResolvedValueOnce({
+      success: true,
+      message: 'Sent',
+      requestId: 'req-5',
+      data: {
+        id: 'notif-99',
+        title: 'LIB-1001',
+        message: 'Fee reminder',
+        category: 'Due reminder',
+        icon: 'WhatsApp',
+        actionLink: null,
+        isRead: false,
+        createdAt: '2026-12-15T10:00:00Z',
+      },
+    });
+    const sendRes = await sendManagerNotification(
+      { recipient: 'LIB-1001', type: 'Due reminder', channel: 'WhatsApp', message: 'Fee reminder' },
+      'idem-send-1',
+    );
+    expect(sendRes.success).toBe(true);
+    expect(apiModule.apiFetch).toHaveBeenCalledWith(
+      MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API.SEND,
+      expect.objectContaining({ method: 'POST', idempotencyKey: 'idem-send-1' }),
+    );
+
+    mockApiFetch.mockResolvedValueOnce({
+      success: true,
+      message: 'Dismissed',
+      requestId: 'req-6',
+      data: { deleted: true, id: 'notif-99' },
+    });
+    const dismissRes = await dismissManagerNotification('notif-99', 'idem-del-1');
+    expect(dismissRes.success).toBe(true);
+    expect(apiModule.apiFetch).toHaveBeenCalledWith(
+      MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API.DISMISS('notif-99'),
+      { method: 'DELETE', idempotencyKey: 'idem-del-1' },
+    );
+
+    mockApiFetch.mockResolvedValueOnce({
+      success: true,
+      message: 'OK',
+      requestId: 'req-7',
+      data: [
+        {
+          id: 'tpl-1',
+          templateKey: 'fee_due',
+          title: 'Fee Due Reminder',
+          category: 'Due reminder',
+          body: 'Please clear your fee dues.',
+        },
+      ],
+    });
+    const tplRes = await fetchManagerQuickTemplates();
+    expect(tplRes.success).toBe(true);
+    expect(apiModule.apiFetch).toHaveBeenCalledWith(
+      MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API.QUICK_TEMPLATES,
+      { method: 'GET' },
+    );
   });
 });

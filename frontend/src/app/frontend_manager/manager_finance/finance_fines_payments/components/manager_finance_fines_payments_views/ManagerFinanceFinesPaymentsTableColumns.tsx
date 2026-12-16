@@ -21,7 +21,10 @@ export function buildPendingCols(
   translateFineType: (val: unknown) => string,
   tManagerUi: (k: string) => string,
   onAddToRenewal?: (fine: { id: string; member: string; amount: number }) => void,
-  renewalAddedIds: Set<string> = new Set()
+  renewalAddedIds: Set<string> = new Set(),
+  onCollectFine?: (fine: { id: string; member: string; amount: number }) => void,
+  onWaiveFine?: (fine: { id: string; member: string; amount: number }) => void,
+  isMutating = false,
 ): NativeColumn[] {
   return [
     { field: 'id', headerName: tManagerUi('fine_id'), width: 110 },
@@ -50,13 +53,37 @@ export function buildPendingCols(
     },
     {
       headerName: 'Renewal Bill Action',
-      width: 200,
+      width: 310,
       sortable: false,
       cellRenderer: (p: NativeCellParams) => {
         const row = p.data as { id: string; member: string; amount: number };
         const isAdded = renewalAddedIds.has(row.id);
         return (
-          <div className="flex items-center gap-1.5 h-full">
+          <div className="flex items-center gap-1.5 h-full flex-wrap">
+            {onCollectFine && (
+              <button
+                type="button"
+                disabled={isMutating}
+                data-testid={`collect-fine-btn-${row.id}`}
+                onClick={() => onCollectFine(row)}
+                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold rounded-lg bg-success-bg text-success border border-success hover:bg-success hover:text-on-success motion-safe:transition-colors cursor-pointer disabled:opacity-50"
+                title={`Collect fine ${formatCurrency(row.amount)} from ${row.member}`}
+              >
+                Collect
+              </button>
+            )}
+            {onWaiveFine && (
+              <button
+                type="button"
+                disabled={isMutating}
+                data-testid={`waive-fine-btn-${row.id}`}
+                onClick={() => onWaiveFine(row)}
+                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold rounded-lg bg-warning-bg text-warning border border-warning hover:opacity-90 motion-safe:transition-colors cursor-pointer disabled:opacity-50"
+                title={`Waive fine for ${row.member}`}
+              >
+                Waive
+              </button>
+            )}
             {isAdded ? (
               <span className="inline-flex items-center gap-1 text-micro font-bold text-success bg-success-bg border border-success px-2.5 py-0.5 rounded-md">
                 ✓ Added to Next Renewal
@@ -156,7 +183,7 @@ export function buildReceiptsCols({
             <button
               type="button"
               onClick={() => onSelectReceipt(row)}
-              className="p-1.5 rounded-lg border border-border bg-card hover:bg-primary hover:text-text-primary-foreground hover:border-primary text-text-secondary motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
+              className="p-1.5 rounded-lg border border-border bg-card hover:bg-primary hover:text-on-primary hover:border-primary text-text-secondary motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
               title="View Receipt Details"
             >
               <Eye size={14} />
@@ -172,7 +199,7 @@ export function buildReceiptsCols({
             <button
               type="button"
               onClick={() => onShareWhatsApp(row)}
-              className="p-1.5 rounded-lg border border-success bg-success-bg hover:bg-success hover:text-text-primary-foreground hover:border-success text-success motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
+              className="p-1.5 rounded-lg border border-success bg-success-bg hover:bg-success hover:text-on-success hover:border-success text-success motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
               title="Share via WhatsApp"
             >
               <MessageSquare size={14} />
@@ -180,7 +207,7 @@ export function buildReceiptsCols({
             <button
               type="button"
               onClick={() => onShareEmail(row)}
-              className="p-1.5 rounded-lg border border-accent bg-accent-subtle hover:bg-accent hover:text-text-primary-foreground hover:border-accent text-accent motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
+              className="p-1.5 rounded-lg border border-accent bg-accent-subtle hover:bg-accent hover:text-on-primary hover:border-accent text-accent motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
               title="Share via Email"
             >
               <Mail size={14} />
@@ -188,7 +215,7 @@ export function buildReceiptsCols({
             <button
               type="button"
               onClick={() => onShareSms(row)}
-              className="p-1.5 rounded-lg border border-info bg-info-bg hover:bg-info hover:text-text-primary-foreground hover:border-info text-info motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
+              className="p-1.5 rounded-lg border border-info bg-info-bg hover:bg-info hover:text-on-info hover:border-info text-info motion-safe:transition-all cursor-pointer shadow-2xs active:scale-95"
               title="Share via SMS"
             >
               <Smartphone size={14} />

@@ -9,10 +9,12 @@ import { RolesGuard } from '@/backend-manager/manager-core/manager-guards/manage
 import { IdempotencyInterceptor } from '@/backend-manager/manager-core/manager-interceptors/manager-idempotency.interceptor.js';
 import { ManagerI18nService } from '@/backend-manager/manager-core/manager-services/manager-i18n.service.js';
 import { ManagerDomainEventService } from '@/backend-manager/manager-core/manager-services/manager-domain-event.service.js';
+import { ManagerNavigationController } from '@/backend-manager/manager-core/manager-controllers/manager-navigation.controller.js';
 
 @Global()
 @Module({
   imports: [ConfigModule],
+  controllers: [ManagerNavigationController],
   providers: [JwtAuthGuard, RolesGuard, IdempotencyInterceptor, ManagerI18nService, ManagerDomainEventService],
   exports: [JwtAuthGuard, RolesGuard, IdempotencyInterceptor, ManagerI18nService, ManagerDomainEventService],
 })

@@ -115,6 +115,23 @@ export const SUPERADMIN_SETTINGS_SCHEMA = z.object({
     emailProvider: z.enum(['AWS SES', 'SendGrid', 'SMTP Custom'], { message: "SUPERADMIN_SETTINGS.VALIDATION.SELECT_A_VALID_OPTION" }),
     smsProvider: z.enum(['Twilio', 'Fast2SMS', 'Msg91'], { message: "SUPERADMIN_SETTINGS.VALIDATION.SELECT_A_VALID_OPTION" }),
   }, { message: "SUPERADMIN_SETTINGS.VALIDATION.PROVIDE_VALID_FORM_DATA" }),
+
+  gstTaxConfig: z.object({
+    legalName: z.string().trim().min(1).max(120),
+    tradeName: z.string().trim().min(1).max(120),
+    billingAddress: z.string().trim().min(1).max(250),
+    city: z.string().trim().max(100).default(''),
+    state: z.string().trim().max(100).default('Delhi'),
+    stateCode: z.string().trim().max(10).default('07'),
+    pinCode: z.string().trim().regex(/^[0-9]{6}$/, 'Enter a 6-digit PIN code'),
+    gstin: z.string().trim().min(15).max(15),
+    sacCode: z.string().trim().min(1).max(30),
+    cgstRate: z.number().min(0).max(50).default(9),
+    sgstRate: z.number().min(0).max(50).default(9),
+    igstRate: z.number().min(0).max(50).default(18),
+    invoicePrefix: z.string().trim().max(30).default('INV-2026-'),
+    taxCalculationMode: z.enum(['exclusive', 'inclusive']).default('exclusive'),
+  }).optional(),
 }, { message: "SUPERADMIN_SETTINGS.VALIDATION.PROVIDE_VALID_FORM_DATA" });
 
 export type SuperadminSettingsSchemaType = z.infer<typeof SUPERADMIN_SETTINGS_SCHEMA>;

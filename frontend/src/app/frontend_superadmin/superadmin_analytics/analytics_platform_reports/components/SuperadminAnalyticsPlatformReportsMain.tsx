@@ -21,9 +21,11 @@ export function SuperadminAnalyticsPlatformReportsMain() {
     reportData,
     filteredRecords,
     isPending,
+    isFetching,
     isError,
     error,
     refetch,
+    exportReport,
     selectedRecord,
     setSelectedRecord,
     isExportModalOpen,
@@ -52,11 +54,11 @@ export function SuperadminAnalyticsPlatformReportsMain() {
             <button
               type="button"
               onClick={() => refetch()}
-              disabled={isPending}
+              disabled={isPending || isFetching}
               className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-input border border-border hover:bg-surface-hover text-text-primary text-xs font-semibold motion-safe:transition-all shadow-card cursor-pointer disabled:opacity-50 motion-safe:active:scale-95"
               aria-label="Refresh platform reports"
             >
-              <RefreshCw size={13} className={isPending ? 'motion-safe:animate-spin text-primary-text' : 'text-primary-text'} />
+              <RefreshCw size={13} className={isPending || isFetching ? 'motion-safe:animate-spin text-primary-text' : 'text-primary-text'} />
               <span>Refresh</span>
             </button>
 
@@ -110,8 +112,13 @@ export function SuperadminAnalyticsPlatformReportsMain() {
       {/* ── 4. Detailed Data Table ── */}
       <SuperadminAnalyticsPlatformReportsTable
         records={filteredRecords}
+        isLoading={isPending || isFetching}
         onSelectRecord={setSelectedRecord}
         onResetFilters={resetFilters}
+        totalCount={reportData?.totalCount ?? filteredRecords.length}
+        currentPage={filters.page}
+        pageSize={filters.limit}
+        onPageChange={(page: number) => updateFilter('page', page)}
       />
 
       {/* ── 5. Export Modal (Excel, PDF, CSV, Print, Download) ── */}
@@ -120,7 +127,7 @@ export function SuperadminAnalyticsPlatformReportsMain() {
         onClose={() => setIsExportModalOpen(false)}
         records={filteredRecords}
         overviewData={reportData ?? undefined}
-        filters={filters}
+        onExportReport={exportReport}
       />
 
       {/* ── 6. Detail Inspection Modal ── */}

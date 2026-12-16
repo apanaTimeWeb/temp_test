@@ -185,6 +185,20 @@ export function ManagerMembersEnquiriesClient() {
         onOpenBulkWhatsApp={() => setBulkWhatsAppModalOpen(true)}
       />
 
+      {/* ── Bulk Lead Actions Toolbar ── */}
+      <ManagerMembersEnquiriesBulkToolbar
+        selectedCount={selectedIds.length}
+        totalFilteredCount={filtered.length}
+        onSelectAllFiltered={selectAllFiltered}
+        onSelectByStatus={selectByStatus}
+        onClearSelection={clearSelection}
+        onOpenBulkWhatsApp={() => setBulkWhatsAppModalOpen(true)}
+        onBulkDelete={() => deleteSelected()}
+        visitedCount={filtered.filter((e) => e.status === 'Visited').length}
+        newCount={filtered.filter((e) => e.status === 'New').length}
+        interestedCount={filtered.filter((e) => e.status === 'Interested').length}
+      />
+
       {/* ── Views: Kanban Board or Table ── */}
       {filtered.length === 0 && !isPending ? (
         <div className="flex flex-col items-center justify-center p-16 text-center bg-card rounded-2xl border border-border space-y-3">
@@ -224,6 +238,9 @@ export function ManagerMembersEnquiriesClient() {
       ) : (
         <ManagerMembersEnquiriesTable
           filtered={filtered}
+          selectedIds={selectedIds}
+          onToggleSelectOne={toggleSelectOne}
+          onToggleSelectAll={toggleSelectAll}
           onQuickWhatsApp={(enq) => {
             const url = getManagerEnquiriesDemoPassWhatsAppUrl(enq);
             const w = window.open(url, '_blank', 'noopener,noreferrer');

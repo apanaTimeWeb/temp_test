@@ -17,11 +17,15 @@ export interface ManagerMembersReferralBonusErrorBoundaryState {
 
 export type ReferralRow = {
   id: string;
+  referrerMemberId?: string;
   referrer: string;
   referred: string;
   date: string;
   status: string;
   bonus: string;
+  bonusMinor?: number;
+  redeemedMinor?: number;
+  balanceMinor?: number;
   method: string;
   appliedRenewalDate?: string;
   appliedDiscountAmount?: number;

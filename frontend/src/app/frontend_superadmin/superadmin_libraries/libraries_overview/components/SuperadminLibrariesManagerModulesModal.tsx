@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import {
   X, Sliders, CheckCircle, AlertTriangle, ShieldCheck,
   Check
@@ -11,7 +11,7 @@ import { SUPERADMIN_MANAGER_MODULES_CATALOG } from '@/app/frontend_superadmin/su
 interface SuperadminLibrariesManagerModulesModalProps {
   lib: SuperadminLibrariesLibrary;
   onClose: () => void;
-  onSaveModules: (tenantId: string, modules: Record<string, boolean>) => void;
+  onSaveModules: (tenantId: string, modules: Record<string, boolean>) => Promise<void> | void;
 }
 
 export default function SuperadminLibrariesManagerModulesModal({
@@ -56,26 +56,10 @@ export default function SuperadminLibrariesManagerModulesModal({
     setSavedSuccess(false);
   };
 
-  const closeTimerRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (closeTimerRef.current !== null) {
-        window.clearTimeout(closeTimerRef.current);
-      }
-    };
-  }, []);
-
-  const handleSave = () => {
-    onSaveModules(lib.id, modules);
+  const handleSave = async () => {
+    await Promise.resolve(onSaveModules(lib.id, modules));
     setSavedSuccess(true);
-    if (closeTimerRef.current !== null) {
-      window.clearTimeout(closeTimerRef.current);
-    }
-    closeTimerRef.current = window.setTimeout(() => {
-      closeTimerRef.current = null;
-      onClose();
-    }, 600);
+    onClose();
   };
 
   const enabledCount = Object.values(modules).filter(Boolean).length;

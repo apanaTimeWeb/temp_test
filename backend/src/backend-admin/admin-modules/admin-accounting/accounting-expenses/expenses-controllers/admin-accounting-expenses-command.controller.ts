@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Query & command controllers for accounting expenses (Rule 48).
 // FLOW: HTTP request -> AdminAccountingExpensesCommandController -> AdminAccountingExpensesService -> response envelope
 
-import { Body, Controller, HttpCode, HttpStatus, Param, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, Delete, HttpCode, HttpStatus, Param, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
@@ -59,5 +59,21 @@ export class AdminAccountingExpensesCommandController {
     @Body() body: AdminAccountingExpenseApprovalDto,
   ): Promise<ApiSuccess<AdminAccountingExpenseDomain>> {
     return this.service.approveOrReject(libraryId, id, body, tenantContext?.branchId, tenantContext?.actorId);
+  }
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'Unique idempotency key for safe retries' })
+  @Delete(':id')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_ACCOUNTING_EXPENSES_RATE_TIER)
+  @ApiOperation({ summary: 'Soft-delete an expense record' })
+  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  deleteExpense(
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
+    @AdminTenantId() libraryId: string | undefined,
+    @Param('id') id: string,
+  ): Promise<ApiSuccess<{ id: string }>> {
+    return this.service.deleteExpense(libraryId, id, tenantContext?.branchId);
   }
 }

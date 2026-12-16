@@ -59,6 +59,12 @@ export class AdminCommunicationComplaintCreateDto {
   @MaxLength(40)
   seatNumber?: string;
 
+  @ApiPropertyOptional({ example: 'Rahul Sharma' })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  studentName?: string;
+
   @ApiPropertyOptional({ example: '+919876543210' })
   @IsOptional()
   @IsString()
@@ -109,6 +115,13 @@ export class AdminCommunicationComplaintsListQueryDto extends PaginationQueryDto
   @IsOptional()
   @IsIn(['true', 'false'])
   escalated?: 'true' | 'false';
+
+  @ApiPropertyOptional({ maxLength: 120 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  search?: string;
+
   @ApiPropertyOptional({ enum: ['json', 'rag'] })
   @IsOptional()
   @IsIn(['json', 'rag'])

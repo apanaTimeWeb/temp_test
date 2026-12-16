@@ -1,6 +1,7 @@
 'use client';
 // RESPONSIBILITY: Orchestrate the client-side view and local interactions for components. It does not own backend persistence or cross-feature business logic.
 import { ManagerMembersAlumniAddModal } from '@/app/frontend_manager/manager_members/members_alumni/components/manager_members_alumni_dialogs/ManagerMembersAlumniAddModal';
+import { ManagerMembersAlumniLoadingState } from '@/app/frontend_manager/manager_members/members_alumni/components/manager_members_alumni_states/ManagerMembersAlumniLoadingState';
 import {
   ManagerMembersAlumniDeleteModal,
   ManagerMembersAlumniKpiGrid,
@@ -12,20 +13,14 @@ import {
 import { useManagerMembersAlumniData } from '@/app/frontend_manager/manager_members/members_alumni/hooks/useManagerMembersAlumniData';
 import type { MembersAlumniRow } from '@/app/frontend_manager/manager_members/members_alumni/types/ManagerMembersAlumniComponentTypes';
 import { sanitizeManagerAlumniCsvCell } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniCsv';
-import {
-  formatAlumniDecimal,
-  readStoredJsonList,
-  writeStoredJsonList,
-} from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniDepositSettlement';
+import { formatAlumniDecimal } from '@/app/frontend_manager/manager_members/members_alumni/utils/ManagerMembersAlumniDepositSettlement';
 import { CheckCircle2, Download, Plus, X } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-const ALUMNI_STORAGE_KEY = 'manager_alumni_records';
-
 export function ManagerMembersAlumniClient() {
   const tManagerUi = useTranslations('manager.manager_alumni.ui');
-  const { records, setRecords, createAlumni } = useManagerMembersAlumniData();
+  const { records, createAlumni, deleteAlumni, isLoading, isError, error, refetch } = useManagerMembersAlumniData();
   const [deleteTarget, setDeleteTarget] = useState<MembersAlumniRow | null>(null);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
@@ -108,13 +103,15 @@ export function ManagerMembersAlumniClient() {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
-  const handleAddAlumni = async (newRecord: MembersAlumniRow) => {
+  const handleAddAlumni = async (newRecord: MembersAlumniRow): Promise<{ ok: boolean; error?: string }> => {
     const result = await createAlumni(newRecord);
     if (!result.ok) {
       setToastMsg(result.error || 'Failed to archive alumni record.');
-      return;
+      return result;
     }
+    try { window.dispatchEvent(new Event('manager_alumni_created')); } catch { /* fallback */ }
     setToastMsg(`Alumni record created for ${newRecord.name} (${newRecord.exam})`);
+    return result;
   };
 
   const handleDeleteAlumni = (id: string) => {
@@ -122,13 +119,15 @@ export function ManagerMembersAlumniClient() {
     if (target) setDeleteTarget(target);
   };
 
-  const handleConfirmDelete = () => {
+  const handleConfirmDelete = async () => {
     if (!deleteTarget) return;
     const { id, name } = deleteTarget;
     setDeleteTarget(null);
-    const updated = records.filter((r) => r.id !== id);
-    setRecords(updated);
-    writeStoredJsonList(ALUMNI_STORAGE_KEY, updated);
+    const result = await deleteAlumni(id);
+    if (!result.ok) {
+      setToastMsg(result.error || `Failed to remove ${name} from alumni directory.`);
+      return;
+    }
     try { window.dispatchEvent(new Event('manager_alumni_created')); } catch { /* fallback */ }
     setToastMsg(`Removed ${name} from alumni directory.`);
     if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
@@ -148,8 +147,20 @@ export function ManagerMembersAlumniClient() {
     return { successRate: `${Math.round((cleared / total) * 100)}%`, officersPercent: `${Math.round((officers / total) * 100)}%`, avgTenure: `${formatAlumniDecimal(totalMonths / total)} Mos` };
   }, [records]);
 
+  if (isLoading && records.length === 0) {
+    return <ManagerMembersAlumniLoadingState />;
+  }
+
   return (
     <div className="mgr-page">
+      {isError && (
+        <div role="alert" className="mb-4 p-3 rounded-xl border border-danger-border bg-danger-bg text-danger flex items-center justify-between gap-3 text-xs">
+          <span>{error || 'Unable to load alumni directory from server.'}</span>
+          <button type="button" onClick={() => void refetch()} className="mgr-btn-ghost mgr-btn-sm">
+            Retry
+          </button>
+        </div>
+      )}
       <div className="mgr-page-header flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
           <h1 className="mgr-page-title text-xl sm:text-2xl font-bold text-primary">{tManagerUi('alumni_directory')}</h1>

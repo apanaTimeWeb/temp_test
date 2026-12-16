@@ -58,9 +58,9 @@ export default function ManagerMembersIdCardGeneratorStudentIdCard({
   };
   const planLabel = planLabels[data.plan] ?? data.plan;
 
-  // Real fallback dates instead of dummy strings
-  const validJoinDate = data.joinDate || '01 Oct 2024';
-  const validExpiryDate = data.expiryDate && !data.expiryDate.includes('unavailable') ? data.expiryDate : '30 Nov 2026';
+  // Use actual backend dates with clean en-dash fallback
+  const validJoinDate = data.joinDate || '—';
+  const validExpiryDate = data.expiryDate && !data.expiryDate.includes('unavailable') ? data.expiryDate : '—';
 
   const renderFrontCard = () => {
     const vClass = data.status === 'Suspended' ? 'suspended' : data.status === 'Expired' ? 'expired' : '';

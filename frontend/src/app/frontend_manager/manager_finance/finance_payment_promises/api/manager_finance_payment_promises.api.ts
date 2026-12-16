@@ -1,11 +1,15 @@
 import { MANAGER_FINANCE_PAYMENT_PROMISES_API } from '@/app/frontend_manager/manager_finance/finance_payment_promises/config/manager_finance_payment_promises.url_config';
 import {
+  ManagerFinancePaymentPromiseCandidatesSchema,
   ManagerFinancePaymentPromiseItemSchema,
   ManagerFinancePaymentPromisesExportCsvSchema,
   ManagerFinancePaymentPromisesListSchema,
   type ManagerFinancePaymentPromisesExportCsvResult,
 } from '@/app/frontend_manager/manager_finance/finance_payment_promises/schemas/ManagerFinancePaymentPromisesApiSchema';
-import type { ManagerFinancePaymentPromisesPaymentPromiseSample } from '@/app/frontend_manager/manager_finance/finance_payment_promises/types/ManagerFinancePaymentPromisesTypes';
+import type {
+  ManagerFinancePaymentPromiseCandidate,
+  ManagerFinancePaymentPromisesPaymentPromiseSample,
+} from '@/app/frontend_manager/manager_finance/finance_payment_promises/types/ManagerFinancePaymentPromisesTypes';
 import { apiFetch, type ApiFailure, type ApiResponse } from '@/lib/api';
 
 const HTTP_BAD_GATEWAY = 502;
@@ -47,6 +51,20 @@ export async function fetchManagerPaymentPromises(
   const parsed = ManagerFinancePaymentPromisesListSchema.safeParse(res.data);
   if (!parsed.success) {
     return invalidContractResponse<ManagerFinancePaymentPromisesPaymentPromiseSample[]>(res.requestId);
+  }
+  return { ...res, data: parsed.data };
+}
+
+export async function fetchManagerPaymentPromiseMembers(): Promise<
+  ApiResponse<ManagerFinancePaymentPromiseCandidate[]>
+> {
+  const res = await apiFetch<unknown>(MANAGER_FINANCE_PAYMENT_PROMISES_API.MEMBERS, {
+    method: 'GET',
+  });
+  if (!res.success) return res;
+  const parsed = ManagerFinancePaymentPromiseCandidatesSchema.safeParse(res.data);
+  if (!parsed.success) {
+    return invalidContractResponse<ManagerFinancePaymentPromiseCandidate[]>(res.requestId);
   }
   return { ...res, data: parsed.data };
 }

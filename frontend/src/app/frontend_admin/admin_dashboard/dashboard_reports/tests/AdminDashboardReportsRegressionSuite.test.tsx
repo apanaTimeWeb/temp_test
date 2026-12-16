@@ -12,6 +12,7 @@ import { AdminDashboardReportsAnalyticsHarness as Suite1_HarnessScenarioComponen
 import { AdminDashboardReportsAnalyticsScenarios as Suite1_HarnessScenarioList,AdminDashboardReportsAnalyticsScenarioLabel as suite1_scenarioLabel } from "@/app/frontend_admin/admin_dashboard/dashboard_reports/tests/harness/bootstrap";
 import type { AdminDashboardReportsAnalyticsDataset as Suite0_AdminDashboardReportsAnalyticsDataset,AdminDashboardReportsAnalyticsRange as Suite2_AdminDashboardReportsAnalyticsRange } from "@/app/frontend_admin/admin_dashboard/dashboard_reports/types/AdminDashboardReportsComponentTypes";
 import { adminDashboardReportsAnalyticsFormatCurrency as suite0_adminDashboardReportsAnalyticsFormatCurrency,adminDashboardReportsAnalyticsMinorToMajor as suite0_adminDashboardReportsAnalyticsMinorToMajor,buildAdminDashboardReportsAnalyticsCsv as suite0_buildAdminDashboardReportsAnalyticsCsv,serializeReportsLibraryCatalogCsv as suite1_serializeReportsLibraryCatalogCsv } from "@/app/frontend_admin/admin_dashboard/dashboard_reports/utils/AdminDashboardReportsFormatters";
+import { mapAdminDashboardReportRecordToDataset as suite0_mapAdminDashboardReportRecordToDataset } from "@/app/frontend_admin/admin_dashboard/dashboard_reports/utils/AdminDashboardReportsMapper";
 import { ADMIN_ROUTES as Suite1_ADMIN_ROUTES } from "@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminApplicationRoutes";
 import { mswTestServer as suite0_mswTestServer } from "@/app/frontend_admin/test/mswServer";
 import * as Suite1_HarnessTestingLibrary from "@testing-library/react";
@@ -515,6 +516,47 @@ suite0_describe('Original suite: AdminDashboardReportsAnalyticsApi.test.ts', () 
       })));
       await suite0_expect(suite0_fetchAdminDashboardReportsAnalytics()).rejects.toThrow();
     });
+
+    suite0_it('parses populated report metrics including branch expenseMinor, exitedMembers, and currencyCode', async () => {
+      suite0_vi.stubEnv('NEXT_PUBLIC_API_BASE_URL', 'http://localhost');
+      let capturedUrl = '';
+      suite0_mswTestServer.use(
+        suite0_http.get(Suite0_ADMIN_DASHBOARD_REPORTS_API.LIST, ({ request }) => {
+          capturedUrl = request.url;
+          return Suite0_HttpResponse.json({
+            success: true,
+            message: 'OK',
+            requestId: 'req-reports-populated',
+            data: {
+              libraryId: '11111111-1111-4111-8111-111111111111',
+              branchId: '22222222-2222-4222-8222-222222222222',
+              range: 'thisYear',
+              currencyCode: 'USD',
+              totalRevenueMinor: '500000',
+              totalExpenseMinor: '125000',
+              netProfitMinor: '375000',
+              shiftOccupancy: [{ shiftName: 'Morning', capacity: 50, activeMembers: 40, occupancyPct: 80 }],
+              branchSummary: [{ branchId: '22222222-2222-4222-8222-222222222222', branchName: 'Karol Bagh', activeMembers: 40, occupiedSeats: 40, totalSeats: 50, revenueMinor: '500000', expenseMinor: '125000' }],
+              monthlySeries: [{ month: '2026-06', revenueMinor: '500000', expenseMinor: '125000', newMembers: 8, exitedMembers: 2 }],
+            },
+          });
+        }),
+      );
+
+      const rows = await suite0_fetchAdminDashboardReportsAnalytics({
+        range: 'thisYear',
+        branchId: '22222222-2222-4222-8222-222222222222',
+      });
+      suite0_expect(capturedUrl).toContain('range=thisYear');
+      suite0_expect(capturedUrl).toContain('branchId=22222222-2222-4222-8222-222222222222');
+      suite0_expect(rows).toHaveLength(1);
+
+      const dataset = suite0_mapAdminDashboardReportRecordToDataset(rows[0] as Record<string, unknown>, 'thisYear');
+      suite0_expect(dataset.currencyCode).toBe('USD');
+      suite0_expect(dataset.kpis[0]?.label).toBe('Total Revenue This Year');
+      suite0_expect(dataset.branchSummary[0]?.expenseMinor).toBe(125000);
+      suite0_expect(dataset.studentGrowth.thisYear[0]?.exited).toBe(2);
+    });
   });
 });
 
@@ -655,9 +697,9 @@ describe("Consolidated from AdminDashboardReportsContractStateRegression.test.ts
 
 
 suite1_describe('Original suite: AdminDashboardReportsContract.test.ts', () => {
-  const here = suite1_path.dirname(suite1_fileURLToPath(import.meta.url));
+  const moduleRoot = suite1_path.resolve(process.cwd(), 'src/app/frontend_admin/admin_dashboard/dashboard_reports');
   const read = (relativePath: string) => {
-    const requested = suite1_path.join(here, relativePath);
+    const requested = suite1_path.resolve(moduleRoot, relativePath);
     const candidate = [requested, `${requested}.tsx`, `${requested}.ts`, `${requested}.json`].find(suite1_existsSync);
     if (!candidate) throw new Error(`Expected source contract file at ${relativePath}.`);
     return suite1_readFileSync(candidate, 'utf8');
@@ -665,10 +707,10 @@ suite1_describe('Original suite: AdminDashboardReportsContract.test.ts', () => {
 
   suite1_describe('canonical dashboard reports contract', () => {
     suite1_it('keeps analytics sample metrics out of non-demo mode and labels pending live data', () => {
-      const analytics = read('../components/AdminDashboardReportsAnalyticsPanel');
-      const headerSection = read('../components/AdminDashboardReportsAnalyticsPageHeaderSection');
-      const library = read('../page');
-      const localeEn = read('../locales/admin_dashboard_reports_en.json');
+      const analytics = read('components/AdminDashboardReportsAnalyticsPanel');
+      const headerSection = read('components/AdminDashboardReportsAnalyticsPageHeaderSection');
+      const library = read('page');
+      const localeEn = read('locales/admin_dashboard_reports_en.json');
       suite1_expect(analytics).not.toContain('isFrontendDemoModeEnabled');
       suite1_expect(analytics).toContain('useAdminDashboardReportsAnalyticsViewState()');
       suite1_expect(headerSection).toContain('LIVE_UNAVAILABLE_BANNER');
@@ -681,7 +723,11 @@ suite1_describe('Original suite: AdminDashboardReportsContract.test.ts', () => {
       suite1_expect(Suite1_ADMIN_DASHBOARD_REPORTS_ROUTES.ROOT).toBe(canonicalRoute);
       suite1_expect(Suite1_ADMIN_DASHBOARD_REPORTS_ROUTES.ROOT).toBe(canonicalRoute);
       suite1_expect(Suite1_ADMIN_ROUTES.DASHBOARD_REPORTS).toBe(canonicalRoute);
-      suite1_expect(read('../../layout')).toContain('ADMIN_ROUTES.DASHBOARD_REPORTS');
+      const layoutSource = suite1_readFileSync(
+        suite1_path.resolve(process.cwd(), 'src/app/frontend_admin/admin_dashboard/layout.tsx'),
+        'utf8',
+      );
+      suite1_expect(layoutSource).toContain('ADMIN_ROUTES.DASHBOARD_REPORTS');
       suite1_expect(Suite1_ADMIN_DASHBOARD_REPORTS_ANALYTICS_QUERY_KEYS.all).toEqual(['admin_dashboard_reports']);
       suite1_expect(
         Suite1_ADMIN_DASHBOARD_REPORTS_ANALYTICS_QUERY_KEYS.list(
@@ -697,8 +743,8 @@ suite1_describe('Original suite: AdminDashboardReportsContract.test.ts', () => {
     });
 
     suite1_it('offers analytics and library views on a single canonical route with no retired URL link', () => {
-      const page = read('../page');
-      const library = read('../page');
+      const page = read('page');
+      const library = read('page');
       suite1_expect(page).toContain("'analytics' | 'library'");
       suite1_expect(page).toContain('AdminDashboardReportsAnalyticsPanel');
       suite1_expect(page).toContain('AdminDashboardReportsLibrary');

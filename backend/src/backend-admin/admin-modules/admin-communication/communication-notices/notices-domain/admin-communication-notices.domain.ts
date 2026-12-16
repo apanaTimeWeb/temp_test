@@ -17,3 +17,11 @@ export interface AdminCommunicationNoticeDomain {
   readonly createdAt: string;
   readonly updatedAt: string;
 }
+
+export interface AdminCommunicationNoticeBroadcastDomain {
+  readonly id: string;
+  readonly title: string;
+  readonly recipientCount: number;
+  readonly channels: readonly string[];
+  readonly broadcastedAt: string;
+}

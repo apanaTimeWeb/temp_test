@@ -87,5 +87,12 @@ describe('ManagerSettingsSecurity unit suite', () => {
     assert.match(repo, /FOR UPDATE/);
     assert.match(repo, /lockUserForPasswordUpdate/);
     assert.match(repo, /updateUserPassword/);
+    assert.match(repo, /revokeSession/);
+    assert.match(repo, /revokeOtherSessions/);
+    assert.match(repo, /user_sessions/);
+    assert.match(repo, /user_mfa_enrollments/);
+    assert.match(repo, /user_login_attempts/);
+    assert.match(cmdCtrl, /sessions\/:sessionId/);
+    assert.match(cmdCtrl, /sessions\/revoke-others/);
   });
 });

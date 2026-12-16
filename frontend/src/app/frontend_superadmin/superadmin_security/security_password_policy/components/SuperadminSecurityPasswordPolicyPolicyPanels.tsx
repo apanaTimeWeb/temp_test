@@ -1,7 +1,6 @@
 'use client';
 
-/** Responsibility: Superadmin Security Password Policy Panels; full interactive management of password complexity, expiration, history, modern hashing algorithms (Argon2id/bcrypt), and strength evaluation. */
-import { useState } from 'react';
+/** Responsibility: Superadmin Security Password Policy Panels; full PostgreSQL-persisted management of password complexity, expiration, history, hashing algorithms (Argon2id/bcrypt), and strength evaluation. */
 import { useSuperadminSecurityPasswordPolicyValidationMessage } from '@/app/frontend_superadmin/superadmin_security/security_password_policy/hooks/useSuperadminSecurityPasswordPolicyValidationMessage';
 import { KeyRound, Calendar, ShieldCheck, Cpu, History, CheckCircle2 } from 'lucide-react';
 import type { SuperadminSecurityPolicyPanelsProps } from '@/app/frontend_superadmin/superadmin_security/security_password_policy/types/SuperadminSecurityPasswordPolicyPolicyPanelsComponentTypes';
@@ -11,15 +10,17 @@ export default function SuperadminSecurityPasswordPolicyPolicyPanels({
   activeTab,
   passwordRegister,
   passwordErrors,
+  watchedValues,
+  setPolicyValue,
+  saving = false,
   handleSave,
 }: SuperadminSecurityPolicyPanelsProps) {
   const translateValidationMessage = useSuperadminSecurityPasswordPolicyValidationMessage();
-  const [requireNumbers, setRequireNumbers] = useState(true);
-  const [requireLowercase, setRequireLowercase] = useState(true);
-  const [preventHistoryCount, setPreventHistoryCount] = useState(5);
-  const [hashingAlgorithm, setHashingAlgorithm] = useState<'Argon2id' | 'bcrypt'>('Argon2id');
 
   if (activeTab !== 'Password Policy') return null;
+
+  const hashingAlgorithm = watchedValues.hashingAlgorithm ?? 'Argon2id';
+  const preventHistoryCount = watchedValues.preventHistoryCount ?? 5;
 
   return (
     <div className="flex-1 overflow-y-auto p-4 sm:p-6 max-w-5xl space-y-4 motion-safe:animate-fade-in motion-reduce:animate-none">
@@ -74,8 +75,7 @@ export default function SuperadminSecurityPasswordPolicyPolicyPanels({
                 id="security-password-require-lowercase"
                 type="checkbox"
                 aria-label="Require Lowercase Letters"
-                checked={requireLowercase}
-                onChange={(e) => setRequireLowercase(e.target.checked)}
+                {...passwordRegister('requireLowercase')}
                 data-testid="superadmin-password-lowercase-toggle"
               />
               <span className="sa-slider"></span>
@@ -92,8 +92,7 @@ export default function SuperadminSecurityPasswordPolicyPolicyPanels({
                 id="security-password-require-numbers"
                 type="checkbox"
                 aria-label="Require Numeric Digits"
-                checked={requireNumbers}
-                onChange={(e) => setRequireNumbers(e.target.checked)}
+                {...passwordRegister('requireNumbers')}
                 data-testid="superadmin-password-numbers-toggle"
               />
               <span className="sa-slider"></span>
@@ -131,12 +130,12 @@ export default function SuperadminSecurityPasswordPolicyPolicyPanels({
             <label htmlFor="security-min-password-length" className="text-xs font-semibold text-text-primary">
               Minimum Length (Characters)
             </label>
-            <input maxLength={30}
+            <input
               id="security-min-password-length"
               type="number"
               step={1}
               min={8}
-              max={64}
+              max={128}
               className="rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
               {...passwordRegister('length', { valueAsNumber: true })}
               data-testid="superadmin-password-min-length-input"
@@ -151,11 +150,11 @@ export default function SuperadminSecurityPasswordPolicyPolicyPanels({
             <label htmlFor="security-password-expiry-days" className="text-xs font-semibold text-text-primary">
               Password Expiration (Days)
             </label>
-            <input maxLength={30}
+            <input
               id="security-password-expiry-days"
               type="number"
               step={1}
-              min={30}
+              min={1}
               max={365}
               className="rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
               {...passwordRegister('expiry', { valueAsNumber: true })}
@@ -164,7 +163,7 @@ export default function SuperadminSecurityPasswordPolicyPolicyPanels({
             {passwordErrors.expiry?.message && (
               <p className="text-xs text-danger-text font-medium">{translateValidationMessage(passwordErrors.expiry.message)}</p>
             )}
-            <p className="text-xs text-text-secondary">Forces rotation every 90 days</p>
+            <p className="text-xs text-text-secondary">Forces rotation every {watchedValues.expiry ?? 90} days</p>
           </div>
 
           <div className="flex flex-col gap-1.5">
@@ -172,16 +171,20 @@ export default function SuperadminSecurityPasswordPolicyPolicyPanels({
               <History size={13} className="text-primary-text" />
               <span>Prevent History Reuse</span>
             </label>
-            <input maxLength={30}
+            <input
               id="security-password-history-count"
               type="number"
               step={1}
               min={1}
               max={24}
-              value={preventHistoryCount}
-              onChange={(e) => setPreventHistoryCount(Number(e.target.value))}
+              {...passwordRegister('preventHistoryCount', { valueAsNumber: true })}
               className="rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
             />
+            {passwordErrors.preventHistoryCount?.message && (
+              <p className="text-xs text-danger-text font-medium">
+                {translateValidationMessage(passwordErrors.preventHistoryCount.message)}
+              </p>
+            )}
             <p className="text-xs text-text-secondary">Disallows reuse of previous {preventHistoryCount} passwords</p>
           </div>
         </div>
@@ -207,7 +210,9 @@ export default function SuperadminSecurityPasswordPolicyPolicyPanels({
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              onClick={() => setHashingAlgorithm('Argon2id')}
+              onClick={() =>
+                setPolicyValue('hashingAlgorithm', 'Argon2id', { shouldDirty: true, shouldValidate: true })
+              }
               className={`px-3 py-1.5 text-xs font-bold rounded-xl border motion-safe:transition-all cursor-pointer ${
                 hashingAlgorithm === 'Argon2id'
                   ? 'border-border-focus bg-info-bg text-info-text shadow-sm'
@@ -218,7 +223,9 @@ export default function SuperadminSecurityPasswordPolicyPolicyPanels({
             </button>
             <button
               type="button"
-              onClick={() => setHashingAlgorithm('bcrypt')}
+              onClick={() =>
+                setPolicyValue('hashingAlgorithm', 'bcrypt', { shouldDirty: true, shouldValidate: true })
+              }
               className={`px-3 py-1.5 text-xs font-bold rounded-xl border motion-safe:transition-all cursor-pointer ${
                 hashingAlgorithm === 'bcrypt'
                   ? 'border-border-focus bg-info-bg text-info-text shadow-sm'
@@ -271,12 +278,13 @@ export default function SuperadminSecurityPasswordPolicyPolicyPanels({
       <div className="pt-2 flex justify-end">
         <button
           type="button"
+          disabled={saving}
           onClick={handleSave}
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover px-6 py-2.5 text-xs sm:text-sm font-bold text-on-primary shadow-card motion-safe:transition-all active:scale-[0.98] cursor-pointer"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover px-6 py-2.5 text-xs sm:text-sm font-bold text-on-primary shadow-card motion-safe:transition-all active:scale-[0.98] cursor-pointer disabled:opacity-50"
           data-testid="superadmin-security-security-policy-panels-enforce-policy-10"
         >
           <ShieldCheck size={16} />
-          <span>Enforce Password &amp; Hashing Policy</span>
+          <span>{saving ? 'Saving...' : 'Enforce Password & Hashing Policy'}</span>
         </button>
       </div>
     </div>

@@ -43,7 +43,7 @@ export function useManagerMembersEnquiriesConfirm() {
         aria-labelledby={titleId}
         className="relative z-10 w-full max-w-md rounded-xl border border-border bg-overlay p-6 shadow-dialog"
       >
-        <h2 id={titleId} className="text-lg font-semibold text-foreground">{pending.message}</h2>
+        <h2 id={titleId} className="text-lg font-semibold text-text-primary">{pending.message}</h2>
         <div className="mt-6 flex flex-col-reverse justify-end gap-3 sm:flex-row">
           <button type="button" className="mgr-btn-ghost" onClick={() => settle(false)} data-testid="managermembersenquiries-unsaved-confirm-cancel">{pending.cancelLabel}</button>
           <button type="button" className="mgr-btn-primary" onClick={() => settle(true)} data-testid="managermembersenquiries-unsaved-confirm-continue">{pending.continueLabel}</button>

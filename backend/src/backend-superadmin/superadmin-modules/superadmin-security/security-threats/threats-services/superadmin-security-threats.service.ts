@@ -1,82 +1,189 @@
-// RESPONSIBILITY: Application service for security-threats: orchestrates SuperadminSecurityThreatsReadRepository; owns no SQL (Rule 7).
-// FLOW: SuperadminSecurityThreatsCommandController | SuperadminSecurityThreatsQueryController -> SuperadminSecurityThreatsService -> SuperadminSecurityThreatsReadRepository
+// RESPONSIBILITY: Business logic, RBAC, and Zod input validation for superadmin-security-threats.
+// FLOW: threats-controllers -> SuperadminSecurityThreatsService -> ThreatsRepositoryPort -> PostgreSQL
 
 import { randomUUID } from 'node:crypto';
 import { isIP } from 'node:net';
-
-import { Injectable, Optional } from '@nestjs/common';
-
+import { Injectable } from '@nestjs/common';
 import { z } from 'zod';
 
-import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
-import { SuperadminSecurityThreatsValidationException } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-threats/threats-exceptions/superadmin-security-threats-exceptions.js';
-import { SuperadminSecurityThreatsReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-threats/threats-repositories/superadmin-security-threats-read.repository.js';
+import {
+  SuperadminSecurityThreatsForbiddenException,
+  SuperadminSecurityThreatsNotFoundException,
+  SuperadminSecurityThreatsValidationException,
+} from '@/backend-superadmin/superadmin-modules/superadmin-security/security-threats/threats-exceptions/superadmin-security-threats-exceptions.js';
+import type {
+  SecurityThreatRecord,
+  SecurityThreatStatus,
+  SecurityThreatsAuditMeta,
+  SecurityThreatsListQuery,
+  SecurityThreatsListResult,
+} from '@/backend-superadmin/superadmin-modules/superadmin-security/security-threats/threats-types/superadmin-security-threats-record.types.js';
 
-import type { SecurityThreatRecord } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-threats/threats-types/superadmin-security-threats-record.types.js';
-export type { SecurityThreatRecord };
+export interface ThreatsActor {
+  readonly actorId: string;
+  readonly roleId: string;
+  readonly permissions: readonly string[];
+  readonly requestId?: string;
+  readonly ipAddress?: string;
+}
 
-export const SuperadminSecurityThreatCreateSchema = z
-  .object({
-    severity: z.enum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']),
-    sourceIp: z
-      .string()
-      .trim()
-      .min(3)
-      .max(64)
-      .refine((value) => isIP(value) !== 0, { message: 'sourceIp must be a valid IPv4 or IPv6 address.' }),
-    description: z.string().trim().min(5).max(500),
-  })
-  .strict();
+export interface ThreatsRepositoryPort {
+  findPageAsync(query: SecurityThreatsListQuery): Promise<SecurityThreatsListResult>;
+  findByIdAsync(id: string): Promise<SecurityThreatRecord | null>;
+  saveAsync(threat: SecurityThreatRecord, auditMeta: SecurityThreatsAuditMeta): Promise<SecurityThreatRecord>;
+  updateStatusAsync(
+    id: string,
+    status: SecurityThreatStatus,
+    auditMeta: SecurityThreatsAuditMeta,
+  ): Promise<SecurityThreatRecord | null>;
+}
 
-/**
- * superadmin-security-threats.service implementation.
- */
+const VIEW_PERMISSIONS = ['superadmin.security.threats.view', '*'] as const;
+const WRITE_PERMISSIONS = [
+  'superadmin.security.threats.create',
+  'superadmin.security.threats.manage',
+  '*',
+] as const;
+
+const ListSecurityThreatsQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).max(1000).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(25),
+  severity: z.enum(['ALL', 'LOW', 'MEDIUM', 'HIGH', 'CRITICAL']).default('ALL'),
+  status: z.enum(['ALL', 'OPEN', 'MITIGATED']).default('ALL'),
+  search: z.string().trim().max(120).default(''),
+});
+
+const ReportThreatInputSchema = z.object({
+  severity: z.enum(['LOW', 'MEDIUM', 'HIGH', 'CRITICAL']),
+  sourceIp: z
+    .string()
+    .trim()
+    .refine((value) => isIP(value) !== 0, {
+      message: 'sourceIp must be a valid IPv4 or IPv6 address.',
+    }),
+  description: z.string().trim().min(3, 'description must be between 3 and 500 characters.').max(500),
+  targetEmail: z.string().trim().max(160).optional(),
+  reason: z.string().trim().max(120).optional(),
+});
+
+const ThreatIdSchema = z.string().trim().min(1, 'Threat ID is required.').max(128);
+
 @Injectable()
 export class SuperadminSecurityThreatsService {
-  private readonly repo: SuperadminSecurityThreatsReadRepository;
+  constructor(private readonly repository: ThreatsRepositoryPort) {}
 
-  constructor(@Optional() repository?: SuperadminSecurityThreatsReadRepository) {
-    this.repo = repository ?? new SuperadminSecurityThreatsReadRepository();
+  private assertAuthorized(actor: ThreatsActor, requiredPermissions: readonly string[]): void {
+    const normalizedRole = String(actor.roleId ?? '').trim().toUpperCase();
+    if (normalizedRole === 'SUPERADMIN' || normalizedRole === 'PLATFORM_ADMIN') {
+      return;
+    }
+    const granted = new Set(actor.permissions ?? []);
+    if (requiredPermissions.some((permission) => granted.has(permission))) {
+      return;
+    }
+    throw new SuperadminSecurityThreatsForbiddenException(
+      'SECURITY.THREATS.FORBIDDEN',
+      'Missing required Superadmin security threats permission.',
+    );
   }
 
-  /**
-   * @description Seeds security threat records strictly for offline unit test harnesses.
-   */
-  seed(items: readonly SecurityThreatRecord[]): void {
-    this.repo.seed(items);
+  private toAuditMeta(actor: ThreatsActor): SecurityThreatsAuditMeta {
+    return {
+      actorId: actor.actorId,
+      roleId: actor.roleId,
+      requestId: actor.requestId,
+      ipAddress: actor.ipAddress,
+    };
   }
 
-  private assertAuth(actor: { actorId: string; roleId: string; permissions: readonly string[] }, perm: string) {
-    assertSuperadminActor(actor, perm, 'SECURITY.THREATS.FORBIDDEN');
+  async list(
+    actor: ThreatsActor,
+    rawQuery: Record<string, unknown> = {},
+  ): Promise<SecurityThreatsListResult> {
+    this.assertAuthorized(actor, VIEW_PERMISSIONS);
+
+    const parsed = ListSecurityThreatsQuerySchema.safeParse({
+      page: rawQuery.page ?? 1,
+      limit: rawQuery.limit ?? 25,
+      severity:
+        typeof rawQuery.severity === 'string' && rawQuery.severity.trim().length > 0
+          ? rawQuery.severity.trim().toUpperCase()
+          : 'ALL',
+      status:
+        typeof rawQuery.status === 'string' && rawQuery.status.trim().length > 0
+          ? rawQuery.status.trim().toUpperCase()
+          : 'ALL',
+      search: typeof rawQuery.search === 'string' ? rawQuery.search : '',
+    });
+
+    if (!parsed.success) {
+      throw new SuperadminSecurityThreatsValidationException(
+        'SECURITY.THREATS.INVALID_QUERY',
+        parsed.error.issues[0]?.message ?? 'Invalid security threats query parameters.',
+      );
+    }
+
+    return this.repository.findPageAsync(parsed.data);
   }
 
-  /**
-   * @description Lists security threat records.
-   */
-  async list(actor: { actorId: string; roleId: string; permissions: readonly string[] }) {
-    this.assertAuth(actor, 'superadmin.security.threats.view');
-    const items = await this.repo.findAllAsync();
-    return { total: items.length, items };
-  }
+  async report(
+    actor: ThreatsActor,
+    input: {
+      severity: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+      sourceIp: string;
+      description: string;
+      targetEmail?: string;
+      reason?: string;
+    },
+  ): Promise<SecurityThreatRecord> {
+    this.assertAuthorized(actor, WRITE_PERMISSIONS);
 
-  /**
-   * @description Validates and persists a security threat report.
-   */
-  async report(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
-    this.assertAuth(actor, 'superadmin.security.threats.create');
-    const parsed = SuperadminSecurityThreatCreateSchema.safeParse(rawInput);
+    const parsed = ReportThreatInputSchema.safeParse(input);
     if (!parsed.success) {
       throw new SuperadminSecurityThreatsValidationException(
         'SECURITY.THREATS.VALIDATION_FAILED',
-        parsed.error.message,
+        parsed.error.issues[0]?.message ?? 'Invalid security threat payload.',
       );
     }
-    const threat: SecurityThreatRecord = {
+
+    const record: SecurityThreatRecord = {
       id: randomUUID(),
-      ...parsed.data,
+      severity: parsed.data.severity,
+      sourceIp: parsed.data.sourceIp,
+      description: parsed.data.description,
       status: 'OPEN',
       detectedAt: new Date().toISOString(),
+      targetEmail: parsed.data.targetEmail && parsed.data.targetEmail.length > 0 ? parsed.data.targetEmail : null,
+      reason: parsed.data.reason && parsed.data.reason.length > 0 ? parsed.data.reason : null,
+      mitigatedAt: null,
+      mitigatedBy: null,
     };
-    return this.repo.saveAsync(threat);
+
+    return this.repository.saveAsync(record, this.toAuditMeta(actor));
+  }
+
+  async mitigate(actor: ThreatsActor, rawId: string): Promise<SecurityThreatRecord> {
+    this.assertAuthorized(actor, WRITE_PERMISSIONS);
+
+    const parsedId = ThreatIdSchema.safeParse(rawId);
+    if (!parsedId.success) {
+      throw new SuperadminSecurityThreatsValidationException(
+        'SECURITY.THREATS.INVALID_ID',
+        parsedId.error.issues[0]?.message ?? 'Invalid security threat ID.',
+      );
+    }
+
+    const updated = await this.repository.updateStatusAsync(
+      parsedId.data,
+      'MITIGATED',
+      this.toAuditMeta(actor),
+    );
+    if (!updated) {
+      throw new SuperadminSecurityThreatsNotFoundException(
+        'SECURITY.THREATS.NOT_FOUND',
+        `Security threat '${parsedId.data}' was not found.`,
+      );
+    }
+    return updated;
   }
 }

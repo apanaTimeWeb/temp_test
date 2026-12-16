@@ -15,9 +15,19 @@ export interface SuperadminSecurityAuditLogItemDto {
   readonly occurredAt: string;
 }
 
+export interface SuperadminSecurityAuditLogsPaginationMetaDto {
+  readonly total: number;
+  readonly page: number;
+  readonly limit: number;
+  readonly totalPages: number;
+  readonly hasNextPage: boolean;
+  readonly hasPrevPage: boolean;
+}
+
 export interface SuperadminSecurityAuditLogsJsonResponseDto {
   readonly total: number;
   readonly items: readonly SuperadminSecurityAuditLogItemDto[];
+  readonly meta?: SuperadminSecurityAuditLogsPaginationMetaDto;
 }
 
 export interface SuperadminSecurityAuditLogsRagResponseDto {

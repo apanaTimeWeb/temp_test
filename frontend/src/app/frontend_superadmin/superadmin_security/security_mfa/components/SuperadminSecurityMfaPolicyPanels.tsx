@@ -2,7 +2,7 @@
 /** Responsibility: Superadmin Security Policy Panels; full interactive management of Multi-Factor Authentication (MFA), SuperAdmin enforcement, and recovery codes. */
 import { useState } from 'react';
 import {
-  ShieldCheck, Smartphone, Mail, MessageSquare, Key, ShieldAlert, RefreshCw, Lock,
+  ShieldCheck, Smartphone, Mail, MessageSquare, Key, RefreshCw, Lock,
 } from 'lucide-react';
 import type { SuperadminSecurityPolicyPanelsProps } from '@/app/frontend_superadmin/superadmin_security/security_mfa/types/SuperadminSecurityMfaPolicyPanelsComponentTypes';
 import SuperadminSecurityMfaRecoveryModal from '@/app/frontend_superadmin/superadmin_security/security_mfa/components/SuperadminSecurityMfaRecoveryModal';
@@ -11,13 +11,26 @@ import SuperadminSecurityMfaAccountsTable from '@/app/frontend_superadmin/supera
 export default function SuperadminSecurityMfaPolicyPanels({
   activeTab,
   twoFA,
+  saving = false,
+  regeneratingCodes = false,
   onToggleMfa,
   onSelectMethod,
   onToggleEnforceSuperadmin,
   onToggleRequireAdmins,
   onToggleStepUp,
   onGenerateRecoveryCodes,
-  enrollmentAccounts = [],
+  enrollmentAccounts,
+  enrollmentTotal,
+  enrollmentPage,
+  enrollmentPageSize,
+  enrollmentSearch,
+  enrollmentRole,
+  testingAccountId,
+  onEnrollmentSearchChange,
+  onEnrollmentRoleChange,
+  onEnrollmentPageChange,
+  onEnrollmentPageSizeChange,
+  onTestAuth,
   handleSave,
 }: SuperadminSecurityPolicyPanelsProps) {
   const [showRecoveryModal, setShowRecoveryModal] = useState(false);
@@ -91,7 +104,8 @@ export default function SuperadminSecurityMfaPolicyPanels({
               type="checkbox"
               aria-label="SuperAdmin Mandatory MFA Enforcement"
               checked={twoFA.enabled}
-              onChange={(e) => onToggleMfa?.(e.target.checked)}
+              disabled={saving}
+              onChange={(e) => onToggleMfa(e.target.checked)}
               data-testid="superadmin-mfa-global-toggle"
             />
             <span className="sa-slider"></span>
@@ -109,8 +123,9 @@ export default function SuperadminSecurityMfaPolicyPanels({
               <input
                 type="checkbox"
                 aria-label="Enforce SuperAdmin Only"
-                checked={twoFA.enforceSuperadminsOnly ?? true}
-                onChange={(e) => onToggleEnforceSuperadmin?.(e.target.checked)}
+                checked={twoFA.enforceSuperadminsOnly}
+                disabled={saving}
+                onChange={(e) => onToggleEnforceSuperadmin(e.target.checked)}
                 className="h-4 w-4 shrink-0 rounded accent-success cursor-pointer"
               />
             </div>
@@ -123,8 +138,9 @@ export default function SuperadminSecurityMfaPolicyPanels({
               <input
                 type="checkbox"
                 aria-label="Require Library Admins"
-                checked={twoFA.requireForAdmins ?? true}
-                onChange={(e) => onToggleRequireAdmins?.(e.target.checked)}
+                checked={twoFA.requireForAdmins}
+                disabled={saving}
+                onChange={(e) => onToggleRequireAdmins(e.target.checked)}
                 className="h-4 w-4 shrink-0 rounded accent-success cursor-pointer"
               />
             </div>
@@ -137,8 +153,9 @@ export default function SuperadminSecurityMfaPolicyPanels({
               <input
                 type="checkbox"
                 aria-label="Step-Up Authentication"
-                checked={twoFA.stepUpAuth ?? true}
-                onChange={(e) => onToggleStepUp?.(e.target.checked)}
+                checked={twoFA.stepUpAuth}
+                disabled={saving}
+                onChange={(e) => onToggleStepUp(e.target.checked)}
                 className="h-4 w-4 shrink-0 rounded accent-success cursor-pointer"
               />
             </div>
@@ -165,7 +182,6 @@ export default function SuperadminSecurityMfaPolicyPanels({
               return (
                 <label
                   key={value}
-                  onClick={() => onSelectMethod?.(value)}
                   className={`flex flex-col justify-between p-3.5 rounded-xl border motion-safe:transition-all cursor-pointer ${
                     isSelected
                       ? 'border-border-focus bg-primary-subtle shadow-card'
@@ -190,7 +206,8 @@ export default function SuperadminSecurityMfaPolicyPanels({
                       name="mfa-primary-method"
                       value={value}
                       checked={isSelected}
-                      onChange={() => onSelectMethod?.(value)}
+                      disabled={saving}
+                      onChange={() => onSelectMethod(value)}
                       className="accent-primary mt-1 shrink-0"
                     />
                   </div>
@@ -214,7 +231,7 @@ export default function SuperadminSecurityMfaPolicyPanels({
                 Emergency Break-Glass Recovery Codes
               </h3>
               <p className="text-xs text-text-secondary mt-0.5">
-                Generate 10 cryptographically hashed, single-use recovery codes for emergency account restoration.
+                Generate 10 cryptographically hashed, single-use recovery codes persisted in PostgreSQL for emergency restoration.
               </p>
             </div>
           </div>
@@ -222,15 +239,13 @@ export default function SuperadminSecurityMfaPolicyPanels({
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             <button
               type="button"
-              onClick={() => {
-                onGenerateRecoveryCodes?.();
-                setShowRecoveryModal(true);
-              }}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-warning bg-warning-bg px-3 py-1.5 text-xs font-semibold text-warning-text hover:bg-warning-bg active:scale-95 motion-safe:transition-all cursor-pointer"
+              disabled={regeneratingCodes}
+              onClick={onGenerateRecoveryCodes}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-warning bg-warning-bg px-3 py-1.5 text-xs font-semibold text-warning-text hover:opacity-90 active:scale-95 motion-safe:transition-all cursor-pointer disabled:opacity-50"
               data-testid="superadmin-mfa-generate-codes-button"
             >
-              <RefreshCw size={12} />
-              <span>Regenerate 10 Codes</span>
+              <RefreshCw size={12} className={regeneratingCodes ? 'animate-spin' : ''} />
+              <span>{regeneratingCodes ? 'Regenerating...' : 'Regenerate 10 Codes'}</span>
             </button>
             <button
               type="button"
@@ -238,25 +253,39 @@ export default function SuperadminSecurityMfaPolicyPanels({
               className="inline-flex items-center rounded-xl border border-border bg-card hover:bg-surface-hover px-3 py-1.5 text-xs font-semibold text-text-primary active:scale-95 motion-safe:transition-all cursor-pointer"
               data-testid="superadmin-mfa-view-codes-button"
             >
-              <span>View Codes</span>
+              <span>View Codes ({twoFA.recoveryCodes.length})</span>
             </button>
           </div>
         </div>
       </div>
 
       {/* 4. SuperAdmin & Privileged Accounts MFA Enrollment Table */}
-      <SuperadminSecurityMfaAccountsTable accounts={enrollmentAccounts} />
+      <SuperadminSecurityMfaAccountsTable
+        accounts={enrollmentAccounts}
+        totalItems={enrollmentTotal}
+        page={enrollmentPage}
+        pageSize={enrollmentPageSize}
+        search={enrollmentSearch}
+        roleFilter={enrollmentRole}
+        testingAccountId={testingAccountId}
+        onSearchChange={onEnrollmentSearchChange}
+        onRoleChange={onEnrollmentRoleChange}
+        onPageChange={onEnrollmentPageChange}
+        onPageSizeChange={onEnrollmentPageSizeChange}
+        onTestAuth={onTestAuth}
+      />
 
       {/* 5. Save Button */}
       <div className="pt-2 flex justify-end">
         <button
           type="button"
+          disabled={saving}
           onClick={handleSave}
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-success hover:bg-success/90 px-6 py-2.5 text-xs sm:text-sm font-bold text-on-primary shadow-card motion-safe:transition-all active:scale-[0.98] cursor-pointer"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-success hover:brightness-110 px-6 py-2.5 text-xs sm:text-sm font-bold text-on-success shadow-card motion-safe:transition-all active:scale-[0.98] cursor-pointer disabled:opacity-50"
           data-testid="superadmin-mfa-save-policy-button"
         >
           <ShieldCheck size={16} />
-          <span>Save MFA Enforcement Rules</span>
+          <span>{saving ? 'Saving...' : 'Save MFA Enforcement Rules'}</span>
         </button>
       </div>
 

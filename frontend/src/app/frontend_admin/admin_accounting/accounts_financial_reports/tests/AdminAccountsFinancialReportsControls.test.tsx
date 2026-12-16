@@ -146,4 +146,57 @@ describe('Admin Accounts Financial Reports Controls', () => {
     expect(htmlWritten).toContain('Chief Accounts Officer');
     expect(closeMock).toHaveBeenCalled();
   });
+
+  it('normalizes summary totals including refunds, forwards partial custom dates, and groups YYYY-MM rows into calendar quarters', async () => {
+    vi.resetModules();
+    const apiFetchMock = vi.fn().mockResolvedValueOnce({
+      success: true,
+      message: 'ADMIN.FINANCIAL_REPORT_GENERATED',
+      requestId: 'req-fin-1',
+      statusCode: 200,
+      data: {
+        totalIncomeMinor: '150000',
+        totalExpenseMinor: '40000',
+        totalRefundsMinor: '10000',
+        netProfitMinor: '100000',
+        currency: 'INR',
+        monthly: [
+          { month: '2026-01', incomeMinor: '50000', expenseMinor: '10000' },
+          { month: '2026-03', incomeMinor: '50000', expenseMinor: '15000' },
+          { month: '2026-10', incomeMinor: '50000', expenseMinor: '15000' },
+        ],
+        expenseByCategory: [{ category: 'Rent', amountMinor: '40000', pct: 100 }],
+      },
+    });
+    vi.doMock('@/lib/api', async (importOriginal) => {
+      const actual = await importOriginal<typeof import('@/lib/api')>();
+      return { ...actual, apiFetch: apiFetchMock };
+    });
+
+    const { fetchAdminFinancialReports } = await import(
+      '@/app/frontend_admin/admin_accounting/accounts_financial_reports/api/admin_accounts_financial_reports.api'
+    );
+    const { groupFinancialMonthlyRowsByPeriod } = await import(
+      '@/app/frontend_admin/admin_accounting/accounts_financial_reports/hooks/useAdminAccountsFinancialReportsData'
+    );
+
+    const res = await fetchAdminFinancialReports({ startDate: '2026-01-01' });
+    const calledUrl = String(apiFetchMock.mock.calls[0]?.[0] ?? '');
+    expect(calledUrl).toContain('startDate=2026-01-01');
+    expect(res.summary.netProfitMinor).toBe(100000);
+    expect(res.summary.totalRefundsMinor).toBe(10000);
+
+    const quarterly = groupFinancialMonthlyRowsByPeriod(res.monthlyRows, 'quarterly', '', '', {
+      octDec: 'Oct-Dec',
+      janMar: 'Jan-Mar',
+      apr: 'Apr',
+      customWindow: 'Custom Window',
+      periodTotal: 'Period total',
+    });
+    expect(quarterly).toEqual([
+      { month: '2026 Q1', incomeMinor: 100000, expenseMinor: 25000 },
+      { month: '2026 Q4', incomeMinor: 50000, expenseMinor: 15000 },
+    ]);
+    vi.doUnmock('@/lib/api');
+  });
 });

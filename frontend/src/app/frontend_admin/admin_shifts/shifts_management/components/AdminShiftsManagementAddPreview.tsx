@@ -77,13 +77,24 @@ export function AdminShiftsManagementAddPreview({
             <span>18:00</span>
             <span>24:00</span>
           </div>
-          {timelineSegments.map((seg) => (
-            <div
-              key={`${seg.left}-${seg.width}`}
-              className="absolute top-0 bottom-0 bg-primary opacity-80 rounded-sm shadow-card"
-              style={{ left: `${seg.left}%`, width: `${Math.max(1, seg.width)}%` }}
-            />
-          ))}
+          <svg
+            viewBox="0 0 100 10"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+            className="h-full w-full block"
+          >
+            {timelineSegments.map((seg) => (
+              <rect
+                key={`${seg.left}-${seg.width}`}
+                x={seg.left}
+                y={0}
+                width={Math.max(1, seg.width)}
+                height={10}
+                rx={1}
+                className="fill-primary opacity-80"
+              />
+            ))}
+          </svg>
         </div>
         <div className="flex justify-between text-micro text-text-secondary font-mono px-0.5">
           <span>12 AM</span>

@@ -23,6 +23,10 @@ export interface AdminCouponDbRow {
 @Injectable()
 export class AdminMembersCouponsMapper {
   toDomain(row: AdminCouponDbRow): AdminMembersCouponDomain {
+    const usedCount = Number(row.used_count);
+    const maxUses = Number(row.max_uses);
+    const effectiveStatus =
+      row.status === 'ACTIVE' && maxUses > 0 && usedCount >= maxUses ? 'EXHAUSTED' : row.status;
     return {
       id: row.id,
       libraryId: row.library_id,
@@ -30,11 +34,13 @@ export class AdminMembersCouponsMapper {
       discountType: row.discount_type,
       discountValue: Number(row.discount_value),
       currency: row.currency,
-      usedCount: Number(row.used_count),
-      maxUses: Number(row.max_uses),
+      currencyCode: row.currency,
+      amountUnit: 'major',
+      usedCount,
+      maxUses,
       validUntil: row.valid_until,
       branchApplicability: row.branch_applicability,
-      status: row.status,
+      status: effectiveStatus,
       createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at),
     };
   }

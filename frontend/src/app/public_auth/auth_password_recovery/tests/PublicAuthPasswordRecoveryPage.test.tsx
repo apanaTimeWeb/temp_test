@@ -4,8 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import PublicAuthPasswordRecoveryPage from '@/app/public_auth/auth_password_recovery/components/PublicAuthPasswordRecoveryPage';
 import { requirePublicAuthPasswordRecoveryEndpointPath } from '@/app/public_auth/auth_password_recovery/utils/PublicAuthPasswordRecoveryUrlGuard';
 
-const mocks = vi.hoisted(() => ({ mutateAsync: vi.fn(), getKey: vi.fn(async () => 'synthetic-idempotency-key'), clearKey: vi.fn() }));
+const mocks = vi.hoisted(() => ({ mutateAsync: vi.fn(), getKey: vi.fn(async () => 'synthetic-idempotency-key'), clearKey: vi.fn(), push: vi.fn() }));
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: mocks.push, replace: vi.fn() }) }));
 vi.mock('@/app/public_auth/auth_password_recovery/hooks/usePublicAuthPasswordRecoveryMutation', () => ({
   usePublicAuthPasswordRecoveryMutation: () => ({ mutateAsync: mocks.mutateAsync, isPending: false }),
   extractPublicAuthPasswordRecoveryValidationErrors: () => [],
@@ -23,31 +24,26 @@ describe('PublicAuthPasswordRecoveryPage', () => {
     expect(() => requirePublicAuthPasswordRecoveryEndpointPath('/api/auth/forgot-password?identity=private')).toThrow();
   });
   afterEach(() => vi.unstubAllEnvs());
-  it('fills the identity field from a synthetic fixture without submitting', () => {
+  it('never renders mock demo-fill controls in the production recovery form', () => {
     vi.stubEnv('NODE_ENV', 'test');
-    vi.stubEnv('NEXT_PUBLIC_AUTH_DEMO_FILL_ENABLED', 'true');
-    render(<PublicAuthPasswordRecoveryPage />);
-    fireEvent.click(screen.getByTestId('auth-forgot-demo-fill'));
-    expect(screen.getByTestId('auth-forgot-identity-input')).toHaveValue('person@example.invalid');
-    expect(mocks.mutateAsync).not.toHaveBeenCalled();
-  });
-
-  it('keeps identity validation active after demo-filled identity is cleared', async () => {
-    vi.stubEnv('NODE_ENV', 'test');
-    vi.stubEnv('NEXT_PUBLIC_AUTH_DEMO_FILL_ENABLED', 'true');
-    render(<PublicAuthPasswordRecoveryPage />);
-    fireEvent.click(screen.getByTestId('auth-forgot-demo-fill'));
-    fireEvent.change(screen.getByTestId('auth-forgot-identity-input'), { target: { value: '' } });
-    fireEvent.click(screen.getByTestId('auth-forgot-submit'));
-    expect(await screen.findByTestId('auth-forgot-identity-validation-error')).toBeInTheDocument();
-    expect(mocks.mutateAsync).not.toHaveBeenCalled();
-  });
-
-  it('hides demo fill in production', () => {
-    vi.stubEnv('NODE_ENV', 'production');
     vi.stubEnv('NEXT_PUBLIC_AUTH_DEMO_FILL_ENABLED', 'true');
     render(<PublicAuthPasswordRecoveryPage />);
     expect(screen.queryByTestId('auth-forgot-demo-fill')).not.toBeInTheDocument();
+  });
+
+  it('enforces validation when submitting an empty identity and guards dirty navigation back to login', async () => {
+    render(<PublicAuthPasswordRecoveryPage />);
+    fireEvent.click(screen.getByTestId('auth-forgot-submit'));
+    expect(await screen.findByTestId('auth-forgot-identity-validation-error')).toBeInTheDocument();
+    expect(mocks.mutateAsync).not.toHaveBeenCalled();
+
+    await act(async () => {
+      fireEvent.change(screen.getByTestId('auth-forgot-identity-input'), { target: { value: 'person@example.invalid' } });
+    });
+    fireEvent.click(screen.getByTestId('auth-forgot-back-to-login-link'));
+    expect(await screen.findByTestId('auth-forgot-leave-dialog')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('auth-forgot-leave-confirm'));
+    expect(mocks.push).toHaveBeenCalledWith('/auth/login');
   });
 
   it('requires the existing identity field', () => {

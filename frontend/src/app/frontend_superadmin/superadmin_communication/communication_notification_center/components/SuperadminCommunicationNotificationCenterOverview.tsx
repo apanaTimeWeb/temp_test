@@ -19,6 +19,7 @@ import { SuperadminCommunicationNotificationCenterListSkeleton } from '@/app/fro
 import { SuperadminCommunicationNotificationCenterEmptyState } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/components/SuperadminCommunicationNotificationCenterEmptyState';
 import { SuperadminCommunicationNotificationCenterOverviewKpis } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/components/SuperadminCommunicationNotificationCenterOverviewKpis';
 import { SuperadminCommunicationNotificationCenterOverviewFilters } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/components/SuperadminCommunicationNotificationCenterOverviewFilters';
+import { createIdempotencyKey } from '@/lib/api';
 
 export function SuperadminCommunicationNotificationCenterOverview() {
   const {
@@ -63,7 +64,7 @@ export function SuperadminCommunicationNotificationCenterOverview() {
   const handleRetry = async (notification: NotificationRecord, e: React.MouseEvent) => {
     e.stopPropagation();
     setRetryingId(notification.id);
-    const idempotencyKey = `idemp-retry-${notification.id}-${Date.now()}`;
+    const idempotencyKey = createIdempotencyKey();
     try {
       await retryMutation.mutateAsync({ id: notification.id, idempotencyKey });
     } finally {
@@ -127,8 +128,8 @@ export function SuperadminCommunicationNotificationCenterOverview() {
         ) : (
           <div className="space-y-3">
             {filteredNotifications.map((n) => {
-              const statusCfg = NOTIFICATION_STATUS_CONFIG[n.status];
-              const priorityCfg = NOTIFICATION_PRIORITY_CONFIG[n.priority];
+              const statusCfg = NOTIFICATION_STATUS_CONFIG[n.status] ?? NOTIFICATION_STATUS_CONFIG.SENT;
+              const priorityCfg = NOTIFICATION_PRIORITY_CONFIG[n.priority] ?? NOTIFICATION_PRIORITY_CONFIG.NORMAL;
               const isRetrying = retryingId === n.id;
 
               return (

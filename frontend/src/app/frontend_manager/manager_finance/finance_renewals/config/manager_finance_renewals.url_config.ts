@@ -10,5 +10,7 @@ export const MANAGER_FINANCE_RENEWALS_API = {
   LIST: '/api/v1/manager/finance/renewals' as const,
   RENEW: (id: string) => `/api/v1/manager/finance/renewals/${encodeURIComponent(id)}/renew` as const,
   SEND_REMINDER: (id: string) => `/api/v1/manager/finance/renewals/${encodeURIComponent(id)}/reminder` as const,
+  RELEASE_SEAT: (id: string) => `/api/v1/manager/finance/renewals/${encodeURIComponent(id)}/release-seat` as const,
+  AUTO_RELEASE_SEATS: '/api/v1/manager/finance/renewals/release-seats/auto' as const,
   EXPORT_CSV: '/api/v1/manager/finance/renewals/export-csv' as const,
 } as const;

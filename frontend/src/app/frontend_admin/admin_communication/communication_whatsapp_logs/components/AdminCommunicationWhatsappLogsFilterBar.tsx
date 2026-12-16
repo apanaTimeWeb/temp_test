@@ -101,6 +101,7 @@ export function AdminCommunicationWhatsappLogsFilterBar({
           {statusChips.map((st) => {
             const isSelected = statusFilter === st.id;
             const Icon = st.icon;
+            const showCount = statusFilter === 'All' || isSelected;
             return (
               <button
                 key={st.id}
@@ -113,9 +114,11 @@ export function AdminCommunicationWhatsappLogsFilterBar({
               >
                 <Icon size={14} className={isSelected ? 'text-on-primary' : 'opacity-90'} />
                 <span>{st.label}</span>
-                <span className={`inline-flex items-center justify-center min-w-[22px] px-1.5 py-0.5 rounded-lg text-xs font-mono border ${isSelected ? st.selectedBadge : st.unselectedBadge}`}>
-                  {st.count}
-                </span>
+                {showCount && (
+                  <span className={`inline-flex items-center justify-center min-w-[22px] px-1.5 py-0.5 rounded-lg text-xs font-mono border ${isSelected ? st.selectedBadge : st.unselectedBadge}`}>
+                    {st.count}
+                  </span>
+                )}
               </button>
             );
           })}
@@ -194,7 +197,6 @@ export function AdminCommunicationWhatsappLogsFilterBar({
             {t('WHATSAPP_FILTER_FROM')}
           </label>
           <input
-            maxLength={30}
             id="admin-communication-wa-date-from"
             type="date"
             className="w-full rounded-xl border border-border bg-input py-2 px-3 text-xs text-text-primary focus:border-primary focus:outline-none"
@@ -208,7 +210,6 @@ export function AdminCommunicationWhatsappLogsFilterBar({
             {t('WHATSAPP_FILTER_TO')}
           </label>
           <input
-            maxLength={30}
             id="admin-communication-wa-date-to"
             type="date"
             className="w-full rounded-xl border border-border bg-input py-2 px-3 text-xs text-text-primary focus:border-primary focus:outline-none"
@@ -224,7 +225,7 @@ export function AdminCommunicationWhatsappLogsFilterBar({
           <div className="relative">
             <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" />
             <input
-              maxLength={30}
+              maxLength={120}
               id="admin-communication-wa-log-search"
               className="w-full rounded-xl border border-border bg-input pl-8 pr-3 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none"
               placeholder={t('WHATSAPP_FILTER_SEARCH_PLACEHOLDER')}

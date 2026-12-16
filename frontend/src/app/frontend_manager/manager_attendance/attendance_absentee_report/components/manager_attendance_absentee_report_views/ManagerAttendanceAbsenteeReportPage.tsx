@@ -4,6 +4,7 @@ import { createManagerAbsenteeReportAbsenteeColumns } from '@/app/frontend_manag
 import ManagerAttendanceAbsenteeReportNativeTable from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/components/manager_attendance_absentee_report_table_parts/ManagerAttendanceAbsenteeReportNativeTable';
 import { ManagerAttendanceAbsenteeBulkWhatsAppModal } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/components/manager_attendance_absentee_report_views/ManagerAttendanceAbsenteeBulkWhatsAppModal';
 import { ManagerAttendanceAbsenteeHeader } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/components/manager_attendance_absentee_report_views/ManagerAttendanceAbsenteeHeader';
+import { ManagerAttendanceAbsenteeLoadingState } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/components/manager_attendance_absentee_report_views/ManagerAttendanceAbsenteeLoadingState';
 import { ManagerAttendanceAbsenteeDetailsModal } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/components/manager_attendance_absentee_report_views/ManagerAttendanceAbsenteeDetailsModal';
 import { ManagerAttendanceAbsenteeKpis } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/components/manager_attendance_absentee_report_views/ManagerAttendanceAbsenteeKpis';
 import ManagerAttendanceAbsenteeTimeHorizonBar, { type ManagerAbsenteeTimeHorizon } from '@/app/frontend_manager/manager_attendance/attendance_absentee_report/components/manager_attendance_absentee_report_views/ManagerAttendanceAbsenteeTimeHorizonBar';
@@ -22,7 +23,7 @@ export default function ManagerAttendanceAbsenteeReportPage({
 }: ManagerAttendanceAbsenteeReportMainProps) {
   const tManagerUi = useTranslations('manager.manager_absentee_report.ui');
   const locale = useLocale();
-  const { rowsList, notifyParent, dispatchBulkAlerts, markExcused, revokeExcused } = useManagerAttendanceAbsenteeReportData();
+  const { rowsList, notifyParent, dispatchBulkAlerts, markExcused, revokeExcused, refetchReport, isLoading, isError, error } = useManagerAttendanceAbsenteeReportData();
   const [isBulkWhatsAppOpen, setIsBulkWhatsAppOpen] = useState(false);
   const [selectedAbsentee, setSelectedAbsentee] = useState<ManagerAttendanceAbsenteeReportSampleAbsentee | null>(null);
   const [timeHorizon, setTimeHorizon] = useState<ManagerAbsenteeTimeHorizon>('all');
@@ -37,30 +38,36 @@ export default function ManagerAttendanceAbsenteeReportPage({
   const shiftLabels: Record<string, string> = { Morning: tManagerUi('morning'), Afternoon: tManagerUi('afternoon'), Evening: tManagerUi('evening'), Night: tManagerUi('night'), 'Full Day': tManagerUi('full_day') };
 
   const handleAlertWhatsApp = async (item: ManagerAttendanceAbsenteeReportSampleAbsentee) => {
-    let cleanPhone = (item.parentPhone || '9876543210').replace(/\D/g, '');
+    let cleanPhone = (item.parentPhone || '').replace(/\D/g, '');
     if (cleanPhone.length === 11 && cleanPhone.startsWith('0')) cleanPhone = cleanPhone.slice(1);
-    const targetPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
-    const text = encodeURIComponent(
-      `Dear Parent / Student, this is an official attendance notice from Central Library. ${item.name} (${item.smartId}, ${item.shift} Shift) has been absent for ${item.daysAbsent} consecutive days. Last attended date: ${item.lastSeen}. Kindly ensure regular study attendance. — Central Library Administration`
-    );
-    const popup = window.open(`https://wa.me/${targetPhone}?text=${text}`, '_blank', 'noopener,noreferrer');
-    if (popup) popup.opener = null;
+    if (cleanPhone.length >= 10) {
+      const targetPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
+      const text = encodeURIComponent(
+        `Dear Parent / Student, this is an official attendance notice from Central Library. ${item.name} (${item.smartId}, ${item.shift} Shift) has been absent for ${item.daysAbsent} consecutive days. Last attended date: ${item.lastSeen}. Kindly ensure regular study attendance. — Central Library Administration`
+      );
+      const popup = window.open(`https://wa.me/${targetPhone}?text=${text}`, '_blank', 'noopener,noreferrer');
+      if (popup) popup.opener = null;
+    } else {
+      toast.warning(`No valid parent phone number on file for ${item.name}. Recording notification in attendance register.`, {
+        id: `absentee-no-phone-${item.smartId}`,
+      });
+    }
     const ok = await notifyParent(item);
     if (ok && selectedAbsentee && selectedAbsentee.smartId === item.smartId) {
       setSelectedAbsentee({ ...selectedAbsentee, notified: true });
     }
   };
 
-  const handleMarkExcused = (studentSmartId: string, reason: string, duration?: string) => {
-    markExcused(studentSmartId, reason, duration);
-    if (selectedAbsentee && selectedAbsentee.smartId === studentSmartId) {
+  const handleMarkExcused = async (studentSmartId: string, reason: string, duration?: string) => {
+    const ok = await markExcused(studentSmartId, reason, duration);
+    if (ok && selectedAbsentee && selectedAbsentee.smartId === studentSmartId) {
       setSelectedAbsentee({ ...selectedAbsentee, excused: true, leaveReason: reason, leaveDuration: duration || '10 Days' });
     }
   };
 
-  const handleRevokeExcused = (studentSmartId: string) => {
-    revokeExcused(studentSmartId);
-    if (selectedAbsentee && selectedAbsentee.smartId === studentSmartId) {
+  const handleRevokeExcused = async (studentSmartId: string) => {
+    const ok = await revokeExcused(studentSmartId);
+    if (ok && selectedAbsentee && selectedAbsentee.smartId === studentSmartId) {
       setSelectedAbsentee({ ...selectedAbsentee, excused: false, leaveReason: undefined });
     }
   };
@@ -167,8 +174,24 @@ export default function ManagerAttendanceAbsenteeReportPage({
     [tManagerUi, locale, shiftLabels]
   );
 
+  if (isLoading && rowsList.length === 0) {
+    return <ManagerAttendanceAbsenteeLoadingState />;
+  }
+
   return (
     <div className="space-y-6" data-route-view={view} data-route-id={id}>
+      {isError && rowsList.length === 0 && (
+        <div role="alert" className="rounded-2xl border border-danger bg-danger-bg p-4 flex items-center justify-between gap-3">
+          <span className="text-xs font-semibold text-danger-text">{error ?? 'Failed to load absentee report.'}</span>
+          <button
+            type="button"
+            onClick={() => void refetchReport()}
+            className="px-3 py-1.5 rounded-lg border border-danger bg-card text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer"
+          >
+            Retry
+          </button>
+        </div>
+      )}
       <ManagerAttendanceAbsenteeHeader
         title={tManagerUi('absentee_report_23bf56')}
         subtitle={tManagerUi('students_with_consecutive_absences_requiring_attention')}

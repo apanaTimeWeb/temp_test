@@ -1,17 +1,21 @@
 // RESPONSIBILITY: Comprehensive test verifying 100% adherence to all 12 KPI cards, 14 operational sections, and multi-dimensional filters.
 import { describe, expect, it } from 'vitest';
+import { SUPERADMIN_DASHBOARD_INITIAL_DATA } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/constants/SuperadminDashboardOverviewData';
+import { SUPERADMIN_DASHBOARD_12_KPIS } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/constants/SuperadminDashboardOverviewKpiData';
 import {
-  SUPERADMIN_DASHBOARD_12_KPIS,
-  SUPERADMIN_DASHBOARD_INITIAL_DATA,
   SUPERADMIN_DASHBOARD_PENDING_BRANCHES,
   SUPERADMIN_DASHBOARD_PENDING_UPGRADES,
   SUPERADMIN_DASHBOARD_PLATFORM_ALERTS,
   SUPERADMIN_DASHBOARD_INFRA_HEALTH,
+} from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/constants/SuperadminDashboardOverviewOperationalData';
+import {
   SUPERADMIN_DASHBOARD_ADMIN_LOGINS,
   SUPERADMIN_DASHBOARD_SUPERADMIN_ACTIVITIES,
+} from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/constants/SuperadminDashboardOverviewOperationalActivityData';
+import {
   SUPERADMIN_DASHBOARD_RECENT_BRANCHES,
   SUPERADMIN_DASHBOARD_OPEN_TICKETS,
-} from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/constants/SuperadminDashboardOverviewData';
+} from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/constants/SuperadminDashboardOverviewRecentData';
 import { SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES } from '@/app/frontend_superadmin/superadmin_dashboard/dashboard_overview/config/superadmin_dashboard_overview.url_config';
 
 describe('SuperAdmin Dashboard Complete Requirements Contract', () => {

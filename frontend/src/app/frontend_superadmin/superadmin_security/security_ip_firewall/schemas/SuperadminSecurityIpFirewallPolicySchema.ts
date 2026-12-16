@@ -16,3 +16,54 @@ export const SUPERADMIN_SECURITY_PASSWORD_SCHEMA = z.object({
   expiry: z.number({ required_error: "SUPERADMIN_SECURITY.VALIDATION.ENTER_A_VALID_NUMBER", invalid_type_error: "SUPERADMIN_SECURITY.VALIDATION.ENTER_A_VALID_NUMBER" }).int("SUPERADMIN_SECURITY.VALIDATION.ENTER_A_WHOLE_NUMBER").min(1, "SUPERADMIN_SECURITY.VALIDATION.PASSWORD_EXPIRY_MUST_BE_AT_LEAST_ONE_DAY").max(365, "SUPERADMIN_SECURITY.VALIDATION.PASSWORD_EXPIRY_CANNOT_EXCEED_365_DAYS"),
 }, { required_error: "SUPERADMIN_SECURITY.VALIDATION.PROVIDE_VALID_FORM_DATA", invalid_type_error: "SUPERADMIN_SECURITY.VALIDATION.PROVIDE_VALID_FORM_DATA" });
 
+export const IpFirewallRuleRecordSchema = z.object({
+  id: z.union([z.string(), z.number()]).transform((v) => String(v)),
+  cidr: z.string().optional(),
+  ip: z.string().optional(),
+  action: z.enum(['ALLOW', 'BLOCK']).optional(),
+  type: z.enum(['ALLOWED', 'BLOCKED']).optional(),
+  reason: z.string().default(''),
+  createdAt: z.string().optional(),
+  date: z.string().optional(),
+});
+
+export const IpFirewallCreateRuleRequestSchema = z.object({
+  cidr: z.string().trim().min(3, 'Enter a valid IPv4/IPv6 address or CIDR range').max(64),
+  action: z.enum(['ALLOW', 'BLOCK']),
+  reason: z.string().trim().min(3, 'Reason must be at least 3 characters').max(200),
+});
+
+export const IpFirewallPaginationMetaSchema = z.object({
+  total: z.coerce.number().int().min(0),
+  page: z.coerce.number().int().min(1),
+  limit: z.coerce.number().int().min(1),
+  totalPages: z.coerce.number().int().min(1),
+  hasNextPage: z.boolean(),
+  hasPrevPage: z.boolean(),
+});
+
+export const IpFirewallCountsSchema = z.object({
+  total: z.coerce.number().int().min(0),
+  blocked: z.coerce.number().int().min(0),
+  allowed: z.coerce.number().int().min(0),
+});
+
+export const IpFirewallListPayloadSchema = z.object({
+  total: z.coerce.number().int().min(0).optional(),
+  items: z.array(IpFirewallRuleRecordSchema),
+  meta: IpFirewallPaginationMetaSchema.optional(),
+  counts: IpFirewallCountsSchema.optional(),
+});
+
+export const IpFirewallDeletePayloadSchema = z.object({
+  deleted: z.boolean(),
+  id: z.union([z.string(), z.number()]).transform((v) => String(v)),
+});
+
+export type IpFirewallRuleRecordDto = z.infer<typeof IpFirewallRuleRecordSchema>;
+export type IpFirewallCreateRuleRequestDto = z.infer<typeof IpFirewallCreateRuleRequestSchema>;
+export type IpFirewallPaginationMetaDto = z.infer<typeof IpFirewallPaginationMetaSchema>;
+export type IpFirewallCountsDto = z.infer<typeof IpFirewallCountsSchema>;
+export type IpFirewallListPayloadDto = z.infer<typeof IpFirewallListPayloadSchema>;
+export type IpFirewallDeletePayloadDto = z.infer<typeof IpFirewallDeletePayloadSchema>;
+

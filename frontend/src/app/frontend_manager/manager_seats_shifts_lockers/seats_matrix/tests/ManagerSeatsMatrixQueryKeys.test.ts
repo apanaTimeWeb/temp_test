@@ -22,5 +22,12 @@ describe('MANAGER_SEATS_MATRIX_QUERY_KEYS', () => {
       'seat-matrix',
       'active',
     ]);
+    expect(MANAGER_SEATS_MATRIX_QUERY_KEYS.candidates('lib_505')).toEqual([
+      'manager',
+      'seats_shifts_lockers',
+      'seats_matrix',
+      'candidates',
+      'lib_505',
+    ]);
   });
 });

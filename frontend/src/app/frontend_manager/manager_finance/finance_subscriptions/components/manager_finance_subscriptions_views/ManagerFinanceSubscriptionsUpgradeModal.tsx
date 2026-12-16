@@ -42,6 +42,13 @@ export interface ManagerFinanceSubscriptionsUpgradeModalProps {
   onClose: () => void;
   subscription: SubscriptionRecord | null;
   onConfirmUpgrade: (id: number | string, newPlanName: string, newShift: string, netPayable: number) => void;
+  onConfirmUpgradeAsync?: (
+    id: number | string,
+    newPlanName: string,
+    newShift: string,
+    netPayable: number,
+    paymentMode: string
+  ) => Promise<boolean>;
 }
 
 export default function ManagerFinanceSubscriptionsUpgradeModal({
@@ -49,6 +56,7 @@ export default function ManagerFinanceSubscriptionsUpgradeModal({
   onClose,
   subscription,
   onConfirmUpgrade,
+  onConfirmUpgradeAsync,
 }: ManagerFinanceSubscriptionsUpgradeModalProps) {
   const [selectedTargetId, setSelectedTargetId] = useState<string>('shift-12h-fullday');
   const [paymentMode, setPaymentMode] = useState<'cash' | 'upi' | 'card'>('upi');
@@ -66,10 +74,20 @@ export default function ManagerFinanceSubscriptionsUpgradeModal({
   const targetCostForRemainingDays = Math.round(remainingDays * targetDailyRate);
   const netProRataPayable = Math.max(0, targetCostForRemainingDays - unusedCredit);
 
-  const handleUpgrade = (e: React.FormEvent) => {
+  const handleUpgrade = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
     try {
+      if (onConfirmUpgradeAsync) {
+        const ok = await onConfirmUpgradeAsync(
+          subscription.id,
+          targetOption.name,
+          targetOption.shift,
+          netProRataPayable,
+          paymentMode.toUpperCase()
+        );
+        if (!ok) return;
+      }
       onConfirmUpgrade(subscription.id, targetOption.name, targetOption.shift, netProRataPayable);
       toast.success(
         `Plan upgraded for ${subscription.studentName}: ${targetOption.name} activated! Pro-rata collected: ${formatSubscriptionInr(netProRataPayable)}`,
@@ -102,13 +120,13 @@ export default function ManagerFinanceSubscriptionsUpgradeModal({
               <p className="text-xs text-text-secondary">Mid-month shift &amp; plan upgrade with auto-adjusted remaining days.</p>
             </div>
           </div>
-          <button type="button" onClick={onClose} className="text-text-secondary hover:text-primary p-1 rounded-lg hover:bg-muted">
+          <button type="button" onClick={onClose} className="text-text-secondary hover:text-primary p-1 rounded-lg hover:bg-surface-hover">
             <X size={18} />
           </button>
         </div>
 
         <form onSubmit={handleUpgrade} className="space-y-4">
-          <div className="p-3.5 rounded-xl border border-border bg-muted space-y-2 text-xs">
+          <div className="p-3.5 rounded-xl border border-border bg-surface-highlight space-y-2 text-xs">
             <div className="flex justify-between items-center">
               <span className="text-text-secondary">Student:</span>
               <span className="font-bold text-primary">
@@ -143,8 +161,8 @@ export default function ManagerFinanceSubscriptionsUpgradeModal({
                       isSelected
                         ? 'border-primary bg-primary-subtle ring-2 ring-focus-ring'
                         : isSameShift
-                          ? 'border-border bg-muted opacity-50 cursor-not-allowed'
-                          : 'border-border bg-card hover:bg-muted'
+                          ? 'border-border bg-surface-highlight opacity-50 cursor-not-allowed'
+                          : 'border-border bg-card hover:bg-surface-hover'
                     }`}
                   >
                     <div className="flex items-center justify-between">

@@ -1,7 +1,6 @@
 // components/AdminDashboardBranchLeaderboard.tsx
 'use client';
 import { AdminDashboardBranchLeaderboardRow } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/components/AdminDashboardBranchLeaderboardRow';
-import { getAdminDashboardTimeMultiplier } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/constants/AdminDashboardOverviewConstants';
 import { formatAdminDashboardCurrency } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/utils/formatAdminDashboardCurrency';
 import {
   type AdminDashboardTimeRange,
@@ -27,11 +26,11 @@ export function AdminDashboardBranchLeaderboard({
 }) {
   const t = useTranslations('ADMIN_DASHBOARD');
   const locale = useLocale();
-  const { liveBranches } = useAdminDashboardBranchLeaderboard(timeRange);
+  const { liveBranches, currency } = useAdminDashboardBranchLeaderboard(timeRange, customStartDate, customEndDate);
   const [sortBy, setSortBy] = useState<SortMetric>('profit');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
 
-  const formatRupees = (amount: number) => formatAdminDashboardCurrency(amount, locale);
+  const formatRupees = (amount: number) => formatAdminDashboardCurrency(amount, locale, currency);
 
   const toggleSort = (metric: SortMetric) => {
     if (sortBy === metric) {
@@ -42,16 +41,14 @@ export function AdminDashboardBranchLeaderboard({
     }
   };
 
-  const multiplier = getAdminDashboardTimeMultiplier(timeRange, customStartDate, customEndDate);
-
   const adjustedBranches = useMemo(() => {
     return liveBranches.map((b) => ({
       ...b,
-      revenueDisplay: Math.round(b.revenueMtdRupees * multiplier),
-      expensesDisplay: Math.round(b.expensesMtdRupees * multiplier),
-      profitDisplay: Math.round(b.netProfitRupees * multiplier),
+      revenueDisplay: b.revenueMtdRupees,
+      expensesDisplay: b.expensesMtdRupees,
+      profitDisplay: b.netProfitRupees,
     }));
-  }, [liveBranches, multiplier]);
+  }, [liveBranches]);
 
   const sortedBranches = useMemo(() => {
     return [...adjustedBranches].sort((a, b) => {

@@ -9,7 +9,9 @@ export const MANAGER_MEMBERS_DIRECTORY_ROUTES = {
 
 export const MANAGER_MEMBERS_DIRECTORY_API = {
   LIST: '/api/v1/manager/members/directory' as const,
+  OPTIONS: '/api/v1/manager/members/directory/edit-options' as const,
   DETAIL: (id: string) => `/api/v1/manager/members/directory/${encodeURIComponent(id)}` as const,
   UPDATE_STATUS: (id: string) => `/api/v1/manager/members/directory/${encodeURIComponent(id)}/status` as const,
+  GRADUATE: (id: string) => `/api/v1/manager/members/directory/${encodeURIComponent(id)}/graduate` as const,
   EXPORT_CSV: '/api/v1/manager/members/directory/export-csv' as const,
 } as const;

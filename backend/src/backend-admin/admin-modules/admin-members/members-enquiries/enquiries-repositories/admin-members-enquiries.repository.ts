@@ -36,23 +36,23 @@ export class AdminMembersEnquiriesRepository {
     search?: string,
   ): Promise<{ items: AdminMembersEnquiryDomain[]; total: number }> {
     const params: unknown[] = [libraryId];
-    let whereSql = ` WHERE library_id = $1::uuid AND deleted_at IS NULL`;
+    let whereSql = ` WHERE e.library_id = $1::uuid AND e.deleted_at IS NULL`;
     if (branchId) {
       params.push(branchId);
-      whereSql += ` AND branch_id = $${params.length}::uuid`;
+      whereSql += ` AND e.branch_id = $${params.length}::uuid`;
     }
     if (status) {
       params.push(status);
-      whereSql += ` AND status = $${params.length}`;
+      whereSql += ` AND e.status::text = $${params.length}`;
     }
     if (search) {
       params.push(`%${search}%`);
       const idx = params.length;
-      whereSql += ` AND (name ILIKE $${idx} OR phone ILIKE $${idx} OR COALESCE(source, '') ILIKE $${idx})`;
+      whereSql += ` AND (e.name ILIKE $${idx} OR e.phone ILIKE $${idx} OR COALESCE(e.source, '') ILIKE $${idx})`;
     }
 
     const countRows = (await manager.query(
-      `SELECT COUNT(*)::text AS total FROM public.admin_enquiries${whereSql}`,
+      `SELECT COUNT(*)::text AS total FROM public.admin_enquiries e${whereSql}`,
       params,
     )) as Array<{ total: string }>;
     const total = Number.parseInt(countRows[0]?.total ?? '0', 10) || 0;
@@ -64,11 +64,18 @@ export class AdminMembersEnquiriesRepository {
     const offsetIdx = dataParams.length;
 
     const rows = (await manager.query(
-      `SELECT id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, name, phone,
-              preferred_shift, source, handled_by, status, lost_reason, notes,
-              enquiry_date::text AS enquiry_date, converted_member_id::text AS converted_member_id, created_at
-       FROM public.admin_enquiries${whereSql}
-       ORDER BY created_at DESC
+      `SELECT e.id::text AS id, e.library_id::text AS library_id, e.branch_id::text AS branch_id, b.name AS branch_name,
+              e.name, e.phone, e.preferred_shift, e.source, e.handled_by, e.status, e.lost_reason, e.notes,
+              e.enquiry_date::text AS enquiry_date, e.converted_member_id::text AS converted_member_id,
+              lf.latest_follow_up_date, e.created_at
+       FROM public.admin_enquiries e
+       LEFT JOIN public.branches b ON b.id = e.branch_id AND b.library_id = e.library_id AND b.deleted_at IS NULL
+       LEFT JOIN LATERAL (
+         SELECT MAX(fu.follow_up_date)::text AS latest_follow_up_date
+           FROM public.admin_enquiry_follow_ups fu
+          WHERE fu.library_id = e.library_id AND fu.enquiry_id = e.id AND fu.deleted_at IS NULL
+       ) lf ON TRUE${whereSql}
+       ORDER BY e.created_at DESC
        LIMIT $${limitIdx} OFFSET $${offsetIdx}`,
       dataParams,
     )) as AdminEnquiryDbRow[];
@@ -81,11 +88,12 @@ export class AdminMembersEnquiriesRepository {
    */
   async findById(manager: EntityManager, libraryId: string, enquiryId: string, branchId?: string): Promise<AdminMembersEnquiryDomain | null> {
     const rows = (await manager.query(
-      `SELECT id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id, name, phone,
-              preferred_shift, source, handled_by, status, lost_reason, notes,
-              enquiry_date::text AS enquiry_date, converted_member_id::text AS converted_member_id, created_at
-       FROM public.admin_enquiries
-       WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
+      `SELECT e.id::text AS id, e.library_id::text AS library_id, e.branch_id::text AS branch_id, b.name AS branch_name,
+              e.name, e.phone, e.preferred_shift, e.source, e.handled_by, e.status, e.lost_reason, e.notes,
+              e.enquiry_date::text AS enquiry_date, e.converted_member_id::text AS converted_member_id, e.created_at
+       FROM public.admin_enquiries e
+       LEFT JOIN public.branches b ON b.id = e.branch_id AND b.library_id = e.library_id AND b.deleted_at IS NULL
+       WHERE e.library_id = $1::uuid AND e.id = $2::uuid AND ($3::uuid IS NULL OR e.branch_id = $3::uuid) AND e.deleted_at IS NULL
        LIMIT 1`,
       [libraryId, enquiryId, branchId ?? null],
     )) as AdminEnquiryDbRow[];
@@ -170,7 +178,7 @@ export class AdminMembersEnquiriesRepository {
     const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_enquiries
        SET status = $3,
-           lost_reason = COALESCE($4, lost_reason),
+           lost_reason = CASE WHEN $3 = 'LOST' THEN COALESCE($4, lost_reason) ELSE NULL END,
            converted_member_id = COALESCE($5::uuid, converted_member_id),
            revision = revision + 1,
            updated_at = CURRENT_TIMESTAMP
@@ -205,5 +213,31 @@ export class AdminMembersEnquiriesRepository {
     )) as AdminEnquiryFollowUpDbRow[];
     if (!rows[0]) throw new InternalServerErrorException('FOLLOWUP_INSERT_EMPTY_RESULT');
     return this.mapper.toFollowUpDomain(rows[0]);
+  }
+
+  /**
+   * [Scope: TENANT_DB] Lists active branch staff options for CRM enquiry assignment.
+   */
+  async listStaffOptions(
+    manager: EntityManager,
+    libraryId: string,
+    branchId?: string,
+  ): Promise<Array<{ id: string; name: string; roleLabel: string }>> {
+    const params: unknown[] = [libraryId];
+    let branchFilter = '';
+    if (branchId) {
+      params.push(branchId);
+      branchFilter = ` AND branch_id = $${params.length}::uuid`;
+    }
+    const rows = (await manager.query(
+      `SELECT id::text AS id, name, role_label
+         FROM public.admin_staff
+        WHERE library_id = $1::uuid AND deleted_at IS NULL AND status = 'ACTIVE'${branchFilter}
+        ORDER BY name ASC
+        LIMIT 200`,
+      params,
+    )) as Array<{ id: string; name: string; role_label: string }>;
+
+    return rows.map((r) => ({ id: r.id, name: r.name, roleLabel: r.role_label }));
   }
 }

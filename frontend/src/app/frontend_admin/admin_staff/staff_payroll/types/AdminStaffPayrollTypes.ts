@@ -28,6 +28,7 @@ export interface AdminStaffPayrollModel {
   setSearchQuery: (query: string) => void;
   kpis: StaffPayrollKpiSummary;
   records: StaffSalaryRecord[];
+  availableMonths?: readonly string[];
   isLoading: boolean;
   isFetching: boolean;
   isError: boolean;

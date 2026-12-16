@@ -93,13 +93,53 @@ describe('AdminSettingsSupport unit suite', () => {
     );
 
     branchOk = true;
-    const created = await service.createTicket(LIB_ID, {
-      branchId: BRANCH_ID,
-      category: 'bug',
-      subject: 'Sync issue',
-      description: 'Valid description',
-    });
+    let capturedActorId: string | undefined;
+    (writeRepo as unknown as { createTicket: (m: EntityManager, input: Record<string, unknown>) => Promise<unknown> }).createTicket = async (
+      _m: EntityManager,
+      input: Record<string, unknown>,
+    ) => {
+      capturedActorId = input.actorId as string | undefined;
+      return {
+        id: TICKET_ID,
+        ...input,
+        ticketCode: 'SUP-12345',
+        status: 'OPEN',
+        repliesCount: 0,
+        superadminTicketId: null,
+        createdAt: new Date().toISOString(),
+      };
+    };
+
+    const created = await service.createTicket(
+      LIB_ID,
+      {
+        branchId: BRANCH_ID,
+        category: 'bug',
+        subject: 'Sync issue',
+        description: 'Valid description',
+      },
+      '44444444-4444-4444-8444-444444444444',
+    );
     assert.equal(created.success, true);
     assert.equal(created.data.ticketCode, 'SUP-12345');
+    assert.equal(capturedActorId, '44444444-4444-4444-8444-444444444444');
+  });
+
+  it('redacts extended PII fields and prioritizes subject/ticketCode in RAG title', () => {
+    const rag = mapAdminSettingsSupportListToRag([
+      {
+        id: TICKET_ID,
+        ticketCode: 'SUP-90012',
+        subject: 'Gate scanner offline',
+        contactEmail: 'admin@library.test',
+        ipAddress: '10.0.0.12',
+        status: 'OPEN',
+      },
+    ]) as Array<{ title: string; metadata: Record<string, unknown> }>;
+
+    assert.equal(rag[0].title, 'Gate scanner offline');
+    assert.equal('contactEmail' in rag[0].metadata, false);
+    assert.equal('ipAddress' in rag[0].metadata, false);
+    assert.equal(rag[0].metadata.ticketCode, 'SUP-90012');
   });
 });

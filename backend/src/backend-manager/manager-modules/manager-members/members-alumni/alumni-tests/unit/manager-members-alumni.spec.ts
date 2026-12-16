@@ -81,6 +81,7 @@ describe('ManagerMembersAlumni unit suite', () => {
     assert.doesNotMatch(queryCtrl, /x-library-id/);
 
     assert.match(cmdCtrl, /@ApiBearerAuth\(\)/);
+    assert.match(cmdCtrl, /@Delete\(':id'\)/);
     assert.doesNotMatch(cmdCtrl, /x-library-id/);
 
     assert.match(dtoSrc, /@IsIn\(\['json', 'rag'\]\)/);
@@ -90,5 +91,6 @@ describe('ManagerMembersAlumni unit suite', () => {
     assert.match(repoSrc, /m\.library_id = a\.library_id/);
     assert.match(repoSrc, /LIMIT \$\$\{params\.length \+ 1\} OFFSET \$\$\{params\.length \+ 2\}/);
     assert.match(repoSrc, /FOR UPDATE/);
+    assert.match(repoSrc, /deleteAlumniRecord/);
   });
 });

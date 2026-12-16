@@ -47,7 +47,7 @@ export function ManagerAccountsDailySettlementHandoverReceiptTab({
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 p-3 bg-surface-muted rounded-xl border border-border text-xs">
+        <div className="grid grid-cols-2 gap-3 p-3 bg-surface-highlight rounded-xl border border-border text-xs">
           <div>
             <span className="text-text-secondary block">Total Physical Cash in Drawer:</span>
             <strong className="text-base text-text-primary font-mono">{formatInrRupees(totalPhysicalCash)}</strong>
@@ -72,7 +72,7 @@ export function ManagerAccountsDailySettlementHandoverReceiptTab({
           <h4 className="text-xs font-bold text-text-primary uppercase tracking-wider mb-1.5">Currency Denominations Detail</h4>
           <div className="w-full overflow-x-auto">
           <table className="w-full text-xs text-left border border-border">
-            <thead className="bg-surface-muted text-text-secondary font-semibold border-b whitespace-nowrap">
+            <thead className="bg-surface-highlight text-text-secondary font-semibold border-b whitespace-nowrap">
               <tr>
                 <th className="py-1 px-3">Denomination</th>
                 <th className="py-1 px-3 text-center">Count</th>
@@ -126,7 +126,7 @@ export function ManagerAccountsDailySettlementHandoverReceiptTab({
         <button
           type="button"
           onClick={onCopyWhatsApp}
-          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-success hover:bg-success text-success dark:text-success border border-success motion-safe:transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-success hover:opacity-90 text-on-success border border-success motion-safe:transition-colors cursor-pointer"
         >
           <Send size={13} />
           <span>Send Summary on WhatsApp</span>

@@ -1,11 +1,10 @@
 'use client';
 
-import { SuperadminTablePagination } from '@/app/frontend_superadmin/components/SuperadminTablePagination';
 // frontend/src/app/frontend_superadmin/superadmin_data/data_restore_operations/components/SuperadminDataRestoreOperationsSnapshotsTable.tsx
 /**
  * @file SuperadminDataRestoreOperationsSnapshotsTable.tsx
  * @description Catalog table of previous backup snapshots with verification badges,
- * SHA-256 integrity hashes, and isolated point-in-time restore triggers.
+ * SHA-256 integrity hashes, checksum verification trigger, and isolated point-in-time restore triggers.
  */
 
 import React from 'react';
@@ -15,10 +14,12 @@ import {
   RotateCcw,
   ShieldAlert,
   CheckCircle,
+  ShieldCheck,
   Copy,
   Layers,
   Building,
 } from 'lucide-react';
+import { SuperadminTablePagination } from '@/app/frontend_superadmin/components/SuperadminTablePagination';
 import type { BackupSnapshotRecord } from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/types/superadmin_data_restore_operations.types';
 import {
   displayValue,
@@ -34,6 +35,8 @@ interface SnapshotsTableProps {
   searchQuery: string;
   onSearchQueryChange: (query: string) => void;
   onSelectRestore: (snapshot: BackupSnapshotRecord) => void;
+  onVerifyChecksum: (snapshotId: string) => void;
+  isVerifyingChecksum?: boolean;
 }
 
 export function SuperadminDataRestoreOperationsSnapshotsTable({
@@ -43,6 +46,8 @@ export function SuperadminDataRestoreOperationsSnapshotsTable({
   searchQuery,
   onSearchQueryChange,
   onSelectRestore,
+  onVerifyChecksum,
+  isVerifyingChecksum = false,
 }: SnapshotsTableProps) {
   const [copiedHash, setCopiedHash] = React.useState<string | null>(null);
   const [page, setPage] = React.useState(0);
@@ -51,13 +56,21 @@ export function SuperadminDataRestoreOperationsSnapshotsTable({
 
   React.useEffect(() => () => { if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current); }, []);
 
+  React.useEffect(() => {
+    const maxPage = Math.max(0, Math.ceil(snapshots.length / pageSize) - 1);
+    if (page > maxPage) {
+      setPage(maxPage);
+    }
+  }, [snapshots.length, page, pageSize]);
+
   const paginatedSnapshots = React.useMemo(() => {
     return snapshots.slice(page * pageSize, (page + 1) * pageSize);
   }, [snapshots, page, pageSize]);
 
   const handleCopyHash = (hash: string) => {
+    if (!hash) return;
     if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      navigator.clipboard.writeText(hash);
+      void navigator.clipboard.writeText(hash);
       setCopiedHash(hash);
       if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
       copyTimerRef.current = window.setTimeout(() => setCopiedHash(null), 2000);
@@ -85,7 +98,7 @@ export function SuperadminDataRestoreOperationsSnapshotsTable({
                 key={scope}
                 type="button"
                 onClick={() => { onScopeFilterChange(scope); setPage(0); }}
-                className={`px-3 py-1.5 rounded-md motion-safe:transition-colors ${
+                className={`px-3 py-1.5 rounded-md motion-safe:transition-colors cursor-pointer ${
                   scopeFilter === scope
                     ? 'bg-card text-text-primary shadow-card font-semibold'
                     : 'text-text-secondary hover:text-text-primary'
@@ -105,7 +118,8 @@ export function SuperadminDataRestoreOperationsSnapshotsTable({
           {/* Search input */}
           <div className="relative">
             <Search className="w-3.5 h-3.5 text-text-secondary absolute left-3 top-1/2 -translate-y-1/2" />
-            <input maxLength={100}
+            <input
+              maxLength={100}
               type="text"
               value={searchQuery}
               onChange={(e) => { onSearchQueryChange(e.target.value); setPage(0); }}
@@ -176,21 +190,25 @@ export function SuperadminDataRestoreOperationsSnapshotsTable({
                 </td>
 
                 <td className="py-3 px-4">
-                  <div className="flex items-center gap-1 font-mono text-xs text-text-secondary">
-                    <span>{formatShortHash(s.sha256Checksum)}</span>
-                    <button
-                      type="button"
-                      onClick={() => handleCopyHash(s.sha256Checksum)}
-                      title="Copy full SHA-256"
-                      aria-label="Copy full SHA-256 checksum"
-                      className="p-1 hover:text-text-primary motion-safe:transition-colors"
-                    >
-                      <Copy className="w-3 h-3" />
-                    </button>
-                    {copiedHash === s.sha256Checksum && (
-                      <span className="text-xs text-success-text">Copied</span>
-                    )}
-                  </div>
+                  {s.sha256Checksum ? (
+                    <div className="flex items-center gap-1 font-mono text-xs text-text-secondary">
+                      <span>{formatShortHash(s.sha256Checksum)}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleCopyHash(s.sha256Checksum)}
+                        title="Copy full SHA-256"
+                        aria-label="Copy full SHA-256 checksum"
+                        className="p-1 hover:text-text-primary motion-safe:transition-colors cursor-pointer"
+                      >
+                        <Copy className="w-3 h-3" />
+                      </button>
+                      {copiedHash === s.sha256Checksum && (
+                        <span className="text-xs text-success-text">Copied</span>
+                      )}
+                    </div>
+                  ) : (
+                    <span className="text-text-secondary">—</span>
+                  )}
                 </td>
 
                 <td className="py-3 px-4">
@@ -208,14 +226,27 @@ export function SuperadminDataRestoreOperationsSnapshotsTable({
                 </td>
 
                 <td className="py-3 px-4 text-right">
-                  <button
-                    type="button"
-                    onClick={() => onSelectRestore(s)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-danger-text bg-danger-bg hover:opacity-90 rounded-lg motion-safe:transition-opacity"
-                  >
-                    <RotateCcw className="w-3 h-3" />
-                    Restore
-                  </button>
+                  <div className="flex items-center justify-end gap-2">
+                    {s.verificationStatus !== 'VERIFIED' && (
+                      <button
+                        type="button"
+                        onClick={() => onVerifyChecksum(s.id)}
+                        disabled={isVerifyingChecksum}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-info-text bg-info-bg hover:opacity-90 disabled:opacity-50 rounded-lg motion-safe:transition-opacity cursor-pointer"
+                      >
+                        <ShieldCheck className="w-3 h-3" />
+                        Verify Checksum
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => onSelectRestore(s)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-danger-text bg-danger-bg hover:opacity-90 rounded-lg motion-safe:transition-opacity cursor-pointer"
+                    >
+                      <RotateCcw className="w-3 h-3" />
+                      Restore
+                    </button>
+                  </div>
                 </td>
               </tr>
             ))}
@@ -227,7 +258,10 @@ export function SuperadminDataRestoreOperationsSnapshotsTable({
         pageSize={pageSize}
         totalItems={snapshots.length}
         onPageChange={setPage}
-        onPageSizeChange={setPageSize}
+        onPageSizeChange={(nextSize) => {
+          setPageSize(nextSize);
+          setPage(0);
+        }}
         itemLabel="snapshots"
       />
     </div>

@@ -12,14 +12,14 @@ MapPin,
 Monitor,
 Smartphone,
 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { toast } from 'sonner';
 import type { ManagerActiveSession } from '@/app/frontend_manager/manager_settings/settings_security/types/ManagerSettingsSecurityTypes';
 
 interface ManagerSettingsSecurityActiveSessionsPanelProps {
   sessions: ManagerActiveSession[];
-  onRevokeSession: (sessionId: string) => void;
-  onLogoutAllOtherSessions: () => void;
+  onRevokeSession: (sessionId: string) => Promise<boolean> | void;
+  onLogoutAllOtherSessions: () => Promise<boolean> | void;
 }
 
 export function ManagerSettingsSecurityActiveSessionsPanel({
@@ -29,11 +29,7 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
 }: ManagerSettingsSecurityActiveSessionsPanelProps) {
   const [showLogoutAllModal, setShowLogoutAllModal] = useState(false);
   const [revokingId, setRevokingId] = useState<string | null>(null);
-  const revokeTimerRef = useRef<number | null>(null);
-
-  useEffect(() => () => {
-    if (revokeTimerRef.current !== null) window.clearTimeout(revokeTimerRef.current);
-  }, []);
+  const [isRevokingAll, setIsRevokingAll] = useState(false);
 
   const getDeviceIcon = (session: ManagerActiveSession) => {
     if (session.deviceType === 'mobile') {
@@ -45,21 +41,29 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
     return <Monitor size={18} className="text-info" />;
   };
 
-  const handleRevoke = (id: string, deviceName: string) => {
+  const handleRevoke = async (id: string, deviceName: string) => {
     setRevokingId(id);
-    if (revokeTimerRef.current !== null) window.clearTimeout(revokeTimerRef.current);
-    revokeTimerRef.current = window.setTimeout(() => {
-      revokeTimerRef.current = null;
-      onRevokeSession(id);
+    try {
+      const ok = await onRevokeSession(id);
+      if (ok !== false) {
+        toast.success(`Session ended for ${deviceName}`, { id: `revoke-session-${id}` });
+      }
+    } finally {
       setRevokingId(null);
-      toast.success(`Session ended for ${deviceName}`, { id: `revoke-session-${id}` });
-    }, 250);
+    }
   };
 
-  const handleConfirmLogoutAll = () => {
-    onLogoutAllOtherSessions();
-    setShowLogoutAllModal(false);
-    toast.success('All other devices have been logged out.', { id: 'logout-all-sessions' });
+  const handleConfirmLogoutAll = async () => {
+    setIsRevokingAll(true);
+    try {
+      const ok = await onLogoutAllOtherSessions();
+      if (ok !== false) {
+        setShowLogoutAllModal(false);
+        toast.success('All other devices have been logged out.', { id: 'logout-all-sessions' });
+      }
+    } finally {
+      setIsRevokingAll(false);
+    }
   };
 
   const otherSessionsCount = sessions.filter((s) => !s.isCurrent).length;
@@ -91,8 +95,13 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
       </div>
 
       {/* Responsive Session Cards */}
-      <div className="grid grid-cols-1 gap-2.5">
-        {sessions.map((session) => (
+      {sessions.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-border p-6 text-center text-xs text-text-secondary">
+          No active signed-in device sessions found.
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-2.5">
+          {sessions.map((session) => (
           <div
             key={session.id}
             className={`rounded-xl border p-3.5 sm:p-4 motion-safe:transition-all ${
@@ -172,8 +181,9 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
               </div>
             </div>
           </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
 
       {/* Log Out All Modal */}
       {showLogoutAllModal && (
@@ -196,10 +206,11 @@ export function ManagerSettingsSecurityActiveSessionsPanel({
               </button>
               <button
                 type="button"
-                onClick={handleConfirmLogoutAll}
-                className="px-3 py-1.5 rounded-lg bg-danger hover:opacity-90 text-xs font-bold text-on-danger"
+                disabled={isRevokingAll}
+                onClick={() => void handleConfirmLogoutAll()}
+                className="px-3 py-1.5 rounded-lg bg-danger hover:opacity-90 disabled:opacity-50 text-xs font-bold text-on-danger"
               >
-                Yes, Terminate Other Sessions
+                {isRevokingAll ? 'Terminating...' : 'Yes, Terminate Other Sessions'}
               </button>
             </div>
           </div>

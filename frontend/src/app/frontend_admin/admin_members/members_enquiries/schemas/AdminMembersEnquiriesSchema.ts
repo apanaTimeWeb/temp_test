@@ -115,6 +115,7 @@ export interface Enquiry {
   notes?: string;
   handledBy: string;
   enquiryDate?: string;
+  branchId?: string;
   preferredBranch?: string;
   avatar: string;
   followUps?: FollowUp[];

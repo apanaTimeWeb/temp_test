@@ -2,7 +2,7 @@
 
 /** Responsibility: renders the superadmin_security Login Security route UI; delegates data & mutations to useSuperadminSecurityLoginSecurity. */
 import { useState } from 'react';
-import { ShieldAlert, AlertCircle, Lock, ShieldCheck, Timer } from 'lucide-react';
+import { ShieldAlert, AlertCircle, Lock, ShieldCheck, Timer, RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import SuperadminSecurityLoginSecurityListSkeleton from '@/app/frontend_superadmin/superadmin_security/security_login_security/components/SuperadminSecurityLoginSecurityListSkeleton';
 import SuperadminSecurityLoginSecurityPolicyPanels from '@/app/frontend_superadmin/superadmin_security/security_login_security/components/SuperadminSecurityLoginSecurityPolicyPanels';
@@ -11,7 +11,26 @@ import { useSuperadminSecurityLoginSecurity } from '@/app/frontend_superadmin/su
 export default function SuperadminSecurityLoginSecurityPageClient() {
   const tCopy = useTranslations('SUPERADMIN_SECURITY');
   const [activeTab] = useState('Login Security');
-  const { loading, errorMessage, loginForm, watchedValues, handleSave } = useSuperadminSecurityLoginSecurity();
+  const {
+    loading,
+    isRefreshing,
+    saving,
+    errorMessage,
+    loginForm,
+    watchedValues,
+    handleSave,
+    lockedAccounts,
+    lockedTotal,
+    lockedPage,
+    setLockedPage,
+    lockedPageSize,
+    setLockedPageSize,
+    unlockingId,
+    sendingRecoveryId,
+    handleUnlockAccount,
+    handleSendRecoveryLink,
+    refetch,
+  } = useSuperadminSecurityLoginSecurity();
 
   if (loading) {
     return <SuperadminSecurityLoginSecurityListSkeleton />;
@@ -28,19 +47,6 @@ export default function SuperadminSecurityLoginSecurityPageClient() {
           <p className="min-w-0 flex-1 leading-relaxed">{errorMessage}</p>
         </div>
       )}
-
-      {/* Notice Callout */}
-      <div
-        className="flex items-start gap-3 rounded-2xl border border-warning bg-warning-bg p-4 text-sm text-warning-text"
-        role="status"
-      >
-        <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
-        <p className="min-w-0 flex-1 leading-relaxed">
-          {tCopy(
-            'COPY.SECURITY_POLICIES_SESSIONS_API_KEY_PREFIXES_FIREWALL_RULES_AND_THREAT_ROWS_ARE_SAMPLE_PREVIEW_DATA_THIS_SCREEN_DOES_NOT_ENFORCE_POLICIES_OR_TERMINATE_SESSIONS_WITHOUT_VERIFIED_HOST_SECURITY_API_CONTRACTS',
-          )}
-        </p>
-      </div>
 
       {/* Hero Header */}
       <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card">
@@ -72,6 +78,15 @@ export default function SuperadminSecurityLoginSecurityPageClient() {
               <ShieldCheck size={15} className="shrink-0" aria-hidden="true" />
               <span>Max {watchedValues.maxFailed ?? 5} Retries Enforced</span>
             </div>
+            <button
+              type="button"
+              onClick={refetch}
+              disabled={isRefreshing}
+              className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface hover:bg-surface-hover px-3.5 py-2 text-xs font-semibold text-text-primary motion-safe:transition-all cursor-pointer disabled:opacity-50"
+            >
+              <RefreshCw size={14} className={isRefreshing ? 'animate-spin' : ''} aria-hidden="true" />
+              <span>{isRefreshing ? 'Refreshing...' : 'Refresh'}</span>
+            </button>
           </div>
         </div>
       </div>
@@ -85,8 +100,10 @@ export default function SuperadminSecurityLoginSecurityPageClient() {
               <Lock size={18} />
             </div>
           </div>
-          <div className="text-3xl font-extrabold text-warning-text tabular-nums">Enforcing</div>
-          <div className="text-xs text-text-secondary mt-1">Progressive IP delay active</div>
+          <div className="text-3xl font-extrabold text-warning-text tabular-nums">
+            {watchedValues.progressiveDelay ? 'Enforcing' : 'Standard'}
+          </div>
+          <div className="text-xs text-text-secondary mt-1">Progressive IP delay policy</div>
         </div>
 
         <div className="rounded-2xl border border-border bg-card p-5 shadow-card hover:border-border-focus motion-safe:transition-all">
@@ -100,7 +117,7 @@ export default function SuperadminSecurityLoginSecurityPageClient() {
             {watchedValues.maxFailed ?? 5} Retries
           </div>
           <div className="text-xs text-text-secondary mt-1">
-            {watchedValues.lockDuration ?? 30}-min auto account lockout
+            {watchedValues.lockDuration ?? 15}-min auto account lockout
           </div>
         </div>
 
@@ -112,20 +129,20 @@ export default function SuperadminSecurityLoginSecurityPageClient() {
             </div>
           </div>
           <div className="text-3xl font-extrabold text-primary-text tabular-nums">
-            {watchedValues.sessionTimeout ?? 15} Mins
+            {watchedValues.sessionTimeout ?? 60} Mins
           </div>
           <div className="text-xs text-text-secondary mt-1">Idle token invalidation</div>
         </div>
 
         <div className="rounded-2xl border border-border bg-card p-5 shadow-card hover:border-border-focus motion-safe:transition-all">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider">SuperAdmin MFA</span>
+            <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider">Locked Accounts</span>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-success bg-success-bg text-success-text">
               <ShieldCheck size={18} />
             </div>
           </div>
-          <div className="text-3xl font-extrabold text-success-text tabular-nums">Mandatory</div>
-          <div className="text-xs text-text-secondary mt-1">Zero-Trust privileged access</div>
+          <div className="text-3xl font-extrabold text-success-text tabular-nums">{lockedTotal}</div>
+          <div className="text-xs text-text-secondary mt-1">Accounts pending unlock/recovery</div>
         </div>
       </div>
 
@@ -139,10 +156,20 @@ export default function SuperadminSecurityLoginSecurityPageClient() {
           activeTab={activeTab}
           loginRegister={loginForm.register}
           loginErrors={loginForm.formState.errors}
-          passwordRegister={loginForm.register as never}
-          passwordErrors={{}}
-          twoFA={{ enabled: true, method: 'TOTP' }}
+          watchedValues={watchedValues}
+          setPolicyValue={loginForm.setValue}
+          saving={saving}
           handleSave={handleSave}
+          lockedAccounts={lockedAccounts}
+          lockedTotal={lockedTotal}
+          lockedPage={lockedPage}
+          lockedPageSize={lockedPageSize}
+          onLockedPageChange={(nextZeroIndexed) => setLockedPage(nextZeroIndexed + 1)}
+          onLockedPageSizeChange={setLockedPageSize}
+          unlockingId={unlockingId}
+          sendingRecoveryId={sendingRecoveryId}
+          onUnlockAccount={handleUnlockAccount}
+          onSendRecoveryLink={handleSendRecoveryLink}
         />
       </div>
     </div>

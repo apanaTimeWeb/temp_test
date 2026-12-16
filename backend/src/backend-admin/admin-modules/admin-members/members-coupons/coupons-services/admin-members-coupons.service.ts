@@ -64,6 +64,7 @@ export class AdminMembersCouponsService {
     page?: number,
     limit?: number,
     search?: string,
+    branchApplicability?: string,
   ): Promise<ApiSuccess<AdminMembersCouponDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const { page: safePage, limit: safeLimit } = parseNumberedPage({ ...(page !== undefined ? { page } : {}), ...(limit !== undefined ? { limit } : {}) });
@@ -76,6 +77,7 @@ export class AdminMembersCouponsService {
         safePage,
         safeLimit,
         search?.trim() || undefined,
+        branchApplicability?.trim() || undefined,
       );
       return {
         success: true,

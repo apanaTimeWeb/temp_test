@@ -20,9 +20,10 @@ export function AdminSettingsSupportKpiGrid({
 
   const cards = [
     {
+      key: 'total',
       label: t('TICKETS_TITLE'),
       value: total,
-      badge: 'Total Raised',
+      badge: t('KPI_TOTAL_BADGE'),
       Icon: Ticket,
       surfaceCls: 'admin-kpi-surface--primary',
       iconBox: 'bg-primary-subtle border-border-focus text-primary',
@@ -30,9 +31,10 @@ export function AdminSettingsSupportKpiGrid({
       badgeClass: 'bg-primary-subtle border-border-focus text-primary',
     },
     {
+      key: 'open',
       label: t('TICKET_OPEN'),
       value: open,
-      badge: 'Awaiting Action',
+      badge: t('KPI_OPEN_BADGE'),
       Icon: AlertCircle,
       surfaceCls: 'admin-kpi-surface--warning',
       iconBox: 'bg-warning-bg border-warning text-warning-text',
@@ -40,9 +42,10 @@ export function AdminSettingsSupportKpiGrid({
       badgeClass: 'bg-warning-bg border-warning text-warning-text',
     },
     {
+      key: 'resolved',
       label: t('TICKET_RESOLVED'),
       value: resolved,
-      badge: 'Closed & Verified',
+      badge: t('KPI_RESOLVED_BADGE'),
       Icon: CheckCircle2,
       surfaceCls: 'admin-kpi-surface--success',
       iconBox: 'bg-success-bg border-success text-success-text',
@@ -50,9 +53,10 @@ export function AdminSettingsSupportKpiGrid({
       badgeClass: 'bg-success-bg border-success text-success-text',
     },
     {
-      label: 'Response SLA',
-      value: '< 15 mins',
-      badge: '24/7 Priority Support',
+      key: 'sla',
+      label: t('KPI_SLA_LABEL'),
+      value: t('KPI_SLA_VALUE'),
+      badge: t('PRIORITY_SLA_CARD_BADGE'),
       Icon: Zap,
       surfaceCls: 'admin-kpi-surface--info',
       iconBox: 'bg-info-bg border-info text-info-text',
@@ -65,7 +69,7 @@ export function AdminSettingsSupportKpiGrid({
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {cards.map((card) => (
         <div
-          key={card.badge}
+          key={card.key}
           className={`group relative overflow-hidden rounded-2xl border p-5 shadow-card motion-safe:transition-shadow motion-safe:duration-slow hover:shadow-popover ${card.surfaceCls}`}
         >
           <div className="relative flex items-center justify-between">

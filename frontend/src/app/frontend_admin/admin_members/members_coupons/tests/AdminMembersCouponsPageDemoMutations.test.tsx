@@ -54,6 +54,7 @@ const { toastInfoMock, toastSuccessMock, couponsState, fetchCouponsMock, createC
 vi.mock('@/app/frontend_admin/admin_members/members_coupons/api/admin_members_coupons_api', () => ({
   fetchAdminCoupons: fetchCouponsMock,
   createAdminCoupon: createCouponMock,
+  updateAdminCoupon: vi.fn(),
   deleteAdminCoupon: deleteCouponMock,
 }));
 
@@ -133,7 +134,7 @@ describe('AdminCouponsPage live mutations', () => {
       expect(await screen.findByText('SAVE20')).toBeTruthy();
       expect(screen.getByText('DEMO10')).toBeTruthy();
       expect(createCouponMock).toHaveBeenCalledTimes(1);
-      expect(toastSuccessMock).toHaveBeenCalledWith('Demo coupon SAVE20 created in memory.', { id: 'admin-coupons-created' });
+      expect(toastSuccessMock).toHaveBeenCalledWith('Coupon SAVE20 created successfully.', { id: 'admin-coupons-created' });
     } finally {
       unmount();
       queryClient.clear();
@@ -144,13 +145,13 @@ describe('AdminCouponsPage live mutations', () => {
     const { unmount, queryClient } = renderPage();
     try {
       await screen.findByText('DEMO10');
-      fireEvent.click(screen.getByRole('button', { name: 'Remove demo coupon DEMO10' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Delete coupon DEMO10' }));
       const confirmDialog = await screen.findByRole('dialog');
       expect(screen.getByText('DEMO10')).toBeTruthy();
-      fireEvent.click(within(confirmDialog).getByRole('button', { name: 'Remove Demo Coupon' }));
+      fireEvent.click(within(confirmDialog).getByRole('button', { name: 'Delete Coupon' }));
       await waitFor(() => expect(screen.queryByText('DEMO10')).toBeNull());
       expect(deleteCouponMock).toHaveBeenCalledWith('COUPON-DEMO-001', expect.any(String));
-      expect(toastSuccessMock).toHaveBeenCalledWith('Demo coupon DEMO10 removed from memory.', { id: 'admin-coupons-deleted' });
+      expect(toastSuccessMock).toHaveBeenCalledWith('Coupon DEMO10 deleted successfully.', { id: 'admin-coupons-deleted' });
     } finally {
       unmount();
       queryClient.clear();
@@ -161,7 +162,7 @@ describe('AdminCouponsPage live mutations', () => {
     const { unmount, queryClient } = renderPage();
     try {
       await screen.findByText('DEMO10');
-      fireEvent.click(screen.getByRole('button', { name: 'Remove demo coupon DEMO10' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Delete coupon DEMO10' }));
       const confirmDialog = await screen.findByRole('dialog');
       fireEvent.click(within(confirmDialog).getByRole('button', { name: 'Cancel' }));
       await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());

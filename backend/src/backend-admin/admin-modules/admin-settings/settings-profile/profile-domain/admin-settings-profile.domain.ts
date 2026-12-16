@@ -19,3 +19,51 @@ export interface AdminSettingsProfileDomain {
   readonly platformConfigDefaultId: string | null;
   readonly updatedAt: string;
 }
+
+export interface AdminSettingsProfileSessionDomain {
+  readonly id: string;
+  readonly device: string;
+  readonly browser: string | null;
+  readonly location: string | null;
+  readonly ipAddress: string | null;
+  readonly lastSeenAt: string;
+  readonly startedAt: string | null;
+  readonly current: boolean;
+}
+
+export interface AdminSettingsProfileLoginHistoryDomain {
+  readonly id: string;
+  readonly occurredAt: string;
+  readonly ipAddress: string | null;
+  readonly device: string | null;
+  readonly browser: string | null;
+  readonly status: 'SUCCESS' | 'FAILED';
+  readonly failureReason: string | null;
+}
+
+export interface AdminSettingsProfileQuotaDomain {
+  readonly used: number;
+  readonly total: number;
+}
+
+export interface AdminSettingsProfileSubscriptionDomain {
+  readonly planName: string;
+  readonly provider: string;
+  readonly billingCycle: string;
+  readonly status: string;
+  readonly currency: string;
+  readonly recurringAmountMinor: string | null;
+  readonly startsAt: string | null;
+  readonly expiresAt: string | null;
+  readonly daysRemaining: number;
+  readonly autoRenewal: boolean;
+  readonly licenseKey: string | null;
+  readonly supportLevel: string;
+  readonly features: string[];
+  readonly quotas: {
+    readonly branches: AdminSettingsProfileQuotaDomain;
+    readonly seats: AdminSettingsProfileQuotaDomain;
+    readonly messages: AdminSettingsProfileQuotaDomain;
+    readonly staff: AdminSettingsProfileQuotaDomain;
+  };
+}

@@ -60,7 +60,7 @@ export function ManagerMembersDirectoryTimeHorizonBar({
         </div>
 
         {timeHorizon === 'custom' && (
-          <div className="flex items-center gap-2 flex-wrap text-xs bg-muted p-1.5 rounded-lg border border-border">
+          <div className="flex items-center gap-2 flex-wrap text-xs bg-surface-highlight p-1.5 rounded-lg border border-border">
             <label className="flex items-center gap-1 text-text-secondary">
               <span>From:</span>
               <input maxLength={100}

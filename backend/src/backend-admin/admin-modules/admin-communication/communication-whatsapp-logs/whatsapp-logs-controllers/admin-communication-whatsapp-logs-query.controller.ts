@@ -32,6 +32,9 @@ export class AdminCommunicationWhatsappLogsQueryController {
   @ApiQuery({ name: 'branchId', required: false })
   @ApiQuery({ name: 'status', required: false })
   @ApiQuery({ name: 'messageType', required: false })
+  @ApiQuery({ name: 'dispatchMode', required: false })
+  @ApiQuery({ name: 'dateFrom', required: false })
+  @ApiQuery({ name: 'dateTo', required: false })
   @ApiQuery({ name: 'format', required: false })
   @ApiQuery({ name: 'page', required: false })
   @ApiQuery({ name: 'limit', required: false })
@@ -50,6 +53,9 @@ export class AdminCommunicationWhatsappLogsQueryController {
       query.page,
       query.limit,
       query.search,
+      query.dispatchMode,
+      query.dateFrom,
+      query.dateTo,
     );
     if (query.format === 'rag') {
       return mapAdminCommunicationWhatsappLogsListToRag(res.data);

@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Query & command controllers for staff attendance, roster & leave requests (Rule 48).
 // FLOW: HTTP request -> AdminStaffAttendanceCommandController -> AdminStaffAttendanceService -> response envelope
 
-import { Body, Controller, HttpCode, HttpStatus, Param, Patch, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Param, Patch, Post, Req, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
@@ -45,10 +45,11 @@ export class AdminStaffAttendanceCommandController {
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Body() body: AdminStaffAttendanceMarkDto,
+    @Req() req?: { user?: { actorId?: string; sub?: string } },
   ): Promise<ApiSuccess<AdminStaffAttendanceRecordDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
     const scopedBody = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
-    return this.service.markAttendance(libraryId, scopedBody);
+    return this.service.markAttendance(libraryId, scopedBody, req?.user?.actorId ?? req?.user?.sub);
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -62,10 +63,11 @@ export class AdminStaffAttendanceCommandController {
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Body() body: AdminStaffAttendanceRegularizeDto,
+    @Req() req?: { user?: { actorId?: string; sub?: string } },
   ): Promise<ApiSuccess<AdminStaffAttendanceRecordDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
     const scopedBody = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
-    return this.service.regularizeAttendance(libraryId, scopedBody);
+    return this.service.regularizeAttendance(libraryId, scopedBody, req?.user?.actorId ?? req?.user?.sub);
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -79,10 +81,11 @@ export class AdminStaffAttendanceCommandController {
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Body() body: AdminStaffRosterUpsertDto,
+    @Req() req?: { user?: { actorId?: string; sub?: string } },
   ): Promise<ApiSuccess<AdminStaffRosterSlotDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
     const scopedBody = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
-    return this.service.createRosterSlot(libraryId, scopedBody);
+    return this.service.createRosterSlot(libraryId, scopedBody, req?.user?.actorId ?? req?.user?.sub);
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -96,10 +99,11 @@ export class AdminStaffAttendanceCommandController {
     @AdminTenantId() libraryId: string | undefined,
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Body() body: AdminStaffLeaveCreateDto,
+    @Req() req?: { user?: { actorId?: string; sub?: string } },
   ): Promise<ApiSuccess<AdminStaffLeaveRequestDomain>> {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
     const scopedBody = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
-    return this.service.createLeaveRequest(libraryId, scopedBody);
+    return this.service.createLeaveRequest(libraryId, scopedBody, req?.user?.actorId ?? req?.user?.sub);
   }
 
   @UseInterceptors(IdempotencyInterceptor)
@@ -115,7 +119,8 @@ export class AdminStaffAttendanceCommandController {
     @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
     @Param('id') id: string,
     @Body() body: AdminStaffLeaveDecisionDto,
+    @Req() req?: { user?: { actorId?: string; sub?: string } },
   ): Promise<ApiSuccess<AdminStaffLeaveRequestDomain>> {
-    return this.service.decideLeaveRequest(libraryId, id, body, tenantContext?.branchId);
+    return this.service.decideLeaveRequest(libraryId, id, body, tenantContext?.branchId, req?.user?.actorId ?? req?.user?.sub);
   }
 }

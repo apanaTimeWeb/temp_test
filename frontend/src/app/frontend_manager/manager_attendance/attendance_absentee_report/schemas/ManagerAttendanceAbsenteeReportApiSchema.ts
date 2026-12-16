@@ -16,8 +16,12 @@ export const ManagerAttendanceAbsenteeItemSchema = z.object({
   emergencyContact: z.string().optional().nullable(),
   phone: z.string().optional().nullable(),
   parentEmail: z.string().optional().nullable(),
+  parentNotified: z.boolean().optional().nullable(),
   notified: z.boolean().optional().nullable(),
   alerted: z.boolean().optional().nullable(),
+  excused: z.boolean().optional().nullable(),
+  leaveReason: z.string().optional().nullable(),
+  leaveDuration: z.string().optional().nullable(),
 }).passthrough();
 
 export const ManagerAttendanceAbsenteeListSchema = z.union([

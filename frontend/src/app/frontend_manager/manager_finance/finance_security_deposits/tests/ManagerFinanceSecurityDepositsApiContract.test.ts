@@ -68,14 +68,18 @@ describe('manager_finance_security_deposits.api contracts', () => {
       requestId: 'req-2',
       data: { ...MANAGER_FINANCE_SECURITY_DEPOSITS_SCENARIOS.backendDomainRows[0], status: 'REFUNDED' },
     });
-    const refunded = await refundManagerSecurityDeposit('201', 'UPI', 'idem-refund-1');
+    const refunded = await refundManagerSecurityDeposit('201', 'UPI', 'idem-refund-1', 'UTR-991');
     expect(refunded.success).toBe(true);
     if (refunded.success) {
       expect(refunded.data.status).toBe('refunded');
     }
     expect(apiModule.apiFetch).toHaveBeenCalledWith(
       MANAGER_FINANCE_SECURITY_DEPOSITS_API.REFUND('201'),
-      expect.objectContaining({ method: 'POST', idempotencyKey: 'idem-refund-1' }),
+      expect.objectContaining({
+        method: 'POST',
+        idempotencyKey: 'idem-refund-1',
+        body: JSON.stringify({ mode: 'UPI', reason: 'UTR-991' }),
+      }),
     );
 
     mockApiFetch.mockResolvedValueOnce({

@@ -40,6 +40,16 @@ export class ManagerAccountingExpensesQueryController {
     return res;
   }
 
+  @Get('branch-context')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_EXPENSES_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'Get active branch context for expenses creation' })
+  getBranchContext(
+    @ManagerTenantId() libraryId: string | undefined,
+  ): Promise<ApiSuccess<{ branchId: string | null }>> {
+    return this.service.getBranchContext(libraryId);
+  }
+
   @Get('export-csv')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_EXPENSES_RATE_TIERS.READ)

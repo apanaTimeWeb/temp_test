@@ -2,7 +2,7 @@
 // FLOW: HTTP request -> SuperadminIntegrationsOverviewController -> SuperadminIntegrationsOverviewService -> response envelope
 
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { Controller, Get, HttpStatus, Query, Req, UseGuards, UsePipes } from '@nestjs/common';
+import { Body, Controller, Get, HttpStatus, Optional, Post, Query, Req, UseGuards, UsePipes } from '@nestjs/common';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
@@ -11,6 +11,8 @@ import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin
 import { SuperadminValidationPipe } from '@/backend-superadmin/superadmin-core/superadmin-pipes/superadmin-core-validation.pipe.js';
 
 import { SuperadminIntegrationsOverviewRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/overview-mappers/superadmin-integrations-overview-rag.mapper.js';
+import { SuperadminIntegrationsOverviewApiGuardProbeRequestDto } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/overview-dto/superadmin-integrations-overview-api-guard-probe-request.dto.js';
+import { SuperadminIntegrationsOverviewApiGuardProbeService } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/overview-services/superadmin-integrations-overview-api-guard-probe.service.js';
 import { SuperadminIntegrationsOverviewService } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/overview-services/superadmin-integrations-overview.service.js';
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
@@ -20,7 +22,10 @@ import { SuperadminIntegrationsOverviewService } from '@/backend-superadmin/supe
 @ApiTags('Superadmin - integrations-overview')
 @Controller(['superadmin/integrations/overview', 'api/v1/superadmin/integrations/overview', 'superadmin/integrations', 'api/v1/superadmin/integrations'])
 export class SuperadminIntegrationsOverviewController {
-  constructor(private readonly service: SuperadminIntegrationsOverviewService) {}
+  constructor(
+    private readonly service: SuperadminIntegrationsOverviewService,
+    @Optional() private readonly probeService?: SuperadminIntegrationsOverviewApiGuardProbeService,
+  ) {}
 
   @ApiOperation({ summary: 'GET integrations-overview (root)' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Integrations overview summary retrieved successfully.' })
@@ -45,5 +50,28 @@ export class SuperadminIntegrationsOverviewController {
   @Get('summary')
   getSummaryAlias(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
     return this.getSummary(req, 'json');
+  }
+
+  @ApiOperation({ summary: 'GET integrations-overview (libraries)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Registered library tenants for gateway guard inspection.' })
+  @Get('libraries')
+  listLibraries(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
+    if (!this.probeService) {
+      return { success: true, data: [], message: 'OK' };
+    }
+    return this.probeService.listLibraries(resolveVerifiedSuperadminActor(req));
+  }
+
+  @ApiOperation({ summary: 'POST integrations-overview (api-guard-probe)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Evaluated zero-trust API guard policy verdict.' })
+  @Post('api-guard-probe')
+  evaluateApiGuardProbe(
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Body() dto: SuperadminIntegrationsOverviewApiGuardProbeRequestDto,
+  ) {
+    if (!this.probeService) {
+      throw new Error('Integrations probe service not initialized');
+    }
+    return this.probeService.evaluateProbe(resolveVerifiedSuperadminActor(req), dto);
   }
 }

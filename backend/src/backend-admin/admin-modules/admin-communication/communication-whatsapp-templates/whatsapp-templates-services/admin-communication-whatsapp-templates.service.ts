@@ -114,16 +114,18 @@ export class AdminCommunicationWhatsappTemplatesService {
 
     const ds = this.assertDb();
     try {
-      const created = await this.repository.createTemplate(ds.manager, {
-        libraryId: validLibraryId,
-        templateKey,
-        title,
-        category: dto.category?.trim() ?? null,
-        icon: dto.icon?.trim() ?? null,
-        body,
-        triggerEvent: dto.triggerEvent?.trim() ?? null,
-        dispatchMode: dto.dispatchMode ?? 'AUTO_API_SINGLE',
-      });
+      const created = await ds.transaction(async (manager) =>
+        this.repository.createTemplate(manager, {
+          libraryId: validLibraryId,
+          templateKey,
+          title,
+          category: dto.category?.trim() ?? null,
+          icon: dto.icon?.trim() ?? null,
+          body,
+          triggerEvent: dto.triggerEvent?.trim() ?? null,
+          dispatchMode: dto.dispatchMode ?? 'AUTO_API_SINGLE',
+        }),
+      );
       return { success: true, message: 'ADMIN.WA_TEMPLATE_CREATED', data: created, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
     } catch (err) {
       if (err instanceof HttpException) throw err;

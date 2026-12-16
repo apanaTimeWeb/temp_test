@@ -12,3 +12,11 @@ export const ManagerSettingsSecurityPasswordChangeResponseSchema = z.object({
   updated: z.boolean(),
   mustChangePassword: z.boolean(),
 }).passthrough();
+
+export const ManagerSettingsSecurityRevokeSessionResponseSchema = z.object({
+  revokedSessionId: z.string().min(1),
+}).passthrough();
+
+export const ManagerSettingsSecurityRevokeOthersResponseSchema = z.object({
+  revokedCount: z.number().int().min(0),
+}).passthrough();

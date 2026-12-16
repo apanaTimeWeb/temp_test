@@ -21,7 +21,7 @@ export function ManagerSettingsBranchInfoKpis({ branchData }: { branchData: Mana
         </div>
         <div className="mt-3 relative z-10">
           <p className="text-2xl sm:text-3xl font-extrabold text-text-primary font-mono tracking-tight font-sans">
-            {branchData.totalSeatingCapacity || '120 Seats'}
+            {branchData.totalSeatingCapacity || '—'}
           </p>
           <p className="text-xs text-warning mt-1">AC Study Desks</p>
         </div>
@@ -41,7 +41,7 @@ export function ManagerSettingsBranchInfoKpis({ branchData }: { branchData: Mana
         </div>
         <div className="mt-3 relative z-10">
           <p className="text-2xl sm:text-3xl font-extrabold text-text-primary tracking-tight font-sans">
-            {branchData.totalFloors || '2 Floors'}
+            {branchData.totalFloors || '—'}
           </p>
           <p className="text-xs text-accent mt-1">Ground + 1st Floor</p>
         </div>
@@ -61,7 +61,7 @@ export function ManagerSettingsBranchInfoKpis({ branchData }: { branchData: Mana
         </div>
         <div className="mt-3 relative z-10">
           <p className="text-2xl sm:text-3xl font-extrabold text-text-primary tracking-tight font-sans">
-            {branchData.totalShifts || '3 Shifts'}
+            {branchData.totalShifts || '—'}
           </p>
           <p className="text-xs text-info mt-1">Morning · Eve · Night</p>
         </div>
@@ -84,7 +84,7 @@ export function ManagerSettingsBranchInfoKpis({ branchData }: { branchData: Mana
             All 7 Days Open
           </p>
           <p className="text-xs text-success mt-1 truncate" title={branchData.workingHours}>
-            {branchData.workingHours || '08:00 AM – 10:00 PM'}
+            {branchData.workingHours || '—'}
           </p>
         </div>
       </div>

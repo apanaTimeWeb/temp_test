@@ -11,7 +11,11 @@ import { validateSync } from 'class-validator';
 
 import { buildPaginationMeta, parseNumberedPage } from '@/core/utils/pagination.utils.js';
 
-import { AdminMembersPlanCreateDto, AdminMembersPlanUpdateDto } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-dto/admin-members-plans.dto.js';
+import {
+  AdminMembersPlanCreateDto,
+  AdminMembersPlanUpdateDto,
+  AdminMembersPricingRulesUpsertDto,
+} from '@/backend-admin/admin-modules/admin-members/members-plans/plans-dto/admin-members-plans.dto.js';
 import {
   AdminMembersPlansConflictException,
   AdminMembersPlansDatabaseUnavailableException,
@@ -23,7 +27,10 @@ import { AdminMembersPlansRepository } from '@/backend-admin/admin-modules/admin
 
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { AdminMembersPlanDomain } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-domain/admin-members-plans.domain.js';
+import type {
+  AdminMembersPlanDomain,
+  AdminMembersPricingRulesDomain,
+} from '@/backend-admin/admin-modules/admin-members/members-plans/plans-domain/admin-members-plans.domain.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -157,6 +164,7 @@ export class AdminMembersPlansService {
         features: dto.features,
         shiftRatesMinor: dto.shiftRatesMinor,
         multiShiftDiscount: dto.multiShiftDiscount?.trim(),
+        branchApplicability: dto.branchApplicability?.trim(),
         status: dto.status,
       });
       if (!updated) throw new AdminMembersPlansNotFoundException();
@@ -176,6 +184,46 @@ export class AdminMembersPlansService {
       const deleted = await this.repository.softDeletePlan(ds.manager, validLibraryId, validPlanId);
       if (!deleted) throw new AdminMembersPlansNotFoundException();
       return { success: true, message: 'ADMIN.MEMBERS_PLAN_DELETED', data: { deleted: true }, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminMembersPlansTransactionFailedException();
+    }
+  }
+
+  async getPricingRules(libraryId?: string): Promise<ApiSuccess<AdminMembersPricingRulesDomain | null>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const ds = this.assertDb();
+    try {
+      const config = await this.repository.getPricingRules(ds.manager, validLibraryId);
+      return { success: true, message: 'ADMIN.MEMBERS_PRICING_RULES_RETRIEVED', data: config, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminMembersPlansTransactionFailedException();
+    }
+  }
+
+  async upsertPricingRules(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminMembersPricingRulesDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    if (!rawInput || typeof rawInput !== 'object') throw new AdminMembersPlansValidationException('Invalid pricing rules payload');
+    const dto = plainToInstance(AdminMembersPricingRulesUpsertDto, rawInput);
+    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
+    if (errors.length > 0) {
+      const fieldErrors: Record<string, string[]> = {};
+      for (const err of errors) fieldErrors[err.property] = Object.values(err.constraints ?? {});
+      throw new AdminMembersPlansValidationException('Validation failed', fieldErrors);
+    }
+    const ds = this.assertDb();
+    try {
+      const saved = await this.repository.upsertPricingRules(ds.manager, validLibraryId, {
+        shifts: dto.shifts,
+        durationTiers: dto.durationTiers,
+        lockerMonthlyFee: dto.lockerMonthlyFee,
+        reservedSeatMonthlyFee: dto.reservedSeatMonthlyFee,
+        multiShiftDiscountPercent: dto.multiShiftDiscountPercent,
+        defaultRegistrationFee: dto.defaultRegistrationFee,
+        defaultSecurityDeposit: dto.defaultSecurityDeposit,
+      });
+      return { success: true, message: 'ADMIN.MEMBERS_PRICING_RULES_SAVED', data: saved, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw new AdminMembersPlansTransactionFailedException();

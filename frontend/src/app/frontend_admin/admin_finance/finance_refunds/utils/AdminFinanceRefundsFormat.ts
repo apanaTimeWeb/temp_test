@@ -41,9 +41,101 @@ export function formatAdminFinanceApiAmount(amount: number, currencyCode: string
   return new Intl.NumberFormat(locale, { style: 'currency', currency: currencyCode }).format(amount);
 }
 
-function parseAdminFinanceDisplayDate(dateStr: string): Date {
+export function resolveRefundFractionDigits(currencyCode = 'INR', locale = getAdminFinanceLocale()): number {
+  const safeCurrency = currencyCode && /^[A-Z]{3}$/.test(currencyCode) ? currencyCode : 'INR';
+  try {
+    return new Intl.NumberFormat(locale, { style: 'currency', currency: safeCurrency }).resolvedOptions().maximumFractionDigits ?? 2;
+  } catch {
+    return 2;
+  }
+}
+
+export function resolveRefundMajorAmount(
+  amount: number,
+  currencyCode: string | undefined,
+  amountUnit: 'minor' | 'major' | undefined,
+): number {
+  if (!Number.isFinite(amount)) return 0;
+  if (amountUnit === 'minor') {
+    const digits = resolveRefundFractionDigits(currencyCode ?? 'INR');
+    return amount / (10 ** digits);
+  }
+  return amount;
+}
+
+export function formatRefundMajorAmount(
+  amountMajor: number,
+  currencyCode = 'INR',
+  decimals?: number,
+): string {
+  const locale = getAdminFinanceLocale();
+  const safeCurrency = currencyCode && /^[A-Z]{3}$/.test(currencyCode) ? currencyCode : 'INR';
+  const safeAmount = Number.isFinite(amountMajor) ? amountMajor : 0;
+  const opts: Intl.NumberFormatOptions = {
+    style: 'currency',
+    currency: safeCurrency,
+  };
+  if (typeof decimals === 'number') {
+    opts.minimumFractionDigits = decimals;
+    opts.maximumFractionDigits = decimals;
+  }
+  return new Intl.NumberFormat(locale, opts).format(safeAmount);
+}
+
+export function parseAdminFinanceDisplayDate(dateStr: string): Date {
   // Date-only contract values represent calendar dates, not UTC instants. parseISO keeps them local.
   return /^\d{4}-\d{2}-\d{2}$/.test(dateStr) ? parseISO(dateStr) : new Date(dateStr);
+}
+
+function toLocalCalendarIsoDate(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+export function computeRefundTimeWindowBounds(
+  timeRange: 'all' | 'today' | 'this_week' | 'this_month' | 'custom',
+  customStartDate?: string,
+  customEndDate?: string,
+): { dateFrom?: string; dateTo?: string } {
+  const now = new Date();
+  if (timeRange === 'today') {
+    const todayIso = toLocalCalendarIsoDate(now);
+    return { dateFrom: todayIso, dateTo: todayIso };
+  }
+  if (timeRange === 'this_week') {
+    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
+    return { dateFrom: toLocalCalendarIsoDate(start), dateTo: toLocalCalendarIsoDate(now) };
+  }
+  if (timeRange === 'this_month') {
+    const start = new Date(now.getFullYear(), now.getMonth(), 1);
+    return { dateFrom: toLocalCalendarIsoDate(start), dateTo: toLocalCalendarIsoDate(now) };
+  }
+  if (timeRange === 'custom') {
+    return {
+      dateFrom: customStartDate?.trim() || undefined,
+      dateTo: customEndDate?.trim() || undefined,
+    };
+  }
+  return {};
+}
+
+export function matchesAdminFinanceRefundDateRange(
+  rawDate: string | undefined,
+  timeRange: 'all' | 'today' | 'this_week' | 'this_month' | 'custom',
+  customStartDate?: string,
+  customEndDate?: string,
+): boolean {
+  if (timeRange === 'all') return true;
+  if (!rawDate) return false;
+  const parsed = parseAdminFinanceDisplayDate(rawDate);
+  if (Number.isNaN(parsed.getTime())) return false;
+  const recordDay = toLocalCalendarIsoDate(parsed);
+  const { dateFrom, dateTo } = computeRefundTimeWindowBounds(timeRange, customStartDate, customEndDate);
+  if (dateFrom && recordDay < dateFrom) return false;
+  if (dateTo && recordDay > dateTo) return false;
+  return true;
 }
 
 export function formatDate(dateStr: string): string {

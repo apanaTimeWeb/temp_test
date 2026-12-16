@@ -1,11 +1,10 @@
-// RESPONSIBILITY: Application service for users-directory (user create): orchestrates SuperadminUsersDirectoryAuthorizationService, SuperadminUsersDirectorySearchRepository, SuperadminUsersDirectoryResponseMapper, SuperadminUsersDirectoryRagMapper, UsersDirectoryAuditPort; owns no SQL (Rule 7).
-// FLOW: SuperadminUsersDirectoryCommandController | SuperadminUsersDirectoryQueryController -> SuperadminUsersDirectoryUserCreateService -> SuperadminUsersDirectoryAuthorizationService | SuperadminUsersDirectorySearchRepository | SuperadminUsersDirectoryResponseMapper | SuperadminUsersDirectoryRagMapper | UsersDirectoryAuditPort
+// RESPONSIBILITY: Application service for users-directory listing, creation, updates, status changes, and library lookup.
+// FLOW: Controllers -> SuperadminUsersDirectoryUserCreateService -> UsersDirectoryRepositoryPort | Mappers
 
 import { randomBytes, randomUUID, scryptSync } from 'node:crypto';
-
 import { Injectable, Optional } from '@nestjs/common';
+import { z } from 'zod';
 
-import type { UsersDirectoryAuditPort } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/contracts/core-contracts.stub.js';
 import { SUPERADMIN_USERS_DIRECTORY_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-constants/superadmin-users-directory-constants.js';
 import { SUPERADMIN_USERS_DIRECTORY_EVENTS } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-constants/superadmin-users-directory-events.constants.js';
 import { SuperadminUsersDirectoryFilterSchema } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-dto/superadmin-users-directory-filter.dto.js';
@@ -17,32 +16,39 @@ import {
 } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-exceptions/superadmin-users-directory-exceptions.js';
 import { SuperadminUsersDirectoryRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-mappers/superadmin-users-directory-rag.mapper.js';
 import { SuperadminUsersDirectoryResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-mappers/superadmin-users-directory-response.mapper.js';
-import { SuperadminUsersDirectorySearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-repositories/superadmin-users-directory-search.repository.js';
 import { SuperadminUsersDirectoryAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-services/superadmin-users-directory-authorization.service.js';
 
 import type { SuperadminUsersDirectoryCommandResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-dto/superadmin-users-directory-command-response.dto.js';
 import type {
   SuperadminDirectoryUserRecord,
   UsersDirectoryActorContext,
+  UsersDirectoryAuditPort,
+  UsersDirectoryRepositoryPort,
 } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-types/superadmin-users-directory-types.js';
 
-/**
- * superadmin-users-directory-user-create.service implementation.
- */
+const SuperadminUsersDirectoryUserUpdatePayloadSchema = z.object({
+  name: z.string().trim().min(1).max(120).optional(),
+  username: z.string().trim().min(3).max(64).optional(),
+  email: z.string().trim().email().max(254).optional(),
+  role: z.enum(['SuperAdmin', 'Admin', 'Manager']).optional(),
+  branch: z.string().trim().min(1).max(120).optional(),
+  twoFactor: z.boolean().optional(),
+});
+
+const SuperadminUsersDirectoryStatusPayloadSchema = z.object({
+  status: z.enum(['Active', 'Suspended']),
+});
+
 @Injectable()
 export class SuperadminUsersDirectoryUserCreateService {
   constructor(
     private readonly auth: SuperadminUsersDirectoryAuthorizationService,
-    private readonly repository: SuperadminUsersDirectorySearchRepository,
+    private readonly repository: UsersDirectoryRepositoryPort,
     private readonly responseMapper: SuperadminUsersDirectoryResponseMapper,
     private readonly ragMapper: SuperadminUsersDirectoryRagMapper,
     @Optional() private readonly audit?: UsersDirectoryAuditPort,
   ) {}
 
-  /**
-   * @description Executes list operation.
-   * @returns Promise resolving to the operation result.
-   */
   async list(actor: UsersDirectoryActorContext, rawFilter: unknown) {
     this.auth.assertAuthorized(actor, SUPERADMIN_USERS_DIRECTORY_PERMISSIONS.VIEW);
     const parsed = SuperadminUsersDirectoryFilterSchema.safeParse(rawFilter ?? {});
@@ -53,6 +59,8 @@ export class SuperadminUsersDirectoryUserCreateService {
       search: parsed.data.search,
       role: parsed.data.role,
       status: parsed.data.status,
+      twoFactor: parsed.data.twoFactor,
+      branch: parsed.data.branch,
       page: parsed.data.page,
       limit: parsed.data.limit,
     });
@@ -61,7 +69,7 @@ export class SuperadminUsersDirectoryUserCreateService {
       total: pageResult.total,
       page: pageResult.page,
       limit: pageResult.limit,
-      allItems: await this.repository.allAsync(),
+      summary: pageResult.summary,
     });
     if (parsed.data.format === 'rag') {
       return this.ragMapper.toRagDocument(res);
@@ -85,6 +93,13 @@ export class SuperadminUsersDirectoryUserCreateService {
 
     const { password: rawPassword, ...userFields } = parsed.data;
     const hasTempPassword = typeof rawPassword === 'string' && rawPassword.length > 0;
+    let passwordHash: string | undefined;
+    if (hasTempPassword) {
+      const salt = randomBytes(16).toString('hex');
+      const derived = scryptSync(rawPassword, salt, 64).toString('hex');
+      passwordHash = `${salt}:${derived}`;
+    }
+
     const now = new Date().toISOString();
     const record: SuperadminDirectoryUserRecord = Object.freeze({
       id: randomUUID(),
@@ -93,14 +108,14 @@ export class SuperadminUsersDirectoryUserCreateService {
       ...(hasTempPassword ? { isTemporaryPassword: true } : {}),
       updatedAt: now,
     });
-    await this.repository.saveAsync(record);
 
-    if (hasTempPassword) {
-      const salt = randomBytes(16).toString('hex');
-      const derived = scryptSync(rawPassword, salt, 64).toString('hex');
-      const passwordHash = `${salt}:${derived}`;
-      await this.repository.provisionIdentityAccountAsync(record, passwordHash, true);
-    }
+    await this.repository.saveWithAuditAsync({
+      record,
+      operation: 'CREATE_DIRECTORY_USER',
+      actor,
+      passwordHash,
+      isTemporaryPassword: hasTempPassword,
+    });
 
     await this.audit?.record({
       actor,
@@ -116,28 +131,22 @@ export class SuperadminUsersDirectoryUserCreateService {
     });
   }
 
-  /**
-   * @description Updates an existing user's profile fields in the directory.
-   * @returns Promise resolving to command response DTO.
-   */
   async update(
     actor: UsersDirectoryActorContext,
     id: string,
     rawInput: unknown,
   ): Promise<SuperadminUsersDirectoryCommandResponseDto> {
     this.auth.assertAuthorized(actor, SUPERADMIN_USERS_DIRECTORY_PERMISSIONS.CREATE);
-    if (!rawInput || typeof rawInput !== 'object') {
-      throw new SuperadminUsersDirectoryValidationException('Invalid update payload');
+    const parsed = SuperadminUsersDirectoryUserUpdatePayloadSchema.safeParse(rawInput);
+    if (!parsed.success) {
+      throw new SuperadminUsersDirectoryValidationException(parsed.error.message);
     }
-    const input = rawInput as Record<string, unknown>;
-    const updated = await this.repository.updateByIdAsync(id, {
-      ...(typeof input.name === 'string' && input.name.trim() ? { name: input.name.trim() } : {}),
-      ...(typeof input.username === 'string' && input.username.trim() ? { username: input.username.trim() } : {}),
-      ...(typeof input.email === 'string' && input.email.trim() ? { email: input.email.trim() } : {}),
-      ...(typeof input.role === 'string' && input.role.trim() ? { role: input.role.trim() as SuperadminDirectoryUserRecord['role'] } : {}),
-      ...(typeof input.branch === 'string' && input.branch.trim() ? { branch: input.branch.trim() } : {}),
-      ...(typeof input.twoFactor === 'boolean' ? { twoFactor: input.twoFactor } : {}),
-    });
+    const updated = await this.repository.updateByIdAsync(
+      id,
+      parsed.data,
+      actor,
+      'UPDATE_DIRECTORY_USER',
+    );
     if (!updated) throw new SuperadminUsersDirectoryNotFoundException(id);
     return this.responseMapper.toCommandResponse({
       operation: 'update',
@@ -146,26 +155,67 @@ export class SuperadminUsersDirectoryUserCreateService {
     });
   }
 
-  /**
-   * @description Updates an existing user's Active/Suspended status in the directory.
-   * @returns Promise resolving to command response DTO.
-   */
   async updateStatus(
     actor: UsersDirectoryActorContext,
     id: string,
     rawInput: unknown,
   ): Promise<SuperadminUsersDirectoryCommandResponseDto> {
     this.auth.assertAuthorized(actor, SUPERADMIN_USERS_DIRECTORY_PERMISSIONS.CREATE);
-    const status = (rawInput as { status?: unknown })?.status;
-    if (status !== 'Active' && status !== 'Suspended') {
+    const parsed = SuperadminUsersDirectoryStatusPayloadSchema.safeParse(rawInput);
+    if (!parsed.success) {
       throw new SuperadminUsersDirectoryValidationException('status must be Active or Suspended');
     }
-    const updated = await this.repository.updateByIdAsync(id, { status });
+    const updated = await this.repository.updateByIdAsync(
+      id,
+      { status: parsed.data.status },
+      actor,
+      'UPDATE_DIRECTORY_USER_STATUS',
+    );
     if (!updated) throw new SuperadminUsersDirectoryNotFoundException(id);
     return this.responseMapper.toCommandResponse({
       operation: 'status',
       user: updated,
       eventType: SUPERADMIN_USERS_DIRECTORY_EVENTS.USER_CREATED,
     });
+  }
+
+  /**
+   * Soft-deletes a directory user while blocking self-deletion of the calling Superadmin account.
+   */
+  async softDelete(
+    actor: UsersDirectoryActorContext,
+    id: string,
+  ): Promise<SuperadminUsersDirectoryCommandResponseDto> {
+    this.auth.assertAuthorized(actor, SUPERADMIN_USERS_DIRECTORY_PERMISSIONS.CREATE);
+    if (!id || id.trim().length === 0) {
+      throw new SuperadminUsersDirectoryValidationException('User identifier is required');
+    }
+    if (actor.actorId && actor.actorId.toLowerCase() === id.trim().toLowerCase()) {
+      throw new SuperadminUsersDirectoryValidationException('You cannot delete your own active account');
+    }
+    const deleted = await this.repository.softDeleteByIdAsync(id.trim(), actor);
+    if (!deleted) {
+      throw new SuperadminUsersDirectoryNotFoundException(id);
+    }
+    await this.audit?.record({
+      actor,
+      operation: SUPERADMIN_USERS_DIRECTORY_EVENTS.USER_DELETED,
+      resourceId: deleted.id,
+      payload: { username: deleted.username, role: deleted.role },
+    });
+    return this.responseMapper.toCommandResponse({
+      operation: 'delete',
+      user: deleted,
+      eventType: SUPERADMIN_USERS_DIRECTORY_EVENTS.USER_DELETED,
+    });
+  }
+
+  async listLibraries(
+    actor: UsersDirectoryActorContext,
+    search?: string,
+  ): Promise<{ success: true; data: ReadonlyArray<{ id: string; name: string; code: string; city: string }>; message: string }> {
+    this.auth.assertAuthorized(actor, SUPERADMIN_USERS_DIRECTORY_PERMISSIONS.VIEW);
+    const items = await this.repository.listLibrariesAsync(search);
+    return { success: true, data: items, message: 'OK' };
   }
 }

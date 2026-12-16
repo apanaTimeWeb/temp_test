@@ -84,7 +84,7 @@ export function ManagerAttendanceAbsenteeLeaveSection({
               Leave Duration:
             </label>
             <input
-              maxLength={30}
+              maxLength={120}
               id="leave-days-input"
               type="text"
               placeholder="e.g. 10 Days"
@@ -101,7 +101,7 @@ export function ManagerAttendanceAbsenteeLeaveSection({
               onMarkExcused?.(smartId, finalReason, leaveDays);
               setIsAddingLeave(false);
             }}
-            className="w-full text-xs py-1.5 rounded-lg bg-info-bg hover:bg-info-bg text-white font-semibold motion-safe:transition-colors cursor-pointer"
+            className="w-full text-xs py-1.5 rounded-lg bg-info hover:opacity-90 text-on-info font-semibold motion-safe:transition-colors cursor-pointer"
           >
             Approve & Mark Excused
           </button>

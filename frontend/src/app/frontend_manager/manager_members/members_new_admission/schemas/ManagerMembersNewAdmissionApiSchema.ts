@@ -8,8 +8,8 @@ export const ManagerMembersNewAdmissionOptionsSchema = z.object({
   plans: z.array(z.object({
     id: z.string().min(1),
     name: z.string(),
-    priceMinor: z.number(),
-    durationDays: z.number(),
+    priceMinor: z.coerce.number(),
+    durationDays: z.coerce.number(),
   })).default([]),
   shifts: z.array(z.object({
     id: z.string().min(1),

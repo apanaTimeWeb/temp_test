@@ -1,16 +1,27 @@
 // RESPONSIBILITY: Render search, plan filter, and category tabs for usage overview table.
 import React from 'react';
-import { Search, RotateCcw } from 'lucide-react';
+import { RefreshCw, Search, RotateCcw } from 'lucide-react';
 import { useSuperadminUsageOverviewStore } from '@/app/frontend_superadmin/superadmin_usage/usage_overview/state/useSuperadminUsageOverviewStore';
 import { USAGE_CATEGORY_TABS } from '@/app/frontend_superadmin/superadmin_usage/usage_overview/constants/SuperadminUsageOverviewConstants';
+import type { QuotaSeverity } from '@/app/frontend_superadmin/superadmin_usage/usage_overview/types/SuperadminUsageOverviewTypes';
 
-export function SuperadminUsageOverviewFilters() {
+interface SuperadminUsageOverviewFiltersProps {
+  onRefresh?: () => void;
+  isRefreshing?: boolean;
+}
+
+export function SuperadminUsageOverviewFilters({
+  onRefresh,
+  isRefreshing,
+}: SuperadminUsageOverviewFiltersProps = {}) {
   const {
     search,
     planTier,
+    severity,
     categoryTab,
     setSearch,
     setPlanTier,
+    setSeverity,
     setCategoryTab,
     resetFilters,
   } = useSuperadminUsageOverviewStore();
@@ -51,8 +62,9 @@ export function SuperadminUsageOverviewFilters() {
           />
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <select
+            aria-label="Filter by plan tier"
             value={planTier}
             onChange={(e) => setPlanTier(e.target.value)}
             className="rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-focus-ring motion-safe:transition-colors cursor-pointer"
@@ -62,6 +74,32 @@ export function SuperadminUsageOverviewFilters() {
             <option value="Pro">Pro Plan</option>
             <option value="Enterprise">Enterprise Plan</option>
           </select>
+
+          <select
+            aria-label="Filter by quota severity"
+            value={severity}
+            onChange={(e) => setSeverity(e.target.value as 'ALL' | QuotaSeverity)}
+            className="rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-focus-ring motion-safe:transition-colors cursor-pointer"
+          >
+            <option value="ALL">All Severities</option>
+            <option value="NORMAL">Normal (&lt;80%)</option>
+            <option value="WARNING_80">Warning (80%+)</option>
+            <option value="CRITICAL_90">Critical (90%+)</option>
+            <option value="EXCEEDED_100">Exceeded (100%)</option>
+          </select>
+
+          {onRefresh && (
+            <button
+              type="button"
+              onClick={onRefresh}
+              disabled={isRefreshing}
+              title="Refresh Usage Telemetry"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer disabled:opacity-50"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+              <span>{isRefreshing ? 'Refreshing...' : 'Refresh'}</span>
+            </button>
+          )}
 
           <button
             type="button"

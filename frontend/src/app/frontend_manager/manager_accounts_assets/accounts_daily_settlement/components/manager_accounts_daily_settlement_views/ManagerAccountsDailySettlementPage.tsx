@@ -223,7 +223,7 @@ export default function ManagerAccountsDailySettlementPage({ view, id }: Manager
                   setShiftFilter('all');
                   setTimeHorizon('all');
                 }}
-                className="mt-2 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-primary text-text-primary-foreground text-xs font-semibold hover:bg-primary-hover shadow-xs motion-safe:transition-all cursor-pointer"
+                className="mt-2 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-primary text-on-primary text-xs font-semibold hover:bg-primary-hover shadow-xs motion-safe:transition-all cursor-pointer"
               >
                 Reset All Filters
               </button>
@@ -263,13 +263,12 @@ export default function ManagerAccountsDailySettlementPage({ view, id }: Manager
         formatCurrency={formatManagerDailySettlementCurrency}
         onClose={() => setIsDenominationModalOpen(false)}
         onConfirmSettlement={async ({ handoverToOwner, ownerName }) => {
-          if (activeDenominationEntry) {
-            const settled = await confirmSettleShift(activeDenominationEntry.shift, {
-              actualHandoverCashMinor: Math.max(0, Math.round(handoverToOwner * 100)),
-              managerName: ownerName,
-            });
-            if (!settled) return;
-          }
+          const targetShift = activeDenominationEntry?.shift || 'Morning';
+          const settled = await confirmSettleShift(targetShift, {
+            actualHandoverCashMinor: Math.max(0, Math.round(handoverToOwner * 100)),
+            managerName: ownerName,
+          });
+          if (!settled) return;
           toast.success(`Handover of ${formatInrRupees(handoverToOwner)} to ${ownerName} confirmed!`, {
             id: 'manager-settlement-handover-modal-confirm',
           });

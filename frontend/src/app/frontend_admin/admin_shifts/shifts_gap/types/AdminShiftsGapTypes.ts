@@ -11,9 +11,16 @@ export interface AdminShiftsGapBlock {
   revLoss: number;
 }
 
+export type ShiftGapRecommendationTier = 'HIGH_IDLE' | 'MODERATE_IDLE' | 'HEALTHY';
+
 export interface AdminShiftsShiftGapFixture {
   id: string;
+  branchId?: string;
+  branchName?: string;
   name: string;
+  startTime?: string;
+  endTime?: string;
+  currency?: string;
   occupied: number;
   capacity: number;
   booked: AdminShiftsBookedBlock[];
@@ -22,6 +29,7 @@ export interface AdminShiftsShiftGapFixture {
 
 export interface ShiftGapAuditRecord {
   id: string;
+  branchId?: string;
   branchName: string;
   shiftName: string;
   timings: string;
@@ -31,6 +39,8 @@ export interface ShiftGapAuditRecord {
   gapPercent: number;
   dailyGapLoss: number;
   monthlyLeakage: number;
+  currency?: string;
+  recommendationTier?: ShiftGapRecommendationTier;
   recommendation: string;
 }
 

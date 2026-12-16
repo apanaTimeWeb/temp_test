@@ -41,6 +41,8 @@ export class ManagerFinancePaymentPromisesCommandController {
     return this.service.createPromise(libraryId, dto);
   }
 
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
   @Patch(':id')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', MANAGER_PAYMENT_PROMISES_RATE_TIERS.WRITE)

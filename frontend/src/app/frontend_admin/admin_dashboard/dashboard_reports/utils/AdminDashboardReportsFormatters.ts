@@ -41,7 +41,7 @@ export function adminDashboardReportsAnalyticsFormatNumber(value: number, locale
   return new Intl.NumberFormat(resolvedLocale, { maximumFractionDigits: 2 }).format(value);
 }
 
-/** Exports the visible demo KPI snapshot and filtered branch summary, never live backend data. */
+/** Exports the visible KPI snapshot and filtered branch summary to CSV. */
 export function buildAdminDashboardReportsAnalyticsCsv(
   kpis: readonly AdminDashboardReportsAnalyticsKpi[],
   branches: readonly AdminDashboardReportsAnalyticsBranchSummary[],

@@ -20,7 +20,7 @@ export function useAdminMembersEnquiriesAddHook() {
 
   const staffQuery = useQuery({
     queryKey: ADMIN_MEMBERS_ENQUIRIES_QUERY_KEYS.staff({ branchId: selectedBranchId }),
-    queryFn: fetchAdminEnquiryStaffOptions,
+    queryFn: () => fetchAdminEnquiryStaffOptions(selectedBranchId),
   });
 
   const createMutation = useMutation({

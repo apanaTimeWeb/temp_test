@@ -2,7 +2,7 @@
 // FLOW: HTTP request -> SuperadminSettingsBrandingCommandController -> SuperadminSettingsBrandingService -> response envelope
 
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { Body, Controller, Put, Req, UseGuards, UseInterceptors, UsePipes } from '@nestjs/common';
+import { Body, Controller, Put, Req, UseFilters, UseGuards, UseInterceptors, UsePipes } from '@nestjs/common';
 
 import { SuperadminIdempotencyInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-idempotency.interceptor.js';
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
@@ -10,12 +10,14 @@ import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/sup
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
 import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import { SuperadminValidationPipe } from '@/backend-superadmin/superadmin-core/superadmin-pipes/superadmin-core-validation.pipe.js';
+import { CoreApiExceptionFilter } from '@/core/http/filters/core-api-exception.filter.js';
 
 import { SuperadminSettingsBrandingService } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding/branding-services/superadmin-settings-branding.service.js';
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
 @UsePipes(new SuperadminValidationPipe())
+@UseFilters(CoreApiExceptionFilter)
 @ApiBearerAuth()
 @ApiTags('Superadmin - settings-branding')
 @Controller(['superadmin/settings/branding', 'api/v1/superadmin/settings/branding'])
@@ -23,7 +25,7 @@ import { SuperadminSettingsBrandingService } from '@/backend-superadmin/superadm
 export class SuperadminSettingsBrandingCommandController {
   constructor(private readonly service: SuperadminSettingsBrandingService) {}
 
-  private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
+  private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined>; ip?: string }) {
     return resolveVerifiedSuperadminActor(req);
   }
 
@@ -35,7 +37,7 @@ export class SuperadminSettingsBrandingCommandController {
   @ApiResponse({ status: 500, description: 'Internal persistence error.' })
   @Put()
   updateBranding(
-    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined>; ip?: string },
     @Body() body: unknown,
   ) {
     return this.service.updateBranding(this.extractActor(req), body);

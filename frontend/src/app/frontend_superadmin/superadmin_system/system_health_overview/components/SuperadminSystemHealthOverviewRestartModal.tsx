@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { X, AlertTriangle, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import type { ServiceNode } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthOverviewServicesTable';
@@ -7,7 +7,7 @@ import type { ServiceNode } from '@/app/frontend_superadmin/superadmin_system/sy
 interface RestartModalProps {
   service: ServiceNode | null;
   onClose: () => void;
-  onRestartComplete: (serviceId: string) => void;
+  onRestartComplete: (serviceId: string) => Promise<void> | void;
 }
 
 export default function SuperadminSystemHealthOverviewRestartModal({
@@ -16,36 +16,27 @@ export default function SuperadminSystemHealthOverviewRestartModal({
   onRestartComplete,
 }: RestartModalProps) {
   const [restarting, setRestarting] = useState(false);
-  const restartTimerRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (restartTimerRef.current !== null) {
-        window.clearTimeout(restartTimerRef.current);
-      }
-    };
-  }, []);
 
   if (!service) return null;
 
-  const handleConfirmRestart = () => {
+  const handleConfirmRestart = async () => {
     setRestarting(true);
-    if (restartTimerRef.current !== null) {
-      window.clearTimeout(restartTimerRef.current);
-    }
-    restartTimerRef.current = window.setTimeout(() => {
-      restartTimerRef.current = null;
-      setRestarting(false);
-      onRestartComplete(service.id);
-      toast.success(`Service ${service.name} restarted successfully (zero downtime rolling deploy)`, {
+    try {
+      await onRestartComplete(service.id);
+      toast.success(`Service ${service.name} restarted successfully`, {
         id: `superadmin:system_health:restart:${service.id}`,
       });
       onClose();
-    }, 1500);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : `Failed to restart ${service.name}`;
+      toast.error(msg, { id: `superadmin:system_health:restart-err:${service.id}` });
+    } finally {
+      setRestarting(false);
+    }
   };
 
   return (
-    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md motion-safe:animate-in fade-in motion-safe:duration-200">
+    <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-md motion-safe:animate-in fade-in motion-safe:duration-base">
       <div className="relative w-full max-w-md rounded-2xl border border-warning-border bg-card p-6 shadow-card text-text-primary flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-border">

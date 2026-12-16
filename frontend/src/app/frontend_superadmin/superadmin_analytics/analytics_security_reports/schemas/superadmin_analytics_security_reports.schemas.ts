@@ -69,5 +69,8 @@ export const securityReportsOverviewSchema = z.object({
 
 export const securityReportExportResponseSchema = z.object({
   downloadUrl: z.string().optional(),
+  exportedAt: z.string().optional(),
+  format: z.string().optional(),
   message: z.string(),
+  report: securityReportsOverviewSchema.optional(),
 });

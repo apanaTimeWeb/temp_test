@@ -1,7 +1,9 @@
 /** Module-local component props and UI/state types extracted from component files. */
 import type {
   ManagerMembersDirectoryBackendStatus,
+  ManagerMembersDirectoryGraduatePayload,
   ManagerMembersDirectoryRecord,
+  ManagerMembersDirectoryStatusOptions,
   ManagerMembersDirectoryTab,
 } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
 
@@ -12,7 +14,8 @@ export interface ManagerMembersDirectoryProfileSectionProps {
   onSearchChange: (value: string) => void;
   member: ManagerMembersDirectoryRecord | null;
   onUpdateMember?: (updatedMember: ManagerMembersDirectoryRecord) => void | Promise<void>;
-  onUpdateStatus?: (id: string, status: ManagerMembersDirectoryBackendStatus) => void | Promise<void>;
+  onUpdateStatus?: (id: string, status: ManagerMembersDirectoryBackendStatus, options?: ManagerMembersDirectoryStatusOptions) => void | Promise<void>;
+  onGraduateMember?: (id: string, payload: ManagerMembersDirectoryGraduatePayload) => void | Promise<void>;
   initialEdit?: boolean;
   onBack?: () => void;
 }

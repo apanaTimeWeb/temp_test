@@ -21,10 +21,10 @@ import { toast } from 'sonner';
 
 const COUPON_PRESETS = [
   { label: 'WELCOME50', code: 'WELCOME50', discount: 50, type: 'Percent' as const, maxUses: 100, desc: '50% First Admission' },
-  { label: 'FLAT₹500', code: 'FLAT500', discount: 500, type: 'Flat' as const, maxUses: 50, desc: '₹500 Off Desk Plan' },
+  { label: 'FLAT500', code: 'FLAT500', discount: 500, type: 'Flat' as const, maxUses: 50, desc: '500 Off Desk Plan' },
   { label: 'EXAMBOOST', code: 'EXAMBOOST', discount: 20, type: 'Percent' as const, maxUses: 200, desc: '20% Exam Prep Special' },
   { label: 'WESTSIDE30', code: 'WESTSIDE30', discount: 30, type: 'Percent' as const, maxUses: 80, desc: '30% Westside Launch' },
-  { label: 'ANNUAL1000', code: 'ANNUAL1000', discount: 1000, type: 'Flat' as const, maxUses: 30, desc: '₹1000 Long-Term Discount' },
+  { label: 'ANNUAL1000', code: 'ANNUAL1000', discount: 1000, type: 'Flat' as const, maxUses: 30, desc: '1000 Long-Term Discount' },
 ];
 
 export function AdminCouponsDialog({
@@ -154,13 +154,17 @@ export function AdminCouponsDialog({
               <span className="text-micro text-text-secondary">1-click fill code & discount</span>
             </div>
             <div className="flex flex-wrap gap-1.5">
-              {COUPON_PRESETS.map((p) => (
-                <button key={p.code} type="button" onClick={() => applyPreset(p)}
-                  className="rounded-lg border border-border bg-surface-highlight px-2.5 py-1 text-micro font-semibold text-text-primary hover:border-border-focus hover:bg-primary-subtle motion-safe:transition-colors">
-                  <span className="font-mono font-bold text-primary">{p.label}</span>
-                  <span className="text-text-secondary ml-1.5 font-normal">({p.desc})</span>
-                </button>
-              ))}
+              {COUPON_PRESETS.map((p) => {
+                const label = p.type === 'Flat' ? `FLAT${currencySymbol}${p.discount}` : p.label;
+                const desc = p.type === 'Flat' ? `${currencySymbol}${p.desc}` : p.desc;
+                return (
+                  <button key={p.code} type="button" onClick={() => applyPreset(p)}
+                    className="rounded-lg border border-border bg-surface-highlight px-2.5 py-1 text-micro font-semibold text-text-primary hover:border-border-focus hover:bg-primary-subtle motion-safe:transition-colors">
+                    <span className="font-mono font-bold text-primary">{label}</span>
+                    <span className="text-text-secondary ml-1.5 font-normal">({desc})</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 

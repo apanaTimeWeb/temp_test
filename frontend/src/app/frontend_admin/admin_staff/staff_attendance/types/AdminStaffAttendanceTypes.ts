@@ -43,5 +43,11 @@ export interface AdminStaffAttendanceModel {
   setRegularizingRecord: (record: StaffAttendanceRecord | null) => void;
   handleRegularizeSubmit: (input: RegularizeAttendanceInput) => void;
   handleLeaveAction: (leaveId: string, action: 'APPROVE' | 'REJECT') => void;
+  isLoading?: boolean;
+  isError?: boolean;
+  error?: unknown;
+  reload?: () => void;
+  isDateFilterActive?: boolean;
+  clearDateFilter?: () => void;
 }
 

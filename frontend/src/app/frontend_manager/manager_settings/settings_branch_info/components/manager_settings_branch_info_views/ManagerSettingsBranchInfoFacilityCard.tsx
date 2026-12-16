@@ -19,14 +19,14 @@ export function ManagerSettingsBranchInfoFacilityCard({
   return (
     <div className="lg:col-span-7 space-y-4">
       <div className="mgr-branch-card-surface rounded-xl border p-4 space-y-4 shadow-sm">
-        <div className="flex items-center justify-between border-b border-border-default pb-2.5">
+        <div className="flex items-center justify-between border-b border-border pb-2.5">
           <div className="flex items-center gap-2">
             <Compass size={15} className="text-warning" />
             <h3 className="text-xs font-bold text-text-primary uppercase tracking-wider">
               Facility &amp; Regional Parameters
             </h3>
           </div>
-          <span className="text-micro font-mono text-text-muted">Read-Only</span>
+          <span className="text-micro font-mono text-text-secondary">Read-Only</span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
@@ -61,7 +61,7 @@ export function ManagerSettingsBranchInfoFacilityCard({
           </div>
         </div>
 
-        <div className="space-y-2 pt-1 border-t border-border-default">
+        <div className="space-y-2 pt-1 border-t border-border">
           <span className="text-micro font-bold text-text-secondary flex items-center gap-1.5">
             <Clock size={12} className="text-info" />
             <span>Operating Shift Slots</span>
@@ -73,7 +73,7 @@ export function ManagerSettingsBranchInfoFacilityCard({
                 <Sun size={11} /> Morning Shift
               </div>
               <span className="font-bold text-text-primary block text-xs mt-1">06:00 AM – 02:00 PM</span>
-              <span className="text-micro text-text-muted block mt-0.5">8h Duration</span>
+              <span className="text-micro text-text-secondary block mt-0.5">8h Duration</span>
             </div>
 
             <div className="p-2.5 rounded-lg bg-accent-subtle border border-accent">
@@ -81,7 +81,7 @@ export function ManagerSettingsBranchInfoFacilityCard({
                 <Moon size={11} /> Evening Shift
               </div>
               <span className="font-bold text-text-primary block text-xs mt-1">02:00 PM – 10:00 PM</span>
-              <span className="text-micro text-text-muted block mt-0.5">8h Duration</span>
+              <span className="text-micro text-text-secondary block mt-0.5">8h Duration</span>
             </div>
 
             <div className="p-2.5 rounded-lg bg-info-bg border border-info-border">
@@ -89,12 +89,12 @@ export function ManagerSettingsBranchInfoFacilityCard({
                 <Clock size={11} /> Full Day (24h)
               </div>
               <span className="font-bold text-text-primary block text-xs mt-1">Dedicated Desks</span>
-              <span className="text-micro text-text-muted block mt-0.5">Reserved Seat</span>
+              <span className="text-micro text-text-secondary block mt-0.5">Reserved Seat</span>
             </div>
           </div>
         </div>
 
-        <div className="p-3 rounded-lg bg-card border border-border-default space-y-1.5">
+        <div className="p-3 rounded-lg bg-card border border-border space-y-1.5">
           <div className="flex items-center justify-between text-xs">
             <span className="text-micro font-bold text-text-secondary flex items-center gap-1.5">
               <MapPin size={12} className="text-warning" />

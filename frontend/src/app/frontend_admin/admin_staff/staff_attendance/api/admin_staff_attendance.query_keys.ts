@@ -1,12 +1,14 @@
 export interface AdminStaffAttendanceQueryScope {
   libraryId?: string | null;
   branchId?: string | null;
+  attendanceDate?: string | null;
 }
 
 function normalizeScope(scope?: AdminStaffAttendanceQueryScope) {
   return {
     libraryId: scope?.libraryId ?? null,
     branchId: scope?.branchId ?? 'all',
+    attendanceDate: scope?.attendanceDate ?? null,
   };
 }
 

@@ -7,9 +7,6 @@ import { Search, X, RotateCcw } from 'lucide-react';
 import type { SuperadminAnalyticsUsageReportsFilters } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/types/SuperadminAnalyticsUsageReportsTypes';
 import {
   USAGE_REPORTS_DATE_RANGES,
-  USAGE_PLAN_OPTIONS,
-  USAGE_STATUS_OPTIONS,
-  USAGE_PAYMENT_STATUS_OPTIONS,
 } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/constants/SuperadminAnalyticsUsageReportsConstants';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
@@ -40,9 +37,9 @@ export function SuperadminAnalyticsUsageReportsFilterBar({
 }: Props) {
   const libraries = filterOptions?.libraries ?? [];
   const branches = filterOptions?.branches ?? [];
-  const plans = filterOptions?.plans ?? (USAGE_PLAN_OPTIONS as unknown as string[]);
-  const statuses = filterOptions?.statuses ?? (USAGE_STATUS_OPTIONS as unknown as string[]);
-  const paymentStatuses = filterOptions?.paymentStatuses ?? (USAGE_PAYMENT_STATUS_OPTIONS as unknown as string[]);
+  const plans = filterOptions?.plans ?? [];
+  const statuses = filterOptions?.statuses ?? ['ACTIVE', 'PROVISIONING', 'SUSPENDED', 'DORMANT'];
+  const paymentStatuses = filterOptions?.paymentStatuses ?? ['PAID', 'PENDING', 'OVERDUE'];
   const admins = filterOptions?.admins ?? [];
 
   return (

@@ -1,10 +1,11 @@
 // RESPONSIBILITY: Command controller for public auth sign-in mutations (CQRS Lite Rule 48, Swagger Rule 116).
 // FLOW: HTTP POST /auth/login -> PublicAuthSignInCommandController -> PublicAuthSignInService
 
-import { Body, Controller, Headers, HttpCode, HttpStatus, Post, SetMetadata } from '@nestjs/common';
+import { Body, Controller, Headers, HttpCode, HttpStatus, Post, SetMetadata, UseFilters } from '@nestjs/common';
 import { ApiHeader, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { Public } from '@/backend-public-auth/public-auth-core/public-auth-decorators/public-auth-public.decorator.js';
+import { PublicAuthHttpExceptionFilter } from '@/backend-public-auth/public-auth-core/public-auth-filters/public-auth-http-exception.filter.js';
 
 import { PUBLIC_AUTH_SIGN_IN_RATE_TIER } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-constants/public-auth-sign-in.constants.js';
 import { PublicAuthSignInRequestDto } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-dto/public-auth-sign-in-request.dto.js';
@@ -18,6 +19,7 @@ import type { ApiSuccess } from '@/core/types/api-response.types.js';
  */
 @ApiTags('Public Auth - Sign In')
 @Public()
+@UseFilters(PublicAuthHttpExceptionFilter)
 @Controller('auth')
 export class PublicAuthSignInCommandController {
   constructor(private readonly service: PublicAuthSignInService) {}
@@ -30,6 +32,7 @@ export class PublicAuthSignInCommandController {
   @SetMetadata('rateLimitTier', PUBLIC_AUTH_SIGN_IN_RATE_TIER)
   @ApiOperation({ summary: 'Authenticate user and issue session' })
   @ApiHeader({ name: 'Idempotency-Key', required: false, description: 'UUIDv4 idempotency key per user intent' })
+  @ApiHeader({ name: 'X-Idempotency-Key', required: false, description: 'Alternative UUIDv4 idempotency key header' })
   @ApiResponse({ status: HttpStatus.OK, description: 'Sign-in succeeded', type: PublicAuthSignInResponseDto })
   @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Validation error' })
   @ApiResponse({ status: HttpStatus.UNAUTHORIZED, description: 'Invalid credentials' })
@@ -38,8 +41,9 @@ export class PublicAuthSignInCommandController {
   @ApiResponse({ status: HttpStatus.TOO_MANY_REQUESTS, description: 'Account temporarily locked' })
   login(
     @Headers('idempotency-key') idempotencyKey: string | undefined,
+    @Headers('x-idempotency-key') xIdempotencyKey: string | undefined,
     @Body() body: PublicAuthSignInRequestDto,
   ): Promise<ApiSuccess<PublicAuthSignInResponseDto>> {
-    return this.service.login(body, idempotencyKey);
+    return this.service.login(body, idempotencyKey?.trim() || xIdempotencyKey?.trim());
   }
 }

@@ -60,10 +60,14 @@ export class AdminFinanceRefundsService {
     page?: number,
     limit?: number,
     search?: string,
+    dateFrom?: string,
+    dateTo?: string,
   ): Promise<ApiSuccess<AdminFinanceRefundDomain[]>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const { page: safePage, limit: safeLimit } = parseNumberedPage({ ...(page !== undefined ? { page } : {}), ...(limit !== undefined ? { limit } : {}) });
+    const safeDateFrom = dateFrom?.trim() && /^\d{4}-\d{2}-\d{2}/.test(dateFrom.trim()) ? dateFrom.trim().slice(0, 10) : undefined;
+    const safeDateTo = dateTo?.trim() && /^\d{4}-\d{2}-\d{2}/.test(dateTo.trim()) ? dateTo.trim().slice(0, 10) : undefined;
     const ds = this.assertDb();
     try {
       const { items, total } = await this.repository.listByLibraryId(
@@ -74,6 +78,8 @@ export class AdminFinanceRefundsService {
         safePage,
         safeLimit,
         search?.trim() || undefined,
+        safeDateFrom,
+        safeDateTo,
       );
       return {
         success: true,
@@ -102,21 +108,24 @@ export class AdminFinanceRefundsService {
 
     const ds = this.assertDb();
     try {
-      const created = await this.repository.createRefund(ds.manager, {
-        libraryId: validLibraryId,
-        branchId: dto.branchId.toLowerCase(),
-        memberId: dto.memberId.toLowerCase(),
-        paymentId: dto.paymentId?.toLowerCase() ?? null,
-        securityDepositId: dto.securityDepositId?.toLowerCase() ?? null,
-        exitDate: dto.exitDate?.slice(0, 10) ?? null,
-        depositHeldMinor: dto.depositHeldMinor ?? 0,
-        deductionAmountMinor: dto.deductionAmountMinor ?? 0,
-        refundAmountMinor: dto.refundAmountMinor,
-        currency: dto.currency ?? 'INR',
-        reason: dto.reason.trim(),
-        paymentMethod: dto.paymentMethod?.trim() ?? null,
+      return await ds.transaction(async (manager) => {
+        const created = await this.repository.createRefund(manager, {
+          libraryId: validLibraryId,
+          branchId: dto.branchId.toLowerCase(),
+          memberId: dto.memberId.toLowerCase(),
+          paymentId: dto.paymentId?.toLowerCase() ?? null,
+          securityDepositId: dto.securityDepositId?.toLowerCase() ?? null,
+          exitDate: dto.exitDate?.slice(0, 10) ?? null,
+          depositHeldMinor: dto.depositHeldMinor ?? 0,
+          deductionAmountMinor: dto.deductionAmountMinor ?? 0,
+          refundAmountMinor: dto.refundAmountMinor,
+          currency: dto.currency ?? 'INR',
+          reason: dto.reason.trim(),
+          paymentMethod: dto.paymentMethod?.trim() ?? null,
+        });
+        if (!created) throw new AdminFinanceRefundsNotFoundException();
+        return { success: true, message: 'ADMIN.FINANCE_REFUND_CREATED', data: created, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
       });
-      return { success: true, message: 'ADMIN.FINANCE_REFUND_CREATED', data: created, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw new AdminFinanceRefundsTransactionFailedException();
@@ -150,6 +159,7 @@ export class AdminFinanceRefundsService {
             status: dto.status,
             processedBy: validActorId ?? dto.processedBy?.trim() ?? null,
             rejectionReason: dto.rejectionReason?.trim() ?? null,
+            paymentMethod: dto.paymentMethod?.trim() ?? null,
           },
           validBranchId,
         );

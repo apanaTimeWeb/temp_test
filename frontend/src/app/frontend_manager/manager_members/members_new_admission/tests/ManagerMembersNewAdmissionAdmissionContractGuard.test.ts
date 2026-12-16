@@ -1,10 +1,9 @@
-import { fetchManagerNewAdmission,fetchManagerStudentById } from '@/app/frontend_manager/manager_members/members_new_admission/api/manager_members_new_admission.api';
+import { fetchManagerNewAdmissionBranchInfo, fetchManagerNewAdmissionOptions } from '@/app/frontend_manager/manager_members/members_new_admission/api/manager_members_new_admission.api';
 import { apiFetch, type ApiResponse } from '@/lib/api';
 import { beforeEach,describe,expect,it,vi } from 'vitest';
 
 vi.mock('@/lib/api', () => ({ apiFetch: vi.fn() }));
 const apiFetchMock = vi.mocked(apiFetch as (...args: Parameters<typeof apiFetch>) => Promise<ApiResponse<unknown>>);
-const studentEnvelopeData = {"id": "student-1", "smartId": "SMART-001", "name": "Test Student", "phone": "9876543210", "shift": "Morning", "seat": "S-01", "status": "Active", "plan": "Monthly", "dueMinor": 0, "currency": "INR", "joined": "2026-10-01"} as const;
 
 import { existsSync,readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -46,18 +45,23 @@ describe('student admission contract guard', () => {
 describe('API response envelope contract', () => {
   beforeEach(() => vi.resetAllMocks());
 
-  it('validates list data from a successful API envelope', async () => {
-    apiFetchMock.mockResolvedValueOnce({ success: true, message: 'ok', data: [studentEnvelopeData], requestId: 'test-list' });
-    await expect(fetchManagerNewAdmission()).resolves.toEqual([studentEnvelopeData]);
+  it('validates branch-context data from a successful API envelope', async () => {
+    apiFetchMock.mockResolvedValueOnce({ success: true, message: 'ok', data: { branchId: 'branch-1' }, requestId: 'test-branch' });
+    const res = await fetchManagerNewAdmissionBranchInfo();
+    expect(res.success).toBe(true);
+    if (res.success) expect(res.data.branchId).toBe('branch-1');
   });
 
-  it('validates detail data from a successful API envelope', async () => {
-    apiFetchMock.mockResolvedValueOnce({ success: true, message: 'ok', data: studentEnvelopeData, requestId: 'test-detail' });
-    await expect(fetchManagerStudentById('student-1')).resolves.toEqual(studentEnvelopeData);
+  it('validates admission options from a successful API envelope', async () => {
+    apiFetchMock.mockResolvedValueOnce({ success: true, message: 'ok', data: { plans: [], shifts: [], availableSeats: [], availableLockers: [] }, requestId: 'test-opts' });
+    const res = await fetchManagerNewAdmissionOptions('branch-1');
+    expect(res.success).toBe(true);
   });
 
   it('propagates a failed API envelope instead of parsing its null data', async () => {
     apiFetchMock.mockResolvedValueOnce({ success: false, message: 'upstream unavailable', data: null, errorCode: 'UPSTREAM_UNAVAILABLE', statusCode: 503, requestId: 'test-failure' });
-    await expect(fetchManagerNewAdmission()).rejects.toThrow('upstream unavailable');
+    const res = await fetchManagerNewAdmissionBranchInfo();
+    expect(res.success).toBe(false);
+    if (!res.success) expect(res.message).toBe('upstream unavailable');
   });
 });

@@ -111,21 +111,21 @@ export default function ManagerFinanceFinesPaymentsReceiptModal({
               <button
                 type="button"
                 onClick={() => onShareWhatsApp(receipt)}
-                className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-success hover:opacity-90 text-text-primary-foreground text-xs font-semibold motion-safe:transition-colors cursor-pointer active:scale-95 shadow-2xs"
+                className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-success hover:opacity-90 text-on-success text-xs font-semibold motion-safe:transition-colors cursor-pointer active:scale-95 shadow-2xs"
               >
                 <MessageSquare size={14} /> WhatsApp
               </button>
               <button
                 type="button"
                 onClick={() => onShareEmail(receipt)}
-                className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-accent hover:opacity-90 text-text-primary-foreground text-xs font-semibold motion-safe:transition-colors cursor-pointer active:scale-95 shadow-2xs"
+                className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-accent hover:opacity-90 text-on-primary text-xs font-semibold motion-safe:transition-colors cursor-pointer active:scale-95 shadow-2xs"
               >
                 <Mail size={14} /> Email
               </button>
               <button
                 type="button"
                 onClick={() => onShareSms(receipt)}
-                className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-info hover:opacity-90 text-text-primary-foreground text-xs font-semibold motion-safe:transition-colors cursor-pointer active:scale-95 shadow-2xs"
+                className="flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg bg-info hover:opacity-90 text-on-info text-xs font-semibold motion-safe:transition-colors cursor-pointer active:scale-95 shadow-2xs"
               >
                 <Smartphone size={14} /> SMS
               </button>

@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  deleteManagerEnquiriesBulk,
   fetchManagerMembersEnquiries,
   updateManagerEnquiriesEnquiryStatus,
 } from '@/app/frontend_manager/manager_members/members_enquiries/api/manager_members_enquiries.api';
@@ -37,6 +38,7 @@ function useManagerEnquiriesEnquiryDebounce(value: string, delayMs: number): str
 export function useManagerMembersEnquiries(scope: ManagerMembersEnquiriesTenantScope = {}) {
   const queryClient = useQueryClient();
   const statusKeyRef = useRef<string | null>(null);
+  const deleteKeyRef = useRef<string | null>(null);
   const tenantScope = useMemo(
     () => ({ tenantId: scope.tenantId ?? null, branchId: scope.branchId ?? null, userId: scope.userId ?? null }),
     [scope.tenantId, scope.branchId, scope.userId],
@@ -96,14 +98,30 @@ export function useManagerMembersEnquiries(scope: ManagerMembersEnquiriesTenantS
     [query.data, selectedIds],
   );
 
+  const deleteMutation = useMutation({
+    mutationFn: async (ids: string[]) => {
+      const key = deleteKeyRef.current ?? createIdempotencyKey();
+      deleteKeyRef.current = key;
+      return deleteManagerEnquiriesBulk(ids, key);
+    },
+    onSuccess: async (_data, toDelete) => {
+      deleteKeyRef.current = null;
+      setSelectedIds((prev) => prev.filter((id) => !toDelete.includes(id)));
+      toast.success('Selected enquiries removed.', { id: 'enquiry-delete-success' });
+      await queryClient.invalidateQueries({ queryKey: MANAGER_CRM_QUERY_KEYS.all(tenantScope) });
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : 'Unable to delete selected enquiries.', {
+        id: 'enquiry-delete-error',
+      });
+    },
+  });
+
   const deleteSelected = (targetIds?: string[]) => {
     const toDelete = targetIds ?? selectedIds;
     if (toDelete.length === 0) return;
-    queryClient.setQueryData<ManagerMembersEnquiriesEnquiry[]>(
-      MANAGER_CRM_QUERY_KEYS.enquiries(tenantScope),
-      (old) => (old ?? []).filter((e) => !toDelete.includes(e.id)),
-    );
-    setSelectedIds((prev) => prev.filter((id) => !toDelete.includes(id)));
+    deleteKeyRef.current = createIdempotencyKey();
+    void deleteMutation.mutateAsync(toDelete);
   };
 
   const markLostMutation = useMutation({

@@ -1,26 +1,25 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { PlusCircle, X, Check, Building2 } from 'lucide-react';
-import type { SuperadminBillingInvoiceSample } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesTypes';
+import type {
+  LibraryTenantOption,
+  SuperadminBillingInvoiceSample,
+} from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesTypes';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
-import {
-  CANONICAL_LIBRARY_TENANTS,
-  type LibraryTenantOption,
-} from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/constants/SuperadminBillingCanonicalTenants';
+import { useSuperadminBillingInvoiceLibraries } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/hooks/useSuperadminBillingInvoiceLibraries';
 import SuperadminBillingCreateInvoiceAddressSection from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/components/SuperadminBillingCreateInvoiceAddressSection';
 import SuperadminBillingCreateInvoiceTaxSection from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/components/SuperadminBillingCreateInvoiceTaxSection';
 import SuperadminBillingCreateInvoicePaymentControls from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/components/SuperadminBillingCreateInvoicePaymentControls';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
-export { CANONICAL_LIBRARY_TENANTS, type LibraryTenantOption };
-
 interface SuperadminBillingCreateInvoiceModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onCreate: (invoice: SuperadminBillingInvoiceSample) => void;
+  onCreate: (invoice: SuperadminBillingInvoiceSample) => Promise<void> | void;
   nextInvoiceSequence: number;
+  isSubmitting?: boolean;
 }
 
 export default function SuperadminBillingCreateInvoiceModal({
@@ -28,30 +27,33 @@ export default function SuperadminBillingCreateInvoiceModal({
   onClose,
   onCreate,
   nextInvoiceSequence,
+  isSubmitting = false,
 }: SuperadminBillingCreateInvoiceModalProps) {
   const [mounted, setMounted] = useState(false);
-  const defaultLib = CANONICAL_LIBRARY_TENANTS[0];
 
   const [invoiceId, setInvoiceId] = useState(`INV-2026-${String(nextInvoiceSequence).padStart(4, '0')}`);
-  const [selectedLibraryOption, setSelectedLibraryOption] = useState<string>(defaultLib.name);
-  const [tenant, setTenant] = useState(defaultLib.name);
-  const [legalName, setLegalName] = useState(defaultLib.legalName);
-  const [billingAddress, setBillingAddress] = useState(defaultLib.billingAddress);
-  const [cityStatePin, setCityStatePin] = useState(defaultLib.cityStatePin);
-  const [gst, setGst] = useState(defaultLib.gst);
-  const [taxType, setTaxType] = useState<'intra' | 'inter'>(defaultLib.defaultTaxType);
+  const [selectedLibraryOption, setSelectedLibraryOption] = useState<string>('');
+  const [selectedLibraryId, setSelectedLibraryId] = useState<string>('');
+  const [tenant, setTenant] = useState('');
+  const [legalName, setLegalName] = useState('');
+  const [billingAddress, setBillingAddress] = useState('');
+  const [cityStatePin, setCityStatePin] = useState('');
+  const [gst, setGst] = useState('');
+  const [taxType, setTaxType] = useState<'intra' | 'inter'>('intra');
   const [subtotal, setSubtotal] = useState(15000);
   const [discount, setDiscount] = useState(0);
   const [method, setMethod] = useState('UPI');
   const [status, setStatus] = useState<'Paid' | 'Pending' | 'Overdue'>('Paid');
   const [billingCycle, setBillingCycle] = useState<'Monthly' | 'Annual'>('Annual');
-  const [email, setEmail] = useState(defaultLib.email);
-  const [phone, setPhone] = useState(defaultLib.phone);
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
 
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  const { tenants: liveTenants } = useSuperadminBillingInvoiceLibraries(Boolean(isOpen && mounted));
 
   useModalScrollLock(Boolean(isOpen && mounted));
 
@@ -62,6 +64,7 @@ export default function SuperadminBillingCreateInvoiceModal({
   const handleLibraryChange = (selectedName: string) => {
     setSelectedLibraryOption(selectedName);
     if (selectedName === '__custom__') {
+      setSelectedLibraryId('');
       setTenant('');
       setLegalName('');
       setGst('');
@@ -70,8 +73,9 @@ export default function SuperadminBillingCreateInvoiceModal({
       setEmail('');
       setPhone('');
     } else {
-      const match = CANONICAL_LIBRARY_TENANTS.find((lib) => lib.name === selectedName);
+      const match = liveTenants.find((lib) => lib.name === selectedName);
       if (match) {
+        setSelectedLibraryId(match.id ?? '');
         setTenant(match.name);
         setLegalName(match.legalName);
         setGst(match.gst);
@@ -92,9 +96,13 @@ export default function SuperadminBillingCreateInvoiceModal({
   const igst = taxType === 'inter' ? Math.round(taxableAmount * 0.18) : 0;
   const totalAmount = taxableAmount + cgst + sgst + igst;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
+      if (!/^INV-2026-\d{4}$/.test(invoiceId.trim())) {
+        setFormError('Invoice Number must follow format INV-2026-XXXX (4 digits).');
+        return;
+      }
       if (tenant.trim().length < 2) {
         setFormError('Tenant name must be at least 2 characters.');
         return;
@@ -107,13 +115,18 @@ export default function SuperadminBillingCreateInvoiceModal({
         setFormError('GSTIN must be exactly 15 characters when provided.');
         return;
       }
+      if (email.trim().length > 0 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+        setFormError('Billing Contact Email must be a valid email address.');
+        return;
+      }
 
       const newInvoice: SuperadminBillingInvoiceSample = {
         id: invoiceId.trim(),
+        ...(selectedLibraryId ? { libraryId: selectedLibraryId } : {}),
         tenant: tenant.trim(),
         legalName: legalName.trim() || tenant.trim(),
-        billingAddress: billingAddress.trim() || 'Central Office',
-        cityStatePin: cityStatePin.trim() || 'New Delhi - 110001',
+        billingAddress: billingAddress.trim(),
+        cityStatePin: cityStatePin.trim(),
         date: new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
         dueDate: new Date(Date.now() + 10 * 86400000).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
         amount: totalAmount,
@@ -125,9 +138,9 @@ export default function SuperadminBillingCreateInvoiceModal({
         status,
         method,
         gateway: method === 'Card' ? 'Stripe' : 'Razorpay',
-        gst: gst.trim() || '09AAATC1234F1Z5',
-        email: email.trim() || 'billing@library.org',
-        phone: phone.trim() || '+91 98765 43210',
+        gst: gst.trim(),
+        email: email.trim(),
+        phone: phone.trim(),
         contact: 'Finance Manager',
         planName: `${billingCycle} Platform SaaS Subscription`,
         billingCycle,
@@ -143,8 +156,12 @@ export default function SuperadminBillingCreateInvoiceModal({
         ],
       };
 
-      onCreate(newInvoice);
-      onClose();
+      try {
+        await onCreate(newInvoice);
+        onClose();
+      } catch (err) {
+        setFormError(err instanceof Error ? err.message : 'Failed to create platform tax invoice.');
+      }
     };
 
     const modalContent = (
@@ -198,10 +215,10 @@ export default function SuperadminBillingCreateInvoiceModal({
                 </label>
                 <SearchableCombobox
                   options={[
-                    ...CANONICAL_LIBRARY_TENANTS.map((lib): ComboboxOption => ({
+                    ...liveTenants.map((lib): ComboboxOption => ({
                       value: lib.name,
                       label: lib.name,
-                      subLabel: lib.cityStatePin.split(',')[0],
+                      subLabel: lib.cityStatePin ? lib.cityStatePin.split(',')[0] : undefined,
                     })),
                     { value: '__custom__', label: '➕ Other / Custom Library...' },
                   ]}
@@ -270,17 +287,19 @@ export default function SuperadminBillingCreateInvoiceModal({
             <div className="flex items-center justify-end gap-3 pt-3 border-t border-border">
               <button
                 type="button"
+                disabled={isSubmitting}
                 onClick={onClose}
-                className="rounded-xl border border-border bg-input px-4 py-2 font-semibold text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+                className="rounded-xl border border-border bg-input px-4 py-2 font-semibold text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-5 py-2 font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:active:scale-95 motion-safe:transition-all cursor-pointer"
+                disabled={isSubmitting}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-5 py-2 font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:active:scale-95 motion-safe:transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Check size={14} />
-                <span>Generate Tax Invoice</span>
+                <span>{isSubmitting ? 'Creating...' : 'Generate Tax Invoice'}</span>
               </button>
             </div>
           </form>

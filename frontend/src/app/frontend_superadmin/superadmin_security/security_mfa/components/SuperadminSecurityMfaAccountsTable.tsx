@@ -1,36 +1,38 @@
 'use client';
 
-import { useState, useMemo } from 'react';
 import { SuperadminTablePagination } from '@/app/frontend_superadmin/components/SuperadminTablePagination';
 import { ShieldAlert, Search, CheckCircle2, Clock } from 'lucide-react';
-import { toast } from 'sonner';
 import type { MfaEnrollmentAccount } from '@/app/frontend_superadmin/superadmin_security/security_mfa/types/SuperadminSecurityMfaPolicyPanelsComponentTypes';
 
 interface SuperadminSecurityMfaAccountsTableProps {
-  accounts: MfaEnrollmentAccount[];
+  accounts: readonly MfaEnrollmentAccount[];
+  totalItems: number;
+  page: number;
+  pageSize: number;
+  search: string;
+  roleFilter: 'All' | 'SuperAdmin' | 'Admin';
+  testingAccountId?: string | null;
+  onSearchChange: (value: string) => void;
+  onRoleChange: (role: 'All' | 'SuperAdmin' | 'Admin') => void;
+  onPageChange: (nextZeroIndexed: number) => void;
+  onPageSizeChange: (nextSize: number) => void;
+  onTestAuth: (id: string) => void;
 }
 
 export default function SuperadminSecurityMfaAccountsTable({
   accounts,
+  totalItems,
+  page,
+  pageSize,
+  search,
+  roleFilter,
+  testingAccountId = null,
+  onSearchChange,
+  onRoleChange,
+  onPageChange,
+  onPageSizeChange,
+  onTestAuth,
 }: SuperadminSecurityMfaAccountsTableProps) {
-  const [accountSearch, setAccountSearch] = useState('');
-  const [roleFilter, setRoleFilter] = useState<'All' | 'SuperAdmin' | 'Admin'>('All');
-
-  const filteredAccounts = accounts.filter((acc) => {
-    const matchesRole = roleFilter === 'All' || acc.role === roleFilter;
-    const matchesSearch =
-      acc.name.toLowerCase().includes(accountSearch.toLowerCase()) ||
-      acc.email.toLowerCase().includes(accountSearch.toLowerCase());
-    return matchesRole && matchesSearch;
-  });
-
-  const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
-
-  const paginatedAccounts = useMemo(() => {
-    return filteredAccounts.slice(page * pageSize, (page + 1) * pageSize);
-  }, [filteredAccounts, page, pageSize]);
-
   return (
     <div className="p-5 sm:p-6 bg-surface border border-border rounded-2xl space-y-4">
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-border pb-4">
@@ -47,11 +49,12 @@ export default function SuperadminSecurityMfaAccountsTable({
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
           <div className="relative flex-1 sm:w-56">
             <Search size={14} className="absolute left-3 top-2.5 text-text-secondary" />
-            <input maxLength={100}
+            <input
+              maxLength={100}
               type="search"
               aria-label="Search administrator accounts"
-              value={accountSearch}
-              onChange={(e) => { setAccountSearch(e.target.value); setPage(0); }}
+              value={search}
+              onChange={(e) => onSearchChange(e.target.value)}
               placeholder="Search admin name/email..."
               className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl bg-input border border-border text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus focus:ring-2 focus:ring-focus-ring"
             />
@@ -59,7 +62,7 @@ export default function SuperadminSecurityMfaAccountsTable({
           <select
             aria-label="Filter by role scope"
             value={roleFilter}
-            onChange={(e) => { setRoleFilter(e.target.value as 'All' | 'SuperAdmin' | 'Admin'); setPage(0); }}
+            onChange={(e) => onRoleChange(e.target.value as 'All' | 'SuperAdmin' | 'Admin')}
             className="px-2.5 py-1.5 text-xs rounded-xl bg-input border border-border text-text-primary focus:outline-none focus:border-border-focus"
           >
             <option value="All">All Roles</option>
@@ -83,9 +86,10 @@ export default function SuperadminSecurityMfaAccountsTable({
             </tr>
           </thead>
           <tbody className="divide-y divide-border font-mono">
-            {paginatedAccounts.map((acc) => {
+            {accounts.map((acc) => {
               const isSuper = acc.role === 'SuperAdmin';
               const isEnforced = acc.status === 'Enforced';
+              const isTesting = testingAccountId === acc.id;
               return (
                 <tr key={acc.id} className="hover:bg-surface-hover motion-safe:transition-colors">
                   <td className="py-3 px-3 font-sans whitespace-nowrap">
@@ -123,16 +127,17 @@ export default function SuperadminSecurityMfaAccountsTable({
                   <td className="py-3 px-3 text-right font-sans whitespace-nowrap">
                     <button
                       type="button"
-                      onClick={() => toast.info(`MFA challenge verification sent to ${acc.email}`, { id: `mfa-test-${acc.id}` })}
-                      className="px-2.5 py-1 rounded-lg border border-border bg-primary-subtle hover:bg-primary hover:text-on-primary text-xs font-semibold text-primary-text active:scale-95 motion-safe:transition-all cursor-pointer shadow-xs"
+                      disabled={isTesting}
+                      onClick={() => onTestAuth(acc.id)}
+                      className="px-2.5 py-1 rounded-lg border border-border bg-primary-subtle hover:bg-primary hover:text-on-primary text-xs font-semibold text-primary-text active:scale-95 motion-safe:transition-all cursor-pointer shadow-xs disabled:opacity-50"
                     >
-                      Test Auth
+                      {isTesting ? 'Sending...' : 'Test Auth'}
                     </button>
                   </td>
                 </tr>
               );
             })}
-            {filteredAccounts.length === 0 && (
+            {accounts.length === 0 && (
               <tr>
                 <td colSpan={7} className="py-8 text-center font-sans text-text-secondary">
                   No MFA enrollment records found.
@@ -143,12 +148,12 @@ export default function SuperadminSecurityMfaAccountsTable({
         </table>
       </div>
       <SuperadminTablePagination
-        page={page}
+        page={Math.max(0, page - 1)}
         pageSize={pageSize}
-        totalItems={filteredAccounts.length}
-        onPageChange={setPage}
-        onPageSizeChange={setPageSize}
-        itemLabel="accounts"
+        totalItems={totalItems}
+        onPageChange={onPageChange}
+        onPageSizeChange={onPageSizeChange}
+        itemLabel="MFA enrollments"
       />
     </div>
   );

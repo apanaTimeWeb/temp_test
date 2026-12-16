@@ -11,6 +11,8 @@ interface AdminMembersDirectoryKpiGridProps {
 
 export function AdminMembersDirectoryKpiGrid({ dummyMembers, demoRenewals }: AdminMembersDirectoryKpiGridProps) {
   const t = useTranslations('ADMIN_MEMBERS');
+  const currentMonthPrefix = new Date().toISOString().slice(0, 7);
+  const joinedThisMonth = dummyMembers.filter((member) => member.joinDate?.startsWith(currentMonthPrefix)).length;
 
   const kpis = [
     {
@@ -35,7 +37,7 @@ export function AdminMembersDirectoryKpiGrid({ dummyMembers, demoRenewals }: Adm
     },
     {
       label: t('KPI_NEW_THIS_MONTH'),
-      value: dummyMembers.length === 0 ? '0' : String(Math.max(1, Math.ceil(dummyMembers.length * 0.25))),
+      value: String(joinedThisMonth),
       icon: UserPlus,
       cardSurface: 'admin-kpi-surface--primary',
       iconBox: 'bg-purple-bg border-border text-purple',

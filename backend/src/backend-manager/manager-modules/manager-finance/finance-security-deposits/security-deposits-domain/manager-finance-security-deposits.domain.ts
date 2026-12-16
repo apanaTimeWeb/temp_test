@@ -11,6 +11,7 @@ export interface ManagerFinanceSecurityDepositDomain {
   deductionAmountMinor: number;
   refundableMinor: number;
   currency: string;
+  collectedBy: string | null;
   deductionReason: string | null;
   collectedDate: string | null;
   refundedDate: string | null;

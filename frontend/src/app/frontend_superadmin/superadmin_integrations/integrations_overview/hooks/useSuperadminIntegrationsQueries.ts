@@ -93,8 +93,14 @@ export function useSuperadminIntegrationsQueries() {
     isPending: gatewaysQuery.isPending || summaryQuery.isPending,
     isError: gatewaysQuery.isError || summaryQuery.isError,
     refetchAll: () => {
-      summaryQuery.refetch();
-      gatewaysQuery.refetch();
+      void summaryQuery.refetch();
+      void gatewaysQuery.refetch();
+      void webhooksQuery.refetch();
+      void webhookRetriesQuery.refetch();
+      void apiKeysQuery.refetch();
+      void rateLimitsQuery.refetch();
+      void logsQuery.refetch();
+      void entitlementsQuery.refetch();
     },
   };
 }

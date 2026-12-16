@@ -8,10 +8,18 @@ export interface ManagerBranchInfoDomain {
   branchCode: string;
   city: string;
   address: string | null;
+  phone?: string | null;
+  email?: string | null;
+  libraryLogo?: string | null;
   managerName: string;
   timingLabel: string | null;
+  workingHours?: string | null;
   totalCapacity: number;
   totalFloors: number;
+  shiftsCount?: number | null;
+  establishmentDate?: string | null;
+  profileCreatedDate?: string | null;
+  lastUpdatedDate?: string | null;
   libraryType: string | null;
   supportPhone: string | null;
   supportEmail: string | null;

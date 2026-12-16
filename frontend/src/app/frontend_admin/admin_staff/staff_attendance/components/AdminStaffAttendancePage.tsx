@@ -23,11 +23,13 @@ export function AdminStaffAttendancePage() {
 
   const todayStr = format(new Date(), 'yyyy-MM-dd');
   const yesterdayStr = format(subDays(new Date(), 1), 'yyyy-MM-dd');
-  const [dateMode, setDateMode] = useState<'today' | 'yesterday' | 'custom'>('today');
+  const [dateMode, setDateMode] = useState<'all' | 'today' | 'yesterday' | 'custom'>('all');
 
-  const handleDateModeChange = (mode: 'today' | 'yesterday' | 'custom', specificDate?: string) => {
+  const handleDateModeChange = (mode: 'all' | 'today' | 'yesterday' | 'custom', specificDate?: string) => {
     setDateMode(mode);
-    if (mode === 'today') {
+    if (mode === 'all') {
+      model.clearDateFilter?.();
+    } else if (mode === 'today') {
       model.setSelectedDate(todayStr);
     } else if (mode === 'yesterday') {
       model.setSelectedDate(yesterdayStr);
@@ -47,7 +49,7 @@ export function AdminStaffAttendancePage() {
             <div className="flex items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-text-secondary">
                 <CalendarCheck className="h-3.5 w-3.5 text-primary" />
-                Staff Attendance & Shifts
+                {t('HERO_BADGE')}
               </span>
             </div>
             <h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">
@@ -59,40 +61,51 @@ export function AdminStaffAttendancePage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 rounded-xl border border-border bg-surface p-2 shadow-sm">
-            <div className="flex flex-wrap items-center rounded-lg bg-surface-muted p-1 border border-border">
+            <div className="flex flex-wrap items-center rounded-lg bg-surface-highlight p-1 border border-border">
+              <button
+                type="button"
+                onClick={() => handleDateModeChange('all')}
+                className={`inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold motion-safe:transition-all cursor-pointer ${
+                  dateMode === 'all'
+                    ? 'bg-primary text-primary-contrast shadow-sm motion-safe:scale-[1.02]'
+                    : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
+                }`}
+              >
+                {t('DATE_ALL')}
+              </button>
               <button
                 type="button"
                 onClick={() => handleDateModeChange('today')}
-                className={`inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold motion-safe:transition-all ${
+                className={`inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold motion-safe:transition-all cursor-pointer ${
                   dateMode === 'today'
                     ? 'bg-primary text-primary-contrast shadow-sm motion-safe:scale-[1.02]'
                     : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
                 }`}
               >
-                Today
+                {t('DATE_TODAY')}
               </button>
               <button
                 type="button"
                 onClick={() => handleDateModeChange('yesterday')}
-                className={`inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold motion-safe:transition-all ${
+                className={`inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold motion-safe:transition-all cursor-pointer ${
                   dateMode === 'yesterday'
                     ? 'bg-primary text-primary-contrast shadow-sm motion-safe:scale-[1.02]'
                     : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
                 }`}
               >
-                Yesterday
+                {t('DATE_YESTERDAY')}
               </button>
               <button
                 type="button"
                 onClick={() => handleDateModeChange('custom')}
-                className={`inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold motion-safe:transition-all ${
+                className={`inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 py-2 text-xs font-semibold motion-safe:transition-all cursor-pointer ${
                   dateMode === 'custom'
                     ? 'bg-primary text-primary-contrast shadow-sm motion-safe:scale-[1.02]'
                     : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
                 }`}
               >
                 <Calendar className="h-3.5 w-3.5 shrink-0 opacity-70" />
-                Pick Date 📅
+                {t('DATE_PICK')}
               </button>
             </div>
 
@@ -101,14 +114,14 @@ export function AdminStaffAttendancePage() {
                 type="date"
                 value={model.filters.selectedDate}
                 onChange={(e) => handleDateModeChange('custom', e.target.value)}
-                aria-label="Select custom date"
+                aria-label={t('SELECT_CUSTOM_DATE_ARIA')}
                 className="min-h-11 rounded-lg border border-border bg-surface px-2.5 py-2 text-xs text-text-primary shadow-inner focus:outline-none focus:ring-1 focus:ring-primary"
               />
             )}
 
             <div className="text-xs font-medium text-text-secondary border-l border-border pl-2.5 ml-0.5">
-              {model.filters.selectedDate}
-              <span className="ml-1.5 text-text-muted">· {model.records.length} logs</span>
+              {dateMode === 'all' ? t('DATE_ALL') : model.filters.selectedDate}
+              <span className="ml-1.5 text-text-muted">· {t('LOGS_COUNT_LABEL', { count: model.records.length })}</span>
             </div>
           </div>
         </div>
@@ -116,6 +129,30 @@ export function AdminStaffAttendancePage() {
 
       {/* KPIs & Controls */}
       <AdminStaffAttendanceOverviewSection model={model} />
+
+      {model.isError && (
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
+          <div>
+            <p className="font-semibold">{t('ERR_TITLE')}</p>
+            <p className="text-xs">{model.error instanceof Error ? model.error.message : t('ERR_DESC')}</p>
+          </div>
+          {model.reload && (
+            <button
+              type="button"
+              onClick={model.reload}
+              className="inline-flex min-h-11 items-center rounded-xl border border-danger bg-card px-4 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer"
+            >
+              {t('ERR_RETRY')}
+            </button>
+          )}
+        </div>
+      )}
+
+      {model.isLoading && model.records.length === 0 && (
+        <div role="status" className="rounded-xl border border-border bg-card p-6 text-center text-sm text-text-secondary">
+          {t('LOADING_ATTENDANCE')}
+        </div>
+      )}
 
       {/* Main Content: Logs vs Roster vs Leaves */}
       {model.filters.tab === 'logs' ? (

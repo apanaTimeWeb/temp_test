@@ -26,8 +26,15 @@ export class ManagerSettingsBranchInfoRepository {
     const rows = (await manager.query(
       `SELECT
         bs.id, bs.branch_id AS "branchId", b.name AS "branchName", b.code AS "branchCode",
-        b.city, b.address, bs.manager_name AS "managerName", bs.timing_label AS "timingLabel",
-        bs.total_capacity AS "totalCapacity", bs.total_floors AS "totalFloors",
+        b.city, b.address, b.phone, b.email, b.logo_url AS "libraryLogo",
+        bs.manager_name AS "managerName", bs.timing_label AS "timingLabel",
+        COALESCE(NULLIF(bs.timing_label, ''), b.working_hours) AS "workingHours",
+        COALESCE(NULLIF(bs.total_capacity, 0), b.capacity, 0) AS "totalCapacity",
+        bs.total_floors AS "totalFloors",
+        b.shifts_count AS "shiftsCount",
+        COALESCE(NULLIF(bs.establishment_date, ''), b.opening_date::text) AS "establishmentDate",
+        COALESCE(bs.created_at, b.created_at)::date::text AS "profileCreatedDate",
+        GREATEST(bs.updated_at, b.updated_at)::date::text AS "lastUpdatedDate",
         bs.library_type AS "libraryType", bs.support_phone AS "supportPhone",
         bs.support_email AS "supportEmail", bs.wifi_ssid AS "wifiSsid",
         bs.wifi_password AS "wifiPassword", bs.wifi_security AS "wifiSecurity",
@@ -50,14 +57,19 @@ export class ManagerSettingsBranchInfoRepository {
     libraryId: string,
     dto: UpdateManagerBranchInfoDto,
   ): Promise<ManagerBranchInfoDomain> {
+    const lookupParams: unknown[] = dto.branchId ? [libraryId, dto.branchId] : [libraryId];
+    const branchClause = dto.branchId ? ' AND branch_id = $2::uuid' : '';
     const existing = (await manager.query(
-      `SELECT id
+      `SELECT id, branch_id
          FROM public.admin_branch_settings
-        WHERE library_id = $1::uuid AND branch_id = $2::uuid AND deleted_at IS NULL
+        WHERE library_id = $1::uuid${branchClause} AND deleted_at IS NULL
+        ORDER BY created_at ASC
+        LIMIT 1
         FOR UPDATE`,
-      [libraryId, dto.branchId],
-    )) as Array<{ id: string }>;
-    if (!existing[0]) throw new ManagerSettingsBranchInfoNotFoundException('Branch settings not found');
+      lookupParams,
+    )) as Array<{ id: string; branch_id: string }>;
+    const targetBranchId = existing[0]?.branch_id;
+    if (!targetBranchId) throw new ManagerSettingsBranchInfoNotFoundException('Branch settings not found');
 
     const updatedRaw = await manager.query(
       `UPDATE public.admin_branch_settings
@@ -74,7 +86,7 @@ export class ManagerSettingsBranchInfoRepository {
         RETURNING id`,
       [
         libraryId,
-        dto.branchId,
+        targetBranchId,
         dto.timingLabel?.trim() ?? null,
         dto.supportPhone?.trim() ?? null,
         dto.supportEmail?.trim() ?? null,
@@ -88,6 +100,6 @@ export class ManagerSettingsBranchInfoRepository {
     const updated = (Array.isArray(updatedRaw[0]) ? updatedRaw[0] : updatedRaw) as Array<{ id: string }>;
 
     if (!updated[0]) throw new ManagerSettingsBranchInfoNotFoundException('Branch settings not found');
-    return this.getBranchInfo(manager, libraryId, dto.branchId);
+    return this.getBranchInfo(manager, libraryId, targetBranchId);
   }
 }

@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Application service for usage-overview (usage list query): orchestrates SuperadminUsageOverviewAuthorizationService, SuperadminUsageOverviewSearchRepository, SuperadminUsageOverviewResponseMapper, SuperadminUsageOverviewRagMapper; owns no SQL (Rule 7).
-// FLOW: SuperadminUsageOverviewQueryController -> SuperadminUsageOverviewUsageListQueryService -> SuperadminUsageOverviewAuthorizationService | SuperadminUsageOverviewSearchRepository | SuperadminUsageOverviewResponseMapper | SuperadminUsageOverviewRagMapper
+// RESPONSIBILITY: Application service for usage-overview (usage list query): validates filter params and delegates to repository port & mappers.
+// FLOW: SuperadminUsageOverviewQueryController -> SuperadminUsageOverviewUsageListQueryService -> UsageOverviewRepositoryPort | Mappers
 
 import { Injectable } from '@nestjs/common';
 
@@ -11,20 +11,19 @@ import {
   type SuperadminUsageOverviewRagDocument,
 } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-mappers/superadmin-usage-overview-rag.mapper.js';
 import { SuperadminUsageOverviewResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-mappers/superadmin-usage-overview-response.mapper.js';
-import { SuperadminUsageOverviewSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-repositories/superadmin-usage-overview-search.repository.js';
 import { SuperadminUsageOverviewAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-services/superadmin-usage-overview-authorization.service.js';
 
 import type { SuperadminUsageOverviewUsageListResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-dto/superadmin-usage-overview-usage-list-response.dto.js';
-import type { UsageOverviewActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-types/superadmin-usage-overview-types.js';
+import type {
+  UsageOverviewActorContext,
+  UsageOverviewRepositoryPort,
+} from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-types/superadmin-usage-overview-types.js';
 
-/**
- * superadmin-usage-overview-usage-list-query.service implementation.
- */
 @Injectable()
 export class SuperadminUsageOverviewUsageListQueryService {
   constructor(
     private readonly auth: SuperadminUsageOverviewAuthorizationService,
-    private readonly repository: SuperadminUsageOverviewSearchRepository,
+    private readonly repository: UsageOverviewRepositoryPort,
     private readonly responseMapper: SuperadminUsageOverviewResponseMapper,
     private readonly ragMapper: SuperadminUsageOverviewRagMapper,
   ) {}
@@ -41,25 +40,31 @@ export class SuperadminUsageOverviewUsageListQueryService {
       throw new SuperadminUsageOverviewValidationException(parsed.error.message);
     }
 
-    const pageResult = await this.repository.listAsync({
-      search: parsed.data.search,
-      overagePolicy: parsed.data.overagePolicy,
-      hasPendingRequest: parsed.data.hasPendingRequest,
-      page: parsed.data.page,
-      limit: parsed.data.limit,
-    });
+    const [pageResult, allItemsForSummary] = await Promise.all([
+      this.repository.listAsync({
+        search: parsed.data.search,
+        planTier: parsed.data.planTier,
+        severity: parsed.data.severity,
+        overagePolicy: parsed.data.overagePolicy,
+        hasPendingRequest: parsed.data.hasPendingRequest,
+        page: parsed.data.page,
+        limit: parsed.data.limit,
+      }),
+      this.repository.allAsync(),
+    ]);
 
     const response = this.responseMapper.toListResponse({
       items: pageResult.items,
       total: pageResult.total,
       page: pageResult.page,
       limit: pageResult.limit,
-      allItemsForSummary: await this.repository.allAsync(),
+      allItemsForSummary,
     });
 
     if (parsed.data.format === 'rag') {
       return this.ragMapper.toRagDocument(response);
     }
+
     return response;
   }
 }

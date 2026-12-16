@@ -10,11 +10,12 @@ import {
 import { SUPERADMIN_BILLING_SAMPLE_PROMOS } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/mocks/fixtures/SuperadminPlansPromotionsSampleMockFixtures';
 import type { SuperadminBillingPromoSample } from '@/app/frontend_superadmin/superadmin_plans/plans_promotions/types/SuperadminPlansPromotionsTypes';
 import { readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
 
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const PAGE_CLIENT = resolve(__dirname, '../components/SuperadminPlansPromotionsPageClient.tsx');
+const PAGE_CLIENT = resolve(
+  process.cwd(),
+  'src/app/frontend_superadmin/superadmin_plans/plans_promotions/components/SuperadminPlansPromotionsPageClient.tsx',
+);
 
 function assertPromotionCardShape(promo: SuperadminBillingPromoSample) {
   expect(typeof promo.id).toBe('string');

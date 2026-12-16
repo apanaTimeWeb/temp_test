@@ -119,7 +119,14 @@ export class ManagerAccountingExpensesService {
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.createExpense(em, validLibraryId, dto));
+      const data = await ds.transaction(async (em) => {
+        const resolvedBranchId =
+          dto.branchId ?? (await this.repository.getBranchContext(em, validLibraryId)).branchId ?? undefined;
+        if (!resolvedBranchId) {
+          throw new ManagerAccountingExpensesValidationException('Valid branchId UUID is required');
+        }
+        return this.repository.createExpense(em, validLibraryId, { ...dto, branchId: resolvedBranchId });
+      });
       return {
         success: true,
         message: 'MANAGER.EXPENSE_CREATED',
@@ -146,6 +153,27 @@ export class ManagerAccountingExpensesService {
       return {
         success: true,
         message: 'MANAGER.EXPENSE_DELETED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerAccountingExpensesTransactionFailedException();
+    }
+  }
+
+  async getBranchContext(
+    libraryId: string | undefined,
+  ): Promise<ApiSuccess<{ branchId: string | null }>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const ds = this.assertDb();
+
+    try {
+      const data = await this.repository.getBranchContext(ds.manager, validLibraryId);
+      return {
+        success: true,
+        message: 'MANAGER.EXPENSES_BRANCH_CONTEXT',
         data,
         requestId: randomUUID(),
         statusCode: HttpStatus.OK,

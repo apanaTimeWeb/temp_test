@@ -9,6 +9,7 @@ import { SuperadminCoreModule } from '@/backend-superadmin/superadmin-core/super
 import { SuperadminBranchesOverviewBranchEntity } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-branch.entity.js';
 import { SuperadminBranchesOverviewManagerAssignmentEntity } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-manager-assignment.entity.js';
 import { SuperadminBranchesOverviewRuntimeRepository } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-runtime.repository.js';
+import { SuperadminBranchesOverviewSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-repositories/superadmin-branches-overview-search.repository.js';
 import { SuperadminBranchesOverviewCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-controllers/superadmin-branches-overview-command.controller.js';
 import { SuperadminBranchesOverviewQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-controllers/superadmin-branches-overview-query.controller.js';
 import { SuperadminBranchesOverviewAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-authorization.service.js';
@@ -18,6 +19,7 @@ import { SuperadminBranchesOverviewManagerTransferService } from '@/backend-supe
 import { SuperadminBranchesOverviewBranchUpdateService } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-branch-update.service.js';
 import { SuperadminBranchesOverviewBranchStatusService } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-branch-status.service.js';
 import { SuperadminBranchesOverviewBranchDirectoryQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-branch-directory-query.service.js';
+import { SuperadminBranchesOverviewLibraryLookupQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-services/superadmin-branches-overview-library-lookup-query.service.js';
 
 @Module({
   imports: [
@@ -31,6 +33,8 @@ import { SuperadminBranchesOverviewBranchDirectoryQueryService } from '@/backend
   providers: [
     SuperadminBranchesOverviewAuthorizationService,
     SuperadminBranchesOverviewRuntimeRepository,
+    SuperadminBranchesOverviewSearchRepository,
+    SuperadminBranchesOverviewLibraryLookupQueryService,
     {
       provide: SuperadminBranchesOverviewBranchDirectoryQueryService,
       inject: [SuperadminBranchesOverviewAuthorizationService, SuperadminBranchesOverviewRuntimeRepository],

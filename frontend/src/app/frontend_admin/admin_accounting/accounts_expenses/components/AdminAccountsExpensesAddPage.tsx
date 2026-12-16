@@ -16,7 +16,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { useCallback,useMemo,useState } from 'react';
+import { useCallback,useEffect,useMemo,useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
@@ -44,6 +44,12 @@ export default function AdminAccountsExpensesAddPage({ onSaveExpense, onCancel }
     },
     mode: 'onBlur',
   });
+  const currentBranchName = form.watch('branchName');
+  useEffect(() => {
+    if (!currentBranchName && defaultBranchName) {
+      form.setValue('branchName', defaultBranchName, { shouldDirty: false });
+    }
+  }, [currentBranchName, defaultBranchName, form]);
   const handleBlockedNavigation = useCallback((href: string) => {
     setPendingHref(href);
     setShowDiscardDialog(true);
@@ -144,7 +150,7 @@ export default function AdminAccountsExpensesAddPage({ onSaveExpense, onCancel }
         </div>
         <div>
           <label className="block text-sm font-medium text-text-secondary" htmlFor="expense-vendor">{t('VENDOR')}</label>
-          <input maxLength={30} id="expense-vendor" placeholder="e.g. BSES Rajdhani, Local Store, Urban Company" className="mt-1 min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" {...form.register('vendorName')} />
+          <input maxLength={120} id="expense-vendor" placeholder="e.g. BSES Rajdhani, Local Store, Urban Company" className="mt-1 min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" {...form.register('vendorName')} />
         </div>
         <div>
           <label className="block text-sm font-medium text-text-secondary" htmlFor="expense-amount">{t('AMOUNT_INR')}</label>
@@ -164,7 +170,7 @@ export default function AdminAccountsExpensesAddPage({ onSaveExpense, onCancel }
         </div>
         <div>
           <label className="block text-sm font-medium text-text-secondary" htmlFor="expense-paid-by">{t('PAID_BY')}</label>
-          <input maxLength={30} id="expense-paid-by" placeholder="e.g. Rahul Sharma (Manager), Satyam Gupta (Admin)" required aria-invalid={Boolean(form.formState.errors.paidBy)} aria-describedby={form.formState.errors.paidBy ? 'expense-paid-by-error' : undefined} className="mt-1 min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" {...form.register('paidBy')} />
+          <input maxLength={120} id="expense-paid-by" placeholder="e.g. Rahul Sharma (Manager), Satyam Gupta (Admin)" required aria-invalid={Boolean(form.formState.errors.paidBy)} aria-describedby={form.formState.errors.paidBy ? 'expense-paid-by-error' : undefined} className="mt-1 min-h-11 w-full rounded-md border border-border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" {...form.register('paidBy')} />
           {form.formState.errors.paidBy && <p id="expense-paid-by-error" role="alert" className="mt-1 text-caption text-danger-text">{form.formState.errors.paidBy.message}</p>}
         </div>
         <div>

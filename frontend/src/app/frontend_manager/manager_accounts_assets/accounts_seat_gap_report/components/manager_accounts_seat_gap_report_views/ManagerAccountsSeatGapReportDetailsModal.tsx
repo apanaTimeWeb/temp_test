@@ -43,7 +43,7 @@ export function ManagerAccountsSeatGapReportDetailsModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="seat-details-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black backdrop-blur-xs motion-safe:animate-in fade-in motion-safe:duration-fast"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-overlay-backdrop backdrop-blur-xs motion-safe:animate-in fade-in motion-safe:duration-fast"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -177,7 +177,7 @@ export function ManagerAccountsSeatGapReportDetailsModal({
                   onClose();
                   onRetargetLeads(seat);
                 }}
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-primary-soft hover:bg-primary-soft text-on-primary text-xs font-semibold shadow-xs cursor-pointer motion-safe:transition-all"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-primary bg-primary-soft hover:bg-primary-soft text-primary-text text-xs font-semibold shadow-xs cursor-pointer motion-safe:transition-all"
               >
                 <Target size={14} />
                 <span>Retarget Inquiries</span>

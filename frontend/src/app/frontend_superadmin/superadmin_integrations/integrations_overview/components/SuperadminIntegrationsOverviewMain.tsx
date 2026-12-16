@@ -95,8 +95,8 @@ export const SuperadminIntegrationsOverviewMain: React.FC = () => {
   return (
     <div className="space-y-6" data-testid="superadmin-integrations-main">
       {/* ── Hero Header: Cyber-Luxury Dark Theme ── */}
-      <div className="rounded-2xl border border-indigo-500/25 bg-gradient-to-br from-white dark:from-purple-950/90 via-white dark:via-slate-950 to-slate-50 dark:to-slate-950 p-5 sm:p-6 shadow-xl relative overflow-hidden">
-        <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-purple-500/10 blur-2xl" />
+      <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card relative overflow-hidden">
+        <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-purple-bg opacity-50 blur-2xl" />
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 relative z-10">
           <div className="flex items-start sm:items-center gap-3.5">
             <div className="p-3 rounded-2xl bg-purple-bg text-purple-text border border-border shrink-0">
@@ -157,6 +157,15 @@ export const SuperadminIntegrationsOverviewMain: React.FC = () => {
 
             <button
               type="button"
+              onClick={refetchAll}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-surface hover:bg-surface-hover border border-border text-text-primary motion-safe:transition-all cursor-pointer whitespace-nowrap"
+            >
+              <RefreshCw size={14} />
+              <span>Refresh</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => setIsApiGuardOpen(true)}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-info-bg hover:opacity-90 border border-border text-info-text motion-safe:transition-all cursor-pointer whitespace-nowrap motion-safe:active:scale-95"
             >
@@ -199,11 +208,11 @@ export const SuperadminIntegrationsOverviewMain: React.FC = () => {
           retries={webhookRetries}
           onCreateWebhook={(p) => mutations.createWebhook.mutate(p)}
           onDeleteWebhook={(id) => mutations.deleteWebhook.mutate(id)}
-          onTestPingWebhook={(id) => mutations.testPing.mutate(id)}
+          onTestPingWebhook={(id) => mutations.testWebhook.mutate(id)}
           onRetryDelivery={(id) => mutations.retryWebhook.mutate(id)}
           onConfirmDelete={(msg) => confirmAction(msg, { destructive: true, title: 'Delete Webhook' })}
           isCreating={mutations.createWebhook.isPending}
-          isRetryingDeliveryId={mutations.retryWebhook.isPending ? 'pending' : null}
+          isRetryingDeliveryId={mutations.retryWebhook.isPending ? (mutations.retryWebhook.variables ?? null) : null}
         />
       )}
 

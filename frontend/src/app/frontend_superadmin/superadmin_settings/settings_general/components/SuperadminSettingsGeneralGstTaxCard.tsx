@@ -1,11 +1,10 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { toast } from 'sonner';
-import {
-  Building2, Hash, ShieldCheck, Save, Percent, FileText, CheckCircle2, RefreshCw
-} from 'lucide-react';
+import React, { useMemo } from 'react';
+import { useFormContext, type UseFormReturn } from 'react-hook-form';
+import { Building2, ShieldCheck, Save, RefreshCw } from 'lucide-react';
 import { INDIAN_GST_STATES_AND_UTS } from '@/app/frontend_superadmin/superadmin_settings/settings_general/constants/SuperadminSettingsGeneralConstants';
+import type { SuperadminSettingsFormValues } from '@/app/frontend_superadmin/superadmin_settings/settings_general/types/SuperadminSettingsGeneralTypes';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 export interface SuperadminGstTaxSettingsState {
@@ -42,32 +41,32 @@ const DEFAULT_GST_SETTINGS: SuperadminGstTaxSettingsState = {
   taxCalculationMode: 'exclusive',
 };
 
-export const SuperadminSettingsGeneralGstTaxCard: React.FC = () => {
-  const [config, setConfig] = useState<SuperadminGstTaxSettingsState>(DEFAULT_GST_SETTINGS);
-  const [isSaving, setIsSaving] = useState(false);
-  const saveTimerRef = useRef<number | null>(null);
+interface SuperadminSettingsGeneralGstTaxCardProps {
+  onSaveTaxProfile?: () => void;
+  isSavingTax?: boolean;
+}
 
-  useEffect(() => {
-    return () => {
-      if (saveTimerRef.current !== null) {
-        window.clearTimeout(saveTimerRef.current);
-      }
-    };
-  }, []);
+export const SuperadminSettingsGeneralGstTaxCard: React.FC<SuperadminSettingsGeneralGstTaxCardProps> = ({
+  onSaveTaxProfile,
+  isSavingTax = false,
+}) => {
+  const formCtx = useFormContext<SuperadminSettingsFormValues>() as UseFormReturn<SuperadminSettingsFormValues> | null;
+  const watchedTax = formCtx?.watch('gstTaxConfig');
+  const config: SuperadminGstTaxSettingsState = useMemo(
+    () => ({
+      ...DEFAULT_GST_SETTINGS,
+      ...(watchedTax ?? {}),
+    }),
+    [watchedTax],
+  );
+
+  const updateField = (patch: Partial<SuperadminGstTaxSettingsState>) => {
+    formCtx?.setValue('gstTaxConfig', { ...config, ...patch }, { shouldDirty: true, shouldValidate: true });
+  };
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSaving(true);
-    if (saveTimerRef.current !== null) {
-      window.clearTimeout(saveTimerRef.current);
-    }
-    saveTimerRef.current = window.setTimeout(() => {
-      saveTimerRef.current = null;
-      setIsSaving(false);
-      toast.success('GST & Legal Tax Configuration saved and synced across all SaaS invoices.', {
-        id: 'superadmin:settings_general:gst-tax-save',
-      });
-    }, 700);
+    onSaveTaxProfile?.();
   };
 
   return (
@@ -75,13 +74,13 @@ export const SuperadminSettingsGeneralGstTaxCard: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/15 border border-border text-indigo-400">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-subtle border border-border text-primary-text">
             <Building2 size={20} />
           </div>
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-base font-bold text-text-primary">GST, Legal Entity & Tax Configuration</h2>
-              <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300 flex items-center gap-1">
+              <span className="rounded-full bg-success-bg border border-success px-2.5 py-0.5 text-xs font-semibold text-success-text flex items-center gap-1">
                 <ShieldCheck size={10} /> Active
               </span>
             </div>
@@ -92,11 +91,11 @@ export const SuperadminSettingsGeneralGstTaxCard: React.FC = () => {
         <button
           type="button"
           onClick={handleSave}
-          disabled={isSaving}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 text-white text-xs font-bold shadow-md cursor-pointer disabled:opacity-50"
+          disabled={isSavingTax}
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-card motion-safe:transition-all cursor-pointer disabled:opacity-50"
         >
-          {isSaving ? <RefreshCw size={13} className="motion-safe:animate-spin" /> : <Save size={13} />}
-          <span>Save Tax Profile</span>
+          {isSavingTax ? <RefreshCw size={13} className="motion-safe:animate-spin" /> : <Save size={13} />}
+          <span>{isSavingTax ? 'Saving...' : 'Save Tax Profile'}</span>
         </button>
       </div>
 
@@ -104,13 +103,13 @@ export const SuperadminSettingsGeneralGstTaxCard: React.FC = () => {
         {/* Legal Name */}
         <div className="space-y-1.5">
           <label className="text-xs font-bold uppercase tracking-wider text-text-primary">
-            Legal Business Name <span className="text-rose-600 dark:text-rose-400">*</span>
+            Legal Business Name <span className="text-danger-text">*</span>
           </label>
           <input maxLength={100}
             type="text"
             value={config.legalName}
-            onChange={(e) => setConfig({ ...config, legalName: e.target.value })}
-            className="w-full rounded-xl border border-indigo-500/25 bg-input px-3.5 py-2 text-xs sm:text-sm text-text-primary focus:outline-none focus:border-indigo-400"
+            onChange={(e) => updateField({ legalName: e.target.value })}
+            className="w-full rounded-xl border border-border bg-input px-3.5 py-2 text-xs sm:text-sm text-text-primary focus:outline-none focus:border-border-focus focus:ring-2 focus:ring-focus-ring"
             required
           />
         </div>
@@ -118,13 +117,13 @@ export const SuperadminSettingsGeneralGstTaxCard: React.FC = () => {
         {/* Trade Name */}
         <div className="space-y-1.5">
           <label className="text-xs font-bold uppercase tracking-wider text-text-primary">
-            Trade Brand Name <span className="text-rose-600 dark:text-rose-400">*</span>
+            Trade Brand Name <span className="text-danger-text">*</span>
           </label>
           <input maxLength={100}
             type="text"
             value={config.tradeName}
-            onChange={(e) => setConfig({ ...config, tradeName: e.target.value })}
-            className="w-full rounded-xl border border-indigo-500/25 bg-input px-3.5 py-2 text-xs sm:text-sm text-text-primary focus:outline-none focus:border-indigo-400"
+            onChange={(e) => updateField({ tradeName: e.target.value })}
+            className="w-full rounded-xl border border-border bg-input px-3.5 py-2 text-xs sm:text-sm text-text-primary focus:outline-none focus:border-border-focus focus:ring-2 focus:ring-focus-ring"
             required
           />
         </div>
@@ -132,26 +131,26 @@ export const SuperadminSettingsGeneralGstTaxCard: React.FC = () => {
         {/* Office Address */}
         <div className="space-y-1.5 md:col-span-2">
           <label className="text-xs font-bold uppercase tracking-wider text-text-primary">
-            Registered Office Address <span className="text-rose-600 dark:text-rose-400">*</span>
+            Registered Office Address <span className="text-danger-text">*</span>
           </label>
           <input maxLength={250}
             type="text"
             value={config.billingAddress}
-            onChange={(e) => setConfig({ ...config, billingAddress: e.target.value })}
-            className="w-full rounded-xl border border-indigo-500/25 bg-input px-3.5 py-2 text-xs sm:text-sm text-text-primary focus:outline-none focus:border-indigo-400"
+            onChange={(e) => updateField({ billingAddress: e.target.value })}
+            className="w-full rounded-xl border border-border bg-input px-3.5 py-2 text-xs sm:text-sm text-text-primary focus:outline-none focus:border-border-focus focus:ring-2 focus:ring-focus-ring"
             required
           />
         </div>
 
         {/* State & City & PIN */}
-        <div className="grid grid-cols-3 gap-3 md:col-span-2">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 md:col-span-2">
           <div className="space-y-1.5">
             <label className="text-xs font-bold uppercase tracking-wider text-text-primary">City</label>
             <input maxLength={100}
               type="text"
               value={config.city}
-              onChange={(e) => setConfig({ ...config, city: e.target.value })}
-              className="w-full rounded-xl border border-indigo-500/25 bg-input px-3 py-2 text-xs text-text-primary focus:outline-none focus:border-indigo-400"
+              onChange={(e) => updateField({ city: e.target.value })}
+              className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:outline-none focus:border-border-focus focus:ring-2 focus:ring-focus-ring"
             />
           </div>
           <div className="space-y-1.5">
@@ -165,8 +164,7 @@ export const SuperadminSettingsGeneralGstTaxCard: React.FC = () => {
               value={config.state}
               onChange={(val) => {
                 const matched = INDIAN_GST_STATES_AND_UTS.find((s) => s.name === val);
-                setConfig({
-                  ...config,
+                updateField({
                   state: val,
                   stateCode: matched?.code ?? config.stateCode,
                 });
@@ -185,8 +183,8 @@ export const SuperadminSettingsGeneralGstTaxCard: React.FC = () => {
               inputMode="numeric"
               pattern="^[0-9]{6}$"
               value={config.pinCode}
-              onChange={(e) => setConfig({ ...config, pinCode: e.target.value.replace(/\D/g, '') })}
-              className="w-full rounded-xl border border-indigo-500/25 bg-input px-3 py-2 text-xs text-text-primary focus:outline-none focus:border-indigo-400"
+              onChange={(e) => updateField({ pinCode: e.target.value.replace(/\D/g, '') })}
+              className="w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:outline-none focus:border-border-focus focus:ring-2 focus:ring-focus-ring"
             />
           </div>
         </div>
@@ -194,26 +192,26 @@ export const SuperadminSettingsGeneralGstTaxCard: React.FC = () => {
         {/* GSTIN & SAC Code */}
         <div className="space-y-1.5">
           <label className="text-xs font-bold uppercase tracking-wider text-text-primary">
-            15-Digit GSTIN <span className="text-rose-600 dark:text-rose-400">*</span>
+            15-Digit GSTIN <span className="text-danger-text">*</span>
           </label>
-          <input maxLength={100}
+          <input maxLength={15}
             type="text"
             value={config.gstin}
-            onChange={(e) => setConfig({ ...config, gstin: e.target.value.toUpperCase() })}
-            className="w-full rounded-xl border border-indigo-500/25 bg-input px-3.5 py-2 font-mono text-xs sm:text-sm text-indigo-700 dark:text-indigo-300 focus:outline-none focus:border-indigo-400"
+            onChange={(e) => updateField({ gstin: e.target.value.toUpperCase() })}
+            className="w-full rounded-xl border border-border bg-input px-3.5 py-2 font-mono text-xs sm:text-sm text-primary-text focus:outline-none focus:border-border-focus focus:ring-2 focus:ring-focus-ring"
             required
           />
         </div>
 
         <div className="space-y-1.5">
           <label className="text-xs font-bold uppercase tracking-wider text-text-primary">
-            SAC Code (SaaS Provisioning) <span className="text-rose-600 dark:text-rose-400">*</span>
+            SAC Code (SaaS Provisioning) <span className="text-danger-text">*</span>
           </label>
           <input maxLength={30}
             type="text"
             value={config.sacCode}
-            onChange={(e) => setConfig({ ...config, sacCode: e.target.value })}
-            className="w-full rounded-xl border border-indigo-500/25 bg-input px-3.5 py-2 font-mono text-xs sm:text-sm text-text-primary focus:outline-none focus:border-indigo-400"
+            onChange={(e) => updateField({ sacCode: e.target.value })}
+            className="w-full rounded-xl border border-border bg-input px-3.5 py-2 font-mono text-xs sm:text-sm text-text-primary focus:outline-none focus:border-border-focus focus:ring-2 focus:ring-focus-ring"
             required
           />
         </div>
@@ -225,17 +223,17 @@ export const SuperadminSettingsGeneralGstTaxCard: React.FC = () => {
             <span className="text-xs text-text-secondary">Intra-State: CGST+SGST | Inter-State: IGST</span>
           </div>
           <div className="grid grid-cols-3 gap-3">
-            <div className="p-2.5 rounded-lg bg-input border border-border/40 text-center">
+            <div className="p-2.5 rounded-lg bg-input border border-border text-center">
               <span className="text-xs text-text-secondary block font-semibold">CGST Rate</span>
-              <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400 font-mono">{config.cgstRate}%</span>
+              <span className="text-sm font-bold text-success-text font-mono">{config.cgstRate}%</span>
             </div>
-            <div className="p-2.5 rounded-lg bg-input border border-border/40 text-center">
+            <div className="p-2.5 rounded-lg bg-input border border-border text-center">
               <span className="text-xs text-text-secondary block font-semibold">SGST Rate</span>
-              <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400 font-mono">{config.sgstRate}%</span>
+              <span className="text-sm font-bold text-success-text font-mono">{config.sgstRate}%</span>
             </div>
-            <div className="p-2.5 rounded-lg bg-input border border-border/40 text-center">
+            <div className="p-2.5 rounded-lg bg-input border border-border text-center">
               <span className="text-xs text-text-secondary block font-semibold">IGST Rate</span>
-              <span className="text-sm font-bold text-indigo-600 dark:text-indigo-400 font-mono">{config.igstRate}%</span>
+              <span className="text-sm font-bold text-primary-text font-mono">{config.igstRate}%</span>
             </div>
           </div>
         </div>
@@ -245,11 +243,11 @@ export const SuperadminSettingsGeneralGstTaxCard: React.FC = () => {
           <label className="text-xs font-bold uppercase tracking-wider text-text-primary">
             Invoice Numbering Prefix
           </label>
-          <input maxLength={100}
+          <input maxLength={30}
             type="text"
             value={config.invoicePrefix}
-            onChange={(e) => setConfig({ ...config, invoicePrefix: e.target.value })}
-            className="w-full rounded-xl border border-indigo-500/25 bg-input px-3.5 py-2 font-mono text-xs sm:text-sm text-text-primary focus:outline-none focus:border-indigo-400"
+            onChange={(e) => updateField({ invoicePrefix: e.target.value })}
+            className="w-full rounded-xl border border-border bg-input px-3.5 py-2 font-mono text-xs sm:text-sm text-text-primary focus:outline-none focus:border-border-focus focus:ring-2 focus:ring-focus-ring"
           />
         </div>
 
@@ -260,8 +258,8 @@ export const SuperadminSettingsGeneralGstTaxCard: React.FC = () => {
           </label>
           <select
             value={config.taxCalculationMode}
-            onChange={(e) => setConfig({ ...config, taxCalculationMode: e.target.value as SuperadminGstTaxSettingsState['taxCalculationMode'] })}
-            className="w-full rounded-xl border border-indigo-500/25 bg-input px-3.5 py-2 text-xs sm:text-sm text-text-primary focus:outline-none focus:border-indigo-400"
+            onChange={(e) => updateField({ taxCalculationMode: e.target.value as SuperadminGstTaxSettingsState['taxCalculationMode'] })}
+            className="w-full rounded-xl border border-border bg-input px-3.5 py-2 text-xs sm:text-sm text-text-primary focus:outline-none focus:border-border-focus focus:ring-2 focus:ring-focus-ring"
           >
             <option value="exclusive">Exclusive (Tax added on top of base plan price)</option>
             <option value="inclusive">Inclusive (Base plan price already includes GST)</option>

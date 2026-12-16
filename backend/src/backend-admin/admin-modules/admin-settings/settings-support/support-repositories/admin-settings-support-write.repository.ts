@@ -6,6 +6,7 @@ import { randomInt, randomUUID } from 'node:crypto';
 import { Injectable, InternalServerErrorException } from '@nestjs/common';
 
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
+import { ADMIN_SETTINGS_SUPPORT_EVENTS } from '@/backend-admin/admin-modules/admin-settings/settings-support/support-constants/admin-settings-support-events.constants.js';
 
 import {
   AdminSettingsSupportMapper,
@@ -20,7 +21,7 @@ export class AdminSettingsSupportWriteRepository {
   constructor(private readonly mapper: AdminSettingsSupportMapper) {}
 
   /**
-   * [Scope: TENANT_DB] Creates a new support ticket for escalation to Superadmin.
+   * [Scope: TENANT_DB] Creates a new support ticket for escalation to Superadmin and records an immutable audit event.
    */
   async createTicket(
     manager: EntityManager,
@@ -31,6 +32,7 @@ export class AdminSettingsSupportWriteRepository {
       subject: string;
       description: string;
       priority: string;
+      actorId?: string;
     },
   ): Promise<AdminSettingsSupportTicketDomain> {
     const ticketCode = `SUP-${randomInt(10000, 99999)}`;
@@ -57,6 +59,23 @@ export class AdminSettingsSupportWriteRepository {
     if (!rows[0]) {
       throw new InternalServerErrorException('SUPPORT_TICKET_INSERT_EMPTY_RESULT');
     }
-    return this.mapper.toDomain(rows[0]);
+
+    const created = this.mapper.toDomain(rows[0]);
+    await manager.query(
+      `INSERT INTO public.audit_logs
+        (id, actor_id, operation, occurred_at, outcome, resource_type, resource_id, request_id, reason, library_id)
+       VALUES ($1::uuid, $2::uuid, $3, NOW(), 'SUCCESS', 'SUPPORT_TICKET', $4, $5::uuid, $6, $7::uuid)`,
+      [
+        randomUUID(),
+        input.actorId ?? null,
+        ADMIN_SETTINGS_SUPPORT_EVENTS.TICKET_CREATED,
+        created.id,
+        randomUUID(),
+        `${created.ticketCode}: ${created.subject}`,
+        input.libraryId,
+      ],
+    );
+
+    return created;
   }
 }

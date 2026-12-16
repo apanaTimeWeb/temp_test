@@ -15,4 +15,8 @@ export const SUPERADMIN_SECURITY_OVERVIEW_QUERY_KEYS = {
   details: () => [...SUPERADMIN_SECURITY_OVERVIEW_QUERY_KEYS.all, 'detail'] as const,
   /** Key for a detail query for a stable record identifier. */
   detail: (id: string) => [...SUPERADMIN_SECURITY_OVERVIEW_QUERY_KEYS.details(), id] as const,
+  /** Key for registered libraries used by the tenant isolation monitor. */
+  libraries: () => [...SUPERADMIN_SECURITY_OVERVIEW_QUERY_KEYS.all, 'libraries'] as const,
+  /** Key for directory admin accounts used by audited governance impersonation. */
+  admins: () => [...SUPERADMIN_SECURITY_OVERVIEW_QUERY_KEYS.all, 'admins'] as const,
 } as const;

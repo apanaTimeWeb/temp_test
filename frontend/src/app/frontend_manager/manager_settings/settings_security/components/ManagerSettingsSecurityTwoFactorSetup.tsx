@@ -95,7 +95,7 @@ export function ManagerSettingsSecurityTwoFactorSetup({
             <button
               type="submit"
               disabled={verificationCode.trim().length !== 6}
-              className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary hover:opacity-90 border border-primary disabled:opacity-50 disabled:cursor-not-allowed px-3 py-2 text-xs font-bold text-text-primary-foreground motion-safe:transition-all cursor-pointer shadow-md"
+              className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary hover:opacity-90 border border-primary disabled:opacity-50 disabled:cursor-not-allowed px-3 py-2 text-xs font-bold text-on-primary motion-safe:transition-all cursor-pointer shadow-md"
             >
               <ShieldCheck size={14} />
               Verify and Enable 2FA

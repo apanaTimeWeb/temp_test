@@ -9,6 +9,7 @@ import { CreditCard, ShieldCheck, Lock, CheckCircle2 } from 'lucide-react';
 interface SuperadminSettingsBrandingLivePreviewCardsProps {
   libraryName: string;
   tagline?: string;
+  logoUrl?: string | null;
   activeTab: 'all' | 'sidebar' | 'login' | 'idcard';
   tCopy: (key: string) => string;
 }
@@ -16,6 +17,7 @@ interface SuperadminSettingsBrandingLivePreviewCardsProps {
 export const SuperadminSettingsBrandingLivePreviewCards: FC<SuperadminSettingsBrandingLivePreviewCardsProps> = ({
   libraryName,
   tagline,
+  logoUrl,
   activeTab,
   tCopy,
 }) => {
@@ -40,8 +42,13 @@ export const SuperadminSettingsBrandingLivePreviewCards: FC<SuperadminSettingsBr
           </div>
           <div className="w-full max-w-sm rounded-xl border border-border bg-card shadow-card overflow-hidden">
             <div className="p-3.5 flex items-center gap-3 border-b border-border">
-              <div className="h-10 w-10 rounded-xl flex items-center justify-center text-xl font-bold sys-preview-icon shrink-0 shadow-card">
-                📚
+              <div className="h-10 w-10 rounded-xl flex items-center justify-center text-xl font-bold sys-preview-icon shrink-0 shadow-card overflow-hidden">
+                {logoUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={logoUrl} alt={displayTitle} className="h-full w-full object-contain p-1" />
+                ) : (
+                  '📚'
+                )}
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-bold text-text-primary leading-tight truncate">{displayTitle}</p>
@@ -102,8 +109,13 @@ export const SuperadminSettingsBrandingLivePreviewCards: FC<SuperadminSettingsBr
             </div>
 
             <div className="p-5 flex flex-col items-center bg-card">
-              <div className="h-12 w-12 rounded-2xl flex items-center justify-center text-2xl font-bold sys-preview-icon mb-3 shadow-md">
-                📚
+              <div className="h-12 w-12 rounded-2xl flex items-center justify-center text-2xl font-bold sys-preview-icon mb-3 shadow-md overflow-hidden">
+                {logoUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={logoUrl} alt={displayTitle} className="h-full w-full object-contain p-1" />
+                ) : (
+                  '📚'
+                )}
               </div>
               <h4 className="text-sm font-extrabold text-text-primary text-center">{displayTitle}</h4>
               <p className="text-xs text-text-secondary text-center mt-0.5 mb-4 line-clamp-1">{displayTagline}</p>
@@ -146,8 +158,13 @@ export const SuperadminSettingsBrandingLivePreviewCards: FC<SuperadminSettingsBr
 
             <div className="sys-preview-id-header pt-4 pb-3 px-4 flex items-center justify-between relative shadow-sm">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="h-8 w-8 rounded-lg bg-overlay-backdrop flex items-center justify-center text-base shrink-0 shadow-xs">
-                  📚
+                <div className="h-8 w-8 rounded-lg bg-overlay-backdrop flex items-center justify-center text-base shrink-0 shadow-xs overflow-hidden">
+                  {logoUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={logoUrl} alt={displayTitle} className="h-full w-full object-contain p-0.5" />
+                  ) : (
+                    '📚'
+                  )}
                 </div>
                 <div className="min-w-0">
                   <p className="sys-preview-id-title font-black tracking-tight truncate">{displayTitle}</p>

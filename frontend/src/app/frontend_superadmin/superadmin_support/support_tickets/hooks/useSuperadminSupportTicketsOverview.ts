@@ -1,150 +1,204 @@
+// RESPONSIBILITY: TanStack Query server-state hook for support_tickets (paginated listing, debounced filters, and idempotent mutations).
+// FLOW: SuperadminSupportTicketsOverviewPageClient -> useSuperadminSupportTicketsOverview -> superadmin_support_tickets_overview.api.ts
+
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
+import { createIdempotencyKey } from '@/lib/api';
 import {
   createSupportTicket,
-  fetchSupportTickets,
   transitionSupportTicket,
+  fetchSupportTickets,
 } from '@/app/frontend_superadmin/superadmin_support/support_tickets/api/superadmin_support_tickets_overview.api';
-import { mapBackendTicketToUi } from '@/app/frontend_superadmin/superadmin_support/support_tickets/utils/SuperadminSupportTicketsOverviewMappers';
+import { SUPERADMIN_SUPPORT_TICKETS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_support/support_tickets/api/superadmin_support_tickets.query_keys';
+import {
+  buildSupportTicketCreatePayload,
+  buildSupportTicketTransitionPayload,
+  mapBackendTicketToUi,
+} from '@/app/frontend_superadmin/superadmin_support/support_tickets/utils/SuperadminSupportTicketsOverviewMappers';
 import type { SuperadminSupportTicket } from '@/app/frontend_superadmin/superadmin_support/support_tickets/types/SuperadminSupportTicketsOverviewTypes';
+import type { SupportTicketsSummaryContract } from '@/app/frontend_superadmin/superadmin_support/support_tickets/schemas/SuperadminSupportTicketsSchema';
 
-export function useSuperadminSupportTicketsOverview() {
-  const [tickets, setTickets] = useState<SuperadminSupportTicket[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+export interface UseSuperadminSupportTicketsFilters {
+  status?: string;
+  priority?: string;
+  category?: string;
+  search?: string;
+  page?: number;
+  limit?: number;
+}
+
+const EMPTY_SUMMARY: SupportTicketsSummaryContract = {
+  total: 0,
+  openCount: 0,
+  slaBreachCount: 0,
+  resolvedCount: 0,
+};
+
+export function useSuperadminSupportTicketsOverview(filters?: UseSuperadminSupportTicketsFilters) {
+  const queryClient = useQueryClient();
+  const status = filters?.status ?? 'All';
+  const priority = filters?.priority ?? 'all';
+  const category = filters?.category ?? 'all';
+  const rawSearch = filters?.search ?? '';
+  const page = filters?.page ?? 1;
+  const limit = filters?.limit ?? 10;
+
+  const [debouncedSearch, setDebouncedSearch] = useState(rawSearch);
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(rawSearch.trim()), 250);
+    return () => clearTimeout(timer);
+  }, [rawSearch]);
+
+  const queryFilters = useMemo(
+    () => ({
+      status,
+      priority,
+      category,
+      search: debouncedSearch,
+      page,
+      limit,
+    }),
+    [status, priority, category, debouncedSearch, page, limit],
+  );
+
+  const ticketsQuery = useQuery({
+    queryKey: SUPERADMIN_SUPPORT_TICKETS_QUERY_KEYS.list(queryFilters),
+    queryFn: () => fetchSupportTickets(queryFilters),
+    placeholderData: keepPreviousData,
+  });
+
+  const tickets = useMemo(
+    () => (ticketsQuery.data?.items ?? []).map((item) => mapBackendTicketToUi(item)),
+    [ticketsQuery.data],
+  );
+
+  const total = ticketsQuery.data?.total ?? tickets.length;
+  const summary: SupportTicketsSummaryContract = useMemo(() => {
+    if (ticketsQuery.data?.summary) {
+      return ticketsQuery.data.summary;
+    }
+    return {
+      total,
+      openCount: tickets.filter((ticket) =>
+        ['Open', 'In-Progress', 'Escalated', 'Reopened'].includes(ticket.status),
+      ).length,
+      slaBreachCount: tickets.filter((ticket) => ticket.slaBreach).length,
+      resolvedCount: tickets.filter((ticket) => ticket.status === 'Resolved' || ticket.status === 'Closed').length,
+    };
+  }, [ticketsQuery.data?.summary, total, tickets]);
+
   const idempotencyRef = useRef<{ action: string; key: string } | null>(null);
-
   const getIdempotencyKey = useCallback((action: string) => {
     if (idempotencyRef.current?.action === action) {
       return idempotencyRef.current.key;
     }
-    const key = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-      ? crypto.randomUUID()
-      : `${action}-${Date.now()}`;
+    const key = createIdempotencyKey();
     idempotencyRef.current = { action, key };
     return key;
   }, []);
 
-  const loadTickets = useCallback(async (signal?: { active: boolean }) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await fetchSupportTickets();
-      if (signal && !signal.active) return;
-      if (res && typeof res === 'object' && 'success' in res && res.success === false) {
-        const message = res.message || 'Failed to load support tickets';
-        setError(message);
-        toast.error(message, { id: 'superadmin:support_tickets:load-error' });
-        return;
-      }
-      const items = extractSuperadminArray(res);
-      if (!items) {
-        const message = (res as { message?: string } | null)?.message || 'Failed to load support tickets';
-        setError(message);
-        toast.error(message, { id: 'superadmin:support_tickets:load-error' });
-        return;
-      }
-      setTickets(items.map((item) => mapBackendTicketToUi((item ?? {}) as Record<string, unknown>)));
-    } catch (err) {
-      if (signal && !signal.active) return;
-      const message = err instanceof Error ? err.message : 'Failed to load support tickets';
-      setError(message);
-      toast.error(message, { id: 'superadmin:support_tickets:load-error' });
-    } finally {
-      if (!signal || signal.active) {
-        setLoading(false);
-      }
+  const clearIdempotencyKey = useCallback((action: string) => {
+    if (idempotencyRef.current?.action === action) {
+      idempotencyRef.current = null;
     }
   }, []);
 
-  useEffect(() => {
-    const signal = { active: true };
-    void loadTickets(signal);
-    return () => { signal.active = false; };
-  }, [loadTickets]);
-
-  const handleTransitionTicket = useCallback(async (
-    updated: SuperadminSupportTicket,
-    onSuccess: (ticket: SuperadminSupportTicket) => void,
-  ) => {
-    const transitionPayload: Record<string, unknown> = {
-      status: updated.status,
-      priority: updated.priority,
-      assignedTo: updated.assignee,
-      ...(updated.escalation?.escalatedTo ? { escalatedTo: updated.escalation.escalatedTo } : {}),
-      ...(updated.escalation ? { escalation: updated.escalation } : {}),
-      ...(updated.resolution?.notes ? { resolutionNotes: updated.resolution.notes } : {}),
-      ...(updated.resolution ? { resolution: updated.resolution } : {}),
-      ...(updated.messages ? { messages: updated.messages, replies: updated.messages.length } : {}),
-      ...(updated.internalNotes ? { internalNotes: updated.internalNotes } : {}),
-      ...(updated.attachmentsList
-        ? { attachmentsList: updated.attachmentsList, hasAttachment: updated.attachmentsList.length > 0 }
-        : {}),
-      ...(updated.timeLimitedAccess ? { timeLimitedAccess: updated.timeLimitedAccess } : {}),
-    };
-    const key = getIdempotencyKey(`transition-${updated.id}-${updated.status}-${Date.now()}`);
-    try {
-      const res = await transitionSupportTicket(updated.id, transitionPayload, key);
-      if (!res.success) {
-        toast.error(res.message || 'Failed to update ticket', { id: 'superadmin:support_tickets:update-error' });
-        return;
-      }
-      idempotencyRef.current = null;
-      const raw = (res && typeof res === 'object' && 'data' in res ? (res as { data?: unknown }).data : res) as Record<string, unknown> | undefined;
-      const savedTicket = mapBackendTicketToUi(raw ?? {}, updated);
-      setTickets((current) => current.map((ticket) => (ticket.id === updated.id ? savedTicket : ticket)));
-      onSuccess(savedTicket);
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to update ticket', {
+  const transitionMutation = useMutation({
+    mutationFn: async (updated: SuperadminSupportTicket) => {
+      const actionKey = `transition:${updated.id}`;
+      const idempotencyKey = getIdempotencyKey(actionKey);
+      const res = await transitionSupportTicket(
+        updated.id,
+        buildSupportTicketTransitionPayload(updated),
+        idempotencyKey,
+      );
+      return { res, updated, actionKey };
+    },
+    onSuccess: async ({ res, updated, actionKey }) => {
+      clearIdempotencyKey(actionKey);
+      const savedTicket = mapBackendTicketToUi(res.ticket, updated);
+      await queryClient.invalidateQueries({ queryKey: SUPERADMIN_SUPPORT_TICKETS_QUERY_KEYS.lists() });
+      return savedTicket;
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : 'Failed to update support ticket', {
         id: 'superadmin:support_tickets:update-error',
       });
-    }
-  }, [getIdempotencyKey]);
+    },
+  });
 
-  const handleCreateTicket = useCallback(async (
-    newTicket: SuperadminSupportTicket,
-    onSuccess: (saved: SuperadminSupportTicket) => void,
-  ) => {
-    const payload: Record<string, unknown> = {
-      libraryId: newTicket.tenant.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'lib-default',
-      tenantName: newTicket.tenant.trim(),
-      category: newTicket.category,
-      priority: newTicket.priority,
-      subject: newTicket.subject.trim(),
-      ...(newTicket.desc?.trim() ? { desc: newTicket.desc.trim() } : {}),
-      ...(newTicket.contact?.trim() ? { contact: newTicket.contact.trim() } : {}),
-      ...(newTicket.phone?.trim() ? { phone: newTicket.phone.trim() } : {}),
-      ...(newTicket.email?.trim() ? { email: newTicket.email.trim() } : {}),
-      ...(newTicket.messages && newTicket.messages.length > 0 ? { messages: newTicket.messages } : {}),
-    };
-    const key = getIdempotencyKey(`create-${String(payload.libraryId)}-${String(payload.subject)}`);
-    try {
-      const res = await createSupportTicket(payload, key);
-      if (!res.success) {
-        toast.error(res.message || 'Failed to create support ticket', { id: 'superadmin:support_tickets:create-error' });
-        return;
-      }
-      idempotencyRef.current = null;
-      const raw = (res && typeof res === 'object' && 'data' in res ? (res as { data?: unknown }).data : res) as Record<string, unknown> | undefined;
-      const savedTicket = mapBackendTicketToUi(raw ?? {}, newTicket);
-      setTickets((prev) => [savedTicket, ...prev]);
-      onSuccess(savedTicket);
-      void loadTickets();
-    } catch (err) {
+  const createMutation = useMutation({
+    mutationFn: async (newTicket: SuperadminSupportTicket) => {
+      const actionKey = 'create';
+      const idempotencyKey = getIdempotencyKey(actionKey);
+      const res = await createSupportTicket(
+        buildSupportTicketCreatePayload(newTicket),
+        idempotencyKey,
+      );
+      return { res, newTicket, actionKey };
+    },
+    onSuccess: async ({ actionKey }) => {
+      clearIdempotencyKey(actionKey);
+      await queryClient.invalidateQueries({ queryKey: SUPERADMIN_SUPPORT_TICKETS_QUERY_KEYS.lists() });
+    },
+    onError: (err) => {
       toast.error(err instanceof Error ? err.message : 'Failed to create support ticket', {
         id: 'superadmin:support_tickets:create-error',
       });
-    }
-  }, [getIdempotencyKey, loadTickets]);
+    },
+  });
+
+  const handleTransitionTicket = useCallback(
+    async (
+      updated: SuperadminSupportTicket,
+      onSuccess?: (savedTicket: SuperadminSupportTicket) => void,
+    ) => {
+      try {
+        const result = await transitionMutation.mutateAsync(updated);
+        const savedTicket = mapBackendTicketToUi(result.res.ticket, updated);
+        onSuccess?.(savedTicket);
+      } catch {
+        // Error surfaced via mutation onError toast
+      }
+    },
+    [transitionMutation],
+  );
+
+  const handleCreateTicket = useCallback(
+    async (
+      newTicket: SuperadminSupportTicket,
+      onSuccess?: (savedTicket: SuperadminSupportTicket) => void,
+    ) => {
+      try {
+        const result = await createMutation.mutateAsync(newTicket);
+        const savedTicket = mapBackendTicketToUi(result.res.ticket, newTicket);
+        onSuccess?.(savedTicket);
+      } catch {
+        // Error surfaced via mutation onError toast
+      }
+    },
+    [createMutation],
+  );
+
+  const error =
+    ticketsQuery.error instanceof Error
+      ? ticketsQuery.error.message
+      : ticketsQuery.error
+        ? 'Failed to load support tickets'
+        : null;
 
   return {
     tickets,
-    loading,
+    total,
+    summary: summary ?? EMPTY_SUMMARY,
+    loading: ticketsQuery.isLoading,
+    isRefreshing: ticketsQuery.isFetching && !ticketsQuery.isLoading,
+    isSaving: transitionMutation.isPending || createMutation.isPending,
     error,
-    reload: () => void loadTickets(),
+    reload: () => void ticketsQuery.refetch(),
     handleTransitionTicket,
     handleCreateTicket,
   };

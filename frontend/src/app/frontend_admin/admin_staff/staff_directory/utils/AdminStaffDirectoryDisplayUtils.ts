@@ -1,3 +1,5 @@
+import { format } from 'date-fns';
+
 // RESPONSIBILITY: Locale-aware staff display labels and privacy-preserving collection contact formatting.
 type AdminStaffDirectoryLastActiveMessageKey =
   | 'LAST_ACTIVE_TWO_MINUTES'
@@ -43,5 +45,12 @@ export function maskAdminStaffDirectoryPhone(value: string | null | undefined): 
   const local = digits.length > 10 ? digits.slice(-10) : digits;
   if (local.length <= 6) return '*'.repeat(local.length);
   return `${local.slice(0, 2)}${'*'.repeat(local.length - 6)}${local.slice(-4)}`;
+}
+
+export function formatAdminStaffTimestamp(iso: string | null | undefined): string {
+  if (!iso) return '—';
+  const parsed = new Date(iso);
+  if (Number.isNaN(parsed.getTime())) return '—';
+  return format(parsed, 'dd MMM yyyy, hh:mm a');
 }
 

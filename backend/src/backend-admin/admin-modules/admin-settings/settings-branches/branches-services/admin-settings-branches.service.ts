@@ -131,10 +131,13 @@ export class AdminSettingsBranchesService {
         const saved = await this.writeRepository.upsertBranchSetting(manager, {
           libraryId: validLibraryId,
           branchId: validBranchId,
-          managerName: dto.managerName?.trim() ?? null,
-          timingLabel: (dto.timingLabel ?? dto.workingHours)?.trim() ?? null,
+          managerName: dto.managerName?.trim() || null,
+          timingLabel: (dto.timingLabel ?? dto.workingHours)?.trim() || null,
           totalCapacity: dto.totalCapacity ?? null,
           status: dto.status ?? null,
+          phone: (dto.supportPhone ?? dto.phone)?.trim() || null,
+          email: (dto.supportEmail ?? dto.email)?.trim().toLowerCase() || null,
+          address: dto.address?.trim() || null,
         });
         return {
           success: true,

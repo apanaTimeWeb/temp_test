@@ -11,12 +11,14 @@ export function simulateApiGuardEvaluation(
   tenantName: string,
   options?: { tenantId?: string; branchId?: string; method?: string }
 ): ApiDenialSimulationResult {
+  const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
   const allowed = effectiveResult.effectiveAllowed;
   const status = allowed ? 200 : 403;
   const method = options?.method ?? 'POST';
   const tenantId = options?.tenantId ?? 'tenant_active';
   const branchId = options?.branchId ?? 'main_branch';
-  const latencyMs = allowed ? Math.floor(Math.random() * 20 + 25) : Math.floor(Math.random() * 8 + 8);
+  const elapsedMs = typeof performance !== 'undefined' ? Math.max(1, Math.round(performance.now() - t0)) : 1;
+  const latencyMs = elapsedMs;
 
   const requestHeaders: Record<string, string> = {
     'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...',

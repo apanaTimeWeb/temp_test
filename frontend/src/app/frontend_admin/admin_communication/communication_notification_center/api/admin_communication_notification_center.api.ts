@@ -6,7 +6,22 @@ import type { AdminCommunicationNotification } from '@/app/frontend_admin/admin_
 import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { z } from 'zod';
 
-const RawNotificationRowSchema = z.record(z.unknown());
+const RawNotificationRowSchema = z
+  .object({
+    id: z.union([z.string(), z.number()]).transform(String),
+    branchId: z.string().nullable().optional(),
+    branchName: z.string().nullable().optional(),
+    title: z.string().nullable().optional(),
+    message: z.string().nullable().optional(),
+    category: z.string().nullable().optional(),
+    priority: z.string().nullable().optional(),
+    icon: z.string().nullable().optional(),
+    actionLink: z.string().nullable().optional(),
+    isRead: z.boolean().optional(),
+    createdAt: z.string().nullable().optional(),
+  })
+  .passthrough();
+
 const RawNotificationPayloadSchema = z.union([
   z.array(RawNotificationRowSchema),
   z.object({ items: z.array(RawNotificationRowSchema) }).passthrough(),
@@ -16,6 +31,7 @@ export async function fetchAdminNotifications(params?: {
   branchId?: string;
   category?: string;
   search?: string;
+  limit?: number;
 }): Promise<AdminCommunicationNotification[]> {
   const sp = new URLSearchParams();
   if (params?.branchId && params.branchId !== 'all' && params.branchId !== 'ALL') {
@@ -25,11 +41,12 @@ export async function fetchAdminNotifications(params?: {
     sp.set('category', params.category);
   }
   if (params?.category === 'High Only') {
-    sp.set('priority', 'HIGH');
+    sp.set('highOnly', 'true');
   }
   if (params?.search?.trim()) {
     sp.set('search', params.search.trim());
   }
+  sp.set('limit', String(params?.limit ?? 100));
   const qs = sp.toString() ? `?${sp.toString()}` : '';
   const res = await apiFetch<unknown>(`${ADMIN_COMMUNICATION_NOTIFICATION_CENTER_API.LIST}${qs}`, { method: 'GET' });
   if (!res.success) {
@@ -51,6 +68,7 @@ export async function fetchAdminNotifications(params?: {
     const prio = String(r.priority ?? 'MEDIUM').toUpperCase();
     return {
       id: String(r.id ?? ''),
+      branchId: r.branchId ? String(r.branchId) : undefined,
       category,
       icon: String(r.icon ?? 'bell'),
       titleText: String(r.title ?? '').trim() || 'Notification',
@@ -83,6 +101,17 @@ export async function markAdminNotificationRead(id: string, idempotencyKey?: str
   });
   if (!res.success) {
     throw new Error(res.message || 'Failed to mark notification as read');
+  }
+  return res.data;
+}
+
+export async function dismissAdminNotification(id: string, idempotencyKey?: string) {
+  const res = await apiFetch<unknown>(ADMIN_COMMUNICATION_NOTIFICATION_CENTER_API.DISMISS(id), {
+    method: 'DELETE',
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+  });
+  if (!res.success) {
+    throw new Error(res.message || 'Failed to dismiss notification');
   }
   return res.data;
 }

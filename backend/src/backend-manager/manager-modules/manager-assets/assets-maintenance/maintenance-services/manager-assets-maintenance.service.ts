@@ -157,4 +157,50 @@ export class ManagerAssetsMaintenanceService {
       throw new ManagerAssetsMaintenanceTransactionFailedException();
     }
   }
+
+  async listAssetOptions(
+    libraryId: string | undefined,
+    branchId?: string,
+  ): Promise<ApiSuccess<Array<{ id: string; name: string; category: string; locationWithinBranch: string | null; status: string }>>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+
+    try {
+      const data = await this.repository.listAssetOptions(ds.manager, validLibraryId, validBranchId);
+      return {
+        success: true,
+        message: 'MANAGER.ASSET_OPTIONS_LISTED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerAssetsMaintenanceTransactionFailedException();
+    }
+  }
+
+  async deleteLog(
+    libraryId: string | undefined,
+    id: string,
+  ): Promise<ApiSuccess<{ id: string; deleted: boolean }>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validId = this.assertUuid(id, 'id');
+    const ds = this.assertDb();
+
+    try {
+      const data = await ds.transaction((em) => this.repository.softDeleteLog(em, validLibraryId, validId));
+      return {
+        success: true,
+        message: 'MANAGER.ASSET_MAINTENANCE_DELETED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerAssetsMaintenanceTransactionFailedException();
+    }
+  }
 }

@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 // RESPONSIBILITY: Render the members new admission admission enrollment section with multi-shift support.
 import {
   MANAGER_ADMISSION_FLOOR_OPTIONS,
@@ -8,7 +8,8 @@ import {
 import type { ManagerMembersNewAdmissionAdmissionEnrollmentSectionProps } from '@/app/frontend_manager/manager_members/members_new_admission/types/ManagerMembersNewAdmissionComponentTypes';
 import { formatAdmissionInr } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionStorageAndFormat';
 import { SearchableCombobox } from '@/components/ui/combobox/SearchableCombobox';
-import { getLibraryPricingConfig,type LibraryPricingConfig } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionPricingEngine';
+import type { LibraryPricingConfig } from '@/app/frontend_manager/manager_members/members_new_admission/types/ManagerMembersNewAdmissionPricingTypes';
+import { getLibraryPricingConfig } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionPricingStorage';
 import { Check,Clock,FileText,IndianRupee } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect,useMemo,useState } from 'react';
@@ -203,7 +204,7 @@ export function ManagerMembersNewAdmissionAdmissionEnrollmentSection({
             <label className="mgr-label" htmlFor="admission-shift-summary">Consolidated Shift</label>
             <div className="mgr-input-icon-wrap">
               <FileText size={18} strokeWidth={2} className="mgr-input-icon" />
-              <input maxLength={30}
+              <input maxLength={100}
                 id="admission-shift-summary"
                 type="text"
                 readOnly

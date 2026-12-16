@@ -94,8 +94,10 @@ export class SuperadminBackupOperationsCommandController {
   @Post('full-platform-backup')
   async triggerFullBackup(
     @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Body() body?: SuperadminBackupOperationsFullPlatformBackupRequestDto,
   ): Promise<SuperadminBackupOperationsCommandResponseDto & { snapshotId: string; estimatedCompletionTime: string }> {
-    const created = await this.service.trigger(resolveVerifiedSuperadminActor(req), { scope: 'PLATFORM_FULL' });
+    const payload = body && Object.keys(body).length > 0 ? { scope: body.scope ?? 'PLATFORM_FULL', ...body } : { scope: 'PLATFORM_FULL' };
+    const created = await this.service.trigger(resolveVerifiedSuperadminActor(req), payload);
     return {
       ...created,
       snapshotId: created.id,

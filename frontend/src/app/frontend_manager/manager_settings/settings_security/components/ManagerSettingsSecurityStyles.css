@@ -1,11 +1,11 @@
 .mgr-sec-hero-surface {
   border-color: rgba(255, 255, 255, 0.1);
-  background: linear-gradient(90deg, var(--color-info-bg) 0%, var(--color-info-bg) 50%, var(--color-page) 100%);
+  background: var(--color-info-bg);
 }
 
 .mgr-sec-tabs-surface {
   border-color: rgba(255, 255, 255, 0.1);
-  background-color: rgba(10, 12, 32, 0.6);
+  background-color: var(--color-card);
 }
 
 .mgr-sec-panel-surface {
@@ -15,7 +15,7 @@
 
 .mgr-sec-session-card {
   border-color: rgba(255, 255, 255, 0.1);
-  background-color: rgba(12, 13, 36, 0.6);
+  background-color: var(--color-card);
 }
 
 .mgr-sec-session-card:hover {

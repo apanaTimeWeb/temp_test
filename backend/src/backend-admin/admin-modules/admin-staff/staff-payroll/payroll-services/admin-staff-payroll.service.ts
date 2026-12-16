@@ -53,6 +53,11 @@ export class AdminStaffPayrollService {
     return this.dataSource;
   }
 
+  private normalizeActorId(actorId?: string): string | null {
+    const trimmed = actorId?.trim().toLowerCase();
+    return trimmed && UUID_RE.test(trimmed) ? trimmed : null;
+  }
+
   async listPayrolls(
     libraryId?: string,
     branchId?: string,
@@ -122,8 +127,9 @@ export class AdminStaffPayrollService {
    * @description Executes createPayroll operation.
    * @returns Promise resolving to the operation result.
    */
-  async createPayroll(libraryId: string | undefined, rawInput: unknown): Promise<ApiSuccess<AdminStaffPayrollDomain>> {
+  async createPayroll(libraryId: string | undefined, rawInput: unknown, actorId?: string): Promise<ApiSuccess<AdminStaffPayrollDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validActorId = this.normalizeActorId(actorId);
     if (!rawInput || typeof rawInput !== 'object') {
       throw new AdminStaffPayrollValidationException('Invalid payroll payload');
     }
@@ -142,7 +148,7 @@ export class AdminStaffPayrollService {
 
     const ds = this.assertDb();
     try {
-      const created = await this.repository.createPayroll(ds.manager, {
+      const payload = {
         libraryId: validLibraryId,
         branchId: dto.branchId.toLowerCase(),
         staffId: dto.staffId.toLowerCase(),
@@ -161,7 +167,20 @@ export class AdminStaffPayrollService {
               ...(dto.attendanceStats.leavesTaken !== undefined ? { leavesTaken: dto.attendanceStats.leavesTaken } : {}),
             }
           : null,
-      });
+      };
+      const writeCreated = async (manager: Parameters<AdminStaffPayrollRepository['createPayroll']>[0]) => {
+        const created = await this.repository.createPayroll(manager, payload);
+        await this.repository.insertAuditLog?.(manager, {
+          libraryId: validLibraryId,
+          actorId: validActorId,
+          operation: 'PAYROLL_CREATED',
+          resourceType: 'STAFF_PAYROLL',
+          resourceId: created.id,
+          reason: `Created payroll ${created.payrollMonth} for staff ${created.staffId} (net=${created.netAmountMinor} ${created.currency})`,
+        });
+        return created;
+      };
+      const created = typeof ds.transaction === 'function' ? await ds.transaction(writeCreated) : await writeCreated(ds.manager);
       return { success: true, message: 'ADMIN.STAFF_PAYROLL_CREATED', data: created, requestId: randomUUID(), statusCode: HttpStatus.CREATED };
     } catch (err) {
       if (err instanceof HttpException) throw err;
@@ -173,9 +192,15 @@ export class AdminStaffPayrollService {
    * @description Executes disbursePayroll operation.
    * @returns Promise resolving to the operation result.
    */
-  async disbursePayroll(libraryId: string | undefined, rawInput: unknown, branchId?: string): Promise<ApiSuccess<AdminStaffPayrollDomain>> {
+  async disbursePayroll(
+    libraryId: string | undefined,
+    rawInput: unknown,
+    branchId?: string,
+    actorId?: string,
+  ): Promise<ApiSuccess<AdminStaffPayrollDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const validActorId = this.normalizeActorId(actorId);
     if (!rawInput || typeof rawInput !== 'object') {
       throw new AdminStaffPayrollValidationException('Invalid disbursal payload');
     }
@@ -194,6 +219,14 @@ export class AdminStaffPayrollService {
           dto.transactionRef?.trim() ?? null,
           validBranchId,
         );
+        await this.repository.insertAuditLog?.(manager, {
+          libraryId: validLibraryId,
+          actorId: validActorId,
+          operation: 'PAYROLL_DISBURSED',
+          resourceType: 'STAFF_PAYROLL',
+          resourceId: disbursed.id,
+          reason: `Disbursed payroll ${disbursed.id} via ${dto.paymentMethod}`,
+        });
         return { success: true, message: 'ADMIN.STAFF_PAYROLL_DISBURSED', data: disbursed, requestId: randomUUID(), statusCode: HttpStatus.OK };
       });
     } catch (err) {

@@ -15,6 +15,8 @@ import {
 
 interface SecurityCardProps {
   tCopy: (key: string) => string;
+  onChangePassword?: (currentPassword: string, newPassword: string) => Promise<string>;
+  isChangingPassword?: boolean;
 }
 
 const PASSWORD_INPUT_CLS =
@@ -23,7 +25,11 @@ const PASSWORD_LABEL_CLS = 'flex items-center gap-1.5 text-xs font-medium text-t
 const TOGGLE_BTN_CLS =
   'absolute right-3 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary motion-safe:transition-colors cursor-pointer';
 
-export default function SuperadminLibrariesProfileSecurityCard({ tCopy }: SecurityCardProps) {
+export default function SuperadminLibrariesProfileSecurityCard({
+  tCopy,
+  onChangePassword,
+  isChangingPassword = false,
+}: SecurityCardProps) {
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -32,7 +38,7 @@ export default function SuperadminLibrariesProfileSecurityCard({ tCopy }: Securi
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [passwordStatus, setPasswordStatus] = useState<{ message: string; isError: boolean } | null>(null);
 
-  const handlePasswordUpdate = (e: React.FormEvent) => {
+  const handlePasswordUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!currentPassword) {
       setPasswordStatus({ message: 'Please enter your current master password.', isError: true });
@@ -46,11 +52,22 @@ export default function SuperadminLibrariesProfileSecurityCard({ tCopy }: Securi
       setPasswordStatus({ message: 'New password and confirm password do not match.', isError: true });
       return;
     }
-    // Success
-    setPasswordStatus({ message: 'Master security credentials updated successfully!', isError: false });
-    setCurrentPassword('');
-    setNewPassword('');
-    setConfirmPassword('');
+    if (!onChangePassword) {
+      setPasswordStatus({ message: 'Password update handler is not available.', isError: true });
+      return;
+    }
+    try {
+      const successMsg = await onChangePassword(currentPassword, newPassword);
+      setPasswordStatus({ message: successMsg, isError: false });
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+    } catch (err) {
+      setPasswordStatus({
+        message: err instanceof Error ? err.message : 'Failed to update master password.',
+        isError: true,
+      });
+    }
   };
 
   return (
@@ -196,12 +213,13 @@ export default function SuperadminLibrariesProfileSecurityCard({ tCopy }: Securi
         <button
           type="button"
           id="change-password-btn"
-          onClick={handlePasswordUpdate}
+          disabled={isChangingPassword}
+          onClick={(e) => { void handlePasswordUpdate(e); }}
           data-testid="superadmin_libraries_profile_configuration-change-password-btn"
           className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-on-primary shadow-card motion-safe:transition-all hover:bg-primary-hover cursor-pointer disabled:opacity-50 w-full sm:w-auto"
         >
           <KeyRound size={15} />
-          Update Master Password
+          {isChangingPassword ? 'Updating...' : 'Update Master Password'}
         </button>
       </CardFooter>
     </Card>

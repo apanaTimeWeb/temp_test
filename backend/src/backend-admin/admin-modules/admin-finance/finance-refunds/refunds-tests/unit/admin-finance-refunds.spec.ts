@@ -68,4 +68,93 @@ describe('AdminFinanceRefunds unit suite', () => {
       AdminFinanceRefundsConflictException,
     );
   });
+
+  it('hydrates studentName/smartId/branchName, strips studentPhone/studentEmail in RAG, persists paymentMethod & ledger entries', async () => {
+    const libraryId = '11111111-1111-4111-8111-111111111111';
+    const branchId = '22222222-2222-4222-8222-222222222222';
+    const memberId = '33333333-3333-4333-8333-333333333333';
+    const refundId = '44444444-4444-4444-8444-444444444444';
+    const queries: string[] = [];
+
+    const txManager = {
+      query: async (sql: string) => {
+        queries.push(sql);
+        if (sql.includes('COUNT(*)')) return [{ total: '1' }];
+        if (sql.includes('FROM public.admin_refunds r')) {
+          return [{
+            id: refundId,
+            library_id: libraryId,
+            branch_id: branchId,
+            branch_name: 'Downtown Central',
+            member_id: memberId,
+            student_name: 'Aditi Rao',
+            smart_id: 'SL-1002',
+            student_phone: '9876543220',
+            student_email: 'aditi@example.com',
+            payment_id: null,
+            security_deposit_id: null,
+            exit_date: '2026-04-12',
+            deposit_held_minor: '250000',
+            deduction_amount_minor: '50000',
+            refund_amount_minor: '200000',
+            currency: 'INR',
+            reason: 'Membership exit',
+            payment_method: 'UPI Transfer',
+            rejection_reason: null,
+            processed_date: '2026-04-14',
+            status: 'PROCESSED',
+            processed_by: 'Admin',
+            created_at: '2026-04-10T00:00:00.000Z',
+          }];
+        }
+        if (sql.includes('UPDATE public.admin_refunds')) {
+          return [[{
+            id: refundId,
+            library_id: libraryId,
+            branch_id: branchId,
+            branch_name: 'Downtown Central',
+            member_id: memberId,
+            student_name: 'Aditi Rao',
+            smart_id: 'SL-1002',
+            student_phone: '9876543220',
+            student_email: 'aditi@example.com',
+            payment_id: null,
+            security_deposit_id: null,
+            exit_date: '2026-04-12',
+            deposit_held_minor: '250000',
+            deduction_amount_minor: '50000',
+            refund_amount_minor: '200000',
+            currency: 'INR',
+            reason: 'Membership exit',
+            payment_method: 'UPI Transfer',
+            rejection_reason: null,
+            processed_date: '2026-04-14',
+            status: 'PROCESSED',
+            processed_by: 'Admin',
+            created_at: '2026-04-10T00:00:00.000Z',
+          }], 1];
+        }
+        return [];
+      },
+    } as unknown as EntityManager;
+
+    const mockDs = {
+      isInitialized: true,
+      manager: txManager,
+      transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb(txManager),
+    } as unknown as DataSource;
+    const service = new AdminFinanceRefundsService(mockDs, new AdminFinanceRefundsRepository(new AdminFinanceRefundsMapper()));
+
+    const list = await service.listRefunds(libraryId, branchId, undefined, 1, 100, 'Aditi', '2026-04-01', '2026-04-30');
+    assert.equal(list.data[0]?.studentName, 'Aditi Rao');
+    assert.equal(list.data[0]?.branchName, 'Downtown Central');
+
+    const rag = mapAdminFinanceRefundsListToRag(list.data) as Array<{ metadata: Record<string, unknown> }>;
+    assert.equal('studentPhone' in rag[0].metadata, false);
+    assert.equal('studentEmail' in rag[0].metadata, false);
+
+    const updated = await service.updateStatus(libraryId, refundId, { status: 'PROCESSED', paymentMethod: 'UPI Transfer' }, branchId);
+    assert.equal(updated.data.paymentMethod, 'UPI Transfer');
+    assert.equal(queries.some((s) => s.includes('INSERT INTO public.ledger_entries')), true);
+  });
 });

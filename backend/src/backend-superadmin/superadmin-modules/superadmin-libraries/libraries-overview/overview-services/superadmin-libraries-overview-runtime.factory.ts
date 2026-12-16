@@ -20,17 +20,20 @@ import {CoreLibraryOrganizationRepository,snapshotOrganization,type Organization
 import {SuperadminLibrariesOverviewReadRepository,type LibraryPage,type LibrarySummary} from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-repositories/superadmin-libraries-overview-read.repository.js';
 import {SuperadminLibrariesOverviewEnrichedDirectoryRepository,snapshotDirectoryFilter,type DirectoryPage} from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-repositories/superadmin-libraries-overview-enriched-directory.repository.js';
 import { LibrarySettingsRepository } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-repositories/superadmin-libraries-overview-settings.repository.js';
+import { SuperadminLibrariesOverviewAdminAccountRepository, type ProvisionedLibraryAdminReceipt } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-repositories/superadmin-libraries-overview-admin-account.repository.js';
+import { parseLibraryAdminAccountCreateInput } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-dto/superadmin-libraries-overview-admin-account-request.dto.js';
+import { LibraryImpersonationRequestSchema } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-dto/superadmin-libraries-overview-impersonation-request.dto.js';
 
 import type {DataSource} from 'typeorm';
 import type { DirectoryCommand } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-dto/superadmin-libraries-overview-library-update-request.dto.js';
 import type { IdempotencyReplay } from '@/core/idempotency/repositories/core-idempotency-transaction.repository.js';
 import type { MutationResponse } from '@/core/idempotency/domain/core-idempotency-response.domain.js';
 
-type Action='LIST'|'DETAIL'|'CREATE'|'REPLACE'|'CONFIGURE_ORGANIZATION'|'READ_ORGANIZATION'|'READ_PLAN_DIRECTORY'|'SEARCH_OWNER'|'UPDATE_STATUS'|'UPDATE_SETTINGS';
-export interface LibraryRuntimeConfig {readonly masterDatabase:string;readonly scopeKey:string;readonly platform:PlatformPolicyConfiguration;readonly permissions:Readonly<Record<Exclude<Action,'CONFIGURE_ORGANIZATION'|'READ_ORGANIZATION'|'READ_PLAN_DIRECTORY'|'SEARCH_OWNER'|'UPDATE_STATUS'|'UPDATE_SETTINGS'>,string>&{CONFIGURE_ORGANIZATION?:string;READ_ORGANIZATION?:string;READ_PLAN_DIRECTORY?:string;SEARCH_OWNER?:string;UPDATE_STATUS?:string;UPDATE_SETTINGS?:string}>;readonly redis:{namespace:string;ttlMs:number}}
+type Action='LIST'|'DETAIL'|'CREATE'|'REPLACE'|'DELETE'|'CONFIGURE_ORGANIZATION'|'READ_ORGANIZATION'|'READ_PLAN_DIRECTORY'|'SEARCH_OWNER'|'UPDATE_STATUS'|'UPDATE_SETTINGS';
+export interface LibraryRuntimeConfig {readonly masterDatabase:string;readonly scopeKey:string;readonly platform:PlatformPolicyConfiguration;readonly permissions:Readonly<Record<Exclude<Action,'DELETE'|'CONFIGURE_ORGANIZATION'|'READ_ORGANIZATION'|'READ_PLAN_DIRECTORY'|'SEARCH_OWNER'|'UPDATE_STATUS'|'UPDATE_SETTINGS'>,string>&{DELETE?:string;CONFIGURE_ORGANIZATION?:string;READ_ORGANIZATION?:string;READ_PLAN_DIRECTORY?:string;SEARCH_OWNER?:string;UPDATE_STATUS?:string;UPDATE_SETTINGS?:string}>;readonly redis:{namespace:string;ttlMs:number}}
 export interface LibraryRequest {readonly token:string;readonly requestId:string;readonly ipAddress:string|null}
 import {normalizeLibraryDirectoryFilter} from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-domain/superadmin-libraries-overview-directory-filter.domain.js';
-export interface LibraryOperations {executeCommand(key:string,command:DirectoryCommand):Promise<IdempotencyReplay<Readonly<MutationResponse>>>;createConfigured(key:string,draftInput:unknown,organizationInput:unknown):Promise<Readonly<LibraryReceipt>>;listEnriched(page:number,limit:number,input:unknown):Promise<Readonly<DirectoryPage>>;readOrganization(id:string):Promise<Readonly<OrganizationRead>|null>;configureOrganization(id:string,expected:number,key:string,input:unknown):Promise<Readonly<LibraryReceipt>>;listFiltered(page:number,limit:number,input:unknown):Promise<Readonly<LibraryPage>>;list(page:number,limit:number):Promise<Readonly<LibraryPage>>;detail(id:string):Promise<Readonly<LibrarySummary>|null>;create(key:string,input:unknown):Promise<Readonly<LibraryReceipt>>;replace(id:string,expected:number,key:string,input:unknown):Promise<Readonly<LibraryReceipt>>}
+export interface LibraryOperations {executeCommand(key:string,command:DirectoryCommand):Promise<IdempotencyReplay<Readonly<MutationResponse>>>;softDelete(id:string,key:string,expectedRevision:number|null):Promise<IdempotencyReplay<Readonly<MutationResponse>>>;createAdminAccount(libraryId:string,key:string,input:unknown):Promise<Readonly<ProvisionedLibraryAdminReceipt>>;startImpersonation(libraryId:string,key:string,input:unknown):Promise<Readonly<{libraryId:string;auditLogged:boolean;requestId:string}>>;createConfigured(key:string,draftInput:unknown,organizationInput:unknown):Promise<Readonly<LibraryReceipt>>;listEnriched(page:number,limit:number,input:unknown):Promise<Readonly<DirectoryPage>>;readOrganization(id:string):Promise<Readonly<OrganizationRead>|null>;configureOrganization(id:string,expected:number,key:string,input:unknown):Promise<Readonly<LibraryReceipt>>;listFiltered(page:number,limit:number,input:unknown):Promise<Readonly<LibraryPage>>;list(page:number,limit:number):Promise<Readonly<LibraryPage>>;detail(id:string):Promise<Readonly<LibrarySummary>|null>;create(key:string,input:unknown):Promise<Readonly<LibraryReceipt>>;replace(id:string,expected:number,key:string,input:unknown):Promise<Readonly<LibraryReceipt>>}
 export interface LibraryRuntime {forRequest(input:LibraryRequest):Promise<LibraryOperations>}
 export async function bindLibraryRuntime(source:DataSource,identity:VerifiedPlatformIdentityPort,redis:RedisLeaseCommandPort,c:LibraryRuntimeConfig,report:(code:'RELEASE_FAILED'|'LEASE_EXPIRED')=>void):Promise<LibraryRuntime>{
  const permissions=Object.freeze({...c.permissions}),keys=[permissions.LIST,permissions.DETAIL,permissions.CREATE,permissions.REPLACE],db=c.masterDatabase,scopeKey=c.scopeKey;
@@ -39,8 +42,9 @@ export async function bindLibraryRuntime(source:DataSource,identity:VerifiedPlat
  invariant(organizationPermission===undefined||(typeof organizationPermission==='string'&&!keys.includes(organizationPermission)&&c.platform.permissions.includes(organizationPermission)),'LIBRARY.CONFIG.INVALID');
  const readOrganizationPermission=permissions.READ_ORGANIZATION;
  invariant(readOrganizationPermission===undefined||(typeof readOrganizationPermission==='string'&&!keys.includes(readOrganizationPermission)&&readOrganizationPermission!==organizationPermission&&c.platform.permissions.includes(readOrganizationPermission)),'LIBRARY.CONFIG.INVALID');
- const additional=[permissions.READ_PLAN_DIRECTORY,permissions.SEARCH_OWNER,permissions.UPDATE_STATUS,permissions.UPDATE_SETTINGS].filter(x=>x!==undefined);invariant(new Set(additional).size===additional.length&&additional.every(k=>typeof k==='string'&&!keys.includes(k)&&k!==organizationPermission&&k!==readOrganizationPermission&&c.platform.permissions.includes(k)),'LIBRARY.CONFIG.INVALID');
+ const additional=[permissions.DELETE,permissions.READ_PLAN_DIRECTORY,permissions.SEARCH_OWNER,permissions.UPDATE_STATUS,permissions.UPDATE_SETTINGS].filter(x=>x!==undefined);invariant(new Set(additional).size===additional.length&&additional.every(k=>typeof k==='string'&&!keys.includes(k)&&k!==organizationPermission&&k!==readOrganizationPermission&&c.platform.permissions.includes(k)),'LIBRARY.CONFIG.INVALID');
  const settings=new LibrarySettingsRepository(db);
+ const adminAccounts=new SuperadminLibrariesOverviewAdminAccountRepository();
  const enriched=new SuperadminLibrariesOverviewEnrichedDirectoryRepository(db),directoryAudit=new CoreAuditAppendRepository(db,{ownerSearch:'boolean'});
  const organization=new CoreLibraryOrganizationRepository(db),readAudit=new CoreAuditAppendRepository(db,{revision:'int32'});
  const policy=new CorePlatformCommandPolicyService(identity,new CorePlatformPermissionEvidenceRepository(db),c.platform),retry=await CoreIdempotencyTransactionRepository.bind(source,db),leases=new CoreIdempotencyRedisLeaseService(redis,c.redis);
@@ -132,6 +136,51 @@ export async function bindLibraryRuntime(source:DataSource,identity:VerifiedPlat
    const result=await source.transaction('REPEATABLE READ',async tx=>{await authorize(tx);const value=await enriched.list(tx,page,limit,filter);if(filter.includeOwner){const grant=await auth(tx,'SEARCH_OWNER',false);await directoryAudit.append(tx,{actorId:actor,actorRole:grant.evidence.roleId,operation:'LIBRARIES.DIRECTORY.OWNER_SEARCH',resourceType:'LIBRARY_DIRECTORY',resourceId:scopeKey,requestId,libraryId:null,ipAddress,oldValue:null,newValue:{ownerSearch:true}});}return value;});
    await source.transaction('REPEATABLE READ',authorize);return result;
   }
-  return Object.freeze({executeCommand,configureOrganization,readOrganization,listEnriched,createConfigured,async listFiltered(page:number,limit:number,input:unknown):Promise<Readonly<LibraryPage>>{const filter=normalizeLibraryDirectoryFilter(input);return read('LIST',tx=>reads.listFiltered(tx,page,limit,filter));},async list(page:number,limit:number):Promise<Readonly<LibraryPage>>{return read('LIST',tx=>reads.list(tx,page,limit));},async detail(id:string):Promise<Readonly<LibrarySummary>|null>{return read('DETAIL',tx=>reads.detail(tx,id));},async create(key:string,input:unknown):Promise<Readonly<LibraryReceipt>>{return mutate(null,null,key,input);},async replace(id:string,expected:number,key:string,input:unknown):Promise<Readonly<LibraryReceipt>>{invariant(uuid(id)&&Number.isInteger(expected)&&expected>=0&&expected<2147483647,'LIBRARY.DRAFT.INVALID');return mutate(id.toLowerCase(),expected,key,input);}});
+  async function createAdminAccount(libraryId:string,key:string,input:unknown):Promise<Readonly<ProvisionedLibraryAdminReceipt>>{
+   invariant(uuid(libraryId)&&typeof key==='string'&&key.trim().length>0,'LIBRARY.ADMIN.INVALID');
+   const target=libraryId.toLowerCase(),parsed=parseLibraryAdminAccountCreateInput(input);
+   return source.transaction(async tx=>{
+    const grant=await auth(tx,'CREATE',true);
+    const receipt=await adminAccounts.provisionMainAdmin(tx,target,parsed);
+    await readAudit.append(tx,{actorId:actor,actorRole:grant.evidence.roleId,operation:'LIBRARIES.ADMIN.PROVISIONED',resourceType:'LIBRARY_ADMIN',resourceId:receipt.id,requestId,libraryId:target,ipAddress,oldValue:null,newValue:{revision:0}});
+    await outbox.append(tx,{eventType:'AUTHORIZATION.ASSIGNMENT.CREATED',aggregateId:receipt.id,revision:0,requestId,libraryId:target});
+    return receipt;
+   });
+  }
+  async function startImpersonation(libraryId:string,key:string,input:unknown):Promise<Readonly<{libraryId:string;auditLogged:boolean;requestId:string}>>{
+   invariant(uuid(libraryId)&&typeof key==='string'&&key.trim().length>0,'LIBRARY.IMPERSONATION.INVALID');
+   const parsed=LibraryImpersonationRequestSchema.safeParse(input);
+   invariant(parsed.success,'LIBRARY.IMPERSONATION.VALIDATION_FAILED');
+   const target=libraryId.toLowerCase();
+   return source.transaction(async tx=>{
+    const grant=await auth(tx,'DETAIL',false);
+    const lib=await reads.detail(tx,target);
+    invariant(lib!==null,'LIBRARY.NOT_FOUND');
+    await readAudit.append(tx,{actorId:actor,actorRole:grant.evidence.roleId,operation:'LIBRARIES.IMPERSONATION.STARTED',resourceType:'LIBRARY',resourceId:target,requestId,libraryId:target,ipAddress,oldValue:null,newValue:{revision:lib.revision}});
+    await outbox.append(tx,{eventType:'LIBRARIES.LIBRARY.UPDATED',aggregateId:target,revision:lib.revision,requestId,libraryId:target});
+    return Object.freeze({libraryId:target,auditLogged:true,requestId});
+   });
+  }
+  async function softDelete(id:string,key:string,expectedRevision:number|null):Promise<IdempotencyReplay<Readonly<MutationResponse>>> {
+   invariant(uuid(id)&&typeof key==='string'&&key.trim().length>0,'LIBRARY.DELETE.INVALID');
+   if(expectedRevision!==null){invariant(Number.isInteger(expectedRevision)&&expectedRevision>=0&&expectedRevision<2147483647,'LIBRARY.DELETE.INVALID');}
+   const target=id.toLowerCase();
+   const deleteAction:Action=permissions.DELETE?'DELETE':permissions.UPDATE_STATUS?'UPDATE_STATUS':'REPLACE';
+   const identityScope=prepareIdempotentCommand({actorId:actor,scopeKey:target,operation:'libraries.directory.delete',key},{id:target,expectedRevision}).identity;
+   const authorize=async(tx:LibraryTx)=>{await auth(tx,deleteAction,true);return true;};
+   const approve=(response:Readonly<MutationResponse>)=>{
+    const body=response.body as {message?:unknown;data?:Record<string,unknown>}|null;
+    const data=body?.data;
+    return response.statusCode===HttpStatus.OK&&body?.message==='Library deleted'&&!!data&&uuid(data.id)&&data.id===target&&data.deleted===true&&typeof data.revision==='number';
+   };
+   return withIdempotencyLease(leases,identityScope,report,()=>retry.runAuthorizedResponse(identityScope,{approve},authorize,async tx=>{
+    const receipt=await settings.softDelete(tx,target,expectedRevision);
+    const grant=await auth(tx,deleteAction,true);
+    await readAudit.append(tx,{actorId:actor,actorRole:grant.evidence.roleId,operation:'LIBRARIES.DIRECTORY.DELETE',resourceType:'LIBRARY',resourceId:receipt.id,libraryId:receipt.id,requestId,ipAddress,oldValue:{revision:receipt.priorRevision},newValue:{revision:receipt.revision}});
+    await outbox.append(tx,{eventType:'LIBRARIES.LIBRARY.DELETED',aggregateId:receipt.id,revision:receipt.revision,requestId,libraryId:receipt.id});
+    return {statusCode:HttpStatus.OK,body:{success:true,message:'Library deleted',requestId,data:{id:receipt.id,revision:receipt.revision,deleted:true}}};
+   }));
+  }
+  return Object.freeze({executeCommand,softDelete,createAdminAccount,startImpersonation,configureOrganization,readOrganization,listEnriched,createConfigured,async listFiltered(page:number,limit:number,input:unknown):Promise<Readonly<LibraryPage>>{const filter=normalizeLibraryDirectoryFilter(input);return read('LIST',tx=>reads.listFiltered(tx,page,limit,filter));},async list(page:number,limit:number):Promise<Readonly<LibraryPage>>{return read('LIST',tx=>reads.list(tx,page,limit));},async detail(id:string):Promise<Readonly<LibrarySummary>|null>{return read('DETAIL',tx=>reads.detail(tx,id));},async create(key:string,input:unknown):Promise<Readonly<LibraryReceipt>>{return mutate(null,null,key,input);},async replace(id:string,expected:number,key:string,input:unknown):Promise<Readonly<LibraryReceipt>>{invariant(uuid(id)&&Number.isInteger(expected)&&expected>=0&&expected<2147483647,'LIBRARY.DRAFT.INVALID');return mutate(id.toLowerCase(),expected,key,input);}});
  }});
 }

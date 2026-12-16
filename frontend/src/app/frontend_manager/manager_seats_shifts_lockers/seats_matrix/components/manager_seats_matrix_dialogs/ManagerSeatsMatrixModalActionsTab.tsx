@@ -4,13 +4,14 @@ import { ManagerSeatsMatrixFreeSeatPanel } from '@/app/frontend_manager/manager_
 import { ManagerSeatsMatrixShiftRoster } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/components/manager_seats_matrix_dialogs/ManagerSeatsMatrixShiftRoster';
 import { ManagerSeatsMatrixStudentProfileModal } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/components/manager_seats_matrix_dialogs/ManagerSeatsMatrixStudentProfileModal';
 import { MANAGER_SEATS_MATRIX_ROUTES } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/config/manager_seats_matrix.url_config';
-import type { SeatData, ShiftType } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
+import type { RegisteredStudentCandidate, SeatData, ShiftType } from '@/app/frontend_manager/manager_seats_shifts_lockers/seats_matrix/types/ManagerSeatsMatrixTypes';
 import { ArrowLeftRight, CheckCircle, LogOut, User, Wrench } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React, { useState } from 'react';
 
 interface ManagerSeatsMatrixModalActionsTabProps {
   selectedSeat: SeatData;
+  candidates?: RegisteredStudentCandidate[];
   isAssigning: boolean;
   setIsAssigning: (val: boolean) => void;
   studentName: string;
@@ -29,6 +30,7 @@ interface ManagerSeatsMatrixModalActionsTabProps {
 
 export function ManagerSeatsMatrixModalActionsTab({
   selectedSeat,
+  candidates = [],
   isAssigning,
   setIsAssigning,
   studentName,
@@ -51,6 +53,7 @@ export function ManagerSeatsMatrixModalActionsTab({
     return (
       <ManagerSeatsMatrixFreeSeatPanel
         selectedSeat={selectedSeat}
+        candidates={candidates}
         isAssigning={isAssigning}
         setIsAssigning={setIsAssigning}
         studentName={studentName}
@@ -239,6 +242,7 @@ export function ManagerSeatsMatrixModalActionsTab({
         <ManagerSeatsMatrixStudentProfileModal
           isOpen={isProfileModalOpen}
           seat={selectedSeat}
+          candidates={candidates}
           onClose={() => setIsProfileModalOpen(false)}
           onNavigateToDirectory={(smartId) => {
             setIsProfileModalOpen(false);

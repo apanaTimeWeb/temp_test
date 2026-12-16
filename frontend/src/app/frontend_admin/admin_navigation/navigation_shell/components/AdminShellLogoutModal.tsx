@@ -9,6 +9,7 @@ interface AdminShellLogoutModalProps {
   open: boolean;
   userName: string;
   userEmail?: string;
+  administratorLabel?: string;
   title: string;
   description: string;
   cancelLabel: string;
@@ -21,6 +22,7 @@ export function AdminShellLogoutModal({
   open,
   userName,
   userEmail,
+  administratorLabel = 'Administrator',
   title,
   description,
   cancelLabel,
@@ -67,7 +69,7 @@ export function AdminShellLogoutModal({
             <User size={20} strokeWidth={2.2} aria-hidden="true" />
           </div>
           <div className="min-w-0 flex-1 text-left">
-            <p className="truncate text-xs font-semibold text-text-primary">{userName} (Administrator)</p>
+            <p className="truncate text-xs font-semibold text-text-primary">{userName} ({administratorLabel})</p>
             {userEmail ? <p className="truncate text-caption text-text-secondary">{userEmail}</p> : null}
           </div>
           <span className="rounded border border-warning bg-warning-bg px-1.5 py-0.5 text-micro font-bold text-warning-text">

@@ -41,7 +41,52 @@ describe('manager_finance_auto_suspend.api contracts', () => {
       expect(res.data.config.currentlySuspended).toBe(1);
     }
     expect(apiModule.apiFetch).toHaveBeenCalledWith(
-      `${MANAGER_FINANCE_AUTO_SUSPEND_API.LIST}?status=suspended`,
+      `${MANAGER_FINANCE_AUTO_SUSPEND_API.LIST}?limit=100&status=suspended`,
+      { method: 'GET' },
+    );
+  });
+
+  it('parses full backend { items, config } payload with nullable fields and lastPaymentDate', async () => {
+    mockApiFetch.mockResolvedValueOnce({
+      success: true,
+      message: 'OK',
+      requestId: 'req-full',
+      data: {
+        items: [
+          {
+            id: 'mem-1',
+            studentName: 'Aarav',
+            smartId: 'SID-900',
+            seatCode: 'B1',
+            shift: null,
+            lastPaymentDate: '2026-10-01',
+            daysOverdue: 12,
+            suspendedSince: '2026-10-13',
+            phone: null,
+            status: 'ACTIVE',
+          },
+        ],
+        config: {
+          daysBeforeSuspend: 7,
+          currentlySuspended: 1,
+          autoRestoredThisMonth: 0,
+          manualRestores: 2,
+        },
+      },
+    });
+
+    const res = await fetchManagerAutoSuspendList();
+    expect(res.success).toBe(true);
+    if (res.success) {
+      expect(res.data.rows[0].shift).toBe('Full Day');
+      expect(res.data.rows[0].lastPaymentDate).toBe('2026-10-01');
+      expect(res.data.rows[0].daysOverdue).toBe(12);
+      expect(res.data.rows[0].status).toBe('ACTIVE');
+      expect(res.data.config.daysBeforeSuspend).toBe(7);
+      expect(res.data.config.manualRestores).toBe(2);
+    }
+    expect(apiModule.apiFetch).toHaveBeenCalledWith(
+      `${MANAGER_FINANCE_AUTO_SUSPEND_API.LIST}?limit=100`,
       { method: 'GET' },
     );
   });

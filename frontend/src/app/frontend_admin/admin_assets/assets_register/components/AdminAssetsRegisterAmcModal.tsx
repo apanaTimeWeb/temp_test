@@ -10,6 +10,7 @@ import {
 formatAssetDate,
 getDaysUntilExpiry,
 } from '@/app/frontend_admin/admin_assets/assets_register/utils/AdminAssetsRegisterFormatters';
+import { displayValue } from '@/lib/display_value';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
@@ -48,7 +49,7 @@ export function AdminAssetsRegisterAmcModal({
   useEffect(() => {
     if (asset) {
       setAmcStatus(asset.amcStatus);
-      setVendorName(asset.amcVendorName ?? asset.vendorName);
+      setVendorName(asset.amcVendorName ?? (asset.vendorName === '—' ? '' : asset.vendorName));
       setVendorContact(asset.amcVendorContact ?? asset.vendorContact);
       setExpiryDate(asset.amcExpiryDate ?? asset.warrantyExpiryDate);
       setNextServiceDate(asset.nextScheduledServiceDate ?? '');
@@ -91,13 +92,13 @@ export function AdminAssetsRegisterAmcModal({
           </DialogHeader>
 
           {/* Asset Context Snapshot */}
-          <div className="rounded-lg border border-border bg-muted p-3 text-xs space-y-1.5">
+          <div className="rounded-lg border border-border bg-surface-highlight p-3 text-xs space-y-1.5">
             <div className="flex items-center justify-between">
-              <span className="font-semibold text-foreground">{asset.name}</span>
-              <span className="font-mono text-muted-foreground">{asset.assetCode}</span>
+              <span className="font-semibold text-text-primary">{asset.name}</span>
+              <span className="font-mono text-text-secondary">{asset.assetCode}</span>
             </div>
-            <div className="text-muted-foreground flex justify-between">
-              <span>Branch: {asset.branchName} ({asset.locationWithinBranch})</span>
+            <div className="text-text-secondary flex justify-between">
+              <span>Branch: {displayValue(asset.branchName)} ({displayValue(asset.locationWithinBranch)})</span>
               <span>OEM Warranty: {formatAssetDate(asset.warrantyExpiryDate)}</span>
             </div>
             {daysUntilWarranty !== null && daysUntilWarranty <= 30 && (
@@ -110,7 +111,7 @@ export function AdminAssetsRegisterAmcModal({
           <div className="space-y-3 text-xs">
             {/* AMC Status */}
             <div className="space-y-1">
-              <label htmlFor="amc-status" className="font-semibold text-foreground">
+              <label htmlFor="amc-status" className="font-semibold text-text-primary">
                 {tModal('AMC_STATUS_LABEL')} *
               </label>
               <select
@@ -129,10 +130,10 @@ export function AdminAssetsRegisterAmcModal({
 
             {/* Provider */}
             <div className="space-y-1">
-              <label htmlFor="amc-vname" className="font-semibold text-foreground">
+              <label htmlFor="amc-vname" className="font-semibold text-text-primary">
                 {tModal('AMC_VENDOR_NAME_LABEL')} *
               </label>
-              <input maxLength={30}
+              <input maxLength={120}
                 id="amc-vname"
                 type="text"
                 required
@@ -145,10 +146,10 @@ export function AdminAssetsRegisterAmcModal({
 
             {/* Contact */}
             <div className="space-y-1">
-              <label htmlFor="amc-vcontact" className="font-semibold text-foreground">
+              <label htmlFor="amc-vcontact" className="font-semibold text-text-primary">
                 {tModal('AMC_VENDOR_CONTACT_LABEL')} *
               </label>
-              <input maxLength={30}
+              <input maxLength={60}
                 id="amc-vcontact"
                 type="text"
                 required
@@ -162,10 +163,10 @@ export function AdminAssetsRegisterAmcModal({
             <div className="grid grid-cols-2 gap-2">
               {/* Expiry Date */}
               <div className="space-y-1">
-                <label htmlFor="amc-expiry" className="font-semibold text-foreground">
+                <label htmlFor="amc-expiry" className="font-semibold text-text-primary">
                   {tModal('AMC_EXPIRY_LABEL')} *
                 </label>
-                <input maxLength={30}
+                <input
                   id="amc-expiry"
                   type="date"
                   required
@@ -177,10 +178,10 @@ export function AdminAssetsRegisterAmcModal({
 
               {/* Next Service Date */}
               <div className="space-y-1">
-                <label htmlFor="amc-next-service" className="font-semibold text-foreground">
+                <label htmlFor="amc-next-service" className="font-semibold text-text-primary">
                   {tModal('NEXT_SERVICE_LABEL')}
                 </label>
-                <input maxLength={30}
+                <input
                   id="amc-next-service"
                   type="date"
                   value={nextServiceDate}
@@ -192,7 +193,7 @@ export function AdminAssetsRegisterAmcModal({
 
             {/* Notes */}
             <div className="space-y-1">
-              <label htmlFor="amc-notes" className="font-semibold text-foreground">
+              <label htmlFor="amc-notes" className="font-semibold text-text-primary">
                 {tModal('NOTES_LABEL')}
               </label>
               <textarea maxLength={1000}
@@ -211,14 +212,14 @@ export function AdminAssetsRegisterAmcModal({
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-foreground hover:bg-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-text-primary hover:bg-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               {tModal('CANCEL')}
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50 motion-safe:transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-md bg-primary px-4 py-2 text-sm font-medium text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50 motion-safe:transition-colors"
             >
               <ShieldCheck className="h-4 w-4" />
               <span>{isSubmitting ? 'Updating...' : tModal('SUBMIT')}</span>

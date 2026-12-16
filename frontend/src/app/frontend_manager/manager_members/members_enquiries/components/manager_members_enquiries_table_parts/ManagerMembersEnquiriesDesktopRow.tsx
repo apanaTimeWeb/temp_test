@@ -44,7 +44,7 @@ export function ManagerMembersEnquiriesDesktopRow({
       aria-label={`${tManagerUi('view_details')}: ${enq.name}`}
       className="menq-table-body-row border-b last:border-0 h-14 cursor-pointer motion-safe:transition-colors text-text-primary"
     >
-      <td className="p-3.5 text-text-muted font-semibold text-xs">{srNo}</td>
+      <td className="p-3.5 text-text-secondary font-semibold text-xs">{srNo}</td>
       <td className="p-3.5">
         <div className="flex items-center gap-2.5">
           <div className="w-8 h-8 rounded-full bg-primary-subtle border border-primary flex items-center justify-center text-xs font-bold text-primary shrink-0">
@@ -64,7 +64,7 @@ export function ManagerMembersEnquiriesDesktopRow({
       </td>
       <td className="p-3.5 text-text-secondary text-xs">
         <div className="inline-flex items-center gap-1.5">
-          <Calendar size={13} className="text-text-muted" />
+          <Calendar size={13} className="text-text-secondary" />
           <span>
             {formatManagerEnquiriesDisplayDate(enq.addedDate, locale, {
               today: tManagerUi('today'),

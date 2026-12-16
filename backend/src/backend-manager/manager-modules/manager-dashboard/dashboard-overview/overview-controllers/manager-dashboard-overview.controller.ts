@@ -33,7 +33,11 @@ export class ManagerDashboardOverviewQueryController {
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerDashboardOverviewQueryDto,
   ): Promise<ApiSuccess<ManagerDashboardOverviewDomain> | unknown> {
-    const res = await this.service.getOverview(libraryId, query.branchId);
+    const res = await this.service.getOverview(libraryId, query.branchId, {
+      timeRange: query.timeRange,
+      startDate: query.startDate,
+      endDate: query.endDate,
+    });
     if (query.format === 'rag') {
       return mapManagerDashboardOverviewListToRag([res.data]);
     }
@@ -48,7 +52,11 @@ export class ManagerDashboardOverviewQueryController {
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerDashboardOverviewQueryDto,
   ): Promise<ApiSuccess<ManagerDashboardOverviewDomain>> {
-    return this.service.getOverview(libraryId, query.branchId);
+    return this.service.getOverview(libraryId, query.branchId, {
+      timeRange: query.timeRange,
+      startDate: query.startDate,
+      endDate: query.endDate,
+    });
   }
 
   @Get('recent-activity')
@@ -59,7 +67,11 @@ export class ManagerDashboardOverviewQueryController {
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerDashboardOverviewQueryDto,
   ): Promise<ApiSuccess<ManagerDashboardOverviewDomain>> {
-    return this.service.getOverview(libraryId, query.branchId);
+    return this.service.getOverview(libraryId, query.branchId, {
+      timeRange: query.timeRange,
+      startDate: query.startDate,
+      endDate: query.endDate,
+    });
   }
 
   @Get('occupancy-summary')
@@ -70,7 +82,11 @@ export class ManagerDashboardOverviewQueryController {
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerDashboardOverviewQueryDto,
   ): Promise<ApiSuccess<ManagerDashboardOverviewDomain>> {
-    return this.service.getOverview(libraryId, query.branchId);
+    return this.service.getOverview(libraryId, query.branchId, {
+      timeRange: query.timeRange,
+      startDate: query.startDate,
+      endDate: query.endDate,
+    });
   }
 
   @Get('quick-stats')
@@ -81,6 +97,10 @@ export class ManagerDashboardOverviewQueryController {
     @ManagerTenantId() libraryId: string | undefined,
     @Query() query: ManagerDashboardOverviewQueryDto,
   ): Promise<ApiSuccess<ManagerDashboardOverviewDomain>> {
-    return this.service.getOverview(libraryId, query.branchId);
+    return this.service.getOverview(libraryId, query.branchId, {
+      timeRange: query.timeRange,
+      startDate: query.startDate,
+      endDate: query.endDate,
+    });
   }
 }

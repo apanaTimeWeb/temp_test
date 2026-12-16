@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Pure mapping for users-directory (response); no I/O, no framework state (Rule 89).
-// FLOW: SuperadminUsersDirectoryUserCreateService -> SuperadminUsersDirectoryResponseMapper -> mapped output
+// RESPONSIBILITY: Pure response mapping for users-directory; no I/O.
+// FLOW: Services -> SuperadminUsersDirectoryResponseMapper -> mapped output
 
 import { Injectable } from '@nestjs/common';
 
@@ -7,7 +7,10 @@ import { computeUsersDirectoryKpiSummary } from '@/backend-superadmin/superadmin
 
 import type { SuperadminUsersDirectoryCommandResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-dto/superadmin-users-directory-command-response.dto.js';
 import type { SuperadminUsersDirectoryUserDirectoryResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-dto/superadmin-users-directory-user-directory-response.dto.js';
-import type { SuperadminDirectoryUserRecord } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-types/superadmin-users-directory-types.js';
+import type {
+  SuperadminDirectoryUserRecord,
+  UsersDirectoryKpiSummary,
+} from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-types/superadmin-users-directory-types.js';
 
 @Injectable()
 export class SuperadminUsersDirectoryResponseMapper {
@@ -16,6 +19,7 @@ export class SuperadminUsersDirectoryResponseMapper {
     total: number;
     page: number;
     limit: number;
+    summary?: UsersDirectoryKpiSummary;
     allItems?: readonly SuperadminDirectoryUserRecord[];
   }): SuperadminUsersDirectoryUserDirectoryResponseDto {
     return {
@@ -23,7 +27,7 @@ export class SuperadminUsersDirectoryResponseMapper {
       total: input.total,
       page: input.page,
       limit: input.limit,
-      summary: computeUsersDirectoryKpiSummary(input.allItems ?? input.items),
+      summary: input.summary ?? computeUsersDirectoryKpiSummary(input.allItems ?? input.items),
       generatedAt: new Date().toISOString(),
     };
   }

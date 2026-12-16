@@ -23,7 +23,7 @@ export class AdminShiftsGapReadRepository {
     const countRows = (await manager.query(
       `SELECT COUNT(*)::int AS total
        FROM public.admin_shifts s
-       WHERE s.library_id = $1::uuid${branchClause} AND s.deleted_at IS NULL`,
+       WHERE s.library_id = $1::uuid${branchClause} AND s.active = true AND s.deleted_at IS NULL`,
       baseParams,
     )) as Array<{ total: number }>;
     const total = Number(countRows[0]?.total ?? 0);
@@ -31,24 +31,29 @@ export class AdminShiftsGapReadRepository {
     const limitIdx = baseParams.length + 1;
     const offsetIdx = baseParams.length + 2;
     const rows = (await manager.query(
-      `SELECT s.id::text AS shift_id, s.branch_id::text AS branch_id, s.name AS shift_name,
-              s.start_time, s.end_time, s.capacity,
+      `SELECT s.id::text AS shift_id, s.branch_id::text AS branch_id, b.name AS branch_name,
+              s.name AS shift_name, s.start_time, s.end_time, s.capacity, s.monthly_price_minor, s.currency,
               COUNT(m.id)::int AS occupied_seats
        FROM public.admin_shifts s
+       LEFT JOIN public.branches b
+         ON b.id = s.branch_id AND b.library_id = s.library_id AND b.deleted_at IS NULL
        LEFT JOIN public.admin_members m
          ON m.shift_id = s.id AND m.library_id = s.library_id AND m.branch_id = s.branch_id AND m.status = 'ACTIVE' AND m.deleted_at IS NULL
-       WHERE s.library_id = $1::uuid${branchClause} AND s.deleted_at IS NULL
-       GROUP BY s.id, s.branch_id, s.name, s.start_time, s.end_time, s.capacity
+       WHERE s.library_id = $1::uuid${branchClause} AND s.active = true AND s.deleted_at IS NULL
+       GROUP BY s.id, s.branch_id, b.name, s.name, s.start_time, s.end_time, s.capacity, s.monthly_price_minor, s.currency
        ORDER BY s.start_time ASC
        LIMIT $${limitIdx} OFFSET $${offsetIdx}`,
       [...baseParams, limit, offset],
     )) as Array<{
       shift_id: string;
       branch_id: string;
+      branch_name?: string | null;
       shift_name: string;
       start_time: string;
       end_time: string;
       capacity: number;
+      monthly_price_minor?: string | number;
+      currency?: string | null;
       occupied_seats: number;
     }>;
 
@@ -60,6 +65,7 @@ export class AdminShiftsGapReadRepository {
       return {
         shiftId: r.shift_id,
         branchId: r.branch_id,
+        branchName: r.branch_name ?? null,
         shiftName: r.shift_name,
         startTime: r.start_time,
         endTime: r.end_time,
@@ -67,6 +73,8 @@ export class AdminShiftsGapReadRepository {
         occupiedSeats: occ,
         vacantSeats: vacant,
         occupancyPercent: pct,
+        monthlyPriceMinor: String(r.monthly_price_minor ?? '0'),
+        currency: r.currency ?? 'INR',
       };
     });
 

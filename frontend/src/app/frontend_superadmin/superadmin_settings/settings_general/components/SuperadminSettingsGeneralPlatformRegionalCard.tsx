@@ -30,7 +30,7 @@ export const SuperadminSettingsGeneralPlatformRegionalCard: FC = () => {
     <div className="rounded-2xl border border-border bg-card shadow-card p-6 space-y-6 hover:border-border-focus motion-safe:transition-all">
       <div className="flex items-center justify-between border-b border-border pb-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/15 border border-border text-indigo-400">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-subtle border border-border text-primary-text">
             <Globe size={20} />
           </div>
           <div>
@@ -38,7 +38,7 @@ export const SuperadminSettingsGeneralPlatformRegionalCard: FC = () => {
             <p className="text-xs text-text-secondary">Platform branding name, logo, default timezone, language, and currency.</p>
           </div>
         </div>
-        <span className="rounded-full bg-indigo-500/15 border border-border px-3 py-1 text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+        <span className="rounded-full bg-primary-subtle border border-border px-3 py-1 text-xs font-semibold text-primary-text">
           Core Engine
         </span>
       </div>
@@ -47,36 +47,36 @@ export const SuperadminSettingsGeneralPlatformRegionalCard: FC = () => {
         {/* Platform Name */}
         <div className="space-y-1.5 md:col-span-2">
           <label htmlFor="settings-platform-name" className="text-xs font-bold uppercase tracking-wider text-text-primary">
-            Platform Name <span className="text-rose-600 dark:text-rose-400">*</span>
+            Platform Name <span className="text-danger-text">*</span>
           </label>
           <input maxLength={30}
             id="settings-platform-name"
             type="text"
-            className="w-full rounded-xl border border-indigo-500/25 bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary motion-safe:transition-all focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
             placeholder="e.g. Library OS"
             {...register('generalConfig.platformName')}
             data-testid="superadmin-settings-platform-name-input"
           />
           {errors.generalConfig?.platformName?.message && (
-            <p className="text-xs text-rose-600 dark:text-rose-400" role="alert">{errors.generalConfig.platformName.message}</p>
+            <p className="text-xs text-danger-text" role="alert">{errors.generalConfig.platformName.message}</p>
           )}
         </div>
 
         {/* Support Email */}
         <div className="space-y-1.5">
           <label htmlFor="settings-support-email" className="text-xs font-bold uppercase tracking-wider text-text-primary">
-            Global Support Email <span className="text-rose-600 dark:text-rose-400">*</span>
+            Global Support Email <span className="text-danger-text">*</span>
           </label>
           <input maxLength={30}
             id="settings-support-email"
             type="email"
-            className="w-full rounded-xl border border-indigo-500/25 bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary motion-safe:transition-all focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
             placeholder="support@example.com"
             {...register('generalConfig.supportEmail')}
             data-testid="superadmin-settings-support-email-input"
           />
           {errors.generalConfig?.supportEmail?.message && (
-            <p className="text-xs text-rose-600 dark:text-rose-400" role="alert">{errors.generalConfig.supportEmail.message}</p>
+            <p className="text-xs text-danger-text" role="alert">{errors.generalConfig.supportEmail.message}</p>
           )}
         </div>
 
@@ -87,7 +87,7 @@ export const SuperadminSettingsGeneralPlatformRegionalCard: FC = () => {
           </label>
           <input
             id="settings-support-phone" type="tel" maxLength={15} inputMode="tel"
-            className="w-full rounded-xl border border-indigo-500/25 bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+            className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary motion-safe:transition-all focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
             placeholder="+91 98765 43210"
             {...register('generalConfig.supportPhone')}
             data-testid="superadmin-settings-support-phone-input"
@@ -97,8 +97,8 @@ export const SuperadminSettingsGeneralPlatformRegionalCard: FC = () => {
         {/* Default Timezone */}
         <div className="space-y-1.5">
           <label htmlFor="settings-default-timezone" className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-text-primary">
-            <Clock size={13} className="text-indigo-600 dark:text-indigo-400" />
-            Default Timezone <span className="text-rose-600 dark:text-rose-400">*</span>
+            <Clock size={13} className="text-primary-text" />
+            Default Timezone <span className="text-danger-text">*</span>
           </label>
           <SearchableCombobox
             id="settings-default-timezone"
@@ -116,8 +116,8 @@ export const SuperadminSettingsGeneralPlatformRegionalCard: FC = () => {
         {/* Default Language */}
         <div className="space-y-1.5">
           <label htmlFor="settings-default-language" className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-text-primary">
-            <Languages size={13} className="text-indigo-600 dark:text-indigo-400" />
-            Default Language <span className="text-rose-600 dark:text-rose-400">*</span>
+            <Languages size={13} className="text-primary-text" />
+            Default Language <span className="text-danger-text">*</span>
           </label>
           <SearchableCombobox
             id="settings-default-language"
@@ -135,8 +135,8 @@ export const SuperadminSettingsGeneralPlatformRegionalCard: FC = () => {
         {/* Default Currency */}
         <div className="space-y-1.5">
           <label htmlFor="settings-default-currency" className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-text-primary">
-            <DollarSign size={13} className="text-amber-600 dark:text-amber-400" />
-            Default Currency <span className="text-rose-600 dark:text-rose-400">*</span>
+            <DollarSign size={13} className="text-warning-text" />
+            Default Currency <span className="text-danger-text">*</span>
           </label>
           <SearchableCombobox
             id="settings-default-currency"
@@ -155,7 +155,7 @@ export const SuperadminSettingsGeneralPlatformRegionalCard: FC = () => {
         <div className="space-y-2 md:col-span-2 rounded-xl border border-border bg-surface p-4">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-text-primary flex items-center gap-2">
-              <Upload size={14} className="text-indigo-600 dark:text-indigo-400" /> Platform Logo & App Favicon
+              <Upload size={14} className="text-primary-text" /> Platform Logo & App Favicon
             </span>
             <span className="text-xs text-text-secondary font-medium">SVG / PNG / WebP</span>
           </div>
@@ -167,7 +167,7 @@ export const SuperadminSettingsGeneralPlatformRegionalCard: FC = () => {
               <input maxLength={30}
                 id="settings-platform-logo-url"
                 type="text"
-                className="mt-1 w-full rounded-xl border border-indigo-500/25 bg-input px-3 py-2 text-xs text-text-primary placeholder:text-text-secondary motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                className="mt-1 w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary placeholder:text-text-secondary motion-safe:transition-all focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
                 placeholder="/images/library-os-logo.svg"
                 {...register('generalConfig.platformLogoUrl')}
                 data-testid="superadmin-settings-logo-url-input"
@@ -180,7 +180,7 @@ export const SuperadminSettingsGeneralPlatformRegionalCard: FC = () => {
               <input maxLength={30}
                 id="settings-favicon-url"
                 type="text"
-                className="mt-1 w-full rounded-xl border border-indigo-500/25 bg-input px-3 py-2 text-xs text-text-primary placeholder:text-text-secondary motion-safe:transition-all focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                className="mt-1 w-full rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary placeholder:text-text-secondary motion-safe:transition-all focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
                 placeholder="/favicon.ico"
                 {...register('generalConfig.faviconUrl')}
                 data-testid="superadmin-settings-favicon-url-input"

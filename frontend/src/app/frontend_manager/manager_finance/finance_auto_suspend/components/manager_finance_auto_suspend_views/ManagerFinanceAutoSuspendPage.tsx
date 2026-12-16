@@ -2,6 +2,7 @@
 
 import ManagerFinanceAutoSuspendKioskModal from '@/app/frontend_manager/manager_finance/finance_auto_suspend/components/manager_finance_auto_suspend_views/ManagerFinanceAutoSuspendKioskModal';
 import ManagerFinanceAutoSuspendKpiGrid from '@/app/frontend_manager/manager_finance/finance_auto_suspend/components/manager_finance_auto_suspend_views/ManagerFinanceAutoSuspendKpiGrid';
+import { ManagerFinanceAutoSuspendLoadingState } from '@/app/frontend_manager/manager_finance/finance_auto_suspend/components/ManagerFinanceAutoSuspendLoadingState';
 import ManagerFinanceAutoSuspendTable, {
   type SuspendSortField,
 } from '@/app/frontend_manager/manager_finance/finance_auto_suspend/components/manager_finance_auto_suspend_views/ManagerFinanceAutoSuspendTable';
@@ -24,7 +25,17 @@ import { toast } from 'sonner';
 
 export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanceAutoSuspendRouteQueryProps) {
   const tManagerUi = useTranslations('manager.manager_auto_suspend.ui');
-  const { config, suspended, restoreStudent } = useManagerFinanceAutoSuspendData();
+  const {
+    config,
+    suspended,
+    restoreStudent,
+    suspendStudent,
+    isLoading,
+    isRestoring,
+    isSuspending,
+    error,
+    refetch,
+  } = useManagerFinanceAutoSuspendData();
   const [selectedWhatsAppStudent, setSelectedWhatsAppStudent] = useState<SuspendedStudent | null>(null);
   const [remindedStudents, setRemindedStudents] = useState<Record<number, string>>({});
   const [isKioskModalOpen, setIsKioskModalOpen] = useState(false);
@@ -39,6 +50,10 @@ export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanc
 
   const handleRestoreStudent = async (student: SuspendedStudent) => {
     await restoreStudent(student);
+  };
+
+  const handleSuspendStudent = async (student: SuspendedStudent) => {
+    await suspendStudent(student);
   };
 
   const shiftLabels: Record<string, string> = {
@@ -83,11 +98,28 @@ export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanc
   const effectivePage = Math.min(page, pageCount - 1);
   const paginated = sortedRows.slice(effectivePage * pageSize, (effectivePage + 1) * pageSize);
 
+  if (isLoading && suspended.length === 0) {
+    return <ManagerFinanceAutoSuspendLoadingState />;
+  }
+
   return (
     <div className="space-y-6" data-route-view={_routeQuery.view} data-route-id={_routeQuery.id}>
       <p className="fin-input-hint fin-text-warning hidden" role="status">
         {tManagerUi('configuration_and_suspended_student_records_are_sample_d_1f1c42')}
       </p>
+
+      {error && (
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-sm text-danger">
+          <span>{error}</span>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="px-3 py-1 rounded-lg border border-danger bg-card text-danger font-semibold text-xs hover:bg-danger hover:text-white cursor-pointer"
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
       <ManagerFinanceAutoSuspendHeader
         title={tManagerUi('auto_suspend_policy')}
@@ -192,6 +224,8 @@ export default function ManagerFinanceAutoSuspendPage(_routeQuery: ManagerFinanc
             onNextPage={() => setPage((c) => Math.min(pageCount - 1, c + 1))}
             onSendReminder={setSelectedWhatsAppStudent}
             onRestoreStudent={handleRestoreStudent}
+            onSuspendStudent={handleSuspendStudent}
+            isMutating={isRestoring || isSuspending}
             onTestKioskScan={(s) => { setKioskInitialStudent(s); setIsKioskModalOpen(true); }}
             remindedStudents={remindedStudents}
             shiftLabels={shiftLabels}

@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Command controller for manager daily cash settlements (Rule 48).
 // FLOW: HTTP POST request -> ManagerAccountingDailySettlementCommandController -> ManagerAccountingDailySettlementService -> ApiSuccess
 
-import { Body, Controller, HttpCode, HttpStatus, Param, Post, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Body, Controller, HttpCode, HttpStatus, Param, Post, Req, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
 import { ApiBearerAuth, ApiHeader, ApiOperation, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-manager/manager-core/manager-guards/manager-jwt-auth.guard.js';
@@ -33,9 +33,16 @@ export class ManagerAccountingDailySettlementCommandController {
   @ApiOperation({ summary: 'Submit daily cash handover settlement for a shift' })
   settleShift(
     @ManagerTenantId() libraryId: string | undefined,
+    @Req() req: { tenantContext?: { branchId?: string; actorId?: string }; user?: { branchId?: string; actorId?: string; sub?: string } },
     @Param('shift') shift: string,
     @Body() dto: SettleManagerShiftDto,
   ): Promise<ApiSuccess<ManagerDailySettlementDomain>> {
-    return this.service.settleShift(libraryId, shift, dto);
+    const resolvedBranchId = dto.branchId ?? req?.tenantContext?.branchId ?? req?.user?.branchId;
+    const resolvedManagerId = dto.managerId ?? req?.tenantContext?.actorId ?? req?.user?.actorId ?? req?.user?.sub;
+    return this.service.settleShift(libraryId, shift, {
+      ...dto,
+      ...(resolvedBranchId ? { branchId: resolvedBranchId } : {}),
+      ...(resolvedManagerId ? { managerId: resolvedManagerId } : {}),
+    });
   }
 }

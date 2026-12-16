@@ -1,22 +1,25 @@
 'use client';
 
 import type { AdminPlansFormValues } from '@/app/frontend_admin/admin_members/members_plans/schemas/AdminMembersPlansSchema';
+import { getAdminMembersPlansCurrencySymbol } from '@/app/frontend_admin/admin_members/members_plans/utils/formatAdminMembersPlansInr';
 import { Layers, Percent } from 'lucide-react';
+import { useLocale } from 'next-intl';
 import type { UseFormRegister } from 'react-hook-form';
 
 interface AdminMembersPlansShiftRateSectionProps {
   register: UseFormRegister<AdminPlansFormValues>;
 }
 
-const SHIFT_RATE_FIELDS: Array<{ name: keyof AdminPlansFormValues; label: string; placeholder: string }> = [
-  { name: 'morningRate', label: 'Morning (6A-12P)', placeholder: '₹800' },
-  { name: 'afternoonRate', label: 'Afternoon (12P-5P)', placeholder: '₹700' },
-  { name: 'eveningRate', label: 'Evening (5P-10P)', placeholder: '₹900' },
-  { name: 'nightRate', label: 'Night (10P-6A)', placeholder: '₹1000' },
-  { name: 'fullDayRate', label: 'Full Day (24/7)', placeholder: '₹2000' },
+const SHIFT_RATE_FIELDS: Array<{ name: keyof AdminPlansFormValues; label: string; sample: string }> = [
+  { name: 'morningRate', label: 'Morning (6A-12P)', sample: '800' },
+  { name: 'afternoonRate', label: 'Afternoon (12P-5P)', sample: '700' },
+  { name: 'eveningRate', label: 'Evening (5P-10P)', sample: '900' },
+  { name: 'nightRate', label: 'Night (10P-6A)', sample: '1000' },
+  { name: 'fullDayRate', label: 'Full Day (24/7)', sample: '2000' },
 ];
 
 export function AdminMembersPlansShiftRateSection({ register }: AdminMembersPlansShiftRateSectionProps) {
+  const currencySymbol = getAdminMembersPlansCurrencySymbol(useLocale());
   return (
     <div className="rounded-xl border border-border bg-surface-highlight p-4">
       <div className="flex items-center justify-between mb-3">
@@ -33,7 +36,7 @@ export function AdminMembersPlansShiftRateSection({ register }: AdminMembersPlan
             <input
               maxLength={100}
               type="number"
-              placeholder={field.placeholder}
+              placeholder={`${currencySymbol}${field.sample}`}
               className="w-full rounded-lg border border-border bg-input px-2.5 py-1.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none"
               min="0"
               {...register(field.name)}

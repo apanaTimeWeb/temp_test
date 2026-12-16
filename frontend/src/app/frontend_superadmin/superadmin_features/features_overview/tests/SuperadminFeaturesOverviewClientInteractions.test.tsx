@@ -22,6 +22,17 @@ vi.mock(
 );
 
 import SuperadminFeaturesOverviewPageClient from '@/app/frontend_superadmin/superadmin_features/features_overview/components/SuperadminFeaturesOverviewPageClient';
+import {
+  fetchPlatformModuleStates,
+  fetchTenantOverrides,
+  fetchFeatureTenants,
+} from '@/app/frontend_superadmin/superadmin_features/features_overview/api/superadmin_features_overview.api';
+import {
+  PlatformModuleStateResponseSchema,
+  TenantModuleOverrideResponseSchema,
+  FeatureTenantOptionSchema,
+  ApiDenialSimulationResultSchema,
+} from '@/app/frontend_superadmin/superadmin_features/features_overview/schemas/superadmin_features_overview.schema';
 
 describe('Superadmin Features Overview - Client Interactive Controls', () => {
   it('renders all 16 library module cards initially in grid view', () => {
@@ -147,5 +158,42 @@ describe('Superadmin Features Overview - Client Interactive Controls', () => {
     // Click toggle
     fireEvent.click(lockersToggle);
     expect(lockersToggle.getAttribute('aria-checked')).toBe(initialChecked === 'true' ? 'false' : 'true');
+  });
+
+  it('invokes live reload endpoints when clicking Refresh button', async () => {
+    render(<SuperadminFeaturesOverviewPageClient />);
+
+    const initialPlatformCalls = vi.mocked(fetchPlatformModuleStates).mock.calls.length;
+    const initialOverridesCalls = vi.mocked(fetchTenantOverrides).mock.calls.length;
+    const initialTenantsCalls = vi.mocked(fetchFeatureTenants).mock.calls.length;
+
+    const refreshButton = screen.getByRole('button', { name: /refresh/i });
+    fireEvent.click(refreshButton);
+
+    await waitFor(() => {
+      expect(vi.mocked(fetchPlatformModuleStates).mock.calls.length).toBeGreaterThan(initialPlatformCalls);
+      expect(vi.mocked(fetchTenantOverrides).mock.calls.length).toBeGreaterThan(initialOverridesCalls);
+      expect(vi.mocked(fetchFeatureTenants).mock.calls.length).toBeGreaterThan(initialTenantsCalls);
+    });
+  });
+
+  it('validates API response boundary schemas via Zod', () => {
+    expect(PlatformModuleStateResponseSchema.array().safeParse(INITIAL_PLATFORM_MODULE_STATES).success).toBe(true);
+    expect(TenantModuleOverrideResponseSchema.array().safeParse(INITIAL_TENANT_OVERRIDES).success).toBe(true);
+    expect(FeatureTenantOptionSchema.array().safeParse(MOCK_TENANTS_LIST).success).toBe(true);
+    expect(
+      ApiDenialSimulationResultSchema.safeParse({
+        endpoint: '/api/v1/library/lockers/allocations',
+        method: 'POST',
+        allowed: false,
+        httpStatus: 403,
+        evaluatedHierarchy: {
+          platformDefault: true,
+          planEntitled: true,
+          tenantOverride: 'Force_Disabled',
+        },
+        reason: 'Disabled by tenant override',
+      }).success,
+    ).toBe(true);
   });
 });

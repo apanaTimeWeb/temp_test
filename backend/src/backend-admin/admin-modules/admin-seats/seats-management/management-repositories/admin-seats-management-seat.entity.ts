@@ -1,7 +1,7 @@
 // RESPONSIBILITY: TENANT_DB entity for physical study seats and shift association.
 // FLOW: repositories -> AdminSeatsManagementSeatEntity -> table admin_seats
 
-import { Column, Entity, Index, Unique } from 'typeorm';
+import { Column, Entity, Index } from 'typeorm';
 
 import { BaseBranchScopedEntity } from '@/core/entities/base-branch-scoped.entity.js';
 
@@ -17,7 +17,10 @@ export enum AdminSeatStatus {
  * TENANT_DB schema for individual study seats inside a branch.
  */
 @Entity('admin_seats')
-@Unique('UQ_adm_seats_gym_branch_code', ['libraryId', 'branchId', 'seatCode'])
+@Index('UQ_adm_seats_gym_branch_code_active', ['libraryId', 'branchId', 'seatCode'], {
+  unique: true,
+  where: 'deleted_at IS NULL',
+})
 @Index('IDX_adm_seats_gym_branch_status', ['libraryId', 'branchId', 'status'])
 export class AdminSeatsManagementSeatEntity extends BaseBranchScopedEntity {
   @Column({ name: 'seat_code', type: 'varchar', length: 32, comment: 'Human-readable seat identifier (e.g., S-01).' })

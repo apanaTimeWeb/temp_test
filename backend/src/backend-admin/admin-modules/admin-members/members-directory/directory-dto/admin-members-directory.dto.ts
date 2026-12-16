@@ -130,4 +130,21 @@ export class AdminMembersDirectoryUpdateDto {
   declare department?: string;
 }
 
+export class AdminMembersDirectoryGrantWaiverDto {
+  @ApiProperty({ enum: ['EWS_ASSISTANCE', 'MERIT_SCHOLARSHIP', 'LATE_FEE_WAIVER', 'SPECIAL_ADMIN_DISCRETION'] })
+  @IsIn(['EWS_ASSISTANCE', 'MERIT_SCHOLARSHIP', 'LATE_FEE_WAIVER', 'SPECIAL_ADMIN_DISCRETION'])
+  declare category: 'EWS_ASSISTANCE' | 'MERIT_SCHOLARSHIP' | 'LATE_FEE_WAIVER' | 'SPECIAL_ADMIN_DISCRETION';
+
+  @ApiProperty({ example: 100000, minimum: 1 })
+  @IsInt()
+  @Min(1)
+  declare amountMinor: number;
+
+  @ApiProperty({ example: 'Fee concession approved by Admin.', maxLength: 1000 })
+  @IsString()
+  @MinLength(2)
+  @MaxLength(1000)
+  declare reason: string;
+}
+
 export { AdminMembersDirectoryListQueryDto } from '@/backend-admin/admin-modules/admin-members/members-directory/directory-dto/admin-members-directory-extra.dto.js';

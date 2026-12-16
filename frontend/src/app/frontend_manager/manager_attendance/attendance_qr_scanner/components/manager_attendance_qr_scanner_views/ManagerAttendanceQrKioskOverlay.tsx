@@ -49,7 +49,7 @@ export function ManagerAttendanceQrKioskOverlay({
     >
       <div className="flex items-center justify-between gap-3 border-b border-border pb-4">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-xl bg-success border border-success text-success flex items-center justify-center font-bold shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-success-bg border border-success-border text-success-text flex items-center justify-center font-bold shrink-0">
             <QrCode size={22} />
           </div>
           <div className="min-w-0">
@@ -97,7 +97,7 @@ export function ManagerAttendanceQrKioskOverlay({
 
         <div className="w-full max-w-sm space-y-2">
           <input
-            maxLength={30}
+            maxLength={100}
             id="kiosk-barcode-input"
             type="text"
             placeholder="Scan Card / Enter Smart ID..."
@@ -189,7 +189,7 @@ export function ManagerAttendanceQrKioskOverlay({
         {recentLog && !earlyEntryWarning && (
           <div className="w-full max-w-md p-4 rounded-2xl bg-success border border-success text-left space-y-1.5 shadow-xl motion-safe:animate-in motion-safe:zoom-in-95">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-success text-success border border-success">
+              <span className="text-xs font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-success-bg text-success-text border border-success-border">
                 {recentLog.action === 'CHECK_IN' ? '✓ GATE OPENED: CHECK-IN' : '✓ GATE OPENED: CHECK-OUT'}
               </span>
               <span className="text-xs text-text-secondary font-mono">{recentLog.time}</span>

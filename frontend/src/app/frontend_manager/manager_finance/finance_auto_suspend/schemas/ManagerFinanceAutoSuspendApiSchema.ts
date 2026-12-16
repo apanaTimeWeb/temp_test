@@ -7,16 +7,18 @@ import { z } from 'zod';
 const RawAutoSuspendRowSchema = z.object({
   id: z.union([z.number(), z.string()]),
   studentId: z.coerce.number().optional(),
-  studentName: z.string().optional().default(''),
-  smartId: z.string().optional().default(''),
-  seat: z.string().optional(),
+  studentName: z.string().nullable().optional(),
+  smartId: z.string().nullable().optional(),
+  seat: z.string().nullable().optional(),
   seatCode: z.string().nullable().optional(),
-  shift: z.string().optional().default('Full Day'),
-  daysOverdue: z.coerce.number().optional(),
-  consecutiveAbsentDays: z.coerce.number().optional(),
-  suspendedSince: z.string().optional(),
+  shift: z.string().nullable().optional(),
+  lastPaymentDate: z.string().nullable().optional(),
+  daysOverdue: z.coerce.number().nullable().optional(),
+  consecutiveAbsentDays: z.coerce.number().nullable().optional(),
+  suspendedSince: z.string().nullable().optional(),
   expiryDate: z.string().nullable().optional(),
-  phone: z.string().optional(),
+  phone: z.string().nullable().optional(),
+  status: z.string().nullable().optional(),
 }).passthrough();
 
 const ConfigPatchSchema = z.object({
@@ -33,13 +35,15 @@ function normalizeRow(row: z.infer<typeof RawAutoSuspendRowSchema>, fallbackInde
     id,
     backendId: String(row.id),
     studentId: row.studentId ?? id,
-    studentName: row.studentName,
-    smartId: row.smartId,
+    studentName: row.studentName ?? '',
+    smartId: row.smartId ?? '',
     seat: row.seat ?? row.seatCode ?? 'Unassigned',
     shift: row.shift ?? 'Full Day',
+    lastPaymentDate: row.lastPaymentDate ?? null,
     daysOverdue: row.daysOverdue ?? row.consecutiveAbsentDays ?? 0,
     suspendedSince: row.suspendedSince ?? row.expiryDate ?? '',
-    phone: row.phone,
+    phone: row.phone ?? undefined,
+    status: row.status ?? undefined,
   };
 }
 

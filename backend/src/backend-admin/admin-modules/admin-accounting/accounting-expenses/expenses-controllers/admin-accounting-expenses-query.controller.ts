@@ -1,8 +1,8 @@
 // RESPONSIBILITY: Query & command controllers for accounting expenses (Rule 48).
 // FLOW: HTTP request -> AdminAccountingExpensesQueryController -> AdminAccountingExpensesService -> response envelope
 
-import { Controller, Get, HttpCode, HttpStatus, Query, SetMetadata, UseGuards } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, HttpCode, HttpStatus, Param, Query, SetMetadata, UseGuards } from '@nestjs/common';
+import { ApiHeader, ApiOperation, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
@@ -35,6 +35,10 @@ export class AdminAccountingExpensesQueryController {
   @ApiQuery({ name: 'branchId', required: false })
   @ApiQuery({ name: 'status', required: false, enum: ['PENDING_APPROVAL', 'APPROVED', 'REJECTED'] })
   @ApiQuery({ name: 'categoryId', required: false })
+  @ApiQuery({ name: 'categoryName', required: false })
+  @ApiQuery({ name: 'search', required: false })
+  @ApiQuery({ name: 'startDate', required: false })
+  @ApiQuery({ name: 'endDate', required: false })
   @ApiQuery({ name: 'page', required: false, type: Number })
   @ApiQuery({ name: 'limit', required: false, type: Number })
   @ApiQuery({ name: 'format', required: false, enum: ['json', 'rag'] })
@@ -58,5 +62,19 @@ export class AdminAccountingExpensesQueryController {
   @ApiHeader({ name: 'x-library-id', required: true })
   listCategories(@AdminTenantId() libraryId?: string): Promise<ApiSuccess<AdminAccountingExpenseCategoryDomain[]>> {
     return this.service.listCategories(libraryId);
+  }
+
+  @Get(':id')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_ACCOUNTING_EXPENSES_RATE_TIER)
+  @ApiOperation({ summary: 'Get single expense record by ID' })
+  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  getExpenseById(
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
+    @AdminTenantId() libraryId: string | undefined,
+    @Param('id') id: string,
+  ): Promise<ApiSuccess<AdminAccountingExpenseDomain>> {
+    return this.service.getExpenseById(libraryId, id, tenantContext?.branchId);
   }
 }

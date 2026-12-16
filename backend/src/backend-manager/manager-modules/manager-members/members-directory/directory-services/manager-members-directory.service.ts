@@ -17,8 +17,10 @@ import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { ManagerMembersDirectoryDomain } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-domain/manager-members-directory.domain.js';
 import type {
+  GraduateManagerMemberDto,
   ManagerMembersDirectoryListQueryDto,
   UpdateManagerMemberProfileDto,
+  UpdateManagerMemberStatusDto,
 } from '@/backend-manager/manager-modules/manager-members/members-directory/directory-dto/manager-members-directory.dto.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -149,17 +151,41 @@ export class ManagerMembersDirectoryService {
   async updateMemberStatus(
     libraryId: string | undefined,
     id: string,
-    status: string,
+    dto: UpdateManagerMemberStatusDto,
   ): Promise<ApiSuccess<ManagerMembersDirectoryDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validId = this.assertUuid(id, 'id');
     const ds = this.assertDb();
 
     try {
-      const data = await ds.transaction((em) => this.repository.updateMemberStatus(em, validLibraryId, validId, status));
+      const data = await ds.transaction((em) => this.repository.updateMemberStatus(em, validLibraryId, validId, dto));
       return {
         success: true,
         message: 'MANAGER.MEMBER_STATUS_UPDATED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerMembersDirectoryTransactionFailedException();
+    }
+  }
+
+  async graduateMember(
+    libraryId: string | undefined,
+    id: string,
+    dto: GraduateManagerMemberDto,
+  ): Promise<ApiSuccess<ManagerMembersDirectoryDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validId = this.assertUuid(id, 'id');
+    const ds = this.assertDb();
+
+    try {
+      const data = await ds.transaction((em) => this.repository.graduateMember(em, validLibraryId, validId, dto));
+      return {
+        success: true,
+        message: 'MANAGER.MEMBER_GRADUATED',
         data,
         requestId: randomUUID(),
         statusCode: HttpStatus.OK,
@@ -188,6 +214,19 @@ export class ManagerMembersDirectoryService {
         requestId: randomUUID(),
         statusCode: HttpStatus.OK,
       };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerMembersDirectoryTransactionFailedException();
+    }
+  }
+
+  async getEditOptions(libraryId?: string, branchId?: string) {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+    try {
+      const data = await this.repository.getEditOptions(ds.manager, validLibraryId, validBranchId);
+      return { success: true as const, message: 'MANAGER.MEMBERS_DIRECTORY_EDIT_OPTIONS', data, requestId: randomUUID(), statusCode: HttpStatus.OK };
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw new ManagerMembersDirectoryTransactionFailedException();

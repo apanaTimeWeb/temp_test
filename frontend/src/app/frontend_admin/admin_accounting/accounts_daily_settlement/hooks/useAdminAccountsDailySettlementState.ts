@@ -1,7 +1,10 @@
 // DATA FLOW: TanStack Query (fetchDailySettlements) + UI filter/modal state -> AdminAccountsDailySettlementPage
 'use client';
 
-import { fetchDailySettlements } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/api/admin_accounts_daily_settlement.api';
+import {
+  fetchDailySettlementKpis,
+  fetchDailySettlements,
+} from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/api/admin_accounts_daily_settlement.api';
 import { adminAccountsDailySettlementKeys } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/api/admin_accounts_daily_settlement.query_keys';
 import type {
   DailySettlementFilterParams,
@@ -15,7 +18,10 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 export type TabFilter = 'ALL' | SettlementStatus;
 
 /** Manages live daily settlement queries, debounced search, URL sync, and modal selection state. */
-export function useAdminAccountsDailySettlementState(initialRecords?: DailySettlementRecord[]) {
+export function useAdminAccountsDailySettlementState(
+  initialRecords?: DailySettlementRecord[],
+  dateFilters?: { startDate?: string; endDate?: string },
+) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -55,8 +61,12 @@ export function useAdminAccountsDailySettlementState(initialRecords?: DailySettl
     () => ({
       ...(branchFilter !== 'ALL' ? { branchId: branchFilter } : {}),
       ...(tabFilter !== 'ALL' ? { status: tabFilter } : {}),
+      ...(debouncedSearch ? { search: debouncedSearch } : {}),
+      ...(dateFilters?.startDate ? { startDate: dateFilters.startDate } : {}),
+      ...(dateFilters?.endDate ? { endDate: dateFilters.endDate } : {}),
+      limit: 100,
     }),
-    [branchFilter, tabFilter],
+    [branchFilter, tabFilter, debouncedSearch, dateFilters?.startDate, dateFilters?.endDate],
   );
 
   const queryScope = useMemo(
@@ -105,8 +115,16 @@ export function useAdminAccountsDailySettlementState(initialRecords?: DailySettl
 
   const errorMessage = error instanceof Error ? error.message : null;
 
+  const { data: kpis } = useQuery({
+    queryKey: adminAccountsDailySettlementKeys.kpis(queryScope),
+    queryFn: () => fetchDailySettlementKpis(),
+    enabled: initialRecords === undefined,
+    placeholderData: keepPreviousData,
+  });
+
   return {
     records,
+    kpis: initialRecords === undefined ? kpis ?? null : null,
     isLoading: initialRecords === undefined ? isLoading : false,
     isError,
     errorMessage,

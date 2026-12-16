@@ -14,6 +14,12 @@ export class ManagerMembersAlumniListQueryDto extends PaginationQueryDto {
   @IsUUID('4')
   branchId?: string;
 
+  @ApiPropertyOptional({ maxLength: 100 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  search?: string;
+
   @ApiPropertyOptional({ enum: ['json', 'rag'] })
   @IsOptional()
   @IsIn(['json', 'rag'])

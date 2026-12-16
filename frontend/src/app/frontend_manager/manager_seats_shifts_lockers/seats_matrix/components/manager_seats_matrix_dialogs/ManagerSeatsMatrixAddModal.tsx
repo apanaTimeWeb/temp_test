@@ -70,7 +70,7 @@ export function ManagerSeatsMatrixAddModal({
             <label htmlFor="new-seat-id" className="text-xs font-semibold text-text-secondary uppercase block mb-1">
               Seat Number / Code
             </label>
-            <input maxLength={30}
+            <input maxLength={50}
               id="new-seat-id"
               type="text"
               required

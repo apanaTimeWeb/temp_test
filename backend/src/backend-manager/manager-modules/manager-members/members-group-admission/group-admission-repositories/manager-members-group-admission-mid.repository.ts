@@ -43,7 +43,7 @@ export abstract class ManagerMembersGroupAdmissionRepositoryMid extends ManagerM
     if (query.branchId) params.push(query.branchId);
 
     const page = Math.max(1, Number(query.page ?? 1));
-    const limit = Math.min(100, Math.max(1, Number(query.limit ?? 25)));
+    const limit = Math.min(100, Math.max(1, Number(query.limit ?? 100)));
     const offset = (page - 1) * limit;
 
     const countRows = (await manager.query(
@@ -83,5 +83,42 @@ export abstract class ManagerMembersGroupAdmissionRepositoryMid extends ManagerM
     return this.mapGroup(group, members);
   }
 
+  async getBranchContext(
+    manager: EntityManager,
+    libraryId: string,
+  ): Promise<{ branchId: string | null }> {
+    const settingsRows = (await manager.query(
+      `SELECT branch_id AS "branchId" FROM public.admin_branch_settings WHERE library_id = $1::uuid AND deleted_at IS NULL ORDER BY created_at ASC LIMIT 1`,
+      [libraryId],
+    )) as Array<{ branchId: string }>;
+    if (settingsRows[0]?.branchId) return { branchId: settingsRows[0].branchId };
+    const branchRows = (await manager.query(
+      `SELECT id AS "branchId" FROM public.branches WHERE library_id = $1::uuid AND deleted_at IS NULL ORDER BY created_at ASC LIMIT 1`,
+      [libraryId],
+    )) as Array<{ branchId: string }>;
+    return { branchId: branchRows[0]?.branchId ?? null };
+  }
 
+  async getGroupOptions(
+    manager: EntityManager,
+    libraryId: string,
+    requestedBranchId?: string,
+  ) {
+    const resolvedBranchId = requestedBranchId ?? (await this.getBranchContext(manager, libraryId)).branchId;
+    const branchFilterParams = resolvedBranchId ? [libraryId, resolvedBranchId] : [libraryId];
+    const branchClause = resolvedBranchId ? ' AND branch_id = $2::uuid' : '';
+    const plans = (await manager.query(
+      `SELECT id, name, price_minor::int AS "priceMinor" FROM public.admin_membership_plans WHERE library_id = $1::uuid AND deleted_at IS NULL AND status = 'ACTIVE' ORDER BY price_minor ASC LIMIT 100`,
+      [libraryId],
+    )) as Array<{ id: string; name: string; priceMinor: number }>;
+    const shifts = (await manager.query(
+      `SELECT id, name FROM public.admin_shifts WHERE library_id = $1::uuid AND deleted_at IS NULL AND active = true${branchClause} ORDER BY start_time ASC LIMIT 100`,
+      branchFilterParams,
+    )) as Array<{ id: string; name: string }>;
+    const availableSeats = (await manager.query(
+      `SELECT id, seat_code AS "seatCode", status FROM public.admin_seats WHERE library_id = $1::uuid AND deleted_at IS NULL AND status = 'FREE'${branchClause} ORDER BY seat_code ASC LIMIT 500`,
+      branchFilterParams,
+    )) as Array<{ id: string; seatCode: string; status: string }>;
+    return { branchId: resolvedBranchId ?? undefined, plans, shifts, availableSeats, seats: availableSeats };
+  }
 }

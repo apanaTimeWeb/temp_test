@@ -1,24 +1,28 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { fetchSecurityOverview } from '@/app/frontend_superadmin/superadmin_security/security_overview/api/superadmin_security_overview.api';
+import { SecurityOverviewPostureSchema } from '@/app/frontend_superadmin/superadmin_security/security_overview/schemas/SuperadminSecurityOverviewPolicySchema';
 import type { ThreatEvent } from '@/app/frontend_superadmin/superadmin_security/security_overview/components/SuperadminSecurityOverviewThreatEventsTable';
 
 export interface SecurityOverviewPayload {
+  securityScore?: number;
   failedLoginsCount?: number;
   activeSessionsCount?: number;
   blockedIpsCount?: number;
+  activeThreatsCount?: number;
   threatEvents?: ThreatEvent[];
 }
 
 /**
- * Owns live security overview loading, threat event filtering/pagination state,
- * threat scan execution, and CSV audit export.
+ * Owns live security overview loading, Zod validation, threat event filtering/pagination state,
+ * threat scan execution, refresh, and CSV audit export.
  */
 export function useSuperadminSecurityOverview() {
   const [loading, setLoading] = useState(true);
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isScanning, setIsScanning] = useState(false);
   const [threatSearch, setThreatSearch] = useState('');
@@ -26,34 +30,46 @@ export function useSuperadminSecurityOverview() {
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(5);
   const [remoteOverview, setRemoteOverview] = useState<SecurityOverviewPayload | null>(null);
-  const threatScanTimerRef = useRef<number | null>(null);
+
+  const loadOverview = useCallback(async (background = false, signal?: { active: boolean }) => {
+    if (background) {
+      setIsRefreshing(true);
+    } else {
+      setLoading(true);
+    }
+    setErrorMessage(null);
+    try {
+      const res = await fetchSecurityOverview();
+      if (res && typeof res === 'object' && 'success' in res && !res.success) {
+        throw new Error(res.message || 'Failed to load security overview');
+      }
+      const payloadObj = extractSuperadminObject(res);
+      const parsed = SecurityOverviewPostureSchema.safeParse(payloadObj);
+      if (!parsed.success) {
+        throw new Error('Invalid security overview response payload');
+      }
+      if (!signal || signal.active) {
+        setRemoteOverview(parsed.data);
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Failed to load security overview';
+      if (!signal || signal.active) setErrorMessage(msg);
+      toast.error(msg, { id: 'superadmin:security_overview:load-error' });
+    } finally {
+      if (!signal || signal.active) {
+        setLoading(false);
+        setIsRefreshing(false);
+      }
+    }
+  }, []);
 
   useEffect(() => {
-    let active = true;
-    setLoading(true);
-    setErrorMessage(null);
-    void fetchSecurityOverview()
-      .then((res) => {
-        if (res && typeof res === 'object' && 'success' in res && !res.success) {
-          throw new Error(res.message || 'Failed to load security overview');
-        }
-        const payloadObj = extractSuperadminObject(res);
-        if (active && payloadObj) {
-          setRemoteOverview(payloadObj as SecurityOverviewPayload);
-        }
-      })
-      .catch((err) => {
-        const msg = err instanceof Error ? err.message : 'Failed to load security overview';
-        if (active) setErrorMessage(msg);
-        toast.error(msg, { id: 'superadmin:security_overview:load-error' });
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+    const signal = { active: true };
+    void loadOverview(false, signal);
     return () => {
-      active = false;
+      signal.active = false;
     };
-  }, []);
+  }, [loadOverview]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -64,13 +80,9 @@ export function useSuperadminSecurityOverview() {
     }
   }, []);
 
-  useEffect(() => {
-    return () => {
-      if (threatScanTimerRef.current !== null) {
-        window.clearTimeout(threatScanTimerRef.current);
-      }
-    };
-  }, []);
+  const refetch = useCallback(() => {
+    void loadOverview(true);
+  }, [loadOverview]);
 
   const threatEvents: ThreatEvent[] = remoteOverview?.threatEvents ?? [];
 
@@ -82,11 +94,13 @@ export function useSuperadminSecurityOverview() {
       if (res && typeof res === 'object' && 'success' in res && !res.success) {
         throw new Error(res.message || 'Security threat scan failed');
       }
-      const payloadObj = extractSuperadminObject(res) as (SecurityOverviewPayload & { activeThreatsCount?: number }) | null;
-      if (payloadObj) {
-        setRemoteOverview(payloadObj);
+      const payloadObj = extractSuperadminObject(res);
+      const parsed = SecurityOverviewPostureSchema.safeParse(payloadObj);
+      if (!parsed.success) {
+        throw new Error('Invalid security overview response payload');
       }
-      const count = payloadObj?.activeThreatsCount ?? payloadObj?.threatEvents?.length ?? 0;
+      setRemoteOverview(parsed.data);
+      const count = parsed.data.activeThreatsCount ?? parsed.data.threatEvents.length ?? 0;
       toast.success(`Security scan completed: ${count} active threat(s) detected`, {
         id: 'superadmin:security_overview:threat-scan-complete',
       });
@@ -100,6 +114,12 @@ export function useSuperadminSecurityOverview() {
   }, []);
 
   const handleExportSecurityAudit = useCallback(() => {
+    if (threatEvents.length === 0) {
+      toast.info('No security threat events available to export.', {
+        id: 'superadmin:security_overview:audit-export-empty',
+      });
+      return;
+    }
     const esc = (v: unknown) => {
       const s = String(v ?? '');
       return `"${(/^[=+\-@\t\r]/.test(s) ? `'${s}` : s).replace(/"/g, '""')}"`;
@@ -123,6 +143,7 @@ export function useSuperadminSecurityOverview() {
 
   return {
     loading,
+    isRefreshing,
     errorMessage,
     remoteOverview,
     threatEvents,
@@ -137,5 +158,6 @@ export function useSuperadminSecurityOverview() {
     setPageSize,
     handleRunThreatScan,
     handleExportSecurityAudit,
+    refetch,
   };
 }

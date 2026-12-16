@@ -15,7 +15,10 @@ import { AdminMembersPlansListQueryDto } from '@/backend-admin/admin-modules/adm
 import { AdminMembersPlansService } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-services/admin-members-plans.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
-import type { AdminMembersPlanDomain } from '@/backend-admin/admin-modules/admin-members/members-plans/plans-domain/admin-members-plans.domain.js';
+import type {
+  AdminMembersPlanDomain,
+  AdminMembersPricingRulesDomain,
+} from '@/backend-admin/admin-modules/admin-members/members-plans/plans-domain/admin-members-plans.domain.js';
 
 @ApiTags('Admin Members - Plans')
 @UseGuards(JwtAuthGuard, RolesGuard)
@@ -49,5 +52,14 @@ export class AdminMembersPlansQueryController {
       return mapAdminMembersPlansListToRag(res.data);
     }
     return res;
+  }
+
+  @Get('pricing-rules')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_MEMBERS_PLANS_RATE_TIER)
+  @ApiOperation({ summary: 'Get shift multiplier & tenure discount pricing rules for tenant' })
+  @ApiHeader({ name: 'x-library-id', required: true })
+  getPricingRules(@AdminTenantId() libraryId?: string): Promise<ApiSuccess<AdminMembersPricingRulesDomain | null>> {
+    return this.service.getPricingRules(libraryId);
   }
 }

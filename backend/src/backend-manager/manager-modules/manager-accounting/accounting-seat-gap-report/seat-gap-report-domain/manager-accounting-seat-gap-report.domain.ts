@@ -15,4 +15,5 @@ export interface ManagerSeatGapReportRowDomain {
   potentialRevenueMinor: number;
   revenueGapMinor: number;
   currency: string;
+  status?: 'vacant' | 'maintenance';
 }

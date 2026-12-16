@@ -51,6 +51,20 @@ export class AdminMembersEnquiriesQueryController {
     return query.format === 'rag' ? mapAdminMembersEnquiriesListToRag(res.data) : res;
   }
 
+  @Get('staff')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_MEMBERS_ENQUIRIES_RATE_TIER)
+  @ApiOperation({ summary: 'List active staff options for CRM enquiry handling' })
+  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiQuery({ name: 'branchId', required: false })
+  listStaffOptions(
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
+    @AdminTenantId() libraryId?: string,
+    @Query('branchId') branchId?: string,
+  ): Promise<ApiSuccess<Array<{ id: string; name: string; roleLabel: string }>>> {
+    return this.service.listStaffOptions(libraryId, resolveAuthorizedBranchId(tenantContext, branchId));
+  }
+
   @Get(':id')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_MEMBERS_ENQUIRIES_RATE_TIER)

@@ -35,6 +35,8 @@ export class AdminFinanceRefundsQueryController {
   @ApiQuery({ name: 'page', required: false })
   @ApiQuery({ name: 'limit', required: false })
   @ApiQuery({ name: 'search', required: false })
+  @ApiQuery({ name: 'dateFrom', required: false })
+  @ApiQuery({ name: 'dateTo', required: false })
   async listRefunds(
     @AdminTenantScope() tenantContext?: AdminTenantContext,
     @AdminTenantId() libraryId?: string,
@@ -47,6 +49,8 @@ export class AdminFinanceRefundsQueryController {
       query.page,
       query.limit,
       query.search,
+      query.dateFrom,
+      query.dateTo,
     );
     return query.format === 'rag' ? mapAdminFinanceRefundsListToRag(res.data) : res;
   }

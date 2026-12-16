@@ -14,7 +14,8 @@ export function SuperadminAnalyticsSecurityReportsCharts({
   auditTrends = [],
   threatDistribution = [],
 }: Props) {
-  const maxLogins = Math.max(...auditTrends.map((t) => t.successfulLogins), 1000);
+  const maxLogins = Math.max(...auditTrends.map((t) => t.successfulLogins), 1);
+  const maxFailures = Math.max(...auditTrends.map((t) => t.failedLogins), 1);
 
   return (
     <div
@@ -41,31 +42,37 @@ export function SuperadminAnalyticsSecurityReportsCharts({
         </div>
 
         <div className="space-y-3.5 pt-2">
-          {auditTrends.map((trend) => {
-            const successPercent = Math.min(100, Math.round((trend.successfulLogins / maxLogins) * 100));
-            const failPercent = Math.min(100, Math.round((trend.failedLogins / 100) * 100));
+          {auditTrends.length === 0 ? (
+            <p className="text-xs text-text-secondary py-6 text-center">
+              No authentication trajectory records for the selected period.
+            </p>
+          ) : (
+            auditTrends.map((trend) => {
+              const successPercent = Math.min(100, Math.round((trend.successfulLogins / maxLogins) * 100));
+              const failPercent = Math.min(100, Math.round((trend.failedLogins / maxFailures) * 100));
 
-            return (
-              <div key={trend.period} className="space-y-1.5">
-                <div className="flex flex-col sm:flex-row sm:justify-between gap-1 text-xs">
-                  <span className="font-semibold text-text-primary">{trend.period}</span>
-                  <div className="flex flex-wrap gap-3 font-mono text-xs">
-                    <span className="text-success-text font-semibold">{formatSecurityNumber(trend.successfulLogins)} logins</span>
-                    <span className="text-danger-text font-medium">{trend.failedLogins} failed</span>
-                    <span className="text-warning-text font-bold">{trend.threatEvents} threats</span>
+              return (
+                <div key={trend.period} className="space-y-1.5">
+                  <div className="flex flex-col sm:flex-row sm:justify-between gap-1 text-xs">
+                    <span className="font-semibold text-text-primary">{trend.period}</span>
+                    <div className="flex flex-wrap gap-3 font-mono text-xs">
+                      <span className="text-success-text font-semibold">{formatSecurityNumber(trend.successfulLogins)} logins</span>
+                      <span className="text-danger-text font-medium">{trend.failedLogins} failed</span>
+                      <span className="text-warning-text font-bold">{trend.threatEvents} threats</span>
+                    </div>
+                  </div>
+                  <div className="h-2.5 w-full bg-input border border-border rounded-full overflow-hidden flex gap-1 p-0.5">
+                    <div
+                      className={`sa-w-${Math.max(0, Math.min(100, Math.round(successPercent)))} h-full bg-success rounded-full motion-safe:transition-all motion-safe:duration-500`}
+                    />
+                    <div
+                      className={`sa-w-${Math.max(0, Math.min(100, Math.round(failPercent)))} h-full bg-danger rounded-full motion-safe:transition-all motion-safe:duration-500`}
+                    />
                   </div>
                 </div>
-                <div className="h-2.5 w-full bg-input border border-border rounded-full overflow-hidden flex gap-1 p-0.5">
-                  <div
-                    className={`sa-w-${Math.max(0, Math.min(100, Math.round(successPercent)))} h-full bg-success rounded-full motion-safe:transition-all motion-safe:duration-500`}
-                  />
-                  <div
-                    className={`sa-w-${Math.max(0, Math.min(100, Math.round(failPercent)))} h-full bg-danger rounded-full motion-safe:transition-all motion-safe:duration-500`}
-                  />
-                </div>
-              </div>
-            );
-          })}
+              );
+            })
+          )}
         </div>
       </div>
 
@@ -77,27 +84,33 @@ export function SuperadminAnalyticsSecurityReportsCharts({
         </div>
 
         <div className="space-y-4 my-auto pt-3">
-          {threatDistribution.map((item) => {
-            const isHigh = item.percentage >= 40;
-            const barClass = isHigh ? 'bg-danger' : 'bg-warning';
-            const textColor = isHigh ? 'text-danger-text' : 'text-warning-text';
+          {threatDistribution.length === 0 ? (
+            <p className="text-xs text-text-secondary py-6 text-center">
+              No threat distribution data for the selected filters.
+            </p>
+          ) : (
+            threatDistribution.map((item) => {
+              const isHigh = item.percentage >= 40;
+              const barClass = isHigh ? 'bg-danger' : 'bg-warning';
+              const textColor = isHigh ? 'text-danger-text' : 'text-warning-text';
 
-            return (
-              <div key={item.category} className="space-y-1.5">
-                <div className="flex justify-between items-center text-xs gap-2">
-                  <span className="font-medium text-text-primary">{item.category}</span>
-                  <span className={`font-bold font-mono shrink-0 ${textColor}`}>
-                    {item.percentage}% ({item.count} events)
-                  </span>
+              return (
+                <div key={item.category} className="space-y-1.5">
+                  <div className="flex justify-between items-center text-xs gap-2">
+                    <span className="font-medium text-text-primary">{item.category}</span>
+                    <span className={`font-bold font-mono shrink-0 ${textColor}`}>
+                      {item.percentage}% ({item.count} events)
+                    </span>
+                  </div>
+                  <div className="h-2.5 w-full bg-input border border-border rounded-full overflow-hidden p-0.5">
+                    <div
+                      className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round(item.percentage)))} ${barClass} rounded-full motion-safe:transition-all motion-safe:duration-500`}
+                    />
+                  </div>
                 </div>
-                <div className="h-2.5 w-full bg-input border border-border rounded-full overflow-hidden p-0.5">
-                  <div
-                    className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round(item.percentage)))} ${barClass} rounded-full motion-safe:transition-all motion-safe:duration-500`}
-                  />
-                </div>
-              </div>
-            );
-          })}
+              );
+            })
+          )}
         </div>
 
         <div className="pt-3 border-t border-border text-xs text-text-secondary flex items-center justify-between font-medium">

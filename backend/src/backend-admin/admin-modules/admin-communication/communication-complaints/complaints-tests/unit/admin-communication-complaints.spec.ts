@@ -53,13 +53,55 @@ describe('AdminCommunicationComplaints unit suite', () => {
       (err: unknown) => err instanceof AdminCommunicationComplaintsValidationException,
     );
 
-    const res = await service.listComplaints(LIBRARY_ID, BRANCH_ID, 'OPEN', 'HIGH', 'true', 2, 10);
+    const res = await service.listComplaints(LIBRARY_ID, BRANCH_ID, 'OPEN', 'HIGH', 'true', 2, 10, 'WiFi');
     assert.equal(res.meta?.total, 18);
     assert.equal(res.meta?.totalPages, 2);
     assert.equal(res.meta?.hasNextPage, false);
     assert.equal(res.meta?.hasPrevPage, true);
     assert.equal(calls[0]?.params?.[0], LIBRARY_ID);
     assert.equal(calls[0]?.params?.[1], BRANCH_ID);
+    assert.ok(calls[0]?.sql.includes('student_name'));
+
+    const writeManager = {
+      query: async (sql: string, params?: unknown[]) => {
+        if (sql.includes('SELECT id FROM public.branches')) return [{ id: BRANCH_ID }];
+        return [
+          {
+            id: '44444444-4444-4444-8444-444444444444',
+            library_id: LIBRARY_ID,
+            branch_id: BRANCH_ID,
+            branch_name: 'Main Center',
+            member_id: null,
+            anonymous: Boolean(params?.[3]),
+            subject: 'AC Issue',
+            description: 'Filter needs cleaning',
+            status: 'OPEN',
+            priority: 'URGENT',
+            category: null,
+            is_escalated_to_hq: false,
+            seat_number: null,
+            student_name: params?.[9] ?? null,
+            student_phone: params?.[10] ?? null,
+            resolved_by: null,
+            resolved_date: null,
+            resolved_note: null,
+            created_at: '2026-12-15T10:00:00.000Z',
+            updated_at: '2026-12-15T10:00:00.000Z',
+          },
+        ];
+      },
+    } as unknown as EntityManager;
+    const writeService = new AdminCommunicationComplaintsService({ isInitialized: true, manager: writeManager } as unknown as DataSource, new AdminCommunicationComplaintsRepository());
+    const created = await writeService.createComplaint(LIBRARY_ID, {
+      branchId: BRANCH_ID,
+      subject: 'AC Issue',
+      description: 'Filter needs cleaning',
+      priority: 'URGENT',
+      studentName: 'Rahul Sharma',
+      anonymous: false,
+    });
+    assert.equal(created.data.branchName, 'Main Center');
+    assert.equal(created.data.studentName, 'Rahul Sharma');
   });
 
 });

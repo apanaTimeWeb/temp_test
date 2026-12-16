@@ -13,6 +13,7 @@ import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { Building2, CheckCircle2, Download, FileText, Mail, Printer, Share2, ShieldCheck, User, X } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 
 interface AdminFinancePaymentInvoiceModalProps {
@@ -22,10 +23,14 @@ interface AdminFinancePaymentInvoiceModalProps {
 }
 
 export function AdminFinancePaymentInvoiceModal({ payment, isOpen, onClose }: AdminFinancePaymentInvoiceModalProps) {
+  const t = useTranslations('ADMIN_FINANCE_LEDGER_PAGES');
   if (!isOpen || !payment) return null;
 
+  const currencyCode = payment.currencyCode ?? 'INR';
   const calcs = calculateInvoiceAmounts(payment);
-  const formattedAmount = formatAdminFinanceApiAmount(payment.amount, payment.currencyCode ?? 'INR', payment.amountUnit ?? 'major');
+  const formattedAmount = formatAdminFinanceApiAmount(payment.amount, currencyCode, payment.amountUnit ?? 'major');
+  const formatPart = (val: number) =>
+    formatAdminFinancePaymentsInr(val, Number.isInteger(val) ? 0 : 2, currencyCode);
 
   const handlePrint = () => {
     if (typeof window === 'undefined') return;
@@ -50,10 +55,10 @@ export function AdminFinancePaymentInvoiceModal({ payment, isOpen, onClose }: Ad
       `Date: ${formatDate(payment.date)}\n` +
       `Student Name: ${payment.studentName}\n` +
       `Smart ID: ${payment.smartId}\n` +
-      `Branch: ${payment.branch ?? 'Downtown Central'}\n` +
+      `Branch: ${payment.branch || '—'}\n` +
       `---------------------------------\n` +
-      `Taxable Value: ${formatAdminFinancePaymentsInr(calcs.taxableAmount)}\n` +
-      `GST (18%): ${formatAdminFinancePaymentsInr(calcs.gstAmount)}\n` +
+      `Taxable Value: ${formatPart(calcs.taxableAmount)}\n` +
+      `GST (18%): ${formatPart(calcs.gstAmount)}\n` +
       `*Grand Total: ${formattedAmount}*\n` +
       `Mode: ${payment.mode.toUpperCase()}\n` +
       (payment.txnId ? `Txn ID: ${payment.txnId}\n` : '') +
@@ -66,9 +71,13 @@ export function AdminFinancePaymentInvoiceModal({ payment, isOpen, onClose }: Ad
   };
 
   const handleEmailInvoice = () => {
-    const email = payment.studentEmail || `${payment.studentName.toLowerCase().replace(/\s+/g, '.')}@example.com`;
+    if (!payment.studentEmail) {
+      toast.error(t('EMAIL_MISSING'), { id: 'admin-finance-payments-email-missing' });
+      return;
+    }
+    const email = payment.studentEmail;
     const subject = `Tax Invoice ${calcs.invoiceNumber} - Smart Library`;
-    const body = `Dear ${payment.studentName},\n\nPlease find your tax invoice details for library membership subscription:\n\nInvoice No: ${calcs.invoiceNumber}\nReceipt Ref: ${payment.receiptNumber}\nDate: ${formatDate(payment.date)}\nTotal Amount Paid: ${formattedAmount}\nBranch: ${payment.branch ?? 'Downtown Central'}\nPayment Mode: ${payment.mode.toUpperCase()}\nStatus: Paid in Full\n\nThank you for choosing Smart Library!\nAccounts Team`;
+    const body = `Dear ${payment.studentName},\n\nPlease find your tax invoice details for library membership subscription:\n\nInvoice No: ${calcs.invoiceNumber}\nReceipt Ref: ${payment.receiptNumber}\nDate: ${formatDate(payment.date)}\nTotal Amount Paid: ${formattedAmount}\nBranch: ${payment.branch || '—'}\nPayment Mode: ${payment.mode.toUpperCase()}\nStatus: Paid in Full\n\nThank you for choosing Smart Library!\nAccounts Team`;
     openFinanceMailtoClient(email, subject, body);
   };
 
@@ -90,7 +99,7 @@ export function AdminFinancePaymentInvoiceModal({ payment, isOpen, onClose }: Ad
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-md bg-surface-highlight px-2 py-0.5 text-xs font-medium text-text-primary">
                   <Building2 className="h-3 w-3" aria-hidden="true" />
-                  {payment.branch ?? 'Downtown Central'}
+                  {payment.branch || '—'}
                 </span>
               </div>
               <DialogTitle className="text-xl font-bold tracking-tight text-on-primary">GST Tax Invoice</DialogTitle>
@@ -125,7 +134,7 @@ export function AdminFinancePaymentInvoiceModal({ payment, isOpen, onClose }: Ad
               <div>
                 <p className="font-semibold text-text-primary text-sm">{payment.studentName}</p>
                 <p className="text-xs font-mono text-text-secondary mt-0.5">Smart ID: {payment.smartId}</p>
-                <p className="text-caption text-text-secondary mt-1">Branch: {payment.branch ?? 'Downtown Central'}</p>
+                <p className="text-caption text-text-secondary mt-1">Branch: {payment.branch || '—'}</p>
               </div>
             </div>
 
@@ -135,7 +144,7 @@ export function AdminFinancePaymentInvoiceModal({ payment, isOpen, onClose }: Ad
               </div>
               <div className="space-y-1 text-xs">
                 <div className="flex justify-between"><span className="text-text-secondary">Invoice Date:</span><span className="font-medium text-text-primary">{formatDate(payment.date)}</span></div>
-                <div className="flex justify-between"><span className="text-text-secondary">GSTIN:</span><span className="font-mono text-text-primary">07AABCS1429B1Z8</span></div>
+                <div className="flex justify-between"><span className="text-text-secondary">Tax Category:</span><span className="font-mono text-text-primary">SAC 999293 (GST)</span></div>
                 <div className="flex justify-between"><span className="text-text-secondary">Payment Mode:</span><span className="font-bold uppercase text-primary">{payment.mode}</span></div>
                 {payment.txnId && (
                   <div className="flex justify-between"><span className="text-text-secondary">Txn Ref:</span><span className="font-mono text-text-primary truncate max-w-[150px]">{payment.txnId}</span></div>
@@ -163,8 +172,8 @@ export function AdminFinancePaymentInvoiceModal({ payment, isOpen, onClose }: Ad
                     <span className="text-caption text-text-secondary">Monthly subscription fee</span>
                   </td>
                   <td className="px-3 py-3 text-center font-mono text-text-secondary">999293</td>
-                  <td className="px-3 py-3 text-right font-medium text-text-primary">{formatAdminFinancePaymentsInr(calcs.taxableAmount)}</td>
-                  <td className="px-3 py-3 text-right text-text-secondary">{formatAdminFinancePaymentsInr(calcs.gstAmount)}</td>
+                  <td className="px-3 py-3 text-right font-medium text-text-primary">{formatPart(calcs.taxableAmount)}</td>
+                  <td className="px-3 py-3 text-right text-text-secondary">{formatPart(calcs.gstAmount)}</td>
                   <td className="px-4 py-3 text-right font-bold text-text-primary">{formattedAmount}</td>
                 </tr>
               </tbody>
@@ -174,9 +183,9 @@ export function AdminFinancePaymentInvoiceModal({ payment, isOpen, onClose }: Ad
 
           <div className="flex justify-end">
             <div className="w-full sm:w-64 rounded-xl border border-border bg-card p-3 space-y-2 text-xs">
-              <div className="flex justify-between text-text-secondary"><span>Taxable Amount:</span><span>{formatAdminFinancePaymentsInr(calcs.taxableAmount)}</span></div>
-              <div className="flex justify-between text-text-secondary"><span>CGST (9%):</span><span>{formatAdminFinancePaymentsInr(calcs.cgst)}</span></div>
-              <div className="flex justify-between text-text-secondary"><span>SGST (9%):</span><span>{formatAdminFinancePaymentsInr(calcs.sgst)}</span></div>
+              <div className="flex justify-between text-text-secondary"><span>Taxable Amount:</span><span>{formatPart(calcs.taxableAmount)}</span></div>
+              <div className="flex justify-between text-text-secondary"><span>CGST (9%):</span><span>{formatPart(calcs.cgst)}</span></div>
+              <div className="flex justify-between text-text-secondary"><span>SGST (9%):</span><span>{formatPart(calcs.sgst)}</span></div>
               <div className="flex justify-between font-bold text-sm text-text-primary border-t border-border pt-2">
                 <span>Grand Total:</span>
                 <span className="text-info-text">{formattedAmount}</span>

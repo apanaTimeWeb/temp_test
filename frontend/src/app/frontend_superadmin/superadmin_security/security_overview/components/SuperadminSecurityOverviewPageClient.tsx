@@ -1,7 +1,7 @@
 'use client';
 
 /** Responsibility: Security center landing overview orchestrator assembling compliance, metrics, tenant isolation, governance safeguards, and threat logs. */
-import { Activity, AlertCircle, Globe, Radar, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { Activity, AlertCircle, Globe, Radar, RefreshCw, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import SuperadminSecurityOverviewListSkeleton from '@/app/frontend_superadmin/superadmin_security/security_overview/components/SuperadminSecurityOverviewListSkeleton';
 import {
@@ -18,6 +18,7 @@ export default function SuperadminSecurityOverviewPageClient() {
   const t = useTranslations('SUPERADMIN_SECURITY');
   const {
     loading,
+    isRefreshing,
     errorMessage,
     remoteOverview,
     threatEvents,
@@ -32,6 +33,7 @@ export default function SuperadminSecurityOverviewPageClient() {
     setPageSize,
     handleRunThreatScan,
     handleExportSecurityAudit,
+    refetch,
   } = useSuperadminSecurityOverview();
 
   if (loading && !remoteOverview) {
@@ -68,7 +70,7 @@ export default function SuperadminSecurityOverviewPageClient() {
     {
       id: 'compliance-score',
       label: 'Security & Compliance Score',
-      count: 96,
+      count: remoteOverview?.securityScore ?? 0,
       icon: ShieldCheck,
       theme: 'sky',
       bgGlow: 'bg-card',
@@ -105,14 +107,6 @@ export default function SuperadminSecurityOverviewPageClient() {
         </div>
       )}
 
-      {/* Notice Callout */}
-      <div className="flex items-start gap-3 rounded-2xl border border-warning bg-warning-bg p-4 text-sm text-warning-text" role="status">
-        <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
-        <p className="min-w-0 flex-1 leading-relaxed">
-          {t('COPY.SECURITY_POLICIES_SESSIONS_API_KEY_PREFIXES_FIREWALL_RULES_AND_THREAT_ROWS_ARE_SAMPLE_PREVIEW_DATA_THIS_SCREEN_DOES_NOT_ENFORCE_POLICIES_OR_TERMINATE_SESSIONS_WITHOUT_VERIFIED_HOST_SECURITY_API_CONTRACTS')}
-        </p>
-      </div>
-
       {/* Hero Header */}
       <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
@@ -135,6 +129,15 @@ export default function SuperadminSecurityOverviewPageClient() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              onClick={refetch}
+              disabled={isRefreshing}
+              className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl border border-border bg-surface hover:bg-surface-hover text-text-primary text-xs font-semibold motion-safe:transition-all cursor-pointer disabled:opacity-50"
+            >
+              <RefreshCw size={14} className={isRefreshing ? 'motion-safe:animate-spin' : ''} aria-hidden="true" />
+              <span>{isRefreshing ? 'Refreshing...' : 'Refresh'}</span>
+            </button>
             <button
               type="button"
               onClick={handleRunThreatScan}

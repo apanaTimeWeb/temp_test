@@ -3,6 +3,11 @@
 // RESPONSIBILITY: Renders the top header for the admin module.
 // DATA FLOW: AdminShellRoute -> AdminShellHeader
 
+import {
+  fetchAdminNavigationNotifications,
+  markAdminNavigationNotificationRead,
+  markAllAdminNavigationNotificationsRead,
+} from '@/app/frontend_admin/admin_navigation/navigation_shell/api/admin_navigation_shell.api';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { AdminShellLogoutModal } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminShellLogoutModal';
 import {
@@ -30,49 +35,6 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
-const DEFAULT_HEADER_NOTIFICATIONS: AdminShellHeaderNotificationItem[] = [
-  {
-    id: 'notif-1',
-    title: '3 Desk Subscriptions Expiring',
-    description: 'Renewals due within 48 hours for Downtown Central desks.',
-    time: '10m ago',
-    category: 'Finance',
-    priority: 'high',
-    read: false,
-    branch: 'Downtown Central',
-  },
-  {
-    id: 'notif-2',
-    title: 'New Student Walk-in Inquiries',
-    description: '2 walk-in visitor leads registered at Westside reception.',
-    time: '45m ago',
-    category: 'CRM',
-    priority: 'medium',
-    read: false,
-    branch: 'Westside Branch',
-  },
-  {
-    id: 'notif-3',
-    title: 'Daily Cash Settlement Pending',
-    description: 'Morning shift cash counter closing handover awaits approval.',
-    time: '2h ago',
-    category: 'Accounts',
-    priority: 'high',
-    read: false,
-    branch: 'North Hub',
-  },
-  {
-    id: 'notif-4',
-    title: 'Digital Notice Broadcasted',
-    description: 'Library holiday schedule notice successfully delivered.',
-    time: '1d ago',
-    category: 'Notice',
-    priority: 'info',
-    read: true,
-    branch: 'All Branches',
-  },
-];
-
 function clearAdminClientSession(): void {
   if (typeof window === 'undefined') return;
   for (const key of ['auth_token', 'user', 'token', 'admin_user']) {
@@ -84,14 +46,14 @@ function clearAdminClientSession(): void {
   }
 }
 
-export function AdminShellHeader({ onMobileOpen, collapsed }: AdminShellHeaderProps) {
+export function AdminShellHeader({ onMobileOpen, collapsed, initialNotifications }: AdminShellHeaderProps) {
   const t = useTranslations('ADMIN_SHELL');
   const router = useRouter();
   const { branches, selectedBranchId, setSelectedBranchId } = useAdminBranch();
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
-  const [notifications, setNotifications] = useState<AdminShellHeaderNotificationItem[]>(DEFAULT_HEADER_NOTIFICATIONS);
+  const [notifications, setNotifications] = useState<AdminShellHeaderNotificationItem[]>(() => initialNotifications ?? []);
   const [hour, setHour] = useState<number>(-1);
   const [userName, setUserName] = useState<string>('Admin');
   const [userEmail, setUserEmail] = useState<string>('');
@@ -126,6 +88,22 @@ export function AdminShellHeader({ onMobileOpen, collapsed }: AdminShellHeaderPr
     }
   }, []);
 
+  useEffect(() => {
+    if (initialNotifications) return;
+    let active = true;
+    void fetchAdminNavigationNotifications(selectedBranchId)
+      .then((res) => {
+        if (!active || !res.success || !Array.isArray(res.data)) return;
+        setNotifications(res.data as AdminShellHeaderNotificationItem[]);
+      })
+      .catch(() => {
+        // Notification bell preserves loaded items silently if network unavailable
+      });
+    return () => {
+      active = false;
+    };
+  }, [initialNotifications, selectedBranchId]);
+
   const greeting =
     hour < 0
       ? (t('WELCOME') || 'Welcome')
@@ -139,15 +117,51 @@ export function AdminShellHeader({ onMobileOpen, collapsed }: AdminShellHeaderPr
 
   const unreadCount = notifications.filter((n) => !n.read).length;
 
-  const handleMarkAllAsRead = () => {
+  const handleMarkAllAsRead = async () => {
+    const previous = notifications;
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+    if (!initialNotifications) {
+      try {
+        const res = await markAllAdminNavigationNotificationsRead(selectedBranchId);
+        if (!res.success) {
+          setNotifications(previous);
+          toast.error(t('NOTIFICATIONS_MARK_READ_FAILED') || 'Failed to update notification status. Please try again.', {
+            id: 'admin-shell-mark-all-read-error',
+          });
+          return;
+        }
+      } catch {
+        setNotifications(previous);
+        toast.error(t('NOTIFICATIONS_MARK_READ_FAILED') || 'Failed to update notification status. Please try again.', {
+          id: 'admin-shell-mark-all-read-error',
+        });
+        return;
+      }
+    }
     toast.success(t('NOTIFICATIONS_MARKED_READ') || 'All notifications marked as read', {
       id: 'admin-shell-mark-all-read',
     });
   };
 
-  const handleMarkAsRead = (id: string) => {
+  const handleMarkAsRead = async (id: string) => {
+    const previous = notifications;
     setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
+    if (!initialNotifications) {
+      try {
+        const res = await markAdminNavigationNotificationRead(id);
+        if (!res.success) {
+          setNotifications(previous);
+          toast.error(t('NOTIFICATIONS_MARK_READ_FAILED') || 'Failed to update notification status. Please try again.', {
+            id: 'admin-shell-mark-read-error',
+          });
+        }
+      } catch {
+        setNotifications(previous);
+        toast.error(t('NOTIFICATIONS_MARK_READ_FAILED') || 'Failed to update notification status. Please try again.', {
+          id: 'admin-shell-mark-read-error',
+        });
+      }
+    }
   };
 
   const handleSignOut = useCallback(() => {
@@ -241,6 +255,7 @@ export function AdminShellHeader({ onMobileOpen, collapsed }: AdminShellHeaderPr
             allCaughtUp: t('NOTIFICATIONS_ALL_CAUGHT_UP') || 'All caught up',
             markAllRead: t('NOTIFICATIONS_MARK_ALL_READ') || 'Mark all read',
             viewAll: t('NOTIFICATIONS_VIEW_ALL') || 'View All in Notification Center',
+            emptyState: t('NOTIFICATIONS_EMPTY') || 'No notifications yet',
           }}
           onToggleOpen={() => {
             setIsNotificationsOpen((prev) => !prev);
@@ -261,9 +276,15 @@ export function AdminShellHeader({ onMobileOpen, collapsed }: AdminShellHeaderPr
           administratorLabel={t('ADMINISTRATOR')}
           myProfileLabel={t('MY_PROFILE') ?? 'My Profile'}
           logOutLabel={t('LOG_OUT')}
-          onMouseEnter={() => setIsProfileOpen(true)}
-          onMouseLeave={() => setIsProfileOpen(false)}
-          onToggleOpen={() => setIsProfileOpen((prev) => !prev)}
+          roleLabel={t('ROLE_LABEL') || 'Role:'}
+          statusLabel={t('STATUS_LABEL') || 'Status:'}
+          onlineLabel={t('STATUS_ONLINE') || 'Online'}
+          onMouseEnter={() => {}}
+          onMouseLeave={() => {}}
+          onToggleOpen={() => {
+            setIsProfileOpen((prev) => !prev);
+            setIsNotificationsOpen(false);
+          }}
           onClose={() => setIsProfileOpen(false)}
           onLogoutClick={() => {
             setIsProfileOpen(false);
@@ -276,6 +297,7 @@ export function AdminShellHeader({ onMobileOpen, collapsed }: AdminShellHeaderPr
         open={showLogoutModal}
         userName={userName}
         userEmail={userEmail}
+        administratorLabel={t('ADMINISTRATOR')}
         title={t('LOG_OUT_TITLE')}
         description={t('LOG_OUT_DESCRIPTION')}
         cancelLabel={t('CANCEL')}

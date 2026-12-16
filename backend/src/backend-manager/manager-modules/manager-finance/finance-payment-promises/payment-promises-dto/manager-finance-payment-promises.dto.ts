@@ -20,6 +20,12 @@ export class ManagerPaymentPromisesQueryDto extends PaginationQueryDto {
   @MaxLength(32)
   status?: string;
 
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  search?: string;
+
   @ApiPropertyOptional({ enum: ['json', 'rag'] })
   @IsOptional()
   @IsIn(['json', 'rag'])

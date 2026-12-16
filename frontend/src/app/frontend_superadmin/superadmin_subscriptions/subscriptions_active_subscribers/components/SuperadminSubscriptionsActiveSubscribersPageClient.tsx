@@ -16,7 +16,8 @@ import SuperadminSubscriptionsBulkWhatsAppModal from '@/app/frontend_superadmin/
 import { useState, useMemo } from 'react';
 import type { SuperadminSubscriptionRecord } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/types/SuperadminSubscriptionsActiveSubscribersTypes';
 import SuperadminSubscriptionsActiveSubscribersListSkeleton from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/components/SuperadminSubscriptionsActiveSubscribersListSkeleton';
-import { Users, Package, Building2, ShieldCheck, MessageSquare, Mail, AlertCircle } from 'lucide-react';
+import { SuperadminTablePagination } from '@/app/frontend_superadmin/components/SuperadminTablePagination';
+import { Users, Package, Building2, ShieldCheck, MessageSquare, Mail, AlertCircle, RefreshCw } from 'lucide-react';
 import { formatSuperadminSubscriptionsMajorPreviewCurrency } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/utils/SuperadminSubscriptionsActiveSubscribersFormatters';
 import { useSuperadminSubscriptionsActiveSubscribers } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/hooks/useSuperadminSubscriptionsActiveSubscribers';
 import {
@@ -43,8 +44,15 @@ export default function SuperadminSubscriptionsActiveSubscribersPageClient() {
   const {
     subs,
     loading,
+    isRefreshing,
     errorMessage,
     filteredSubs,
+    total,
+    summary,
+    page,
+    limit,
+    setPage,
+    setLimit,
     searchQuery,
     setSearchQuery,
     planFilter,
@@ -58,6 +66,9 @@ export default function SuperadminSubscriptionsActiveSubscribersPageClient() {
     hasActiveFilters,
     resetFilters,
     showToast,
+    refetch,
+    dispatchWhatsappBatch,
+    isDispatchingWhatsapp,
   } = useSuperadminSubscriptionsActiveSubscribers();
 
   const handleExportCsv = () => {
@@ -196,11 +207,20 @@ export default function SuperadminSubscriptionsActiveSubscribersPageClient() {
     <div className="w-full max-w-full min-w-0 space-y-6">
       {errorMessage && (
         <div
-          className="flex items-start gap-3 rounded-2xl border border-danger bg-danger-bg p-4 text-sm text-danger-text"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger bg-danger-bg p-4 text-sm text-danger-text"
           role="alert"
         >
-          <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
-          <p className="min-w-0 flex-1 leading-relaxed">{errorMessage}</p>
+          <div className="flex items-start gap-3 min-w-0">
+            <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
+            <p className="min-w-0 flex-1 leading-relaxed">{errorMessage}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="rounded-xl border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer"
+          >
+            Retry
+          </button>
         </div>
       )}
 
@@ -222,7 +242,7 @@ export default function SuperadminSubscriptionsActiveSubscribersPageClient() {
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-full border border-border bg-primary-subtle px-2.5 py-0.5 text-badge font-semibold text-primary-text">
                   <ShieldCheck size={12} />
-                  {subs.length} Active Records
+                  {summary?.totalSubscribers ?? total} Active Records
                 </span>
               </div>
               <p className="mt-1 text-xs sm:text-sm text-text-secondary">
@@ -230,6 +250,15 @@ export default function SuperadminSubscriptionsActiveSubscribersPageClient() {
               </p>
             </div>
           </div>
+          <button
+            type="button"
+            disabled={isRefreshing}
+            onClick={() => void refetch()}
+            className="inline-flex items-center gap-1.5 self-start sm:self-auto rounded-xl border border-border bg-surface px-3.5 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-all disabled:opacity-50 cursor-pointer"
+          >
+            <RefreshCw size={14} className={isRefreshing ? 'motion-safe:animate-spin' : ''} />
+            <span>{isRefreshing ? 'Refreshing...' : 'Refresh'}</span>
+          </button>
         </div>
       </div>
 
@@ -240,7 +269,7 @@ export default function SuperadminSubscriptionsActiveSubscribersPageClient() {
       </div>
 
       {/* KPI Cards Grid */}
-      <SuperadminSubscriptionsActiveSubscribersKpis subs={subs} locale={locale} />
+      <SuperadminSubscriptionsActiveSubscribersKpis subs={subs} summary={summary} locale={locale} />
 
       {/* Search & Filter Toolbar */}
       <SuperadminSubscriptionsActiveSubscribersFilterToolbar
@@ -258,17 +287,27 @@ export default function SuperadminSubscriptionsActiveSubscribersPageClient() {
         onExportExcel={handleExportExcel}
         onPrintRoster={handlePrintRoster}
         onBulkWhatsApp={() => setIsBulkWhatsAppOpen(true)}
-        filteredCount={filteredSubs.length}
+        filteredCount={total}
       />
 
       {/* Semantic Subscribers Table */}
       {activeTab === 'Active Subscribers' && (
-        <SuperadminSubscriptionsActiveSubscribersSemanticTable
-          rowData={filteredSubs as unknown as readonly Record<string, unknown>[]}
-          columnDefs={colDefs}
-          pagination={true}
-          paginationPageSize={10}
-        />
+        <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-card">
+          <SuperadminSubscriptionsActiveSubscribersSemanticTable
+            rowData={filteredSubs as unknown as readonly Record<string, unknown>[]}
+            columnDefs={colDefs}
+            pagination={false}
+            hideFilter={true}
+          />
+          <SuperadminTablePagination
+            page={Math.max(0, page - 1)}
+            pageSize={limit}
+            totalItems={total}
+            onPageChange={(nextPage) => setPage(nextPage + 1)}
+            onPageSizeChange={setLimit}
+            itemLabel="subscribers"
+          />
+        </div>
       )}
 
       {/* Bulk WhatsApp Modal */}
@@ -276,6 +315,8 @@ export default function SuperadminSubscriptionsActiveSubscribersPageClient() {
         isOpen={isBulkWhatsAppOpen}
         onClose={() => setIsBulkWhatsAppOpen(false)}
         subscribers={filteredSubs}
+        onDispatchBatch={dispatchWhatsappBatch}
+        isDispatching={isDispatchingWhatsapp}
       />
     </div>
   );

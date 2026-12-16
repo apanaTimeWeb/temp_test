@@ -47,10 +47,6 @@ export class SuperadminNotificationsDeliveryLogsService {
     return this.repo;
   }
 
-  seed(items: readonly NotificationDeliveryLogRecord[]): void {
-    this.assertRepository().seed(items);
-  }
-
   async list(
     actor: { actorId: string; roleId: string; permissions: readonly string[] },
     channel?: string,

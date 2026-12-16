@@ -28,6 +28,8 @@ export function useAdminCommunicationComplaintsMutations() {
       subject: string;
       description: string;
       anonymous?: boolean;
+      studentName?: string;
+      priority?: 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
     }) => {
       const intent = `create:${body.branchId}:${body.subject}`;
       const res = await createAdminCommunicationComplaint(body, getKey(intent));
@@ -46,7 +48,8 @@ export function useAdminCommunicationComplaintsMutations() {
     mutationFn: async (params: {
       id: string;
       body: {
-        status: 'OPEN' | 'IN_PROGRESS' | 'RESOLVED' | 'ESCALATED';
+        status: 'OPEN' | 'IN_PROGRESS' | 'RESOLVED';
+        isEscalatedToHq?: boolean;
         resolvedNote?: string;
       };
     }) => {

@@ -2,11 +2,13 @@
 // Unit & component tests for Superadmin Billing Reports
 
 import React from 'react';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SuperadminAnalyticsBillingReportsMain } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/components/SuperadminAnalyticsBillingReportsMain';
 import { SuperadminAnalyticsBillingReportsKpiGrid } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/components/SuperadminAnalyticsBillingReportsKpiGrid';
+import { SuperadminAnalyticsBillingReportsFilterBar } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/components/SuperadminAnalyticsBillingReportsFilterBar';
+import { DEFAULT_BILLING_REPORTS_FILTERS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/constants/SuperadminAnalyticsBillingReportsConstants';
 
 function renderWithClient(ui: React.ReactElement) {
   const queryClient = new QueryClient({
@@ -21,6 +23,10 @@ function renderWithClient(ui: React.ReactElement) {
 }
 
 describe('SuperadminAnalyticsBillingReports Component Tests', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('renders all 6 financial KPI metric stat cards', () => {
     const mockKpis = {
       totalRevenueMinor: 145000000,
@@ -47,6 +53,20 @@ describe('SuperadminAnalyticsBillingReports Component Tests', () => {
     expect(screen.getByText(/Refunds Processed/i)).toBeDefined();
   });
 
+  it('does not inject hardcoded plan names when filterOptions is absent', () => {
+    render(
+      <SuperadminAnalyticsBillingReportsFilterBar
+        filters={DEFAULT_BILLING_REPORTS_FILTERS}
+        searchInput=""
+        onSearchChange={() => {}}
+        onFilterChange={() => {}}
+        onResetFilters={() => {}}
+      />
+    );
+    expect(screen.queryByText('Starter Plan')).toBeNull();
+    expect(screen.queryByText('Enterprise Elite')).toBeNull();
+  });
+
   it('renders main orchestrator with filter bar and table', async () => {
     renderWithClient(<SuperadminAnalyticsBillingReportsMain />);
 
@@ -68,5 +88,19 @@ describe('SuperadminAnalyticsBillingReports Component Tests', () => {
       expect(screen.getByTestId('billing-export-print-btn')).toBeDefined();
       expect(screen.getByTestId('billing-export-download-btn')).toBeDefined();
     });
+  });
+
+  it('allows up to 100 chars in search input matching backend FilterDto', () => {
+    render(
+      <SuperadminAnalyticsBillingReportsFilterBar
+        filters={DEFAULT_BILLING_REPORTS_FILTERS}
+        searchInput=""
+        onSearchChange={() => {}}
+        onFilterChange={() => {}}
+        onResetFilters={() => {}}
+      />
+    );
+    const input = screen.getByLabelText('Search billing invoices') as HTMLInputElement;
+    expect(input.maxLength).toBe(100);
   });
 });

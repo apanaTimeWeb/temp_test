@@ -11,6 +11,7 @@ import SuperadminLibrariesOnboardingSetupStep3Form from '@/app/frontend_superadm
 import SuperadminLibrariesOnboardingSetupStep4Form from '@/app/frontend_superadmin/superadmin_libraries/libraries_onboarding_setup/components/SuperadminLibrariesOnboardingSetupStep4Form';
 import SuperadminSetupWizardOverviewSkipModal from '@/app/frontend_superadmin/superadmin_libraries/libraries_onboarding_setup/components/SuperadminLibrariesOnboardingSetupSkipModal';
 import SuperadminLibrariesOnboardingSetupStepper from '@/app/frontend_superadmin/superadmin_libraries/libraries_onboarding_setup/components/SuperadminLibrariesOnboardingSetupStepper';
+import SuperadminLibrariesOnboardingSetupListSkeleton from '@/app/frontend_superadmin/superadmin_libraries/libraries_onboarding_setup/components/SuperadminLibrariesOnboardingSetupListSkeleton';
 import { useTranslations, useLocale } from 'next-intl';
 import { useSuperadminLibrariesOnboardingSetupWizard } from '@/app/frontend_superadmin/superadmin_libraries/libraries_onboarding_setup/hooks/useSuperadminLibrariesOnboardingSetupWizard';
 
@@ -18,11 +19,15 @@ export default function SuperadminLibrariesOnboardingSetupPageClient() {
   const tCopy = useTranslations('SUPERADMIN_SETUP_WIZARD');
   const locale = useLocale();
   const {
-    step, setStep, progress,
+    step, setStep, progress, isHydrating, isSavingStep,
     branch, setBranch, shifts, setShifts, seats, setSeats, plans, setPlans,
     launchNotice, isLaunching, showSkipModal, openSkipModal, closeSkipModal,
     setHasUnsavedChanges, handleWizardDirtyChange, nextStep, prevStep, handleLaunch, handleSkipToDashboard,
   } = useSuperadminLibrariesOnboardingSetupWizard(tCopy('COPY.UNSAVED_CHANGES_WARNING'));
+
+  if (isHydrating) {
+    return <SuperadminLibrariesOnboardingSetupListSkeleton />;
+  }
 
   return (
     <div className="sa-wizard-shell w-full max-w-full min-w-0 space-y-6 pb-12">
@@ -62,10 +67,10 @@ export default function SuperadminLibrariesOnboardingSetupPageClient() {
         </div>
 
         {/* Step Forms */}
-        {step === 1 && <SuperadminLibrariesOnboardingSetupStep1Form initialValues={branch} onDirtyChange={handleWizardDirtyChange} onNext={d => { setBranch(d); setHasUnsavedChanges(true); nextStep(); }} />}
-        {step === 2 && <SuperadminLibrariesOnboardingSetupStep2Form initialValues={shifts} onDirtyChange={handleWizardDirtyChange} onNext={d => { setShifts(d); setHasUnsavedChanges(true); nextStep(); }} />}
-        {step === 3 && <SuperadminLibrariesOnboardingSetupStep3Form initialValues={seats} onDirtyChange={handleWizardDirtyChange} onNext={d => { setSeats(d); setHasUnsavedChanges(true); nextStep(); }} />}
-        {step === 4 && <SuperadminLibrariesOnboardingSetupStep4Form initialValues={plans} onDirtyChange={handleWizardDirtyChange} onNext={d => { setPlans(d); setHasUnsavedChanges(true); nextStep(); }} />}
+        {step === 1 && <SuperadminLibrariesOnboardingSetupStep1Form initialValues={branch} onDirtyChange={handleWizardDirtyChange} onNext={d => { setBranch(d); setHasUnsavedChanges(true); nextStep({ branch: d }); }} />}
+        {step === 2 && <SuperadminLibrariesOnboardingSetupStep2Form initialValues={shifts} onDirtyChange={handleWizardDirtyChange} onNext={d => { setShifts(d); setHasUnsavedChanges(true); nextStep({ shifts: d }); }} />}
+        {step === 3 && <SuperadminLibrariesOnboardingSetupStep3Form initialValues={seats} onDirtyChange={handleWizardDirtyChange} onNext={d => { setSeats(d); setHasUnsavedChanges(true); nextStep({ seats: d }); }} />}
+        {step === 4 && <SuperadminLibrariesOnboardingSetupStep4Form initialValues={plans} onDirtyChange={handleWizardDirtyChange} onNext={d => { setPlans(d); setHasUnsavedChanges(true); nextStep({ plans: d }); }} />}
 
         {/* ── Step 5: Launch ── */}
         {step === 5 && (
@@ -172,10 +177,11 @@ export default function SuperadminLibrariesOnboardingSetupPageClient() {
               type="submit"
               id="wizard-next-btn"
               form={`step${step}-form`}
-              className="sa-wizard-next-btn inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs sm:text-sm shadow-card motion-safe:transition-all motion-safe:active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              disabled={isSavingStep}
+              className="sa-wizard-next-btn inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs sm:text-sm shadow-card motion-safe:transition-all motion-safe:active:scale-95 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               data-testid="superadmin-setup-wizard-setup-wizard-overview-wizard-next-btn-5"
             >
-              {tCopy("COPY.NEXT_STEP")} <ChevronRight size={16} />
+              {isSavingStep ? 'Saving...' : tCopy("COPY.NEXT_STEP")} <ChevronRight size={16} />
             </button>
           </div>
         ) : (

@@ -8,6 +8,10 @@ export interface ManagerCollectFeeLookupItemDomain {
   phone: string;
   branchId: string;
   planName: string | null;
+  shiftName: string | null;
+  seatNumber: string | null;
+  validUpto: string | null;
+  status: string;
   dueFeeMinor: number;
   totalPaidMinor: number;
   currency: string;

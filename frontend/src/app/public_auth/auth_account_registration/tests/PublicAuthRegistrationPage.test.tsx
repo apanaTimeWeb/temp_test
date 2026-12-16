@@ -4,9 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import PublicAuthRegistrationPage from '@/app/public_auth/auth_account_registration/components/PublicAuthRegistrationPage';
 import { requirePublicAuthRegistrationEndpointPath } from '@/app/public_auth/auth_account_registration/utils/PublicAuthRegistrationUrlGuard';
 
-const mocks = vi.hoisted(() => ({ mutateAsync: vi.fn(), getKey: vi.fn(async () => 'synthetic-idempotency-key'), clearKey: vi.fn(), replace: vi.fn() }));
+const mocks = vi.hoisted(() => ({ mutateAsync: vi.fn(), getKey: vi.fn(async () => 'synthetic-idempotency-key'), clearKey: vi.fn(), replace: vi.fn(), push: vi.fn() }));
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
-vi.mock('next/navigation', () => ({ useRouter: () => ({ replace: mocks.replace, push: vi.fn() }) }));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ replace: mocks.replace, push: mocks.push }) }));
 vi.mock('@/app/public_auth/auth_account_registration/hooks/usePublicAuthRegistrationMutation', () => ({
   usePublicAuthRegistrationMutation: () => ({ mutateAsync: mocks.mutateAsync, isPending: false }),
   extractPublicAuthRegistrationValidationErrors: () => [],
@@ -28,36 +28,23 @@ describe('PublicAuthRegistrationPage critical controls', () => {
     expect(() => requirePublicAuthRegistrationEndpointPath('/api/auth/signup?redirect=external')).toThrow();
   });
   afterEach(() => vi.unstubAllEnvs());
-  it('fills all six signup fields from synthetic fixture data without submitting', () => {
+  it('never renders mock demo-fill controls in the production registration form', () => {
     vi.stubEnv('NODE_ENV', 'test');
-    vi.stubEnv('NEXT_PUBLIC_AUTH_DEMO_FILL_ENABLED', 'true');
-    render(<PublicAuthRegistrationPage />);
-    fireEvent.click(screen.getByTestId('auth-signup-demo-fill'));
-    expect(screen.getByTestId('auth-signup-owner-name-input')).toHaveValue('Audit User');
-    expect(screen.getByTestId('auth-signup-library-name-input')).toHaveValue('Example Library');
-    expect(screen.getByTestId('auth-signup-email-input')).toHaveValue('person@example.invalid');
-    expect(screen.getByTestId('auth-signup-phone-input')).toHaveValue('+919876543210');
-    expect(screen.getByTestId('auth-signup-password-input')).toHaveValue('SyntheticPassword1');
-    expect(screen.getByTestId('auth-signup-confirm-password-input')).toHaveValue('SyntheticPassword1');
-    expect(mocks.mutateAsync).not.toHaveBeenCalled();
-  });
-
-  it('keeps schema validation active after a demo-filled field is cleared', async () => {
-    vi.stubEnv('NODE_ENV', 'test');
-    vi.stubEnv('NEXT_PUBLIC_AUTH_DEMO_FILL_ENABLED', 'true');
-    render(<PublicAuthRegistrationPage />);
-    fireEvent.click(screen.getByTestId('auth-signup-demo-fill'));
-    fireEvent.change(screen.getByTestId('auth-signup-owner-name-input'), { target: { value: '' } });
-    fireEvent.click(screen.getByTestId('auth-signup-submit'));
-    expect(await screen.findByTestId('auth-signup-owner-validation-error')).toBeInTheDocument();
-    expect(mocks.mutateAsync).not.toHaveBeenCalled();
-  });
-
-  it('hides demo fill in production', () => {
-    vi.stubEnv('NODE_ENV', 'production');
     vi.stubEnv('NEXT_PUBLIC_AUTH_DEMO_FILL_ENABLED', 'true');
     render(<PublicAuthRegistrationPage />);
     expect(screen.queryByTestId('auth-signup-demo-fill')).not.toBeInTheDocument();
+  });
+
+  it('sanitizes non-phone characters on phone input change and enforces dirty-form leave confirmation', () => {
+    render(<PublicAuthRegistrationPage />);
+    const phone = screen.getByTestId('auth-signup-phone-input');
+    fireEvent.change(phone, { target: { value: '+91 abc98765' } });
+    expect(phone).toHaveValue('+91 98765');
+
+    fireEvent.click(screen.getByTestId('auth-signup-back-to-login-link'));
+    expect(screen.getByTestId('auth-signup-leave-dialog')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('auth-signup-leave-confirm'));
+    expect(mocks.push).toHaveBeenCalledWith('/auth/login');
   });
 
   it('marks all schema-required visible signup fields as required', () => {
@@ -108,7 +95,7 @@ describe('PublicAuthRegistrationPage critical controls', () => {
 
     mocks.mutateAsync.mockResolvedValueOnce({ success: true, message: 'Accepted', data: null });
     fireEvent.click(screen.getByTestId('auth-signup-submit'));
-    await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith('/superadmin/superadmin_setup-wizard'));
+    await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith('/auth/login?registered=1'));
     expect(mocks.mutateAsync).toHaveBeenLastCalledWith({ payload: { ownerName: 'Audit User', libraryName: 'Example Library', email: 'person@example.invalid', phone: '+919876543210', password: 'SyntheticPassword1' }, idempotencyKey: 'synthetic-idempotency-key' });
     expect(mocks.mutateAsync).toHaveBeenCalledTimes(2);
   });

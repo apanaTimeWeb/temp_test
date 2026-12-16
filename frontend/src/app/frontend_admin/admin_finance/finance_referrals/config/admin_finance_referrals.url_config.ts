@@ -1,5 +1,5 @@
 export const ADMIN_FINANCE_REFERRALS_ROUTES = {
-  ROOT: '/admin/finance/referrals',
+  ROOT: '/admin/admin_finance/finance_referrals',
 } as const;
 
 export const ADMIN_FINANCE_REFERRALS_API = {

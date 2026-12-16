@@ -1,66 +1,125 @@
-// RESPONSIBILITY: Behavioral unit tests for superadmin-support-tickets.
-
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { SuperadminSupportTicketsInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-exceptions/superadmin-support-tickets-exceptions.js';
+import { SuperadminSupportTicketsSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-repositories/superadmin-support-tickets-search.repository.js';
 import { SuperadminSupportTicketsService } from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-services/superadmin-support-tickets.service.js';
+import type {
+  SupportTicketRecord,
+  SupportTicketsRepositoryPort,
+} from '@/backend-superadmin/superadmin-modules/superadmin-support/support-tickets/tickets-types/superadmin-support-tickets-record.types.js';
 
-const SUPERADMIN_ACTOR = {
-  actorId: 'superadmin-1',
-  roleId: 'SUPERADMIN',
-  permissions: [
-    'superadmin.support.tickets.view',
-    'superadmin.support.tickets.create',
-    'superadmin.support.tickets.update',
-  ],
-} as const;
+function createRepositoryDouble(initial: SupportTicketRecord[] = []): {
+  repo: SupportTicketsRepositoryPort;
+  auditOps: string[];
+} {
+  const store = new Map<string, SupportTicketRecord>(initial.map((item) => [item.id, item]));
+  const auditOps: string[] = [];
 
-test('support-tickets creates, transitions, escalates, and emits RAG queue', async () => {
-  const service = new SuperadminSupportTicketsService();
-  service.seed([]);
+  const repo: SupportTicketsRepositoryPort = {
+    async findPageAsync(query) {
+      const all = Array.from(store.values());
+      const filtered = all.filter((item) => {
+        if (query.status && query.status.toLowerCase() !== 'all' && item.status.toLowerCase() !== query.status.toLowerCase()) {
+          return false;
+        }
+        if (query.priority && query.priority.toLowerCase() !== 'all' && item.priority.toLowerCase() !== query.priority.toLowerCase()) {
+          return false;
+        }
+        if (query.category && query.category.toLowerCase() !== 'all' && item.category.toLowerCase() !== query.category.toLowerCase()) {
+          return false;
+        }
+        if (query.search) {
+          const needle = query.search.toLowerCase();
+          return (
+            item.id.toLowerCase().includes(needle) ||
+            item.subject.toLowerCase().includes(needle) ||
+            item.tenantName.toLowerCase().includes(needle) ||
+            item.assignedTo.toLowerCase().includes(needle)
+          );
+        }
+        return true;
+      });
+      const offset = (query.page - 1) * query.limit;
+      const items = filtered.slice(offset, offset + query.limit);
+      return {
+        items,
+        total: filtered.length,
+        page: query.page,
+        limit: query.limit,
+        summary: {
+          total: all.length,
+          openCount: all.filter((item) => ['Open', 'In-Progress', 'Escalated', 'Reopened'].includes(item.status)).length,
+          slaBreachCount: all.filter((item) => item.slaBreach).length,
+          resolvedCount: all.filter((item) => item.status === 'Resolved' || item.status === 'Closed').length,
+        },
+      };
+    },
+    async findByIdAsync(id) {
+      return store.get(id) ?? null;
+    },
+    async saveAsync(record, operation, auditMeta) {
+      store.set(record.id, record);
+      auditOps.push(`${operation}:${auditMeta.actorId}`);
+      return record;
+    },
+  };
 
-  const ticket = await service.create(SUPERADMIN_ACTOR, {
-    libraryId: 'lib-1',
-    tenantName: 'Takshila Central Library',
-    category: 'Billing issue',
-    priority: 'Urgent',
-    subject: 'Razorpay webhook signature mismatch',
-  });
-  assert.equal(ticket.status, 'Open');
+  return { repo, auditOps };
+}
 
-  const escalated = await service.transition(SUPERADMIN_ACTOR, ticket.id, {
-    status: 'Escalated',
-    escalatedTo: 'Billing Operations Lead',
-    resolutionNotes: 'Assigned to billing ops',
-  });
-  assert.equal(escalated.status, 'Escalated');
-
-  const rag = await service.list(SUPERADMIN_ACTOR, undefined, 'rag');
-  assert.ok('format' in rag && rag.format === 'rag');
-  assert.match(rag.document, /Razorpay webhook signature mismatch/);
+test('support-tickets: fail-closed repository throws when DataSource is not initialized', async () => {
+  const repo = new SuperadminSupportTicketsSearchRepository(undefined);
+  await assert.rejects(
+    () => repo.findPageAsync({ page: 1, limit: 10 }),
+    (err: unknown) => err instanceof SuperadminSupportTicketsInternalException,
+  );
+  await assert.rejects(
+    () => repo.findByIdAsync('TKT-101'),
+    (err: unknown) => err instanceof SuperadminSupportTicketsInternalException,
+  );
 });
 
-test('support-tickets throws not-found and rejects unauthorized actor', async () => {
-  const service = new SuperadminSupportTicketsService();
-  service.seed([]);
+test('support-tickets: create, filter/paginate, and transition support tickets cleanly', async () => {
+  const { repo, auditOps } = createRepositoryDouble();
+  const service = new SuperadminSupportTicketsService(repo);
+  const auditMeta = { actorId: 'superadmin-1', roleId: 'SUPERADMIN', requestId: undefined, ipAddress: null };
 
-  await assert.rejects(
-    () => service.transition(SUPERADMIN_ACTOR, 'missing-ticket', { status: 'Resolved' }),
-    /was not found/i,
+  const created = await service.create(
+    {
+      libraryId: 'lib-1',
+      tenantName: 'Central Knowledge Hub',
+      category: 'Billing issue',
+      priority: 'Urgent',
+      subject: 'Invoice mismatch after plan upgrade',
+      desc: 'Plan invoice still reflects Starter pricing.',
+    },
+    auditMeta,
   );
 
-  await assert.rejects(
-    () =>
-      service.list({
-        actorId: 'staff-1',
-        roleId: 'STAFF',
-        permissions: [],
-      }),
-    /FORBIDDEN|permission|role|superadmin/i,
-  );
-});
+  assert.equal(created.auditAction, 'CREATE_TICKET');
+  assert.equal(created.ticket.status, 'Open');
+  assert.equal(created.ticket.slaBreach, true);
 
-test('support-tickets fails closed when DataSource is uninitialized and repository is unseeded', async () => {
-  const service = new SuperadminSupportTicketsService();
-  await assert.rejects(() => service.list(SUPERADMIN_ACTOR), /DataSource is not initialized/i);
+  const page1 = await service.list({ priority: 'Urgent', search: 'Invoice', page: 1, limit: 10 }, 'rag');
+  assert.equal(page1.total, 1);
+  assert.equal(page1.summary.total, 1);
+  assert.equal(page1.summary.openCount, 1);
+  assert.equal(page1.summary.slaBreachCount, 1);
+  assert.ok(page1.ragContext?.text.includes('Central Knowledge Hub'));
+
+  const transitioned = await service.transition(
+    created.ticket.id,
+    {
+      status: 'Resolved',
+      assignedTo: 'ops-lead-1',
+      resolutionNotes: 'Recalculated prorated invoice.',
+    },
+    auditMeta,
+  );
+
+  assert.equal(transitioned.auditAction, 'TRANSITION_TICKET');
+  assert.equal(transitioned.ticket.status, 'Resolved');
+  assert.equal(transitioned.ticket.assignedTo, 'ops-lead-1');
+  assert.deepEqual(auditOps, ['create:superadmin-1', 'transition:superadmin-1']);
 });

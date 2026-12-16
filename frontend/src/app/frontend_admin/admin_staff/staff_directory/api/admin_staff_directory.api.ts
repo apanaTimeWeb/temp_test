@@ -1,6 +1,11 @@
 import { ADMIN_STAFF_DIRECTORY_API } from '@/app/frontend_admin/admin_staff/staff_directory/config/admin_staff_directory.url_config';
 import type { AdminStaffDirectoryManager } from '@/app/frontend_admin/admin_staff/staff_directory/schemas/AdminStaffDirectorySchema';
 import { AdminStaffDirectoryApiResponseSchema } from '@/app/frontend_admin/admin_staff/staff_directory/schemas/AdminStaffDirectorySchema';
+import type {
+  AdminStaffActivityRecord,
+  AdminStaffLoginHistoryRecord,
+  AdminStaffSessionRecord,
+} from '@/app/frontend_admin/admin_staff/staff_directory/types/AdminStaffDirectoryComponentTypes';
 import { apiFetch } from '@/lib/api';
 import { parseApiResponseData } from '@/lib/apiSchema';
 import { displayValue } from '@/lib/display_value';
@@ -26,6 +31,8 @@ function normalizeStaffDirectoryEnvelope(rawPayload: unknown): unknown {
       const rawStatus = typeof rec.status === 'string' ? rec.status : '';
       return {
         ...rec,
+        ...(typeof rec.branchId === 'string' && rec.branchId.trim() ? { branchId: rec.branchId } : {}),
+        ...(typeof (rec.role ?? rec.roleLabel) === 'string' ? { role: String(rec.role ?? rec.roleLabel) } : {}),
         branch: displayValue(rec.branch ?? rec.branchName),
         status: STAFF_DIRECTORY_STATUS_MAP[rawStatus] ?? rec.status,
         lastActive: displayValue(rec.lastActive ?? rec.lastActiveAt),
@@ -36,8 +43,11 @@ function normalizeStaffDirectoryEnvelope(rawPayload: unknown): unknown {
 
 /** Typed feature-owned transport boundary. Exact backend fields are constrained by the current supplied frontend scope. */
 export async function fetchAdminStaffDirectory(branchId?: string): Promise<AdminStaffDirectoryManager[]> {
-  const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
-  const rawPayload = await apiFetch<unknown>(`${ADMIN_STAFF_DIRECTORY_API.LIST}${qs}`);
+  const qs = new URLSearchParams({ page: '1', limit: '100' });
+  if (branchId && branchId !== 'all' && branchId !== 'ALL') {
+    qs.set('branchId', branchId);
+  }
+  const rawPayload = await apiFetch<unknown>(`${ADMIN_STAFF_DIRECTORY_API.LIST}?${qs.toString()}`);
   const payload = parseApiResponseData(normalizeStaffDirectoryEnvelope(rawPayload), AdminStaffDirectoryApiResponseSchema);
   return payload.map((manager) => ({ ...manager, id: String(manager.id) }));
 }
@@ -67,11 +77,13 @@ export async function createAdminStaffMember(
   const rawStatus = typeof r.status === 'string' ? r.status : 'ACTIVE';
   return {
     id: String(r.id ?? ''),
+    ...(typeof r.branchId === 'string' && r.branchId.trim() ? { branchId: r.branchId } : { branchId: payload.branchId }),
     name: String(r.name ?? payload.name),
     username: String(r.username ?? payload.username),
     email: String(r.email ?? payload.email),
     phone: String(r.phone ?? payload.phone),
     branch: displayValue(r.branchName ?? r.branch),
+    ...(typeof (r.roleLabel ?? r.role) === 'string' ? { role: String(r.roleLabel ?? r.role) } : {}),
     status: STAFF_DIRECTORY_STATUS_MAP[rawStatus] ?? 'Active',
     lastActive: displayValue(r.lastActiveAt ?? r.lastActive),
   };
@@ -92,6 +104,52 @@ export async function updateAdminStaffMember(
   }
 }
 
-// Feature-scoped TanStack Query cache keys belong to this entity-family API contract.
-/** Feature-scoped TanStack Query keys for admin_staff_directory. Keep server-state cache ownership inside this feature. */
+export async function deleteAdminStaffMember(id: string, idempotencyKey: string): Promise<void> {
+  const rawPayload = await apiFetch<{ success?: boolean; message?: string }>(ADMIN_STAFF_DIRECTORY_API.DETAIL(id), {
+    method: 'DELETE',
+    idempotencyKey,
+  });
+  if (rawPayload && typeof rawPayload === 'object' && 'success' in rawPayload && rawPayload.success === false) {
+    throw new Error(rawPayload.message || 'Failed to remove staff member');
+  }
+}
+
+function buildAuditQueryString(branchId?: string, staffId?: string): string {
+  const qs = new URLSearchParams({ page: '1', limit: '100' });
+  if (branchId && branchId !== 'all' && branchId !== 'ALL') qs.set('branchId', branchId);
+  if (staffId) qs.set('staffId', staffId);
+  return `?${qs.toString()}`;
+}
+
+function unwrapAuditArray<T>(rawPayload: unknown, fallbackError: string): T[] {
+  if (!rawPayload || typeof rawPayload !== 'object') return [];
+  const env = rawPayload as { success?: boolean; data?: unknown; message?: string };
+  if (env.success === false) throw new Error(env.message || fallbackError);
+  return Array.isArray(env.data) ? (env.data as T[]) : [];
+}
+
+export async function fetchAdminStaffSessions(branchId?: string, staffId?: string): Promise<AdminStaffSessionRecord[]> {
+  const raw = await apiFetch<unknown>(`${ADMIN_STAFF_DIRECTORY_API.SESSIONS}${buildAuditQueryString(branchId, staffId)}`);
+  return unwrapAuditArray<AdminStaffSessionRecord>(raw, 'Failed to load active staff sessions');
+}
+
+export async function revokeAdminStaffSession(sessionId: string, idempotencyKey: string): Promise<void> {
+  const raw = await apiFetch<{ success?: boolean; message?: string }>(ADMIN_STAFF_DIRECTORY_API.REVOKE_SESSION(sessionId), {
+    method: 'DELETE',
+    idempotencyKey,
+  });
+  if (raw && typeof raw === 'object' && raw.success === false) {
+    throw new Error(raw.message || 'Failed to revoke session');
+  }
+}
+
+export async function fetchAdminStaffLoginHistory(branchId?: string, staffId?: string): Promise<AdminStaffLoginHistoryRecord[]> {
+  const raw = await apiFetch<unknown>(`${ADMIN_STAFF_DIRECTORY_API.HISTORY}${buildAuditQueryString(branchId, staffId)}`);
+  return unwrapAuditArray<AdminStaffLoginHistoryRecord>(raw, 'Failed to load login history');
+}
+
+export async function fetchAdminStaffActivity(branchId?: string, staffId?: string): Promise<AdminStaffActivityRecord[]> {
+  const raw = await apiFetch<unknown>(`${ADMIN_STAFF_DIRECTORY_API.ACTIVITY}${buildAuditQueryString(branchId, staffId)}`);
+  return unwrapAuditArray<AdminStaffActivityRecord>(raw, 'Failed to load staff activity');
+}
 

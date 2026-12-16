@@ -68,3 +68,17 @@ test('users-directory repository uses parenthesized deleted_at predicate in user
   assert.equal(calls.length, 1);
   assert.match(calls[0].sql, /WHERE deleted_at IS NULL AND \(LOWER\(username\) = LOWER\(\$1\) OR LOWER\(email\) = LOWER\(\$2\)\)/);
 });
+
+test('users-directory softDelete removes user and blocks self-deletion', async () => {
+  const { userService, stubs, actor } = createUsersDirectoryHarness();
+  await assert.rejects(() => userService.softDelete(actor, actor.actorId), /own active account/i);
+
+  const deleted = await userService.softDelete(actor, 'usr-001');
+  assert.equal(deleted.success, true);
+  assert.equal(deleted.operation, 'delete');
+  assert.equal(stubs.auditLog.at(-1)?.operation, 'IDENTITY.USER.DELETED');
+
+  const dir = await userService.list(actor, {});
+  assert.ok('items' in dir);
+  assert.equal(dir.total, 2);
+});

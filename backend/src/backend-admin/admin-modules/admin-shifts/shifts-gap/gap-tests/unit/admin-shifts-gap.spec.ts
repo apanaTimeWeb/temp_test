@@ -70,7 +70,26 @@ describe('AdminShiftsGap unit suite', () => {
     assert.equal(res.total, 2);
     assert.equal(res.items[0].vacantSeats, 10);
     assert.equal(res.items[0].occupancyPercent, 75);
+    assert.equal(res.items[0].currency, 'INR');
     assert.equal(res.items[1].vacantSeats, 0);
     assert.equal(res.items[1].occupancyPercent, 0);
+  });
+
+  it('uses shiftId and shiftName in RAG projection and strips extended PII keys', () => {
+    const rag = mapAdminShiftsGapListToRag([
+      {
+        shiftId: 'shift-1',
+        shiftName: 'Early Bird',
+        branchId: BRANCH_ID,
+        contactEmail: 'staff@lib.test',
+        ipAddress: '192.168.1.10',
+        vacantSeats: 8,
+      },
+    ]) as Array<{ id: string; title: string; metadata: Record<string, unknown> }>;
+
+    assert.equal(rag[0].id, 'shift-1');
+    assert.equal(rag[0].title, 'Early Bird');
+    assert.equal('contactEmail' in rag[0].metadata, false);
+    assert.equal('ipAddress' in rag[0].metadata, false);
   });
 });

@@ -11,10 +11,23 @@ export function computeSystemUsageAggregates(
 ): SystemUsageAggregates {
   let totalBranchesUsed = 0;
   let totalBranchesLimit = 0;
+  let totalAdminsUsed = 0;
+  let totalAdminsLimit = 0;
+  let totalStaffUsed = 0;
+  let totalStaffLimit = 0;
   let totalMembersUsed = 0;
   let totalMembersLimit = 0;
   let totalStorageUsedGb = 0;
   let totalStorageLimitGb = 0;
+  let totalFilesUploaded = 0;
+  let totalSmsSent = 0;
+  let totalSmsLimit = 0;
+  let totalWhatsappSent = 0;
+  let totalWhatsappLimit = 0;
+  let totalEmailsSent = 0;
+  let totalEmailsLimit = 0;
+  let totalApiCallsMonthly = 0;
+  let totalBackupsHealthyCount = 0;
   let warningOrCriticalCount = 0;
   let exceededCount = 0;
   let pendingQuotaRequestsCount = 0;
@@ -22,10 +35,28 @@ export function computeSystemUsageAggregates(
   for (const lib of libraries) {
     totalBranchesUsed += lib.branchUsage.current;
     totalBranchesLimit += lib.branchUsage.limit;
+    totalAdminsUsed += lib.adminUsage.current;
+    totalAdminsLimit += lib.adminUsage.limit;
+    totalStaffUsed += lib.staffUsage.current;
+    totalStaffLimit += lib.staffUsage.limit;
     totalMembersUsed += lib.memberUsage.current;
     totalMembersLimit += lib.memberUsage.limit;
     totalStorageUsedGb += lib.storageUsage.current;
     totalStorageLimitGb += lib.storageUsage.limit;
+    totalFilesUploaded += Number(lib.fileUploadUsage?.fileCount ?? lib.fileUploadUsage.current ?? 0);
+    totalSmsSent += lib.smsUsage.current;
+    totalSmsLimit += lib.smsUsage.limit;
+    totalWhatsappSent += lib.whatsappUsage.current;
+    totalWhatsappLimit += lib.whatsappUsage.limit;
+    const emailRaw = lib.emailUsage as { sentCount?: number; monthlyLimit?: number; current: number; limit: number };
+    totalEmailsSent += Number(emailRaw.sentCount ?? emailRaw.current ?? 0);
+    totalEmailsLimit += Number(emailRaw.monthlyLimit ?? emailRaw.limit ?? 0);
+    const apiRaw = lib.apiUsage as { monthlyCalls?: number; current: number };
+    totalApiCallsMonthly += Number(apiRaw.monthlyCalls ?? apiRaw.current ?? 0);
+    const backupRaw = lib.backupUsage as { snapshotCount?: number; backupStatus?: string; current: number };
+    if (!backupRaw.backupStatus || backupRaw.backupStatus === 'HEALTHY') {
+      totalBackupsHealthyCount += Number(backupRaw.snapshotCount ?? backupRaw.current ?? 1);
+    }
     if (lib.hasPendingRequest) pendingQuotaRequestsCount += 1;
 
     const metrics = [
@@ -48,16 +79,36 @@ export function computeSystemUsageAggregates(
     }
   }
 
+  const roundedStorageUsed = Math.round(totalStorageUsedGb * 100) / 100;
+  const roundedStorageLimit = Math.round(totalStorageLimitGb * 100) / 100;
+
   return Object.freeze({
     totalLibraries: libraries.length,
     totalBranchesUsed,
     totalBranchesLimit,
+    totalAdminsUsed,
+    totalAdminsLimit,
+    totalStaffUsed,
+    totalStaffLimit,
     totalMembersUsed,
     totalMembersLimit,
-    totalStorageUsedGb: Math.round(totalStorageUsedGb * 100) / 100,
-    totalStorageLimitGb: Math.round(totalStorageLimitGb * 100) / 100,
+    totalStorageUsedGb: roundedStorageUsed,
+    totalStorageLimitGb: roundedStorageLimit,
+    totalStorageGbUsed: roundedStorageUsed,
+    totalStorageGbLimit: roundedStorageLimit,
+    totalFilesUploaded,
+    totalSmsSent,
+    totalSmsLimit,
+    totalWhatsappSent,
+    totalWhatsappLimit,
+    totalEmailsSent,
+    totalEmailsLimit,
+    totalApiCallsMonthly,
+    totalBackupsHealthyCount,
     warningOrCriticalCount,
     exceededCount,
+    exceededLibrariesCount: exceededCount,
     pendingQuotaRequestsCount,
+    pendingRequestsCount: pendingQuotaRequestsCount,
   });
 }

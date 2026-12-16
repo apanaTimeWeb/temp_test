@@ -16,10 +16,10 @@ export function AdminStaffDirectoryKpiGrid({ managerCounts }: AdminStaffDirector
   const t = useTranslations('ADMIN_STAFF_DIRECTORY');
 
   const cards = [
-    { label: t('PANEL_ALL'), value: managerCounts.all, pill: 'Total Directory Count', border: 'border-info', iconBg: 'bg-info-bg border-info text-info-text', valueColor: 'text-text-primary', pillColor: 'text-info-text bg-info-bg border-info', Icon: Users },
-    { label: t('STATUS_ACTIVE'), value: managerCounts.active, pill: 'Active On-Duty', border: 'border-success', iconBg: 'bg-success-bg border-success text-success-text', valueColor: 'text-success-text', pillColor: 'text-success-text bg-success-bg border-success', Icon: UserCheck },
-    { label: t('STATUS_SUSPENDED'), value: managerCounts.suspended, pill: 'Access Paused', border: 'border-warning', iconBg: 'bg-warning-bg border-warning text-warning-text', valueColor: 'text-warning-text', pillColor: 'text-warning-text bg-warning-bg border-warning', Icon: AlertCircle },
-    { label: t('STATUS_DEACTIVATED'), value: managerCounts.deactivated, pill: 'Offboarded', border: 'border-danger', iconBg: 'bg-danger-bg border-danger text-danger-text', valueColor: 'text-danger-text', pillColor: 'text-danger-text bg-danger-bg border-danger', Icon: UserX },
+    { label: t('PANEL_ALL'), value: managerCounts.all, pill: t('KPI_ALL_PILL'), border: 'border-info', iconBg: 'bg-info-bg border-info text-info-text', valueColor: 'text-text-primary', pillColor: 'text-info-text bg-info-bg border-info', Icon: Users },
+    { label: t('STATUS_ACTIVE'), value: managerCounts.active, pill: t('KPI_ACTIVE_PILL'), border: 'border-success', iconBg: 'bg-success-bg border-success text-success-text', valueColor: 'text-success-text', pillColor: 'text-success-text bg-success-bg border-success', Icon: UserCheck },
+    { label: t('STATUS_SUSPENDED'), value: managerCounts.suspended, pill: t('KPI_SUSPENDED_PILL'), border: 'border-warning', iconBg: 'bg-warning-bg border-warning text-warning-text', valueColor: 'text-warning-text', pillColor: 'text-warning-text bg-warning-bg border-warning', Icon: AlertCircle },
+    { label: t('STATUS_DEACTIVATED'), value: managerCounts.deactivated, pill: t('KPI_DEACTIVATED_PILL'), border: 'border-danger', iconBg: 'bg-danger-bg border-danger text-danger-text', valueColor: 'text-danger-text', pillColor: 'text-danger-text bg-danger-bg border-danger', Icon: UserX },
   ] as const;
 
   return (

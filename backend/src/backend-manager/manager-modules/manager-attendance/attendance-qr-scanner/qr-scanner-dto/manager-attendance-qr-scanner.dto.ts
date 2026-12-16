@@ -3,7 +3,7 @@
 
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
-import { IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
+import { IsBoolean, IsIn, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
@@ -41,4 +41,9 @@ export class ScanManagerQrAttendanceDto {
   @IsOptional()
   @IsIn(['AUTO', 'CHECK_IN', 'CHECK_OUT'])
   action?: 'AUTO' | 'CHECK_IN' | 'CHECK_OUT';
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  overrideEarly?: boolean;
 }

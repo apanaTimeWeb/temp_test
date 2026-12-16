@@ -91,4 +91,63 @@ describe('AdminSettingsSecurity unit suite', () => {
     assert.equal(res.meta?.total, 0);
     assert.equal(res.meta?.limit, 25);
   });
+
+  it('redacts extended PII keys and IP allowlist in RAG projection', () => {
+    const rag = mapAdminSettingsSecurityListToRag([
+      {
+        id: LIB_ID,
+        actionTitle: 'MFA Policy Update',
+        userEmail: 'manager@library.org',
+        actorEmail: 'admin@library.org',
+        account: 'manager@library.org',
+        ipAddress: '203.0.113.5',
+        ipAllowlist: ['203.0.113.0/24'],
+        mfaRequired: true,
+      },
+    ]) as Array<{ title: string; metadata: Record<string, unknown> }>;
+
+    assert.equal(rag[0].title, 'MFA Policy Update');
+    assert.equal('userEmail' in rag[0].metadata, false);
+    assert.equal('actorEmail' in rag[0].metadata, false);
+    assert.equal('account' in rag[0].metadata, false);
+    assert.equal('ipAddress' in rag[0].metadata, false);
+    assert.equal('ipAllowlist' in rag[0].metadata, false);
+    assert.equal(rag[0].metadata.mfaRequired, true);
+  });
+
+  it('enforces self-lockout guard in updateUserStatus and validates revokeSession existence', async () => {
+    const SESSION_ID = '33333333-3333-4333-8333-333333333333';
+    const USER_ID = '44444444-4444-4444-8444-444444444444';
+    const readRepo = {} as AdminSettingsSecurityReadRepository;
+    const writeRepo = {
+      revokeSession: async () => null,
+      updateUserLockStatus: async (_m: EntityManager, input: { targetUserId: string; status: 'ACTIVE' | 'LOCKED' }) => ({
+        id: input.targetUserId,
+        displayName: 'Branch Manager',
+        email: 'bm@library.org',
+        role: 'Branch Manager',
+        status: input.status,
+        lockedAt: input.status === 'LOCKED' ? new Date().toISOString() : null,
+        lockReason: null,
+      }),
+    } as unknown as AdminSettingsSecurityWriteRepository;
+    const ds = {
+      isInitialized: true,
+      transaction: async <T>(fn: (m: EntityManager) => Promise<T>) => fn({} as EntityManager),
+    } as unknown as DataSource;
+    const service = new AdminSettingsSecurityService(ds, readRepo, writeRepo);
+
+    await assert.rejects(() => service.revokeSession(LIB_ID, SESSION_ID, USER_ID), { name: 'AdminSettingsSecurityNotFoundException' });
+    await assert.rejects(
+      () => service.updateUserStatus(LIB_ID, USER_ID, USER_ID, { status: 'LOCKED', reason: 'Self lock test' }),
+      AdminSettingsSecurityValidationException,
+    );
+
+    const lockedOther = await service.updateUserStatus(LIB_ID, USER_ID, '55555555-5555-4555-8555-555555555555', {
+      status: 'LOCKED',
+      reason: 'Compromised credentials',
+    });
+    assert.equal(lockedOther.success, true);
+    assert.equal(lockedOther.data.status, 'LOCKED');
+  });
 });

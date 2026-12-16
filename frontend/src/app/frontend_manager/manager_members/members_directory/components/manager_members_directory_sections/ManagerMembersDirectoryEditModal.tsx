@@ -12,7 +12,13 @@ import { z } from 'zod';
 
 export const memberEditSchema = z.object({
   name: z.string().trim().min(1, 'Student Full Name is required.'),
-  phone: z.string().trim().min(7, 'Phone number must be at least 7 digits.'),
+  phone: z
+    .string()
+    .trim()
+    .refine(
+      (v) => !/[a-zA-Z]/.test(v) && v.replace(/\D/g, '').length >= 7 && v.replace(/\D/g, '').length <= 15,
+      'Phone number must be at least 7 digits (7 to 15 digits, no letters).',
+    ),
   email: z.string().trim().email('Invalid email address.').optional().or(z.literal('')),
   expiryDate: z.string().trim().min(1, 'Plan Expiry Date is required.'),
 });

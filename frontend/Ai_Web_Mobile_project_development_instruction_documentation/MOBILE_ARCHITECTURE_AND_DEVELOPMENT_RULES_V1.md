@@ -1302,6 +1302,7 @@ Derived calculations (e.g., `fullName`, `membershipStatus`, `expiryIndicator`) M
 - Client-side validation messages are for immediate UX feedback only. The
   backend's validation response (see Rule 7) is the final source of truth for
   what's actually accepted — never assume client validation alone is sufficient.
+- **Wizard Step-Gate Validation, Sanitization & Empty Create Defaults:** Multi-step form transitions (`"Next"` / `"Continue"` buttons) MUST run `form.trigger(stepFields)` against the active step Zod schema (valid `@`+domain email, digits-only phone/PIN length checks) rather than `.trim()` truthiness alone; phone/PIN inputs MUST sanitize non-digits cleanly on change; Create forms MUST initialize cleanly empty with `placeholder` hints (never prefilled demo data).
 
 ## Rule 5A — Interface, Schema, & TypeScript Strictness
 
@@ -1772,8 +1773,7 @@ const planName = member.planName ?? 'Basic Plan';
 const revenue = stats.revenue ?? 125000;
 ```
 
-when those values are required fields of the API contract. Hardcoded fallback
-business data hides an incomplete mock/API response. The correct fix is:
+when those values are required fields of the API contract. Similarly, hardcoding backend entity/catalog dropdown options (plans, branches, libraries, shifts), unbacked KPI trend percentages (`+8%`, SLA `%`), or prefilled create-form demo values is strictly forbidden in live UI components. Hardcoded fallback business data hides an incomplete mock/API response. The correct fix is:
 
 ```text
 UI requires field
@@ -1825,7 +1825,7 @@ Every autonomous sub-module MUST have exactly one `config/[role]_[submodule].url
 
 This file MUST export:
 1. A typed `[ROLE]_[SUBMODULE]_ROUTES` navigation route constant + `ParamList`.
-2. A typed `[ROLE]_[SUBMODULE]_API` (endpoint path object with `LIST`, `DETAIL`, `CREATE`, `UPDATE`, `DELETE`).
+2. A typed `[ROLE]_[SUBMODULE]_API` (endpoint path object with `LIST`, `DETAIL`, `CREATE`, `UPDATE`, `DELETE` owned strictly 1:1 by this sub-module's paired backend sub-module controller — NEVER smuggling sibling backend sub-module HTTP routes inside `_API`; composite flows must hit a dedicated endpoint on the paired owning backend sub-module).
 3. NO hardcoded base URLs — only paths relative to the API base.
 4. NO business logic — only URL/route constant definitions.
 

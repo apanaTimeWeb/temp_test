@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Renders the account registration page shell, validation wiring, and unsaved-changes guard.
 'use client';
 
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState, type MouseEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
@@ -19,7 +19,6 @@ import PublicAuthRegistrationHeader, {
 } from '@/app/public_auth/auth_account_registration/components/PublicAuthRegistrationHeader';
 import '@/app/public_auth/auth_account_registration/components/PublicAuthRegistrationStyles.css';
 import { usePublicAuthRegistrationIdempotencyKey } from '@/app/public_auth/auth_account_registration/hooks/usePublicAuthRegistrationIdempotencyKey';
-import { PUBLIC_AUTH_REGISTRATION_DEMO } from '@/app/public_auth/auth_account_registration/mocks/fixtures/PublicAuthRegistrationFixtures';
 import {
   createPublicAuthRegistrationSchema,
   type PublicAuthRegistrationFormData,
@@ -30,8 +29,7 @@ import type { PublicAuthRegistrationRequest } from '@/app/public_auth/auth_accou
 export default function PublicAuthRegistrationPage() {
   const t = useTranslations('AUTH');
   const router = useRouter();
-  const demoFillEnabled =
-    process.env.NODE_ENV !== 'production' && process.env.NEXT_PUBLIC_AUTH_DEMO_FILL_ENABLED === 'true';
+  const [confirmLeaveOpen, setConfirmLeaveOpen] = useState(false);
   const { getKey, clearKey } = usePublicAuthRegistrationIdempotencyKey();
   const signupMutation = usePublicAuthRegistrationMutation();
   const validationSchema = useMemo(
@@ -55,7 +53,6 @@ export default function PublicAuthRegistrationPage() {
     register,
     handleSubmit,
     watch,
-    setValue,
     setError,
     formState: { errors, isDirty, isSubmitting },
   } = useForm<PublicAuthRegistrationFormData>({
@@ -83,13 +80,10 @@ export default function PublicAuthRegistrationPage() {
   const confirmPassword = watch('confirmPassword');
   const isBusy = signupMutation.isPending || isSubmitting;
 
-  const handleDemoFill = () => {
-    setValue('ownerName', PUBLIC_AUTH_REGISTRATION_DEMO.ownerName, { shouldDirty: true });
-    setValue('libraryName', PUBLIC_AUTH_REGISTRATION_DEMO.libraryName, { shouldDirty: true });
-    setValue('email', PUBLIC_AUTH_REGISTRATION_DEMO.email, { shouldDirty: true });
-    setValue('phone', PUBLIC_AUTH_REGISTRATION_DEMO.phone, { shouldDirty: true });
-    setValue('password', PUBLIC_AUTH_REGISTRATION_DEMO.password, { shouldDirty: true });
-    setValue('confirmPassword', PUBLIC_AUTH_REGISTRATION_DEMO.confirmPassword, { shouldDirty: true });
+  const handleLeaveClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (!isDirty) return;
+    event.preventDefault();
+    setConfirmLeaveOpen(true);
   };
 
   const onSubmit = async (values: PublicAuthRegistrationFormData) => {
@@ -130,6 +124,10 @@ export default function PublicAuthRegistrationPage() {
             connection: t('errors.connection'),
             requestFailed: t('errors.requestFailed'),
             unexpected: t('errors.unexpected'),
+            emailAlreadyRegistered: t('errors.emailAlreadyRegistered'),
+            phoneAlreadyRegistered: t('errors.phoneAlreadyRegistered'),
+            idempotencyConflict: t('errors.idempotencyConflict'),
+            rateLimited: t('errors.rateLimited'),
           }),
         });
       }
@@ -137,22 +135,18 @@ export default function PublicAuthRegistrationPage() {
   };
 
   return (
-    <main className="reg-bg relative min-h-screen flex items-center justify-center p-4 sm:p-8 text-primary overflow-hidden">
+    <main className="reg-bg relative min-h-screen flex items-center justify-center p-4 sm:p-8 text-text-primary overflow-hidden">
       <div className="absolute inset-0 reg-dot-grid opacity-50" />
       <div className="reg-aurora-orb-1" />
       <div className="reg-aurora-orb-2" />
 
       <div className="w-full max-w-2xl relative z-10 space-y-6 my-8">
-        <PublicAuthRegistrationBrandBanner />
+        <PublicAuthRegistrationBrandBanner tagline={t('BRAND_TAGLINE')} />
 
         <section className="reg-glass-card rounded-3xl p-6 sm:p-10" aria-labelledby="auth-signup-title">
           <PublicAuthRegistrationHeader
             title={t('SIGNUP.title')}
             description={t('SIGNUP.description')}
-            demoFillLabel={t('COMMON.demoFill')}
-            demoFillEnabled={demoFillEnabled}
-            isBusy={isBusy}
-            onDemoFill={handleDemoFill}
           />
 
           <PublicAuthRegistrationForm
@@ -169,10 +163,43 @@ export default function PublicAuthRegistrationPage() {
           <div className="mt-8 pt-6 border-t border-border text-center">
             <p className="text-xs sm:text-sm text-secondary">
               {t('SIGNUP.alreadyAccount')}{' '}
-              <Link data-testid="auth-signup-back-to-login-link" href={PUBLIC_AUTH_REGISTRATION_URLS.LOGIN} className="font-bold text-primary hover:opacity-80 motion-safe:transition-colors">
+              <Link
+                data-testid="auth-signup-back-to-login-link"
+                href={PUBLIC_AUTH_REGISTRATION_URLS.LOGIN}
+                onClick={handleLeaveClick}
+                className="font-bold text-primary-text hover:opacity-80 motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus rounded"
+              >
                 {t('SIGNUP.login')}
               </Link>
             </p>
+            {confirmLeaveOpen && (
+              <div
+                role="alertdialog"
+                aria-modal="true"
+                data-testid="auth-signup-leave-dialog"
+                className="mt-4 rounded-2xl border border-warning bg-warning-bg p-4 text-left text-xs sm:text-sm text-text-primary space-y-3"
+              >
+                <p>{t('SIGNUP.leaveConfirm')}</p>
+                <div className="flex justify-end gap-2">
+                  <button
+                    type="button"
+                    data-testid="auth-signup-leave-cancel"
+                    onClick={() => setConfirmLeaveOpen(false)}
+                    className="min-h-9 rounded-lg border border-border bg-card px-3 py-1.5 font-semibold text-text-primary hover:opacity-90"
+                  >
+                    {t('COMMON.cancel')}
+                  </button>
+                  <button
+                    type="button"
+                    data-testid="auth-signup-leave-confirm"
+                    onClick={() => router.push(PUBLIC_AUTH_REGISTRATION_URLS.LOGIN)}
+                    className="min-h-9 rounded-lg bg-primary px-3 py-1.5 font-bold text-on-primary hover:opacity-90"
+                  >
+                    {t('COMMON.confirm')}
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </section>
       </div>

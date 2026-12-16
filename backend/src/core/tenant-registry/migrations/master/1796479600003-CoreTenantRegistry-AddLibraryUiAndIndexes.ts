@@ -10,7 +10,7 @@ export class CoreTenantRegistryAddLibraryUiAndIndexes1796479600003 implements Mi
       'ALTER TABLE "libraries" ADD COLUMN IF NOT EXISTS "logo_url" text, ADD COLUMN IF NOT EXISTS "admin_panel_enabled" boolean NOT NULL DEFAULT true, ADD COLUMN IF NOT EXISTS "manager_modules" jsonb',
     );
     await queryRunner.query(
-      'ALTER TABLE "libraries" ADD CONSTRAINT "CHK_libraries_manager_modules" CHECK (manager_modules IS NULL OR jsonb_typeof(manager_modules) = \'object\')',
+      'DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = \'CHK_libraries_manager_modules\') THEN ALTER TABLE "libraries" ADD CONSTRAINT "CHK_libraries_manager_modules" CHECK (manager_modules IS NULL OR jsonb_typeof(manager_modules) = \'object\'); END IF; END $$',
     );
     await queryRunner.query(
       'CREATE INDEX IF NOT EXISTS "IDX_libraries_active_status_created" ON "libraries" ("status", "created_at") WHERE deleted_at IS NULL',

@@ -535,8 +535,8 @@
     height: 100% !important;
     margin: 0 !important;
     padding: 28px !important;
-    background: var(--color-text-primary) !important;
-    color: var(--color-card) !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
     box-shadow: none !important;
     page-break-after: avoid !important;
     page-break-inside: avoid !important;

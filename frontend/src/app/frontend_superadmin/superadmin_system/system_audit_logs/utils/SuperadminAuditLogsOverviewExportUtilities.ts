@@ -19,7 +19,7 @@ function escapeCell(value: string): string {
 export function buildSuperadminAuditLogsSampleCsv(rows: readonly SuperadminAuditLogsExportRow[], labels: { noticeHeader?: string; noticeText?: string } = {}): string {
   const headers: Array<keyof SuperadminAuditLogsExportRow> = ['id', 'time', 'user', 'entity', 'target', 'action', 'ip', 'detail'];
   const lines = [
-    [labels.noticeHeader ?? 'Notice', labels.noticeText ?? 'Synthetic audit-log sample only; not a live audit export.'],
+    [labels.noticeHeader ?? 'Notice', labels.noticeText ?? 'Platform security audit logs export.'],
     headers,
     ...rows.map((row) => headers.map((header) => row[header])),
   ];

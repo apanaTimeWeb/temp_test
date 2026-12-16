@@ -1,6 +1,7 @@
 'use client';
 
 import { CheckCircle2, Clock, TrendingUp, Users } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 
 interface AdminShiftsManagementKpiGridProps {
   total: number;
@@ -19,11 +20,14 @@ export function AdminShiftsManagementKpiGrid({
   avgOccupancy,
   selectedBranchName,
 }: AdminShiftsManagementKpiGridProps) {
+  const t = useTranslations('ADMIN_SHIFTS');
+
   const cards = [
     {
-      label: 'Total Shifts',
+      key: 'total-shifts',
+      label: t('kpiTotalShifts'),
       value: total,
-      footer: selectedBranchName || 'Configured shifts',
+      footer: selectedBranchName || t('kpiConfiguredShifts'),
       surfaceCls: 'admin-kpi-surface--info',
       valueCls: 'text-text-primary',
       iconCls: 'border-info bg-info-bg text-info-text',
@@ -31,9 +35,10 @@ export function AdminShiftsManagementKpiGrid({
       Icon: Clock,
     },
     {
-      label: 'Active Shifts',
+      key: 'active-shifts',
+      label: t('kpiActiveShifts'),
       value: active,
-      footer: 'Currently accepting bookings',
+      footer: t('kpiAcceptingBookings'),
       surfaceCls: 'admin-kpi-surface--success',
       valueCls: 'text-success-text',
       iconCls: 'border-success bg-success-bg text-success-text',
@@ -41,9 +46,10 @@ export function AdminShiftsManagementKpiGrid({
       Icon: CheckCircle2,
     },
     {
-      label: 'Total Capacity',
+      key: 'total-capacity',
+      label: t('kpiTotalCapacity'),
       value: totalCapacity,
-      footer: 'Max concurrent desk slots',
+      footer: t('kpiMaxConcurrentSlots'),
       surfaceCls: 'admin-kpi-surface--primary',
       valueCls: 'text-text-primary',
       iconCls: 'border-border-focus bg-primary-subtle text-primary',
@@ -51,9 +57,10 @@ export function AdminShiftsManagementKpiGrid({
       Icon: Users,
     },
     {
-      label: 'Enrolled Seats',
+      key: 'enrolled-seats',
+      label: t('kpiEnrolledSeats'),
       value: totalOccupancy,
-      footer: `${avgOccupancy}% network utilization`,
+      footer: t('kpiNetworkUtilization', { pct: avgOccupancy }),
       surfaceCls: 'admin-kpi-surface--primary',
       valueCls: 'text-purple-text',
       iconCls: 'border-purple-text bg-purple-bg text-purple-text',
@@ -68,7 +75,7 @@ export function AdminShiftsManagementKpiGrid({
         const Icon = card.Icon;
         return (
           <div
-            key={card.label}
+            key={card.key}
             className={`group relative overflow-hidden rounded-2xl border p-5 sm:p-6 shadow-card motion-safe:transition-transform motion-safe:duration-300 motion-safe:hover:scale-[1.01] ${card.surfaceCls}`}
           >
             <svg aria-hidden="true" className="absolute bottom-0 right-0 w-36 h-20 opacity-20 group-hover:opacity-35 pointer-events-none" viewBox="0 0 150 45">

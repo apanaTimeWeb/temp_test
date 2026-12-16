@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { PublicAuthHttpExceptionFilter } from '@/backend-public-auth/public-auth-core/public-auth-filters/public-auth-http-exception.filter.js';
+import { PublicAuthAccountRegistrationCommandController } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-controllers/public-auth-account-registration-command.controller.js';
 import {
   PublicAuthRegistrationDatabaseUnavailableException,
   PublicAuthRegistrationEmailConflictException,
@@ -8,7 +10,9 @@ import {
   PublicAuthRegistrationPhoneConflictException,
 } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-exceptions/public-auth-registration.exceptions.js';
 import { PublicAuthAccountRegistrationService } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-services/public-auth-account-registration.service.js';
+import { PublicAuthAccountRegistrationCreateTable1796600000001 } from '@/backend-public-auth/public-auth-modules/auth-account-registration/account-registration/registration-migrations/1796600000001-PublicAuthAccountRegistration-CreateTable.js';
 
+import type { ArgumentsHost } from '@nestjs/common';
 import type { DataSource } from 'typeorm';
 
 function createRegistrationDataSource() {
@@ -16,6 +20,7 @@ function createRegistrationDataSource() {
   const regsByKey = new Map<string, Record<string, unknown>>();
   const idempotency = new Map<string, { requestFingerprint: string; responseStatus: number; responsePayload: unknown }>();
   const outbox: Array<{ eventType: string }> = [];
+  const auditLogs: Array<{ action: string; entityType: string }> = [];
 
   const query = async (sql: string, params: unknown[] = []) => {
     if (sql.includes('FROM public.idempotency_keys')) {
@@ -34,6 +39,10 @@ function createRegistrationDataSource() {
     }
     if (sql.includes('INSERT INTO public.outbox_events')) {
       outbox.push({ eventType: String(params[2]) });
+      return [];
+    }
+    if (sql.includes('INSERT INTO public.audit_logs')) {
+      auditLogs.push({ action: String(params[3]), entityType: String(params[4]) });
       return [];
     }
     if (sql.includes('FROM public.public_auth_registrations')) {
@@ -80,11 +89,11 @@ function createRegistrationDataSource() {
       return fn({ query });
     },
   } as unknown as DataSource;
-  return { dataSource, outbox };
+  return { dataSource, outbox, auditLogs, regsByKey };
 }
 
 test('auth-account-registration persists user & registration, binds idempotency to payload, and blocks duplicate email/phone', async () => {
-  const { dataSource, outbox } = createRegistrationDataSource();
+  const { dataSource, outbox, auditLogs, regsByKey } = createRegistrationDataSource();
   const service = new PublicAuthAccountRegistrationService(dataSource);
   const payload = {
     ownerName: 'Aarav Mehta',
@@ -104,6 +113,8 @@ test('auth-account-registration persists user & registration, binds idempotency 
   assert.equal(first.data.registrationId, replay.data.registrationId);
   assert.equal(first.data.status, 'PENDING_WIZARD');
   assert.equal(outbox.some((e) => e.eventType === 'AUTH.REGISTRATION.CREATED'), true);
+  assert.equal(auditLogs.some((e) => e.action === 'AUTH.REGISTRATION.CREATED' && e.entityType === 'public_auth_registration'), true);
+  assert.equal(regsByKey.get(key1)?.owner_name, 'Aarav Mehta');
 
   await assert.rejects(
     () => service.register({ ...payload, libraryName: 'Changed Library' }, key1),
@@ -178,4 +189,71 @@ test('account registration maps concurrent PostgreSQL 23505 unique violations to
       ),
     (err: unknown) => err instanceof PublicAuthRegistrationPhoneConflictException,
   );
+});
+
+test('account registration migration creates public_auth_registrations with required columns and guarded rollback', async () => {
+  const executedSql: string[] = [];
+  const qr = {
+    isTransactionActive: true,
+    query: async (sql: string) => {
+      executedSql.push(sql);
+      return [];
+    },
+  };
+  const migration = new PublicAuthAccountRegistrationCreateTable1796600000001();
+  await migration.up(qr as never);
+  await migration.down(qr as never);
+  const joinedUp = executedSql.slice(0, 4).join('\n');
+  assert.match(joinedUp, /CREATE TABLE IF NOT EXISTS public\."public_auth_registrations"/);
+  assert.match(joinedUp, /"idempotency_key" text NOT NULL/);
+  assert.match(joinedUp, /"library_id" uuid/);
+  assert.match(executedSql.slice(4).join('\n'), /Refusing to drop nonempty public_auth_registrations/);
+});
+
+test('account registration sanitizes HTML, accepts X-Idempotency-Key header, and serializes ApiFailure via PublicAuthHttpExceptionFilter', async () => {
+  const { dataSource, regsByKey } = createRegistrationDataSource();
+  const service = new PublicAuthAccountRegistrationService(dataSource);
+  const controller = new PublicAuthAccountRegistrationCommandController(service);
+  const keyHeader = '66666666-6666-4666-8666-666666666666';
+  const result = await controller.register(
+    undefined,
+    keyHeader,
+    {
+      ownerName: '<b>Aarav</b> Mehta',
+      libraryName: '<script>Takshila</script> Central',
+      email: 'clean@takshila.org',
+      phone: '+91 9876500000',
+      password: 'Password123',
+    },
+  );
+  assert.equal(result.success, true);
+  assert.equal(regsByKey.get(keyHeader)?.owner_name, 'Aarav Mehta');
+  assert.equal(regsByKey.get(keyHeader)?.library_name, 'Takshila Central');
+
+  let capturedStatus = 0;
+  let capturedBody: Record<string, unknown> = {};
+  const filter = new PublicAuthHttpExceptionFilter();
+  const host = {
+    switchToHttp: () => ({
+      getRequest: () => ({ headers: { 'x-request-id': 'req-test-1' } }),
+      getResponse: () => ({
+        headersSent: false,
+        setHeader: () => undefined,
+        status: (code: number) => {
+          capturedStatus = code;
+          return {
+            json: (body: Record<string, unknown>) => {
+              capturedBody = body;
+            },
+          };
+        },
+      }),
+    }),
+  } as unknown as ArgumentsHost;
+
+  filter.catch(new PublicAuthRegistrationEmailConflictException(), host);
+  assert.equal(capturedStatus, 409);
+  assert.equal(capturedBody.success, false);
+  assert.equal(capturedBody.errorCode, 'AUTH.REGISTRATION.EMAIL_ALREADY_REGISTERED');
+  assert.equal(capturedBody.requestId, 'req-test-1');
 });

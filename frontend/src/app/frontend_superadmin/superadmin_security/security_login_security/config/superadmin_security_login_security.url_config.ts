@@ -16,6 +16,11 @@ export const SUPERADMIN_SECURITY_LOGIN_SECURITY_ROUTES = {
 export const SUPERADMIN_SECURITY_LOGIN_SECURITY_API = {
   GET: '/api/v1/superadmin/security/login-security',
   UPDATE: '/api/v1/superadmin/security/login-security',
+  LOCKED_ACCOUNTS: '/api/v1/superadmin/security/login-security/locked-accounts',
+  UNLOCK_ACCOUNT: (id: string) =>
+    `/api/v1/superadmin/security/login-security/locked-accounts/${encodeURIComponent(id)}/unlock`,
+  SEND_RECOVERY_LINK: (id: string) =>
+    `/api/v1/superadmin/security/login-security/locked-accounts/${encodeURIComponent(id)}/recovery-link`,
 } as const;
 
 /** Leaf-local navigation route map copied verbatim from this page client. Route values are source-observed and must not imply backend behavior. */

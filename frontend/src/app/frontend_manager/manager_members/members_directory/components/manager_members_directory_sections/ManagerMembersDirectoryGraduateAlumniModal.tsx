@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { ManagerMembersDirectoryDepositClearanceCard } from '@/app/frontend_manager/manager_members/members_directory/components/manager_members_directory_sections/ManagerMembersDirectoryDepositClearanceCard';
 import type { ManagerMembersDirectoryRecord } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
@@ -123,12 +123,12 @@ export function ManagerMembersDirectoryGraduateAlumniModal({
               <label htmlFor="alumni-exam" className="block text-xs font-semibold text-text-secondary mb-1">Target / Qualified Exam *</label>
               <div className="relative">
                 <Award size={15} className="absolute left-3 top-2.5 text-text-secondary" />
-                <input maxLength={30} id="alumni-exam" type="text" required placeholder="e.g. UPSC CSE, SBI PO, NEET, CA" value={exam} onChange={(e) => setExam(e.target.value)} className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-border bg-input-bg text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring" />
+                <input maxLength={100} id="alumni-exam" type="text" required placeholder="e.g. UPSC CSE, SBI PO, NEET, CA" value={exam} onChange={(e) => setExam(e.target.value)} className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-border bg-input-bg text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring" />
               </div>
             </div>
             <div>
               <label htmlFor="alumni-designation" className="block text-xs font-semibold text-text-secondary mb-1">Designation / Rank / Outcome</label>
-              <input maxLength={30} id="alumni-designation" type="text" placeholder="e.g. AIR 142 (IAS), Officer (Scale I)" value={designation} onChange={(e) => setDesignation(e.target.value)} className="w-full px-3 py-2 text-xs rounded-xl border border-border bg-input-bg text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring" />
+              <input maxLength={100} id="alumni-designation" type="text" placeholder="e.g. AIR 142 (IAS), Officer (Scale I)" value={designation} onChange={(e) => setDesignation(e.target.value)} className="w-full px-3 py-2 text-xs rounded-xl border border-border bg-input-bg text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring" />
             </div>
           </div>
 
@@ -147,7 +147,7 @@ export function ManagerMembersDirectoryGraduateAlumniModal({
               <label htmlFor="alumni-duration" className="block text-xs font-semibold text-text-secondary mb-1">Study Duration</label>
               <div className="relative">
                 <Clock size={14} className="absolute left-3 top-2.5 text-text-secondary" />
-                <input maxLength={30} id="alumni-duration" type="text" placeholder="e.g. 14 Months" value={duration} onChange={(e) => setDuration(e.target.value)} className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-border bg-input-bg text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring" />
+                <input id="alumni-duration" maxLength={50} type="text" placeholder="e.g. 14 Months" value={duration} onChange={(e) => setDuration(e.target.value)} className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-border bg-input-bg text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring" />
               </div>
             </div>
             <div>

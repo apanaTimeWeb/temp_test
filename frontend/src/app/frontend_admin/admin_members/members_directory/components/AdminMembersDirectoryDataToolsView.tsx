@@ -28,7 +28,32 @@ export default function AdminMembersDirectoryDataToolsView({ mode, members }: Ad
   const [statusFilter, setStatusFilter] = useAdminApplicationInfrastructureUrlQueryState<AdminMembersExportStatusFilter>('statusFilter', 'all', { validValues: ['all', 'Active', 'Expired', 'Suspended', 'Blocked'] });
   const [planFilter, setPlanFilter] = useAdminApplicationInfrastructureUrlQueryState<'all' | 'Premium' | 'Standard'>('planFilter', 'all', { validValues: ['all', 'Premium', 'Standard'] });
 
-  const documents: readonly { id: string; memberId: string; memberLabel: string; type: string; date: string }[] = [];
+  const documents = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    const list: Array<{ id: string; memberId: string; memberLabel: string; type: string; date: string; fileName?: string; number?: string }> = [];
+    for (const member of members) {
+      for (const [idx, doc] of (member.documents ?? []).entries()) {
+        const entry = {
+          id: doc.id ?? `${member.id}-${idx}`,
+          memberId: member.id,
+          memberLabel: member.name,
+          type: doc.type,
+          date: doc.date || member.joinDate || '',
+          fileName: doc.fileName,
+          number: doc.number,
+        };
+        if (
+          !query ||
+          entry.memberId.toLowerCase().includes(query) ||
+          entry.memberLabel.toLowerCase().includes(query) ||
+          entry.type.toLowerCase().includes(query)
+        ) {
+          list.push(entry);
+        }
+      }
+    }
+    return list;
+  }, [members, search]);
   const filteredMembers = useMemo(
     () => members.filter((member) => (statusFilter === 'all' || member.status === statusFilter) && (planFilter === 'all' || member.plan.toLowerCase().includes(planFilter.toLowerCase()))),
     [members, planFilter, statusFilter],
@@ -58,7 +83,7 @@ Document Type      : ${doc.type}
 Verification Date  : ${doc.date}
 Verification Status: VERIFIED & AUTHENTICATED
 Issuing Authority  : Central Administration, Smart Library Operations
-Digital Fingerprint: SHA256-${Math.random().toString(36).substring(2, 12).toUpperCase()}
+Verification Ref   : REF-${crypto.randomUUID().replace(/-/g, '').slice(0, 12).toUpperCase()}
 
 Note: This digital record confirms the student's identity and membership eligibility for library desk allotment.
 =====================================================
@@ -90,7 +115,7 @@ Smart Library Management System - Confidential Admin Export`;
           </label>
           <div className="relative">
             <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-info-text pointer-events-none" aria-hidden="true" />
-            <input maxLength={30} id="admin-members-document-search" type="search" className="admin-input pl-10" placeholder={t('DOCUMENTS_SEARCH_PLACEHOLDER')} value={search} onChange={(event) => setSearch(event.target.value)} aria-controls="admin-members-document-results" />
+            <input maxLength={100} id="admin-members-document-search" type="search" className="admin-input pl-10" placeholder={t('DOCUMENTS_SEARCH_PLACEHOLDER')} value={search} onChange={(event) => setSearch(event.target.value)} aria-controls="admin-members-document-results" />
           </div>
         </div>
         <div id="admin-members-document-results" className="divide-y divide-border">

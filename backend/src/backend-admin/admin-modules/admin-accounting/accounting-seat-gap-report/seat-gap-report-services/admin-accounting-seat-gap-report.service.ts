@@ -21,6 +21,7 @@ import type {
 } from '@/backend-admin/admin-modules/admin-accounting/accounting-seat-gap-report/seat-gap-report-domain/admin-accounting-seat-gap-report.domain.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
  * admin-accounting-seat-gap-report.service implementation.
@@ -49,15 +50,33 @@ export class AdminAccountingSeatGapReportService {
     return this.dataSource;
   }
 
+  private assertDate(val: string | undefined, field: string): string | undefined {
+    const t = val?.trim().slice(0, 10);
+    if (!t) return undefined;
+    if (!DATE_RE.test(t)) {
+      throw new AdminAccountingSeatGapValidationException(`Valid ${field} (YYYY-MM-DD) is required`);
+    }
+    return t;
+  }
+
   async getSeatGapReport(
     libraryId?: string,
     branchId?: string,
     shift?: string,
     status?: string,
+    search?: string,
+    startDate?: string,
+    endDate?: string,
   ): Promise<ApiSuccess<AdminAccountingSeatGapSummaryDomain>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
     const validShift = shift?.trim() && shift.trim().toLowerCase() !== 'all' ? shift.trim() : undefined;
+    const validSearch = search?.trim() || undefined;
+    const validStartDate = this.assertDate(startDate, 'startDate');
+    const validEndDate = this.assertDate(endDate, 'endDate');
+    if (validStartDate && validEndDate && validStartDate > validEndDate) {
+      throw new AdminAccountingSeatGapValidationException('startDate must not be after endDate');
+    }
 
     let validStatus: AdminAccountingSeatGapStatus | undefined;
     const normStatus = status?.trim().toLowerCase();
@@ -76,6 +95,9 @@ export class AdminAccountingSeatGapReportService {
         validBranchId,
         validShift,
         validStatus,
+        validSearch,
+        validStartDate,
+        validEndDate,
       );
       return {
         success: true,

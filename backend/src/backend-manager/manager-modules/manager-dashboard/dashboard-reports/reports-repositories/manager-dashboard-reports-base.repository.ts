@@ -72,15 +72,29 @@ interface MaintenanceRow {
  * [Scope: TENANT_DB] manager-dashboard-reports-base.repository implementation.
  */
 export abstract class ManagerDashboardReportsRepositoryBase {
-  protected getStartDateExpr(range: ManagerDashboardReportRange): string {
+  protected resolveDateBounds(
+    range: ManagerDashboardReportRange,
+    customWindow?: { startDate?: string; endDate?: string },
+  ): { startDate: string; endDate: string } {
+    const now = new Date();
+    const todayIso = now.toISOString().slice(0, 10);
+    if (customWindow?.startDate && customWindow?.endDate) {
+      return { startDate: customWindow.startDate, endDate: customWindow.endDate };
+    }
     switch (range) {
-      case 'This Week':
-        return `(CURRENT_DATE - INTERVAL '6 days')::date`;
-      case 'Last 30 Days':
-        return `(CURRENT_DATE - INTERVAL '29 days')::date`;
+      case 'This Week': {
+        const d = new Date(now);
+        d.setDate(d.getDate() - 6);
+        return { startDate: d.toISOString().slice(0, 10), endDate: todayIso };
+      }
+      case 'Last 30 Days': {
+        const d = new Date(now);
+        d.setDate(d.getDate() - 29);
+        return { startDate: d.toISOString().slice(0, 10), endDate: todayIso };
+      }
       case 'This Month':
       default:
-        return `date_trunc('month', CURRENT_DATE)::date`;
+        return { startDate: `${todayIso.slice(0, 7)}-01`, endDate: todayIso };
     }
   }
 }

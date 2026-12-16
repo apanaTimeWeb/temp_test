@@ -1,13 +1,13 @@
 'use client';
 
 import type { AdminFinanceRefund } from '@/app/frontend_admin/admin_finance/finance_refunds/types/AdminFinanceRefundsComponentTypes';
+import { resolveRefundMajorAmount } from '@/app/frontend_admin/admin_finance/finance_refunds/utils/AdminFinanceRefundsFormat';
 import { formatAdminFinanceRefundsInr } from '@/app/frontend_admin/admin_finance/finance_refunds/utils/formatAdminFinanceRefundsInr';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
-import { AlertCircle, Building2, CheckCircle2, IndianRupee, Receipt, Smartphone, X } from 'lucide-react';
+import { AlertCircle, Building2, CheckCircle2, Receipt, Smartphone, Wallet, X } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
-import { toast } from 'sonner';
 
 export interface RefundDisbursementPayload {
   paymentMethod: string;
@@ -41,9 +41,9 @@ export function AdminFinanceRefundDisburseModal({
   useEffect(() => {
     if (refund) {
       setChannel('UPI');
-      setUtrNumber(`41${Math.floor(1000000000 + Math.random() * 9000000000)}`);
+      setUtrNumber('');
       setReceiptNo(`RCT-REF-${new Date().getFullYear()}-${refund.id}`);
-      setBeneficiary(`${refund.studentName.toLowerCase().replace(/\s+/g, '')}@okaxis`);
+      setBeneficiary('');
       setNotes('Security deposit refund after library seat & key clearance');
       setError(null);
     }
@@ -72,12 +72,14 @@ export function AdminFinanceRefundDisburseModal({
     };
 
     onConfirmDisburse(refund.id, payload);
-    toast.success(
-      `₹${refund.netRefund.toLocaleString('en-IN')} disbursed to ${refund.studentName}. UTR: ${payload.transactionUtr}. Receipt ${receiptNo} issued.`,
-      { id: 'refund-disburse-success' }
-    );
     onClose();
   };
+
+  const currencyCode = refund.currencyCode ?? 'INR';
+  const unit = refund.amountUnit ?? 'major';
+  const netMajor = resolveRefundMajorAmount(refund.netRefund, currencyCode, unit);
+  const depositMajor = resolveRefundMajorAmount(refund.depositHeld, currencyCode, unit);
+  const deductionMajor = resolveRefundMajorAmount(refund.deductionAmount, currencyCode, unit);
 
   return (
     <Dialog open={isOpen} onOpenChange={(nextOpen) => { if (!nextOpen) onClose(); }}>
@@ -91,7 +93,7 @@ export function AdminFinanceRefundDisburseModal({
                   Refund Payout & UTR Entry
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-md bg-surface-highlight px-2 py-0.5 text-xs font-medium text-text-primary">
-                  {refund.branchName ?? 'Downtown Central'}
+                  {refund.branchName || '—'}
                 </span>
               </div>
               <DialogTitle className="text-xl font-bold tracking-tight text-on-primary">Record Refund Transfer</DialogTitle>
@@ -115,13 +117,13 @@ export function AdminFinanceRefundDisburseModal({
             <div>
               <span className="text-xs font-semibold text-text-secondary uppercase tracking-wider block">Net Refund Payable</span>
               <span className="text-2xl font-extrabold text-success-text font-mono">
-                {formatAdminFinanceRefundsInr(refund.netRefund, 2)}
+                {formatAdminFinanceRefundsInr(netMajor, 2, currencyCode)}
               </span>
             </div>
             <div className="text-right text-xs text-text-secondary">
-              <div>Held: {formatAdminFinanceRefundsInr(refund.depositHeld)}</div>
-              {refund.deductionAmount > 0 && (
-                <div className="text-danger-text">Deduction: -{formatAdminFinanceRefundsInr(refund.deductionAmount)}</div>
+              <div>Held: {formatAdminFinanceRefundsInr(depositMajor, 0, currencyCode)}</div>
+              {deductionMajor > 0 && (
+                <div className="text-danger-text">Deduction: -{formatAdminFinanceRefundsInr(deductionMajor, 0, currencyCode)}</div>
               )}
             </div>
           </div>
@@ -166,7 +168,7 @@ export function AdminFinanceRefundDisburseModal({
                     : 'border-border bg-card text-text-secondary hover:bg-surface-hover'
                 }`}
               >
-                <IndianRupee className="h-4 w-4 mb-1" aria-hidden="true" />
+                <Wallet className="h-4 w-4 mb-1" aria-hidden="true" />
                 <span>Cash Counter</span>
               </button>
             </div>
@@ -181,7 +183,7 @@ export function AdminFinanceRefundDisburseModal({
                 <span className="text-micro text-text-secondary font-mono">12-Digit Banking Ref</span>
               </div>
               <input
-                maxLength={30}
+                maxLength={64}
                 id="refund-utr"
                 type="text"
                 required
@@ -202,7 +204,7 @@ export function AdminFinanceRefundDisburseModal({
                 {channel === 'UPI' ? 'Beneficiary UPI ID' : channel === 'BANK' ? 'Account Number / IFSC' : 'Handed Over To'}
               </label>
               <input
-                maxLength={30}
+                maxLength={100}
                 id="refund-beneficiary"
                 type="text"
                 value={beneficiary}
@@ -217,7 +219,7 @@ export function AdminFinanceRefundDisburseModal({
                 Official Receipt Number
               </label>
               <input
-                maxLength={30}
+                maxLength={64}
                 id="refund-receipt-no"
                 type="text"
                 value={receiptNo}

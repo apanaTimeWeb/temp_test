@@ -2,7 +2,9 @@ import {
   exportManagerSeatGapReport,
   fetchManagerSeatGapEnquiries,
   fetchManagerSeatGapReport,
+  updateManagerSeatGapStatus,
 } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/api/manager_accounts_seat_gap_report.api';
+import { MANAGER_ACCOUNTS_SEAT_GAP_REPORT_API } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/config/manager_accounts_seat_gap_report.url_config';
 import { MANAGER_ACCOUNTS_SEAT_GAP_REPORT_SCENARIOS } from '@/app/frontend_manager/manager_accounts_assets/accounts_seat_gap_report/mocks/scenarios/manager_accounts_seat_gap_report.scenarios';
 import * as apiModule from '@/lib/api';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -77,5 +79,47 @@ describe('manager_accounts_seat_gap_report.api contracts', () => {
     if (csv.success) {
       expect(csv.data.filename).toBe('seat-gap.csv');
     }
+  });
+
+  it('normalizes null enquiryDate and forwards PATCH idempotencyKey on status toggle', async () => {
+    mockApiFetch.mockResolvedValueOnce({
+      success: true,
+      message: 'OK',
+      requestId: 'req-4',
+      data: [
+        {
+          id: 'lead-null-date',
+          name: 'Kiran Rao',
+          phone: null,
+          preferredShift: null,
+          status: 'FOLLOW_UP',
+          enquiryDate: null,
+          createdAt: '2026-04-12T10:00:00Z',
+        },
+      ],
+    });
+    const leads = await fetchManagerSeatGapEnquiries();
+    expect(leads.success).toBe(true);
+    if (leads.success) {
+      expect(leads.data[0].inquiryDate).toBe('2026-04-12');
+      expect(leads.data[0].intent).toBe('Hot');
+    }
+
+    const rowId = '550e8400-e29b-41d4-a716-446655440099';
+    mockApiFetch.mockResolvedValueOnce({
+      success: true,
+      message: 'Updated',
+      requestId: 'req-5',
+      data: { id: rowId, status: 'maintenance' },
+    });
+    const updated = await updateManagerSeatGapStatus(rowId, 'maintenance', 'idem-seat-gap-1');
+    expect(updated.success).toBe(true);
+    expect(apiModule.apiFetch).toHaveBeenCalledWith(
+      MANAGER_ACCOUNTS_SEAT_GAP_REPORT_API.UPDATE_STATUS(rowId),
+      expect.objectContaining({
+        method: 'PATCH',
+        idempotencyKey: 'idem-seat-gap-1',
+      }),
+    );
   });
 });

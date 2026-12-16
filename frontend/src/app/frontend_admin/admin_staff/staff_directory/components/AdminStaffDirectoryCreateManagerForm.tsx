@@ -28,7 +28,7 @@ import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
-/** Validates and adds a user-entered manager to local demo state only; no credential is generated or delivered. */
+/** Validates and provisions a branch manager account via live staff directory mutation. */
 export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCreate }: AdminStaffDirectoryCreateManagerFormProps) {
   const t = useTranslations('ADMIN_STAFF_DIRECTORY');
   const router = useRouter();
@@ -70,27 +70,27 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
 
   return (
     <div className="admin-card p-8">
-      <h2 className="admin-shared-section-title">Add New Manager</h2>
+      <h2 className="admin-shared-section-title">{t('FORM_TITLE')}</h2>
       {!canCreate && (
         <p className="px-5 pb-3 text-sm text-warning-text" role="status">{t('CREATE_BLOCKED_TOAST')}</p>
       )}
       <form
         data-testid="admin_staff_directory-AdminStaffDirectoryCreateManagerForm-form-001"
-        onSubmit={form.handleSubmit((values) => {
-          const result = onCreate(values);
+        onSubmit={form.handleSubmit(async (values) => {
+          const result = await onCreate(values);
           if (result === 'created') {
             const rawBranch = values.branchId;
-            const branchName = branches.find((b) => b.id === rawBranch)?.name || (rawBranch === 'b2' ? 'Westside Branch' : 'Downtown Central');
+            const branchName = branches.find((b) => b.id === rawBranch)?.name || branches[0]?.name || '—';
             const tempPassword = `Mgr@${values.username.slice(0, 4).toUpperCase()}2026`;
             setCreatedManagerCreds({
               fullName: values.fullName.trim(), username: values.username.trim(),
               tempPassword, branchName, phone: values.phone.trim(), email: values.email.trim(),
             });
-            toast.success(`Manager ${values.fullName.trim()} created`, { id: 'admin_staff-staff_directory-components-AdminStaffDirectoryCreateManagerForm-toast-44-1' });
+            toast.success(t('CREATE_SUCCESS', { name: values.fullName.trim() }), { id: 'admin_staff-staff_directory-components-AdminStaffDirectoryCreateManagerForm-toast-44-1' });
             form.reset();
           } else if (result === 'duplicate') {
-            toast.error('A staff member with this username or email already exists.', { id: 'admin_staff-staff_directory-components-AdminStaffDirectoryCreateManagerForm-toast-44-2' });
-          } else {
+            toast.error(t('CREATE_DUPLICATE_ERROR'), { id: 'admin_staff-staff_directory-components-AdminStaffDirectoryCreateManagerForm-toast-44-2' });
+          } else if (!canCreate) {
             toast.info(t('CREATE_BLOCKED_TOAST'), { id: 'admin_staff-staff_directory-components-AdminStaffDirectoryCreateManagerForm-toast-44-3' });
           }
         })}
@@ -105,12 +105,12 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
         <div className="admin-shared-card-grid">
           <div>
             <label htmlFor="admin-staff-users-full-name" className="admin-label">{t('FULL_NAME')}</label>
-            <input maxLength={30} id="admin-staff-users-full-name" type="text" autoComplete="name" className="admin-input" required placeholder={t('FULL_NAME_PLACEHOLDER')} {...form.register('fullName')} aria-invalid={Boolean(errors.fullName)} aria-describedby={errors.fullName ? 'admin-staff-users-full-name-error' : undefined} />
+            <input maxLength={120} id="admin-staff-users-full-name" type="text" autoComplete="name" className="admin-input" required placeholder={t('FULL_NAME_PLACEHOLDER')} {...form.register('fullName')} aria-invalid={Boolean(errors.fullName)} aria-describedby={errors.fullName ? 'admin-staff-users-full-name-error' : undefined} />
             {errors.fullName && <p id="admin-staff-users-full-name-error" className="admin-error" role="alert">{errors.fullName.message}</p>}
           </div>
           <div>
             <label htmlFor="admin-staff-users-username" className="admin-label">{t('USERNAME')}</label>
-            <input maxLength={30} id="admin-staff-users-username" type="text" autoComplete="username" className="admin-input" required placeholder={t('USERNAME_PLACEHOLDER')} {...form.register('username')} aria-invalid={Boolean(errors.username)} aria-describedby={errors.username ? 'admin-staff-users-username-error' : undefined} />
+            <input maxLength={60} id="admin-staff-users-username" type="text" autoComplete="username" className="admin-input" required placeholder={t('USERNAME_PLACEHOLDER')} {...form.register('username')} aria-invalid={Boolean(errors.username)} aria-describedby={errors.username ? 'admin-staff-users-username-error' : undefined} />
             {errors.username && <p id="admin-staff-users-username-error" className="admin-error" role="alert">{errors.username.message}</p>}
           </div>
         </div>
@@ -118,15 +118,15 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
         <div className="admin-shared-card-grid">
           <div>
             <label htmlFor="admin-staff-users-email" className="admin-label">{t('EMAIL')}</label>
-            <input maxLength={30} id="admin-staff-users-email" type="email" autoComplete="email" className="admin-input" required placeholder={t('EMAIL_PLACEHOLDER')} {...form.register('email')} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'admin-staff-users-email-error' : undefined} />
+            <input maxLength={254} id="admin-staff-users-email" type="email" autoComplete="email" className="admin-input" required placeholder={t('EMAIL_PLACEHOLDER')} {...form.register('email')} aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'admin-staff-users-email-error' : undefined} />
             {errors.email && <p id="admin-staff-users-email-error" className="admin-error" role="alert">{errors.email.message}</p>}
           </div>
           <div>
             <label htmlFor="admin-staff-users-phone" className="admin-label">{t('PHONE')}</label>
             <input
-              id="admin-staff-users-phone" type="tel" inputMode="tel" autoComplete="tel" maxLength={10}
+              id="admin-staff-users-phone" type="tel" inputMode="tel" autoComplete="tel" maxLength={15}
               className="admin-input font-mono" required placeholder={t('PHONE_PLACEHOLDER')}
-              {...form.register('phone', { onChange: (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 10); } })}
+              {...form.register('phone', { onChange: (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 15); } })}
               aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? 'admin-staff-users-phone-error' : undefined}
             />
             {errors.phone && <p id="admin-staff-users-phone-error" className="admin-error" role="alert">{errors.phone.message}</p>}
@@ -149,9 +149,9 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
               value={form.watch('branchId')}
               onChange={(val) => form.setValue('branchId', val as AdminStaffDirectoryCreateManagerFormValues['branchId'], { shouldDirty: true, shouldValidate: true })}
               placeholder={t('SELECT_BRANCH')}
-              searchPlaceholder="Search branch..."
+              searchPlaceholder={t('BRANCH_SEARCH_PLACEHOLDER')}
               clearable={false}
-              countLabel="branches"
+              countLabel={t('BRANCH_COUNT_LABEL')}
               aria-invalid={Boolean(errors.branchId)}
               aria-describedby={errors.branchId ? 'admin-staff-users-branch-error' : undefined}
             />
@@ -167,7 +167,7 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
         </div>
 
         <div className="mt-4 flex justify-end">
-          <button type="submit" className="admin-btn-primary" disabled={form.formState.isSubmitting}><UserPlus size={18} strokeWidth={2} aria-hidden="true" /> Add Manager</button>
+          <button type="submit" className="admin-btn-primary" disabled={form.formState.isSubmitting}><UserPlus size={18} strokeWidth={2} aria-hidden="true" /> {t('FORM_SUBMIT_ADD')}</button>
         </div>
       </form>
 
@@ -186,28 +186,28 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
         <DialogContent className="space-y-4 max-w-lg">
           <div className="flex items-center gap-2 text-primary-text font-bold text-base">
             <ShieldCheck size={20} className="text-success-text" />
-            <DialogTitle>Branch Manager Appointed & Access Credentials</DialogTitle>
+            <DialogTitle>{t('CREDS_MODAL_TITLE')}</DialogTitle>
           </div>
           <DialogDescription>
-            The new manager account has been provisioned. Provide these initial credentials to the branch manager to enable their shift access.
+            {t('CREDS_MODAL_DESC')}
           </DialogDescription>
 
           {createdManagerCreds && (
-            <div className="space-y-3 rounded-xl border border-border bg-surface-muted p-4 text-xs">
+            <div className="space-y-3 rounded-xl border border-border bg-surface-highlight p-4 text-xs">
               <div className="flex justify-between border-b border-border pb-2">
-                <span className="text-text-secondary">Appointed Manager:</span>
+                <span className="text-text-secondary">{t('CREDS_APPOINTED_MANAGER')}</span>
                 <span className="font-semibold text-text-primary">{createdManagerCreds.fullName}</span>
               </div>
               <div className="flex justify-between border-b border-border pb-2">
-                <span className="text-text-secondary">Assigned Branch:</span>
+                <span className="text-text-secondary">{t('CREDS_ASSIGNED_BRANCH')}</span>
                 <span className="font-semibold text-success-text">{createdManagerCreds.branchName}</span>
               </div>
               <div className="flex justify-between border-b border-border pb-2">
-                <span className="text-text-secondary">Login Username:</span>
+                <span className="text-text-secondary">{t('CREDS_LOGIN_USERNAME')}</span>
                 <span className="font-mono font-bold text-text-primary">@{createdManagerCreds.username}</span>
               </div>
               <div className="flex items-center justify-between border-b border-border pb-2">
-                <span className="text-text-secondary">Temporary Password:</span>
+                <span className="text-text-secondary">{t('CREDS_TEMP_PASSWORD')}</span>
                 <div className="flex items-center gap-2">
                   <span className="font-mono font-bold text-info-text bg-info-bg px-2 py-0.5 rounded border border-info">{createdManagerCreds.tempPassword}</span>
                   <button
@@ -216,20 +216,20 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
                       if (navigator?.clipboard) {
                         navigator.clipboard.writeText(createdManagerCreds.tempPassword);
                         setCopiedKey(true);
-                        toast.success('Password copied to clipboard!', { id: 'admin-staff-directory-copy-pwd' });
+                        toast.success(t('CREDS_PASSWORD_COPIED'), { id: 'admin-staff-directory-copy-pwd' });
                         if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
                         copyTimerRef.current = window.setTimeout(() => { setCopiedKey(false); copyTimerRef.current = null; }, 2000);
                       }
                     }}
                     className="p-1 rounded text-text-secondary hover:text-text-primary"
-                    title="Copy Password"
+                    title={t('CREDS_COPY_PASSWORD')}
                   >
                     {copiedKey ? <Check size={14} className="text-success-text" /> : <Copy size={14} />}
                   </button>
                 </div>
               </div>
               <div className="rounded-lg bg-warning-bg border border-warning p-2.5 text-micro text-warning-text">
-                ⚠️ <strong>Security Mandatory:</strong> The manager will be required to change their password upon first logging in. All branch operations, cash balances, and student approvals will be permanently audited under this ID.
+                {t('CREDS_SECURITY_WARNING')}
               </div>
             </div>
           )}
@@ -247,21 +247,21 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
               }}
               className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-success hover:opacity-90 text-on-primary font-semibold text-xs motion-safe:transition-colors"
             >
-              <MessageSquare size={14} /> Send on WhatsApp
+              <MessageSquare size={14} /> {t('CREDS_SEND_WHATSAPP')}
             </button>
             <button
               type="button"
               onClick={() => { if (createdManagerCreds) printManagerAppointmentLetter(createdManagerCreds); }}
               className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg border border-border bg-card hover:bg-surface-hover text-text-primary font-semibold text-xs motion-safe:transition-colors"
             >
-              <Printer size={14} /> Print Letter
+              <Printer size={14} /> {t('CREDS_PRINT_LETTER')}
             </button>
             <button
               type="button"
               onClick={() => setCreatedManagerCreds(null)}
               className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-primary hover:bg-primary-hover text-on-primary font-semibold text-xs motion-safe:transition-colors"
             >
-              Done
+              {t('CREDS_DONE')}
             </button>
           </DialogFooter>
         </DialogContent>

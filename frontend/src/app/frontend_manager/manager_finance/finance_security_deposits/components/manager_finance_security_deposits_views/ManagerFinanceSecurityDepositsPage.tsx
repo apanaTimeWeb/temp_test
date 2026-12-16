@@ -1,5 +1,6 @@
 'use client';
 
+import { ManagerFinanceSecurityDepositsLoadingState } from '@/app/frontend_manager/manager_finance/finance_security_deposits/components/ManagerFinanceSecurityDepositsLoadingState';
 import ManagerFinanceSecurityDepositsDeductionModal from '@/app/frontend_manager/manager_finance/finance_security_deposits/components/manager_finance_security_deposits_views/ManagerFinanceSecurityDepositsDeductionModal';
 import ManagerFinanceSecurityDepositsHeader from '@/app/frontend_manager/manager_finance/finance_security_deposits/components/manager_finance_security_deposits_views/ManagerFinanceSecurityDepositsHeader';
 import { ManagerFinanceSecurityDepositsKpis } from '@/app/frontend_manager/manager_finance/finance_security_deposits/components/manager_finance_security_deposits_views/ManagerFinanceSecurityDepositsKpis';
@@ -31,7 +32,7 @@ export default function ManagerFinanceSecurityDepositsPage(_routeQuery: ManagerF
   const { formatCurrency } = useManagerSecurityDepositsFormatting();
   const { values: urlFilters, setValue: setUrlFilter } = useManagerSecurityDepositsUrlFilters(URL_FILTERS);
   const statusFilter = urlFilters.status;
-  const { depositsList, refundDeposit, deductDeposit } = useManagerFinanceSecurityDepositsData();
+  const { depositsList, refundDeposit, deductDeposit, isLoading, error, refetch } = useManagerFinanceSecurityDepositsData();
   const [searchQuery, setSearchQuery] = useState('');
   const [timeHorizon, setTimeHorizon] = useState<ManagerDepositsTimeHorizon>('all');
   const [customStartDate, setCustomStartDate] = useState('');
@@ -141,13 +142,14 @@ export default function ManagerFinanceSecurityDepositsPage(_routeQuery: ManagerF
     e.preventDefault();
     if (!refundTarget) return;
     const target = refundTarget;
-    const result = await refundDeposit(target, refundMode.toUpperCase());
+    const result = await refundDeposit(target, refundMode.toUpperCase(), refundRef.trim() || undefined);
     if (!result.ok) {
       showToast(result.error || 'Failed to refund deposit.');
       return;
     }
     const netRefund = target.depositAmount - (target.deductionAmount || 0);
     showToast(`Refund of ${formatDepositInr(netRefund)} processed for ${target.studentName} via ${refundMode.toUpperCase()}!`);
+    setRefundRef('');
     setRefundTarget(null);
   };
 
@@ -166,8 +168,24 @@ export default function ManagerFinanceSecurityDepositsPage(_routeQuery: ManagerF
     setDeductionTarget(null);
   };
 
+  if (isLoading && depositsList.length === 0) {
+    return <ManagerFinanceSecurityDepositsLoadingState />;
+  }
+
   return (
     <div className="space-y-6" data-route-view={_routeQuery.view} data-route-id={_routeQuery.id}>
+      {error && (
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg px-4 py-3 text-sm text-danger">
+          <span>{error}</span>
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            className="px-3 py-1 rounded-lg border border-danger bg-card text-danger font-semibold text-xs hover:bg-danger hover:text-white cursor-pointer"
+          >
+            Retry
+          </button>
+        </div>
+      )}
       <ManagerFinanceSecurityDepositsHeader
         title={tManagerUi('security_deposits')}
         subtitle={tManagerUi('review_student_security_deposit_records')}
@@ -192,7 +210,7 @@ export default function ManagerFinanceSecurityDepositsPage(_routeQuery: ManagerF
       <div className="flex flex-wrap items-center gap-2.5 p-3 rounded-xl bg-surface border border-border">
         <div className="relative w-full sm:w-72">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
-          <input maxLength={30} id="security-deposits-search-input" name="searchQuery" type="search" placeholder="Search student or Smart ID..." aria-label="Search student or Smart ID" className="mgr-input !pl-10 !pr-9 text-xs w-full focus-visible:ring-2 focus-visible:ring-focus-ring outline-none" value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setPage(0); }} />
+          <input maxLength={100} id="security-deposits-search-input" name="searchQuery" type="search" placeholder="Search student or Smart ID..." aria-label="Search student or Smart ID" className="mgr-input !pl-10 !pr-9 text-xs w-full focus-visible:ring-2 focus-visible:ring-focus-ring outline-none" value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setPage(0); }} />
           {searchQuery && (
             <button type="button" onClick={() => { setSearchQuery(''); setPage(0); }} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-secondary hover:text-text-primary p-0.5 rounded-full hover:bg-surface-hover motion-safe:transition-colors" title="Clear search" aria-label="Clear search">
               <X size={13} />
@@ -214,7 +232,7 @@ export default function ManagerFinanceSecurityDepositsPage(_routeQuery: ManagerF
 
       <ManagerFinanceSecurityDepositsTable
         filtered={filtered} paginated={paginated} formatCurrency={formatCurrency} renderSortableHeader={renderSortableHeader}
-        onOpenRefund={(d) => setRefundTarget(d)} onOpenDeduct={(d) => { setDeductionTarget(d); setDeductionAmount('150'); setDeductionReason('Locker Key Lost'); }}
+        onOpenRefund={(d) => { setRefundTarget(d); setRefundRef(''); }} onOpenDeduct={(d) => { setDeductionTarget(d); setDeductionAmount('150'); setDeductionReason('Locker Key Lost'); }}
         startItem={totalRows === 0 ? 0 : effectivePage * pageSize + 1} endItem={Math.min((effectivePage + 1) * pageSize, totalRows)} totalRows={totalRows}
         effectivePage={effectivePage} pageCount={pageCount} onPrevPage={() => setPage(effectivePage - 1)} onNextPage={() => setPage(effectivePage + 1)}
         labels={{ student: tManagerUi('student'), depositInr: tManagerUi('deposit_inr'), status: tManagerUi('status'), collectedBy: tManagerUi('collected_by'), collectedDate: tManagerUi('collected_date'), deductionInr: tManagerUi('deduction_inr'), deductionReason: tManagerUi('deduction_reason'), refundedDate: tManagerUi('refunded_date'), actions: tManagerUi('actions'), noDeposits: tManagerUi('no_security_deposits_found') }}

@@ -8,6 +8,9 @@ interface SuperadminDashboardOverviewFiltersBarProps {
   filters: SuperadminDashboardFilterState;
   onChange: (updated: SuperadminDashboardFilterState) => void;
   onReset: () => void;
+  accountOptions?: ComboboxOption[];
+  branchOptions?: ComboboxOption[];
+  planOptions?: ComboboxOption[];
 }
 
 const TIME_RANGES: { id: SuperadminDashboardFilterState['timeRange']; label: string }[] = [
@@ -18,30 +21,9 @@ const TIME_RANGES: { id: SuperadminDashboardFilterState['timeRange']; label: str
   { id: 'custom', label: 'Custom Date' },
 ];
 
-const ACCOUNT_OPTIONS = [
-  { value: 'all', label: 'All Accounts' },
-  { value: 'apex', label: 'Apex Library Chain' },
-  { value: 'gyanganga', label: 'Gyan Ganga Study Hub' },
-  { value: 'central', label: 'Central Reading Spaces' },
-  { value: 'successpoint', label: 'Success Point Library' },
-  { value: 'elite', label: 'Elite Knowledge Center' },
-];
-
-const BRANCH_OPTIONS = [
-  { value: 'all', label: 'All Branches' },
-  { value: 'noida', label: 'Noida Sector 62' },
-  { value: 'civillines', label: 'Civil Lines Prayagraj' },
-  { value: 'fcroad', label: 'FC Road Pune' },
-  { value: 'cscheme', label: 'C-Scheme Jaipur' },
-  { value: 'vijaynagar', label: 'Vijay Nagar Indore' },
-];
-
-const PLAN_OPTIONS = [
-  { value: 'all', label: 'All Plans' },
-  { value: 'starter', label: 'Starter Tier' },
-  { value: 'pro', label: 'Pro Tier' },
-  { value: 'enterprise', label: 'Enterprise Tier' },
-];
+const DEFAULT_ACCOUNT_OPTIONS: ComboboxOption[] = [{ value: 'all', label: 'All Accounts' }];
+const DEFAULT_BRANCH_OPTIONS: ComboboxOption[] = [{ value: 'all', label: 'All Branches' }];
+const DEFAULT_PLAN_OPTIONS: ComboboxOption[] = [{ value: 'all', label: 'All Plans' }];
 
 const STATUS_OPTIONS = [
   { value: 'all', label: 'All Statuses' },
@@ -54,6 +36,9 @@ export default function SuperadminDashboardOverviewFiltersBar({
   filters,
   onChange,
   onReset,
+  accountOptions = DEFAULT_ACCOUNT_OPTIONS,
+  branchOptions = DEFAULT_BRANCH_OPTIONS,
+  planOptions = DEFAULT_PLAN_OPTIONS,
 }: SuperadminDashboardOverviewFiltersBarProps) {
   const isFiltered =
     filters.timeRange !== '30d' ||
@@ -119,7 +104,7 @@ export default function SuperadminDashboardOverviewFiltersBar({
             </label>
             <SearchableCombobox
               id="filter-account"
-              options={ACCOUNT_OPTIONS.map((opt): ComboboxOption => ({ value: opt.value, label: opt.label }))}
+              options={accountOptions}
               value={filters.account}
               onChange={(val) => onChange({ ...filters, account: val })}
               placeholder="All Accounts"
@@ -137,7 +122,7 @@ export default function SuperadminDashboardOverviewFiltersBar({
             </label>
             <SearchableCombobox
               id="filter-branch"
-              options={BRANCH_OPTIONS.map((opt): ComboboxOption => ({ value: opt.value, label: opt.label }))}
+              options={branchOptions}
               value={filters.branch}
               onChange={(val) => onChange({ ...filters, branch: val })}
               placeholder="All Branches"
@@ -155,7 +140,7 @@ export default function SuperadminDashboardOverviewFiltersBar({
             </label>
             <SearchableCombobox
               id="filter-plan"
-              options={PLAN_OPTIONS.map((opt): ComboboxOption => ({ value: opt.value, label: opt.label }))}
+              options={planOptions}
               value={filters.plan}
               onChange={(val) => onChange({ ...filters, plan: val })}
               placeholder="All Plans"
