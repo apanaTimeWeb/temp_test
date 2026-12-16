@@ -367,7 +367,7 @@ export class SuperadminUsersSecurityAccountsGovernanceRepository implements Secu
         if (UUID_REGEX.test(userId)) {
           await manager.query(
             `UPDATE public.user_mfa_enrollments
-             SET status = 'RESET', deleted_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
+             SET status = 'RESET', secret_ref = NULL, last_verified_at = NULL, updated_at = CURRENT_TIMESTAMP
              WHERE user_id = $1::uuid AND deleted_at IS NULL`,
             [userId],
           );

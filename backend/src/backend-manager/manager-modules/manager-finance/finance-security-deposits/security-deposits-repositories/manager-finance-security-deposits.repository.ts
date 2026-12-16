@@ -182,7 +182,7 @@ export class ManagerFinanceSecurityDepositsRepository {
       throw new ManagerFinanceSecurityDepositsValidationException('Deduction exceeds deposit amount');
     }
 
-    const nextStatus = totalDeduction === depositAmount ? 'FORFEITED' : 'PARTIAL_DEDUCTED';
+    const nextStatus = totalDeduction === depositAmount ? 'FORFEITED' : 'HELD';
     await manager.query(
       `UPDATE public.admin_security_deposits
           SET deduction_amount_minor = $3::bigint,

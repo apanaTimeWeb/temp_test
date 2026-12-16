@@ -27,11 +27,11 @@ export const SuperadminIntegrationsOverviewRateLimitForm: React.FC<
 
   useEffect(() => {
     if (rateLimits) {
-      setRpm(rateLimits.requestsPerMinute);
-      setDailyQuota(rateLimits.dailyQuota);
-      setBurstLimit(rateLimits.burstLimit);
-      setEnforceIp(rateLimits.enforceIpAllowlist);
-      setGlobalIps(rateLimits.globalIpAllowlist);
+      setRpm(rateLimits.requestsPerMinute ?? 0);
+      setDailyQuota(rateLimits.dailyQuota ?? 0);
+      setBurstLimit(rateLimits.burstLimit ?? 0);
+      setEnforceIp(Boolean(rateLimits.enforceIpAllowlist));
+      setGlobalIps(Array.isArray(rateLimits.globalIpAllowlist) ? rateLimits.globalIpAllowlist : []);
     }
   }, [rateLimits]);
 
