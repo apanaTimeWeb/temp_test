@@ -787,8 +787,8 @@ html:not(.dark) .superadmin-theme .sa-wizard-sidebar {
     align-items: end;
     padding: 16px;
     border-radius: 12px;
-    border: 1px solid rgba(99, 102, 241, 0.2);
-    background: linear-gradient(135deg, rgba(99,102,241,0.07) 0%, rgba(15,18,50,0.8) 100%);
+    border: 1px solid var(--border);
+    background: var(--bg-card);
   }
   .sa-wizard-row--shifts { grid-template-columns: 1fr 120px 120px 36px; }
   .sa-wizard-row--plans  { grid-template-columns: 1fr 90px 110px 36px; }
@@ -816,8 +816,8 @@ html:not(.dark) .superadmin-theme .sa-wizard-sidebar {
   .sa-wizard-preview-card {
     padding: 16px;
     border-radius: 12px;
-    background: linear-gradient(135deg, rgba(99,102,241,0.12) 0%, rgba(15,18,50,0.9) 100%);
-    border: 1px solid rgba(99, 102, 241, 0.3);
+    background: var(--info-bg);
+    border: 1px solid var(--border);
   }
   .sa-wizard-preview-label {
     font-size: 12px;
@@ -864,21 +864,21 @@ html:not(.dark) .superadmin-theme .sa-wizard-sidebar {
   /* Summary card (Step 5) */
   .sa-wizard-summary-card {
     border-radius: 16px;
-    border: 1px solid rgba(99, 102, 241, 0.3);
+    border: 1px solid var(--border);
     padding: 24px;
-    background: linear-gradient(135deg, rgba(99,102,241,0.12) 0%, rgba(10,12,35,0.95) 100%);
+    background: var(--bg-card);
   }
   .sa-wizard-shifts-preview {
     padding: 16px;
     border-radius: 12px;
-    border: 1px solid rgba(52, 211, 153, 0.2);
-    background: linear-gradient(135deg, rgba(52,211,153,0.07) 0%, rgba(10,12,35,0.9) 100%);
+    border: 1px solid var(--border);
+    background: var(--success-bg);
   }
   .sa-wizard-plans-preview {
     padding: 16px;
     border-radius: 12px;
-    border: 1px solid rgba(167, 139, 250, 0.2);
-    background: linear-gradient(135deg, rgba(167,139,250,0.07) 0%, rgba(10,12,35,0.9) 100%);
+    border: 1px solid var(--border);
+    background: var(--info-bg);
   }
 
   /* Summary badge */
