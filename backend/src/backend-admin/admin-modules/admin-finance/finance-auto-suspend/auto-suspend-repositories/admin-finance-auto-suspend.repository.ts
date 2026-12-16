@@ -211,7 +211,7 @@ export class AdminFinanceAutoSuspendRepository {
               m.status::text AS status, m.created_at, m.updated_at
          FROM public.admin_members m
          LEFT JOIN public.branches b ON b.id = m.branch_id AND b.library_id = m.library_id AND b.deleted_at IS NULL
-         LEFT JOIN public.admin_plans p ON p.id = m.plan_id AND p.library_id = m.library_id AND p.deleted_at IS NULL
+         LEFT JOIN public.admin_membership_plans p ON p.id = m.plan_id AND p.library_id = m.library_id AND p.deleted_at IS NULL
          LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.library_id = m.library_id AND s.deleted_at IS NULL
          LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.deleted_at IS NULL
         WHERE m.library_id = $1::uuid AND ($2::uuid IS NULL OR m.branch_id = $2::uuid)

@@ -12,6 +12,7 @@
     "db:migrate": "node --import ./src/core/runtime/register-at-alias.mjs --experimental-transform-types --env-file=.env src/core/database/run-master-migrations.ts",
     "db:migrate:list": "node --import ./src/core/runtime/register-at-alias.mjs --experimental-transform-types src/core/database/run-master-migrations.ts --list",
     "test:master-migrations": "node --import ./src/core/runtime/register-at-alias.mjs --experimental-transform-types --test src/core/database/tests/master-runtime-migrations.test.mjs",
+    "test:sql-parity": "node --test src/core/database/tests/sql-schema-parity-audit.test.mjs",
     "build": "npm run build:persistence && npm run build:plans-host",
     "build:persistence": "tsc -p tsconfig.persistence.json",
     "test:foundation": "node --import ./src/core/runtime/register-at-alias.mjs --experimental-transform-types src/core/database/tests/foundation-smoke.ts",

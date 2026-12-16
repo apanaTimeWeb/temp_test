@@ -109,7 +109,7 @@ export abstract class AdminStaffAttendanceRepositoryBase {
     const limitIdx = params.length + 1;
     const offsetIdx = params.length + 2;
     const rows = (await manager.query(
-      `SELECT a.*, s.name AS staff_name, s.role AS staff_role, b.name AS branch_name
+      `SELECT a.*, s.name AS staff_name, s.role_label AS staff_role, b.name AS branch_name
          FROM public.admin_staff_attendance a
          LEFT JOIN public.admin_staff s ON s.id = a.staff_id AND s.library_id = a.library_id AND s.deleted_at IS NULL
          LEFT JOIN public.branches b ON b.id = a.branch_id AND b.library_id = a.library_id AND b.deleted_at IS NULL
@@ -219,7 +219,7 @@ export abstract class AdminStaffAttendanceRepositoryBase {
     const limitIdx = params.length + 1;
     const offsetIdx = params.length + 2;
     const rows = (await manager.query(
-      `SELECT r.*, s.name AS staff_name, s.role AS staff_role, b.name AS branch_name
+      `SELECT r.*, s.name AS staff_name, s.role_label AS staff_role, b.name AS branch_name
          FROM public.admin_staff_roster_slots r
          LEFT JOIN public.admin_staff s ON s.id = r.staff_id AND s.library_id = r.library_id AND s.deleted_at IS NULL
          LEFT JOIN public.branches b ON b.id = r.branch_id AND b.library_id = r.library_id AND b.deleted_at IS NULL

@@ -381,7 +381,7 @@ export class SuperadminDataResilienceRepository {
         `SELECT
            to_regclass('public.superadmin_export_management_jobs')::text AS export_tbl,
            to_regclass('public.superadmin_import_migration_batches')::text AS import_tbl,
-           to_regclass('public.superadmin_data_archive_retention_records')::text AS archive_tbl`,
+           to_regclass('public.superadmin_data_archival_policies_records')::text AS archive_tbl`,
       )) as Array<{ export_tbl?: string | null; import_tbl?: string | null; archive_tbl?: string | null }>;
       const reg = regRows[0] ?? {};
 
@@ -422,7 +422,8 @@ export class SuperadminDataResilienceRepository {
         reg.archive_tbl
           ? (ds.query(
               `SELECT a.id::text AS id, a.payload, a.updated_at
-               FROM public.superadmin_data_archive_retention_records a
+               FROM public.superadmin_data_archival_policies_records a
+               WHERE a.deleted_at IS NULL
                ORDER BY a.updated_at DESC
                LIMIT 10`,
             ) as Promise<Array<{ id: string; payload?: Record<string, unknown>; updated_at: string | Date }>>)

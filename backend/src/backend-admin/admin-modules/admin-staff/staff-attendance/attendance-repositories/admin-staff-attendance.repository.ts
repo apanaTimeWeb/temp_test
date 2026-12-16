@@ -96,7 +96,7 @@ export class AdminStaffAttendanceRepository extends AdminStaffAttendanceReposito
     const limitIdx = params.length + 1;
     const offsetIdx = params.length + 2;
     const rows = (await manager.query(
-      `SELECT l.*, s.name AS staff_name, s.role AS staff_role, b.name AS branch_name
+      `SELECT l.*, s.name AS staff_name, s.role_label AS staff_role, b.name AS branch_name
          FROM public.admin_staff_leave_requests l
          LEFT JOIN public.admin_staff s ON s.id = l.staff_id AND s.library_id = l.library_id AND s.deleted_at IS NULL
          LEFT JOIN public.branches b ON b.id = l.branch_id AND b.library_id = l.library_id AND b.deleted_at IS NULL

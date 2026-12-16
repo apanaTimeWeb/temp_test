@@ -151,6 +151,7 @@ import { PublicAuthAccountRegistrationCreateTable1796600000001 } from '@/backend
 import { AdminAccountingDailySettlementAddDiscrepancyReason1796600000002 } from '@/backend-admin/admin-modules/admin-accounting/accounting-daily-settlement/daily-settlement-migrations/1796600000002-AdminAccountingDailySettlement-AddDiscrepancyReason.js';
 import { PublicAuthPasswordRecoveryCreateOtpsTable1796600000002 } from '@/backend-public-auth/public-auth-modules/auth-password-recovery/password-recovery/recovery-migrations/1796600000002-PublicAuthPasswordRecovery-CreateOtpsTable.js';
 import { AdminCommunicationComplaintsAddStudentName1796600000003 } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-migrations/1796600000003-AdminCommunicationComplaints-AddStudentName.js';
+import { AdminFinancePaymentsCreateLedgerEntriesTable1796600000004 } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-migrations/1796600000004-AdminFinancePayments-CreateLedgerEntriesTable.js';
 
 export const MASTER_RUNTIME_MIGRATIONS = [
   CoreIdentityCreateGlobalUsers1796474027874,
@@ -303,4 +304,5 @@ export const MASTER_RUNTIME_MIGRATIONS = [
   AdminAccountingDailySettlementAddDiscrepancyReason1796600000002,
   PublicAuthPasswordRecoveryCreateOtpsTable1796600000002,
   AdminCommunicationComplaintsAddStudentName1796600000003,
+  AdminFinancePaymentsCreateLedgerEntriesTable1796600000004,
 ] as const;

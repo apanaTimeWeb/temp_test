@@ -144,7 +144,7 @@ export class AdminMembersDirectoryRepository extends AdminMembersDirectoryReposi
       .query(
         `SELECT id::text AS id, COALESCE(created_at, now())::text AS occurred_at,
                 COALESCE(reason, 'Blacklist / Discipline Flag') AS reason, status
-           FROM public.admin_member_blacklist
+           FROM public.admin_blacklist_entries
           WHERE library_id = $1::uuid AND member_id = $2::uuid AND deleted_at IS NULL
           ORDER BY created_at DESC
           LIMIT 25`,

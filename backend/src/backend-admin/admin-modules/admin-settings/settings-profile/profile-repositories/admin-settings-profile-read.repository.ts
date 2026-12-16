@@ -50,7 +50,7 @@ export class AdminSettingsProfileReadRepository {
   ): Promise<{ id: string; name?: string | null; contact_email?: string | null; contact_phone?: string | null } | null> {
     const rows = (await manager.query(
       `SELECT id::text AS id, name, contact_email, contact_phone
-       FROM public.superadmin_libraries
+       FROM public.libraries
        WHERE id = $1::uuid AND deleted_at IS NULL
        LIMIT 1`,
       [libraryId],

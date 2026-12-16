@@ -136,7 +136,6 @@ export class ManagerNavigationController {
       await ds.query(
         `UPDATE public.admin_notifications
             SET is_read = true,
-                read_at = COALESCE(read_at, CURRENT_TIMESTAMP),
                 updated_at = CURRENT_TIMESTAMP
           WHERE library_id = $1::uuid
             AND id = $2::uuid
@@ -180,7 +179,6 @@ export class ManagerNavigationController {
     const rowsRaw = await ds.query(
       `UPDATE public.admin_notifications
           SET is_read = true,
-              read_at = COALESCE(read_at, CURRENT_TIMESTAMP),
               updated_at = CURRENT_TIMESTAMP
         WHERE library_id = $1::uuid
           AND ($2::uuid IS NULL OR branch_id = $2::uuid)
