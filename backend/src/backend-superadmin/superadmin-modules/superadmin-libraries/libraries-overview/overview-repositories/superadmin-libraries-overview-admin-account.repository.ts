@@ -2,8 +2,9 @@
 // FLOW: superadmin-libraries-overview-runtime.factory.ts -> SuperadminLibrariesOverviewAdminAccountRepository -> PostgreSQL
 
 import { randomBytes, randomUUID, scryptSync } from 'node:crypto';
-import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Inject, NotFoundException, Optional } from '@nestjs/common';
 import type { EntityManager } from 'typeorm';
+import { CoreAuthorizationContextService } from '@/core/authorization/services/core-authorization-context.service.js';
 import type { LibraryAdminAccountCreateInput } from '@/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-dto/superadmin-libraries-overview-admin-account-request.dto.js';
 
 export interface ProvisionedLibraryAdminReceipt {
@@ -17,6 +18,10 @@ export interface ProvisionedLibraryAdminReceipt {
 }
 
 export class SuperadminLibrariesOverviewAdminAccountRepository {
+  constructor(
+    @Optional() @Inject(CoreAuthorizationContextService) private readonly authContext?: CoreAuthorizationContextService,
+  ) {}
+
   async provisionMainAdmin(
     manager: EntityManager,
     libraryId: string,
@@ -169,6 +174,7 @@ export class SuperadminLibrariesOverviewAdminAccountRepository {
           [library.id, existingAssign[0].id],
         );
       }
+      await this.authContext?.invalidateUser(userId);
     }
 
     return {

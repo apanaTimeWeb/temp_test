@@ -4,10 +4,12 @@
 import { randomUUID } from 'node:crypto';
 import { isIP } from 'node:net';
 
-import { Injectable, Optional } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
 import type { DataSource } from 'typeorm';
+
+import { CoreAuthorizationContextService } from '@/core/authorization/services/core-authorization-context.service.js';
 
 import { SuperadminSecurityActiveSessionsInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-active-sessions/active-sessions-exceptions/superadmin-security-active-sessions-exceptions.js';
 import type {
@@ -64,7 +66,10 @@ function normalizeAuditMeta(meta: ActiveSessionAuditMeta): {
 
 @Injectable()
 export class SuperadminSecurityActiveSessionsReadRepository {
-  constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
+  constructor(
+    @Optional() @InjectDataSource() private readonly dataSource?: DataSource,
+    @Optional() @Inject(CoreAuthorizationContextService) private readonly authContext?: CoreAuthorizationContextService,
+  ) {}
 
   private assertReadableSource(): DataSource {
     if (this.dataSource?.isInitialized) {
@@ -291,6 +296,7 @@ export class SuperadminSecurityActiveSessionsReadRepository {
           { sessionId, status: 'REVOKED' },
         );
 
+        await this.authContext?.invalidateSession(nextRecord.actorId, sessionId);
         return nextRecord;
       });
     } catch (err) {
@@ -321,6 +327,7 @@ export class SuperadminSecurityActiveSessionsReadRepository {
           { revokedCount: updated.length },
         );
 
+        await this.authContext?.invalidateAllSessions();
         return { revokedCount: updated.length };
       });
     } catch (err) {

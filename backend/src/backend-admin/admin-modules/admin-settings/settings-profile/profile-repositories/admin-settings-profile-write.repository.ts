@@ -3,7 +3,9 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import { Inject, Injectable, InternalServerErrorException, Optional } from '@nestjs/common';
+
+import { CoreAuthorizationContextService } from '@/core/authorization/services/core-authorization-context.service.js';
 
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 
@@ -18,7 +20,10 @@ import type { UpsertProfileSettingInput } from '@/backend-admin/admin-modules/ad
 
 @Injectable()
 export class AdminSettingsProfileWriteRepository {
-  constructor(private readonly mapper: AdminSettingsProfileMapper) {}
+  constructor(
+    private readonly mapper: AdminSettingsProfileMapper,
+    @Optional() @Inject(CoreAuthorizationContextService) private readonly authContext?: CoreAuthorizationContextService,
+  ) {}
 
   /**
    * [Scope: TENANT_DB] Upserts tenant profile settings atomically.
@@ -119,6 +124,9 @@ export class AdminSettingsProfileWriteRepository {
        RETURNING id::text AS id`,
       [userId, sessionId],
     )) as Array<{ id: string }>;
+    if (rows[0]) {
+      await this.authContext?.invalidateSession(userId, sessionId);
+    }
     return rows[0] ?? null;
   }
 }

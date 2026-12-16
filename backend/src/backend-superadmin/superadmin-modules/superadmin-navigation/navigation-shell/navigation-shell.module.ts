@@ -3,6 +3,7 @@ import { Module } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 
 import { SuperadminCoreModule } from '@/backend-superadmin/superadmin-core/superadmin-core.module.js';
+import { CoreAuthorizationContextService } from '@/core/authorization/services/core-authorization-context.service.js';
 import { SuperadminNavigationShellCommandController } from '@/backend-superadmin/superadmin-modules/superadmin-navigation/navigation-shell/navigation-shell-controllers/superadmin-navigation-shell-command.controller.js';
 import { SuperadminNavigationShellQueryController } from '@/backend-superadmin/superadmin-modules/superadmin-navigation/navigation-shell/navigation-shell-controllers/superadmin-navigation-shell-query.controller.js';
 import { SuperadminNavigationShellRepository } from '@/backend-superadmin/superadmin-modules/superadmin-navigation/navigation-shell/navigation-shell-repositories/superadmin-navigation-shell.repository.js';
@@ -17,8 +18,9 @@ import { SuperadminNavigationShellService } from '@/backend-superadmin/superadmi
   providers: [
     {
       provide: SuperadminNavigationShellRepository,
-      inject: [DataSource],
-      useFactory: (dataSource: DataSource) => new SuperadminNavigationShellRepository(dataSource),
+      inject: [DataSource, { token: CoreAuthorizationContextService, optional: true }],
+      useFactory: (dataSource: DataSource, authContext?: CoreAuthorizationContextService) =>
+        new SuperadminNavigationShellRepository(dataSource, authContext),
     },
     {
       provide: SuperadminNavigationShellService,

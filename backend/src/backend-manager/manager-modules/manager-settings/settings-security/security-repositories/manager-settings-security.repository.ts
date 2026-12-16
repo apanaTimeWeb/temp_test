@@ -3,7 +3,9 @@
 
 import { createHmac, randomUUID } from 'node:crypto';
 
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
+
+import { CoreAuthorizationContextService } from '@/core/authorization/services/core-authorization-context.service.js';
 
 import type { EntityManager } from 'typeorm';
 import type {
@@ -77,6 +79,9 @@ function extractReturningRows<T>(raw: unknown): T[] {
  */
 @Injectable()
 export class ManagerSettingsSecurityRepository {
+  constructor(
+    @Optional() @Inject(CoreAuthorizationContextService) private readonly authContext?: CoreAuthorizationContextService,
+  ) {}
   async getSecurityOverview(
     manager: EntityManager,
     libraryId: string,
@@ -368,6 +373,9 @@ export class ManagerSettingsSecurityRepository {
         [sessionId, actorUserId],
       ),
     );
+    if (rows[0]) {
+      await this.authContext?.invalidateSession(actorUserId, sessionId);
+    }
     return rows[0] ? { revokedSessionId: rows[0].id } : null;
   }
 
@@ -397,6 +405,9 @@ export class ManagerSettingsSecurityRepository {
         params,
       ),
     );
+    if (rows.length > 0) {
+      await this.authContext?.invalidateUser(actorUserId);
+    }
     return { revokedCount: rows.length };
   }
 

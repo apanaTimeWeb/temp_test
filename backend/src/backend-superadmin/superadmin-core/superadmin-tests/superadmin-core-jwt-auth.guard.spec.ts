@@ -28,32 +28,32 @@ function mockContext(authorization?: string): { ctx: ExecutionContext; req: { he
   return { ctx, req };
 }
 
-test('SuperadminJwtAuthGuard accepts valid HS256 JWT with future exp and hydrates req.user', () => {
+test('SuperadminJwtAuthGuard accepts valid HS256 JWT with future exp and hydrates req.user', async () => {
   const guard = new SuperadminJwtAuthGuard({ get: () => SECRET } as unknown as ConfigService);
   const token = signJwt(
     { alg: 'HS256', typ: 'JWT' },
     { sub: 'sa-1', role: 'SUPERADMIN', permissions: ['superadmin.audit.view'], exp: Math.floor(Date.now() / 1000) + 3600 },
   );
   const { ctx, req } = mockContext(`Bearer ${token}`);
-  assert.equal(guard.canActivate(ctx), true);
+  assert.equal(await guard.canActivate(ctx), true);
   assert.equal(req.user?.actorId, 'sa-1');
   assert.equal(req.user?.roleId, 'SUPERADMIN');
 });
 
-test('SuperadminJwtAuthGuard rejects non-HS256 alg and missing or expired exp', () => {
+test('SuperadminJwtAuthGuard rejects non-HS256 alg and missing or expired exp', async () => {
   const guard = new SuperadminJwtAuthGuard({ get: () => SECRET } as unknown as ConfigService);
 
   const noneAlgToken = signJwt(
     { alg: 'none', typ: 'JWT' },
     { sub: 'sa-1', role: 'SUPERADMIN', exp: Math.floor(Date.now() / 1000) + 3600 },
   );
-  assert.throws(
+  await assert.rejects(
     () => guard.canActivate(mockContext(`Bearer ${noneAlgToken}`).ctx),
     (err: unknown) => err instanceof UnauthorizedException,
   );
 
   const noExpToken = signJwt({ alg: 'HS256', typ: 'JWT' }, { sub: 'sa-1', role: 'SUPERADMIN' });
-  assert.throws(
+  await assert.rejects(
     () => guard.canActivate(mockContext(`Bearer ${noExpToken}`).ctx),
     (err: unknown) => err instanceof UnauthorizedException,
   );
@@ -62,7 +62,7 @@ test('SuperadminJwtAuthGuard rejects non-HS256 alg and missing or expired exp', 
     { alg: 'HS256', typ: 'JWT' },
     { sub: 'sa-1', role: 'SUPERADMIN', exp: Math.floor(Date.now() / 1000) - 60 },
   );
-  assert.throws(
+  await assert.rejects(
     () => guard.canActivate(mockContext(`Bearer ${expiredToken}`).ctx),
     (err: unknown) => err instanceof UnauthorizedException,
   );

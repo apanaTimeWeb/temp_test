@@ -3,9 +3,11 @@
 
 import { randomUUID } from 'node:crypto';
 import { isIP } from 'node:net';
-import { BadRequestException, Injectable, Optional } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import type { DataSource } from 'typeorm';
+
+import { CoreAuthorizationContextService } from '@/core/authorization/services/core-authorization-context.service.js';
 
 import { SuperadminUsersDirectoryInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-exceptions/superadmin-users-directory-exceptions.js';
 import type {
@@ -85,7 +87,10 @@ function mapDirectoryUserRow(row: Record<string, unknown>): SuperadminDirectoryU
 
 @Injectable()
 export class SuperadminUsersDirectorySearchRepository implements UsersDirectoryRepositoryPort {
-  constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
+  constructor(
+    @Optional() @InjectDataSource() private readonly dataSource?: DataSource,
+    @Optional() @Inject(CoreAuthorizationContextService) private readonly authContext?: CoreAuthorizationContextService,
+  ) {}
 
   private assertReadableSource(): DataSource {
     if (this.dataSource?.isInitialized) {
@@ -480,6 +485,11 @@ export class SuperadminUsersDirectorySearchRepository implements UsersDirectoryR
           ],
         );
       });
+      if (UUID_REGEX.test(record.id)) {
+        await this.authContext?.invalidateUser(record.id);
+      } else {
+        await this.authContext?.invalidateAllPermissions();
+      }
     } catch (error) {
       if (
         error instanceof BadRequestException ||
@@ -621,6 +631,10 @@ export class SuperadminUsersDirectorySearchRepository implements UsersDirectoryR
             }),
           ],
         );
+
+        if (deletedUserUuid) {
+          await this.authContext?.invalidateUser(deletedUserUuid);
+        }
 
         return Object.freeze({
           ...existing,

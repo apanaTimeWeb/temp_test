@@ -5,11 +5,15 @@ import { randomUUID } from 'node:crypto';
 import { isIP } from 'node:net';
 
 import {
+  Inject,
   Injectable,
   NotFoundException,
+  Optional,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { DataSource } from 'typeorm';
+
+import { CoreAuthorizationContextService } from '@/core/authorization/services/core-authorization-context.service.js';
 
 import type {
   NavigationShellAlertRecord,
@@ -48,7 +52,10 @@ function normalizeAuditMeta(meta: NavigationShellAuditMeta): {
 
 @Injectable()
 export class SuperadminNavigationShellRepository {
-  constructor(private readonly dataSource: DataSource) {}
+  constructor(
+    private readonly dataSource: DataSource,
+    @Optional() @Inject(CoreAuthorizationContextService) private readonly authContext?: CoreAuthorizationContextService,
+  ) {}
 
   private assertInitialized(): DataSource {
     if (!this.dataSource?.isInitialized) {
@@ -398,6 +405,8 @@ export class SuperadminNavigationShellRepository {
         { sessionRevoked: revoked },
       );
     });
+
+    await this.authContext?.invalidateSession(actorId, sessionId);
 
     return { signedOut: true };
   }

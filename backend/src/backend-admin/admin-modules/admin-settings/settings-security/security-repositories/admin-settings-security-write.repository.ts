@@ -3,7 +3,9 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import { Inject, Injectable, InternalServerErrorException, Optional } from '@nestjs/common';
+
+import { CoreAuthorizationContextService } from '@/core/authorization/services/core-authorization-context.service.js';
 
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 
@@ -21,7 +23,10 @@ import type {
 
 @Injectable()
 export class AdminSettingsSecurityWriteRepository {
-  constructor(private readonly mapper: AdminSettingsSecurityMapper) {}
+  constructor(
+    private readonly mapper: AdminSettingsSecurityMapper,
+    @Optional() @Inject(CoreAuthorizationContextService) private readonly authContext?: CoreAuthorizationContextService,
+  ) {}
 
   /**
    * [Scope: TENANT_DB] Upserts tenant security policy.
@@ -136,6 +141,7 @@ export class AdminSettingsSecurityWriteRepository {
       reason: 'Single session revoked by administrator',
     });
 
+    await this.authContext?.invalidateAllSessions();
     return rows[0];
   }
 
@@ -180,6 +186,7 @@ export class AdminSettingsSecurityWriteRepository {
         resourceId: libraryId,
         reason: `Revoked ${rows.length} active session(s)`,
       });
+      await this.authContext?.invalidateAllSessions();
     }
 
     return { revokedCount: rows.length };
@@ -245,6 +252,7 @@ export class AdminSettingsSecurityWriteRepository {
       reason: cleanReason,
     });
 
+    await this.authContext?.invalidateUser(input.targetUserId);
     return this.mapper.toManagedUserDomain(rows[0]);
   }
 }

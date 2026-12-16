@@ -4,9 +4,11 @@
 
 import { createHash, createHmac, randomBytes, randomUUID, scryptSync, timingSafeEqual } from 'node:crypto';
 
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Inject, Injectable, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectDataSource } from '@nestjs/typeorm';
+
+import { CoreAuthorizationContextService } from '@/core/authorization/services/core-authorization-context.service.js';
 
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
@@ -57,6 +59,9 @@ export class PublicAuthSignInService {
     private readonly mapper: PublicAuthSignInMapper = new PublicAuthSignInMapper(),
     @Optional()
     private readonly configService?: ConfigService,
+    @Optional()
+    @Inject(CoreAuthorizationContextService)
+    private readonly authContext?: CoreAuthorizationContextService,
   ) {}
 
   /**
@@ -88,7 +93,6 @@ export class PublicAuthSignInService {
       ttlHours: number;
       libraryId?: string;
       branchId?: string;
-      permissions?: readonly string[];
     },
     jwtSecret?: string,
   ): string {
@@ -117,9 +121,6 @@ export class PublicAuthSignInService {
     }
     if (payload.branchId) {
       claims.branchId = payload.branchId;
-    }
-    if (payload.permissions && payload.permissions.length > 0) {
-      claims.permissions = payload.permissions;
     }
     const body = Buffer.from(JSON.stringify(claims)).toString('base64url');
     const signature = createHmac('sha256', secret).update(`${header}.${body}`).digest('base64url');
@@ -263,7 +264,6 @@ export class PublicAuthSignInService {
             ttlHours: PUBLIC_AUTH_SIGN_IN_SESSION_TTL_HOURS,
             libraryId: authClaims.libraryId,
             branchId: authClaims.branchId,
-            permissions: authClaims.permissions,
           },
           this.configService?.get<string>('JWT_SECRET') || this.configService?.get<string>('PUBLIC_AUTH_JWT_SECRET'),
         );
@@ -273,6 +273,16 @@ export class PublicAuthSignInService {
           userId: user.id,
           expiresAtIso: expiresAt,
           sessionTokenHash,
+        });
+
+        await this.authContext?.warmAfterLogin({
+          actorId: user.id,
+          sessionId,
+          role: dto.role,
+          expiresAtMs: Date.parse(expiresAt),
+          libraryId: authClaims.libraryId,
+          branchId: authClaims.branchId,
+          permissions: authClaims.permissions,
         });
 
         await this.writeRepository.recordAttempt(manager, { userId: user.id, status: 'SUCCESS', failureReason: null });

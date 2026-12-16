@@ -6,6 +6,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import {
   BadRequestException,
   ForbiddenException,
+  Inject,
   Injectable,
   Optional,
   UnauthorizedException,
@@ -14,6 +15,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
+import { CoreAuthorizationContextService } from '@/core/authorization/services/core-authorization-context.service.js';
 import { uuid } from '@/core/database/database-policy.js';
 import { parseBearer } from '@/core/http/services/core-platform-request.service.js';
 
@@ -22,6 +24,8 @@ import type { ManagerTenantContext } from '@/backend-manager/manager-core/manage
 interface VerifiedJwtPayload {
   sub?: unknown;
   actorId?: unknown;
+  sessionId?: unknown;
+  sid?: unknown;
   libraryId?: unknown;
   tenantId?: unknown;
   branchId?: unknown;
@@ -32,7 +36,10 @@ interface VerifiedJwtPayload {
 
 @Injectable()
 export class JwtAuthGuard implements CanActivate {
-  constructor(@Optional() private readonly configService?: ConfigService) {}
+  constructor(
+    @Optional() private readonly configService?: ConfigService,
+    @Optional() @Inject(CoreAuthorizationContextService) private readonly authContext?: CoreAuthorizationContextService,
+  ) {}
 
   private verifyAndDecode(token: string, secret?: string): VerifiedJwtPayload {
     if (!secret || secret.trim().length === 0) {
@@ -58,7 +65,7 @@ export class JwtAuthGuard implements CanActivate {
     }
   }
 
-  canActivate(context: ExecutionContext): boolean {
+  async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<{
       headers?: Record<string, string | string[] | undefined>;
       query?: Record<string, unknown>;
@@ -129,7 +136,23 @@ export class JwtAuthGuard implements CanActivate {
       }
     }
 
-    request.user = { ...payload, actorId, libraryId: libraryIdRaw, branchId, roles };
+    const rawSessionId = payload.sid ?? payload.sessionId;
+    const sessionId = typeof rawSessionId === 'string' ? rawSessionId : undefined;
+    const primaryRole = typeof payload.role === 'string' ? payload.role : roles[0]!;
+
+    let permissions: string[] = [];
+    if (this.authContext) {
+      const verified = await this.authContext.authorizeRequest({
+        actorId,
+        sessionId,
+        role: primaryRole,
+        libraryId: libraryIdRaw,
+        branchId,
+      });
+      permissions = [...verified.permissions];
+    }
+
+    request.user = { ...payload, actorId, sessionId, libraryId: libraryIdRaw, branchId, roles, permissions };
     request.tenantContext = { libraryId: libraryIdRaw, actorId, branchId, roles };
     return true;
   }
