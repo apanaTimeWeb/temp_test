@@ -41,27 +41,17 @@ export class SuperadminBillingOutstandingRevenueReportsWriteRepository {
       return await this.dataSource.transaction(async (manager) => {
         const rows = (await manager.query(
           `UPDATE public.superadmin_billing_invoices_records
-           SET payload = jsonb_set(
-                 jsonb_set(
-                   jsonb_set(
-                     payload,
-                     '{amount}',
-                     to_jsonb(COALESCE((payload->>'amount')::numeric, 0) + $2)
-                   ),
-                   '{balanceDue}',
-                   to_jsonb(COALESCE((payload->>'balanceDue')::numeric, COALESCE((payload->>'amount')::numeric, 0)) + $2)
-                 ),
-                 '{lateFeeApplied}',
-                 to_jsonb(COALESCE((payload->>'lateFeeApplied')::numeric, 0) + $2)
-               ),
+           SET amount = COALESCE(amount, 0) + $2,
+               balance_due = CASE WHEN COALESCE(balance_due, 0) > 0 THEN balance_due + $2 ELSE COALESCE(amount, 0) + $2 END,
+               late_fee_applied = COALESCE(late_fee_applied, 0) + $2,
                updated_at = NOW()
            WHERE deleted_at IS NULL
-             AND (id::text = $1 OR payload->>'id' = $1 OR invoice_number = $1 OR payload->>'invoiceNumber' = $1)
+             AND (id::text = $1 OR invoice_number = $1)
            RETURNING id::text AS record_id,
-                     COALESCE(invoice_number, payload->>'invoiceNumber', payload->>'id', id::text) AS invoice_id,
-                     NULLIF(payload->>'libraryId', '') AS library_id,
-                     (payload->>'amount')::numeric AS updated_amount,
-                     (payload->>'balanceDue')::numeric AS updated_balance_due`,
+                     COALESCE(invoice_number, id::text) AS invoice_id,
+                     NULLIF(library_id, '') AS library_id,
+                     amount AS updated_amount,
+                     balance_due AS updated_balance_due`,
           [invoiceId, feeAmountInr],
         )) as Array<{
           record_id: string;

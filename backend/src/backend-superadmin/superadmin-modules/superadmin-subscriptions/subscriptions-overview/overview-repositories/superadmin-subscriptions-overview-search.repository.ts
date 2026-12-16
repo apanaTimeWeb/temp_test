@@ -17,6 +17,96 @@ import type {
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+const SUBSCRIPTION_SELECT_COLUMNS =
+  'id, library_id, plan_id, library_name, plan_name, status, display_status, billing_cycle, display_cycle, mrr, recurring_amount_minor, currency, starts_at, expires_at, renewal_date, grace_period_days, auto_renewal, discount_percent, branches_count, revision, updated_at';
+
+const HISTORY_SELECT_COLUMNS =
+  'id, subscription_id, occurred_at, actor_id, operation, previous_status, next_status, reason, revision';
+
+interface SubscriptionOverviewRow {
+  readonly id: string;
+  readonly library_id: string;
+  readonly plan_id: string;
+  readonly library_name: string;
+  readonly plan_name: string;
+  readonly status: SuperadminSubscriptionViewRecord['status'];
+  readonly display_status: SuperadminSubscriptionViewRecord['displayStatus'];
+  readonly billing_cycle: SuperadminSubscriptionViewRecord['billingCycle'];
+  readonly display_cycle: SuperadminSubscriptionViewRecord['displayCycle'];
+  readonly mrr: string | number;
+  readonly recurring_amount_minor: string | null;
+  readonly currency: string | null;
+  readonly starts_at: Date | string | null;
+  readonly expires_at: Date | string | null;
+  readonly renewal_date: string | null;
+  readonly grace_period_days: number | null;
+  readonly auto_renewal: boolean;
+  readonly discount_percent: string | number | null;
+  readonly branches_count: number;
+  readonly revision: number;
+  readonly updated_at: Date | string;
+}
+
+interface SubscriptionHistoryRow {
+  readonly id: string;
+  readonly subscription_id: string;
+  readonly occurred_at: Date | string;
+  readonly actor_id: string;
+  readonly operation: string;
+  readonly previous_status: string | null;
+  readonly next_status: string;
+  readonly reason: string | null;
+  readonly revision: number;
+}
+
+function toIsoNullable(value: Date | string | null | undefined): string | undefined {
+  if (value == null) return undefined;
+  return value instanceof Date ? value.toISOString() : String(value);
+}
+
+function mapSubscriptionRow(row: SubscriptionOverviewRow): SuperadminSubscriptionViewRecord {
+  const startsAt = toIsoNullable(row.starts_at);
+  const expiresAt = toIsoNullable(row.expires_at);
+  return {
+    id: row.id,
+    libraryId: row.library_id,
+    planId: row.plan_id,
+    libraryName: row.library_name,
+    planName: row.plan_name,
+    status: row.status,
+    displayStatus: row.display_status,
+    billingCycle: row.billing_cycle,
+    displayCycle: row.display_cycle,
+    mrr: Number(row.mrr ?? 0),
+    recurringAmountMinor: row.recurring_amount_minor ?? null,
+    currency: row.currency ?? null,
+    startsAt: startsAt ?? new Date().toISOString(),
+    expiresAt: expiresAt ?? null,
+    renewalDate: row.renewal_date ?? null,
+    gracePeriodDays: row.grace_period_days != null ? Number(row.grace_period_days) : null,
+    autoRenewal: Boolean(row.auto_renewal),
+    discountPercent: row.discount_percent != null ? Number(row.discount_percent) : null,
+    branchesCount: Number(row.branches_count ?? 1),
+    revision: Number(row.revision ?? 0),
+    updatedAt: toIsoNullable(row.updated_at) ?? new Date().toISOString(),
+  };
+}
+
+function mapHistoryRow(row: SubscriptionHistoryRow): SuperadminSubscriptionHistoryEntry {
+  return {
+    id: row.id,
+    subscriptionId: row.subscription_id,
+    occurredAt:
+      row.occurred_at instanceof Date ? row.occurred_at.toISOString() : String(row.occurred_at),
+    actorId: row.actor_id,
+    operation: row.operation as SuperadminSubscriptionHistoryEntry['operation'],
+    previousStatus: row.previous_status as SuperadminSubscriptionHistoryEntry['previousStatus'],
+    nextStatus: row.next_status as SuperadminSubscriptionHistoryEntry['nextStatus'],
+    reason: row.reason ?? null,
+    revision: Number(row.revision ?? 0),
+  };
+}
+
 function normalizeAuditMeta(meta: { roleId?: string; requestId?: string; ipAddress?: string | null }): {
   requestId: string | null;
   actorRole: string;
@@ -61,9 +151,9 @@ export class SuperadminSubscriptionsOverviewSearchRepository
     const ds = this.assertReadableSource();
     try {
       const rows = (await ds.query(
-        `SELECT payload FROM public.superadmin_subscriptions_overview_records WHERE deleted_at IS NULL ORDER BY updated_at DESC`,
-      )) as Array<{ payload: SuperadminSubscriptionViewRecord }>;
-      return rows.map((r) => r.payload);
+        `SELECT ${SUBSCRIPTION_SELECT_COLUMNS} FROM public.superadmin_subscriptions_overview_records WHERE deleted_at IS NULL ORDER BY updated_at DESC`,
+      )) as SubscriptionOverviewRow[];
+      return rows.map((r) => mapSubscriptionRow(r));
     } catch (err) {
       if (err instanceof SuperadminSubscriptionsOverviewInternalException) throw err;
       throw new SuperadminSubscriptionsOverviewInternalException(
@@ -76,10 +166,62 @@ export class SuperadminSubscriptionsOverviewSearchRepository
     const ds = this.assertReadableSource();
     try {
       await ds.query(
-        `INSERT INTO public.superadmin_subscriptions_overview_records (id, payload, updated_at, deleted_at)
-         VALUES ($1, $2::jsonb, NOW(), NULL)
-         ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW(), deleted_at = NULL`,
-        [record.id, JSON.stringify(record)],
+        `INSERT INTO public.superadmin_subscriptions_overview_records (
+           id, library_id, plan_id, library_name, plan_name, status, display_status,
+           billing_cycle, display_cycle, mrr, recurring_amount_minor, currency,
+           starts_at, expires_at, renewal_date, grace_period_days, auto_renewal,
+           discount_percent, branches_count, revision, updated_at, deleted_at
+         )
+         VALUES (
+           $1, $2, $3, $4, $5, $6, $7,
+           $8, $9, $10, $11, $12,
+           $13::timestamptz, $14::timestamptz, $15, $16, $17,
+           $18, $19, $20, NOW(), NULL
+         )
+         ON CONFLICT (id) DO UPDATE SET
+           library_id = EXCLUDED.library_id,
+           plan_id = EXCLUDED.plan_id,
+           library_name = EXCLUDED.library_name,
+           plan_name = EXCLUDED.plan_name,
+           status = EXCLUDED.status,
+           display_status = EXCLUDED.display_status,
+           billing_cycle = EXCLUDED.billing_cycle,
+           display_cycle = EXCLUDED.display_cycle,
+           mrr = EXCLUDED.mrr,
+           recurring_amount_minor = EXCLUDED.recurring_amount_minor,
+           currency = EXCLUDED.currency,
+           starts_at = EXCLUDED.starts_at,
+           expires_at = EXCLUDED.expires_at,
+           renewal_date = EXCLUDED.renewal_date,
+           grace_period_days = EXCLUDED.grace_period_days,
+           auto_renewal = EXCLUDED.auto_renewal,
+           discount_percent = EXCLUDED.discount_percent,
+           branches_count = EXCLUDED.branches_count,
+           revision = EXCLUDED.revision,
+           updated_at = NOW(),
+           deleted_at = NULL`,
+        [
+          record.id,
+          record.libraryId ?? '',
+          record.planId ?? '',
+          record.libraryName ?? '',
+          record.planName ?? '',
+          record.status ?? 'TRIAL',
+          record.displayStatus ?? 'Trial',
+          record.billingCycle ?? 'MONTHLY',
+          record.displayCycle ?? 'Monthly',
+          Number(record.mrr ?? 0),
+          record.recurringAmountMinor ?? null,
+          record.currency ?? null,
+          record.startsAt ?? null,
+          record.expiresAt ?? null,
+          record.renewalDate ?? null,
+          record.gracePeriodDays ?? null,
+          Boolean(record.autoRenewal),
+          record.discountPercent ?? null,
+          Number(record.branchesCount ?? 1),
+          Number(record.revision ?? 0),
+        ],
       );
     } catch (err) {
       if (err instanceof SuperadminSubscriptionsOverviewInternalException) throw err;
@@ -93,10 +235,22 @@ export class SuperadminSubscriptionsOverviewSearchRepository
     const ds = this.assertReadableSource();
     try {
       await ds.query(
-        `INSERT INTO public.superadmin_subscriptions_overview_history (id, subscription_id, occurred_at, payload)
-         VALUES ($1, $2, $3::timestamptz, $4::jsonb)
+        `INSERT INTO public.superadmin_subscriptions_overview_history (
+           id, subscription_id, occurred_at, actor_id, operation, previous_status, next_status, reason, revision
+         )
+         VALUES ($1, $2, $3::timestamptz, $4, $5, $6, $7, $8, $9)
          ON CONFLICT (id) DO NOTHING`,
-        [entry.id, entry.subscriptionId, entry.occurredAt, JSON.stringify(entry)],
+        [
+          entry.id,
+          entry.subscriptionId,
+          entry.occurredAt,
+          entry.actorId ?? '',
+          entry.operation ?? '',
+          entry.previousStatus ?? null,
+          entry.nextStatus ?? '',
+          entry.reason ?? null,
+          Number(entry.revision ?? 0),
+        ],
       );
     } catch (err) {
       if (err instanceof SuperadminSubscriptionsOverviewInternalException) throw err;
@@ -114,21 +268,80 @@ export class SuperadminSubscriptionsOverviewSearchRepository
     try {
       await ds.transaction(async (tx) => {
         await tx.query(
-          `INSERT INTO public.superadmin_subscriptions_overview_records (id, payload, updated_at, deleted_at)
-           VALUES ($1, $2::jsonb, NOW(), NULL)
-           ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW(), deleted_at = NULL`,
-          [params.record.id, JSON.stringify(params.record)],
+          `INSERT INTO public.superadmin_subscriptions_overview_records (
+             id, library_id, plan_id, library_name, plan_name, status, display_status,
+             billing_cycle, display_cycle, mrr, recurring_amount_minor, currency,
+             starts_at, expires_at, renewal_date, grace_period_days, auto_renewal,
+             discount_percent, branches_count, revision, updated_at, deleted_at
+           )
+           VALUES (
+             $1, $2, $3, $4, $5, $6, $7,
+             $8, $9, $10, $11, $12,
+             $13::timestamptz, $14::timestamptz, $15, $16, $17,
+             $18, $19, $20, NOW(), NULL
+           )
+           ON CONFLICT (id) DO UPDATE SET
+             library_id = EXCLUDED.library_id,
+             plan_id = EXCLUDED.plan_id,
+             library_name = EXCLUDED.library_name,
+             plan_name = EXCLUDED.plan_name,
+             status = EXCLUDED.status,
+             display_status = EXCLUDED.display_status,
+             billing_cycle = EXCLUDED.billing_cycle,
+             display_cycle = EXCLUDED.display_cycle,
+             mrr = EXCLUDED.mrr,
+             recurring_amount_minor = EXCLUDED.recurring_amount_minor,
+             currency = EXCLUDED.currency,
+             starts_at = EXCLUDED.starts_at,
+             expires_at = EXCLUDED.expires_at,
+             renewal_date = EXCLUDED.renewal_date,
+             grace_period_days = EXCLUDED.grace_period_days,
+             auto_renewal = EXCLUDED.auto_renewal,
+             discount_percent = EXCLUDED.discount_percent,
+             branches_count = EXCLUDED.branches_count,
+             revision = EXCLUDED.revision,
+             updated_at = NOW(),
+             deleted_at = NULL`,
+          [
+            params.record.id,
+            params.record.libraryId ?? '',
+            params.record.planId ?? '',
+            params.record.libraryName ?? '',
+            params.record.planName ?? '',
+            params.record.status ?? 'TRIAL',
+            params.record.displayStatus ?? 'Trial',
+            params.record.billingCycle ?? 'MONTHLY',
+            params.record.displayCycle ?? 'Monthly',
+            Number(params.record.mrr ?? 0),
+            params.record.recurringAmountMinor ?? null,
+            params.record.currency ?? null,
+            params.record.startsAt ?? null,
+            params.record.expiresAt ?? null,
+            params.record.renewalDate ?? null,
+            params.record.gracePeriodDays ?? null,
+            Boolean(params.record.autoRenewal),
+            params.record.discountPercent ?? null,
+            Number(params.record.branchesCount ?? 1),
+            Number(params.record.revision ?? 0),
+          ],
         );
 
         await tx.query(
-          `INSERT INTO public.superadmin_subscriptions_overview_history (id, subscription_id, occurred_at, payload)
-           VALUES ($1, $2, $3::timestamptz, $4::jsonb)
+          `INSERT INTO public.superadmin_subscriptions_overview_history (
+             id, subscription_id, occurred_at, actor_id, operation, previous_status, next_status, reason, revision
+           )
+           VALUES ($1, $2, $3::timestamptz, $4, $5, $6, $7, $8, $9)
            ON CONFLICT (id) DO NOTHING`,
           [
             params.history.id,
             params.history.subscriptionId,
             params.history.occurredAt,
-            JSON.stringify(params.history),
+            params.history.actorId ?? '',
+            params.history.operation ?? '',
+            params.history.previousStatus ?? null,
+            params.history.nextStatus ?? '',
+            params.history.reason ?? null,
+            Number(params.history.revision ?? 0),
           ],
         );
 
@@ -260,10 +473,10 @@ export class SuperadminSubscriptionsOverviewSearchRepository
     const ds = this.assertReadableSource();
     try {
       const rows = (await ds.query(
-        `SELECT payload FROM public.superadmin_subscriptions_overview_records WHERE deleted_at IS NULL AND id = $1 LIMIT 1`,
+        `SELECT ${SUBSCRIPTION_SELECT_COLUMNS} FROM public.superadmin_subscriptions_overview_records WHERE deleted_at IS NULL AND id = $1 LIMIT 1`,
         [id],
-      )) as Array<{ payload: SuperadminSubscriptionViewRecord }>;
-      return rows[0]?.payload ?? null;
+      )) as SubscriptionOverviewRow[];
+      return rows[0] ? mapSubscriptionRow(rows[0]) : null;
     } catch (err) {
       if (err instanceof SuperadminSubscriptionsOverviewInternalException) throw err;
       throw new SuperadminSubscriptionsOverviewInternalException(
@@ -279,10 +492,10 @@ export class SuperadminSubscriptionsOverviewSearchRepository
     const ds = this.assertReadableSource();
     try {
       const rows = (await ds.query(
-        `SELECT payload FROM public.superadmin_subscriptions_overview_history WHERE deleted_at IS NULL AND subscription_id = $1 ORDER BY occurred_at DESC LIMIT $2`,
+        `SELECT ${HISTORY_SELECT_COLUMNS} FROM public.superadmin_subscriptions_overview_history WHERE deleted_at IS NULL AND subscription_id = $1 ORDER BY occurred_at DESC LIMIT $2`,
         [subscriptionId, limit],
-      )) as Array<{ payload: SuperadminSubscriptionHistoryEntry }>;
-      return rows.map((r) => r.payload);
+      )) as SubscriptionHistoryRow[];
+      return rows.map((r) => mapHistoryRow(r));
     } catch (err) {
       if (err instanceof SuperadminSubscriptionsOverviewInternalException) throw err;
       throw new SuperadminSubscriptionsOverviewInternalException(

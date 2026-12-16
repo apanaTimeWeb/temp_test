@@ -13,6 +13,43 @@ import {
   runInIntegrationsTransaction,
 } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/overview-repositories/integrations-overview-audit.helper.js';
 
+const WEBHOOK_ENDPOINT_SELECT_COLUMNS =
+  'id, library_id, url, description, secret_masked, events, enabled, last_delivered_at, success_rate, created_at';
+
+interface WebhookEndpointRow {
+  readonly id: string;
+  readonly library_id: string;
+  readonly url: string;
+  readonly description: string | null;
+  readonly secret_masked: string | null;
+  readonly events: readonly string[] | string;
+  readonly enabled: boolean;
+  readonly last_delivered_at: string | null;
+  readonly success_rate: string | null;
+  readonly created_at: Date | string;
+}
+
+function mapWebhookEndpointRow(row: WebhookEndpointRow): WebhookEndpointRecord {
+  const events =
+    typeof row.events === 'string'
+      ? (JSON.parse(row.events) as readonly string[])
+      : Array.isArray(row.events)
+        ? row.events
+        : [];
+  return {
+    id: row.id,
+    libraryId: row.library_id,
+    url: row.url,
+    ...(row.description != null ? { description: row.description } : {}),
+    ...(row.secret_masked != null ? { secretMasked: row.secret_masked } : {}),
+    events,
+    enabled: Boolean(row.enabled),
+    ...(row.last_delivered_at != null ? { lastDeliveredAt: row.last_delivered_at } : {}),
+    ...(row.success_rate != null ? { successRate: row.success_rate } : {}),
+    createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at),
+  };
+}
+
 @Injectable()
 export class SuperadminWebhooksEndpointsReadRepository {
   constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
@@ -31,9 +68,9 @@ export class SuperadminWebhooksEndpointsReadRepository {
     const ds = this.assertDataSource();
     try {
       const rows = (await ds.query(
-        `SELECT payload FROM public.superadmin_webhooks_endpoints_records WHERE deleted_at IS NULL ORDER BY updated_at DESC`,
-      )) as Array<{ payload: WebhookEndpointRecord }>;
-      return rows.map((r) => r.payload);
+        `SELECT ${WEBHOOK_ENDPOINT_SELECT_COLUMNS} FROM public.superadmin_webhooks_endpoints_records WHERE deleted_at IS NULL ORDER BY updated_at DESC`,
+      )) as WebhookEndpointRow[];
+      return rows.map((r) => mapWebhookEndpointRow(r));
     } catch (error) {
       throw new SuperadminWebhooksEndpointsInternalException(
         `WEBHOOKS.ENDPOINTS.QUERY_FAILED:${error instanceof Error ? error.message : 'unknown'}`,
@@ -48,10 +85,10 @@ export class SuperadminWebhooksEndpointsReadRepository {
     const ds = this.assertDataSource();
     try {
       const rows = (await ds.query(
-        `SELECT payload FROM public.superadmin_webhooks_endpoints_records WHERE deleted_at IS NULL AND id = $1 LIMIT 1`,
+        `SELECT ${WEBHOOK_ENDPOINT_SELECT_COLUMNS} FROM public.superadmin_webhooks_endpoints_records WHERE deleted_at IS NULL AND id = $1 LIMIT 1`,
         [id],
-      )) as Array<{ payload: WebhookEndpointRecord }>;
-      return rows[0]?.payload;
+      )) as WebhookEndpointRow[];
+      return rows[0] ? mapWebhookEndpointRow(rows[0]) : undefined;
     } catch (error) {
       throw new SuperadminWebhooksEndpointsInternalException(
         `WEBHOOKS.ENDPOINTS.QUERY_FAILED:${error instanceof Error ? error.message : 'unknown'}`,
@@ -103,10 +140,34 @@ export class SuperadminWebhooksEndpointsReadRepository {
     try {
       await runInIntegrationsTransaction(ds, async (exec) => {
         await exec(
-          `INSERT INTO public.superadmin_webhooks_endpoints_records (id, payload, updated_at, deleted_at)
-           VALUES ($1, $2::jsonb, NOW(), NULL)
-           ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW(), deleted_at = NULL`,
-          [record.id, JSON.stringify(record)],
+          `INSERT INTO public.superadmin_webhooks_endpoints_records (
+             id, library_id, url, description, secret_masked, events, enabled,
+             last_delivered_at, success_rate, created_at, updated_at, deleted_at
+           )
+           VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, $8, $9, $10::timestamptz, NOW(), NULL)
+           ON CONFLICT (id) DO UPDATE SET
+             library_id = EXCLUDED.library_id,
+             url = EXCLUDED.url,
+             description = EXCLUDED.description,
+             secret_masked = EXCLUDED.secret_masked,
+             events = EXCLUDED.events,
+             enabled = EXCLUDED.enabled,
+             last_delivered_at = EXCLUDED.last_delivered_at,
+             success_rate = EXCLUDED.success_rate,
+             updated_at = NOW(),
+             deleted_at = NULL`,
+          [
+            record.id,
+            record.libraryId,
+            record.url,
+            record.description ?? null,
+            record.secretMasked ?? null,
+            JSON.stringify(record.events ?? []),
+            Boolean(record.enabled),
+            record.lastDeliveredAt ?? null,
+            record.successRate ?? null,
+            record.createdAt,
+          ],
         );
         await appendIntegrationsAuditAndOutbox(exec, {
           actorId: actor?.actorId,

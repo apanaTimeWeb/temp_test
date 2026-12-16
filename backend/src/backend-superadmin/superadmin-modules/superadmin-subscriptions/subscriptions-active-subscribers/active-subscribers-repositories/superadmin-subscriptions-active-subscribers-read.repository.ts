@@ -32,8 +32,24 @@ function normalizeAuditMeta(meta?: ActiveSubscribersAuditMeta): {
   return { requestId, actorRole, ipAddress };
 }
 
-function mapPayloadToSubscriber(p: Record<string, unknown>, rowId?: string): SuperadminActiveSubscriberRecord {
-  const rawStatus = String(p.status ?? 'Active').toUpperCase();
+interface SubscriptionOverviewSubscriberRow {
+  readonly id?: string;
+  readonly library_name?: string | null;
+  readonly plan_name?: string | null;
+  readonly status?: string | null;
+  readonly billing_cycle?: string | null;
+  readonly mrr?: string | number | null;
+  readonly renewal_date?: string | null;
+  readonly email?: string | null;
+  readonly phone?: string | null;
+  readonly billing_contact?: string | null;
+}
+
+const SUBSCRIBER_SELECT_COLUMNS =
+  'id, library_name, plan_name, status, billing_cycle, mrr, renewal_date, email, phone, billing_contact';
+
+function mapRowToSubscriber(row: SubscriptionOverviewSubscriberRow): SuperadminActiveSubscriberRecord {
+  const rawStatus = String(row.status ?? 'Active').toUpperCase();
   const statusMap: Record<string, ActiveSubscriberPaymentStatus> = {
     ACTIVE: 'Paid',
     PAID: 'Paid',
@@ -48,20 +64,21 @@ function mapPayloadToSubscriber(p: Record<string, unknown>, rowId?: string): Sup
     CANCELLED: 'Overdue',
     EXPIRED: 'Overdue',
   };
-  const cycleRaw = String(p.cycle ?? p.billingCycle ?? 'Monthly').toUpperCase();
+  const cycleRaw = String(row.billing_cycle ?? 'Monthly').toUpperCase();
   const cycle: ActiveSubscriberCycle = cycleRaw === 'YEARLY' || cycleRaw === 'ANNUAL' ? 'Yearly' : 'Monthly';
 
   return {
-    id: String(p.id ?? rowId ?? ''),
-    tenant: String(p.tenant ?? p.libraryName ?? 'Library Account'),
-    email: typeof p.email === 'string' && p.email.trim() ? p.email : undefined,
-    phone: typeof p.phone === 'string' && p.phone.trim() ? p.phone : undefined,
-    billingContact: typeof p.billingContact === 'string' && p.billingContact.trim() ? p.billingContact : undefined,
-    renewalDate: typeof p.renewalDate === 'string' && p.renewalDate.trim() ? p.renewalDate : undefined,
-    plan: String(p.plan ?? p.planName ?? 'Starter'),
+    id: String(row.id ?? ''),
+    tenant: String(row.library_name && row.library_name.trim() ? row.library_name : 'Library Account'),
+    email: typeof row.email === 'string' && row.email.trim() ? row.email : undefined,
+    phone: typeof row.phone === 'string' && row.phone.trim() ? row.phone : undefined,
+    billingContact:
+      typeof row.billing_contact === 'string' && row.billing_contact.trim() ? row.billing_contact : undefined,
+    renewalDate: typeof row.renewal_date === 'string' && row.renewal_date.trim() ? row.renewal_date : undefined,
+    plan: String(row.plan_name && row.plan_name.trim() ? row.plan_name : 'Starter'),
     cycle,
     status: statusMap[rawStatus] ?? 'Paid',
-    mrr: Number(p.mrr ?? p.monthlyAmount ?? 0),
+    mrr: Number(row.mrr ?? 0),
   };
 }
 
@@ -97,13 +114,11 @@ export class SuperadminSubscriptionsActiveSubscribersReadRepository
     const ds = this.assertReadableSource();
     try {
       const dbRows = (await ds.query(
-        `SELECT id, payload FROM public.superadmin_subscriptions_overview_records
+        `SELECT ${SUBSCRIBER_SELECT_COLUMNS} FROM public.superadmin_subscriptions_overview_records
          WHERE deleted_at IS NULL AND id = ANY($1::text[])`,
         [ids],
-      )) as Array<{ id?: string; payload?: Record<string, unknown> }>;
-      return dbRows
-        .filter((row) => Boolean(row.payload && typeof row.payload === 'object'))
-        .map((row) => mapPayloadToSubscriber(row.payload as Record<string, unknown>, row.id));
+      )) as SubscriptionOverviewSubscriberRow[];
+      return dbRows.filter((row) => Boolean(row.id)).map((row) => mapRowToSubscriber(row));
     } catch (err) {
       if (err instanceof SuperadminActiveSubscribersInternalException) throw err;
       throw new SuperadminActiveSubscribersInternalException(
@@ -116,13 +131,13 @@ export class SuperadminSubscriptionsActiveSubscribersReadRepository
     const ds = this.assertReadableSource();
     try {
       const dbRows = (await ds.query(
-        `SELECT id, payload FROM public.superadmin_subscriptions_overview_records
+        `SELECT ${SUBSCRIBER_SELECT_COLUMNS} FROM public.superadmin_subscriptions_overview_records
          WHERE deleted_at IS NULL
          ORDER BY updated_at DESC, id DESC`,
-      )) as Array<{ id?: string; payload?: Record<string, unknown> }>;
+      )) as SubscriptionOverviewSubscriberRow[];
       return dbRows
-        .filter((row) => Boolean(row.payload && typeof row.payload === 'object'))
-        .map((row) => mapPayloadToSubscriber(row.payload as Record<string, unknown>, row.id))
+        .filter((row) => Boolean(row.id))
+        .map((row) => mapRowToSubscriber(row))
         .filter((r) => r.status === 'Overdue' && typeof r.phone === 'string' && r.phone.trim().length > 0);
     } catch (err) {
       if (err instanceof SuperadminActiveSubscribersInternalException) throw err;
@@ -155,13 +170,11 @@ export class SuperadminSubscriptionsActiveSubscribersReadRepository
     let allRecords: readonly SuperadminActiveSubscriberRecord[];
     try {
       const dbRows = (await ds.query(
-        `SELECT id, payload FROM public.superadmin_subscriptions_overview_records
+        `SELECT ${SUBSCRIBER_SELECT_COLUMNS} FROM public.superadmin_subscriptions_overview_records
          WHERE deleted_at IS NULL
          ORDER BY updated_at DESC, id DESC`,
-      )) as Array<{ id?: string; payload?: Record<string, unknown> }>;
-      allRecords = dbRows
-        .filter((row) => Boolean(row.payload && typeof row.payload === 'object'))
-        .map((row) => mapPayloadToSubscriber(row.payload as Record<string, unknown>, row.id));
+      )) as SubscriptionOverviewSubscriberRow[];
+      allRecords = dbRows.filter((row) => Boolean(row.id)).map((row) => mapRowToSubscriber(row));
     } catch (err) {
       if (err instanceof SuperadminActiveSubscribersInternalException) throw err;
       throw new SuperadminActiveSubscribersInternalException(

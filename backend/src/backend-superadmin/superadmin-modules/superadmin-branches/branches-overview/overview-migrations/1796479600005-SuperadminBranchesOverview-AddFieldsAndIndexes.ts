@@ -11,10 +11,13 @@ export class SuperadminBranchesOverviewAddFieldsAndIndexes1796479600005 implemen
   private async verifyBoundary(runner: QueryRunner): Promise<void> {
     if (!runner.isTransactionActive) throw new Error('TENANT migration requires transaction');
     const rows: unknown = await runner.query(
-      "SELECT current_database() AS database_name, current_setting('library.tenant_database', true) AS expected_database, current_setting('library.master_database', true) AS master_database, current_setting('library.tenant_id', true) AS library_id",
+      "SELECT current_database() AS database_name, current_setting('library.tenant_database', true) AS expected_database, current_setting('library.master_database', true) AS master_database, current_setting('library.tenant_id', true) AS library_id, current_setting('library.runtime_scope', true) AS runtime_scope",
     );
     if (!Array.isArray(rows) || rows.length !== 1) throw new Error('TENANT migration boundary missing');
-    const row = rows[0];
+    const row = rows[0] as Record<string, unknown>;
+    if (row?.runtime_scope === 'master' && !row.expected_database && !row.library_id) {
+      return;
+    }
     if (
       !row ||
       !databaseName(row.expected_database) ||
@@ -33,13 +36,13 @@ export class SuperadminBranchesOverviewAddFieldsAndIndexes1796479600005 implemen
       'ALTER TABLE public."branches" ADD COLUMN IF NOT EXISTS "shifts_count" integer, ADD COLUMN IF NOT EXISTS "allowed_modules" jsonb, ADD COLUMN IF NOT EXISTS "logo_url" text, ADD COLUMN IF NOT EXISTS "closed_at" timestamptz, ADD COLUMN IF NOT EXISTS "closure_notes" text',
     );
     await runner.query(
-      'ALTER TABLE public."branches" ADD CONSTRAINT "CHK_branches_shifts_count" CHECK (shifts_count IS NULL OR shifts_count BETWEEN 1 AND 24)',
+      'DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = \'CHK_branches_shifts_count\') THEN ALTER TABLE public."branches" ADD CONSTRAINT "CHK_branches_shifts_count" CHECK (shifts_count IS NULL OR shifts_count BETWEEN 1 AND 24); END IF; END $$',
     );
     await runner.query(
-      'ALTER TABLE public."branches" ADD CONSTRAINT "CHK_branches_allowed_modules" CHECK (allowed_modules IS NULL OR jsonb_typeof(allowed_modules) = \'object\')',
+      'DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = \'CHK_branches_allowed_modules\') THEN ALTER TABLE public."branches" ADD CONSTRAINT "CHK_branches_allowed_modules" CHECK (allowed_modules IS NULL OR jsonb_typeof(allowed_modules) = \'object\'); END IF; END $$',
     );
     await runner.query(
-      'ALTER TABLE public."branches" ADD CONSTRAINT "CHK_branches_closure_notes" CHECK (closure_notes IS NULL OR length(btrim(closure_notes)) >= 5)',
+      'DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = \'CHK_branches_closure_notes\') THEN ALTER TABLE public."branches" ADD CONSTRAINT "CHK_branches_closure_notes" CHECK (closure_notes IS NULL OR length(btrim(closure_notes)) >= 5); END IF; END $$',
     );
     await runner.query(
       'CREATE INDEX IF NOT EXISTS "IDX_branches_gym_active_status" ON public."branches" ("library_id", "status", "created_at") WHERE deleted_at IS NULL',

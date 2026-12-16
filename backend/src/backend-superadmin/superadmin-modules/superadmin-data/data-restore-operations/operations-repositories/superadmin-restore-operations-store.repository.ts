@@ -161,7 +161,7 @@ export class SuperadminRestoreOperationsStoreRepository {
         outboxId,
         eventId,
         input.eventType,
-        input.resourceId,
+        toNullableUuid(input.resourceId) ?? outboxId,
         JSON.stringify({
           resourceId: input.resourceId,
           libraryId: input.libraryId ?? null,
@@ -295,7 +295,7 @@ export class SuperadminRestoreOperationsStoreRepository {
 
         const backupRows = (await query(
           `UPDATE public.superadmin_backup_operations_records
-           SET payload = jsonb_set(COALESCE(payload, '{}'::jsonb), '{verificationStatus}', '"VERIFIED"'::jsonb, true),
+           SET verification_status = 'VERIFIED',
                updated_at = NOW()
            WHERE id = $1 AND deleted_at IS NULL
            RETURNING id`,
@@ -348,8 +348,8 @@ export class SuperadminRestoreOperationsStoreRepository {
           `SELECT
              COUNT(*)::int AS total_snapshots,
              COUNT(*) FILTER (
-               WHERE COALESCE(payload->>'verificationStatus', '') = 'VERIFIED'
-                  OR COALESCE(payload->>'status', '') = 'COMPLETED'
+               WHERE COALESCE(verification_status, '') = 'VERIFIED'
+                  OR status = 'COMPLETED'
                   OR EXISTS (
                     SELECT 1 FROM public.superadmin_restore_operations_records r
                     WHERE r.snapshot_id::text = superadmin_backup_operations_records.id
@@ -359,7 +359,7 @@ export class SuperadminRestoreOperationsStoreRepository {
              )::int AS verified_snapshots
            FROM public.superadmin_backup_operations_records
            WHERE deleted_at IS NULL
-             AND COALESCE(payload->>'kind', 'EXECUTION') = 'EXECUTION'`,
+             AND COALESCE(kind, 'EXECUTION') = 'EXECUTION'`,
         ) as Promise<Array<{ total_snapshots: number; verified_snapshots: number }>>,
         ds.query(
           `SELECT status, checksum_verified, created_at
@@ -414,38 +414,53 @@ export class SuperadminRestoreOperationsStoreRepository {
     try {
       const conditions: string[] = [
         'b.deleted_at IS NULL',
-        "COALESCE(b.payload->>'kind', 'EXECUTION') = 'EXECUTION'",
+        "COALESCE(b.kind, 'EXECUTION') = 'EXECUTION'",
       ];
       const params: string[] = [];
 
       if (filters?.scope && filters.scope !== 'ALL') {
         const normalizedScope = filters.scope.toUpperCase();
         if (normalizedScope === 'FULL') {
-          conditions.push(`UPPER(COALESCE(b.payload->>'scope', 'FULL')) IN ('FULL', 'FULL_PLATFORM', 'GLOBAL')`);
+          conditions.push(`UPPER(b.scope) IN ('FULL', 'FULL_PLATFORM', 'GLOBAL')`);
         } else if (normalizedScope === 'TENANT_ISOLATED') {
           conditions.push(
-            `UPPER(COALESCE(b.payload->>'scope', '')) IN ('TENANT_ISOLATED', 'TENANT', 'TENANT_SPECIFIC', 'TENANT_DATABASE', 'TENANT_DATABASE_ONLY')`,
+            `UPPER(b.scope) IN ('TENANT_ISOLATED', 'TENANT', 'TENANT_SPECIFIC', 'TENANT_DATABASE', 'TENANT_DATABASE_ONLY')`,
           );
         } else {
           params.push(normalizedScope);
-          conditions.push(`UPPER(COALESCE(b.payload->>'scope', 'FULL')) = $${params.length}`);
+          conditions.push(`UPPER(b.scope) = $${params.length}`);
         }
       }
       if (filters?.tenantId && filters.tenantId !== 'ALL') {
         params.push(filters.tenantId);
-        conditions.push(`b.payload->>'libraryId' = $${params.length}`);
+        conditions.push(`b.library_id = $${params.length}`);
       }
       if (filters?.search?.trim()) {
         params.push(`%${filters.search.trim()}%`);
         const idx = params.length;
         conditions.push(
-          `(b.id ILIKE $${idx} OR COALESCE(b.payload->>'snapshotNumber', '') ILIKE $${idx} OR COALESCE(b.payload->>'name', '') ILIKE $${idx} OR COALESCE(l.name, '') ILIKE $${idx} OR COALESCE(b.payload->>'scope', '') ILIKE $${idx})`,
+          `(b.id ILIKE $${idx} OR COALESCE(b.snapshot_number, '') ILIKE $${idx} OR COALESCE(b.name, '') ILIKE $${idx} OR COALESCE(l.name, '') ILIKE $${idx} OR b.scope ILIKE $${idx})`,
         );
       }
 
       const rows = (await ds.query(
         `SELECT b.id,
-                b.payload,
+                b.scope,
+                b.status,
+                b.verification_status,
+                b.snapshot_number,
+                b.name,
+                b.library_id,
+                b.target_library_name,
+                b.size_bytes,
+                b.sha256_checksum,
+                b.encryption_algorithm,
+                b.storage_location,
+                b.retention_expires_at,
+                b.total_records,
+                b.database_version,
+                b.schema_migration_version,
+                b.created_at,
                 b.updated_at,
                 l.name AS library_name,
                 EXISTS (
@@ -457,14 +472,29 @@ export class SuperadminRestoreOperationsStoreRepository {
                   WHERE r.snapshot_id::text = b.id AND r.operation_type = 'SANDBOX_DRILL' AND r.deleted_at IS NULL
                 ) AS last_drill_at
          FROM public.superadmin_backup_operations_records b
-         LEFT JOIN public.libraries l ON l.id::text = b.payload->>'libraryId'
+         LEFT JOIN public.libraries l ON l.id::text = b.library_id
          WHERE ${conditions.join(' AND ')}
          ORDER BY b.updated_at DESC
          LIMIT 200`,
         params,
       )) as Array<{
         id: string;
-        payload: Record<string, unknown>;
+        scope?: string | null;
+        status?: string | null;
+        verification_status?: string | null;
+        snapshot_number?: string | null;
+        name?: string | null;
+        library_id?: string | null;
+        target_library_name?: string | null;
+        size_bytes?: string | number | null;
+        sha256_checksum?: string | null;
+        encryption_algorithm?: string | null;
+        storage_location?: string | null;
+        retention_expires_at?: string | null;
+        total_records?: number | null;
+        database_version?: string | null;
+        schema_migration_version?: string | null;
+        created_at?: Date | string | null;
         updated_at: Date | string;
         library_name: string | null;
         restore_checksum_verified: boolean;
@@ -472,8 +502,7 @@ export class SuperadminRestoreOperationsStoreRepository {
       }>;
 
       return rows.map((row) => {
-        const p = row.payload ?? {};
-        const rawScope = String(p.scope ?? 'FULL').toUpperCase();
+        const rawScope = String(row.scope ?? 'FULL').toUpperCase();
         const scope: 'FULL' | 'INCREMENTAL' | 'TENANT_ISOLATED' =
           rawScope === 'INCREMENTAL'
             ? 'INCREMENTAL'
@@ -484,52 +513,47 @@ export class SuperadminRestoreOperationsStoreRepository {
                 rawScope === 'TENANT_DATABASE_ONLY'
               ? 'TENANT_ISOLATED'
               : 'FULL';
-        const createdAt =
-          typeof p.createdAt === 'string' && p.createdAt
-            ? p.createdAt
-            : row.updated_at instanceof Date
-              ? row.updated_at.toISOString()
-              : String(row.updated_at);
+        const createdAt = row.created_at
+          ? row.created_at instanceof Date
+            ? row.created_at.toISOString()
+            : String(row.created_at)
+          : row.updated_at instanceof Date
+            ? row.updated_at.toISOString()
+            : String(row.updated_at);
         const createdMs = Date.parse(createdAt) || Date.now();
         const retentionExpiresAt =
-          typeof p.retentionExpiresAt === 'string' && p.retentionExpiresAt
-            ? p.retentionExpiresAt
+          typeof row.retention_expires_at === 'string' && row.retention_expires_at
+            ? row.retention_expires_at
             : new Date(createdMs + 30 * 24 * 60 * 60 * 1000).toISOString();
         const isVerified =
           Boolean(row.restore_checksum_verified) ||
-          p.verificationStatus === 'VERIFIED' ||
-          p.status === 'COMPLETED';
+          row.verification_status === 'VERIFIED' ||
+          row.status === 'COMPLETED';
         const verificationStatus: 'VERIFIED' | 'TESTING' | 'FAILED' | 'UNTESTED' = isVerified
           ? 'VERIFIED'
-          : p.status === 'FAILED'
+          : row.status === 'FAILED'
             ? 'FAILED'
             : 'UNTESTED';
 
         return {
           id: row.id,
           snapshotNumber:
-            typeof p.snapshotNumber === 'string' && p.snapshotNumber
-              ? p.snapshotNumber
-              : typeof p.name === 'string' && p.name
-                ? p.name
+            typeof row.snapshot_number === 'string' && row.snapshot_number
+              ? row.snapshot_number
+              : typeof row.name === 'string' && row.name
+                ? row.name
                 : `SNP-${row.id.slice(0, 8).toUpperCase()}`,
           scope,
-          tenantId: typeof p.libraryId === 'string' ? p.libraryId : null,
-          tenantName:
-            row.library_name ?? (typeof p.tenantName === 'string' ? p.tenantName : null),
+          tenantId: typeof row.library_id === 'string' ? row.library_id : null,
+          tenantName: row.library_name ?? (typeof row.target_library_name === 'string' ? row.target_library_name : null),
           createdAt,
-          sizeBytes: Number(p.sizeBytes ?? 0),
-          sha256Checksum:
-            typeof p.sha256Checksum === 'string'
-              ? p.sha256Checksum
-              : typeof p.checksum === 'string'
-                ? p.checksum
-                : '',
+          sizeBytes: Number(row.size_bytes ?? 0),
+          sha256Checksum: typeof row.sha256_checksum === 'string' ? row.sha256_checksum : '',
           encryptionAlgorithm:
-            p.encryptionAlgorithm === 'CHACHA20-POLY1305' ? 'CHACHA20-POLY1305' : 'AES-GCM-256',
+            row.encryption_algorithm === 'CHACHA20-POLY1305' ? 'CHACHA20-POLY1305' : 'AES-GCM-256',
           storageLocation:
-            typeof p.storageLocation === 'string' && p.storageLocation
-              ? p.storageLocation
+            typeof row.storage_location === 'string' && row.storage_location
+              ? row.storage_location
               : 'pg-backup-vault',
           verificationStatus,
           lastDrillAt: row.last_drill_at
@@ -539,14 +563,14 @@ export class SuperadminRestoreOperationsStoreRepository {
             : null,
           retentionExpiresAt,
           metadata: {
-            totalRecords: Number(p.totalRecords ?? 0),
+            totalRecords: Number(row.total_records ?? 0),
             databaseVersion:
-              typeof p.databaseVersion === 'string' && p.databaseVersion
-                ? p.databaseVersion
+              typeof row.database_version === 'string' && row.database_version
+                ? row.database_version
                 : 'PostgreSQL 16',
             schemaMigrationVersion:
-              typeof p.schemaMigrationVersion === 'string' && p.schemaMigrationVersion
-                ? p.schemaMigrationVersion
+              typeof row.schema_migration_version === 'string' && row.schema_migration_version
+                ? row.schema_migration_version
                 : 'latest',
           },
         };

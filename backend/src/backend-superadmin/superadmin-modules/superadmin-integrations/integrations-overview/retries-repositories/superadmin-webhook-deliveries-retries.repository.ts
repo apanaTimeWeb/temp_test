@@ -26,6 +26,39 @@ export interface WebhookDeliveryEntityRecord {
   readonly payloadSnippet?: string;
 }
 
+const DELIVERY_SELECT_COLUMNS =
+  'id, endpoint_id, event_type, status, attempt_count, last_attempt_at, target_url, status_code, error_message, max_attempts, payload_snippet';
+
+interface WebhookDeliveryRow {
+  readonly id: string;
+  readonly endpoint_id: string;
+  readonly event_type: string;
+  readonly status: WebhookDeliveryEntityRecord['status'];
+  readonly attempt_count: number;
+  readonly last_attempt_at: string;
+  readonly target_url: string | null;
+  readonly status_code: number | null;
+  readonly error_message: string | null;
+  readonly max_attempts: number | null;
+  readonly payload_snippet: string | null;
+}
+
+function mapDeliveryRow(row: WebhookDeliveryRow): WebhookDeliveryEntityRecord {
+  return {
+    id: row.id,
+    endpointId: row.endpoint_id,
+    eventType: row.event_type,
+    status: row.status,
+    attemptCount: Number(row.attempt_count ?? 0),
+    lastAttemptAt: row.last_attempt_at,
+    ...(row.target_url != null ? { targetUrl: row.target_url } : {}),
+    ...(row.status_code != null ? { statusCode: Number(row.status_code) } : {}),
+    ...(row.error_message != null ? { errorMessage: row.error_message } : {}),
+    ...(row.max_attempts != null ? { maxAttempts: Number(row.max_attempts) } : {}),
+    ...(row.payload_snippet != null ? { payloadSnippet: row.payload_snippet } : {}),
+  };
+}
+
 @Injectable()
 export class SuperadminWebhookDeliveriesRetriesRepository {
   constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
@@ -44,9 +77,9 @@ export class SuperadminWebhookDeliveriesRetriesRepository {
     const ds = this.assertDataSource();
     try {
       const rows = (await ds.query(
-        `SELECT payload FROM public.superadmin_webhook_deliveries_records WHERE deleted_at IS NULL ORDER BY updated_at DESC`,
-      )) as Array<{ payload: WebhookDeliveryEntityRecord }>;
-      return rows.map((r) => r.payload);
+        `SELECT ${DELIVERY_SELECT_COLUMNS} FROM public.superadmin_webhook_deliveries_records WHERE deleted_at IS NULL ORDER BY updated_at DESC`,
+      )) as WebhookDeliveryRow[];
+      return rows.map((r) => mapDeliveryRow(r));
     } catch (error) {
       throw new SuperadminWebhookDeliveriesRetriesInternalException(
         `WEBHOOK_DELIVERIES.QUERY_FAILED:${error instanceof Error ? error.message : 'unknown'}`,
@@ -61,10 +94,10 @@ export class SuperadminWebhookDeliveriesRetriesRepository {
     const ds = this.assertDataSource();
     try {
       const rows = (await ds.query(
-        `SELECT payload FROM public.superadmin_webhook_deliveries_records WHERE deleted_at IS NULL AND id = $1 LIMIT 1`,
+        `SELECT ${DELIVERY_SELECT_COLUMNS} FROM public.superadmin_webhook_deliveries_records WHERE deleted_at IS NULL AND id = $1 LIMIT 1`,
         [deliveryId],
-      )) as Array<{ payload: WebhookDeliveryEntityRecord }>;
-      return rows[0]?.payload;
+      )) as WebhookDeliveryRow[];
+      return rows[0] ? mapDeliveryRow(rows[0]) : undefined;
     } catch (error) {
       throw new SuperadminWebhookDeliveriesRetriesInternalException(
         `WEBHOOK_DELIVERIES.QUERY_FAILED:${error instanceof Error ? error.message : 'unknown'}`,
@@ -83,10 +116,37 @@ export class SuperadminWebhookDeliveriesRetriesRepository {
     try {
       await runInIntegrationsTransaction(ds, async (exec) => {
         await exec(
-          `INSERT INTO public.superadmin_webhook_deliveries_records (id, payload, updated_at)
-           VALUES ($1, $2::jsonb, NOW())
-           ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
-          [record.id, JSON.stringify(record)],
+          `INSERT INTO public.superadmin_webhook_deliveries_records (
+             id, endpoint_id, event_type, status, attempt_count, last_attempt_at,
+             target_url, status_code, error_message, max_attempts, payload_snippet, updated_at
+           )
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, NOW())
+           ON CONFLICT (id) DO UPDATE SET
+             endpoint_id = EXCLUDED.endpoint_id,
+             event_type = EXCLUDED.event_type,
+             status = EXCLUDED.status,
+             attempt_count = EXCLUDED.attempt_count,
+             last_attempt_at = EXCLUDED.last_attempt_at,
+             target_url = EXCLUDED.target_url,
+             status_code = EXCLUDED.status_code,
+             error_message = EXCLUDED.error_message,
+             max_attempts = EXCLUDED.max_attempts,
+             payload_snippet = EXCLUDED.payload_snippet,
+             deleted_at = NULL,
+             updated_at = NOW()`,
+          [
+            record.id,
+            record.endpointId,
+            record.eventType,
+            record.status,
+            Number(record.attemptCount ?? 0),
+            record.lastAttemptAt,
+            record.targetUrl ?? null,
+            record.statusCode ?? null,
+            record.errorMessage ?? null,
+            record.maxAttempts ?? null,
+            record.payloadSnippet ?? null,
+          ],
         );
         await appendIntegrationsAuditAndOutbox(exec, {
           actorId: actor?.actorId,

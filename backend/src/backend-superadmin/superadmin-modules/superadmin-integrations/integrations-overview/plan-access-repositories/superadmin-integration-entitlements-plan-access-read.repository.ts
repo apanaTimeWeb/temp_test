@@ -19,6 +19,24 @@ export interface PlanEntitlementFilter {
   readonly allowed?: boolean;
 }
 
+const ENTITLEMENT_SELECT_COLUMNS = 'plan_code, provider_key, allowed, updated_at';
+
+interface PlanEntitlementRow {
+  readonly plan_code: string;
+  readonly provider_key: string;
+  readonly allowed: boolean;
+  readonly updated_at: Date | string;
+}
+
+function mapEntitlementRow(row: PlanEntitlementRow): PlanProviderEntitlementRecord {
+  return {
+    planCode: row.plan_code,
+    providerKey: row.provider_key,
+    allowed: Boolean(row.allowed),
+    updatedAt: row.updated_at instanceof Date ? row.updated_at.toISOString() : String(row.updated_at),
+  };
+}
+
 @Injectable()
 export class SuperadminIntegrationEntitlementsPlanAccessReadRepository {
   constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
@@ -44,24 +62,24 @@ export class SuperadminIntegrationEntitlementsPlanAccessReadRepository {
 
       if (filter.planCode) {
         params.push(filter.planCode);
-        conditions.push(`payload->>'planCode' = $${params.length}`);
+        conditions.push(`plan_code = $${params.length}`);
       }
       if (filter.providerKey) {
         params.push(filter.providerKey);
-        conditions.push(`payload->>'providerKey' = $${params.length}`);
+        conditions.push(`provider_key = $${params.length}`);
       }
       if (filter.allowed !== undefined) {
-        params.push(String(filter.allowed));
-        conditions.push(`payload->>'allowed' = $${params.length}`);
+        params.push(Boolean(filter.allowed));
+        conditions.push(`allowed = $${params.length}`);
       }
 
       const rows = (await ds.query(
-        `SELECT payload FROM public.superadmin_integration_entitlements_records
+        `SELECT ${ENTITLEMENT_SELECT_COLUMNS} FROM public.superadmin_integration_entitlements_records
          WHERE ${conditions.join(' AND ')}
          ORDER BY id ASC`,
         params,
-      )) as Array<{ payload: PlanProviderEntitlementRecord }>;
-      return rows.map((r) => r.payload);
+      )) as PlanEntitlementRow[];
+      return rows.map((r) => mapEntitlementRow(r));
     } catch (error) {
       if (error instanceof SuperadminIntegrationEntitlementsInternalException) {
         throw error;
@@ -85,10 +103,15 @@ export class SuperadminIntegrationEntitlementsPlanAccessReadRepository {
     try {
       await runInIntegrationsTransaction(ds, async (exec) => {
         await exec(
-          `INSERT INTO public.superadmin_integration_entitlements_records (id, payload, updated_at)
-           VALUES ($1, $2::jsonb, NOW())
-           ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, deleted_at = NULL, updated_at = NOW()`,
-          [key, JSON.stringify(record)],
+          `INSERT INTO public.superadmin_integration_entitlements_records (id, plan_code, provider_key, allowed, updated_at)
+           VALUES ($1, $2, $3, $4, NOW())
+           ON CONFLICT (id) DO UPDATE SET
+             plan_code = EXCLUDED.plan_code,
+             provider_key = EXCLUDED.provider_key,
+             allowed = EXCLUDED.allowed,
+             deleted_at = NULL,
+             updated_at = NOW()`,
+          [key, record.planCode, record.providerKey, Boolean(record.allowed)],
         );
         await appendIntegrationsAuditAndOutbox(exec, {
           actorId: actor?.actorId,

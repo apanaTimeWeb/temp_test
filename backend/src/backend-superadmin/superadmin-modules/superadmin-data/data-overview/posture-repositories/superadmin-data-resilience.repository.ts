@@ -160,7 +160,7 @@ export class SuperadminDataResilienceRepository {
         outboxId,
         eventId,
         input.eventType,
-        input.resourceId,
+        toNullableUuid(input.resourceId) ?? outboxId,
         JSON.stringify({
           resourceId: input.resourceId,
           actorId: input.actorId,
@@ -208,21 +208,66 @@ export class SuperadminDataResilienceRepository {
    */
   async queueQuickBackupAsync(entry: QuickBackupCommandRecord): Promise<QuickBackupCommandRecord> {
     try {
-      const payloadToSave = {
-        ...entry,
-        name: entry.snapshotName ?? entry.scope,
-        snapshotId: entry.snapshotId || entry.id,
-        kind: 'EXECUTION',
-      };
+      const resolvedName = entry.snapshotName ?? entry.scope;
+      const resolvedSnapshotId = entry.snapshotId || entry.id;
 
       const saved = await this.runWithTransaction(async (query) => {
         const rows = (await query(
-          `INSERT INTO public.superadmin_backup_operations_records (id, payload, updated_at)
-           VALUES ($1, $2::jsonb, NOW())
-           ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()
-           RETURNING payload`,
-          [entry.id, JSON.stringify(payloadToSave)],
-        )) as Array<{ payload?: QuickBackupCommandRecord }>;
+          `INSERT INTO public.superadmin_backup_operations_records (
+             id, kind, name, snapshot_id, snapshot_name, scope, backup_type,
+             encryption_mode, dual_region_sync, reason, status, actor_id, actor_role,
+             created_at, updated_at
+           )
+           VALUES (
+             $1, 'EXECUTION', $2, $3, $4, $5, $6,
+             $7, $8, $9, $10, $11, $12,
+             $13::timestamptz, NOW()
+           )
+           ON CONFLICT (id) DO UPDATE SET
+             kind = EXCLUDED.kind,
+             name = EXCLUDED.name,
+             snapshot_id = EXCLUDED.snapshot_id,
+             snapshot_name = EXCLUDED.snapshot_name,
+             scope = EXCLUDED.scope,
+             backup_type = EXCLUDED.backup_type,
+             encryption_mode = EXCLUDED.encryption_mode,
+             dual_region_sync = EXCLUDED.dual_region_sync,
+             reason = EXCLUDED.reason,
+             status = EXCLUDED.status,
+             actor_id = EXCLUDED.actor_id,
+             actor_role = EXCLUDED.actor_role,
+             deleted_at = NULL,
+             updated_at = NOW()
+           RETURNING id, snapshot_id, snapshot_name, scope, backup_type, encryption_mode, dual_region_sync, reason, status, actor_id, actor_role, created_at`,
+          [
+            entry.id,
+            resolvedName,
+            resolvedSnapshotId,
+            entry.snapshotName ?? null,
+            entry.scope,
+            entry.backupType ?? null,
+            entry.encryptionMode ?? null,
+            entry.dualRegionSync ?? null,
+            entry.reason ?? null,
+            entry.status,
+            entry.actorId,
+            entry.actorRole ?? null,
+            entry.createdAt,
+          ],
+        )) as Array<{
+          id: string;
+          snapshot_id?: string | null;
+          snapshot_name?: string | null;
+          scope?: string | null;
+          backup_type?: QuickBackupCommandRecord['backupType'] | null;
+          encryption_mode?: QuickBackupCommandRecord['encryptionMode'] | null;
+          dual_region_sync?: boolean | null;
+          reason?: string | null;
+          status?: QuickBackupCommandRecord['status'] | null;
+          actor_id?: string | null;
+          actor_role?: string | null;
+          created_at?: Date | string;
+        }>;
 
         await this.recordAuditAndOutbox(query, {
           actorId: entry.actorId,
@@ -231,16 +276,31 @@ export class SuperadminDataResilienceRepository {
           resourceType: 'backup_snapshot',
           resourceId: entry.id,
           eventType: 'superadmin.data_overview.quick_backup_queued',
-          detail: entry.reason ?? `Queued quick backup ${payloadToSave.name}`,
+          detail: entry.reason ?? `Queued quick backup ${resolvedName}`,
           newValue: {
             snapshotId: entry.id,
-            snapshotName: payloadToSave.name,
+            snapshotName: resolvedName,
             backupType: entry.backupType ?? 'FULL_PLATFORM',
             dualRegionSync: entry.dualRegionSync ?? true,
           },
         });
 
-        return rows[0]?.payload ?? entry;
+        const r = rows[0];
+        if (!r) return entry;
+        return {
+          id: r.id,
+          snapshotId: r.snapshot_id ?? r.id,
+          ...(r.snapshot_name != null ? { snapshotName: r.snapshot_name } : {}),
+          scope: r.scope ?? entry.scope,
+          ...(r.backup_type != null ? { backupType: r.backup_type } : {}),
+          ...(r.encryption_mode != null ? { encryptionMode: r.encryption_mode } : {}),
+          ...(r.dual_region_sync != null ? { dualRegionSync: Boolean(r.dual_region_sync) } : {}),
+          ...(r.reason != null ? { reason: r.reason } : {}),
+          status: (r.status ?? entry.status) as QuickBackupCommandRecord['status'],
+          actorId: r.actor_id ?? entry.actorId,
+          ...(r.actor_role != null ? { actorRole: r.actor_role } : {}),
+          createdAt: r.created_at instanceof Date ? r.created_at.toISOString() : String(r.created_at ?? entry.createdAt),
+        };
       });
 
       return {
@@ -263,9 +323,9 @@ export class SuperadminDataResilienceRepository {
         this.getPostureAsync(),
         ds.query(
           `SELECT
-             COUNT(*) FILTER (WHERE COALESCE(payload->>'kind', '') = 'SCHEDULE')::int AS schedules_cnt,
-             COUNT(*) FILTER (WHERE COALESCE(payload->>'kind', 'EXECUTION') <> 'SCHEDULE')::int AS snapshots_cnt,
-             COUNT(*) FILTER (WHERE UPPER(COALESCE(payload->>'status', '')) = 'FAILED')::int AS failed_cnt,
+             COUNT(*) FILTER (WHERE COALESCE(kind, '') = 'SCHEDULE')::int AS schedules_cnt,
+             COUNT(*) FILTER (WHERE COALESCE(kind, 'EXECUTION') <> 'SCHEDULE')::int AS snapshots_cnt,
+             COUNT(*) FILTER (WHERE UPPER(status) = 'FAILED')::int AS failed_cnt,
              MAX(updated_at) AS last_backup_at
            FROM public.superadmin_backup_operations_records
            WHERE deleted_at IS NULL`,
@@ -337,7 +397,7 @@ export class SuperadminDataResilienceRepository {
         ds.query(
           `SELECT MAX(updated_at) AS latest_schedule_at
            FROM public.superadmin_backup_operations_records
-           WHERE deleted_at IS NULL AND COALESCE(payload->>'kind', '') = 'SCHEDULE'`,
+           WHERE deleted_at IS NULL AND COALESCE(kind, '') = 'SCHEDULE'`,
         ) as Promise<Array<{ latest_schedule_at?: string | Date | null }>>,
       ]);
 
@@ -387,12 +447,25 @@ export class SuperadminDataResilienceRepository {
 
       const [backupRows, restoreRows, exportRows, importRows, archiveRows] = await Promise.all([
         ds.query(
-          `SELECT id::text AS id, payload, updated_at
+          `SELECT id::text AS id, snapshot_name, name, scope, reason, kind, target_library_name, status, duration_seconds, updated_at
            FROM public.superadmin_backup_operations_records
            WHERE deleted_at IS NULL
            ORDER BY updated_at DESC
            LIMIT 10`,
-        ) as Promise<Array<{ id: string; payload?: Record<string, unknown>; updated_at: string | Date }>>,
+        ) as Promise<
+          Array<{
+            id: string;
+            snapshot_name?: string | null;
+            name?: string | null;
+            scope?: string | null;
+            reason?: string | null;
+            kind?: string | null;
+            target_library_name?: string | null;
+            status?: string | null;
+            duration_seconds?: number | null;
+            updated_at: string | Date;
+          }>
+        >,
         ds.query(
           `SELECT r.id::text AS id, r.operation_type, r.status, r.reason, r.created_at, l.name AS library_name
            FROM public.superadmin_restore_operations_records r
@@ -421,12 +494,22 @@ export class SuperadminDataResilienceRepository {
           : Promise.resolve([]),
         reg.archive_tbl
           ? (ds.query(
-              `SELECT a.id::text AS id, a.payload, a.updated_at
+              `SELECT a.id::text AS id, a.title, a.entity_type, a.summary, a.description, a.tenant_name, a.updated_at
                FROM public.superadmin_data_archival_policies_records a
                WHERE a.deleted_at IS NULL
                ORDER BY a.updated_at DESC
                LIMIT 10`,
-            ) as Promise<Array<{ id: string; payload?: Record<string, unknown>; updated_at: string | Date }>>)
+            ) as Promise<
+              Array<{
+                id: string;
+                title?: string | null;
+                entity_type?: string | null;
+                summary?: string | null;
+                description?: string | null;
+                tenant_name?: string | null;
+                updated_at: string | Date;
+              }>
+            >)
           : Promise.resolve([]),
       ]);
 
@@ -439,19 +522,16 @@ export class SuperadminDataResilienceRepository {
         return 'SUCCESS';
       };
 
-      const mappedBackups: DataOverviewActivityRecord[] = backupRows.map((row) => {
-        const p = row.payload ?? {};
-        return {
-          id: `backup-${row.id}`,
-          timestamp: row.updated_at ? new Date(row.updated_at).toISOString() : new Date().toISOString(),
-          type: 'BACKUP',
-          title: String(p.snapshotName ?? p.name ?? p.scope ?? 'Platform Backup Operation'),
-          details: String(p.reason ?? p.kind ?? 'EXECUTION'),
-          tenantName: p.targetLibraryName ? String(p.targetLibraryName) : 'Platform Global',
-          status: toActivityStatus(String(p.status ?? 'SUCCESS')),
-          durationSeconds: Number(p.durationSeconds ?? 0),
-        };
-      });
+      const mappedBackups: DataOverviewActivityRecord[] = backupRows.map((row) => ({
+        id: `backup-${row.id}`,
+        timestamp: row.updated_at ? new Date(row.updated_at).toISOString() : new Date().toISOString(),
+        type: 'BACKUP',
+        title: String(row.snapshot_name ?? row.name ?? row.scope ?? 'Platform Backup Operation'),
+        details: String(row.reason ?? row.kind ?? 'EXECUTION'),
+        tenantName: row.target_library_name ? String(row.target_library_name) : 'Platform Global',
+        status: toActivityStatus(String(row.status ?? 'SUCCESS')),
+        durationSeconds: Number(row.duration_seconds ?? 0),
+      }));
 
       const mappedRestores: DataOverviewActivityRecord[] = restoreRows.map((row) => ({
         id: `restore-${row.id}`,
@@ -486,19 +566,16 @@ export class SuperadminDataResilienceRepository {
         durationSeconds: 0,
       }));
 
-      const mappedArchives: DataOverviewActivityRecord[] = archiveRows.map((row) => {
-        const p = row.payload ?? {};
-        return {
-          id: `archive-${row.id}`,
-          timestamp: row.updated_at ? new Date(row.updated_at).toISOString() : new Date().toISOString(),
-          type: 'ARCHIVE',
-          title: String(p.title ?? p.entityType ?? 'Archive & Retention Action'),
-          details: String(p.summary ?? p.description ?? 'Retention record updated'),
-          tenantName: p.tenantName ? String(p.tenantName) : 'Platform Global',
-          status: 'SUCCESS',
-          durationSeconds: 0,
-        };
-      });
+      const mappedArchives: DataOverviewActivityRecord[] = archiveRows.map((row) => ({
+        id: `archive-${row.id}`,
+        timestamp: row.updated_at ? new Date(row.updated_at).toISOString() : new Date().toISOString(),
+        type: 'ARCHIVE',
+        title: String(row.title ?? row.entity_type ?? 'Archive & Retention Action'),
+        details: String(row.summary ?? row.description ?? 'Retention record updated'),
+        tenantName: row.tenant_name ? String(row.tenant_name) : 'Platform Global',
+        status: 'SUCCESS',
+        durationSeconds: 0,
+      }));
 
       return [...mappedBackups, ...mappedRestores, ...mappedExports, ...mappedImports, ...mappedArchives]
         .sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp))

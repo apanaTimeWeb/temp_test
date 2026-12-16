@@ -31,16 +31,24 @@ function createProvidersSqlFakeDataSource() {
     }
     if (sql.includes('INSERT INTO public.superadmin_integrations_providers_records')) {
       const key = String(params[0]);
-      const payload = JSON.parse(String(params[1])) as Record<string, unknown>;
-      rows.set(key, payload);
+      rows.set(key, {
+        provider_key: key,
+        enabled: Boolean(params[1]),
+        environment: params[2],
+        name: params[3],
+        category: params[4],
+        credentials_masked: params[5] ? JSON.parse(String(params[5])) : null,
+        notes: params[6],
+        updated_at: '2026-12-16T00:00:00.000Z',
+      });
       return [];
     }
     if (sql.includes('AND provider_key = $1')) {
       const found = rows.get(String(params[0]));
-      return found ? [{ payload: found }] : [];
+      return found ? [found] : [];
     }
     if (sql.includes('FROM public.superadmin_integrations_providers_records')) {
-      return Array.from(rows.values()).map((payload) => ({ payload }));
+      return Array.from(rows.values());
     }
     return [];
   };

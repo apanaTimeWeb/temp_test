@@ -20,6 +20,35 @@ import type {
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+const ACTIVE_SESSION_SELECT_COLUMNS =
+  'session_id, actor_id, ip_address, user_agent, status, created_at, location, role, user_label';
+
+interface ActiveSessionRow {
+  readonly session_id: string;
+  readonly actor_id: string;
+  readonly ip_address: string;
+  readonly user_agent: string;
+  readonly status: ActiveSessionRecord['status'];
+  readonly created_at: Date | string;
+  readonly location: string | null;
+  readonly role: string | null;
+  readonly user_label: string | null;
+}
+
+function mapActiveSessionRow(row: ActiveSessionRow): ActiveSessionRecord {
+  return {
+    sessionId: row.session_id,
+    actorId: row.actor_id,
+    ipAddress: row.ip_address,
+    userAgent: row.user_agent,
+    status: row.status,
+    createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at),
+    ...(row.location != null ? { location: row.location } : {}),
+    ...(row.role != null ? { role: row.role } : {}),
+    ...(row.user_label != null ? { user: row.user_label } : {}),
+  };
+}
+
 function normalizeAuditMeta(meta: ActiveSessionAuditMeta): {
   requestId: string | null;
   actorRole: string;
@@ -121,9 +150,9 @@ export class SuperadminSecurityActiveSessionsReadRepository {
     const searchTerm = query.search?.trim() ? `%${query.search.trim()}%` : null;
 
     const superadminExpr = `(
-      LOWER(COALESCE(payload->>'role', '')) LIKE '%super%'
-      OR LOWER(COALESCE(payload->>'user', '')) LIKE '%super%'
-      OR LOWER(COALESCE(payload->>'actorId', '')) LIKE '%super%'
+      LOWER(COALESCE(role, '')) LIKE '%super%'
+      OR LOWER(COALESCE(user_label, '')) LIKE '%super%'
+      OR LOWER(actor_id) LIKE '%super%'
     )`;
 
     try {
@@ -134,12 +163,12 @@ export class SuperadminSecurityActiveSessionsReadRepository {
            COUNT(*) FILTER (WHERE NOT ${superadminExpr})::int AS library_admin_count
          FROM public.superadmin_security_active_sessions_records
          WHERE deleted_at IS NULL
-           AND UPPER(COALESCE(payload->>'status', 'ACTIVE')) <> 'REVOKED'`,
+           AND UPPER(status) <> 'REVOKED'`,
       )) as Array<{ all_count: number; superadmin_count: number; library_admin_count: number }>;
 
       const whereParts: string[] = [
         `deleted_at IS NULL`,
-        `UPPER(COALESCE(payload->>'status', 'ACTIVE')) <> 'REVOKED'`,
+        `UPPER(status) <> 'REVOKED'`,
       ];
       const params: unknown[] = [];
 
@@ -153,11 +182,11 @@ export class SuperadminSecurityActiveSessionsReadRepository {
         params.push(searchTerm);
         const idx = params.length;
         whereParts.push(`(
-          COALESCE(payload->>'actorId', '') ILIKE $${idx}
-          OR COALESCE(payload->>'user', '') ILIKE $${idx}
-          OR COALESCE(payload->>'ipAddress', '') ILIKE $${idx}
-          OR COALESCE(payload->>'userAgent', '') ILIKE $${idx}
-          OR COALESCE(payload->>'location', '') ILIKE $${idx}
+          actor_id ILIKE $${idx}
+          OR COALESCE(user_label, '') ILIKE $${idx}
+          OR ip_address ILIKE $${idx}
+          OR user_agent ILIKE $${idx}
+          OR COALESCE(location, '') ILIKE $${idx}
           OR session_id ILIKE $${idx}
         )`);
       }
@@ -173,16 +202,16 @@ export class SuperadminSecurityActiveSessionsReadRepository {
 
       const dataParams = [...params, query.limit, offset];
       const rows = (await ds.query(
-        `SELECT payload
+        `SELECT ${ACTIVE_SESSION_SELECT_COLUMNS}
          FROM public.superadmin_security_active_sessions_records
          WHERE ${whereSql}
          ORDER BY updated_at DESC
          LIMIT $${dataParams.length - 1} OFFSET $${dataParams.length}`,
         dataParams,
-      )) as Array<{ payload: ActiveSessionRecord }>;
+      )) as ActiveSessionRow[];
 
       return {
-        items: rows.map((r) => r.payload),
+        items: rows.map((r) => mapActiveSessionRow(r)),
         meta: {
           total,
           page: query.page,
@@ -215,10 +244,10 @@ export class SuperadminSecurityActiveSessionsReadRepository {
     const ds = this.assertReadableSource();
     try {
       const rows = (await ds.query(
-        `SELECT payload FROM public.superadmin_security_active_sessions_records WHERE deleted_at IS NULL AND session_id = $1 LIMIT 1`,
+        `SELECT ${ACTIVE_SESSION_SELECT_COLUMNS} FROM public.superadmin_security_active_sessions_records WHERE deleted_at IS NULL AND session_id = $1 LIMIT 1`,
         [sessionId],
-      )) as Array<{ payload: ActiveSessionRecord }>;
-      return rows[0]?.payload;
+      )) as ActiveSessionRow[];
+      return rows[0] ? mapActiveSessionRow(rows[0]) : undefined;
     } catch (err) {
       if (err instanceof SuperadminSecurityActiveSessionsInternalException) throw err;
       throw new SuperadminSecurityActiveSessionsInternalException(
@@ -236,22 +265,22 @@ export class SuperadminSecurityActiveSessionsReadRepository {
     try {
       return await ds.transaction(async (tx) => {
         const rows = (await tx.query(
-          `SELECT payload FROM public.superadmin_security_active_sessions_records
+          `SELECT ${ACTIVE_SESSION_SELECT_COLUMNS} FROM public.superadmin_security_active_sessions_records
            WHERE deleted_at IS NULL AND session_id = $1
            FOR UPDATE`,
           [sessionId],
-        )) as Array<{ payload: ActiveSessionRecord }>;
+        )) as ActiveSessionRow[];
         if (rows.length === 0) return null;
 
         const nextRecord: ActiveSessionRecord = {
-          ...rows[0].payload,
+          ...mapActiveSessionRow(rows[0]),
           status: 'REVOKED',
         };
         await tx.query(
           `UPDATE public.superadmin_security_active_sessions_records
-           SET payload = $2::jsonb, updated_at = NOW()
+           SET status = $2, updated_at = NOW()
            WHERE session_id = $1 AND deleted_at IS NULL`,
-          [sessionId, JSON.stringify(nextRecord)],
+          [sessionId, 'REVOKED'],
         );
 
         await this.appendAuditAndOutbox(
@@ -279,8 +308,8 @@ export class SuperadminSecurityActiveSessionsReadRepository {
       return await ds.transaction(async (tx) => {
         const updated = (await tx.query(
           `UPDATE public.superadmin_security_active_sessions_records
-           SET payload = jsonb_set(payload, '{status}', '"REVOKED"'::jsonb), updated_at = NOW()
-           WHERE deleted_at IS NULL AND UPPER(COALESCE(payload->>'status', 'ACTIVE')) <> 'REVOKED'
+           SET status = 'REVOKED', updated_at = NOW()
+           WHERE deleted_at IS NULL AND UPPER(status) <> 'REVOKED'
            RETURNING session_id`,
         )) as Array<{ session_id: string }>;
 

@@ -13,6 +13,47 @@ import type { PlatformModuleStateRecord } from '@/backend-superadmin/superadmin-
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+const FEATURES_SELECT_COLUMNS =
+  'module_id, module_key, name, description, category, min_plan_tier, api_endpoints, platform_default, starter_plan_allowed, professional_plan_allowed, enterprise_plan_allowed, updated_at';
+
+interface PlatformModuleStateRow {
+  readonly module_id: string;
+  readonly module_key: string;
+  readonly name: string;
+  readonly description: string;
+  readonly category: PlatformModuleStateRecord['category'];
+  readonly min_plan_tier: PlatformModuleStateRecord['minPlanTier'];
+  readonly api_endpoints: readonly string[] | string;
+  readonly platform_default: boolean;
+  readonly starter_plan_allowed: boolean;
+  readonly professional_plan_allowed: boolean;
+  readonly enterprise_plan_allowed: boolean;
+  readonly updated_at: Date | string;
+}
+
+function mapPlatformModuleRow(row: PlatformModuleStateRow): PlatformModuleStateRecord {
+  const endpoints =
+    typeof row.api_endpoints === 'string'
+      ? (JSON.parse(row.api_endpoints) as readonly string[])
+      : Array.isArray(row.api_endpoints)
+        ? row.api_endpoints
+        : [];
+  return {
+    moduleId: row.module_id,
+    key: row.module_key,
+    name: row.name,
+    description: row.description,
+    category: row.category,
+    minPlanTier: row.min_plan_tier,
+    apiEndpoints: endpoints,
+    platformDefault: Boolean(row.platform_default),
+    starterPlanAllowed: Boolean(row.starter_plan_allowed),
+    professionalPlanAllowed: Boolean(row.professional_plan_allowed),
+    enterprisePlanAllowed: Boolean(row.enterprise_plan_allowed),
+    updatedAt: row.updated_at instanceof Date ? row.updated_at.toISOString() : String(row.updated_at),
+  };
+}
+
 function toNullableUuid(value: string | null | undefined): string | null {
   if (!value) return null;
   const trimmed = String(value).trim();
@@ -56,9 +97,9 @@ export class SuperadminFeaturesOverviewSearchRepository {
     const ds = this.assertDataSource();
     try {
       const rows = (await ds.query(
-        `SELECT payload FROM public.superadmin_features_overview_records WHERE deleted_at IS NULL ORDER BY module_id ASC`,
-      )) as Array<{ payload: PlatformModuleStateRecord }>;
-      return rows.map((r) => r.payload);
+        `SELECT ${FEATURES_SELECT_COLUMNS} FROM public.superadmin_features_overview_records WHERE deleted_at IS NULL ORDER BY module_id ASC`,
+      )) as PlatformModuleStateRow[];
+      return rows.map((r) => mapPlatformModuleRow(r));
     } catch (error) {
       if (error instanceof SuperadminFeaturesOverviewInternalException) {
         throw error;
@@ -77,10 +118,38 @@ export class SuperadminFeaturesOverviewSearchRepository {
     try {
       await this.runWithTransaction(async (query) => {
         await query(
-          `INSERT INTO public.superadmin_features_overview_records (module_id, payload, updated_at)
-           VALUES ($1, $2::jsonb, NOW())
-           ON CONFLICT (module_id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW(), deleted_at = NULL`,
-          [record.moduleId, JSON.stringify(record)],
+          `INSERT INTO public.superadmin_features_overview_records (
+             module_id, module_key, name, description, category, min_plan_tier,
+             api_endpoints, platform_default, starter_plan_allowed,
+             professional_plan_allowed, enterprise_plan_allowed, updated_at
+           )
+           VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb, $8, $9, $10, $11, NOW())
+           ON CONFLICT (module_id) DO UPDATE SET
+             module_key = EXCLUDED.module_key,
+             name = EXCLUDED.name,
+             description = EXCLUDED.description,
+             category = EXCLUDED.category,
+             min_plan_tier = EXCLUDED.min_plan_tier,
+             api_endpoints = EXCLUDED.api_endpoints,
+             platform_default = EXCLUDED.platform_default,
+             starter_plan_allowed = EXCLUDED.starter_plan_allowed,
+             professional_plan_allowed = EXCLUDED.professional_plan_allowed,
+             enterprise_plan_allowed = EXCLUDED.enterprise_plan_allowed,
+             updated_at = NOW(),
+             deleted_at = NULL`,
+          [
+            record.moduleId,
+            record.key,
+            record.name,
+            record.description,
+            record.category,
+            record.minPlanTier,
+            JSON.stringify(record.apiEndpoints ?? []),
+            Boolean(record.platformDefault),
+            Boolean(record.starterPlanAllowed),
+            Boolean(record.professionalPlanAllowed),
+            Boolean(record.enterprisePlanAllowed),
+          ],
         );
 
         const auditId = randomUUID();
@@ -113,7 +182,7 @@ export class SuperadminFeaturesOverviewSearchRepository {
             outboxId,
             eventId,
             eventType,
-            record.moduleId,
+            toNullableUuid(record.moduleId) ?? outboxId,
             JSON.stringify({ moduleId: record.moduleId, ...(auditCtx?.payload ?? {}) }),
           ],
         );
@@ -136,10 +205,10 @@ export class SuperadminFeaturesOverviewSearchRepository {
     const ds = this.assertDataSource();
     try {
       const rows = (await ds.query(
-        `SELECT payload FROM public.superadmin_features_overview_records WHERE deleted_at IS NULL AND module_id = $1 LIMIT 1`,
+        `SELECT ${FEATURES_SELECT_COLUMNS} FROM public.superadmin_features_overview_records WHERE deleted_at IS NULL AND module_id = $1 LIMIT 1`,
         [moduleId],
-      )) as Array<{ payload: PlatformModuleStateRecord }>;
-      return rows[0]?.payload ?? null;
+      )) as PlatformModuleStateRow[];
+      return rows[0] ? mapPlatformModuleRow(rows[0]) : null;
     } catch (error) {
       if (error instanceof SuperadminFeaturesOverviewInternalException) {
         throw error;

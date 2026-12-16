@@ -92,7 +92,7 @@ export class AdminSettingsProfileWriteRepository {
     try {
       await manager.query(
         `UPDATE public.superadmin_users_directory_records
-         SET payload = jsonb_set(payload, '{isTemporaryPassword}', 'false'::jsonb),
+         SET is_temporary_password = false,
              updated_at = NOW()
          WHERE lower(email) = lower($1) AND deleted_at IS NULL`,
         [email],

@@ -42,15 +42,12 @@ test('outstanding-revenue-reports read repository prefers balanceDue and fails c
       {
         id: 'inv-1',
         updated_at: new Date().toISOString(),
-        payload: {
-          id: 'inv-1',
-          libraryId: 'lib-1',
-          tenant: 'Takshila',
-          dueDate: new Date().toISOString(),
-          amount: 1000,
-          balanceDue: 400,
-          status: 'Partially Paid',
-        },
+        library_id: 'lib-1',
+        tenant: 'Takshila',
+        due_date: new Date().toISOString(),
+        amount: 1000,
+        balance_due: 400,
+        status: 'Partially Paid',
       },
     ],
   } as unknown as DataSource;

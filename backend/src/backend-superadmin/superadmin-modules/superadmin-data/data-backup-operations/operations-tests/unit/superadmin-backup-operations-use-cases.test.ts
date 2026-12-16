@@ -104,8 +104,8 @@ test('backup-operations store repository queries parameterized SQL and fails clo
   const rows = await repo.listAsync({ kind: 'SCHEDULE', scope: 'PLATFORM_FULL' });
   assert.deepEqual(rows, []);
   assert.match(captured[0].sql, /deleted_at IS NULL/);
-  assert.match(captured[0].sql, /payload->>'kind' = \$1/);
-  assert.match(captured[0].sql, /payload->>'scope' = \$2/);
+  assert.match(captured[0].sql, /kind = \$1/);
+  assert.match(captured[0].sql, /scope = \$2/);
 });
 
 test('backup-operations RAG mapper formats compact markdown', () => {

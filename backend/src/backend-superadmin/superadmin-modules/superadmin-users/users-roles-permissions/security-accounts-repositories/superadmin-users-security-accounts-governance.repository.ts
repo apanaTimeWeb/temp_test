@@ -166,10 +166,14 @@ export class SuperadminUsersSecurityAccountsGovernanceRepository implements Secu
     try {
       await ds.transaction(async (manager) => {
         await manager.query(
-          `INSERT INTO public.superadmin_security_account_locks (user_id, payload, updated_at)
-           VALUES ($1, $2::jsonb, NOW())
-           ON CONFLICT (user_id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
-          [entry.userId, JSON.stringify(entry)],
+          `INSERT INTO public.superadmin_security_account_locks (user_id, locked, reason, locked_at, updated_at)
+           VALUES ($1, $2, $3, $4::timestamptz, NOW())
+           ON CONFLICT (user_id) DO UPDATE
+           SET locked = EXCLUDED.locked,
+               reason = EXCLUDED.reason,
+               locked_at = EXCLUDED.locked_at,
+               updated_at = NOW()`,
+          [entry.userId, entry.locked, entry.reason, entry.lockedAt],
         );
 
         if (UUID_REGEX.test(entry.userId)) {
@@ -229,10 +233,14 @@ export class SuperadminUsersSecurityAccountsGovernanceRepository implements Secu
     try {
       await ds.transaction(async (manager) => {
         await manager.query(
-          `INSERT INTO public.superadmin_security_account_elevations (user_id, payload, updated_at)
-           VALUES ($1, $2::jsonb, NOW())
-           ON CONFLICT (user_id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
-          [entry.userId, JSON.stringify(entry)],
+          `INSERT INTO public.superadmin_security_account_elevations (user_id, elevated_role, expires_at, justification, updated_at)
+           VALUES ($1, $2, $3::timestamptz, $4, NOW())
+           ON CONFLICT (user_id) DO UPDATE
+           SET elevated_role = EXCLUDED.elevated_role,
+               expires_at = EXCLUDED.expires_at,
+               justification = EXCLUDED.justification,
+               updated_at = NOW()`,
+          [entry.userId, entry.elevatedRole, entry.expiresAt, entry.justification],
         );
 
         await this.appendAuditAndOutbox(manager, {
@@ -257,10 +265,20 @@ export class SuperadminUsersSecurityAccountsGovernanceRepository implements Secu
     const ds = this.assertReadableSource();
     try {
       const rows = (await ds.query(
-        `SELECT payload FROM public.superadmin_security_account_locks WHERE user_id = $1 LIMIT 1`,
+        `SELECT user_id, locked, reason, locked_at
+           FROM public.superadmin_security_account_locks
+          WHERE user_id = $1
+          LIMIT 1`,
         [userId],
-      )) as Array<{ payload: LockedAccountEntry }>;
-      return rows[0]?.payload;
+      )) as Array<{ user_id: string; locked: boolean; reason: string; locked_at: Date | string }>;
+      const row = rows[0];
+      if (!row) return undefined;
+      return {
+        userId: String(row.user_id),
+        locked: Boolean(row.locked),
+        reason: String(row.reason ?? ''),
+        lockedAt: row.locked_at instanceof Date ? row.locked_at.toISOString() : String(row.locked_at ?? ''),
+      };
     } catch (error) {
       if (error instanceof SuperadminUsersSecurityAccountsInternalException) throw error;
       throw new SuperadminUsersSecurityAccountsInternalException(
@@ -273,10 +291,20 @@ export class SuperadminUsersSecurityAccountsGovernanceRepository implements Secu
     const ds = this.assertReadableSource();
     try {
       const rows = (await ds.query(
-        `SELECT payload FROM public.superadmin_security_account_elevations WHERE user_id = $1 LIMIT 1`,
+        `SELECT user_id, elevated_role, expires_at, justification
+           FROM public.superadmin_security_account_elevations
+          WHERE user_id = $1
+          LIMIT 1`,
         [userId],
-      )) as Array<{ payload: TempElevationEntry }>;
-      return rows[0]?.payload;
+      )) as Array<{ user_id: string; elevated_role: string; expires_at: Date | string; justification: string }>;
+      const row = rows[0];
+      if (!row) return undefined;
+      return {
+        userId: String(row.user_id),
+        elevatedRole: String(row.elevated_role ?? 'Staff'),
+        expiresAt: row.expires_at instanceof Date ? row.expires_at.toISOString() : String(row.expires_at ?? ''),
+        justification: String(row.justification ?? ''),
+      };
     } catch (error) {
       if (error instanceof SuperadminUsersSecurityAccountsInternalException) throw error;
       throw new SuperadminUsersSecurityAccountsInternalException(

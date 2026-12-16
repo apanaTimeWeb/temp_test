@@ -19,7 +19,29 @@ function createFakeDispatchDataSource() {
   const execQuery = async (sql: string, params: unknown[] = []) => {
     queries.push(sql);
     if (sql.includes('INSERT INTO public.superadmin_notifications_dispatch_records')) {
-      store.set(String(params[0]), JSON.parse(String(params[1])));
+      store.set(String(params[0]), {
+        id: params[0],
+        category: params[1],
+        title: params[2],
+        message: params[3],
+        target_scope: params[4],
+        target_account_id: params[5],
+        target_role: params[6],
+        target_account: params[7] ? JSON.parse(String(params[7])) : null,
+        target_recipient: params[8] ? JSON.parse(String(params[8])) : null,
+        channels: params[9] ? JSON.parse(String(params[9])) : [],
+        priority: params[10],
+        status: params[11],
+        failure_reason: params[12],
+        retry_count: params[13],
+        max_retries: params[14],
+        created_at: params[15],
+        sent_at: params[16],
+        delivered_at: params[17],
+        last_retry_at: params[18],
+        idempotency_key: params[19],
+        is_read: params[20],
+      });
       return [];
     }
     if (sql.includes('FROM public.libraries l') && sql.includes('INNER JOIN LATERAL')) {
@@ -32,10 +54,10 @@ function createFakeDispatchDataSource() {
     }
     if (sql.includes('FROM public.superadmin_notifications_dispatch_records') && sql.includes('id = $1')) {
       const hit = store.get(String(params[0]));
-      return hit ? [{ payload: hit }] : [];
+      return hit ? [hit] : [];
     }
     if (sql.includes('FROM public.superadmin_notifications_dispatch_records')) {
-      return Array.from(store.values()).map((payload) => ({ payload }));
+      return Array.from(store.values());
     }
     return [];
   };

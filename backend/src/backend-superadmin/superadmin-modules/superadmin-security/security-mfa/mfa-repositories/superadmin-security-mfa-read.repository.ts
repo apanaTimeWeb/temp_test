@@ -64,6 +64,81 @@ const RECOVERY_CODES_KEY = 'recovery-codes';
 const ENROLLMENT_PREFIX = 'enrollment:';
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+const MFA_POLICY_SELECT_COLUMNS =
+  'enabled, enforced_for_superadmin, enforced_for_library_admin, step_up_auth, allowed_methods, grace_logins, updated_at';
+
+const MFA_RECOVERY_SELECT_COLUMNS = 'recovery_codes, generated_at';
+
+const MFA_ENROLLMENT_SELECT_COLUMNS =
+  'policy_key, enrollment_id, name, email, role, mfa_enabled, method, enrolled_at, last_verified, status';
+
+interface MfaPolicyRow {
+  readonly enabled: boolean;
+  readonly enforced_for_superadmin: boolean;
+  readonly enforced_for_library_admin: boolean;
+  readonly step_up_auth: boolean;
+  readonly allowed_methods: readonly MfaMethodCode[] | string;
+  readonly grace_logins: number;
+  readonly updated_at: Date | string;
+}
+
+interface MfaRecoveryRow {
+  readonly recovery_codes: readonly string[] | string | null;
+  readonly generated_at: string | null;
+}
+
+interface MfaEnrollmentRow {
+  readonly policy_key: string;
+  readonly enrollment_id: string | null;
+  readonly name: string | null;
+  readonly email: string | null;
+  readonly role: MfaEnrollmentRecord['role'] | null;
+  readonly mfa_enabled: boolean;
+  readonly method: string | null;
+  readonly enrolled_at: string | null;
+  readonly last_verified: string | null;
+  readonly status: MfaEnrollmentRecord['status'] | null;
+}
+
+function parseStringArray<T extends string>(val: readonly T[] | string | null | undefined): readonly T[] {
+  if (val == null) return [];
+  if (typeof val === 'string') return JSON.parse(val) as readonly T[];
+  return Array.isArray(val) ? val : [];
+}
+
+function mapMfaPolicyRow(row: MfaPolicyRow): Partial<SuperadminSecurityMfaPolicyRecord> {
+  return {
+    enabled: Boolean(row.enabled),
+    enforcedForSuperadmin: Boolean(row.enforced_for_superadmin),
+    enforcedForLibraryAdmin: Boolean(row.enforced_for_library_admin),
+    stepUpAuth: Boolean(row.step_up_auth),
+    allowedMethods: parseStringArray<MfaMethodCode>(row.allowed_methods),
+    graceLogins: Number(row.grace_logins ?? 3),
+    updatedAt: row.updated_at instanceof Date ? row.updated_at.toISOString() : String(row.updated_at),
+  };
+}
+
+function mapMfaRecoveryRow(row: MfaRecoveryRow): MfaRecoveryCodesRecord {
+  return {
+    codes: parseStringArray<string>(row.recovery_codes),
+    generatedAt: row.generated_at ?? new Date().toISOString(),
+  };
+}
+
+function mapMfaEnrollmentRow(row: MfaEnrollmentRow): MfaEnrollmentRecord {
+  return {
+    id: row.enrollment_id || row.policy_key.slice(ENROLLMENT_PREFIX.length),
+    name: row.name ?? '',
+    email: row.email ?? '',
+    role: row.role ?? 'Admin',
+    mfaEnabled: Boolean(row.mfa_enabled),
+    method: row.method ?? 'TOTP',
+    enrolledAt: row.enrolled_at ?? '',
+    lastVerified: row.last_verified ?? '',
+    status: row.status ?? 'Pending_Grace',
+  };
+}
+
 function escapeLikePattern(value: string): string {
   return value.replace(/[\\%_]/g, (ch) => `\\${ch}`);
 }
@@ -172,11 +247,11 @@ export class SuperadminSecurityMfaReadRepository {
     const ds = this.assertReadableSource();
     try {
       const rows = (await ds.query(
-        `SELECT payload FROM public.superadmin_security_mfa_policy_records
+        `SELECT ${MFA_POLICY_SELECT_COLUMNS} FROM public.superadmin_security_mfa_policy_records
          WHERE policy_key = $1 AND deleted_at IS NULL LIMIT 1`,
         [DEFAULT_POLICY_KEY],
-      )) as Array<{ payload: Partial<SuperadminSecurityMfaPolicyRecord> }>;
-      return rows[0]?.payload ?? null;
+      )) as MfaPolicyRow[];
+      return rows[0] ? mapMfaPolicyRow(rows[0]) : null;
     } catch (err) {
       if (err instanceof SuperadminSecurityMfaInternalException) throw err;
       throw new SuperadminSecurityMfaInternalException(
@@ -197,10 +272,29 @@ export class SuperadminSecurityMfaReadRepository {
     try {
       await ds.transaction(async (tx) => {
         await tx.query(
-          `INSERT INTO public.superadmin_security_mfa_policy_records (policy_key, payload, updated_at, deleted_at)
-           VALUES ($1, $2::jsonb, NOW(), NULL)
-           ON CONFLICT (policy_key) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW(), deleted_at = NULL`,
-          [DEFAULT_POLICY_KEY, JSON.stringify(policy)],
+          `INSERT INTO public.superadmin_security_mfa_policy_records (
+             policy_key, enabled, enforced_for_superadmin, enforced_for_library_admin,
+             step_up_auth, allowed_methods, grace_logins, updated_at, deleted_at
+           )
+           VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, NOW(), NULL)
+           ON CONFLICT (policy_key) DO UPDATE SET
+             enabled = EXCLUDED.enabled,
+             enforced_for_superadmin = EXCLUDED.enforced_for_superadmin,
+             enforced_for_library_admin = EXCLUDED.enforced_for_library_admin,
+             step_up_auth = EXCLUDED.step_up_auth,
+             allowed_methods = EXCLUDED.allowed_methods,
+             grace_logins = EXCLUDED.grace_logins,
+             updated_at = NOW(),
+             deleted_at = NULL`,
+          [
+            DEFAULT_POLICY_KEY,
+            Boolean(policy.enabled),
+            Boolean(policy.enforcedForSuperadmin),
+            Boolean(policy.enforcedForLibraryAdmin),
+            Boolean(policy.stepUpAuth),
+            JSON.stringify(policy.allowedMethods ?? []),
+            Number(policy.graceLogins ?? 3),
+          ],
         );
         if (auditMeta) {
           await this.appendAuditAndOutbox(tx, 'MFA_POLICY_UPDATED', 'MFA_POLICY', DEFAULT_POLICY_KEY, auditMeta, {
@@ -230,11 +324,11 @@ export class SuperadminSecurityMfaReadRepository {
     const ds = this.assertReadableSource();
     try {
       const rows = (await ds.query(
-        `SELECT payload FROM public.superadmin_security_mfa_policy_records
+        `SELECT ${MFA_RECOVERY_SELECT_COLUMNS} FROM public.superadmin_security_mfa_policy_records
          WHERE policy_key = $1 AND deleted_at IS NULL LIMIT 1`,
         [RECOVERY_CODES_KEY],
-      )) as Array<{ payload: MfaRecoveryCodesRecord }>;
-      return rows[0]?.payload ?? null;
+      )) as MfaRecoveryRow[];
+      return rows[0] ? mapMfaRecoveryRow(rows[0]) : null;
     } catch (err) {
       if (err instanceof SuperadminSecurityMfaInternalException) throw err;
       throw new SuperadminSecurityMfaInternalException(
@@ -255,10 +349,14 @@ export class SuperadminSecurityMfaReadRepository {
     try {
       await ds.transaction(async (tx) => {
         await tx.query(
-          `INSERT INTO public.superadmin_security_mfa_policy_records (policy_key, payload, updated_at, deleted_at)
-           VALUES ($1, $2::jsonb, NOW(), NULL)
-           ON CONFLICT (policy_key) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW(), deleted_at = NULL`,
-          [RECOVERY_CODES_KEY, JSON.stringify(record)],
+          `INSERT INTO public.superadmin_security_mfa_policy_records (policy_key, recovery_codes, generated_at, updated_at, deleted_at)
+           VALUES ($1, $2::jsonb, $3, NOW(), NULL)
+           ON CONFLICT (policy_key) DO UPDATE SET
+             recovery_codes = EXCLUDED.recovery_codes,
+             generated_at = EXCLUDED.generated_at,
+             updated_at = NOW(),
+             deleted_at = NULL`,
+          [RECOVERY_CODES_KEY, JSON.stringify(record.codes ?? []), record.generatedAt],
         );
         await this.appendAuditAndOutbox(
           tx,
@@ -299,12 +397,12 @@ export class SuperadminSecurityMfaReadRepository {
 
       if (query.role !== 'All') {
         params.push(query.role);
-        conditions.push(`COALESCE(payload->>'role', '') = $${params.length}`);
+        conditions.push(`COALESCE(role, '') = $${params.length}`);
       }
       if (query.search?.trim()) {
         params.push(`%${escapeLikePattern(query.search.trim())}%`);
         conditions.push(
-          `(COALESCE(payload->>'name', '') ILIKE $${params.length} ESCAPE '\\' OR COALESCE(payload->>'email', '') ILIKE $${params.length} ESCAPE '\\')`,
+          `(COALESCE(name, '') ILIKE $${params.length} ESCAPE '\\' OR COALESCE(email, '') ILIKE $${params.length} ESCAPE '\\')`,
         );
       }
 
@@ -320,18 +418,15 @@ export class SuperadminSecurityMfaReadRepository {
       const totalPages = Math.max(1, Math.ceil(total / limit));
       const dataParams = [...params, limit, offset];
       const rows = (await ds.query(
-        `SELECT policy_key, payload
+        `SELECT ${MFA_ENROLLMENT_SELECT_COLUMNS}
          FROM public.superadmin_security_mfa_policy_records
          ${whereClause}
          ORDER BY updated_at DESC, policy_key ASC
          LIMIT $${dataParams.length - 1} OFFSET $${dataParams.length}`,
         dataParams,
-      )) as Array<{ policy_key: string; payload: MfaEnrollmentRecord }>;
+      )) as MfaEnrollmentRow[];
 
-      const items: MfaEnrollmentRecord[] = rows.map((r) => ({
-        ...r.payload,
-        id: r.payload.id || r.policy_key.slice(ENROLLMENT_PREFIX.length),
-      }));
+      const items: MfaEnrollmentRecord[] = rows.map((r) => mapMfaEnrollmentRow(r));
 
       return {
         items,
@@ -368,12 +463,12 @@ export class SuperadminSecurityMfaReadRepository {
       return await ds.transaction(async (tx) => {
         const rows = (await tx.query(
           `UPDATE public.superadmin_security_mfa_policy_records
-           SET payload = payload || jsonb_build_object('lastVerified', $2::text),
+           SET last_verified = $2,
                updated_at = NOW()
            WHERE policy_key = $1 AND deleted_at IS NULL
-           RETURNING policy_key, payload`,
+           RETURNING policy_key, email`,
           [policyKey, lastVerified],
-        )) as Array<{ policy_key: string; payload: Record<string, unknown> }>;
+        )) as Array<{ policy_key: string; email?: string | null }>;
 
         if (rows.length === 0) {
           throw new SuperadminSecurityMfaNotFoundException(
@@ -382,7 +477,7 @@ export class SuperadminSecurityMfaReadRepository {
           );
         }
 
-        const email = String(rows[0].payload?.email ?? '');
+        const email = String(rows[0].email ?? '');
         await this.appendAuditAndOutbox(tx, 'MFA_TEST_AUTH_CHALLENGED', 'MFA_ENROLLMENT', id, auditMeta, {
           email,
           lastVerified,

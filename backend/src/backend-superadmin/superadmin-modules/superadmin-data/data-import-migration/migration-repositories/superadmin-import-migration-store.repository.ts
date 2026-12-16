@@ -204,7 +204,7 @@ export class SuperadminImportMigrationStoreRepository {
         outboxId,
         eventId,
         ctx.eventType,
-        ctx.resourceId,
+        resourceUuid ?? outboxId,
         JSON.stringify({
           batchId: ctx.resourceId,
           libraryId: ctx.libraryId,

@@ -70,6 +70,62 @@ const DEFAULT_POLICY: RetentionPolicyRecord = {
   updatedAt: '2026-06-01T00:00:00.000Z',
 };
 
+const POLICY_SELECT_COLUMNS = 'archive_after_days, purge_after_days, legal_hold_enabled, updated_at';
+const RULE_SELECT_COLUMNS =
+  'id, rule_id, entity_type, description, retention_period_days, post_retention_action, target_storage_tier, is_enabled, legal_hold_count, auto_purge_schedule, last_run_at, next_run_at, archive_after_days, purge_after_days, legal_hold_enabled, updated_at';
+const RECORD_ACTION_SELECT_COLUMNS = 'record_id, status, legal_hold, reason, updated_at, actor_id';
+
+function toIsoStr(value: Date | string | null | undefined, fallback = new Date().toISOString()): string {
+  if (value == null) return fallback;
+  return value instanceof Date ? value.toISOString() : String(value);
+}
+
+function mapPolicyRow(row: {
+  archive_after_days?: number;
+  purge_after_days?: number;
+  legal_hold_enabled?: boolean;
+  updated_at?: Date | string;
+}): RetentionPolicyRecord {
+  return {
+    archiveAfterDays: Number(row.archive_after_days ?? 365),
+    purgeAfterDays: Number(row.purge_after_days ?? 1095),
+    legalHoldEnabled: Boolean(row.legal_hold_enabled),
+    updatedAt: toIsoStr(row.updated_at),
+  };
+}
+
+function mapRuleRow(row: Record<string, unknown>): Partial<RetentionRuleRecord> {
+  const idStr = typeof row.id === 'string' ? row.id : '';
+  return {
+    id: typeof row.rule_id === 'string' && row.rule_id ? row.rule_id : idStr.replace(/^rule:/, ''),
+    ...(row.entity_type != null ? { entityType: String(row.entity_type) } : {}),
+    ...(row.description != null ? { description: String(row.description) } : {}),
+    ...(row.retention_period_days != null ? { retentionPeriodDays: Number(row.retention_period_days) } : {}),
+    ...(row.post_retention_action != null ? { postRetentionAction: String(row.post_retention_action) } : {}),
+    ...(row.target_storage_tier != null ? { targetStorageTier: String(row.target_storage_tier) } : {}),
+    ...(row.is_enabled != null ? { isEnabled: Boolean(row.is_enabled) } : {}),
+    ...(row.legal_hold_count != null ? { legalHoldCount: Number(row.legal_hold_count) } : {}),
+    ...(row.auto_purge_schedule != null ? { autoPurgeSchedule: String(row.auto_purge_schedule) } : {}),
+    lastRunAt: row.last_run_at != null ? String(row.last_run_at) : null,
+    ...(row.next_run_at != null ? { nextRunAt: String(row.next_run_at) } : {}),
+    archiveAfterDays: Number(row.archive_after_days ?? 365),
+    purgeAfterDays: Number(row.purge_after_days ?? 1095),
+    legalHoldEnabled: Boolean(row.legal_hold_enabled),
+    updatedAt: toIsoStr(row.updated_at as Date | string | null | undefined),
+  };
+}
+
+function mapRecordActionRow(row: Record<string, unknown>): ArchiveRecordActionState {
+  return {
+    recordId: String(row.record_id ?? ''),
+    ...(row.status != null ? { status: String(row.status) } : {}),
+    ...(row.legal_hold != null ? { legalHold: Boolean(row.legal_hold) } : {}),
+    ...(row.reason != null ? { reason: String(row.reason) } : {}),
+    updatedAt: toIsoStr(row.updated_at as Date | string | null | undefined),
+    actorId: String(row.actor_id ?? 'system'),
+  };
+}
+
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function normalizeUuidOrNull(value?: string | null): string | null {
@@ -139,7 +195,7 @@ export class SuperadminDataArchivalRetentionPolicyReadRepository {
         randomUUID(),
         randomUUID(),
         params.operation,
-        params.resourceId ?? 'default',
+        resourceUuid ?? randomUUID(),
         JSON.stringify(params.payload),
       ],
     );
@@ -149,9 +205,14 @@ export class SuperadminDataArchivalRetentionPolicyReadRepository {
     const ds = this.assertReady();
     try {
       const rows = (await ds.query(
-        `SELECT payload FROM public.superadmin_data_archival_policies_records WHERE deleted_at IS NULL AND id = 'default' LIMIT 1`,
-      )) as Array<{ payload: RetentionPolicyRecord }>;
-      return rows[0]?.payload ?? DEFAULT_POLICY;
+        `SELECT ${POLICY_SELECT_COLUMNS} FROM public.superadmin_data_archival_policies_records WHERE deleted_at IS NULL AND id = 'default' LIMIT 1`,
+      )) as Array<{
+        archive_after_days?: number;
+        purge_after_days?: number;
+        legal_hold_enabled?: boolean;
+        updated_at?: Date | string;
+      }>;
+      return rows[0] ? mapPolicyRow(rows[0]) : DEFAULT_POLICY;
     } catch (error: unknown) {
       if (error instanceof SuperadminDataArchivalRetentionPolicyInternalException) throw error;
       throw new SuperadminDataArchivalRetentionPolicyInternalException('Failed to query retention policy from PostgreSQL');
@@ -163,12 +224,24 @@ export class SuperadminDataArchivalRetentionPolicyReadRepository {
     try {
       return await this.runWithTransaction(ds, async (executor) => {
         const rows = (await executor.query(
-          `INSERT INTO public.superadmin_data_archival_policies_records (id, payload, updated_at)
-           VALUES ('default', $1::jsonb, NOW())
-           ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()
-           RETURNING payload`,
-          [JSON.stringify(policy)],
-        )) as Array<{ payload?: RetentionPolicyRecord }>;
+          `INSERT INTO public.superadmin_data_archival_policies_records (
+             id, archive_after_days, purge_after_days, legal_hold_enabled, updated_at
+           )
+           VALUES ('default', $1, $2, $3, NOW())
+           ON CONFLICT (id) DO UPDATE SET
+             archive_after_days = EXCLUDED.archive_after_days,
+             purge_after_days = EXCLUDED.purge_after_days,
+             legal_hold_enabled = EXCLUDED.legal_hold_enabled,
+             deleted_at = NULL,
+             updated_at = NOW()
+           RETURNING ${POLICY_SELECT_COLUMNS}`,
+          [Number(policy.archiveAfterDays), Number(policy.purgeAfterDays), Boolean(policy.legalHoldEnabled)],
+        )) as Array<{
+          archive_after_days?: number;
+          purge_after_days?: number;
+          legal_hold_enabled?: boolean;
+          updated_at?: Date | string;
+        }>;
         await this.writeAuditAndOutbox(executor, {
           actorId,
           operation: 'DATA_ARCHIVAL.POLICY.UPDATED',
@@ -177,7 +250,7 @@ export class SuperadminDataArchivalRetentionPolicyReadRepository {
           detail: 'Updated global archival retention policy',
           payload: policy as unknown as Record<string, unknown>,
         });
-        return rows[0]?.payload ?? policy;
+        return rows[0] ? mapPolicyRow(rows[0]) : policy;
       });
     } catch (error: unknown) {
       if (error instanceof SuperadminDataArchivalRetentionPolicyInternalException) throw error;
@@ -214,16 +287,16 @@ export class SuperadminDataArchivalRetentionPolicyReadRepository {
     try {
       const [rows, holdRows] = await Promise.all([
         ds.query(
-          `SELECT payload FROM public.superadmin_data_archival_policies_records WHERE deleted_at IS NULL AND id LIKE 'rule:%' ORDER BY updated_at DESC`,
-        ) as Promise<Array<{ payload: Partial<RetentionRuleRecord> }>>,
+          `SELECT ${RULE_SELECT_COLUMNS} FROM public.superadmin_data_archival_policies_records WHERE deleted_at IS NULL AND id LIKE 'rule:%' ORDER BY updated_at DESC`,
+        ) as Promise<Array<Record<string, unknown>>>,
         ds.query(
           `SELECT COUNT(*)::int AS cnt FROM public.superadmin_data_archival_policies_records
-           WHERE deleted_at IS NULL AND id LIKE 'record:%' AND COALESCE((payload->>'legalHold')::boolean, false) = true`,
+           WHERE deleted_at IS NULL AND id LIKE 'record:%' AND legal_hold = true`,
         ) as Promise<Array<{ cnt?: number }>>,
       ]);
       const holdCount = Number(holdRows[0]?.cnt ?? 0);
       if (rows.length > 0) {
-        return rows.map((r) => this.hydrateRule(r.payload, holdCount));
+        return rows.map((r) => this.hydrateRule(mapRuleRow(r), holdCount));
       }
       // Also inspect canonical superadmin_retention_rules table if populated in PG
       const canonicalRows = (await ds.query(
@@ -261,10 +334,10 @@ export class SuperadminDataArchivalRetentionPolicyReadRepository {
     const ds = this.assertReady();
     try {
       const rows = (await ds.query(
-        `SELECT payload FROM public.superadmin_data_archival_policies_records WHERE deleted_at IS NULL AND id = $1 LIMIT 1`,
+        `SELECT ${RULE_SELECT_COLUMNS} FROM public.superadmin_data_archival_policies_records WHERE deleted_at IS NULL AND id = $1 LIMIT 1`,
         [`rule:${ruleId}`],
-      )) as Array<{ payload: Partial<RetentionRuleRecord> }>;
-      return rows[0]?.payload ? this.hydrateRule(rows[0].payload) : null;
+      )) as Array<Record<string, unknown>>;
+      return rows[0] ? this.hydrateRule(mapRuleRow(rows[0])) : null;
     } catch {
       return null;
     }
@@ -276,12 +349,49 @@ export class SuperadminDataArchivalRetentionPolicyReadRepository {
     try {
       return await this.runWithTransaction(ds, async (executor) => {
         const rows = (await executor.query(
-          `INSERT INTO public.superadmin_data_archival_policies_records (id, payload, updated_at)
-           VALUES ($1, $2::jsonb, NOW())
-           ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()
-           RETURNING payload`,
-          [`rule:${hydrated.id}`, JSON.stringify(hydrated)],
-        )) as Array<{ payload?: RetentionRuleRecord }>;
+          `INSERT INTO public.superadmin_data_archival_policies_records (
+             id, rule_id, entity_type, description, retention_period_days,
+             post_retention_action, target_storage_tier, is_enabled, legal_hold_count,
+             auto_purge_schedule, last_run_at, next_run_at, archive_after_days,
+             purge_after_days, legal_hold_enabled, updated_at
+           )
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, NOW())
+           ON CONFLICT (id) DO UPDATE SET
+             rule_id = EXCLUDED.rule_id,
+             entity_type = EXCLUDED.entity_type,
+             description = EXCLUDED.description,
+             retention_period_days = EXCLUDED.retention_period_days,
+             post_retention_action = EXCLUDED.post_retention_action,
+             target_storage_tier = EXCLUDED.target_storage_tier,
+             is_enabled = EXCLUDED.is_enabled,
+             legal_hold_count = EXCLUDED.legal_hold_count,
+             auto_purge_schedule = EXCLUDED.auto_purge_schedule,
+             last_run_at = EXCLUDED.last_run_at,
+             next_run_at = EXCLUDED.next_run_at,
+             archive_after_days = EXCLUDED.archive_after_days,
+             purge_after_days = EXCLUDED.purge_after_days,
+             legal_hold_enabled = EXCLUDED.legal_hold_enabled,
+             deleted_at = NULL,
+             updated_at = NOW()
+           RETURNING ${RULE_SELECT_COLUMNS}`,
+          [
+            `rule:${hydrated.id}`,
+            hydrated.id,
+            hydrated.entityType ?? null,
+            hydrated.description ?? null,
+            hydrated.retentionPeriodDays ?? null,
+            hydrated.postRetentionAction ?? null,
+            hydrated.targetStorageTier ?? null,
+            hydrated.isEnabled ?? null,
+            hydrated.legalHoldCount ?? null,
+            hydrated.autoPurgeSchedule ?? null,
+            hydrated.lastRunAt ?? null,
+            hydrated.nextRunAt ?? null,
+            Number(hydrated.archiveAfterDays),
+            Number(hydrated.purgeAfterDays),
+            Boolean(hydrated.legalHoldEnabled),
+          ],
+        )) as Array<Record<string, unknown>>;
         await this.writeAuditAndOutbox(executor, {
           actorId,
           operation: 'DATA_ARCHIVAL.RULE.SAVED',
@@ -290,7 +400,7 @@ export class SuperadminDataArchivalRetentionPolicyReadRepository {
           detail: `Saved retention rule ${hydrated.entityType ?? hydrated.id}`,
           payload: hydrated as unknown as Record<string, unknown>,
         });
-        return this.hydrateRule(rows[0]?.payload ?? hydrated);
+        return rows[0] ? this.hydrateRule(mapRuleRow(rows[0])) : hydrated;
       });
     } catch (error: unknown) {
       if (error instanceof SuperadminDataArchivalRetentionPolicyInternalException) throw error;
@@ -302,10 +412,10 @@ export class SuperadminDataArchivalRetentionPolicyReadRepository {
     const ds = this.assertReady();
     try {
       const rows = (await ds.query(
-        `SELECT payload FROM public.superadmin_data_archival_policies_records WHERE deleted_at IS NULL AND id = $1 LIMIT 1`,
+        `SELECT ${RECORD_ACTION_SELECT_COLUMNS} FROM public.superadmin_data_archival_policies_records WHERE deleted_at IS NULL AND id = $1 LIMIT 1`,
         [`record:${recordId}`],
-      )) as Array<{ payload: ArchiveRecordActionState }>;
-      return rows[0]?.payload ?? null;
+      )) as Array<Record<string, unknown>>;
+      return rows[0] ? mapRecordActionRow(rows[0]) : null;
     } catch {
       return null;
     }
@@ -316,12 +426,28 @@ export class SuperadminDataArchivalRetentionPolicyReadRepository {
     try {
       return await this.runWithTransaction(ds, async (executor) => {
         const rows = (await executor.query(
-          `INSERT INTO public.superadmin_data_archival_policies_records (id, payload, updated_at)
-           VALUES ($1, $2::jsonb, NOW())
-           ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()
-           RETURNING payload`,
-          [`record:${action.recordId}`, JSON.stringify(action)],
-        )) as Array<{ payload?: ArchiveRecordActionState }>;
+          `INSERT INTO public.superadmin_data_archival_policies_records (
+             id, record_id, status, legal_hold, reason, actor_id, updated_at
+           )
+           VALUES ($1, $2, $3, $4, $5, $6, NOW())
+           ON CONFLICT (id) DO UPDATE SET
+             record_id = EXCLUDED.record_id,
+             status = EXCLUDED.status,
+             legal_hold = EXCLUDED.legal_hold,
+             reason = EXCLUDED.reason,
+             actor_id = EXCLUDED.actor_id,
+             deleted_at = NULL,
+             updated_at = NOW()
+           RETURNING ${RECORD_ACTION_SELECT_COLUMNS}`,
+          [
+            `record:${action.recordId}`,
+            action.recordId,
+            action.status ?? null,
+            Boolean(action.legalHold),
+            action.reason ?? null,
+            action.actorId,
+          ],
+        )) as Array<Record<string, unknown>>;
         await this.writeAuditAndOutbox(executor, {
           actorId: action.actorId,
           operation: action.status === 'QUEUED_UNARCHIVE' ? 'DATA_ARCHIVAL.RECORD.UNARCHIVED' : 'DATA_ARCHIVAL.LEGAL_HOLD.UPDATED',
@@ -330,7 +456,7 @@ export class SuperadminDataArchivalRetentionPolicyReadRepository {
           detail: action.reason || `Updated archive record action (${action.status ?? 'LEGAL_HOLD'})`,
           payload: action as unknown as Record<string, unknown>,
         });
-        return rows[0]?.payload ?? action;
+        return rows[0] ? mapRecordActionRow(rows[0]) : action;
       });
     } catch (error: unknown) {
       if (error instanceof SuperadminDataArchivalRetentionPolicyInternalException) throw error;
@@ -356,8 +482,8 @@ export class SuperadminDataArchivalRetentionPolicyReadRepository {
            ar.original_created_at,
            ar.archived_at,
            ar.purge_scheduled_at AS purge_eligible_at,
-           COALESCE(act.payload->>'status', 'ARCHIVED') AS status,
-           COALESCE((act.payload->>'legalHold')::boolean, false) AS is_legal_hold
+           COALESCE(act.status, 'ARCHIVED') AS status,
+           COALESCE(act.legal_hold, false) AS is_legal_hold
          FROM public.superadmin_archive_records ar
          LEFT JOIN public.libraries l ON l.id = ar.library_id AND l.deleted_at IS NULL
          LEFT JOIN public.superadmin_data_archival_policies_records act
@@ -420,7 +546,7 @@ export class SuperadminDataArchivalRetentionPolicyReadRepository {
         ) as Promise<Array<{ cnt?: number }>>,
         ds.query(
           `SELECT COUNT(*)::int AS cnt FROM public.superadmin_data_archival_policies_records
-           WHERE deleted_at IS NULL AND id LIKE 'record:%' AND COALESCE((payload->>'legalHold')::boolean, false) = true`,
+           WHERE deleted_at IS NULL AND id LIKE 'record:%' AND legal_hold = true`,
         ) as Promise<Array<{ cnt?: number }>>,
       ]);
 

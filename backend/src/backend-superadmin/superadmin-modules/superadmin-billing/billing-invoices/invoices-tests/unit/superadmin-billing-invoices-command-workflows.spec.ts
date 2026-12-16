@@ -28,15 +28,13 @@ test('getFailurePolicyAsync queries superadmin_billing_failure_policies without 
       queries.push(sql);
       return [
         {
-          payload: {
-            maxRetries: 4,
-            retryIntervalHours: 12,
-            graceDaysBeforeSuspension: 9,
-            autoSuspendOnFinalFailure: true,
-            notifyWhatsappOnFailure: true,
-            notifyEmailOnFailure: true,
-            updatedAt: '2026-10-01T00:00:00.000Z',
-          },
+          max_retries: 4,
+          retry_interval_hours: 12,
+          grace_days_before_suspension: 9,
+          auto_suspend_on_final_failure: true,
+          notify_whatsapp_on_failure: true,
+          notify_email_on_failure: true,
+          updated_at: '2026-10-01T00:00:00.000Z',
         },
       ];
     },
@@ -68,7 +66,17 @@ test('payment failure policy update persists policy, audit_logs, and outbox_even
     isInitialized: true,
     query: async (sql: string, params?: unknown[]) => {
       executed.push({ sql, params });
-      return [{ payload: JSON.parse(String(params?.[0] ?? '{}')) }];
+      return [
+        {
+          max_retries: params?.[0],
+          retry_interval_hours: params?.[1],
+          grace_days_before_suspension: params?.[2],
+          auto_suspend_on_final_failure: params?.[3],
+          notify_whatsapp_on_failure: params?.[4],
+          notify_email_on_failure: params?.[5],
+          updated_at: '2026-10-01T00:00:00.000Z',
+        },
+      ];
     },
     transaction: async <T>(fn: (m: typeof manager) => Promise<T>) => fn(manager),
   } as unknown as DataSource;

@@ -47,6 +47,67 @@ export interface LibraryConfigurationAuditMeta {
 const DEFAULT_CONFIG_KEY = 'default';
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+const LIBRARY_CONFIG_SELECT_COLUMNS =
+  'app_name, primary_color, secondary_color, logo_url, logo_file_name, grace_period, penalty_per_day, enable_late_fees, days_before, enable_auto_suspend, enable_auto_restore, upi_id, upi_qr_url, upi_qr_file_name, accept_cash, accept_upi, accept_card, accept_bank, notifications_enabled, notification_channel, notification_sender_id, library_name, library_timezone, library_currency, updated_at';
+
+interface LibraryConfigRow {
+  readonly app_name: string;
+  readonly primary_color: string;
+  readonly secondary_color: string;
+  readonly logo_url: string | null;
+  readonly logo_file_name: string | null;
+  readonly grace_period: number;
+  readonly penalty_per_day: string | number;
+  readonly enable_late_fees: boolean;
+  readonly days_before: number;
+  readonly enable_auto_suspend: boolean;
+  readonly enable_auto_restore: boolean;
+  readonly upi_id: string;
+  readonly upi_qr_url: string | null;
+  readonly upi_qr_file_name: string | null;
+  readonly accept_cash: boolean;
+  readonly accept_upi: boolean;
+  readonly accept_card: boolean;
+  readonly accept_bank: boolean;
+  readonly notifications_enabled: boolean;
+  readonly notification_channel: 'EMAIL' | 'SMS' | 'WHATSAPP';
+  readonly notification_sender_id: string | null;
+  readonly library_name: string;
+  readonly library_timezone: string;
+  readonly library_currency: string;
+  readonly updated_at: Date | string;
+}
+
+function mapLibraryConfigRow(row: LibraryConfigRow): SuperadminLibraryConfigurationDefaultsRecord {
+  return {
+    appName: row.app_name,
+    primaryColor: row.primary_color,
+    secondaryColor: row.secondary_color,
+    logoUrl: row.logo_url ?? null,
+    logoFileName: row.logo_file_name ?? null,
+    gracePeriod: Number(row.grace_period ?? 3),
+    penaltyPerDay: Number(row.penalty_per_day ?? 0),
+    enableLateFees: Boolean(row.enable_late_fees),
+    daysBefore: Number(row.days_before ?? 7),
+    enableAutoSuspend: Boolean(row.enable_auto_suspend),
+    enableAutoRestore: Boolean(row.enable_auto_restore),
+    upiId: row.upi_id,
+    upiQrUrl: row.upi_qr_url ?? null,
+    upiQrFileName: row.upi_qr_file_name ?? null,
+    acceptCash: Boolean(row.accept_cash),
+    acceptUpi: Boolean(row.accept_upi),
+    acceptCard: Boolean(row.accept_card),
+    acceptBank: Boolean(row.accept_bank),
+    notificationsEnabled: Boolean(row.notifications_enabled),
+    notificationChannel: row.notification_channel ?? 'EMAIL',
+    notificationSenderId: row.notification_sender_id ?? null,
+    libraryName: row.library_name,
+    libraryTimezone: row.library_timezone,
+    libraryCurrency: row.library_currency,
+    updatedAt: row.updated_at instanceof Date ? row.updated_at.toISOString() : String(row.updated_at),
+  };
+}
+
 function normalizeAuditMeta(meta: LibraryConfigurationAuditMeta): {
   requestId: string | null;
   actorRole: string;
@@ -159,11 +220,11 @@ export class SuperadminSettingsLibraryConfigurationReadRepository {
     const ds = this.assertReadableSource();
     try {
       const rows = (await ds.query(
-        `SELECT payload FROM public.superadmin_settings_library_config_records
+        `SELECT ${LIBRARY_CONFIG_SELECT_COLUMNS} FROM public.superadmin_settings_library_config_records
          WHERE config_key = $1 AND deleted_at IS NULL LIMIT 1`,
         [DEFAULT_CONFIG_KEY],
-      )) as Array<{ payload: SuperadminLibraryConfigurationDefaultsRecord }>;
-      return rows[0]?.payload ?? null;
+      )) as LibraryConfigRow[];
+      return rows[0] ? mapLibraryConfigRow(rows[0]) : null;
     } catch (err) {
       if (err instanceof SuperadminSettingsLibraryConfigurationInternalException) throw err;
       throw new SuperadminSettingsLibraryConfigurationInternalException(
@@ -184,13 +245,76 @@ export class SuperadminSettingsLibraryConfigurationReadRepository {
     try {
       await ds.transaction(async (tx) => {
         await tx.query(
-          `INSERT INTO public.superadmin_settings_library_config_records (config_key, payload, updated_at, deleted_at)
-           VALUES ($1, $2::jsonb, NOW(), NULL)
+          `INSERT INTO public.superadmin_settings_library_config_records (
+             config_key, app_name, primary_color, secondary_color, logo_url, logo_file_name,
+             grace_period, penalty_per_day, enable_late_fees, days_before, enable_auto_suspend,
+             enable_auto_restore, upi_id, upi_qr_url, upi_qr_file_name, accept_cash,
+             accept_upi, accept_card, accept_bank, notifications_enabled, notification_channel,
+             notification_sender_id, library_name, library_timezone, library_currency,
+             updated_at, deleted_at
+           )
+           VALUES (
+             $1, $2, $3, $4, $5, $6,
+             $7, $8, $9, $10, $11,
+             $12, $13, $14, $15, $16,
+             $17, $18, $19, $20, $21,
+             $22, $23, $24, $25,
+             NOW(), NULL
+           )
            ON CONFLICT (config_key) DO UPDATE SET
-             payload = EXCLUDED.payload,
+             app_name = EXCLUDED.app_name,
+             primary_color = EXCLUDED.primary_color,
+             secondary_color = EXCLUDED.secondary_color,
+             logo_url = EXCLUDED.logo_url,
+             logo_file_name = EXCLUDED.logo_file_name,
+             grace_period = EXCLUDED.grace_period,
+             penalty_per_day = EXCLUDED.penalty_per_day,
+             enable_late_fees = EXCLUDED.enable_late_fees,
+             days_before = EXCLUDED.days_before,
+             enable_auto_suspend = EXCLUDED.enable_auto_suspend,
+             enable_auto_restore = EXCLUDED.enable_auto_restore,
+             upi_id = EXCLUDED.upi_id,
+             upi_qr_url = EXCLUDED.upi_qr_url,
+             upi_qr_file_name = EXCLUDED.upi_qr_file_name,
+             accept_cash = EXCLUDED.accept_cash,
+             accept_upi = EXCLUDED.accept_upi,
+             accept_card = EXCLUDED.accept_card,
+             accept_bank = EXCLUDED.accept_bank,
+             notifications_enabled = EXCLUDED.notifications_enabled,
+             notification_channel = EXCLUDED.notification_channel,
+             notification_sender_id = EXCLUDED.notification_sender_id,
+             library_name = EXCLUDED.library_name,
+             library_timezone = EXCLUDED.library_timezone,
+             library_currency = EXCLUDED.library_currency,
              updated_at = NOW(),
              deleted_at = NULL`,
-          [DEFAULT_CONFIG_KEY, JSON.stringify(defaults)],
+          [
+            DEFAULT_CONFIG_KEY,
+            defaults.appName,
+            defaults.primaryColor,
+            defaults.secondaryColor,
+            defaults.logoUrl ?? null,
+            defaults.logoFileName ?? null,
+            Number(defaults.gracePeriod ?? 3),
+            Number(defaults.penaltyPerDay ?? 0),
+            Boolean(defaults.enableLateFees),
+            Number(defaults.daysBefore ?? 7),
+            Boolean(defaults.enableAutoSuspend),
+            Boolean(defaults.enableAutoRestore),
+            defaults.upiId,
+            defaults.upiQrUrl ?? null,
+            defaults.upiQrFileName ?? null,
+            Boolean(defaults.acceptCash),
+            Boolean(defaults.acceptUpi),
+            Boolean(defaults.acceptCard),
+            Boolean(defaults.acceptBank),
+            defaults.notificationsEnabled ?? true,
+            defaults.notificationChannel ?? 'EMAIL',
+            defaults.notificationSenderId ?? null,
+            defaults.libraryName,
+            defaults.libraryTimezone,
+            defaults.libraryCurrency,
+          ],
         );
 
         await this.appendAuditAndOutbox(
@@ -221,16 +345,21 @@ export class SuperadminSettingsLibraryConfigurationReadRepository {
     const ds = this.assertReadableSource();
     try {
       const rows = (await ds.query(
-        `SELECT payload FROM public.superadmin_settings_library_config_records
+        `SELECT notifications_enabled, notification_channel, notification_sender_id
+         FROM public.superadmin_settings_library_config_records
          WHERE config_key = $1 AND deleted_at IS NULL LIMIT 1`,
         [DEFAULT_CONFIG_KEY],
-      )) as Array<{ payload?: SuperadminLibraryConfigurationDefaultsRecord }>;
+      )) as Array<{
+        notifications_enabled?: boolean | null;
+        notification_channel?: string | null;
+        notification_sender_id?: string | null;
+      }>;
 
-      const payload = rows[0]?.payload;
-      const enabled = Boolean(payload && payload.notificationsEnabled !== false);
-      const channel = payload?.notificationChannel ?? 'EMAIL';
-      const hasSender = Boolean(payload?.notificationSenderId && payload.notificationSenderId.trim().length > 0);
-      const connected = enabled && Boolean(payload);
+      const row = rows[0];
+      const enabled = Boolean(row && row.notifications_enabled !== false);
+      const channel = row?.notification_channel ?? 'EMAIL';
+      const hasSender = Boolean(row?.notification_sender_id && row.notification_sender_id.trim().length > 0);
+      const connected = enabled && Boolean(row);
 
       return {
         connected,

@@ -16,6 +16,118 @@ import type {
 
 const UUID_V4_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+const INVOICE_SELECT_COLUMNS =
+  'id, invoice_number, library_id, tenant, legal_name, billing_address, city_state_pin, invoice_date, due_date, amount, subtotal, discount, cgst, sgst, igst, tax_type, status, method, gateway, gst, phone, email, contact, plan_name, billing_cycle, paid_amount, balance_due, retry_count, failure_reason, webhook_verified, credit_note_id, items, revision, updated_at';
+
+const FAILURE_POLICY_SELECT_COLUMNS =
+  'max_retries, retry_interval_hours, grace_days_before_suspension, auto_suspend_on_final_failure, notify_whatsapp_on_failure, notify_email_on_failure, updated_at';
+
+interface BillingInvoiceRow {
+  readonly id: string;
+  readonly invoice_number: string;
+  readonly library_id: string;
+  readonly tenant: string;
+  readonly legal_name: string | null;
+  readonly billing_address: string | null;
+  readonly city_state_pin: string | null;
+  readonly invoice_date: string;
+  readonly due_date: string | null;
+  readonly amount: string | number;
+  readonly subtotal: string | number;
+  readonly discount: string | number;
+  readonly cgst: string | number;
+  readonly sgst: string | number;
+  readonly igst: string | number;
+  readonly tax_type: SuperadminBillingInvoiceRecord['taxType'];
+  readonly status: SuperadminBillingInvoiceRecord['status'];
+  readonly method: SuperadminBillingInvoiceRecord['method'];
+  readonly gateway: SuperadminBillingInvoiceRecord['gateway'] | null;
+  readonly gst: string;
+  readonly phone: string | null;
+  readonly email: string | null;
+  readonly contact: string | null;
+  readonly plan_name: string | null;
+  readonly billing_cycle: SuperadminBillingInvoiceRecord['billingCycle'];
+  readonly paid_amount: string | number;
+  readonly balance_due: string | number;
+  readonly retry_count: number;
+  readonly failure_reason: string | null;
+  readonly webhook_verified: boolean;
+  readonly credit_note_id: string | null;
+  readonly items: SuperadminBillingInvoiceRecord['items'] | string | null;
+  readonly revision: number;
+  readonly updated_at: Date | string;
+}
+
+interface BillingFailurePolicyRow {
+  readonly max_retries: number;
+  readonly retry_interval_hours: number;
+  readonly grace_days_before_suspension: number;
+  readonly auto_suspend_on_final_failure: boolean;
+  readonly notify_whatsapp_on_failure: boolean;
+  readonly notify_email_on_failure: boolean;
+  readonly updated_at: Date | string;
+}
+
+function mapInvoiceRow(row: BillingInvoiceRow): SuperadminBillingInvoiceRecord {
+  const parsedItems =
+    typeof row.items === 'string'
+      ? (JSON.parse(row.items) as SuperadminBillingInvoiceRecord['items'])
+      : Array.isArray(row.items)
+        ? row.items
+        : [];
+  return {
+    id: row.id,
+    invoiceNumber: row.invoice_number,
+    libraryId: row.library_id,
+    tenant: row.tenant,
+    ...(row.legal_name != null ? { legalName: row.legal_name } : {}),
+    ...(row.billing_address != null ? { billingAddress: row.billing_address } : {}),
+    ...(row.city_state_pin != null ? { cityStatePin: row.city_state_pin } : {}),
+    date: row.invoice_date,
+    ...(row.due_date != null ? { dueDate: row.due_date } : {}),
+    amount: Number(row.amount ?? 0),
+    subtotal: Number(row.subtotal ?? 0),
+    discount: Number(row.discount ?? 0),
+    cgst: Number(row.cgst ?? 0),
+    sgst: Number(row.sgst ?? 0),
+    igst: Number(row.igst ?? 0),
+    taxType: row.tax_type,
+    status: row.status,
+    method: row.method,
+    ...(row.gateway != null ? { gateway: row.gateway } : {}),
+    gst: row.gst,
+    ...(row.phone != null ? { phone: row.phone } : {}),
+    ...(row.email != null ? { email: row.email } : {}),
+    ...(row.contact != null ? { contact: row.contact } : {}),
+    ...(row.plan_name != null ? { planName: row.plan_name } : {}),
+    billingCycle: row.billing_cycle,
+    paidAmount: Number(row.paid_amount ?? 0),
+    balanceDue: Number(row.balance_due ?? 0),
+    retryCount: Number(row.retry_count ?? 0),
+    ...(row.failure_reason != null ? { failureReason: row.failure_reason } : {}),
+    webhookVerified: Boolean(row.webhook_verified),
+    ...(row.credit_note_id != null ? { creditNoteId: row.credit_note_id } : {}),
+    items: parsedItems,
+    revision: Number(row.revision ?? 0),
+    updatedAt:
+      row.updated_at instanceof Date ? row.updated_at.toISOString() : String(row.updated_at ?? new Date().toISOString()),
+  };
+}
+
+function mapFailurePolicyRow(row: BillingFailurePolicyRow): SuperadminPaymentFailurePolicy {
+  return {
+    maxRetries: Number(row.max_retries ?? 3),
+    retryIntervalHours: Number(row.retry_interval_hours ?? 24),
+    graceDaysBeforeSuspension: Number(row.grace_days_before_suspension ?? 7),
+    autoSuspendOnFinalFailure: Boolean(row.auto_suspend_on_final_failure),
+    notifyWhatsappOnFailure: Boolean(row.notify_whatsapp_on_failure),
+    notifyEmailOnFailure: Boolean(row.notify_email_on_failure),
+    updatedAt:
+      row.updated_at instanceof Date ? row.updated_at.toISOString() : String(row.updated_at ?? new Date().toISOString()),
+  };
+}
+
 /**
  * Authoritative persistence repository for billing invoices and payment failure policies.
  */
@@ -59,9 +171,9 @@ export class SuperadminBillingInvoicesSearchRepository {
     }
     try {
       const rows = (await ds.query(
-        `SELECT payload FROM public.superadmin_billing_invoices_records WHERE deleted_at IS NULL ORDER BY updated_at DESC`,
-      )) as Array<{ payload: SuperadminBillingInvoiceRecord }>;
-      return rows.map((r) => r.payload);
+        `SELECT ${INVOICE_SELECT_COLUMNS} FROM public.superadmin_billing_invoices_records WHERE deleted_at IS NULL ORDER BY updated_at DESC`,
+      )) as BillingInvoiceRow[];
+      return rows.map((r) => mapInvoiceRow(r));
     } catch (error: unknown) {
       if (error instanceof SuperadminBillingInvoicesInternalException) throw error;
       throw new SuperadminBillingInvoicesInternalException('Failed to load billing invoices from PostgreSQL');
@@ -100,10 +212,88 @@ export class SuperadminBillingInvoicesSearchRepository {
     }
     try {
       await ds.query(
-        `INSERT INTO public.superadmin_billing_invoices_records (id, invoice_number, payload, updated_at)
-         VALUES ($1, $2, $3::jsonb, NOW())
-         ON CONFLICT (id) DO UPDATE SET invoice_number = EXCLUDED.invoice_number, payload = EXCLUDED.payload, updated_at = NOW()`,
-        [record.id, record.invoiceNumber, JSON.stringify(record)],
+        `INSERT INTO public.superadmin_billing_invoices_records (
+           id, invoice_number, library_id, tenant, legal_name, billing_address, city_state_pin,
+           invoice_date, due_date, amount, subtotal, discount, cgst, sgst, igst, tax_type,
+           status, method, gateway, gst, phone, email, contact, plan_name, billing_cycle,
+           paid_amount, balance_due, retry_count, failure_reason, webhook_verified, credit_note_id,
+           items, revision, updated_at
+         ) VALUES (
+           $1, $2, $3, $4, $5, $6, $7,
+           $8, $9, $10, $11, $12, $13, $14, $15, $16,
+           $17, $18, $19, $20, $21, $22, $23, $24, $25,
+           $26, $27, $28, $29, $30, $31,
+           $32::jsonb, $33, NOW()
+         )
+         ON CONFLICT (id) DO UPDATE SET
+           invoice_number = EXCLUDED.invoice_number,
+           library_id = EXCLUDED.library_id,
+           tenant = EXCLUDED.tenant,
+           legal_name = EXCLUDED.legal_name,
+           billing_address = EXCLUDED.billing_address,
+           city_state_pin = EXCLUDED.city_state_pin,
+           invoice_date = EXCLUDED.invoice_date,
+           due_date = EXCLUDED.due_date,
+           amount = EXCLUDED.amount,
+           subtotal = EXCLUDED.subtotal,
+           discount = EXCLUDED.discount,
+           cgst = EXCLUDED.cgst,
+           sgst = EXCLUDED.sgst,
+           igst = EXCLUDED.igst,
+           tax_type = EXCLUDED.tax_type,
+           status = EXCLUDED.status,
+           method = EXCLUDED.method,
+           gateway = EXCLUDED.gateway,
+           gst = EXCLUDED.gst,
+           phone = EXCLUDED.phone,
+           email = EXCLUDED.email,
+           contact = EXCLUDED.contact,
+           plan_name = EXCLUDED.plan_name,
+           billing_cycle = EXCLUDED.billing_cycle,
+           paid_amount = EXCLUDED.paid_amount,
+           balance_due = EXCLUDED.balance_due,
+           retry_count = EXCLUDED.retry_count,
+           failure_reason = EXCLUDED.failure_reason,
+           webhook_verified = EXCLUDED.webhook_verified,
+           credit_note_id = EXCLUDED.credit_note_id,
+           items = EXCLUDED.items,
+           revision = EXCLUDED.revision,
+           updated_at = NOW()`,
+        [
+          record.id,
+          record.invoiceNumber,
+          record.libraryId ?? '',
+          record.tenant ?? '',
+          record.legalName ?? null,
+          record.billingAddress ?? null,
+          record.cityStatePin ?? null,
+          record.date ?? '',
+          record.dueDate ?? null,
+          Number(record.amount ?? 0),
+          Number(record.subtotal ?? 0),
+          Number(record.discount ?? 0),
+          Number(record.cgst ?? 0),
+          Number(record.sgst ?? 0),
+          Number(record.igst ?? 0),
+          record.taxType ?? 'intra',
+          record.status ?? 'Pending',
+          record.method ?? 'UPI',
+          record.gateway ?? null,
+          record.gst ?? '',
+          record.phone ?? null,
+          record.email ?? null,
+          record.contact ?? null,
+          record.planName ?? null,
+          record.billingCycle ?? 'Monthly',
+          Number(record.paidAmount ?? 0),
+          Number(record.balanceDue ?? 0),
+          Number(record.retryCount ?? 0),
+          record.failureReason ?? null,
+          Boolean(record.webhookVerified),
+          record.creditNoteId ?? null,
+          JSON.stringify(record.items ?? []),
+          Number(record.revision ?? 0),
+        ],
       );
     } catch (error: unknown) {
       if (error instanceof SuperadminBillingInvoicesInternalException) throw error;
@@ -147,10 +337,10 @@ export class SuperadminBillingInvoicesSearchRepository {
     }
     try {
       const rows = (await ds.query(
-        `SELECT payload FROM public.superadmin_billing_invoices_records WHERE deleted_at IS NULL AND (id = $1 OR invoice_number = $1) LIMIT 1`,
+        `SELECT ${INVOICE_SELECT_COLUMNS} FROM public.superadmin_billing_invoices_records WHERE deleted_at IS NULL AND (id = $1 OR invoice_number = $1) LIMIT 1`,
         [idOrNumber],
-      )) as Array<{ payload: SuperadminBillingInvoiceRecord }>;
-      return rows[0]?.payload ?? null;
+      )) as BillingInvoiceRow[];
+      return rows[0] ? mapInvoiceRow(rows[0]) : null;
     } catch (error: unknown) {
       if (error instanceof SuperadminBillingInvoicesInternalException) throw error;
       throw new SuperadminBillingInvoicesInternalException('Failed to query billing invoice from PostgreSQL');
@@ -179,9 +369,9 @@ export class SuperadminBillingInvoicesSearchRepository {
     }
     try {
       const rows = (await ds.query(
-        `SELECT payload FROM public.superadmin_billing_failure_policies WHERE id = 'default' LIMIT 1`,
-      )) as Array<{ payload: SuperadminPaymentFailurePolicy }>;
-      return rows[0]?.payload ?? this.failurePolicy;
+        `SELECT ${FAILURE_POLICY_SELECT_COLUMNS} FROM public.superadmin_billing_failure_policies WHERE id = 'default' LIMIT 1`,
+      )) as BillingFailurePolicyRow[];
+      return rows[0] ? mapFailurePolicyRow(rows[0]) : this.failurePolicy;
     } catch (error: unknown) {
       if (error instanceof SuperadminBillingInvoicesInternalException) throw error;
       throw new SuperadminBillingInvoicesInternalException('Failed to query payment failure policy from PostgreSQL');
@@ -207,13 +397,30 @@ export class SuperadminBillingInvoicesSearchRepository {
     }
     try {
       const rows = (await ds.query(
-        `INSERT INTO public.superadmin_billing_failure_policies (id, payload, updated_at)
-         VALUES ('default', $1::jsonb, NOW())
-         ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()
-         RETURNING payload`,
-        [JSON.stringify(policy)],
-      )) as Array<{ payload?: SuperadminPaymentFailurePolicy }>;
-      return rows[0]?.payload ?? policy;
+        `INSERT INTO public.superadmin_billing_failure_policies (
+           id, max_retries, retry_interval_hours, grace_days_before_suspension,
+           auto_suspend_on_final_failure, notify_whatsapp_on_failure, notify_email_on_failure, updated_at
+         )
+         VALUES ('default', $1, $2, $3, $4, $5, $6, NOW())
+         ON CONFLICT (id) DO UPDATE SET
+           max_retries = EXCLUDED.max_retries,
+           retry_interval_hours = EXCLUDED.retry_interval_hours,
+           grace_days_before_suspension = EXCLUDED.grace_days_before_suspension,
+           auto_suspend_on_final_failure = EXCLUDED.auto_suspend_on_final_failure,
+           notify_whatsapp_on_failure = EXCLUDED.notify_whatsapp_on_failure,
+           notify_email_on_failure = EXCLUDED.notify_email_on_failure,
+           updated_at = NOW()
+         RETURNING ${FAILURE_POLICY_SELECT_COLUMNS}`,
+        [
+          Number(policy.maxRetries ?? 3),
+          Number(policy.retryIntervalHours ?? 24),
+          Number(policy.graceDaysBeforeSuspension ?? 7),
+          Boolean(policy.autoSuspendOnFinalFailure),
+          Boolean(policy.notifyWhatsappOnFailure),
+          Boolean(policy.notifyEmailOnFailure),
+        ],
+      )) as BillingFailurePolicyRow[];
+      return rows[0] ? mapFailurePolicyRow(rows[0]) : policy;
     } catch (error: unknown) {
       if (error instanceof SuperadminBillingInvoicesInternalException) throw error;
       throw new SuperadminBillingInvoicesInternalException('Failed to persist payment failure policy in PostgreSQL');
@@ -332,12 +539,12 @@ export class SuperadminBillingInvoicesSearchRepository {
         $1::text IS NULL
         OR id ILIKE $1::text
         OR invoice_number ILIKE $1::text
-        OR COALESCE(payload->>'tenant', '') ILIKE $1::text
-        OR COALESCE(payload->>'gst', '') ILIKE $1::text
+        OR tenant ILIKE $1::text
+        OR gst ILIKE $1::text
       )
-      AND ($2::text IS NULL OR payload->>'status' = $2::text)
-      AND ($3::text IS NULL OR payload->>'billingCycle' = $3::text)
-      AND ($4::text IS NULL OR payload->>'gateway' = $4::text)
+      AND ($2::text IS NULL OR status = $2::text)
+      AND ($3::text IS NULL OR billing_cycle = $3::text)
+      AND ($4::text IS NULL OR gateway = $4::text)
     `;
 
     try {
@@ -349,17 +556,17 @@ export class SuperadminBillingInvoicesSearchRepository {
           gateway,
         ]) as Promise<Array<{ total?: number }>>,
         ds.query(
-          `SELECT payload
+          `SELECT ${INVOICE_SELECT_COLUMNS}
            FROM public.superadmin_billing_invoices_records
            WHERE ${whereSql}
            ORDER BY updated_at DESC, id DESC
            LIMIT $5::int OFFSET $6::int`,
           [searchPattern, status, billingCycle, gateway, filters.limit, offset],
-        ) as Promise<Array<{ payload: SuperadminBillingInvoiceRecord }>>,
+        ) as Promise<BillingInvoiceRow[]>,
       ]);
 
       return {
-        items: itemRows.map((r) => r.payload),
+        items: itemRows.map((r) => mapInvoiceRow(r)),
         total: Number(countRows[0]?.total ?? 0),
         page: filters.page,
         limit: filters.limit,

@@ -15,6 +15,41 @@ import type { TenantModuleOverrideRecord } from '@/backend-superadmin/superadmin
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+const OVERRIDE_SELECT_COLUMNS =
+  'id, tenant_id, tenant_name, branch_id, branch_name, module_id, module_name, override_status, reason, updated_at, updated_by, expires_at';
+
+interface TenantOverrideRow {
+  readonly id: string;
+  readonly tenant_id: string;
+  readonly tenant_name: string;
+  readonly branch_id: string | null;
+  readonly branch_name: string | null;
+  readonly module_id: string;
+  readonly module_name: string;
+  readonly override_status: TenantModuleOverrideRecord['overrideStatus'];
+  readonly reason: string;
+  readonly updated_at: Date | string;
+  readonly updated_by: string;
+  readonly expires_at: string | null;
+}
+
+function mapTenantOverrideRow(row: TenantOverrideRow): TenantModuleOverrideRecord {
+  return {
+    id: row.id,
+    tenantId: row.tenant_id,
+    tenantName: row.tenant_name,
+    ...(row.branch_id != null ? { branchId: row.branch_id } : {}),
+    ...(row.branch_name != null ? { branchName: row.branch_name } : {}),
+    moduleId: row.module_id,
+    moduleName: row.module_name,
+    overrideStatus: row.override_status,
+    reason: row.reason,
+    updatedAt: row.updated_at instanceof Date ? row.updated_at.toISOString() : String(row.updated_at),
+    updatedBy: row.updated_by,
+    ...(row.expires_at != null ? { expiresAt: row.expires_at } : {}),
+  };
+}
+
 function toNullableUuid(value: string | null | undefined): string | null {
   if (!value) return null;
   const trimmed = String(value).trim();
@@ -94,7 +129,7 @@ export class SuperadminFeaturesTenantOverridesSearchRepository {
         outboxId,
         eventId,
         input.eventType,
-        input.resourceId,
+        toNullableUuid(input.resourceId) ?? outboxId,
         JSON.stringify({ overrideId: input.resourceId, tenantId: input.libraryId, ...input.payload }),
       ],
     );
@@ -111,10 +146,10 @@ export class SuperadminFeaturesTenantOverridesSearchRepository {
           })()
         : '';
       const rows = (await ds.query(
-        `SELECT payload FROM public.superadmin_features_tenant_overrides_records WHERE deleted_at IS NULL ${tenantFilter} ORDER BY updated_at DESC`,
+        `SELECT ${OVERRIDE_SELECT_COLUMNS} FROM public.superadmin_features_tenant_overrides_records WHERE deleted_at IS NULL ${tenantFilter} ORDER BY updated_at DESC`,
         params,
-      )) as Array<{ payload: TenantModuleOverrideRecord }>;
-      return rows.map((r) => r.payload);
+      )) as TenantOverrideRow[];
+      return rows.map((r) => mapTenantOverrideRow(r));
     } catch (error) {
       if (error instanceof SuperadminTenantOverridesInternalException) {
         throw error;
@@ -137,17 +172,44 @@ export class SuperadminFeaturesTenantOverridesSearchRepository {
            SET deleted_at = NOW(), updated_at = NOW()
            WHERE deleted_at IS NULL
              AND tenant_id = $1
-             AND COALESCE(payload->>'branchId', '') = $2
-             AND payload->>'moduleId' = $3
+             AND COALESCE(branch_id, '') = $2
+             AND module_id = $3
              AND id <> $4`,
           [record.tenantId, record.branchId ?? '', record.moduleId, record.id],
         );
 
         await query(
-          `INSERT INTO public.superadmin_features_tenant_overrides_records (id, tenant_id, payload, updated_at)
-           VALUES ($1, $2, $3::jsonb, NOW())
-           ON CONFLICT (id) DO UPDATE SET tenant_id = EXCLUDED.tenant_id, payload = EXCLUDED.payload, updated_at = NOW(), deleted_at = NULL`,
-          [record.id, record.tenantId, JSON.stringify(record)],
+          `INSERT INTO public.superadmin_features_tenant_overrides_records (
+             id, tenant_id, tenant_name, branch_id, branch_name, module_id, module_name,
+             override_status, reason, updated_by, expires_at, updated_at
+           )
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, NOW())
+           ON CONFLICT (id) DO UPDATE SET
+             tenant_id = EXCLUDED.tenant_id,
+             tenant_name = EXCLUDED.tenant_name,
+             branch_id = EXCLUDED.branch_id,
+             branch_name = EXCLUDED.branch_name,
+             module_id = EXCLUDED.module_id,
+             module_name = EXCLUDED.module_name,
+             override_status = EXCLUDED.override_status,
+             reason = EXCLUDED.reason,
+             updated_by = EXCLUDED.updated_by,
+             expires_at = EXCLUDED.expires_at,
+             updated_at = NOW(),
+             deleted_at = NULL`,
+          [
+            record.id,
+            record.tenantId,
+            record.tenantName,
+            record.branchId ?? null,
+            record.branchName ?? null,
+            record.moduleId,
+            record.moduleName,
+            record.overrideStatus,
+            record.reason,
+            record.updatedBy,
+            record.expiresAt ?? null,
+          ],
         );
 
         await this.recordAuditAndOutbox(query, {
@@ -214,10 +276,10 @@ export class SuperadminFeaturesTenantOverridesSearchRepository {
     const ds = this.assertDataSource();
     try {
       const rows = (await ds.query(
-        `SELECT payload FROM public.superadmin_features_tenant_overrides_records WHERE deleted_at IS NULL AND id = $1 LIMIT 1`,
+        `SELECT ${OVERRIDE_SELECT_COLUMNS} FROM public.superadmin_features_tenant_overrides_records WHERE deleted_at IS NULL AND id = $1 LIMIT 1`,
         [id],
-      )) as Array<{ payload: TenantModuleOverrideRecord }>;
-      return rows[0]?.payload ?? null;
+      )) as TenantOverrideRow[];
+      return rows[0] ? mapTenantOverrideRow(rows[0]) : null;
     } catch (error) {
       if (error instanceof SuperadminTenantOverridesInternalException) {
         throw error;

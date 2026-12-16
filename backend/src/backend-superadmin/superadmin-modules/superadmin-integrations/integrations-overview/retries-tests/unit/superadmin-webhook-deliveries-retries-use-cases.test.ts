@@ -24,22 +24,25 @@ function createRetriesSqlFakeDataSource() {
       'del-1',
       {
         id: 'del-1',
-        endpointId: 'ep-1',
-        eventType: 'INVOICE.PAID',
+        endpoint_id: 'ep-1',
+        event_type: 'INVOICE.PAID',
         status: 'FAILED',
-        attemptCount: 1,
-        lastAttemptAt: '2026-06-01T00:00:00.000Z',
+        attempt_count: 1,
+        last_attempt_at: '2026-06-01T00:00:00.000Z',
+        target_url: 'https://hooks.takshila.org/events',
+        status_code: 500,
+        error_message: 'Timeout',
       },
     ],
     [
       'del-2',
       {
         id: 'del-2',
-        endpointId: 'ep-1',
-        eventType: 'TENANT.CREATED',
+        endpoint_id: 'ep-1',
+        event_type: 'TENANT.CREATED',
         status: 'DELIVERED',
-        attemptCount: 1,
-        lastAttemptAt: '2026-06-01T00:00:00.000Z',
+        attempt_count: 1,
+        last_attempt_at: '2026-06-01T00:00:00.000Z',
       },
     ],
   ]);
@@ -57,15 +60,27 @@ function createRetriesSqlFakeDataSource() {
     }
     if (sql.includes('INSERT INTO public.superadmin_webhook_deliveries_records')) {
       const id = String(params[0]);
-      rows.set(id, JSON.parse(String(params[1])) as Record<string, unknown>);
+      rows.set(id, {
+        id,
+        endpoint_id: params[1],
+        event_type: params[2],
+        status: params[3],
+        attempt_count: params[4],
+        last_attempt_at: params[5],
+        target_url: params[6],
+        status_code: params[7],
+        error_message: params[8],
+        max_attempts: params[9],
+        payload_snippet: params[10],
+      });
       return [];
     }
     if (sql.includes('AND id = $1')) {
       const found = rows.get(String(params[0]));
-      return found ? [{ payload: found }] : [];
+      return found ? [found] : [];
     }
     if (sql.includes('FROM public.superadmin_webhook_deliveries_records')) {
-      return Array.from(rows.values()).map((payload) => ({ payload }));
+      return Array.from(rows.values());
     }
     return [];
   };

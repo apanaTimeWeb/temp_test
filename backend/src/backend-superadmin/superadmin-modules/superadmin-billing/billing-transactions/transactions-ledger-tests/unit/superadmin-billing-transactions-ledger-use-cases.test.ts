@@ -44,7 +44,11 @@ test('transactions-ledger read repository fails closed when DataSource unavailab
       {
         id: '00000000-0000-4000-8000-000000000001',
         updated_at: '2026-12-13T10:00:00.000Z',
-        payload: { id: 'inv-1', tenant: 'Takshila', amount: 1000, method: 'UPI', gateway: 'Razorpay', status: 'Paid' },
+        tenant: 'Takshila',
+        amount: 1000,
+        method: 'UPI',
+        gateway: 'Razorpay',
+        status: 'Paid',
       },
     ],
   } as unknown as DataSource);

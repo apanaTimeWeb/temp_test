@@ -91,8 +91,8 @@ test('api-access-keys read repository executes parameterized SQL and fails close
   const rows = await repo.findAllAsync({ libraryId: 'lib-1', status: 'ACTIVE' });
   assert.deepEqual(rows, []);
   assert.match(captured[0].sql, /deleted_at IS NULL/);
-  assert.match(captured[0].sql, /payload->>'libraryId' = \$1/);
-  assert.match(captured[0].sql, /payload->>'status' = \$2/);
+  assert.match(captured[0].sql, /library_id = \$1/);
+  assert.match(captured[0].sql, /status = \$2/);
   assert.doesNotMatch(captured[0].sql, /CREATE TABLE|ALTER TABLE/i);
 });
 

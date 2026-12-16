@@ -33,6 +33,35 @@ export interface PasswordPolicyAuditMeta {
 const DEFAULT_POLICY_KEY = 'default';
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+const PASSWORD_POLICY_SELECT_COLUMNS =
+  'upper, symbol, length, expiry, require_numbers, require_lowercase, prevent_history_count, hashing_algorithm, updated_at';
+
+interface PasswordPolicyRow {
+  readonly upper: boolean;
+  readonly symbol: boolean;
+  readonly length: number;
+  readonly expiry: number;
+  readonly require_numbers: boolean;
+  readonly require_lowercase: boolean;
+  readonly prevent_history_count: number;
+  readonly hashing_algorithm: SuperadminSecurityPasswordPolicyRecord['hashingAlgorithm'];
+  readonly updated_at: Date | string;
+}
+
+function mapPasswordPolicyRow(row: PasswordPolicyRow): Partial<SuperadminSecurityPasswordPolicyRecord> {
+  return {
+    upper: Boolean(row.upper),
+    symbol: Boolean(row.symbol),
+    length: Number(row.length ?? 10),
+    expiry: Number(row.expiry ?? 90),
+    requireNumbers: Boolean(row.require_numbers),
+    requireLowercase: Boolean(row.require_lowercase),
+    preventHistoryCount: Number(row.prevent_history_count ?? 5),
+    hashingAlgorithm: row.hashing_algorithm === 'bcrypt' ? 'bcrypt' : 'Argon2id',
+    updatedAt: row.updated_at instanceof Date ? row.updated_at.toISOString() : String(row.updated_at),
+  };
+}
+
 function normalizeAuditMeta(meta: PasswordPolicyAuditMeta): {
   requestId: string | null;
   actorRole: string;
@@ -132,11 +161,11 @@ export class SuperadminSecurityPasswordPolicyReadRepository {
     const ds = this.assertReadableSource();
     try {
       const rows = (await ds.query(
-        `SELECT payload FROM public.superadmin_security_password_policy_records
+        `SELECT ${PASSWORD_POLICY_SELECT_COLUMNS} FROM public.superadmin_security_password_policy_records
          WHERE policy_key = $1 AND deleted_at IS NULL LIMIT 1`,
         [DEFAULT_POLICY_KEY],
-      )) as Array<{ payload: Partial<SuperadminSecurityPasswordPolicyRecord> }>;
-      return rows[0]?.payload ?? null;
+      )) as PasswordPolicyRow[];
+      return rows[0] ? mapPasswordPolicyRow(rows[0]) : null;
     } catch (err) {
       if (err instanceof SuperadminSecurityPasswordPolicyInternalException) throw err;
       throw new SuperadminSecurityPasswordPolicyInternalException(
@@ -157,10 +186,33 @@ export class SuperadminSecurityPasswordPolicyReadRepository {
     try {
       await ds.transaction(async (tx) => {
         await tx.query(
-          `INSERT INTO public.superadmin_security_password_policy_records (policy_key, payload, updated_at, deleted_at)
-           VALUES ($1, $2::jsonb, NOW(), NULL)
-           ON CONFLICT (policy_key) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW(), deleted_at = NULL`,
-          [DEFAULT_POLICY_KEY, JSON.stringify(policy)],
+          `INSERT INTO public.superadmin_security_password_policy_records (
+             policy_key, upper, symbol, length, expiry, require_numbers,
+             require_lowercase, prevent_history_count, hashing_algorithm, updated_at, deleted_at
+           )
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, NOW(), NULL)
+           ON CONFLICT (policy_key) DO UPDATE SET
+             upper = EXCLUDED.upper,
+             symbol = EXCLUDED.symbol,
+             length = EXCLUDED.length,
+             expiry = EXCLUDED.expiry,
+             require_numbers = EXCLUDED.require_numbers,
+             require_lowercase = EXCLUDED.require_lowercase,
+             prevent_history_count = EXCLUDED.prevent_history_count,
+             hashing_algorithm = EXCLUDED.hashing_algorithm,
+             updated_at = NOW(),
+             deleted_at = NULL`,
+          [
+            DEFAULT_POLICY_KEY,
+            Boolean(policy.upper),
+            Boolean(policy.symbol),
+            Number(policy.length),
+            Number(policy.expiry),
+            Boolean(policy.requireNumbers),
+            Boolean(policy.requireLowercase),
+            Number(policy.preventHistoryCount),
+            policy.hashingAlgorithm,
+          ],
         );
         if (auditMeta) {
           await this.appendAuditAndOutbox(tx, 'PASSWORD_POLICY_UPDATED', auditMeta, {

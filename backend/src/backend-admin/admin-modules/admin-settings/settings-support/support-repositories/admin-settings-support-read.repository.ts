@@ -84,36 +84,39 @@ export class AdminSettingsSupportReadRepository {
   async listAnnouncements(manager: EntityManager, limit = 25): Promise<AdminSettingsSupportAnnouncementDomain[]> {
     const safeLimit = Math.min(50, Math.max(1, limit));
     const rows = (await manager.query(
-      `SELECT id, payload, updated_at
+      `SELECT id, title, message, valid_till, status, priority, category, created_at, updated_at
        FROM public.superadmin_communication_notices_records
        WHERE deleted_at IS NULL
        ORDER BY updated_at DESC
        LIMIT $1`,
       [safeLimit],
-    )) as Array<{ id: string; payload: Record<string, unknown>; updated_at: Date | string }>;
+    )) as Array<{
+      id: string;
+      title?: string | null;
+      message?: string | null;
+      valid_till?: string | null;
+      status?: string | null;
+      priority?: string | null;
+      category?: string | null;
+      created_at?: Date | string | null;
+      updated_at: Date | string;
+    }>;
 
     const items: AdminSettingsSupportAnnouncementDomain[] = [];
     for (const row of rows) {
-      const p = row.payload ?? {};
-      const status = typeof p.status === 'string' ? p.status.toUpperCase() : 'ACTIVE';
+      const status = typeof row.status === 'string' ? row.status.toUpperCase() : 'ACTIVE';
       if (status === 'ARCHIVED' || status === 'DELETED' || status === 'DRAFT') continue;
-      const validTillRaw = typeof p.validTill === 'string' ? p.validTill.slice(0, 10) : null;
-      const title = typeof p.title === 'string' && p.title.trim() ? p.title.trim() : 'Platform Notice';
-      const message = typeof p.message === 'string'
-        ? p.message
-        : typeof p.body === 'string'
-          ? p.body
-          : typeof p.content === 'string'
-            ? p.content
-            : '';
-      const publishedRaw = p.publishedAt ?? p.createdAt ?? row.updated_at;
+      const validTillRaw = typeof row.valid_till === 'string' && row.valid_till.trim() ? row.valid_till.slice(0, 10) : null;
+      const title = typeof row.title === 'string' && row.title.trim() ? row.title.trim() : 'Platform Notice';
+      const message = typeof row.message === 'string' ? row.message : '';
+      const publishedRaw = row.created_at ?? row.updated_at;
       const publishedAt = publishedRaw instanceof Date ? publishedRaw.toISOString() : String(publishedRaw ?? '');
       items.push({
         id: row.id,
         title,
         message,
-        priority: typeof p.priority === 'string' ? p.priority : 'STANDARD',
-        category: typeof p.category === 'string' ? p.category : 'Operational Bulletin',
+        priority: typeof row.priority === 'string' && row.priority.trim() ? row.priority : 'STANDARD',
+        category: typeof row.category === 'string' && row.category.trim() ? row.category : 'Operational Bulletin',
         publishedAt,
         validTill: validTillRaw,
       });

@@ -62,6 +62,61 @@ export interface BackupOperationListFilter {
   libraryId?: string;
 }
 
+const BACKUP_OP_SELECT_COLUMNS =
+  'id, kind, name, frequency, cron_expression, enabled, is_active, scope, storage_target, retention_days, encryption_standard, library_id, snapshot_label, dual_cloud_sync, include_audit_logs, reason, last_run_timestamp, last_run_status, next_run_timestamp, status, created_at, updated_at';
+
+interface BackupOperationRow {
+  readonly id: string;
+  readonly kind: BackupOperationRecord['kind'] | null;
+  readonly name: string | null;
+  readonly frequency: string | null;
+  readonly cron_expression: string | null;
+  readonly enabled: boolean | null;
+  readonly is_active: boolean | null;
+  readonly scope: string;
+  readonly storage_target: string | null;
+  readonly retention_days: number | null;
+  readonly encryption_standard: string | null;
+  readonly library_id: string | null;
+  readonly snapshot_label: string | null;
+  readonly dual_cloud_sync: boolean | null;
+  readonly include_audit_logs: boolean | null;
+  readonly reason: string | null;
+  readonly last_run_timestamp: string | null;
+  readonly last_run_status: string | null;
+  readonly next_run_timestamp: string | null;
+  readonly status: string;
+  readonly created_at: Date | string;
+  readonly updated_at: Date | string;
+}
+
+function mapBackupOpRow(row: BackupOperationRow): BackupOperationRecord {
+  return {
+    id: row.id,
+    ...(row.kind != null ? { kind: row.kind } : {}),
+    ...(row.name != null ? { name: row.name } : {}),
+    ...(row.frequency != null ? { frequency: row.frequency } : {}),
+    ...(row.cron_expression != null ? { cronExpression: row.cron_expression } : {}),
+    ...(row.enabled != null ? { enabled: Boolean(row.enabled) } : {}),
+    ...(row.is_active != null ? { isActive: Boolean(row.is_active) } : {}),
+    scope: row.scope,
+    ...(row.storage_target != null ? { storageTarget: row.storage_target } : {}),
+    ...(row.retention_days != null ? { retentionDays: Number(row.retention_days) } : {}),
+    ...(row.encryption_standard != null ? { encryptionStandard: row.encryption_standard } : {}),
+    ...(row.library_id != null ? { libraryId: row.library_id } : {}),
+    ...(row.snapshot_label != null ? { snapshotLabel: row.snapshot_label } : {}),
+    ...(row.dual_cloud_sync != null ? { dualCloudSync: Boolean(row.dual_cloud_sync) } : {}),
+    ...(row.include_audit_logs != null ? { includeAuditLogs: Boolean(row.include_audit_logs) } : {}),
+    ...(row.reason != null ? { reason: row.reason } : {}),
+    ...(row.last_run_timestamp != null ? { lastRunTimestamp: row.last_run_timestamp } : {}),
+    ...(row.last_run_status != null ? { lastRunStatus: row.last_run_status } : {}),
+    ...(row.next_run_timestamp != null ? { nextRunTimestamp: row.next_run_timestamp } : {}),
+    status: row.status,
+    createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at),
+    updatedAt: row.updated_at instanceof Date ? row.updated_at.toISOString() : String(row.updated_at),
+  };
+}
+
 /**
  * Authoritative PostgreSQL repository for backup operation and schedule metadata records.
  */
@@ -88,27 +143,27 @@ export class SuperadminBackupOperationsStoreRepository {
 
     if (filter?.kind) {
       params.push(filter.kind);
-      conditions.push(`payload->>'kind' = $${params.length}`);
+      conditions.push(`kind = $${params.length}`);
     }
     if (filter?.scope) {
       params.push(filter.scope);
-      conditions.push(`payload->>'scope' = $${params.length}`);
+      conditions.push(`scope = $${params.length}`);
     }
     if (filter?.status) {
       params.push(filter.status);
-      conditions.push(`payload->>'status' = $${params.length}`);
+      conditions.push(`status = $${params.length}`);
     }
     if (filter?.libraryId) {
       params.push(filter.libraryId);
-      conditions.push(`payload->>'libraryId' = $${params.length}`);
+      conditions.push(`library_id = $${params.length}`);
     }
 
     try {
       const rows = (await ds.query(
-        `SELECT payload FROM public.superadmin_backup_operations_records WHERE ${conditions.join(' AND ')} ORDER BY updated_at DESC`,
+        `SELECT ${BACKUP_OP_SELECT_COLUMNS} FROM public.superadmin_backup_operations_records WHERE ${conditions.join(' AND ')} ORDER BY updated_at DESC`,
         params,
-      )) as Array<{ payload: BackupOperationRecord }>;
-      return rows.map((r) => r.payload);
+      )) as BackupOperationRow[];
+      return rows.map((r) => mapBackupOpRow(r));
     } catch (error: unknown) {
       if (error instanceof SuperadminBackupOperationsInternalException) throw error;
       throw new SuperadminBackupOperationsInternalException('Failed to query backup operations from PostgreSQL');
@@ -122,10 +177,10 @@ export class SuperadminBackupOperationsStoreRepository {
     const ds = this.assertReady();
     try {
       const rows = (await ds.query(
-        `SELECT payload FROM public.superadmin_backup_operations_records WHERE deleted_at IS NULL AND id = $1 LIMIT 1`,
+        `SELECT ${BACKUP_OP_SELECT_COLUMNS} FROM public.superadmin_backup_operations_records WHERE deleted_at IS NULL AND id = $1 LIMIT 1`,
         [id],
-      )) as Array<{ payload: BackupOperationRecord }>;
-      return rows[0]?.payload;
+      )) as BackupOperationRow[];
+      return rows[0] ? mapBackupOpRow(rows[0]) : undefined;
     } catch (error: unknown) {
       if (error instanceof SuperadminBackupOperationsInternalException) throw error;
       throw new SuperadminBackupOperationsInternalException('Failed to fetch backup operation record from PostgreSQL');
@@ -150,12 +205,65 @@ export class SuperadminBackupOperationsStoreRepository {
     try {
       return await this.runWithTransaction(ds, async (executor) => {
         const rows = (await executor.query(
-          `INSERT INTO public.superadmin_backup_operations_records (id, payload, updated_at)
-           VALUES ($1, $2::jsonb, NOW())
-           ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()
-           RETURNING payload`,
-          [entry.id, JSON.stringify(entry)],
-        )) as Array<{ payload?: BackupOperationRecord }>;
+          `INSERT INTO public.superadmin_backup_operations_records (
+             id, kind, name, frequency, cron_expression, enabled, is_active, scope,
+             storage_target, retention_days, encryption_standard, library_id, snapshot_label,
+             dual_cloud_sync, include_audit_logs, reason, last_run_timestamp,
+             last_run_status, next_run_timestamp, status, created_at, updated_at
+           )
+           VALUES (
+             $1, $2, $3, $4, $5, $6, $7, $8,
+             $9, $10, $11, $12, $13,
+             $14, $15, $16, $17,
+             $18, $19, $20, $21::timestamptz, NOW()
+           )
+           ON CONFLICT (id) DO UPDATE SET
+             kind = EXCLUDED.kind,
+             name = EXCLUDED.name,
+             frequency = EXCLUDED.frequency,
+             cron_expression = EXCLUDED.cron_expression,
+             enabled = EXCLUDED.enabled,
+             is_active = EXCLUDED.is_active,
+             scope = EXCLUDED.scope,
+             storage_target = EXCLUDED.storage_target,
+             retention_days = EXCLUDED.retention_days,
+             encryption_standard = EXCLUDED.encryption_standard,
+             library_id = EXCLUDED.library_id,
+             snapshot_label = EXCLUDED.snapshot_label,
+             dual_cloud_sync = EXCLUDED.dual_cloud_sync,
+             include_audit_logs = EXCLUDED.include_audit_logs,
+             reason = EXCLUDED.reason,
+             last_run_timestamp = EXCLUDED.last_run_timestamp,
+             last_run_status = EXCLUDED.last_run_status,
+             next_run_timestamp = EXCLUDED.next_run_timestamp,
+             status = EXCLUDED.status,
+             deleted_at = NULL,
+             updated_at = NOW()
+           RETURNING ${BACKUP_OP_SELECT_COLUMNS}`,
+          [
+            entry.id,
+            entry.kind ?? null,
+            entry.name ?? null,
+            entry.frequency ?? null,
+            entry.cronExpression ?? null,
+            entry.enabled ?? null,
+            entry.isActive ?? null,
+            entry.scope,
+            entry.storageTarget ?? null,
+            entry.retentionDays ?? null,
+            entry.encryptionStandard ?? null,
+            entry.libraryId ?? null,
+            entry.snapshotLabel ?? null,
+            entry.dualCloudSync ?? null,
+            entry.includeAuditLogs ?? null,
+            entry.reason ?? null,
+            entry.lastRunTimestamp ?? null,
+            entry.lastRunStatus ?? null,
+            entry.nextRunTimestamp ?? null,
+            entry.status,
+            entry.createdAt,
+          ],
+        )) as BackupOperationRow[];
 
         if (audit) {
           const actorUuid = normalizeUuidOrNull(audit.actorId);
@@ -183,12 +291,12 @@ export class SuperadminBackupOperationsStoreRepository {
               randomUUID(),
               randomUUID(),
               audit.operation,
-              entry.id,
+              resourceUuid ?? randomUUID(),
               JSON.stringify(entry),
             ],
           );
         }
-        return rows[0]?.payload ?? entry;
+        return rows[0] ? mapBackupOpRow(rows[0]) : entry;
       });
     } catch (error: unknown) {
       if (error instanceof SuperadminBackupOperationsInternalException) throw error;

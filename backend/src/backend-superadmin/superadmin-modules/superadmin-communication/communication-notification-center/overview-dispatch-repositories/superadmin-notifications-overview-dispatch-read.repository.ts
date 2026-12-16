@@ -18,6 +18,75 @@ import type {
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+const DISPATCH_SELECT_COLUMNS =
+  'id, category, title, message, target_scope, target_account_id, target_role, target_account, target_recipient, channels, priority, status, failure_reason, retry_count, max_retries, created_at, sent_at, delivered_at, last_retry_at, idempotency_key, is_read';
+
+interface NotificationDispatchRow {
+  readonly id: string;
+  readonly category: string;
+  readonly title: string;
+  readonly message: string | null;
+  readonly target_scope: string;
+  readonly target_account_id: string | null;
+  readonly target_role: string | null;
+  readonly target_account: NotificationDispatchRecord['targetAccount'] | string | null;
+  readonly target_recipient: NotificationDispatchRecord['targetRecipient'] | string | null;
+  readonly channels: readonly string[] | string;
+  readonly priority: string;
+  readonly status: NotificationDispatchRecord['status'];
+  readonly failure_reason: string | null;
+  readonly retry_count: number;
+  readonly max_retries: number | null;
+  readonly created_at: Date | string;
+  readonly sent_at: Date | string | null;
+  readonly delivered_at: Date | string | null;
+  readonly last_retry_at: Date | string | null;
+  readonly idempotency_key: string | null;
+  readonly is_read: boolean;
+}
+
+function parseJsonValue<T>(value: T | string | null | undefined): T | undefined {
+  if (value == null) return undefined;
+  return typeof value === 'string' ? (JSON.parse(value) as T) : value;
+}
+
+function toIsoDateNullable(value: Date | string | null | undefined): string | null | undefined {
+  if (value == null) return undefined;
+  return value instanceof Date ? value.toISOString() : String(value);
+}
+
+function mapDispatchRow(row: NotificationDispatchRow): NotificationDispatchRecord {
+  const targetAccount = parseJsonValue(row.target_account);
+  const targetRecipient = parseJsonValue(row.target_recipient);
+  const parsedChannels = parseJsonValue(row.channels) ?? [];
+  const sentAt = toIsoDateNullable(row.sent_at);
+  const deliveredAt = toIsoDateNullable(row.delivered_at);
+  const lastRetryAt = toIsoDateNullable(row.last_retry_at);
+  return {
+    id: row.id,
+    category: row.category,
+    title: row.title,
+    ...(row.message != null ? { message: row.message } : {}),
+    targetScope: row.target_scope,
+    ...(row.target_account_id != null ? { targetAccountId: row.target_account_id } : {}),
+    ...(row.target_role != null ? { targetRole: row.target_role } : {}),
+    ...(targetAccount !== undefined ? { targetAccount } : {}),
+    ...(targetRecipient !== undefined ? { targetRecipient } : {}),
+    channels: Array.isArray(parsedChannels) ? parsedChannels : [],
+    priority: row.priority,
+    status: row.status,
+    ...(row.failure_reason != null ? { failureReason: row.failure_reason } : {}),
+    retryCount: Number(row.retry_count ?? 0),
+    ...(row.max_retries != null ? { maxRetries: Number(row.max_retries) } : {}),
+    createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at),
+    ...(sentAt !== undefined ? { sentAt } : {}),
+    ...(deliveredAt !== undefined ? { deliveredAt } : {}),
+    ...(lastRetryAt !== undefined ? { lastRetryAt } : {}),
+    ...(row.idempotency_key != null ? { idempotencyKey: row.idempotency_key } : {}),
+    read: Boolean(row.is_read),
+  };
+}
+
 interface QueryExecutorLike {
   query(sql: string, params?: unknown[]): Promise<unknown>;
 }
@@ -44,24 +113,24 @@ export class SuperadminNotificationsOverviewDispatchReadRepository {
 
       if (filter.category && filter.category !== 'ALL') {
         params.push(filter.category);
-        conditions.push(`payload->>'category' = $${params.length}`);
+        conditions.push(`category = $${params.length}`);
       }
       if (filter.status && filter.status !== 'ALL') {
         params.push(filter.status);
-        conditions.push(`payload->>'status' = $${params.length}`);
+        conditions.push(`status = $${params.length}`);
       }
       if (filter.targetScope && filter.targetScope !== 'ALL') {
         params.push(filter.targetScope);
-        conditions.push(`payload->>'targetScope' = $${params.length}`);
+        conditions.push(`target_scope = $${params.length}`);
       }
       if (filter.channel && filter.channel !== 'ALL') {
         params.push(filter.channel);
-        conditions.push(`(payload->'channels') @> jsonb_build_array($${params.length}::text)`);
+        conditions.push(`channels @> jsonb_build_array($${params.length}::text)`);
       }
       if (filter.search && filter.search.trim().length > 0) {
         params.push(`%${filter.search.trim()}%`);
         conditions.push(
-          `(COALESCE(payload->>'title','') ILIKE $${params.length} OR COALESCE(payload->>'message','') ILIKE $${params.length} OR COALESCE(payload->'targetAccount'->>'name','') ILIKE $${params.length})`,
+          `(title ILIKE $${params.length} OR COALESCE(message,'') ILIKE $${params.length} OR COALESCE(target_account->>'name','') ILIKE $${params.length})`,
         );
       }
 
@@ -70,14 +139,14 @@ export class SuperadminNotificationsOverviewDispatchReadRepository {
       const offset = (page - 1) * limit;
 
       const rows = (await ds.query(
-        `SELECT payload
+        `SELECT ${DISPATCH_SELECT_COLUMNS}
          FROM public.superadmin_notifications_dispatch_records
          WHERE ${conditions.join(' AND ')}
          ORDER BY updated_at DESC
          LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
         [...params, limit, offset],
-      )) as Array<{ payload: NotificationDispatchRecord }>;
-      return rows.map((r) => r.payload);
+      )) as NotificationDispatchRow[];
+      return rows.map((r) => mapDispatchRow(r));
     } catch (error) {
       if (error instanceof SuperadminNotificationsOverviewDispatchInternalException) {
         throw error;
@@ -93,10 +162,10 @@ export class SuperadminNotificationsOverviewDispatchReadRepository {
     const ds = this.assertReady();
     try {
       const rows = (await ds.query(
-        `SELECT payload FROM public.superadmin_notifications_dispatch_records WHERE deleted_at IS NULL AND id = $1 LIMIT 1`,
+        `SELECT ${DISPATCH_SELECT_COLUMNS} FROM public.superadmin_notifications_dispatch_records WHERE deleted_at IS NULL AND id = $1 LIMIT 1`,
         [id],
-      )) as Array<{ payload: NotificationDispatchRecord }>;
-      return rows[0]?.payload;
+      )) as NotificationDispatchRow[];
+      return rows[0] ? mapDispatchRow(rows[0]) : undefined;
     } catch (error) {
       if (error instanceof SuperadminNotificationsOverviewDispatchInternalException) {
         throw error;
@@ -326,10 +395,63 @@ export class SuperadminNotificationsOverviewDispatchReadRepository {
     try {
       const executeSave = async (executor: QueryExecutorLike): Promise<NotificationDispatchRecord> => {
         await executor.query(
-          `INSERT INTO public.superadmin_notifications_dispatch_records (id, payload, updated_at)
-           VALUES ($1, $2::jsonb, NOW())
-           ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, deleted_at = NULL, updated_at = NOW()`,
-          [record.id, JSON.stringify(record)],
+          `INSERT INTO public.superadmin_notifications_dispatch_records (
+             id, category, title, message, target_scope, target_account_id, target_role,
+             target_account, target_recipient, channels, priority, status, failure_reason,
+             retry_count, max_retries, created_at, sent_at, delivered_at, last_retry_at,
+             idempotency_key, is_read, updated_at
+           )
+           VALUES (
+             $1, $2, $3, $4, $5, $6, $7,
+             $8::jsonb, $9::jsonb, $10::jsonb, $11, $12, $13,
+             $14, $15, $16::timestamptz, $17::timestamptz, $18::timestamptz, $19::timestamptz,
+             $20, $21, NOW()
+           )
+           ON CONFLICT (id) DO UPDATE SET
+             category = EXCLUDED.category,
+             title = EXCLUDED.title,
+             message = EXCLUDED.message,
+             target_scope = EXCLUDED.target_scope,
+             target_account_id = EXCLUDED.target_account_id,
+             target_role = EXCLUDED.target_role,
+             target_account = EXCLUDED.target_account,
+             target_recipient = EXCLUDED.target_recipient,
+             channels = EXCLUDED.channels,
+             priority = EXCLUDED.priority,
+             status = EXCLUDED.status,
+             failure_reason = EXCLUDED.failure_reason,
+             retry_count = EXCLUDED.retry_count,
+             max_retries = EXCLUDED.max_retries,
+             sent_at = EXCLUDED.sent_at,
+             delivered_at = EXCLUDED.delivered_at,
+             last_retry_at = EXCLUDED.last_retry_at,
+             idempotency_key = EXCLUDED.idempotency_key,
+             is_read = EXCLUDED.is_read,
+             deleted_at = NULL,
+             updated_at = NOW()`,
+          [
+            record.id,
+            record.category,
+            record.title,
+            record.message ?? null,
+            record.targetScope,
+            record.targetAccountId ?? null,
+            record.targetRole ?? null,
+            record.targetAccount ? JSON.stringify(record.targetAccount) : null,
+            record.targetRecipient ? JSON.stringify(record.targetRecipient) : null,
+            JSON.stringify(record.channels ?? []),
+            record.priority,
+            record.status,
+            record.failureReason ?? null,
+            Number(record.retryCount ?? 0),
+            record.maxRetries ?? null,
+            record.createdAt,
+            record.sentAt ?? null,
+            record.deliveredAt ?? null,
+            record.lastRetryAt ?? null,
+            record.idempotencyKey ?? null,
+            Boolean(record.read),
+          ],
         );
         if (audit) {
           await this.writeAuditOutboxAndDeliveryLogsAsync(executor, record, audit);

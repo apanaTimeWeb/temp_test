@@ -19,15 +19,28 @@ function createFakeTemplatesDataSource() {
   const execQuery = async (sql: string, params: unknown[] = []) => {
     queries.push(sql);
     if (sql.includes('INSERT INTO public.superadmin_notifications_templates_records')) {
-      store.set(String(params[0]), JSON.parse(String(params[1])));
+      store.set(String(params[0]), {
+        id: params[0],
+        category: params[1],
+        name: params[2],
+        description: params[3],
+        default_priority: params[4],
+        supported_channels: params[5] ? JSON.parse(String(params[5])) : null,
+        variables: params[6] ? JSON.parse(String(params[6])) : null,
+        channel_templates: params[7] ? JSON.parse(String(params[7])) : null,
+        last_modified: params[8],
+        modified_by: params[9],
+        active: params[10],
+        updated_at: '2026-12-16T00:00:00.000Z',
+      });
       return [];
     }
     if (sql.includes('FROM public.superadmin_notifications_templates_records') && sql.includes('id = $1')) {
       const hit = store.get(String(params[0]));
-      return hit ? [{ payload: hit }] : [];
+      return hit ? [hit] : [];
     }
     if (sql.includes('FROM public.superadmin_notifications_templates_records')) {
-      return Array.from(store.values()).map((payload) => ({ payload }));
+      return Array.from(store.values());
     }
     return [];
   };

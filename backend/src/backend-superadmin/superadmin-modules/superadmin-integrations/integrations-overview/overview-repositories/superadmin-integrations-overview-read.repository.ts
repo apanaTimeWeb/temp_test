@@ -42,9 +42,9 @@ export class SuperadminIntegrationsOverviewReadRepository {
       const providerRows = (await ds.query(
         `SELECT
            COUNT(*)::bigint AS total_providers,
-           COUNT(*) FILTER (WHERE COALESCE((payload->>'enabled')::boolean, false) = true)::bigint AS healthy_providers,
-           COUNT(*) FILTER (WHERE COALESCE((payload->>'enabled')::boolean, false) = false)::bigint AS degraded_providers,
-           COUNT(*) FILTER (WHERE COALESCE(UPPER(payload->>'environment'), 'SANDBOX') <> 'PRODUCTION')::bigint AS test_mode_gateways
+           COUNT(*) FILTER (WHERE enabled = true)::bigint AS healthy_providers,
+           COUNT(*) FILTER (WHERE enabled = false)::bigint AS degraded_providers,
+           COUNT(*) FILTER (WHERE COALESCE(UPPER(environment), 'SANDBOX') <> 'PRODUCTION')::bigint AS test_mode_gateways
          FROM public.superadmin_integrations_providers_records
          WHERE deleted_at IS NULL`,
       )) as ReadonlyArray<{
@@ -65,13 +65,13 @@ export class SuperadminIntegrationsOverviewReadRepository {
           `SELECT COUNT(*)::bigint AS failed_webhooks_count
            FROM public.superadmin_webhook_deliveries_records
            WHERE deleted_at IS NULL
-             AND COALESCE(UPPER(payload->>'status'), 'FAILED') IN ('FAILED', 'PENDING_RETRY', 'RETRYING')`,
+             AND UPPER(status) IN ('FAILED', 'PENDING_RETRY', 'RETRYING')`,
         ) as Promise<ReadonlyArray<{ failed_webhooks_count: string | number }>>,
         ds.query(
           `SELECT COUNT(*)::bigint AS active_api_keys_count
            FROM public.superadmin_api_access_keys_records
            WHERE deleted_at IS NULL
-             AND COALESCE(UPPER(payload->>'status'), 'ACTIVE') = 'ACTIVE'`,
+             AND UPPER(status) = 'ACTIVE'`,
         ) as Promise<ReadonlyArray<{ active_api_keys_count: string | number }>>,
       ]);
 
@@ -182,7 +182,7 @@ export class SuperadminIntegrationsOverviewReadRepository {
       }
 
       const keyRows = (await ds.query(
-        `SELECT COUNT(*)::bigint AS active_keys FROM public.superadmin_api_access_keys_records WHERE deleted_at IS NULL AND COALESCE(UPPER(payload->>'status'), 'ACTIVE') = 'ACTIVE'`,
+        `SELECT COUNT(*)::bigint AS active_keys FROM public.superadmin_api_access_keys_records WHERE deleted_at IS NULL AND UPPER(status) = 'ACTIVE'`,
       )) as Array<{ active_keys: string | number }>;
       const activeApiKeysCount = Number(keyRows[0]?.active_keys ?? 0);
 

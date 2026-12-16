@@ -104,9 +104,22 @@ function normalizeAuditMeta(actor: RolesPermissionsActorContext): {
   return { requestId, actorRole, ipAddress };
 }
 
-function hydrateRoleRecord(raw: Record<string, unknown>, roleKeyFallback?: string, liveCount?: number): RoleDefinitionRecord {
-  const roleKey = String(raw.roleKey ?? roleKeyFallback ?? '');
-  const roleCategoryRaw = String(raw.roleCategory ?? 'custom_staff');
+const ROLE_DIRECTORY_COLUMNS = `
+  role_key,
+  name,
+  role_category,
+  scope,
+  description,
+  user_count,
+  is_system_role,
+  temporary_expiry_allowed,
+  permissions,
+  updated_at
+`;
+
+function hydrateRoleRow(raw: Record<string, unknown>, liveCount?: number): RoleDefinitionRecord {
+  const roleKey = String(raw.role_key ?? raw.roleKey ?? '');
+  const roleCategoryRaw = String(raw.role_category ?? raw.roleCategory ?? 'custom_staff');
   const roleCategory: RoleCategory =
     roleCategoryRaw === 'internal_platform' || roleCategoryRaw === 'tenant_library'
       ? roleCategoryRaw
@@ -116,20 +129,24 @@ function hydrateRoleRecord(raw: Record<string, unknown>, roleKeyFallback?: strin
     scopeRaw === 'platform_wide' || scopeRaw === 'tenant_all_branches' || scopeRaw === 'custom_scope'
       ? scopeRaw
       : 'single_branch';
+  const updatedRaw = raw.updated_at ?? raw.updatedAt;
   return {
     roleKey,
-    name: String(raw.name ?? roleKey),
+    name: String(raw.name || roleKey),
     roleCategory,
     scope,
     description: String(raw.description ?? ''),
-    userCount: typeof liveCount === 'number' ? liveCount : Number(raw.userCount ?? 0),
-    isSystemRole: Boolean(raw.isSystemRole ?? false),
-    temporaryExpiryAllowed: Boolean(raw.temporaryExpiryAllowed ?? true),
+    userCount: typeof liveCount === 'number' ? liveCount : Number(raw.user_count ?? raw.userCount ?? 0),
+    isSystemRole: Boolean(raw.is_system_role ?? raw.isSystemRole ?? false),
+    temporaryExpiryAllowed: Boolean(raw.temporary_expiry_allowed ?? raw.temporaryExpiryAllowed ?? true),
     permissions:
       raw.permissions && typeof raw.permissions === 'object'
         ? (raw.permissions as Record<string, Record<string, boolean>>)
         : {},
-    updatedAt: String(raw.updatedAt ?? new Date().toISOString()),
+    updatedAt:
+      updatedRaw instanceof Date
+        ? updatedRaw.toISOString()
+        : String(updatedRaw ?? new Date().toISOString()),
   };
 }
 
@@ -160,7 +177,8 @@ export class SuperadminUsersRolesPermissionsWriteRepository implements RolesPerm
     const ds = this.assertReadableSource();
     try {
       const rows = (await ds.query(
-        `SELECT rec.role_key, rec.payload,
+        `SELECT rec.role_key, rec.name, rec.role_category, rec.scope, rec.description,
+                rec.user_count, rec.is_system_role, rec.temporary_expiry_allowed, rec.permissions, rec.updated_at,
                 COALESCE((
                   SELECT COUNT(DISTINCT rua.user_id)::int
                   FROM public.roles core_r
@@ -168,15 +186,15 @@ export class SuperadminUsersRolesPermissionsWriteRepository implements RolesPerm
                     ON rua.role_id = core_r.id AND rua.deleted_at IS NULL
                   WHERE core_r.deleted_at IS NULL
                     AND (
-                      lower(core_r.name) = lower(COALESCE(rec.payload->>'name', rec.role_key))
+                      lower(core_r.name) = lower(COALESCE(NULLIF(rec.name, ''), rec.role_key))
                       OR regexp_replace(upper(core_r.name), '[^A-Z0-9]+', '_', 'g') = rec.role_key
                     )
-                ), COALESCE((rec.payload->>'userCount')::int, 0)) AS live_user_count
+                ), rec.user_count) AS live_user_count
          FROM public.superadmin_users_roles_records rec
          WHERE rec.deleted_at IS NULL
          ORDER BY rec.role_key ASC`,
-      )) as Array<{ role_key: string; payload: Record<string, unknown>; live_user_count: number }>;
-      return rows.map((r) => hydrateRoleRecord(r.payload ?? {}, r.role_key, Number(r.live_user_count ?? 0)));
+      )) as Array<Record<string, unknown>>;
+      return rows.map((r) => hydrateRoleRow(r, Number(r.live_user_count ?? r.user_count ?? 0)));
     } catch (error) {
       if (error instanceof SuperadminUsersRolesPermissionsInternalException) throw error;
       throw new SuperadminUsersRolesPermissionsInternalException(
@@ -201,14 +219,14 @@ export class SuperadminUsersRolesPermissionsWriteRepository implements RolesPerm
       params.push(`%${search}%`);
       const p = `$${params.length}`;
       conditions.push(
-        `(rec.role_key ILIKE ${p} OR COALESCE(rec.payload->>'name', '') ILIKE ${p} OR COALESCE(rec.payload->>'description', '') ILIKE ${p})`,
+        `(rec.role_key ILIKE ${p} OR rec.name ILIKE ${p} OR rec.description ILIKE ${p})`,
       );
     }
 
     const cat = filters.roleCategory?.trim();
     if (cat && cat.toLowerCase() !== 'all') {
       params.push(cat);
-      conditions.push(`COALESCE(rec.payload->>'roleCategory', 'custom_staff') = $${params.length}`);
+      conditions.push(`rec.role_category = $${params.length}`);
     }
 
     const whereClause = conditions.join(' AND ');
@@ -219,8 +237,8 @@ export class SuperadminUsersRolesPermissionsWriteRepository implements RolesPerm
     try {
       const summaryRows = (await ds.query(
         `SELECT COUNT(*)::int AS total_roles,
-                COUNT(*) FILTER (WHERE COALESCE(payload->>'roleCategory', 'custom_staff') = 'internal_platform')::int AS platform_roles,
-                COUNT(*) FILTER (WHERE COALESCE(payload->>'roleCategory', 'custom_staff') IN ('tenant_library', 'custom_staff'))::int AS tenant_roles
+                COUNT(*) FILTER (WHERE role_category = 'internal_platform')::int AS platform_roles,
+                COUNT(*) FILTER (WHERE role_category IN ('tenant_library', 'custom_staff'))::int AS tenant_roles
          FROM public.superadmin_users_roles_records
          WHERE deleted_at IS NULL`,
       )) as Array<{ total_roles: number; platform_roles: number; tenant_roles: number }>;
@@ -230,7 +248,8 @@ export class SuperadminUsersRolesPermissionsWriteRepository implements RolesPerm
       const offsetParam = `$${params.length + 2}`;
 
       const rows = (await ds.query(
-        `SELECT rec.role_key, rec.payload,
+        `SELECT rec.role_key, rec.name, rec.role_category, rec.scope, rec.description,
+                rec.user_count, rec.is_system_role, rec.temporary_expiry_allowed, rec.permissions, rec.updated_at,
                 COUNT(*) OVER()::int AS filtered_total,
                 COALESCE((
                   SELECT COUNT(DISTINCT rua.user_id)::int
@@ -239,25 +258,20 @@ export class SuperadminUsersRolesPermissionsWriteRepository implements RolesPerm
                     ON rua.role_id = core_r.id AND rua.deleted_at IS NULL
                   WHERE core_r.deleted_at IS NULL
                     AND (
-                      lower(core_r.name) = lower(COALESCE(rec.payload->>'name', rec.role_key))
+                      lower(core_r.name) = lower(COALESCE(NULLIF(rec.name, ''), rec.role_key))
                       OR regexp_replace(upper(core_r.name), '[^A-Z0-9]+', '_', 'g') = rec.role_key
                     )
-                ), COALESCE((rec.payload->>'userCount')::int, 0)) AS live_user_count
+                ), rec.user_count) AS live_user_count
          FROM public.superadmin_users_roles_records rec
          WHERE ${whereClause}
-         ORDER BY COALESCE((rec.payload->>'isSystemRole')::boolean, false) DESC, rec.role_key ASC
+         ORDER BY rec.is_system_role DESC, rec.role_key ASC
          LIMIT ${limitParam} OFFSET ${offsetParam}`,
         queryParams,
-      )) as Array<{
-        role_key: string;
-        payload: Record<string, unknown>;
-        filtered_total: number;
-        live_user_count: number;
-      }>;
+      )) as Array<Record<string, unknown>>;
 
       const s = summaryRows[0];
       return {
-        items: rows.map((r) => hydrateRoleRecord(r.payload ?? {}, r.role_key, Number(r.live_user_count ?? 0))),
+        items: rows.map((r) => hydrateRoleRow(r, Number(r.live_user_count ?? r.user_count ?? 0))),
         total: rows.length > 0 ? Number(rows[0].filtered_total ?? rows.length) : 0,
         page,
         limit,
@@ -279,13 +293,13 @@ export class SuperadminUsersRolesPermissionsWriteRepository implements RolesPerm
     const ds = this.assertReadableSource();
     try {
       const rows = (await ds.query(
-        `SELECT role_key, payload
+        `SELECT ${ROLE_DIRECTORY_COLUMNS}
          FROM public.superadmin_users_roles_records
          WHERE deleted_at IS NULL AND role_key = $1
          LIMIT 1`,
         [roleKey],
-      )) as Array<{ role_key: string; payload: Record<string, unknown> }>;
-      return rows[0] ? hydrateRoleRecord(rows[0].payload ?? {}, rows[0].role_key) : undefined;
+      )) as Array<Record<string, unknown>>;
+      return rows[0] ? hydrateRoleRow(rows[0]) : undefined;
     } catch (error) {
       if (error instanceof SuperadminUsersRolesPermissionsInternalException) throw error;
       throw new SuperadminUsersRolesPermissionsInternalException(
@@ -304,11 +318,33 @@ export class SuperadminUsersRolesPermissionsWriteRepository implements RolesPerm
     try {
       await ds.transaction(async (manager) => {
         await manager.query(
-          `INSERT INTO public.superadmin_users_roles_records (role_key, payload, updated_at, deleted_at)
-           VALUES ($1, $2::jsonb, NOW(), NULL)
+          `INSERT INTO public.superadmin_users_roles_records (
+             role_key, name, role_category, scope, description, user_count,
+             is_system_role, temporary_expiry_allowed, permissions, updated_at, deleted_at
+           )
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb, NOW(), NULL)
            ON CONFLICT (role_key) DO UPDATE
-           SET payload = EXCLUDED.payload, updated_at = NOW(), deleted_at = NULL`,
-          [record.roleKey, JSON.stringify(record)],
+           SET name = EXCLUDED.name,
+               role_category = EXCLUDED.role_category,
+               scope = EXCLUDED.scope,
+               description = EXCLUDED.description,
+               user_count = EXCLUDED.user_count,
+               is_system_role = EXCLUDED.is_system_role,
+               temporary_expiry_allowed = EXCLUDED.temporary_expiry_allowed,
+               permissions = EXCLUDED.permissions,
+               updated_at = NOW(),
+               deleted_at = NULL`,
+          [
+            record.roleKey,
+            record.name,
+            record.roleCategory,
+            record.scope,
+            record.description,
+            record.userCount,
+            record.isSystemRole,
+            record.temporaryExpiryAllowed,
+            JSON.stringify(record.permissions ?? {}),
+          ],
         );
 
         const existingCore = (await manager.query(
@@ -489,7 +525,7 @@ export class SuperadminUsersRolesPermissionsWriteRepository implements RolesPerm
       );
     }
 
-    const isLockedSql = `(UPPER(COALESCE(u.status, '')) IN ('LOCKED', 'SUSPENDED') OR COALESCE((l.payload->>'locked')::boolean, false) = true)`;
+    const isLockedSql = `(UPPER(COALESCE(u.status, '')) IN ('LOCKED', 'SUSPENDED') OR COALESCE(l.locked, false) = true)`;
     if (filters.status === 'locked') {
       conditions.push(isLockedSql);
     } else if (filters.status === 'active') {
@@ -536,8 +572,10 @@ export class SuperadminUsersRolesPermissionsWriteRepository implements RolesPerm
            role_info.library_id,
            role_info.library_name,
            ${isLockedSql} AS is_locked,
-           l.payload AS lock_payload,
-           e.payload AS elevation_payload,
+           l.reason AS lock_reason,
+           e.elevated_role AS elevation_role,
+           e.expires_at AS elevation_expires_at,
+           e.justification AS elevation_justification,
            EXISTS (
              SELECT 1 FROM public.user_mfa_enrollments mfa
              WHERE mfa.user_id = u.id AND mfa.deleted_at IS NULL
@@ -600,8 +638,13 @@ export class SuperadminUsersRolesPermissionsWriteRepository implements RolesPerm
 
       const s = summaryRows[0];
       const items = rows.map((row) => {
-        const elev = row.elevation_payload as Record<string, unknown> | null;
-        const expiresAt = typeof elev?.expiresAt === 'string' ? elev.expiresAt : undefined;
+        const rawExpires = row.elevation_expires_at;
+        const expiresAt =
+          rawExpires instanceof Date
+            ? rawExpires.toISOString()
+            : typeof rawExpires === 'string'
+              ? rawExpires
+              : undefined;
         const hasValidElevation = Boolean(expiresAt && new Date(expiresAt).getTime() > Date.now());
         return {
           id: String(row.id ?? ''),
@@ -623,7 +666,7 @@ export class SuperadminUsersRolesPermissionsWriteRepository implements RolesPerm
           lastActive: row.updated_at ? new Date(String(row.updated_at)).toISOString().slice(0, 16).replace('T', ' ') : 'Never',
           hasTemporaryPermissions: hasValidElevation,
           temporaryPermissionExpiry: hasValidElevation && expiresAt
-            ? `${expiresAt.slice(0, 10)} (${String(elev?.justification ?? 'Temporary elevation')})`
+            ? `${expiresAt.slice(0, 10)} (${String(row.elevation_justification ?? 'Temporary elevation')})`
             : undefined,
           activeSessions: Array.isArray(row.active_sessions) ? row.active_sessions : [],
           loginHistory: Array.isArray(row.login_history) ? row.login_history : [],

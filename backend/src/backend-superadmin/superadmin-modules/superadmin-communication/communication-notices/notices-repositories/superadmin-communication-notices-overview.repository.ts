@@ -16,6 +16,45 @@ import type {
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+const NOTICE_SELECT_COLUMNS =
+  'id, title, message, valid_till, target_libraries_count, status, posted_by, created_at, last_broadcast_at';
+
+interface CommunicationNoticeRow {
+  readonly id: string;
+  readonly title: string;
+  readonly message: string;
+  readonly valid_till: string;
+  readonly target_libraries_count: number;
+  readonly status: CommunicationNoticeRecord['status'];
+  readonly posted_by: string | null;
+  readonly created_at: Date | string;
+  readonly last_broadcast_at: Date | string | null;
+}
+
+function toIsoStringRequired(value: Date | string): string {
+  return value instanceof Date ? value.toISOString() : String(value);
+}
+
+function toIsoStringOptional(value: Date | string | null | undefined): string | undefined {
+  if (value == null) return undefined;
+  return value instanceof Date ? value.toISOString() : String(value);
+}
+
+function mapNoticeRow(row: CommunicationNoticeRow): CommunicationNoticeRecord {
+  const lastBroadcastAt = toIsoStringOptional(row.last_broadcast_at);
+  return {
+    id: row.id,
+    title: row.title,
+    message: row.message,
+    validTill: row.valid_till,
+    targetLibrariesCount: Number(row.target_libraries_count ?? 0),
+    status: row.status,
+    ...(row.posted_by != null ? { postedBy: row.posted_by } : {}),
+    createdAt: toIsoStringRequired(row.created_at),
+    ...(lastBroadcastAt !== undefined ? { lastBroadcastAt } : {}),
+  };
+}
+
 interface QueryRunnerLike {
   query(sql: string, params?: unknown[]): Promise<unknown>;
 }
@@ -43,9 +82,9 @@ export class SuperadminCommunicationNoticesOverviewRepository {
     const ds = this.assertReady();
     try {
       const rows = (await ds.query(
-        `SELECT payload FROM public.superadmin_communication_notices_records WHERE deleted_at IS NULL ORDER BY updated_at DESC`,
-      )) as Array<{ payload: CommunicationNoticeRecord }>;
-      return rows.map((r) => r.payload);
+        `SELECT ${NOTICE_SELECT_COLUMNS} FROM public.superadmin_communication_notices_records WHERE deleted_at IS NULL ORDER BY updated_at DESC`,
+      )) as CommunicationNoticeRow[];
+      return rows.map((r) => mapNoticeRow(r));
     } catch (error: unknown) {
       if (error instanceof SuperadminCommunicationNoticesInternalException) throw error;
       throw new SuperadminCommunicationNoticesInternalException('Failed to query communication notices from PostgreSQL');
@@ -59,10 +98,10 @@ export class SuperadminCommunicationNoticesOverviewRepository {
     const ds = this.assertReady();
     try {
       const rows = (await ds.query(
-        `SELECT payload FROM public.superadmin_communication_notices_records WHERE deleted_at IS NULL AND id = $1 LIMIT 1`,
+        `SELECT ${NOTICE_SELECT_COLUMNS} FROM public.superadmin_communication_notices_records WHERE deleted_at IS NULL AND id = $1 LIMIT 1`,
         [id],
-      )) as Array<{ payload: CommunicationNoticeRecord }>;
-      return rows[0]?.payload;
+      )) as CommunicationNoticeRow[];
+      return rows[0] ? mapNoticeRow(rows[0]) : undefined;
     } catch (error: unknown) {
       if (error instanceof SuperadminCommunicationNoticesInternalException) throw error;
       throw new SuperadminCommunicationNoticesInternalException('Failed to fetch communication notice from PostgreSQL');
@@ -174,13 +213,35 @@ export class SuperadminCommunicationNoticesOverviewRepository {
     try {
       const executeSave = async (executor: QueryRunnerLike): Promise<CommunicationNoticeRecord> => {
         const rows = (await executor.query(
-          `INSERT INTO public.superadmin_communication_notices_records (id, payload, updated_at)
-           VALUES ($1, $2::jsonb, NOW())
-           ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()
-           RETURNING payload`,
-          [record.id, JSON.stringify(record)],
-        )) as Array<{ payload?: CommunicationNoticeRecord }>;
-        const saved = rows[0]?.payload ?? record;
+          `INSERT INTO public.superadmin_communication_notices_records (
+             id, title, message, valid_till, target_libraries_count, status,
+             posted_by, created_at, last_broadcast_at, updated_at
+           )
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8::timestamptz, $9::timestamptz, NOW())
+           ON CONFLICT (id) DO UPDATE SET
+             title = EXCLUDED.title,
+             message = EXCLUDED.message,
+             valid_till = EXCLUDED.valid_till,
+             target_libraries_count = EXCLUDED.target_libraries_count,
+             status = EXCLUDED.status,
+             posted_by = EXCLUDED.posted_by,
+             last_broadcast_at = EXCLUDED.last_broadcast_at,
+             updated_at = NOW(),
+             deleted_at = NULL
+           RETURNING ${NOTICE_SELECT_COLUMNS}`,
+          [
+            record.id,
+            record.title,
+            record.message,
+            record.validTill,
+            Number(record.targetLibrariesCount ?? 0),
+            record.status,
+            record.postedBy ?? null,
+            record.createdAt,
+            record.lastBroadcastAt ?? null,
+          ],
+        )) as CommunicationNoticeRow[];
+        const saved = rows[0] ? mapNoticeRow(rows[0]) : record;
         if (audit) {
           await this.writeAuditAndOutboxAsync(executor, saved.id, audit);
         }

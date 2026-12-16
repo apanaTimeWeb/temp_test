@@ -33,6 +33,56 @@ function normalizeAuditMeta(actor: UsersDirectoryActorContext): {
   return { requestId, actorRole, ipAddress };
 }
 
+const USERS_DIRECTORY_COLUMNS = `
+  id::text AS id,
+  display_name,
+  username,
+  email,
+  phone,
+  role,
+  library_id::text AS library_id,
+  branch,
+  two_factor,
+  status,
+  is_temporary_password,
+  last_login_at,
+  updated_at
+`;
+
+function mapDirectoryUserRow(row: Record<string, unknown>): SuperadminDirectoryUserRecord {
+  const roleRaw = String(row.role ?? 'Admin');
+  const role: SuperadminDirectoryUserRecord['role'] =
+    roleRaw === 'SuperAdmin' || roleRaw === 'Manager' ? roleRaw : 'Admin';
+  const statusRaw = String(row.status ?? 'Active');
+  const status: SuperadminDirectoryUserRecord['status'] =
+    statusRaw === 'Locked' || statusRaw === 'Suspended' ? statusRaw : 'Active';
+  const lastLoginRaw = row.last_login_at;
+  const updatedAtRaw = row.updated_at;
+  return {
+    id: String(row.id ?? ''),
+    name: String(row.display_name || row.username || row.email || ''),
+    username: String(row.username ?? ''),
+    email: String(row.email ?? ''),
+    ...(row.phone ? { phone: String(row.phone) } : {}),
+    role,
+    ...(row.library_id ? { libraryId: String(row.library_id) } : {}),
+    branch: String(row.branch ?? 'Platform'),
+    twoFactor: Boolean(row.two_factor),
+    status,
+    ...(row.is_temporary_password ? { isTemporaryPassword: true } : {}),
+    ...(lastLoginRaw
+      ? {
+          lastLoginAt:
+            lastLoginRaw instanceof Date ? lastLoginRaw.toISOString() : String(lastLoginRaw),
+        }
+      : {}),
+    updatedAt:
+      updatedAtRaw instanceof Date
+        ? updatedAtRaw.toISOString()
+        : String(updatedAtRaw ?? new Date().toISOString()),
+  };
+}
+
 @Injectable()
 export class SuperadminUsersDirectorySearchRepository implements UsersDirectoryRepositoryPort {
   constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
@@ -60,9 +110,9 @@ export class SuperadminUsersDirectorySearchRepository implements UsersDirectoryR
     const ds = this.assertReadableSource();
     try {
       const rows = (await ds.query(
-        `SELECT payload FROM public.superadmin_users_directory_records WHERE deleted_at IS NULL ORDER BY updated_at DESC`,
-      )) as Array<{ payload: SuperadminDirectoryUserRecord }>;
-      return rows.map((r) => r.payload);
+        `SELECT ${USERS_DIRECTORY_COLUMNS} FROM public.superadmin_users_directory_records WHERE deleted_at IS NULL ORDER BY updated_at DESC`,
+      )) as Array<Record<string, unknown>>;
+      return rows.map(mapDirectoryUserRow);
     } catch (error) {
       if (error instanceof SuperadminUsersDirectoryInternalException) throw error;
       throw new SuperadminUsersDirectoryInternalException(
@@ -75,10 +125,10 @@ export class SuperadminUsersDirectorySearchRepository implements UsersDirectoryR
     const ds = this.assertReadableSource();
     try {
       const rows = (await ds.query(
-        `SELECT payload FROM public.superadmin_users_directory_records WHERE deleted_at IS NULL AND id = $1 LIMIT 1`,
+        `SELECT ${USERS_DIRECTORY_COLUMNS} FROM public.superadmin_users_directory_records WHERE deleted_at IS NULL AND id = $1 LIMIT 1`,
         [id],
-      )) as Array<{ payload: SuperadminDirectoryUserRecord }>;
-      return rows[0]?.payload ?? null;
+      )) as Array<Record<string, unknown>>;
+      return rows[0] ? mapDirectoryUserRow(rows[0]) : null;
     } catch (error) {
       if (error instanceof SuperadminUsersDirectoryInternalException) throw error;
       throw new SuperadminUsersDirectoryInternalException(
@@ -92,10 +142,10 @@ export class SuperadminUsersDirectorySearchRepository implements UsersDirectoryR
     if (ids.length === 0) return [];
     try {
       const rows = (await ds.query(
-        `SELECT payload FROM public.superadmin_users_directory_records WHERE deleted_at IS NULL AND id = ANY($1::text[])`,
+        `SELECT ${USERS_DIRECTORY_COLUMNS} FROM public.superadmin_users_directory_records WHERE deleted_at IS NULL AND id = ANY($1::text[])`,
         [ids],
-      )) as Array<{ payload: SuperadminDirectoryUserRecord }>;
-      return rows.map((r) => r.payload);
+      )) as Array<Record<string, unknown>>;
+      return rows.map(mapDirectoryUserRow);
     } catch (error) {
       if (error instanceof SuperadminUsersDirectoryInternalException) throw error;
       throw new SuperadminUsersDirectoryInternalException(
@@ -111,10 +161,10 @@ export class SuperadminUsersDirectorySearchRepository implements UsersDirectoryR
     const ds = this.assertReadableSource();
     try {
       const rows = (await ds.query(
-        `SELECT payload FROM public.superadmin_users_directory_records WHERE deleted_at IS NULL AND (LOWER(username) = LOWER($1) OR LOWER(email) = LOWER($2)) LIMIT 1`,
+        `SELECT ${USERS_DIRECTORY_COLUMNS} FROM public.superadmin_users_directory_records WHERE deleted_at IS NULL AND (LOWER(username) = LOWER($1) OR LOWER(email) = LOWER($2)) LIMIT 1`,
         [username, email],
-      )) as Array<{ payload: SuperadminDirectoryUserRecord }>;
-      return rows[0]?.payload ?? null;
+      )) as Array<Record<string, unknown>>;
+      return rows[0] ? mapDirectoryUserRow(rows[0]) : null;
     } catch (error) {
       if (error instanceof SuperadminUsersDirectoryInternalException) throw error;
       throw new SuperadminUsersDirectoryInternalException(
@@ -139,32 +189,32 @@ export class SuperadminUsersDirectorySearchRepository implements UsersDirectoryR
       params.push(`%${search}%`);
       const p = `$${params.length}`;
       conditions.push(
-        `(username ILIKE ${p} OR email ILIKE ${p} OR COALESCE(payload->>'name', '') ILIKE ${p} OR COALESCE(payload->>'branch', '') ILIKE ${p} OR COALESCE(payload->>'role', '') ILIKE ${p} OR COALESCE(payload->>'phone', '') ILIKE ${p})`,
+        `(username ILIKE ${p} OR email ILIKE ${p} OR display_name ILIKE ${p} OR branch ILIKE ${p} OR role ILIKE ${p} OR COALESCE(phone, '') ILIKE ${p})`,
       );
     }
 
     const role = filters.role?.trim();
     if (role && role.toLowerCase() !== 'all') {
       params.push(role);
-      conditions.push(`COALESCE(payload->>'role', '') = $${params.length}`);
+      conditions.push(`role = $${params.length}`);
     }
 
     const status = filters.status?.trim();
     if (status && status.toLowerCase() !== 'all') {
       params.push(status);
-      conditions.push(`COALESCE(payload->>'status', '') = $${params.length}`);
+      conditions.push(`status = $${params.length}`);
     }
 
     if (filters.twoFactor === 'enabled') {
-      conditions.push(`COALESCE((payload->>'twoFactor')::boolean, false) = true`);
+      conditions.push(`two_factor = true`);
     } else if (filters.twoFactor === 'disabled') {
-      conditions.push(`COALESCE((payload->>'twoFactor')::boolean, false) = false`);
+      conditions.push(`two_factor = false`);
     }
 
     const branch = filters.branch?.trim();
     if (branch && branch.toLowerCase() !== 'all') {
       params.push(branch);
-      conditions.push(`LOWER(COALESCE(payload->>'branch', '')) = LOWER($${params.length})`);
+      conditions.push(`LOWER(branch) = LOWER($${params.length})`);
     }
 
     const whereClause = conditions.join(' AND ');
@@ -180,10 +230,10 @@ export class SuperadminUsersDirectorySearchRepository implements UsersDirectoryR
       const summaryRows = (await ds.query(
         `SELECT
            COUNT(*)::int AS total_users,
-           COUNT(*) FILTER (WHERE COALESCE(payload->>'status', 'Active') = 'Active')::int AS active_count,
-           COUNT(*) FILTER (WHERE COALESCE(payload->>'status', '') = 'Locked')::int AS locked_count,
-           COUNT(*) FILTER (WHERE COALESCE((payload->>'twoFactor')::boolean, false) = true)::int AS two_factor_count,
-           COUNT(*) FILTER (WHERE COALESCE(payload->>'role', '') = 'SuperAdmin')::int AS super_admin_count
+           COUNT(*) FILTER (WHERE status = 'Active')::int AS active_count,
+           COUNT(*) FILTER (WHERE status = 'Locked')::int AS locked_count,
+           COUNT(*) FILTER (WHERE two_factor = true)::int AS two_factor_count,
+           COUNT(*) FILTER (WHERE role = 'SuperAdmin')::int AS super_admin_count
          FROM public.superadmin_users_directory_records
          WHERE deleted_at IS NULL`,
       )) as Array<{
@@ -205,16 +255,16 @@ export class SuperadminUsersDirectorySearchRepository implements UsersDirectoryR
 
       const pageParams = [...params, filters.limit, offset];
       const itemRows = (await ds.query(
-        `SELECT payload
+        `SELECT ${USERS_DIRECTORY_COLUMNS}
          FROM public.superadmin_users_directory_records
          WHERE ${whereClause}
          ORDER BY updated_at DESC, id ASC
          LIMIT $${pageParams.length - 1} OFFSET $${pageParams.length}`,
         pageParams,
-      )) as Array<{ payload: SuperadminDirectoryUserRecord }>;
+      )) as Array<Record<string, unknown>>;
 
       return {
-        items: itemRows.map((row) => row.payload),
+        items: itemRows.map(mapDirectoryUserRow),
         total,
         page: filters.page,
         limit: filters.limit,
@@ -237,13 +287,43 @@ export class SuperadminUsersDirectorySearchRepository implements UsersDirectoryR
   }): Promise<void> {
     const ds = this.assertReadableSource();
     const { record } = params;
+    const validLibraryId = record.libraryId && UUID_REGEX.test(record.libraryId) ? record.libraryId : null;
     try {
       await ds.transaction(async (manager) => {
         await manager.query(
-          `INSERT INTO public.superadmin_users_directory_records (id, username, email, payload, updated_at, deleted_at)
-           VALUES ($1, $2, $3, $4::jsonb, NOW(), NULL)
-           ON CONFLICT (id) DO UPDATE SET username = EXCLUDED.username, email = EXCLUDED.email, payload = EXCLUDED.payload, updated_at = NOW(), deleted_at = NULL`,
-          [record.id, record.username, record.email, JSON.stringify(record)],
+          `INSERT INTO public.superadmin_users_directory_records (
+             id, username, email, display_name, phone, role, library_id, branch,
+             two_factor, status, is_temporary_password, last_login_at, updated_at, deleted_at
+           )
+           VALUES ($1, $2, $3, $4, $5, $6, $7::uuid, $8, $9, $10, $11, $12::timestamptz, NOW(), NULL)
+           ON CONFLICT (id) DO UPDATE
+           SET username = EXCLUDED.username,
+               email = EXCLUDED.email,
+               display_name = EXCLUDED.display_name,
+               phone = EXCLUDED.phone,
+               role = EXCLUDED.role,
+               library_id = EXCLUDED.library_id,
+               branch = EXCLUDED.branch,
+               two_factor = EXCLUDED.two_factor,
+               status = EXCLUDED.status,
+               is_temporary_password = EXCLUDED.is_temporary_password,
+               last_login_at = COALESCE(EXCLUDED.last_login_at, public.superadmin_users_directory_records.last_login_at),
+               updated_at = NOW(),
+               deleted_at = NULL`,
+          [
+            record.id,
+            record.username,
+            record.email,
+            record.name,
+            record.phone ?? null,
+            record.role,
+            validLibraryId,
+            record.branch,
+            record.twoFactor,
+            record.status,
+            Boolean(params.isTemporaryPassword ?? record.isTemporaryPassword ?? false),
+            record.lastLoginAt ?? null,
+          ],
         );
 
         if (params.passwordHash) {
@@ -441,12 +521,12 @@ export class SuperadminUsersDirectorySearchRepository implements UsersDirectoryR
     try {
       return await ds.transaction(async (manager) => {
         const currentRows = (await manager.query(
-          `SELECT payload FROM public.superadmin_users_directory_records
+          `SELECT ${USERS_DIRECTORY_COLUMNS} FROM public.superadmin_users_directory_records
            WHERE id = $1 AND deleted_at IS NULL
            FOR UPDATE`,
           [id],
-        )) as Array<{ payload: SuperadminDirectoryUserRecord }>;
-        const existing = currentRows[0]?.payload;
+        )) as Array<Record<string, unknown>>;
+        const existing = currentRows[0] ? mapDirectoryUserRow(currentRows[0]) : undefined;
         if (!existing) return undefined;
 
         await manager.query(

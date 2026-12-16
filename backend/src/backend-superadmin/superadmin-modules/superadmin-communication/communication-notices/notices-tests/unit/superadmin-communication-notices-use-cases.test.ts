@@ -98,8 +98,20 @@ test('communication-notices repository uses parameterized SQL without runtime DD
       work({
         query: async (sql: string, params?: unknown[]) => {
           captured.push({ sql, params });
-          if (sql.includes('RETURNING payload')) {
-            return [{ payload: JSON.parse(String(params?.[1] ?? '{}')) }];
+          if (sql.includes('INSERT INTO public.superadmin_communication_notices_records') && sql.includes('RETURNING ')) {
+            return [
+              {
+                id: params?.[0],
+                title: params?.[1],
+                message: params?.[2],
+                valid_till: params?.[3],
+                target_libraries_count: params?.[4],
+                status: params?.[5],
+                posted_by: params?.[6],
+                created_at: params?.[7],
+                last_broadcast_at: params?.[8],
+              },
+            ];
           }
           if (sql.includes('RETURNING id')) {
             return [{ id: params?.[0] }];

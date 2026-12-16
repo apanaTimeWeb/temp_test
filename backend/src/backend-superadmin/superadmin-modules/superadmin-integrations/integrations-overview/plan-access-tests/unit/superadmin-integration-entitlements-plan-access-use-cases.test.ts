@@ -31,26 +31,30 @@ function createEntitlementsSqlFakeDataSource() {
     }
     if (sql.includes('INSERT INTO public.superadmin_integration_entitlements_records')) {
       const id = String(params[0]);
-      const payload = JSON.parse(String(params[1])) as Record<string, unknown>;
-      rows.set(id, payload);
+      rows.set(id, {
+        plan_code: params[1],
+        provider_key: params[2],
+        allowed: Boolean(params[3]),
+        updated_at: '2026-12-16T00:00:00.000Z',
+      });
       return [];
     }
     if (sql.includes('FROM public.superadmin_integration_entitlements_records')) {
       let items = Array.from(rows.values());
       let idx = 0;
-      if (sql.includes(`payload->>'planCode'`)) {
+      if (sql.includes('plan_code = $')) {
         const planCode = String(params[idx++]);
-        items = items.filter((r) => r.planCode === planCode);
+        items = items.filter((r) => r.plan_code === planCode);
       }
-      if (sql.includes(`payload->>'providerKey'`)) {
+      if (sql.includes('provider_key = $')) {
         const providerKey = String(params[idx++]);
-        items = items.filter((r) => r.providerKey === providerKey);
+        items = items.filter((r) => r.provider_key === providerKey);
       }
-      if (sql.includes(`payload->>'allowed'`)) {
-        const allowed = params[idx++] === 'true';
+      if (sql.includes('allowed = $')) {
+        const allowed = Boolean(params[idx++]);
         items = items.filter((r) => r.allowed === allowed);
       }
-      return items.map((payload) => ({ payload }));
+      return items;
     }
     return [];
   };

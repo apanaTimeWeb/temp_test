@@ -93,7 +93,7 @@ export function createMasterMigrationDataSource(config: RuntimeDbConfig): DataSo
     installExtensions: false,
     migrationsTransactionMode: 'each',
     extra: {
-      options: '-c search_path=public',
+      options: '-c search_path=public -c library.runtime_scope=master',
     },
     logging: false,
   });

@@ -71,11 +71,34 @@ export class SuperadminLibrariesOverviewAdminAccountRepository {
     };
 
     await manager.query(
-      `INSERT INTO public.superadmin_users_directory_records (id, username, email, payload, updated_at)
-       VALUES ($1::uuid, $2, $3, $4::jsonb, NOW())
+      `INSERT INTO public.superadmin_users_directory_records (
+         id, username, email, display_name, phone, role, library_id, branch,
+         two_factor, status, is_temporary_password, updated_at, deleted_at
+       )
+       VALUES ($1::uuid, $2, $3, $4, $5, 'Admin', $6::uuid, $7, false, 'Active', $8, NOW(), NULL)
        ON CONFLICT (id) DO UPDATE
-       SET username = EXCLUDED.username, email = EXCLUDED.email, payload = EXCLUDED.payload, updated_at = NOW()`,
-      [adminId, normalizedUsername, normalizedEmail, JSON.stringify(directoryRecord)],
+       SET username = EXCLUDED.username,
+           email = EXCLUDED.email,
+           display_name = EXCLUDED.display_name,
+           phone = EXCLUDED.phone,
+           role = EXCLUDED.role,
+           library_id = EXCLUDED.library_id,
+           branch = EXCLUDED.branch,
+           two_factor = EXCLUDED.two_factor,
+           status = EXCLUDED.status,
+           is_temporary_password = EXCLUDED.is_temporary_password,
+           updated_at = NOW(),
+           deleted_at = NULL`,
+      [
+        adminId,
+        normalizedUsername,
+        normalizedEmail,
+        directoryRecord.name,
+        directoryRecord.phone ?? null,
+        library.id,
+        directoryRecord.branch,
+        hasTempPassword,
+      ],
     );
 
     if (hasTempPassword && rawPassword) {

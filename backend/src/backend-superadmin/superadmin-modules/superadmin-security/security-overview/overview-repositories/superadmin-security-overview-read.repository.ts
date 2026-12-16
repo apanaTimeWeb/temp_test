@@ -149,38 +149,54 @@ export class SuperadminSecurityOverviewReadRepository {
       const [sessionRows, ipRows, threatRows, mfaRows, threatDetailRows, failedLoginRows] = await Promise.all([
         ds.query(
           `SELECT COUNT(*)::int AS cnt FROM public.superadmin_security_active_sessions_records
-           WHERE deleted_at IS NULL AND COALESCE(payload->>'status', 'ACTIVE') = 'ACTIVE'`,
+           WHERE deleted_at IS NULL AND status = 'ACTIVE'`,
         ) as Promise<Array<{ cnt: number }>>,
         ds.query(
           `SELECT COUNT(*)::int AS cnt FROM public.superadmin_security_ip_firewall_records
-           WHERE deleted_at IS NULL AND UPPER(COALESCE(payload->>'action', '')) = 'BLOCK'`,
+           WHERE deleted_at IS NULL AND UPPER(action) = 'BLOCK'`,
         ) as Promise<Array<{ cnt: number }>>,
         ds.query(
           `SELECT COUNT(*)::int AS cnt FROM public.superadmin_security_threats_records
-           WHERE deleted_at IS NULL AND COALESCE(payload->>'status', 'OPEN') IN ('OPEN', 'ACTIVE', 'DETECTED')`,
+           WHERE deleted_at IS NULL AND status IN ('OPEN', 'ACTIVE', 'DETECTED')`,
         ) as Promise<Array<{ cnt: number }>>,
         ds.query(
-          `SELECT payload FROM public.superadmin_security_mfa_policy_records
+          `SELECT enforced_for_superadmin, enforced_for_library_admin
+           FROM public.superadmin_security_mfa_policy_records
            WHERE policy_key = 'default' AND deleted_at IS NULL LIMIT 1`,
         ) as Promise<
-          Array<{ payload?: { enforcedForSuperadmin?: boolean; enforcedForLibraryAdmin?: boolean } }>
+          Array<{ enforced_for_superadmin?: boolean; enforced_for_library_admin?: boolean }>
         >,
         ds.query(
-          `SELECT id, payload, updated_at FROM public.superadmin_security_threats_records
+          `SELECT id, severity, status, detected_at, title, description, source_ip, location, target_user, action_taken, updated_at
+           FROM public.superadmin_security_threats_records
            WHERE deleted_at IS NULL ORDER BY updated_at DESC LIMIT 50`,
-        ) as Promise<Array<{ id: string; payload?: Record<string, unknown>; updated_at?: Date | string }>>,
+        ) as Promise<
+          Array<{
+            id: string;
+            severity?: string | null;
+            status?: string | null;
+            detected_at?: string | null;
+            title?: string | null;
+            description?: string | null;
+            source_ip?: string | null;
+            location?: string | null;
+            target_user?: string | null;
+            action_taken?: string | null;
+            updated_at?: Date | string;
+          }>
+        >,
         ds.query(
           `SELECT CASE
              WHEN to_regclass('public.user_login_attempts') IS NOT NULL
-             THEN (SELECT COUNT(*)::int FROM public.user_login_attempts WHERE success = false AND created_at >= NOW() - INTERVAL '24 hours')
+             THEN (SELECT COUNT(*)::int FROM public.user_login_attempts WHERE UPPER(COALESCE(status, '')) <> 'SUCCESS' AND created_at >= NOW() - INTERVAL '24 hours')
              ELSE 0
            END AS cnt`,
         ) as Promise<Array<{ cnt: number }>>,
       ]);
 
-      const mfaPayload = mfaRows[0]?.payload;
-      const enforcedForSuperadmin = Boolean(mfaPayload?.enforcedForSuperadmin);
-      const enforcedForLibraryAdmin = Boolean(mfaPayload?.enforcedForLibraryAdmin);
+      const mfaPolicy = mfaRows[0];
+      const enforcedForSuperadmin = Boolean(mfaPolicy?.enforced_for_superadmin);
+      const enforcedForLibraryAdmin = Boolean(mfaPolicy?.enforced_for_library_admin);
 
       const mfaEnforcedRoles: string[] = [];
       if (enforcedForSuperadmin) mfaEnforcedRoles.push(UserRole.SUPERADMIN);
@@ -193,8 +209,7 @@ export class SuperadminSecurityOverviewReadRepository {
       if (!enforcedForLibraryAdmin) score -= 5;
 
       const threatEvents: SecurityOverviewThreatEvent[] = threatDetailRows.map((row) => {
-        const p = row.payload ?? {};
-        const rawSeverity = String(p.severity ?? 'Medium');
+        const rawSeverity = String(row.severity ?? 'Medium');
         const severity: SecurityOverviewThreatEvent['severity'] =
           rawSeverity === 'Critical' || rawSeverity === 'CRITICAL'
             ? 'Critical'
@@ -203,7 +218,7 @@ export class SuperadminSecurityOverviewReadRepository {
               : rawSeverity === 'Low' || rawSeverity === 'LOW'
                 ? 'Low'
                 : 'Medium';
-        const rawStatus = String(p.status ?? 'Monitoring').toUpperCase();
+        const rawStatus = String(row.status ?? 'Monitoring').toUpperCase();
         const status: SecurityOverviewThreatEvent['status'] =
           rawStatus === 'BLOCKED'
             ? 'Blocked'
@@ -213,17 +228,17 @@ export class SuperadminSecurityOverviewReadRepository {
         return {
           id: row.id,
           timestamp:
-            typeof p.detectedAt === 'string' && p.detectedAt
-              ? p.detectedAt
+            typeof row.detected_at === 'string' && row.detected_at
+              ? row.detected_at
               : row.updated_at instanceof Date
                 ? row.updated_at.toISOString()
                 : String(row.updated_at ?? ''),
-          event: String(p.title ?? p.event ?? p.type ?? 'Security Threat'),
-          originIp: String(p.originIp ?? p.sourceIp ?? '0.0.0.0'),
-          location: String(p.location ?? 'Unknown'),
-          targetUser: String(p.targetUser ?? p.actorId ?? 'Platform'),
+          event: String(row.title || row.description || 'Security Threat'),
+          originIp: String(row.source_ip || '0.0.0.0'),
+          location: String(row.location || 'Unknown'),
+          targetUser: String(row.target_user || 'Platform'),
           severity,
-          actionTaken: String(p.actionTaken ?? (status === 'Blocked' ? 'Blocked' : 'Logged')),
+          actionTaken: String(row.action_taken || (status === 'Blocked' ? 'Blocked' : 'Logged')),
           status,
         };
       });
@@ -346,12 +361,12 @@ export class SuperadminSecurityOverviewReadRepository {
         `SELECT
            id::text AS id,
            email,
-           COALESCE(payload->>'name', email) AS name,
-           COALESCE(payload->>'role', 'Admin') AS role,
-           COALESCE(payload->>'branch', 'Platform') AS branch
+           COALESCE(NULLIF(display_name, ''), email) AS name,
+           COALESCE(NULLIF(role, ''), 'Admin') AS role,
+           COALESCE(NULLIF(branch, ''), 'Platform') AS branch
          FROM public.superadmin_users_directory_records
          WHERE deleted_at IS NULL
-           AND COALESCE(payload->>'status', 'ACTIVE') <> 'SUSPENDED'
+           AND UPPER(COALESCE(status, 'ACTIVE')) <> 'SUSPENDED'
          ORDER BY updated_at DESC
          LIMIT 100`,
       )) as Array<{ id: unknown; email: unknown; name: unknown; role: unknown; branch: unknown }>;

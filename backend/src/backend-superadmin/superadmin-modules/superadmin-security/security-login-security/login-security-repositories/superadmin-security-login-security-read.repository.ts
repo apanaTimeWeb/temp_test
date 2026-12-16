@@ -58,6 +58,71 @@ export interface LoginSecurityAuditMeta {
 
 const DEFAULT_POLICY_KEY = 'default';
 const LOCKED_PREFIX = 'locked:';
+
+const LOGIN_POLICY_SELECT_COLUMNS =
+  'max_failed, lock_duration, session_timeout, force_logout, progressive_delay, ip_auto_quarantine, captcha_trigger, single_concurrent_session, invite_expiry_hours, reset_token_expiry_mins, suspicious_travel_alert, updated_at';
+
+const LOCKED_ACCOUNT_SELECT_COLUMNS =
+  'policy_key, account_id, email, role, failed_count, locked_at, ip, reason, recovery_sent_at';
+
+interface LoginPolicyRow {
+  readonly max_failed: number;
+  readonly lock_duration: number;
+  readonly session_timeout: number;
+  readonly force_logout: boolean;
+  readonly progressive_delay: boolean;
+  readonly ip_auto_quarantine: boolean;
+  readonly captcha_trigger: boolean;
+  readonly single_concurrent_session: boolean;
+  readonly invite_expiry_hours: number;
+  readonly reset_token_expiry_mins: number;
+  readonly suspicious_travel_alert: boolean;
+  readonly updated_at: Date | string;
+}
+
+interface LockedAccountRow {
+  readonly policy_key: string;
+  readonly account_id: string | null;
+  readonly email: string | null;
+  readonly role: string | null;
+  readonly failed_count: number;
+  readonly locked_at: string | null;
+  readonly ip: string | null;
+  readonly reason: string | null;
+  readonly recovery_sent_at: string | null;
+}
+
+function mapLoginPolicyRow(row: LoginPolicyRow): Partial<SuperadminSecurityLoginPolicyRecord> {
+  return {
+    maxFailed: Number(row.max_failed ?? 5),
+    lockDuration: Number(row.lock_duration ?? 15),
+    sessionTimeout: Number(row.session_timeout ?? 30),
+    forceLogout: Boolean(row.force_logout),
+    progressiveDelay: Boolean(row.progressive_delay),
+    ipAutoQuarantine: Boolean(row.ip_auto_quarantine),
+    captchaTrigger: Boolean(row.captcha_trigger),
+    singleConcurrentSession: Boolean(row.single_concurrent_session),
+    inviteExpiryHours: (Number(row.invite_expiry_hours) === 24 || Number(row.invite_expiry_hours) === 72
+      ? Number(row.invite_expiry_hours)
+      : 48) as 24 | 48 | 72,
+    resetTokenExpiryMins: Number(row.reset_token_expiry_mins ?? 30),
+    suspiciousTravelAlert: Boolean(row.suspicious_travel_alert),
+    updatedAt: row.updated_at instanceof Date ? row.updated_at.toISOString() : String(row.updated_at),
+  };
+}
+
+function mapLockedAccountRow(row: LockedAccountRow): LockedAccountRecord {
+  return {
+    id: row.account_id || row.policy_key.slice(LOCKED_PREFIX.length),
+    email: row.email ?? '',
+    role: row.role ?? '',
+    failedCount: Number(row.failed_count ?? 0),
+    lockedAt: row.locked_at ?? '',
+    ip: row.ip ?? '',
+    reason: row.reason ?? '',
+    ...(row.recovery_sent_at != null ? { recoverySentAt: row.recovery_sent_at } : {}),
+  };
+}
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 function normalizeAuditMeta(meta: LoginSecurityAuditMeta): {
@@ -164,11 +229,11 @@ export class SuperadminSecurityLoginSecurityReadRepository {
     const ds = this.assertReadableSource();
     try {
       const rows = (await ds.query(
-        `SELECT payload FROM public.superadmin_security_login_policy_records
+        `SELECT ${LOGIN_POLICY_SELECT_COLUMNS} FROM public.superadmin_security_login_policy_records
          WHERE policy_key = $1 AND deleted_at IS NULL LIMIT 1`,
         [DEFAULT_POLICY_KEY],
-      )) as Array<{ payload: Partial<SuperadminSecurityLoginPolicyRecord> }>;
-      return rows[0]?.payload ?? null;
+      )) as LoginPolicyRow[];
+      return rows[0] ? mapLoginPolicyRow(rows[0]) : null;
     } catch (err) {
       if (err instanceof SuperadminSecurityLoginSecurityInternalException) throw err;
       throw new SuperadminSecurityLoginSecurityInternalException(
@@ -189,10 +254,41 @@ export class SuperadminSecurityLoginSecurityReadRepository {
     try {
       await ds.transaction(async (tx) => {
         await tx.query(
-          `INSERT INTO public.superadmin_security_login_policy_records (policy_key, payload, updated_at, deleted_at)
-           VALUES ($1, $2::jsonb, NOW(), NULL)
-           ON CONFLICT (policy_key) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW(), deleted_at = NULL`,
-          [DEFAULT_POLICY_KEY, JSON.stringify(policy)],
+          `INSERT INTO public.superadmin_security_login_policy_records (
+             policy_key, max_failed, lock_duration, session_timeout, force_logout,
+             progressive_delay, ip_auto_quarantine, captcha_trigger, single_concurrent_session,
+             invite_expiry_hours, reset_token_expiry_mins, suspicious_travel_alert,
+             updated_at, deleted_at
+           )
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, NOW(), NULL)
+           ON CONFLICT (policy_key) DO UPDATE SET
+             max_failed = EXCLUDED.max_failed,
+             lock_duration = EXCLUDED.lock_duration,
+             session_timeout = EXCLUDED.session_timeout,
+             force_logout = EXCLUDED.force_logout,
+             progressive_delay = EXCLUDED.progressive_delay,
+             ip_auto_quarantine = EXCLUDED.ip_auto_quarantine,
+             captcha_trigger = EXCLUDED.captcha_trigger,
+             single_concurrent_session = EXCLUDED.single_concurrent_session,
+             invite_expiry_hours = EXCLUDED.invite_expiry_hours,
+             reset_token_expiry_mins = EXCLUDED.reset_token_expiry_mins,
+             suspicious_travel_alert = EXCLUDED.suspicious_travel_alert,
+             updated_at = NOW(),
+             deleted_at = NULL`,
+          [
+            DEFAULT_POLICY_KEY,
+            Number(policy.maxFailed),
+            Number(policy.lockDuration),
+            Number(policy.sessionTimeout),
+            Boolean(policy.forceLogout),
+            Boolean(policy.progressiveDelay),
+            Boolean(policy.ipAutoQuarantine),
+            Boolean(policy.captchaTrigger),
+            Boolean(policy.singleConcurrentSession),
+            Number(policy.inviteExpiryHours),
+            Number(policy.resetTokenExpiryMins),
+            Boolean(policy.suspiciousTravelAlert),
+          ],
         );
         if (auditMeta) {
           await this.appendAuditAndOutbox(
@@ -250,18 +346,15 @@ export class SuperadminSecurityLoginSecurityReadRepository {
       const total = Number(countRows[0]?.total ?? 0);
       const totalPages = Math.max(1, Math.ceil(total / safeLimit));
       const rows = (await ds.query(
-        `SELECT policy_key, payload
+        `SELECT ${LOCKED_ACCOUNT_SELECT_COLUMNS}
          FROM public.superadmin_security_login_policy_records
          WHERE policy_key LIKE $1 AND deleted_at IS NULL
          ORDER BY updated_at DESC, policy_key DESC
          LIMIT $2 OFFSET $3`,
         [`${LOCKED_PREFIX}%`, safeLimit, offset],
-      )) as Array<{ policy_key: string; payload: LockedAccountRecord }>;
+      )) as LockedAccountRow[];
 
-      const items: LockedAccountRecord[] = rows.map((row) => ({
-        ...row.payload,
-        id: row.payload.id || row.policy_key.slice(LOCKED_PREFIX.length),
-      }));
+      const items: LockedAccountRecord[] = rows.map((row) => mapLockedAccountRow(row));
 
       return {
         items,
@@ -298,9 +391,9 @@ export class SuperadminSecurityLoginSecurityReadRepository {
           `UPDATE public.superadmin_security_login_policy_records
            SET deleted_at = NOW(), updated_at = NOW()
            WHERE policy_key = $1 AND deleted_at IS NULL
-           RETURNING policy_key, payload`,
+           RETURNING policy_key, email`,
           [policyKey],
-        )) as Array<{ policy_key: string; payload: Record<string, unknown> }>;
+        )) as Array<{ policy_key: string; email?: string | null }>;
 
         if (rows.length === 0) {
           throw new SuperadminSecurityLoginSecurityNotFoundException(
@@ -315,7 +408,7 @@ export class SuperadminSecurityLoginSecurityReadRepository {
           'LOCKED_ACCOUNT',
           id,
           auditMeta,
-          { unlocked: true, email: rows[0].payload?.email ?? '' },
+          { unlocked: true, email: rows[0].email ?? '' },
         );
 
         return { unlocked: true as const, id };
@@ -348,12 +441,12 @@ export class SuperadminSecurityLoginSecurityReadRepository {
       return await ds.transaction(async (tx) => {
         const rows = (await tx.query(
           `UPDATE public.superadmin_security_login_policy_records
-           SET payload = payload || jsonb_build_object('recoverySentAt', $2::text),
+           SET recovery_sent_at = $2,
                updated_at = NOW()
            WHERE policy_key = $1 AND deleted_at IS NULL
-           RETURNING policy_key, payload`,
+           RETURNING policy_key, email`,
           [policyKey, recoverySentAt],
-        )) as Array<{ policy_key: string; payload: Record<string, unknown> }>;
+        )) as Array<{ policy_key: string; email?: string | null }>;
 
         if (rows.length === 0) {
           throw new SuperadminSecurityLoginSecurityNotFoundException(
@@ -368,7 +461,7 @@ export class SuperadminSecurityLoginSecurityReadRepository {
           'LOCKED_ACCOUNT',
           id,
           auditMeta,
-          { recoverySentAt, email: rows[0].payload?.email ?? '' },
+          { recoverySentAt, email: rows[0].email ?? '' },
         );
 
         return { sent: true as const, id, recoverySentAt };

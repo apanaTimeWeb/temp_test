@@ -35,8 +35,21 @@ function createSqlFakeDataSource() {
     }
     if (sql.includes('INSERT INTO public.superadmin_webhooks_endpoints_records')) {
       const id = String(params[0]);
-      const payload = JSON.parse(String(params[1])) as Record<string, unknown>;
-      rows.set(id, { payload, deleted_at: null });
+      rows.set(id, {
+        payload: {
+          id,
+          library_id: params[1],
+          url: params[2],
+          description: params[3],
+          secret_masked: params[4],
+          events: JSON.parse(String(params[5])),
+          enabled: params[6],
+          last_delivered_at: params[7],
+          success_rate: params[8],
+          created_at: params[9],
+        },
+        deleted_at: null,
+      });
       return [];
     }
     if (sql.includes('UPDATE public.superadmin_webhooks_endpoints_records SET deleted_at = NOW()')) {
@@ -51,12 +64,12 @@ function createSqlFakeDataSource() {
     if (sql.includes('WHERE deleted_at IS NULL AND id = $1')) {
       const id = String(params[0]);
       const existing = rows.get(id);
-      return existing && existing.deleted_at === null ? [{ payload: existing.payload }] : [];
+      return existing && existing.deleted_at === null ? [existing.payload] : [];
     }
     if (sql.includes('FROM public.superadmin_webhooks_endpoints_records WHERE deleted_at IS NULL')) {
       return Array.from(rows.values())
         .filter((r) => r.deleted_at === null)
-        .map((r) => ({ payload: r.payload }));
+        .map((r) => r.payload);
     }
     return [];
   };

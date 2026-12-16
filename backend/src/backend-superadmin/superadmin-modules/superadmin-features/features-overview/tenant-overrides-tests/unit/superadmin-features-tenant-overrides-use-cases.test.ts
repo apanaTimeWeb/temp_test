@@ -17,13 +17,29 @@ const fullActor = {
   permissions: Object.values(SUPERADMIN_FEATURES_TENANT_OVERRIDES_PERMISSIONS),
 };
 
+interface FakeOverrideRow {
+  id: string;
+  tenant_id: string;
+  tenant_name: string;
+  branch_id: string | null;
+  branch_name: string | null;
+  module_id: string;
+  module_name: string;
+  override_status: TenantModuleOverrideRecord['overrideStatus'];
+  reason: string;
+  updated_by: string;
+  expires_at: string | null;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
 function createFakeOverridesDataSource() {
-  const rows = new Map<string, { id: string; tenant_id: string; payload: TenantModuleOverrideRecord; deleted_at: string | null }>();
+  const rows = new Map<string, FakeOverrideRow>();
   const auditLogs: Record<string, unknown>[] = [];
   const outboxEvents: Record<string, unknown>[] = [];
 
   async function query(sql: string, params: unknown[] = []) {
-    if (sql.includes('UPDATE public.superadmin_features_tenant_overrides_records') && sql.includes("payload->>'moduleId'")) {
+    if (sql.includes('UPDATE public.superadmin_features_tenant_overrides_records') && sql.includes('module_id = $3')) {
       const tenantId = String(params[0]);
       const branchId = String(params[1]);
       const moduleId = String(params[2]);
@@ -32,8 +48,8 @@ function createFakeOverridesDataSource() {
         if (
           !row.deleted_at &&
           row.tenant_id === tenantId &&
-          (row.payload.branchId ?? '') === branchId &&
-          row.payload.moduleId === moduleId &&
+          (row.branch_id ?? '') === branchId &&
+          row.module_id === moduleId &&
           row.id !== keepId
         ) {
           row.deleted_at = '2026-12-15T00:00:00.000Z';
@@ -44,8 +60,21 @@ function createFakeOverridesDataSource() {
     if (sql.includes('INSERT INTO public.superadmin_features_tenant_overrides_records')) {
       const id = String(params[0]);
       const tenantId = String(params[1]);
-      const payload = JSON.parse(String(params[2])) as TenantModuleOverrideRecord;
-      rows.set(id, { id, tenant_id: tenantId, payload, deleted_at: null });
+      rows.set(id, {
+        id,
+        tenant_id: tenantId,
+        tenant_name: String(params[2]),
+        branch_id: (params[3] as string | null) ?? null,
+        branch_name: (params[4] as string | null) ?? null,
+        module_id: String(params[5]),
+        module_name: String(params[6]),
+        override_status: String(params[7]) as TenantModuleOverrideRecord['overrideStatus'],
+        reason: String(params[8]),
+        updated_by: String(params[9]),
+        expires_at: (params[10] as string | null) ?? null,
+        updated_at: '2026-12-16T00:00:00.000Z',
+        deleted_at: null,
+      });
       return [];
     }
     if (sql.includes('SET deleted_at = NOW()') && sql.includes('RETURNING id, tenant_id')) {
@@ -64,9 +93,7 @@ function createFakeOverridesDataSource() {
     }
     if (sql.includes('FROM public.superadmin_features_tenant_overrides_records')) {
       const tenantId = params.length === 1 && sql.includes('tenant_id = $1') ? String(params[0]) : undefined;
-      return Array.from(rows.values())
-        .filter((r) => !r.deleted_at && (!tenantId || r.tenant_id === tenantId))
-        .map((r) => ({ payload: r.payload }));
+      return Array.from(rows.values()).filter((r) => !r.deleted_at && (!tenantId || r.tenant_id === tenantId));
     }
     return [];
   }

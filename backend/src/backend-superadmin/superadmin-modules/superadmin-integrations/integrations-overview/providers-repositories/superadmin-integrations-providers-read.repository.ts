@@ -18,6 +18,39 @@ export interface ProviderFilter {
   readonly enabled?: boolean;
 }
 
+const PROVIDER_SELECT_COLUMNS =
+  'provider_key, enabled, environment, name, category, credentials_masked, notes, updated_at';
+
+interface IntegrationProviderRow {
+  readonly provider_key: string;
+  readonly enabled: boolean;
+  readonly environment: IntegrationProviderRecord['environment'];
+  readonly name: string | null;
+  readonly category: string | null;
+  readonly credentials_masked: IntegrationProviderRecord['credentialsMasked'] | string | null;
+  readonly notes: string | null;
+  readonly updated_at: Date | string;
+}
+
+function mapProviderRow(row: IntegrationProviderRow): IntegrationProviderRecord {
+  const credentialsMasked =
+    row.credentials_masked == null
+      ? undefined
+      : typeof row.credentials_masked === 'string'
+        ? (JSON.parse(row.credentials_masked) as IntegrationProviderRecord['credentialsMasked'])
+        : row.credentials_masked;
+  return {
+    providerKey: row.provider_key,
+    enabled: Boolean(row.enabled),
+    environment: row.environment,
+    ...(row.name != null ? { name: row.name } : {}),
+    ...(row.category != null ? { category: row.category } : {}),
+    ...(credentialsMasked !== undefined ? { credentialsMasked } : {}),
+    ...(row.notes != null ? { notes: row.notes } : {}),
+    updatedAt: row.updated_at instanceof Date ? row.updated_at.toISOString() : String(row.updated_at),
+  };
+}
+
 @Injectable()
 export class SuperadminIntegrationsProvidersReadRepository {
   constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
@@ -40,20 +73,20 @@ export class SuperadminIntegrationsProvidersReadRepository {
 
       if (filter.environment) {
         params.push(filter.environment);
-        conditions.push(`payload->>'environment' = $${params.length}`);
+        conditions.push(`environment = $${params.length}`);
       }
       if (filter.enabled !== undefined) {
-        params.push(String(filter.enabled));
-        conditions.push(`payload->>'enabled' = $${params.length}`);
+        params.push(Boolean(filter.enabled));
+        conditions.push(`enabled = $${params.length}`);
       }
 
       const rows = (await ds.query(
-        `SELECT payload FROM public.superadmin_integrations_providers_records
+        `SELECT ${PROVIDER_SELECT_COLUMNS} FROM public.superadmin_integrations_providers_records
          WHERE ${conditions.join(' AND ')}
          ORDER BY provider_key ASC`,
         params,
-      )) as Array<{ payload: IntegrationProviderRecord }>;
-      return rows.map((r) => r.payload);
+      )) as IntegrationProviderRow[];
+      return rows.map((r) => mapProviderRow(r));
     } catch (error) {
       if (error instanceof SuperadminIntegrationsProvidersInternalException) {
         throw error;
@@ -69,12 +102,12 @@ export class SuperadminIntegrationsProvidersReadRepository {
     const ds = this.assertDataSource();
     try {
       const rows = (await ds.query(
-        `SELECT payload FROM public.superadmin_integrations_providers_records
+        `SELECT ${PROVIDER_SELECT_COLUMNS} FROM public.superadmin_integrations_providers_records
          WHERE deleted_at IS NULL AND provider_key = $1
          LIMIT 1`,
         [providerKey],
-      )) as Array<{ payload: IntegrationProviderRecord }>;
-      return rows[0]?.payload ?? null;
+      )) as IntegrationProviderRow[];
+      return rows[0] ? mapProviderRow(rows[0]) : null;
     } catch (error) {
       if (error instanceof SuperadminIntegrationsProvidersInternalException) {
         throw error;
@@ -94,10 +127,28 @@ export class SuperadminIntegrationsProvidersReadRepository {
     try {
       await runInIntegrationsTransaction(ds, async (exec) => {
         await exec(
-          `INSERT INTO public.superadmin_integrations_providers_records (provider_key, payload, updated_at)
-           VALUES ($1, $2::jsonb, NOW())
-           ON CONFLICT (provider_key) DO UPDATE SET payload = EXCLUDED.payload, deleted_at = NULL, updated_at = NOW()`,
-          [record.providerKey, JSON.stringify(record)],
+          `INSERT INTO public.superadmin_integrations_providers_records (
+             provider_key, enabled, environment, name, category, credentials_masked, notes, updated_at
+           )
+           VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, NOW())
+           ON CONFLICT (provider_key) DO UPDATE SET
+             enabled = EXCLUDED.enabled,
+             environment = EXCLUDED.environment,
+             name = EXCLUDED.name,
+             category = EXCLUDED.category,
+             credentials_masked = EXCLUDED.credentials_masked,
+             notes = EXCLUDED.notes,
+             deleted_at = NULL,
+             updated_at = NOW()`,
+          [
+            record.providerKey,
+            Boolean(record.enabled),
+            record.environment,
+            record.name ?? null,
+            record.category ?? null,
+            record.credentialsMasked ? JSON.stringify(record.credentialsMasked) : null,
+            record.notes ?? null,
+          ],
         );
         await appendIntegrationsAuditAndOutbox(exec, {
           actorId: actor?.actorId,

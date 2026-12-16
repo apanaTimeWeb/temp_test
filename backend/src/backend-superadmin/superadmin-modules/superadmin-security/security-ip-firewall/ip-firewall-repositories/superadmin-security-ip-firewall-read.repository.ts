@@ -23,6 +23,26 @@ import type {
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+const IP_FIREWALL_SELECT_COLUMNS = 'id, cidr, action, reason, created_at';
+
+interface IpFirewallRow {
+  readonly id: string;
+  readonly cidr: string;
+  readonly action: IpFirewallRuleRecord['action'];
+  readonly reason: string;
+  readonly created_at: Date | string;
+}
+
+function mapIpFirewallRow(row: IpFirewallRow): IpFirewallRuleRecord {
+  return {
+    id: row.id,
+    cidr: row.cidr,
+    action: row.action,
+    reason: row.reason,
+    createdAt: row.created_at instanceof Date ? row.created_at.toISOString() : String(row.created_at),
+  };
+}
+
 function escapeLikePattern(value: string): string {
   return value.replace(/[\\%_]/g, (ch) => `\\${ch}`);
 }
@@ -135,8 +155,8 @@ export class SuperadminSecurityIpFirewallReadRepository {
       const countsRows = (await ds.query(
         `SELECT
            COUNT(*)::int AS total,
-           COUNT(*) FILTER (WHERE UPPER(COALESCE(payload->>'action', '')) = 'BLOCK')::int AS blocked,
-           COUNT(*) FILTER (WHERE UPPER(COALESCE(payload->>'action', '')) = 'ALLOW')::int AS allowed
+           COUNT(*) FILTER (WHERE UPPER(action) = 'BLOCK')::int AS blocked,
+           COUNT(*) FILTER (WHERE UPPER(action) = 'ALLOW')::int AS allowed
          FROM public.superadmin_security_ip_firewall_records
          WHERE deleted_at IS NULL`,
       )) as Array<{ total: number; blocked: number; allowed: number }>;
@@ -152,13 +172,13 @@ export class SuperadminSecurityIpFirewallReadRepository {
 
       if (query.action === 'BLOCK' || query.action === 'ALLOW') {
         params.push(query.action);
-        conditions.push(`UPPER(COALESCE(payload->>'action', '')) = $${params.length}`);
+        conditions.push(`UPPER(action) = $${params.length}`);
       }
 
       if (query.search?.trim()) {
         params.push(`%${escapeLikePattern(query.search.trim())}%`);
         conditions.push(
-          `(COALESCE(payload->>'cidr', '') ILIKE $${params.length} ESCAPE '\\' OR COALESCE(payload->>'reason', '') ILIKE $${params.length} ESCAPE '\\')`,
+          `(cidr ILIKE $${params.length} ESCAPE '\\' OR reason ILIKE $${params.length} ESCAPE '\\')`,
         );
       }
 
@@ -174,16 +194,16 @@ export class SuperadminSecurityIpFirewallReadRepository {
       const totalPages = Math.max(1, Math.ceil(total / limit));
       const dataParams = [...params, limit, offset];
       const rows = (await ds.query(
-        `SELECT payload
+        `SELECT ${IP_FIREWALL_SELECT_COLUMNS}
          FROM public.superadmin_security_ip_firewall_records
          ${whereClause}
          ORDER BY updated_at DESC, id DESC
          LIMIT $${dataParams.length - 1} OFFSET $${dataParams.length}`,
         dataParams,
-      )) as Array<{ payload: IpFirewallRuleRecord }>;
+      )) as IpFirewallRow[];
 
       return {
-        items: rows.map((r) => r.payload),
+        items: rows.map((r) => mapIpFirewallRow(r)),
         meta: {
           total,
           page,
@@ -214,10 +234,15 @@ export class SuperadminSecurityIpFirewallReadRepository {
     try {
       await ds.transaction(async (tx) => {
         await tx.query(
-          `INSERT INTO public.superadmin_security_ip_firewall_records (id, payload, updated_at, deleted_at)
-           VALUES ($1, $2::jsonb, NOW(), NULL)
-           ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW(), deleted_at = NULL`,
-          [record.id, JSON.stringify(record)],
+          `INSERT INTO public.superadmin_security_ip_firewall_records (id, cidr, action, reason, created_at, updated_at, deleted_at)
+           VALUES ($1, $2, $3, $4, $5::timestamptz, NOW(), NULL)
+           ON CONFLICT (id) DO UPDATE SET
+             cidr = EXCLUDED.cidr,
+             action = EXCLUDED.action,
+             reason = EXCLUDED.reason,
+             updated_at = NOW(),
+             deleted_at = NULL`,
+          [record.id, record.cidr, record.action, record.reason, record.createdAt],
         );
         await this.appendAuditAndOutbox(tx, 'IP_FIREWALL_RULE_CREATED', record.id, auditMeta, {
           cidr: record.cidr,

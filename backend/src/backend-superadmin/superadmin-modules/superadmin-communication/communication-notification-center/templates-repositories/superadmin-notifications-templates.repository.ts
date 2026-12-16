@@ -47,6 +47,49 @@ export interface NotificationTemplateAuditContext {
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+const TEMPLATE_SELECT_COLUMNS =
+  'id, category, name, description, default_priority, supported_channels, variables, channel_templates, last_modified, modified_by, active, updated_at';
+
+interface NotificationTemplateRow {
+  readonly id: string;
+  readonly category: string | null;
+  readonly name: string;
+  readonly description: string;
+  readonly default_priority: NotificationTemplateEntityRecord['defaultPriority'];
+  readonly supported_channels: NotificationTemplateEntityRecord['supportedChannels'] | string | null;
+  readonly variables: NotificationTemplateEntityRecord['variables'] | string | null;
+  readonly channel_templates: NotificationTemplateEntityRecord['channelTemplates'] | string | null;
+  readonly last_modified: string | null;
+  readonly modified_by: string | null;
+  readonly active: boolean;
+  readonly updated_at: Date | string;
+}
+
+function parseJsonColumn<T>(value: T | string | null | undefined): T | undefined {
+  if (value == null) return undefined;
+  return typeof value === 'string' ? (JSON.parse(value) as T) : value;
+}
+
+function mapTemplateRow(row: NotificationTemplateRow): NotificationTemplateEntityRecord {
+  const supportedChannels = parseJsonColumn(row.supported_channels);
+  const variables = parseJsonColumn(row.variables);
+  const channelTemplates = parseJsonColumn(row.channel_templates);
+  return {
+    id: row.id,
+    ...(row.category != null ? { category: row.category } : {}),
+    name: row.name,
+    description: row.description,
+    defaultPriority: row.default_priority,
+    ...(supportedChannels !== undefined ? { supportedChannels } : {}),
+    ...(variables !== undefined ? { variables } : {}),
+    ...(channelTemplates !== undefined ? { channelTemplates } : {}),
+    ...(row.last_modified != null ? { lastModified: row.last_modified } : {}),
+    ...(row.modified_by != null ? { modifiedBy: row.modified_by } : {}),
+    active: Boolean(row.active),
+    updatedAt: row.updated_at instanceof Date ? row.updated_at.toISOString() : String(row.updated_at),
+  };
+}
+
 interface QueryExecutorLike {
   query(sql: string, params?: unknown[]): Promise<unknown>;
 }
@@ -72,9 +115,9 @@ export class SuperadminNotificationsTemplatesRepository {
     const ds = this.assertReady();
     try {
       const rows = (await ds.query(
-        `SELECT payload FROM public.superadmin_notifications_templates_records WHERE deleted_at IS NULL ORDER BY updated_at DESC`,
-      )) as Array<{ payload: NotificationTemplateEntityRecord }>;
-      return rows.map((r) => r.payload);
+        `SELECT ${TEMPLATE_SELECT_COLUMNS} FROM public.superadmin_notifications_templates_records WHERE deleted_at IS NULL ORDER BY updated_at DESC`,
+      )) as NotificationTemplateRow[];
+      return rows.map((r) => mapTemplateRow(r));
     } catch (error) {
       if (error instanceof SuperadminNotificationsTemplatesInternalException) {
         throw error;
@@ -90,10 +133,10 @@ export class SuperadminNotificationsTemplatesRepository {
     const ds = this.assertReady();
     try {
       const rows = (await ds.query(
-        `SELECT payload FROM public.superadmin_notifications_templates_records WHERE deleted_at IS NULL AND id = $1 LIMIT 1`,
+        `SELECT ${TEMPLATE_SELECT_COLUMNS} FROM public.superadmin_notifications_templates_records WHERE deleted_at IS NULL AND id = $1 LIMIT 1`,
         [id],
-      )) as Array<{ payload: NotificationTemplateEntityRecord }>;
-      return rows[0]?.payload;
+      )) as NotificationTemplateRow[];
+      return rows[0] ? mapTemplateRow(rows[0]) : undefined;
     } catch (error) {
       if (error instanceof SuperadminNotificationsTemplatesInternalException) {
         throw error;
@@ -159,10 +202,40 @@ export class SuperadminNotificationsTemplatesRepository {
     try {
       const executeSave = async (executor: QueryExecutorLike): Promise<NotificationTemplateEntityRecord> => {
         await executor.query(
-          `INSERT INTO public.superadmin_notifications_templates_records (id, payload, updated_at)
-           VALUES ($1, $2::jsonb, NOW())
-           ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, deleted_at = NULL, updated_at = NOW()`,
-          [record.id, JSON.stringify(record)],
+          `INSERT INTO public.superadmin_notifications_templates_records (
+             id, category, name, description, default_priority, supported_channels,
+             variables, channel_templates, last_modified, modified_by, active, updated_at
+           )
+           VALUES (
+             $1, $2, $3, $4, $5, $6::jsonb,
+             $7::jsonb, $8::jsonb, $9, $10, $11, NOW()
+           )
+           ON CONFLICT (id) DO UPDATE SET
+             category = EXCLUDED.category,
+             name = EXCLUDED.name,
+             description = EXCLUDED.description,
+             default_priority = EXCLUDED.default_priority,
+             supported_channels = EXCLUDED.supported_channels,
+             variables = EXCLUDED.variables,
+             channel_templates = EXCLUDED.channel_templates,
+             last_modified = EXCLUDED.last_modified,
+             modified_by = EXCLUDED.modified_by,
+             active = EXCLUDED.active,
+             deleted_at = NULL,
+             updated_at = NOW()`,
+          [
+            record.id,
+            record.category ?? null,
+            record.name,
+            record.description,
+            record.defaultPriority,
+            record.supportedChannels ? JSON.stringify(record.supportedChannels) : null,
+            record.variables ? JSON.stringify(record.variables) : null,
+            record.channelTemplates ? JSON.stringify(record.channelTemplates) : null,
+            record.lastModified ?? null,
+            record.modifiedBy ?? null,
+            record.active ?? true,
+          ],
         );
         if (audit) {
           await this.writeAuditAndOutboxAsync(executor, record, audit);

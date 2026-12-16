@@ -19,6 +19,23 @@ import type {
   PlatformModuleStateRecord,
 } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-types/superadmin-features-overview-types.js';
 
+function mapRecordToDbRow(record: PlatformModuleStateRecord): Record<string, unknown> {
+  return {
+    module_id: record.moduleId,
+    module_key: record.key,
+    name: record.name,
+    description: record.description,
+    category: record.category,
+    min_plan_tier: record.minPlanTier,
+    api_endpoints: [...record.apiEndpoints],
+    platform_default: record.platformDefault,
+    starter_plan_allowed: record.starterPlanAllowed,
+    professional_plan_allowed: record.professionalPlanAllowed,
+    enterprise_plan_allowed: record.enterprisePlanAllowed,
+    updated_at: record.updatedAt,
+  };
+}
+
 function createFakeOverviewDataSource(initial: readonly PlatformModuleStateRecord[]) {
   const rows = new Map<string, PlatformModuleStateRecord>(initial.map((r) => [r.moduleId, r]));
   const pgAuditLogs: Record<string, unknown>[] = [];
@@ -27,8 +44,21 @@ function createFakeOverviewDataSource(initial: readonly PlatformModuleStateRecor
   async function query(sql: string, params: unknown[] = []) {
     if (sql.includes('INSERT INTO public.superadmin_features_overview_records')) {
       const moduleId = String(params[0]);
-      const payload = JSON.parse(String(params[1])) as PlatformModuleStateRecord;
-      rows.set(moduleId, payload);
+      const record: PlatformModuleStateRecord = {
+        moduleId,
+        key: String(params[1]) as PlatformModuleStateRecord['key'],
+        name: String(params[2]),
+        description: String(params[3]),
+        category: String(params[4]) as PlatformModuleStateRecord['category'],
+        minPlanTier: String(params[5]) as PlatformModuleStateRecord['minPlanTier'],
+        apiEndpoints: JSON.parse(String(params[6])) as readonly string[],
+        platformDefault: Boolean(params[7]),
+        starterPlanAllowed: Boolean(params[8]),
+        professionalPlanAllowed: Boolean(params[9]),
+        enterprisePlanAllowed: Boolean(params[10]),
+        updatedAt: new Date().toISOString(),
+      };
+      rows.set(moduleId, record);
       return [];
     }
     if (sql.includes('INSERT INTO public.audit_logs')) {
@@ -41,12 +71,12 @@ function createFakeOverviewDataSource(initial: readonly PlatformModuleStateRecor
     }
     if (sql.includes('FROM public.superadmin_features_overview_records') && sql.includes('module_id = $1')) {
       const found = rows.get(String(params[0]));
-      return found ? [{ payload: found }] : [];
+      return found ? [mapRecordToDbRow(found)] : [];
     }
     if (sql.includes('FROM public.superadmin_features_overview_records')) {
       return Array.from(rows.values())
         .sort((a, b) => a.moduleId.localeCompare(b.moduleId))
-        .map((payload) => ({ payload }));
+        .map((r) => mapRecordToDbRow(r));
     }
     return [];
   }

@@ -33,50 +33,40 @@ function normalizeAuditMeta(meta: SecurityThreatsAuditMeta): {
   return { requestId, actorRole, ipAddress };
 }
 
-function parseThreatPayload(row: Record<string, unknown>): SecurityThreatRecord | null {
-  const raw = row.payload;
-  const p =
-    typeof raw === 'string'
-      ? (JSON.parse(raw) as Record<string, unknown>)
-      : raw && typeof raw === 'object'
-        ? (raw as Record<string, unknown>)
-        : null;
-  if (!p) return null;
+const THREAT_SELECT_COLUMNS =
+  'id, severity, source_ip, description, status, detected_at, target_email, reason, mitigated_at, mitigated_by, updated_at';
 
-  const id = typeof row.id === 'string' && row.id.trim().length > 0
-    ? row.id
-    : typeof p.id === 'string'
-      ? p.id
-      : '';
+function mapThreatRow(row: Record<string, unknown>): SecurityThreatRecord | null {
+  const id = typeof row.id === 'string' && row.id.trim().length > 0 ? row.id : '';
   if (!id) return null;
 
-  const rawSeverity = String(p.severity ?? 'MEDIUM').toUpperCase();
+  const rawSeverity = String(row.severity ?? 'MEDIUM').toUpperCase();
   const severity: SecurityThreatRecord['severity'] =
     rawSeverity === 'LOW' || rawSeverity === 'MEDIUM' || rawSeverity === 'HIGH' || rawSeverity === 'CRITICAL'
       ? rawSeverity
       : 'MEDIUM';
 
-  const rawStatus = String(p.status ?? 'OPEN').toUpperCase();
+  const rawStatus = String(row.status ?? 'OPEN').toUpperCase();
   const status: SecurityThreatStatus = rawStatus === 'MITIGATED' ? 'MITIGATED' : 'OPEN';
 
   return {
     id,
     severity,
-    sourceIp: typeof p.sourceIp === 'string' ? p.sourceIp : '',
-    description: typeof p.description === 'string' ? p.description : '',
+    sourceIp: typeof row.source_ip === 'string' ? row.source_ip : '',
+    description: typeof row.description === 'string' ? row.description : '',
     status,
     detectedAt:
-      typeof p.detectedAt === 'string' && p.detectedAt.trim().length > 0
-        ? p.detectedAt
+      typeof row.detected_at === 'string' && row.detected_at.trim().length > 0
+        ? row.detected_at
         : typeof row.updated_at === 'string'
           ? row.updated_at
           : row.updated_at instanceof Date
             ? row.updated_at.toISOString()
             : new Date().toISOString(),
-    targetEmail: typeof p.targetEmail === 'string' ? p.targetEmail : null,
-    reason: typeof p.reason === 'string' ? p.reason : null,
-    mitigatedAt: typeof p.mitigatedAt === 'string' ? p.mitigatedAt : null,
-    mitigatedBy: typeof p.mitigatedBy === 'string' ? p.mitigatedBy : null,
+    targetEmail: typeof row.target_email === 'string' ? row.target_email : null,
+    reason: typeof row.reason === 'string' ? row.reason : null,
+    mitigatedAt: typeof row.mitigated_at === 'string' ? row.mitigated_at : null,
+    mitigatedBy: typeof row.mitigated_by === 'string' ? row.mitigated_by : null,
   };
 }
 
@@ -170,12 +160,12 @@ export class SuperadminSecurityThreatsReadRepository {
 
     if (query.severity !== 'ALL') {
       params.push(query.severity);
-      whereClauses.push(`UPPER(COALESCE(payload->>'severity', '')) = $${params.length}`);
+      whereClauses.push(`UPPER(severity) = $${params.length}`);
     }
 
     if (query.status !== 'ALL') {
       params.push(query.status);
-      whereClauses.push(`UPPER(COALESCE(payload->>'status', 'OPEN')) = $${params.length}`);
+      whereClauses.push(`UPPER(status) = $${params.length}`);
     }
 
     const search = query.search.trim();
@@ -183,7 +173,7 @@ export class SuperadminSecurityThreatsReadRepository {
       params.push(`%${search}%`);
       const p = `$${params.length}`;
       whereClauses.push(
-        `(COALESCE(payload->>'sourceIp', '') ILIKE ${p} OR COALESCE(payload->>'description', '') ILIKE ${p} OR COALESCE(payload->>'targetEmail', '') ILIKE ${p} OR COALESCE(payload->>'reason', '') ILIKE ${p})`,
+        `(source_ip ILIKE ${p} OR description ILIKE ${p} OR COALESCE(target_email, '') ILIKE ${p} OR COALESCE(reason, '') ILIKE ${p})`,
       );
     }
 
@@ -204,25 +194,25 @@ export class SuperadminSecurityThreatsReadRepository {
       const summaryRows = (await ds.query(
         `SELECT
            COUNT(*)::int AS total_all,
-           COUNT(*) FILTER (WHERE UPPER(COALESCE(payload->>'status', 'OPEN')) = 'OPEN')::int AS open_count,
-           COUNT(*) FILTER (WHERE UPPER(COALESCE(payload->>'status', 'OPEN')) = 'MITIGATED')::int AS mitigated_count,
-           COUNT(*) FILTER (WHERE UPPER(COALESCE(payload->>'severity', '')) IN ('HIGH', 'CRITICAL'))::int AS critical_count
+           COUNT(*) FILTER (WHERE UPPER(status) = 'OPEN')::int AS open_count,
+           COUNT(*) FILTER (WHERE UPPER(status) = 'MITIGATED')::int AS mitigated_count,
+           COUNT(*) FILTER (WHERE UPPER(severity) IN ('HIGH', 'CRITICAL'))::int AS critical_count
          FROM ${TABLE_NAME}
          WHERE deleted_at IS NULL`,
       )) as Array<Record<string, unknown>>;
 
       const dataParams = [...params, limit, offset];
       const rows = (await ds.query(
-        `SELECT id, payload, updated_at
+        `SELECT ${THREAT_SELECT_COLUMNS}
          FROM ${TABLE_NAME}
          WHERE ${whereSql}
-         ORDER BY COALESCE(payload->>'detectedAt', '') DESC, updated_at DESC
+         ORDER BY detected_at DESC, updated_at DESC
          LIMIT $${dataParams.length - 1} OFFSET $${dataParams.length}`,
         dataParams,
       )) as Array<Record<string, unknown>>;
 
       const items = rows
-        .map(parseThreatPayload)
+        .map(mapThreatRow)
         .filter((item): item is SecurityThreatRecord => item !== null);
 
       const summaryRow = summaryRows[0] ?? {};
@@ -261,11 +251,11 @@ export class SuperadminSecurityThreatsReadRepository {
     const ds = this.assertReadableSource();
     try {
       const rows = (await ds.query(
-        `SELECT id, payload, updated_at FROM ${TABLE_NAME} WHERE id = $1 AND deleted_at IS NULL LIMIT 1`,
+        `SELECT ${THREAT_SELECT_COLUMNS} FROM ${TABLE_NAME} WHERE id = $1 AND deleted_at IS NULL LIMIT 1`,
         [id],
       )) as Array<Record<string, unknown>>;
       if (rows.length === 0) return null;
-      return parseThreatPayload(rows[0]);
+      return mapThreatRow(rows[0]);
     } catch (error) {
       throw new SuperadminSecurityThreatsInternalException(
         'SECURITY.THREATS.LOOKUP_FAILED',
@@ -282,13 +272,35 @@ export class SuperadminSecurityThreatsReadRepository {
     try {
       await ds.transaction(async (tx) => {
         await tx.query(
-          `INSERT INTO ${TABLE_NAME} (id, payload, updated_at, deleted_at)
-           VALUES ($1, $2::jsonb, NOW(), NULL)
+          `INSERT INTO ${TABLE_NAME} (
+             id, severity, source_ip, description, status, detected_at,
+             target_email, reason, mitigated_at, mitigated_by, updated_at, deleted_at
+           )
+           VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, NOW(), NULL)
            ON CONFLICT (id) DO UPDATE SET
-             payload = EXCLUDED.payload,
+             severity = EXCLUDED.severity,
+             source_ip = EXCLUDED.source_ip,
+             description = EXCLUDED.description,
+             status = EXCLUDED.status,
+             detected_at = EXCLUDED.detected_at,
+             target_email = EXCLUDED.target_email,
+             reason = EXCLUDED.reason,
+             mitigated_at = EXCLUDED.mitigated_at,
+             mitigated_by = EXCLUDED.mitigated_by,
              updated_at = NOW(),
              deleted_at = NULL`,
-          [threat.id, JSON.stringify(threat)],
+          [
+            threat.id,
+            threat.severity,
+            threat.sourceIp,
+            threat.description,
+            threat.status,
+            threat.detectedAt,
+            threat.targetEmail ?? null,
+            threat.reason ?? null,
+            threat.mitigatedAt ?? null,
+            threat.mitigatedBy ?? null,
+          ],
         );
 
         await this.appendAuditAndOutbox(tx, 'REPORT_THREAT', threat.id, auditMeta, {
@@ -322,25 +334,30 @@ export class SuperadminSecurityThreatsReadRepository {
     try {
       return await ds.transaction(async (tx) => {
         const rows = (await tx.query(
-          `SELECT id, payload, updated_at FROM ${TABLE_NAME} WHERE id = $1 AND deleted_at IS NULL FOR UPDATE`,
+          `SELECT ${THREAT_SELECT_COLUMNS} FROM ${TABLE_NAME} WHERE id = $1 AND deleted_at IS NULL FOR UPDATE`,
           [id],
         )) as Array<Record<string, unknown>>;
         if (rows.length === 0) return null;
-        const current = parseThreatPayload(rows[0]);
+        const current = mapThreatRow(rows[0]);
         if (!current) return null;
 
+        const mitigatedAt = status === 'MITIGATED' ? new Date().toISOString() : null;
+        const mitigatedBy = status === 'MITIGATED' ? auditMeta.actorId : null;
         const nextRecord: SecurityThreatRecord = {
           ...current,
           status,
-          mitigatedAt: status === 'MITIGATED' ? new Date().toISOString() : null,
-          mitigatedBy: status === 'MITIGATED' ? auditMeta.actorId : null,
+          mitigatedAt,
+          mitigatedBy,
         };
 
         await tx.query(
           `UPDATE ${TABLE_NAME}
-           SET payload = $2::jsonb, updated_at = NOW()
+           SET status = $2,
+               mitigated_at = $3,
+               mitigated_by = $4,
+               updated_at = NOW()
            WHERE id = $1 AND deleted_at IS NULL`,
-          [id, JSON.stringify(nextRecord)],
+          [id, status, mitigatedAt, mitigatedBy],
         );
 
         await this.appendAuditAndOutbox(

@@ -117,14 +117,44 @@ export class SuperadminSystemHealthOverviewReadRepository implements SystemHealt
       return null;
     }
     try {
+      if (id === 'deployments') {
+        const rows = (await this.dataSource.query(
+          `SELECT deployments
+           FROM public.superadmin_system_health_overview_records
+           WHERE deleted_at IS NULL AND id = $1
+           LIMIT 1`,
+          [id],
+        )) as Array<{ deployments: T | string | null }>;
+        if (!rows[0] || rows[0].deployments == null) return null;
+        return (typeof rows[0].deployments === 'string'
+          ? JSON.parse(rows[0].deployments)
+          : rows[0].deployments) as T;
+      }
+
       const rows = (await this.dataSource.query(
-        `SELECT payload
+        `SELECT api_rate_limiter, queue_workers, db_read_replica_router, webhook_egress, apm_distributed_tracing, maintenance_gate
          FROM public.superadmin_system_health_overview_records
          WHERE deleted_at IS NULL AND id = $1
          LIMIT 1`,
         [id],
-      )) as Array<{ payload: T }>;
-      return rows[0]?.payload ?? null;
+      )) as Array<{
+        api_rate_limiter: boolean;
+        queue_workers: boolean;
+        db_read_replica_router: boolean;
+        webhook_egress: boolean;
+        apm_distributed_tracing: boolean;
+        maintenance_gate: boolean;
+      }>;
+      const row = rows[0];
+      if (!row) return null;
+      return {
+        apiRateLimiter: Boolean(row.api_rate_limiter),
+        queueWorkers: Boolean(row.queue_workers),
+        dbReadReplicaRouter: Boolean(row.db_read_replica_router),
+        webhookEgress: Boolean(row.webhook_egress),
+        apmDistributedTracing: Boolean(row.apm_distributed_tracing),
+        maintenanceGate: Boolean(row.maintenance_gate),
+      } as T;
     } catch {
       return null;
     }
@@ -145,12 +175,40 @@ export class SuperadminSystemHealthOverviewReadRepository implements SystemHealt
     const ds = this.assertWritableSource();
     try {
       await ds.transaction(async (tx) => {
-        if (params.stateId && params.statePayload !== undefined) {
+        if (params.stateId === 'deployments' && params.statePayload !== undefined) {
           await tx.query(
-            `INSERT INTO public.superadmin_system_health_overview_records (id, payload, updated_at, deleted_at)
+            `INSERT INTO public.superadmin_system_health_overview_records (id, deployments, updated_at, deleted_at)
              VALUES ($1, $2::jsonb, NOW(), NULL)
-             ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW(), deleted_at = NULL`,
+             ON CONFLICT (id) DO UPDATE SET deployments = EXCLUDED.deployments, updated_at = NOW(), deleted_at = NULL`,
             [params.stateId, JSON.stringify(params.statePayload)],
+          );
+        } else if (params.stateId && params.statePayload !== undefined && typeof params.statePayload === 'object') {
+          const ctrl = params.statePayload as Record<string, unknown>;
+          await tx.query(
+            `INSERT INTO public.superadmin_system_health_overview_records (
+               id, api_rate_limiter, queue_workers, db_read_replica_router,
+               webhook_egress, apm_distributed_tracing, maintenance_gate,
+               updated_at, deleted_at
+             )
+             VALUES ($1, $2, $3, $4, $5, $6, $7, NOW(), NULL)
+             ON CONFLICT (id) DO UPDATE SET
+               api_rate_limiter = EXCLUDED.api_rate_limiter,
+               queue_workers = EXCLUDED.queue_workers,
+               db_read_replica_router = EXCLUDED.db_read_replica_router,
+               webhook_egress = EXCLUDED.webhook_egress,
+               apm_distributed_tracing = EXCLUDED.apm_distributed_tracing,
+               maintenance_gate = EXCLUDED.maintenance_gate,
+               updated_at = NOW(),
+               deleted_at = NULL`,
+            [
+              params.stateId,
+              ctrl.apiRateLimiter ?? true,
+              ctrl.queueWorkers ?? true,
+              ctrl.dbReadReplicaRouter ?? true,
+              ctrl.webhookEgress ?? true,
+              ctrl.apmDistributedTracing ?? true,
+              ctrl.maintenanceGate ?? false,
+            ],
           );
         }
 

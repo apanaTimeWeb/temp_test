@@ -152,6 +152,22 @@ import { AdminAccountingDailySettlementAddDiscrepancyReason1796600000002 } from 
 import { PublicAuthPasswordRecoveryCreateOtpsTable1796600000002 } from '@/backend-public-auth/public-auth-modules/auth-password-recovery/password-recovery/recovery-migrations/1796600000002-PublicAuthPasswordRecovery-CreateOtpsTable.js';
 import { AdminCommunicationComplaintsAddStudentName1796600000003 } from '@/backend-admin/admin-modules/admin-communication/communication-complaints/complaints-migrations/1796600000003-AdminCommunicationComplaints-AddStudentName.js';
 import { AdminFinancePaymentsCreateLedgerEntriesTable1796600000004 } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-migrations/1796600000004-AdminFinancePayments-CreateLedgerEntriesTable.js';
+import { SuperadminUsersAndSecurityAccountsConvertToRelational1796600000010 } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-directory/directory-migrations/1796600000010-SuperadminUsersAndSecurityAccounts-ConvertToRelational.js';
+import { SuperadminBillingSubscriptionsUsageConvertToRelational1796600000011 } from '@/backend-superadmin/superadmin-modules/superadmin-billing/billing-invoices/invoices-migrations/1796600000011-SuperadminBillingSubscriptionsUsage-ConvertToRelational.js';
+import { SuperadminCommunicationSupportFeaturesConvertToRelational1796600000012 } from '@/backend-superadmin/superadmin-modules/superadmin-communication/communication-notices/notices-migrations/1796600000012-SuperadminCommunicationSupportFeatures-ConvertToRelational.js';
+import { SuperadminSecuritySuiteConvertToRelational1796600000013 } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-active-sessions/active-sessions-migrations/1796600000013-SuperadminSecuritySuite-ConvertToRelational.js';
+import { SuperadminIntegrationsAndDataOpsConvertToRelational1796600000014 } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/overview-migrations/1796600000014-SuperadminIntegrationsAndDataOps-ConvertToRelational.js';
+import { SuperadminSettingsAndHealthConvertToRelational1796600000015 } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-branding/branding-migrations/1796600000015-SuperadminSettingsAndHealth-ConvertToRelational.js';
+import { ManagerAttendanceDailyCreateTable1796600000020 } from '@/backend-manager/manager-modules/manager-attendance/attendance-daily/daily-migrations/1796600000020-ManagerAttendanceDaily-CreateTable.js';
+import { ManagerFinanceFinesPaymentsCreateTable1796600000021 } from '@/backend-manager/manager-modules/manager-finance/finance-fines-payments/fines-payments-migrations/1796600000021-ManagerFinanceFinesPayments-CreateTable.js';
+import { ManagerFinancePaymentPromisesCreateTable1796600000022 } from '@/backend-manager/manager-modules/manager-finance/finance-payment-promises/payment-promises-migrations/1796600000022-ManagerFinancePaymentPromises-CreateTable.js';
+import { ManagerFinanceSubscriptionsCreateTable1796600000023 } from '@/backend-manager/manager-modules/manager-finance/finance-subscriptions/subscriptions-migrations/1796600000023-ManagerFinanceSubscriptions-CreateTable.js';
+import { ManagerFinanceTrustScoresCreateTable1796600000024 } from '@/backend-manager/manager-modules/manager-finance/finance-trust-scores/trust-scores-migrations/1796600000024-ManagerFinanceTrustScores-CreateTable.js';
+import { ManagerMembersAlumniCreateTable1796600000025 } from '@/backend-manager/manager-modules/manager-members/members-alumni/alumni-migrations/1796600000025-ManagerMembersAlumni-CreateTable.js';
+import { ManagerMembersGroupAdmissionCreateTable1796600000026 } from '@/backend-manager/manager-modules/manager-members/members-group-admission/group-admission-migrations/1796600000026-ManagerMembersGroupAdmission-CreateTable.js';
+import { ManagerMembersIdCardGeneratorCreateTable1796600000027 } from '@/backend-manager/manager-modules/manager-members/members-id-card-generator/id-card-generator-migrations/1796600000027-ManagerMembersIdCardGenerator-CreateTable.js';
+import { ManagerSeatsHistoryCreateTable1796600000028 } from '@/backend-manager/manager-modules/manager-seats/seats-history/history-migrations/1796600000028-ManagerSeatsHistory-CreateTable.js';
+import { ManagerCoreIdempotencyCreateTable1796600000029 } from '@/backend-manager/manager-core/manager-migrations/1796600000029-ManagerCoreIdempotency-CreateTable.js';
 
 export const MASTER_RUNTIME_MIGRATIONS = [
   CoreIdentityCreateGlobalUsers1796474027874,
@@ -305,4 +321,20 @@ export const MASTER_RUNTIME_MIGRATIONS = [
   PublicAuthPasswordRecoveryCreateOtpsTable1796600000002,
   AdminCommunicationComplaintsAddStudentName1796600000003,
   AdminFinancePaymentsCreateLedgerEntriesTable1796600000004,
+  SuperadminUsersAndSecurityAccountsConvertToRelational1796600000010,
+  SuperadminBillingSubscriptionsUsageConvertToRelational1796600000011,
+  SuperadminCommunicationSupportFeaturesConvertToRelational1796600000012,
+  SuperadminSecuritySuiteConvertToRelational1796600000013,
+  SuperadminIntegrationsAndDataOpsConvertToRelational1796600000014,
+  SuperadminSettingsAndHealthConvertToRelational1796600000015,
+  ManagerAttendanceDailyCreateTable1796600000020,
+  ManagerFinanceFinesPaymentsCreateTable1796600000021,
+  ManagerFinancePaymentPromisesCreateTable1796600000022,
+  ManagerFinanceSubscriptionsCreateTable1796600000023,
+  ManagerFinanceTrustScoresCreateTable1796600000024,
+  ManagerMembersAlumniCreateTable1796600000025,
+  ManagerMembersGroupAdmissionCreateTable1796600000026,
+  ManagerMembersIdCardGeneratorCreateTable1796600000027,
+  ManagerSeatsHistoryCreateTable1796600000028,
+  ManagerCoreIdempotencyCreateTable1796600000029,
 ] as const;

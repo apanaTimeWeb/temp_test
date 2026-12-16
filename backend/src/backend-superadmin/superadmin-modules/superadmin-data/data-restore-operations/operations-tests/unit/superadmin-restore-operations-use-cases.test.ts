@@ -18,12 +18,15 @@ const LIBRARY_ID = '22222222-2222-4222-8222-222222222222';
 
 function createFakeDataSource() {
   const jobs: Record<string, unknown>[] = [];
-  const backupSnapshots = new Map<string, { id: string; payload: Record<string, unknown>; updated_at: string }>([
+  const backupSnapshots = new Map<string, Record<string, unknown>>([
     [
       BACKUP_ONLY_SNAPSHOT_ID,
       {
         id: BACKUP_ONLY_SNAPSHOT_ID,
-        payload: { scope: 'FULL_PLATFORM', status: 'COMPLETED', verificationStatus: 'UNTESTED', sizeBytes: 4096 },
+        scope: 'FULL_PLATFORM',
+        status: 'COMPLETED',
+        verification_status: 'UNTESTED',
+        size_bytes: 4096,
         updated_at: '2026-12-13T10:00:00.000Z',
       },
     ],
@@ -67,7 +70,7 @@ function createFakeDataSource() {
       const targetSnapshot = String(params[0]);
       const found = backupSnapshots.get(targetSnapshot);
       if (!found) return [];
-      found.payload = { ...found.payload, verificationStatus: 'VERIFIED' };
+      found.verification_status = 'VERIFIED';
       return [{ id: found.id }];
     }
     if (sql.includes('FROM public.superadmin_restore_operations_records') && sql.includes('ORDER BY created_at DESC')) {

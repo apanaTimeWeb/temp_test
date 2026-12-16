@@ -329,7 +329,7 @@ export class SuperadminExportManagementStoreRepository {
           [
             randomUUID(),
             randomUUID(),
-            job.id,
+            normalizeUuidOrNull(job.id) ?? randomUUID(),
             JSON.stringify({ id: job.id, scope: job.scope ?? 'TENANT', format: job.format, libraryId: job.libraryId ?? null, branchId: job.branchId ?? null, entities: metadata.entities }),
           ],
         );

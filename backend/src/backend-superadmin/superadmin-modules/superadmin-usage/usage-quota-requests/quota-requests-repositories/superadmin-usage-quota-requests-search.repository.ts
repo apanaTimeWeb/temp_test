@@ -17,6 +17,77 @@ import type {
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+const QUOTA_REQUEST_SELECT_COLUMNS =
+  'id, library_id, library_name, plan_name, resource_type, current_usage, current_limit, requested_limit, unit, business_justification, submitted_by_name, submitted_by_email, submitted_by_role, submitted_at, approved_limit, addon_fee_monthly_inr, status, review_notes, rejection_reason, requested_at, reviewed_at, reviewed_by';
+
+interface QuotaRequestRow {
+  readonly id: string;
+  readonly library_id: string;
+  readonly library_name: string;
+  readonly plan_name: string | null;
+  readonly resource_type: QuotaRequestRecord['resourceType'];
+  readonly current_usage: string | number | null;
+  readonly current_limit: number;
+  readonly requested_limit: number;
+  readonly unit: string | null;
+  readonly business_justification: string | null;
+  readonly submitted_by_name: string | null;
+  readonly submitted_by_email: string | null;
+  readonly submitted_by_role: string | null;
+  readonly submitted_at: Date | string | null;
+  readonly approved_limit: number | null;
+  readonly addon_fee_monthly_inr: string | number;
+  readonly status: QuotaRequestRecord['status'];
+  readonly review_notes: string | null;
+  readonly rejection_reason: string | null;
+  readonly requested_at: Date | string | null;
+  readonly reviewed_at: Date | string | null;
+  readonly reviewed_by: string | null;
+}
+
+function toIsoOptional(value: Date | string | null | undefined): string | undefined {
+  if (value == null) return undefined;
+  return value instanceof Date ? value.toISOString() : String(value);
+}
+
+function mapQuotaRequestRow(row: QuotaRequestRow): QuotaRequestRecord {
+  const submittedAt = toIsoOptional(row.submitted_at);
+  const requestedAt = toIsoOptional(row.requested_at);
+  const reviewedAt = toIsoOptional(row.reviewed_at);
+  const hasSubmitter =
+    row.submitted_by_name != null || row.submitted_by_email != null || row.submitted_by_role != null;
+  return {
+    id: row.id,
+    libraryId: row.library_id,
+    libraryName: row.library_name,
+    ...(row.plan_name != null ? { planName: row.plan_name } : {}),
+    resourceType: row.resource_type,
+    ...(row.current_usage != null ? { currentUsage: Number(row.current_usage) } : {}),
+    currentLimit: Number(row.current_limit ?? 0),
+    requestedLimit: Number(row.requested_limit ?? 0),
+    ...(row.unit != null ? { unit: row.unit } : {}),
+    ...(row.business_justification != null ? { businessJustification: row.business_justification } : {}),
+    ...(hasSubmitter
+      ? {
+          submittedBy: {
+            name: row.submitted_by_name ?? '',
+            email: row.submitted_by_email ?? '',
+            role: row.submitted_by_role ?? '',
+          },
+        }
+      : {}),
+    ...(submittedAt !== undefined ? { submittedAt } : {}),
+    approvedLimit: row.approved_limit != null ? Number(row.approved_limit) : null,
+    addonFeeMonthlyInr: Number(row.addon_fee_monthly_inr ?? 0),
+    status: row.status,
+    ...(row.review_notes != null ? { reviewNotes: row.review_notes } : {}),
+    ...(row.rejection_reason != null ? { rejectionReason: row.rejection_reason } : {}),
+    requestedAt: requestedAt ?? new Date().toISOString(),
+    ...(reviewedAt !== undefined ? { reviewedAt } : {}),
+    ...(row.reviewed_by != null ? { reviewedBy: row.reviewed_by } : {}),
+  };
+}
+
 function normalizeAuditMeta(actor: QuotaRequestsActorContext): {
   requestId: string | null;
   actorRole: string;
@@ -59,9 +130,9 @@ export class SuperadminUsageQuotaRequestsSearchRepository implements QuotaReques
     const ds = this.assertReadableSource();
     try {
       const rows = (await ds.query(
-        `SELECT payload FROM public.superadmin_usage_quota_requests_records WHERE deleted_at IS NULL ORDER BY updated_at DESC`,
-      )) as Array<{ payload: QuotaRequestRecord }>;
-      return rows.map((r) => r.payload);
+        `SELECT ${QUOTA_REQUEST_SELECT_COLUMNS} FROM public.superadmin_usage_quota_requests_records WHERE deleted_at IS NULL ORDER BY updated_at DESC`,
+      )) as QuotaRequestRow[];
+      return rows.map((r) => mapQuotaRequestRow(r));
     } catch (error) {
       if (error instanceof SuperadminUsageQuotaRequestsInternalException) throw error;
       throw new SuperadminUsageQuotaRequestsInternalException(
@@ -74,10 +145,10 @@ export class SuperadminUsageQuotaRequestsSearchRepository implements QuotaReques
     const ds = this.assertReadableSource();
     try {
       const rows = (await ds.query(
-        `SELECT payload FROM public.superadmin_usage_quota_requests_records WHERE deleted_at IS NULL AND id = $1 LIMIT 1`,
+        `SELECT ${QUOTA_REQUEST_SELECT_COLUMNS} FROM public.superadmin_usage_quota_requests_records WHERE deleted_at IS NULL AND id = $1 LIMIT 1`,
         [id],
-      )) as Array<{ payload: QuotaRequestRecord }>;
-      return rows[0]?.payload ?? null;
+      )) as QuotaRequestRow[];
+      return rows[0] ? mapQuotaRequestRow(rows[0]) : null;
     } catch (error) {
       if (error instanceof SuperadminUsageQuotaRequestsInternalException) throw error;
       throw new SuperadminUsageQuotaRequestsInternalException(
@@ -111,13 +182,13 @@ export class SuperadminUsageQuotaRequestsSearchRepository implements QuotaReques
     const status = filter.status?.trim();
     if (status && status.toUpperCase() !== 'ALL') {
       params.push(status.toUpperCase());
-      conditions.push(`UPPER(COALESCE(payload->>'status', '')) = $${params.length}`);
+      conditions.push(`UPPER(status) = $${params.length}`);
     }
 
     const resourceType = filter.resourceType?.trim();
     if (resourceType && resourceType.toUpperCase() !== 'ALL') {
       params.push(resourceType.toUpperCase());
-      conditions.push(`UPPER(COALESCE(payload->>'resourceType', '')) = $${params.length}`);
+      conditions.push(`UPPER(resource_type) = $${params.length}`);
     }
 
     const search = filter.search?.trim();
@@ -125,7 +196,7 @@ export class SuperadminUsageQuotaRequestsSearchRepository implements QuotaReques
       params.push(`%${search}%`);
       const p = `$${params.length}`;
       conditions.push(
-        `(id ILIKE ${p} OR COALESCE(payload->>'libraryName', '') ILIKE ${p} OR COALESCE(payload->>'planName', '') ILIKE ${p} OR COALESCE(payload->>'businessJustification', '') ILIKE ${p} OR COALESCE(payload->'submittedBy'->>'name', '') ILIKE ${p})`,
+        `(id ILIKE ${p} OR library_name ILIKE ${p} OR COALESCE(plan_name, '') ILIKE ${p} OR COALESCE(business_justification, '') ILIKE ${p} OR COALESCE(submitted_by_name, '') ILIKE ${p})`,
       );
     }
 
@@ -142,11 +213,11 @@ export class SuperadminUsageQuotaRequestsSearchRepository implements QuotaReques
       const summaryRows = (await ds.query(
         `SELECT
            COUNT(*)::int AS total_requests,
-           COUNT(*) FILTER (WHERE UPPER(COALESCE(payload->>'status', '')) = 'PENDING')::int AS pending_count,
-           COUNT(*) FILTER (WHERE UPPER(COALESCE(payload->>'status', '')) = 'APPROVED')::int AS approved_count,
-           COUNT(*) FILTER (WHERE UPPER(COALESCE(payload->>'status', '')) = 'REJECTED')::int AS rejected_count,
-           COUNT(*) FILTER (WHERE UPPER(COALESCE(payload->>'resourceType', '')) = 'BRANCH')::int AS branch_count,
-           COALESCE(SUM(CASE WHEN UPPER(COALESCE(payload->>'status', '')) = 'APPROVED' THEN COALESCE((payload->>'addonFeeMonthlyInr')::numeric, 0) ELSE 0 END), 0)::float AS addon_mrr
+           COUNT(*) FILTER (WHERE UPPER(status) = 'PENDING')::int AS pending_count,
+           COUNT(*) FILTER (WHERE UPPER(status) = 'APPROVED')::int AS approved_count,
+           COUNT(*) FILTER (WHERE UPPER(status) = 'REJECTED')::int AS rejected_count,
+           COUNT(*) FILTER (WHERE UPPER(resource_type) = 'BRANCH')::int AS branch_count,
+           COALESCE(SUM(CASE WHEN UPPER(status) = 'APPROVED' THEN COALESCE(addon_fee_monthly_inr, 0) ELSE 0 END), 0)::float AS addon_mrr
          FROM public.superadmin_usage_quota_requests_records
          WHERE deleted_at IS NULL`,
       )) as Array<{
@@ -172,16 +243,16 @@ export class SuperadminUsageQuotaRequestsSearchRepository implements QuotaReques
 
       const pageParams = [...params, filter.limit, offset];
       const itemRows = (await ds.query(
-        `SELECT payload
+        `SELECT ${QUOTA_REQUEST_SELECT_COLUMNS}
          FROM public.superadmin_usage_quota_requests_records
          WHERE ${whereClause}
          ORDER BY updated_at DESC, id ASC
          LIMIT $${pageParams.length - 1} OFFSET $${pageParams.length}`,
         pageParams,
-      )) as Array<{ payload: QuotaRequestRecord }>;
+      )) as QuotaRequestRow[];
 
       return {
-        items: itemRows.map((row) => row.payload),
+        items: itemRows.map((row) => mapQuotaRequestRow(row)),
         total,
         page: filter.page,
         limit: filter.limit,
@@ -204,10 +275,68 @@ export class SuperadminUsageQuotaRequestsSearchRepository implements QuotaReques
     try {
       await ds.transaction(async (tx) => {
         await tx.query(
-          `INSERT INTO public.superadmin_usage_quota_requests_records (id, payload, updated_at, deleted_at)
-           VALUES ($1, $2::jsonb, NOW(), NULL)
-           ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW(), deleted_at = NULL`,
-          [record.id, JSON.stringify(record)],
+          `INSERT INTO public.superadmin_usage_quota_requests_records (
+             id, library_id, library_name, plan_name, resource_type, current_usage, current_limit,
+             requested_limit, unit, business_justification, submitted_by_name, submitted_by_email,
+             submitted_by_role, submitted_at, approved_limit, addon_fee_monthly_inr, status,
+             review_notes, rejection_reason, requested_at, reviewed_at, reviewed_by,
+             updated_at, deleted_at
+           )
+           VALUES (
+             $1, $2, $3, $4, $5, $6, $7,
+             $8, $9, $10, $11, $12,
+             $13, $14::timestamptz, $15, $16, $17,
+             $18, $19, $20::timestamptz, $21::timestamptz, $22,
+             NOW(), NULL
+           )
+           ON CONFLICT (id) DO UPDATE SET
+             library_id = EXCLUDED.library_id,
+             library_name = EXCLUDED.library_name,
+             plan_name = EXCLUDED.plan_name,
+             resource_type = EXCLUDED.resource_type,
+             current_usage = EXCLUDED.current_usage,
+             current_limit = EXCLUDED.current_limit,
+             requested_limit = EXCLUDED.requested_limit,
+             unit = EXCLUDED.unit,
+             business_justification = EXCLUDED.business_justification,
+             submitted_by_name = EXCLUDED.submitted_by_name,
+             submitted_by_email = EXCLUDED.submitted_by_email,
+             submitted_by_role = EXCLUDED.submitted_by_role,
+             submitted_at = EXCLUDED.submitted_at,
+             approved_limit = EXCLUDED.approved_limit,
+             addon_fee_monthly_inr = EXCLUDED.addon_fee_monthly_inr,
+             status = EXCLUDED.status,
+             review_notes = EXCLUDED.review_notes,
+             rejection_reason = EXCLUDED.rejection_reason,
+             requested_at = EXCLUDED.requested_at,
+             reviewed_at = EXCLUDED.reviewed_at,
+             reviewed_by = EXCLUDED.reviewed_by,
+             updated_at = NOW(),
+             deleted_at = NULL`,
+          [
+            record.id,
+            record.libraryId ?? '',
+            record.libraryName ?? '',
+            record.planName ?? null,
+            record.resourceType ?? '',
+            record.currentUsage ?? null,
+            Number(record.currentLimit ?? 0),
+            Number(record.requestedLimit ?? 0),
+            record.unit ?? null,
+            record.businessJustification ?? null,
+            record.submittedBy?.name ?? null,
+            record.submittedBy?.email ?? null,
+            record.submittedBy?.role ?? null,
+            record.submittedAt ?? null,
+            record.approvedLimit ?? null,
+            Number(record.addonFeeMonthlyInr ?? 0),
+            record.status ?? 'PENDING',
+            record.reviewNotes ?? null,
+            record.rejectionReason ?? null,
+            record.requestedAt ?? null,
+            record.reviewedAt ?? null,
+            record.reviewedBy ?? null,
+          ],
         );
 
         const auditableActorId = await this.resolveAuditableActorId(tx, actor.actorId);

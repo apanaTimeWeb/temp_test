@@ -29,6 +29,31 @@ export interface BrandingAuditMeta {
 const DEFAULT_BRANDING_KEY = 'default';
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+const BRANDING_SELECT_COLUMNS =
+  'library_name, tagline, primary_color, accent_color, logo_url, logo_file_name, updated_at';
+
+interface BrandingRow {
+  readonly library_name: string;
+  readonly tagline: string;
+  readonly primary_color: string;
+  readonly accent_color: string;
+  readonly logo_url: string | null;
+  readonly logo_file_name: string | null;
+  readonly updated_at: Date | string;
+}
+
+function mapBrandingRow(row: BrandingRow): SuperadminSettingsBrandingRecord {
+  return {
+    libraryName: row.library_name,
+    tagline: row.tagline,
+    primaryColor: row.primary_color,
+    accentColor: row.accent_color,
+    logoUrl: row.logo_url ?? null,
+    logoFileName: row.logo_file_name ?? null,
+    updatedAt: row.updated_at instanceof Date ? row.updated_at.toISOString() : String(row.updated_at),
+  };
+}
+
 function normalizeAuditMeta(meta: BrandingAuditMeta): {
   requestId: string | null;
   actorRole: string;
@@ -141,11 +166,11 @@ export class SuperadminSettingsBrandingReadRepository {
     const ds = this.assertReadableSource();
     try {
       const rows = (await ds.query(
-        `SELECT payload FROM public.superadmin_settings_branding_records
+        `SELECT ${BRANDING_SELECT_COLUMNS} FROM public.superadmin_settings_branding_records
          WHERE branding_key = $1 AND deleted_at IS NULL LIMIT 1`,
         [DEFAULT_BRANDING_KEY],
-      )) as Array<{ payload: SuperadminSettingsBrandingRecord }>;
-      return rows[0]?.payload ?? null;
+      )) as BrandingRow[];
+      return rows[0] ? mapBrandingRow(rows[0]) : null;
     } catch (err) {
       if (err instanceof SuperadminSettingsBrandingInternalException) throw err;
       throw new SuperadminSettingsBrandingInternalException(
@@ -166,13 +191,29 @@ export class SuperadminSettingsBrandingReadRepository {
     try {
       await ds.transaction(async (tx) => {
         await tx.query(
-          `INSERT INTO public.superadmin_settings_branding_records (branding_key, payload, updated_at, deleted_at)
-           VALUES ($1, $2::jsonb, NOW(), NULL)
+          `INSERT INTO public.superadmin_settings_branding_records (
+             branding_key, library_name, tagline, primary_color, accent_color,
+             logo_url, logo_file_name, updated_at, deleted_at
+           )
+           VALUES ($1, $2, $3, $4, $5, $6, $7, NOW(), NULL)
            ON CONFLICT (branding_key) DO UPDATE SET
-             payload = EXCLUDED.payload,
+             library_name = EXCLUDED.library_name,
+             tagline = EXCLUDED.tagline,
+             primary_color = EXCLUDED.primary_color,
+             accent_color = EXCLUDED.accent_color,
+             logo_url = EXCLUDED.logo_url,
+             logo_file_name = EXCLUDED.logo_file_name,
              updated_at = NOW(),
              deleted_at = NULL`,
-          [DEFAULT_BRANDING_KEY, JSON.stringify(state)],
+          [
+            DEFAULT_BRANDING_KEY,
+            state.libraryName,
+            state.tagline,
+            state.primaryColor,
+            state.accentColor,
+            state.logoUrl ?? null,
+            state.logoFileName ?? null,
+          ],
         );
 
         await this.appendAuditAndOutbox(
