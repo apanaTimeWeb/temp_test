@@ -65,8 +65,8 @@
   /* ═══════════════ BUTTONS ═══════════════ */
 
   .mgr-btn-primary {
-    background: linear-gradient(135deg, var(--color-primary), var(--color-purple-text));
-    color: var(--color-text-primary);
+    background: var(--color-primary);
+    color: var(--color-text-on-primary);
     border: none;
     border-radius: 8px;
     padding: 10px 20px;
@@ -74,7 +74,7 @@
     font-weight: 500;
     font-family: inherit;
     cursor: pointer;
-    box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+    box-shadow: var(--shadow-card);
     transition: all theme(--animate-duration-fast);
     display: inline-flex;
     align-items: center;
@@ -83,8 +83,8 @@
   }
 
   .mgr-btn-primary:hover {
-    background: linear-gradient(135deg, var(--color-primary), var(--color-purple-text));
-    box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+    background: var(--color-primary-hover);
+    box-shadow: var(--shadow-popover);
   }
 
   .mgr-btn-ghost {
