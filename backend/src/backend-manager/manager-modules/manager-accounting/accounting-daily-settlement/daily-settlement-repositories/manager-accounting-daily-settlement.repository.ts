@@ -31,15 +31,26 @@ export class ManagerAccountingDailySettlementRepository extends ManagerAccountin
     dto: SettleManagerShiftDto,
   ): Promise<ManagerDailySettlementDomain> {
     const settlementDate = dto.settlementDate ? dto.settlementDate.slice(0, 10) : new Date().toISOString().slice(0, 10);
-    const kpis = await this.getKpis(manager, libraryId, { branchId: dto.branchId, date: settlementDate });
+    let branchId = dto.branchId;
+    if (!branchId) {
+      const branchRows = (await manager.query(
+        `SELECT id::text AS id FROM public.branches WHERE library_id = $1::uuid AND deleted_at IS NULL ORDER BY created_at ASC LIMIT 1`,
+        [libraryId],
+      )) as Array<{ id: string }>;
+      branchId = branchRows[0]?.id;
+    }
+    if (!branchId) {
+      throw new ManagerAccountingDailySettlementNotFoundException('No active branch found for daily settlement.');
+    }
+    const kpis = await this.getKpis(manager, libraryId, { branchId, date: settlementDate });
     const opening = dto.openingCashMinor ?? 0;
     const expectedClosing = opening + kpis.totalCashCollectedMinor - kpis.totalExpensesMinor;
     const diff = dto.actualHandoverCashMinor - expectedClosing;
-    const status = diff === 0 ? 'SUBMITTED' : 'VARIANCE';
+    const status = diff === 0 ? 'PENDING_APPROVAL' : 'DISCREPANCY_FLAGGED';
 
     await manager.query(
       `SELECT pg_advisory_xact_lock(hashtext($1 || ':' || $2 || ':' || $3 || ':' || LOWER($4)))`,
-      [libraryId, dto.branchId, settlementDate, shiftName],
+      [libraryId, branchId, settlementDate, shiftName],
     );
 
     const existing = (await manager.query(
@@ -47,7 +58,7 @@ export class ManagerAccountingDailySettlementRepository extends ManagerAccountin
         WHERE library_id = $1::uuid AND branch_id = $2::uuid AND settlement_date = $3::date
           AND LOWER(shift_name) = LOWER($4) AND deleted_at IS NULL
         FOR UPDATE`,
-      [libraryId, dto.branchId, settlementDate, shiftName],
+      [libraryId, branchId, settlementDate, shiftName],
     )) as Array<{ id: string }>;
 
     let id: string;
@@ -105,7 +116,7 @@ export class ManagerAccountingDailySettlementRepository extends ManagerAccountin
         [
           id,
           libraryId,
-          dto.branchId,
+          branchId,
           settlementDate,
           shiftName.trim(),
           dto.managerId ?? null,

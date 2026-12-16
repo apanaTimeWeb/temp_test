@@ -263,13 +263,12 @@ export default function ManagerAccountsDailySettlementPage({ view, id }: Manager
         formatCurrency={formatManagerDailySettlementCurrency}
         onClose={() => setIsDenominationModalOpen(false)}
         onConfirmSettlement={async ({ handoverToOwner, ownerName }) => {
-          if (activeDenominationEntry) {
-            const settled = await confirmSettleShift(activeDenominationEntry.shift, {
-              actualHandoverCashMinor: Math.max(0, Math.round(handoverToOwner * 100)),
-              managerName: ownerName,
-            });
-            if (!settled) return;
-          }
+          const targetShift = activeDenominationEntry?.shift || 'Morning';
+          const settled = await confirmSettleShift(targetShift, {
+            actualHandoverCashMinor: Math.max(0, Math.round(handoverToOwner * 100)),
+            managerName: ownerName,
+          });
+          if (!settled) return;
           toast.success(`Handover of ${formatInrRupees(handoverToOwner)} to ${ownerName} confirmed!`, {
             id: 'manager-settlement-handover-modal-confirm',
           });

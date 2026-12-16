@@ -115,7 +115,14 @@ export async function dispatchSuperadminNotification(
       ...(dto.targetRole ? { targetRole: dto.targetRole } : {}),
       channels: dto.channels,
       ...(dto.priority ? { priority: dto.priority } : {}),
-      ...(dto.testRecipient ? { testRecipient: dto.testRecipient } : {}),
+      ...(dto.testRecipient?.email?.trim() || dto.testRecipient?.phone?.trim()
+        ? {
+            testRecipient: {
+              ...(dto.testRecipient.email?.trim() ? { email: dto.testRecipient.email.trim() } : {}),
+              ...(dto.testRecipient.phone?.trim() ? { phone: dto.testRecipient.phone.trim() } : {}),
+            },
+          }
+        : {}),
     }),
   });
   const unwrapped = unwrapNotificationPayload(res);

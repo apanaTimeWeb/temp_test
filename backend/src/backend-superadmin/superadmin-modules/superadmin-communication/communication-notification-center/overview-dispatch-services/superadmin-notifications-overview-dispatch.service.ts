@@ -39,6 +39,13 @@ export const SuperadminNotificationDispatchSchema = z
       .default('ALL_ROLES'),
     channels: z.array(z.enum(['EMAIL', 'SMS', 'WHATSAPP'])).min(1),
     priority: z.enum(['LOW', 'NORMAL', 'HIGH', 'URGENT']).default('NORMAL'),
+    testRecipient: z
+      .object({
+        email: z.string().trim().optional(),
+        phone: z.string().trim().optional(),
+      })
+      .optional()
+      .nullable(),
   })
   .strict()
   .superRefine((val, ctx) => {
@@ -117,8 +124,8 @@ export class SuperadminNotificationsOverviewDispatchService {
       targetAccount,
       targetRecipient: {
         name: targetAccount?.name ?? (parsed.data.targetScope === 'GLOBAL' ? 'All Platform Libraries' : parsed.data.targetRole),
-        email: targetAccount?.email || undefined,
-        phone: targetAccount?.phone || undefined,
+        email: parsed.data.testRecipient?.email || targetAccount?.email || undefined,
+        phone: parsed.data.testRecipient?.phone || targetAccount?.phone || undefined,
         role: parsed.data.targetRole,
       },
       channels: parsed.data.channels,

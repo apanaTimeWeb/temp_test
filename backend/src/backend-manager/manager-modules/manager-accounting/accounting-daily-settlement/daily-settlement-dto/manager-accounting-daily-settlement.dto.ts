@@ -36,9 +36,10 @@ export class ManagerDailySettlementQueryDto extends PaginationQueryDto {
 }
 
 export class SettleManagerShiftDto {
-  @ApiProperty()
+  @ApiPropertyOptional()
+  @IsOptional()
   @IsUUID('4')
-  branchId!: string;
+  branchId?: string;
 
   @ApiPropertyOptional()
   @IsOptional()

@@ -7,6 +7,7 @@ import { ConflictException, Injectable, InternalServerErrorException } from '@ne
 
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 
+import { AdminFinancePaymentsConflictException } from '@/backend-admin/admin-modules/admin-finance/finance-payments/payments-exceptions/admin-finance-payments.exceptions.js';
 import {
   AdminFinancePaymentsMapper,
   type AdminPaymentDbRow,
@@ -156,7 +157,7 @@ export class AdminFinancePaymentsRepository {
       `UPDATE public.admin_members
        SET total_paid_minor = total_paid_minor + $3::bigint,
            due_fee_minor = GREATEST(0, due_fee_minor - $3::bigint),
-           fee_status = CASE WHEN GREATEST(0, due_fee_minor - $3::bigint) = 0 THEN 'PAID' ELSE 'DUE' END,
+           fee_status = (CASE WHEN GREATEST(0, due_fee_minor - $3::bigint) = 0 THEN 'PAID' ELSE 'DUE' END)::admin_members_fee_status_enum,
            revision = revision + 1,
            updated_at = CURRENT_TIMESTAMP
        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
@@ -212,7 +213,18 @@ export class AdminFinancePaymentsRepository {
                  mode, txn_id, received_by, status, remark, created_at`,
       [libraryId, paymentId, branchId ?? null],
     )) as AdminPaymentDbRow[];
-    if (!rows[0]) return null;
+    if (!rows[0]) {
+      const existing = (await manager.query(
+        `SELECT status::text AS status FROM public.admin_payments
+         WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
+         LIMIT 1`,
+        [libraryId, paymentId, branchId ?? null],
+      )) as Array<{ status: string }>;
+      if (existing[0]) {
+        throw new AdminFinancePaymentsConflictException();
+      }
+      return null;
+    }
 
     const rev = rows[0];
     await manager.query(

@@ -170,7 +170,7 @@ export class AdminFinanceRefundsRepository {
   ): Promise<AdminFinanceRefundDomain | null> {
     const rows = extractReturningRows(await manager.query(
       `UPDATE public.admin_refunds
-       SET status = $3::text,
+       SET status = $3::admin_refunds_status_enum,
            processed_by = COALESCE($4, processed_by),
            rejection_reason = COALESCE($5, rejection_reason),
            payment_method = COALESCE($7, payment_method),
