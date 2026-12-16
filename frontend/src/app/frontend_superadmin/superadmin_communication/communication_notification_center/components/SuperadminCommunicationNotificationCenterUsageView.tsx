@@ -13,7 +13,22 @@ import {
 import { useSuperadminUsageAnalyticsQuery } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/hooks/useSuperadminCommunicationNotificationCenterQueries';
 
 export function SuperadminCommunicationNotificationCenterUsageView() {
-  const { data: usage, isLoading } = useSuperadminUsageAnalyticsQuery();
+  const { data: usage, isLoading, isError, refetch } = useSuperadminUsageAnalyticsQuery();
+
+  if (isError) {
+    return (
+      <div className="p-6 rounded-2xl bg-danger-bg border border-border text-center space-y-3" role="alert">
+        <p className="text-sm font-semibold text-danger-text">Failed to load usage and quota analytics</p>
+        <button
+          type="button"
+          onClick={() => refetch()}
+          className="px-4 py-2 rounded-xl bg-surface border border-border text-xs font-semibold text-text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-all"
+        >
+          Retry Fetch
+        </button>
+      </div>
+    );
+  }
 
   if (isLoading || !usage) {
     return (

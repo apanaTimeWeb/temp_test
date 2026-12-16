@@ -7,6 +7,7 @@ import {
   FileSpreadsheet,
   MessageSquare,
   Printer,
+  RefreshCw,
   ShieldCheck,
   TrendingUp,
   UserPlus,
@@ -19,6 +20,11 @@ interface SuperadminUsersDirectoryHeroControlsProps {
   t: (key: string, values?: Record<string, string | number>) => string;
   users: SuperadminUserData[];
   filteredUsers: SuperadminUserData[];
+  totalUsers?: number;
+  activeCountOverride?: number;
+  twoFactorCountOverride?: number;
+  onRefresh?: () => void;
+  isRefreshing?: boolean;
   searchQuery: string;
   setSearchQuery: (val: string) => void;
   roleFilter: 'all' | 'SuperAdmin' | 'Admin' | 'Manager';
@@ -43,6 +49,11 @@ export default function SuperadminUsersDirectoryHeroControls({
   t,
   users,
   filteredUsers,
+  totalUsers,
+  activeCountOverride,
+  twoFactorCountOverride,
+  onRefresh,
+  isRefreshing,
   searchQuery,
   setSearchQuery,
   roleFilter,
@@ -62,8 +73,9 @@ export default function SuperadminUsersDirectoryHeroControls({
   onExportExcel,
   onPrintRoster,
 }: SuperadminUsersDirectoryHeroControlsProps) {
-  const activeCount = users.filter((u) => u.status === 'Active').length;
-  const twoFactorCount = users.filter((u) => u.twoFactor).length;
+  const activeCount = activeCountOverride ?? users.filter((u) => u.status === 'Active').length;
+  const twoFactorCount = twoFactorCountOverride ?? users.filter((u) => u.twoFactor).length;
+  const effectiveTotal = totalUsers ?? users.length;
 
   return (
     <div className="space-y-6">
@@ -86,6 +98,18 @@ export default function SuperadminUsersDirectoryHeroControls({
         </div>
 
         <div className="flex items-center gap-2.5 flex-wrap">
+          {onRefresh && (
+            <button
+              type="button"
+              onClick={onRefresh}
+              disabled={isRefreshing}
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-surface text-text-secondary hover:text-text-primary hover:bg-surface-hover text-xs sm:text-sm font-semibold motion-safe:transition-all cursor-pointer shadow-sm disabled:opacity-50"
+              title="Refresh users directory"
+            >
+              <RefreshCw size={14} className={isRefreshing ? 'animate-spin' : ''} />
+              <span>{isRefreshing ? 'Refreshing...' : 'Refresh'}</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={onOpenInvite}
@@ -147,10 +171,10 @@ export default function SuperadminUsersDirectoryHeroControls({
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-2xl sm:text-3xl font-extrabold text-text-primary tabular-nums">{users.length}</span>
+            <span className="text-2xl sm:text-3xl font-extrabold text-text-primary tabular-nums">{effectiveTotal}</span>
             <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-success">
               <TrendingUp size={12} />
-              {users.length > 0 ? `${Math.round((activeCount / users.length) * 100)}% Active` : '0% Active'}
+              {effectiveTotal > 0 ? `${Math.round((activeCount / effectiveTotal) * 100)}% Active` : '0% Active'}
             </span>
           </div>
           <div className="mt-3 h-1.5 w-full rounded-full bg-primary-subtle overflow-hidden">
@@ -173,7 +197,7 @@ export default function SuperadminUsersDirectoryHeroControls({
             </span>
           </div>
           <div className="mt-3 h-1.5 w-full rounded-full bg-success-bg overflow-hidden">
-            <div className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round((activeCount / Math.max(1, users.length)) * 100)))} bg-success rounded-full`} />
+            <div className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round((activeCount / Math.max(1, effectiveTotal)) * 100)))} bg-success rounded-full`} />
           </div>
         </div>
 
@@ -187,11 +211,11 @@ export default function SuperadminUsersDirectoryHeroControls({
           <div className="mt-3 flex items-baseline gap-2">
             <span className="text-2xl sm:text-3xl font-extrabold text-text-primary tabular-nums">{twoFactorCount}</span>
             <span className="text-xs text-info font-medium">
-              {Math.round((twoFactorCount / Math.max(1, users.length)) * 100)}% Enforced
+              {Math.round((twoFactorCount / Math.max(1, effectiveTotal)) * 100)}% Enforced
             </span>
           </div>
           <div className="mt-3 h-1.5 w-full rounded-full bg-info-bg overflow-hidden">
-            <div className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round((twoFactorCount / Math.max(1, users.length)) * 100)))} bg-info rounded-full`} />
+            <div className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round((twoFactorCount / Math.max(1, effectiveTotal)) * 100)))} bg-info rounded-full`} />
           </div>
         </div>
       </section>

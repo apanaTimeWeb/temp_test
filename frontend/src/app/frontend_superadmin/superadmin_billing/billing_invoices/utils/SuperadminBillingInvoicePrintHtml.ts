@@ -11,22 +11,22 @@ export function generateSuperadminInvoicePrintHtml(invoice: SuperadminBillingInv
   return `
     <!DOCTYPE html><html><head><title>Tax Invoice - #${escapeHtml(invoice.id)}</title><style>
 @page { size: portrait; margin: 12mm 10mm; } * { box-sizing: border-box; }
-body { font-family: system-ui, sans-serif; color: #0f172a; margin: 0; padding: 15px; font-size: 9pt; line-height: 1.4; }
-.header { display: flex; justify-content: space-between; border-bottom: 2px solid #312e81; padding-bottom: 12px; margin-bottom: 12px; }
-.company-name { font-size: 16px; font-weight: 800; color: #312e81; }
-.muted { color: #64748b; font-size: 8.5pt; }
+body { font-family: system-ui, sans-serif; color: rgb(15, 23, 42); margin: 0; padding: 15px; font-size: 9pt; line-height: 1.4; }
+.header { display: flex; justify-content: space-between; border-bottom: 2px solid rgb(49, 46, 129); padding-bottom: 12px; margin-bottom: 12px; }
+.company-name { font-size: 16px; font-weight: 800; color: rgb(49, 46, 129); }
+.muted { color: rgb(100, 116, 139); font-size: 8.5pt; }
 .grid-2 { display: flex; justify-content: space-between; gap: 20px; margin-bottom: 16px; }
-.box { flex: 1; padding: 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 6px; }
-.box-title { font-size: 8pt; font-weight: 700; text-transform: uppercase; color: #475569; margin-bottom: 4px; }
+.box { flex: 1; padding: 10px; background: rgb(248, 250, 252); border: 1px solid rgb(226, 232, 240); border-radius: 6px; }
+.box-title { font-size: 8pt; font-weight: 700; text-transform: uppercase; color: rgb(71, 85, 105); margin-bottom: 4px; }
 table { width: 100%; border-collapse: collapse; font-size: 8.5pt; margin-bottom: 14px; }
-th { background: #f1f5f9; color: #0f172a; padding: 6px 8px; border: 1px solid #cbd5e1; text-align: left; font-size: 8pt; text-transform: uppercase; }
-td { padding: 6px 8px; border: 1px solid #e2e8f0; } .text-right { text-align: right; } .text-center { text-align: center; }
+th { background: rgb(241, 245, 249); color: rgb(15, 23, 42); padding: 6px 8px; border: 1px solid rgb(203, 213, 225); text-align: left; font-size: 8pt; text-transform: uppercase; }
+td { padding: 6px 8px; border: 1px solid rgb(226, 232, 240); } .text-right { text-align: right; } .text-center { text-align: center; }
 .totals-table { width: 280px; margin-left: auto; border-collapse: collapse; }
 .totals-table td { padding: 4px 8px; border: none; }
-.totals-table tr.grand-total td { font-size: 11pt; font-weight: 800; border-top: 2px solid #312e81; color: #312e81; }
-.footer { margin-top: 24px; border-top: 1px solid #e2e8f0; padding-top: 8px; font-size: 8pt; color: #94a3b8; display: flex; justify-content: space-between; }
+.totals-table tr.grand-total td { font-size: 11pt; font-weight: 800; border-top: 2px solid rgb(49, 46, 129); color: rgb(49, 46, 129); }
+.footer { margin-top: 24px; border-top: 1px solid rgb(226, 232, 240); padding-top: 8px; font-size: 8pt; color: rgb(148, 163, 184); display: flex; justify-content: space-between; }
 .badge { display: inline-block; padding: 2px 6px; border-radius: 4px; font-weight: 700; font-size: 8pt; }
-.badge-paid { background: #dcfce7; color: #15803d; } .badge-due { background: #fee2e2; color: #b91c1c; }
+.badge-paid { background: rgb(220, 252, 231); color: rgb(21, 128, 61); } .badge-due { background: rgb(254, 226, 226); color: rgb(185, 28, 28); }
 </style></head><body>
 <div class="header"><div><div class="company-name">SMART LIBRARY SAAS PLATFORM</div><div class="muted">Cloud Library ERP & Management Solutions</div><div class="muted">GSTIN: 07AAACS9988D1Z2 · SAC: 998313 (IT SaaS Provisioning)</div></div><div class="text-right"><div style="font-size: 14px; font-weight: 800;">TAX INVOICE #${escapeHtml(invoice.id)}</div><div class="muted">Date: <strong>${escapeHtml(invoice.date)}</strong></div><div class="muted">Due Date: <strong>${escapeHtml(invoice.dueDate || 'Upon Receipt')}</strong></div><div style="margin-top: 4px;"><span class="badge ${isPaid ? 'badge-paid' : 'badge-due'}">${escapeHtml(invoice.status)}</span></div></div></div>
 <div class="grid-2"><div class="box"><div class="box-title">Billed To (Customer)</div><div style="font-weight: 700; font-size: 10pt;">${escapeHtml(invoice.tenant)}</div>${invoice.legalName ? `<div>${escapeHtml(invoice.legalName)}</div>` : ''}<div class="muted">${escapeHtml(invoice.billingAddress || 'Central Premises')}</div><div class="muted">${escapeHtml(invoice.cityStatePin || 'India')}</div></div><div class="box"><div class="box-title">Tax & Payment Profile</div><div><strong>GSTIN:</strong> ${escapeHtml(invoice.gst || 'URP / Not Registered')}</div><div><strong>Contact:</strong> ${escapeHtml(invoice.contact || 'Account Admin')}</div><div class="muted"><strong>Email:</strong> ${escapeHtml(invoice.email || 'billing@customer.com')}</div><div class="muted"><strong>Payment Mode:</strong> ${escapeHtml(invoice.method || 'Online')} (${escapeHtml(invoice.gateway || 'Razorpay')})</div></div></div>

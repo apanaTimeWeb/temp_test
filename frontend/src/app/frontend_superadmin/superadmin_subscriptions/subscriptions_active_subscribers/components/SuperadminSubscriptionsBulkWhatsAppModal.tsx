@@ -3,12 +3,18 @@
 import { useState, useMemo, useEffect } from 'react';
 import { toast } from 'sonner';
 import { X, MessageSquare, ExternalLink } from 'lucide-react';
+import type {
+  BulkWhatsappDispatchRequestDto,
+  BulkWhatsappDispatchResponseDto,
+} from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/schemas/SuperadminSubscriptionsActiveSubscribersSchema';
 import type { SuperadminSubscriptionRecord } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/types/SuperadminSubscriptionsActiveSubscribersTypes';
 
 export interface SuperadminSubscriptionsBulkWhatsAppModalProps {
   isOpen: boolean;
   onClose: () => void;
   subscribers: readonly SuperadminSubscriptionRecord[];
+  onDispatchBatch?: (payload: BulkWhatsappDispatchRequestDto) => Promise<BulkWhatsappDispatchResponseDto>;
+  isDispatching?: boolean;
 }
 
 const PRESET_TEMPLATES = [
@@ -33,8 +39,13 @@ export default function SuperadminSubscriptionsBulkWhatsAppModal({
   isOpen,
   onClose,
   subscribers,
+  onDispatchBatch,
+  isDispatching = false,
 }: SuperadminSubscriptionsBulkWhatsAppModalProps) {
+  const [selectedTemplateId, setSelectedTemplateId] = useState(PRESET_TEMPLATES[0].id);
   const [template, setTemplate] = useState(PRESET_TEMPLATES[0].text);
+  const [includeOverdueOnly, setIncludeOverdueOnly] = useState(false);
+  const [lastBatch, setLastBatch] = useState<BulkWhatsappDispatchResponseDto | null>(null);
   const [openedIds, setOpenedIds] = useState<Set<string>>(new Set());
 
   const progressPercent = useMemo(() => {
@@ -138,7 +149,10 @@ export default function SuperadminSubscriptionsBulkWhatsAppModal({
                 <button
                   key={t.id}
                   type="button"
-                  onClick={() => setTemplate(t.text)}
+                  onClick={() => {
+                    setSelectedTemplateId(t.id);
+                    setTemplate(t.text);
+                  }}
                   className={`rounded-xl border p-2.5 text-left motion-safe:transition-all cursor-pointer ${
                     template === t.text
                       ? 'border-success bg-success-bg text-success-text font-semibold shadow-sm'
@@ -257,16 +271,50 @@ export default function SuperadminSubscriptionsBulkWhatsAppModal({
 
         {/* Footer */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-6 py-3.5 bg-surface">
-          <p className="text-xs text-text-secondary">
-            Click-to-chat opens WhatsApp Web directly without paid 3rd-party API gateways.
-          </p>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
-          >
-            Done
-          </button>
+          <div className="flex flex-col gap-1">
+            <label className="inline-flex items-center gap-2 text-xs text-text-secondary cursor-pointer">
+              <input
+                type="checkbox"
+                checked={includeOverdueOnly}
+                onChange={(e) => setIncludeOverdueOnly(e.target.checked)}
+                className="h-3.5 w-3.5 rounded border-border accent-primary"
+              />
+              <span>Overdue subscribers only when recording campaign batch</span>
+            </label>
+            {lastBatch && (
+              <span className="text-xs font-semibold text-success-text">
+                Batch {lastBatch.batchId.slice(0, 8)} logged: {lastBatch.dispatchedCount} eligible ({lastBatch.skippedCount} skipped).
+              </span>
+            )}
+          </div>
+          <div className="flex items-center gap-2">
+            {onDispatchBatch && subscribers.length > 0 && (
+              <button
+                type="button"
+                disabled={isDispatching}
+                onClick={async () => {
+                  const res = await onDispatchBatch({
+                    subscriberIds: subscribers.map((s) => s.id),
+                    templateKey: selectedTemplateId.toUpperCase(),
+                    message: template.trim() || PRESET_TEMPLATES[0].text,
+                    includeOverdueOnly,
+                  });
+                  setLastBatch(res);
+                }}
+                className="rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary hover:bg-primary-hover motion-safe:transition-colors disabled:opacity-50 cursor-pointer"
+                data-testid="superadmin-subscribers-whatsapp-dispatch-btn"
+              >
+                {isDispatching ? 'Recording Batch...' : 'Record & Log Campaign'}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+            >
+              Done
+            </button>
+          </div>
         </div>
       </div>
     </div>

@@ -2,7 +2,7 @@
 
 /** Responsibility: renders the superadmin_security MFA route UI; delegates data & mutations to useSuperadminSecurityMfa. */
 import { useState } from 'react';
-import { ShieldAlert, AlertCircle, Fingerprint, ShieldCheck } from 'lucide-react';
+import { ShieldAlert, AlertCircle, Fingerprint, ShieldCheck, RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import SuperadminSecurityMfaListSkeleton from '@/app/frontend_superadmin/superadmin_security/security_mfa/components/SuperadminSecurityMfaListSkeleton';
 import SuperadminSecurityMfaPolicyPanels from '@/app/frontend_superadmin/superadmin_security/security_mfa/components/SuperadminSecurityMfaPolicyPanels';
@@ -13,16 +13,31 @@ export default function SuperadminSecurityMfaPageClient() {
   const [activeTab] = useState('2FA & MFA');
   const {
     loading,
+    isRefreshing,
+    saving,
+    regeneratingCodes,
+    testingAccountId,
     errorMessage,
     twoFA,
     enrollmentAccounts,
+    enrollmentTotal,
+    enrollmentPage,
+    setEnrollmentPage,
+    enrollmentPageSize,
+    setEnrollmentPageSize,
+    enrollmentRole,
+    setEnrollmentRole,
+    enrollmentSearch,
+    setEnrollmentSearch,
     handleToggleMfa,
     handleSelectMethod,
     handleToggleEnforceSuperadmin,
     handleToggleRequireAdmins,
     handleToggleStepUp,
     handleGenerateRecoveryCodes,
+    handleTestAuth,
     handleSave,
+    refetch,
   } = useSuperadminSecurityMfa();
 
   if (loading) {
@@ -69,8 +84,17 @@ export default function SuperadminSecurityMfaPageClient() {
             </div>
             <div className="flex items-center gap-2 rounded-xl border border-success bg-success-bg px-3.5 py-2 text-xs font-bold text-success-text">
               <ShieldCheck size={15} className="shrink-0" aria-hidden="true" />
-              <span>TOTP Authenticator</span>
+              <span>{twoFA.method}</span>
             </div>
+            <button
+              type="button"
+              onClick={refetch}
+              disabled={isRefreshing}
+              className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface hover:bg-surface-hover px-3.5 py-2 text-xs font-semibold text-text-primary motion-safe:transition-all cursor-pointer disabled:opacity-50"
+            >
+              <RefreshCw size={14} className={isRefreshing ? 'animate-spin' : ''} aria-hidden="true" />
+              <span>{isRefreshing ? 'Refreshing...' : 'Refresh'}</span>
+            </button>
           </div>
         </div>
       </div>
@@ -100,7 +124,7 @@ export default function SuperadminSecurityMfaPageClient() {
           <div className="text-3xl font-extrabold text-info-text tabular-nums">
             {twoFA.requireForAdmins ? 'Active' : 'Optional'}
           </div>
-          <div className="text-xs text-text-secondary mt-1">7-day grace on onboarding</div>
+          <div className="text-xs text-text-secondary mt-1">{twoFA.graceLogins} grace login(s) allowed</div>
         </div>
 
         <div className="rounded-2xl border border-border bg-card p-5 shadow-card hover:border-border-focus motion-safe:transition-all">
@@ -124,7 +148,7 @@ export default function SuperadminSecurityMfaPageClient() {
             </div>
           </div>
           <div className="text-3xl font-extrabold text-warning-text tabular-nums">
-            {(twoFA.recoveryCodes ?? []).length} Keys
+            {twoFA.recoveryCodes.length} Keys
           </div>
           <div className="text-xs text-text-secondary mt-1">Single-use emergency codes</div>
         </div>
@@ -138,11 +162,9 @@ export default function SuperadminSecurityMfaPageClient() {
       >
         <SuperadminSecurityMfaPolicyPanels
           activeTab={activeTab}
-          loginRegister={(() => ({}) as never)}
-          loginErrors={{}}
-          passwordRegister={(() => ({}) as never)}
-          passwordErrors={{}}
           twoFA={twoFA}
+          saving={saving}
+          regeneratingCodes={regeneratingCodes}
           onToggleMfa={handleToggleMfa}
           onSelectMethod={handleSelectMethod}
           onToggleEnforceSuperadmin={handleToggleEnforceSuperadmin}
@@ -150,6 +172,17 @@ export default function SuperadminSecurityMfaPageClient() {
           onToggleStepUp={handleToggleStepUp}
           onGenerateRecoveryCodes={handleGenerateRecoveryCodes}
           enrollmentAccounts={enrollmentAccounts}
+          enrollmentTotal={enrollmentTotal}
+          enrollmentPage={enrollmentPage}
+          enrollmentPageSize={enrollmentPageSize}
+          enrollmentSearch={enrollmentSearch}
+          enrollmentRole={enrollmentRole}
+          testingAccountId={testingAccountId}
+          onEnrollmentSearchChange={setEnrollmentSearch}
+          onEnrollmentRoleChange={setEnrollmentRole}
+          onEnrollmentPageChange={(nextZeroIndexed) => setEnrollmentPage(nextZeroIndexed + 1)}
+          onEnrollmentPageSizeChange={setEnrollmentPageSize}
+          onTestAuth={handleTestAuth}
           handleSave={handleSave}
         />
       </div>

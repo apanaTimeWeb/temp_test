@@ -2,7 +2,7 @@
 // FLOW: HTTP request -> SuperadminSettingsGeneralCommandController -> SuperadminSettingsGeneralService -> response envelope
 
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { Body, Controller, Patch, Post, Put, Req, UseGuards, UseInterceptors, UsePipes } from '@nestjs/common';
+import { Body, Controller, Patch, Post, Put, Req, UseFilters, UseGuards, UseInterceptors, UsePipes } from '@nestjs/common';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
@@ -10,19 +10,21 @@ import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/super
 import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import { SuperadminIdempotencyInterceptor } from '@/backend-superadmin/superadmin-core/superadmin-interceptors/superadmin-core-idempotency.interceptor.js';
 import { SuperadminValidationPipe } from '@/backend-superadmin/superadmin-core/superadmin-pipes/superadmin-core-validation.pipe.js';
+import { CoreApiExceptionFilter } from '@/core/http/filters/core-api-exception.filter.js';
 
 import { SuperadminSettingsGeneralService } from '@/backend-superadmin/superadmin-modules/superadmin-settings/settings-general/general-services/superadmin-settings-general.service.js';
 
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
 @UsePipes(new SuperadminValidationPipe())
+@UseFilters(CoreApiExceptionFilter)
 @ApiBearerAuth()
 @ApiTags('Superadmin - settings-general')
 @Controller(['superadmin/settings/general', 'api/v1/superadmin/settings/general'])
 export class SuperadminSettingsGeneralCommandController {
   constructor(private readonly service: SuperadminSettingsGeneralService) {}
 
-  private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
+  private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined>; ip?: string }) {
     return resolveVerifiedSuperadminActor(req);
   }
 
@@ -34,7 +36,7 @@ export class SuperadminSettingsGeneralCommandController {
   @ApiResponse({ status: 403, description: 'Forbidden.' })
   @Put()
   updateGeneral(
-    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined>; ip?: string },
     @Body() body: unknown,
   ) {
     return this.service.updateGeneral(this.extractActor(req), body);
@@ -48,7 +50,7 @@ export class SuperadminSettingsGeneralCommandController {
   @ApiResponse({ status: 403, description: 'Forbidden.' })
   @Patch()
   patchGeneral(
-    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined>; ip?: string },
     @Body() body: unknown,
   ) {
     return this.service.updateGeneral(this.extractActor(req), body);
@@ -60,7 +62,9 @@ export class SuperadminSettingsGeneralCommandController {
   @ApiResponse({ status: 401, description: 'Unauthorized.' })
   @ApiResponse({ status: 403, description: 'Forbidden.' })
   @Post('reset')
-  resetGeneral(@Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
+  resetGeneral(
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined>; ip?: string },
+  ) {
     return this.service.resetGeneral(this.extractActor(req));
   }
 }

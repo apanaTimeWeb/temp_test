@@ -7,6 +7,10 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SuperadminAnalyticsSecurityReportsMain } from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/components/SuperadminAnalyticsSecurityReportsMain';
 import { SuperadminAnalyticsSecurityReportsKpiGrid } from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/components/SuperadminAnalyticsSecurityReportsKpiGrid';
+import { SuperadminAnalyticsSecurityReportsFilterBar } from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/components/SuperadminAnalyticsSecurityReportsFilterBar';
+import { SuperadminAnalyticsSecurityReportsCharts } from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/components/SuperadminAnalyticsSecurityReportsCharts';
+import { SuperadminAnalyticsSecurityReportsExportModal } from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/components/SuperadminAnalyticsSecurityReportsExportModal';
+import { DEFAULT_SECURITY_REPORTS_FILTERS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/constants/SuperadminAnalyticsSecurityReportsConstants';
 
 function renderWithClient(ui: React.ReactElement) {
   const queryClient = new QueryClient({
@@ -64,5 +68,55 @@ describe('SuperadminAnalyticsSecurityReports Component Tests', () => {
       expect(screen.getByTestId('security-export-print-btn')).toBeDefined();
       expect(screen.getByTestId('security-export-download-btn')).toBeDefined();
     });
+  });
+
+  it('does not inject hardcoded mock plan options when filterOptions is undefined', () => {
+    render(
+      <SuperadminAnalyticsSecurityReportsFilterBar
+        filters={DEFAULT_SECURITY_REPORTS_FILTERS}
+        searchInput=""
+        onSearchChange={() => {}}
+        onFilterChange={() => {}}
+        onResetFilters={() => {}}
+      />
+    );
+    expect(screen.queryByText('Starter Library')).toBeNull();
+    expect(screen.queryByText('Multi-Branch Enterprise')).toBeNull();
+  });
+
+  it('renders explicit empty states when chart telemetry arrays are empty', () => {
+    render(<SuperadminAnalyticsSecurityReportsCharts auditTrends={[]} threatDistribution={[]} />);
+    expect(screen.getByText(/No authentication trajectory records for the selected period/i)).toBeDefined();
+    expect(screen.getByText(/No threat distribution data for the selected filters/i)).toBeDefined();
+  });
+
+  it('disables all 5 export buttons while backend export request is in flight', async () => {
+    let resolveExport!: () => void;
+    const pendingExport = () =>
+      new Promise<void>((resolve) => {
+        resolveExport = resolve;
+      });
+
+    render(
+      <SuperadminAnalyticsSecurityReportsExportModal
+        isOpen
+        onClose={() => {}}
+        records={[]}
+        onExportReport={pendingExport}
+      />
+    );
+
+    const csvBtn = screen.getByTestId('security-export-csv-btn') as HTMLButtonElement;
+    fireEvent.click(csvBtn);
+
+    await waitFor(() => {
+      expect((screen.getByTestId('security-export-excel-btn') as HTMLButtonElement).disabled).toBe(true);
+      expect((screen.getByTestId('security-export-csv-btn') as HTMLButtonElement).disabled).toBe(true);
+      expect((screen.getByTestId('security-export-pdf-btn') as HTMLButtonElement).disabled).toBe(true);
+      expect((screen.getByTestId('security-export-print-btn') as HTMLButtonElement).disabled).toBe(true);
+      expect((screen.getByTestId('security-export-download-btn') as HTMLButtonElement).disabled).toBe(true);
+    });
+
+    resolveExport();
   });
 });

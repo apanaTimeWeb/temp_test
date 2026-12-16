@@ -5,31 +5,35 @@ import { Injectable, Optional } from '@nestjs/common';
 
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { mapSecurityAuditLogsResponse } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-audit-logs/audit-logs-mappers/superadmin-security-audit-logs-response.mapper.js';
-import { SuperadminSecurityAuditLogsRepository } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-audit-logs/audit-logs-repositories/superadmin-security-audit-logs.repository.js';
+import {
+  SuperadminSecurityAuditLogsRepository,
+  type SecurityAuditLogFilter,
+} from '@/backend-superadmin/superadmin-modules/superadmin-security/security-audit-logs/audit-logs-repositories/superadmin-security-audit-logs.repository.js';
 import type {
   SuperadminSecurityAuditLogItemDto,
+  SuperadminSecurityAuditLogsPaginationMetaDto,
   SuperadminSecurityAuditLogsQueryDto,
 } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-audit-logs/audit-logs-dto/superadmin-security-audit-logs-query.dto.js';
 
 export type SecurityAuditLogRecord = SuperadminSecurityAuditLogItemDto;
+
+export interface SecurityAuditLogsRepositoryPort {
+  findByFilterAsync(filter?: SecurityAuditLogFilter): Promise<{
+    readonly total: number;
+    readonly items: readonly SuperadminSecurityAuditLogItemDto[];
+    readonly meta?: SuperadminSecurityAuditLogsPaginationMetaDto;
+  }>;
+}
 
 /**
  * superadmin-security-audit-logs.service implementation.
  */
 @Injectable()
 export class SuperadminSecurityAuditLogsService {
-  private readonly store: SuperadminSecurityAuditLogsRepository;
-
-  constructor(@Optional() repository?: SuperadminSecurityAuditLogsRepository) {
-    this.store = repository ?? new SuperadminSecurityAuditLogsRepository();
-  }
-
-  /**
-   * @description Seeds security audit log records strictly for offline unit test harnesses.
-   */
-  seed(items: readonly SecurityAuditLogRecord[]): void {
-    this.store.seed(items);
-  }
+  constructor(
+    @Optional()
+    private readonly store: SecurityAuditLogsRepositoryPort = new SuperadminSecurityAuditLogsRepository(),
+  ) {}
 
   /**
    * @description Lists security audit logs with optional filtering, pagination, and JSON/RAG formatting.
@@ -43,12 +47,12 @@ export class SuperadminSecurityAuditLogsService {
     const query: Partial<SuperadminSecurityAuditLogsQueryDto> =
       typeof formatOrQuery === 'string' ? { format: formatOrQuery } : (formatOrQuery ?? {});
 
-    const { total, items } = await this.store.findByFilterAsync({
+    const { total, items, meta } = await this.store.findByFilterAsync({
       operation: query.operation,
       actorId: query.actorId,
       page: query.page,
       limit: query.limit,
     });
-    return mapSecurityAuditLogsResponse(items, query.format, total);
+    return mapSecurityAuditLogsResponse(items, query.format, total, meta);
   }
 }

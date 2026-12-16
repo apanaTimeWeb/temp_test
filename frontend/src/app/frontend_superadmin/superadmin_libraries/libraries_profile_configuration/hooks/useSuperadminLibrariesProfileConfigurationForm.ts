@@ -2,12 +2,11 @@
 // DATA FLOW: API (fetchLibraryProfile/updateLibraryProfile) -> useSuperadminLibrariesProfileConfigurationForm -> SuperadminLibrariesProfileConfigurationPageClient.
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
 
-import { extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { createIdempotencyKey } from '@/lib/api';
 import {
   changeLibraryProfilePassword,
@@ -16,6 +15,7 @@ import {
 } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/api/superadmin_libraries_profile_configuration.api';
 import {
   SuperadminLibrariesProfileConfigurationSchema,
+  type LibraryProfileRecord,
   type SuperadminSystemProfileFormValues,
 } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/schemas/SuperadminLibrariesProfileConfigurationSchema';
 import { useSuperadminLibrariesProfileConfigurationUnsavedChangesGuard } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/hooks/useSuperadminLibrariesProfileConfigurationUnsavedChangesGuard';
@@ -26,8 +26,15 @@ const EMPTY_PROFILE_DEFAULTS: SuperadminSystemProfileFormValues = {
   phone: '',
 };
 
+function computeInitials(fullName: string): string {
+  const parts = fullName.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'SA';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0] ?? ''}${parts[parts.length - 1][0] ?? ''}`.toUpperCase();
+}
+
 /**
- * @description Manages profile form state, backend hydration, and idempotent profile updates.
+ * @description Manages profile form state, backend hydration, telemetry, and idempotent profile updates.
  * @dependencies Requires next-intl translation context and backend profile API.
  * @edge-case Reuses the generated Idempotency-Key across failed save retries until succeeded or changed.
  */
@@ -35,9 +42,12 @@ export function useSuperadminLibrariesProfileConfigurationForm() {
   const tCopy = useTranslations('SUPERADMIN_SYSTEM');
   const [profilePreviewMessage, setProfilePreviewMessage] = useState('');
   const [profileErrorMessage, setProfileErrorMessage] = useState('');
+  const [isLoadingProfile, setIsLoadingProfile] = useState(true);
+  const [isRefreshingProfile, setIsRefreshingProfile] = useState(false);
   const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [isChangingPassword, setIsChangingPassword] = useState(false);
   const [avatarUploadMessage, setAvatarUploadMessage] = useState('');
+  const [profileTelemetry, setProfileTelemetry] = useState<LibraryProfileRecord | null>(null);
   const idempotencyKeyRef = useRef<string | null>(null);
   const passwordKeyRef = useRef<string | null>(null);
 
@@ -45,6 +55,7 @@ export function useSuperadminLibrariesProfileConfigurationForm() {
     register,
     handleSubmit,
     reset,
+    watch,
     formState: { errors, isDirty },
   } = useForm<SuperadminSystemProfileFormValues>({
     resolver: zodResolver(SuperadminLibrariesProfileConfigurationSchema),
@@ -52,29 +63,46 @@ export function useSuperadminLibrariesProfileConfigurationForm() {
     mode: 'onBlur',
   });
 
-  useEffect(() => {
-    let active = true;
-    void fetchLibraryProfile()
-      .then((res) => {
-        if (!res.success) {
-          if (active) setProfileErrorMessage(res.message || 'Failed to load profile.');
-          return;
-        }
-        const payloadObj = extractSuperadminObject(res);
-        if (active && payloadObj) {
-          reset({
-            ...EMPTY_PROFILE_DEFAULTS,
-            ...(payloadObj as Partial<SuperadminSystemProfileFormValues>),
-          });
-        }
-      })
-      .catch((err) => {
-        if (active) setProfileErrorMessage(err instanceof Error ? err.message : 'Failed to load profile.');
+  const watchedFullName = watch('fullName');
+  const initials = useMemo(
+    () => computeInitials(watchedFullName || profileTelemetry?.fullName || ''),
+    [watchedFullName, profileTelemetry?.fullName],
+  );
+
+  const loadProfile = useCallback(async (isManualRefresh = false) => {
+    if (isManualRefresh) {
+      setIsRefreshingProfile(true);
+      setProfileErrorMessage('');
+      setProfilePreviewMessage('');
+    } else {
+      setIsLoadingProfile(true);
+    }
+    try {
+      const res = await fetchLibraryProfile();
+      if (!res.success || !res.data) {
+        setProfileErrorMessage(res.message || 'Failed to load profile.');
+        return;
+      }
+      setProfileTelemetry(res.data);
+      reset({
+        fullName: res.data.fullName,
+        email: res.data.email,
+        phone: res.data.phone ?? '',
       });
-    return () => {
-      active = false;
-    };
+      if (isManualRefresh) {
+        setProfilePreviewMessage('Profile synced from backend database.');
+      }
+    } catch (err) {
+      setProfileErrorMessage(err instanceof Error ? err.message : 'Failed to load profile.');
+    } finally {
+      setIsLoadingProfile(false);
+      setIsRefreshingProfile(false);
+    }
   }, [reset]);
+
+  useEffect(() => {
+    void loadProfile(false);
+  }, [loadProfile]);
 
   useSuperadminLibrariesProfileConfigurationUnsavedChangesGuard(
     isDirty,
@@ -101,8 +129,17 @@ export function useSuperadminLibrariesProfileConfigurationForm() {
         throw new Error(res.message || 'Failed to update profile.');
       }
       idempotencyKeyRef.current = null;
-      reset(data);
-      setProfilePreviewMessage(res.message || `Profile updated successfully for ${data.fullName}!`);
+      if (res.data) {
+        setProfileTelemetry(res.data);
+        reset({
+          fullName: res.data.fullName,
+          email: res.data.email,
+          phone: res.data.phone ?? '',
+        });
+      } else {
+        reset(data);
+      }
+      setProfilePreviewMessage(res.message && res.message !== 'OK' ? res.message : `Profile updated successfully for ${data.fullName}!`);
     } catch (error) {
       setProfileErrorMessage(error instanceof Error ? error.message : 'Failed to update profile.');
     } finally {
@@ -124,6 +161,7 @@ export function useSuperadminLibrariesProfileConfigurationForm() {
         throw new Error(res.message || 'Failed to update master password.');
       }
       passwordKeyRef.current = null;
+      await loadProfile(false);
       return res.message || 'Master security credentials updated successfully!';
     } finally {
       setIsChangingPassword(false);
@@ -136,6 +174,11 @@ export function useSuperadminLibrariesProfileConfigurationForm() {
     handleSubmit,
     errors,
     isDirty,
+    initials,
+    profileTelemetry,
+    isLoadingProfile,
+    isRefreshingProfile,
+    refetchProfile: () => loadProfile(true),
     isSavingProfile,
     isChangingPassword,
     profilePreviewMessage,

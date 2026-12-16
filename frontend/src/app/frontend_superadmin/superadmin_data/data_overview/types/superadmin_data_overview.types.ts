@@ -7,8 +7,8 @@ export interface SuperadminDataOverviewMetrics {
   totalSnapshotsCount: number;
   totalStorageUsedGb: number;
   storageQuotaGb: number;
-  lastBackupTimestamp: string;
-  lastRestoreDrillTimestamp: string;
+  lastBackupTimestamp: string | null;
+  lastRestoreDrillTimestamp: string | null;
   replicationHealth: 'OPTIMAL' | 'DEGRADED' | 'FAILED';
   tenantIsolationIntegrity: 'VERIFIED_100_PERCENT' | 'ATTENTION_REQUIRED';
 }
@@ -21,7 +21,7 @@ export interface SuperadminDataOverviewRpoRtoStatus {
   testedRtoMinutes: number;
   rtoStatus: 'COMPLIANT' | 'BREACHED';
   lastDrillPassRate: number; // percentage e.g. 100
-  nextScheduledDrill: string;
+  nextScheduledDrill: string | null;
 }
 
 export interface SuperadminDataOverviewActivityItem {
@@ -39,5 +39,6 @@ export interface SuperadminDataOverviewStorageCategory {
   category: string;
   sizeGb: number;
   percentage: number;
-  colorHex: string;
+  variant?: 'primary' | 'info' | 'success' | 'warning';
+  colorHex?: string;
 }

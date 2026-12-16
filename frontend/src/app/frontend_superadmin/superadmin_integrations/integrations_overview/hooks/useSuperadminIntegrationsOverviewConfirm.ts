@@ -1,4 +1,4 @@
-﻿// hooks/useSuperadminIntegrationsOverviewConfirm.ts
+// hooks/useSuperadminIntegrationsOverviewConfirm.ts
 // Accessible double-verification confirm modal hook complying with Rule 71.
 'use client';
 
@@ -21,18 +21,18 @@ export function useSuperadminIntegrationsOverviewConfirm() {
 
       const dialog = document.createElement('dialog');
       dialog.className =
-        'm-auto max-w-md rounded-2xl border border-border bg-card p-0 text-foreground shadow-dialog backdrop:bg-black/60 backdrop:backdrop-blur-xs';
+        'm-auto max-w-md rounded-2xl border border-border bg-card p-0 text-text-primary shadow-dialog backdrop:bg-overlay-backdrop backdrop:backdrop-blur-xs';
       dialog.setAttribute('aria-modal', 'true');
 
       const panel = document.createElement('div');
       panel.className = 'p-6 space-y-4';
 
       const title = document.createElement('h3');
-      title.className = 'text-base font-bold text-foreground';
+      title.className = 'text-base font-bold text-text-primary';
       title.textContent = options.title || 'Confirm Action';
 
       const desc = document.createElement('p');
-      desc.className = 'text-xs text-muted-foreground leading-relaxed';
+      desc.className = 'text-xs text-text-secondary leading-relaxed';
       desc.textContent = message;
 
       const btnGroup = document.createElement('div');
@@ -41,7 +41,7 @@ export function useSuperadminIntegrationsOverviewConfirm() {
       const cancelBtn = document.createElement('button');
       cancelBtn.type = 'button';
       cancelBtn.className =
-        'px-4 py-2 text-xs font-semibold rounded-lg border border-border bg-card text-muted-foreground hover:bg-muted/40 hover:text-foreground cursor-pointer motion-safe:transition-colors';
+        'px-4 py-2 text-xs font-semibold rounded-lg border border-border bg-card text-text-secondary hover:bg-surface-hover hover:text-text-primary cursor-pointer motion-safe:transition-colors';
       cancelBtn.textContent = options.cancelLabel || 'Cancel';
 
       const confirmBtn = document.createElement('button');

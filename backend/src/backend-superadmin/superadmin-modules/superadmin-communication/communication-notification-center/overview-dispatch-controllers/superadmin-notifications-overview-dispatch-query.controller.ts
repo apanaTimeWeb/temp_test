@@ -30,8 +30,23 @@ export class SuperadminNotificationsOverviewDispatchQueryController {
   async list(
     @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
     @Query('format') format?: string,
+    @Query('category') category?: string,
+    @Query('channel') channel?: string,
+    @Query('status') status?: string,
+    @Query('targetScope') targetScope?: string,
+    @Query('search') search?: string,
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
   ) {
-    const res = await this.service.list(this.extractActor(req));
+    const res = await this.service.list(this.extractActor(req), {
+      ...(category ? { category } : {}),
+      ...(channel ? { channel } : {}),
+      ...(status ? { status } : {}),
+      ...(targetScope ? { targetScope } : {}),
+      ...(search ? { search } : {}),
+      ...(page ? { page: Number(page) } : {}),
+      ...(limit ? { limit: Number(limit) } : {}),
+    });
     if (format === 'rag') {
       return SuperadminNotificationsOverviewDispatchRagMapper.toRagDocument(res.items);
     }

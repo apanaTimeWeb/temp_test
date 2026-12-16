@@ -26,7 +26,7 @@ export default function SuperadminLibrariesOnboardingSetupErrorFallback({ reset 
       </div>
       <div>
         <h2 className="text-xl font-bold text-text-primary">{t('COPY.MODULE_ROUTE_ERROR_TITLE')}</h2>
-        <p className="mt-1.5 text-xs sm:text-sm text-secondary max-w-md mx-auto">{t('COPY.MODULE_ROUTE_ERROR_MESSAGE')}</p>
+        <p className="mt-1.5 text-xs sm:text-sm text-text-secondary max-w-md mx-auto">{t('COPY.MODULE_ROUTE_ERROR_MESSAGE')}</p>
       </div>
       <div>
         <button

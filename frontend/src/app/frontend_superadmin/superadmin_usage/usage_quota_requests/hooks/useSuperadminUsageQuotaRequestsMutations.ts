@@ -29,15 +29,11 @@ export function useSuperadminUsageQuotaRequestsMutations() {
   const approveMutation = useMutation({
     mutationFn: async (payload: ApproveQuotaRequestFormValues) => {
       const key = getIdempotencyKey(`approve-${payload.requestId}`);
-      const res = await approveQuotaRequestApi(payload, key);
-      if (res.success && res.data) {
-        idempotencyRef.current = null;
-        return res.data;
-      }
-      throw new Error((!res.success ? res.message : undefined) || 'Failed to approve quota request');
+      return approveQuotaRequestApi(payload, key);
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({
+    onSuccess: async () => {
+      idempotencyRef.current = null;
+      await queryClient.invalidateQueries({
         queryKey: SUPERADMIN_USAGE_QUOTA_REQUESTS_QUERY_KEYS.all,
       });
     },
@@ -46,15 +42,11 @@ export function useSuperadminUsageQuotaRequestsMutations() {
   const rejectMutation = useMutation({
     mutationFn: async (payload: RejectQuotaRequestFormValues) => {
       const key = getIdempotencyKey(`reject-${payload.requestId}`);
-      const res = await rejectQuotaRequestApi(payload, key);
-      if (res.success && res.data) {
-        idempotencyRef.current = null;
-        return res.data;
-      }
-      throw new Error((!res.success ? res.message : undefined) || 'Failed to reject quota request');
+      return rejectQuotaRequestApi(payload, key);
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({
+    onSuccess: async () => {
+      idempotencyRef.current = null;
+      await queryClient.invalidateQueries({
         queryKey: SUPERADMIN_USAGE_QUOTA_REQUESTS_QUERY_KEYS.all,
       });
     },

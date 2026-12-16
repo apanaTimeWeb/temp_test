@@ -19,6 +19,9 @@ export interface SuperadminInvoiceLineItem {
 
 export interface SuperadminBillingInvoiceSample {
   id: string;
+  backendId?: string;
+  invoiceNumber?: string;
+  libraryId?: string;
   tenant: string;
   legalName?: string;
   billingAddress?: string;
@@ -109,6 +112,7 @@ export interface SuperadminCreditNote {
 }
 
 export interface LibraryTenantOption {
+  id?: string;
   name: string;
   legalName: string;
   gst: string;

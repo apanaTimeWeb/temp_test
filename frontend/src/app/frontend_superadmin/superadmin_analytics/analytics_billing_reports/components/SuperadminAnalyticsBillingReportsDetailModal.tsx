@@ -5,7 +5,7 @@ import React from 'react';
 import { X, Receipt, CheckCircle2, Clock, AlertOctagon, RefreshCw, Printer, ShieldCheck } from 'lucide-react';
 import type { BillingReportTableRecord } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/types/SuperadminAnalyticsBillingReportsTypes';
 import { BILLING_PAYMENT_STATUS_COLORS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/constants/SuperadminAnalyticsBillingReportsConstants';
-import { formatBillingCurrency } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/utils/SuperadminAnalyticsBillingReportsFormatters';
+import { formatBillingCurrency, printBillingReportsRoster } from '@/app/frontend_superadmin/superadmin_analytics/analytics_billing_reports/utils/SuperadminAnalyticsBillingReportsFormatters';
 
 interface Props {
   record: BillingReportTableRecord | null;
@@ -20,11 +20,12 @@ export function SuperadminAnalyticsBillingReportsDetailModal({ record, onClose }
     text: 'text-text-secondary',
   };
 
-  const taxAmount = record.taxMinor ?? Math.round(record.amountMinor * 0.18);
+  const taxAmount = record.taxMinor ?? 0;
   const subtotalAmount = Math.max(0, record.amountMinor - taxAmount);
+  const taxPercent = subtotalAmount > 0 ? Math.round((taxAmount / subtotalAmount) * 100) : 0;
 
   const handlePrint = () => {
-    window.print();
+    printBillingReportsRoster([record], `Invoice ${record.invoiceNumber || record.id}`);
   };
 
   return (
@@ -78,7 +79,7 @@ export function SuperadminAnalyticsBillingReportsDetailModal({ record, onClose }
               {formatBillingCurrency(record.amountMinor)}
             </div>
             <p className="text-xs text-text-secondary mt-1">
-              Includes 18% GST ({formatBillingCurrency(taxAmount)})
+              Includes {taxPercent}% Tax / GST ({formatBillingCurrency(taxAmount)})
             </p>
           </div>
 
@@ -156,7 +157,7 @@ export function SuperadminAnalyticsBillingReportsDetailModal({ record, onClose }
             <span className="font-mono text-text-primary">{formatBillingCurrency(subtotalAmount)}</span>
           </div>
           <div className="flex justify-between text-text-secondary">
-            <span>Integrated GST / Tax (18%):</span>
+            <span>Integrated GST / Tax ({taxPercent}%):</span>
             <span className="font-mono text-text-primary">{formatBillingCurrency(taxAmount)}</span>
           </div>
           <div className="flex justify-between pt-2 border-t border-border font-bold text-text-primary text-sm">

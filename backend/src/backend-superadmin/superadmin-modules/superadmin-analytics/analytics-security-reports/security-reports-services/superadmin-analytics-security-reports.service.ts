@@ -32,6 +32,7 @@ export type SecurityAnalyticsDateRange =
   | 'TODAY'
   | 'THIS_WEEK'
   | 'THIS_MONTH'
+  | 'LAST_MONTH'
   | 'THIS_YEAR'
   | 'LAST_30_DAYS'
   | 'LAST_90_DAYS'
@@ -104,6 +105,11 @@ function resolveDateBounds(filter: SecurityAnalyticsFilterInput): { startDate?: 
     case 'LAST_30_DAYS':
     case 'last_30_days':
       return { startDate: new Date(now.getTime() - 30 * 86_400_000).toISOString(), endDate: now.toISOString() };
+    case 'LAST_MONTH': {
+      const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1, 0, 0, 0, 0));
+      const end = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 0, 23, 59, 59, 999));
+      return { startDate: start.toISOString(), endDate: end.toISOString() };
+    }
     case 'LAST_90_DAYS':
     case 'last_90_days':
       return { startDate: new Date(now.getTime() - 90 * 86_400_000).toISOString(), endDate: now.toISOString() };
@@ -158,6 +164,10 @@ export class SuperadminAnalyticsSecurityReportsService {
     const { startDate, endDate } = resolveDateBounds(filter);
     const repoFilter: SecurityPostureFilter = {
       libraryId: normalizeSentinel(filter.libraryId),
+      adminId: normalizeSentinel(filter.adminId),
+      branchId: normalizeSentinel(filter.branchId),
+      plan: normalizeSentinel(filter.plan),
+      paymentStatus: normalizeSentinel(filter.paymentStatus),
       startDate,
       endDate,
       status: normalizeSentinel(filter.status),
@@ -224,6 +234,10 @@ export class SuperadminAnalyticsSecurityReportsService {
     const mergedFilter: SecurityAnalyticsFilterInput = {
       ...(input.filters ?? {}),
       libraryId: input.libraryId ?? input.filters?.libraryId,
+      adminId: input.adminId ?? input.filters?.adminId,
+      branchId: input.branchId ?? input.filters?.branchId,
+      plan: input.plan ?? input.filters?.plan,
+      paymentStatus: input.paymentStatus ?? input.filters?.paymentStatus,
       startDate: input.startDate ?? input.filters?.startDate,
       endDate: input.endDate ?? input.filters?.endDate,
       dateRange: input.dateRange ?? input.filters?.dateRange,
@@ -235,6 +249,14 @@ export class SuperadminAnalyticsSecurityReportsService {
     const report = await this.getReport(actor, mergedFilter);
     const resolvedFormat: 'CSV' | 'JSON' =
       input.exportFormat ?? (input.format === 'json' || input.format === 'download' ? 'JSON' : 'CSV');
+
+    await this.readRepository?.recordExportAudit({
+      actorId: actor.actorId,
+      libraryId: normalizeSentinel(mergedFilter.libraryId),
+      format: resolvedFormat,
+      recordCount: report.items.length,
+    });
+
     return {
       exportedAt: new Date().toISOString(),
       format: resolvedFormat,

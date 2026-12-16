@@ -48,5 +48,12 @@ export function useSuperadminBillingTransactionsData() {
 
   const transactions = useMemo(() => query.data ?? [], [query.data]);
 
-  return { transactions, refetch };
+  return {
+    transactions,
+    isLoading: query.isPending,
+    isFetching: query.isFetching,
+    isError: query.isError,
+    error: query.error,
+    refetch,
+  };
 }

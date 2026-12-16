@@ -11,8 +11,10 @@ import {
 vi.mock('@/app/frontend_superadmin/superadmin_usage/usage_quota_requests/hooks/useSuperadminUsageQuotaRequestsQueries', () => ({
   useSuperadminUsageQuotaRequestsQueries: () => ({
     requests: MOCK_QUOTA_REQUESTS_LIST,
+    total: MOCK_QUOTA_REQUESTS_LIST.length,
     kpis: MOCK_QUOTA_REQUESTS_KPIS,
     isPending: false,
+    isFetching: false,
     isError: false,
     refetch: vi.fn(),
   }),

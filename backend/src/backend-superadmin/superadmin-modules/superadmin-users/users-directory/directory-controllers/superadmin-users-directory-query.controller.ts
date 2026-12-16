@@ -2,13 +2,14 @@
 // FLOW: HTTP request -> SuperadminUsersDirectoryQueryController -> SuperadminUsersDirectoryUserCreateService -> response envelope
 
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { Controller, Get, Query, Req, UseGuards, UsePipes } from '@nestjs/common';
+import { Controller, Get, Query, Req, UseFilters, UseGuards, UsePipes } from '@nestjs/common';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
 import { SuperadminRolesGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-role.guard.js';
 import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
 import { SuperadminValidationPipe } from '@/backend-superadmin/superadmin-core/superadmin-pipes/superadmin-core-validation.pipe.js';
+import { CoreApiExceptionFilter } from '@/core/http/filters/core-api-exception.filter.js';
 
 import {
   SUPERADMIN_USERS_DIRECTORY_PERMISSIONS,
@@ -21,6 +22,7 @@ import type { UsersDirectoryActorContext } from '@/backend-superadmin/superadmin
 @UseGuards(SuperadminJwtAuthGuard, SuperadminRolesGuard)
 @Roles(UserRole.SUPERADMIN, UserRole.PLATFORM_ADMIN)
 @UsePipes(new SuperadminValidationPipe())
+@UseFilters(CoreApiExceptionFilter)
 @ApiBearerAuth()
 @ApiTags('Superadmin - users-directory')
 @Controller([SUPERADMIN_USERS_DIRECTORY_ROUTE_PREFIX, `api/v1/${SUPERADMIN_USERS_DIRECTORY_ROUTE_PREFIX}`])
@@ -52,7 +54,7 @@ export class SuperadminUsersDirectoryQueryController {
     return this.service.listLibraries(this.extractActor(req), search);
   }
 
-  private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {
+  private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined>; ip?: string }) {
     return resolveVerifiedSuperadminActor(req);
   }
 }

@@ -28,6 +28,8 @@ export function useSuperadminLibrariesOnboardingSetupWizard(unsavedWarning: stri
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [libraryId] = useState<string>(resolveInitialOnboardingLibraryId);
+  const [isHydrating, setIsHydrating] = useState<boolean>(true);
+  const [isSavingStep, setIsSavingStep] = useState<boolean>(false);
   const [launchNotice, setLaunchNotice] = useState('');
   const [isLaunching, setIsLaunching] = useState(false);
   const [showSkipModal, setShowSkipModal] = useState(false);
@@ -49,10 +51,12 @@ export function useSuperadminLibrariesOnboardingSetupWizard(unsavedWarning: stri
 
   useEffect(() => {
     let active = true;
+    setIsHydrating(true);
     void fetchOnboardingState(libraryId)
       .then((res) => {
+        if (!active) return;
         const payloadObj = extractSuperadminObject(res);
-        if (active && payloadObj) {
+        if (res.success && payloadObj) {
           const remote = payloadObj as Partial<{
             branch: BranchDetailsData;
             shifts: ShiftsData;
@@ -63,15 +67,22 @@ export function useSuperadminLibrariesOnboardingSetupWizard(unsavedWarning: stri
           if (remote.shifts) setShifts(remote.shifts);
           if (remote.seats) setSeats(remote.seats);
           if (remote.plans) setPlans(remote.plans);
+        } else if (!res.success && res.statusCode && res.statusCode !== 404) {
+          toast.error(res.message || 'Failed to restore saved onboarding draft', {
+            id: 'superadmin-onboarding-load-error',
+          });
         }
       })
-      .catch(() => undefined);
+      .catch(() => undefined)
+      .finally(() => {
+        if (active) setIsHydrating(false);
+      });
     return () => { active = false; };
   }, [libraryId]);
 
   const progress = ((step - 1) / (STEPS.length - 1)) * 100;
 
-  const nextStep = useCallback((
+  const nextStep = useCallback(async (
     overrides?: Partial<{
       branch: BranchDetailsData;
       shifts: ShiftsData;
@@ -79,19 +90,29 @@ export function useSuperadminLibrariesOnboardingSetupWizard(unsavedWarning: stri
       plans: PlansData;
     }>,
   ) => {
+    if (isSavingStep) return;
     const nextBranch = overrides?.branch ?? branch;
     const nextShifts = overrides?.shifts ?? shifts;
     const nextSeats = overrides?.seats ?? seats;
     const nextPlans = overrides?.plans ?? plans;
-    void saveOnboardingStep(buildOnboardingStepPayload(libraryId, step, nextBranch, nextShifts, nextSeats, nextPlans), createIdempotencyKey())
-      .then((res) => {
-        if (!res.success) throw new Error(res.message || 'Operation failed');
-      })
-      .catch((err) => {
-        toast.error(err instanceof Error ? err.message : 'Operation failed', { id: 'superadmin-onboarding-save-step-error' });
+    setIsSavingStep(true);
+    try {
+      const res = await saveOnboardingStep(
+        buildOnboardingStepPayload(libraryId, step, nextBranch, nextShifts, nextSeats, nextPlans),
+        createIdempotencyKey(),
+      );
+      if (!res.success) {
+        throw new Error(res.message || 'Operation failed');
+      }
+      setStep((s) => Math.min(STEPS.length, s + 1));
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Operation failed', {
+        id: 'superadmin-onboarding-save-step-error',
       });
-    setStep((s) => Math.min(STEPS.length, s + 1));
-  }, [libraryId, step, branch, shifts, seats, plans]);
+    } finally {
+      setIsSavingStep(false);
+    }
+  }, [isSavingStep, libraryId, step, branch, shifts, seats, plans]);
 
   const prevStep = useCallback(() => setStep((s) => Math.max(1, s - 1)), []);
 
@@ -124,6 +145,8 @@ export function useSuperadminLibrariesOnboardingSetupWizard(unsavedWarning: stri
     step,
     setStep,
     progress,
+    isHydrating,
+    isSavingStep,
     branch,
     setBranch,
     shifts,

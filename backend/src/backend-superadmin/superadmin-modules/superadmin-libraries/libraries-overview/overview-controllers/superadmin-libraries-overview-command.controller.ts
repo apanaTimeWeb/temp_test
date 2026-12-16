@@ -109,4 +109,31 @@ export class LibraryDirectoryCommandController {
       data: receipt,
     };
   }
+
+  @ApiOperation({ summary: 'POST libraries-overview (:id/impersonate)' })
+  @ApiResponse({ status: HttpStatus.CREATED, description: 'Library impersonation audit session logged.' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid impersonation payload or idempotency key.' })
+  @Post(':id/impersonate')
+  @Header('Cache-Control', 'no-store')
+  async startImpersonation(
+    @Param('id') id: string,
+    @Req() req: Request,
+    @Body() body: unknown,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const caller = await this.requests.authenticate(req.headers.authorization, req.socket.remoteAddress, newRequestId(), 'write');
+    const primary = req.headers['idempotency-key'], alias = req.headers['x-idempotency-key'];
+    if (primary && alias && primary !== alias) throw new BadRequestException('VALIDATION.DTO.FAILED');
+    const key = primary ?? alias;
+    if (!key) throw new BadRequestException('VALIDATION.DTO.FAILED');
+    const operations = await this.runtime.forRequest({ token: caller.accessToken, ipAddress: caller.ipAddress, requestId: caller.requestId });
+    const receipt = await operations.startImpersonation(id, key, body);
+    res.setHeader('X-Request-Id', caller.requestId);
+    return {
+      success: true,
+      message: 'Impersonation session audit logged',
+      requestId: caller.requestId,
+      data: receipt,
+    };
+  }
 }

@@ -23,9 +23,9 @@ export function buildSuperadminBranchesExcel(branches: readonly SuperadminBranch
       <meta http-equiv="content-type" content="text/plain; charset=UTF-8"/>
       <style>
         table { border-collapse: collapse; width: 100%; font-family: sans-serif; font-size: 12px; }
-        th { background-color: #0369a1; color: #ffffff; font-weight: bold; padding: 8px; border: 1px solid #0284c7; text-align: left; }
-        td { padding: 6px; border: 1px solid #cbd5e1; }
-        tr:nth-child(even) { background-color: #f0f9ff; }
+        th { background-color: rgb(3, 105, 161); color: white; font-weight: bold; padding: 8px; border: 1px solid rgb(2, 132, 199); text-align: left; }
+        td { padding: 6px; border: 1px solid rgb(203, 213, 225); }
+        tr:nth-child(even) { background-color: rgb(240, 249, 255); }
       </style>
     </head>
     <body>

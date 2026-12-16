@@ -1,12 +1,17 @@
-// RESPONSIBILITY: Application service for users-security-accounts (governance): orchestrates SuperadminUsersSecurityAccountsGovernanceRepository; owns no SQL (Rule 7).
-// FLOW: SuperadminUsersSecurityAccountsController -> SuperadminUsersSecurityAccountsGovernanceService -> SuperadminUsersSecurityAccountsGovernanceRepository
+// RESPONSIBILITY: Application service for users-security-accounts (lock/unlock, temp elevation, password reset, MFA reset, session revocation); owns no SQL.
+// FLOW: SuperadminUsersSecurityAccountsController -> SuperadminUsersSecurityAccountsGovernanceService -> SecurityAccountsRepositoryPort
 
-import { Injectable, Optional } from '@nestjs/common';
-
-import { z } from 'zod';
+import { Inject, Injectable } from '@nestjs/common';
 
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 
+import { SUPERADMIN_USERS_SECURITY_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions/roles-permissions-constants/superadmin-users-roles-permissions-constants.js';
+import {
+  SuperadminAccountLockSchema,
+  SuperadminAccountSessionRevokeSchema,
+  SuperadminAccountTempElevationSchema,
+  SuperadminAccountUserActionSchema,
+} from '@/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions/roles-permissions-dto/superadmin-users-roles-permissions-role-create-request.dto.js';
 import {
   SuperadminUsersSecurityAccountsForbiddenException,
   SuperadminUsersSecurityAccountsValidationException,
@@ -14,49 +19,29 @@ import {
 import {
   SuperadminUsersSecurityAccountsGovernanceRepository,
   type LockedAccountEntry,
+  type SecurityAccountsRepositoryPort,
+  type SecurityActorContext,
   type TempElevationEntry,
 } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions/security-accounts-repositories/superadmin-users-security-accounts-governance.repository.js';
 
-export const SuperadminAccountLockSchema = z
-  .object({
-    userId: z.string().trim().min(1),
-    reason: z.string().trim().min(5).max(500),
-  })
-  .strict();
+export { SuperadminAccountLockSchema, SuperadminAccountTempElevationSchema };
 
-export const SuperadminAccountTempElevationSchema = z
-  .object({
-    userId: z.string().trim().min(1),
-    elevatedRole: z.string().trim().min(1),
-    durationHours: z.coerce.number().int().min(1).max(168),
-    justification: z.string().trim().min(5).max(500),
-  })
-  .strict();
-
-/**
- * superadmin-users-security-accounts-governance.service implementation.
- */
 @Injectable()
 export class SuperadminUsersSecurityAccountsGovernanceService {
-  private readonly repo: SuperadminUsersSecurityAccountsGovernanceRepository;
+  constructor(
+    @Inject(SuperadminUsersSecurityAccountsGovernanceRepository)
+    private readonly repo: SecurityAccountsRepositoryPort,
+  ) {}
 
-  constructor(@Optional() repository?: SuperadminUsersSecurityAccountsGovernanceRepository) {
-    this.repo = repository ?? new SuperadminUsersSecurityAccountsGovernanceRepository();
-  }
-
-  seed(locks: readonly LockedAccountEntry[] = [], elevations: readonly TempElevationEntry[] = []): void {
-    this.repo.seed(locks, elevations);
-  }
-
-  private assertAuth(actor: { actorId: string; roleId: string; permissions: readonly string[] }, perm: string) {
+  private assertAuth(actor: SecurityActorContext, perm: string) {
     assertSuperadminActor(actor, perm, 'USERS.SECURITY_ACCOUNTS.FORBIDDEN');
   }
 
   /**
-   * @description Locks a target user account with self-lock prevention.
+   * @description Locks or unlocks a target user account with self-lock prevention and session revocation.
    */
-  async lockAccount(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
-    this.assertAuth(actor, 'superadmin.users.security_accounts.lock');
+  async lockAccount(actor: SecurityActorContext, rawInput: unknown) {
+    this.assertAuth(actor, SUPERADMIN_USERS_SECURITY_PERMISSIONS.LOCK);
     const parsed = SuperadminAccountLockSchema.safeParse(rawInput);
     if (!parsed.success) {
       throw new SuperadminUsersSecurityAccountsValidationException(parsed.error.message);
@@ -64,19 +49,23 @@ export class SuperadminUsersSecurityAccountsGovernanceService {
     if (parsed.data.userId === actor.actorId) {
       throw new SuperadminUsersSecurityAccountsValidationException('USERS.SECURITY_ACCOUNTS.CANNOT_SELF_LOCK');
     }
-    const entry = {
+    const locked = parsed.data.locked ?? true;
+    const entry: LockedAccountEntry = {
       userId: parsed.data.userId,
-      reason: parsed.data.reason,
+      locked,
+      reason:
+        parsed.data.reason?.trim() ||
+        (locked ? 'Security precaution by SuperAdmin' : 'Account unlocked by SuperAdmin'),
       lockedAt: new Date().toISOString(),
     };
-    return this.repo.saveLockAsync(entry);
+    return this.repo.saveLockAsync(entry, actor);
   }
 
   /**
    * @description Grants temporary privilege elevation to a target user with self-elevation prevention.
    */
-  async grantTempElevation(actor: { actorId: string; roleId: string; permissions: readonly string[] }, rawInput: unknown) {
-    this.assertAuth(actor, 'superadmin.users.security_accounts.elevate');
+  async grantTempElevation(actor: SecurityActorContext, rawInput: unknown) {
+    this.assertAuth(actor, SUPERADMIN_USERS_SECURITY_PERMISSIONS.ELEVATE);
     const parsed = SuperadminAccountTempElevationSchema.safeParse(rawInput);
     if (!parsed.success) {
       throw new SuperadminUsersSecurityAccountsValidationException(parsed.error.message);
@@ -85,12 +74,60 @@ export class SuperadminUsersSecurityAccountsGovernanceService {
       throw new SuperadminUsersSecurityAccountsForbiddenException('USERS.SECURITY_ACCOUNTS.CANNOT_SELF_ELEVATE');
     }
     const expiresAt = new Date(Date.now() + parsed.data.durationHours * 3600_000).toISOString();
-    const entry = {
+    const entry: TempElevationEntry = {
       userId: parsed.data.userId,
       elevatedRole: parsed.data.elevatedRole,
       expiresAt,
       justification: parsed.data.justification,
     };
-    return this.repo.saveElevationAsync(entry);
+    return this.repo.saveElevationAsync(entry, actor);
+  }
+
+  /**
+   * @description Marks account for temporary password reset and emits durable audit + outbox dispatch event.
+   */
+  async triggerPasswordReset(actor: SecurityActorContext, rawInput: unknown) {
+    this.assertAuth(actor, SUPERADMIN_USERS_SECURITY_PERMISSIONS.LOCK);
+    const parsed = SuperadminAccountUserActionSchema.safeParse(rawInput);
+    if (!parsed.success) {
+      throw new SuperadminUsersSecurityAccountsValidationException(parsed.error.message);
+    }
+    return this.repo.triggerPasswordResetAsync(parsed.data.userId, actor);
+  }
+
+  /**
+   * @description Resets MFA enrollment for a target user so they must re-enroll on next login.
+   */
+  async resetMfa(actor: SecurityActorContext, rawInput: unknown) {
+    this.assertAuth(actor, SUPERADMIN_USERS_SECURITY_PERMISSIONS.LOCK);
+    const parsed = SuperadminAccountUserActionSchema.safeParse(rawInput);
+    if (!parsed.success) {
+      throw new SuperadminUsersSecurityAccountsValidationException(parsed.error.message);
+    }
+    return this.repo.resetMfaAsync(parsed.data.userId, actor);
+  }
+
+  /**
+   * @description Revokes a single active session for a target user in PostgreSQL.
+   */
+  async revokeSession(actor: SecurityActorContext, rawInput: unknown) {
+    this.assertAuth(actor, SUPERADMIN_USERS_SECURITY_PERMISSIONS.LOCK);
+    const parsed = SuperadminAccountSessionRevokeSchema.safeParse(rawInput);
+    if (!parsed.success) {
+      throw new SuperadminUsersSecurityAccountsValidationException(parsed.error.message);
+    }
+    return this.repo.revokeSessionAsync(parsed.data.userId, parsed.data.sessionId, actor);
+  }
+
+  /**
+   * @description Revokes all active sessions for a target user in PostgreSQL.
+   */
+  async revokeAllSessions(actor: SecurityActorContext, rawInput: unknown) {
+    this.assertAuth(actor, SUPERADMIN_USERS_SECURITY_PERMISSIONS.LOCK);
+    const parsed = SuperadminAccountUserActionSchema.safeParse(rawInput);
+    if (!parsed.success) {
+      throw new SuperadminUsersSecurityAccountsValidationException(parsed.error.message);
+    }
+    return this.repo.revokeAllSessionsAsync(parsed.data.userId, actor);
   }
 }

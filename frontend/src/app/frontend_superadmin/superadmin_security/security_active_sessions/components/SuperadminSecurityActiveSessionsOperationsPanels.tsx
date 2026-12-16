@@ -6,13 +6,15 @@ import { useTranslations } from 'next-intl';
 import type { SuperadminSecurityOperationsPanelsProps } from '@/app/frontend_superadmin/superadmin_security/security_active_sessions/types/SuperadminSecurityActiveSessionsOperationsPanelsComponentTypes';
 
 /**
- * Renders the `superadmin_security` view owned by `SuperadminSecurityActiveSessionsOperationsPanels`.
- * Demonstration mutations remain local preview behavior and do not imply server persistence.
+ * Renders the active sessions operations list and session revocation controls owned by `security_active_sessions`.
  */
 export default function SuperadminSecurityActiveSessionsOperationsPanels({
   activeTab,
   sessions,
   handleForceLogout,
+  handleRevokeAll,
+  isRevoking = false,
+  revokingSessionId = null,
 }: SuperadminSecurityOperationsPanelsProps) {
   const tCopy = useTranslations('SUPERADMIN_SECURITY');
 
@@ -30,60 +32,64 @@ export default function SuperadminSecurityActiveSessionsOperationsPanels({
             </div>
             <button
               type="button"
-              disabled={sessions.length === 0}
-              onClick={() => sessions.forEach((s) => handleForceLogout(s.id))}
+              disabled={sessions.length === 0 || isRevoking}
+              onClick={handleRevokeAll}
               className="inline-flex items-center justify-center gap-2 rounded-xl border border-border bg-danger-bg hover:opacity-90 px-4 py-2 text-xs sm:text-sm font-semibold text-danger-text shadow-xs motion-safe:transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-              data-testid="superadmin-security-security-operations-panels-unavailable-no-session-management-api-contract-is-supplied-7"
+              data-testid="superadmin-security-active-sessions-revoke-all-button"
             >
               <Ban size={15} className="text-danger-text" />
-              <span>Terminate All Sessions</span>
+              <span>{isRevoking ? 'Terminating...' : 'Terminate All Sessions'}</span>
             </button>
           </div>
 
           <div className="grid gap-3.5">
-            {sessions.map((s) => (
-              <div
-                key={s.id}
-                className="group relative rounded-2xl border border-border bg-surface p-4 sm:p-5 motion-safe:transition-all motion-safe:duration-200 hover:border-border-focus hover:bg-surface-hover shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4"
-              >
-                <div className="flex items-center gap-3.5 min-w-0">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-info-bg text-info-text">
-                    <Smartphone size={22} aria-hidden="true" />
-                  </div>
-                  <div className="min-w-0">
-                    <h4 className="text-sm font-bold text-text-primary truncate flex flex-wrap items-center gap-2">
-                      <span className="text-text-primary group-hover:text-primary-text motion-safe:transition-colors">{s.user}</span>
-                      <span className="text-xs font-normal text-text-secondary">{tCopy("COPY.VIA")}</span>
-                      <span className="font-mono text-xs text-primary-text bg-card px-2 py-0.5 rounded border border-border">{s.ip}</span>
-                    </h4>
-                    <div className="flex flex-wrap items-center gap-2 mt-1.5 text-xs text-text-secondary">
-                      <span className="text-text-primary bg-card px-2 py-0.5 rounded border border-border">{s.device}</span>
-                      <span>•</span>
-                      <span className="inline-flex items-center gap-1 text-info-text bg-info-bg px-2 py-0.5 rounded border border-border">
-                        <Globe size={11} className="text-info-text" />
-                        {s.location}
-                      </span>
+            {sessions.map((s) => {
+              const isRowRevoking = isRevoking || revokingSessionId === String(s.id);
+              return (
+                <div
+                  key={s.id}
+                  className="group relative rounded-2xl border border-border bg-surface p-4 sm:p-5 motion-safe:transition-all motion-safe:duration-200 hover:border-border-focus hover:bg-surface-hover shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4"
+                >
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-info-bg text-info-text">
+                      <Smartphone size={22} aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0">
+                      <h4 className="text-sm font-bold text-text-primary truncate flex flex-wrap items-center gap-2">
+                        <span className="text-text-primary group-hover:text-primary-text motion-safe:transition-colors">{s.user}</span>
+                        <span className="text-xs font-normal text-text-secondary">{tCopy("COPY.VIA")}</span>
+                        <span className="font-mono text-xs text-primary-text bg-card px-2 py-0.5 rounded border border-border">{s.ip}</span>
+                      </h4>
+                      <div className="flex flex-wrap items-center gap-2 mt-1.5 text-xs text-text-secondary">
+                        <span className="text-text-primary bg-card px-2 py-0.5 rounded border border-border">{s.device}</span>
+                        <span>•</span>
+                        <span className="inline-flex items-center gap-1 text-info-text bg-info-bg px-2 py-0.5 rounded border border-border">
+                          <Globe size={11} className="text-info-text" />
+                          {s.location}
+                        </span>
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <div className="flex flex-wrap items-center gap-3 shrink-0 self-end md:self-center">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-success-bg px-3 py-1 text-xs font-semibold text-success-text shadow-xs">
-                    <Clock size={12} className="text-success-text" />
-                    <span>{s.time}</span>
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => handleForceLogout(s.id)}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-danger-bg hover:opacity-90 px-3.5 py-1.5 text-xs font-semibold text-danger-text cursor-pointer motion-safe:transition-all"
-                    data-testid={`superadmin-security-security-operations-panels-unavailable-no-verified-session-management-api-contract-is-supplied-8-${String(s.id)}`}
-                  >
-                    <ShieldAlert size={13} className="text-danger-text" />
-                    <span>Force Logout</span>
-                  </button>
+                  <div className="flex flex-wrap items-center gap-3 shrink-0 self-end md:self-center">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-success-bg px-3 py-1 text-xs font-semibold text-success-text shadow-xs">
+                      <Clock size={12} className="text-success-text" />
+                      <span>{s.time}</span>
+                    </span>
+                    <button
+                      type="button"
+                      disabled={isRowRevoking}
+                      onClick={() => handleForceLogout(s.id)}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-danger-bg hover:opacity-90 px-3.5 py-1.5 text-xs font-semibold text-danger-text cursor-pointer motion-safe:transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                      data-testid={`superadmin-security-active-sessions-revoke-${String(s.id)}`}
+                    >
+                      <ShieldAlert size={13} className="text-danger-text" />
+                      <span>{isRowRevoking ? 'Revoking...' : 'Force Logout'}</span>
+                    </button>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
             {sessions.length === 0 && (
               <div className="rounded-2xl border border-dashed border-border bg-surface p-8 text-center text-sm text-text-secondary">
                 {tCopy("COPY.NO_ACTIVE_SESSIONS_FOUND")}

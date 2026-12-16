@@ -14,6 +14,7 @@ interface LivePreviewSectionProps {
   setActivePreviewTab: (tab: 'all' | 'sidebar' | 'login' | 'idcard') => void;
   libraryName: string;
   tagline: string;
+  logoUrl?: string | null;
   tCopy: (key: string) => string;
 }
 
@@ -23,6 +24,7 @@ export default function SuperadminSettingsBrandingLivePreviewSection({
   setActivePreviewTab,
   libraryName,
   tagline,
+  logoUrl,
   tCopy,
 }: LivePreviewSectionProps) {
   return (
@@ -56,6 +58,7 @@ export default function SuperadminSettingsBrandingLivePreviewSection({
           <SuperadminSettingsBrandingLivePreviewCards
             libraryName={libraryName}
             tagline={tagline}
+            logoUrl={logoUrl}
             activeTab={activePreviewTab}
             tCopy={tCopy}
           />

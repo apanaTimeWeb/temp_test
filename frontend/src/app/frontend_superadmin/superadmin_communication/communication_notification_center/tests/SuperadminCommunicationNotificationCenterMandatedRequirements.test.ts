@@ -12,7 +12,12 @@ import {
   MOCK_NOTIFICATION_RECORDS,
   MOCK_USAGE_ANALYTICS,
 } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/mocks/fixtures/SuperadminCommunicationNotificationCenterNotificationMockFixtures';
-import { dispatchNotificationSchema } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/schemas/SuperadminCommunicationNotificationCenterSchemas';
+import {
+  dispatchNotificationSchema,
+  notificationUsageAnalyticsSchema,
+  tenantMessagingWalletSchema,
+  topUpTenantWalletSchema,
+} from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/schemas/SuperadminCommunicationNotificationCenterSchemas';
 import type { NotificationCategory } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/types/SuperadminCommunicationNotificationCenterNotificationTypes';
 
 describe('Superadmin Notifications & Communication Mandated Feature Suite', () => {
@@ -121,5 +126,43 @@ describe('Superadmin Notifications & Communication Mandated Feature Suite', () =
     };
     const invalidParsed = dispatchNotificationSchema.safeParse(invalidPayloadNoChannel);
     expect(invalidParsed.success).toBe(false);
+  });
+
+  it('7. validates tenant wallet top-up bounds, wallet schema, usage analytics, and semantic status tokens', () => {
+    expect(
+      topUpTenantWalletSchema.safeParse({
+        libraryId: '11111111-1111-4111-8111-111111111111',
+        amountInr: 1000,
+      }).success
+    ).toBe(true);
+
+    expect(
+      topUpTenantWalletSchema.safeParse({
+        libraryId: 'not-a-uuid',
+        amountInr: 50,
+      }).success
+    ).toBe(false);
+
+    expect(
+      tenantMessagingWalletSchema.safeParse({
+        id: '11111111-1111-4111-8111-111111111111',
+        tenant: 'Central Library',
+        code: 'CEN01',
+        plan: 'Enterprise',
+        balance: 2500,
+        waCredits: 10000,
+        smsCredits: 400,
+        monthlySpend: 1200,
+        status: 'Healthy',
+        updatedAt: '2026-12-15T10:00:00.000Z',
+      }).success
+    ).toBe(true);
+
+    expect(notificationUsageAnalyticsSchema.safeParse(MOCK_USAGE_ANALYTICS).success).toBe(true);
+
+    for (const status of Object.values(NOTIFICATION_STATUS_CONFIG)) {
+      expect(status.bg).not.toMatch(/dark:|(emerald|sky|amber|rose|purple)-\d/);
+      expect(status.text).not.toMatch(/dark:|(emerald|sky|amber|rose|purple)-\d/);
+    }
   });
 });

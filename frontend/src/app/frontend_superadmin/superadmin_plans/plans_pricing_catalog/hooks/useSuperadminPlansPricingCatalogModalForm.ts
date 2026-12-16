@@ -31,6 +31,8 @@ const DEFAULT_PLAN_VALUES: SuperadminSubscriptionPlanFormValues = {
   freeTrial: true,
   trialDays: 14,
   tierType: 'Starter',
+  isPopular: false,
+  active: true,
 };
 
 const TIER_PRESETS: Record<'starter' | 'pro' | 'enterprise', Partial<SuperadminSubscriptionPlanFormValues>> = {
@@ -79,6 +81,8 @@ function mapEditPlanToFormValues(editPlan: SuperadminSubscriptionPlan): Superadm
     freeTrial: editPlan.freeTrial ?? true,
     trialDays: editPlan.trialDays ?? 14,
     tierType: tierRaw === 'PROFESSIONAL' ? 'Professional' : tierRaw === 'ENTERPRISE' ? 'Enterprise' : tierRaw === 'CUSTOM' ? 'Custom' : 'Starter',
+    isPopular: Boolean(editPlan.isPopular),
+    active: editPlan.active !== false,
   };
 }
 

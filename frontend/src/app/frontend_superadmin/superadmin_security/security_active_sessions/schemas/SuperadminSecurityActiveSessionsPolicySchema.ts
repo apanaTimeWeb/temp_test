@@ -16,3 +16,47 @@ export const SUPERADMIN_SECURITY_PASSWORD_SCHEMA = z.object({
   expiry: z.number({ required_error: "SUPERADMIN_SECURITY.VALIDATION.ENTER_A_VALID_NUMBER", invalid_type_error: "SUPERADMIN_SECURITY.VALIDATION.ENTER_A_VALID_NUMBER" }).int("SUPERADMIN_SECURITY.VALIDATION.ENTER_A_WHOLE_NUMBER").min(1, "SUPERADMIN_SECURITY.VALIDATION.PASSWORD_EXPIRY_MUST_BE_AT_LEAST_ONE_DAY").max(365, "SUPERADMIN_SECURITY.VALIDATION.PASSWORD_EXPIRY_CANNOT_EXCEED_365_DAYS"),
 }, { required_error: "SUPERADMIN_SECURITY.VALIDATION.PROVIDE_VALID_FORM_DATA", invalid_type_error: "SUPERADMIN_SECURITY.VALIDATION.PROVIDE_VALID_FORM_DATA" });
 
+export const ActiveSessionRecordSchema = z.object({
+  sessionId: z.string().min(1),
+  actorId: z.string().default(''),
+  ipAddress: z.string().default('0.0.0.0'),
+  userAgent: z.string().default('Unknown Device'),
+  status: z.enum(['ACTIVE', 'REVOKED']).default('ACTIVE'),
+  createdAt: z.string().default(''),
+  location: z.string().optional(),
+  role: z.string().optional(),
+  user: z.string().optional(),
+});
+
+export const ActiveSessionsPaginationMetaSchema = z.object({
+  total: z.number().int().min(0),
+  page: z.number().int().min(1),
+  limit: z.number().int().min(1),
+  totalPages: z.number().int().min(1),
+  hasNextPage: z.boolean(),
+  hasPrevPage: z.boolean(),
+});
+
+export const ActiveSessionsScopeCountsSchema = z.object({
+  all: z.number().int().min(0),
+  superadmin: z.number().int().min(0),
+  libraryAdmin: z.number().int().min(0),
+});
+
+export const ActiveSessionsListPayloadSchema = z.object({
+  total: z.number().int().min(0).optional(),
+  items: z.array(ActiveSessionRecordSchema),
+  meta: ActiveSessionsPaginationMetaSchema.optional(),
+  scopeCounts: ActiveSessionsScopeCountsSchema.optional(),
+});
+
+export const ActiveSessionsRevokeAllPayloadSchema = z.object({
+  revokedCount: z.number().int().min(0),
+});
+
+export type ActiveSessionRecordDto = z.infer<typeof ActiveSessionRecordSchema>;
+export type ActiveSessionsPaginationMetaDto = z.infer<typeof ActiveSessionsPaginationMetaSchema>;
+export type ActiveSessionsScopeCountsDto = z.infer<typeof ActiveSessionsScopeCountsSchema>;
+export type ActiveSessionsListPayloadDto = z.infer<typeof ActiveSessionsListPayloadSchema>;
+export type ActiveSessionsRevokeAllPayloadDto = z.infer<typeof ActiveSessionsRevokeAllPayloadSchema>;
+

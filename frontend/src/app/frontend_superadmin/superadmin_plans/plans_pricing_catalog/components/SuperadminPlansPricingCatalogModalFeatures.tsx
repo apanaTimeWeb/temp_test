@@ -37,7 +37,7 @@ export default function SuperadminPlansPricingCatalogModalFeatures({
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2 text-xs">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 text-xs">
         <label className={CHECK_CARD_CLS}>
           <input type="checkbox" className="rounded text-primary" {...register('apiAccess')} />
           <span className="text-text-primary">API Access</span>
@@ -53,6 +53,14 @@ export default function SuperadminPlansPricingCatalogModalFeatures({
         <label className={CHECK_CARD_CLS}>
           <input type="checkbox" className="rounded text-primary" {...register('freeTrial')} />
           <span className="text-text-primary">Free Trial</span>
+        </label>
+        <label className={CHECK_CARD_CLS}>
+          <input type="checkbox" className="rounded text-primary" {...register('isPopular')} />
+          <span className="text-text-primary">Most Popular Tier</span>
+        </label>
+        <label className={CHECK_CARD_CLS}>
+          <input type="checkbox" className="rounded text-primary" {...register('active')} />
+          <span className="text-text-primary">Active Plan</span>
         </label>
       </div>
     </div>

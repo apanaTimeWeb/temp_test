@@ -34,7 +34,8 @@ export class SuperadminLibrariesProfileConfigurationLibraryProfileQueryService {
     this.auth.assertAuthorized(context);
     const profile = await this.reader.findByActorId(context.actorId);
     if (!profile) throw new LibraryProfileNotFoundException(context.actorId);
-    return mapLibraryProfileToResponseDto(profile, context.requestId);
+    const enriched = !profile.role && context.roleId ? { ...profile, role: context.roleId } : profile;
+    return mapLibraryProfileToResponseDto(enriched, context.requestId);
   }
 
   /**

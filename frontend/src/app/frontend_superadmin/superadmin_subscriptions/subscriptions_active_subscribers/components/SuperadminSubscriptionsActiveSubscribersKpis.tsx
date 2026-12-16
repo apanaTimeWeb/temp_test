@@ -2,21 +2,25 @@
 
 import { CheckCircle, Clock, AlertCircle, TrendingUp } from 'lucide-react';
 import { formatSuperadminSubscriptionsMajorPreviewCurrency } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/utils/SuperadminSubscriptionsActiveSubscribersFormatters';
+import type { ActiveSubscribersSummaryDto } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/schemas/SuperadminSubscriptionsActiveSubscribersSchema';
 import type { SuperadminSubscriptionRecord } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_active_subscribers/types/SuperadminSubscriptionsActiveSubscribersTypes';
 
 export interface SuperadminSubscriptionsActiveSubscribersKpisProps {
   subs: readonly SuperadminSubscriptionRecord[];
+  summary?: ActiveSubscribersSummaryDto;
   locale: string;
 }
 
 export function SuperadminSubscriptionsActiveSubscribersKpis({
   subs,
+  summary,
   locale,
 }: SuperadminSubscriptionsActiveSubscribersKpisProps) {
-  const totalMrr = subs.reduce((acc, row) => acc + (typeof row.mrr === 'number' ? row.mrr : 0), 0);
-  const paidCount = subs.filter((row) => row.status === 'Paid').length;
-  const dueCount = subs.filter((row) => row.status === 'Due Soon').length;
-  const overdueCount = subs.filter((row) => row.status === 'Overdue').length;
+  const totalCount = summary?.totalSubscribers ?? subs.length;
+  const totalMrr = summary?.totalMrr ?? subs.reduce((acc, row) => acc + (typeof row.mrr === 'number' ? row.mrr : 0), 0);
+  const paidCount = summary?.paidCount ?? subs.filter((row) => row.status === 'Paid').length;
+  const dueCount = summary?.dueSoonCount ?? subs.filter((row) => row.status === 'Due Soon').length;
+  const overdueCount = summary?.overdueCount ?? subs.filter((row) => row.status === 'Overdue').length;
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -55,7 +59,7 @@ export function SuperadminSubscriptionsActiveSubscribersKpis({
         </div>
         <div className="mt-3 flex items-center justify-between">
           <span className="inline-flex items-center gap-1 rounded-md bg-primary-subtle px-2 py-0.5 text-xs font-medium text-primary-text border border-border">
-            {Math.round((paidCount / Math.max(1, subs.length)) * 100)}% Current
+            {Math.round((paidCount / Math.max(1, totalCount)) * 100)}% Current
           </span>
           <span className="text-xs text-text-secondary">Healthy</span>
         </div>

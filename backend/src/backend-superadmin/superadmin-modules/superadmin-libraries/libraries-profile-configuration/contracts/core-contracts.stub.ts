@@ -6,4 +6,6 @@ export interface StandalonePlatformActorContext {
   readonly sessionId: string;
   readonly requestId: string;
   readonly expiresAtMs: number;
+  readonly roleId?: string;
+  readonly ipAddress?: string;
 }

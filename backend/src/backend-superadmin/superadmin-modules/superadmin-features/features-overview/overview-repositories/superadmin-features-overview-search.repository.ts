@@ -1,163 +1,160 @@
-// RESPONSIBILITY: Persistence layer for features-overview (search): parameterized data access on superadmin_features_overview_records; ORM rows never leave this layer (Rule 89).
-// FLOW: SuperadminFeaturesOverviewApiGuardSimulationService | SuperadminFeaturesOverviewPlanEntitlementUpdateService | SuperadminFeaturesOverviewPlatformModuleStateQueryService | SuperadminFeaturesOverviewPlatformToggleService -> SuperadminFeaturesOverviewSearchRepository -> PostgreSQL (superadmin_features_overview_records)
+// RESPONSIBILITY: Persistence layer for features-overview (search): fail-closed PostgreSQL access on superadmin_features_overview_records with transactional audit/outbox logging (Rule 7 & Rule 89).
+// FLOW: Services -> SuperadminFeaturesOverviewSearchRepository -> PostgreSQL (superadmin_features_overview_records, audit_logs, outbox_events)
+
+import { randomUUID } from 'node:crypto';
 
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
-import type { DataSource } from 'typeorm';
+import type { DataSource, EntityManager } from 'typeorm';
 
 import { SuperadminFeaturesOverviewInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-exceptions/superadmin-features-overview-exceptions.js';
 import type { PlatformModuleStateRecord } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-types/superadmin-features-overview-types.js';
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+function toNullableUuid(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const trimmed = String(value).trim();
+  return UUID_REGEX.test(trimmed) ? trimmed : null;
+}
+
+export interface FeatureGovernanceAuditContext {
+  readonly actorId: string;
+  readonly actorRole: string;
+  readonly operation: string;
+  readonly eventType: string;
+  readonly payload?: Record<string, unknown>;
+}
 
 /**
  * superadmin-features-overview-search.repository implementation.
  */
 @Injectable()
 export class SuperadminFeaturesOverviewSearchRepository {
-  private readonly records = new Map<string, PlatformModuleStateRecord>();
-  private seeded = false;
-
   constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
 
-  private assertReadableSource(): DataSource | null {
-    if (this.dataSource?.isInitialized) {
-      return this.dataSource;
+  private assertDataSource(): DataSource {
+    if (!this.dataSource?.isInitialized) {
+      throw new SuperadminFeaturesOverviewInternalException(
+        'FEATURES.OVERVIEW.DATASOURCE_UNAVAILABLE',
+        'Authoritative PostgreSQL DataSource is not initialized for features overview.',
+      );
     }
-    if (this.seeded) {
-      return null;
+    return this.dataSource;
+  }
+
+  private async runWithTransaction<T>(fn: (query: (sql: string, params?: unknown[]) => Promise<unknown>) => Promise<T>): Promise<T> {
+    const ds = this.assertDataSource();
+    if (typeof ds.transaction === 'function') {
+      return ds.transaction(async (manager: EntityManager) => fn((sql, params) => manager.query(sql, params)));
     }
-    throw new SuperadminFeaturesOverviewInternalException(
-      'FEATURES.OVERVIEW.DATASOURCE_UNAVAILABLE',
-      'Authoritative PostgreSQL DataSource is not initialized for features overview.',
-    );
+    return fn((sql, params) => ds.query(sql, params));
   }
 
   private async loadAllRecords(): Promise<readonly PlatformModuleStateRecord[]> {
-    const ds = this.assertReadableSource();
-    if (ds) {
-      try {
-        const rows = (await ds.query(
-          `SELECT payload FROM public.superadmin_features_overview_records WHERE deleted_at IS NULL ORDER BY module_id ASC`,
-        )) as Array<{ payload: PlatformModuleStateRecord }>;
-        return rows.map((r) => r.payload);
-      } catch (error) {
-        if (error instanceof SuperadminFeaturesOverviewInternalException) {
-          throw error;
-        }
-        throw new SuperadminFeaturesOverviewInternalException(
-          'FEATURES.OVERVIEW.QUERY_FAILED',
-          'Failed to query features overview records from PostgreSQL.',
-        );
+    const ds = this.assertDataSource();
+    try {
+      const rows = (await ds.query(
+        `SELECT payload FROM public.superadmin_features_overview_records WHERE deleted_at IS NULL ORDER BY module_id ASC`,
+      )) as Array<{ payload: PlatformModuleStateRecord }>;
+      return rows.map((r) => r.payload);
+    } catch (error) {
+      if (error instanceof SuperadminFeaturesOverviewInternalException) {
+        throw error;
       }
+      throw new SuperadminFeaturesOverviewInternalException(
+        'FEATURES.OVERVIEW.QUERY_FAILED',
+        'Failed to query features overview records from PostgreSQL.',
+      );
     }
-    return Array.from(this.records.values());
   }
 
   /**
-   * @description Seeds in-memory records strictly for offline unit test harnesses.
+   * @description Persists module governance state in PostgreSQL with transactional audit/outbox records.
    */
-  seed(records: readonly PlatformModuleStateRecord[]): void {
-    this.records.clear();
-    for (const mod of records) {
-      this.records.set(mod.moduleId, mod);
-    }
-    this.seeded = true;
-  }
-
-  /**
-   * @description Executes save operation.
-   */
-  save(record: PlatformModuleStateRecord): void {
-    this.assertReadableSource();
-    this.records.set(record.moduleId, record);
-  }
-
-  /**
-   * @description Executes saveAsync operation.
-   */
-  async saveAsync(record: PlatformModuleStateRecord): Promise<void> {
-    const ds = this.assertReadableSource();
-    if (ds) {
-      try {
-        await ds.query(
+  async saveAsync(record: PlatformModuleStateRecord, auditCtx?: FeatureGovernanceAuditContext): Promise<void> {
+    try {
+      await this.runWithTransaction(async (query) => {
+        await query(
           `INSERT INTO public.superadmin_features_overview_records (module_id, payload, updated_at)
            VALUES ($1, $2::jsonb, NOW())
-           ON CONFLICT (module_id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
+           ON CONFLICT (module_id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW(), deleted_at = NULL`,
           [record.moduleId, JSON.stringify(record)],
         );
-        return;
-      } catch (error) {
-        if (error instanceof SuperadminFeaturesOverviewInternalException) {
-          throw error;
-        }
-        throw new SuperadminFeaturesOverviewInternalException(
-          'FEATURES.OVERVIEW.SAVE_FAILED',
-          'Failed to persist features overview record to PostgreSQL.',
+
+        const auditId = randomUUID();
+        const outboxId = randomUUID();
+        const eventId = randomUUID();
+        const requestId = randomUUID();
+        const operation = auditCtx?.operation ?? 'FEATURES_OVERVIEW_MODULE_UPDATED';
+        const eventType = auditCtx?.eventType ?? 'superadmin.features_overview.module_updated';
+
+        await query(
+          `INSERT INTO public.audit_logs
+            (id, actor_id, actor_role, operation, occurred_at, outcome, resource_type, resource_id, request_id, reason, device, detail, library_id, old_value, new_value, ip_address, created_at)
+           VALUES ($1, $2, $3, $4, NOW(), 'SUCCESS', 'platform_feature_module', NULL, $5, NULL, NULL, $6, NULL, NULL, $7::jsonb, NULL, NOW())`,
+          [
+            auditId,
+            toNullableUuid(auditCtx?.actorId),
+            auditCtx?.actorRole ?? 'SUPERADMIN',
+            operation,
+            requestId,
+            `Updated module ${record.moduleId} governance configuration`,
+            JSON.stringify({ moduleId: record.moduleId, ...(auditCtx?.payload ?? {}), moduleState: record }),
+          ],
         );
+
+        await query(
+          `INSERT INTO public.outbox_events
+            (id, event_id, event_type, aggregate_id, payload, schema_version, available_at, published_at, attempt_count, status)
+           VALUES ($1, $2, $3, $4, $5::jsonb, 1, NOW(), NULL, 0, 'PENDING')`,
+          [
+            outboxId,
+            eventId,
+            eventType,
+            record.moduleId,
+            JSON.stringify({ moduleId: record.moduleId, ...(auditCtx?.payload ?? {}) }),
+          ],
+        );
+      });
+    } catch (error) {
+      if (error instanceof SuperadminFeaturesOverviewInternalException) {
+        throw error;
       }
+      throw new SuperadminFeaturesOverviewInternalException(
+        'FEATURES.OVERVIEW.SAVE_FAILED',
+        'Failed to persist features overview record to PostgreSQL.',
+      );
     }
-    this.records.set(record.moduleId, record);
   }
 
   /**
-   * @description Executes findById operation.
-   */
-  findById(moduleId: string): PlatformModuleStateRecord | null {
-    this.assertReadableSource();
-    return this.records.get(moduleId) ?? null;
-  }
-
-  /**
-   * @description Executes findByIdAsync operation.
+   * @description Loads a single module state by moduleId from PostgreSQL.
    */
   async findByIdAsync(moduleId: string): Promise<PlatformModuleStateRecord | null> {
-    const ds = this.assertReadableSource();
-    if (ds) {
-      try {
-        const rows = (await ds.query(
-          `SELECT payload FROM public.superadmin_features_overview_records WHERE deleted_at IS NULL AND module_id = $1 LIMIT 1`,
-          [moduleId],
-        )) as Array<{ payload: PlatformModuleStateRecord }>;
-        return rows[0]?.payload ?? null;
-      } catch (error) {
-        if (error instanceof SuperadminFeaturesOverviewInternalException) {
-          throw error;
-        }
-        throw new SuperadminFeaturesOverviewInternalException(
-          'FEATURES.OVERVIEW.QUERY_FAILED',
-          'Failed to query features overview record from PostgreSQL.',
-        );
+    const ds = this.assertDataSource();
+    try {
+      const rows = (await ds.query(
+        `SELECT payload FROM public.superadmin_features_overview_records WHERE deleted_at IS NULL AND module_id = $1 LIMIT 1`,
+        [moduleId],
+      )) as Array<{ payload: PlatformModuleStateRecord }>;
+      return rows[0]?.payload ?? null;
+    } catch (error) {
+      if (error instanceof SuperadminFeaturesOverviewInternalException) {
+        throw error;
       }
+      throw new SuperadminFeaturesOverviewInternalException(
+        'FEATURES.OVERVIEW.QUERY_FAILED',
+        'Failed to query features overview record from PostgreSQL.',
+      );
     }
-    return this.records.get(moduleId) ?? null;
   }
 
-  /**
-   * @description Executes all operation.
-   */
-  all(): readonly PlatformModuleStateRecord[] {
-    this.assertReadableSource();
-    return Array.from(this.records.values());
-  }
-
-  /**
-   * @description Executes allAsync operation.
-   */
   async allAsync(): Promise<readonly PlatformModuleStateRecord[]> {
     return this.loadAllRecords();
   }
 
-  /**
-   * @description Executes list operation.
-   */
-  list(filters: { search?: string; category?: string }): readonly PlatformModuleStateRecord[] {
-    this.assertReadableSource();
-    return this.filterRows(Array.from(this.records.values()), filters);
-  }
-
-  /**
-   * @description Executes listAsync operation.
-   */
   async listAsync(filters: { search?: string; category?: string }): Promise<readonly PlatformModuleStateRecord[]> {
     return this.filterRows(await this.loadAllRecords(), filters);
   }
@@ -192,10 +189,7 @@ export class SuperadminFeaturesOverviewSearchRepository {
       branches: ReadonlyArray<{ id: string; name: string; code: string }>;
     }>
   > {
-    const ds = this.assertReadableSource();
-    if (!ds) {
-      return [];
-    }
+    const ds = this.assertDataSource();
     try {
       const libs = (await ds.query(
         `SELECT l.id::text AS id, l.name, l.code, COALESCE(p.tier_type, p.name, 'Starter') AS plan_tier

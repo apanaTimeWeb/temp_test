@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Persistence layer for webhook-deliveries-retries (webhook deliveries retries): parameterized data access on superadmin_webhook_deliveries_records; ORM rows never leave this layer (Rule 89).
+// RESPONSIBILITY: Fail-closed PostgreSQL repository for webhook-deliveries-retries on superadmin_webhook_deliveries_records.
 // FLOW: SuperadminWebhookDeliveriesRetriesService -> SuperadminWebhookDeliveriesRetriesRepository -> PostgreSQL (superadmin_webhook_deliveries_records)
 
 import { Injectable, Optional } from '@nestjs/common';
@@ -6,6 +6,10 @@ import { InjectDataSource } from '@nestjs/typeorm';
 
 import type { DataSource } from 'typeorm';
 
+import {
+  appendIntegrationsAuditAndOutbox,
+  runInIntegrationsTransaction,
+} from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/overview-repositories/integrations-overview-audit.helper.js';
 import { SuperadminWebhookDeliveriesRetriesInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/retries-exceptions/superadmin-webhook-deliveries-retries-exceptions.js';
 
 export interface WebhookDeliveryEntityRecord {
@@ -15,46 +19,31 @@ export interface WebhookDeliveryEntityRecord {
   readonly status: 'DELIVERED' | 'FAILED' | 'RETRYING';
   readonly attemptCount: number;
   readonly lastAttemptAt: string;
+  readonly targetUrl?: string;
+  readonly statusCode?: number;
+  readonly errorMessage?: string;
+  readonly maxAttempts?: number;
+  readonly payloadSnippet?: string;
 }
 
-/**
- * superadmin-webhook-deliveries-retries.repository implementation.
- */
 @Injectable()
 export class SuperadminWebhookDeliveriesRetriesRepository {
-  private readonly deliveries = new Map<string, WebhookDeliveryEntityRecord>();
-  private seeded = false;
-
   constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
 
-  /**
-   * @description Seeds in-memory records for isolated unit tests.
-   */
-  seed(items: readonly WebhookDeliveryEntityRecord[]): void {
-    this.deliveries.clear();
-    for (const d of items) this.deliveries.set(d.id, d);
-    this.seeded = true;
-  }
-
-  /**
-   * @description Executes findAll operation (in-memory).
-   */
-  findAll(): WebhookDeliveryEntityRecord[] {
-    return Array.from(this.deliveries.values());
-  }
-
-  /**
-   * @description Lists active webhook delivery records from PostgreSQL (or seeded test store).
-   */
-  async findAllAsync(): Promise<WebhookDeliveryEntityRecord[]> {
+  private assertDataSource(): DataSource {
     if (!this.dataSource?.isInitialized) {
-      if (this.seeded) {
-        return Array.from(this.deliveries.values());
-      }
       throw new SuperadminWebhookDeliveriesRetriesInternalException('WEBHOOK_DELIVERIES.DATASOURCE_UNAVAILABLE');
     }
+    return this.dataSource;
+  }
+
+  /**
+   * @description Lists active webhook delivery records from PostgreSQL.
+   */
+  async findAllAsync(): Promise<WebhookDeliveryEntityRecord[]> {
+    const ds = this.assertDataSource();
     try {
-      const rows = (await this.dataSource.query(
+      const rows = (await ds.query(
         `SELECT payload FROM public.superadmin_webhook_deliveries_records WHERE deleted_at IS NULL ORDER BY updated_at DESC`,
       )) as Array<{ payload: WebhookDeliveryEntityRecord }>;
       return rows.map((r) => r.payload);
@@ -66,24 +55,12 @@ export class SuperadminWebhookDeliveriesRetriesRepository {
   }
 
   /**
-   * @description Executes findById operation (in-memory).
-   */
-  findById(deliveryId: string): WebhookDeliveryEntityRecord | undefined {
-    return this.deliveries.get(deliveryId);
-  }
-
-  /**
-   * @description Finds a webhook delivery record by ID from PostgreSQL (or seeded test store).
+   * @description Finds a webhook delivery record by ID from PostgreSQL.
    */
   async findByIdAsync(deliveryId: string): Promise<WebhookDeliveryEntityRecord | undefined> {
-    if (!this.dataSource?.isInitialized) {
-      if (this.seeded) {
-        return this.deliveries.get(deliveryId);
-      }
-      throw new SuperadminWebhookDeliveriesRetriesInternalException('WEBHOOK_DELIVERIES.DATASOURCE_UNAVAILABLE');
-    }
+    const ds = this.assertDataSource();
     try {
-      const rows = (await this.dataSource.query(
+      const rows = (await ds.query(
         `SELECT payload FROM public.superadmin_webhook_deliveries_records WHERE deleted_at IS NULL AND id = $1 LIMIT 1`,
         [deliveryId],
       )) as Array<{ payload: WebhookDeliveryEntityRecord }>;
@@ -96,32 +73,36 @@ export class SuperadminWebhookDeliveriesRetriesRepository {
   }
 
   /**
-   * @description Executes save operation (in-memory).
+   * @description Persists a webhook delivery record to PostgreSQL with transactional audit + outbox.
    */
-  save(record: WebhookDeliveryEntityRecord): WebhookDeliveryEntityRecord {
-    this.deliveries.set(record.id, record);
-    return record;
-  }
-
-  /**
-   * @description Persists a webhook delivery record to PostgreSQL (or seeded test store).
-   */
-  async saveAsync(record: WebhookDeliveryEntityRecord): Promise<WebhookDeliveryEntityRecord> {
-    if (!this.dataSource?.isInitialized) {
-      if (this.seeded) {
-        this.deliveries.set(record.id, record);
-        return record;
-      }
-      throw new SuperadminWebhookDeliveriesRetriesInternalException('WEBHOOK_DELIVERIES.DATASOURCE_UNAVAILABLE');
-    }
+  async saveAsync(
+    record: WebhookDeliveryEntityRecord,
+    actor?: { actorId?: string; roleId?: string },
+  ): Promise<WebhookDeliveryEntityRecord> {
+    const ds = this.assertDataSource();
     try {
-      await this.dataSource.query(
-        `INSERT INTO public.superadmin_webhook_deliveries_records (id, payload, updated_at)
-         VALUES ($1, $2::jsonb, NOW())
-         ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
-        [record.id, JSON.stringify(record)],
-      );
-      this.deliveries.set(record.id, record);
+      await runInIntegrationsTransaction(ds, async (exec) => {
+        await exec(
+          `INSERT INTO public.superadmin_webhook_deliveries_records (id, payload, updated_at)
+           VALUES ($1, $2::jsonb, NOW())
+           ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
+          [record.id, JSON.stringify(record)],
+        );
+        await appendIntegrationsAuditAndOutbox(exec, {
+          actorId: actor?.actorId,
+          actorRole: actor?.roleId,
+          operation: 'WEBHOOK_DELIVERY_RETRY',
+          eventType: 'superadmin.webhook_delivery.retry_queued',
+          resourceType: 'webhook_delivery',
+          resourceId: record.id,
+          newValue: {
+            id: record.id,
+            endpointId: record.endpointId,
+            status: record.status,
+            attemptCount: record.attemptCount,
+          },
+        });
+      });
       return record;
     } catch (error) {
       throw new SuperadminWebhookDeliveriesRetriesInternalException(

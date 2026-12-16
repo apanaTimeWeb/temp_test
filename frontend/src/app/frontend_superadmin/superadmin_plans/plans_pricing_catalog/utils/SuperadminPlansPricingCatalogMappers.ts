@@ -38,6 +38,7 @@ export function mapDtoToPlan(dto: SuperadminPlansPricingCatalogPlanDto): Superad
     freeTrial: Boolean(dto.freeTrial),
     trialDays: dto.trialDays ?? 0,
     tierType: (rawTier === 'PROFESSIONAL' ? 'Professional' : rawTier === 'ENTERPRISE' ? 'Enterprise' : rawTier === 'CUSTOM' ? 'Custom' : 'Starter') as SuperadminSubscriptionPlan['tierType'],
+    active: Boolean(dto.active),
     revision: dto.revision ?? 0,
   };
 }
@@ -86,7 +87,7 @@ export function buildPlanCreatePayload(
     backupPolicy,
     supportLevel,
     tierType,
-    isPopular,
-    active: true,
+    isPopular: formValues.isPopular ?? isPopular,
+    active: formValues.active ?? true,
   };
 }

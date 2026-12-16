@@ -24,11 +24,14 @@ function createFakeDataSource() {
         const row = {
           id: params[0],
           dataset: params[1],
-          format: params[2],
-          status: params[3],
-          library_id: params[4],
-          requested_by: params[5],
-          reason: params[6],
+          scope: params[2],
+          format: params[3],
+          status: params[4],
+          library_id: params[5],
+          branch_id: params[6],
+          metadata: typeof params[7] === 'string' ? JSON.parse(params[7]) : params[7],
+          requested_by: params[8],
+          reason: params[9],
           artifact_ref: null,
           sha256_checksum: null,
           size_bytes: null,
@@ -41,7 +44,7 @@ function createFakeDataSource() {
       if (sql.includes('SELECT COUNT(*)::bigint AS total FROM public.superadmin_export_management_jobs')) {
         return [{ total: jobs.size }];
       }
-      if (sql.includes('FROM public.superadmin_export_management_jobs') && sql.includes('ORDER BY created_at DESC')) {
+      if (sql.includes('FROM public.superadmin_export_management_jobs') && sql.includes('ORDER BY j.created_at DESC')) {
         return Array.from(jobs.values());
       }
       if (sql.includes("SET status = 'CANCELLED'")) {
@@ -53,7 +56,7 @@ function createFakeDataSource() {
         jobs.set(String(params[0]), updated);
         return [updated];
       }
-      if (sql.includes('WHERE id = $1')) {
+      if (sql.includes('WHERE j.id = $1') || sql.includes('WHERE id = $1')) {
         const found = jobs.get(String(params[0]));
         return found ? [found] : [];
       }
@@ -95,6 +98,18 @@ test('export-management requests export job (QUEUED), lists jobs, cancels, and e
 
   const cancelled = await service.cancelExport(fullActor, job.id);
   assert.equal(cancelled.status, 'CANCELLED');
+
+  const branchJob = await service.requestExport(fullActor, {
+    scope: 'BRANCH',
+    tenantId: '00000000-0000-4000-8000-000000000001',
+    branchId: '00000000-0000-4000-8000-000000000002',
+    format: 'ENCRYPTED_ZIP',
+    entities: ['catalogs', 'patrons'],
+    reason: 'Branch compliance export',
+  });
+  assert.equal(branchJob.scope, 'BRANCH');
+  assert.equal(branchJob.format, 'ENCRYPTED_ZIP');
+  assert.deepEqual(branchJob.entities, ['catalogs', 'patrons']);
 
   await assert.rejects(() => service.cancelExport(fullActor, job.id), /cannot be cancelled/i);
 });

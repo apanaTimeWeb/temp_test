@@ -46,6 +46,12 @@ export function exportBillingRecordsAsCsv(records: BillingReportTableRecord[], f
   triggerBrowserDownload(csv, filename, 'text/csv;charset=utf-8;');
 }
 
+function resolveThemeCssColor(varName: string, fallback: string): string {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return fallback;
+  const val = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+  return val || fallback;
+}
+
 export function exportBillingRecordsAsExcel(records: BillingReportTableRecord[], filename = 'billing_report.xls'): void {
   const headers = ['Invoice No', 'Library Name', 'Branch', 'Plan', 'Billing Cycle', 'Amount (INR)', 'Payment Status', 'Gateway/Method', 'Transaction ID', 'Invoice Date', 'Due Date'];
   const rows = records.map((r) => [
@@ -53,12 +59,17 @@ export function exportBillingRecordsAsExcel(records: BillingReportTableRecord[],
     formatBillingCurrency(r.amountMinor), r.paymentStatus, r.paymentMethod, r.transactionId, r.invoiceDate, r.dueDate,
   ]);
 
+  const headerBg = resolveThemeCssColor('--color-primary-hover', 'rgb(49, 46, 129)');
+  const headerText = resolveThemeCssColor('--color-on-primary', 'white');
+  const borderCol = resolveThemeCssColor('--color-border', 'rgb(203, 213, 225)');
+  const zebraBg = resolveThemeCssColor('--color-card', 'rgb(248, 250, 252)');
+
   const html = `
     <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
     <head>
       <!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Billing</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->
       <meta http-equiv="content-type" content="text/plain; charset=UTF-8"/>
-      <style>table { border-collapse: collapse; width: 100%; font-family: sans-serif; font-size: 12px; } th { background-color: #312e81; color: #ffffff; font-weight: bold; padding: 8px; border: 1px solid #4338ca; text-align: left; } td { padding: 6px; border: 1px solid #cbd5e1; } tr:nth-child(even) { background-color: #f8fafc; }</style>
+      <style>table { border-collapse: collapse; width: 100%; font-family: sans-serif; font-size: 12px; } th { background-color: ${headerBg}; color: ${headerText}; font-weight: bold; padding: 8px; border: 1px solid ${borderCol}; text-align: left; } td { padding: 6px; border: 1px solid ${borderCol}; } tr:nth-child(even) { background-color: ${zebraBg}; }</style>
     </head>
     <body>
       <table><thead><tr>${headers.map((h) => `<th>${h}</th>`).join('')}</tr></thead>

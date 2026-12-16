@@ -1,11 +1,15 @@
 // components/SuperadminDataOverviewKpis.tsx
-// RESPONSIBILITY: Renders colorful, premium jewel-styled KPI cards for Superadmin Data Overview (Platform DR Score, Snapshots, Storage, Replication). No API calls.
+// RESPONSIBILITY: Renders KPI cards for Superadmin Data Overview (Platform DR Score, Snapshots, Storage, Replication). No API calls.
 'use client';
 
 import React from 'react';
 import { Database, HardDrive, ShieldCheck, RefreshCw, Layers, CheckCircle2 } from 'lucide-react';
 import type { SuperadminDataOverviewMetrics } from '@/app/frontend_superadmin/superadmin_data/data_overview/types/superadmin_data_overview.types';
-import { formatGigabytes, getStatusBadgeVariant } from '@/app/frontend_superadmin/superadmin_data/data_overview/utils/superadmin_data_overview_formatters';
+import {
+  formatGigabytes,
+  formatTimestamp,
+  getStatusBadgeVariant,
+} from '@/app/frontend_superadmin/superadmin_data/data_overview/utils/superadmin_data_overview_formatters';
 import { displayValue } from '@/lib/display_value';
 
 interface SuperadminDataOverviewKpisProps {
@@ -15,10 +19,10 @@ interface SuperadminDataOverviewKpisProps {
 export function SuperadminDataOverviewKpis({ metrics }: SuperadminDataOverviewKpisProps) {
   if (!metrics) return null;
 
-  const storagePercentage = Math.min(
-    100,
-    Math.round((metrics.totalStorageUsedGb / metrics.storageQuotaGb) * 100)
-  );
+  const storagePercentage =
+    metrics.storageQuotaGb > 0
+      ? Math.min(100, Math.max(0, Math.round((metrics.totalStorageUsedGb / metrics.storageQuotaGb) * 100)))
+      : 0;
 
   const replicationBadge = getStatusBadgeVariant(metrics.replicationHealth);
   const tenantBadge = getStatusBadgeVariant(metrics.tenantIsolationIntegrity);
@@ -41,7 +45,7 @@ export function SuperadminDataOverviewKpis({ metrics }: SuperadminDataOverviewKp
               {displayValue(metrics.platformDrScore)}%
             </span>
             <span className="text-xs px-2.5 py-0.5 rounded-full bg-success-bg border border-border text-success-text font-bold">
-              Tier-4 HA
+              PostgreSQL HA
             </span>
           </div>
         </div>
@@ -49,7 +53,7 @@ export function SuperadminDataOverviewKpis({ metrics }: SuperadminDataOverviewKp
         <div className="mt-4 pt-3 border-t border-border flex items-center justify-between text-xs text-text-secondary">
           <span className="flex items-center gap-1.5 font-medium">
             <span className="w-2 h-2 rounded-full bg-success motion-safe:animate-pulse inline-block" />
-            Cross-Region Synchronized
+            {replicationBadge.label}
           </span>
           <span className="text-success-text font-bold">0% Bleed</span>
         </div>
@@ -77,8 +81,8 @@ export function SuperadminDataOverviewKpis({ metrics }: SuperadminDataOverviewKp
         </div>
 
         <div className="mt-4 pt-3 border-t border-border flex items-center justify-between gap-2 text-xs text-text-secondary">
-          <span className="truncate max-w-[190px]">
-            Last: {metrics.lastBackupTimestamp}
+          <span className="truncate max-w-[190px]" title={metrics.lastBackupTimestamp ?? undefined}>
+            Last: {formatTimestamp(metrics.lastBackupTimestamp)}
           </span>
           <span className="text-info-text font-semibold shrink-0">Atomic</span>
         </div>
@@ -89,7 +93,7 @@ export function SuperadminDataOverviewKpis({ metrics }: SuperadminDataOverviewKp
         <div>
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold text-warning-text uppercase tracking-wider">
-              Cloud Storage Used
+              Database Storage Used
             </span>
             <span className="p-2.5 rounded-xl bg-warning-bg border border-border text-warning-text">
               <HardDrive size={20} />
@@ -108,7 +112,7 @@ export function SuperadminDataOverviewKpis({ metrics }: SuperadminDataOverviewKp
         <div className="mt-4 space-y-1.5">
           <div className="w-full bg-surface border border-border rounded-full h-2 overflow-hidden p-0.5">
             <div
-              className={`h-full sa-w-${Math.max(0, Math.min(100, Math.round(storagePercentage)))} rounded-full motion-safe:transition-all motion-safe:duration-500 ${
+              className={`h-full sa-w-${storagePercentage} rounded-full motion-safe:transition-all motion-safe:duration-500 ${
                 storagePercentage > 85 ? 'bg-danger' : 'bg-primary'
               }`}
             />

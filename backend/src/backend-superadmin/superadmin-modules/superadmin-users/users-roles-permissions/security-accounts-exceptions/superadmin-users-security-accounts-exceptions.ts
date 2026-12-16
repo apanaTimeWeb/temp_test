@@ -5,11 +5,18 @@ import {
   BadRequestException,
   ForbiddenException,
   InternalServerErrorException,
+  NotFoundException,
 } from '@nestjs/common';
 
 export class SuperadminUsersSecurityAccountsForbiddenException extends ForbiddenException {
   constructor(message = 'USERS.SECURITY_ACCOUNTS.FORBIDDEN') {
     super(message);
+  }
+}
+
+export class SuperadminUsersSecurityAccountsNotFoundException extends NotFoundException {
+  constructor(resourceId: string) {
+    super(`USERS.SECURITY_ACCOUNTS.NOT_FOUND:${resourceId}`);
   }
 }
 

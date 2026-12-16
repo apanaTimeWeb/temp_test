@@ -1,0 +1,88 @@
+// RESPONSIBILITY: Behavioral unit tests for superadmin-navigation/navigation-shell service contracts.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import {
+  SuperadminNavigationShellService,
+  type NavigationShellActorContext,
+  type NavigationShellStorePort,
+} from '@/backend-superadmin/superadmin-modules/superadmin-navigation/navigation-shell/navigation-shell-services/superadmin-navigation-shell.service.js';
+
+const ACTOR: NavigationShellActorContext = {
+  actorId: '11111111-1111-4111-8111-111111111111',
+  sessionId: '22222222-2222-4222-8222-222222222222',
+  roleId: 'SUPERADMIN',
+  requestId: '33333333-3333-4333-8333-333333333333',
+  ipAddress: '127.0.0.1',
+};
+
+test('navigation shell service enforces DTO validation, pagination, idempotency, and sign-out', async () => {
+  const calls: string[] = [];
+  const store: NavigationShellStorePort = {
+    async getContext(actorId, roleId) {
+      return {
+        actorId,
+        name: 'Platform Root',
+        email: 'root@libraryos.example',
+        role: roleId,
+        status: 'ACTIVE',
+        density: 'comfortable',
+        unreadAlertsCount: 1,
+        alerts: [
+          {
+            id: '44444444-4444-4444-8444-444444444444',
+            title: 'Backup Complete',
+            description: 'Snapshot verified.',
+            time: '2026-12-16T00:00:00.000Z',
+            tone: 'success',
+            unread: true,
+          },
+        ],
+      };
+    },
+    async listAlerts(_actorId, page, limit) {
+      return {
+        items: [],
+        unreadCount: 0,
+        meta: { total: 0, page, limit, totalPages: 1, hasNextPage: false, hasPrevPage: false },
+      };
+    },
+    async updatePreferences(actorId, density) {
+      calls.push(`pref:${density}`);
+      return { actorId, density };
+    },
+    async markAlertRead(_actorId, alertId) {
+      calls.push(`read:${alertId}`);
+      return { id: alertId, unread: false };
+    },
+    async markAllAlertsRead() {
+      calls.push('readAll');
+      return { markedCount: 1 };
+    },
+    async signOut() {
+      calls.push('signOut');
+      return { signedOut: true };
+    },
+  };
+
+  const service = new SuperadminNavigationShellService(store);
+  const ctxRes = await service.getContext(ACTOR);
+  assert.equal(ctxRes.success, true);
+  assert.equal(ctxRes.data.name, 'Platform Root');
+  assert.equal(ctxRes.data.alerts.length, 1);
+
+  const alertsRes = await service.listAlerts(ACTOR, { page: '2', limit: '10' });
+  assert.equal(alertsRes.meta.page, 2);
+  assert.equal(alertsRes.meta.limit, 10);
+
+  await assert.rejects(service.updatePreferences(ACTOR, '', { density: 'compact' }), /Idempotency-Key/);
+  await assert.rejects(service.updatePreferences(ACTOR, 'key-1', { density: 'huge' }), /Invalid/);
+
+  const prefRes = await service.updatePreferences(ACTOR, 'key-1', { density: 'compact' });
+  assert.equal(prefRes.data.density, 'compact');
+
+  await service.markAlertRead(ACTOR, '44444444-4444-4444-8444-444444444444', 'key-2');
+  await service.markAllAlertsRead(ACTOR, 'key-3');
+  await service.signOut(ACTOR, 'key-4');
+  assert.deepEqual(calls, ['pref:compact', 'read:44444444-4444-4444-8444-444444444444', 'readAll', 'signOut']);
+});

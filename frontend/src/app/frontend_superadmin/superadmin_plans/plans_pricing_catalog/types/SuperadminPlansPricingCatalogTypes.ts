@@ -52,6 +52,7 @@ export interface SuperadminSubscriptionPlan {
   freeTrial?: boolean;
   trialDays?: number;
   tierType?: 'Starter' | 'Professional' | 'Enterprise' | 'Custom';
+  active?: boolean;
 }
 
 /**
@@ -77,4 +78,6 @@ export type SuperadminSubscriptionPlanFormValues = {
   freeTrial?: boolean;
   trialDays?: number;
   tierType?: 'Starter' | 'Professional' | 'Enterprise' | 'Custom';
+  isPopular?: boolean;
+  active?: boolean;
 };

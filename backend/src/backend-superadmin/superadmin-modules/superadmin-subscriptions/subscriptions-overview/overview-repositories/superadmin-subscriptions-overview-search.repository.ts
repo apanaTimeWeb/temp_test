@@ -1,124 +1,191 @@
-// RESPONSIBILITY: Fail-closed PostgreSQL persistence layer for subscriptions-overview (search) (Option B: schema via TypeORM migration).
-// FLOW: SuperadminSubscriptionsOverviewSubscriptionActionService | SuperadminSubscriptionsOverviewSubscriptionCreateService | SuperadminSubscriptionsOverviewSubscriptionHistoryService | SuperadminSubscriptionsOverviewSubscriptionListQueryService | +2 more -> SuperadminSubscriptionsOverviewSearchRepository -> PostgreSQL (superadmin_subscriptions_overview_records, superadmin_subscriptions_overview_history)
+// RESPONSIBILITY: Fail-closed PostgreSQL persistence layer for subscriptions-overview (search/CRUD/audit/outbox).
+// FLOW: Services -> SuperadminSubscriptionsOverviewSearchRepository -> PostgreSQL (superadmin_subscriptions_overview_records, superadmin_subscriptions_overview_history, audit_logs, outbox_events)
 
+import { randomUUID } from 'node:crypto';
+import { isIP } from 'node:net';
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
-
 import type { DataSource } from 'typeorm';
 
 import { SuperadminSubscriptionsOverviewInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-exceptions/superadmin-subscriptions-overview-exceptions.js';
-import type { OverviewQueryStoragePort } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/contracts/core-contracts.stub.js';
 import type {
+  OverviewMutationCommitParams,
+  OverviewQueryStoragePort,
   SuperadminSubscriptionHistoryEntry,
   SuperadminSubscriptionViewRecord,
 } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-types/superadmin-subscriptions-overview-types.js';
 
-/**
- * superadmin-subscriptions-overview-search.repository implementation.
- */
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+function normalizeAuditMeta(meta: { roleId?: string; requestId?: string; ipAddress?: string | null }): {
+  requestId: string | null;
+  actorRole: string;
+  ipAddress: string | null;
+} {
+  const requestId = meta.requestId && UUID_REGEX.test(meta.requestId) ? meta.requestId : null;
+  const actorRole = meta.roleId?.trim() || 'SUPERADMIN';
+  const ipCandidate = meta.ipAddress?.trim() || '';
+  const ipAddress =
+    ipCandidate.length > 0 && isIP(ipCandidate) !== 0 && !ipCandidate.includes('%') ? ipCandidate : null;
+  return { requestId, actorRole, ipAddress };
+}
+
 @Injectable()
 export class SuperadminSubscriptionsOverviewSearchRepository
   implements OverviewQueryStoragePort
 {
-  private readonly records = new Map<string, SuperadminSubscriptionViewRecord>();
-  private readonly historyBySubscription = new Map<string, SuperadminSubscriptionHistoryEntry[]>();
-  private seeded = false;
-
   constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
 
-  private assertReadableSource(): DataSource | null {
+  private assertReadableSource(): DataSource {
     if (this.dataSource?.isInitialized) {
       return this.dataSource;
-    }
-    if (this.seeded) {
-      return null;
     }
     throw new SuperadminSubscriptionsOverviewInternalException(
       'SUBSCRIPTIONS.OVERVIEW.DATASOURCE_UNAVAILABLE',
     );
   }
 
-  private async loadAllRecords(): Promise<readonly SuperadminSubscriptionViewRecord[]> {
-    const ds = this.assertReadableSource();
-    if (ds) {
-      try {
-        const rows = (await ds.query(
-          `SELECT payload FROM public.superadmin_subscriptions_overview_records WHERE deleted_at IS NULL ORDER BY updated_at DESC`,
-        )) as Array<{ payload: SuperadminSubscriptionViewRecord }>;
-        return rows.map((r) => r.payload);
-      } catch (err) {
-        if (err instanceof SuperadminSubscriptionsOverviewInternalException) throw err;
-        throw new SuperadminSubscriptionsOverviewInternalException(
-          'SUBSCRIPTIONS.OVERVIEW.QUERY_FAILED',
-        );
-      }
-    }
-    return Array.from(this.records.values());
+  private async resolveAuditableActorId(
+    tx: { query(sql: string, params?: unknown[]): Promise<unknown> },
+    actorId: string,
+  ): Promise<string | null> {
+    if (!UUID_REGEX.test(actorId)) return null;
+    const rows = (await tx.query(
+      `SELECT 1 FROM public.users WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1`,
+      [actorId],
+    )) as Array<Record<string, unknown>>;
+    return rows.length > 0 ? actorId : null;
   }
 
-  seed(
-    records: readonly SuperadminSubscriptionViewRecord[],
-    history: readonly SuperadminSubscriptionHistoryEntry[] = [],
-  ): void {
-    this.records.clear();
-    this.historyBySubscription.clear();
-    for (const item of records) {
-      this.records.set(item.id, item);
+  private async loadAllRecords(): Promise<readonly SuperadminSubscriptionViewRecord[]> {
+    const ds = this.assertReadableSource();
+    try {
+      const rows = (await ds.query(
+        `SELECT payload FROM public.superadmin_subscriptions_overview_records WHERE deleted_at IS NULL ORDER BY updated_at DESC`,
+      )) as Array<{ payload: SuperadminSubscriptionViewRecord }>;
+      return rows.map((r) => r.payload);
+    } catch (err) {
+      if (err instanceof SuperadminSubscriptionsOverviewInternalException) throw err;
+      throw new SuperadminSubscriptionsOverviewInternalException(
+        'SUBSCRIPTIONS.OVERVIEW.QUERY_FAILED',
+      );
     }
-    for (const entry of history) {
-      const list = this.historyBySubscription.get(entry.subscriptionId) ?? [];
-      list.push(entry);
-      this.historyBySubscription.set(entry.subscriptionId, list);
-    }
-    this.seeded = true;
   }
 
   async save(record: SuperadminSubscriptionViewRecord): Promise<void> {
     const ds = this.assertReadableSource();
-    if (ds) {
-      try {
-        await ds.query(
-          `INSERT INTO public.superadmin_subscriptions_overview_records (id, payload, updated_at)
-           VALUES ($1, $2::jsonb, NOW())
-           ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
-          [record.id, JSON.stringify(record)],
-        );
-        return;
-      } catch (err) {
-        if (err instanceof SuperadminSubscriptionsOverviewInternalException) throw err;
-        throw new SuperadminSubscriptionsOverviewInternalException(
-          'SUBSCRIPTIONS.OVERVIEW.PERSIST_FAILED',
-        );
-      }
+    try {
+      await ds.query(
+        `INSERT INTO public.superadmin_subscriptions_overview_records (id, payload, updated_at, deleted_at)
+         VALUES ($1, $2::jsonb, NOW(), NULL)
+         ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW(), deleted_at = NULL`,
+        [record.id, JSON.stringify(record)],
+      );
+    } catch (err) {
+      if (err instanceof SuperadminSubscriptionsOverviewInternalException) throw err;
+      throw new SuperadminSubscriptionsOverviewInternalException(
+        'SUBSCRIPTIONS.OVERVIEW.PERSIST_FAILED',
+      );
     }
-    this.records.set(record.id, record);
   }
 
   async appendHistory(entry: SuperadminSubscriptionHistoryEntry): Promise<void> {
     const ds = this.assertReadableSource();
-    if (ds) {
-      try {
-        await ds.query(
+    try {
+      await ds.query(
+        `INSERT INTO public.superadmin_subscriptions_overview_history (id, subscription_id, occurred_at, payload)
+         VALUES ($1, $2, $3::timestamptz, $4::jsonb)
+         ON CONFLICT (id) DO NOTHING`,
+        [entry.id, entry.subscriptionId, entry.occurredAt, JSON.stringify(entry)],
+      );
+    } catch (err) {
+      if (err instanceof SuperadminSubscriptionsOverviewInternalException) throw err;
+      throw new SuperadminSubscriptionsOverviewInternalException(
+        'SUBSCRIPTIONS.OVERVIEW.HISTORY_PERSIST_FAILED',
+      );
+    }
+  }
+
+  /**
+   * @description Atomically persists subscription state, lifecycle history, audit log, and outbox event in PostgreSQL.
+   */
+  async commitMutationWithHistoryAsync(params: OverviewMutationCommitParams): Promise<void> {
+    const ds = this.assertReadableSource();
+    try {
+      await ds.transaction(async (tx) => {
+        await tx.query(
+          `INSERT INTO public.superadmin_subscriptions_overview_records (id, payload, updated_at, deleted_at)
+           VALUES ($1, $2::jsonb, NOW(), NULL)
+           ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW(), deleted_at = NULL`,
+          [params.record.id, JSON.stringify(params.record)],
+        );
+
+        await tx.query(
           `INSERT INTO public.superadmin_subscriptions_overview_history (id, subscription_id, occurred_at, payload)
            VALUES ($1, $2, $3::timestamptz, $4::jsonb)
            ON CONFLICT (id) DO NOTHING`,
-          [entry.id, entry.subscriptionId, entry.occurredAt, JSON.stringify(entry)],
+          [
+            params.history.id,
+            params.history.subscriptionId,
+            params.history.occurredAt,
+            JSON.stringify(params.history),
+          ],
         );
-        return;
-      } catch (err) {
-        if (err instanceof SuperadminSubscriptionsOverviewInternalException) throw err;
-        throw new SuperadminSubscriptionsOverviewInternalException(
-          'SUBSCRIPTIONS.OVERVIEW.HISTORY_PERSIST_FAILED',
-        );
-      }
-    }
-    const list = this.historyBySubscription.get(entry.subscriptionId) ?? [];
-    list.unshift(entry);
-    this.historyBySubscription.set(entry.subscriptionId, list);
-  }
 
-  all(): readonly SuperadminSubscriptionViewRecord[] {
-    return Array.from(this.records.values());
+        const auditableActorId = await this.resolveAuditableActorId(tx, params.actor.actorId);
+        const auditMeta = normalizeAuditMeta({
+          roleId: params.actor.roleId,
+          requestId: params.actor.requestId,
+          ipAddress: params.actor.ipAddress,
+        });
+
+        await tx.query(
+          `INSERT INTO public.audit_logs (
+             id, actor_id, actor_role, operation, occurred_at, outcome,
+             resource_type, resource_id, request_id, new_value, ip_address
+           ) VALUES (
+             $1::uuid, $2::uuid, $3, $4, CURRENT_TIMESTAMP, 'SUCCESS',
+             'SUBSCRIPTION_OVERVIEW', $5, $6::uuid, $7::jsonb, $8::inet
+           )`,
+          [
+            randomUUID(),
+            auditableActorId,
+            auditMeta.actorRole,
+            params.operation,
+            params.record.id,
+            auditMeta.requestId,
+            JSON.stringify(params.auditPayload),
+            auditMeta.ipAddress,
+          ],
+        );
+
+        const outboxAggregateId = UUID_REGEX.test(params.record.id)
+          ? params.record.id
+          : auditableActorId ?? randomUUID();
+
+        await tx.query(
+          `INSERT INTO public.outbox_events (
+             id, event_id, event_type, aggregate_id, payload,
+             schema_version, available_at, attempt_count, status
+           ) VALUES (
+             $1::uuid, $2::uuid, $3, $4::uuid, $5::jsonb,
+             1, CURRENT_TIMESTAMP, 0, 'PENDING'
+           )`,
+          [
+            randomUUID(),
+            randomUUID(),
+            params.eventType,
+            outboxAggregateId,
+            JSON.stringify({ resourceId: params.record.id, actorId: params.actor.actorId, ...params.auditPayload }),
+          ],
+        );
+      });
+    } catch (err) {
+      if (err instanceof SuperadminSubscriptionsOverviewInternalException) throw err;
+      throw new SuperadminSubscriptionsOverviewInternalException(
+        'SUBSCRIPTIONS.OVERVIEW.PERSIST_FAILED',
+      );
+    }
   }
 
   async allAsync(): Promise<readonly SuperadminSubscriptionViewRecord[]> {
@@ -134,6 +201,7 @@ export class SuperadminSubscriptionsOverviewSearchRepository
     limit: number;
   }): Promise<{
     items: readonly SuperadminSubscriptionViewRecord[];
+    allSummaryItems: readonly SuperadminSubscriptionViewRecord[];
     total: number;
     page: number;
     limit: number;
@@ -181,6 +249,7 @@ export class SuperadminSubscriptionsOverviewSearchRepository
 
     return {
       items,
+      allSummaryItems: allRows,
       total: filtered.length,
       page: filters.page,
       limit: filters.limit,
@@ -189,21 +258,18 @@ export class SuperadminSubscriptionsOverviewSearchRepository
 
   async findById(id: string): Promise<SuperadminSubscriptionViewRecord | null> {
     const ds = this.assertReadableSource();
-    if (ds) {
-      try {
-        const rows = (await ds.query(
-          `SELECT payload FROM public.superadmin_subscriptions_overview_records WHERE deleted_at IS NULL AND id = $1 LIMIT 1`,
-          [id],
-        )) as Array<{ payload: SuperadminSubscriptionViewRecord }>;
-        return rows[0]?.payload ?? null;
-      } catch (err) {
-        if (err instanceof SuperadminSubscriptionsOverviewInternalException) throw err;
-        throw new SuperadminSubscriptionsOverviewInternalException(
-          'SUBSCRIPTIONS.OVERVIEW.QUERY_FAILED',
-        );
-      }
+    try {
+      const rows = (await ds.query(
+        `SELECT payload FROM public.superadmin_subscriptions_overview_records WHERE deleted_at IS NULL AND id = $1 LIMIT 1`,
+        [id],
+      )) as Array<{ payload: SuperadminSubscriptionViewRecord }>;
+      return rows[0]?.payload ?? null;
+    } catch (err) {
+      if (err instanceof SuperadminSubscriptionsOverviewInternalException) throw err;
+      throw new SuperadminSubscriptionsOverviewInternalException(
+        'SUBSCRIPTIONS.OVERVIEW.QUERY_FAILED',
+      );
     }
-    return this.records.get(id) ?? null;
   }
 
   async listHistory(
@@ -211,22 +277,18 @@ export class SuperadminSubscriptionsOverviewSearchRepository
     limit: number,
   ): Promise<readonly SuperadminSubscriptionHistoryEntry[]> {
     const ds = this.assertReadableSource();
-    if (ds) {
-      try {
-        const rows = (await ds.query(
-          `SELECT payload FROM public.superadmin_subscriptions_overview_history WHERE deleted_at IS NULL AND subscription_id = $1 ORDER BY occurred_at DESC LIMIT $2`,
-          [subscriptionId, limit],
-        )) as Array<{ payload: SuperadminSubscriptionHistoryEntry }>;
-        return rows.map((r) => r.payload);
-      } catch (err) {
-        if (err instanceof SuperadminSubscriptionsOverviewInternalException) throw err;
-        throw new SuperadminSubscriptionsOverviewInternalException(
-          'SUBSCRIPTIONS.OVERVIEW.HISTORY_QUERY_FAILED',
-        );
-      }
+    try {
+      const rows = (await ds.query(
+        `SELECT payload FROM public.superadmin_subscriptions_overview_history WHERE deleted_at IS NULL AND subscription_id = $1 ORDER BY occurred_at DESC LIMIT $2`,
+        [subscriptionId, limit],
+      )) as Array<{ payload: SuperadminSubscriptionHistoryEntry }>;
+      return rows.map((r) => r.payload);
+    } catch (err) {
+      if (err instanceof SuperadminSubscriptionsOverviewInternalException) throw err;
+      throw new SuperadminSubscriptionsOverviewInternalException(
+        'SUBSCRIPTIONS.OVERVIEW.HISTORY_QUERY_FAILED',
+      );
     }
-    const entries = this.historyBySubscription.get(subscriptionId) ?? [];
-    return entries.slice(0, limit);
   }
 
   /**
@@ -234,9 +296,6 @@ export class SuperadminSubscriptionsOverviewSearchRepository
    */
   async listPlansCatalogAsync(): Promise<readonly Record<string, unknown>[]> {
     const ds = this.assertReadableSource();
-    if (!ds) {
-      return [];
-    }
     try {
       const rows = (await ds.query(
         `SELECT id::text AS id, name, currency, monthly_minor, yearly_minor, half_yearly_minor,

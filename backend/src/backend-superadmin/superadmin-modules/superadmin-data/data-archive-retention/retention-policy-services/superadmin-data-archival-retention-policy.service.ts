@@ -29,6 +29,35 @@ export const RetentionPolicySchema = z
     message: 'purgeAfterDays must be greater than or equal to archiveAfterDays',
   });
 
+export const RetentionRuleInputSchema = z
+  .object({
+    ruleId: z.string().trim().max(120).optional(),
+    id: z.string().trim().max(120).optional(),
+    entityType: z.string().trim().max(100).optional(),
+    description: z.string().trim().max(500).optional(),
+    retentionPeriodDays: z.coerce.number().int().min(30).max(3650).optional(),
+    postRetentionAction: z.enum(['ARCHIVE_TO_COLD_STORAGE', 'HARD_PURGE', 'LEGAL_HOLD']).optional(),
+    targetStorageTier: z.enum(['HOT_POSTGRES', 'WARM_S3_STANDARD', 'COLD_GLACIER_VAULT']).optional(),
+    isEnabled: z.boolean().optional(),
+    autoPurgeSchedule: z.string().trim().max(50).optional(),
+    archiveAfterDays: z.coerce.number().int().min(30).max(3650).optional(),
+    purgeAfterDays: z.coerce.number().int().min(90).max(3650).optional(),
+    legalHoldEnabled: z.boolean().optional(),
+  })
+  .strict()
+  .refine(
+    (v) => v.archiveAfterDays !== undefined || v.retentionPeriodDays !== undefined,
+    { message: 'Either archiveAfterDays or retentionPeriodDays must be provided' },
+  )
+  .refine(
+    (v) => {
+      const archiveDays = v.archiveAfterDays ?? v.retentionPeriodDays ?? 365;
+      const purgeDays = v.purgeAfterDays ?? Math.min(3650, Math.max(90, archiveDays * 2));
+      return purgeDays >= archiveDays;
+    },
+    { message: 'purgeAfterDays must be greater than or equal to archiveAfterDays' },
+  );
+
 export const LegalHoldToggleSchema = z
   .object({
     legalHold: z.boolean().optional(),
@@ -93,7 +122,7 @@ export class SuperadminDataArchivalRetentionPolicyService {
       throw new SuperadminDataArchivalRetentionPolicyValidationException(parsed.error.message);
     }
     const next: RetentionPolicyRecord = { ...parsed.data, updatedAt: new Date().toISOString() };
-    return this.assertRepository().savePolicyAsync(next);
+    return this.assertRepository().savePolicyAsync(next, actor.actorId);
   }
 
   /**
@@ -110,16 +139,30 @@ export class SuperadminDataArchivalRetentionPolicyService {
    */
   async createRule(actor: SuperadminDataArchivalActor, rawInput: unknown): Promise<RetentionRuleRecord> {
     assertSuperadminActor(actor, 'superadmin.data_archival.manage', 'DATA_ARCHIVAL.FORBIDDEN');
-    const parsed = RetentionPolicySchema.safeParse(rawInput);
+    const parsed = RetentionRuleInputSchema.safeParse(rawInput);
     if (!parsed.success) {
       throw new SuperadminDataArchivalRetentionPolicyValidationException(parsed.error.message);
     }
+    const retentionPeriodDays = parsed.data.retentionPeriodDays ?? parsed.data.archiveAfterDays ?? 365;
+    const archiveAfterDays = parsed.data.archiveAfterDays ?? retentionPeriodDays;
+    const purgeAfterDays = parsed.data.purgeAfterDays ?? Math.min(3650, Math.max(90, archiveAfterDays * 2));
+    const isEnabled = parsed.data.isEnabled ?? !(parsed.data.legalHoldEnabled ?? false);
+    const legalHoldEnabled = parsed.data.legalHoldEnabled ?? parsed.data.postRetentionAction === 'LEGAL_HOLD';
     const rule: RetentionRuleRecord = {
       id: randomUUID(),
-      ...parsed.data,
+      entityType: parsed.data.entityType ?? 'SECURITY_AUDIT_TRAILS',
+      description: parsed.data.description ?? 'Configured archival retention rule',
+      retentionPeriodDays,
+      postRetentionAction: parsed.data.postRetentionAction ?? 'ARCHIVE_TO_COLD_STORAGE',
+      targetStorageTier: parsed.data.targetStorageTier ?? 'COLD_GLACIER_VAULT',
+      isEnabled,
+      autoPurgeSchedule: parsed.data.autoPurgeSchedule ?? 'MONTHLY',
+      archiveAfterDays,
+      purgeAfterDays,
+      legalHoldEnabled,
       updatedAt: new Date().toISOString(),
     };
-    return this.assertRepository().saveRuleAsync(rule);
+    return this.assertRepository().saveRuleAsync(rule, actor.actorId);
   }
 
   /**
@@ -131,16 +174,38 @@ export class SuperadminDataArchivalRetentionPolicyService {
     if (!cleanId) {
       throw new SuperadminDataArchivalRetentionPolicyValidationException('ARCHIVAL.RULE_ID.REQUIRED');
     }
-    const parsed = RetentionPolicySchema.safeParse(rawInput);
+    const parsed = RetentionRuleInputSchema.safeParse(rawInput);
     if (!parsed.success) {
       throw new SuperadminDataArchivalRetentionPolicyValidationException(parsed.error.message);
     }
+    const repo = this.assertRepository();
+    const existing = typeof repo.findRuleByIdAsync === 'function' ? await repo.findRuleByIdAsync(cleanId) : null;
+    const retentionPeriodDays =
+      parsed.data.retentionPeriodDays ?? parsed.data.archiveAfterDays ?? existing?.retentionPeriodDays ?? 365;
+    const archiveAfterDays = parsed.data.archiveAfterDays ?? retentionPeriodDays;
+    const purgeAfterDays =
+      parsed.data.purgeAfterDays ?? Math.min(3650, Math.max(90, archiveAfterDays * 2));
+    const isEnabled = parsed.data.isEnabled ?? existing?.isEnabled ?? !(parsed.data.legalHoldEnabled ?? false);
+    const legalHoldEnabled =
+      parsed.data.legalHoldEnabled ?? parsed.data.postRetentionAction === 'LEGAL_HOLD';
     const rule: RetentionRuleRecord = {
       id: cleanId,
-      ...parsed.data,
+      entityType: parsed.data.entityType ?? existing?.entityType ?? 'SECURITY_AUDIT_TRAILS',
+      description: parsed.data.description ?? existing?.description ?? 'Configured archival retention rule',
+      retentionPeriodDays,
+      postRetentionAction: parsed.data.postRetentionAction ?? existing?.postRetentionAction ?? 'ARCHIVE_TO_COLD_STORAGE',
+      targetStorageTier: parsed.data.targetStorageTier ?? existing?.targetStorageTier ?? 'COLD_GLACIER_VAULT',
+      isEnabled,
+      legalHoldCount: existing?.legalHoldCount ?? 0,
+      autoPurgeSchedule: parsed.data.autoPurgeSchedule ?? existing?.autoPurgeSchedule ?? 'MONTHLY',
+      lastRunAt: existing?.lastRunAt ?? null,
+      nextRunAt: existing?.nextRunAt ?? new Date(Date.now() + 86400000).toISOString(),
+      archiveAfterDays,
+      purgeAfterDays,
+      legalHoldEnabled,
       updatedAt: new Date().toISOString(),
     };
-    return this.assertRepository().saveRuleAsync(rule);
+    return repo.saveRuleAsync(rule, actor.actorId);
   }
 
   /**
@@ -155,10 +220,18 @@ export class SuperadminDataArchivalRetentionPolicyService {
     if (!cleanId) {
       throw new SuperadminDataArchivalRetentionPolicyValidationException('ARCHIVAL.RECORD_ID.REQUIRED');
     }
+    const repo = this.assertRepository();
+    const existingAction = typeof repo.getRecordActionAsync === 'function' ? await repo.getRecordActionAsync(cleanId) : null;
+    if (existingAction?.legalHold) {
+      throw new SuperadminDataArchivalRetentionPolicyValidationException(
+        'Cannot unarchive record while statutory legal hold is active',
+      );
+    }
     const now = new Date().toISOString();
-    await this.assertRepository().saveRecordActionAsync({
+    await repo.saveRecordActionAsync({
       recordId: cleanId,
       status: 'QUEUED_UNARCHIVE',
+      legalHold: false,
       updatedAt: now,
       actorId: actor.actorId,
     });
@@ -182,9 +255,12 @@ export class SuperadminDataArchivalRetentionPolicyService {
     if (!parsed.success) {
       throw new SuperadminDataArchivalRetentionPolicyValidationException(parsed.error.message);
     }
-    const legalHold = parsed.data.legalHold ?? true;
-    await this.assertRepository().saveRecordActionAsync({
+    const repo = this.assertRepository();
+    const existingAction = typeof repo.getRecordActionAsync === 'function' ? await repo.getRecordActionAsync(cleanId) : null;
+    const legalHold = parsed.data.legalHold ?? !(existingAction?.legalHold ?? false);
+    await repo.saveRecordActionAsync({
       recordId: cleanId,
+      status: existingAction?.status ?? 'ARCHIVED',
       legalHold,
       reason: parsed.data.reason,
       updatedAt: new Date().toISOString(),

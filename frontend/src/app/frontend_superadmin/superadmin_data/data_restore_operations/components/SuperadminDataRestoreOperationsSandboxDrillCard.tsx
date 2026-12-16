@@ -50,7 +50,7 @@ export function SuperadminDataRestoreOperationsSandboxDrillCard({
           disabled={isTriggering}
           className="w-full sm:w-auto group inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-semibold text-on-primary bg-primary hover:bg-primary-hover disabled:opacity-50 rounded-xl shadow-card motion-safe:hover:scale-[1.01] motion-safe:active:scale-[0.98] motion-safe:transition-all motion-safe:duration-200 shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         >
-          <span className="p-1 rounded-md bg-surface text-on-primary border border-border/30 motion-safe:group-hover:scale-110 motion-safe:transition-transform">
+          <span className="p-1 rounded-md bg-surface text-text-primary border border-border/30 motion-safe:group-hover:scale-110 motion-safe:transition-transform">
             <Play className="w-3.5 h-3.5 fill-current" />
           </span>
           <span>{isTriggering ? 'Running Sandbox Drill...' : 'Trigger Disaster Drill'}</span>
@@ -103,20 +103,38 @@ export function SuperadminDataRestoreOperationsSandboxDrillCard({
         <div className="p-3.5 rounded-xl bg-surface border border-border">
           <span className="text-xs font-medium text-text-secondary">Cryptographic Integrity</span>
           <div className="flex items-center gap-2 mt-2">
-            <CheckCircle2 className="w-4 h-4 text-success-text shrink-0" />
-            <span className="text-xs font-semibold text-text-primary">SHA-256 Bit-Identical</span>
+            {lastDrill?.checksumMatch ? (
+              <CheckCircle2 className="w-4 h-4 text-success-text shrink-0" />
+            ) : (
+              <AlertTriangle className="w-4 h-4 text-warning-text shrink-0" />
+            )}
+            <span className="text-xs font-semibold text-text-primary">
+              {lastDrill
+                ? lastDrill.checksumMatch
+                  ? 'SHA-256 Bit-Identical'
+                  : 'Checksum Unverified'
+                : 'Awaiting First Drill'}
+            </span>
           </div>
-          <span className="text-xs text-text-secondary block mt-1">Zero bitrot or data corruption</span>
+          <span className="text-xs text-text-secondary block mt-1">
+            {lastDrill?.checksumMatch ? 'Zero bitrot or data corruption' : 'Run drill or verify snapshot checksum'}
+          </span>
         </div>
 
         {/* Tenant Isolation Drill Pass */}
         <div className="p-3.5 rounded-xl bg-surface border border-border">
           <span className="text-xs font-medium text-text-secondary">Tenant Isolation Check</span>
           <div className="flex items-center gap-2 mt-2">
-            <Clock className="w-4 h-4 text-success-text shrink-0" />
-            <span className="text-xs font-semibold text-text-primary">Zero Bleed Verified</span>
+            <Clock className={`w-4 h-4 shrink-0 ${lastDrill?.tenantIsolationPass ? 'text-success-text' : 'text-text-secondary'}`} />
+            <span className="text-xs font-semibold text-text-primary">
+              {lastDrill
+                ? lastDrill.tenantIsolationPass
+                  ? 'Zero Bleed Verified'
+                  : 'Isolation Attention Required'
+                : 'Schema Partition Ready'}
+            </span>
           </div>
-          <span className="text-xs text-text-secondary block mt-1">No cross-tenant foreign key leakage</span>
+          <span className="text-xs text-text-secondary block mt-1">Isolated PostgreSQL tenant namespace</span>
         </div>
       </div>
     </div>

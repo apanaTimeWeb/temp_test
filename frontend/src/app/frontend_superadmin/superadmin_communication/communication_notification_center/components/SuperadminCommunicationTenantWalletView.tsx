@@ -1,48 +1,24 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
-import { toast } from 'sonner';
+import React, { useState } from 'react';
 import {
-  Wallet, Plus, CheckCircle2, AlertTriangle, Search,
+  Wallet, Plus, CheckCircle2, AlertTriangle, Search, RefreshCw, Loader2,
 } from 'lucide-react';
-import { useSuperadminTargetAccountsQuery } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/hooks/useSuperadminCommunicationNotificationCenterQueries';
-
-interface TenantWallet {
-  id: string;
-  tenant: string;
-  plan: string;
-  balance: number;
-  waCredits: number;
-  smsCredits: number;
-  monthlySpend: number;
-  status: 'Healthy' | 'Low' | 'Critical';
-}
+import {
+  useSuperadminTenantWalletsQuery,
+  useTopUpTenantWalletMutation,
+} from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/hooks/useSuperadminCommunicationNotificationCenterQueries';
+import type { TenantMessagingWallet } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/types/SuperadminCommunicationNotificationCenterNotificationTypes';
+import { createIdempotencyKey } from '@/lib/api';
 
 export function SuperadminCommunicationTenantWalletView() {
-  const { data: accounts } = useSuperadminTargetAccountsQuery();
-  const [walletTopUps, setWalletTopUps] = useState<Record<string, { balance: number; waCredits: number }>>({});
+  const { data: walletsData, isLoading, isError, refetch } = useSuperadminTenantWalletsQuery();
+  const topUpMutation = useTopUpTenantWalletMutation();
   const [search, setSearch] = useState('');
-  const [selectedWallet, setSelectedWallet] = useState<TenantWallet | null>(null);
+  const [selectedWallet, setSelectedWallet] = useState<TenantMessagingWallet | null>(null);
   const [topUpAmount, setTopUpAmount] = useState<number>(1000);
 
-  const wallets = useMemo<TenantWallet[]>(() => {
-    return (accounts ?? []).map((acc) => {
-      const topUp = walletTopUps[acc.id];
-      const balance = topUp?.balance ?? 0;
-      const waCredits = topUp?.waCredits ?? 0;
-      const status: TenantWallet['status'] = balance >= 500 ? 'Healthy' : balance >= 100 ? 'Low' : 'Critical';
-      return {
-        id: acc.id,
-        tenant: acc.name,
-        plan: acc.planName || 'Standard',
-        balance,
-        waCredits,
-        smsCredits: 0,
-        monthlySpend: 0,
-        status,
-      };
-    });
-  }, [accounts, walletTopUps]);
+  const wallets = walletsData ?? [];
 
   const filtered = wallets.filter((w) =>
     w.tenant.toLowerCase().includes(search.toLowerCase()) || w.plan.toLowerCase().includes(search.toLowerCase())
@@ -52,22 +28,44 @@ export function SuperadminCommunicationTenantWalletView() {
   const totalWaCredits = wallets.reduce((sum, w) => sum + w.waCredits, 0);
   const lowBalanceCount = wallets.filter((w) => w.balance < 200).length;
 
-  const handleTopUp = (e: React.FormEvent) => {
+  const handleTopUp = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedWallet) return;
-    const additionalWa = Math.floor(topUpAmount / 0.25);
-    setWalletTopUps((prev) => ({
-      ...prev,
-      [selectedWallet.id]: {
-        balance: (prev[selectedWallet.id]?.balance ?? selectedWallet.balance) + topUpAmount,
-        waCredits: (prev[selectedWallet.id]?.waCredits ?? selectedWallet.waCredits) + additionalWa,
-      },
-    }));
-    toast.success(`Credited ₹${topUpAmount} (${additionalWa} WhatsApp messages) to ${selectedWallet.tenant}`, {
-      id: `superadmin:communication_notification_center:wallet-credit:${selectedWallet.id}`,
-    });
-    setSelectedWallet(null);
+    if (!selectedWallet || topUpMutation.isPending) return;
+    try {
+      await topUpMutation.mutateAsync({
+        libraryId: selectedWallet.id,
+        amountInr: topUpAmount,
+        idempotencyKey: createIdempotencyKey(),
+      });
+      setSelectedWallet(null);
+    } catch {
+      // Error surfaced via mutation onError toast
+    }
   };
+
+  if (isLoading) {
+    return (
+      <div className="p-8 rounded-2xl bg-card border border-border flex items-center justify-center text-text-secondary text-sm shadow-card">
+        <RefreshCw className="w-5 h-5 motion-safe:animate-spin mr-2 text-primary-text" />
+        <span>Loading tenant messaging wallets…</span>
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="p-6 rounded-2xl bg-danger-bg border border-border text-center space-y-3" role="alert">
+        <p className="text-sm font-semibold text-danger-text">Failed to load tenant messaging wallets</p>
+        <button
+          type="button"
+          onClick={() => refetch()}
+          className="px-4 py-2 rounded-xl bg-surface border border-border text-xs font-semibold text-text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-all"
+        >
+          Retry Fetch
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -242,9 +240,17 @@ export function SuperadminCommunicationTenantWalletView() {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold cursor-pointer"
+                  disabled={topUpMutation.isPending}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold cursor-pointer disabled:opacity-60"
                 >
-                  Confirm Recharge (₹{topUpAmount})
+                  {topUpMutation.isPending ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 motion-safe:animate-spin" />
+                      <span>Recharging…</span>
+                    </>
+                  ) : (
+                    <span>Confirm Recharge (₹{topUpAmount})</span>
+                  )}
                 </button>
               </div>
             </form>

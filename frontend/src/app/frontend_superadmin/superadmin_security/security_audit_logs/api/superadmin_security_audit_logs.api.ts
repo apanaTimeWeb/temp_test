@@ -1,25 +1,14 @@
 // RESPONSIBILITY: Typed API boundary for security_audit_logs wired strictly to /api/v1/superadmin/security/audit-logs.
-// FLOW: hooks -> superadmin_security_audit_logs.api.ts -> apiFetch -> SuperadminSecurityAuditLogsController
+// FLOW: hooks -> superadmin_security_audit_logs.api.ts -> apiFetch -> Zod validation -> SuperadminSecurityAuditLogsController
 
 import { apiFetch } from '@/lib/api';
+import { extractSuperadminArray, extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { SUPERADMIN_SECURITY_AUDIT_LOGS_API } from '@/app/frontend_superadmin/superadmin_security/security_audit_logs/config/superadmin_security_audit_logs.url_config';
+import { SecurityAuditLogsResponseSchema } from '@/app/frontend_superadmin/superadmin_security/security_audit_logs/schemas/SuperadminSecurityAuditLogsSchema';
 import type {
-  SecurityAuditLogRecord,
   SecurityAuditLogsFilterParams,
   SecurityAuditLogsPageData,
 } from '@/app/frontend_superadmin/superadmin_security/security_audit_logs/types/superadmin_security_audit_logs.types';
-
-function normalizeItem(raw: unknown): SecurityAuditLogRecord {
-  const row = (raw ?? {}) as Record<string, unknown>;
-  return {
-    id: String(row.id ?? ''),
-    actorId: String(row.actorId ?? row.actor_id ?? '—'),
-    operation: String(row.operation ?? '—'),
-    resourceType: String(row.resourceType ?? row.resource_type ?? '—'),
-    resourceId: String(row.resourceId ?? row.resource_id ?? '—'),
-    occurredAt: String(row.occurredAt ?? row.occurred_at ?? ''),
-  };
-}
 
 export async function fetchSecurityAuditLogs(
   params: SecurityAuditLogsFilterParams,
@@ -36,24 +25,36 @@ export async function fetchSecurityAuditLogs(
     : SUPERADMIN_SECURITY_AUDIT_LOGS_API.LIST;
 
   const res = await apiFetch<unknown>(url, { method: 'GET' });
-  if (!res.success) {
+  if (res && typeof res === 'object' && 'success' in res && !res.success) {
     throw new Error(res.message || 'Failed to load security audit logs');
   }
 
-  const envelope = res as unknown as { data?: unknown; total?: unknown; items?: unknown };
-  const inner =
-    envelope.data && typeof envelope.data === 'object' && !Array.isArray(envelope.data)
-      ? (envelope.data as { total?: unknown; items?: unknown })
-      : envelope;
+  const obj = extractSuperadminObject(res);
+  if (obj && Array.isArray(obj.items)) {
+    const parsed = SecurityAuditLogsResponseSchema.safeParse(obj);
+    if (!parsed.success) {
+      throw new Error('Invalid security audit logs response payload');
+    }
+    return {
+      total: parsed.data.meta?.total ?? parsed.data.total ?? parsed.data.items.length,
+      items: parsed.data.items,
+      ...(parsed.data.meta ? { meta: parsed.data.meta } : {}),
+    };
+  }
 
-  const rawItems = Array.isArray(inner.items)
-    ? inner.items
-    : Array.isArray(envelope.data)
-      ? envelope.data
-      : [];
-
+  const rawItems = extractSuperadminArray(res);
+  if (!rawItems) {
+    throw new Error('Unexpected security audit logs response shape');
+  }
+  const parsed = SecurityAuditLogsResponseSchema.safeParse({
+    total: rawItems.length,
+    items: rawItems,
+  });
+  if (!parsed.success) {
+    throw new Error('Invalid security audit logs items');
+  }
   return {
-    total: Number(inner.total ?? rawItems.length),
-    items: rawItems.map(normalizeItem),
+    total: parsed.data.total ?? parsed.data.items.length,
+    items: parsed.data.items,
   };
 }

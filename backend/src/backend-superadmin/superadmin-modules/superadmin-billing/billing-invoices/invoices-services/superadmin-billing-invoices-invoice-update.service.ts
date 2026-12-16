@@ -60,7 +60,11 @@ export class SuperadminBillingInvoicesInvoiceUpdateService {
     const input = parsed.data;
     const payloadHash = createHash('sha256').update(JSON.stringify({ invoiceId, ...input })).digest('hex').slice(0, 16);
     const key = idempotencyKey?.trim() ? `${idempotencyKey.trim()}:${payloadHash}` : `${invoiceId}:${randomUUID()}`;
-    const runner = this.idempotency ?? this.stubs.idempotency;
+    const runner: BillingInvoicesIdempotencyPort =
+      this.idempotency ??
+      (this.repository.hasInitializedDataSource()
+        ? { execute: async (_k, _s, work) => work() }
+        : this.stubs.idempotency);
 
     return runner.execute(key, 'billing.invoices.update', async () => {
       const existing = await this.repository.findByIdOrNumberAsync(invoiceId.trim());
@@ -101,17 +105,27 @@ export class SuperadminBillingInvoicesInvoiceUpdateService {
 
       await this.repository.saveAsync(updated);
 
-      await (this.audit ?? this.stubs.audit).record({
-        actor,
+      const persistedDurably = await this.repository.recordAuditAndOutboxAsync({
+        actorId: actor.actorId,
+        actorRole: actor.roleId,
         operation: SUPERADMIN_BILLING_INVOICES_EVENTS.INVOICE_UPDATED,
+        entityType: 'billing_invoice',
         resourceId: existing.id,
         payload: { revision: nextRevision, status: updated.status },
       });
-      await (this.outbox ?? this.stubs.outbox).publish(
-        SUPERADMIN_BILLING_INVOICES_EVENTS.INVOICE_UPDATED,
-        existing.id,
-        { revision: nextRevision },
-      );
+      if (!persistedDurably) {
+        await (this.audit ?? this.stubs.audit).record({
+          actor,
+          operation: SUPERADMIN_BILLING_INVOICES_EVENTS.INVOICE_UPDATED,
+          resourceId: existing.id,
+          payload: { revision: nextRevision, status: updated.status },
+        });
+        await (this.outbox ?? this.stubs.outbox).publish(
+          SUPERADMIN_BILLING_INVOICES_EVENTS.INVOICE_UPDATED,
+          existing.id,
+          { revision: nextRevision },
+        );
+      }
 
       return this.responseMapper.toCommandResponse({
         operation: 'update',

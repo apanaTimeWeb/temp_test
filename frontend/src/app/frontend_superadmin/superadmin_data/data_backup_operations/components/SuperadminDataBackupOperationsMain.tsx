@@ -18,6 +18,7 @@ export function SuperadminDataBackupOperationsMain() {
   const {
     schedules,
     isLoading,
+    isFetching,
     isError,
     errorMessage,
     refetch,
@@ -25,12 +26,15 @@ export function SuperadminDataBackupOperationsMain() {
     setSearchFilter,
     isCreateScheduleModalOpen,
     isFullBackupModalOpen,
+    selectedScheduleForEdit,
     openCreateScheduleModal,
     closeCreateScheduleModal,
     openFullBackupModal,
     closeFullBackupModal,
     createSchedule,
     isCreatingSchedule,
+    updateSchedule,
+    isUpdatingSchedule,
     toggleSchedule,
     triggerFullPlatformBackup,
     isSubmittingFullBackup,
@@ -82,6 +86,17 @@ export function SuperadminDataBackupOperationsMain() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => refetch()}
+            disabled={isFetching}
+            className="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl text-xs font-semibold border border-border bg-surface hover:bg-surface-hover text-text-primary motion-safe:transition-colors cursor-pointer disabled:opacity-60"
+            data-testid="data_backup-refresh-btn"
+          >
+            <RefreshCw size={13} className={isFetching ? 'motion-safe:animate-spin' : ''} />
+            <span>{isFetching ? 'Refreshing…' : 'Refresh'}</span>
+          </button>
+
           <Link
             href={SUPERADMIN_DATA_BACKUP_OPERATIONS_ROUTES.restore}
             className="group inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold border border-border bg-success-bg hover:opacity-90 text-success-text motion-safe:transition-all motion-safe:duration-300 shadow-sm motion-safe:active:scale-[0.97] cursor-pointer"
@@ -119,15 +134,21 @@ export function SuperadminDataBackupOperationsMain() {
           searchFilter={searchFilter}
           onSearchChange={setSearchFilter}
           onToggleStatus={toggleSchedule}
+          onEditSchedule={(schedule) => openCreateScheduleModal(schedule)}
         />
       )}
 
-      {/* ── Create Schedule Modal ── */}
+      {/* ── Create / Edit Schedule Modal ── */}
       <SuperadminDataBackupOperationsScheduleModal
         isOpen={isCreateScheduleModalOpen}
+        initialSchedule={selectedScheduleForEdit}
         onClose={closeCreateScheduleModal}
-        onSubmit={createSchedule}
-        isSubmitting={isCreatingSchedule}
+        onSubmit={(values) =>
+          selectedScheduleForEdit
+            ? updateSchedule(selectedScheduleForEdit.id, values)
+            : createSchedule(values)
+        }
+        isSubmitting={isCreatingSchedule || isUpdatingSchedule}
       />
 
       {/* ── Full Platform Backup Modal ── */}

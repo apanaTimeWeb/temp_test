@@ -85,7 +85,11 @@ export default function SuperadminDashboardOverviewRecentActivityAudit({
 
           {/* List of admin logins */}
           <div className="mt-4 space-y-2.5">
-            {adminLogins.map((item) => (
+            {adminLogins.length === 0 ? (
+              <div className="p-4 rounded-xl border border-border bg-surface text-center text-xs text-text-secondary">
+                No recent login attempts recorded.
+              </div>
+            ) : adminLogins.map((item) => (
               <div
                 key={item.id}
                 className="p-3 rounded-xl border border-border bg-surface hover:bg-surface-hover hover:border-border-focus motion-safe:transition-all flex items-center justify-between gap-3"
@@ -125,7 +129,7 @@ export default function SuperadminDashboardOverviewRecentActivityAudit({
         </div>
 
         <div className="mt-4 pt-3 border-t border-border flex flex-wrap items-center justify-between gap-2 text-xs text-text-secondary">
-          <span>Active sessions auto-refreshed every 30s</span>
+          <span>Live PostgreSQL security event stream</span>
           <Link href={SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.SECURITY} className="text-info-text hover:underline">
             Active Sessions ➔
           </Link>
@@ -163,7 +167,11 @@ export default function SuperadminDashboardOverviewRecentActivityAudit({
 
           {/* List of audit records */}
           <div className="mt-4 space-y-2.5">
-            {superadminActivities.map((act) => (
+            {superadminActivities.length === 0 ? (
+              <div className="p-4 rounded-xl border border-border bg-surface text-center text-xs text-text-secondary">
+                No recent SuperAdmin audit events recorded.
+              </div>
+            ) : superadminActivities.map((act) => (
               <div
                 key={act.id}
                 className="p-3 rounded-xl border border-border bg-surface hover:bg-surface-hover hover:border-border-focus motion-safe:transition-all flex items-center justify-between gap-3"

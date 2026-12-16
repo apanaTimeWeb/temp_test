@@ -1,17 +1,21 @@
 // RESPONSIBILITY: KPI summary cards and main header for SuperAdmin Feature & Module Governance.
 import React from 'react';
-import { Sliders, ShieldCheck, ShieldAlert, Layers, KeyRound } from 'lucide-react';
+import { Sliders, ShieldCheck, ShieldAlert, Layers, KeyRound, RefreshCw } from 'lucide-react';
 import type { PlatformModuleState, TenantModuleOverride } from '@/app/frontend_superadmin/superadmin_features/features_overview/types/superadmin_features_overview.types';
 import { ALL_16_LIBRARY_MODULES } from '@/app/frontend_superadmin/superadmin_features/features_overview/constants/superadmin_features_overview.constants';
 
 interface HeaderKpisProps {
   platformStates: PlatformModuleState[];
   overrides: TenantModuleOverride[];
+  onRefresh?: () => void;
+  isRefreshing?: boolean;
 }
 
 export default function SuperadminFeaturesOverviewHeaderKpis({
   platformStates,
   overrides,
+  onRefresh,
+  isRefreshing = false,
 }: HeaderKpisProps) {
   const totalModules = ALL_16_LIBRARY_MODULES.length;
   const globallyActiveCount = platformStates.filter((s) => s.platformDefault).length;
@@ -41,6 +45,17 @@ export default function SuperadminFeaturesOverviewHeaderKpis({
               </p>
             </div>
           </div>
+          {onRefresh && (
+            <button
+              type="button"
+              onClick={onRefresh}
+              disabled={isRefreshing}
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-text-primary bg-surface hover:bg-surface-hover disabled:opacity-50 border border-border rounded-xl motion-safe:transition-colors cursor-pointer shrink-0"
+            >
+              <RefreshCw size={14} className={isRefreshing ? 'animate-spin' : ''} />
+              <span>Refresh</span>
+            </button>
+          )}
         </div>
       </div>
 

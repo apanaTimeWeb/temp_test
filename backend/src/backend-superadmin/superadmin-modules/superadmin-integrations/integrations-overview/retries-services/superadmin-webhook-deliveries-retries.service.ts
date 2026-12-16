@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Application service for webhook-deliveries-retries (webhook deliveries retries): orchestrates SuperadminWebhookDeliveriesRetriesRepository; owns no SQL (Rule 7).
+// RESPONSIBILITY: Application service for webhook-deliveries-retries: orchestrates SuperadminWebhookDeliveriesRetriesRepository; owns no SQL (Rule 7).
 // FLOW: SuperadminWebhookDeliveriesRetriesCommandController | SuperadminWebhookDeliveriesRetriesQueryController -> SuperadminWebhookDeliveriesRetriesService -> SuperadminWebhookDeliveriesRetriesRepository
 
 import { Injectable, Optional } from '@nestjs/common';
@@ -7,36 +7,26 @@ import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/supe
 
 import {
   SuperadminWebhookDeliveriesRetriesConflictException,
+  SuperadminWebhookDeliveriesRetriesInternalException,
   SuperadminWebhookDeliveriesRetriesNotFoundException,
   SuperadminWebhookDeliveriesRetriesValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/retries-exceptions/superadmin-webhook-deliveries-retries-exceptions.js';
-import { SuperadminWebhookDeliveriesRetriesRepository } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/retries-repositories/superadmin-webhook-deliveries-retries.repository.js';
+import {
+  SuperadminWebhookDeliveriesRetriesRepository,
+  type WebhookDeliveryEntityRecord,
+} from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/retries-repositories/superadmin-webhook-deliveries-retries.repository.js';
 
-export interface WebhookDeliveryRecord {
-  readonly id: string;
-  readonly endpointId: string;
-  readonly eventType: string;
-  readonly status: 'DELIVERED' | 'FAILED' | 'RETRYING';
-  readonly attemptCount: number;
-  readonly lastAttemptAt: string;
-}
+export type WebhookDeliveryRecord = WebhookDeliveryEntityRecord;
 
-/**
- * superadmin-webhook-deliveries-retries.service implementation.
- */
 @Injectable()
 export class SuperadminWebhookDeliveriesRetriesService {
-  private readonly repo: SuperadminWebhookDeliveriesRetriesRepository;
+  constructor(@Optional() private readonly repo?: SuperadminWebhookDeliveriesRetriesRepository) {}
 
-  constructor(@Optional() repository?: SuperadminWebhookDeliveriesRetriesRepository) {
-    this.repo = repository ?? new SuperadminWebhookDeliveriesRetriesRepository();
-  }
-
-  /**
-   * @description Seeds deterministic delivery records for isolated tests.
-   */
-  seed(items: readonly WebhookDeliveryRecord[]): void {
-    this.repo.seed(items);
+  private assertRepository(): SuperadminWebhookDeliveriesRetriesRepository {
+    if (!this.repo) {
+      throw new SuperadminWebhookDeliveriesRetriesInternalException('WEBHOOK_DELIVERIES.REPOSITORY_UNAVAILABLE');
+    }
+    return this.repo;
   }
 
   /**
@@ -47,7 +37,7 @@ export class SuperadminWebhookDeliveriesRetriesService {
     format?: string,
   ) {
     assertSuperadminActor(actor, 'superadmin.webhook_deliveries.view', 'WEBHOOK_DELIVERIES.FORBIDDEN');
-    const items = await this.repo.findAllAsync();
+    const items = await this.assertRepository().findAllAsync();
     if (format === 'rag') {
       return {
         format: 'rag' as const,
@@ -72,7 +62,8 @@ export class SuperadminWebhookDeliveriesRetriesService {
       throw new SuperadminWebhookDeliveriesRetriesValidationException('WEBHOOK_DELIVERIES.ID_REQUIRED');
     }
     const id = deliveryId.trim();
-    const existing = await this.repo.findByIdAsync(id);
+    const repo = this.assertRepository();
+    const existing = await repo.findByIdAsync(id);
     if (!existing) {
       throw new SuperadminWebhookDeliveriesRetriesNotFoundException(id);
     }
@@ -85,6 +76,6 @@ export class SuperadminWebhookDeliveriesRetriesService {
       attemptCount: existing.attemptCount + 1,
       lastAttemptAt: new Date().toISOString(),
     };
-    return this.repo.saveAsync(retried);
+    return repo.saveAsync(retried, { actorId: actor.actorId, roleId: actor.roleId });
   }
 }

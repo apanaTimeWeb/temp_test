@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Rocket, Sliders } from 'lucide-react';
 import { toast } from 'sonner';
 import {
@@ -14,6 +14,8 @@ import SuperadminSystemHealthDeploymentsGrid from '@/app/frontend_superadmin/sup
 import type { SystemHealthActionType } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/api/superadmin_system_health_overview.api';
 
 interface ReleasesControlsCardProps {
+  remoteRuntimeControls?: Partial<SystemRuntimeControls>;
+  remoteDeployments?: DeploymentRecord[];
   onExecuteAction?: (payload: {
     actionType: SystemHealthActionType;
     targetId: string;
@@ -22,11 +24,32 @@ interface ReleasesControlsCardProps {
 }
 
 export function SuperadminSystemHealthOverviewReleasesControlsCard({
+  remoteRuntimeControls,
+  remoteDeployments,
   onExecuteAction,
 }: ReleasesControlsCardProps) {
-  const [deployments, setDeployments] = useState<DeploymentRecord[]>(INITIAL_DEPLOYMENTS);
-  const [featureFlags, setFeatureFlags] = useState<SystemRuntimeControls>(INITIAL_FLAGS);
+  const [deployments, setDeployments] = useState<DeploymentRecord[]>(() =>
+    Array.isArray(remoteDeployments) && remoteDeployments.length > 0
+      ? remoteDeployments
+      : INITIAL_DEPLOYMENTS,
+  );
+  const [featureFlags, setFeatureFlags] = useState<SystemRuntimeControls>(() => ({
+    ...INITIAL_FLAGS,
+    ...(remoteRuntimeControls ?? {}),
+  }));
   const [rollingBackSha, setRollingBackSha] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (Array.isArray(remoteDeployments) && remoteDeployments.length > 0) {
+      setDeployments(remoteDeployments);
+    }
+  }, [remoteDeployments]);
+
+  useEffect(() => {
+    if (remoteRuntimeControls && Object.keys(remoteRuntimeControls).length > 0) {
+      setFeatureFlags((prev) => ({ ...prev, ...remoteRuntimeControls }));
+    }
+  }, [remoteRuntimeControls]);
 
   const toggleFlag = async (key: keyof SystemRuntimeControls, label: string) => {
     const nextState = !featureFlags[key];

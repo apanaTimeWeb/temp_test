@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
 import SuperadminSubscriptionsOverviewListSkeleton from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/components/SuperadminSubscriptionsOverviewListSkeleton';
 import { ShieldCheck, Building2, Package, CheckCircle, Clock, AlertTriangle, History, Edit, MessageSquare, Mail, AlertCircle } from 'lucide-react';
+import { SuperadminTablePagination } from '@/app/frontend_superadmin/components/SuperadminTablePagination';
 import SuperadminSubscriptionsOverviewSemanticTable, {
   type SemanticColumnDef,
   type SemanticCellParams,
@@ -36,8 +37,15 @@ export default function SuperadminSubscriptionsOverviewPageClient() {
   const {
     subscribers,
     loading,
+    isRefreshing,
     errorMessage,
     filteredSubscribers,
+    total,
+    summary,
+    page,
+    limit,
+    setPage,
+    setLimit,
     searchQuery,
     setSearchQuery,
     statusFilter,
@@ -56,6 +64,7 @@ export default function SuperadminSubscriptionsOverviewPageClient() {
     handleOpenHistory,
     handleSaveAction,
     handleCreateSubscription,
+    refetch,
   } = useSuperadminSubscriptionsOverview();
 
   const colDefs = useMemo<SemanticColumnDef[]>(() => [
@@ -179,21 +188,11 @@ export default function SuperadminSubscriptionsOverviewPageClient() {
                 href={`mailto:${sub.email}?subject=${encodeURIComponent(`Smart Library SaaS Subscription Notice - ${sub.tenant}`)}&body=${encodeURIComponent(`Hello ${sub.tenant},\n\nRegarding your ${sub.plan} subscription (${sub.status}).\n`)}`}
                 className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-info bg-info-bg text-info-text hover:bg-surface-hover cursor-pointer"
                 title="Email Subscription Notice"
+                data-testid={`superadmin-subscriptions-overview-mail-${testIdSuffix}`}
               >
                 <Mail size={12} />
               </a>
             )}
-            
-            {/* Kept disabled test id hook for compatibility */}
-            <button
-              type="button"
-              disabled
-              aria-disabled="true"
-              className="hidden"
-              data-testid={`superadmin-subscriptions-subscriptions-overview-unavailable-payment-status-${testIdSuffix}`}
-            >
-              {t('COPY.CHANGE_UNAVAILABLE')}
-            </button>
           </div>
         );
       },
@@ -205,11 +204,13 @@ export default function SuperadminSubscriptionsOverviewPageClient() {
       {/* Hero Header Card */}
       <SuperadminSubscriptionsOverviewHeader
         title={t('COPY.SAAS_SUBSCRIPTIONS')}
-        tenantsCount={subscribers.length}
+        tenantsCount={summary?.totalSubscriptions ?? total}
         onNewSubscription={() => setIsNewModalOpen(true)}
+        onRefresh={() => void refetch()}
+        isRefreshing={isRefreshing}
       />
 
-      <SuperadminSubscriptionsOverviewKpis subscribers={subscribers} locale={locale} />
+      <SuperadminSubscriptionsOverviewKpis subscribers={subscribers} summary={summary} locale={locale} />
 
       {/* Safety Policy Banner */}
       <div className="rounded-xl border border-success bg-success-bg p-3.5 text-xs text-success-text flex items-center gap-3">
@@ -240,7 +241,7 @@ export default function SuperadminSubscriptionsOverviewPageClient() {
         }}
         onPrint={() => printSuperadminSubscriptionsRoster(filteredSubscribers)}
         filteredCount={filteredSubscribers.length}
-        totalCount={subscribers.length}
+        totalCount={total}
       />
 
       {/* Semantic Table */}
@@ -250,20 +251,37 @@ export default function SuperadminSubscriptionsOverviewPageClient() {
         <>
           {errorMessage && (
             <div
-              className="flex items-start gap-3 rounded-2xl border border-danger bg-danger-bg p-4 text-sm text-danger-text"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger bg-danger-bg p-4 text-sm text-danger-text"
               role="alert"
             >
-              <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
-              <p className="min-w-0 flex-1 leading-relaxed">{errorMessage}</p>
+              <div className="flex items-start gap-3 min-w-0">
+                <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
+                <p className="min-w-0 flex-1 leading-relaxed">{errorMessage}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => void refetch()}
+                className="rounded-xl border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer"
+              >
+                Retry
+              </button>
             </div>
           )}
           <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
             <SuperadminSubscriptionsOverviewSemanticTable
               rowData={filteredSubscribers as unknown as readonly Record<string, unknown>[]}
               columnDefs={colDefs}
-              pagination
-              paginationPageSize={10}
+              pagination={false}
+              hideFilter={true}
               getRowId={({ data }) => String((data as Record<string, unknown>).id ?? (data as Record<string, unknown>).tenant)}
+            />
+            <SuperadminTablePagination
+              page={Math.max(0, page - 1)}
+              pageSize={limit}
+              totalItems={total}
+              onPageChange={(nextPage) => setPage(nextPage + 1)}
+              onPageSizeChange={setLimit}
+              itemLabel="subscriptions"
             />
           </div>
         </>

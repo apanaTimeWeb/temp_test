@@ -58,7 +58,11 @@ export class SuperadminBillingInvoicesCreditNoteIssueService {
     const input = parsed.data;
     const payloadHash = createHash('sha256').update(JSON.stringify(input)).digest('hex').slice(0, 16);
     const key = idempotencyKey?.trim() ? `${idempotencyKey.trim()}:${payloadHash}` : `${input.invoiceId}:cn:${randomUUID()}`;
-    const runner = this.idempotency ?? this.stubs.idempotency;
+    const runner: BillingInvoicesIdempotencyPort =
+      this.idempotency ??
+      (this.repository.hasInitializedDataSource()
+        ? { execute: async (_k, _s, work) => work() }
+        : this.stubs.idempotency);
 
     return runner.execute(key, 'billing.invoices.credit_note', async () => {
       const existing = await this.repository.findByIdOrNumberAsync(input.invoiceId);
@@ -71,7 +75,7 @@ export class SuperadminBillingInvoicesCreditNoteIssueService {
         );
       }
 
-      const creditNoteId = `CN-2026-${String(Math.floor(1000 + Math.random() * 9000))}`;
+      const creditNoteId = `CN-2026-${randomUUID().replace(/-/g, '').slice(0, 6).toUpperCase()}`;
       const nextBalance = Math.max(
         0,
         Math.round((existing.balanceDue - input.creditAmount) * 100) / 100,
@@ -90,17 +94,27 @@ export class SuperadminBillingInvoicesCreditNoteIssueService {
 
       await this.repository.saveAsync(updated);
 
-      await (this.audit ?? this.stubs.audit).record({
-        actor,
+      const persistedDurably = await this.repository.recordAuditAndOutboxAsync({
+        actorId: actor.actorId,
+        actorRole: actor.roleId,
         operation: SUPERADMIN_BILLING_INVOICES_EVENTS.CREDIT_NOTE_ISSUED,
+        entityType: 'billing_invoice',
         resourceId: existing.id,
         payload: { creditNoteId, creditAmount: input.creditAmount, reason: input.reason },
       });
-      await (this.outbox ?? this.stubs.outbox).publish(
-        SUPERADMIN_BILLING_INVOICES_EVENTS.CREDIT_NOTE_ISSUED,
-        existing.id,
-        { creditNoteId, revision: nextRevision },
-      );
+      if (!persistedDurably) {
+        await (this.audit ?? this.stubs.audit).record({
+          actor,
+          operation: SUPERADMIN_BILLING_INVOICES_EVENTS.CREDIT_NOTE_ISSUED,
+          resourceId: existing.id,
+          payload: { creditNoteId, creditAmount: input.creditAmount, reason: input.reason },
+        });
+        await (this.outbox ?? this.stubs.outbox).publish(
+          SUPERADMIN_BILLING_INVOICES_EVENTS.CREDIT_NOTE_ISSUED,
+          existing.id,
+          { creditNoteId, revision: nextRevision },
+        );
+      }
 
       return this.responseMapper.toCommandResponse({
         operation: 'credit_note_issue',

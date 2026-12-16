@@ -161,6 +161,27 @@ export interface DispatchNotificationDto {
   };
 }
 
+/** Per-library tenant messaging escrow wallet persisted in PostgreSQL */
+export interface TenantMessagingWallet {
+  id: string;
+  tenant: string;
+  code: string;
+  plan: string;
+  balance: number;
+  waCredits: number;
+  smsCredits: number;
+  monthlySpend: number;
+  status: 'Healthy' | 'Low' | 'Critical';
+  updatedAt?: string | null;
+}
+
+/** Response envelope or array helper for communication APIs */
+export interface CommunicationEnvelope<T> {
+  success: boolean;
+  data: T;
+  message?: string;
+}
+
 /** Legacy types retained for backward compatibility */
 export type SuperadminCommunicationNotificationCategory = 'Finance' | 'CRM' | 'Operations' | 'Attendance' | NotificationCategory;
 export type SuperadminCommunicationNotificationPriority = 'High' | 'Medium' | NotificationPriority;

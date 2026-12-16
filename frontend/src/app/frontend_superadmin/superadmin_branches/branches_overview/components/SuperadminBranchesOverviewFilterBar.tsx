@@ -40,7 +40,7 @@ export default function SuperadminBranchesOverviewFilterBar({
       <div className="relative flex-1 min-w-[220px]">
         <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted pointer-events-none" />
         <input
-          maxLength={30}
+          maxLength={100}
           type="search"
           placeholder="Search by branch name, code, manager, city..."
           value={search}
@@ -85,6 +85,7 @@ export default function SuperadminBranchesOverviewFilterBar({
         <option value="all">All Statuses</option>
         <option value="active">Active Only</option>
         <option value="suspended">Suspended Only</option>
+        <option value="deactivated">Deactivated Only</option>
         <option value="closed">Closed / Archived Only</option>
       </select>
 

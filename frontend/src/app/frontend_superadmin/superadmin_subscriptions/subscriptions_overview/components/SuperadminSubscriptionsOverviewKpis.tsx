@@ -2,21 +2,31 @@
 
 import { TrendingUp, CheckCircle, Clock, AlertTriangle, ShieldCheck } from 'lucide-react';
 import { formatSuperadminSubscriptionsMajorPreviewCurrency } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/utils/SuperadminSubscriptionsOverviewFormatters';
+import type { SubscriptionOverviewSummaryDto } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/schemas/SuperadminSubscriptionsOverviewResponseSchema';
 import type { SuperadminSubscriptionRecord } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/types/SuperadminSubscriptionsOverviewTypes';
 
 interface SuperadminSubscriptionsOverviewKpisProps {
   subscribers: SuperadminSubscriptionRecord[];
+  summary?: SubscriptionOverviewSummaryDto;
   locale: string;
 }
 
 export default function SuperadminSubscriptionsOverviewKpis({
   subscribers,
+  summary,
   locale,
 }: SuperadminSubscriptionsOverviewKpisProps) {
-  const totalMrr = subscribers.reduce((acc, row) => acc + (typeof row.mrr === 'number' ? row.mrr : 0), 0);
-  const activeCount = subscribers.filter((r) => r.status === 'Active' || r.status === 'Paid').length;
-  const graceCount = subscribers.filter((r) => r.status === 'Grace Period' || r.status === 'Due Soon' || r.status === 'Past Due').length;
-  const suspendedCount = subscribers.filter((r) => r.status === 'Suspended' || r.status === 'Cancelled' || r.status === 'Expired').length;
+  const totalCount = summary?.totalSubscriptions ?? subscribers.length;
+  const totalMrr = summary?.totalMrr ?? subscribers.reduce((acc, row) => acc + (typeof row.mrr === 'number' ? row.mrr : 0), 0);
+  const activeCount = summary?.activeCount ?? subscribers.filter((r) => r.status === 'Active' || r.status === 'Paid').length;
+  const graceCount =
+    summary !== undefined
+      ? summary.gracePeriodCount + summary.pastDueCount + summary.trialCount
+      : subscribers.filter((r) => r.status === 'Grace Period' || r.status === 'Due Soon' || r.status === 'Past Due').length;
+  const suspendedCount =
+    summary !== undefined
+      ? summary.suspendedCount + summary.cancelledOrExpiredCount
+      : subscribers.filter((r) => r.status === 'Suspended' || r.status === 'Cancelled' || r.status === 'Expired').length;
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -53,7 +63,7 @@ export default function SuperadminSubscriptionsOverviewKpis({
         <div className="mt-3 text-2xl sm:text-3xl font-black text-text-primary">{activeCount}</div>
         <div className="mt-3 flex items-center justify-between">
           <span className="inline-flex items-center gap-1 rounded-md bg-primary-subtle px-2 py-0.5 text-xs font-medium text-primary-text border border-border">
-            {Math.round((activeCount / Math.max(1, subscribers.length)) * 100)}% Good Standing
+            {Math.round((activeCount / Math.max(1, totalCount)) * 100)}% Good Standing
           </span>
           <span className="text-xs text-text-secondary">Operational</span>
         </div>

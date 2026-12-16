@@ -42,7 +42,7 @@ export interface ImportBatchRecord {
   batchNumber: string;
   tenantId: string;
   tenantName: string;
-  entityType: ImportEntityType;
+  entityType: ImportEntityType | string;
   originalFileName: string;
   totalRecords: number;
   importedRecords: number;
@@ -62,6 +62,8 @@ export interface PreflightValidatePayload {
   duplicateStrategy: DuplicateStrategy;
   fileName: string;
   fileSizeBytes: number;
+  rowCount?: number;
+  rows?: Record<string, unknown>[];
 }
 
 export interface CommitImportPayload {

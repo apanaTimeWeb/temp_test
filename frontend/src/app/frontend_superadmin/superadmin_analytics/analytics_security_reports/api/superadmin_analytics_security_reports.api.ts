@@ -58,8 +58,8 @@ export async function requestSecurityReportExport(params: {
   format: ExportFormatType;
   filters: SuperadminAnalyticsSecurityReportsFilters;
   idempotencyKey: string;
-}): Promise<ApiResponse<{ downloadUrl?: string; message: string }>> {
-  const res = await apiFetch<{ downloadUrl?: string; message: string }>(
+}): Promise<ApiResponse<{ downloadUrl?: string; message: string; report?: SecurityReportsOverviewData }>> {
+  const res = await apiFetch<{ downloadUrl?: string; message: string; report?: SecurityReportsOverviewData }>(
     SUPERADMIN_ANALYTICS_SECURITY_REPORTS_API.exportReport,
     {
       method: 'POST',

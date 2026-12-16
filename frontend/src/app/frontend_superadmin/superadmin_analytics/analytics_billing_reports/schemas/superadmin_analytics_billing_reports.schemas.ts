@@ -60,5 +60,8 @@ export const billingReportsOverviewSchema = z.object({
 
 export const billingReportExportResponseSchema = z.object({
   downloadUrl: z.string().optional(),
+  exportedAt: z.string().optional(),
+  format: z.string().optional(),
   message: z.string(),
+  report: billingReportsOverviewSchema.optional(),
 });

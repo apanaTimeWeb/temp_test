@@ -6,7 +6,11 @@ export interface ApiAccessKeyMetadataRecord {
   readonly libraryId: string;
   readonly label: string;
   readonly keyPrefix: string;
+  readonly keyHash?: string;
   readonly scopes: readonly string[];
+  readonly ipAllowlist?: readonly string[];
+  readonly rateLimitRpm?: number;
+  readonly lastUsedAt?: string;
   readonly status: 'ACTIVE' | 'REVOKED';
   readonly createdAt: string;
 }

@@ -20,7 +20,7 @@ import type {
 } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/types/SuperadminCommunicationNotificationCenterNotificationTypes';
 
 export function SuperadminCommunicationNotificationCenterTemplatesView() {
-  const { data: templates, isLoading } = useSuperadminTemplatesQuery();
+  const { data: templates, isLoading, isError, refetch } = useSuperadminTemplatesQuery();
   const { setSelectedTemplate, setIsTemplateModalOpen } = useSuperadminCommunicationNotificationCenterStore();
   const [channelFilter, setChannelFilter] = useState<NotificationChannel | 'ALL'>('ALL');
 
@@ -40,6 +40,21 @@ export function SuperadminCommunicationNotificationCenterTemplatesView() {
         {[1, 2, 3, 4].map((i) => (
           <div key={i} className="h-56 rounded-2xl bg-surface border border-border motion-safe:animate-pulse" />
         ))}
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="p-6 rounded-2xl bg-danger-bg border border-border text-center space-y-3" role="alert">
+        <p className="text-sm font-semibold text-danger-text">Failed to load notification templates</p>
+        <button
+          type="button"
+          onClick={() => refetch()}
+          className="px-4 py-2 rounded-xl bg-surface border border-border text-xs font-semibold text-text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-all"
+        >
+          Retry Fetch
+        </button>
       </div>
     );
   }

@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Own module-local state or interaction logic for libraries overview; it does not imply persistence beyond verified contracts.
-// FLOW: Feature component -> superadmin_libraries/libraries_overview/hooks/useSuperadminLibrariesOverview.ts -> local state/typed dependencies -> returned state and actions.
+// RESPONSIBILITY: Own module-local state or interaction logic for libraries overview; enforces live API persistence & clean normalization.
+// FLOW: Feature component -> superadmin_libraries/libraries_overview/hooks/useSuperadminLibrariesOverview.ts -> typed API calls -> returned state and actions.
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
@@ -9,11 +9,46 @@ import {
   fetchLibrariesDirectory,
   createLibraryDirectoryEntry,
   createLibraryAdminAccount,
+  startLibraryImpersonation,
   updateLibraryDirectoryEntry,
   updateLibraryStatus,
   updateLibrarySettings,
 } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/api/superadmin_libraries_overview.api';
 import type { SuperadminLibrariesLibrary } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesOverviewTypes';
+
+function normalizeDirectoryRow(raw: Record<string, unknown>): SuperadminLibrariesLibrary {
+  const upperStatus = String(raw.status ?? '').trim().toUpperCase();
+  const status: SuperadminLibrariesLibrary['status'] =
+    upperStatus === 'ACTIVE' || upperStatus === 'TRIAL' ? 'Active' : 'Maintenance';
+  const rawPlan = raw.plan;
+  const rawPlanStr = (
+    rawPlan && typeof rawPlan === 'object'
+      ? String((rawPlan as { tier?: unknown; name?: unknown }).tier ?? (rawPlan as { name?: unknown }).name ?? 'Starter')
+      : String(rawPlan ?? 'Starter')
+  ).toUpperCase();
+  const plan: SuperadminLibrariesLibrary['plan'] = rawPlanStr.includes('ENTERPRISE')
+    ? 'Enterprise'
+    : rawPlanStr.includes('PRO')
+      ? 'Pro'
+      : 'Starter';
+  return {
+    ...(raw as unknown as SuperadminLibrariesLibrary),
+    id: String(raw.id ?? ''),
+    name: String(raw.name ?? ''),
+    location: String(raw.location ?? raw.city ?? ''),
+    owner: String(raw.owner ?? raw.code ?? '—'),
+    email: String(raw.email ?? ''),
+    phone: String(raw.phone ?? ''),
+    gstNumber: String(raw.gstNumber ?? 'N/A'),
+    plan,
+    status,
+    branches: Number(raw.branches ?? 0),
+    students: Number(raw.students ?? 0),
+    revenue: Number(raw.revenue ?? 0),
+    joinedAt: String(raw.joinedAt ?? ''),
+    nextRenewal: String(raw.nextRenewal ?? ''),
+  };
+}
 
 export function useSuperadminLibrariesOverview() {
   const [libraries, setLibraries] = useState<SuperadminLibrariesLibrary[]>([]);
@@ -24,13 +59,13 @@ export function useSuperadminLibrariesOverview() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetchLibrariesDirectory();
+      const res = await fetchLibrariesDirectory({ limit: 100 });
       if (!res.success) {
         throw new Error(res.message || 'Failed to load libraries');
       }
       const items = extractSuperadminArray(res);
       if (items) {
-        setLibraries(items as SuperadminLibrariesLibrary[]);
+        setLibraries(items.map((row) => normalizeDirectoryRow((row ?? {}) as Record<string, unknown>)));
         return;
       }
       setLibraries([]);
@@ -46,11 +81,16 @@ export function useSuperadminLibrariesOverview() {
   }, [refetch]);
 
   const createLibrary = useCallback(async (input: { code: string; name: string; city: string }) => {
-    const cleanCode = input.code.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 32) || 'LIB001';
+    const cleanCode = input.code.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 32);
+    const cleanName = input.name.trim().slice(0, 120);
+    const cleanCity = input.city.trim().slice(0, 120);
+    if (!cleanCode) throw new Error('Library code is required');
+    if (cleanName.length < 2) throw new Error('Library name must be at least 2 characters');
+    if (cleanCity.length < 2) throw new Error('City / location must be at least 2 characters');
     const payload = {
       code: cleanCode,
-      name: input.name.trim().slice(0, 120),
-      city: input.city.trim().slice(0, 120) || 'New Delhi',
+      name: cleanName,
+      city: cleanCity,
     };
     const res = await createLibraryDirectoryEntry(payload, createIdempotencyKey());
     if (!res.success) {
@@ -76,11 +116,14 @@ export function useSuperadminLibrariesOverview() {
       const res = await updateLibrarySettings(id, settingsPayload, createIdempotencyKey(), revision);
       if (!res.success) throw new Error(res.message || 'Failed to update library settings');
     } else {
-      const rawCode = String((updates as Record<string, unknown>).code ?? (library as unknown as Record<string, unknown>).code ?? library.id.slice(0, 8)).trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+      const rawCode = String((updates as Record<string, unknown>).code ?? (library as unknown as Record<string, unknown>).code ?? '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+      const cleanCity = String((updates as Record<string, unknown>).city ?? (library as unknown as Record<string, unknown>).city ?? library.location ?? '').trim();
+      if (!rawCode) throw new Error('Library code is required');
+      if (cleanCity.length < 2) throw new Error('City / location is required');
       const draftPayload = {
-        code: rawCode || 'LIB001',
+        code: rawCode,
         name: String(updates.name ?? library.name).trim(),
-        city: String((updates as Record<string, unknown>).city ?? (library as unknown as Record<string, unknown>).city ?? 'New Delhi').trim(),
+        city: cleanCity,
       };
       const res = await updateLibraryDirectoryEntry(id, draftPayload, createIdempotencyKey(), revision);
       if (!res.success) throw new Error(res.message || 'Failed to update library');
@@ -112,5 +155,16 @@ export function useSuperadminLibrariesOverview() {
     return res;
   }, [refetch]);
 
-  return { libraries, loading, error, createLibrary, provisionMainAdmin, updateLibrary, toggleStatus, refetch };
+  const impersonateLibrary = useCallback(async (
+    libraryId: string,
+    payload: { reason: string; ticketRef?: string },
+  ) => {
+    const res = await startLibraryImpersonation(libraryId, payload, createIdempotencyKey());
+    if (!res.success) {
+      throw new Error(res.message || 'Failed to authorize impersonation session');
+    }
+    return res;
+  }, []);
+
+  return { libraries, loading, error, createLibrary, provisionMainAdmin, impersonateLibrary, updateLibrary, toggleStatus, refetch };
 }

@@ -1,7 +1,13 @@
 // RESPONSIBILITY: Typed API client for libraries_profile_configuration wired to backend /api/v1/superadmin/libraries/profile.
 // FLOW: Feature caller -> superadmin_libraries_profile_configuration.api.ts -> apiFetch -> backend LibraryProfile controllers
 import { apiFetch, type ApiResponse } from '@/lib/api';
+import { extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_API } from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/config/superadmin_libraries_profile_configuration.url_config';
+import {
+  LibraryProfilePasswordResponseSchema,
+  LibraryProfileRecordSchema,
+  type LibraryProfileRecord,
+} from '@/app/frontend_superadmin/superadmin_libraries/libraries_profile_configuration/schemas/SuperadminLibrariesProfileConfigurationSchema';
 
 export const SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_API_CONTRACT_STATUS = {
   status: 'VERIFIED',
@@ -10,30 +16,54 @@ export const SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_API_CONTRACT_STATUS = {
   endpoints: SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_API,
 } as const;
 
-export async function fetchLibraryProfile(): Promise<ApiResponse<unknown>> {
-  return apiFetch<ApiResponse<unknown>>(SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_API.getProfile, { method: 'GET' });
+function parseProfileResponse(res: ApiResponse<unknown>): ApiResponse<LibraryProfileRecord> {
+  if (!res.success) {
+    return res as ApiResponse<LibraryProfileRecord>;
+  }
+  const obj = extractSuperadminObject(res);
+  const parsed = LibraryProfileRecordSchema.safeParse(obj);
+  if (!parsed.success) {
+    throw new Error('Invalid profile response shape received from server.');
+  }
+  return {
+    ...res,
+    data: parsed.data,
+  };
+}
+
+export async function fetchLibraryProfile(): Promise<ApiResponse<LibraryProfileRecord>> {
+  const res = await apiFetch<ApiResponse<unknown>>(SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_API.getProfile, {
+    method: 'GET',
+  });
+  return parseProfileResponse(res);
 }
 
 export async function updateLibraryProfile(
   payload: Record<string, unknown>,
   idempotencyKey: string,
-): Promise<ApiResponse<unknown>> {
-  return apiFetch<ApiResponse<unknown>>(SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_API.updateProfile, {
+): Promise<ApiResponse<LibraryProfileRecord>> {
+  const res = await apiFetch<ApiResponse<unknown>>(SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_API.updateProfile, {
     method: 'PATCH',
     body: JSON.stringify(payload),
     idempotencyKey,
     headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
   });
+  return parseProfileResponse(res);
 }
 
 export async function changeLibraryProfilePassword(
   payload: { currentPassword: string; newPassword: string },
   idempotencyKey: string,
 ): Promise<ApiResponse<unknown>> {
-  return apiFetch<ApiResponse<unknown>>(SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_API.changePassword, {
+  const res = await apiFetch<ApiResponse<unknown>>(SUPERADMIN_LIBRARIES_PROFILE_CONFIGURATION_API.changePassword, {
     method: 'POST',
     body: JSON.stringify(payload),
     idempotencyKey,
     headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
   });
+  const parsed = LibraryProfilePasswordResponseSchema.safeParse(res);
+  if (res.success && !parsed.success) {
+    throw new Error('Invalid password update response received from server.');
+  }
+  return res;
 }

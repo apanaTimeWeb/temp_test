@@ -4,13 +4,32 @@ import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { parseSuperadminCommunicationNoticesApiResponse } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/utils/SuperadminCommunicationNoticesApiResponse';
 import { SUPERADMIN_COMMUNICATION_NOTICES_API as __SUPERADMIN_COMMUNICATION_NOTICES_API } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/config/superadmin_communication_notices.url_config';
-import { SuperadminCommunicationNoticesResponseSchema } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/schemas/SuperadminCommunicationNoticesSchema';
+import {
+  SuperadminCommunicationMutationEnvelopeSchema,
+  SuperadminCommunicationNoticeDeleteResponseSchema,
+  SuperadminCommunicationNoticeResponseSchema,
+  SuperadminCommunicationNoticesResponseSchema,
+} from '@/app/frontend_superadmin/superadmin_communication/communication_notices/schemas/SuperadminCommunicationNoticesSchema';
 import type { SuperadminCommunicationNotice } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/types/SuperadminCommunicationNoticesTypes';
 
 function SuperadminCommunicationDateOnly(value: string | undefined, fallback = ''): string {
   if (!value) return fallback;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value.trim())) return value.trim();
   const date = new Date(value);
   return Number.isFinite(date.getTime()) ? date.toISOString().slice(0, 10) : fallback;
+}
+
+function parseMutationResult<T>(payload: unknown, schema: { parse: (val: unknown) => T }): { success: true; message?: string; data: T } {
+  const env = SuperadminCommunicationMutationEnvelopeSchema.safeParse(payload);
+  if (env.success && env.data.success === false) {
+    throw new Error(env.data.message || 'Communication notice operation failed');
+  }
+  const inner = env.success && env.data.data !== undefined ? env.data.data : payload;
+  return {
+    success: true,
+    message: env.success ? env.data.message : undefined,
+    data: schema.parse(inner),
+  };
 }
 
 /** Fetches and runtime-validates the currently documented notice-list response. */
@@ -20,19 +39,18 @@ export async function fetchSuperadminCommunicationNotices(): Promise<SuperadminC
   const rows = unwrapped
     ? SuperadminCommunicationNoticesResponseSchema.parse(unwrapped)
     : parseSuperadminCommunicationNoticesApiResponse(payload, (data) => SuperadminCommunicationNoticesResponseSchema.parse(data));
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  const todayUtc = new Date().toISOString().slice(0, 10);
   return rows.map((item) => {
-    const expiry = item.validTill ? new Date(item.validTill) : null;
-    const validExpiry = expiry && Number.isFinite(expiry.getTime()) ? expiry : null;
+    const validTill = SuperadminCommunicationDateOnly(item.validTill);
+    const isActive = validTill.length === 10 && validTill >= todayUtc;
     return {
       id: item.id,
       title: item.title ?? '',
       message: item.message ?? '',
-      postedBy: '',
+      postedBy: typeof item.postedBy === 'string' ? item.postedBy : '',
       postedDate: SuperadminCommunicationDateOnly(item.createdAt),
-      validTill: SuperadminCommunicationDateOnly(item.validTill),
-      status: validExpiry && validExpiry >= today ? 'Active' : 'Expired',
+      validTill,
+      status: isActive ? 'Active' : 'Expired',
     };
   });
 }
@@ -41,11 +59,12 @@ export async function createSuperadminCommunicationNotice(
   payload: { title: string; message: string; validTill: string; targetLibrariesCount?: number },
   idempotencyKey?: string,
 ) {
-  return apiFetch<unknown>(__SUPERADMIN_COMMUNICATION_NOTICES_API.NOTICES_LIST, {
+  const raw: unknown = await apiFetch(__SUPERADMIN_COMMUNICATION_NOTICES_API.NOTICES_LIST, {
     method: 'POST',
     headers: { 'Idempotency-Key': idempotencyKey ?? createIdempotencyKey() },
     body: JSON.stringify(payload),
   });
+  return parseMutationResult(raw, SuperadminCommunicationNoticeResponseSchema);
 }
 
 export async function updateSuperadminCommunicationNotice(
@@ -53,23 +72,26 @@ export async function updateSuperadminCommunicationNotice(
   payload: { title?: string; message?: string; validTill?: string; targetLibrariesCount?: number },
   idempotencyKey?: string,
 ) {
-  return apiFetch<unknown>(__SUPERADMIN_COMMUNICATION_NOTICES_API.NOTICE_DETAIL(id), {
+  const raw: unknown = await apiFetch(__SUPERADMIN_COMMUNICATION_NOTICES_API.NOTICE_DETAIL(id), {
     method: 'PATCH',
     headers: { 'Idempotency-Key': idempotencyKey ?? createIdempotencyKey() },
     body: JSON.stringify(payload),
   });
+  return parseMutationResult(raw, SuperadminCommunicationNoticeResponseSchema);
 }
 
 export async function deleteSuperadminCommunicationNotice(id: string, idempotencyKey?: string) {
-  return apiFetch<unknown>(__SUPERADMIN_COMMUNICATION_NOTICES_API.NOTICE_DETAIL(id), {
+  const raw: unknown = await apiFetch(__SUPERADMIN_COMMUNICATION_NOTICES_API.NOTICE_DETAIL(id), {
     method: 'DELETE',
     headers: { 'Idempotency-Key': idempotencyKey ?? createIdempotencyKey() },
   });
+  return parseMutationResult(raw, SuperadminCommunicationNoticeDeleteResponseSchema);
 }
 
 export async function broadcastSuperadminCommunicationNotice(id: string, idempotencyKey?: string) {
-  return apiFetch<unknown>(__SUPERADMIN_COMMUNICATION_NOTICES_API.NOTICE_BROADCAST(id), {
+  const raw: unknown = await apiFetch(__SUPERADMIN_COMMUNICATION_NOTICES_API.NOTICE_BROADCAST(id), {
     method: 'POST',
     headers: { 'Idempotency-Key': idempotencyKey ?? createIdempotencyKey() },
   });
+  return parseMutationResult(raw, SuperadminCommunicationNoticeResponseSchema);
 }

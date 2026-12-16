@@ -3,7 +3,7 @@
 'use client';
 
 import { useMemo } from 'react';
-import { useLocale, useTranslations } from 'next-intl';
+import { useLocale } from 'next-intl';
 import { AlertCircle, CheckCircle, CreditCard, TrendingUp } from 'lucide-react';
 import { FormatCurrency } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/utils/SuperadminBillingInvoicesFormatters';
 import type { SuperadminBillingInvoiceSample } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesTypes';
@@ -14,7 +14,6 @@ interface Props {
 
 /** Renders billing KPI cards computed from live invoice records. */
 export default function SuperadminBillingInvoicesKpiCards({ invoices = [] }: Props) {
-  const tCopy = useTranslations('SUPERADMIN_BILLING');
   const locale = useLocale();
   const currencyCode = 'INR';
 
@@ -22,9 +21,11 @@ export default function SuperadminBillingInvoicesKpiCards({ invoices = [] }: Pro
     lifetimeCollectionsMinor,
     overduePaymentsMinor,
     nextPayoutMinor,
-    paidCount,
     overdueCount,
     pendingCount,
+    paidBarWidth,
+    overdueBarWidth,
+    pendingBarWidth,
     successRateText,
   } = useMemo(() => {
     let collected = 0;
@@ -49,15 +50,19 @@ export default function SuperadminBillingInvoicesKpiCards({ invoices = [] }: Pro
       }
     }
 
-    const rate = invoices.length > 0 ? Math.round((paid / invoices.length) * 1000) / 10 : 0;
+    const totalCount = invoices.length;
+    const rate = totalCount > 0 ? Math.round((paid / totalCount) * 1000) / 10 : 0;
+    const clampPct = (n: number) => Math.max(0, Math.min(100, Math.round(n)));
     return {
       lifetimeCollectionsMinor: collected,
       overduePaymentsMinor: overdue,
       nextPayoutMinor: pending,
-      paidCount: paid,
       overdueCount: overdueCnt,
       pendingCount: pendingCnt,
-      successRateText: `${rate}% Paid (${paid}/${invoices.length})`,
+      paidBarWidth: clampPct(rate),
+      overdueBarWidth: totalCount > 0 ? clampPct((overdueCnt / totalCount) * 100) : 0,
+      pendingBarWidth: totalCount > 0 ? clampPct((pendingCnt / totalCount) * 100) : 0,
+      successRateText: `${rate}% Paid (${paid}/${totalCount})`,
     };
   }, [invoices]);
 
@@ -67,7 +72,7 @@ export default function SuperadminBillingInvoicesKpiCards({ invoices = [] }: Pro
       <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-card hover:border-border-focus motion-safe:transition-all">
         <div className="flex items-center justify-between mb-3">
           <span className="text-xs font-bold uppercase tracking-wider text-success-text">
-            {tCopy('COPY.SAMPLE_SAAS_REVENUE')}
+            Collected SaaS Revenue
           </span>
           <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-success-bg text-success-text">
             <TrendingUp size={18} />
@@ -78,12 +83,12 @@ export default function SuperadminBillingInvoicesKpiCards({ invoices = [] }: Pro
         </div>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
           <span className="inline-flex items-center gap-1.5 text-success-text font-semibold bg-success-bg px-2.5 py-0.5 rounded-full border border-border">
-            <CheckCircle size={12} /> {tCopy('COPY.ILLUSTRATIVE_LIFETIME_COLLECTIONS')}
+            <CheckCircle size={12} /> Verified Collections
           </span>
           <span className="text-xs text-text-secondary font-medium">{successRateText}</span>
         </div>
         <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-input">
-          <div className="h-full sa-w-92 bg-success" />
+          <div className={`h-full sa-w-${paidBarWidth} bg-success`} />
         </div>
       </div>
 
@@ -91,7 +96,7 @@ export default function SuperadminBillingInvoicesKpiCards({ invoices = [] }: Pro
       <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-card hover:border-border-focus motion-safe:transition-all">
         <div className="flex items-center justify-between mb-3">
           <span className="text-xs font-bold uppercase tracking-wider text-danger-text">
-            {tCopy('COPY.SAMPLE_PENDING_INVOICES')}
+            Overdue & Failed Invoices
           </span>
           <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-danger-bg text-danger-text">
             <AlertCircle size={18} />
@@ -102,20 +107,20 @@ export default function SuperadminBillingInvoicesKpiCards({ invoices = [] }: Pro
         </div>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
           <span className="inline-flex items-center gap-1.5 text-danger-text font-semibold bg-danger-bg px-2.5 py-0.5 rounded-full border border-border">
-            <AlertCircle size={12} /> {tCopy('COPY.ILLUSTRATIVE_OVERDUE_PAYMENTS')}
+            <AlertCircle size={12} /> Dunning & Recovery
           </span>
           <span className="text-xs text-warning-text font-medium">{overdueCount} Overdue</span>
         </div>
         <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-input">
-          <div className="h-full sa-w-18 bg-danger" />
+          <div className={`h-full sa-w-${overdueBarWidth} bg-danger`} />
         </div>
       </div>
 
-      {/* 3. Next Automated Payout */}
+      {/* 3. Pending Automated Settlements */}
       <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-5 shadow-card hover:border-border-focus motion-safe:transition-all">
         <div className="flex items-center justify-between mb-3">
           <span className="text-xs font-bold uppercase tracking-wider text-info-text">
-            {tCopy('COPY.SAMPLE_NEXT_PAYOUT')}
+            Pending Collections
           </span>
           <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-border bg-info-bg text-info-text">
             <CreditCard size={18} />
@@ -126,12 +131,12 @@ export default function SuperadminBillingInvoicesKpiCards({ invoices = [] }: Pro
         </div>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs">
           <span className="inline-flex items-center gap-1.5 text-info-text font-semibold bg-info-bg px-2.5 py-0.5 rounded-full border border-border">
-            <CreditCard size={12} /> {tCopy('COPY.ILLUSTRATIVE_DATE_1_NOV')}
+            <CreditCard size={12} /> Awaiting Gateway Capture
           </span>
           <span className="text-xs text-text-secondary font-medium">{pendingCount} Pending</span>
         </div>
         <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-input">
-          <div className="h-full sa-w-64 bg-info" />
+          <div className={`h-full sa-w-${pendingBarWidth} bg-info`} />
         </div>
       </div>
     </div>

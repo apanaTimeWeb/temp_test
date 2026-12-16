@@ -28,6 +28,7 @@ export default function SuperadminSettingsBrandingPageClient() {
     tCopy,
     containerRef,
     loading,
+    isSaving,
     errorMessage,
     validationMessage,
     activePreviewTab,
@@ -38,7 +39,9 @@ export default function SuperadminSettingsBrandingPageClient() {
     setValue,
     handleReset,
     applyPreset,
+    handleLogoChange,
     handleSave,
+    refetch,
   } = useSuperadminSettingsBranding();
 
   if (loading) {
@@ -49,17 +52,22 @@ export default function SuperadminSettingsBrandingPageClient() {
     <div className="w-full max-w-full min-w-0 space-y-8 pb-12">
       {errorMessage && (
         <div
-          className="flex items-start gap-3 rounded-2xl border border-danger bg-danger-bg p-4 text-sm text-danger-text"
+          className="flex items-start justify-between gap-3 rounded-2xl border border-danger bg-danger-bg p-4 text-sm text-danger-text"
           role="alert"
         >
-          <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
-          <p className="min-w-0 flex-1 leading-relaxed">{errorMessage}</p>
+          <div className="flex items-start gap-3 min-w-0">
+            <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
+            <p className="min-w-0 flex-1 leading-relaxed">{errorMessage}</p>
+          </div>
+          <Button type="button" variant="ghost" onClick={() => void refetch()}>
+            Retry
+          </Button>
         </div>
       )}
 
       <SuperadminSettingsBrandingHeaderBanner
         title={tCopy('COPY.BRANDING_AND_WHITE_LABEL')}
-        subtitle={tCopy('COPY.PREVIEW_LIBRARY_BRANDING_LOCALLY_CHANGES_DO_NOT_AFFECT_THE_HOST_AP_02467621')}
+        subtitle="Customize your platform brand identity, logo, and theme palette persisted in PostgreSQL."
       />
 
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
@@ -81,7 +89,9 @@ export default function SuperadminSettingsBrandingPageClient() {
                 <SuperadminSettingsBrandingLogoUpload
                   label={tCopy('COPY.LIBRARY_LOGO')}
                   buttonText={tCopy('COPY.UPLOAD_LOGO_200_200PX')}
-                  tooltip={tCopy('COPY.UNAVAILABLE_COPY_ACTION_IS_NOT_CONNECTED_TO_CONFIGURED_BRANDING_DATA')}
+                  logoUrl={form.logoUrl ?? null}
+                  logoFileName={form.logoFileName ?? null}
+                  onLogoChange={handleLogoChange}
                 />
 
                 {/* Library Name */}
@@ -203,10 +213,11 @@ export default function SuperadminSettingsBrandingPageClient() {
                 form="superadmin-system-branding-form"
                 id="save-branding-page-btn"
                 variant="primary"
+                disabled={isSaving}
                 data-testid="superadmin_settings_branding-save-branding-page-btn"
               >
                 <CheckCircle2 size={15} />
-                <span>Save Branding</span>
+                <span>{isSaving ? 'Saving...' : 'Save Branding'}</span>
               </Button>
               <Button
                 type="button"
@@ -228,6 +239,7 @@ export default function SuperadminSettingsBrandingPageClient() {
           setActivePreviewTab={setActivePreviewTab}
           libraryName={form.libraryName || ''}
           tagline={form.tagline || ''}
+          logoUrl={form.logoUrl ?? null}
           tCopy={tCopy}
         />
       </div>

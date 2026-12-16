@@ -1,26 +1,26 @@
 'use client';
 
-import { SuperadminTablePagination } from '@/app/frontend_superadmin/components/SuperadminTablePagination';
 // frontend/src/app/frontend_superadmin/superadmin_data/data_import_migration/components/SuperadminDataImportMigrationHistoryTable.tsx
 /**
  * @file SuperadminDataImportMigrationHistoryTable.tsx
- * @description Migration Batches History, Error CSV Download, and Instant Rollback Trigger (Feature 11).
+ * @description Migration Batches History, Authenticated Error CSV Download, and Instant Rollback Trigger (Feature 11).
  */
 
 import React from 'react';
 import {
   History,
   RotateCcw,
-  FileSpreadsheet,
   CheckCircle2,
   XCircle,
   Building,
   Layers,
   Download,
+  Clock,
 } from 'lucide-react';
+import { SuperadminTablePagination } from '@/app/frontend_superadmin/components/SuperadminTablePagination';
+import type { ImportMigrationLibraryOption } from '@/app/frontend_superadmin/superadmin_data/data_import_migration/api/superadmin_data_import_migration.api';
 import type { ImportBatchRecord } from '@/app/frontend_superadmin/superadmin_data/data_import_migration/types/superadmin_data_import_migration.types';
 import {
-  displayValue,
   formatTimestamp,
   formatNumberWithCommas,
   calculateSuccessRate,
@@ -28,28 +28,46 @@ import {
 
 interface HistoryTableProps {
   batches: ImportBatchRecord[];
+  libraries: readonly ImportMigrationLibraryOption[];
   filterStatus: string;
+  filterTenant: string;
   onFilterStatusChange: (status: string) => void;
+  onFilterTenantChange: (tenantId: string) => void;
   onRollbackBatch: (batchId: string) => void;
+  onDownloadErrors: (batch: ImportBatchRecord) => void;
   isRollingBack: boolean;
+  isDownloadingErrors?: boolean;
 }
 
 export function SuperadminDataImportMigrationHistoryTable({
   batches,
+  libraries,
   filterStatus,
+  filterTenant,
   onFilterStatusChange,
+  onFilterTenantChange,
   onRollbackBatch,
+  onDownloadErrors,
   isRollingBack,
+  isDownloadingErrors = false,
 }: HistoryTableProps) {
   const [page, setPage] = React.useState(0);
   const [pageSize, setPageSize] = React.useState(10);
 
+  React.useEffect(() => {
+    const maxPage = Math.max(0, Math.ceil(batches.length / pageSize) - 1);
+    if (page > maxPage) {
+      setPage(maxPage);
+    }
+  }, [batches.length, page, pageSize]);
+
   const paginatedBatches = React.useMemo(() => {
     return batches.slice(page * pageSize, (page + 1) * pageSize);
   }, [batches, page, pageSize]);
+
   return (
     <div className="bg-card rounded-2xl border border-border shadow-card overflow-hidden">
-      <div className="p-4 sm:p-5 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="p-4 sm:p-5 border-b border-border flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <h2 className="text-base font-semibold text-text-primary">
             Migration Batches & Rollback History
@@ -59,17 +77,40 @@ export function SuperadminDataImportMigrationHistoryTable({
           </p>
         </div>
 
-        <select
-          value={filterStatus}
-          onChange={(e) => { onFilterStatusChange(e.target.value); setPage(0); }}
-          aria-label="Filter migration batches by status"
-          className="px-3 py-1.5 text-xs rounded-lg border border-border bg-input text-text-primary focus:outline-hidden focus:ring-2 focus:ring-focus-ring"
-        >
-          <option value="ALL">All Batch Statuses</option>
-          <option value="COMPLETED">Completed</option>
-          <option value="FAILED">Failed</option>
-          <option value="ROLLED_BACK">Rolled Back</option>
-        </select>
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={filterTenant}
+            onChange={(e) => {
+              onFilterTenantChange(e.target.value);
+              setPage(0);
+            }}
+            aria-label="Filter migration batches by library"
+            className="px-3 py-1.5 text-xs rounded-lg border border-border bg-input text-text-primary focus:outline-hidden focus:ring-2 focus:ring-focus-ring"
+          >
+            <option value="ALL">All Libraries</option>
+            {libraries.map((lib) => (
+              <option key={lib.id} value={lib.id}>
+                {lib.name}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={filterStatus}
+            onChange={(e) => {
+              onFilterStatusChange(e.target.value);
+              setPage(0);
+            }}
+            aria-label="Filter migration batches by status"
+            className="px-3 py-1.5 text-xs rounded-lg border border-border bg-input text-text-primary focus:outline-hidden focus:ring-2 focus:ring-focus-ring"
+          >
+            <option value="ALL">All Batch Statuses</option>
+            <option value="VALIDATED">Validated (Pre-flight)</option>
+            <option value="COMPLETED">Completed</option>
+            <option value="FAILED">Failed</option>
+            <option value="ROLLED_BACK">Rolled Back</option>
+          </select>
+        </div>
       </div>
 
       <div className="w-full overflow-x-auto">
@@ -120,7 +161,7 @@ export function SuperadminDataImportMigrationHistoryTable({
                   </span>
                 </td>
 
-                <td className="py-3 px-4 text-text-secondary truncate max-w-[140px]">
+                <td className="py-3 px-4 text-text-secondary truncate max-w-[160px]" title={batch.originalFileName}>
                   {batch.originalFileName}
                 </td>
 
@@ -140,6 +181,12 @@ export function SuperadminDataImportMigrationHistoryTable({
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-success-bg text-success-text">
                       <CheckCircle2 className="w-3 h-3" />
                       Completed
+                    </span>
+                  )}
+                  {(batch.status === 'VALIDATED' || batch.status === 'VALIDATING' || batch.status === 'COMMITTING') && (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-info-bg text-info-text">
+                      <Clock className="w-3 h-3" />
+                      {batch.status === 'VALIDATED' ? 'Validated' : batch.status}
                     </span>
                   )}
                   {batch.status === 'ROLLED_BACK' && (
@@ -169,23 +216,24 @@ export function SuperadminDataImportMigrationHistoryTable({
                 <td className="py-3 px-4 text-right">
                   <div className="flex items-center justify-end gap-2">
                     {batch.errorCsvUrl && (
-                      <a
-                        href={batch.errorCsvUrl}
-                        download
-                        title="Download Invalidation Error CSV"
-                        className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-text-primary bg-surface hover:bg-surface-hover border border-border rounded-lg motion-safe:transition-colors"
+                      <button
+                        type="button"
+                        onClick={() => onDownloadErrors(batch)}
+                        disabled={isDownloadingErrors}
+                        title="Download Validation Error CSV"
+                        className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-text-primary bg-surface hover:bg-surface-hover disabled:opacity-50 border border-border rounded-lg motion-safe:transition-colors cursor-pointer"
                       >
                         <Download className="w-3 h-3" />
                         Errors
-                      </a>
+                      </button>
                     )}
-                    {batch.status === 'COMPLETED' && batch.rollbackSnapshotId && (
+                    {((batch.status === 'COMPLETED' && batch.rollbackSnapshotId) || batch.status === 'VALIDATED') && (
                       <button
                         type="button"
                         onClick={() => onRollbackBatch(batch.id)}
                         disabled={isRollingBack}
-                        title="Revert imported records using rollback snapshot"
-                        className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-danger-text bg-danger-bg hover:opacity-90 disabled:opacity-50 rounded-lg motion-safe:transition-opacity"
+                        title="Revert batch using rollback control"
+                        className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-danger-text bg-danger-bg hover:opacity-90 disabled:opacity-50 rounded-lg motion-safe:transition-opacity cursor-pointer"
                       >
                         <RotateCcw className="w-3 h-3" />
                         Rollback
@@ -203,7 +251,10 @@ export function SuperadminDataImportMigrationHistoryTable({
         pageSize={pageSize}
         totalItems={batches.length}
         onPageChange={setPage}
-        onPageSizeChange={setPageSize}
+        onPageSizeChange={(nextSize) => {
+          setPageSize(nextSize);
+          setPage(0);
+        }}
         itemLabel="migration batches"
       />
     </div>

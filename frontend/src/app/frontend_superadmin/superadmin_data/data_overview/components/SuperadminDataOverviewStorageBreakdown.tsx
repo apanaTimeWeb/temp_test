@@ -3,7 +3,7 @@
 'use client';
 
 import React from 'react';
-import { PieChart, HardDrive, CheckCircle2 } from 'lucide-react';
+import { PieChart } from 'lucide-react';
 import type { SuperadminDataOverviewStorageCategory } from '@/app/frontend_superadmin/superadmin_data/data_overview/types/superadmin_data_overview.types';
 import { formatGigabytes, getStorageSwatchClass } from '@/app/frontend_superadmin/superadmin_data/data_overview/utils/superadmin_data_overview_formatters';
 
@@ -23,7 +23,7 @@ export function SuperadminDataOverviewStorageBreakdown({ storage }: SuperadminDa
           </span>
           <div>
             <h3 className="text-sm font-bold text-text-primary">Storage Allocation by Component</h3>
-            <p className="text-xs text-text-secondary">Encrypted dual-cloud target (AWS S3 + Cloudflare R2)</p>
+            <p className="text-xs text-text-secondary">Live PostgreSQL relation distribution across platform schemas</p>
           </div>
         </div>
         <span className="text-xs text-text-secondary font-mono">AES-256 Verified</span>
@@ -31,8 +31,8 @@ export function SuperadminDataOverviewStorageBreakdown({ storage }: SuperadminDa
 
       {/* Multi-segment visual bar */}
       <div className="w-full h-3 rounded-full bg-surface overflow-hidden flex">
-        {storage.map((item) => {
-          const swatchClass = getStorageSwatchClass(item.colorHex);
+        {storage.map((item, idx) => {
+          const swatchClass = getStorageSwatchClass(item.variant, idx);
           const widthClass = `sa-w-${Math.max(0, Math.min(100, Math.round(item.percentage)))}`;
           return (
             <div
@@ -46,8 +46,8 @@ export function SuperadminDataOverviewStorageBreakdown({ storage }: SuperadminDa
 
       {/* Category Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
-        {storage.map((item) => {
-          const swatchClass = getStorageSwatchClass(item.colorHex);
+        {storage.map((item, idx) => {
+          const swatchClass = getStorageSwatchClass(item.variant, idx);
           return (
             <div key={item.category} className="p-3 rounded-lg bg-surface border border-border">
               <div className="flex items-center gap-2">

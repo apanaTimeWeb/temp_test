@@ -22,6 +22,7 @@ import type {
   NotificationChannel,
 } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/types/SuperadminCommunicationNotificationCenterNotificationTypes';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
+import { createIdempotencyKey } from '@/lib/api';
 
 export function SuperadminCommunicationNotificationCenterComposeModal() {
   const { isComposeOpen, setIsComposeOpen } = useSuperadminCommunicationNotificationCenterStore();
@@ -42,8 +43,8 @@ export function SuperadminCommunicationNotificationCenterComposeModal() {
     resolver: zodResolver(dispatchNotificationSchema),
     defaultValues: {
       category: 'ADMIN_INVITATION',
-      title: 'Admin Invitation for Library Portal Access',
-      message: 'You have been granted administrator access. Complete your setup: https://library.app/setup',
+      title: '',
+      message: '',
       targetScope: 'GLOBAL',
       targetAccountId: null,
       targetRole: 'ALL_ROLES',
@@ -82,8 +83,7 @@ export function SuperadminCommunicationNotificationCenterComposeModal() {
   };
 
   const onSubmit = async (values: DispatchNotificationSchema) => {
-    const idempotencyKey =
-      globalThis.crypto?.randomUUID?.() ?? `idemp-dispatch-${Date.now()}`;
+    const idempotencyKey = createIdempotencyKey();
     try {
       await dispatchMutation.mutateAsync({ dto: values, idempotencyKey });
       reset();
@@ -162,7 +162,7 @@ export function SuperadminCommunicationNotificationCenterComposeModal() {
           {/* Subject / Title */}
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-text-secondary">Notification Title / Email Subject</label>
-            <input maxLength={100}
+            <input maxLength={150}
               type="text"
               {...register('title')}
               className="w-full px-3.5 py-2.5 rounded-xl bg-input border border-border text-xs sm:text-sm text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-focus-ring"
@@ -174,7 +174,7 @@ export function SuperadminCommunicationNotificationCenterComposeModal() {
           {/* Message Body */}
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-text-secondary">Message Body</label>
-            <textarea maxLength={1000}
+            <textarea maxLength={2000}
               rows={4}
               {...register('message')}
               className="w-full px-3.5 py-2.5 rounded-xl bg-input border border-border text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-focus-ring leading-relaxed font-mono"

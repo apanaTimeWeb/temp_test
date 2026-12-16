@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Type definitions for subscriptions-overview.
-// FLOW: SuperadminSubscriptionsOverviewAuthorizationService | SuperadminSubscriptionsOverviewCommandController | SuperadminSubscriptionsOverviewCommandResponseDto | SuperadminSubscriptionsOverviewOrchestratorService | +14 more -> superadmin-subscriptions-overview-types.ts
+// RESPONSIBILITY: Type definitions and repository/core port contracts for subscriptions-overview.
+// FLOW: controllers -> services -> ports -> PostgreSQL
 
 export type SubscriptionLifecycleStatus =
   | 'DRAFT'
@@ -78,6 +78,54 @@ export interface SuperadminSubscriptionsKpiSummary {
   readonly cancelledOrExpiredCount: number;
   readonly totalMrr: number;
   readonly totalArr: number;
-  readonly autoRenewalEnabledCount: number;
-  readonly averageDiscountPercent: number;
+}
+
+export interface CoreIdempotencyPort {
+  execute<T>(key: string, scope: string, work: () => Promise<T>): Promise<T>;
+}
+
+export interface CoreAuditPort {
+  record(entry: {
+    actor: SuperadminActorContext;
+    operation: string;
+    resourceId: string;
+    payload: Record<string, unknown>;
+  }): Promise<void>;
+}
+
+export interface CoreOutboxPort {
+  publish(eventType: string, aggregateId: string, payload: Record<string, unknown>): Promise<void>;
+}
+
+export interface OverviewMutationCommitParams {
+  readonly actor: SuperadminActorContext;
+  readonly record: SuperadminSubscriptionViewRecord;
+  readonly history: SuperadminSubscriptionHistoryEntry;
+  readonly operation: string;
+  readonly eventType: string;
+  readonly auditPayload: Record<string, unknown>;
+}
+
+export interface OverviewQueryStoragePort {
+  save(record: SuperadminSubscriptionViewRecord): Promise<void>;
+  appendHistory(entry: SuperadminSubscriptionHistoryEntry): Promise<void>;
+  commitMutationWithHistoryAsync?(params: OverviewMutationCommitParams): Promise<void>;
+  allAsync(): Promise<readonly SuperadminSubscriptionViewRecord[]>;
+  list(filters: {
+    search?: string;
+    status?: string;
+    cycle?: string;
+    plan?: string;
+    page: number;
+    limit: number;
+  }): Promise<{
+    items: readonly SuperadminSubscriptionViewRecord[];
+    allSummaryItems?: readonly SuperadminSubscriptionViewRecord[];
+    total: number;
+    page: number;
+    limit: number;
+  }>;
+  findById(id: string): Promise<SuperadminSubscriptionViewRecord | null>;
+  listHistory(subscriptionId: string, limit: number): Promise<readonly SuperadminSubscriptionHistoryEntry[]>;
+  listPlansCatalogAsync?(): Promise<readonly Record<string, unknown>[]>;
 }

@@ -6,6 +6,7 @@
 import { Gauge, Loader2, Lock, Save, Shield } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import type { RateLimitPolicy } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/types/superadmin_integrations_overview.types';
+import { RateLimitPolicyFormSchema } from '@/app/frontend_superadmin/superadmin_integrations/integrations_overview/schemas/superadmin_integrations_overview.schema';
 
 interface SuperadminIntegrationsOverviewRateLimitFormProps {
   rateLimits?: RateLimitPolicy | null;
@@ -16,14 +17,13 @@ interface SuperadminIntegrationsOverviewRateLimitFormProps {
 export const SuperadminIntegrationsOverviewRateLimitForm: React.FC<
   SuperadminIntegrationsOverviewRateLimitFormProps
 > = ({ rateLimits, onSaveRateLimits, isSavingLimits = false }) => {
-  const [rpm, setRpm] = useState(rateLimits?.requestsPerMinute ?? 300);
-  const [dailyQuota, setDailyQuota] = useState(rateLimits?.dailyQuota ?? 50000);
-  const [burstLimit, setBurstLimit] = useState(rateLimits?.burstLimit ?? 50);
-  const [enforceIp, setEnforceIp] = useState(rateLimits?.enforceIpAllowlist ?? true);
-  const [globalIps, setGlobalIps] = useState<string[]>(
-    rateLimits?.globalIpAllowlist ?? ['10.0.0.0/16', '192.168.1.0/24']
-  );
+  const [rpm, setRpm] = useState(rateLimits?.requestsPerMinute ?? 0);
+  const [dailyQuota, setDailyQuota] = useState(rateLimits?.dailyQuota ?? 0);
+  const [burstLimit, setBurstLimit] = useState(rateLimits?.burstLimit ?? 0);
+  const [enforceIp, setEnforceIp] = useState(rateLimits?.enforceIpAllowlist ?? false);
+  const [globalIps, setGlobalIps] = useState<string[]>(rateLimits?.globalIpAllowlist ?? []);
   const [newGlobalIp, setNewGlobalIp] = useState('');
+  const [formError, setFormError] = useState<string | null>(null);
 
   useEffect(() => {
     if (rateLimits) {
@@ -48,17 +48,28 @@ export const SuperadminIntegrationsOverviewRateLimitForm: React.FC<
 
   const handleSaveLimitsSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSaveRateLimits({
+    setFormError(null);
+    const parsed = RateLimitPolicyFormSchema.safeParse({
       requestsPerMinute: Number(rpm),
       dailyQuota: Number(dailyQuota),
       burstLimit: Number(burstLimit),
       enforceIpAllowlist: enforceIp,
       globalIpAllowlist: globalIps,
     });
+    if (!parsed.success) {
+      setFormError(parsed.error.issues[0]?.message ?? 'Invalid rate-limit policy values.');
+      return;
+    }
+    onSaveRateLimits(parsed.data);
   };
 
   return (
     <div className="rounded-2xl border border-border bg-card p-5 space-y-4 shadow-card">
+      {formError && (
+        <div role="alert" className="rounded-xl border border-danger bg-danger-bg px-3 py-2 text-xs text-danger-text">
+          {formError}
+        </div>
+      )}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-border">
         <div>
           <h2 className="text-sm font-bold text-text-primary flex items-center gap-2">

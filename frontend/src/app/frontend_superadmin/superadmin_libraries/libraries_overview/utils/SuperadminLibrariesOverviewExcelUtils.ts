@@ -14,18 +14,18 @@ export function downloadSuperadminLibrariesExcel(
   const tableRows = libraries
     .map(
       (lib, idx) => `
-    <tr style="background-color: ${idx % 2 === 0 ? '#ffffff' : '#f8fafc'};">
-      <td style="padding: 8px; border: 1px solid #cbd5e1; font-weight: bold;">${escapeHtml(lib.name)}</td>
-      <td style="padding: 8px; border: 1px solid #cbd5e1;">${escapeHtml(lib.location)}</td>
-      <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: center;">${lib.branches}</td>
-      <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: right;">${lib.students?.toLocaleString() ?? 0}</td>
-      <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: center;">${escapeHtml(lib.plan)}</td>
-      <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: center; color: ${lib.status === 'Active' ? '#059669' : '#d97706'}; font-weight: bold;">${escapeHtml(lib.status)}</td>
-      <td style="padding: 8px; border: 1px solid #cbd5e1; text-align: right; font-weight: bold;">₹${lib.revenue?.toLocaleString('en-IN') ?? 0}</td>
-      <td style="padding: 8px; border: 1px solid #cbd5e1;">${escapeHtml(lib.owner)}</td>
-      <td style="padding: 8px; border: 1px solid #cbd5e1;">${escapeHtml(lib.email)}</td>
-      <td style="padding: 8px; border: 1px solid #cbd5e1;">${escapeHtml(lib.phone || 'N/A')}</td>
-      <td style="padding: 8px; border: 1px solid #cbd5e1;">${escapeHtml(lib.nextRenewal)}</td>
+    <tr style="background-color: ${idx % 2 === 0 ? 'white' : 'rgb(248, 250, 252)'};">
+      <td style="padding: 8px; border: 1px solid rgb(203, 213, 225); font-weight: bold;">${escapeHtml(lib.name)}</td>
+      <td style="padding: 8px; border: 1px solid rgb(203, 213, 225);">${escapeHtml(lib.location)}</td>
+      <td style="padding: 8px; border: 1px solid rgb(203, 213, 225); text-align: center;">${lib.branches}</td>
+      <td style="padding: 8px; border: 1px solid rgb(203, 213, 225); text-align: right;">${lib.students?.toLocaleString() ?? 0}</td>
+      <td style="padding: 8px; border: 1px solid rgb(203, 213, 225); text-align: center;">${escapeHtml(lib.plan)}</td>
+      <td style="padding: 8px; border: 1px solid rgb(203, 213, 225); text-align: center; color: ${lib.status === 'Active' ? 'rgb(5, 150, 105)' : 'rgb(217, 119, 6)'}; font-weight: bold;">${escapeHtml(lib.status)}</td>
+      <td style="padding: 8px; border: 1px solid rgb(203, 213, 225); text-align: right; font-weight: bold;">₹${lib.revenue?.toLocaleString('en-IN') ?? 0}</td>
+      <td style="padding: 8px; border: 1px solid rgb(203, 213, 225);">${escapeHtml(lib.owner)}</td>
+      <td style="padding: 8px; border: 1px solid rgb(203, 213, 225);">${escapeHtml(lib.email)}</td>
+      <td style="padding: 8px; border: 1px solid rgb(203, 213, 225);">${escapeHtml(lib.phone || 'N/A')}</td>
+      <td style="padding: 8px; border: 1px solid rgb(203, 213, 225);">${escapeHtml(lib.nextRenewal)}</td>
     </tr>`
     )
     .join('');
@@ -38,7 +38,7 @@ export function downloadSuperadminLibrariesExcel(
     <style>
       body { font-family: Calibri, Arial, sans-serif; font-size: 11pt; }
       table { border-collapse: collapse; width: 100%; }
-      th { background-color: #4f46e5; color: #ffffff; padding: 10px; font-weight: bold; border: 1px solid #4338ca; text-align: left; }
+      th { background-color: rgb(79, 70, 229); color: white; padding: 10px; font-weight: bold; border: 1px solid rgb(67, 56, 202); text-align: left; }
     </style>
   </head>
   <body>

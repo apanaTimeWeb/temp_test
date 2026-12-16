@@ -157,7 +157,11 @@ export default function SuperadminDashboardOverviewCriticalAlerts({
 
       {/* Alert Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 mt-4">
-        {filteredAlerts.map((alert) => (
+        {filteredAlerts.length === 0 ? (
+          <div className="md:col-span-2 p-5 rounded-xl border border-border bg-surface text-center text-xs text-text-secondary">
+            No critical operational alerts for this selection.
+          </div>
+        ) : filteredAlerts.map((alert) => (
           <div
             key={alert.id}
             className="group p-4 rounded-xl border border-border bg-surface hover:bg-surface-hover hover:border-border-focus motion-safe:transition-all flex flex-col justify-between gap-3"

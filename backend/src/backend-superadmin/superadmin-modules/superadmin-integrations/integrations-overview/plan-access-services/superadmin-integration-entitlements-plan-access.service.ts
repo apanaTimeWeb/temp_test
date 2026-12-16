@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Application service for integration-entitlements-plan-access (integration entitlements plan access): orchestrates SuperadminIntegrationEntitlementsPlanAccessReadRepository; owns no SQL (Rule 7).
+// RESPONSIBILITY: Application service for integration-entitlements-plan-access: orchestrates SuperadminIntegrationEntitlementsPlanAccessReadRepository; owns no SQL (Rule 7).
 // FLOW: SuperadminIntegrationEntitlementsPlanAccessCommandController | SuperadminIntegrationEntitlementsPlanAccessQueryController -> SuperadminIntegrationEntitlementsPlanAccessService -> SuperadminIntegrationEntitlementsPlanAccessReadRepository
 
 import { Injectable } from '@nestjs/common';
@@ -12,19 +12,36 @@ import {
   SuperadminIntegrationEntitlementsValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/plan-access-exceptions/superadmin-integration-entitlements-plan-access-exceptions.js';
 import { SuperadminIntegrationEntitlementsPlanAccessReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/plan-access-repositories/superadmin-integration-entitlements-plan-access-read.repository.js';
+import type { PlanProviderEntitlementRecord } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/plan-access-types/superadmin-integration-entitlements-plan-access-record.types.js';
+
+export type { PlanProviderEntitlementRecord };
+
+const EntitlementProviderEnum = z.enum([
+  'RAZORPAY',
+  'STRIPE',
+  'META_WHATSAPP',
+  'TWILIO_SMS',
+  'SENDGRID',
+  'MSG91',
+  'SMTP',
+  'S3',
+  'R2',
+  'BARCODE',
+  'BIOMETRIC',
+]);
 
 export const PlanProviderEntitlementSchema = z
   .object({
-    planCode: z.enum(['STARTER', 'PRO', 'ENTERPRISE']),
-    providerKey: z.enum(['RAZORPAY', 'STRIPE', 'META_WHATSAPP', 'TWILIO_SMS', 'SENDGRID']),
+    planCode: z.enum(['FREE', 'STARTER', 'PRO', 'ENTERPRISE']),
+    providerKey: EntitlementProviderEnum,
     allowed: z.boolean(),
   })
   .strict();
 
 export const PlanProviderEntitlementFilterSchema = z
   .object({
-    planCode: z.enum(['STARTER', 'PRO', 'ENTERPRISE']).optional(),
-    providerKey: z.enum(['RAZORPAY', 'STRIPE', 'META_WHATSAPP', 'TWILIO_SMS', 'SENDGRID']).optional(),
+    planCode: z.enum(['FREE', 'STARTER', 'PRO', 'ENTERPRISE']).optional(),
+    providerKey: EntitlementProviderEnum.optional(),
     allowed: z
       .union([z.boolean(), z.enum(['true', 'false'])])
       .transform((v) => (typeof v === 'boolean' ? v : v === 'true'))
@@ -32,12 +49,6 @@ export const PlanProviderEntitlementFilterSchema = z
   })
   .strict();
 
-import type { PlanProviderEntitlementRecord } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/plan-access-types/superadmin-integration-entitlements-plan-access-record.types.js';
-export type { PlanProviderEntitlementRecord };
-
-/**
- * superadmin-integration-entitlements-plan-access.service implementation.
- */
 @Injectable()
 export class SuperadminIntegrationEntitlementsPlanAccessService {
   constructor(private readonly repo: SuperadminIntegrationEntitlementsPlanAccessReadRepository) {}
@@ -91,6 +102,6 @@ export class SuperadminIntegrationEntitlementsPlanAccessService {
       ...parsed.data,
       updatedAt: new Date().toISOString(),
     };
-    return this.assertRepository().saveAsync(key, record);
+    return this.assertRepository().saveAsync(key, record, { actorId: actor.actorId, roleId: actor.roleId });
   }
 }

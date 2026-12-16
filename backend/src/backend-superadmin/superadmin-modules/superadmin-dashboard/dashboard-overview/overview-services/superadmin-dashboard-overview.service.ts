@@ -68,6 +68,8 @@ export class SuperadminDashboardOverviewService {
       openTicketRows,
       loginRows,
       auditRows,
+      failedInvoiceRows = [],
+      expiringSubRows = [],
     } = await this.readRepository.fetchOverviewSnapshot(sinceDate);
 
     const totalLibraries = Number(libStats?.total ?? 0);
@@ -93,7 +95,7 @@ export class SuperadminDashboardOverviewService {
         owner: r.owner_name || '—',
         branches: Number(r.branch_count ?? 0),
         city: r.city || '—',
-        students: 0,
+        students: Number(r.total_seats ?? 0),
         status: (normStatus === 'active' ? 'active' : normStatus === 'draft' ? 'setup' : 'inactive') as 'active' | 'setup' | 'inactive',
         plan: r.plan_name || 'Unassigned',
         joinedAt: r.created_at ? new Date(r.created_at).toLocaleDateString('en-IN') : '—',
@@ -106,22 +108,25 @@ export class SuperadminDashboardOverviewService {
       libraryName: b.library_name || '—',
       city: b.city || '—',
       seats: Number(b.capacity ?? 0),
-      manager: '—',
+      manager: b.manager_name || 'Unassigned',
       status: (b.status?.toLowerCase() === 'active' ? 'active' : 'setup') as 'active' | 'setup' | 'maintenance',
       createdAt: b.created_at ? new Date(b.created_at).toLocaleDateString('en-IN') : '—',
     }));
 
-    const adminLogins = loginRows.map((l) => ({
-      id: l.id,
-      adminName: l.display_name || l.email || 'Unknown',
-      email: l.email || '—',
-      libraryName: 'Platform',
-      ipAddress: '127.0.0.1',
-      location: '—',
-      device: 'Web',
-      timestamp: l.created_at ? new Date(l.created_at).toISOString() : '—',
-      status: (l.status?.toUpperCase() === 'SUCCESS' ? 'success' : 'failed') as 'success' | 'mfa_verified' | 'failed',
-    }));
+    const adminLogins = loginRows.map((l) => {
+      const deviceParts = [l.device, l.browser].filter(Boolean);
+      return {
+        id: l.id,
+        adminName: l.display_name || l.email || 'Unknown',
+        email: l.email || '—',
+        libraryName: l.library_name || 'Platform',
+        ipAddress: l.ip_address || '—',
+        location: '—',
+        device: deviceParts.length > 0 ? deviceParts.join(' / ') : 'Web',
+        timestamp: l.created_at ? new Date(l.created_at).toISOString() : '—',
+        status: (l.status?.toUpperCase() === 'SUCCESS' ? 'success' : 'failed') as 'success' | 'mfa_verified' | 'failed',
+      };
+    });
 
     const superadminActivities = auditRows.map((a) => ({
       id: a.id,
@@ -176,26 +181,54 @@ export class SuperadminDashboardOverviewService {
       .map((t) => ({
         id: t.id,
         libraryName: t.library_name || 'Platform',
-        libraryId: t.id,
-        currentPlan: '—',
+        libraryId: t.library_id || t.id,
+        currentPlan: t.current_plan || 'Standard',
         requestedPlan: t.subject || 'Plan Upgrade',
         billingCycle: 'monthly',
         requestedAt: t.created_at ? new Date(t.created_at).toLocaleDateString('en-IN') : '—',
       }));
 
-    const alerts = loginRows
-      .filter((l) => l.status?.toUpperCase() !== 'SUCCESS')
-      .map((l) => ({
-        id: `alert-${l.id}`,
-        type: 'failed_login' as const,
-        severity: 'warning' as const,
-        title: `Failed login attempt: ${l.email || 'Unknown user'}`,
-        description: `Authentication status ${l.status || 'FAILED'} recorded.`,
-        timestamp: l.created_at ? new Date(l.created_at).toISOString() : new Date().toISOString(),
-        entityName: l.display_name || l.email || 'User',
-        actionLabel: 'View Security',
-        actionHref: '/superadmin/superadmin_security/security_overview',
-      }));
+    const alerts = [
+      ...failedInvoiceRows.map((inv) => {
+        const amountMajor = Math.round(Number(inv.amount_minor ?? 0) / 100);
+        return {
+          id: `inv-${inv.id}`,
+          type: 'payment_failure' as const,
+          severity: 'critical' as const,
+          title: `Payment ${inv.payment_status || 'FAILED'}: ${inv.library_name || 'Library'}`,
+          description: `Invoice ${inv.id.slice(0, 8)} requires billing collection follow-up.`,
+          timestamp: inv.updated_at ? new Date(inv.updated_at).toISOString() : new Date().toISOString(),
+          entityName: inv.library_name || 'Library',
+          amount: amountMajor > 0 ? `₹${amountMajor.toLocaleString('en-IN')}` : undefined,
+          actionLabel: 'Review Billing',
+          actionHref: '/superadmin/superadmin_billing/billing_invoices',
+        };
+      }),
+      ...expiringSubRows.map((sub) => ({
+        id: `sub-${sub.id}`,
+        type: 'subscription_expiring' as const,
+        severity: 'high' as const,
+        title: `Subscription Expiring: ${sub.library_name || 'Library'}`,
+        description: `${sub.plan_name || 'Subscription'} expires on ${new Date(sub.expires_at).toLocaleDateString('en-IN')}.`,
+        timestamp: sub.expires_at ? new Date(sub.expires_at).toISOString() : new Date().toISOString(),
+        entityName: sub.library_name || 'Library',
+        actionLabel: 'View Subscription',
+        actionHref: '/superadmin/superadmin_subscriptions/subscriptions_overview',
+      })),
+      ...loginRows
+        .filter((l) => l.status?.toUpperCase() !== 'SUCCESS')
+        .map((l) => ({
+          id: `alert-${l.id}`,
+          type: 'failed_login' as const,
+          severity: 'warning' as const,
+          title: `Failed login attempt: ${l.email || 'Unknown user'}`,
+          description: `Authentication status ${l.status || 'FAILED'} recorded from ${l.ip_address || 'unknown IP'}.`,
+          timestamp: l.created_at ? new Date(l.created_at).toISOString() : new Date().toISOString(),
+          entityName: l.display_name || l.email || 'User',
+          actionLabel: 'View Security',
+          actionHref: '/superadmin/superadmin_security/security_overview',
+        })),
+    ];
 
     const payload = {
       activeLibraries,

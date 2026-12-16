@@ -40,8 +40,27 @@ test('api-rate-limits-policy upserts, lists with planCode filter, enforces RBAC 
     planCode: 'ENTERPRISE',
     requestsPerMinute: 5000,
     burstLimit: 10000,
+    dailyQuota: 250000,
+    enforceIpAllowlist: true,
+    globalIpAllowlist: ['10.0.0.0/16', '192.168.1.0/24'],
   });
   assert.equal(policy.requestsPerMinute, 5000);
+  assert.equal(policy.dailyQuota, 250000);
+  assert.equal(policy.enforceIpAllowlist, true);
+  assert.deepEqual(policy.globalIpAllowlist, ['10.0.0.0/16', '192.168.1.0/24']);
+
+  await assert.rejects(
+    () =>
+      service.upsert(actor, {
+        planCode: 'ENTERPRISE',
+        requestsPerMinute: 300,
+        burstLimit: 50,
+        dailyQuota: 50000,
+        enforceIpAllowlist: true,
+        globalIpAllowlist: ['not-a-cidr'],
+      }),
+    SuperadminApiRateLimitsPolicyValidationException,
+  );
 
   const filtered = await service.list(actor, { planCode: 'ENTERPRISE' });
   assert.equal(filtered.total, 1);

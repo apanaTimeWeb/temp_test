@@ -8,8 +8,10 @@ import { MOCK_LIBRARY_USAGE_LIST, MOCK_SYSTEM_USAGE_SUMMARY } from '@/app/fronte
 vi.mock('@/app/frontend_superadmin/superadmin_usage/usage_overview/hooks/useSuperadminUsageOverviewList', () => ({
   useSuperadminUsageOverviewList: () => ({
     libraries: MOCK_LIBRARY_USAGE_LIST,
+    total: MOCK_LIBRARY_USAGE_LIST.length,
     summary: MOCK_SYSTEM_USAGE_SUMMARY,
     isPending: false,
+    isFetching: false,
     isError: false,
     refetch: vi.fn(),
   }),

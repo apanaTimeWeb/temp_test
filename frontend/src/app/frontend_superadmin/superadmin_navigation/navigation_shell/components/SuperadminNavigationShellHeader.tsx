@@ -14,32 +14,65 @@ import { SUPERADMIN_NAVIGATION_SHELL_ROUTES as __SUPERADMIN_NAVIGATION_SHELL_ROU
 import Link from 'next/link';
 import { SUPERADMIN_NAVIGATION_ROUTES } from '@/app/frontend_superadmin/superadmin_navigation/navigation_shell/config/superadmin_navigation_routes';
 import { toast } from 'sonner';
+import { signOutNavigationShell } from '@/app/frontend_superadmin/superadmin_navigation/navigation_shell/api/superadmin_navigation_shell.api';
 import SuperadminNavigationShellAlertsDropdown, { type SystemAlert, DEFAULT_SYSTEM_ALERTS } from '@/app/frontend_superadmin/superadmin_navigation/navigation_shell/components/SuperadminNavigationShellAlertsDropdown';
 import SuperadminNavigationShellSignoutModal from '@/app/frontend_superadmin/superadmin_navigation/navigation_shell/components/SuperadminNavigationShellSignoutModal';
 
-export default function SuperadminNavigationShellHeader({ onMenuClick, menuExpanded }: SuperadminNavigationHeaderProps) {
+export default function SuperadminNavigationShellHeader({
+  onMenuClick,
+  menuExpanded,
+  density,
+  onDensityChange,
+  userName: propUserName,
+  userEmail: propUserEmail,
+  userRole: propUserRole,
+  userStatus: propUserStatus,
+  alerts: propAlerts,
+  unreadAlertsCount: propUnreadAlertsCount,
+  isLoadingAlerts = false,
+  alertsError = '',
+  onRefreshAlerts,
+  onMarkAlertRead,
+  onMarkAllAlertsRead,
+}: SuperadminNavigationHeaderProps) {
   const t = useTranslations('SUPERADMIN_SHELL');
   const router = useRouter();
   const { notifOpen, setNotifOpen, notifRef, notificationButtonRef } = useSuperadminNavigationShellHeaderMenus();
   const [showLogout, setShowLogout] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [hour, setHour] = useState<number>(-1);
-  const [userName, setUserName] = useState<string>('Super Admin');
-  const [alerts, setAlerts] = useState<SystemAlert[]>(DEFAULT_SYSTEM_ALERTS);
+  const [storedUserName, setStoredUserName] = useState<string>('Super Admin');
+  const [localAlerts, setLocalAlerts] = useState<SystemAlert[]>(DEFAULT_SYSTEM_ALERTS);
   const logoutTriggerRef = useRef<HTMLButtonElement | null>(null);
   const accountRef = useRef<HTMLDivElement | null>(null);
 
-  const unreadAlertsCount = alerts.filter(a => a.unread).length;
+  const userName = propUserName && propUserName.trim().length > 0 ? propUserName : storedUserName;
+  const userEmail = propUserEmail ?? '';
+  const userRole = propUserRole ?? 'SUPERADMIN';
+  const userStatus = propUserStatus ?? 'ACTIVE';
+  const alerts = propAlerts ?? localAlerts;
+  const unreadAlertsCount =
+    typeof propUnreadAlertsCount === 'number'
+      ? propUnreadAlertsCount
+      : alerts.filter((a) => a.unread).length;
 
   const handleMarkAllRead = () => {
-    setAlerts(prev => prev.map(a => ({ ...a, unread: false })));
+    if (onMarkAllAlertsRead) {
+      void onMarkAllAlertsRead();
+    } else {
+      setLocalAlerts((prev) => prev.map((a) => ({ ...a, unread: false })));
+    }
     toast.success('All notifications marked as read', {
       id: 'superadmin:navigation_shell:mark-all-read',
     });
   };
 
   const handleMarkAlertRead = (id: string, link?: string) => {
-    setAlerts(prev => prev.map(a => a.id === id ? { ...a, unread: false } : a));
+    if (onMarkAlertRead) {
+      void onMarkAlertRead(id);
+    } else {
+      setLocalAlerts((prev) => prev.map((a) => (a.id === id ? { ...a, unread: false } : a)));
+    }
     if (link) {
       setNotifOpen(false);
       router.push(link);
@@ -52,18 +85,18 @@ export default function SuperadminNavigationShellHeader({ onMenuClick, menuExpan
       const storedResult = readBrowserStorageItem('user');
       if (storedResult.available && storedResult.value) {
         const parsed = JSON.parse(storedResult.value);
-          if (
-            parsed?.name &&
-            typeof parsed.name === 'string' &&
-            !parsed.name.includes('.') &&
-            !parsed.name.includes('_') &&
-            !parsed.name.toUpperCase().startsWith('SUPERADMIN')
-          ) {
-            setUserName(parsed.name);
-          } else {
-            setUserName('Super Admin');
-          }
+        if (
+          parsed?.name &&
+          typeof parsed.name === 'string' &&
+          !parsed.name.includes('.') &&
+          !parsed.name.includes('_') &&
+          !parsed.name.toUpperCase().startsWith('SUPERADMIN')
+        ) {
+          setStoredUserName(parsed.name);
+        } else {
+          setStoredUserName('Super Admin');
         }
+      }
     } catch {
       // safe fallback
     }
@@ -104,7 +137,12 @@ export default function SuperadminNavigationShellHeader({ onMenuClick, menuExpan
             ? 'Good Evening'
             : 'Good Night';
 
-  const handleSignOut = () => {
+  const handleSignOut = async () => {
+    try {
+      await signOutNavigationShell();
+    } catch {
+      // Best-effort backend session revocation; always clear local credentials cleanly.
+    }
     try {
       if (typeof window !== 'undefined') {
         clearAuthState();
@@ -182,6 +220,9 @@ export default function SuperadminNavigationShellHeader({ onMenuClick, menuExpan
             <SuperadminNavigationShellAlertsDropdown
               alerts={alerts}
               unreadAlertsCount={unreadAlertsCount}
+              isLoading={isLoadingAlerts}
+              errorMessage={alertsError}
+              onRefresh={onRefreshAlerts}
               onMarkAllRead={handleMarkAllRead}
               onMarkAlertRead={handleMarkAlertRead}
               onClose={() => setNotifOpen(false)}
@@ -228,21 +269,32 @@ export default function SuperadminNavigationShellHeader({ onMenuClick, menuExpan
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-bold text-text-primary truncate">{userName}</p>
-                  <p className="text-xs text-text-secondary truncate">superadmin@library.com</p>
+                  <p className="text-xs text-text-secondary truncate">{userEmail || 'Authenticated Session'}</p>
                 </div>
               </div>
 
               <div className="flex flex-col gap-1.5 py-2 px-3 text-xs border-b border-border">
                 <div className="flex items-center justify-between text-text-secondary">
                   <span>Role:</span>
-                  <span className="font-semibold text-warning-text">Platform Owner</span>
+                  <span className="font-semibold text-warning-text">{userRole}</span>
                 </div>
                 <div className="flex items-center justify-between text-text-secondary">
                   <span>Status:</span>
                   <span className="inline-flex items-center gap-1.5 text-success-text font-medium text-xs">
                     <span className="w-1.5 h-1.5 rounded-full bg-success motion-safe:animate-pulse" />
-                    Online
+                    {userStatus}
                   </span>
+                </div>
+                <div className="flex items-center justify-between text-text-secondary pt-1">
+                  <span>Table Density:</span>
+                  <button
+                    type="button"
+                    onClick={() => onDensityChange(density === 'compact' ? 'comfortable' : 'compact')}
+                    className="rounded border border-border bg-surface px-2 py-0.5 text-xs font-semibold text-primary-text hover:bg-surface-hover cursor-pointer"
+                    data-testid="superadmin-navigation-header-density-toggle"
+                  >
+                    {density === 'compact' ? 'Compact' : 'Comfortable'}
+                  </button>
                 </div>
               </div>
 
@@ -280,8 +332,10 @@ export default function SuperadminNavigationShellHeader({ onMenuClick, menuExpan
       <SuperadminNavigationShellSignoutModal
         show={showLogout}
         onClose={() => setShowLogout(false)}
-        onConfirm={handleSignOut}
+        onConfirm={() => { void handleSignOut(); }}
         userName={userName}
+        userEmail={userEmail}
+        userRole={userRole}
         t={t}
       />
     </header>

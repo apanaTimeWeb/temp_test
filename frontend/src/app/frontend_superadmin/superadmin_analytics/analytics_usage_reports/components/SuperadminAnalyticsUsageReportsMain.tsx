@@ -22,6 +22,7 @@ export function SuperadminAnalyticsUsageReportsMain() {
     reportData,
     filteredRecords,
     isPending,
+    isFetching,
     isError,
     error,
     refetch,
@@ -57,11 +58,11 @@ export function SuperadminAnalyticsUsageReportsMain() {
             <button
               type="button"
               onClick={() => refetch()}
-              disabled={isPending}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-input border border-border hover:border-border-focus hover:bg-surface-hover text-text-primary text-xs font-semibold motion-safe:transition-all shadow-card cursor-pointer disabled:opacity-50 motion-safe:active:scale-95"
+              disabled={isPending || isFetching}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-input border border-border hover:border-border-focus hover:bg-surface-hover text-text-primary text-xs font-semibold motion-safe:transition-all shadow-card cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed motion-safe:active:scale-95"
               title="Refresh usage telemetry"
             >
-              <RefreshCw size={13} className={isPending ? 'motion-safe:animate-spin text-success-text' : 'text-success-text'} />
+              <RefreshCw size={13} className={isPending || isFetching ? 'motion-safe:animate-spin text-success-text' : 'text-success-text'} />
               <span>Refresh</span>
             </button>
 
@@ -114,7 +115,7 @@ export function SuperadminAnalyticsUsageReportsMain() {
       {/* ── 4. Detailed Usage Ingress Table ── */}
       <SuperadminAnalyticsUsageReportsTable
         records={filteredRecords}
-        isLoading={isPending}
+        isLoading={isPending || isFetching}
         selectedRecord={selectedRecord}
         onSelectRecord={setSelectedRecord}
         totalCount={reportData?.totalCount ?? filteredRecords.length}

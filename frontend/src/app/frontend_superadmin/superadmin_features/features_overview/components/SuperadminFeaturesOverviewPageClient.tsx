@@ -6,6 +6,7 @@ import { CheckCircle2, Info } from 'lucide-react';
 import { useSuperadminFeaturesOverviewState } from '@/app/frontend_superadmin/superadmin_features/features_overview/hooks/useSuperadminFeaturesOverviewState';
 import { useSuperadminFeaturesOverviewConfirm } from '@/app/frontend_superadmin/superadmin_features/features_overview/hooks/useSuperadminFeaturesOverviewConfirm';
 import SuperadminFeaturesOverviewHeaderKpis from '@/app/frontend_superadmin/superadmin_features/features_overview/components/SuperadminFeaturesOverviewHeaderKpis';
+import SuperadminFeaturesOverviewErrorFallback from '@/app/frontend_superadmin/superadmin_features/features_overview/components/SuperadminFeaturesOverviewErrorFallback';
 import SuperadminFeaturesOverviewScopeSelector from '@/app/frontend_superadmin/superadmin_features/features_overview/components/SuperadminFeaturesOverviewScopeSelector';
 import SuperadminFeaturesOverviewCategoryTabs from '@/app/frontend_superadmin/superadmin_features/features_overview/components/SuperadminFeaturesOverviewCategoryTabs';
 import SuperadminFeaturesOverviewModuleCard from '@/app/frontend_superadmin/superadmin_features/features_overview/components/SuperadminFeaturesOverviewModuleCard';
@@ -46,6 +47,9 @@ export default function SuperadminFeaturesOverviewPageClient() {
     removeOverride,
     openOverrideModalForModule,
     closeOverrideModal,
+    isRefreshing,
+    loadError,
+    refreshAll,
   } = useSuperadminFeaturesOverviewState();
 
   const { dialogState, requestConfirm, closeConfirm, handleConfirmed } =
@@ -91,7 +95,16 @@ export default function SuperadminFeaturesOverviewPageClient() {
       <SuperadminFeaturesOverviewHeaderKpis
         platformStates={platformStates}
         overrides={overrides}
+        onRefresh={() => void refreshAll()}
+        isRefreshing={isRefreshing}
       />
+
+      {loadError && (
+        <SuperadminFeaturesOverviewErrorFallback
+          error={loadError}
+          resetErrorBoundary={() => void refreshAll()}
+        />
+      )}
 
       {/* Scope Selector */}
       <SuperadminFeaturesOverviewScopeSelector

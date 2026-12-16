@@ -3,10 +3,12 @@
 
 import React from 'react';
 import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SuperadminAnalyticsPlatformReportsMain } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/components/SuperadminAnalyticsPlatformReportsMain';
 import { SuperadminAnalyticsPlatformReportsKpiGrid } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/components/SuperadminAnalyticsPlatformReportsKpiGrid';
+import { SuperadminAnalyticsPlatformReportsFilterBar } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/components/SuperadminAnalyticsPlatformReportsFilterBar';
+import { DEFAULT_PLATFORM_REPORTS_FILTERS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/constants/SuperadminAnalyticsPlatformReportsConstants';
 import { formatPlatformReportNumber, formatPlatformReportPercent } from '@/app/frontend_superadmin/superadmin_analytics/analytics_platform_reports/utils/SuperadminAnalyticsPlatformReportsFormatters';
 
 describe('SuperadminAnalyticsPlatformReports', () => {
@@ -50,5 +52,44 @@ describe('SuperadminAnalyticsPlatformReports', () => {
 
     expect(screen.getByText('Platform Reports & Growth Metrics')).toBeDefined();
     expect(screen.getByPlaceholderText(/Search by library name/i)).toBeDefined();
+  });
+
+  it('does not inject hardcoded mock plans before filterOptions load', () => {
+    render(
+      <SuperadminAnalyticsPlatformReportsFilterBar
+        filters={DEFAULT_PLATFORM_REPORTS_FILTERS}
+        searchInput=""
+        onSearchChange={() => {}}
+        onFilterChange={() => {}}
+        onResetFilters={() => {}}
+      />
+    );
+    expect(screen.queryByText('Starter Plan')).toBeNull();
+    expect(screen.queryByText('Enterprise Elite')).toBeNull();
+  });
+
+  it('opens export modal with all 5 export actions and enforces 100-char search limit', async () => {
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <SuperadminAnalyticsPlatformReportsMain />
+      </QueryClientProvider>
+    );
+
+    const searchInput = screen.getByLabelText('Search platform records') as HTMLInputElement;
+    expect(searchInput.maxLength).toBe(100);
+
+    fireEvent.click(screen.getByTestId('platform-reports-open-export-btn'));
+    await waitFor(() => {
+      expect(screen.getByTestId('platform-reports-export-modal')).toBeDefined();
+      expect(screen.getByTestId('platform-export-excel-btn')).toBeDefined();
+      expect(screen.getByTestId('platform-export-csv-btn')).toBeDefined();
+      expect(screen.getByTestId('platform-export-pdf-btn')).toBeDefined();
+      expect(screen.getByTestId('platform-export-print-btn')).toBeDefined();
+      expect(screen.getByTestId('platform-export-download-btn')).toBeDefined();
+    });
   });
 });

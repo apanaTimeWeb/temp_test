@@ -11,6 +11,7 @@ import { SuperadminDashboardModule } from '@/backend-superadmin/superadmin-modul
 import { SuperadminDataModule } from '@/backend-superadmin/superadmin-modules/superadmin-data/superadmin-data.module.js';
 import { SuperadminFeaturesModule } from '@/backend-superadmin/superadmin-modules/superadmin-features/superadmin-features.module.js';
 import { SuperadminIntegrationsModule } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/superadmin-integrations.module.js';
+import { SuperadminNavigationModule } from '@/backend-superadmin/superadmin-modules/superadmin-navigation/superadmin-navigation.module.js';
 import { SuperadminPlansModule } from '@/backend-superadmin/superadmin-modules/superadmin-plans/superadmin-plans.module.js';
 import { SuperadminSecurityModule } from '@/backend-superadmin/superadmin-modules/superadmin-security/superadmin-security.module.js';
 import { SuperadminSettingsModule } from '@/backend-superadmin/superadmin-modules/superadmin-settings/superadmin-settings.module.js';
@@ -31,6 +32,7 @@ const SUPERADMIN_DOMAIN_MODULES = [
   SuperadminDataModule,
   SuperadminFeaturesModule,
   SuperadminIntegrationsModule,
+  SuperadminNavigationModule,
   SuperadminPlansModule,
   SuperadminSecurityModule,
   SuperadminSettingsModule,

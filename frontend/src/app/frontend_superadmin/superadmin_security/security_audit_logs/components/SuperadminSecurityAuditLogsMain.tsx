@@ -19,6 +19,8 @@ export default function SuperadminSecurityAuditLogsMain() {
     total,
     page,
     totalPages,
+    hasPrevPage,
+    hasNextPage,
     setPage,
     operationInput,
     setOperationInput,
@@ -26,6 +28,7 @@ export default function SuperadminSecurityAuditLogsMain() {
     setActorIdInput,
     handleResetFilters,
     handleExportCsv,
+    isExporting,
     isLoading,
     isFetching,
     isError,
@@ -67,11 +70,12 @@ export default function SuperadminSecurityAuditLogsMain() {
           </button>
           <button
             type="button"
-            onClick={handleExportCsv}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-primary hover:bg-primary-hover px-4 py-2 text-xs font-bold text-on-primary shadow-card motion-safe:transition-colors cursor-pointer"
+            onClick={() => void handleExportCsv()}
+            disabled={isExporting}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-primary hover:bg-primary-hover px-4 py-2 text-xs font-bold text-on-primary shadow-card motion-safe:transition-colors cursor-pointer disabled:opacity-60"
           >
             <Download size={14} />
-            <span>Export CSV</span>
+            <span>{isExporting ? 'Exporting...' : 'Export CSV'}</span>
           </button>
         </div>
       </div>
@@ -199,7 +203,7 @@ export default function SuperadminSecurityAuditLogsMain() {
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                disabled={page <= 1}
+                disabled={!hasPrevPage}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 className="rounded-lg border border-border bg-card px-3 py-1.5 font-semibold text-text-primary hover:bg-surface-hover disabled:opacity-50 cursor-pointer"
               >
@@ -207,7 +211,7 @@ export default function SuperadminSecurityAuditLogsMain() {
               </button>
               <button
                 type="button"
-                disabled={page >= totalPages}
+                disabled={!hasNextPage}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 className="rounded-lg border border-border bg-card px-3 py-1.5 font-semibold text-text-primary hover:bg-surface-hover disabled:opacity-50 cursor-pointer"
               >

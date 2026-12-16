@@ -7,6 +7,7 @@ import {
   fetchSuperadminNotificationTemplates,
   fetchSuperadminNotificationUsage,
   fetchSuperadminTargetAccounts,
+  fetchSuperadminTenantWallets,
   type NotificationFilterParams,
 } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/api/superadmin_communication_notification_center.api';
 import { SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/api/superadmin_communication_notification_center.query_keys';
@@ -16,6 +17,7 @@ export {
   useDispatchNotificationMutation,
   useRetryNotificationMutation,
   useUpdateTemplateMutation,
+  useTopUpTenantWalletMutation,
 } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/hooks/useSuperadminCommunicationNotificationCenterMutations';
 
 /** Hook to fetch notifications list */
@@ -70,6 +72,20 @@ export function useSuperadminTargetAccountsQuery() {
       return res.data;
     },
     staleTime: 60000,
+    gcTime: 300000,
+  });
+}
+
+/** Hook to fetch per-library tenant messaging escrow wallets from PostgreSQL */
+export function useSuperadminTenantWalletsQuery() {
+  return useQuery({
+    queryKey: SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_QUERY_KEYS.wallets(),
+    queryFn: async () => {
+      const res = await fetchSuperadminTenantWallets();
+      if (!res.success) throw new Error(res.message);
+      return res.data;
+    },
+    staleTime: 30000,
     gcTime: 300000,
   });
 }

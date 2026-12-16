@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Unit tests for superadmin-system-health-overview telemetry, RAG formatting, secret redaction, and authz.
+// RESPONSIBILITY: Unit tests for superadmin-system-health-overview telemetry, state persistence, RAG formatting, secret redaction, and authz.
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -6,6 +6,7 @@ import test from 'node:test';
 import type { ConfigService } from '@nestjs/config';
 import type { DataSource } from 'typeorm';
 
+import { SystemHealthOverviewInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-system/system-health-overview/health-overview-exceptions/superadmin-system-health-overview-exceptions.js';
 import { SuperadminSystemHealthOverviewReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-system/system-health-overview/health-overview-repositories/superadmin-system-health-overview-read.repository.js';
 import { SuperadminSystemHealthOverviewService } from '@/backend-superadmin/superadmin-modules/superadmin-system/system-health-overview/health-overview-services/superadmin-system-health-overview.service.js';
 
@@ -16,8 +17,13 @@ const AUTHORIZED_ACTOR = {
 };
 
 test('system-health-overview returns HEALTHY when PostgreSQL DataSource is initialized', async () => {
-  const ds = { isInitialized: true, query: async () => [{ lag: 0, connections: 4, size_mb: 128 }] } as unknown as DataSource;
-  const service = new SuperadminSystemHealthOverviewService(new SuperadminSystemHealthOverviewReadRepository(ds));
+  const ds = {
+    isInitialized: true,
+    query: async () => [{ lag: 0, failed: 0, connections: 4, size_mb: 128 }],
+  } as unknown as DataSource;
+  const service = new SuperadminSystemHealthOverviewService(
+    new SuperadminSystemHealthOverviewReadRepository(ds),
+  );
   const res = await service.getHealth(AUTHORIZED_ACTOR);
   assert.equal(res.status, 'HEALTHY');
   if ('postgresMaster' in res) {
@@ -32,7 +38,9 @@ test('system-health-overview returns DEGRADED when PostgreSQL DataSource is unav
       throw new Error('PG down');
     },
   } as unknown as DataSource;
-  const service = new SuperadminSystemHealthOverviewService(new SuperadminSystemHealthOverviewReadRepository(ds));
+  const service = new SuperadminSystemHealthOverviewService(
+    new SuperadminSystemHealthOverviewReadRepository(ds),
+  );
   const res = await service.getHealth(AUTHORIZED_ACTOR);
   assert.equal(res.status, 'DEGRADED');
   if ('postgresMaster' in res) {
@@ -41,7 +49,7 @@ test('system-health-overview returns DEGRADED when PostgreSQL DataSource is unav
 });
 
 test('system-health-overview redacts credentials from REDIS_URL in service node label', async () => {
-  const ds = { isInitialized: true, query: async () => [{ lag: 0 }] } as unknown as DataSource;
+  const ds = { isInitialized: true, query: async () => [{ lag: 0, failed: 0 }] } as unknown as DataSource;
   const config = {
     get: (key: string) => {
       if (key === 'REDIS_URL') return 'redis://default:super-secret-password@redis.internal:6379/0';
@@ -49,7 +57,10 @@ test('system-health-overview redacts credentials from REDIS_URL in service node 
     },
   } as unknown as ConfigService;
 
-  const service = new SuperadminSystemHealthOverviewService(new SuperadminSystemHealthOverviewReadRepository(ds), config);
+  const service = new SuperadminSystemHealthOverviewService(
+    new SuperadminSystemHealthOverviewReadRepository(ds),
+    config,
+  );
   const res = await service.getHealth(AUTHORIZED_ACTOR);
   assert.equal('services' in res, true);
   if ('services' in res) {
@@ -60,8 +71,10 @@ test('system-health-overview redacts credentials from REDIS_URL in service node 
 });
 
 test('system-health-overview supports ?format=rag response formatting', async () => {
-  const ds = { isInitialized: true, query: async () => [{ lag: 2 }] } as unknown as DataSource;
-  const service = new SuperadminSystemHealthOverviewService(new SuperadminSystemHealthOverviewReadRepository(ds));
+  const ds = { isInitialized: true, query: async () => [{ lag: 2, failed: 0 }] } as unknown as DataSource;
+  const service = new SuperadminSystemHealthOverviewService(
+    new SuperadminSystemHealthOverviewReadRepository(ds),
+  );
   const res = await service.getHealth(AUTHORIZED_ACTOR, { format: 'rag' });
   assert.equal('chunks' in res, true);
   if ('chunks' in res) {
@@ -73,9 +86,56 @@ test('system-health-overview supports ?format=rag response formatting', async ()
 });
 
 test('system-health-overview rejects actors without superadmin.system.health.view permission', async () => {
-  const service = new SuperadminSystemHealthOverviewService(new SuperadminSystemHealthOverviewReadRepository(undefined));
+  const service = new SuperadminSystemHealthOverviewService(
+    new SuperadminSystemHealthOverviewReadRepository(undefined),
+  );
   await assert.rejects(
     () => service.getHealth({ actorId: 'user-1', roleId: 'ADMIN', permissions: [] }),
     (err: unknown) => err instanceof Error,
   );
+});
+
+test('system-health-overview write persistence fails closed when DataSource is uninitialized', async () => {
+  const service = new SuperadminSystemHealthOverviewService(
+    new SuperadminSystemHealthOverviewReadRepository(undefined),
+  );
+  await assert.rejects(
+    () =>
+      service.executeAction(AUTHORIZED_ACTOR, {
+        actionType: 'toggle_flag',
+        targetId: 'maintenanceGate',
+        enabled: true,
+      }),
+    (err: unknown) => err instanceof SystemHealthOverviewInternalException,
+  );
+});
+
+test('system-health-overview persists toggle_flag atomically with audit_logs and outbox_events', async () => {
+  const executedSql: string[] = [];
+  const ds = {
+    isInitialized: true,
+    query: async () => [{ lag: 0, failed: 0, connections: 2, size_mb: 64 }],
+    transaction: async (cb: (tx: { query(sql: string, params?: unknown[]): Promise<unknown> }) => Promise<unknown>) =>
+      cb({
+        async query(sql: string) {
+          executedSql.push(sql);
+          return [];
+        },
+      }),
+  } as unknown as DataSource;
+
+  const service = new SuperadminSystemHealthOverviewService(
+    new SuperadminSystemHealthOverviewReadRepository(ds),
+  );
+  const res = await service.executeAction(AUTHORIZED_ACTOR, {
+    actionType: 'toggle_flag',
+    targetId: 'maintenanceGate',
+    enabled: true,
+  });
+
+  assert.equal(res.success, true);
+  assert.equal(res.data.actionType, 'toggle_flag');
+  assert.ok(executedSql.some((sql) => sql.includes('superadmin_system_health_overview_records')));
+  assert.ok(executedSql.some((sql) => sql.includes('public.audit_logs')));
+  assert.ok(executedSql.some((sql) => sql.includes('public.outbox_events')));
 });

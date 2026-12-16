@@ -75,10 +75,13 @@ export function useSuperadminBranchesOverviewMutations({
     const target = previousBranches.find((b) => b.id === id);
     setBranches(previousBranches.map((b) => (b.id === id ? { ...b, ...updates, lastAuditAction: 'Details Updated' } : b)));
     void updateSuperadminBranchApi(id, {
-      ...(updates.name !== undefined ? { name: updates.name } : {}),
-      ...(updates.city !== undefined ? { city: updates.city } : {}),
-      ...(updates.state !== undefined ? { state: updates.state } : {}),
-      ...(updates.address !== undefined ? { address: updates.address } : {}),
+      ...(updates.name !== undefined && updates.name.trim() ? { name: updates.name.trim() } : {}),
+      ...(updates.city !== undefined && updates.city.trim() ? { city: updates.city.trim() } : {}),
+      ...(updates.state !== undefined && updates.state.trim() ? { state: updates.state.trim() } : {}),
+      ...(updates.address !== undefined && updates.address.trim() ? { address: updates.address.trim() } : {}),
+      ...(updates.pinCode !== undefined && updates.pinCode.trim() ? { pinCode: updates.pinCode.trim() } : {}),
+      ...(updates.phone !== undefined && updates.phone.trim() ? { phone: updates.phone.trim() } : {}),
+      ...(updates.email !== undefined && updates.email.trim() ? { email: updates.email.trim() } : {}),
       ...(updates.capacity !== undefined ? { capacity: Number(updates.capacity) } : {}),
       ...(updates.workingHours !== undefined ? { workingHours: updates.workingHours } : {}),
       ...(updates.weeklyHolidays !== undefined ? { weeklyHolidays: updates.weeklyHolidays } : {}),

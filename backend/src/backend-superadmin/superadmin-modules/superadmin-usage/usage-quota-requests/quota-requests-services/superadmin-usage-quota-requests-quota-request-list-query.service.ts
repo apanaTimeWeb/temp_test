@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Application service for usage-quota-requests (quota request list query): orchestrates SuperadminUsageQuotaRequestsAuthorizationService, SuperadminUsageQuotaRequestsSearchRepository, SuperadminUsageQuotaRequestsResponseMapper, SuperadminUsageQuotaRequestsRagMapper; owns no SQL (Rule 7).
-// FLOW: SuperadminUsageQuotaRequestsOrchestratorService -> SuperadminUsageQuotaRequestsQuotaRequestListQueryService -> SuperadminUsageQuotaRequestsAuthorizationService | SuperadminUsageQuotaRequestsSearchRepository | SuperadminUsageQuotaRequestsResponseMapper | SuperadminUsageQuotaRequestsRagMapper
+// RESPONSIBILITY: Application service for usage-quota-requests list query with SQL filtering and pagination.
+// FLOW: Orchestrator -> ListQueryService -> QuotaRequestsRepositoryPort | Mappers
 
 import { Injectable } from '@nestjs/common';
 
@@ -9,34 +9,47 @@ import {
   type SuperadminUsageQuotaRequestsRagDocument,
 } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-mappers/superadmin-usage-quota-requests-rag.mapper.js';
 import { SuperadminUsageQuotaRequestsResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-mappers/superadmin-usage-quota-requests-response.mapper.js';
-import { SuperadminUsageQuotaRequestsSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-repositories/superadmin-usage-quota-requests-search.repository.js';
 import { SuperadminUsageQuotaRequestsAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-services/superadmin-usage-quota-requests-authorization.service.js';
 
 import type { SuperadminUsageQuotaRequestsQuotaRequestListResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-dto/superadmin-usage-quota-requests-quota-request-list-response.dto.js';
-import type { QuotaRequestsActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-types/superadmin-usage-quota-requests-types.js';
+import type {
+  QuotaRequestsActorContext,
+  QuotaRequestsListFilter,
+  QuotaRequestsRepositoryPort,
+} from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-quota-requests/quota-requests-types/superadmin-usage-quota-requests-types.js';
 
-/**
- * superadmin-usage-quota-requests-quota-request-list-query.service implementation.
- */
 @Injectable()
 export class SuperadminUsageQuotaRequestsQuotaRequestListQueryService {
   constructor(
     private readonly auth: SuperadminUsageQuotaRequestsAuthorizationService,
-    private readonly repository: SuperadminUsageQuotaRequestsSearchRepository,
+    private readonly repository: QuotaRequestsRepositoryPort,
     private readonly responseMapper: SuperadminUsageQuotaRequestsResponseMapper,
     private readonly ragMapper: SuperadminUsageQuotaRequestsRagMapper,
   ) {}
 
   async execute(
     actor: QuotaRequestsActorContext,
-    filter?: { status?: string; format?: 'json' | 'rag' },
+    filter?: QuotaRequestsListFilter,
   ): Promise<
     | SuperadminUsageQuotaRequestsQuotaRequestListResponseDto
     | SuperadminUsageQuotaRequestsRagDocument
   > {
     this.auth.assertAuthorized(actor, SUPERADMIN_USAGE_QUOTA_REQUESTS_PERMISSIONS.VIEW);
-    const items = await this.repository.listAsync(filter?.status);
-    const response = this.responseMapper.toListResponse(items, await this.repository.allAsync());
+    const page = Math.max(1, Number(filter?.page) || 1);
+    const limit = Math.min(100, Math.max(1, Number(filter?.limit) || 20));
+    const pageResult = await this.repository.findPageAsync({
+      status: filter?.status,
+      resourceType: filter?.resourceType,
+      search: filter?.search,
+      page,
+      limit,
+    });
+    const response = this.responseMapper.toListResponse(pageResult.items, {
+      total: pageResult.total,
+      page: pageResult.page,
+      limit: pageResult.limit,
+      summary: pageResult.summary,
+    });
     if (filter?.format === 'rag') {
       return this.ragMapper.toRagDocument(response);
     }

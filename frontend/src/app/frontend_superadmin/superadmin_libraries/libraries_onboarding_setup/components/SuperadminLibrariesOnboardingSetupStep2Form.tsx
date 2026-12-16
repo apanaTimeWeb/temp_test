@@ -23,10 +23,13 @@ const inputCls = (hasErr?: boolean) =>
 export default function SuperadminLibrariesOnboardingSetupStep2Form({ onNext, initialValues, onDirtyChange }: { onNext: (d: ShiftsData) => void; initialValues: ShiftsData; onDirtyChange?: (isDirty: boolean) => void }) {
   const tCopy = useTranslations('SUPERADMIN_SETUP_WIZARD');
   const translateValidationMessage = useSuperadminLibrariesOnboardingSetupValidationMessage();
-  const { register, control, handleSubmit, formState: { errors , isDirty} } = useForm<ShiftsData>({
+  const { register, control, handleSubmit, reset, formState: { errors , isDirty} } = useForm<ShiftsData>({
     resolver: zodResolver(shiftsSchema),
     defaultValues: initialValues,
   });
+  useEffect(() => {
+    if (!isDirty) reset(initialValues);
+  }, [initialValues, isDirty, reset]);
   // Effect contract: propagate the active step form dirty state to the wizard owner so protection persists across steps; dependency set [isDirty, onDirtyChange] is the deliberate re-run boundary.
   // Effect contract: propagate the current step dirty state to the wizard owner so navigation protection persists across step unmounts; dependencies track the form state and stable callback.
   useEffect(() => { onDirtyChange?.(isDirty); }, [isDirty, onDirtyChange]);

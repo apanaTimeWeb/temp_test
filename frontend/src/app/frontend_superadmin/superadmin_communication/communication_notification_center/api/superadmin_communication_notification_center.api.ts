@@ -28,9 +28,15 @@ export const SUPERADMINCOMMUNICATIONNOTIFICATIONCENTER_API_CONTRACT_STATUS = {
   endpoints: SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_API,
 } as const;
 
-const shouldCallNetwork = () =>
-  /* enabled */
-  SUPERADMINCOMMUNICATIONNOTIFICATIONCENTER_API_CONTRACT_STATUS.networkCallsEnabled;
+function unwrapNotificationPayload(res: unknown): Record<string, unknown> | null {
+  if (!res || typeof res !== 'object') return null;
+  const record = res as Record<string, unknown>;
+  if ('success' in record && record.success === false) return null;
+  if ('data' in record && record.data && typeof record.data === 'object' && !Array.isArray(record.data)) {
+    return record.data as Record<string, unknown>;
+  }
+  return record;
+}
 
 function normalizeNotificationRecord(raw: Record<string, unknown>): NotificationRecord {
   const scope = (raw.targetScope as NotificationRecord['targetScope']) ?? 'GLOBAL';
@@ -93,8 +99,9 @@ export async function dispatchSuperadminNotification(
   dto: DispatchNotificationDto,
   idempotencyKey: string
 ): Promise<ApiResponse<NotificationRecord>> {
-  const res = await apiFetch<NotificationRecord>(SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_API.dispatch, {
+  const res = await apiFetch<unknown>(SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_API.dispatch, {
     method: 'POST',
+    idempotencyKey,
     headers: {
       'Content-Type': 'application/json',
       'Idempotency-Key': idempotencyKey,
@@ -108,9 +115,17 @@ export async function dispatchSuperadminNotification(
       ...(dto.targetRole ? { targetRole: dto.targetRole } : {}),
       channels: dto.channels,
       ...(dto.priority ? { priority: dto.priority } : {}),
+      ...(dto.testRecipient ? { testRecipient: dto.testRecipient } : {}),
     }),
   });
-  if (res && res.success && res.data) return res;
+  const unwrapped = unwrapNotificationPayload(res);
+  if (unwrapped && 'id' in unwrapped) {
+    return {
+      ...(res as ApiResponse<unknown>),
+      success: true,
+      data: normalizeNotificationRecord(unwrapped),
+    };
+  }
   throw new Error((res as { message?: string })?.message || 'Failed to dispatch notification');
 }
 
@@ -119,13 +134,21 @@ export async function retrySuperadminNotification(
   id: string,
   idempotencyKey: string
 ): Promise<ApiResponse<NotificationRecord>> {
-  const res = await apiFetch<NotificationRecord>(SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_API.retry(id), {
+  const res = await apiFetch<unknown>(SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_API.retry(id), {
     method: 'POST',
+    idempotencyKey,
     headers: {
       'Idempotency-Key': idempotencyKey,
     },
   });
-  if (res && res.success && res.data) return res;
+  const unwrapped = unwrapNotificationPayload(res);
+  if (unwrapped && 'id' in unwrapped) {
+    return {
+      ...(res as ApiResponse<unknown>),
+      success: true,
+      data: normalizeNotificationRecord(unwrapped),
+    };
+  }
   throw new Error((res as { message?: string })?.message || 'Failed to retry notification');
 }
 
@@ -134,4 +157,6 @@ export {
   updateSuperadminNotificationTemplate,
   fetchSuperadminNotificationUsage,
   fetchSuperadminTargetAccounts,
+  fetchSuperadminTenantWallets,
+  topUpSuperadminTenantWallet,
 } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/api/superadmin_communication_notification_center_templates.api';

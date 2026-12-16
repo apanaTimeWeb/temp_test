@@ -9,6 +9,7 @@ import type { SystemHealthActionType } from '@/app/frontend_superadmin/superadmi
 interface IntegrationItem {
   id: keyof typeof SUPERADMIN_SYSTEM_HEALTH_INTEGRATION_ICONS;
   nameKey: string;
+  label?: string;
   uptime: string;
   status: string;
   statusKey: string;
@@ -18,9 +19,11 @@ interface IntegrationItem {
 interface CronJobItem {
   id: string;
   nameKey: string;
+  label?: string;
   status: string;
   statusKey: string;
   scheduleKey: string;
+  scheduleLabel?: string;
   lastRun: string;
   lastRunKey: string;
   duration: string;
@@ -132,7 +135,7 @@ export default function SuperadminSystemHealthOverviewIntegrations({
                         <IntegrationIcon size={16} aria-hidden="true" />
                       </div>
                       <div>
-                        <h3 className="text-xs font-bold text-text-primary">{t(api.nameKey)}</h3>
+                        <h3 className="text-xs font-bold text-text-primary">{api.label ?? t(api.nameKey)}</h3>
                         <p className="text-xs text-text-secondary">
                           {t('COPY.UPTIME')} <strong className="text-text-primary">{api.uptime}</strong>
                         </p>
@@ -152,7 +155,7 @@ export default function SuperadminSystemHealthOverviewIntegrations({
 
                       <button
                         type="button"
-                        onClick={() => void handleTestIntegration(api.id, t(api.nameKey))}
+                        onClick={() => void handleTestIntegration(api.id, api.label ?? t(api.nameKey))}
                         disabled={isTesting || !onExecuteAction}
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-danger-border bg-danger-bg hover:bg-surface-hover text-danger-text text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs active:scale-95 disabled:opacity-50 whitespace-nowrap shrink-0"
                       >
@@ -200,7 +203,7 @@ export default function SuperadminSystemHealthOverviewIntegrations({
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
                       <div className="flex items-center gap-2">
-                        <h3 className="text-xs font-bold text-text-primary">{t(job.nameKey)}</h3>
+                        <h3 className="text-xs font-bold text-text-primary">{job.label ?? t(job.nameKey)}</h3>
                         <span
                           className={`px-2 py-0.5 rounded-lg text-xs font-bold border ${
                             isCompleted ? 'bg-success-bg border-success-border text-success-text' : 'bg-warning-bg border-warning-border text-warning-text'
@@ -212,7 +215,7 @@ export default function SuperadminSystemHealthOverviewIntegrations({
 
                       <button
                         type="button"
-                        onClick={() => void handleRunCron(job.id, t(job.nameKey))}
+                        onClick={() => void handleRunCron(job.id, job.label ?? t(job.nameKey))}
                         disabled={isRunning || !onExecuteAction}
                         className="inline-flex items-center gap-1.5 self-start sm:self-auto px-2.5 py-1 rounded-lg border border-warning-border bg-warning-bg hover:bg-surface-hover text-warning-text text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs active:scale-95 disabled:opacity-50"
                       >
@@ -224,11 +227,11 @@ export default function SuperadminSystemHealthOverviewIntegrations({
                     <div className="flex flex-wrap items-center gap-3 text-xs text-text-secondary">
                       <span className="flex items-center gap-1">
                         <Clock size={11} aria-hidden="true" />
-                        <span>{t(job.scheduleKey)}</span>
+                        <span>{job.scheduleLabel ?? t(job.scheduleKey)}</span>
                       </span>
                       <span>
                         {t('COPY.LAST_RUN')}{' '}
-                        <strong className="text-text-primary">{job.lastRun === 'Just now' ? 'Just now' : t(job.lastRunKey)}</strong>
+                        <strong className="text-text-primary">{job.lastRun && job.lastRun !== 'Just now' ? job.lastRun : job.lastRun === 'Just now' ? 'Just now' : t(job.lastRunKey)}</strong>
                       </span>
                       <span>
                         {t('COPY.TOOK')} <strong className="text-success-text font-mono">{job.duration}</strong>

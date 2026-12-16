@@ -2,7 +2,7 @@
 // FLOW: HTTP request -> SuperadminIntegrationsProvidersQueryController -> SuperadminIntegrationsProvidersService -> response envelope
 
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { Controller, Get, HttpStatus, Query, Req, UseGuards, UsePipes } from '@nestjs/common';
+import { Controller, Get, HttpStatus, Param, Query, Req, UseGuards, UsePipes } from '@nestjs/common';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 import { SuperadminJwtAuthGuard } from '@/backend-superadmin/superadmin-core/superadmin-guards/superadmin-core-jwt-auth.guard.js';
@@ -43,6 +43,17 @@ export class SuperadminIntegrationsProvidersQueryController {
       return SuperadminIntegrationsProvidersRagMapper.toRagDocument(res.items);
     }
     return res;
+  }
+
+  @ApiOperation({ summary: 'GET integrations-providers (:id)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Integration provider retrieved successfully.' })
+  @ApiResponse({ status: HttpStatus.NOT_FOUND, description: 'Integration provider not found.' })
+  @Get(':id')
+  async getById(
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Param('id') id: string,
+  ) {
+    return this.service.getById(this.extractActor(req), id);
   }
 
   private extractActor(req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> }) {

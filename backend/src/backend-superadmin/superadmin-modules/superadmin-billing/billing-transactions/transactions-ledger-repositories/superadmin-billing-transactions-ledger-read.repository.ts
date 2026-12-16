@@ -61,10 +61,16 @@ export class SuperadminBillingTransactionsLedgerReadRepository
         const p = r.payload ?? {};
         const amount = Number(p.amount ?? p.subtotal ?? 0);
         const fee = Math.round(amount * 0.02);
-        const rawMethod = String(p.method ?? 'UPI');
-        const method = (['UPI', 'Card', 'Netbanking', 'Direct Transfer'].includes(rawMethod)
-          ? rawMethod
-          : 'UPI') as SuperadminPaymentTransactionRecord['method'];
+        const rawMethod = String(p.method ?? 'UPI').trim();
+        const methodLower = rawMethod.toLowerCase();
+        const method: SuperadminPaymentTransactionRecord['method'] =
+          methodLower === 'card'
+            ? 'Card'
+            : methodLower === 'netbanking' || methodLower === 'net banking'
+              ? 'Netbanking'
+              : methodLower === 'direct transfer' || methodLower === 'bank transfer'
+                ? 'Direct Transfer'
+                : 'UPI';
         const rawGateway = String(p.gateway ?? 'Razorpay');
         const gateway = (['Razorpay', 'Stripe', 'Cashfree', 'Dynamic UPI QR'].includes(rawGateway)
           ? rawGateway
@@ -79,9 +85,11 @@ export class SuperadminBillingTransactionsLedgerReadRepository
                 ? 'Refunded'
                 : 'Pending';
 
+        const invoiceRef = String(p.invoiceNumber ?? p.id ?? r.id);
+
         return {
-          id: `TXN-${String(p.id ?? r.id).slice(-8).toUpperCase()}`,
-          invoiceId: String(p.id ?? r.id),
+          id: `TXN-${invoiceRef.slice(-8).toUpperCase()}`,
+          invoiceId: invoiceRef,
           tenant: String(p.tenant ?? 'Library Tenant'),
           date: String(p.date ?? (r.updated_at ? new Date(r.updated_at).toLocaleDateString('en-IN') : '—')),
           amount,
@@ -89,7 +97,7 @@ export class SuperadminBillingTransactionsLedgerReadRepository
           netAmount: Math.max(0, amount - fee),
           method,
           gateway,
-          utr: String(p.utr ?? `UTR${String(p.id ?? r.id).replace(/[^A-Z0-9]/gi, '').slice(-8)}`),
+          utr: String(p.utr ?? `UTR${invoiceRef.replace(/[^A-Z0-9]/gi, '').slice(-8)}`),
           status,
         };
       });

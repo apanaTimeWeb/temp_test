@@ -62,6 +62,7 @@ export class SuperadminAnalyticsUsageReportsFilterDto {
     'TODAY',
     'THIS_WEEK',
     'THIS_MONTH',
+    'LAST_MONTH',
     'THIS_YEAR',
     'LAST_30_DAYS',
     'LAST_90_DAYS',

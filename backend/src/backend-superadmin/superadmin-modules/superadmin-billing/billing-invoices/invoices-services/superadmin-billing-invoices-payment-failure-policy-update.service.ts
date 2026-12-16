@@ -61,17 +61,27 @@ export class SuperadminBillingInvoicesPaymentFailurePolicyUpdateService {
       updatedAt: new Date().toISOString(),
     });
 
-    await (this.audit ?? this.stubs.audit).record({
-      actor,
+    const persistedDurably = await this.repository.recordAuditAndOutboxAsync({
+      actorId: actor.actorId,
+      actorRole: actor.roleId,
       operation: SUPERADMIN_BILLING_INVOICES_EVENTS.PAYMENT_FAILURE_POLICY_UPDATED,
+      entityType: 'billing_failure_policy',
       resourceId: 'platform-failure-policy',
       payload: parsed.data,
     });
-    await (this.outbox ?? this.stubs.outbox).publish(
-      SUPERADMIN_BILLING_INVOICES_EVENTS.PAYMENT_FAILURE_POLICY_UPDATED,
-      'platform-failure-policy',
-      parsed.data,
-    );
+    if (!persistedDurably) {
+      await (this.audit ?? this.stubs.audit).record({
+        actor,
+        operation: SUPERADMIN_BILLING_INVOICES_EVENTS.PAYMENT_FAILURE_POLICY_UPDATED,
+        resourceId: 'platform-failure-policy',
+        payload: parsed.data,
+      });
+      await (this.outbox ?? this.stubs.outbox).publish(
+        SUPERADMIN_BILLING_INVOICES_EVENTS.PAYMENT_FAILURE_POLICY_UPDATED,
+        'platform-failure-policy',
+        parsed.data,
+      );
+    }
 
     return updated;
   }

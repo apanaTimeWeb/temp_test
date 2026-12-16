@@ -24,6 +24,13 @@ export function useSuperadminFeaturesOverrides({
 }: UseOverridesProps) {
   const [overrides, setOverrides] = useState<TenantModuleOverride[]>([]);
 
+  const reloadOverrides = useCallback(async () => {
+    const res = await fetchTenantOverrides();
+    if (!res.success) throw new Error(res.message || 'Failed to load overrides');
+    const items = extractSuperadminArray<TenantModuleOverride>(res);
+    if (items) setOverrides(items);
+  }, []);
+
   useEffect(() => {
     let active = true;
     void fetchTenantOverrides()
@@ -40,7 +47,7 @@ export function useSuperadminFeaturesOverrides({
 
   const saveOverride = useCallback((override: Omit<TenantModuleOverride, 'id' | 'updatedAt' | 'updatedBy'>) => {
     const previousOverrides = overrides;
-    const newOverride: TenantModuleOverride = { ...override, id: `ovr_${Date.now()}`, updatedAt: new Date().toISOString(), updatedBy: 'superadmin@edulibra.com' };
+    const newOverride: TenantModuleOverride = { ...override, id: `ovr_${Date.now()}`, updatedAt: new Date().toISOString(), updatedBy: 'superadmin' };
     setOverrides([newOverride, ...filterOutOverride(previousOverrides, override.tenantId, override.branchId, override.moduleId)]);
     const { id: _id, updatedAt: _uAt, updatedBy: _uBy, ...strictPayload } = newOverride;
     void saveTenantOverride(strictPayload)
@@ -120,5 +127,5 @@ export function useSuperadminFeaturesOverrides({
 
   const bulkOps = useSuperadminFeaturesBulkOverrides({ selectedTenant, selectedTenantId, selectedBranch, selectedBranchId, overrides, setOverrides, showNotification });
 
-  return { overrides, saveOverride, removeOverride, toggleLibraryModule, resetModuleOverride, ...bulkOps };
+  return { overrides, saveOverride, removeOverride, toggleLibraryModule, resetModuleOverride, reloadOverrides, ...bulkOps };
 }

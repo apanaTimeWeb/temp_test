@@ -18,30 +18,77 @@ const AUTHORIZED_ACTOR = {
   permissions: ['superadmin.webhook_deliveries.view', 'superadmin.webhook_deliveries.retry'],
 };
 
-test('webhook-deliveries-retries increments attemptCount on retry, prevents retry on DELIVERED, and emits RAG', async () => {
-  const service = new SuperadminWebhookDeliveriesRetriesService();
-  service.seed([
-    {
-      id: 'del-1',
-      endpointId: 'ep-1',
-      eventType: 'INVOICE.PAID',
-      status: 'FAILED',
-      attemptCount: 1,
-      lastAttemptAt: '2026-06-01T00:00:00.000Z',
-    },
-    {
-      id: 'del-2',
-      endpointId: 'ep-1',
-      eventType: 'TENANT.CREATED',
-      status: 'DELIVERED',
-      attemptCount: 1,
-      lastAttemptAt: '2026-06-01T00:00:00.000Z',
-    },
+function createRetriesSqlFakeDataSource() {
+  const rows = new Map<string, Record<string, unknown>>([
+    [
+      'del-1',
+      {
+        id: 'del-1',
+        endpointId: 'ep-1',
+        eventType: 'INVOICE.PAID',
+        status: 'FAILED',
+        attemptCount: 1,
+        lastAttemptAt: '2026-06-01T00:00:00.000Z',
+      },
+    ],
+    [
+      'del-2',
+      {
+        id: 'del-2',
+        endpointId: 'ep-1',
+        eventType: 'TENANT.CREATED',
+        status: 'DELIVERED',
+        attemptCount: 1,
+        lastAttemptAt: '2026-06-01T00:00:00.000Z',
+      },
+    ],
   ]);
+  let auditWrites = 0;
+  let outboxWrites = 0;
+
+  const execQuery = async (sql: string, params: unknown[] = []): Promise<unknown[]> => {
+    if (sql.includes('INSERT INTO public.audit_logs')) {
+      auditWrites += 1;
+      return [];
+    }
+    if (sql.includes('INSERT INTO public.outbox_events')) {
+      outboxWrites += 1;
+      return [];
+    }
+    if (sql.includes('INSERT INTO public.superadmin_webhook_deliveries_records')) {
+      const id = String(params[0]);
+      rows.set(id, JSON.parse(String(params[1])) as Record<string, unknown>);
+      return [];
+    }
+    if (sql.includes('AND id = $1')) {
+      const found = rows.get(String(params[0]));
+      return found ? [{ payload: found }] : [];
+    }
+    if (sql.includes('FROM public.superadmin_webhook_deliveries_records')) {
+      return Array.from(rows.values()).map((payload) => ({ payload }));
+    }
+    return [];
+  };
+
+  const ds = {
+    isInitialized: true,
+    query: execQuery,
+    transaction: async <T>(work: (manager: { query: typeof execQuery }) => Promise<T>) => work({ query: execQuery }),
+  } as unknown as DataSource;
+
+  return { ds, getAuditWrites: () => auditWrites, getOutboxWrites: () => outboxWrites };
+}
+
+test('webhook-deliveries-retries increments attemptCount on retry, prevents retry on DELIVERED, emits RAG and writes audit/outbox', async () => {
+  const fake = createRetriesSqlFakeDataSource();
+  const repo = new SuperadminWebhookDeliveriesRetriesRepository(fake.ds);
+  const service = new SuperadminWebhookDeliveriesRetriesService(repo);
 
   const retried = await service.retry(AUTHORIZED_ACTOR, 'del-1');
   assert.equal(retried.status, 'RETRYING');
   assert.equal(retried.attemptCount, 2);
+  assert.equal(fake.getAuditWrites(), 1);
+  assert.equal(fake.getOutboxWrites(), 1);
 
   await assert.rejects(
     () => service.retry(AUTHORIZED_ACTOR, 'del-2'),
@@ -56,7 +103,7 @@ test('webhook-deliveries-retries increments attemptCount on retry, prevents retr
   }
 });
 
-test('webhook-deliveries-retries repository fails closed when DataSource is unavailable and not seeded', async () => {
+test('webhook-deliveries-retries repository fails closed when DataSource is unavailable', async () => {
   const repo = new SuperadminWebhookDeliveriesRetriesRepository(undefined);
   await assert.rejects(
     () => repo.findAllAsync(),

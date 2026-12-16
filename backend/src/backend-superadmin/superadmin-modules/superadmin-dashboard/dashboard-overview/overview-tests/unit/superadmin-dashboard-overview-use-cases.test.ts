@@ -23,12 +23,58 @@ function createMockReadRepository(capturedSinceDates?: Array<Date | null | undef
         subStats: { active: 4, mrr_inr: 25000 },
         ticketStats: { active: 2 },
         sessionStats: { active: 9 },
-        recentLibRows: [],
+        recentLibRows: [
+          {
+            id: 'lib-1',
+            name: 'Apex Library',
+            owner_name: 'Asha Rao',
+            city: 'Pune',
+            status: 'ACTIVE',
+            plan_name: 'Pro',
+            created_at: '2026-12-01T00:00:00.000Z',
+            branch_count: 2,
+            total_seats: 240,
+          },
+        ],
         pendingBranchRows: [],
-        recentBranchRows: [],
+        recentBranchRows: [
+          {
+            id: 'br-1',
+            name: 'Main Branch',
+            city: 'Pune',
+            capacity: 120,
+            status: 'ACTIVE',
+            created_at: '2026-12-01T00:00:00.000Z',
+            library_name: 'Apex Library',
+            manager_name: 'Vikram Kulkarni',
+          },
+        ],
         openTicketRows: [],
-        loginRows: [],
+        loginRows: [
+          {
+            id: 'log-1',
+            email: 'admin@apex.in',
+            display_name: 'Asha Rao',
+            library_name: 'Apex Library',
+            ip_address: '198.51.100.2',
+            device: 'Chrome',
+            browser: 'macOS',
+            status: 'FAILED',
+            created_at: '2026-12-10T10:00:00.000Z',
+          },
+        ],
         auditRows: [],
+        failedInvoiceRows: [
+          {
+            id: 'inv-12345678',
+            library_name: 'Apex Library',
+            amount_minor: 499900,
+            currency: 'INR',
+            payment_status: 'FAILED',
+            updated_at: '2026-12-10T11:00:00.000Z',
+          },
+        ],
+        expiringSubRows: [],
       };
     },
   } as unknown as SuperadminDashboardOverviewReadRepository;
@@ -49,6 +95,12 @@ test('dashboard-overview returns KPIs, RAG executive summary, and enforces RBAC'
   assert.equal(json.totalMrrInr, 25000);
   assert.equal(json.systemHealthScore, 100);
   assert.equal(json.infraHealth.dbReadLatency, '7 ms');
+  assert.equal(json.recentLibraries[0]?.students, 240);
+  assert.equal(json.recentBranches[0]?.manager, 'Vikram Kulkarni');
+  assert.equal(json.adminLogins[0]?.ipAddress, '198.51.100.2');
+  assert.equal(json.adminLogins[0]?.libraryName, 'Apex Library');
+  assert.ok(json.alerts.some((a) => a.type === 'payment_failure'));
+  assert.ok(json.alerts.some((a) => a.type === 'failed_login'));
   assert.ok(capturedSinceDates[0] instanceof Date);
 
   const rag = await service.getOverview(actor, 'rag');

@@ -18,3 +18,18 @@ export const SUPERADMIN_LIBRARIES_EDIT_SCHEMA = z.object({
  * Defines the public SuperadminLibrariesEditFormValues contract for libraries overview. Optionality and nullability follow the declared fields; no additional backend guarantees are implied.
  */
 export type SuperadminLibrariesEditFormValues = z.infer<typeof SUPERADMIN_LIBRARIES_EDIT_SCHEMA>;
+
+export const SUPERADMIN_LIBRARIES_IMPERSONATION_SCHEMA = z.object({
+  reason: z.string().trim().min(5, 'Support reason must be at least 5 characters').max(500),
+  ticketRef: z.string().trim().min(1, 'Support ticket reference is required').max(100),
+});
+
+export const LibraryDirectoryRowResponseSchema = z.object({
+  id: z.string().min(1),
+  code: z.string().optional(),
+  name: z.string().min(1),
+  city: z.string().optional(),
+  location: z.string().optional(),
+  status: z.string().min(1),
+  revision: z.coerce.number().int().min(0).optional(),
+}).passthrough();

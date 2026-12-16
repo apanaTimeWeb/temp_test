@@ -7,6 +7,7 @@ import SuperadminSystemHealthOverviewIntegrations from '@/app/frontend_superadmi
 import SuperadminSystemHealthOverviewServicesTable, { type ServiceNode } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthOverviewServicesTable';
 import { SuperadminSystemHealthOverviewSecurityMaintenanceCard } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthOverviewSecurityMaintenanceCard';
 import { SuperadminSystemHealthOverviewReleasesControlsCard } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthOverviewReleasesControlsCard';
+import type { DeploymentRecord, SystemRuntimeControls } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthKillswitchesConfig';
 import type { SystemHealthActionType } from '@/app/frontend_superadmin/superadmin_system/system_health_overview/api/superadmin_system_health_overview.api';
 
 interface DashboardSectionsProps {
@@ -141,12 +142,24 @@ export default function SuperadminSystemHealthOverviewDashboardSections({
 
       {/* 5. Security Alerts, Scheduled Maintenance, Storage & Webhook Ingress */}
       {(isVisible('security') || isVisible('database')) && (
-        <SuperadminSystemHealthOverviewSecurityMaintenanceCard />
+        <SuperadminSystemHealthOverviewSecurityMaintenanceCard remoteHealth={remoteHealth} />
       )}
 
       {/* 6. Releases, Deployment History & Feature Controls */}
       {(isVisible('releases') || isVisible('server')) && (
-        <SuperadminSystemHealthOverviewReleasesControlsCard onExecuteAction={onExecuteAction} />
+        <SuperadminSystemHealthOverviewReleasesControlsCard
+          remoteRuntimeControls={
+            remoteHealth?.runtimeControls && typeof remoteHealth.runtimeControls === 'object'
+              ? (remoteHealth.runtimeControls as Partial<SystemRuntimeControls>)
+              : undefined
+          }
+          remoteDeployments={
+            Array.isArray(remoteHealth?.deployments)
+              ? (remoteHealth.deployments as DeploymentRecord[])
+              : undefined
+          }
+          onExecuteAction={onExecuteAction}
+        />
       )}
     </div>
   );

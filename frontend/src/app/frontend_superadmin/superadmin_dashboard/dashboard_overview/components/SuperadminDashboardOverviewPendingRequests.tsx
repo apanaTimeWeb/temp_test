@@ -49,7 +49,11 @@ export default function SuperadminDashboardOverviewPendingRequests({
 
           {/* List of Branch Requests */}
           <div className="mt-4 space-y-3">
-            {branchRequests.map((req) => (
+            {branchRequests.length === 0 ? (
+              <div className="p-4 rounded-xl border border-border bg-surface text-center text-xs text-text-secondary">
+                No pending branch creation requests.
+              </div>
+            ) : branchRequests.map((req) => (
               <div
                 key={req.id}
                 className="group p-3.5 rounded-xl border border-border bg-surface hover:bg-surface-hover hover:border-border-focus motion-safe:transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3"
@@ -130,7 +134,11 @@ export default function SuperadminDashboardOverviewPendingRequests({
 
           {/* List of Upgrade Requests */}
           <div className="mt-4 space-y-3">
-            {upgradeRequests.map((req) => (
+            {upgradeRequests.length === 0 ? (
+              <div className="p-4 rounded-xl border border-border bg-surface text-center text-xs text-text-secondary">
+                No pending plan upgrade requests.
+              </div>
+            ) : upgradeRequests.map((req) => (
               <div
                 key={req.id}
                 className="group p-3.5 rounded-xl border border-border bg-surface hover:bg-surface-hover hover:border-border-focus motion-safe:transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3"
@@ -170,7 +178,7 @@ export default function SuperadminDashboardOverviewPendingRequests({
         </div>
 
         <div className="mt-4 pt-3 border-t border-border flex flex-wrap items-center justify-between gap-2 text-xs text-text-secondary">
-          <span>High ARR pipeline value: +₹27,700/mo pending approval</span>
+          <span>{upgradeRequests.length} pending upgrade request(s) in queue</span>
           <Link href={SUPERADMIN_DASHBOARD_OVERVIEW_ROUTES.MODULE_URLS.BILLING} className="text-purple-text hover:underline">
             Billing Engine
           </Link>

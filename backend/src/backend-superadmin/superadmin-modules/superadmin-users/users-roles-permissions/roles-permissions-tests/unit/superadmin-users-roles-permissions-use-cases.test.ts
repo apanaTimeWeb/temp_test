@@ -2,7 +2,6 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-
 import type { DataSource } from 'typeorm';
 
 import { SUPERADMIN_USERS_ROLES_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions/roles-permissions-constants/superadmin-users-roles-permissions-constants.js';
@@ -11,7 +10,11 @@ import {
   SuperadminUsersRolesPermissionsInternalException,
   SuperadminUsersRolesPermissionsNotFoundException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions/roles-permissions-exceptions/superadmin-users-roles-permissions-exceptions.js';
-import { SuperadminUsersRolesPermissionsWriteRepository } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions/roles-permissions-repositories/superadmin-users-roles-permissions-write.repository.js';
+import {
+  SuperadminUsersRolesPermissionsWriteRepository,
+  type RoleDefinitionRecord,
+  type RolesPermissionsRepositoryPort,
+} from '@/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions/roles-permissions-repositories/superadmin-users-roles-permissions-write.repository.js';
 import { SuperadminUsersRolesPermissionsRoleCreateService } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions/roles-permissions-services/superadmin-users-roles-permissions-role-create.service.js';
 
 const AUTHORIZED_ACTOR = {
@@ -20,15 +23,67 @@ const AUTHORIZED_ACTOR = {
   permissions: Object.values(SUPERADMIN_USERS_ROLES_PERMISSIONS),
 };
 
-test('users-roles-permissions creates role, updates matrix, emits RAG, and soft-deletes', async () => {
-  const service = new SuperadminUsersRolesPermissionsRoleCreateService();
-  service.seed([]);
+function createTestRoleRepoDouble(seedRoles: RoleDefinitionRecord[] = []): RolesPermissionsRepositoryPort {
+  const store = new Map<string, RoleDefinitionRecord>(seedRoles.map((r) => [r.roleKey, r]));
+  return {
+    async findAllAsync() {
+      return Array.from(store.values());
+    },
+    async listPaginatedAsync(filters) {
+      const all = Array.from(store.values());
+      const q = filters.search?.trim().toLowerCase() ?? '';
+      const filtered = all.filter((r) => {
+        const matchSearch = !q || r.name.toLowerCase().includes(q) || r.description.toLowerCase().includes(q);
+        const matchCat = !filters.roleCategory || filters.roleCategory === 'all' || r.roleCategory === filters.roleCategory;
+        return matchSearch && matchCat;
+      });
+      const start = (filters.page - 1) * filters.limit;
+      return {
+        items: filtered.slice(start, start + filters.limit),
+        total: filtered.length,
+        page: filters.page,
+        limit: filters.limit,
+        summary: {
+          totalRoles: all.length,
+          platformRoles: all.filter((r) => r.roleCategory === 'internal_platform').length,
+          tenantRoles: all.filter((r) => r.roleCategory !== 'internal_platform').length,
+        },
+      };
+    },
+    async findByKeyAsync(roleKey) {
+      return store.get(roleKey);
+    },
+    async saveWithAuditAsync({ record }) {
+      store.set(record.roleKey, record);
+      return record;
+    },
+    async softDeleteWithAuditAsync(roleKey) {
+      return store.delete(roleKey);
+    },
+    async listUsersPaginatedAsync(filters) {
+      return {
+        items: [],
+        total: 0,
+        page: filters.page,
+        limit: filters.limit,
+        summary: { totalAccounts: 0, lockedAccounts: 0, mfaEnabledCount: 0 },
+      };
+    },
+  };
+}
+
+test('users-roles-permissions creates role, copies base template, updates matrix, emits RAG, and soft-deletes', async () => {
+  const service = new SuperadminUsersRolesPermissionsRoleCreateService(createTestRoleRepoDouble());
 
   const role = await service.create(AUTHORIZED_ACTOR, {
     name: 'Billing Auditor',
+    roleCategory: 'tenant_library',
+    scope: 'tenant_all_branches',
     description: 'Read-only access to billing and ledger reports',
   });
   assert.equal(role.roleKey, 'BILLING_AUDITOR');
+  assert.equal(role.roleCategory, 'tenant_library');
+  assert.equal(role.scope, 'tenant_all_branches');
 
   await assert.rejects(
     () =>
@@ -41,9 +96,23 @@ test('users-roles-permissions creates role, updates matrix, emits RAG, and soft-
 
   const updated = await service.updatePermissions(AUTHORIZED_ACTOR, {
     roleKey: 'BILLING_AUDITOR',
-    permissions: { billing: { view: true, export: true } },
+    permissions: { finance_billing: { view: true, export: true } },
   });
-  assert.equal(updated.permissions.billing?.view, true);
+  assert.equal(updated.permissions.finance_billing?.view, true);
+
+  const cloned = await service.create(AUTHORIZED_ACTOR, {
+    name: 'Billing Auditor Clone',
+    description: 'Cloned billing auditor role',
+    baseRoleKey: 'BILLING_AUDITOR',
+  });
+  assert.equal(cloned.permissions.finance_billing?.view, true);
+
+  const listPage = await service.list(AUTHORIZED_ACTOR, { page: 1, limit: 1 });
+  assert.equal('items' in listPage, true);
+  if ('items' in listPage && Array.isArray(listPage.items)) {
+    assert.equal(listPage.total, 2);
+    assert.equal(listPage.items.length, 1);
+  }
 
   const rag = await service.list(AUTHORIZED_ACTOR, 'rag');
   assert.equal('chunks' in rag, true);
@@ -61,7 +130,7 @@ test('users-roles-permissions creates role, updates matrix, emits RAG, and soft-
   );
 });
 
-test('users-roles-permissions repository fails closed when DataSource is unavailable and not seeded', async () => {
+test('users-roles-permissions repository fails closed when DataSource is unavailable', async () => {
   const repo = new SuperadminUsersRolesPermissionsWriteRepository(undefined);
   await assert.rejects(
     () => repo.findAllAsync(),
@@ -69,6 +138,14 @@ test('users-roles-permissions repository fails closed when DataSource is unavail
   );
   await assert.rejects(
     () => repo.findByKeyAsync('ADMIN'),
+    (err: unknown) => err instanceof SuperadminUsersRolesPermissionsInternalException,
+  );
+  await assert.rejects(
+    () => repo.listPaginatedAsync({ page: 1, limit: 10 }),
+    (err: unknown) => err instanceof SuperadminUsersRolesPermissionsInternalException,
+  );
+  await assert.rejects(
+    () => repo.listUsersPaginatedAsync({ page: 1, limit: 10 }),
     (err: unknown) => err instanceof SuperadminUsersRolesPermissionsInternalException,
   );
 });

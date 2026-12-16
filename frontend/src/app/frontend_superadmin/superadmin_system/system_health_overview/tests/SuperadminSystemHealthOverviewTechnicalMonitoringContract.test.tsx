@@ -18,6 +18,7 @@
  */
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import SuperadminSystemHealthOverviewMain from '@/app/frontend_superadmin/superadmin_system/system_health_overview/components/SuperadminSystemHealthOverviewMain';
@@ -40,7 +41,12 @@ const LIVE_HEALTH_RESPONSE = {
 };
 
 function renderWithMessages(ui: ReactNode) {
-  return render(<NextIntlClientProvider locale="en" messages={messages}>{ui}</NextIntlClientProvider>);
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <NextIntlClientProvider locale="en" messages={messages}>{ui}</NextIntlClientProvider>
+    </QueryClientProvider>,
+  );
 }
 
 describe('SuperAdmin Technical Monitoring 15 Dimensions Contract', () => {

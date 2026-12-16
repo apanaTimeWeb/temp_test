@@ -6,6 +6,7 @@
  */
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import { superadminDataArchiveRetentionKeys } from '@/app/frontend_superadmin/superadmin_data/data_archive_retention/api/superadmin_data_archive_retention.query_keys';
 import {
   fetchArchiveOverview,
@@ -53,34 +54,52 @@ export function useSuperadminDataArchiveRetention() {
   const updateRuleMutation = useMutation({
     mutationFn: (payload: UpdateRetentionRulePayload) => updateRetentionRule(payload),
     onSuccess: () => {
+      toast.success('Retention rule policy updated in PostgreSQL', { id: 'retention-rule-updated' });
       closeRuleModal();
       queryClient.invalidateQueries({ queryKey: superadminDataArchiveRetentionKeys.rules() });
       queryClient.invalidateQueries({ queryKey: superadminDataArchiveRetentionKeys.overview() });
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : 'Failed to update retention rule', { id: 'retention-rule-error' });
     },
   });
 
   const unarchiveMutation = useMutation({
     mutationFn: (id: string) => unarchiveRecord(id),
     onSuccess: () => {
+      toast.success('Record queued for unarchive restoration', { id: 'record-unarchive-success' });
       queryClient.invalidateQueries({ queryKey: superadminDataArchiveRetentionKeys.records() });
       queryClient.invalidateQueries({ queryKey: superadminDataArchiveRetentionKeys.overview() });
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : 'Failed to unarchive record', { id: 'record-unarchive-error' });
     },
   });
 
   const legalHoldMutation = useMutation({
-    mutationFn: ({ id, reason }: { id: string; reason: string }) =>
-      toggleLegalHold(id, reason),
-    onSuccess: () => {
+    mutationFn: ({ id, reason, legalHold }: { id: string; reason: string; legalHold?: boolean }) =>
+      toggleLegalHold(id, reason, legalHold),
+    onSuccess: (res) => {
+      toast.success(res.isLegalHold ? 'Statutory legal hold applied' : 'Statutory legal hold released', { id: 'legal-hold-success' });
       queryClient.invalidateQueries({ queryKey: superadminDataArchiveRetentionKeys.records() });
       queryClient.invalidateQueries({ queryKey: superadminDataArchiveRetentionKeys.overview() });
       queryClient.invalidateQueries({ queryKey: superadminDataArchiveRetentionKeys.rules() });
     },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : 'Failed to toggle legal hold', { id: 'legal-hold-error' });
+    },
   });
+
+  const refetchAll = () => {
+    void Promise.all([overviewQuery.refetch(), rulesQuery.refetch(), recordsQuery.refetch()]);
+  };
 
   return {
     overview: overviewQuery.data,
     isOverviewPending: overviewQuery.isPending,
     overviewError: overviewQuery.error,
+    isRefreshing: overviewQuery.isFetching || rulesQuery.isFetching || recordsQuery.isFetching,
+    refetchAll,
 
     rules: rulesQuery.data ?? [],
     isRulesPending: rulesQuery.isPending,

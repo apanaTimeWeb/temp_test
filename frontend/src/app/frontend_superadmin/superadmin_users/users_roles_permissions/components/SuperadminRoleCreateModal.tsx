@@ -1,6 +1,6 @@
 'use client';
 // RESPONSIBILITY: Render role creation and duplication modal dialog.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { X, ShieldPlus, AlertCircle } from 'lucide-react';
 import type { RoleDefinition, RoleCategory, RoleAccessScope } from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/types/SuperadminRolesPermissionsManagementTypes';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
@@ -32,6 +32,13 @@ export default function SuperadminRoleCreateModal({
   const [description, setDescription] = useState('');
   const [templateId, setTemplateId] = useState(preselectedTemplateId || existingRoles[0]?.id || '');
   const [errorMsg, setErrorMsg] = useState('');
+
+  useEffect(() => {
+    if (isOpen) {
+      setTemplateId(preselectedTemplateId || existingRoles[0]?.id || '');
+      setErrorMsg('');
+    }
+  }, [isOpen, preselectedTemplateId, existingRoles]);
 
   if (!isOpen) return null;
 

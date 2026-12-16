@@ -1,7 +1,7 @@
 'use client';
 
 // DATA FLOW: TanStack Query (fetchPricingPlans, createPricingPlan, updatePricingPlan) -> useSuperadminPlansPricingCatalog -> PageClient.
-import { useCallback, useMemo, useRef } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createIdempotencyKey } from '@/lib/api';
 import {
@@ -11,6 +11,7 @@ import {
   type SuperadminPlansPricingCatalogCreatePayload,
 } from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/api/superadmin_plans_pricing_catalog.api';
 import { SUPERADMIN_PLANS_PRICING_CATALOG_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/api/superadmin_plans_pricing_catalog.query_keys';
+import type { PricingCatalogPaginationMeta } from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/schemas/SuperadminPlansPricingCatalogPlanSchema';
 import type {
   SuperadminSubscriptionPlan,
   SuperadminSubscriptionPlanFormValues,
@@ -20,14 +21,17 @@ import {
   mapDtoToPlan,
 } from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/utils/SuperadminPlansPricingCatalogMappers';
 
+const DEFAULT_PAGE_LIMIT = 12;
+
 export function useSuperadminPlansPricingCatalog() {
   const queryClient = useQueryClient();
   const idempotencyKeyRef = useRef<string | null>(null);
+  const [page, setPage] = useState(1);
 
-  const { data: catalogEnvelope, isPending, error } = useQuery({
-    queryKey: SUPERADMIN_PLANS_PRICING_CATALOG_QUERY_KEYS.list({}),
+  const { data: catalogEnvelope, isPending, isFetching, error, refetch } = useQuery({
+    queryKey: SUPERADMIN_PLANS_PRICING_CATALOG_QUERY_KEYS.list({ page, limit: DEFAULT_PAGE_LIMIT }),
     queryFn: async () => {
-      const res = await fetchPricingPlans();
+      const res = await fetchPricingPlans({ page, limit: DEFAULT_PAGE_LIMIT });
       if (!res.success) {
         throw new Error(res.message || 'Failed to load pricing catalog');
       }
@@ -39,6 +43,19 @@ export function useSuperadminPlansPricingCatalog() {
     const rawList = Array.isArray(catalogEnvelope?.data) ? catalogEnvelope.data : [];
     return rawList.map(mapDtoToPlan);
   }, [catalogEnvelope]);
+
+  const meta: PricingCatalogPaginationMeta = useMemo(
+    () =>
+      catalogEnvelope?.meta ?? {
+        total: plans.length,
+        page,
+        limit: DEFAULT_PAGE_LIMIT,
+        totalPages: Math.max(1, Math.ceil(plans.length / DEFAULT_PAGE_LIMIT)),
+        hasNextPage: false,
+        hasPrevPage: page > 1,
+      },
+    [catalogEnvelope?.meta, plans.length, page],
+  );
 
   const createMutation = useMutation({
     mutationFn: async ({ payload, key }: { payload: SuperadminPlansPricingCatalogCreatePayload; key: string }) => {
@@ -95,7 +112,12 @@ export function useSuperadminPlansPricingCatalog() {
 
   return {
     plans,
+    meta,
+    page,
+    setPage,
     isLoading: isPending,
+    isRefreshing: isFetching && !isPending,
+    refetchPlans: refetch,
     errorMessage: error instanceof Error ? error.message : null,
     savePlan,
   };

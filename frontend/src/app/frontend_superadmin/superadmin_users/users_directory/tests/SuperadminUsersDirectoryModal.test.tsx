@@ -2,6 +2,7 @@
 // FLOW: Test runner -> frontend_superadmin/superadmin_users/users_directory/tests/SuperadminUsersDirectoryModal.test.tsx -> translated modal -> user dismissal event -> confirmation decision -> close callback assertion.
 /* @vitest-environment jsdom */
 import { NextIntlClientProvider } from 'next-intl';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import messages from '@/app/frontend_superadmin/superadmin_users/users_directory/locales/superadmin_users_overview_en.json';
@@ -19,10 +20,13 @@ const CLOSE_SURFACES: CloseSurface[] = ['Cancel button', 'Escape key', 'backdrop
 function renderModal() {
   const onClose = vi.fn();
   const handleSave = vi.fn();
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
   const view = render(
-    <NextIntlClientProvider locale="en" messages={messages}>
-      <SuperadminUsersDirectoryModal showModal editUser={null} onClose={onClose} handleSave={handleSave} />
-    </NextIntlClientProvider>,
+    <QueryClientProvider client={client}>
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <SuperadminUsersDirectoryModal showModal editUser={null} onClose={onClose} handleSave={handleSave} />
+      </NextIntlClientProvider>
+    </QueryClientProvider>,
   );
   return { ...view, onClose, handleSave };
 }

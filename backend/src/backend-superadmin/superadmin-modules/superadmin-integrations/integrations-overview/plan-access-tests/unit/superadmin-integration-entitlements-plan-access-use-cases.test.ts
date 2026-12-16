@@ -1,7 +1,9 @@
-// RESPONSIBILITY: Behavioral unit tests for superadmin-integration-entitlements-plan-access.
+// RESPONSIBILITY: Behavioral unit tests for superadmin-integration-entitlements-plan-access using SQL-backed FakeDataSource.
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
+
+import type { DataSource } from 'typeorm';
 
 import { SuperadminIntegrationEntitlementsPlanAccessRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/plan-access-mappers/superadmin-integration-entitlements-plan-access-rag.mapper.js';
 import { SuperadminIntegrationEntitlementsPlanAccessReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/plan-access-repositories/superadmin-integration-entitlements-plan-access-read.repository.js';
@@ -13,9 +15,58 @@ const fullActor = {
   permissions: ['superadmin.integration_entitlements.view', 'superadmin.integration_entitlements.manage'],
 };
 
-test('integration-entitlements-plan-access upserts, filters, and lists plan entitlements', async () => {
-  const repo = new SuperadminIntegrationEntitlementsPlanAccessReadRepository();
-  repo.seed([]);
+function createEntitlementsSqlFakeDataSource() {
+  const rows = new Map<string, Record<string, unknown>>();
+  let auditWrites = 0;
+  let outboxWrites = 0;
+
+  const execQuery = async (sql: string, params: unknown[] = []): Promise<unknown[]> => {
+    if (sql.includes('INSERT INTO public.audit_logs')) {
+      auditWrites += 1;
+      return [];
+    }
+    if (sql.includes('INSERT INTO public.outbox_events')) {
+      outboxWrites += 1;
+      return [];
+    }
+    if (sql.includes('INSERT INTO public.superadmin_integration_entitlements_records')) {
+      const id = String(params[0]);
+      const payload = JSON.parse(String(params[1])) as Record<string, unknown>;
+      rows.set(id, payload);
+      return [];
+    }
+    if (sql.includes('FROM public.superadmin_integration_entitlements_records')) {
+      let items = Array.from(rows.values());
+      let idx = 0;
+      if (sql.includes(`payload->>'planCode'`)) {
+        const planCode = String(params[idx++]);
+        items = items.filter((r) => r.planCode === planCode);
+      }
+      if (sql.includes(`payload->>'providerKey'`)) {
+        const providerKey = String(params[idx++]);
+        items = items.filter((r) => r.providerKey === providerKey);
+      }
+      if (sql.includes(`payload->>'allowed'`)) {
+        const allowed = params[idx++] === 'true';
+        items = items.filter((r) => r.allowed === allowed);
+      }
+      return items.map((payload) => ({ payload }));
+    }
+    return [];
+  };
+
+  const ds = {
+    isInitialized: true,
+    query: execQuery,
+    transaction: async <T>(work: (manager: { query: typeof execQuery }) => Promise<T>) => work({ query: execQuery }),
+  } as unknown as DataSource;
+
+  return { ds, getAuditWrites: () => auditWrites, getOutboxWrites: () => outboxWrites };
+}
+
+test('integration-entitlements-plan-access upserts, filters, and lists plan entitlements in PostgreSQL with audit/outbox', async () => {
+  const fake = createEntitlementsSqlFakeDataSource();
+  const repo = new SuperadminIntegrationEntitlementsPlanAccessReadRepository(fake.ds);
   const service = new SuperadminIntegrationEntitlementsPlanAccessService(repo);
 
   const res = await service.upsert(fullActor, {
@@ -26,6 +77,8 @@ test('integration-entitlements-plan-access upserts, filters, and lists plan enti
   assert.equal(res.allowed, true);
   assert.equal((await service.list(fullActor)).total, 1);
   assert.equal((await service.list(fullActor, { planCode: 'STARTER' })).total, 0);
+  assert.equal(fake.getAuditWrites(), 1);
+  assert.equal(fake.getOutboxWrites(), 1);
 
   const rag = SuperadminIntegrationEntitlementsPlanAccessRagMapper.toRagDocument([res]);
   assert.equal(rag.format, 'rag');
@@ -33,12 +86,12 @@ test('integration-entitlements-plan-access upserts, filters, and lists plan enti
 });
 
 test('integration-entitlements-plan-access fails closed when DataSource is uninitialized and enforces RBAC', async () => {
-  const unseededRepo = new SuperadminIntegrationEntitlementsPlanAccessReadRepository(undefined);
-  await assert.rejects(() => unseededRepo.findAllAsync(), /not initialized/i);
+  const uninitRepo = new SuperadminIntegrationEntitlementsPlanAccessReadRepository(undefined);
+  await assert.rejects(() => uninitRepo.findAllAsync(), /not initialized/i);
 
-  const seededRepo = new SuperadminIntegrationEntitlementsPlanAccessReadRepository();
-  seededRepo.seed([]);
-  const service = new SuperadminIntegrationEntitlementsPlanAccessService(seededRepo);
+  const fake = createEntitlementsSqlFakeDataSource();
+  const repo = new SuperadminIntegrationEntitlementsPlanAccessReadRepository(fake.ds);
+  const service = new SuperadminIntegrationEntitlementsPlanAccessService(repo);
 
   await assert.rejects(
     () => service.list({ actorId: 'a1', roleId: 'SUPERADMIN', permissions: [] }),

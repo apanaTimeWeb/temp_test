@@ -7,9 +7,9 @@ export const SUPERADMIN_FEATURES_URL_CONFIG = Object.freeze({
     TOGGLE_MODULE: '/api/v1/superadmin/features/overview/toggle',
     PLAN_ENTITLEMENTS: '/api/v1/superadmin/features/overview/plan-entitlements',
     SIMULATE_API_GUARD: '/api/v1/superadmin/features/overview/simulate-guard',
-    TENANT_OVERRIDES: '/api/v1/superadmin/features/tenant-overrides',
+    TENANT_OVERRIDES: '/api/v1/superadmin/features/overview/tenant-overrides',
     TENANT_OVERRIDE_DELETE: (overrideId: string) =>
-      `/api/v1/superadmin/features/tenant-overrides/${encodeURIComponent(overrideId)}`,
+      `/api/v1/superadmin/features/overview/tenant-overrides/${encodeURIComponent(overrideId)}`,
   },
   TENANTS_API: '/api/v1/superadmin/features/overview/libraries',
 });

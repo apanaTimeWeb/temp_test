@@ -3,10 +3,14 @@
 
 import React from 'react';
 import { describe, it, expect } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SuperadminAnalyticsUsageReportsMain } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/components/SuperadminAnalyticsUsageReportsMain';
 import { SuperadminAnalyticsUsageReportsKpiGrid } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/components/SuperadminAnalyticsUsageReportsKpiGrid';
+import { SuperadminAnalyticsUsageReportsFilterBar } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/components/SuperadminAnalyticsUsageReportsFilterBar';
+import { SuperadminAnalyticsUsageReportsCharts } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/components/SuperadminAnalyticsUsageReportsCharts';
+import { SuperadminAnalyticsUsageReportsExportModal } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/components/SuperadminAnalyticsUsageReportsExportModal';
+import { DEFAULT_USAGE_REPORTS_FILTERS } from '@/app/frontend_superadmin/superadmin_analytics/analytics_usage_reports/constants/SuperadminAnalyticsUsageReportsConstants';
 
 function renderWithClient(ui: React.ReactElement) {
   const queryClient = new QueryClient({
@@ -65,6 +69,58 @@ describe('SuperadminAnalyticsUsageReports Component Tests', () => {
       expect(screen.getByTestId('usage-export-pdf-btn')).toBeDefined();
       expect(screen.getByTestId('usage-export-print-btn')).toBeDefined();
       expect(screen.getByTestId('usage-export-download-btn')).toBeDefined();
+    });
+  });
+
+  it('does not inject hardcoded mock plan options when filterOptions is undefined', () => {
+    render(
+      <SuperadminAnalyticsUsageReportsFilterBar
+        filters={DEFAULT_USAGE_REPORTS_FILTERS}
+        searchInput=""
+        onSearchChange={() => {}}
+        onFilterChange={() => {}}
+        onResetFilters={() => {}}
+      />
+    );
+    expect(screen.queryByText('Starter Library')).toBeNull();
+    expect(screen.queryByText('Multi-Branch Enterprise')).toBeNull();
+  });
+
+  it('renders explicit empty states when chart usage arrays are empty', () => {
+    render(<SuperadminAnalyticsUsageReportsCharts usageTrends={[]} consumptionBreakdown={[]} />);
+    expect(screen.getByText(/No API or messaging ingress trajectory for the selected period/i)).toBeDefined();
+    expect(screen.getByText(/No quota consumption breakdown available for the selected filters/i)).toBeDefined();
+  });
+
+  it('disables all 5 export buttons while backend export request is in flight', async () => {
+    let resolveExport!: () => void;
+    const pendingExport = () =>
+      new Promise<void>((resolve) => {
+        resolveExport = resolve;
+      });
+
+    render(
+      <SuperadminAnalyticsUsageReportsExportModal
+        isOpen
+        onClose={() => {}}
+        records={[]}
+        onExportReport={pendingExport}
+      />
+    );
+
+    const csvBtn = screen.getByTestId('usage-export-csv-btn') as HTMLButtonElement;
+    fireEvent.click(csvBtn);
+
+    await waitFor(() => {
+      expect((screen.getByTestId('usage-export-excel-btn') as HTMLButtonElement).disabled).toBe(true);
+      expect((screen.getByTestId('usage-export-csv-btn') as HTMLButtonElement).disabled).toBe(true);
+      expect((screen.getByTestId('usage-export-pdf-btn') as HTMLButtonElement).disabled).toBe(true);
+      expect((screen.getByTestId('usage-export-print-btn') as HTMLButtonElement).disabled).toBe(true);
+      expect((screen.getByTestId('usage-export-download-btn') as HTMLButtonElement).disabled).toBe(true);
+    });
+
+    await act(async () => {
+      resolveExport();
     });
   });
 });

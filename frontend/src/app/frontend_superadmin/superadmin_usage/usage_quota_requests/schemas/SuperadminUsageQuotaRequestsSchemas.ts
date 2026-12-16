@@ -19,3 +19,49 @@ export const RejectQuotaRequestSchema = z.object({
 });
 
 export type RejectQuotaRequestFormValues = z.infer<typeof RejectQuotaRequestSchema>;
+
+export const QuotaUpgradeRequestRecordSchema = z.object({
+  id: z.string(),
+  libraryId: z.string(),
+  libraryName: z.string(),
+  planName: z.string().optional().default('Standard Plan'),
+  resourceType: z.enum(['BRANCH', 'ADMIN', 'STAFF', 'MEMBER', 'STORAGE', 'SMS', 'WHATSAPP', 'API']),
+  currentUsage: z.number().optional().default(0),
+  currentLimit: z.number(),
+  requestedLimit: z.number(),
+  unit: z.string().optional().default('units'),
+  businessJustification: z.string().optional().default(''),
+  submittedBy: z
+    .object({
+      name: z.string().default('Library Admin'),
+      email: z.string().default(''),
+      role: z.string().default('Admin'),
+    })
+    .optional()
+    .default({ name: 'Library Admin', email: '', role: 'Admin' }),
+  submittedAt: z.string().optional(),
+  requestedAt: z.string().optional(),
+  status: z.enum(['PENDING', 'APPROVED', 'REJECTED']),
+  reviewedBy: z.string().optional(),
+  reviewedAt: z.string().optional(),
+  reviewNotes: z.string().optional(),
+  rejectionReason: z.string().optional(),
+  addonFeeMonthlyInr: z.number().optional(),
+}).passthrough();
+
+export const QuotaRequestsKpisResponseSchema = z.object({
+  totalRequests: z.number().default(0),
+  pendingReviewCount: z.number().optional(),
+  pendingCount: z.number().optional(),
+  approvedCount: z.number().default(0),
+  rejectedCount: z.number().default(0),
+  branchExpansionRequestsCount: z.number().optional().default(0),
+}).passthrough();
+
+export const QuotaRequestsListEnvelopeSchema = z.object({
+  items: z.array(QuotaUpgradeRequestRecordSchema),
+  total: z.number().int().min(0).optional(),
+  page: z.number().int().min(1).optional(),
+  limit: z.number().int().min(1).optional(),
+  summary: QuotaRequestsKpisResponseSchema.optional(),
+});

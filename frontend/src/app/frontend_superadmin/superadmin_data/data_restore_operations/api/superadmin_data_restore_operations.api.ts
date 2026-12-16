@@ -2,12 +2,20 @@
 /**
  * @file superadmin_data_restore_operations.api.ts
  * @description API client for fetching backup history snapshots, executing authorized restores,
- * and triggering sandbox disaster recovery drills.
+ * verifying snapshot checksums, and triggering sandbox disaster recovery drills.
  */
 
 import { apiFetch, createIdempotencyKey } from '@/lib/api';
 import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { RESTORE_OPERATIONS_URLS } from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/config/superadmin_data_restore_operations.url_config';
+import {
+  BackupSnapshotRecordSchema,
+  RestoreDrillRecordSchema,
+  RestoreExecutionResponseSchema,
+  RestoreOperationsOverviewSchema,
+  VerifyChecksumResponseSchema,
+  type VerifyChecksumResponse,
+} from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/schemas/superadmin_data_restore_operations.schemas';
 import type {
   BackupSnapshotRecord,
   RestoreDrillRecord,
@@ -16,18 +24,29 @@ import type {
   RestoreOperationsOverview,
 } from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/types/superadmin_data_restore_operations.types';
 
+function assertNotFailureEnvelope(res: unknown): void {
+  if (res && typeof res === 'object' && 'success' in res && (res as { success?: unknown }).success === false) {
+    throw new Error(String((res as { message?: unknown }).message || 'Request failed'));
+  }
+}
+
+function unwrapPayload(res: unknown): unknown {
+  assertNotFailureEnvelope(res);
+  if (res && typeof res === 'object' && 'data' in res) {
+    const inner = (res as { data?: unknown }).data;
+    if (inner !== undefined && inner !== null) return inner;
+  }
+  return res;
+}
+
 export async function fetchRestoreOverview(): Promise<RestoreOperationsOverview> {
   const res = await apiFetch<unknown>(RESTORE_OPERATIONS_URLS.OVERVIEW);
-  if (res && typeof res === 'object' && 'success' in res) {
-    const env = res as { success?: boolean; message?: string; data?: RestoreOperationsOverview };
-    if (!env.success) {
-      throw new Error(env.message || 'Failed to load restore overview');
-    }
-    if (env.data) return env.data;
-  } else if (res && typeof res === 'object') {
-    return res as RestoreOperationsOverview;
+  const raw = unwrapPayload(res);
+  const parsed = RestoreOperationsOverviewSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new Error('Unexpected response from restore overview endpoint');
   }
-  throw new Error('Unexpected response from restore overview endpoint');
+  return parsed.data;
 }
 
 export async function fetchBackupSnapshots(filters?: {
@@ -36,57 +55,49 @@ export async function fetchBackupSnapshots(filters?: {
   search?: string;
 }): Promise<BackupSnapshotRecord[]> {
   const searchParams = new URLSearchParams();
-  if (filters?.scope) searchParams.set('scope', filters.scope);
-  if (filters?.tenantId) searchParams.set('tenantId', filters.tenantId);
-  if (filters?.search) searchParams.set('search', filters.search);
+  if (filters?.scope && filters.scope !== 'ALL') searchParams.set('scope', filters.scope);
+  if (filters?.tenantId && filters.tenantId !== 'ALL') searchParams.set('tenantId', filters.tenantId);
+  if (filters?.search?.trim()) searchParams.set('search', filters.search.trim());
   const qs = searchParams.toString();
   const endpoint = `${RESTORE_OPERATIONS_URLS.SNAPSHOTS_LIST}${qs ? `?${qs}` : ''}`;
 
   const res = await apiFetch<unknown>(endpoint);
-  if (res && typeof res === 'object' && 'success' in res && !(res as { success?: boolean }).success) {
-    throw new Error((res as { message?: string }).message || 'Failed to load backup snapshots');
-  }
+  assertNotFailureEnvelope(res);
   const items = extractSuperadminArray(res);
-  if (items) return items as BackupSnapshotRecord[];
-  if (res && typeof res === 'object' && Array.isArray((res as { data?: unknown }).data)) {
-    return (res as { data: BackupSnapshotRecord[] }).data;
-  }
-  return [];
+  const rawList = items ?? (Array.isArray(unwrapPayload(res)) ? (unwrapPayload(res) as unknown[]) : []);
+  return rawList
+    .map((item) => BackupSnapshotRecordSchema.safeParse(item))
+    .filter((r): r is { success: true; data: BackupSnapshotRecord } => r.success)
+    .map((r) => r.data);
 }
 
 export async function fetchDrillHistory(): Promise<RestoreDrillRecord[]> {
   const res = await apiFetch<unknown>(RESTORE_OPERATIONS_URLS.DRILLS_LIST);
-  if (res && typeof res === 'object' && 'success' in res && !(res as { success?: boolean }).success) {
-    throw new Error((res as { message?: string }).message || 'Failed to load drill history');
-  }
+  assertNotFailureEnvelope(res);
   const items = extractSuperadminArray(res);
-  if (items) return items as RestoreDrillRecord[];
-  if (res && typeof res === 'object' && Array.isArray((res as { data?: unknown }).data)) {
-    return (res as { data: RestoreDrillRecord[] }).data;
-  }
-  return [];
+  const rawList = items ?? (Array.isArray(unwrapPayload(res)) ? (unwrapPayload(res) as unknown[]) : []);
+  return rawList
+    .map((item) => RestoreDrillRecordSchema.safeParse(item))
+    .filter((r): r is { success: true; data: RestoreDrillRecord } => r.success)
+    .map((r) => r.data);
 }
 
 export async function executeRestore(
   payload: RestoreExecutionRequest,
   idempotencyKey?: string,
 ): Promise<RestoreExecutionResponse> {
-  const res = await apiFetch<RestoreExecutionResponse>(RESTORE_OPERATIONS_URLS.EXECUTE_RESTORE, {
+  const res = await apiFetch<unknown>(RESTORE_OPERATIONS_URLS.EXECUTE_RESTORE, {
     method: 'POST',
     idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
-    headers: {
-      'Content-Type': 'application/json',
-    },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
   });
-  if (res && typeof res === 'object' && 'success' in res) {
-    const env = res as unknown as { success?: boolean; message?: string; data?: RestoreExecutionResponse };
-    if (!env.success) throw new Error(env.message || 'Request failed');
-    if (env.data) return env.data;
-  } else if (res && typeof res === 'object') {
-    return res;
+  const raw = unwrapPayload(res);
+  const parsed = RestoreExecutionResponseSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new Error('Unexpected response from execute restore endpoint');
   }
-  throw new Error('Unexpected response from endpoint');
+  return parsed.data;
 }
 
 export async function triggerSandboxDrill(
@@ -94,20 +105,32 @@ export async function triggerSandboxDrill(
   notes: string,
   idempotencyKey?: string,
 ): Promise<RestoreDrillRecord> {
-  const res = await apiFetch<RestoreDrillRecord>(RESTORE_OPERATIONS_URLS.TRIGGER_DRILL, {
+  const res = await apiFetch<unknown>(RESTORE_OPERATIONS_URLS.TRIGGER_DRILL, {
     method: 'POST',
     idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
-    headers: {
-      'Content-Type': 'application/json',
-    },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ snapshotId, notes }),
   });
-  if (res && typeof res === 'object' && 'success' in res) {
-    const env = res as unknown as { success?: boolean; message?: string; data?: RestoreDrillRecord };
-    if (!env.success) throw new Error(env.message || 'Request failed');
-    if (env.data) return env.data;
-  } else if (res && typeof res === 'object') {
-    return res;
+  const raw = unwrapPayload(res);
+  const parsed = RestoreDrillRecordSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new Error('Unexpected response from sandbox drill endpoint');
   }
-  throw new Error('Unexpected response from endpoint');
+  return parsed.data;
+}
+
+export async function verifySnapshotChecksum(
+  snapshotId: string,
+  idempotencyKey?: string,
+): Promise<VerifyChecksumResponse> {
+  const res = await apiFetch<unknown>(RESTORE_OPERATIONS_URLS.VERIFY_CHECKSUM(snapshotId), {
+    method: 'POST',
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+  });
+  const raw = unwrapPayload(res);
+  const parsed = VerifyChecksumResponseSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new Error('Unexpected response from verify checksum endpoint');
+  }
+  return parsed.data;
 }

@@ -6,6 +6,10 @@ import { InjectDataSource } from '@nestjs/typeorm';
 
 import type { DataSource } from 'typeorm';
 
+import {
+  appendIntegrationsAuditAndOutbox,
+  runInIntegrationsTransaction,
+} from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/overview-repositories/integrations-overview-audit.helper.js';
 import type { SuperadminApiRateLimitPlanCode } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/policy-constants/superadmin-api-rate-limits-policy-constants.js';
 import { SuperadminApiRateLimitsPolicyInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/policy-exceptions/superadmin-api-rate-limits-policy-exceptions.js';
 
@@ -13,6 +17,9 @@ export interface ApiRateLimitPolicyEntityRecord {
   readonly planCode: string;
   readonly requestsPerMinute: number;
   readonly burstLimit: number;
+  readonly dailyQuota?: number;
+  readonly enforceIpAllowlist?: boolean;
+  readonly globalIpAllowlist?: readonly string[];
   readonly updatedAt: string;
 }
 
@@ -62,19 +69,39 @@ export class SuperadminApiRateLimitsPolicyRepository {
   }
 
   /**
-   * Inserts or updates a rate-limit policy record in PostgreSQL.
+   * Inserts or updates a rate-limit policy record in PostgreSQL with transactional audit + outbox.
    */
-  async saveAsync(record: ApiRateLimitPolicyEntityRecord): Promise<ApiRateLimitPolicyEntityRecord> {
+  async saveAsync(
+    record: ApiRateLimitPolicyEntityRecord,
+    actor?: { actorId?: string; roleId?: string },
+  ): Promise<ApiRateLimitPolicyEntityRecord> {
     const ds = this.assertReady();
     try {
-      const rows = (await ds.query(
-        `INSERT INTO public.superadmin_api_rate_limits_records (plan_code, payload, updated_at)
-         VALUES ($1, $2::jsonb, NOW())
-         ON CONFLICT (plan_code) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()
-         RETURNING payload`,
-        [record.planCode, JSON.stringify(record)],
-      )) as Array<{ payload?: ApiRateLimitPolicyEntityRecord }>;
-      return rows[0]?.payload ?? record;
+      return await runInIntegrationsTransaction(ds, async (exec) => {
+        const rows = (await exec(
+          `INSERT INTO public.superadmin_api_rate_limits_records (plan_code, payload, updated_at)
+           VALUES ($1, $2::jsonb, NOW())
+           ON CONFLICT (plan_code) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()
+           RETURNING payload`,
+          [record.planCode, JSON.stringify(record)],
+        )) as Array<{ payload?: ApiRateLimitPolicyEntityRecord }>;
+        await appendIntegrationsAuditAndOutbox(exec, {
+          actorId: actor?.actorId,
+          actorRole: actor?.roleId,
+          operation: 'API_RATE_LIMIT_POLICY_UPSERT',
+          eventType: 'superadmin.api_rate_limit_policy.updated',
+          resourceType: 'api_rate_limit_policy',
+          resourceId: record.planCode,
+          newValue: {
+            planCode: record.planCode,
+            requestsPerMinute: record.requestsPerMinute,
+            burstLimit: record.burstLimit,
+            dailyQuota: record.dailyQuota,
+            enforceIpAllowlist: record.enforceIpAllowlist,
+          },
+        });
+        return rows[0]?.payload ?? record;
+      });
     } catch (error: unknown) {
       if (error instanceof SuperadminApiRateLimitsPolicyInternalException) throw error;
       throw new SuperadminApiRateLimitsPolicyInternalException('Failed to persist API rate-limit policy in PostgreSQL');

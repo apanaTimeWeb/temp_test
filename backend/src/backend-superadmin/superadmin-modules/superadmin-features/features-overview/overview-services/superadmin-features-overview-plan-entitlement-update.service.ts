@@ -68,7 +68,13 @@ export class SuperadminFeaturesOverviewPlanEntitlementUpdateService {
       updatedAt: new Date().toISOString(),
     });
 
-    await this.repository.saveAsync(updated);
+    await this.repository.saveAsync(updated, {
+      actorId: actor.actorId,
+      actorRole: actor.roleId,
+      operation: SUPERADMIN_FEATURES_OVERVIEW_EVENTS.PLAN_ENTITLEMENT_UPDATED,
+      eventType: SUPERADMIN_FEATURES_OVERVIEW_EVENTS.PLAN_ENTITLEMENT_UPDATED,
+      payload: parsed.data,
+    });
 
     if (this.audit) {
       await this.audit.record({

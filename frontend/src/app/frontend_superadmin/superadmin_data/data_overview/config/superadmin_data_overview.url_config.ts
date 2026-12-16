@@ -3,11 +3,6 @@
 
 export const SUPERADMIN_DATA_OVERVIEW_ROUTES = {
   root: '/superadmin/superadmin_data/data_overview' as const,
-  backupOperations: '/superadmin/superadmin_data/data_backup_operations' as const,
-  restoreOperations: '/superadmin/superadmin_data/data_restore_operations' as const,
-  exportManagement: '/superadmin/superadmin_data/data_export_management' as const,
-  importMigration: '/superadmin/superadmin_data/data_import_migration' as const,
-  archiveRetention: '/superadmin/superadmin_data/data_archive_retention' as const,
 } as const;
 
 export const SUPERADMIN_DATA_OVERVIEW_API = {

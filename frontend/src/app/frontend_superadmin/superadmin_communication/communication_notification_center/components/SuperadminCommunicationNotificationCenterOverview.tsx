@@ -19,6 +19,7 @@ import { SuperadminCommunicationNotificationCenterListSkeleton } from '@/app/fro
 import { SuperadminCommunicationNotificationCenterEmptyState } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/components/SuperadminCommunicationNotificationCenterEmptyState';
 import { SuperadminCommunicationNotificationCenterOverviewKpis } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/components/SuperadminCommunicationNotificationCenterOverviewKpis';
 import { SuperadminCommunicationNotificationCenterOverviewFilters } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/components/SuperadminCommunicationNotificationCenterOverviewFilters';
+import { createIdempotencyKey } from '@/lib/api';
 
 export function SuperadminCommunicationNotificationCenterOverview() {
   const {
@@ -63,7 +64,7 @@ export function SuperadminCommunicationNotificationCenterOverview() {
   const handleRetry = async (notification: NotificationRecord, e: React.MouseEvent) => {
     e.stopPropagation();
     setRetryingId(notification.id);
-    const idempotencyKey = `idemp-retry-${notification.id}-${Date.now()}`;
+    const idempotencyKey = createIdempotencyKey();
     try {
       await retryMutation.mutateAsync({ id: notification.id, idempotencyKey });
     } finally {

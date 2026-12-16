@@ -27,8 +27,16 @@ export default function SuperadminBranchesOverviewTransferManagerModal({
       setError('Please provide the new manager name, email, and transfer reason.');
       return;
     }
+    if (phone.trim() && phone.trim().replace(/\D/g, '').length < 10) {
+      setError('Please enter a valid 10+ digit contact phone number.');
+      return;
+    }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       setError('Please enter a valid manager email address (e.g. name@domain.com).');
+      return;
+    }
+    if (reason.trim().length < 5) {
+      setError('Transfer reason must be at least 5 characters.');
       return;
     }
     onConfirmTransfer(branch.id, { name: name.trim(), email: email.trim(), phone: phone.trim() }, reason.trim());

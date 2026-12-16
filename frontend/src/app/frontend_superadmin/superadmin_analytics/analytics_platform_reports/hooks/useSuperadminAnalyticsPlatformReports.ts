@@ -54,7 +54,7 @@ export function useSuperadminAnalyticsPlatformReports() {
     [filters]
   );
 
-  const { data: response, isPending, isError, error, refetch } = useQuery({
+  const { data: response, isPending, isFetching, isError, error, refetch } = useQuery({
     queryKey: SUPERADMIN_PLATFORM_REPORTS_QUERY_KEYS.overview(queryFilters as unknown as Record<string, unknown>),
     queryFn: async () => {
       const res = await fetchPlatformReportsOverview(filters);
@@ -112,7 +112,8 @@ export function useSuperadminAnalyticsPlatformReports() {
 
   const exportReport = useCallback(
     async (format: ExportFormatType) => {
-      await exportMutation.mutateAsync(format);
+      const res = await exportMutation.mutateAsync(format);
+      return res.data?.report;
     },
     [exportMutation],
   );
@@ -127,6 +128,7 @@ export function useSuperadminAnalyticsPlatformReports() {
     reportData,
     filteredRecords,
     isPending,
+    isFetching,
     isError,
     error,
     refetch,

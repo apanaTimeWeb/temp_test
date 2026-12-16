@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Unit tests for webhooks-endpoints registration, SSRF blocking, update, ping, RAG, and fail-closed repository behavior.
+// RESPONSIBILITY: Behavioral unit tests for webhooks-endpoints registration, SSRF blocking, update, ping, RAG, audit/outbox, and fail-closed repository behavior.
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -19,17 +19,72 @@ const AUTHORIZED_ACTOR = {
   permissions: ['superadmin.webhooks.endpoints.view', 'superadmin.webhooks.endpoints.manage'],
 };
 
-test('webhooks-endpoints registers, updates, pings, emits RAG, and soft-deletes', async () => {
-  const service = new SuperadminWebhooksEndpointsService();
-  service.seed([]);
+function createSqlFakeDataSource() {
+  const rows = new Map<string, { payload: Record<string, unknown>; deleted_at: string | null }>();
+  let auditWrites = 0;
+  let outboxWrites = 0;
+
+  const execQuery = async (sql: string, params: unknown[] = []): Promise<unknown[]> => {
+    if (sql.includes('INSERT INTO public.audit_logs')) {
+      auditWrites += 1;
+      return [];
+    }
+    if (sql.includes('INSERT INTO public.outbox_events')) {
+      outboxWrites += 1;
+      return [];
+    }
+    if (sql.includes('INSERT INTO public.superadmin_webhooks_endpoints_records')) {
+      const id = String(params[0]);
+      const payload = JSON.parse(String(params[1])) as Record<string, unknown>;
+      rows.set(id, { payload, deleted_at: null });
+      return [];
+    }
+    if (sql.includes('UPDATE public.superadmin_webhooks_endpoints_records SET deleted_at = NOW()')) {
+      const id = String(params[0]);
+      const existing = rows.get(id);
+      if (existing && existing.deleted_at === null) {
+        existing.deleted_at = new Date().toISOString();
+        return [{ id }];
+      }
+      return [];
+    }
+    if (sql.includes('WHERE deleted_at IS NULL AND id = $1')) {
+      const id = String(params[0]);
+      const existing = rows.get(id);
+      return existing && existing.deleted_at === null ? [{ payload: existing.payload }] : [];
+    }
+    if (sql.includes('FROM public.superadmin_webhooks_endpoints_records WHERE deleted_at IS NULL')) {
+      return Array.from(rows.values())
+        .filter((r) => r.deleted_at === null)
+        .map((r) => ({ payload: r.payload }));
+    }
+    return [];
+  };
+
+  const ds = {
+    isInitialized: true,
+    query: execQuery,
+    transaction: async <T>(work: (manager: { query: typeof execQuery }) => Promise<T>) => work({ query: execQuery }),
+  } as unknown as DataSource;
+
+  return { ds, getAuditWrites: () => auditWrites, getOutboxWrites: () => outboxWrites };
+}
+
+test('webhooks-endpoints registers, updates, pings, emits RAG, and soft-deletes in PostgreSQL with audit/outbox', async () => {
+  const fake = createSqlFakeDataSource();
+  const repo = new SuperadminWebhooksEndpointsReadRepository(fake.ds);
+  const service = new SuperadminWebhooksEndpointsService(repo);
 
   const ep = await service.register(AUTHORIZED_ACTOR, {
     libraryId: 'lib-1',
     url: 'https://hooks.takshila.org/events',
+    description: 'Primary ERP hook',
     events: ['INVOICE.PAID'],
     enabled: true,
   });
   assert.equal(ep.enabled, true);
+  assert.equal(ep.description, 'Primary ERP hook');
+  assert.ok(ep.secretMasked?.startsWith('whsec_'));
 
   const updated = await service.update(AUTHORIZED_ACTOR, ep.id, { enabled: false });
   assert.equal(updated.id, ep.id);
@@ -37,6 +92,7 @@ test('webhooks-endpoints registers, updates, pings, emits RAG, and soft-deletes'
 
   const ping = await service.pingWebhook(AUTHORIZED_ACTOR, ep.id);
   assert.equal(ping.webhookId, ep.id);
+  assert.equal(ping.statusCode, 200);
 
   const rag = await service.list(AUTHORIZED_ACTOR, 'rag');
   assert.equal('chunks' in rag, true);
@@ -47,6 +103,8 @@ test('webhooks-endpoints registers, updates, pings, emits RAG, and soft-deletes'
 
   const deleted = await service.remove(AUTHORIZED_ACTOR, ep.id);
   assert.equal(deleted.deleted, true);
+  assert.equal(fake.getAuditWrites(), 3);
+  assert.equal(fake.getOutboxWrites(), 3);
 
   await assert.rejects(
     () => service.pingWebhook(AUTHORIZED_ACTOR, ep.id),
@@ -55,8 +113,9 @@ test('webhooks-endpoints registers, updates, pings, emits RAG, and soft-deletes'
 });
 
 test('webhooks-endpoints blocks SSRF URLs (non-HTTPS, localhost, private/metadata IPs)', async () => {
-  const service = new SuperadminWebhooksEndpointsService();
-  service.seed([]);
+  const fake = createSqlFakeDataSource();
+  const repo = new SuperadminWebhooksEndpointsReadRepository(fake.ds);
+  const service = new SuperadminWebhooksEndpointsService(repo);
 
   for (const unsafeUrl of [
     'http://hooks.takshila.org/events',
@@ -77,7 +136,7 @@ test('webhooks-endpoints blocks SSRF URLs (non-HTTPS, localhost, private/metadat
   }
 });
 
-test('webhooks-endpoints repository fails closed when DataSource is unavailable and not seeded', async () => {
+test('webhooks-endpoints repository fails closed when DataSource is unavailable', async () => {
   const repo = new SuperadminWebhooksEndpointsReadRepository(undefined);
   await assert.rejects(
     () => repo.findAllAsync(),

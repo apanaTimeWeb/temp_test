@@ -2,6 +2,7 @@
 // Feature-local formatters for Superadmin Data Overview
 
 export function formatGigabytes(gigabytes: number): string {
+  if (!Number.isFinite(gigabytes) || gigabytes < 0) return '0.0 GB';
   if (gigabytes >= 1024) {
     return `${(gigabytes / 1024).toFixed(2)} TB`;
   }
@@ -9,12 +10,27 @@ export function formatGigabytes(gigabytes: number): string {
 }
 
 export function formatDurationSeconds(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds <= 0) return '0s';
   if (seconds < 60) {
     return `${seconds}s`;
   }
   const mins = Math.floor(seconds / 60);
   const remSecs = seconds % 60;
   return `${mins}m ${remSecs}s`;
+}
+
+export function formatTimestamp(value: string | null | undefined): string {
+  if (!value) return 'Never recorded';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return value;
+  return d.toLocaleString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  });
 }
 
 export function getStatusBadgeVariant(status: string): { bg: string; text: string; label: string } {
@@ -38,17 +54,17 @@ export function getStatusBadgeVariant(status: string): { bg: string; text: strin
   }
 }
 
-const STORAGE_SWATCH_CLASS_BY_HEX: Record<string, string> = {
-  '#ec4899': 'sa-swatch-pink',
-  '#38bdf8': 'sa-swatch-sky',
-  '#facc15': 'sa-swatch-yellow',
-  '#a855f7': 'sa-swatch-purple',
-  '#6366f1': 'sa-swatch-default',
-  '#0ea5e9': 'sa-swatch-sky',
-  '#10b981': 'sa-swatch-default',
-  '#f59e0b': 'sa-swatch-yellow',
+const STORAGE_VARIANT_CLASSES: Record<string, string> = {
+  primary: 'bg-primary',
+  info: 'bg-info',
+  success: 'bg-success',
+  warning: 'bg-warning',
 };
 
-export function getStorageSwatchClass(colorHex: string): string {
-  return STORAGE_SWATCH_CLASS_BY_HEX[colorHex.toLowerCase()] ?? 'sa-swatch-default';
+export function getStorageSwatchClass(variantOrLegacy?: string, index: number = 0): string {
+  if (variantOrLegacy && variantOrLegacy in STORAGE_VARIANT_CLASSES) {
+    return STORAGE_VARIANT_CLASSES[variantOrLegacy];
+  }
+  const ordered = ['bg-primary', 'bg-info', 'bg-success', 'bg-warning'];
+  return ordered[index % ordered.length];
 }

@@ -1,40 +1,81 @@
-// RESPONSIBILITY: Shared domain record type for support-tickets.
-// FLOW: SuperadminSupportTicketsSearchRepository | SuperadminSupportTicketsService -> superadmin-support-tickets-record.types.ts
+// RESPONSIBILITY: Domain record, repository port, and pagination/audit contracts for superadmin-support-tickets.
+// FLOW: services/repositories/controllers -> superadmin-support-tickets-record.types.ts
 
-export type SupportTicketStatus =
-  | 'Open'
-  | 'In-Progress'
-  | 'Escalated'
-  | 'Resolved'
-  | 'Closed'
-  | 'Reopened';
-
-export type SupportTicketPriority = 'Urgent' | 'High' | 'Medium' | 'Low';
+export type SupportTicketStatus = 'Open' | 'In-Progress' | 'Escalated' | 'Resolved' | 'Closed' | 'Reopened';
+export type SupportTicketPriority = 'Low' | 'Medium' | 'High' | 'Urgent';
 
 export interface SupportTicketRecord {
-  readonly id: string;
-  readonly ticketNumber: string;
-  readonly libraryId: string;
-  readonly tenantName: string;
-  readonly category: string;
-  readonly priority: SupportTicketPriority;
-  readonly status: SupportTicketStatus;
-  readonly subject: string;
-  readonly assignedTo?: string;
-  readonly escalatedTo?: string;
-  readonly resolutionNotes?: string;
-  readonly desc?: string;
-  readonly contact?: string;
-  readonly phone?: string;
-  readonly email?: string;
-  readonly replies?: number;
-  readonly hasAttachment?: boolean;
-  readonly escalation?: Record<string, unknown>;
-  readonly resolution?: Record<string, unknown>;
-  readonly messages?: Array<Record<string, unknown>>;
-  readonly internalNotes?: Array<Record<string, unknown>>;
-  readonly attachmentsList?: Array<Record<string, unknown>>;
-  readonly timeLimitedAccess?: Record<string, unknown>;
-  readonly createdAt: string;
-  readonly updatedAt: string;
+  id: string;
+  libraryId: string;
+  tenantName: string;
+  category: string;
+  priority: SupportTicketPriority;
+  subject: string;
+  desc?: string;
+  contact?: string;
+  phone?: string;
+  email?: string;
+  status: SupportTicketStatus;
+  assignedTo: string;
+  escalatedTo?: string;
+  escalation?: Record<string, unknown>;
+  resolutionNotes?: string;
+  resolution?: Record<string, unknown>;
+  internalNotes?: Array<Record<string, unknown>>;
+  attachmentsList?: Array<Record<string, unknown>>;
+  timeLimitedAccess?: Record<string, unknown>;
+  messages?: Array<Record<string, unknown>>;
+  replies: number;
+  hasAttachment: boolean;
+  slaBreach: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SupportTicketsListQuery {
+  status?: string;
+  priority?: string;
+  category?: string;
+  search?: string;
+  page?: number;
+  limit?: number;
+}
+
+export interface SupportTicketsSummary {
+  total: number;
+  openCount: number;
+  slaBreachCount: number;
+  resolvedCount: number;
+}
+
+export interface SupportTicketsPageResult {
+  items: SupportTicketRecord[];
+  total: number;
+  page: number;
+  limit: number;
+  summary: SupportTicketsSummary;
+}
+
+export interface SupportTicketsAuditMeta {
+  actorId: string;
+  roleId?: string;
+  requestId?: string;
+  ipAddress?: string | null;
+}
+
+export interface SupportTicketsRepositoryPort {
+  findPageAsync(query: {
+    status?: string;
+    priority?: string;
+    category?: string;
+    search?: string;
+    page: number;
+    limit: number;
+  }): Promise<SupportTicketsPageResult>;
+  findByIdAsync(id: string): Promise<SupportTicketRecord | null>;
+  saveAsync(
+    record: SupportTicketRecord,
+    operation: 'create' | 'transition',
+    auditMeta: SupportTicketsAuditMeta,
+  ): Promise<SupportTicketRecord>;
 }

@@ -22,17 +22,33 @@ export default function SuperadminUsersRolesPermissionsPageClient({
   const {
     roles,
     filteredRoles,
+    rolesPage,
+    setRolesPage,
+    rolesPageSize,
+    setRolesPageSize,
+    totalRolesCount,
+    rolesSummary,
     isLoading,
+    isFetching,
     isError,
     errorMessage,
     refetch,
     userAccounts,
+    userAccountsSearch,
+    setUserAccountsSearch,
+    userAccountsStatus,
+    setUserAccountsStatus,
+    userAccountsPage,
+    setUserAccountsPage,
+    userAccountsPageSize,
+    setUserAccountsPageSize,
+    totalUserAccounts,
+    userAccountsSummary,
     roleCategoryFilter,
     setRoleCategoryFilter,
     searchQuery,
     setSearchQuery,
     createRole,
-    duplicateRole,
     updateRolePermissions,
     deleteCustomRole,
     toggleAccountLock,
@@ -55,6 +71,7 @@ export default function SuperadminUsersRolesPermissionsPageClient({
       }
     }
   }, []);
+
   const [editingRole, setEditingRole] = useState<RoleDefinition | null>(null);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [cloneTemplateId, setCloneTemplateId] = useState<string | undefined>(undefined);
@@ -85,14 +102,12 @@ export default function SuperadminUsersRolesPermissionsPageClient({
     setRoleToDelete(null);
   };
 
-  // Sync selected user when userAccounts updates
   const activeSecurityUser = selectedSecurityUser
     ? userAccounts.find((u) => u.id === selectedSecurityUser.id) || selectedSecurityUser
     : null;
 
   return (
     <div className="w-full max-w-full min-w-0 space-y-6 pb-12">
-      {/* Hero Header */}
       <SuperadminRolesOverviewHeader
         activeTab={activeTab}
         setActiveTab={setActiveTab}
@@ -100,12 +115,18 @@ export default function SuperadminUsersRolesPermissionsPageClient({
           setCloneTemplateId(undefined);
           setIsCreateModalOpen(true);
         }}
-        totalRolesCount={roles.length}
-        totalUsersCount={userAccounts.length}
+        totalRolesCount={rolesSummary?.totalRoles ?? totalRolesCount}
+        totalUsersCount={userAccountsSummary?.totalAccounts ?? totalUserAccounts}
+        onRefresh={() => void refetch()}
+        isRefreshing={isFetching}
       />
 
-      {/* KPI Cards */}
-      <SuperadminRolesKpiCards roles={roles} userAccounts={userAccounts} />
+      <SuperadminRolesKpiCards
+        roles={roles}
+        userAccounts={userAccounts}
+        rolesSummary={rolesSummary}
+        usersSummary={userAccountsSummary}
+      />
 
       {isError && (
         <div
@@ -127,7 +148,6 @@ export default function SuperadminUsersRolesPermissionsPageClient({
         </div>
       )}
 
-      {/* Main Tab Content */}
       {isLoading && roles.length === 0 ? (
         <SuperadminUsersRolesPermissionsListSkeleton />
       ) : activeTab === 'roles_matrix' ? (
@@ -140,6 +160,11 @@ export default function SuperadminUsersRolesPermissionsPageClient({
           onEditPermissions={(role) => setEditingRole(role)}
           onDuplicateRole={handleDuplicate}
           onDeleteRole={handleDeleteRole}
+          page={rolesPage}
+          pageSize={rolesPageSize}
+          totalItems={totalRolesCount}
+          onPageChange={setRolesPage}
+          onPageSizeChange={setRolesPageSize}
         />
       ) : (
         <SuperadminUserSecurityAccountsTable
@@ -153,10 +178,18 @@ export default function SuperadminUsersRolesPermissionsPageClient({
             const msg = triggerPasswordReset(uid);
             showToast(msg);
           }}
+          searchQuery={userAccountsSearch}
+          onSearchChange={setUserAccountsSearch}
+          statusFilter={userAccountsStatus}
+          onStatusFilterChange={setUserAccountsStatus}
+          page={userAccountsPage}
+          pageSize={userAccountsPageSize}
+          totalItems={totalUserAccounts}
+          onPageChange={setUserAccountsPage}
+          onPageSizeChange={setUserAccountsPageSize}
         />
       )}
 
-      {/* Matrix Editor Modal */}
       {editingRole && (
         <SuperadminRolePermissionEditorModal
           role={editingRole}
@@ -169,7 +202,6 @@ export default function SuperadminUsersRolesPermissionsPageClient({
         />
       )}
 
-      {/* Create / Clone Role Modal */}
       <SuperadminRoleCreateModal
         isOpen={isCreateModalOpen}
         onClose={() => setIsCreateModalOpen(false)}
@@ -185,7 +217,6 @@ export default function SuperadminUsersRolesPermissionsPageClient({
         }}
       />
 
-      {/* User Security & Active Sessions Modal */}
       {activeSecurityUser && (
         <SuperadminUserSecurityAuditModal
           user={activeSecurityUser}
@@ -199,7 +230,6 @@ export default function SuperadminUsersRolesPermissionsPageClient({
         />
       )}
 
-      {/* Delete Custom Role Confirmation Dialog */}
       {roleToDelete && (
         <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop backdrop-blur-sm p-4">
           <div className="w-full max-w-sm rounded-2xl border border-danger bg-card p-6 text-text-primary space-y-4 shadow-dialog">

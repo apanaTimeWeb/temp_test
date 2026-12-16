@@ -36,10 +36,13 @@ const SORT_COLUMN_MAP: Readonly<Record<string, string>> = Object.freeze({
  * AI Notes: Always preserves `deleted_at IS NULL` soft-delete boundary (Rule 29).
  */
 export class SuperadminPlansPricingCatalogSearchRepository {
-  constructor(private readonly masterDatabase: string) {
+  private readonly masterDatabase: string;
+
+  constructor(masterDatabase: string) {
     if (!/^[a-z][a-z0-9_]{0,62}$/.test(masterDatabase)) {
       throw new InternalServerErrorException('PLANS.DATABASE.CONFIG_INVALID');
     }
+    this.masterDatabase = masterDatabase;
   }
 
   private async verifyReadIsolation(q: CatalogSearchQueryRunner): Promise<void> {

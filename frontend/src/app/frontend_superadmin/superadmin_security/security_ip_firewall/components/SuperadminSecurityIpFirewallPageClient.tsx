@@ -2,7 +2,7 @@
 
 /** Responsibility: renders the superadmin_security IP Firewall route UI; delegates data & mutations to useSuperadminSecurityIpFirewall. */
 import { useState } from 'react';
-import { AlertCircle, Globe, Flame, Ban, ShieldCheck } from 'lucide-react';
+import { AlertCircle, Globe, Flame, Ban, ShieldCheck, RefreshCw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import SuperadminSecurityIpFirewallEmptyState from '@/app/frontend_superadmin/superadmin_security/security_ip_firewall/components/SuperadminSecurityIpFirewallEmptyState';
 import SuperadminSecurityIpFirewallListSkeleton from '@/app/frontend_superadmin/superadmin_security/security_ip_firewall/components/SuperadminSecurityIpFirewallListSkeleton';
@@ -15,17 +15,33 @@ export default function SuperadminSecurityIpFirewallPageClient() {
   const {
     ipRules,
     loading,
+    isRefreshing,
+    isCreating,
+    isExporting,
     errorMessage,
     newIp,
     setNewIp,
-    deletingIpId,
+    newAction,
+    setNewAction,
+    newReason,
+    setNewReason,
+    actionFilter,
+    setActionFilter,
+    searchQuery,
+    setSearchQuery,
+    page,
+    setPage,
+    pageSize,
+    setPageSize,
+    totalItems,
+    totalRulesCount,
     blockedCount,
     allowedCount,
+    deletingIpId,
     handleAddIp,
     handleDeleteIp,
-    handleForceLogout,
     handleExportLogs,
-    showToast,
+    refetch,
   } = useSuperadminSecurityIpFirewall();
 
   if (loading && ipRules.length === 0) {
@@ -44,7 +60,11 @@ export default function SuperadminSecurityIpFirewallPageClient() {
         </div>
       )}
 
-      {!errorMessage && ipRules.length === 0 && <SuperadminSecurityIpFirewallEmptyState filtered />}
+      {!errorMessage && ipRules.length === 0 && (
+        <SuperadminSecurityIpFirewallEmptyState
+          filtered={Boolean(searchQuery.trim() || actionFilter !== 'ALL')}
+        />
+      )}
 
       {/* Hero Header */}
       <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card">
@@ -74,8 +94,17 @@ export default function SuperadminSecurityIpFirewallPageClient() {
             </div>
             <div className="flex items-center gap-2 rounded-xl border border-border bg-primary-subtle px-3.5 py-2 text-xs font-bold text-primary-text">
               <Globe size={15} className="shrink-0" aria-hidden="true" />
-              <span>{ipRules.length} IP Rules Active</span>
+              <span>{totalRulesCount} IP Rules Active</span>
             </div>
+            <button
+              type="button"
+              onClick={refetch}
+              disabled={isRefreshing}
+              className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface hover:bg-surface-hover px-3.5 py-2 text-xs font-semibold text-text-primary motion-safe:transition-all cursor-pointer disabled:opacity-50"
+            >
+              <RefreshCw size={14} className={isRefreshing ? 'animate-spin' : ''} aria-hidden="true" />
+              <span>{isRefreshing ? 'Refreshing...' : 'Refresh'}</span>
+            </button>
           </div>
         </div>
       </div>
@@ -89,7 +118,7 @@ export default function SuperadminSecurityIpFirewallPageClient() {
               <Globe size={18} />
             </div>
           </div>
-          <div className="text-3xl font-extrabold text-purple-text tabular-nums">{ipRules.length}</div>
+          <div className="text-3xl font-extrabold text-purple-text tabular-nums">{totalRulesCount}</div>
           <div className="text-xs text-text-secondary mt-1">Configured subnets &amp; CIDRs</div>
         </div>
 
@@ -137,15 +166,26 @@ export default function SuperadminSecurityIpFirewallPageClient() {
           activeTab={activeTab}
           newIp={newIp}
           setNewIp={setNewIp}
+          newAction={newAction}
+          setNewAction={setNewAction}
+          newReason={newReason}
+          setNewReason={setNewReason}
+          actionFilter={actionFilter}
+          setActionFilter={setActionFilter}
+          searchQuery={searchQuery}
+          setSearchQuery={setSearchQuery}
           ipRules={ipRules}
-          sessions={[]}
-          failedLogins={[]}
+          page={page}
+          pageSize={pageSize}
+          totalItems={totalItems}
+          onPageChange={(nextZeroIndexed) => setPage(nextZeroIndexed + 1)}
+          onPageSizeChange={setPageSize}
+          isCreating={isCreating}
+          isExporting={isExporting}
           handleAddIp={handleAddIp}
           handleDeleteIp={handleDeleteIp}
-          deletingIpId={deletingIpId}
-          handleForceLogout={handleForceLogout}
           handleExportLogs={handleExportLogs}
-          showToast={showToast}
+          deletingIpId={deletingIpId}
         />
       </div>
     </div>

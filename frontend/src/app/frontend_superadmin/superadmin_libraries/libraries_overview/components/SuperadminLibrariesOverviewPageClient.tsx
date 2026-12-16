@@ -14,6 +14,7 @@ import SuperadminLibrariesCreateAccountModal from '@/app/frontend_superadmin/sup
 import SuperadminLibrariesImpersonateModal from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/components/SuperadminLibrariesImpersonateModal';
 import SuperadminLibrariesOverviewStatsCards from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/components/SuperadminLibrariesOverviewStatsCards';
 import SuperadminLibrariesOverviewFilterBar from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/components/SuperadminLibrariesOverviewFilterBar';
+import SuperadminLibrariesOverviewListSkeleton from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/components/SuperadminLibrariesOverviewListSkeleton';
 import type {
   LibraryMainAdminAccount,
   LibraryProvisioningResult,
@@ -26,7 +27,7 @@ import { useTranslations, useLocale } from 'next-intl';
 export default function SuperadminLibrariesOverviewPageClient() {
   const locale = useLocale();
   const t = useTranslations('SUPERADMIN_LIBRARIES');
-  const { libraries, loading, error, createLibrary, provisionMainAdmin, updateLibrary, toggleStatus } = useSuperadminLibrariesOverview();
+  const { libraries, loading, error, refetch, createLibrary, provisionMainAdmin, impersonateLibrary, updateLibrary, toggleStatus } = useSuperadminLibrariesOverview();
   
   const [selected, setSelected] = useState<SuperadminLibrariesLibrary | null>(null);
   const [panelMode, setPanelMode] = useState<SuperadminLibrariesPanelMode>('view');
@@ -62,11 +63,8 @@ export default function SuperadminLibrariesOverviewPageClient() {
   const handleAddBranch = useCallback(async (tenantId: string, newBranch: SuperadminBranchRecord) => {
     const cur = libraries.find((l) => l.id === tenantId);
     if (!cur) return;
-    const updated = [...(cur.branchList || []), newBranch];
-    await updateLibrary(tenantId, { branchList: updated, branches: updated.length });
-    setBranchModalLib((prev) => (prev?.id === tenantId ? { ...prev, branchList: updated, branches: updated.length } : prev));
-    showToast(`Branch "${newBranch.name}" created under "${cur.owner}"!`);
-  }, [libraries, showToast, updateLibrary]);
+    showToast(`Open Branches Overview to provision physical branch "${newBranch.name}" with seat & shift setup for "${cur.name}".`, true);
+  }, [libraries, showToast]);
 
   const handleSaveModules = useCallback(async (tenantId: string, updatedModules: Record<string, boolean>) => {
     const cur = libraries.find((l) => l.id === tenantId);
@@ -84,7 +82,7 @@ export default function SuperadminLibrariesOverviewPageClient() {
       const createdRes = await createLibrary({
         code: res.libraryCode || newLib.id,
         name: newLib.name,
-        city: newLib.location || 'New Delhi',
+        city: newLib.location?.trim() || '',
       });
       const createdObj = createdRes as { data?: { id?: string }; id?: string } | null;
       const createdLibraryId = createdObj?.data?.id ?? createdObj?.id;
@@ -133,29 +131,20 @@ export default function SuperadminLibrariesOverviewPageClient() {
     } catch { showToast(SUPERADMIN_LIBRARIES_TOASTS.STATUS_ERROR, true); }
   }, [libraries, showToast, toggleStatus]);
 
-  const handleDuplicateLibrary = useCallback((lib: SuperadminLibrariesLibrary) => {
+  const handleDuplicateLibrary = useCallback(async (lib: SuperadminLibrariesLibrary) => {
     const entropy = globalThis.crypto?.randomUUID?.().replace(/-/g, '').slice(0, 6).toUpperCase() || Date.now().toString(36).toUpperCase();
-    const cloneId = `LIB-${entropy}`;
-    const cloned: SuperadminLibrariesLibrary = {
-      ...lib,
-      id: cloneId,
-      name: `${lib.name} (Clone)`,
-      joinedAt: new Date().toISOString().split('T')[0],
-      students: 0,
-      revenue: 0,
-    };
-    void handleLibraryCreated(cloned, {
-      tenantId: cloneId,
-      libraryCode: cloneId,
-      adminEmail: `admin@${cloneId.toLowerCase()}.libraryos.com`,
-      invitationUrl: `https://app.libraryos.com/invite?token=tok_${cloneId}`,
-      invitationToken: `tok_${cloneId}`,
-      provisionedAt: new Date().toISOString(),
-      branchesCreatedCount: lib.branches || 1,
-      status: 'provisioned',
-    });
-    showToast(`Library configuration cloned as ${cloned.name} (${cloneId})`);
-  }, [handleLibraryCreated, showToast]);
+    const cloneCode = `LIB-${entropy}`;
+    try {
+      await createLibrary({
+        code: cloneCode,
+        name: `${lib.name} (Clone)`,
+        city: lib.location?.trim() || '',
+      });
+      showToast(`Library cloned cleanly as ${lib.name} (Clone) (${cloneCode})`);
+    } catch (err: unknown) {
+      showToast(err instanceof Error ? err.message : 'Failed to duplicate library', true);
+    }
+  }, [createLibrary, showToast]);
 
   const totalRevenue = libraries.reduce((sum, l) => sum + l.revenue, 0);
   const activeCount = libraries.filter((l) => l.status === 'Active').length;
@@ -186,12 +175,19 @@ export default function SuperadminLibrariesOverviewPageClient() {
     [handleDuplicateLibrary, handleSuspend, handleToggleAdminPanel, locale, showToast, t],
   );
 
-  if (loading) return <div className="rounded-2xl border border-border bg-card p-8 text-center text-secondary">{t('COPY.LOADING_SAMPLE_LIBRARY_RECORDS')}</div>;
+  if (loading) return <SuperadminLibrariesOverviewListSkeleton />;
 
   return (
     <div className="w-full max-w-full min-w-0 pb-10">
-      {error && <div className="mb-6 rounded-xl border border-border bg-danger-bg p-4 text-xs text-danger-text">{error}</div>}
-      <SuperadminLibrariesOverviewHeader onCreateNew={() => setIsCreateModalOpen(true)} onExportCsv={() => downloadSuperadminLibrariesCsv(filteredLibraries, 'libraries.csv')} onExportExcel={() => downloadSuperadminLibrariesExcel(filteredLibraries, 'libraries.xls')} onPrintRoster={() => printSuperadminLibrariesRoster(filteredLibraries, 'Registered Facilities')} />
+      {error && (
+        <div className="mb-6 rounded-xl border border-border bg-danger-bg p-4 text-xs text-danger-text flex flex-col sm:flex-row sm:items-center justify-between gap-2" role="alert">
+          <span>{error}</span>
+          <button type="button" onClick={() => void refetch()} className="font-bold underline hover:no-underline cursor-pointer self-start sm:self-auto">
+            Retry Query
+          </button>
+        </div>
+      )}
+      <SuperadminLibrariesOverviewHeader onCreateNew={() => setIsCreateModalOpen(true)} onExportCsv={() => downloadSuperadminLibrariesCsv(filteredLibraries, 'libraries.csv')} onExportExcel={() => downloadSuperadminLibrariesExcel(filteredLibraries, 'libraries.xls')} onPrintRoster={() => printSuperadminLibrariesRoster(filteredLibraries, 'Registered Facilities')} onRefresh={() => void refetch()} isRefreshing={loading} />
       <SuperadminLibrariesCreateAccountModal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} onLibraryCreated={handleLibraryCreated} existingCodes={libraries.map((l) => l.id)} />
       <SuperadminLibrariesOverviewStatsCards totalCount={libraries.length} activeCount={activeCount} totalStudents={totalStudents} totalRevenue={totalRevenue} locale={locale} />
       <SuperadminLibrariesOverviewFilterBar searchQuery={searchQuery} setSearchQuery={setSearchQuery} planFilter={planFilter} setPlanFilter={setPlanFilter} statusFilter={statusFilter} setStatusFilter={setStatusFilter} hasActiveFilters={searchQuery !== '' || planFilter !== 'all' || statusFilter !== 'all'} onResetFilters={() => { setSearchQuery(''); setPlanFilter('all'); setStatusFilter('all'); }} onExportCsv={() => downloadSuperadminLibrariesCsv(filteredLibraries, 'libraries.csv')} onExportExcel={() => downloadSuperadminLibrariesExcel(filteredLibraries, 'libraries.xls')} onPrintRoster={() => printSuperadminLibrariesRoster(filteredLibraries, 'Registered Facilities')} filteredCount={filteredLibraries.length} totalCount={libraries.length} />
@@ -209,7 +205,7 @@ export default function SuperadminLibrariesOverviewPageClient() {
       {selected && <SuperadminLibrariesOverviewPanel lib={selected} mode={panelMode} onClose={() => setSelected(null)} onSave={handleSave} onSuspend={handleSuspend} />}
       {branchModalLib && <SuperadminLibrariesBranchManagerModal lib={branchModalLib} onClose={() => setBranchModalLib(null)} onToggleAdminPanel={handleToggleAdminPanel} onAddBranch={handleAddBranch} />}
       {modulesModalLib && <SuperadminLibrariesManagerModulesModal lib={modulesModalLib} onClose={() => setModulesModalLib(null)} onSaveModules={handleSaveModules} />}
-      {impersonateLib && <SuperadminLibrariesImpersonateModal library={impersonateLib} onClose={() => setImpersonateLib(null)} />}
+      {impersonateLib && <SuperadminLibrariesImpersonateModal library={impersonateLib} onConfirmImpersonate={(payload) => impersonateLibrary(impersonateLib.id, payload)} onClose={() => setImpersonateLib(null)} />}
     </div>
   );
 }

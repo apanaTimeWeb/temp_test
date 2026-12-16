@@ -37,7 +37,11 @@ export default function SuperadminDashboardOverviewRecentBranchesTable({
 
       {/* Responsive Cards / Table Grid */}
       <div className="p-4 sm:p-6 divide-y divide-border">
-        {branches.map((branch) => (
+        {branches.length === 0 ? (
+          <div className="py-6 text-center text-xs text-text-secondary">
+            No branches match the current filters.
+          </div>
+        ) : branches.map((branch) => (
           <div
             key={branch.id}
             className="py-3.5 first:pt-0 last:pb-0 flex flex-col md:flex-row md:items-center justify-between gap-3 group"

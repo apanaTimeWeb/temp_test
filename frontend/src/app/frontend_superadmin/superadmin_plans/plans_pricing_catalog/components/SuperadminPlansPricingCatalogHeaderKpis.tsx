@@ -1,6 +1,6 @@
 'use client';
 
-import { Users, Package, Plus, Layers, CheckCircle2, IndianRupee, Calendar } from 'lucide-react';
+import { Users, Package, Plus, Layers, CheckCircle2, IndianRupee, Calendar, RefreshCw } from 'lucide-react';
 import { formatSuperadminSubscriptionsMajorPreviewCurrency } from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/utils/SuperadminPlansPricingCatalogFormatters';
 import type { SuperadminSubscriptionPlan } from '@/app/frontend_superadmin/superadmin_plans/plans_pricing_catalog/types/SuperadminPlansPricingCatalogTypes';
 
@@ -9,6 +9,8 @@ interface SuperadminPlansPricingCatalogHeaderKpisProps {
   selectedCycle: 'monthly' | 'half_yearly' | 'annual';
   onCycleChange: (cycle: 'monthly' | 'half_yearly' | 'annual') => void;
   onOpenAdd: () => void;
+  onRefresh?: () => void;
+  isRefreshing?: boolean;
   locale: string;
   t: (key: string) => string;
 }
@@ -18,6 +20,8 @@ export default function SuperadminPlansPricingCatalogHeaderKpis({
   selectedCycle,
   onCycleChange,
   onOpenAdd,
+  onRefresh,
+  isRefreshing = false,
   locale,
   t,
 }: SuperadminPlansPricingCatalogHeaderKpisProps) {
@@ -52,15 +56,29 @@ export default function SuperadminPlansPricingCatalogHeaderKpis({
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary hover:bg-primary-hover px-4 py-2.5 text-xs font-semibold text-on-primary shadow-card motion-safe:transition-all active:scale-95 cursor-pointer"
-            onClick={onOpenAdd}
-            data-testid="superadmin-subscriptions-subscriptions-overview-create-plan-2"
-          >
-            <Plus size={16} />
-            <span>{t('COPY.CREATE_PLAN')}</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            {onRefresh && (
+              <button
+                type="button"
+                disabled={isRefreshing}
+                onClick={onRefresh}
+                data-testid="superadmin_plans_pricing_catalog-refresh-btn"
+                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-border bg-surface hover:bg-surface-hover px-3.5 py-2.5 text-xs font-semibold text-text-primary motion-safe:transition-all cursor-pointer disabled:opacity-50"
+              >
+                <RefreshCw size={14} className={isRefreshing ? 'animate-spin' : ''} />
+                <span>{isRefreshing ? 'Refreshing...' : 'Refresh'}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary hover:bg-primary-hover px-4 py-2.5 text-xs font-semibold text-on-primary shadow-card motion-safe:transition-all active:scale-95 cursor-pointer"
+              onClick={onOpenAdd}
+              data-testid="superadmin-subscriptions-subscriptions-overview-create-plan-2"
+            >
+              <Plus size={16} />
+              <span>{t('COPY.CREATE_PLAN')}</span>
+            </button>
+          </div>
         </div>
       </div>
 

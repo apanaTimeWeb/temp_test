@@ -21,7 +21,7 @@ export const SuperadminIntegrationsOverviewApiKeyGenerateModal: React.FC<
   const [roleScope, setRoleScope] = useState('Platform Developer');
   const [rateLimitRpm, setRateLimitRpm] = useState(300);
   const [newIpInput, setNewIpInput] = useState('');
-  const [ipList, setIpList] = useState<string[]>(['10.0.0.0/16']);
+  const [ipList, setIpList] = useState<string[]>([]);
 
   if (!isOpen) return null;
 

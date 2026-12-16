@@ -14,7 +14,7 @@ interface SuperadminLibrariesOverviewActionButtonsProps {
   onToggleAdminPanel: (id: string) => void;
   onImpersonate?: (lib: SuperadminLibrariesLibrary) => void;
   onDuplicate?: (lib: SuperadminLibrariesLibrary) => void;
-  showToast: (msg: string) => void;
+  showToast: (msg: string, isErr?: boolean) => void;
 }
 
 export default function SuperadminLibrariesOverviewActionButtons({
@@ -82,8 +82,12 @@ export default function SuperadminLibrariesOverviewActionButtons({
         aria-label={`Send WhatsApp to ${library.owner}`}
         onClick={(e) => {
           e.stopPropagation();
-          const raw = library.phone || '9876543210';
+          const raw = library.phone || '';
           let digits = raw.replace(/\D/g, '');
+          if (!digits) {
+            showToast(`No phone number registered for "${library.name}".`, true);
+            return;
+          }
           if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
           const phone = digits.length === 10 ? `91${digits}` : digits;
           const msg = `Hello ${library.owner}, greetings from Smart Library SaaS SuperAdmin regarding your facility "${library.name}".`;

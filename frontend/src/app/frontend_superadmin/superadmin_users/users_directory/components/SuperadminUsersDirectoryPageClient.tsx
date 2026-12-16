@@ -37,12 +37,36 @@ export default function SuperadminUsersDirectoryPageClient() {
   const [statusFilter, setStatusFilter] = useState<'all' | 'Active' | 'Suspended'>('all');
   const [twoFactorFilter, setTwoFactorFilter] = useState<'all' | 'enabled' | 'disabled'>('all');
   const [branchFilter, setBranchFilter] = useState<string>('all');
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(10);
 
   const showToast = useCallback((msg: string) => {
     toast.message(msg, { id: 'superadmin:superadmin_users:SuperadminUsersDirectoryPageClient:feedback' });
   }, []);
 
-  const { users, isLoading, isError, errorMessage, refetch, saveUser, toggleUserStatus } = useSuperadminUsersDirectoryData(showToast);
+  const {
+    users,
+    total,
+    summary,
+    isLoading,
+    isRefreshing,
+    isError,
+    errorMessage,
+    refetch,
+    saveUser,
+    toggleUserStatus,
+    recordWhatsappDispatch,
+    isRecordingWhatsapp,
+  } = useSuperadminUsersDirectoryData({
+    search: searchQuery,
+    role: roleFilter,
+    status: statusFilter,
+    twoFactor: twoFactorFilter,
+    branch: branchFilter,
+    page,
+    limit,
+    showToast,
+  });
 
   const handleOpenEdit = useCallback((user: SuperadminUserData) => {
     setEditUser(user);
@@ -132,6 +156,7 @@ export default function SuperadminUsersDirectoryPageClient() {
     setStatusFilter('all');
     setTwoFactorFilter('all');
     setBranchFilter('all');
+    setPage(1);
   };
 
   const handleExportUsers = useCallback(() => {
@@ -180,19 +205,39 @@ export default function SuperadminUsersDirectoryPageClient() {
         t={t}
         users={users}
         filteredUsers={filteredUsers}
+        totalUsers={summary.totalUsers}
+        activeCountOverride={summary.activeCount}
+        twoFactorCountOverride={summary.twoFactorEnabledCount}
         searchQuery={searchQuery}
-        setSearchQuery={setSearchQuery}
+        setSearchQuery={(val) => {
+          setSearchQuery(val);
+          setPage(1);
+        }}
         roleFilter={roleFilter}
-        setRoleFilter={setRoleFilter}
+        setRoleFilter={(val) => {
+          setRoleFilter(val);
+          setPage(1);
+        }}
         statusFilter={statusFilter}
-        setStatusFilter={setStatusFilter}
+        setStatusFilter={(val) => {
+          setStatusFilter(val);
+          setPage(1);
+        }}
         twoFactorFilter={twoFactorFilter}
-        setTwoFactorFilter={setTwoFactorFilter}
+        setTwoFactorFilter={(val) => {
+          setTwoFactorFilter(val);
+          setPage(1);
+        }}
         branchFilter={branchFilter}
-        setBranchFilter={setBranchFilter}
+        setBranchFilter={(val) => {
+          setBranchFilter(val);
+          setPage(1);
+        }}
         availableBranches={availableBranches}
         hasActiveFilters={hasActiveFilters}
         resetAllFilters={resetAllFilters}
+        onRefresh={() => void refetch()}
+        isRefreshing={isRefreshing}
         onOpenInvite={() => {
           setEditUser(null);
           setShowModal(true);
@@ -232,6 +277,14 @@ export default function SuperadminUsersDirectoryPageClient() {
             users={filteredUsers}
             userCols={userCols}
             rolePermissions={SUPERADMIN_USERS_ROLE_PERMISSIONS}
+            page={page}
+            limit={limit}
+            total={total}
+            onPageChange={setPage}
+            onPageSizeChange={(nextLimit) => {
+              setLimit(nextLimit);
+              setPage(1);
+            }}
           />
         )}
       </div>
@@ -247,6 +300,8 @@ export default function SuperadminUsersDirectoryPageClient() {
         isOpen={showBulkWhatsApp}
         onClose={() => setShowBulkWhatsApp(false)}
         users={filteredUsers}
+        onRecordDispatch={recordWhatsappDispatch}
+        isRecordingDispatch={isRecordingWhatsapp}
       />
     </div>
   );

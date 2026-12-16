@@ -9,17 +9,41 @@ import { SuperadminAnalyticsPlatformReportsEmptyState } from '@/app/frontend_sup
 
 interface Props {
   records: PlatformReportTableRecord[];
+  isLoading?: boolean;
   onSelectRecord: (record: PlatformReportTableRecord) => void;
   onResetFilters: () => void;
+  totalCount?: number;
+  currentPage?: number;
+  pageSize?: number;
+  onPageChange?: (page: number) => void;
 }
 
-export function SuperadminAnalyticsPlatformReportsTable({ records, onSelectRecord, onResetFilters }: Props) {
-  const [currentPage, setCurrentPage] = useState(1);
-  const pageSize = 10;
-  const totalPages = Math.max(1, Math.ceil(records.length / pageSize));
-  const pagedRecords = records.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+export function SuperadminAnalyticsPlatformReportsTable({
+  records,
+  isLoading,
+  onSelectRecord,
+  onResetFilters,
+  totalCount,
+  currentPage: controlledPage,
+  pageSize: controlledPageSize,
+  onPageChange,
+}: Props) {
+  const [internalPage, setInternalPage] = useState(1);
+  const pageSize = controlledPageSize ?? 10;
+  const currentPage = controlledPage ?? internalPage;
+  const count = totalCount ?? records.length;
+  const totalPages = Math.max(1, Math.ceil(count / pageSize));
+  const pagedRecords = controlledPage ? records : records.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
-  if (records.length === 0) {
+  const handlePageChange = (page: number) => {
+    if (onPageChange) {
+      onPageChange(page);
+    } else {
+      setInternalPage(page);
+    }
+  };
+
+  if (records.length === 0 && !isLoading) {
     return <SuperadminAnalyticsPlatformReportsEmptyState onReset={onResetFilters} />;
   }
 
@@ -27,7 +51,7 @@ export function SuperadminAnalyticsPlatformReportsTable({ records, onSelectRecor
     <div className="rounded-2xl border border-border bg-card overflow-hidden shadow-card">
       <div className="p-4 border-b border-border flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <h3 className="text-sm font-bold text-text-primary">
-          Platform Directory Audit Records ({records.length})
+          Platform Directory Audit Records ({count})
         </h3>
         <span className="text-xs text-text-secondary">
           Page {currentPage} of {totalPages}
@@ -51,7 +75,16 @@ export function SuperadminAnalyticsPlatformReportsTable({ records, onSelectRecor
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
-            {pagedRecords.map((r) => {
+            {isLoading && pagedRecords.length === 0 ? (
+              Array.from({ length: 5 }).map((_, idx) => (
+                <tr key={`skeleton-${idx}`} className="motion-safe:animate-pulse">
+                  <td colSpan={10} className="py-3.5 px-4">
+                    <div className="h-4 rounded bg-input w-full" />
+                  </td>
+                </tr>
+              ))
+            ) : (
+              pagedRecords.map((r) => {
               const statusCfg = PLATFORM_STATUS_COLORS[r.status] ?? { bg: 'bg-input border-border', text: 'text-text-secondary' };
               const payCfg = PLATFORM_PAYMENT_STATUS_COLORS[r.paymentStatus] ?? { bg: 'bg-input border-border', text: 'text-text-secondary' };
               const maskedEmail = r.adminEmail ? r.adminEmail.replace(/^(.{2})(.*)(?=@)/, '$1***') : '—';
@@ -91,7 +124,8 @@ export function SuperadminAnalyticsPlatformReportsTable({ records, onSelectRecor
                   </td>
                 </tr>
               );
-            })}
+            })
+            )}
           </tbody>
         </table>
       </div>
@@ -99,12 +133,12 @@ export function SuperadminAnalyticsPlatformReportsTable({ records, onSelectRecor
       {/* Pagination Footer */}
       {totalPages > 1 && (
         <div className="p-3 border-t border-border flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-text-secondary bg-surface-zebra">
-          <span>Showing {(currentPage - 1) * pageSize + 1} to {Math.min(records.length, currentPage * pageSize)} of {records.length}</span>
+          <span>Showing {(currentPage - 1) * pageSize + 1} to {Math.min(count, currentPage * pageSize)} of {count}</span>
           <div className="flex items-center gap-1.5">
             <button
               type="button"
               disabled={currentPage === 1}
-              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              onClick={() => handlePageChange(Math.max(1, currentPage - 1))}
               className="p-1.5 rounded-lg border border-border bg-input text-text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
               aria-label="Previous page"
             >
@@ -114,7 +148,7 @@ export function SuperadminAnalyticsPlatformReportsTable({ records, onSelectRecor
             <button
               type="button"
               disabled={currentPage === totalPages}
-              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+              onClick={() => handlePageChange(Math.min(totalPages, currentPage + 1))}
               className="p-1.5 rounded-lg border border-border bg-input text-text-primary hover:bg-surface-hover disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
               aria-label="Next page"
             >

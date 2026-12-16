@@ -77,6 +77,7 @@ const TEST_LIBRARIES = [
 vi.mock('@/app/frontend_superadmin/superadmin_branches/branches_overview/api/superadmin_branches_overview.api', () => ({
   fetchSuperadminBranchesApi: vi.fn(async () => ({ success: true, data: TEST_BRANCHES })),
   fetchSuperadminBranchesLibrariesApi: vi.fn(async () => ({ success: true, data: TEST_LIBRARIES })),
+  fetchSuperadminBranchAuditLogsApi: vi.fn(async () => ({ success: true, data: [] })),
   createSuperadminBranchApi: vi.fn(async () => ({ success: true, data: { id: 'branch-created-1' } })),
   updateSuperadminBranchApi: vi.fn(async () => ({ success: true, data: {} })),
   updateSuperadminBranchStatusApi: vi.fn(async () => ({ success: true, data: {} })),

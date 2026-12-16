@@ -2,10 +2,11 @@
 // RESPONSIBILITY: RHF v7 + Zod modal for creating or configuring automated backup policies. No direct API calls.
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { X, CalendarClock, Loader2, Plus } from 'lucide-react';
+import { X, CalendarClock, Loader2, Plus, Save } from 'lucide-react';
+import type { SuperadminBackupSchedule } from '@/app/frontend_superadmin/superadmin_data/data_backup_operations/types/superadmin_data_backup_operations.types';
 import {
   SuperadminBackupScheduleSchema,
   type SuperadminBackupScheduleFormValues,
@@ -18,13 +19,26 @@ import {
 
 interface SuperadminDataBackupOperationsScheduleModalProps {
   isOpen: boolean;
+  initialSchedule?: SuperadminBackupSchedule | null;
   onClose: () => void;
   onSubmit: (values: SuperadminBackupScheduleFormValues) => void;
   isSubmitting: boolean;
 }
 
+const DEFAULT_SCHEDULE_VALUES: SuperadminBackupScheduleFormValues = {
+  name: '',
+  frequency: 'DAILY',
+  cronExpression: '0 0 * * *',
+  scope: 'FULL_PLATFORM',
+  storageTarget: 'DUAL_REGION',
+  retentionDays: 30,
+  encryptionStandard: 'AES_256_GCM',
+  isActive: true,
+};
+
 export function SuperadminDataBackupOperationsScheduleModal({
   isOpen,
+  initialSchedule,
   onClose,
   onSubmit,
   isSubmitting,
@@ -38,17 +52,26 @@ export function SuperadminDataBackupOperationsScheduleModal({
     reset,
   } = useForm<SuperadminBackupScheduleFormValues>({
     resolver: zodResolver(SuperadminBackupScheduleSchema),
-    defaultValues: {
-      name: '',
-      frequency: 'DAILY',
-      cronExpression: '0 0 * * *',
-      scope: 'FULL_PLATFORM',
-      storageTarget: 'DUAL_REGION',
-      retentionDays: 30,
-      encryptionStandard: 'AES_256_GCM',
-      isActive: true,
-    },
+    defaultValues: DEFAULT_SCHEDULE_VALUES,
   });
+
+  useEffect(() => {
+    if (!isOpen) return;
+    if (initialSchedule) {
+      reset({
+        name: initialSchedule.name,
+        frequency: initialSchedule.frequency,
+        cronExpression: initialSchedule.cronExpression,
+        scope: initialSchedule.scope,
+        storageTarget: initialSchedule.storageTarget,
+        retentionDays: initialSchedule.retentionDays,
+        encryptionStandard: initialSchedule.encryptionStandard,
+        isActive: initialSchedule.isActive,
+      });
+    } else {
+      reset(DEFAULT_SCHEDULE_VALUES);
+    }
+  }, [isOpen, initialSchedule, reset]);
 
   const selectedFrequency = watch('frequency');
 
@@ -82,7 +105,9 @@ export function SuperadminDataBackupOperationsScheduleModal({
             <span className="p-1.5 rounded-lg bg-primary-subtle text-primary-text">
               <CalendarClock size={16} />
             </span>
-            <span id="schedule-modal-title">Create Automated Backup Schedule</span>
+            <span id="schedule-modal-title">
+              {initialSchedule ? 'Edit Automated Backup Schedule' : 'Create Automated Backup Schedule'}
+            </span>
           </div>
           <button
             type="button"
@@ -246,8 +271,8 @@ export function SuperadminDataBackupOperationsScheduleModal({
                 </>
               ) : (
                 <>
-                  <Plus size={13} />
-                  <span>Create Policy</span>
+                  {initialSchedule ? <Save size={13} /> : <Plus size={13} />}
+                  <span>{initialSchedule ? 'Save Changes' : 'Create Policy'}</span>
                 </>
               )}
             </button>

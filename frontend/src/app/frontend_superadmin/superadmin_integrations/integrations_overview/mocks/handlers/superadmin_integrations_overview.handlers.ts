@@ -109,6 +109,15 @@ export const superadminIntegrationsOverviewHandlers = [
     })
   ),
 
+  http.post(SUPERADMIN_INTEGRATIONS_OVERVIEW_API.webhookTestPing(':id'), ({ params }) =>
+    HttpResponse.json({
+      success: true,
+      message: 'Webhook ping verified (HTTP 200 OK)',
+      data: { webhookId: String(params.id), statusCode: 200, responseSnippet: 'Ping verified' },
+      requestId: `req_wh_ping_${params.id}`,
+    })
+  ),
+
   http.get(SUPERADMIN_INTEGRATIONS_OVERVIEW_API.webhookRetriesList, () =>
     HttpResponse.json({
       success: true,

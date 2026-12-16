@@ -1,7 +1,7 @@
 // components/SuperadminUsageQuotaRequestsFilters.tsx
 // RESPONSIBILITY: Render search and filter controls for quota upgrade requests.
 import React from 'react';
-import { Search, RotateCcw } from 'lucide-react';
+import { RefreshCw, Search, RotateCcw } from 'lucide-react';
 import { useSuperadminUsageQuotaRequestsStore } from '@/app/frontend_superadmin/superadmin_usage/usage_quota_requests/state/useSuperadminUsageQuotaRequestsStore';
 import {
   QUOTA_FILTER_STATUS_OPTIONS,
@@ -12,7 +12,15 @@ import type {
   QuotaRequestResourceType,
 } from '@/app/frontend_superadmin/superadmin_usage/usage_quota_requests/types/SuperadminUsageQuotaRequestsTypes';
 
-export function SuperadminUsageQuotaRequestsFilters() {
+interface SuperadminUsageQuotaRequestsFiltersProps {
+  onRefresh?: () => void;
+  isRefreshing?: boolean;
+}
+
+export function SuperadminUsageQuotaRequestsFilters({
+  onRefresh,
+  isRefreshing,
+}: SuperadminUsageQuotaRequestsFiltersProps = {}) {
   const {
     search,
     status,
@@ -62,6 +70,19 @@ export function SuperadminUsageQuotaRequestsFilters() {
             </option>
           ))}
         </select>
+
+        {onRefresh && (
+          <button
+            type="button"
+            onClick={onRefresh}
+            disabled={isRefreshing}
+            title="Refresh Quota Requests"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer disabled:opacity-50"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+            <span>{isRefreshing ? 'Refreshing...' : 'Refresh'}</span>
+          </button>
+        )}
 
         <button
           type="button"

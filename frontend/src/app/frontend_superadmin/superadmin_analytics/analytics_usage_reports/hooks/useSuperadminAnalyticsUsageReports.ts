@@ -53,7 +53,7 @@ export function useSuperadminAnalyticsUsageReports() {
     [filters]
   );
 
-  const { data: response, isPending, isError, error, refetch } = useQuery({
+  const { data: response, isPending, isFetching, isError, error, refetch } = useQuery({
     queryKey: SUPERADMIN_USAGE_REPORTS_QUERY_KEYS.overview(queryFilters as unknown as Record<string, unknown>),
     queryFn: async () => {
       const res = await fetchUsageReportsOverview(filters);
@@ -67,25 +67,8 @@ export function useSuperadminAnalyticsUsageReports() {
   const reportData = response?.data;
 
   const filteredRecords = useMemo(() => {
-    if (!reportData?.items) return [];
-    return reportData.items.filter((item) => {
-      if (filters.status !== 'ALL' && item.status !== filters.status) return false;
-      if (filters.plan !== 'ALL' && item.plan !== filters.plan) return false;
-      if (filters.paymentStatus !== 'ALL' && item.paymentStatus !== filters.paymentStatus) return false;
-      if (filters.libraryId !== 'ALL' && item.libraryCode !== filters.libraryId) return false;
-      if (filters.searchQuery.trim()) {
-        const q = filters.searchQuery.toLowerCase();
-        const matches =
-          item.libraryCode.toLowerCase().includes(q) ||
-          item.libraryName.toLowerCase().includes(q) ||
-          item.branchName.toLowerCase().includes(q) ||
-          item.adminName.toLowerCase().includes(q) ||
-          item.adminEmail.toLowerCase().includes(q);
-        if (!matches) return false;
-      }
-      return true;
-    });
-  }, [reportData?.items, filters.status, filters.plan, filters.paymentStatus, filters.libraryId, filters.searchQuery]);
+    return reportData?.items ?? [];
+  }, [reportData?.items]);
 
   const updateFilter = useCallback((key: keyof SuperadminAnalyticsUsageReportsFilters, val: unknown) => {
     setFilters((prev) => ({ ...prev, [key]: val, page: 1 }));
@@ -112,7 +95,8 @@ export function useSuperadminAnalyticsUsageReports() {
 
   const exportReport = useCallback(
     async (format: ExportFormatType) => {
-      await exportMutation.mutateAsync(format);
+      const res = await exportMutation.mutateAsync(format);
+      return res.data?.report;
     },
     [exportMutation],
   );
@@ -127,6 +111,7 @@ export function useSuperadminAnalyticsUsageReports() {
     reportData,
     filteredRecords,
     isPending,
+    isFetching,
     isError,
     error,
     refetch,

@@ -17,8 +17,9 @@ import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobo
 interface SuperadminBillingCreateInvoiceModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onCreate: (invoice: SuperadminBillingInvoiceSample) => void;
+  onCreate: (invoice: SuperadminBillingInvoiceSample) => Promise<void> | void;
   nextInvoiceSequence: number;
+  isSubmitting?: boolean;
 }
 
 export default function SuperadminBillingCreateInvoiceModal({
@@ -26,11 +27,13 @@ export default function SuperadminBillingCreateInvoiceModal({
   onClose,
   onCreate,
   nextInvoiceSequence,
+  isSubmitting = false,
 }: SuperadminBillingCreateInvoiceModalProps) {
   const [mounted, setMounted] = useState(false);
 
   const [invoiceId, setInvoiceId] = useState(`INV-2026-${String(nextInvoiceSequence).padStart(4, '0')}`);
   const [selectedLibraryOption, setSelectedLibraryOption] = useState<string>('');
+  const [selectedLibraryId, setSelectedLibraryId] = useState<string>('');
   const [tenant, setTenant] = useState('');
   const [legalName, setLegalName] = useState('');
   const [billingAddress, setBillingAddress] = useState('');
@@ -61,6 +64,7 @@ export default function SuperadminBillingCreateInvoiceModal({
   const handleLibraryChange = (selectedName: string) => {
     setSelectedLibraryOption(selectedName);
     if (selectedName === '__custom__') {
+      setSelectedLibraryId('');
       setTenant('');
       setLegalName('');
       setGst('');
@@ -71,6 +75,7 @@ export default function SuperadminBillingCreateInvoiceModal({
     } else {
       const match = liveTenants.find((lib) => lib.name === selectedName);
       if (match) {
+        setSelectedLibraryId(match.id ?? '');
         setTenant(match.name);
         setLegalName(match.legalName);
         setGst(match.gst);
@@ -91,9 +96,13 @@ export default function SuperadminBillingCreateInvoiceModal({
   const igst = taxType === 'inter' ? Math.round(taxableAmount * 0.18) : 0;
   const totalAmount = taxableAmount + cgst + sgst + igst;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
+      if (!/^INV-2026-\d{4}$/.test(invoiceId.trim())) {
+        setFormError('Invoice Number must follow format INV-2026-XXXX (4 digits).');
+        return;
+      }
       if (tenant.trim().length < 2) {
         setFormError('Tenant name must be at least 2 characters.');
         return;
@@ -106,9 +115,14 @@ export default function SuperadminBillingCreateInvoiceModal({
         setFormError('GSTIN must be exactly 15 characters when provided.');
         return;
       }
+      if (email.trim().length > 0 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+        setFormError('Billing Contact Email must be a valid email address.');
+        return;
+      }
 
       const newInvoice: SuperadminBillingInvoiceSample = {
         id: invoiceId.trim(),
+        ...(selectedLibraryId ? { libraryId: selectedLibraryId } : {}),
         tenant: tenant.trim(),
         legalName: legalName.trim() || tenant.trim(),
         billingAddress: billingAddress.trim(),
@@ -142,8 +156,12 @@ export default function SuperadminBillingCreateInvoiceModal({
         ],
       };
 
-      onCreate(newInvoice);
-      onClose();
+      try {
+        await onCreate(newInvoice);
+        onClose();
+      } catch (err) {
+        setFormError(err instanceof Error ? err.message : 'Failed to create platform tax invoice.');
+      }
     };
 
     const modalContent = (
@@ -269,17 +287,19 @@ export default function SuperadminBillingCreateInvoiceModal({
             <div className="flex items-center justify-end gap-3 pt-3 border-t border-border">
               <button
                 type="button"
+                disabled={isSubmitting}
                 onClick={onClose}
-                className="rounded-xl border border-border bg-input px-4 py-2 font-semibold text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+                className="rounded-xl border border-border bg-input px-4 py-2 font-semibold text-secondary hover:text-primary hover:bg-surface-hover motion-safe:transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-5 py-2 font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:active:scale-95 motion-safe:transition-all cursor-pointer"
+                disabled={isSubmitting}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-5 py-2 font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:active:scale-95 motion-safe:transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Check size={14} />
-                <span>Generate Tax Invoice</span>
+                <span>{isSubmitting ? 'Creating...' : 'Generate Tax Invoice'}</span>
               </button>
             </div>
           </form>

@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Application service for subscriptions-active-subscribers (bulk whatsapp dispatch): orchestrates SuperadminSubscriptionsActiveSubscribersAuthorizationService, SuperadminSubscriptionsActiveSubscribersReadRepository, ActiveSubscribersWhatsAppDispatchPort; owns no SQL (Rule 7).
-// FLOW: SuperadminSubscriptionsActiveSubscribersQueryCommandController | SuperadminSubscriptionsActiveSubscribersQueryQueryController -> SuperadminSubscriptionsActiveSubscribersBulkWhatsappDispatchService -> SuperadminSubscriptionsActiveSubscribersAuthorizationService | SuperadminSubscriptionsActiveSubscribersReadRepository | ActiveSubscribersWhatsAppDispatchPort
+// RESPONSIBILITY: Application service for subscriptions-active-subscribers (bulk whatsapp dispatch): validates, filters eligible subscribers, and delegates transactional dispatch persistence.
+// FLOW: CommandController -> SuperadminSubscriptionsActiveSubscribersBulkWhatsappDispatchService -> ActiveSubscribersWhatsAppDispatchPort -> PostgreSQL
 
 import { Injectable, Optional } from '@nestjs/common';
 
@@ -9,20 +9,19 @@ import {
   SuperadminActiveSubscribersInternalException,
   SuperadminActiveSubscribersValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-exceptions/superadmin-subscriptions-active-subscribers-exceptions.js';
-import { SuperadminSubscriptionsActiveSubscribersReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-repositories/superadmin-subscriptions-active-subscribers-read.repository.js';
 import { SuperadminSubscriptionsActiveSubscribersAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-services/superadmin-subscriptions-active-subscribers-authorization.service.js';
 
-import type { ActiveSubscribersWhatsAppDispatchPort } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/contracts/core-contracts.stub.js';
-import type { SuperadminActiveSubscribersActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-types/superadmin-subscriptions-active-subscribers-types.js';
+import type {
+  ActiveSubscribersReadStoragePort,
+  ActiveSubscribersWhatsAppDispatchPort,
+  SuperadminActiveSubscribersActorContext,
+} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-active-subscribers/active-subscribers-types/superadmin-subscriptions-active-subscribers-types.js';
 
-/**
- * superadmin-subscriptions-active-subscribers-bulk-whatsapp-dispatch.service implementation.
- */
 @Injectable()
 export class SuperadminSubscriptionsActiveSubscribersBulkWhatsappDispatchService {
   constructor(
     private readonly auth: SuperadminSubscriptionsActiveSubscribersAuthorizationService,
-    private readonly repository: SuperadminSubscriptionsActiveSubscribersReadRepository,
+    private readonly repository: ActiveSubscribersReadStoragePort,
     @Optional() private readonly whatsappPort?: ActiveSubscribersWhatsAppDispatchPort,
   ) {}
 
@@ -60,11 +59,26 @@ export class SuperadminSubscriptionsActiveSubscribersBulkWhatsappDispatchService
     });
 
     const eligibleIds = eligible.map((item) => item.id);
+    if (eligibleIds.length === 0) {
+      return {
+        batchId: `noop-${actor.requestId}`,
+        dispatchedCount: 0,
+        skippedCount: parsed.data.subscriberIds.length,
+        eligibleIds: [],
+      };
+    }
+
     const result = await this.whatsappPort.sendBulk({
       subscriberIds: eligibleIds,
       templateKey: parsed.data.templateKey,
       message: parsed.data.message,
       requestId: actor.requestId,
+      auditMeta: {
+        actorId: actor.actorId,
+        roleId: actor.roleId,
+        requestId: actor.requestId,
+        ipAddress: actor.ipAddress,
+      },
     });
 
     return {

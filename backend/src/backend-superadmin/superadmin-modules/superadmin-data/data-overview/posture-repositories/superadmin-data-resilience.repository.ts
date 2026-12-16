@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Persistence layer for data-resilience-posture: fail-closed PostgreSQL queries for RPO/RTO posture and quick-backup persistence.
+// RESPONSIBILITY: Persistence layer for data-resilience-posture: fail-closed PostgreSQL queries for RPO/RTO posture, storage, activity, restore drill & quick-backup persistence.
 // FLOW: SuperadminDataResilienceService -> SuperadminDataResilienceRepository -> PostgreSQL
 
 import { randomUUID } from 'node:crypto';
@@ -6,9 +6,17 @@ import { randomUUID } from 'node:crypto';
 import { Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
-import type { DataSource } from 'typeorm';
+import type { DataSource, EntityManager } from 'typeorm';
 
 import { SuperadminDataResilienceInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-overview/posture-exceptions/superadmin-data-resilience-posture-exceptions.js';
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+function toNullableUuid(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const trimmed = String(value).trim();
+  return UUID_REGEX.test(trimmed) ? trimmed : null;
+}
 
 export interface DataResiliencePostureRecord {
   readonly rpoMinutes: number;
@@ -20,10 +28,16 @@ export interface DataResiliencePostureRecord {
 
 export interface QuickBackupCommandRecord {
   readonly id: string;
-  readonly snapshotId?: string;
-  readonly scope: 'PLATFORM_FULL';
+  readonly snapshotId: string;
+  readonly snapshotName?: string;
+  readonly scope: string;
+  readonly backupType?: 'FULL_PLATFORM' | 'TENANT_DATABASE_ONLY' | 'BLOB_STORAGE_ONLY';
+  readonly encryptionMode?: 'AES_256_GCM';
+  readonly dualRegionSync?: boolean;
+  readonly reason?: string;
   readonly status: 'QUEUED';
   readonly actorId: string;
+  readonly actorRole?: string;
   readonly createdAt: string;
 }
 
@@ -33,8 +47,8 @@ export interface DataOverviewMetricsRecord {
   readonly totalSnapshotsCount: number;
   readonly totalStorageUsedGb: number;
   readonly storageQuotaGb: number;
-  readonly lastBackupTimestamp: string;
-  readonly lastRestoreDrillTimestamp: string;
+  readonly lastBackupTimestamp: string | null;
+  readonly lastRestoreDrillTimestamp: string | null;
   readonly replicationHealth: 'OPTIMAL' | 'DEGRADED' | 'FAILED';
   readonly tenantIsolationIntegrity: 'VERIFIED_100_PERCENT' | 'ATTENTION_REQUIRED';
 }
@@ -47,7 +61,7 @@ export interface DataOverviewRpoRtoRecord {
   readonly testedRtoMinutes: number;
   readonly rtoStatus: 'COMPLIANT' | 'BREACHED';
   readonly lastDrillPassRate: number;
-  readonly nextScheduledDrill: string;
+  readonly nextScheduledDrill: string | null;
 }
 
 export interface DataOverviewActivityRecord {
@@ -65,7 +79,7 @@ export interface DataOverviewStorageCategoryRecord {
   readonly category: string;
   readonly sizeGb: number;
   readonly percentage: number;
-  readonly colorHex: string;
+  readonly variant: 'primary' | 'info' | 'success' | 'warning';
 }
 
 export interface RestoreDrillCommandRecord {
@@ -95,6 +109,67 @@ export class SuperadminDataResilienceRepository {
     return this.dataSource;
   }
 
+  private async runWithTransaction<T>(fn: (query: (sql: string, params?: unknown[]) => Promise<unknown>) => Promise<T>): Promise<T> {
+    const ds = this.assertReady();
+    if (typeof ds.transaction === 'function') {
+      return ds.transaction(async (manager: EntityManager) => fn((sql, params) => manager.query(sql, params)));
+    }
+    return fn((sql, params) => ds.query(sql, params));
+  }
+
+  private async recordAuditAndOutbox(
+    query: (sql: string, params?: unknown[]) => Promise<unknown>,
+    input: {
+      readonly actorId: string;
+      readonly actorRole: string;
+      readonly operation: string;
+      readonly resourceType: string;
+      readonly resourceId: string;
+      readonly eventType: string;
+      readonly detail: string;
+      readonly newValue: Record<string, unknown>;
+    },
+  ): Promise<void> {
+    const auditId = randomUUID();
+    const outboxId = randomUUID();
+    const eventId = randomUUID();
+    const requestId = randomUUID();
+
+    await query(
+      `INSERT INTO public.audit_logs
+        (id, actor_id, actor_role, operation, occurred_at, outcome, resource_type, resource_id, request_id, reason, device, detail, library_id, old_value, new_value, ip_address, created_at)
+       VALUES ($1, $2, $3, $4, NOW(), 'SUCCESS', $5, $6, $7, NULL, NULL, $8, NULL, NULL, $9::jsonb, NULL, NOW())`,
+      [
+        auditId,
+        toNullableUuid(input.actorId),
+        input.actorRole,
+        input.operation,
+        input.resourceType,
+        toNullableUuid(input.resourceId),
+        requestId,
+        input.detail,
+        JSON.stringify(input.newValue),
+      ],
+    );
+
+    await query(
+      `INSERT INTO public.outbox_events
+        (id, event_id, event_type, aggregate_id, payload, schema_version, available_at, published_at, attempt_count, status)
+       VALUES ($1, $2, $3, $4, $5::jsonb, 1, NOW(), NULL, 0, 'PENDING')`,
+      [
+        outboxId,
+        eventId,
+        input.eventType,
+        input.resourceId,
+        JSON.stringify({
+          resourceId: input.resourceId,
+          actorId: input.actorId,
+          ...input.newValue,
+        }),
+      ],
+    );
+  }
+
   /**
    * Queries PostgreSQL database size and latest backup recency to compute RPO/RTO posture.
    */
@@ -113,7 +188,7 @@ export class SuperadminDataResilienceRepository {
       const minutesSince =
         latestBackup?.minutes_since_last !== null && latestBackup?.minutes_since_last !== undefined
           ? Math.max(0, Math.round(Number(latestBackup.minutes_since_last)))
-          : 15;
+          : 0;
 
       return {
         rpoMinutes: minutesSince,
@@ -129,19 +204,45 @@ export class SuperadminDataResilienceRepository {
   }
 
   /**
-   * Persists a fail-closed QUEUED quick-backup record in PostgreSQL.
+   * Persists a fail-closed QUEUED quick-backup record in PostgreSQL with transactional audit/outbox logging.
    */
   async queueQuickBackupAsync(entry: QuickBackupCommandRecord): Promise<QuickBackupCommandRecord> {
-    const ds = this.assertReady();
     try {
-      const rows = (await ds.query(
-        `INSERT INTO public.superadmin_backup_operations_records (id, payload, updated_at)
-         VALUES ($1, $2::jsonb, NOW())
-         ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()
-         RETURNING payload`,
-        [entry.id, JSON.stringify({ ...entry, snapshotId: entry.id, kind: 'EXECUTION' })],
-      )) as Array<{ payload?: QuickBackupCommandRecord }>;
-      const saved = rows[0]?.payload ?? entry;
+      const payloadToSave = {
+        ...entry,
+        name: entry.snapshotName ?? entry.scope,
+        snapshotId: entry.snapshotId || entry.id,
+        kind: 'EXECUTION',
+      };
+
+      const saved = await this.runWithTransaction(async (query) => {
+        const rows = (await query(
+          `INSERT INTO public.superadmin_backup_operations_records (id, payload, updated_at)
+           VALUES ($1, $2::jsonb, NOW())
+           ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()
+           RETURNING payload`,
+          [entry.id, JSON.stringify(payloadToSave)],
+        )) as Array<{ payload?: QuickBackupCommandRecord }>;
+
+        await this.recordAuditAndOutbox(query, {
+          actorId: entry.actorId,
+          actorRole: entry.actorRole ?? 'SUPERADMIN',
+          operation: 'DATA_OVERVIEW_QUICK_BACKUP_QUEUED',
+          resourceType: 'backup_snapshot',
+          resourceId: entry.id,
+          eventType: 'superadmin.data_overview.quick_backup_queued',
+          detail: entry.reason ?? `Queued quick backup ${payloadToSave.name}`,
+          newValue: {
+            snapshotId: entry.id,
+            snapshotName: payloadToSave.name,
+            backupType: entry.backupType ?? 'FULL_PLATFORM',
+            dualRegionSync: entry.dualRegionSync ?? true,
+          },
+        });
+
+        return rows[0]?.payload ?? entry;
+      });
+
       return {
         ...saved,
         snapshotId: saved.snapshotId ?? saved.id,
@@ -164,32 +265,52 @@ export class SuperadminDataResilienceRepository {
           `SELECT
              COUNT(*) FILTER (WHERE COALESCE(payload->>'kind', '') = 'SCHEDULE')::int AS schedules_cnt,
              COUNT(*) FILTER (WHERE COALESCE(payload->>'kind', 'EXECUTION') <> 'SCHEDULE')::int AS snapshots_cnt,
+             COUNT(*) FILTER (WHERE UPPER(COALESCE(payload->>'status', '')) = 'FAILED')::int AS failed_cnt,
              MAX(updated_at) AS last_backup_at
            FROM public.superadmin_backup_operations_records
            WHERE deleted_at IS NULL`,
-        ) as Promise<Array<{ schedules_cnt?: number; snapshots_cnt?: number; last_backup_at?: string | Date | null }>>,
+        ) as Promise<Array<{ schedules_cnt?: number; snapshots_cnt?: number; failed_cnt?: number; last_backup_at?: string | Date | null }>>,
         ds.query(
-          `SELECT MAX(created_at) AS last_drill_at
+          `SELECT
+             MAX(created_at) AS last_drill_at,
+             COUNT(*) FILTER (WHERE status = 'FAILED')::int AS failed_drills_cnt
            FROM public.superadmin_restore_operations_records
            WHERE deleted_at IS NULL`,
-        ) as Promise<Array<{ last_drill_at?: string | Date | null }>>,
+        ) as Promise<Array<{ last_drill_at?: string | Date | null; failed_drills_cnt?: number }>>,
       ]);
 
       const b = backupStats[0] ?? {};
       const r = restoreStats[0] ?? {};
+      const schedulesCnt = Number(b.schedules_cnt ?? 0);
+      const snapshotsCnt = Number(b.snapshots_cnt ?? 0);
+      const failedBackups = Number(b.failed_cnt ?? 0);
+      const failedDrills = Number(r.failed_drills_cnt ?? 0);
       const totalStorageUsedGb = Number((posture.databaseBytes / (1024 * 1024 * 1024)).toFixed(3));
-      const rpoCompliant = posture.rpoMinutes <= 60;
+      const rpoCompliant = snapshotsCnt === 0 || posture.rpoMinutes <= 60;
+
+      let drScore = 100;
+      if (snapshotsCnt === 0) drScore -= 10;
+      if (schedulesCnt === 0) drScore -= 5;
+      if (!rpoCompliant) drScore -= 15;
+      drScore -= Math.min(30, failedBackups * 5 + failedDrills * 10);
+      drScore = Math.max(0, Math.min(100, drScore));
+
+      const replicationHealth: DataOverviewMetricsRecord['replicationHealth'] =
+        failedBackups > 2 ? 'FAILED' : failedBackups > 0 || !rpoCompliant ? 'DEGRADED' : 'OPTIMAL';
+
+      const tenantIsolationIntegrity: DataOverviewMetricsRecord['tenantIsolationIntegrity'] =
+        failedDrills > 0 ? 'ATTENTION_REQUIRED' : 'VERIFIED_100_PERCENT';
 
       return {
-        platformDrScore: posture.multiRegionReplicaHealthy && rpoCompliant ? 98 : 82,
-        activeSchedulesCount: Number(b.schedules_cnt ?? 0),
-        totalSnapshotsCount: Number(b.snapshots_cnt ?? 0),
+        platformDrScore: drScore,
+        activeSchedulesCount: schedulesCnt,
+        totalSnapshotsCount: snapshotsCnt,
         totalStorageUsedGb,
         storageQuotaGb: 100,
-        lastBackupTimestamp: b.last_backup_at ? new Date(b.last_backup_at).toISOString() : posture.generatedAt,
-        lastRestoreDrillTimestamp: r.last_drill_at ? new Date(r.last_drill_at).toISOString() : posture.generatedAt,
-        replicationHealth: posture.multiRegionReplicaHealthy ? 'OPTIMAL' : 'DEGRADED',
-        tenantIsolationIntegrity: 'VERIFIED_100_PERCENT',
+        lastBackupTimestamp: b.last_backup_at ? new Date(b.last_backup_at).toISOString() : null,
+        lastRestoreDrillTimestamp: r.last_drill_at ? new Date(r.last_drill_at).toISOString() : null,
+        replicationHealth,
+        tenantIsolationIntegrity,
       };
     } catch (error: unknown) {
       if (error instanceof SuperadminDataResilienceInternalException) throw error;
@@ -201,28 +322,70 @@ export class SuperadminDataResilienceRepository {
    * Queries RPO/RTO compliance metrics from PostgreSQL.
    */
   async getRpoRtoStatusAsync(): Promise<DataOverviewRpoRtoRecord> {
-    const posture = await this.getPostureAsync();
-    const targetRpoMinutes = 60;
-    const targetRtoMinutes = 120;
-    return {
-      targetRpoMinutes,
-      currentRpoMinutes: posture.rpoMinutes,
-      rpoStatus: posture.rpoMinutes <= targetRpoMinutes ? 'COMPLIANT' : 'BREACHED',
-      targetRtoMinutes,
-      testedRtoMinutes: posture.rtoMinutes,
-      rtoStatus: posture.rtoMinutes <= targetRtoMinutes ? 'COMPLIANT' : 'BREACHED',
-      lastDrillPassRate: 100,
-      nextScheduledDrill: new Date(Date.now() + 7 * 86_400_000).toISOString(),
-    };
+    const ds = this.assertReady();
+    try {
+      const [posture, drillStats, scheduleStats] = await Promise.all([
+        this.getPostureAsync(),
+        ds.query(
+          `SELECT
+             COUNT(*)::int AS total_drills,
+             COUNT(*) FILTER (WHERE status = 'COMPLETED' AND checksum_verified = true)::int AS passed_drills,
+             MAX(created_at) AS last_drill_at
+           FROM public.superadmin_restore_operations_records
+           WHERE deleted_at IS NULL`,
+        ) as Promise<Array<{ total_drills?: number; passed_drills?: number; last_drill_at?: string | Date | null }>>,
+        ds.query(
+          `SELECT MAX(updated_at) AS latest_schedule_at
+           FROM public.superadmin_backup_operations_records
+           WHERE deleted_at IS NULL AND COALESCE(payload->>'kind', '') = 'SCHEDULE'`,
+        ) as Promise<Array<{ latest_schedule_at?: string | Date | null }>>,
+      ]);
+
+      const d = drillStats[0] ?? {};
+      const totalDrills = Number(d.total_drills ?? 0);
+      const passedDrills = Number(d.passed_drills ?? 0);
+      const lastDrillPassRate = totalDrills > 0 ? Math.round((passedDrills / totalDrills) * 100) : 100;
+
+      const lastDrillMs = d.last_drill_at ? new Date(d.last_drill_at).getTime() : null;
+      const schedMs = scheduleStats[0]?.latest_schedule_at
+        ? new Date(scheduleStats[0].latest_schedule_at).getTime()
+        : null;
+      const baseMs = lastDrillMs ?? schedMs;
+      const nextScheduledDrill = baseMs ? new Date(baseMs + 7 * 86_400_000).toISOString() : null;
+
+      const targetRpoMinutes = 60;
+      const targetRtoMinutes = 120;
+      return {
+        targetRpoMinutes,
+        currentRpoMinutes: posture.rpoMinutes,
+        rpoStatus: posture.rpoMinutes <= targetRpoMinutes ? 'COMPLIANT' : 'BREACHED',
+        targetRtoMinutes,
+        testedRtoMinutes: posture.rtoMinutes,
+        rtoStatus: posture.rtoMinutes <= targetRtoMinutes ? 'COMPLIANT' : 'BREACHED',
+        lastDrillPassRate,
+        nextScheduledDrill,
+      };
+    } catch (error: unknown) {
+      if (error instanceof SuperadminDataResilienceInternalException) throw error;
+      throw new SuperadminDataResilienceInternalException('Failed to query RPO/RTO posture from PostgreSQL');
+    }
   }
 
   /**
-   * Queries recent backup and restore activity items from PostgreSQL.
+   * Queries recent backup, restore, export, import, and archive activity items from PostgreSQL.
    */
   async getRecentActivityAsync(): Promise<DataOverviewActivityRecord[]> {
     const ds = this.assertReady();
     try {
-      const [backupRows, restoreRows] = await Promise.all([
+      const regRows = (await ds.query(
+        `SELECT
+           to_regclass('public.superadmin_export_management_jobs')::text AS export_tbl,
+           to_regclass('public.superadmin_import_migration_batches')::text AS import_tbl,
+           to_regclass('public.superadmin_data_archive_retention_records')::text AS archive_tbl`,
+      )) as Array<{ export_tbl?: string | null; import_tbl?: string | null; archive_tbl?: string | null }>;
+      const reg = regRows[0] ?? {};
+
+      const [backupRows, restoreRows, exportRows, importRows, archiveRows] = await Promise.all([
         ds.query(
           `SELECT id::text AS id, payload, updated_at
            FROM public.superadmin_backup_operations_records
@@ -231,48 +394,114 @@ export class SuperadminDataResilienceRepository {
            LIMIT 10`,
         ) as Promise<Array<{ id: string; payload?: Record<string, unknown>; updated_at: string | Date }>>,
         ds.query(
-          `SELECT id::text AS id, operation_type, status, reason, created_at
-           FROM public.superadmin_restore_operations_records
-           WHERE deleted_at IS NULL
-           ORDER BY created_at DESC
+          `SELECT r.id::text AS id, r.operation_type, r.status, r.reason, r.created_at, l.name AS library_name
+           FROM public.superadmin_restore_operations_records r
+           LEFT JOIN public.libraries l ON l.id = r.target_library_id AND l.deleted_at IS NULL
+           WHERE r.deleted_at IS NULL
+           ORDER BY r.created_at DESC
            LIMIT 10`,
-        ) as Promise<Array<{ id: string; operation_type?: string; status?: string; reason?: string; created_at: string | Date }>>,
+        ) as Promise<Array<{ id: string; operation_type?: string; status?: string; reason?: string; created_at: string | Date; library_name?: string | null }>>,
+        reg.export_tbl
+          ? (ds.query(
+              `SELECT j.id::text AS id, j.dataset, j.format, j.status, j.created_at, l.name AS library_name
+               FROM public.superadmin_export_management_jobs j
+               LEFT JOIN public.libraries l ON l.id::text = j.library_id AND l.deleted_at IS NULL
+               ORDER BY j.created_at DESC
+               LIMIT 10`,
+            ) as Promise<Array<{ id: string; dataset?: string; format?: string; status?: string; created_at: string | Date; library_name?: string | null }>>)
+          : Promise.resolve([]),
+        reg.import_tbl
+          ? (ds.query(
+              `SELECT b.id::text AS id, b.entity_type, b.batch_number, b.original_file_name, b.status, b.created_at, l.name AS library_name
+               FROM public.superadmin_import_migration_batches b
+               LEFT JOIN public.libraries l ON l.id::text = b.library_id AND l.deleted_at IS NULL
+               ORDER BY b.created_at DESC
+               LIMIT 10`,
+            ) as Promise<Array<{ id: string; entity_type?: string; batch_number?: string | null; original_file_name?: string | null; status?: string; created_at: string | Date; library_name?: string | null }>>)
+          : Promise.resolve([]),
+        reg.archive_tbl
+          ? (ds.query(
+              `SELECT a.id::text AS id, a.payload, a.updated_at
+               FROM public.superadmin_data_archive_retention_records a
+               ORDER BY a.updated_at DESC
+               LIMIT 10`,
+            ) as Promise<Array<{ id: string; payload?: Record<string, unknown>; updated_at: string | Date }>>)
+          : Promise.resolve([]),
       ]);
+
+      const toActivityStatus = (raw: string | undefined): DataOverviewActivityRecord['status'] => {
+        const s = String(raw ?? 'SUCCESS').toUpperCase();
+        if (s === 'FAILED' || s === 'CANCELLED') return 'FAILED';
+        if (s === 'QUEUED' || s === 'IN_PROGRESS' || s === 'PENDING_VERIFICATION' || s === 'RUNNING' || s === 'VALIDATING' || s === 'COMMITTING') {
+          return 'IN_PROGRESS';
+        }
+        return 'SUCCESS';
+      };
 
       const mappedBackups: DataOverviewActivityRecord[] = backupRows.map((row) => {
         const p = row.payload ?? {};
-        const rawStatus = String(p.status ?? 'SUCCESS').toUpperCase();
-        const status: DataOverviewActivityRecord['status'] =
-          rawStatus === 'FAILED' ? 'FAILED' : rawStatus === 'QUEUED' || rawStatus === 'IN_PROGRESS' ? 'IN_PROGRESS' : 'SUCCESS';
         return {
-          id: row.id,
+          id: `backup-${row.id}`,
           timestamp: row.updated_at ? new Date(row.updated_at).toISOString() : new Date().toISOString(),
           type: 'BACKUP',
-          title: String(p.name ?? p.scope ?? 'Platform Backup Operation'),
-          details: String(p.kind ?? 'EXECUTION'),
-          status,
-          durationSeconds: Number(p.durationSeconds ?? 12),
+          title: String(p.snapshotName ?? p.name ?? p.scope ?? 'Platform Backup Operation'),
+          details: String(p.reason ?? p.kind ?? 'EXECUTION'),
+          tenantName: p.targetLibraryName ? String(p.targetLibraryName) : 'Platform Global',
+          status: toActivityStatus(String(p.status ?? 'SUCCESS')),
+          durationSeconds: Number(p.durationSeconds ?? 0),
         };
       });
 
-      const mappedRestores: DataOverviewActivityRecord[] = restoreRows.map((row) => {
-        const rawStatus = String(row.status ?? 'SUCCESS').toUpperCase();
-        const status: DataOverviewActivityRecord['status'] =
-          rawStatus === 'FAILED' ? 'FAILED' : rawStatus === 'QUEUED' || rawStatus === 'IN_PROGRESS' ? 'IN_PROGRESS' : 'SUCCESS';
+      const mappedRestores: DataOverviewActivityRecord[] = restoreRows.map((row) => ({
+        id: `restore-${row.id}`,
+        timestamp: row.created_at ? new Date(row.created_at).toISOString() : new Date().toISOString(),
+        type: 'RESTORE',
+        title: String(row.operation_type ?? 'Restore / Sandbox Drill'),
+        details: String(row.reason ?? row.status ?? 'COMPLETED'),
+        tenantName: row.library_name ? String(row.library_name) : 'Platform Global',
+        status: toActivityStatus(row.status),
+        durationSeconds: 0,
+      }));
+
+      const mappedExports: DataOverviewActivityRecord[] = exportRows.map((row) => ({
+        id: `export-${row.id}`,
+        timestamp: row.created_at ? new Date(row.created_at).toISOString() : new Date().toISOString(),
+        type: 'EXPORT',
+        title: `Export ${String(row.dataset ?? 'DATA')} (${String(row.format ?? 'CSV')})`,
+        details: `Export status: ${String(row.status ?? 'COMPLETED')}`,
+        tenantName: row.library_name ? String(row.library_name) : 'Platform Global',
+        status: toActivityStatus(row.status),
+        durationSeconds: 0,
+      }));
+
+      const mappedImports: DataOverviewActivityRecord[] = importRows.map((row) => ({
+        id: `import-${row.id}`,
+        timestamp: row.created_at ? new Date(row.created_at).toISOString() : new Date().toISOString(),
+        type: 'IMPORT',
+        title: String(row.batch_number ?? `Import ${String(row.entity_type ?? 'BATCH')}`),
+        details: String(row.original_file_name ?? row.entity_type ?? 'Data ingestion'),
+        tenantName: row.library_name ? String(row.library_name) : 'Platform Global',
+        status: toActivityStatus(row.status),
+        durationSeconds: 0,
+      }));
+
+      const mappedArchives: DataOverviewActivityRecord[] = archiveRows.map((row) => {
+        const p = row.payload ?? {};
         return {
-          id: row.id,
-          timestamp: row.created_at ? new Date(row.created_at).toISOString() : new Date().toISOString(),
-          type: 'RESTORE',
-          title: String(row.operation_type ?? 'Restore / Sandbox Drill'),
-          details: String(row.reason ?? row.status ?? 'COMPLETED'),
-          status,
-          durationSeconds: 25,
+          id: `archive-${row.id}`,
+          timestamp: row.updated_at ? new Date(row.updated_at).toISOString() : new Date().toISOString(),
+          type: 'ARCHIVE',
+          title: String(p.title ?? p.entityType ?? 'Archive & Retention Action'),
+          details: String(p.summary ?? p.description ?? 'Retention record updated'),
+          tenantName: p.tenantName ? String(p.tenantName) : 'Platform Global',
+          status: 'SUCCESS',
+          durationSeconds: 0,
         };
       });
 
-      return [...mappedBackups, ...mappedRestores]
+      return [...mappedBackups, ...mappedRestores, ...mappedExports, ...mappedImports, ...mappedArchives]
         .sort((a, b) => Date.parse(b.timestamp) - Date.parse(a.timestamp))
-        .slice(0, 15);
+        .slice(0, 50);
     } catch (error: unknown) {
       if (error instanceof SuperadminDataResilienceInternalException) throw error;
       throw new SuperadminDataResilienceInternalException('Failed to query recent data activity from PostgreSQL');
@@ -280,31 +509,71 @@ export class SuperadminDataResilienceRepository {
   }
 
   /**
-   * Queries PostgreSQL relation sizes for storage breakdown visualization.
+   * Queries real PostgreSQL table relation sizes grouped by functional category for storage breakdown visualization.
    */
   async getStorageBreakdownAsync(): Promise<DataOverviewStorageCategoryRecord[]> {
-    const posture = await this.getPostureAsync();
-    const totalGb = Math.max(0.001, Number((posture.databaseBytes / (1024 * 1024 * 1024)).toFixed(3)));
-    const operationalGb = Number((totalGb * 0.55).toFixed(3));
-    const auditGb = Number((totalGb * 0.25).toFixed(3));
-    const backupsGb = Number((totalGb * 0.2).toFixed(3));
-    return [
-      { category: 'Core & Tenant Tables', sizeGb: operationalGb, percentage: 55, colorHex: '#6366f1' },
-      { category: 'Audit & Telemetry Logs', sizeGb: auditGb, percentage: 25, colorHex: '#06b6d4' },
-      { category: 'Snapshots & Archives', sizeGb: backupsGb, percentage: 20, colorHex: '#10b981' },
-    ];
+    const ds = this.assertReady();
+    try {
+      const rows = (await ds.query(
+        `SELECT
+           relname,
+           pg_total_relation_size(relid)::bigint AS size_bytes
+         FROM pg_stat_user_tables
+         WHERE schemaname = 'public'`,
+      )) as Array<{ relname?: string; size_bytes?: string | number }>;
+
+      if (!rows.length) {
+        const posture = await this.getPostureAsync();
+        const totalGb = Math.max(0.001, Number((posture.databaseBytes / (1024 * 1024 * 1024)).toFixed(3)));
+        return [{ category: 'PostgreSQL Database Storage', sizeGb: totalGb, percentage: 100, variant: 'primary' }];
+      }
+
+      let coreBytes = 0;
+      let auditBytes = 0;
+      let backupArchiveBytes = 0;
+      let transferBytes = 0;
+
+      for (const row of rows) {
+        const name = String(row.relname ?? '').toLowerCase();
+        const bytes = Math.max(0, Number(row.size_bytes ?? 0));
+        if (name.includes('audit') || name.includes('outbox') || name.includes('login_attempt')) {
+          auditBytes += bytes;
+        } else if (name.includes('backup') || name.includes('restore') || name.includes('archive')) {
+          backupArchiveBytes += bytes;
+        } else if (name.includes('import') || name.includes('export')) {
+          transferBytes += bytes;
+        } else {
+          coreBytes += bytes;
+        }
+      }
+
+      const totalBytes = Math.max(1, coreBytes + auditBytes + backupArchiveBytes + transferBytes);
+      const toGb = (bytes: number) => Number((bytes / (1024 * 1024 * 1024)).toFixed(3));
+      const toPct = (bytes: number) => Math.round((bytes / totalBytes) * 100);
+
+      return [
+        { category: 'Core & Tenant Tables', sizeGb: toGb(coreBytes), percentage: toPct(coreBytes), variant: 'primary' },
+        { category: 'Audit & Telemetry Logs', sizeGb: toGb(auditBytes), percentage: toPct(auditBytes), variant: 'info' },
+        { category: 'Backups & Archives', sizeGb: toGb(backupArchiveBytes), percentage: toPct(backupArchiveBytes), variant: 'success' },
+        { category: 'Import & Export Staging', sizeGb: toGb(transferBytes), percentage: toPct(transferBytes), variant: 'warning' },
+      ];
+    } catch (error: unknown) {
+      if (error instanceof SuperadminDataResilienceInternalException) throw error;
+      throw new SuperadminDataResilienceInternalException('Failed to query PostgreSQL storage breakdown');
+    }
   }
 
   /**
-   * Executes a real PostgreSQL metadata & checksum integrity verification drill and persists the record.
+   * Executes a real PostgreSQL metadata & checksum integrity verification drill and persists the record with audit/outbox logging.
    */
   async runRestoreDrillAsync(input: {
     drillId: string;
     actorId: string;
+    actorRole?: string;
   }): Promise<RestoreDrillCommandRecord> {
-    const ds = this.assertReady();
     const startMs = performance.now();
     try {
+      const ds = this.assertReady();
       const [latestBackupRows, tableStatsRows] = await Promise.all([
         ds.query(
           `SELECT id::text AS id
@@ -328,12 +597,31 @@ export class SuperadminDataResilienceRepository {
       const durationMs = Math.max(1, Math.round(performance.now() - startMs));
       const reason = `Verified ${tablesVerified} PostgreSQL public relations (${librariesCount} active tenant libraries) in ${durationMs}ms`;
 
-      await ds.query(
-        `INSERT INTO public.superadmin_restore_operations_records
-           (id, snapshot_id, target_library_id, operation_type, status, reason, actor_id, checksum_verified)
-         VALUES ($1, $2::uuid, NULL, 'SANDBOX_DRILL', 'COMPLETED', $3, $4, true)`,
-        [input.drillId, snapshotId, reason, input.actorId],
-      );
+      await this.runWithTransaction(async (query) => {
+        await query(
+          `INSERT INTO public.superadmin_restore_operations_records
+             (id, snapshot_id, target_library_id, operation_type, status, reason, actor_id, checksum_verified)
+           VALUES ($1, $2::uuid, NULL, 'SANDBOX_DRILL', 'COMPLETED', $3, $4, true)`,
+          [input.drillId, snapshotId, reason, input.actorId],
+        );
+
+        await this.recordAuditAndOutbox(query, {
+          actorId: input.actorId,
+          actorRole: input.actorRole ?? 'SUPERADMIN',
+          operation: 'DATA_OVERVIEW_RESTORE_DRILL_EXECUTED',
+          resourceType: 'restore_drill',
+          resourceId: input.drillId,
+          eventType: 'superadmin.data_overview.restore_drill_executed',
+          detail: reason,
+          newValue: {
+            drillId: input.drillId,
+            snapshotId,
+            tablesVerified,
+            durationMs,
+            checksumVerified: true,
+          },
+        });
+      });
 
       return {
         drillId: input.drillId,

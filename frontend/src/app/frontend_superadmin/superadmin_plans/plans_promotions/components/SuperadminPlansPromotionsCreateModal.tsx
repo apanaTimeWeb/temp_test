@@ -7,6 +7,8 @@ import type { SuperadminBillingPromoFormValues } from '@/app/frontend_superadmin
 
 interface CreateModalProps {
   showModal: boolean;
+  isEditing?: boolean;
+  isSaving?: boolean;
   promoDialogRef: React.Ref<HTMLDivElement>;
   requestClosePromo: () => void;
   handleSubmit: UseFormHandleSubmit<SuperadminBillingPromoFormValues>;
@@ -24,6 +26,8 @@ const ERR_CLS = 'mt-1 text-xs text-danger-text';
 
 export default function SuperadminPlansPromotionsCreateModal({
   showModal,
+  isEditing = false,
+  isSaving = false,
   promoDialogRef,
   requestClosePromo,
   handleSubmit,
@@ -52,7 +56,7 @@ export default function SuperadminPlansPromotionsCreateModal({
         <div className="flex items-center justify-between pb-3 border-b border-border">
           <h2 id="superadmin-billing-promo-dialog-title" className="text-base sm:text-lg font-bold text-text-primary flex items-center gap-2">
             <Tag size={20} className="text-success-text" aria-hidden="true" />
-            <span>{tCopy("COPY.CREATE_PROMO_CODE_PREVIEW")}</span>
+            <span>{isEditing ? `Edit ${tCopy("COPY.COUPON_CODE")}` : tCopy("COPY.CREATE_PROMO_CODE")}</span>
           </h2>
           <button
             type="button"
@@ -64,8 +68,10 @@ export default function SuperadminPlansPromotionsCreateModal({
             <X size={18} aria-hidden="true" />
           </button>
         </div>
-        <p id="superadmin-billing-promo-dialog-description" className="text-xs text-warning-text">
-          {tCopy("COPY.THIS_CREATES_A_LOCAL_PREVIEW_ONLY_IT_DOES_NOT_ACTIVATE_A_PROMOTION_IN_THE_BILLING_SERVICE")}
+        <p id="superadmin-billing-promo-dialog-description" className="text-xs text-text-secondary">
+          {isEditing
+            ? 'Update discount terms, expiry date, or usage cap. Changes persist immediately with revision control.'
+            : 'Configure discount percentage or flat amount, expiry date, and usage limit for live SaaS checkout.'}
         </p>
 
         <form onSubmit={handleSubmit(handleSavePromo)} noValidate data-testid="superadmin-superadmin-billing-overview-page-client-form-line-245">
@@ -152,10 +158,11 @@ export default function SuperadminPlansPromotionsCreateModal({
             </button>
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-primary hover:bg-primary-hover px-5 py-2 text-xs font-semibold text-on-primary shadow-card cursor-pointer motion-safe:transition-all active:scale-95"
+              disabled={isSaving}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-primary hover:bg-primary-hover px-5 py-2 text-xs font-semibold text-on-primary shadow-card cursor-pointer motion-safe:transition-all active:scale-95 disabled:opacity-50"
               data-testid="superadmin-billing-billing-overview-generate-preview-11"
             >
-              <span>{tCopy("COPY.GENERATE_PREVIEW")}</span>
+              <span>{isSaving ? 'Saving...' : isEditing ? 'Save Changes' : tCopy("COPY.CREATE_PROMO_CODE")}</span>
             </button>
           </div>
         </form>

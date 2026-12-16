@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Printer, Download, Mail, MessageSquare, X, CheckCircle, AlertCircle, Building2, ShieldCheck } from 'lucide-react';
+import { toast } from 'sonner';
 import type { SuperadminBillingInvoiceSample } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/types/SuperadminBillingInvoicesTypes';
 import { generateSuperadminInvoicePrintHtml } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/utils/SuperadminBillingInvoicePrintHtml';
 import { SuperadminBillingDownloadSampleInvoicePdf } from '@/app/frontend_superadmin/superadmin_billing/billing_invoices/utils/SuperadminBillingInvoicesSamplePdf';
@@ -60,7 +61,11 @@ export default function SuperadminBillingInvoiceDetailModal({
       onSendEmail(invoice);
       return;
     }
-    const email = invoice.email || 'billing@customer.com';
+    const email = (invoice.email || '').trim();
+    if (!email) {
+      toast.error(`No billing email on file for ${invoice.tenant}.`);
+      return;
+    }
     const subject = `Smart Library SaaS Tax Invoice #${invoice.id} - ${invoice.tenant}`;
     const body = `Dear ${invoice.tenant},\n\nPlease find your official SaaS subscription tax invoice #${invoice.id} for ₹${invoice.amount.toLocaleString('en-IN')}.\nDue Date: ${invoice.dueDate || 'Upon Receipt'}\nStatus: ${invoice.status}\n\nThank you for partnering with Smart Library!\nSaaS Finance & Treasury Team`;
     window.location.href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
@@ -71,9 +76,13 @@ export default function SuperadminBillingInvoiceDetailModal({
       onSendWhatsApp(invoice);
       return;
     }
-    const raw = invoice.phone || '9876543210';
+    const raw = (invoice.phone || '').trim();
     let digits = raw.replace(/\D/g, '');
     if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
+    if (!digits) {
+      toast.error(`No phone number on file for ${invoice.tenant}.`);
+      return;
+    }
     const phone = digits.length === 10 ? `91${digits}` : digits;
     const msg = `Hello ${invoice.tenant}, your Smart Library tax invoice ${invoice.id} for ₹${invoice.amount.toLocaleString('en-IN')} (Due: ${invoice.dueDate || 'Upon Receipt'}) is ready.`;
     const popup = window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');

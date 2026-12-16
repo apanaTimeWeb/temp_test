@@ -6,14 +6,34 @@ import type { RoleDefinition, UserSecurityAccount } from '@/app/frontend_superad
 interface SuperadminRolesKpiCardsProps {
   roles: RoleDefinition[];
   userAccounts: UserSecurityAccount[];
+  rolesSummary?: {
+    totalRoles: number;
+    platformRoles: number;
+    tenantRoles: number;
+  };
+  usersSummary?: {
+    totalAccounts: number;
+    lockedAccounts: number;
+  };
 }
 
-export default function SuperadminRolesKpiCards({ roles, userAccounts }: SuperadminRolesKpiCardsProps) {
-  const totalRoles = roles.length;
-  const platformRoles = roles.filter((r) => r.roleCategory === 'internal_platform').length;
-  const tenantRoles = roles.filter((r) => r.roleCategory === 'tenant_library' || r.roleCategory === 'custom_staff').length;
-  const totalUsers = userAccounts.length;
-  const lockedUsers = userAccounts.filter((u) => u.isLocked).length;
+export default function SuperadminRolesKpiCards({
+  roles,
+  userAccounts,
+  rolesSummary,
+  usersSummary,
+}: SuperadminRolesKpiCardsProps) {
+  const totalRoles = rolesSummary ? rolesSummary.totalRoles : roles.length;
+  const platformRoles = rolesSummary
+    ? rolesSummary.platformRoles
+    : roles.filter((r) => r.roleCategory === 'internal_platform').length;
+  const tenantRoles = rolesSummary
+    ? rolesSummary.tenantRoles
+    : roles.filter((r) => r.roleCategory === 'tenant_library' || r.roleCategory === 'custom_staff').length;
+  const totalUsers = usersSummary ? usersSummary.totalAccounts : userAccounts.length;
+  const lockedUsers = usersSummary
+    ? usersSummary.lockedAccounts
+    : userAccounts.filter((u) => u.isLocked).length;
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4" aria-label="Role and Security Metrics">

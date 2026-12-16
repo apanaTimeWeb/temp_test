@@ -4,7 +4,7 @@
 
 import React, { useState, useMemo } from 'react';
 import { SuperadminTablePagination } from '@/app/frontend_superadmin/components/SuperadminTablePagination';
-import { CalendarClock, CheckCircle2, PauseCircle, Search } from 'lucide-react';
+import { CalendarClock, CheckCircle2, Edit3, PauseCircle, Search } from 'lucide-react';
 import type { SuperadminBackupSchedule } from '@/app/frontend_superadmin/superadmin_data/data_backup_operations/types/superadmin_data_backup_operations.types';
 import {
   formatFrequencyLabel,
@@ -18,6 +18,7 @@ interface SuperadminDataBackupOperationsSchedulesTableProps {
   searchFilter: string;
   onSearchChange: (search: string) => void;
   onToggleStatus: (id: string, isActive: boolean) => void;
+  onEditSchedule?: (schedule: SuperadminBackupSchedule) => void;
 }
 
 export function SuperadminDataBackupOperationsSchedulesTable({
@@ -25,6 +26,7 @@ export function SuperadminDataBackupOperationsSchedulesTable({
   searchFilter,
   onSearchChange,
   onToggleStatus,
+  onEditSchedule,
 }: SuperadminDataBackupOperationsSchedulesTableProps) {
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
@@ -111,34 +113,47 @@ export function SuperadminDataBackupOperationsSchedulesTable({
                     )}
                   </td>
                   <td className="py-3.5 px-4 text-right">
-                    <div className="flex flex-col items-end gap-1">
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={schedule.isActive}
-                        aria-label={schedule.isActive ? `Pause backup policy for ${schedule.name}` : `Resume backup policy for ${schedule.name}`}
-                        onClick={() => onToggleStatus(schedule.id, !schedule.isActive)}
-                        className={`relative flex items-center w-14 h-7 p-1 rounded-full cursor-pointer motion-safe:transition-all motion-safe:duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
-                          schedule.isActive
-                            ? 'bg-success'
-                            : 'bg-input border border-border'
-                        }`}
-                      >
-                        <span
-                          aria-hidden="true"
-                          className={`relative z-10 flex items-center justify-center w-5 h-5 rounded-full bg-card shadow-sm motion-safe:transition-transform motion-safe:duration-300 ease-out select-none ${
+                    <div className="flex items-center justify-end gap-2.5">
+                      {onEditSchedule && (
+                        <button
+                          type="button"
+                          onClick={() => onEditSchedule(schedule)}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border bg-surface hover:bg-surface-hover text-xs font-semibold text-text-primary motion-safe:transition-colors cursor-pointer"
+                          title={`Edit ${schedule.name}`}
+                        >
+                          <Edit3 size={12} />
+                          <span>Edit</span>
+                        </button>
+                      )}
+                      <div className="flex flex-col items-end gap-1">
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={schedule.isActive}
+                          aria-label={schedule.isActive ? `Pause backup policy for ${schedule.name}` : `Resume backup policy for ${schedule.name}`}
+                          onClick={() => onToggleStatus(schedule.id, !schedule.isActive)}
+                          className={`relative flex items-center w-14 h-7 p-1 rounded-full cursor-pointer motion-safe:transition-all motion-safe:duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
                             schedule.isActive
-                              ? 'translate-x-7 text-success-text'
-                              : 'translate-x-0 text-text-secondary'
+                              ? 'bg-success'
+                              : 'bg-input border border-border'
                           }`}
                         >
-                          <span className="text-xs leading-none select-none font-bold">⏻</span>
-                        </span>
-                      </button>
+                          <span
+                            aria-hidden="true"
+                            className={`relative z-10 flex items-center justify-center w-5 h-5 rounded-full bg-card shadow-sm motion-safe:transition-transform motion-safe:duration-300 ease-out select-none ${
+                              schedule.isActive
+                                ? 'translate-x-7 text-success-text'
+                                : 'translate-x-0 text-text-secondary'
+                            }`}
+                          >
+                            <span className="text-xs leading-none select-none font-bold">⏻</span>
+                          </span>
+                        </button>
 
-                      <span className="font-mono text-xs font-bold uppercase tracking-wider text-text-secondary select-none">
-                        {schedule.isActive ? 'CLICK TO PAUSE' : 'CLICK TO ARM'}
-                      </span>
+                        <span className="font-mono text-xs font-bold uppercase tracking-wider text-text-secondary select-none">
+                          {schedule.isActive ? 'CLICK TO PAUSE' : 'CLICK TO ARM'}
+                        </span>
+                      </div>
                     </div>
                   </td>
                 </tr>
@@ -151,7 +166,10 @@ export function SuperadminDataBackupOperationsSchedulesTable({
           pageSize={pageSize}
           totalItems={schedules.length}
           onPageChange={setPage}
-          onPageSizeChange={setPageSize}
+          onPageSizeChange={(next) => {
+            setPageSize(next);
+            setPage(0);
+          }}
           itemLabel="schedules"
         />
         </div>

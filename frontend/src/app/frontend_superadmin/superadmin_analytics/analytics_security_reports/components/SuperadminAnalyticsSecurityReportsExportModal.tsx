@@ -21,7 +21,7 @@ interface Props {
   onClose: () => void;
   records: SecurityReportTableRecord[];
   overviewData?: SecurityReportsOverviewData;
-  onExportReport?: (format: ExportFormatType) => Promise<void>;
+  onExportReport?: (format: ExportFormatType) => Promise<SecurityReportsOverviewData | void>;
 }
 
 export function SuperadminAnalyticsSecurityReportsExportModal({
@@ -35,11 +35,12 @@ export function SuperadminAnalyticsSecurityReportsExportModal({
 
   if (!isOpen) return null;
 
-  const syncBackendExport = async (format: ExportFormatType): Promise<void> => {
-    if (!onExportReport) return;
+  const syncBackendExport = async (format: ExportFormatType): Promise<SecurityReportsOverviewData | undefined> => {
+    if (!onExportReport) return overviewData;
     setIsExporting(true);
     try {
-      await onExportReport(format);
+      const exported = await onExportReport(format);
+      return exported ?? overviewData;
     } finally {
       setIsExporting(false);
     }
@@ -47,8 +48,9 @@ export function SuperadminAnalyticsSecurityReportsExportModal({
 
   const handleExcelExport = async () => {
     try {
-      await syncBackendExport('excel');
-      exportSecurityRecordsAsExcel(records, `security_audit_report_${new Date().toISOString().slice(0, 10)}.xls`);
+      const exported = await syncBackendExport('excel');
+      const targetRecords = exported?.items ?? records;
+      exportSecurityRecordsAsExcel(targetRecords, `security_audit_report_${new Date().toISOString().slice(0, 10)}.xls`);
       toast.success('Excel security audit report generated and downloaded', { id: 'export-excel-security' });
       onClose();
     } catch (err) {
@@ -58,8 +60,9 @@ export function SuperadminAnalyticsSecurityReportsExportModal({
 
   const handleCsvExport = async () => {
     try {
-      await syncBackendExport('csv');
-      exportSecurityRecordsAsCsv(records, `security_audit_report_${new Date().toISOString().slice(0, 10)}.csv`);
+      const exported = await syncBackendExport('csv');
+      const targetRecords = exported?.items ?? records;
+      exportSecurityRecordsAsCsv(targetRecords, `security_audit_report_${new Date().toISOString().slice(0, 10)}.csv`);
       toast.success('CSV security audit report generated and downloaded', { id: 'export-csv-security' });
       onClose();
     } catch (err) {
@@ -69,9 +72,10 @@ export function SuperadminAnalyticsSecurityReportsExportModal({
 
   const handlePrint = async () => {
     try {
-      await syncBackendExport('print');
+      const exported = await syncBackendExport('print');
+      const targetRecords = exported?.items ?? records;
       toast.info('Opening print dialog for security audit reports...', { id: 'print-security' });
-      printSecurityReportsRoster(records);
+      printSecurityReportsRoster(targetRecords);
       onClose();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to prepare print view', { id: 'print-security' });
@@ -80,9 +84,10 @@ export function SuperadminAnalyticsSecurityReportsExportModal({
 
   const handlePdfExport = async () => {
     try {
-      await syncBackendExport('pdf');
+      const exported = await syncBackendExport('pdf');
+      const targetRecords = exported?.items ?? records;
       toast.info('Preparing formatted PDF document for security audit...', { id: 'pdf-security' });
-      printSecurityReportsRoster(records);
+      printSecurityReportsRoster(targetRecords);
       onClose();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to export PDF report', { id: 'pdf-security' });
@@ -91,12 +96,14 @@ export function SuperadminAnalyticsSecurityReportsExportModal({
 
   const handleJsonDownload = async () => {
     try {
-      await syncBackendExport('download');
-      if (overviewData) {
-        downloadSecurityReportJson(overviewData, `security_audit_summary_${new Date().toISOString().slice(0, 10)}.json`);
+      const exported = await syncBackendExport('download');
+      const targetOverview = exported ?? overviewData;
+      const targetRecords = targetOverview?.items ?? records;
+      if (targetOverview) {
+        downloadSecurityReportJson(targetOverview, `security_audit_summary_${new Date().toISOString().slice(0, 10)}.json`);
         toast.success('Full security overview JSON downloaded', { id: 'download-json-security' });
       } else {
-        exportSecurityRecordsAsCsv(records, `security_audit_data_${new Date().toISOString().slice(0, 10)}.csv`);
+        exportSecurityRecordsAsCsv(targetRecords, `security_audit_data_${new Date().toISOString().slice(0, 10)}.csv`);
         toast.success('Security audit dataset downloaded', { id: 'download-csv-security' });
       }
       onClose();
@@ -142,8 +149,9 @@ export function SuperadminAnalyticsSecurityReportsExportModal({
           <button
             type="button"
             onClick={handleExcelExport}
+            disabled={isExporting}
             data-testid="security-export-excel-btn"
-            className="flex items-center gap-3 p-3.5 rounded-2xl border border-border bg-input hover:bg-surface-hover text-left motion-safe:transition-all cursor-pointer group motion-safe:active:scale-95 shadow-card"
+            className="flex items-center gap-3 p-3.5 rounded-2xl border border-border bg-input hover:bg-surface-hover text-left motion-safe:transition-all cursor-pointer group motion-safe:active:scale-95 shadow-card disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <div className="p-2.5 rounded-xl bg-success-bg text-success-text motion-safe:group-hover:scale-105 motion-safe:transition-transform">
               <FileSpreadsheet size={20} />
@@ -158,8 +166,9 @@ export function SuperadminAnalyticsSecurityReportsExportModal({
           <button
             type="button"
             onClick={handleCsvExport}
+            disabled={isExporting}
             data-testid="security-export-csv-btn"
-            className="flex items-center gap-3 p-3.5 rounded-2xl border border-border bg-input hover:bg-surface-hover text-left motion-safe:transition-all cursor-pointer group motion-safe:active:scale-95 shadow-card"
+            className="flex items-center gap-3 p-3.5 rounded-2xl border border-border bg-input hover:bg-surface-hover text-left motion-safe:transition-all cursor-pointer group motion-safe:active:scale-95 shadow-card disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <div className="p-2.5 rounded-xl bg-danger-bg text-danger-text motion-safe:group-hover:scale-105 motion-safe:transition-transform">
               <FileText size={20} />
@@ -174,8 +183,9 @@ export function SuperadminAnalyticsSecurityReportsExportModal({
           <button
             type="button"
             onClick={handlePdfExport}
+            disabled={isExporting}
             data-testid="security-export-pdf-btn"
-            className="flex items-center gap-3 p-3.5 rounded-2xl border border-border bg-input hover:bg-surface-hover text-left motion-safe:transition-all cursor-pointer group motion-safe:active:scale-95 shadow-card"
+            className="flex items-center gap-3 p-3.5 rounded-2xl border border-border bg-input hover:bg-surface-hover text-left motion-safe:transition-all cursor-pointer group motion-safe:active:scale-95 shadow-card disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <div className="p-2.5 rounded-xl bg-purple-bg text-purple-text motion-safe:group-hover:scale-105 motion-safe:transition-transform">
               <FileText size={20} />
@@ -190,8 +200,9 @@ export function SuperadminAnalyticsSecurityReportsExportModal({
           <button
             type="button"
             onClick={handlePrint}
+            disabled={isExporting}
             data-testid="security-export-print-btn"
-            className="flex items-center gap-3 p-3.5 rounded-2xl border border-border bg-input hover:bg-surface-hover text-left motion-safe:transition-all cursor-pointer group motion-safe:active:scale-95 shadow-card"
+            className="flex items-center gap-3 p-3.5 rounded-2xl border border-border bg-input hover:bg-surface-hover text-left motion-safe:transition-all cursor-pointer group motion-safe:active:scale-95 shadow-card disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <div className="p-2.5 rounded-xl bg-warning-bg text-warning-text motion-safe:group-hover:scale-105 motion-safe:transition-transform">
               <Printer size={20} />
@@ -208,8 +219,9 @@ export function SuperadminAnalyticsSecurityReportsExportModal({
           <button
             type="button"
             onClick={handleJsonDownload}
+            disabled={isExporting}
             data-testid="security-export-download-btn"
-            className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border border-border bg-primary-subtle hover:bg-surface-hover text-primary-text motion-safe:transition-all cursor-pointer shadow-card motion-safe:active:scale-95"
+            className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border border-border bg-primary-subtle hover:bg-surface-hover text-primary-text motion-safe:transition-all cursor-pointer shadow-card motion-safe:active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Download size={14} />
             <span>Download Raw Dataset</span>

@@ -1,71 +1,98 @@
+// RESPONSIBILITY: TanStack Query server-state hook for system_audit_logs (paginated query, debounced filters, explicit refresh).
+// FLOW: SuperadminAuditLogsOverviewPageClient -> useSuperadminSystemAuditLogs -> superadmin_audit_logs_overview.api.ts
+
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { fetchSystemAuditLogs } from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/api/superadmin_audit_logs_overview.api';
+import { SUPERADMIN_AUDIT_LOGS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/api/superadmin_audit_logs.query_keys';
 import { mapBackendAuditLogToUi } from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/utils/SuperadminAuditLogsOverviewMappers';
 import type { Log } from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/types/SuperadminAuditLogsOverviewPageClientComponentTypes';
+import type { SystemAuditLogsSummaryContract } from '@/app/frontend_superadmin/superadmin_system/system_audit_logs/schemas/SuperadminAuditLogsSchema';
 
-export function useSuperadminSystemAuditLogs() {
-  const [logs, setLogs] = useState<Log[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [isRefreshing, setIsRefreshing] = useState(false);
+export interface UseSuperadminSystemAuditLogsFilters {
+  action?: string;
+  search?: string;
+  page?: number;
+  limit?: number;
+}
 
-  const loadLogs = useCallback(async (signal?: { active: boolean }, showToastOnSuccess = false) => {
-    if (showToastOnSuccess) {
-      setIsRefreshing(true);
-    } else {
-      setLoading(true);
-    }
-    setError(null);
+export function useSuperadminSystemAuditLogs(filters?: UseSuperadminSystemAuditLogsFilters) {
+  const action = filters?.action ?? 'All Actions';
+  const rawSearch = filters?.search ?? '';
+  const page = filters?.page ?? 1;
+  const limit = filters?.limit ?? 10;
 
-    try {
-      const res = await fetchSystemAuditLogs();
-      if (signal && !signal.active) return;
-      if (res && typeof res === 'object' && 'success' in res && !res.success) {
-        const message = res.message || (showToastOnSuccess ? 'Failed to refresh audit logs' : 'Failed to load system audit logs');
-        setError(message);
-        toast.error(message, {
-          id: showToastOnSuccess ? 'superadmin:audit:refresh-error' : 'superadmin:audit:load-error',
-        });
-        return;
-      }
-      const items = extractSuperadminArray(res);
-      setLogs(items ? items.map((item) => mapBackendAuditLogToUi((item ?? {}) as Record<string, unknown>)) : []);
-      if (showToastOnSuccess) {
-        toast.success('System audit log stream re-synchronized', {
-          id: 'superadmin:audit:refresh',
-        });
-      }
-    } catch (err) {
-      if (signal && !signal.active) return;
-      const message = err instanceof Error ? err.message : (showToastOnSuccess ? 'Failed to refresh audit logs' : 'Failed to load system audit logs');
-      setError(message);
-      toast.error(message, {
-        id: showToastOnSuccess ? 'superadmin:audit:refresh-error' : 'superadmin:audit:load-error',
-      });
-    } finally {
-      if (!signal || signal.active) {
-        setLoading(false);
-        setIsRefreshing(false);
-      }
-    }
-  }, []);
-
+  const [debouncedSearch, setDebouncedSearch] = useState(rawSearch);
   useEffect(() => {
-    const signal = { active: true };
-    void loadLogs(signal, false);
-    return () => { signal.active = false; };
-  }, [loadLogs]);
+    const timer = setTimeout(() => setDebouncedSearch(rawSearch.trim()), 250);
+    return () => clearTimeout(timer);
+  }, [rawSearch]);
+
+  const queryFilters = useMemo(
+    () => ({ action, search: debouncedSearch, page, limit }),
+    [action, debouncedSearch, page, limit],
+  );
+
+  const logsQuery = useQuery({
+    queryKey: SUPERADMIN_AUDIT_LOGS_QUERY_KEYS.list(queryFilters),
+    queryFn: () => fetchSystemAuditLogs(queryFilters),
+    placeholderData: keepPreviousData,
+  });
+
+  const logs: Log[] = useMemo(
+    () => (logsQuery.data?.items ?? []).map((item) => mapBackendAuditLogToUi(item)),
+    [logsQuery.data],
+  );
+
+  const total = logsQuery.data?.total ?? logs.length;
+
+  const summary: SystemAuditLogsSummaryContract = useMemo(() => {
+    if (logsQuery.data?.summary) {
+      return logsQuery.data.summary;
+    }
+    return {
+      total,
+      createdCount: logs.filter((l) => l.action === 'Created').length,
+      deletedCount: logs.filter((l) => l.action === 'Deleted').length,
+      uniqueActors: new Set(logs.map((l) => l.user)).size,
+    };
+  }, [logsQuery.data?.summary, total, logs]);
+
+  const reload = useCallback(() => {
+    void logsQuery.refetch();
+  }, [logsQuery]);
+
+  const refresh = useCallback(async () => {
+    const result = await logsQuery.refetch();
+    if (result.error) {
+      const message =
+        result.error instanceof Error ? result.error.message : 'Failed to refresh audit logs';
+      toast.error(message, { id: 'superadmin:audit:refresh-error' });
+      return;
+    }
+    toast.success('System audit log stream re-synchronized', {
+      id: 'superadmin:audit:refresh',
+    });
+  }, [logsQuery]);
+
+  const error =
+    logsQuery.error instanceof Error
+      ? logsQuery.error.message
+      : logsQuery.error
+        ? 'Failed to load system audit logs'
+        : null;
 
   return {
     logs,
-    loading,
+    total,
+    summary,
+    loading: logsQuery.isLoading,
+    isRefreshing: logsQuery.isFetching && !logsQuery.isLoading,
     error,
-    isRefreshing,
-    reload: () => void loadLogs(undefined, false),
-    refresh: () => void loadLogs(undefined, true),
+    reload,
+    refresh: () => void refresh(),
   };
 }

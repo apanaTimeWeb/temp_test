@@ -17,7 +17,17 @@ export interface SecurityAuditLogsFilterParams {
   limit?: number;
 }
 
+export interface SecurityAuditLogsPaginationMeta {
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+  hasNextPage: boolean;
+  hasPrevPage: boolean;
+}
+
 export interface SecurityAuditLogsPageData {
   total: number;
   items: SecurityAuditLogRecord[];
+  meta?: SecurityAuditLogsPaginationMeta;
 }

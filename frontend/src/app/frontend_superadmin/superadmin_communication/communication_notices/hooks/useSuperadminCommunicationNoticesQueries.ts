@@ -2,7 +2,7 @@
 'use client';
 /** Responsibility: Communication Notices query and mutation lifecycle; owns list query, mutations, and cache invalidation. */
 import { useCallback } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createIdempotencyKey } from '@/lib/api';
 import { SUPERADMIN_COMMUNICATION_NOTICES_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_communication/communication_notices/api/superadmin_communication_notices.query_keys';
 import {
@@ -32,41 +32,58 @@ export function useSuperadminCommunicationNoticesMutations() {
     [queryClient],
   );
 
+  const createMutation = useMutation({
+    mutationFn: (payload: { title: string; message: string; validTill: string; targetLibrariesCount?: number }) =>
+      createSuperadminCommunicationNotice(payload, createIdempotencyKey()),
+    onSuccess: invalidateNotices,
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: ({ id, payload }: { id: string; payload: { title?: string; message?: string; validTill?: string; targetLibrariesCount?: number } }) =>
+      updateSuperadminCommunicationNotice(id, payload, createIdempotencyKey()),
+    onSuccess: invalidateNotices,
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => deleteSuperadminCommunicationNotice(id, createIdempotencyKey()),
+    onSuccess: invalidateNotices,
+  });
+
+  const broadcastMutation = useMutation({
+    mutationFn: (id: string) => broadcastSuperadminCommunicationNotice(id, createIdempotencyKey()),
+    onSuccess: invalidateNotices,
+  });
+
   const createNotice = useCallback(
-    async (payload: { title: string; message: string; validTill: string; targetLibrariesCount?: number }) => {
-      const res = await createSuperadminCommunicationNotice(payload, createIdempotencyKey());
-      await invalidateNotices();
-      return res;
-    },
-    [invalidateNotices],
+    (payload: { title: string; message: string; validTill: string; targetLibrariesCount?: number }) =>
+      createMutation.mutateAsync(payload),
+    [createMutation],
   );
 
   const updateNotice = useCallback(
-    async (id: string, payload: { title?: string; message?: string; validTill?: string; targetLibrariesCount?: number }) => {
-      const res = await updateSuperadminCommunicationNotice(id, payload, createIdempotencyKey());
-      await invalidateNotices();
-      return res;
-    },
-    [invalidateNotices],
+    (id: string, payload: { title?: string; message?: string; validTill?: string; targetLibrariesCount?: number }) =>
+      updateMutation.mutateAsync({ id, payload }),
+    [updateMutation],
   );
 
   const deleteNotice = useCallback(
-    async (id: string) => {
-      const res = await deleteSuperadminCommunicationNotice(id, createIdempotencyKey());
-      await invalidateNotices();
-      return res;
-    },
-    [invalidateNotices],
+    (id: string) => deleteMutation.mutateAsync(id),
+    [deleteMutation],
   );
 
   const broadcastNotice = useCallback(
-    async (id: string) => {
-      const res = await broadcastSuperadminCommunicationNotice(id, createIdempotencyKey());
-      await invalidateNotices();
-      return res;
-    },
-    [invalidateNotices],
+    (id: string) => broadcastMutation.mutateAsync(id),
+    [broadcastMutation],
   );
 
-  return { invalidateNotices, createNotice, updateNotice, deleteNotice, broadcastNotice };
+  return {
+    invalidateNotices,
+    createNotice,
+    updateNotice,
+    deleteNotice,
+    broadcastNotice,
+    isSaving: createMutation.isPending || updateMutation.isPending,
+    isDeleting: deleteMutation.isPending,
+    isBroadcasting: broadcastMutation.isPending,
+  };
 }

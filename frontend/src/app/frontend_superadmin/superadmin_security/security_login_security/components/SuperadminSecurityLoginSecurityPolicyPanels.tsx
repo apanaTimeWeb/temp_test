@@ -1,41 +1,31 @@
 'use client';
 
-/** Responsibility: Superadmin Security Policy Panels; full interactive management of Login Security, rate limiting, brute force defense, lockout & recovery, session expiry, and invite lifecycles. */
-import { useState } from 'react';
+/** Responsibility: Superadmin Security Policy Panels; renders Zod/RHF-persisted login security policy controls and database-backed locked accounts management. */
 import { useSuperadminSecurityLoginSecurityValidationMessage } from '@/app/frontend_superadmin/superadmin_security/security_login_security/hooks/useSuperadminSecurityLoginSecurityValidationMessage';
 import { ShieldAlert, Clock, LogOut, ShieldCheck, Mail, Zap, Globe2, KeyRound, Timer } from 'lucide-react';
 import type { SuperadminSecurityPolicyPanelsProps } from '@/app/frontend_superadmin/superadmin_security/security_login_security/types/SuperadminSecurityLoginSecurityPolicyPanelsComponentTypes';
-import SuperadminSecurityLoginSecurityLockedAccountsTable, {
-  type LockedAccount,
-} from '@/app/frontend_superadmin/superadmin_security/security_login_security/components/SuperadminSecurityLoginSecurityLockedAccountsTable';
-import { toast } from 'sonner';
+import SuperadminSecurityLoginSecurityLockedAccountsTable from '@/app/frontend_superadmin/superadmin_security/security_login_security/components/SuperadminSecurityLoginSecurityLockedAccountsTable';
 
 export default function SuperadminSecurityLoginSecurityPolicyPanels({
   activeTab,
   loginRegister,
   loginErrors,
+  watchedValues,
+  setPolicyValue,
+  saving = false,
   handleSave,
+  lockedAccounts,
+  lockedTotal,
+  lockedPage,
+  lockedPageSize,
+  onLockedPageChange,
+  onLockedPageSizeChange,
+  unlockingId,
+  sendingRecoveryId,
+  onUnlockAccount,
+  onSendRecoveryLink,
 }: SuperadminSecurityPolicyPanelsProps) {
   const translateValidationMessage = useSuperadminSecurityLoginSecurityValidationMessage();
-  const [progressiveDelay, setProgressiveDelay] = useState(true);
-  const [ipAutoQuarantine, setIpAutoQuarantine] = useState(true);
-  const [captchaTrigger, setCaptchaTrigger] = useState(true);
-  const [singleConcurrentSession, setSingleConcurrentSession] = useState(true);
-  const [inviteExpiryHours, setInviteExpiryHours] = useState(24);
-  const [resetTokenExpiryMins, setResetTokenExpiryMins] = useState(15);
-  const [suspiciousTravelAlert, setSuspiciousTravelAlert] = useState(true);
-  const [lockedAccounts, setLockedAccounts] = useState<LockedAccount[]>([]);
-
-  const handleUnlockAccount = (id: string, email: string) => {
-    setLockedAccounts((prev) => prev.filter((acc) => acc.id !== id));
-    toast.success(`Account unlocked: ${email}. Failed attempt counter reset.`, { id: `unlock-${id}` });
-  };
-
-  const handleSendRecoveryLink = (email: string) => {
-    toast.success(`Secure recovery link (${resetTokenExpiryMins}-min expiry) dispatched to ${email}`, {
-      id: `recovery-${email}`,
-    });
-  };
 
   if (activeTab !== 'Login Security') return null;
 
@@ -68,11 +58,10 @@ export default function SuperadminSecurityLoginSecurityPolicyPanels({
               Max Failed Attempts (Before Lockout)
             </label>
             <input
-              maxLength={30}
               id="security-max-failed-attempts"
               type="number"
-              min={3}
-              max={15}
+              min={1}
+              max={20}
               className="rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
               {...loginRegister('maxFailed', { valueAsNumber: true })}
               data-testid="superadmin-login-security-max-failed"
@@ -89,10 +78,9 @@ export default function SuperadminSecurityLoginSecurityPolicyPanels({
               Account Lockout Duration (Minutes)
             </label>
             <input
-              maxLength={30}
               id="security-lock-duration"
               type="number"
-              min={5}
+              min={1}
               max={1440}
               className="rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
               {...loginRegister('lockDuration', { valueAsNumber: true })}
@@ -114,21 +102,36 @@ export default function SuperadminSecurityLoginSecurityPolicyPanels({
               <p className="text-xs font-bold text-text-primary">Progressive Backoff Delay</p>
               <p className="text-xs text-text-secondary">Adds 2s, 5s delay on retries</p>
             </div>
-            <input type="checkbox" aria-label="Progressive Backoff Delay" checked={progressiveDelay} onChange={(e) => setProgressiveDelay(e.target.checked)} className="h-4 w-4 shrink-0 rounded accent-primary cursor-pointer" />
+            <input
+              type="checkbox"
+              aria-label="Progressive Backoff Delay"
+              {...loginRegister('progressiveDelay')}
+              className="h-4 w-4 shrink-0 rounded accent-primary cursor-pointer"
+            />
           </div>
           <div className="flex items-center justify-between gap-2 p-3 rounded-xl border border-border bg-surface">
             <div className="min-w-0">
               <p className="text-xs font-bold text-text-primary">IP Auto-Quarantine (WAF)</p>
               <p className="text-xs text-text-secondary">Blocks IP after 10 failed logins</p>
             </div>
-            <input type="checkbox" aria-label="IP Auto-Quarantine (WAF)" checked={ipAutoQuarantine} onChange={(e) => setIpAutoQuarantine(e.target.checked)} className="h-4 w-4 shrink-0 rounded accent-primary cursor-pointer" />
+            <input
+              type="checkbox"
+              aria-label="IP Auto-Quarantine (WAF)"
+              {...loginRegister('ipAutoQuarantine')}
+              className="h-4 w-4 shrink-0 rounded accent-primary cursor-pointer"
+            />
           </div>
           <div className="flex items-center justify-between gap-2 p-3 rounded-xl border border-border bg-surface">
             <div className="min-w-0">
               <p className="text-xs font-bold text-text-primary">Trigger CAPTCHA Challenge</p>
               <p className="text-xs text-text-secondary">After 3 invalid attempts</p>
             </div>
-            <input type="checkbox" aria-label="Trigger CAPTCHA Challenge" checked={captchaTrigger} onChange={(e) => setCaptchaTrigger(e.target.checked)} className="h-4 w-4 shrink-0 rounded accent-primary cursor-pointer" />
+            <input
+              type="checkbox"
+              aria-label="Trigger CAPTCHA Challenge"
+              {...loginRegister('captchaTrigger')}
+              className="h-4 w-4 shrink-0 rounded accent-primary cursor-pointer"
+            />
           </div>
         </div>
       </div>
@@ -146,9 +149,19 @@ export default function SuperadminSecurityLoginSecurityPolicyPanels({
                 <Timer size={14} className="text-info-text" />
                 <span>Inactive Session Timeout (Minutes)</span>
               </label>
-              <input maxLength={30} id="security-session-timeout" type="number" min={5} max={480} className="rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring" {...loginRegister('sessionTimeout', { valueAsNumber: true })} data-testid="superadmin-login-security-session-timeout" />
+              <input
+                id="security-session-timeout"
+                type="number"
+                min={1}
+                max={10080}
+                className="rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
+                {...loginRegister('sessionTimeout', { valueAsNumber: true })}
+                data-testid="superadmin-login-security-session-timeout"
+              />
               {loginErrors.sessionTimeout?.message && (
-                <p className="text-xs text-danger-text font-medium">{translateValidationMessage(loginErrors.sessionTimeout.message)}</p>
+                <p className="text-xs text-danger-text font-medium">
+                  {translateValidationMessage(loginErrors.sessionTimeout.message)}
+                </p>
               )}
               <p className="text-xs text-text-secondary">Idle screens auto-lock and blur after timeout</p>
             </div>
@@ -157,7 +170,19 @@ export default function SuperadminSecurityLoginSecurityPolicyPanels({
                 <KeyRound size={14} className="text-info-text" />
                 <span>Password Reset Link Expiry (Minutes)</span>
               </label>
-              <input maxLength={30} id="security-reset-token-expiry" type="number" min={5} max={60} value={resetTokenExpiryMins} onChange={(e) => setResetTokenExpiryMins(Number(e.target.value))} className="rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring" />
+              <input
+                id="security-reset-token-expiry"
+                type="number"
+                min={5}
+                max={60}
+                className="rounded-xl border border-border bg-input px-3 py-2 text-xs text-text-primary focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
+                {...loginRegister('resetTokenExpiryMins', { valueAsNumber: true })}
+              />
+              {loginErrors.resetTokenExpiryMins?.message && (
+                <p className="text-xs text-danger-text font-medium">
+                  {translateValidationMessage(loginErrors.resetTokenExpiryMins.message)}
+                </p>
+              )}
               <p className="text-xs text-text-secondary">Single-use cryptographically sealed tokens</p>
             </div>
           </div>
@@ -171,7 +196,12 @@ export default function SuperadminSecurityLoginSecurityPolicyPanels({
                 </div>
               </div>
               <label className="sa-toggle cursor-pointer shrink-0">
-                <input id="security-force-logout" type="checkbox" {...loginRegister('forceLogout')} data-testid="superadmin-login-security-force-logout" />
+                <input
+                  id="security-force-logout"
+                  type="checkbox"
+                  {...loginRegister('forceLogout')}
+                  data-testid="superadmin-login-security-force-logout"
+                />
                 <span className="sa-slider"></span>
               </label>
             </div>
@@ -184,7 +214,11 @@ export default function SuperadminSecurityLoginSecurityPolicyPanels({
                 </div>
               </div>
               <label className="sa-toggle cursor-pointer shrink-0">
-                <input type="checkbox" aria-label="Single Concurrent SuperAdmin Session" checked={singleConcurrentSession} onChange={(e) => setSingleConcurrentSession(e.target.checked)} />
+                <input
+                  type="checkbox"
+                  aria-label="Single Concurrent SuperAdmin Session"
+                  {...loginRegister('singleConcurrentSession')}
+                />
                 <span className="sa-slider"></span>
               </label>
             </div>
@@ -203,13 +237,13 @@ export default function SuperadminSecurityLoginSecurityPolicyPanels({
             Invitation links sent to new Library Admins or staff automatically expire to prevent email snooping.
           </p>
           <div className="flex items-center gap-2 pt-1">
-            {[24, 48, 72].map((hours) => (
+            {([24, 48, 72] as const).map((hours) => (
               <button
                 key={hours}
                 type="button"
-                onClick={() => setInviteExpiryHours(hours)}
+                onClick={() => setPolicyValue('inviteExpiryHours', hours, { shouldDirty: true, shouldValidate: true })}
                 className={`flex-1 py-1.5 text-xs font-bold rounded-xl border motion-safe:transition-all cursor-pointer ${
-                  inviteExpiryHours === hours
+                  watchedValues.inviteExpiryHours === hours
                     ? 'border-border-focus bg-primary-subtle text-primary-text shadow-sm'
                     : 'border-border bg-card text-text-secondary hover:text-text-primary'
                 }`}
@@ -229,8 +263,7 @@ export default function SuperadminSecurityLoginSecurityPolicyPanels({
               <input
                 type="checkbox"
                 aria-label="Suspicious Login & Travel Detection"
-                checked={suspiciousTravelAlert}
-                onChange={(e) => setSuspiciousTravelAlert(e.target.checked)}
+                {...loginRegister('suspiciousTravelAlert')}
               />
               <span className="sa-slider"></span>
             </label>
@@ -244,20 +277,28 @@ export default function SuperadminSecurityLoginSecurityPolicyPanels({
       {/* 5. Account Lockout & Recovery Manager Table */}
       <SuperadminSecurityLoginSecurityLockedAccountsTable
         lockedAccounts={lockedAccounts}
-        onUnlockAccount={handleUnlockAccount}
-        onSendRecoveryLink={handleSendRecoveryLink}
+        totalItems={lockedTotal}
+        page={lockedPage}
+        pageSize={lockedPageSize}
+        onPageChange={onLockedPageChange}
+        onPageSizeChange={onLockedPageSizeChange}
+        unlockingId={unlockingId}
+        sendingRecoveryId={sendingRecoveryId}
+        onUnlockAccount={onUnlockAccount}
+        onSendRecoveryLink={onSendRecoveryLink}
       />
 
       {/* 6. Save Button */}
       <div className="pt-2 flex justify-end">
         <button
           type="button"
+          disabled={saving}
           onClick={handleSave}
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover px-6 py-2.5 text-xs sm:text-sm font-bold text-on-primary shadow-card motion-safe:transition-all active:scale-[0.98] cursor-pointer"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary-hover px-6 py-2.5 text-xs sm:text-sm font-bold text-on-primary shadow-card motion-safe:transition-all active:scale-[0.98] cursor-pointer disabled:opacity-50"
           data-testid="superadmin-login-security-save-rules-button"
         >
           <ShieldCheck size={16} />
-          <span>Save Login Security &amp; Rate Limiting Rules</span>
+          <span>{saving ? 'Saving...' : 'Save Login Security & Rate Limiting Rules'}</span>
         </button>
       </div>
     </div>

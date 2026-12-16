@@ -16,8 +16,12 @@ import { useSuperadminUsageQuotaRequestsStore } from '@/app/frontend_superadmin/
 import { SUPERADMIN_USAGE_QUOTA_REQUESTS_ROUTES } from '@/app/frontend_superadmin/superadmin_usage/usage_quota_requests/config/superadmin_usage_quota_requests.url_config';
 
 export function SuperadminUsageQuotaRequestsMain() {
-  const { requests, kpis, isPending, isError, refetch } = useSuperadminUsageQuotaRequestsQueries();
+  const { requests, total, kpis, isPending, isFetching, isError, refetch } = useSuperadminUsageQuotaRequestsQueries();
   const {
+    page,
+    pageSize,
+    setPage,
+    setPageSize,
     selectedRequest,
     isApproveModalOpen,
     isRejectModalOpen,
@@ -78,7 +82,10 @@ export function SuperadminUsageQuotaRequestsMain() {
 
       {/* ── Filters Bar ── */}
       <div className="space-y-4">
-        <SuperadminUsageQuotaRequestsFilters />
+        <SuperadminUsageQuotaRequestsFilters
+          onRefresh={refetch}
+          isRefreshing={isFetching && !isPending}
+        />
 
         {/* ── Main Quota Requests Table or Empty State ── */}
         {isPending ? (
@@ -90,6 +97,11 @@ export function SuperadminUsageQuotaRequestsMain() {
         ) : (
           <SuperadminUsageQuotaRequestsTable
             requests={requests}
+            page={page}
+            pageSize={pageSize}
+            totalItems={total}
+            onPageChange={setPage}
+            onPageSizeChange={setPageSize}
             onApprove={openApproveModal}
             onReject={openRejectModal}
           />

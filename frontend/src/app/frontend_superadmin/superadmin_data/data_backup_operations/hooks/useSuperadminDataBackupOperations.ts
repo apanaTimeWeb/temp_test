@@ -6,6 +6,7 @@ import { SUPERADMIN_DATA_BACKUP_OPERATIONS_QUERY_KEYS } from '@/app/frontend_sup
 import {
   fetchSuperadminBackupSchedules,
   createSuperadminBackupSchedule,
+  updateSuperadminBackupSchedule,
   toggleSuperadminBackupScheduleStatus,
   triggerSuperadminFullPlatformBackup,
 } from '@/app/frontend_superadmin/superadmin_data/data_backup_operations/api/superadmin_data_backup_operations.api';
@@ -56,6 +57,23 @@ export function useSuperadminDataBackupOperations() {
     },
   });
 
+  const updateScheduleMutation = useMutation({
+    mutationFn: async ({ id, values }: { id: string; values: SuperadminBackupScheduleFormValues }) => {
+      const idempotencyKey = createIdempotencyKey();
+      const res = await updateSuperadminBackupSchedule(id, values, idempotencyKey);
+      if (!res.success) throw new Error(res.message);
+      return res;
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: SUPERADMIN_DATA_BACKUP_OPERATIONS_QUERY_KEYS.schedules() });
+      toast.success(data.message || 'Backup policy schedule updated successfully!', { id: 'update-schedule-ok' });
+      closeCreateScheduleModal();
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || 'Failed to update backup policy schedule', { id: 'update-schedule-err' });
+    },
+  });
+
   const toggleStatusMutation = useMutation({
     mutationFn: async ({ id, isActive }: { id: string; isActive: boolean }) => {
       const idempotencyKey = createIdempotencyKey();
@@ -97,6 +115,7 @@ export function useSuperadminDataBackupOperations() {
   return {
     schedules: filteredSchedules,
     isLoading: schedulesQuery.isPending,
+    isFetching: schedulesQuery.isFetching,
     isError: schedulesQuery.isError,
     errorMessage: schedulesQuery.error?.message,
     refetch: () => schedulesQuery.refetch(),
@@ -111,6 +130,9 @@ export function useSuperadminDataBackupOperations() {
     closeFullBackupModal,
     createSchedule: createScheduleMutation.mutate,
     isCreatingSchedule: createScheduleMutation.isPending,
+    updateSchedule: (id: string, values: SuperadminBackupScheduleFormValues) =>
+      updateScheduleMutation.mutate({ id, values }),
+    isUpdatingSchedule: updateScheduleMutation.isPending,
     toggleSchedule: (id: string, isActive: boolean) => toggleStatusMutation.mutate({ id, isActive }),
     triggerFullPlatformBackup: fullBackupMutation.mutate,
     isSubmittingFullBackup: fullBackupMutation.isPending,

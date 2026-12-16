@@ -59,7 +59,11 @@ export default function SuperadminDashboardOverviewRecentActivityFeed({ items }:
 
       {/* Activity List */}
       <div className="p-2 sm:p-3 divide-y divide-border">
-        {items.map((item) => (
+        {items.length === 0 ? (
+          <div className="p-6 text-center text-xs text-text-secondary">
+            No platform activity events recorded yet.
+          </div>
+        ) : items.map((item) => (
           <Link
             key={item.id}
             href={item.href}

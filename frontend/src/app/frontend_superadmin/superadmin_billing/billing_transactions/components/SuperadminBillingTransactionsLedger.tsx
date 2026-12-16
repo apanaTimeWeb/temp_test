@@ -20,7 +20,7 @@ import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 export default function SuperadminBillingTransactionsLedger() {
-  const { transactions, refetch } = useSuperadminBillingTransactionsData();
+  const { transactions, isLoading, isFetching, isError, error, refetch } = useSuperadminBillingTransactionsData();
   const [searchQuery, setSearchQuery] = useState('');
   const [methodFilter, setMethodFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -56,12 +56,14 @@ export default function SuperadminBillingTransactionsLedger() {
       ['Transaction ID', 'Invoice ID', 'Tenant', 'Date', 'Gross (INR)', 'Fee', 'Net (INR)', 'Method', 'Gateway', 'UTR', 'Status'].map(esc).join(','),
       ...filtered.map((t) => [t.id, t.invoiceId, t.tenant, t.date, t.amount, t.fee, t.netAmount, t.method, t.gateway, t.utr, t.status].map(esc).join(',')),
     ];
-    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+    const blob = new Blob(['\uFEFF', lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
     a.download = 'superadmin_payment_transactions_ledger.csv';
+    document.body.appendChild(a);
     a.click();
+    document.body.removeChild(a);
     URL.revokeObjectURL(url);
     toast.success('Transactions ledger exported to CSV', { id: 'superadmin:billing_transactions:txn-export' });
   };
@@ -93,25 +95,48 @@ export default function SuperadminBillingTransactionsLedger() {
             Audit-logged ledger of subscription collections, UPI intent receipts, card transactions, and gateway settlement payouts.
           </p>
         </div>
-        <button type="button" onClick={handleExportCsv} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-primary-subtle text-primary-text hover:bg-surface-hover text-xs font-semibold motion-safe:transition-all cursor-pointer self-start sm:self-auto shrink-0">
-          <Download size={14} /> Export Ledger CSV
-        </button>
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto shrink-0">
+          <button
+            type="button"
+            onClick={() => void refetch().catch(() => {})}
+            disabled={isLoading || isFetching}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-input text-text-primary hover:bg-surface-hover text-xs font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-all"
+            title="Refresh transactions ledger"
+          >
+            <RefreshCw size={13} className={isLoading || isFetching ? 'motion-safe:animate-spin text-primary-text' : 'text-primary-text'} />
+            <span>Refresh</span>
+          </button>
+          <button type="button" onClick={handleExportCsv} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-primary-subtle text-primary-text hover:bg-surface-hover text-xs font-semibold motion-safe:transition-all cursor-pointer">
+            <Download size={14} /> Export Ledger CSV
+          </button>
+        </div>
       </div>
+
+      {isError && (
+        <div className="p-4 rounded-2xl border border-border bg-danger-bg text-danger-text text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2" role="alert">
+          <span>Failed to load transactions ledger: {error instanceof Error ? error.message : 'Server error'}</span>
+          <button type="button" onClick={() => void refetch()} className="font-bold underline hover:no-underline cursor-pointer self-start sm:self-auto">
+            Retry Query
+          </button>
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center gap-3 p-3.5 rounded-xl border border-border bg-card shadow-card">
         <div className="relative flex-1 min-w-[200px]">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" />
-          <input maxLength={30} type="search" placeholder="Search by Transaction ID, Invoice ID, Tenant, UTR..." value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setPage(0); }} className="w-full pl-9 pr-3 py-1.5 rounded-lg border border-border bg-input text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus" />
+          <input maxLength={100} type="search" placeholder="Search by Transaction ID, Invoice ID, Tenant, UTR..." value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setPage(0); }} className="w-full pl-9 pr-3 py-1.5 rounded-lg border border-border bg-input text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus" />
         </div>
         <select aria-label="Filter by payment method" value={methodFilter} onChange={(e) => { setMethodFilter(e.target.value); setPage(0); }} className="px-3 py-1.5 rounded-lg border border-border bg-input text-xs text-text-primary focus:outline-none focus:border-border-focus cursor-pointer">
           <option value="all" className="bg-popover text-text-primary">All Methods</option>
           <option value="upi" className="bg-popover text-text-primary">UPI</option>
           <option value="card" className="bg-popover text-text-primary">Cards</option>
           <option value="netbanking" className="bg-popover text-text-primary">Net Banking</option>
+          <option value="direct transfer" className="bg-popover text-text-primary">Direct Transfer</option>
         </select>
         <select aria-label="Filter by transaction status" value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); setPage(0); }} className="px-3 py-1.5 rounded-lg border border-border bg-input text-xs text-text-primary focus:outline-none focus:border-border-focus cursor-pointer">
           <option value="all" className="bg-popover text-text-primary">All Statuses</option>
           <option value="success" className="bg-popover text-text-primary">Success</option>
+          <option value="pending" className="bg-popover text-text-primary">Pending</option>
           <option value="failed" className="bg-popover text-text-primary">Failed</option>
           <option value="refunded" className="bg-popover text-text-primary">Refunded</option>
         </select>
@@ -140,47 +165,57 @@ export default function SuperadminBillingTransactionsLedger() {
               </tr>
             </thead>
             <tbody className="divide-y divide-border text-text-primary">
-              {paginatedTransactions.map((t) => (
-                <tr key={t.id} className="hover:bg-surface-hover motion-safe:transition-colors">
-                  <td className="p-3.5 font-mono font-bold text-primary-text">
-                    {t.id || '—'}
-                    <div className="text-xs text-text-secondary font-sans font-normal">{t.date || '—'}</div>
-                  </td>
-                  <td className="p-3.5 font-semibold text-text-primary">{t.tenant || '—'}</td>
-                  <td className="p-3.5 font-mono text-text-secondary">{t.invoiceId || '—'}</td>
-                  <td className="p-3.5">
-                    <span className="font-medium text-text-primary">{t.method || '—'}</span>
-                    <span className="text-xs text-text-secondary block">{t.gateway || '—'}</span>
-                  </td>
-                  <td className="p-3.5 font-mono text-text-secondary text-xs">{t.utr || '—'}</td>
-                  <td className="p-3.5 text-right font-mono font-bold text-text-primary">₹{t.amount.toLocaleString('en-IN')}</td>
-                  <td className="p-3.5 text-right font-mono text-text-secondary">₹{t.fee.toLocaleString('en-IN')}</td>
-                  <td className="p-3.5 text-right font-mono font-bold text-success-text">₹{t.netAmount.toLocaleString('en-IN')}</td>
-                  <td className="p-3.5 text-center">
-                    <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${t.status === 'Success' ? 'border-border bg-success-bg text-success-text' : t.status === 'Failed' ? 'border-border bg-danger-bg text-danger-text' : 'border-border bg-warning-bg text-warning-text'}`}>
-                      {t.status === 'Success' ? <CheckCircle2 size={10} /> : <AlertTriangle size={10} />}
-                      <span>{t.status || '—'}</span>
-                    </span>
-                  </td>
-                  <td className="p-3.5 text-right">
-                    {t.status === 'Failed' ? (
-                      <button type="button" onClick={() => handleRetry(t.id)} className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-border bg-danger-bg text-danger-text hover:opacity-90 text-xs font-semibold cursor-pointer" title="Retry Gateway Sync">
-                        <RefreshCw size={11} /> Retry
-                      </button>
-                    ) : (
-                      <button type="button" onClick={() => toast.info(`Transaction ${t.id} settled via ${t.gateway}. Reference: ${t.utr}`, { id: `superadmin:billing_transactions:txn-info:${t.id}` })} className="p-1 rounded-lg hover:bg-surface-hover text-primary-text cursor-pointer" title="View Audit Details" aria-label={`View audit details for ${t.id}`}>
-                        <ArrowUpRight size={14} />
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              ))}
-              {filtered.length === 0 && (
+              {isLoading ? (
                 <tr>
                   <td colSpan={10} className="p-8 text-center text-text-secondary">
-                    No transactions match the selected criteria.
+                    Loading live transactions ledger from database...
                   </td>
                 </tr>
+              ) : (
+                <>
+                  {paginatedTransactions.map((t) => (
+                    <tr key={t.id} className="hover:bg-surface-hover motion-safe:transition-colors">
+                      <td className="p-3.5 font-mono font-bold text-primary-text">
+                        {t.id || '—'}
+                        <div className="text-xs text-text-secondary font-sans font-normal">{t.date || '—'}</div>
+                      </td>
+                      <td className="p-3.5 font-semibold text-text-primary">{t.tenant || '—'}</td>
+                      <td className="p-3.5 font-mono text-text-secondary">{t.invoiceId || '—'}</td>
+                      <td className="p-3.5">
+                        <span className="font-medium text-text-primary">{t.method || '—'}</span>
+                        <span className="text-xs text-text-secondary block">{t.gateway || '—'}</span>
+                      </td>
+                      <td className="p-3.5 font-mono text-text-secondary text-xs">{t.utr || '—'}</td>
+                      <td className="p-3.5 text-right font-mono font-bold text-text-primary">₹{t.amount.toLocaleString('en-IN')}</td>
+                      <td className="p-3.5 text-right font-mono text-text-secondary">₹{t.fee.toLocaleString('en-IN')}</td>
+                      <td className="p-3.5 text-right font-mono font-bold text-success-text">₹{t.netAmount.toLocaleString('en-IN')}</td>
+                      <td className="p-3.5 text-center">
+                        <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${t.status === 'Success' ? 'border-border bg-success-bg text-success-text' : t.status === 'Failed' ? 'border-border bg-danger-bg text-danger-text' : 'border-border bg-warning-bg text-warning-text'}`}>
+                          {t.status === 'Success' ? <CheckCircle2 size={10} /> : <AlertTriangle size={10} />}
+                          <span>{t.status || '—'}</span>
+                        </span>
+                      </td>
+                      <td className="p-3.5 text-right">
+                        {t.status === 'Failed' ? (
+                          <button type="button" onClick={() => handleRetry(t.id)} className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-border bg-danger-bg text-danger-text hover:opacity-90 text-xs font-semibold cursor-pointer" title="Retry Gateway Sync">
+                            <RefreshCw size={11} /> Retry
+                          </button>
+                        ) : (
+                          <button type="button" onClick={() => toast.info(`Transaction ${t.id} settled via ${t.gateway}. Reference: ${t.utr}`, { id: `superadmin:billing_transactions:txn-info:${t.id}` })} className="p-1 rounded-lg hover:bg-surface-hover text-primary-text cursor-pointer" title="View Audit Details" aria-label={`View audit details for ${t.id}`}>
+                            <ArrowUpRight size={14} />
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                  {filtered.length === 0 && (
+                    <tr>
+                      <td colSpan={10} className="p-8 text-center text-text-secondary">
+                        No transactions match the selected criteria.
+                      </td>
+                    </tr>
+                  )}
+                </>
               )}
             </tbody>
           </table>

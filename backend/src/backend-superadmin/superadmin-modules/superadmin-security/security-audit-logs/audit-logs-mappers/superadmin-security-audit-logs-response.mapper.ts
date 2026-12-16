@@ -4,6 +4,7 @@
 import type {
   SuperadminSecurityAuditLogItemDto,
   SuperadminSecurityAuditLogsJsonResponseDto,
+  SuperadminSecurityAuditLogsPaginationMetaDto,
   SuperadminSecurityAuditLogsRagResponseDto,
 } from '@/backend-superadmin/superadmin-modules/superadmin-security/security-audit-logs/audit-logs-dto/superadmin-security-audit-logs-query.dto.js';
 
@@ -11,6 +12,7 @@ export function mapSecurityAuditLogsResponse(
   logs: readonly SuperadminSecurityAuditLogItemDto[],
   format?: 'json' | 'rag',
   totalOverride?: number,
+  meta?: SuperadminSecurityAuditLogsPaginationMetaDto,
 ): SuperadminSecurityAuditLogsJsonResponseDto | SuperadminSecurityAuditLogsRagResponseDto {
   if (format === 'rag') {
     const lines = [
@@ -25,5 +27,5 @@ export function mapSecurityAuditLogsResponse(
       document: lines.join('\n'),
     };
   }
-  return { total: totalOverride ?? logs.length, items: logs };
+  return { total: totalOverride ?? logs.length, items: logs, ...(meta ? { meta } : {}) };
 }

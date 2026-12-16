@@ -65,8 +65,8 @@ export function useSuperadminBillingRevenueReportsData() {
               invoiceId: String(r.invoiceId ?? '—'),
               daysOverdue: Number(r.daysOverdue ?? 0),
               amount: Number(r.outstandingAmount ?? r.amount ?? 0),
-              contact: String(r.contact ?? 'Billing Contact'),
-              phone: String(r.phone ?? '—'),
+              contact: String(r.contact ?? '').trim() || '—',
+              phone: typeof r.phone === 'string' ? r.phone.trim() : '',
             };
           })
         : [];
@@ -141,5 +141,16 @@ export function useSuperadminBillingRevenueReportsData() {
   const records = useMemo(() => reportsQuery.data?.records ?? [], [reportsQuery.data]);
   const kpis = reportsQuery.data?.kpis ?? DEFAULT_KPIS;
 
-  return { records, kpis, applyLateFee };
+  return {
+    records,
+    kpis,
+    isLoading: reportsQuery.isPending,
+    isFetching: reportsQuery.isFetching,
+    isError: reportsQuery.isError,
+    error: reportsQuery.error,
+    refetch: reportsQuery.refetch,
+    isApplyingLateFee: lateFeeMutation.isPending,
+    applyingInvoiceId: lateFeeMutation.isPending ? (lateFeeMutation.variables ?? null) : null,
+    applyLateFee,
+  };
 }

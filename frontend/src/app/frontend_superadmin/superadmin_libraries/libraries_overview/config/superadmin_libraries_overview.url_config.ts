@@ -43,4 +43,5 @@ export const SUPERADMIN_LIBRARIES_OVERVIEW_API = {
   setStatus: (id: string) => `/api/v1/superadmin/libraries/directory/${id}/status`,
   setSettings: (id: string) => `/api/v1/superadmin/libraries/directory/${id}/settings`,
   createAdminAccount: (id: string) => `/api/v1/superadmin/libraries/directory/${id}/admin-account`,
+  impersonate: (id: string) => `/api/v1/superadmin/libraries/directory/${id}/impersonate`,
 } as const;

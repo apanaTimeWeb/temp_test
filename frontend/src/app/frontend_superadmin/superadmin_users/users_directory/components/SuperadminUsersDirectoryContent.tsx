@@ -1,8 +1,9 @@
 /** Responsibility: Superadmin Users Content; keep this view focused on its named module UI responsibility and delegate domain/state logic to module-owned hooks. */
 /** Data-Flow: owning users-directory page -> active tab, typed user/session rows, columns and permission data -> feature-local semantic tables and localized role labels; this content component does not persist user or session changes. */
-import SuperadminUsersDirectorySemanticTable from '@/app/frontend_superadmin/superadmin_users/users_directory/components/SuperadminUsersDirectorySemanticTable';
 import { CheckCircle, X } from 'lucide-react';
 import Link from 'next/link';
+import SuperadminUsersDirectorySemanticTable from '@/app/frontend_superadmin/superadmin_users/users_directory/components/SuperadminUsersDirectorySemanticTable';
+import { SuperadminTablePagination } from '@/app/frontend_superadmin/components/SuperadminTablePagination';
 import type { SuperadminUsersContentProps, SuperadminUserData } from '@/app/frontend_superadmin/superadmin_users/users_directory/types/SuperadminUsersDirectoryTypes';
 import { SUPERADMIN_NAVIGATION_ROUTES } from '@/app/frontend_superadmin/superadmin_users/users_directory/config/superadmin_users_directory.url_config';
 import { useTranslations } from 'next-intl';
@@ -10,7 +11,23 @@ import { useTranslations } from 'next-intl';
  * Renders the `superadmin_users` view owned by `SuperadminUsersDirectoryContent`.
  * Keeps rendering and interaction state within the owning feature module; preserves the existing route and user-facing labels.
  */
-export default function SuperadminUsersDirectoryContent({ activeTab, users, userCols, rolePermissions }: SuperadminUsersContentProps) {
+export default function SuperadminUsersDirectoryContent({
+  activeTab,
+  users,
+  userCols,
+  rolePermissions,
+  page = 1,
+  limit = 10,
+  total,
+  onPageChange,
+  onPageSizeChange,
+}: SuperadminUsersContentProps & {
+  page?: number;
+  limit?: number;
+  total?: number;
+  onPageChange?: (nextPage: number) => void;
+  onPageSizeChange?: (nextLimit: number) => void;
+}) {
   const t = useTranslations('SUPERADMIN_USERS');
   const getRolePermissionModuleLabel = (module: string) => {
     switch (module) {
@@ -26,17 +43,29 @@ export default function SuperadminUsersDirectoryContent({ activeTab, users, user
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-card flex flex-col min-h-[480px]">
       {activeTab !== 'Roles & Permissions' ? (
-        <div className="flex-1 w-full">
+        <div className="flex-1 w-full flex flex-col justify-between">
           <SuperadminUsersDirectorySemanticTable<SuperadminUserData>
             rowData={users}
             columnDefs={userCols}
             headerHeight={48}
             rowHeight={56}
-            pagination={true}
-            paginationPageSize={10}
+            pagination={!(typeof total === 'number' && onPageChange)}
+            paginationPageSize={limit}
             suppressCellFocus={false}
             getRowId={(params) => params.data.id}
           />
+          {typeof total === 'number' && onPageChange && (
+            <div className="border-t border-border px-4 py-3">
+              <SuperadminTablePagination
+                page={Math.max(0, page - 1)}
+                pageSize={limit}
+                totalItems={total}
+                onPageChange={(next) => onPageChange(next + 1)}
+                onPageSizeChange={(nextLimit) => onPageSizeChange?.(nextLimit)}
+                itemLabel="users"
+              />
+            </div>
+          )}
         </div>
       ) : (
         <div className="flex-1 overflow-y-auto p-4 sm:p-6">

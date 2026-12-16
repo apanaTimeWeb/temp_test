@@ -11,11 +11,15 @@ import { SuperadminBranchesOverviewException } from '@/backend-superadmin/supera
 import { SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-constants/superadmin-branches-overview-constants.js';
 
 import type { StandalonePaginationMeta, StandalonePlatformActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/contracts/core-contracts.stub.js';
-import type { BranchOverviewDomainRecord } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-types/superadmin-branches-overview-types.js';
+import type {
+  BranchAuditLogRecord,
+  BranchOverviewDomainRecord,
+} from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-types/superadmin-branches-overview-types.js';
 import type { SuperadminBranchesOverviewBranchDirectoryResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-dto/superadmin-branches-overview-branch-directory-response.dto.js';
 
 export interface BranchDirectoryReadPort {
   listBranches(filter: unknown): Promise<{ readonly items: readonly BranchOverviewDomainRecord[]; readonly meta: StandalonePaginationMeta }>;
+  listBranchAuditLogs?(branchId: string): Promise<readonly BranchAuditLogRecord[]>;
 }
 
 /**
@@ -61,5 +65,24 @@ export class SuperadminBranchesOverviewBranchDirectoryQueryService {
     }
     const page = await this.reader.listBranches(parsed.data);
     return mapBranchesOverviewToRagMarkdown(page.items);
+  }
+
+  /**
+   * @description Lists persisted audit log entries for a branch.
+   */
+  async listAuditLogs(
+    context: StandalonePlatformActorContext,
+    branchId: string,
+  ): Promise<{ readonly success: true; readonly data: readonly BranchAuditLogRecord[]; readonly requestId: string }> {
+    this.auth.assertAuthorized(context);
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(branchId)) {
+      throw new SuperadminBranchesOverviewException(
+        SUPERADMIN_BRANCHES_OVERVIEW_CONSTANTS.ERROR_CODES.VALIDATION_FAILED,
+        'Valid branchId UUID is required.',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+    const items = this.reader.listBranchAuditLogs ? await this.reader.listBranchAuditLogs(branchId) : [];
+    return { success: true, data: items, requestId: context.requestId };
   }
 }

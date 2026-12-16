@@ -6,8 +6,6 @@
 
 export const RESTORE_OPERATIONS_ROUTES = {
   INDEX: '/superadmin/superadmin_data/data_restore_operations',
-  OVERVIEW: '/superadmin/superadmin_data/data_overview',
-  BACKUP: '/superadmin/superadmin_data/data_backup_operations',
 } as const;
 
 export const RESTORE_OPERATIONS_URLS = {
@@ -22,8 +20,6 @@ export const RESTORE_OPERATIONS_URLS = {
 // Backward-compatible aliases
 export const SUPERADMIN_DATA_RESTORE_OPERATIONS_ROUTES = {
   root: RESTORE_OPERATIONS_ROUTES.INDEX,
-  overview: RESTORE_OPERATIONS_ROUTES.OVERVIEW,
-  backup: RESTORE_OPERATIONS_ROUTES.BACKUP,
 } as const;
 
 export const SUPERADMIN_DATA_RESTORE_OPERATIONS_API = {

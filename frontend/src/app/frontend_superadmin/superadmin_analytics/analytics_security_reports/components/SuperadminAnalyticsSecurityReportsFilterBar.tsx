@@ -7,9 +7,6 @@ import { Search, X, RotateCcw } from 'lucide-react';
 import type { SuperadminAnalyticsSecurityReportsFilters } from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/types/SuperadminAnalyticsSecurityReportsTypes';
 import {
   SECURITY_REPORTS_DATE_RANGES,
-  SECURITY_PLAN_OPTIONS,
-  SECURITY_STATUS_OPTIONS,
-  SECURITY_PAYMENT_STATUS_OPTIONS,
 } from '@/app/frontend_superadmin/superadmin_analytics/analytics_security_reports/constants/SuperadminAnalyticsSecurityReportsConstants';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
@@ -40,9 +37,9 @@ export function SuperadminAnalyticsSecurityReportsFilterBar({
 }: Props) {
   const libraries = filterOptions?.libraries ?? [];
   const branches = filterOptions?.branches ?? [];
-  const plans = filterOptions?.plans ?? (SECURITY_PLAN_OPTIONS as unknown as string[]);
-  const statuses = filterOptions?.statuses ?? (SECURITY_STATUS_OPTIONS as unknown as string[]);
-  const paymentStatuses = filterOptions?.paymentStatuses ?? (SECURITY_PAYMENT_STATUS_OPTIONS as unknown as string[]);
+  const plans = filterOptions?.plans ?? [];
+  const statuses = filterOptions?.statuses ?? ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];
+  const paymentStatuses = filterOptions?.paymentStatuses ?? [];
   const admins = filterOptions?.admins ?? [];
 
   return (

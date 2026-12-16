@@ -1,19 +1,42 @@
 import { toast } from 'sonner';
 import type {
   ModulePermissionMatrix,
+  RoleAccessScope,
   RoleCategory,
   RoleDefinition,
 } from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/types/SuperadminRolesPermissionsManagementTypes';
 import {
+  buildRoleMatrix,
   createEmptyPermissionMatrix,
 } from '@/app/frontend_superadmin/superadmin_users/users_roles_permissions/constants/SuperadminRolesPermissionsMetadata';
 
 export function normalizeRolesResponse(items: unknown[]): RoleDefinition[] {
   return items.map((raw) => {
-    const record = raw as Partial<RoleDefinition> & { roleKey?: string };
+    const record = (raw ?? {}) as Partial<RoleDefinition> & { roleKey?: string };
+    const roleCategory: RoleCategory =
+      record.roleCategory === 'internal_platform' || record.roleCategory === 'tenant_library'
+        ? record.roleCategory
+        : 'custom_staff';
+    const scope: RoleAccessScope =
+      record.scope === 'platform_wide' ||
+      record.scope === 'tenant_all_branches' ||
+      record.scope === 'custom_scope'
+        ? record.scope
+        : 'single_branch';
     return {
-      ...(record as RoleDefinition),
       id: String(record.id ?? record.roleKey ?? ''),
+      name: String(record.name ?? record.roleKey ?? 'Unnamed Role'),
+      roleCategory,
+      description: String(record.description ?? ''),
+      scope,
+      userCount: typeof record.userCount === 'number' ? record.userCount : Number(record.userCount ?? 0),
+      isSystemRole: Boolean(record.isSystemRole ?? false),
+      temporaryExpiryAllowed: record.temporaryExpiryAllowed ?? true,
+      permissions:
+        record.permissions && typeof record.permissions === 'object'
+          ? buildRoleMatrix(record.permissions as Partial<ModulePermissionMatrix>)
+          : createEmptyPermissionMatrix(),
+      updatedAt: String(record.updatedAt ?? new Date().toISOString().slice(0, 10)).slice(0, 10),
     };
   });
 }
@@ -37,7 +60,7 @@ export function buildNewRoleDefinition(
   }
 
   return {
-    id: data.name.trim().toUpperCase().replace(/[^A-Z0-9]+/g, '_'),
+    id: data.name.trim().toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_+|_+$/g, ''),
     name: data.name.trim(),
     roleCategory: data.roleCategory,
     description: data.description.trim(),
@@ -54,7 +77,7 @@ export function buildClonedRoleDefinition(source: RoleDefinition, newRoleName: s
   const name = newRoleName.trim();
   return {
     ...source,
-    id: name.toUpperCase().replace(/[^A-Z0-9]+/g, '_'),
+    id: name.toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_+|_+$/g, ''),
     name,
     description: `Cloned from ${source.name}. ${source.description}`,
     isSystemRole: false,

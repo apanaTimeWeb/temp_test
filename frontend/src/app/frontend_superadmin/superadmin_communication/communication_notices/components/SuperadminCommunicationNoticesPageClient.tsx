@@ -35,7 +35,15 @@ export default function SuperadminCommunicationNoticesPageClient({ id }: { id?: 
   const confirm = useSuperadminCommunicationNoticesConfirm();
   const tCopy = useTranslations('SUPERADMIN_COMMUNICATION');
   const noticesQuery = useSuperadminCommunicationNoticesQuery();
-  const { invalidateNotices, createNotice, updateNotice, deleteNotice, broadcastNotice } = useSuperadminCommunicationNoticesMutations();
+  const {
+    invalidateNotices,
+    createNotice,
+    updateNotice,
+    deleteNotice,
+    broadcastNotice,
+    isDeleting,
+    isBroadcasting,
+  } = useSuperadminCommunicationNoticesMutations();
   const notices = noticesQuery.data ?? [];
 
   const [showAdd, setShowAdd] = useState(false);
@@ -203,6 +211,11 @@ export default function SuperadminCommunicationNoticesPageClient({ id }: { id?: 
       <SuperadminCommunicationNoticesHeader
         stats={stats}
         matchedCount={filteredNotices.length}
+        isFetching={noticesQuery.isFetching}
+        onRefresh={() => {
+          void invalidateNotices();
+          void noticesQuery.refetch();
+        }}
         onOpenAdd={openAdd}
         onExportCsv={handleExportCsv}
         onExportExcel={handleExportExcel}
@@ -268,6 +281,8 @@ export default function SuperadminCommunicationNoticesPageClient({ id }: { id?: 
         editItem={editItem}
         deleteItem={deleteItem}
         broadcastItem={broadcastItem}
+        isDeleting={isDeleting}
+        isBroadcasting={isBroadcasting}
         form={form}
         onCloseAdd={requestCloseAdd}
         onSave={handleSave}

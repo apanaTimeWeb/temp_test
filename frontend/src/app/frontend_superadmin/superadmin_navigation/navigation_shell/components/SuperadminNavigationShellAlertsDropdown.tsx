@@ -2,24 +2,20 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { CheckCircle, AlertTriangle, Zap } from 'lucide-react';
+import { CheckCircle, AlertTriangle, Zap, RefreshCw } from 'lucide-react';
 import { SUPERADMIN_NAVIGATION_ROUTES } from '@/app/frontend_superadmin/superadmin_navigation/navigation_shell/config/superadmin_navigation_routes';
+import type { NavigationShellAlertPayload } from '@/app/frontend_superadmin/superadmin_navigation/navigation_shell/schemas/SuperadminNavigationShellSchema';
 
-export interface SystemAlert {
-  id: string;
-  title: string;
-  description: string;
-  time: string;
-  tone: 'success' | 'danger' | 'primary' | 'warning';
-  unread: boolean;
-  link?: string;
-}
+export type SystemAlert = NavigationShellAlertPayload;
 
 export const DEFAULT_SYSTEM_ALERTS: SystemAlert[] = [];
 
 interface AlertsDropdownProps {
   alerts: SystemAlert[];
   unreadAlertsCount: number;
+  isLoading?: boolean;
+  errorMessage?: string;
+  onRefresh?: () => void;
   onMarkAllRead: () => void;
   onMarkAlertRead: (id: string, link?: string) => void;
   onClose: () => void;
@@ -29,6 +25,9 @@ interface AlertsDropdownProps {
 export default function SuperadminNavigationShellAlertsDropdown({
   alerts,
   unreadAlertsCount,
+  isLoading = false,
+  errorMessage = '',
+  onRefresh,
   onMarkAllRead,
   onMarkAlertRead,
   onClose,
@@ -55,24 +54,43 @@ export default function SuperadminNavigationShellAlertsDropdown({
             </span>
           )}
         </div>
-        {unreadAlertsCount > 0 && (
-          <button
-            type="button"
-            onClick={onMarkAllRead}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-primary-text hover:underline motion-safe:transition-colors cursor-pointer"
-            data-testid="superadmin-navigation-header-mark-read-9"
-          >
-            <CheckCircle size={12} />
-            {t('COPY.MARK_READ')}
-          </button>
-        )}
+        <div className="flex items-center gap-2">
+          {onRefresh && (
+            <button
+              type="button"
+              onClick={onRefresh}
+              disabled={isLoading}
+              aria-label="Refresh notifications"
+              title="Refresh notifications"
+              className="p-1 rounded text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer disabled:opacity-50"
+              data-testid="superadmin-navigation-header-alerts-refresh"
+            >
+              <RefreshCw size={12} className={isLoading ? 'animate-spin' : ''} />
+            </button>
+          )}
+          {unreadAlertsCount > 0 && (
+            <button
+              type="button"
+              onClick={onMarkAllRead}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-primary-text hover:underline motion-safe:transition-colors cursor-pointer"
+              data-testid="superadmin-navigation-header-mark-read-9"
+            >
+              <CheckCircle size={12} />
+              {t('COPY.MARK_READ')}
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Notification Items List */}
       <div className="sa-notif-list max-h-72 overflow-y-auto divide-y divide-border">
-        {alerts.length === 0 ? (
+        {errorMessage ? (
+          <div className="p-4 text-center text-xs text-danger-text" role="alert">
+            {errorMessage}
+          </div>
+        ) : alerts.length === 0 ? (
           <div className="p-6 text-center text-xs text-text-secondary">
-            No active notifications
+            {isLoading ? 'Loading platform notifications...' : 'No active notifications'}
           </div>
         ) : (
           alerts.map((alert) => {

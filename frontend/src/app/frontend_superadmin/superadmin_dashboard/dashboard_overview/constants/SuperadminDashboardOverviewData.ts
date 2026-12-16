@@ -111,7 +111,7 @@ export const SUPERADMIN_DASHBOARD_INITIAL_DATA: SuperadminDashboardDataResponse 
 export const SUPERADMIN_DASHBOARD_INITIAL_ACTIVITIES: SuperadminDashboardRecentActivityItem[] = [
   {
     id: 'activity-1',
-    dotCls: 'bg-emerald-400',
+    dotCls: 'bg-success',
     title: 'New Library Registered',
     titleKey: 'COPY.SAMPLE_LIBRARY_REGISTERED',
     description: 'Demo Library A joined with Pro Plan',
@@ -122,7 +122,7 @@ export const SUPERADMIN_DASHBOARD_INITIAL_ACTIVITIES: SuperadminDashboardRecentA
   },
   {
     id: 'activity-2',
-    dotCls: 'bg-amber-400',
+    dotCls: 'bg-warning',
     title: 'Subscription Renewal Pending',
     titleKey: 'COPY.SAMPLE_SUBSCRIPTION_OVERDUE',
     description: 'Demo Library B — payment due tomorrow',
@@ -133,7 +133,7 @@ export const SUPERADMIN_DASHBOARD_INITIAL_ACTIVITIES: SuperadminDashboardRecentA
   },
   {
     id: 'activity-3',
-    dotCls: 'bg-rose-400',
+    dotCls: 'bg-danger',
     title: 'Support Ticket Escalated',
     titleKey: 'COPY.SAMPLE_SUPPORT_TICKET_OPENED',
     description: 'TKT-001 — Payment gateway timeout reported',
@@ -144,7 +144,7 @@ export const SUPERADMIN_DASHBOARD_INITIAL_ACTIVITIES: SuperadminDashboardRecentA
   },
   {
     id: 'activity-4',
-    dotCls: 'bg-sky-400',
+    dotCls: 'bg-info',
     title: 'System Automated Backup',
     titleKey: 'COPY.SAMPLE_BACKUP_EVENT',
     description: 'Daily database backup archive created successfully',
@@ -155,7 +155,7 @@ export const SUPERADMIN_DASHBOARD_INITIAL_ACTIVITIES: SuperadminDashboardRecentA
   },
   {
     id: 'activity-5',
-    dotCls: 'bg-purple-400',
+    dotCls: 'bg-primary',
     title: 'Enterprise Plan Renewed',
     titleKey: 'COPY.SAMPLE_PLAN_RENEWED',
     description: 'Demo Library C renewed annual license',

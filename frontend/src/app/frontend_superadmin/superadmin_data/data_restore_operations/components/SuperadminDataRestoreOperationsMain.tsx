@@ -4,7 +4,7 @@
 /**
  * @file SuperadminDataRestoreOperationsMain.tsx
  * @description Main orchestrator component for Backup History, Point-in-time Restore,
- * and Regular Sandbox Restore Drills with Multi-Tenant Isolation Enforcement.
+ * Snapshot Checksum Verification, and Regular Sandbox Restore Drills with Multi-Tenant Isolation Enforcement.
  */
 
 import React from 'react';
@@ -16,7 +16,7 @@ import { SuperadminDataRestoreOperationsSandboxDrillCard } from '@/app/frontend_
 import { SuperadminDataRestoreOperationsSnapshotsTable } from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/components/SuperadminDataRestoreOperationsSnapshotsTable';
 import { SuperadminDataRestoreOperationsRestoreModal } from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/components/SuperadminDataRestoreOperationsRestoreModal';
 import { SuperadminDataRestoreOperationsEmptyState } from '@/app/frontend_superadmin/superadmin_data/data_restore_operations/components/SuperadminDataRestoreOperationsEmptyState';
-import { AlertCircle, RotateCcw } from 'lucide-react';
+import { AlertCircle, RotateCcw, RefreshCw, Database, ShieldCheck, CheckCircle2 } from 'lucide-react';
 
 export function SuperadminDataRestoreOperationsMain() {
   const {
@@ -26,10 +26,14 @@ export function SuperadminDataRestoreOperationsMain() {
     isSnapshotsPending,
     snapshotsError,
     drills,
+    isFetching,
+    refetchAll,
     triggerDrill,
     isTriggeringDrill,
     executeRestore,
     isRestoring,
+    verifyChecksum,
+    isVerifyingChecksum,
     selectedSnapshot,
     scopeFilter,
     searchQuery,
@@ -59,8 +63,8 @@ export function SuperadminDataRestoreOperationsMain() {
         </div>
         <button
           type="button"
-          onClick={() => window.location.reload()}
-          className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-on-danger bg-danger hover:opacity-90 rounded-lg motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+          onClick={() => void refetchAll()}
+          className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-on-danger bg-danger hover:opacity-90 rounded-lg motion-safe:transition-opacity cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           Retry
@@ -73,6 +77,57 @@ export function SuperadminDataRestoreOperationsMain() {
 
   return (
     <div className="space-y-6">
+      {/* Header & Overview Strip */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 className="text-lg font-bold text-text-primary">Point-in-Time Restore & Sandbox Drills</h1>
+          <p className="text-xs text-text-secondary">
+            Cryptographically verified snapshot recovery with tenant-isolated partition enforcement.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => void refetchAll()}
+          disabled={isFetching}
+          className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-text-primary bg-surface hover:bg-surface-hover disabled:opacity-50 border border-border rounded-xl motion-safe:transition-colors cursor-pointer"
+        >
+          <RefreshCw className={`w-3.5 h-3.5 ${isFetching ? 'animate-spin' : ''}`} />
+          Refresh
+        </button>
+      </div>
+
+      {overview && (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="p-4 rounded-2xl bg-card border border-border shadow-card">
+            <div className="flex items-center justify-between text-xs text-text-secondary">
+              <span>Total Snapshots Available</span>
+              <Database className="w-4 h-4 text-info-text" />
+            </div>
+            <p className="text-xl font-bold text-text-primary mt-1 font-mono">
+              {overview.totalSnapshots}
+            </p>
+          </div>
+          <div className="p-4 rounded-2xl bg-card border border-border shadow-card">
+            <div className="flex items-center justify-between text-xs text-text-secondary">
+              <span>Checksum Verified</span>
+              <CheckCircle2 className="w-4 h-4 text-success-text" />
+            </div>
+            <p className="text-xl font-bold text-text-primary mt-1 font-mono">
+              {overview.verifiedSnapshots}
+            </p>
+          </div>
+          <div className="p-4 rounded-2xl bg-card border border-border shadow-card">
+            <div className="flex items-center justify-between text-xs text-text-secondary">
+              <span>Latest Drill Result</span>
+              <ShieldCheck className="w-4 h-4 text-success-text" />
+            </div>
+            <p className="text-sm font-bold text-text-primary mt-2">
+              {overview.lastDrillResult.status}
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* 1. Tenant Isolation Assurance Law Banner */}
       <SuperadminDataRestoreOperationsTenantIsolationBanner
         guaranteed={overview?.tenantIsolationGuarantee ?? true}
@@ -106,6 +161,8 @@ export function SuperadminDataRestoreOperationsMain() {
           searchQuery={searchQuery}
           onSearchQueryChange={setSearchQuery}
           onSelectRestore={openRestoreModal}
+          onVerifyChecksum={verifyChecksum}
+          isVerifyingChecksum={isVerifyingChecksum}
         />
       )}
 

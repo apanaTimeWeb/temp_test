@@ -13,17 +13,52 @@ const fullActor = {
   permissions: ['superadmin.notifications.templates.view', 'superadmin.notifications.templates.update'],
 };
 
+function createFakeTemplatesDataSource() {
+  const store = new Map<string, Record<string, unknown>>();
+  const queries: string[] = [];
+  const execQuery = async (sql: string, params: unknown[] = []) => {
+    queries.push(sql);
+    if (sql.includes('INSERT INTO public.superadmin_notifications_templates_records')) {
+      store.set(String(params[0]), JSON.parse(String(params[1])));
+      return [];
+    }
+    if (sql.includes('FROM public.superadmin_notifications_templates_records') && sql.includes('id = $1')) {
+      const hit = store.get(String(params[0]));
+      return hit ? [{ payload: hit }] : [];
+    }
+    if (sql.includes('FROM public.superadmin_notifications_templates_records')) {
+      return Array.from(store.values()).map((payload) => ({ payload }));
+    }
+    return [];
+  };
+  return {
+    queries,
+    ds: {
+      isInitialized: true,
+      query: execQuery,
+      transaction: async <T>(work: (m: { query: typeof execQuery }) => Promise<T>) =>
+        work({ query: execQuery }),
+    },
+  };
+}
+
 test('notifications-templates upserts, lists templates, and emits RAG document', async () => {
-  const repo = new SuperadminNotificationsTemplatesRepository();
-  repo.seed([]);
+  const { ds, queries } = createFakeTemplatesDataSource();
+  const repo = new SuperadminNotificationsTemplatesRepository(ds as never);
   const service = new SuperadminNotificationsTemplatesService(repo);
 
-  await service.upsert(fullActor, {
+  const saved = await service.upsert(fullActor, {
     id: 'tpl-payment-due',
     name: 'Payment Due Reminder',
     description: 'Automated 3-day payment reminder template',
     defaultPriority: 'HIGH',
+    channelTemplates: {
+      email: { enabled: true, subject: 'Invoice Due', body: 'Your payment is due soon.' },
+    },
   });
+  assert.equal(saved.channelTemplates?.email.subject, 'Invoice Due');
+  assert.ok(queries.some((q) => q.includes('INSERT INTO public.audit_logs')));
+
   const listed = await service.list(fullActor);
   assert.equal(listed.total, 1);
 
@@ -36,9 +71,9 @@ test('notifications-templates fails closed on uninitialized DataSource, path/bod
   const unseededRepo = new SuperadminNotificationsTemplatesRepository(undefined);
   await assert.rejects(() => unseededRepo.findAllAsync(), /not initialized/i);
 
-  const seededRepo = new SuperadminNotificationsTemplatesRepository();
-  seededRepo.seed([]);
-  const service = new SuperadminNotificationsTemplatesService(seededRepo);
+  const { ds } = createFakeTemplatesDataSource();
+  const repo = new SuperadminNotificationsTemplatesRepository(ds as never);
+  const service = new SuperadminNotificationsTemplatesService(repo);
 
   await assert.rejects(
     () =>

@@ -73,14 +73,14 @@ export class SuperadminBillingOutstandingRevenueReportsReadRepository
         return {
           libraryId: String(p.libraryId ?? r.id),
           tenant: String(p.tenant ?? 'Library Tenant'),
-          invoiceId: String(p.id ?? r.id),
+          invoiceId: String(p.invoiceNumber ?? p.id ?? r.id),
           dueDate: dueStr,
           daysOverdue,
           agingBucket,
           outstandingAmount: Number(p.balanceDue ?? p.amount ?? p.subtotal ?? 0),
           status,
-          contact: String(p.email ?? p.contact ?? 'Billing Contact'),
-          phone: String(p.phone ?? '—'),
+          contact: String(p.email ?? p.contact ?? ''),
+          phone: typeof p.phone === 'string' && p.phone.trim() ? p.phone.trim() : '',
         };
       });
     } catch (error: unknown) {

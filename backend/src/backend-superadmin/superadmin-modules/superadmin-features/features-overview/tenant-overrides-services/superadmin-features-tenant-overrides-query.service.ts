@@ -60,9 +60,6 @@ export class SuperadminFeaturesTenantOverridesQueryService {
     return { total: items.length, items };
   }
 
-  /**
-   * @description Executes save operation.
-   */
   async save(actor: TenantOverridesActorContext, rawInput: unknown): Promise<TenantModuleOverrideRecord> {
     this.assertAuth(actor, SUPERADMIN_FEATURES_TENANT_OVERRIDES_PERMISSIONS.SAVE);
     const parsed = SuperadminTenantModuleOverrideSaveSchema.safeParse(rawInput);
@@ -76,7 +73,10 @@ export class SuperadminFeaturesTenantOverridesQueryService {
       updatedAt: new Date().toISOString(),
       updatedBy: actor.actorId,
     });
-    await this.assertRepository().saveAsync(record);
+    await this.assertRepository().saveAsync(record, {
+      actorId: actor.actorId,
+      actorRole: actor.roleId,
+    });
     return record;
   }
 
@@ -86,7 +86,10 @@ export class SuperadminFeaturesTenantOverridesQueryService {
     if (!parsedId.success) {
       throw new SuperadminTenantOverridesValidationException('overrideId must be a non-empty identifier.');
     }
-    const removed = await this.assertRepository().deleteByIdAsync(parsedId.data);
+    const removed = await this.assertRepository().deleteByIdAsync(parsedId.data, {
+      actorId: actor.actorId,
+      actorRole: actor.roleId,
+    });
     if (!removed) {
       throw new SuperadminTenantOverridesNotFoundException(parsedId.data);
     }

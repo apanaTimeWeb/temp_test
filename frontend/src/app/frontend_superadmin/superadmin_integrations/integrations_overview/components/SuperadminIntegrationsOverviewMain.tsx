@@ -157,6 +157,15 @@ export const SuperadminIntegrationsOverviewMain: React.FC = () => {
 
             <button
               type="button"
+              onClick={refetchAll}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-surface hover:bg-surface-hover border border-border text-text-primary motion-safe:transition-all cursor-pointer whitespace-nowrap"
+            >
+              <RefreshCw size={14} />
+              <span>Refresh</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => setIsApiGuardOpen(true)}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-xl bg-info-bg hover:opacity-90 border border-border text-info-text motion-safe:transition-all cursor-pointer whitespace-nowrap motion-safe:active:scale-95"
             >
@@ -199,11 +208,11 @@ export const SuperadminIntegrationsOverviewMain: React.FC = () => {
           retries={webhookRetries}
           onCreateWebhook={(p) => mutations.createWebhook.mutate(p)}
           onDeleteWebhook={(id) => mutations.deleteWebhook.mutate(id)}
-          onTestPingWebhook={(id) => mutations.testPing.mutate(id)}
+          onTestPingWebhook={(id) => mutations.testWebhook.mutate(id)}
           onRetryDelivery={(id) => mutations.retryWebhook.mutate(id)}
           onConfirmDelete={(msg) => confirmAction(msg, { destructive: true, title: 'Delete Webhook' })}
           isCreating={mutations.createWebhook.isPending}
-          isRetryingDeliveryId={mutations.retryWebhook.isPending ? 'pending' : null}
+          isRetryingDeliveryId={mutations.retryWebhook.isPending ? (mutations.retryWebhook.variables ?? null) : null}
         />
       )}
 

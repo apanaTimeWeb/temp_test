@@ -43,8 +43,15 @@ test('backup-operations triggers QUEUED backups, manages schedules, and enforces
     permissions: ['superadmin.backup.view', 'superadmin.backup.trigger'],
   };
 
-  const backup = await service.trigger(actor, { scope: 'PLATFORM_FULL' });
+  const backup = await service.trigger(actor, {
+    scope: 'FULL_PLATFORM',
+    snapshotLabel: 'release-precheck',
+    dualCloudSync: true,
+    includeAuditLogs: true,
+    reason: 'Pre-deployment full backup snapshot',
+  });
   assert.equal(backup.status, 'QUEUED');
+  assert.equal(backup.snapshotLabel, 'release-precheck');
   assert.equal((await service.list(actor)).total, 1);
 
   await assert.rejects(
@@ -54,13 +61,20 @@ test('backup-operations triggers QUEUED backups, manages schedules, and enforces
 
   const schedule = await service.createSchedule(actor, {
     name: 'Nightly Backup',
+    frequency: 'DAILY',
     cronExpression: '0 2 * * *',
-    scope: 'PLATFORM_FULL',
+    scope: 'FULL_PLATFORM',
+    storageTarget: 'DUAL_REGION',
+    retentionDays: 30,
+    encryptionStandard: 'AES_256_GCM',
+    isActive: true,
   });
   assert.equal(schedule.status, 'ACTIVE');
+  assert.equal(schedule.retentionDays, 30);
 
-  const updated = await service.updateSchedule(actor, schedule.id, { name: 'Hourly Backup' });
+  const updated = await service.updateSchedule(actor, schedule.id, { name: 'Hourly Backup', retentionDays: 60 });
   assert.equal(updated.name, 'Hourly Backup');
+  assert.equal(updated.retentionDays, 60);
 
   const toggled = await service.toggleSchedule(actor, schedule.id);
   assert.equal(toggled.enabled, false);

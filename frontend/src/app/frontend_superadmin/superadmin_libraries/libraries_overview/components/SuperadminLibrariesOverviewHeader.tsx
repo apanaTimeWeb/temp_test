@@ -1,12 +1,14 @@
 'use client';
 /** Responsibility: Superadmin Libraries Overview Header; renders the hero banner with the primary Create New Library Account CTA and roster export tools. */
-import { Building2, Download, FileSpreadsheet, Printer, ShieldCheck } from 'lucide-react';
+import { Building2, Download, FileSpreadsheet, Printer, RefreshCw, ShieldCheck } from 'lucide-react';
 
 interface SuperadminLibrariesOverviewHeaderProps {
   onCreateNew: () => void;
   onExportCsv: () => void;
   onExportExcel: () => void;
   onPrintRoster: () => void;
+  onRefresh?: () => void;
+  isRefreshing?: boolean;
 }
 
 export default function SuperadminLibrariesOverviewHeader({
@@ -14,6 +16,8 @@ export default function SuperadminLibrariesOverviewHeader({
   onExportCsv,
   onExportExcel,
   onPrintRoster,
+  onRefresh,
+  isRefreshing = false,
 }: SuperadminLibrariesOverviewHeaderProps) {
   return (
     <div className="w-full max-w-full min-w-0 rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card motion-safe:transition-all mb-6">
@@ -45,8 +49,20 @@ export default function SuperadminLibrariesOverviewHeader({
 
         {/* Right: Primary Create Action & Export Tools */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
-          {/* Quick Roster Export Tools */}
+          {/* Quick Roster Export & Refresh Tools */}
           <div className="flex items-center gap-1.5 self-start sm:self-auto">
+            {onRefresh && (
+              <button
+                type="button"
+                onClick={onRefresh}
+                disabled={isRefreshing}
+                aria-label="Refresh directory"
+                className="p-2.5 rounded-xl border border-border bg-primary-subtle text-primary-text hover:bg-primary hover:text-on-primary disabled:opacity-50 motion-safe:transition-all cursor-pointer"
+                title="Refresh Directory"
+              >
+                <RefreshCw size={15} className={isRefreshing ? 'animate-spin' : ''} />
+              </button>
+            )}
             <button
               type="button"
               onClick={onExportCsv}

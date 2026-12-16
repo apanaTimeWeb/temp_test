@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Command controller for data overview quick-backup with RBAC, idempotency, validation pipe, and service delegation.
 // FLOW: HTTP request -> SuperadminJwtAuthGuard -> SuperadminRolesGuard -> SuperadminIdempotencyInterceptor -> SuperadminValidationPipe -> SuperadminDataResilienceCommandController -> SuperadminDataResilienceService
 
-import { Controller, HttpStatus, Post, Req, UseGuards, UseInterceptors, UsePipes } from '@nestjs/common';
+import { Body, Controller, HttpStatus, Post, Req, UseGuards, UseInterceptors, UsePipes } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { resolveVerifiedSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
@@ -38,8 +38,9 @@ export class SuperadminDataResilienceCommandController {
   @Post('quick-backup')
   triggerQuickBackup(
     @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined> },
+    @Body() body?: unknown,
   ): Promise<QuickBackupCommandRecord> {
-    return this.service.triggerQuickBackup(resolveVerifiedSuperadminActor(req));
+    return this.service.triggerQuickBackup(resolveVerifiedSuperadminActor(req), body);
   }
 
   @UseInterceptors(SuperadminIdempotencyInterceptor)

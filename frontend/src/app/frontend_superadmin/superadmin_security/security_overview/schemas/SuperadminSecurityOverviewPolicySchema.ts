@@ -16,3 +16,26 @@ export const SUPERADMIN_SECURITY_PASSWORD_SCHEMA = z.object({
   expiry: z.number({ required_error: "SUPERADMIN_SECURITY.VALIDATION.ENTER_A_VALID_NUMBER", invalid_type_error: "SUPERADMIN_SECURITY.VALIDATION.ENTER_A_VALID_NUMBER" }).int("SUPERADMIN_SECURITY.VALIDATION.ENTER_A_WHOLE_NUMBER").min(1, "SUPERADMIN_SECURITY.VALIDATION.PASSWORD_EXPIRY_MUST_BE_AT_LEAST_ONE_DAY").max(365, "SUPERADMIN_SECURITY.VALIDATION.PASSWORD_EXPIRY_CANNOT_EXCEED_365_DAYS"),
 }, { required_error: "SUPERADMIN_SECURITY.VALIDATION.PROVIDE_VALID_FORM_DATA", invalid_type_error: "SUPERADMIN_SECURITY.VALIDATION.PROVIDE_VALID_FORM_DATA" });
 
+export const SecurityOverviewThreatEventSchema = z.object({
+  id: z.string(),
+  timestamp: z.string().default(''),
+  event: z.string().default('Security Threat'),
+  originIp: z.string().default('0.0.0.0'),
+  location: z.string().default('Unknown'),
+  targetUser: z.string().default('Platform'),
+  severity: z.enum(['Critical', 'High', 'Medium', 'Low']).default('Medium'),
+  actionTaken: z.string().default('Logged'),
+  status: z.enum(['Blocked', 'Mitigated', 'Monitoring']).default('Monitoring'),
+});
+
+export const SecurityOverviewPostureSchema = z.object({
+  securityScore: z.coerce.number().min(0).max(100).default(0),
+  activeSessionsCount: z.coerce.number().int().min(0).default(0),
+  blockedIpsCount: z.coerce.number().int().min(0).default(0),
+  activeThreatsCount: z.coerce.number().int().min(0).default(0),
+  failedLoginsCount: z.coerce.number().int().min(0).default(0),
+  threatEvents: z.array(SecurityOverviewThreatEventSchema).default([]),
+  mfaEnforcedRoles: z.array(z.string()).default([]),
+  generatedAt: z.string().optional(),
+});
+

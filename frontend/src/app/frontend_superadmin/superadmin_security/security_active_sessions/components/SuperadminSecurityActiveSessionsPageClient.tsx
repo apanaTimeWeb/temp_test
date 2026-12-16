@@ -2,7 +2,7 @@
 /** Responsibility: renders the superadmin_security active sessions route UI; delegates state and API orchestration to useSuperadminSecurityActiveSessions. */
 /** Data-Flow: canonical route -> SuperadminSecurityActiveSessionsPageClient -> useSuperadminSecurityActiveSessions -> presentation. */
 import { useState } from 'react';
-import { ShieldAlert, AlertCircle, Activity, Globe, ShieldCheck, Users } from 'lucide-react';
+import { ShieldAlert, AlertCircle, Activity, Globe, ShieldCheck, Users, RefreshCw, Search, ChevronLeft, ChevronRight } from 'lucide-react';
 import SuperadminSecurityActiveSessionsEmptyState from '@/app/frontend_superadmin/superadmin_security/security_active_sessions/components/SuperadminSecurityActiveSessionsEmptyState';
 import SuperadminSecurityActiveSessionsListSkeleton from '@/app/frontend_superadmin/superadmin_security/security_active_sessions/components/SuperadminSecurityActiveSessionsListSkeleton';
 import SuperadminSecurityActiveSessionsOperationsPanels from '@/app/frontend_superadmin/superadmin_security/security_active_sessions/components/SuperadminSecurityActiveSessionsOperationsPanels';
@@ -13,19 +13,24 @@ export default function SuperadminSecurityActiveSessionsPageClient() {
   const {
     tCopy,
     sessions,
-    filteredSessions,
     loading,
+    isRefreshing,
+    isRevoking,
+    revokingSessionId,
     errorMessage,
     sessionScope,
     setSessionScope,
-    newIp,
-    setNewIp,
+    searchQuery,
+    setSearchQuery,
+    page,
+    setPage,
+    meta,
     totalSessions,
     superadminCount,
     tenantAdminCount,
     handleForceLogout,
-    handleAddIp,
-    showToast,
+    handleRevokeAll,
+    refetch,
   } = useSuperadminSecurityActiveSessions();
 
   if (loading) {
@@ -41,7 +46,11 @@ export default function SuperadminSecurityActiveSessionsPageClient() {
         </div>
       )}
 
-      {sessions.length === 0 && !errorMessage && <SuperadminSecurityActiveSessionsEmptyState filtered />}
+      {sessions.length === 0 && !errorMessage && (
+        <SuperadminSecurityActiveSessionsEmptyState
+          filtered={Boolean(searchQuery.trim() || sessionScope !== 'all')}
+        />
+      )}
 
       {/* Hero Header */}
       <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card">
@@ -73,6 +82,15 @@ export default function SuperadminSecurityActiveSessionsPageClient() {
               <Activity size={15} className="text-primary-text" aria-hidden="true" />
               <span>{totalSessions} Active Sessions</span>
             </div>
+            <button
+              type="button"
+              onClick={refetch}
+              disabled={isRefreshing}
+              className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface hover:bg-surface-hover px-3.5 py-2 text-xs font-semibold text-text-primary motion-safe:transition-all cursor-pointer disabled:opacity-50"
+            >
+              <RefreshCw size={14} className={isRefreshing ? 'animate-spin' : ''} aria-hidden="true" />
+              <span>{isRefreshing ? 'Refreshing...' : 'Refresh'}</span>
+            </button>
           </div>
         </div>
       </div>
@@ -130,7 +148,7 @@ export default function SuperadminSecurityActiveSessionsPageClient() {
         aria-label="Active Sessions Settings"
         tabIndex={0}
       >
-        {/* Scope Filter Controls */}
+        {/* Scope Filter & Search Controls */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3 sm:px-6 bg-surface">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold text-text-secondary">Filter Scope:</span>
@@ -170,23 +188,60 @@ export default function SuperadminSecurityActiveSessionsPageClient() {
               </button>
             </div>
           </div>
-          <span className="text-xs font-mono text-primary-text bg-primary-subtle px-3 py-1 rounded-lg border border-border">
-            Showing {filteredSessions.length} of {totalSessions} sessions
-          </span>
+
+          <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+            <div className="relative flex-1 sm:w-64">
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" aria-hidden="true" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search user, IP, device, location..."
+                aria-label="Search active sessions"
+                className="w-full rounded-xl border border-border bg-card pl-8 pr-3 py-1.5 text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-primary"
+              />
+            </div>
+            <span className="text-xs font-mono text-primary-text bg-primary-subtle px-3 py-1 rounded-lg border border-border">
+              Showing {sessions.length} of {meta.total} sessions
+            </span>
+          </div>
         </div>
 
         <SuperadminSecurityActiveSessionsOperationsPanels
           activeTab={activeTab}
-          newIp={newIp}
-          setNewIp={setNewIp}
-          ipRules={[]}
-          sessions={filteredSessions}
-          failedLogins={[]}
-          handleAddIp={handleAddIp}
+          sessions={sessions}
           handleForceLogout={handleForceLogout}
-          handleExportLogs={() => undefined}
-          showToast={showToast}
+          handleRevokeAll={handleRevokeAll}
+          isRevoking={isRevoking}
+          revokingSessionId={revokingSessionId}
         />
+
+        {/* Pagination Controls */}
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3 sm:px-6 bg-surface">
+          <span className="text-xs text-text-secondary tabular-nums">
+            Page {page} of {meta.totalPages} ({meta.total} matching)
+          </span>
+          <div className="inline-flex items-center gap-2">
+            <button
+              type="button"
+              disabled={!meta.hasPrevPage}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              className="inline-flex items-center gap-1 rounded-xl border border-border bg-card hover:bg-surface-hover px-3 py-1.5 text-xs font-semibold text-text-primary disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            >
+              <ChevronLeft size={14} aria-hidden="true" />
+              <span>Previous</span>
+            </button>
+            <button
+              type="button"
+              disabled={!meta.hasNextPage}
+              onClick={() => setPage((p) => p + 1)}
+              className="inline-flex items-center gap-1 rounded-xl border border-border bg-card hover:bg-surface-hover px-3 py-1.5 text-xs font-semibold text-text-primary disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+            >
+              <span>Next</span>
+              <ChevronRight size={14} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   );

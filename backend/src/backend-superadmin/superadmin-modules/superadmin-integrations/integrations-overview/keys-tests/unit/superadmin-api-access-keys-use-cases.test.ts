@@ -50,12 +50,18 @@ test('api-access-keys issues, rotates active keys, revokes, and blocks rotating 
     libraryId: 'lib-1',
     label: 'ERP Sync Key',
     scopes: ['members:read'],
+    ipAllowlist: ['10.0.0.0/16'],
+    rateLimitRpm: 500,
   });
   assert.equal(issued.status, 'ACTIVE');
+  assert.ok(issued.plainTextSecret.startsWith('pk_v1_'));
+  assert.deepEqual(issued.ipAllowlist, ['10.0.0.0/16']);
+  assert.equal(issued.rateLimitRpm, 500);
 
   const rotated = await service.rotate(actor, issued.id);
   assert.equal(rotated.status, 'ACTIVE');
   assert.notEqual(rotated.keyPrefix, issued.keyPrefix);
+  assert.notEqual(rotated.plainTextSecret, issued.plainTextSecret);
 
   const listed = await service.list(actor, { libraryId: 'lib-1', status: 'ACTIVE' });
   assert.equal(listed.total, 1);

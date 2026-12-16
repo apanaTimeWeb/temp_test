@@ -11,6 +11,7 @@ import {
   SUPERADMIN_API_RATE_LIMITS_POLICY_ERRORS,
   SUPERADMIN_API_RATE_LIMITS_POLICY_PERMISSIONS,
 } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/policy-constants/superadmin-api-rate-limits-policy-constants.js';
+import { validateRatePolicy } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/policy-domain/superadmin-api-rate-limits-policy-metadata.domain.js';
 import type { SuperadminApiRateLimitsPolicyFilterDto } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/policy-dto/superadmin-api-rate-limits-policy-filter.dto.js';
 import type { SuperadminApiRateLimitsPolicyProjectionResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/policy-dto/superadmin-api-rate-limits-policy-projection-response.dto.js';
 import {
@@ -21,9 +22,12 @@ import { SuperadminApiRateLimitsPolicyRepository } from '@/backend-superadmin/su
 
 export const ApiRateLimitPolicySchema = z
   .object({
-    planCode: z.enum(SUPERADMIN_API_RATE_LIMITS_PLAN_CODES),
+    planCode: z.enum(SUPERADMIN_API_RATE_LIMITS_PLAN_CODES).default('ENTERPRISE'),
     requestsPerMinute: z.coerce.number().int().min(10).max(100000),
     burstLimit: z.coerce.number().int().min(10).max(200000),
+    dailyQuota: z.coerce.number().int().min(0).max(100000000).optional(),
+    enforceIpAllowlist: z.boolean().optional(),
+    globalIpAllowlist: z.array(z.string().trim().min(1).max(64)).max(128).optional(),
   })
   .strict();
 
@@ -31,6 +35,9 @@ export interface ApiRateLimitPolicyRecord {
   readonly planCode: string;
   readonly requestsPerMinute: number;
   readonly burstLimit: number;
+  readonly dailyQuota?: number;
+  readonly enforceIpAllowlist?: boolean;
+  readonly globalIpAllowlist?: readonly string[];
   readonly updatedAt: string;
 }
 
@@ -86,10 +93,26 @@ export class SuperadminApiRateLimitsPolicyService {
     if (!parsed.success) {
       throw new SuperadminApiRateLimitsPolicyValidationException(parsed.error.message);
     }
+    const { dailyQuota, enforceIpAllowlist, globalIpAllowlist } = parsed.data;
+    if (dailyQuota !== undefined || enforceIpAllowlist !== undefined || globalIpAllowlist !== undefined) {
+      try {
+        validateRatePolicy(
+          parsed.data.requestsPerMinute,
+          dailyQuota ?? 0,
+          parsed.data.burstLimit,
+          enforceIpAllowlist ?? false,
+          globalIpAllowlist ?? [],
+        );
+      } catch (err) {
+        throw new SuperadminApiRateLimitsPolicyValidationException(
+          err instanceof Error ? err.message : 'RATE_POLICY_METADATA_INVALID',
+        );
+      }
+    }
     const record: ApiRateLimitPolicyRecord = {
       ...parsed.data,
       updatedAt: new Date().toISOString(),
     };
-    return this.assertRepository().saveAsync(record);
+    return this.assertRepository().saveAsync(record, { actorId: actor.actorId, roleId: actor.roleId });
   }
 }

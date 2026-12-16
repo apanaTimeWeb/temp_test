@@ -1,9 +1,7 @@
-// RESPONSIBILITY: Define validation schemas for users directory; schema validity does not replace server-side validation.
-// FLOW: Feature form/API boundary -> superadmin_users/users_directory/schemas/SuperadminUsersDirectorySchema.ts -> parsed/validated input -> typed feature action.
+// RESPONSIBILITY: Define validation schemas for users directory forms and API envelopes.
+// FLOW: Feature form/API boundary -> superadmin_users/users_directory/schemas/SuperadminUsersDirectorySchema.ts -> parsed/validated input & response contracts
+
 import { z } from 'zod';
-import {
-  SUPERADMIN_USERS_ROLE_VALUES,
-} from '@/app/frontend_superadmin/superadmin_users/users_directory/constants/SuperadminUsersDirectoryConstants';
 
 /** Runtime validation contract for user-access form input. */
 export const SUPERADMIN_USERS_FORM_SCHEMA = z.object({
@@ -23,7 +21,57 @@ export const SUPERADMIN_USERS_FORM_SCHEMA = z.object({
     .optional(),
 }, { required_error: "SUPERADMIN_USERS.VALIDATION.PROVIDE_VALID_FORM_DATA", invalid_type_error: "SUPERADMIN_USERS.VALIDATION.PROVIDE_VALID_FORM_DATA" });
 
-/**
- * Defines the public SuperadminUsersFormValues contract for users directory. Optionality and nullability follow the declared fields; no additional backend guarantees are implied.
- */
 export type SuperadminUsersFormValues = z.infer<typeof SUPERADMIN_USERS_FORM_SCHEMA>;
+
+export const DirectoryUserRecordSchema = z.object({
+  id: z.string(),
+  name: z.string().default('Unknown User'),
+  username: z.string().default(''),
+  email: z.string().default(''),
+  role: z.enum(['SuperAdmin', 'Admin', 'Manager']).default('Manager'),
+  libraryId: z.string().optional(),
+  branch: z.string().default('Headquarters Central'),
+  twoFactor: z.boolean().default(false),
+  status: z.enum(['Active', 'Locked', 'Suspended']).default('Active'),
+  lastLogin: z.string().optional(),
+  lastLoginAt: z.string().optional(),
+  phone: z.string().optional(),
+}).passthrough();
+
+export const UsersDirectoryKpiSummarySchema = z.object({
+  totalUsers: z.number().int().min(0).default(0),
+  activeCount: z.number().int().min(0).default(0),
+  lockedCount: z.number().int().min(0).default(0),
+  twoFactorEnabledCount: z.number().int().min(0).default(0),
+  superAdminCount: z.number().int().min(0).default(0),
+});
+
+export const UsersDirectoryListEnvelopeSchema = z.object({
+  items: z.array(DirectoryUserRecordSchema),
+  total: z.number().int().min(0).optional(),
+  page: z.number().int().min(1).optional(),
+  limit: z.number().int().min(1).optional(),
+  summary: UsersDirectoryKpiSummarySchema.optional(),
+});
+
+export const UsersDirectoryCommandResponseSchema = z.object({
+  success: z.boolean().optional(),
+  operation: z.string().optional(),
+  user: DirectoryUserRecordSchema.optional(),
+}).passthrough();
+
+export const DirectoryLibraryOptionSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  code: z.string().optional().default(''),
+  city: z.string().optional().default(''),
+});
+
+export const DirectoryWhatsappDispatchResultSchema = z.object({
+  dispatchedCount: z.number().int().min(0),
+  skippedCount: z.number().int().min(0),
+  eligibleUserIds: z.array(z.string()),
+});
+
+export type UsersDirectorySummaryContract = z.infer<typeof UsersDirectoryKpiSummarySchema>;
+export type DirectoryWhatsappDispatchContract = z.infer<typeof DirectoryWhatsappDispatchResultSchema>;

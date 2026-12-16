@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 /** Data-Flow: canonical route -> SuperadminSupportTicketsOverviewPageClient -> useSuperadminSupportTicketsOverview -> live backend API. */
 import SuperadminSupportTicketsOverviewSemanticTable from '@/app/frontend_superadmin/superadmin_support/support_tickets/components/SuperadminSupportTicketsOverviewSemanticTable';
 import { useState, useCallback, useMemo, useEffect } from 'react';
+import { SuperadminTablePagination } from '@/app/frontend_superadmin/components/SuperadminTablePagination';
 import { useSuperadminSupportTicketsOverview } from '@/app/frontend_superadmin/superadmin_support/support_tickets/hooks/useSuperadminSupportTicketsOverview';
 import SuperadminSupportTicketsListSkeleton from '@/app/frontend_superadmin/superadmin_support/support_tickets/components/SuperadminSupportTicketsListSkeleton';
 import type { SuperadminSupportTicket, SuperadminSupportTicketsFilter } from '@/app/frontend_superadmin/superadmin_support/support_tickets/types/SuperadminSupportTicketsOverviewTypes';
@@ -23,21 +24,33 @@ import { useTranslations } from 'next-intl';
 
 export default function SuperadminSupportTicketsOverviewPageClient() {
   const t = useTranslations('SUPERADMIN_SUPPORT_TICKETS');
-  const {
-    tickets,
-    loading,
-    error,
-    reload,
-    handleTransitionTicket,
-    handleCreateTicket,
-  } = useSuperadminSupportTicketsOverview();
   const [filter, setFilter] = useState<SuperadminSupportTicketsFilter>('All');
   const [urlStateReady, setUrlStateReady] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [priorityFilter, setPriorityFilter] = useState<string>('all');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(10);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [selected, setSelected] = useState<SuperadminSupportTicket | null>(null);
+  const {
+    tickets,
+    total,
+    summary,
+    loading,
+    isRefreshing,
+    error,
+    reload,
+    handleTransitionTicket,
+    handleCreateTicket,
+  } = useSuperadminSupportTicketsOverview({
+    status: filter,
+    priority: priorityFilter,
+    category: categoryFilter,
+    search: searchQuery,
+    page,
+    limit,
+  });
 
   useEffect(() => {
     const allowed: SuperadminSupportTicketsFilter[] = ['All', ...SUPERADMIN_SUPPORT_TICKETS_FILTERS.filter((item) => item !== 'All')];
@@ -77,8 +90,8 @@ export default function SuperadminSupportTicketsOverviewPageClient() {
   const handleCloseDetail = useCallback(() => setSelected(null), []);
 
   const exportSampleTickets = () => {
-    downloadSuperadminSupportTicketsPreviewCsv(buildSuperadminSupportTicketsPreviewCsv(tickets));
-    showToast(`Exported ${tickets.length} support ticket(s) to CSV`);
+    downloadSuperadminSupportTicketsPreviewCsv(buildSuperadminSupportTicketsPreviewCsv(filtered));
+    showToast(`Exported ${filtered.length} support ticket(s) to CSV`);
   };
 
   const filtered = useMemo(() => {
@@ -110,6 +123,7 @@ export default function SuperadminSupportTicketsOverviewPageClient() {
     setPriorityFilter('all');
     setCategoryFilter('all');
     setFilter('All');
+    setPage(1);
   };
 
   const exportSampleTicketsExcel = () => {
@@ -123,8 +137,8 @@ export default function SuperadminSupportTicketsOverviewPageClient() {
   };
 
   const colDefs = useSupportTicketsColumns({ t, setSelected, showToast });
-  const openCount = useMemo(() => tickets.filter((ticket) => ticket.status === 'Open').length, [tickets]);
-  const slaBreachCount = useMemo(() => tickets.filter((ticket) => ticket.slaBreach).length, [tickets]);
+  const openCount = summary.openCount;
+  const slaBreachCount = summary.slaBreachCount;
 
   if (loading && tickets.length === 0) {
     return <SuperadminSupportTicketsListSkeleton />;
@@ -161,16 +175,30 @@ export default function SuperadminSupportTicketsOverviewPageClient() {
       <SuperadminSupportTicketsHeroControls
         t={t}
         searchQuery={searchQuery}
-        setSearchQuery={setSearchQuery}
+        setSearchQuery={(val) => {
+          setSearchQuery(val);
+          setPage(1);
+        }}
         priorityFilter={priorityFilter}
-        setPriorityFilter={setPriorityFilter}
+        setPriorityFilter={(val) => {
+          setPriorityFilter(val);
+          setPage(1);
+        }}
         categoryFilter={categoryFilter}
-        setCategoryFilter={setCategoryFilter}
+        setCategoryFilter={(val) => {
+          setCategoryFilter(val);
+          setPage(1);
+        }}
         filter={filter}
-        setFilter={setFilter}
+        setFilter={(val) => {
+          setFilter(val);
+          setPage(1);
+        }}
         hasActiveFilters={hasActiveFilters}
         resetAllFilters={resetAllFilters}
         onOpenCreate={() => setShowCreateModal(true)}
+        onRefresh={reload}
+        isRefreshing={isRefreshing}
         exportSampleTickets={exportSampleTickets}
         exportSampleTicketsExcel={exportSampleTicketsExcel}
         printTicketsRoster={printTicketsRoster}
@@ -179,17 +207,29 @@ export default function SuperadminSupportTicketsOverviewPageClient() {
       <SuperadminSupportTicketsOverviewKpiCards
         openCount={openCount}
         slaBreachCount={slaBreachCount}
-        avgResponse={tickets.length > 0 ? `${Math.round(((tickets.length - slaBreachCount) / tickets.length) * 100)}% SLA` : '—'}
-        totalCount={tickets.length}
+        avgResponse={summary.total > 0 ? `${Math.round(((summary.total - slaBreachCount) / summary.total) * 100)}% SLA` : '—'}
+        totalCount={summary.total}
+        resolvedCount={summary.resolvedCount}
       />
 
-      <div className="rounded-2xl border border-border bg-card p-4 shadow-card">
+      <div className="rounded-2xl border border-border bg-card p-4 shadow-card space-y-4">
         <SuperadminSupportTicketsOverviewSemanticTable
           rowData={filtered}
           columnDefs={colDefs}
-          pagination={true}
-          paginationPageSize={10}
+          pagination={false}
+          hideFilter
           onRowClick={setSelected}
+        />
+        <SuperadminTablePagination
+          page={Math.max(0, page - 1)}
+          pageSize={limit}
+          totalItems={total}
+          onPageChange={(nextPage) => setPage(nextPage + 1)}
+          onPageSizeChange={(nextLimit) => {
+            setLimit(nextLimit);
+            setPage(1);
+          }}
+          itemLabel="support tickets"
         />
       </div>
     </div>

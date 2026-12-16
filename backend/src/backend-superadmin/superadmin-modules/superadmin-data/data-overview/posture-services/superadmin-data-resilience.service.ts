@@ -3,7 +3,9 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { Injectable, Optional } from '@nestjs/common';
+import { BadRequestException, Injectable, Optional } from '@nestjs/common';
+
+import { z } from 'zod';
 
 import { assertSuperadminActor } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-current-user.decorator.js';
 
@@ -14,6 +16,16 @@ import {
   type RestoreDrillCommandRecord,
   SuperadminDataResilienceRepository,
 } from '@/backend-superadmin/superadmin-modules/superadmin-data/data-overview/posture-repositories/superadmin-data-resilience.repository.js';
+
+export const QuickBackupRequestSchema = z
+  .object({
+    snapshotName: z.string().trim().min(3).max(100).optional(),
+    backupType: z.enum(['FULL_PLATFORM', 'TENANT_DATABASE_ONLY', 'BLOB_STORAGE_ONLY']).optional().default('FULL_PLATFORM'),
+    encryptionMode: z.literal('AES_256_GCM').optional().default('AES_256_GCM'),
+    dualRegionSync: z.boolean().optional().default(true),
+    reason: z.string().trim().min(5).max(500).optional(),
+  })
+  .strict();
 
 export interface SuperadminDataResilienceActor {
   actorId: string;
@@ -76,15 +88,32 @@ export class SuperadminDataResilienceService {
   }
 
   /**
-   * Queues a full-platform quick backup in PostgreSQL with fail-closed QUEUED status.
+   * Queues a quick backup snapshot in PostgreSQL with fail-closed QUEUED status and full operator metadata.
    */
-  async triggerQuickBackup(actor: SuperadminDataResilienceActor): Promise<QuickBackupCommandRecord> {
+  async triggerQuickBackup(actor: SuperadminDataResilienceActor, rawBody?: unknown): Promise<QuickBackupCommandRecord> {
     assertSuperadminActor(actor, 'superadmin.data_resilience.manage', 'DATA_RESILIENCE.FORBIDDEN');
+    const normalizedInput = rawBody && typeof rawBody === 'object' ? rawBody : {};
+    const parsed = QuickBackupRequestSchema.safeParse(normalizedInput);
+    if (!parsed.success) {
+      throw new BadRequestException(parsed.error.message);
+    }
+
+    const id = randomUUID();
+    const dateStamp = new Date().toISOString().slice(0, 10);
+    const snapshotName = parsed.data.snapshotName ?? `platform-snap-${dateStamp}-${id.slice(0, 6)}`;
+
     const entry: QuickBackupCommandRecord = {
-      id: randomUUID(),
-      scope: 'PLATFORM_FULL',
+      id,
+      snapshotId: id,
+      snapshotName,
+      scope: parsed.data.backupType === 'FULL_PLATFORM' ? 'PLATFORM_FULL' : parsed.data.backupType,
+      backupType: parsed.data.backupType,
+      encryptionMode: parsed.data.encryptionMode,
+      dualRegionSync: parsed.data.dualRegionSync,
+      reason: parsed.data.reason ?? 'On-demand disaster recovery snapshot',
       status: 'QUEUED',
       actorId: actor.actorId,
+      actorRole: actor.roleId,
       createdAt: new Date().toISOString(),
     };
     return this.assertRepository().queueQuickBackupAsync(entry);
@@ -98,6 +127,7 @@ export class SuperadminDataResilienceService {
     return this.assertRepository().runRestoreDrillAsync({
       drillId: randomUUID(),
       actorId: actor.actorId,
+      actorRole: actor.roleId,
     });
   }
 }

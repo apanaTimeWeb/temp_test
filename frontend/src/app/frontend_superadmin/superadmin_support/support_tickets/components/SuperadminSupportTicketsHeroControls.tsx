@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Download, FileSpreadsheet, Printer, RotateCcw, Search, Ticket, X } from 'lucide-react';
+import { Download, FileSpreadsheet, Printer, RefreshCw, RotateCcw, Search, Ticket, X } from 'lucide-react';
 import { SUPERADMIN_SUPPORT_TICKETS_FILTERS, SUPERADMIN_SUPPORT_TICKET_TYPES } from '@/app/frontend_superadmin/superadmin_support/support_tickets/constants/SuperadminSupportTicketsOverviewConstants';
 import type { SuperadminSupportTicketsFilter } from '@/app/frontend_superadmin/superadmin_support/support_tickets/types/SuperadminSupportTicketsOverviewTypes';
 
@@ -18,6 +18,8 @@ interface SuperadminSupportTicketsHeroControlsProps {
   hasActiveFilters: boolean;
   resetAllFilters: () => void;
   onOpenCreate: () => void;
+  onRefresh?: () => void;
+  isRefreshing?: boolean;
   exportSampleTickets: () => void;
   exportSampleTicketsExcel: () => void;
   printTicketsRoster: () => void;
@@ -36,6 +38,8 @@ export default function SuperadminSupportTicketsHeroControls({
   hasActiveFilters,
   resetAllFilters,
   onOpenCreate,
+  onRefresh,
+  isRefreshing,
   exportSampleTickets,
   exportSampleTicketsExcel,
   printTicketsRoster,
@@ -56,6 +60,18 @@ export default function SuperadminSupportTicketsHeroControls({
             </p>
           </div>
           <div className="flex items-center gap-2.5 flex-wrap">
+            {onRefresh && (
+              <button
+                type="button"
+                onClick={onRefresh}
+                disabled={isRefreshing}
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-surface hover:bg-surface-hover text-text-secondary hover:text-text-primary text-xs font-semibold motion-safe:transition-all cursor-pointer shadow-xs whitespace-nowrap shrink-0 active:scale-[0.97] disabled:opacity-60"
+                title="Refresh support tickets"
+              >
+                <RefreshCw size={14} className={isRefreshing ? 'animate-spin' : ''} />
+                <span className="hidden sm:inline">{isRefreshing ? 'Refreshing...' : 'Refresh'}</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={onOpenCreate}

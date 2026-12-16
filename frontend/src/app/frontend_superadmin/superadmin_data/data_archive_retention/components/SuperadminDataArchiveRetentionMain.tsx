@@ -13,10 +13,14 @@ import { SuperadminDataArchiveRetentionRulesTable } from '@/app/frontend_superad
 import { SuperadminDataArchiveRetentionArchiveCatalog } from '@/app/frontend_superadmin/superadmin_data/data_archive_retention/components/SuperadminDataArchiveRetentionArchiveCatalog';
 import { SuperadminDataArchiveRetentionRuleModal } from '@/app/frontend_superadmin/superadmin_data/data_archive_retention/components/SuperadminDataArchiveRetentionRuleModal';
 import { SuperadminDataArchiveRetentionEmptyState } from '@/app/frontend_superadmin/superadmin_data/data_archive_retention/components/SuperadminDataArchiveRetentionEmptyState';
-import { AlertCircle, RotateCcw } from 'lucide-react';
+import { AlertCircle, Archive, HardDrive, RefreshCw, RotateCcw, Scale, ShieldAlert } from 'lucide-react';
+import { formatBytes } from '@/app/frontend_superadmin/superadmin_data/data_archive_retention/utils/superadmin_data_archive_retention_formatters';
 
 export function SuperadminDataArchiveRetentionMain() {
   const {
+    overview,
+    isRefreshing,
+    refetchAll,
     rules,
     isRulesPending,
     rulesError,
@@ -56,7 +60,7 @@ export function SuperadminDataArchiveRetentionMain() {
         </div>
         <button
           type="button"
-          onClick={() => window.location.reload()}
+          onClick={refetchAll}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-on-danger bg-danger hover:opacity-90 rounded-lg motion-safe:transition-colors cursor-pointer"
         >
           <RotateCcw className="w-3.5 h-3.5" />
@@ -68,6 +72,58 @@ export function SuperadminDataArchiveRetentionMain() {
 
   return (
     <div className="space-y-6">
+      {/* 0. Overview Strip */}
+      <div className="flex flex-wrap items-center justify-between gap-4 bg-card rounded-2xl border border-border p-4 sm:p-5 shadow-card">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 flex-1 min-w-0">
+          <div className="flex items-center gap-2.5">
+            <div className="p-2 rounded-xl bg-info-bg text-info-text border border-border">
+              <Archive className="w-4 h-4" />
+            </div>
+            <div>
+              <p className="text-xs text-text-secondary">Archived Records</p>
+              <p className="text-sm font-bold text-text-primary">{overview?.totalArchivedRecords ?? 0}</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2.5">
+            <div className="p-2 rounded-xl bg-primary-subtle text-primary-text border border-border">
+              <HardDrive className="w-4 h-4" />
+            </div>
+            <div>
+              <p className="text-xs text-text-secondary">Cold Storage</p>
+              <p className="text-sm font-bold text-text-primary">{formatBytes(overview?.totalColdStorageBytes ?? 0)}</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2.5">
+            <div className="p-2 rounded-xl bg-success-bg text-success-text border border-border">
+              <Scale className="w-4 h-4" />
+            </div>
+            <div>
+              <p className="text-xs text-text-secondary">Active Rules</p>
+              <p className="text-sm font-bold text-text-primary">{overview?.activeRetentionRulesCount ?? rules.length}</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2.5">
+            <div className="p-2 rounded-xl bg-danger-bg text-danger-text border border-border">
+              <ShieldAlert className="w-4 h-4" />
+            </div>
+            <div>
+              <p className="text-xs text-text-secondary">Active Legal Holds</p>
+              <p className="text-sm font-bold text-text-primary">{overview?.activeLegalHoldsCount ?? 0}</p>
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={refetchAll}
+          disabled={isRefreshing}
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl border border-border bg-surface hover:bg-surface-hover text-text-primary motion-safe:transition-colors cursor-pointer disabled:opacity-60"
+        >
+          <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'motion-safe:animate-spin' : ''}`} />
+          <span>{isRefreshing ? 'Refreshing…' : 'Refresh'}</span>
+        </button>
+      </div>
+
       {/* 1. Retention Rules & Auto-Purge Scheduler (Feature 8) */}
       <SuperadminDataArchiveRetentionRulesTable
         rules={rules}
@@ -86,7 +142,16 @@ export function SuperadminDataArchiveRetentionMain() {
           onFilterTierChange={setFilterTier}
           onUnarchive={unarchiveRecord}
           isUnarchiving={isUnarchiving}
-          onToggleLegalHold={(id) => toggleLegalHold({ id, reason: 'Audited statutory hold review' })}
+          onToggleLegalHold={(id) => {
+            const target = records.find((r) => r.id === id);
+            toggleLegalHold({
+              id,
+              legalHold: target ? !target.isLegalHold : true,
+              reason: target?.isLegalHold
+                ? 'Statutory legal hold released by Superadmin'
+                : 'Audited statutory hold review',
+            });
+          }}
           isTogglingHold={isTogglingLegalHold}
         />
       )}
@@ -96,7 +161,13 @@ export function SuperadminDataArchiveRetentionMain() {
         isOpen={isRuleModalOpen}
         rule={selectedRule}
         onClose={closeRuleModal}
-        onSave={(data) => updateRule(data)}
+        onSave={(data) =>
+          updateRule({
+            ...data,
+            entityType: selectedRule?.entityType,
+            description: selectedRule?.description,
+          })
+        }
         isSaving={isUpdatingRule}
       />
     </div>

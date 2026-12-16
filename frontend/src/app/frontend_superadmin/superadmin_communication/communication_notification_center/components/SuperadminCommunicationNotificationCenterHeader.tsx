@@ -2,13 +2,16 @@
 // RESPONSIBILITY: Superadmin Notification Center Header with platform quick stats and dispatch CTA in Cyber-Luxury theme.
 // FLOW: SuperadminCommunicationNotificationCenterMain -> Header -> Compose modal trigger.
 
-import { Bell, Mail, MessageSquare, PhoneCall, PlusCircle } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
+import { Bell, Mail, MessageSquare, PhoneCall, PlusCircle, RefreshCw } from 'lucide-react';
 import { useSuperadminCommunicationNotificationCenterStore } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/state/useSuperadminCommunicationNotificationCenterStore';
 import { useSuperadminUsageAnalyticsQuery } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/hooks/useSuperadminCommunicationNotificationCenterQueries';
+import { SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/api/superadmin_communication_notification_center.query_keys';
 
 export function SuperadminCommunicationNotificationCenterHeader() {
+  const queryClient = useQueryClient();
   const { setIsComposeOpen } = useSuperadminCommunicationNotificationCenterStore();
-  const { data: usage } = useSuperadminUsageAnalyticsQuery();
+  const { data: usage, isFetching } = useSuperadminUsageAnalyticsQuery();
 
   return (
     <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between p-5 sm:p-6 rounded-2xl sm:rounded-3xl bg-card border border-border shadow-card">
@@ -37,19 +40,31 @@ export function SuperadminCommunicationNotificationCenterHeader() {
         <div className="hidden xl:flex items-center gap-3 px-4 py-2 rounded-xl bg-surface border border-border text-xs text-text-secondary">
           <span className="flex items-center gap-1.5 text-info-text font-semibold" title="Email Dispatches">
             <Mail className="w-3.5 h-3.5" />
-            <span>{usage?.channels.email.sentCount.toLocaleString() ?? '15,200'}</span>
+            <span>{(usage?.channels.email.sentCount ?? 0).toLocaleString()}</span>
           </span>
           <span className="text-border">|</span>
           <span className="flex items-center gap-1.5 text-success-text font-semibold" title="SMS Dispatches">
             <MessageSquare className="w-3.5 h-3.5" />
-            <span>{usage?.channels.sms.sentCount.toLocaleString() ?? '8,150'}</span>
+            <span>{(usage?.channels.sms.sentCount ?? 0).toLocaleString()}</span>
           </span>
           <span className="text-border">|</span>
           <span className="flex items-center gap-1.5 text-primary-text font-semibold" title="WhatsApp Dispatches">
             <PhoneCall className="w-3.5 h-3.5" />
-            <span>{usage?.channels.whatsapp.sentCount.toLocaleString() ?? '5,100'}</span>
+            <span>{(usage?.channels.whatsapp.sentCount ?? 0).toLocaleString()}</span>
           </span>
         </div>
+
+        <button
+          type="button"
+          onClick={() => queryClient.invalidateQueries({ queryKey: SUPERADMIN_COMMUNICATION_NOTIFICATION_CENTER_QUERY_KEYS.all })}
+          disabled={isFetching}
+          className="inline-flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl bg-surface hover:bg-surface-hover text-text-primary border border-border font-semibold text-xs sm:text-sm motion-safe:active:scale-95 motion-safe:transition-all cursor-pointer disabled:opacity-60"
+          data-testid="superadmin-notif-refresh-btn"
+          title="Refresh Notification Center Data"
+        >
+          <RefreshCw className={`w-4 h-4 ${isFetching ? 'motion-safe:animate-spin' : ''}`} />
+          <span>{isFetching ? 'Refreshing…' : 'Refresh'}</span>
+        </button>
 
         <button
           type="button"

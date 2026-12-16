@@ -6,12 +6,15 @@ export function mapSecurityUserAccount(raw: unknown): UserSecurityAccount {
   const statusStr = String(r.status ?? 'Active');
   const roleName = String(r.role ?? r.roleName ?? 'User');
   const lowerRole = roleName.toLowerCase();
+  const explicitCat = String(r.roleCategory ?? '');
   const roleCategory: UserSecurityAccount['roleCategory'] =
-    lowerRole.includes('superadmin')
-      ? 'internal_platform'
-      : lowerRole.includes('admin') || lowerRole.includes('manager')
-        ? 'tenant_library'
-        : 'custom_staff';
+    explicitCat === 'internal_platform' || explicitCat === 'tenant_library' || explicitCat === 'custom_staff'
+      ? explicitCat
+      : lowerRole.includes('superadmin') || lowerRole.includes('support') || lowerRole.includes('finance')
+        ? 'internal_platform'
+        : lowerRole.includes('admin') || lowerRole.includes('manager') || lowerRole.includes('librarian')
+          ? 'tenant_library'
+          : 'custom_staff';
 
   return {
     id: String(r.id ?? ''),
@@ -22,12 +25,21 @@ export function mapSecurityUserAccount(raw: unknown): UserSecurityAccount {
     roleName,
     roleCategory,
     ...(typeof r.libraryId === 'string' ? { libraryId: r.libraryId } : {}),
-    ...(typeof r.branch === 'string' ? { branchName: r.branch } : {}),
-    mfaEnabled: Boolean(r.twoFactor ?? r.mfaEnabled ?? false),
-    mfaVerified: Boolean(r.twoFactor ?? r.mfaVerified ?? false),
+    ...(typeof r.libraryName === 'string' ? { libraryName: r.libraryName } : {}),
+    ...(typeof r.branchId === 'string' ? { branchId: r.branchId } : {}),
+    ...(typeof r.branchName === 'string'
+      ? { branchName: r.branchName }
+      : typeof r.branch === 'string'
+        ? { branchName: r.branch }
+        : {}),
+    mfaEnabled: Boolean(r.mfaEnabled ?? r.twoFactor ?? false),
+    mfaVerified: Boolean(r.mfaVerified ?? r.twoFactor ?? false),
     isLocked: statusStr.toLowerCase() === 'suspended' || statusStr.toLowerCase() === 'locked' || Boolean(r.isLocked),
-    lastActive: String(r.lastLogin ?? r.lastActive ?? 'Never'),
+    lastActive: String(r.lastActive ?? r.lastLogin ?? 'Never'),
     hasTemporaryPermissions: Boolean(r.hasTemporaryPermissions ?? false),
+    ...(typeof r.temporaryPermissionExpiry === 'string'
+      ? { temporaryPermissionExpiry: r.temporaryPermissionExpiry }
+      : {}),
     activeSessions: Array.isArray(r.activeSessions) ? (r.activeSessions as UserSecurityAccount['activeSessions']) : [],
     loginHistory: Array.isArray(r.loginHistory) ? (r.loginHistory as UserSecurityAccount['loginHistory']) : [],
   };

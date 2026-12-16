@@ -59,5 +59,8 @@ export const platformReportsOverviewSchema = z.object({
 
 export const platformReportExportResponseSchema = z.object({
   downloadUrl: z.string().optional(),
+  exportedAt: z.string().optional(),
+  format: z.string().optional(),
   message: z.string(),
+  report: platformReportsOverviewSchema.optional(),
 });

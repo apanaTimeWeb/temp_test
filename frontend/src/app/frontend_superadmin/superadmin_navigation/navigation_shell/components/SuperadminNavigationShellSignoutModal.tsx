@@ -9,6 +9,8 @@ interface SignoutModalProps {
   onClose: () => void;
   onConfirm: () => void;
   userName: string;
+  userEmail?: string;
+  userRole?: string;
   t: (key: string) => string;
 }
 
@@ -17,6 +19,8 @@ export default function SuperadminNavigationShellSignoutModal({
   onClose,
   onConfirm,
   userName,
+  userEmail,
+  userRole = 'SUPERADMIN',
   t,
 }: SignoutModalProps) {
   if (!show || typeof document === 'undefined') return null;
@@ -68,10 +72,10 @@ export default function SuperadminNavigationShellSignoutModal({
           </div>
           <div className="text-left flex-1 min-w-0">
             <p className="text-xs font-semibold text-text-primary truncate">{userName}</p>
-            <p className="text-xs text-text-secondary truncate">superadmin@library.com</p>
+            <p className="text-xs text-text-secondary truncate">{userEmail || 'Authenticated Session'}</p>
           </div>
           <span className="text-xs font-bold text-warning-text bg-warning-bg border border-border rounded px-1.5 py-0.5 shrink-0">
-            SUPER ADMIN
+            {userRole}
           </span>
         </div>
 

@@ -1,5 +1,7 @@
-// RESPONSIBILITY: Standalone harness for features-overview (offline test execution).
-// FLOW: unit tests -> features-overview.harness.ts -> seeded in-memory state
+// RESPONSIBILITY: Standalone harness for features-overview (offline test execution via FakeDataSource).
+// FLOW: unit tests -> features-overview.harness.ts -> FakeDataSource -> repository -> services
+
+import type { DataSource } from 'typeorm';
 
 import { createFeaturesOverviewCoreStubs } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/contracts/core-contracts.stub.js';
 import { SUPERADMIN_FEATURES_OVERVIEW_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-constants/superadmin-features-overview-constants.js';
@@ -11,13 +13,58 @@ import { SuperadminFeaturesOverviewAuthorizationService } from '@/backend-supera
 import { SuperadminFeaturesOverviewPlanEntitlementUpdateService } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-services/superadmin-features-overview-plan-entitlement-update.service.js';
 import { SuperadminFeaturesOverviewPlatformModuleStateQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-services/superadmin-features-overview-platform-module-state-query.service.js';
 import { SuperadminFeaturesOverviewPlatformToggleService } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-services/superadmin-features-overview-platform-toggle.service.js';
-import { seedFeaturesOverviewRepository } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-tests/harness/features-overview.seed.js';
+import { FEATURES_OVERVIEW_MOCK_SCENARIOS } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-tests/fixtures/superadmin-features-overview-mock-scenarios.js';
+import type {
+  FeaturesOverviewActorContext,
+  PlatformModuleStateRecord,
+} from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-types/superadmin-features-overview-types.js';
 
-import type { FeaturesOverviewActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-features/features-overview/overview-types/superadmin-features-overview-types.js';
+function createFakeOverviewDataSource(initial: readonly PlatformModuleStateRecord[]) {
+  const rows = new Map<string, PlatformModuleStateRecord>(initial.map((r) => [r.moduleId, r]));
+  const pgAuditLogs: Record<string, unknown>[] = [];
+  const pgOutboxEvents: Record<string, unknown>[] = [];
+
+  async function query(sql: string, params: unknown[] = []) {
+    if (sql.includes('INSERT INTO public.superadmin_features_overview_records')) {
+      const moduleId = String(params[0]);
+      const payload = JSON.parse(String(params[1])) as PlatformModuleStateRecord;
+      rows.set(moduleId, payload);
+      return [];
+    }
+    if (sql.includes('INSERT INTO public.audit_logs')) {
+      pgAuditLogs.push({ id: params[0], operation: params[3] });
+      return [];
+    }
+    if (sql.includes('INSERT INTO public.outbox_events')) {
+      pgOutboxEvents.push({ id: params[0], eventType: params[2] });
+      return [];
+    }
+    if (sql.includes('FROM public.superadmin_features_overview_records') && sql.includes('module_id = $1')) {
+      const found = rows.get(String(params[0]));
+      return found ? [{ payload: found }] : [];
+    }
+    if (sql.includes('FROM public.superadmin_features_overview_records')) {
+      return Array.from(rows.values())
+        .sort((a, b) => a.moduleId.localeCompare(b.moduleId))
+        .map((payload) => ({ payload }));
+    }
+    return [];
+  }
+
+  return {
+    isInitialized: true,
+    pgAuditLogs,
+    pgOutboxEvents,
+    query,
+    async transaction<T>(fn: (manager: { query: typeof query }) => Promise<T>): Promise<T> {
+      return fn({ query });
+    },
+  };
+}
 
 export function createFeaturesOverviewHarness() {
-  const repository = new SuperadminFeaturesOverviewSearchRepository();
-  seedFeaturesOverviewRepository(repository);
+  const fakeDs = createFakeOverviewDataSource(FEATURES_OVERVIEW_MOCK_SCENARIOS);
+  const repository = new SuperadminFeaturesOverviewSearchRepository(fakeDs as unknown as DataSource);
   const stubs = createFeaturesOverviewCoreStubs();
   const auth = new SuperadminFeaturesOverviewAuthorizationService();
   const responseMapper = new SuperadminFeaturesOverviewResponseMapper();
@@ -62,6 +109,7 @@ export function createFeaturesOverviewHarness() {
     entitlementService,
     simulationService,
     stubs,
+    fakeDs,
     superadminActor,
   };
 }

@@ -117,6 +117,30 @@ export function useSuperadminDashboardOverview() {
     });
   }, [liveData.recentBranches, filters]);
 
+  const activePendingBranches = useMemo(() => {
+    const items = liveData.pendingBranches ?? [];
+    if (filters.account === 'all') return items;
+    return items.filter((b) => b.libraryName.toLowerCase() === filters.account.toLowerCase());
+  }, [liveData.pendingBranches, filters.account]);
+
+  const activePendingUpgrades = useMemo(() => {
+    const items = liveData.pendingUpgrades ?? [];
+    if (filters.account === 'all') return items;
+    return items.filter((u) => u.libraryName.toLowerCase() === filters.account.toLowerCase());
+  }, [liveData.pendingUpgrades, filters.account]);
+
+  const activeAlerts = useMemo(() => {
+    const items = liveData.alerts ?? [];
+    if (filters.account === 'all') return items;
+    return items.filter((a) => (a.entityName ?? '').toLowerCase() === filters.account.toLowerCase());
+  }, [liveData.alerts, filters.account]);
+
+  const activeTickets = useMemo(() => {
+    const items = liveData.openTickets ?? [];
+    if (filters.account === 'all') return items;
+    return items.filter((t) => t.libraryName.toLowerCase() === filters.account.toLowerCase());
+  }, [liveData.openTickets, filters.account]);
+
   const handleRefresh = () => {
     void refetch();
   };
@@ -133,6 +157,10 @@ export function useSuperadminDashboardOverview() {
     activeKpis,
     activeLibraries,
     activeBranches,
+    activePendingBranches,
+    activePendingUpgrades,
+    activeAlerts,
+    activeTickets,
     accountOptions,
     branchOptions,
     planOptions,

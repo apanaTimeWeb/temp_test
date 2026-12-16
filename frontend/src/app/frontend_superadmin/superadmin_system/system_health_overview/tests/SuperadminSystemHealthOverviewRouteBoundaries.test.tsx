@@ -2,6 +2,7 @@
 // FLOW: Test runner -> superadmin_system/system_health_overview/tests/SuperadminSystemHealthOverviewRouteBoundaries.test.tsx -> module-local test harness/fixtures -> assertions and regression evidence.
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ModuleError from '@/app/frontend_superadmin/superadmin_system/system_health_overview/error';
@@ -11,7 +12,12 @@ import messages from '@/app/frontend_superadmin/superadmin_system/system_health_
 
 const copy = messages.SUPERADMIN_SYSTEM_HEALTH.COPY;
 function renderWithMessages(ui: ReactNode) {
-  return render(<NextIntlClientProvider locale="en" messages={messages}>{ui}</NextIntlClientProvider>);
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } });
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <NextIntlClientProvider locale="en" messages={messages}>{ui}</NextIntlClientProvider>
+    </QueryClientProvider>,
+  );
 }
 
 const LIVE_ROUTE_HEALTH = {

@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { History, X, Calendar, User, ShieldCheck } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { History, X, Calendar, User, ShieldCheck, AlertTriangle } from 'lucide-react';
 import { extractSuperadminArray } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import { fetchSubscriptionHistory } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/api/superadmin_subscriptions_overview.api';
+import { SubscriptionOverviewHistoryItemSchema } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/schemas/SuperadminSubscriptionsOverviewResponseSchema';
 import type { SuperadminSubscriptionRecord } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/types/SuperadminSubscriptionsOverviewTypes';
 
 interface HistoryEntry {
@@ -27,40 +28,43 @@ export default function SuperadminSubscriptionsOverviewHistoryModal({
 }: SuperadminSubscriptionsOverviewHistoryModalProps) {
   const [remoteHistory, setRemoteHistory] = useState<HistoryEntry[] | null>(null);
   const [loading, setLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const loadHistory = useCallback(async (subscriptionId: string) => {
+    setLoading(true);
+    setErrorMessage(null);
+    try {
+      const res = await fetchSubscriptionHistory(subscriptionId);
+      const items = extractSuperadminArray(res);
+      if (items) {
+        setRemoteHistory(
+          items.map((raw, idx) => {
+            const parsed = SubscriptionOverviewHistoryItemSchema.safeParse(raw);
+            const rec = parsed.success ? parsed.data : ((raw ?? {}) as Record<string, unknown>);
+            return {
+              id: String(rec.id || `hist-${idx}`),
+              date: String(rec.date ?? rec.createdAt ?? rec.occurredAt ?? ''),
+              action: String(rec.action ?? rec.operation ?? rec.eventType ?? 'Lifecycle Event'),
+              note: String(rec.note ?? rec.reason ?? rec.summary ?? ''),
+              actor: String(rec.actor ?? rec.actorId ?? 'SuperAdmin'),
+            };
+          }),
+        );
+      } else {
+        setRemoteHistory([]);
+      }
+    } catch (err) {
+      setRemoteHistory(null);
+      setErrorMessage(err instanceof Error ? err.message : 'Unable to load history audit logs.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
     if (!isOpen || !subscription?.id) return;
-    let active = true;
-    setLoading(true);
-    void fetchSubscriptionHistory(subscription.id)
-      .then((res) => {
-        if (!active) return;
-        const items = extractSuperadminArray(res);
-        if (items) {
-          setRemoteHistory(
-            items.map((raw, idx) => {
-              const rec = (raw ?? {}) as Record<string, unknown>;
-              return {
-                id: String(rec.id ?? `hist-${idx}`),
-                date: String(rec.date ?? rec.createdAt ?? rec.occurredAt ?? ''),
-                action: String(rec.action ?? rec.eventType ?? 'Lifecycle Event'),
-                note: String(rec.note ?? rec.reason ?? rec.summary ?? ''),
-                actor: String(rec.actor ?? rec.actorId ?? 'SuperAdmin'),
-              };
-            }),
-          );
-        }
-      })
-      .catch(() => {
-        if (active) setRemoteHistory(null);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [isOpen, subscription?.id]);
+    void loadHistory(subscription.id);
+  }, [isOpen, subscription?.id, loadHistory]);
 
   if (!isOpen || !subscription) return null;
 
@@ -88,6 +92,27 @@ export default function SuperadminSubscriptionsOverviewHistoryModal({
         </div>
 
         <div className="space-y-3 max-h-96 overflow-y-auto pr-1">
+          {loading && (
+            <p className="text-xs text-text-secondary py-4 text-center">Loading audit history...</p>
+          )}
+          {errorMessage && (
+            <div role="alert" className="flex items-center justify-between gap-2 rounded-xl border border-danger bg-danger-bg p-3 text-xs text-danger-text">
+              <span className="flex items-center gap-1.5">
+                <AlertTriangle size={14} />
+                <span>{errorMessage}</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => void loadHistory(subscription.id)}
+                className="rounded-lg border border-danger bg-card px-2.5 py-1 text-xs font-semibold cursor-pointer"
+              >
+                Retry
+              </button>
+            </div>
+          )}
+          {!loading && !errorMessage && history.length === 0 && (
+            <p className="text-xs text-text-secondary py-4 text-center">No lifecycle events recorded yet.</p>
+          )}
           {history.map((entry, idx) => (
             <div key={entry.id || idx} className="relative pl-6 pb-4 border-l border-border last:border-0 last:pb-0">
               <span className="absolute -left-1.5 top-0.5 h-3 w-3 rounded-full bg-primary ring-4 ring-card" />

@@ -97,7 +97,7 @@ export function SuperadminSubscriptionsActiveSubscribersFilterToolbar({
       >
         <option value="all">All Cycles</option>
         <option value="Monthly">Monthly</option>
-        <option value="Annual">Annual</option>
+        <option value="Yearly">Yearly</option>
       </select>
 
       {/* Reset Filter Button */}

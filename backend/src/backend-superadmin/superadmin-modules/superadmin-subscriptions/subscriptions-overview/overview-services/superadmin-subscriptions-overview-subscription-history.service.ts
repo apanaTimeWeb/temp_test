@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Application service for subscriptions-overview (subscription history): orchestrates SuperadminSubscriptionsOverviewAuthorizationService, SuperadminSubscriptionsOverviewSearchRepository; owns no SQL (Rule 7).
-// FLOW: SuperadminSubscriptionsOverviewOrchestratorService | SuperadminSubscriptionsOverviewQueryController -> SuperadminSubscriptionsOverviewSubscriptionHistoryService -> SuperadminSubscriptionsOverviewAuthorizationService | SuperadminSubscriptionsOverviewSearchRepository
+// RESPONSIBILITY: Application service for subscriptions-overview (subscription history); owns no SQL (Rule 7).
+// FLOW: QueryController | Orchestrator -> HistoryService -> OverviewQueryStoragePort -> PostgreSQL
 
 import { Injectable } from '@nestjs/common';
 
@@ -9,22 +9,19 @@ import {
   SuperadminSubscriptionsOverviewNotFoundException,
   SuperadminSubscriptionsOverviewValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-exceptions/superadmin-subscriptions-overview-exceptions.js';
-import { SuperadminSubscriptionsOverviewSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-search.repository.js';
 import { SuperadminSubscriptionsOverviewAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-authorization.service.js';
 
 import type {
+  OverviewQueryStoragePort,
   SuperadminActorContext,
   SuperadminSubscriptionHistoryEntry,
 } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-types/superadmin-subscriptions-overview-types.js';
 
-/**
- * superadmin-subscriptions-overview-subscription-history.service implementation.
- */
 @Injectable()
 export class SuperadminSubscriptionsOverviewSubscriptionHistoryService {
   constructor(
     private readonly auth: SuperadminSubscriptionsOverviewAuthorizationService,
-    private readonly repository: SuperadminSubscriptionsOverviewSearchRepository,
+    private readonly repository: OverviewQueryStoragePort,
   ) {}
 
   async execute(

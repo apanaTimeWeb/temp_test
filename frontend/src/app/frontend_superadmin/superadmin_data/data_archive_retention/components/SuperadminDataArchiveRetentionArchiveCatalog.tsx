@@ -207,7 +207,10 @@ export function SuperadminDataArchiveRetentionArchiveCatalog({
         pageSize={pageSize}
         totalItems={records.length}
         onPageChange={setPage}
-        onPageSizeChange={setPageSize}
+        onPageSizeChange={(next) => {
+          setPageSize(next);
+          setPage(0);
+        }}
         itemLabel="archive records"
       />
     </div>

@@ -32,11 +32,11 @@ export function SuperadminDataBackupOperationsFullBackupModal({
   } = useForm<SuperadminFullPlatformBackupFormValues>({
     resolver: zodResolver(SuperadminFullPlatformBackupRequestSchema),
     defaultValues: {
-      snapshotLabel: `full-platform-recovery-${new Date().toISOString().slice(0, 10)}`,
+      snapshotLabel: '',
       scope: 'FULL_PLATFORM',
       dualCloudSync: true,
       includeAuditLogs: true,
-      reason: 'Scheduled quarterly full platform disaster recovery image',
+      reason: '',
     },
   });
 
@@ -76,8 +76,9 @@ export function SuperadminDataBackupOperationsFullBackupModal({
         <form onSubmit={handleSubmit(onSubmit)} className="p-5 space-y-4 text-xs">
           <div>
             <label className="block font-semibold text-text-secondary mb-1">Snapshot Label</label>
-            <input maxLength={100}
+            <input maxLength={64}
               type="text"
+              placeholder="e.g. pre-migration-snapshot"
               {...register('snapshotLabel')}
               className="w-full px-3 py-2 rounded-lg bg-input border border-border text-text-primary font-mono text-xs focus:outline-none focus:border-border-focus"
             />

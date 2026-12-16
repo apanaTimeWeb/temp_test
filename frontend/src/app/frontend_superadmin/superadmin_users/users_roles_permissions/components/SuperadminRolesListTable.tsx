@@ -1,5 +1,5 @@
 'use client';
-// RESPONSIBILITY: Semantic accessible table listing all roles with single-line horizontal actions.
+// RESPONSIBILITY: Semantic accessible table listing all roles with single-line horizontal actions and optional server-side pagination.
 import { useState, useMemo } from 'react';
 import { SuperadminTablePagination } from '@/app/frontend_superadmin/components/SuperadminTablePagination';
 import { Shield, Copy, Trash2, Edit3, Lock, Users } from 'lucide-react';
@@ -14,6 +14,11 @@ interface SuperadminRolesListTableProps {
   onEditPermissions: (role: RoleDefinition) => void;
   onDuplicateRole: (role: RoleDefinition) => void;
   onDeleteRole: (roleId: string) => void;
+  page?: number;
+  pageSize?: number;
+  totalItems?: number;
+  onPageChange?: (page: number) => void;
+  onPageSizeChange?: (pageSize: number) => void;
 }
 
 export default function SuperadminRolesListTable({
@@ -25,13 +30,27 @@ export default function SuperadminRolesListTable({
   onEditPermissions,
   onDuplicateRole,
   onDeleteRole,
+  page: controlledPage,
+  pageSize: controlledPageSize,
+  totalItems: controlledTotalItems,
+  onPageChange,
+  onPageSizeChange,
 }: SuperadminRolesListTableProps) {
-  const [page, setPage] = useState(0);
-  const [pageSize, setPageSize] = useState(10);
+  const [localPage, setLocalPage] = useState(0);
+  const [localPageSize, setLocalPageSize] = useState(10);
 
-  const paginatedRoles = useMemo(() => {
+  const isServerPaged = typeof controlledTotalItems === 'number' && typeof onPageChange === 'function';
+  const page = isServerPaged ? (controlledPage ?? 0) : localPage;
+  const pageSize = isServerPaged ? (controlledPageSize ?? 10) : localPageSize;
+  const totalItems = isServerPaged ? controlledTotalItems : roles.length;
+  const handlePageChange = onPageChange ?? setLocalPage;
+  const handlePageSizeChange = onPageSizeChange ?? setLocalPageSize;
+
+  const displayedRoles = useMemo(() => {
+    if (isServerPaged) return roles;
     return roles.slice(page * pageSize, (page + 1) * pageSize);
-  }, [roles, page, pageSize]);
+  }, [isServerPaged, roles, page, pageSize]);
+
   const getCategoryBadge = (category: RoleDefinition['roleCategory']) => {
     switch (category) {
       case 'internal_platform':
@@ -61,11 +80,15 @@ export default function SuperadminRolesListTable({
       {/* Search & Category Filter Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-card border border-border shadow-md">
         <div className="relative flex-1 min-w-[240px]">
-          <input maxLength={250}
+          <input
+            maxLength={250}
             type="search"
             placeholder="Search roles by name or description..."
             value={searchQuery}
-            onChange={(e) => { setSearchQuery(e.target.value); setPage(0); }}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              handlePageChange(0);
+            }}
             className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:ring-1 focus:ring-focus-ring outline-none"
           />
         </div>
@@ -80,7 +103,10 @@ export default function SuperadminRolesListTable({
             <button
               key={cat.id}
               type="button"
-              onClick={() => { setCategoryFilter(cat.id); setPage(0); }}
+              onClick={() => {
+                setCategoryFilter(cat.id);
+                handlePageChange(0);
+              }}
               className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap motion-safe:transition-all cursor-pointer ${
                 categoryFilter === cat.id
                   ? 'bg-primary text-on-primary shadow-xs font-bold'
@@ -109,14 +135,14 @@ export default function SuperadminRolesListTable({
               </tr>
             </thead>
             <tbody className="divide-y divide-border text-text-primary">
-              {roles.length === 0 ? (
+              {displayedRoles.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="py-12 text-center text-text-secondary">
                     No roles matched your search criteria.
                   </td>
                 </tr>
               ) : (
-                paginatedRoles.map((role) => (
+                displayedRoles.map((role) => (
                   <tr key={role.id} className="hover:bg-surface motion-safe:transition-colors">
                     {/* Role Name */}
                     <td className="py-3 px-4">
@@ -164,7 +190,6 @@ export default function SuperadminRolesListTable({
                     {/* Single-line Horizontal Actions */}
                     <td className="py-3 px-4 whitespace-nowrap text-right">
                       <div className="flex items-center justify-end gap-1.5 flex-nowrap whitespace-nowrap">
-                        {/* 1. Edit Matrix */}
                         <button
                           type="button"
                           onClick={() => onEditPermissions(role)}
@@ -175,7 +200,6 @@ export default function SuperadminRolesListTable({
                           <span>Permissions</span>
                         </button>
 
-                        {/* 2. Duplicate Role */}
                         <button
                           type="button"
                           onClick={() => onDuplicateRole(role)}
@@ -186,7 +210,6 @@ export default function SuperadminRolesListTable({
                           <span>Duplicate</span>
                         </button>
 
-                        {/* 3. Delete Custom Role */}
                         {!role.isSystemRole && (
                           <button
                             type="button"
@@ -208,9 +231,12 @@ export default function SuperadminRolesListTable({
         <SuperadminTablePagination
           page={page}
           pageSize={pageSize}
-          totalItems={roles.length}
-          onPageChange={setPage}
-          onPageSizeChange={setPageSize}
+          totalItems={totalItems}
+          onPageChange={handlePageChange}
+          onPageSizeChange={(size) => {
+            handlePageSizeChange(size);
+            handlePageChange(0);
+          }}
           itemLabel="roles"
         />
       </div>

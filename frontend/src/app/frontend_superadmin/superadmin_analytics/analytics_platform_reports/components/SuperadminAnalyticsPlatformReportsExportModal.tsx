@@ -21,7 +21,7 @@ interface Props {
   onClose: () => void;
   records: PlatformReportTableRecord[];
   overviewData?: PlatformReportsOverviewData;
-  onExportReport?: (format: ExportFormatType) => Promise<void>;
+  onExportReport?: (format: ExportFormatType) => Promise<PlatformReportsOverviewData | void>;
 }
 
 export function SuperadminAnalyticsPlatformReportsExportModal({
@@ -35,11 +35,12 @@ export function SuperadminAnalyticsPlatformReportsExportModal({
 
   if (!isOpen) return null;
 
-  const syncBackendExport = async (format: ExportFormatType): Promise<void> => {
-    if (!onExportReport) return;
+  const syncBackendExport = async (format: ExportFormatType): Promise<PlatformReportsOverviewData | undefined> => {
+    if (!onExportReport) return overviewData;
     setIsExporting(true);
     try {
-      await onExportReport(format);
+      const exported = await onExportReport(format);
+      return exported ?? overviewData;
     } finally {
       setIsExporting(false);
     }
@@ -47,8 +48,9 @@ export function SuperadminAnalyticsPlatformReportsExportModal({
 
   const handleExcelExport = async () => {
     try {
-      await syncBackendExport('excel');
-      exportPlatformRecordsAsExcel(records, `platform_reports_${new Date().toISOString().slice(0, 10)}.xls`);
+      const exported = await syncBackendExport('excel');
+      const targetRecords = exported?.items ?? records;
+      exportPlatformRecordsAsExcel(targetRecords, `platform_reports_${new Date().toISOString().slice(0, 10)}.xls`);
       toast.success('Excel platform report generated and downloaded', { id: 'export-excel-platform' });
       onClose();
     } catch (err) {
@@ -58,8 +60,9 @@ export function SuperadminAnalyticsPlatformReportsExportModal({
 
   const handleCsvExport = async () => {
     try {
-      await syncBackendExport('csv');
-      exportPlatformRecordsAsCsv(records, `platform_reports_${new Date().toISOString().slice(0, 10)}.csv`);
+      const exported = await syncBackendExport('csv');
+      const targetRecords = exported?.items ?? records;
+      exportPlatformRecordsAsCsv(targetRecords, `platform_reports_${new Date().toISOString().slice(0, 10)}.csv`);
       toast.success('CSV platform report generated and downloaded', { id: 'export-csv-platform' });
       onClose();
     } catch (err) {
@@ -69,9 +72,10 @@ export function SuperadminAnalyticsPlatformReportsExportModal({
 
   const handlePrint = async () => {
     try {
-      await syncBackendExport('print');
+      const exported = await syncBackendExport('print');
+      const targetRecords = exported?.items ?? records;
       toast.info('Opening print dialog for platform reports...', { id: 'print-platform' });
-      printPlatformReportsRoster(records);
+      printPlatformReportsRoster(targetRecords);
       onClose();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to prepare print view', { id: 'print-platform' });
@@ -80,9 +84,10 @@ export function SuperadminAnalyticsPlatformReportsExportModal({
 
   const handlePdfExport = async () => {
     try {
-      await syncBackendExport('pdf');
+      const exported = await syncBackendExport('pdf');
+      const targetRecords = exported?.items ?? records;
       toast.info('Preparing formatted PDF document...', { id: 'pdf-platform' });
-      printPlatformReportsRoster(records);
+      printPlatformReportsRoster(targetRecords);
       onClose();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to export PDF report', { id: 'pdf-platform' });
@@ -91,12 +96,14 @@ export function SuperadminAnalyticsPlatformReportsExportModal({
 
   const handleJsonDownload = async () => {
     try {
-      await syncBackendExport('download');
-      if (overviewData) {
-        downloadPlatformReportJson(overviewData, `platform_summary_${new Date().toISOString().slice(0, 10)}.json`);
+      const exported = await syncBackendExport('download');
+      const targetOverview = exported ?? overviewData;
+      const targetRecords = targetOverview?.items ?? records;
+      if (targetOverview) {
+        downloadPlatformReportJson(targetOverview, `platform_summary_${new Date().toISOString().slice(0, 10)}.json`);
         toast.success('Full platform overview dataset downloaded', { id: 'download-json-platform' });
       } else {
-        exportPlatformRecordsAsCsv(records, `platform_data_${new Date().toISOString().slice(0, 10)}.csv`);
+        exportPlatformRecordsAsCsv(targetRecords, `platform_data_${new Date().toISOString().slice(0, 10)}.csv`);
         toast.success('Platform records dataset downloaded', { id: 'download-csv-platform' });
       }
       onClose();
@@ -111,6 +118,7 @@ export function SuperadminAnalyticsPlatformReportsExportModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="export-platform-title"
+      data-testid="platform-reports-export-modal"
       onClick={onClose}
     >
       <div
@@ -140,8 +148,10 @@ export function SuperadminAnalyticsPlatformReportsExportModal({
           {/* 1. Excel Export */}
           <button
             type="button"
+            disabled={isExporting}
             onClick={handleExcelExport}
-            className="flex items-center gap-3 p-3.5 rounded-2xl border border-border bg-input hover:bg-surface-hover text-left motion-safe:transition-all cursor-pointer group motion-safe:active:scale-95 shadow-card"
+            data-testid="platform-export-excel-btn"
+            className="flex items-center gap-3 p-3.5 rounded-2xl border border-border bg-input hover:bg-surface-hover text-left motion-safe:transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed group motion-safe:active:scale-95 shadow-card"
           >
             <div className="p-2.5 rounded-xl bg-success-bg text-success-text motion-safe:group-hover:scale-105 motion-safe:transition-transform">
               <FileSpreadsheet size={20} />
@@ -155,8 +165,10 @@ export function SuperadminAnalyticsPlatformReportsExportModal({
           {/* 2. CSV Export */}
           <button
             type="button"
+            disabled={isExporting}
             onClick={handleCsvExport}
-            className="flex items-center gap-3 p-3.5 rounded-2xl border border-border bg-input hover:bg-surface-hover text-left motion-safe:transition-all cursor-pointer group motion-safe:active:scale-95 shadow-card"
+            data-testid="platform-export-csv-btn"
+            className="flex items-center gap-3 p-3.5 rounded-2xl border border-border bg-input hover:bg-surface-hover text-left motion-safe:transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed group motion-safe:active:scale-95 shadow-card"
           >
             <div className="p-2.5 rounded-xl bg-info-bg text-info-text motion-safe:group-hover:scale-105 motion-safe:transition-transform">
               <FileText size={20} />
@@ -170,8 +182,10 @@ export function SuperadminAnalyticsPlatformReportsExportModal({
           {/* 3. PDF Export */}
           <button
             type="button"
+            disabled={isExporting}
             onClick={handlePdfExport}
-            className="flex items-center gap-3 p-3.5 rounded-2xl border border-border bg-input hover:bg-surface-hover text-left motion-safe:transition-all cursor-pointer group motion-safe:active:scale-95 shadow-card"
+            data-testid="platform-export-pdf-btn"
+            className="flex items-center gap-3 p-3.5 rounded-2xl border border-border bg-input hover:bg-surface-hover text-left motion-safe:transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed group motion-safe:active:scale-95 shadow-card"
           >
             <div className="p-2.5 rounded-xl bg-danger-bg text-danger-text motion-safe:group-hover:scale-105 motion-safe:transition-transform">
               <FileText size={20} />
@@ -185,8 +199,10 @@ export function SuperadminAnalyticsPlatformReportsExportModal({
           {/* 4. Print */}
           <button
             type="button"
+            disabled={isExporting}
             onClick={handlePrint}
-            className="flex items-center gap-3 p-3.5 rounded-2xl border border-border bg-input hover:bg-surface-hover text-left motion-safe:transition-all cursor-pointer group motion-safe:active:scale-95 shadow-card"
+            data-testid="platform-export-print-btn"
+            className="flex items-center gap-3 p-3.5 rounded-2xl border border-border bg-input hover:bg-surface-hover text-left motion-safe:transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed group motion-safe:active:scale-95 shadow-card"
           >
             <div className="p-2.5 rounded-xl bg-warning-bg text-warning-text motion-safe:group-hover:scale-105 motion-safe:transition-transform">
               <Printer size={20} />
@@ -202,8 +218,10 @@ export function SuperadminAnalyticsPlatformReportsExportModal({
         <div className="border-t border-border pt-4 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-2">
           <button
             type="button"
+            disabled={isExporting}
             onClick={handleJsonDownload}
-            className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border border-border bg-primary-subtle hover:bg-surface-hover text-primary-text motion-safe:transition-all cursor-pointer shadow-card motion-safe:active:scale-95"
+            data-testid="platform-export-download-btn"
+            className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold border border-border bg-primary-subtle hover:bg-surface-hover text-primary-text motion-safe:transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-card motion-safe:active:scale-95"
           >
             <Download size={14} />
             <span>Download Full JSON Summary</span>

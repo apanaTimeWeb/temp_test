@@ -6,11 +6,19 @@ export type BranchOperatingStatus = 'active' | 'suspended' | 'deactivated' | 'cl
 export interface BranchOverviewDomainRecord {
   readonly id: string;
   readonly libraryId: string;
+  readonly libraryName?: string;
   readonly code: string;
   readonly name: string;
   readonly city: string;
   readonly state?: string;
   readonly address: string;
+  readonly pinCode?: string;
+  readonly email?: string;
+  readonly phone?: string;
+  readonly openingDate?: string;
+  readonly workingHours?: string;
+  readonly weeklyHolidays?: string;
+  readonly createdAt?: string;
   readonly capacity: number;
   readonly shiftsCount: number;
   readonly managerName: string;
@@ -21,4 +29,16 @@ export interface BranchOverviewDomainRecord {
   readonly outstandingBooks: number;
   readonly memberDuesMinor: string;
   readonly revision: number;
+}
+
+export interface BranchAuditLogRecord {
+  readonly id: string;
+  readonly branchId: string;
+  readonly branchCode: string;
+  readonly branchName: string;
+  readonly action: string;
+  readonly performedBy: string;
+  readonly timestamp: string;
+  readonly details: string;
+  readonly reason?: string;
 }

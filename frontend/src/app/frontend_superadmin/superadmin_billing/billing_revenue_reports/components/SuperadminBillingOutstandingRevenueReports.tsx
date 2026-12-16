@@ -11,6 +11,7 @@ import {
   CreditCard,
   Download,
   Receipt,
+  RefreshCw,
   Send,
   ShieldAlert,
   TrendingUp,
@@ -20,7 +21,18 @@ import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 export default function SuperadminBillingOutstandingRevenueReports() {
-  const { records, kpis, applyLateFee } = useSuperadminBillingRevenueReportsData();
+  const {
+    records,
+    kpis,
+    isLoading,
+    isFetching,
+    isError,
+    error,
+    refetch,
+    isApplyingLateFee,
+    applyingInvoiceId,
+    applyLateFee,
+  } = useSuperadminBillingRevenueReportsData();
   const [page, setPage] = useState(0);
   const [pageSize, setPageSize] = useState(10);
 
@@ -29,8 +41,21 @@ export default function SuperadminBillingOutstandingRevenueReports() {
     [records, page, pageSize],
   );
 
-  const handleSendReminder = (tenant: string, phone: string) => {
-    toast.success(`Dunning notice dispatched to ${tenant} via WhatsApp & Email (${phone}).`, {
+  const handleSendReminder = (tenant: string, invoiceId: string, amount: number, phone: string) => {
+    const raw = (phone || '').trim();
+    let digits = raw.replace(/\D/g, '');
+    if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
+    if (!digits) {
+      toast.error(`No phone number on file for ${tenant}. Update library profile before dispatching dunning reminder.`, {
+        id: `superadmin:billing_revenue_reports:dunning-missing:${tenant}`,
+      });
+      return;
+    }
+    const normalized = digits.length === 10 ? `91${digits}` : digits;
+    const msg = `Hello ${tenant}, gentle payment reminder for overdue Smart Library invoice ${invoiceId} (₹${amount.toLocaleString('en-IN')}). Kindly clear dues to avoid service interruption.`;
+    const popup = window.open(`https://wa.me/${normalized}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+    if (popup) popup.opener = null;
+    toast.success(`Opened WhatsApp dunning reminder for ${tenant} (${raw}).`, {
       id: `superadmin:billing_revenue_reports:dunning:${tenant}`,
     });
   };
@@ -41,12 +66,14 @@ export default function SuperadminBillingOutstandingRevenueReports() {
       ['Tenant', 'Invoice ID', 'Days Overdue', 'Amount (INR)', 'Contact', 'Phone'].map(esc).join(','),
       ...records.map((r) => [r.tenant, r.invoiceId, r.daysOverdue, r.amount, r.contact, r.phone].map(esc).join(',')),
     ];
-    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+    const blob = new Blob(['\uFEFF', lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
     a.download = 'superadmin_overdue_aging_report.csv';
+    document.body.appendChild(a);
     a.click();
+    document.body.removeChild(a);
     URL.revokeObjectURL(url);
     toast.success('Overdue aging report exported to CSV', { id: 'superadmin:billing_revenue_reports:aging-export' });
   };
@@ -78,10 +105,31 @@ export default function SuperadminBillingOutstandingRevenueReports() {
             Aging analysis of overdue subscription dues, automated dunning dispatch, and monthly/annual collection breakdowns.
           </p>
         </div>
-        <button type="button" onClick={handleExportCsv} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-primary-subtle text-primary-text hover:bg-surface-hover text-xs font-semibold cursor-pointer self-start sm:self-auto shrink-0 motion-safe:transition-all">
-          <Download size={14} /> Export Aging CSV
-        </button>
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto shrink-0">
+          <button
+            type="button"
+            onClick={() => void refetch()}
+            disabled={isLoading || isFetching}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-input text-text-primary hover:bg-surface-hover text-xs font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-all"
+            title="Refresh overdue aging report"
+          >
+            <RefreshCw size={13} className={isLoading || isFetching ? 'motion-safe:animate-spin text-primary-text' : 'text-primary-text'} />
+            <span>Refresh</span>
+          </button>
+          <button type="button" onClick={handleExportCsv} className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-border bg-primary-subtle text-primary-text hover:bg-surface-hover text-xs font-semibold cursor-pointer motion-safe:transition-all">
+            <Download size={14} /> Export Aging CSV
+          </button>
+        </div>
       </div>
+
+      {isError && (
+        <div className="p-4 rounded-2xl border border-border bg-danger-bg text-danger-text text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2" role="alert">
+          <span>Failed to load outstanding revenue report: {error instanceof Error ? error.message : 'Server error'}</span>
+          <button type="button" onClick={() => void refetch()} className="font-bold underline hover:no-underline cursor-pointer self-start sm:self-auto">
+            Retry Query
+          </button>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="p-4 rounded-2xl border border-border bg-card shadow-card">
@@ -131,7 +179,13 @@ export default function SuperadminBillingOutstandingRevenueReports() {
               </tr>
             </thead>
             <tbody className="divide-y divide-border text-text-primary">
-              {paginatedRecords.length === 0 ? (
+              {isLoading ? (
+                <tr>
+                  <td colSpan={6} className="p-8 text-center text-xs text-text-secondary">
+                    Loading live overdue receivables from database...
+                  </td>
+                </tr>
+              ) : paginatedRecords.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="p-8 text-center text-xs text-text-secondary">
                     No overdue tenant accounts found.
@@ -142,6 +196,7 @@ export default function SuperadminBillingOutstandingRevenueReports() {
                   const maskedPhone = r.phone && r.phone !== '—'
                     ? r.phone.replace(/.(?=.{4})/g, '*')
                     : '—';
+                  const rowBusy = isApplyingLateFee && applyingInvoiceId === r.invoiceId;
                   return (
                     <tr key={r.id} className="hover:bg-surface-hover motion-safe:transition-colors">
                       <td className="p-3.5 font-bold text-text-primary">{r.tenant || '—'}</td>
@@ -158,11 +213,11 @@ export default function SuperadminBillingOutstandingRevenueReports() {
                       </td>
                       <td className="p-3.5 text-right">
                         <div className="inline-flex items-center justify-end gap-2 whitespace-nowrap">
-                          <button type="button" onClick={() => handleSendReminder(r.tenant, r.phone)} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-border bg-primary-subtle text-primary-text hover:bg-surface-hover text-xs font-semibold cursor-pointer motion-safe:transition-colors" title="Dispatch WhatsApp Dunning Reminder">
+                          <button type="button" onClick={() => handleSendReminder(r.tenant, r.invoiceId, r.amount, r.phone)} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-border bg-primary-subtle text-primary-text hover:bg-surface-hover text-xs font-semibold cursor-pointer motion-safe:transition-colors" title="Dispatch WhatsApp Dunning Reminder">
                             <Send size={11} /> Remind
                           </button>
-                          <button type="button" onClick={() => void applyLateFee(r.invoiceId)} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-border bg-warning-bg text-warning-text hover:opacity-90 text-xs font-semibold cursor-pointer motion-safe:transition-colors" title="Apply Late Fee Penalty">
-                            +₹500 Fee
+                          <button type="button" disabled={rowBusy} onClick={() => void applyLateFee(r.invoiceId)} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-border bg-warning-bg text-warning-text hover:opacity-90 text-xs font-semibold cursor-pointer motion-safe:transition-colors disabled:opacity-50" title="Apply Late Fee Penalty">
+                            {rowBusy ? 'Applying...' : '+₹500 Fee'}
                           </button>
                         </div>
                       </td>

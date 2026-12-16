@@ -22,10 +22,13 @@ const inputCls = (hasErr?: boolean) =>
 export default function SuperadminLibrariesOnboardingSetupStep1Form({ onNext, initialValues, onDirtyChange }: { onNext: (d: BranchDetailsData) => void; initialValues: BranchDetailsData; onDirtyChange?: (isDirty: boolean) => void }) {
   const tCopy = useTranslations('SUPERADMIN_SETUP_WIZARD');
   const translateValidationMessage = useSuperadminLibrariesOnboardingSetupValidationMessage();
-  const { register, handleSubmit, formState: { errors , isDirty} } = useForm<BranchDetailsData>({
+  const { register, handleSubmit, reset, formState: { errors , isDirty} } = useForm<BranchDetailsData>({
     resolver: zodResolver(branchDetailsSchema),
     defaultValues: initialValues,
   });
+  useEffect(() => {
+    if (!isDirty) reset(initialValues);
+  }, [initialValues, isDirty, reset]);
   // Effect contract: propagate the active step form dirty state to the wizard owner so protection persists across steps; dependency set [isDirty, onDirtyChange] is the deliberate re-run boundary.
   // Effect contract: propagate the current step dirty state to the wizard owner so navigation protection persists across step unmounts; dependencies track the form state and stable callback.
   useEffect(() => { onDirtyChange?.(isDirty); }, [isDirty, onDirtyChange]);
@@ -35,7 +38,7 @@ export default function SuperadminLibrariesOnboardingSetupStep1Form({ onNext, in
         <label className="sa-wizard-field-label" htmlFor="superadmin-superadminsetupwizardstep1form-18-input">
           {tCopy("COPY.LIBRARY_NAME")} <span className="sa-wizard-field-required">*</span>
         </label>
-        <input maxLength={30} id="superadmin-superadminsetupwizardstep1form-18-input" {...register('name')} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'step1-name-error' : undefined} placeholder={tCopy("COPY.E_G_CITY_READING_HUB")} className={inputCls(!!errors.name)}  data-testid="superadmin-setup-wizard-setup-wizard-step1-form-superadmin-superadminsetupwizardstep1form-18-input-1"/>
+        <input maxLength={120} id="superadmin-superadminsetupwizardstep1form-18-input" {...register('name')} aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'step1-name-error' : undefined} placeholder={tCopy("COPY.E_G_CITY_READING_HUB")} className={inputCls(!!errors.name)}  data-testid="superadmin-setup-wizard-setup-wizard-step1-form-superadmin-superadminsetupwizardstep1form-18-input-1"/>
         {errors.name && <p id="step1-name-error" role="alert" className="sa-wizard-field-error">{translateValidationMessage(errors.name.message)}</p>}
       </div>
 
@@ -43,7 +46,7 @@ export default function SuperadminLibrariesOnboardingSetupStep1Form({ onNext, in
         <label className="sa-wizard-field-label" htmlFor="superadmin-superadminsetupwizardstep1form-26-textarea">
           {tCopy("COPY.ADDRESS")} <span className="sa-wizard-field-required">*</span>
         </label>
-        <textarea maxLength={1000} id="superadmin-superadminsetupwizardstep1form-26-textarea" {...register('address')} rows={3} aria-invalid={Boolean(errors.address)} aria-describedby={errors.address ? 'step1-address-error' : undefined} placeholder={tCopy("COPY.FULL_ADDRESS")}
+        <textarea maxLength={300} id="superadmin-superadminsetupwizardstep1form-26-textarea" {...register('address')} rows={3} aria-invalid={Boolean(errors.address)} aria-describedby={errors.address ? 'step1-address-error' : undefined} placeholder={tCopy("COPY.FULL_ADDRESS")}
           className={`${inputCls(!!errors.address)} resize-none`}  data-testid="superadmin-setup-wizard-setup-wizard-step1-form-superadmin-superadminsetupwizardstep1form-26-textarea-2"/>
         {errors.address && <p id="step1-address-error" role="alert" className="sa-wizard-field-error">{translateValidationMessage(errors.address.message)}</p>}
       </div>
@@ -53,7 +56,7 @@ export default function SuperadminLibrariesOnboardingSetupStep1Form({ onNext, in
           <label className="sa-wizard-field-label" htmlFor="superadmin-superadminsetupwizardstep1form-36-input">
             {tCopy("COPY.CITY")} <span className="sa-wizard-field-required">*</span>
           </label>
-          <input maxLength={30} id="superadmin-superadminsetupwizardstep1form-36-input" {...register('city')} aria-invalid={Boolean(errors.city)} aria-describedby={errors.city ? 'step1-city-error' : undefined} placeholder={tCopy("COPY.CITY")} className={inputCls(!!errors.city)}  data-testid="superadmin-setup-wizard-setup-wizard-step1-form-superadmin-superadminsetupwizardstep1form-36-input-3"/>
+          <input maxLength={80} id="superadmin-superadminsetupwizardstep1form-36-input" {...register('city')} aria-invalid={Boolean(errors.city)} aria-describedby={errors.city ? 'step1-city-error' : undefined} placeholder={tCopy("COPY.CITY")} className={inputCls(!!errors.city)}  data-testid="superadmin-setup-wizard-setup-wizard-step1-form-superadmin-superadminsetupwizardstep1form-36-input-3"/>
           {errors.city && <p id="step1-city-error" role="alert" className="sa-wizard-field-error">{translateValidationMessage(errors.city.message)}</p>}
         </div>
         <div className="space-y-1.5">

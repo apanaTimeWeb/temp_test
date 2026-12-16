@@ -45,7 +45,7 @@ export function SuperadminAnalyticsUsageReportsTable({
           <h3 className="text-sm font-bold text-text-primary tracking-tight flex flex-wrap items-center gap-2">
             <span>Library Resource Consumption & Usage</span>
             <span className="px-2 py-0.5 rounded-full bg-success-bg border border-border text-success-text font-mono text-xs font-semibold">
-              {records.length} accounts
+              {totalCount} accounts
             </span>
           </h3>
           <p className="text-xs text-text-secondary mt-0.5">Key telemetry of members, cloud storage, and operating status</p>
@@ -69,7 +69,16 @@ export function SuperadminAnalyticsUsageReportsTable({
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
-            {records.map((r) => {
+            {isLoading && records.length === 0 ? (
+              Array.from({ length: 5 }).map((_, idx) => (
+                <tr key={`skeleton-${idx}`} className="motion-safe:animate-pulse">
+                  <td colSpan={6} className="py-4 px-4">
+                    <div className="h-4 rounded bg-input w-full" />
+                  </td>
+                </tr>
+              ))
+            ) : (
+              records.map((r) => {
               const isSelected = selectedRecord?.id === r.id;
 
               return (
@@ -135,7 +144,8 @@ export function SuperadminAnalyticsUsageReportsTable({
                   </td>
                 </tr>
               );
-            })}
+            })
+            )}
           </tbody>
         </table>
       </div>

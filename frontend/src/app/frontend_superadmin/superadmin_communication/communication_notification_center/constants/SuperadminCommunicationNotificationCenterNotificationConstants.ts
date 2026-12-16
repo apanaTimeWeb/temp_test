@@ -14,9 +14,9 @@ export const NOTIFICATION_CHANNELS: ReadonlyArray<{
   icon: string;
   badgeClass: string;
 }> = [
-  { id: 'EMAIL', label: 'Email', icon: 'Mail', badgeClass: 'bg-sky-500/15 text-sky-400 border border-sky-500/30' },
-  { id: 'SMS', label: 'SMS', icon: 'MessageSquare', badgeClass: 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' },
-  { id: 'WHATSAPP', label: 'WhatsApp', icon: 'PhoneCall', badgeClass: 'bg-teal-500/15 text-teal-400 border border-teal-500/30' },
+  { id: 'EMAIL', label: 'Email', icon: 'Mail', badgeClass: 'bg-info-bg text-info-text border border-border' },
+  { id: 'SMS', label: 'SMS', icon: 'MessageSquare', badgeClass: 'bg-success-bg text-success-text border border-border' },
+  { id: 'WHATSAPP', label: 'WhatsApp', icon: 'PhoneCall', badgeClass: 'bg-primary-subtle text-primary-text border border-border' },
 ] as const;
 
 export const NOTIFICATION_STATUS_CONFIG: Record<
@@ -25,37 +25,37 @@ export const NOTIFICATION_STATUS_CONFIG: Record<
 > = {
   DELIVERED: {
     label: 'Delivered',
-    bg: 'bg-emerald-500/15',
-    text: 'text-emerald-600 dark:text-emerald-400',
-    border: 'border-emerald-500/30',
+    bg: 'bg-success-bg',
+    text: 'text-success-text',
+    border: 'border-border',
     icon: 'CheckCheck',
   },
   SENT: {
     label: 'Sent',
-    bg: 'bg-sky-500/15',
-    text: 'text-sky-600 dark:text-sky-400',
-    border: 'border-sky-500/30',
+    bg: 'bg-info-bg',
+    text: 'text-info-text',
+    border: 'border-border',
     icon: 'Send',
   },
   PENDING: {
     label: 'Pending',
-    bg: 'bg-amber-500/15',
-    text: 'text-amber-600 dark:text-amber-400',
-    border: 'border-amber-500/30',
+    bg: 'bg-warning-bg',
+    text: 'text-warning-text',
+    border: 'border-border',
     icon: 'Clock',
   },
   FAILED: {
     label: 'Failed',
-    bg: 'bg-rose-500/15',
-    text: 'text-rose-600 dark:text-rose-400',
-    border: 'border-rose-500/30',
+    bg: 'bg-danger-bg',
+    text: 'text-danger-text',
+    border: 'border-border',
     icon: 'AlertCircle',
   },
   BOUNCED: {
     label: 'Bounced',
-    bg: 'bg-purple-500/15',
-    text: 'text-purple-600 dark:text-purple-400',
-    border: 'border-purple-500/30',
+    bg: 'bg-purple-bg',
+    text: 'text-purple-text',
+    border: 'border-border',
     icon: 'AlertTriangle',
   },
 };
@@ -65,9 +65,9 @@ export const NOTIFICATION_PRIORITY_CONFIG: Record<
   { label: string; badgeClass: string; icon: string }
 > = {
   LOW: { label: 'Low', badgeClass: 'bg-surface text-text-secondary border border-border', icon: '🟢' },
-  NORMAL: { label: 'Normal', badgeClass: 'bg-blue-500/15 text-blue-400 border border-blue-500/30', icon: '🔵' },
-  HIGH: { label: 'High', badgeClass: 'bg-amber-500/15 text-amber-400 border border-amber-500/30', icon: '🟡' },
-  URGENT: { label: 'Urgent', badgeClass: 'bg-rose-500/15 text-rose-400 border border-rose-500/30', icon: '🔴' },
+  NORMAL: { label: 'Normal', badgeClass: 'bg-info-bg text-info-text border border-border', icon: '🔵' },
+  HIGH: { label: 'High', badgeClass: 'bg-warning-bg text-warning-text border border-border', icon: '🟡' },
+  URGENT: { label: 'Urgent', badgeClass: 'bg-danger-bg text-danger-text border border-border', icon: '🔴' },
 };
 
 /** Pre-configured target library accounts for account-specific dispatch */

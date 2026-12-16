@@ -13,9 +13,38 @@ const fullActor = {
   permissions: ['superadmin.notifications.dispatch.view', 'superadmin.notifications.dispatch.create'],
 };
 
+function createFakeDispatchDataSource() {
+  const store = new Map<string, Record<string, unknown>>();
+  const queries: string[] = [];
+  const execQuery = async (sql: string, params: unknown[] = []) => {
+    queries.push(sql);
+    if (sql.includes('INSERT INTO public.superadmin_notifications_dispatch_records')) {
+      store.set(String(params[0]), JSON.parse(String(params[1])));
+      return [];
+    }
+    if (sql.includes('FROM public.superadmin_notifications_dispatch_records') && sql.includes('id = $1')) {
+      const hit = store.get(String(params[0]));
+      return hit ? [{ payload: hit }] : [];
+    }
+    if (sql.includes('FROM public.superadmin_notifications_dispatch_records')) {
+      return Array.from(store.values()).map((payload) => ({ payload }));
+    }
+    return [];
+  };
+  return {
+    queries,
+    ds: {
+      isInitialized: true,
+      query: execQuery,
+      transaction: async <T>(work: (m: { query: typeof execQuery }) => Promise<T>) =>
+        work({ query: execQuery }),
+    },
+  };
+}
+
 test('notifications-overview-dispatch validates channels, dispatches, retries, and emits RAG', async () => {
-  const repo = new SuperadminNotificationsOverviewDispatchReadRepository();
-  repo.seed([]);
+  const { ds, queries } = createFakeDispatchDataSource();
+  const repo = new SuperadminNotificationsOverviewDispatchReadRepository(ds as never);
   const service = new SuperadminNotificationsOverviewDispatchService(repo);
 
   const dispatched = await service.dispatch(fullActor, {
@@ -29,9 +58,13 @@ test('notifications-overview-dispatch validates channels, dispatches, retries, a
   });
   assert.equal(dispatched.status, 'DISPATCHED');
   assert.equal((await service.list(fullActor)).total, 1);
+  assert.ok(queries.some((q) => q.includes('INSERT INTO public.superadmin_notifications_delivery_logs_records')));
+  assert.ok(queries.some((q) => q.includes('INSERT INTO public.audit_logs')));
+  assert.ok(queries.some((q) => q.includes('INSERT INTO public.outbox_events')));
 
   const retried = await service.retry(fullActor, dispatched.id);
   assert.equal(retried.status, 'DISPATCHED');
+  assert.equal(retried.retryCount, 1);
 
   const rag = SuperadminNotificationsOverviewDispatchRagMapper.toRagDocument([dispatched]);
   assert.equal(rag.format, 'rag');
@@ -42,9 +75,9 @@ test('notifications-overview-dispatch fails closed on uninitialized DataSource, 
   const unseededRepo = new SuperadminNotificationsOverviewDispatchReadRepository(undefined);
   await assert.rejects(() => unseededRepo.findAllAsync(), /not initialized/i);
 
-  const seededRepo = new SuperadminNotificationsOverviewDispatchReadRepository();
-  seededRepo.seed([]);
-  const service = new SuperadminNotificationsOverviewDispatchService(seededRepo);
+  const { ds } = createFakeDispatchDataSource();
+  const repo = new SuperadminNotificationsOverviewDispatchReadRepository(ds as never);
+  const service = new SuperadminNotificationsOverviewDispatchService(repo);
 
   await assert.rejects(
     () =>

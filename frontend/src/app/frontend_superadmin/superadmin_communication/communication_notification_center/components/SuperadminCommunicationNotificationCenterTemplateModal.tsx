@@ -18,6 +18,7 @@ import { useSuperadminCommunicationNotificationCenterStore } from '@/app/fronten
 import { useUpdateTemplateMutation } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/hooks/useSuperadminCommunicationNotificationCenterQueries';
 import type { NotificationChannel } from '@/app/frontend_superadmin/superadmin_communication/communication_notification_center/types/SuperadminCommunicationNotificationCenterNotificationTypes';
 import { useModalScrollLock } from '@/lib/useModalScrollLock';
+import { createIdempotencyKey } from '@/lib/api';
 
 export function SuperadminCommunicationNotificationCenterTemplateModal() {
   const { selectedTemplate, isTemplateModalOpen, setIsTemplateModalOpen } =
@@ -34,6 +35,15 @@ export function SuperadminCommunicationNotificationCenterTemplateModal() {
   const [copiedVar, setCopiedVar] = useState<string | null>(null);
   const copyTimerRef = useRef<number | null>(null);
 
+  useEffect(() => {
+    if (!selectedTemplate) return;
+    setActiveChannel('EMAIL');
+    setEmailSubject(selectedTemplate.channelTemplates.email.subject ?? '');
+    setEmailBody(selectedTemplate.channelTemplates.email.body ?? '');
+    setSmsBody(selectedTemplate.channelTemplates.sms.body ?? '');
+    setWhatsappBody(selectedTemplate.channelTemplates.whatsapp.body ?? '');
+  }, [selectedTemplate, isTemplateModalOpen]);
+
   useEffect(() => () => { if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current); }, []);
 
   if (!isTemplateModalOpen || !selectedTemplate) return null;
@@ -46,30 +56,41 @@ export function SuperadminCommunicationNotificationCenterTemplateModal() {
   };
 
   const handleSave = async () => {
-    const idempotencyKey = `idemp-tmpl-save-${selectedTemplate.id}-${Date.now()}`;
-    await updateMutation.mutateAsync({
-      id: selectedTemplate.id,
-      payload: {
-        channelTemplates: {
-          ...selectedTemplate.channelTemplates,
-          email: {
-            ...selectedTemplate.channelTemplates.email,
-            subject: emailSubject || selectedTemplate.channelTemplates.email.subject,
-            body: emailBody || selectedTemplate.channelTemplates.email.body,
-          },
-          sms: {
-            ...selectedTemplate.channelTemplates.sms,
-            body: smsBody || selectedTemplate.channelTemplates.sms.body,
-          },
-          whatsapp: {
-            ...selectedTemplate.channelTemplates.whatsapp,
-            body: whatsappBody || selectedTemplate.channelTemplates.whatsapp.body,
+    const idempotencyKey = createIdempotencyKey();
+    try {
+      await updateMutation.mutateAsync({
+        id: selectedTemplate.id,
+        payload: {
+          category: selectedTemplate.category,
+          name: selectedTemplate.name,
+          description: selectedTemplate.description,
+          defaultPriority: selectedTemplate.defaultPriority,
+          supportedChannels: selectedTemplate.supportedChannels,
+          variables: selectedTemplate.variables,
+          active: selectedTemplate.active,
+          channelTemplates: {
+            ...selectedTemplate.channelTemplates,
+            email: {
+              ...selectedTemplate.channelTemplates.email,
+              subject: emailSubject || selectedTemplate.channelTemplates.email.subject,
+              body: emailBody || selectedTemplate.channelTemplates.email.body,
+            },
+            sms: {
+              ...selectedTemplate.channelTemplates.sms,
+              body: smsBody || selectedTemplate.channelTemplates.sms.body,
+            },
+            whatsapp: {
+              ...selectedTemplate.channelTemplates.whatsapp,
+              body: whatsappBody || selectedTemplate.channelTemplates.whatsapp.body,
+            },
           },
         },
-      },
-      idempotencyKey,
-    });
-    setIsTemplateModalOpen(false);
+        idempotencyKey,
+      });
+      setIsTemplateModalOpen(false);
+    } catch {
+      // Error surfaced via mutation onError toast
+    }
   };
 
   return (
@@ -181,7 +202,7 @@ export function SuperadminCommunicationNotificationCenterTemplateModal() {
           <div className="space-y-3.5">
             <div className="space-y-1.5">
               <label className="text-xs font-bold text-text-secondary">Email Subject</label>
-              <input maxLength={100}
+              <input maxLength={300}
                 type="text"
                 value={emailSubject}
                 onChange={(e) => setEmailSubject(e.target.value)}
@@ -190,7 +211,7 @@ export function SuperadminCommunicationNotificationCenterTemplateModal() {
             </div>
             <div className="space-y-1.5">
               <label className="text-xs font-bold text-text-secondary">Email HTML / Plaintext Body</label>
-              <textarea maxLength={1000}
+              <textarea maxLength={4000}
                 rows={5}
                 value={emailBody}
                 onChange={(e) => setEmailBody(e.target.value)}
@@ -208,7 +229,7 @@ export function SuperadminCommunicationNotificationCenterTemplateModal() {
             </div>
             <div className="space-y-1.5">
               <label className="text-xs font-bold text-text-secondary">SMS Body (GSM 7-bit)</label>
-              <textarea maxLength={1000}
+              <textarea maxLength={500}
                 rows={4}
                 value={smsBody}
                 onChange={(e) => setSmsBody(e.target.value)}
@@ -228,7 +249,7 @@ export function SuperadminCommunicationNotificationCenterTemplateModal() {
             </div>
             <div className="space-y-1.5">
               <label className="text-xs font-bold text-text-secondary">WhatsApp Template Message</label>
-              <textarea maxLength={1000}
+              <textarea maxLength={4000}
                 rows={5}
                 value={whatsappBody}
                 onChange={(e) => setWhatsappBody(e.target.value)}

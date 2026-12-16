@@ -9,6 +9,8 @@ export interface SuperadminUsersBulkWhatsAppModalProps {
   isOpen: boolean;
   onClose: () => void;
   users: readonly SuperadminUserData[];
+  onRecordDispatch?: (payload: { userIds: string[]; message: string }) => Promise<unknown>;
+  isRecordingDispatch?: boolean;
 }
 
 const PRESET_TEMPLATES = [
@@ -33,6 +35,8 @@ export default function SuperadminUsersBulkWhatsAppModal({
   isOpen,
   onClose,
   users,
+  onRecordDispatch,
+  isRecordingDispatch,
 }: SuperadminUsersBulkWhatsAppModalProps) {
   const [template, setTemplate] = useState(PRESET_TEMPLATES[0].text);
   const [openedIds, setOpenedIds] = useState<Set<string>>(new Set());
@@ -242,17 +246,34 @@ export default function SuperadminUsersBulkWhatsAppModal({
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between border-t border-border px-6 py-3.5 bg-surface">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-6 py-3.5 bg-surface">
           <span className="text-xs text-text-secondary">
             Messages open safely in WhatsApp Web or WhatsApp Desktop.
           </span>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-xl border border-border bg-surface-hover px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface motion-safe:transition-colors cursor-pointer"
-          >
-            Done
-          </button>
+          <div className="flex items-center gap-2">
+            {onRecordDispatch && (
+              <button
+                type="button"
+                disabled={Boolean(isRecordingDispatch) || users.length === 0 || !template.trim()}
+                onClick={() =>
+                  void onRecordDispatch({
+                    userIds: users.map((u) => u.id),
+                    message: template.trim(),
+                  })
+                }
+                className="rounded-xl border border-success bg-success-bg px-3.5 py-2 text-xs font-semibold text-success-text hover:bg-surface-hover disabled:opacity-50 motion-safe:transition-colors cursor-pointer"
+              >
+                {isRecordingDispatch ? 'Recording...' : 'Record & Audit Broadcast'}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-xl border border-border bg-surface-hover px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface motion-safe:transition-colors cursor-pointer"
+            >
+              Done
+            </button>
+          </div>
         </div>
       </div>
     </div>

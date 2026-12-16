@@ -32,5 +32,13 @@ export const SUPERADMIN_NAVIGATION_SHELL_ROUTES = {
   SUPERADMIN_NAVIGATION_DOMAIN_URLS: part2.SUPERADMIN_NAVIGATION_DOMAIN_URLS,
 } as const;
 
-/** No verified API endpoint constants were supplied in this URL config. */
-export const SUPERADMIN_NAVIGATION_SHELL_API = {} as const;
+/** Verified 1:1 API endpoints owned exclusively by superadmin-navigation/navigation-shell. */
+export const SUPERADMIN_NAVIGATION_SHELL_API = {
+  context: '/api/v1/superadmin/navigation/shell/context',
+  alerts: '/api/v1/superadmin/navigation/shell/alerts',
+  markAlertRead: (id: string) =>
+    `/api/v1/superadmin/navigation/shell/alerts/${encodeURIComponent(id)}/read`,
+  markAllAlertsRead: '/api/v1/superadmin/navigation/shell/alerts/read-all',
+  preferences: '/api/v1/superadmin/navigation/shell/preferences',
+  signOut: '/api/v1/superadmin/navigation/shell/sign-out',
+} as const;

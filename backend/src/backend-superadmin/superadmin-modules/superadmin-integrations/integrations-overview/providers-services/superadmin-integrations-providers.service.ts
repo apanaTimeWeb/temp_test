@@ -1,4 +1,4 @@
-// RESPONSIBILITY: Application service for integrations-providers (integrations providers): orchestrates SuperadminIntegrationsProvidersReadRepository; owns no SQL (Rule 7).
+// RESPONSIBILITY: Application service for integrations-providers: orchestrates SuperadminIntegrationsProvidersReadRepository; owns no SQL (Rule 7).
 // FLOW: SuperadminIntegrationsProvidersCommandController | SuperadminIntegrationsProvidersQueryController -> SuperadminIntegrationsProvidersService -> SuperadminIntegrationsProvidersReadRepository
 
 import { Injectable } from '@nestjs/common';
@@ -14,14 +14,33 @@ import {
   SuperadminIntegrationsProvidersValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/providers-exceptions/superadmin-integrations-providers-exceptions.js';
 import { SuperadminIntegrationsProvidersReadRepository } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/providers-repositories/superadmin-integrations-providers-read.repository.js';
+import type { IntegrationProviderRecord } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/providers-types/superadmin-integrations-providers-record.types.js';
 
-const ProviderKeyEnum = z.enum(['RAZORPAY', 'STRIPE', 'META_WHATSAPP', 'TWILIO_SMS', 'SENDGRID']);
+export type { IntegrationProviderRecord };
+
+const ProviderKeyEnum = z.enum([
+  'RAZORPAY',
+  'STRIPE',
+  'META_WHATSAPP',
+  'TWILIO_SMS',
+  'SENDGRID',
+  'MSG91',
+  'SMTP',
+  'S3',
+  'R2',
+  'BARCODE',
+  'BIOMETRIC',
+]);
 
 export const SuperadminIntegrationProviderUpsertSchema = z
   .object({
     providerKey: ProviderKeyEnum,
     enabled: z.boolean(),
     environment: z.enum(['SANDBOX', 'PRODUCTION']),
+    name: z.string().trim().min(1).max(120).optional(),
+    category: z.string().trim().min(1).max(40).optional(),
+    credentials: z.record(z.string().min(1).max(64), z.string().max(256)).optional(),
+    notes: z.string().trim().max(500).optional(),
   })
   .strict();
 
@@ -37,17 +56,32 @@ export const SuperadminIntegrationProviderFilterSchema = z
 
 export const SuperadminIntegrationProviderToggleSchema = z
   .object({
+    providerKey: ProviderKeyEnum.optional(),
     enabled: z.boolean(),
     environment: z.enum(['SANDBOX', 'PRODUCTION']).optional(),
   })
   .strict();
 
-import type { IntegrationProviderRecord } from '@/backend-superadmin/superadmin-modules/superadmin-integrations/integrations-overview/providers-types/superadmin-integrations-providers-record.types.js';
-export type { IntegrationProviderRecord };
+function maskProviderCredentials(
+  credentials: Record<string, string> | undefined,
+  existingMasked?: Readonly<Record<string, string>>,
+): Readonly<Record<string, string>> | undefined {
+  if (!credentials) return existingMasked;
+  const masked: Record<string, string> = {};
+  for (const [k, rawVal] of Object.entries(credentials)) {
+    const val = rawVal.trim();
+    if (!val) continue;
+    if (val.includes('•')) {
+      masked[k] = val;
+    } else if (val.length >= 8) {
+      masked[k] = `••••••••••••${val.slice(-4)}`;
+    } else {
+      masked[k] = '••••••••';
+    }
+  }
+  return Object.keys(masked).length > 0 ? masked : existingMasked;
+}
 
-/**
- * superadmin-integrations-providers.service implementation.
- */
 @Injectable()
 export class SuperadminIntegrationsProvidersService {
   constructor(private readonly repo: SuperadminIntegrationsProvidersReadRepository) {}
@@ -63,12 +97,18 @@ export class SuperadminIntegrationsProvidersService {
   }
 
   private parseProviderId(rawId: string): z.infer<typeof ProviderKeyEnum> {
-    const normalized = rawId.trim().toUpperCase();
-    const parsed = ProviderKeyEnum.safeParse(normalized);
+    const normalized = rawId.trim().toUpperCase().replace(/^GW_/, '');
+    const aliasMap: Record<string, z.infer<typeof ProviderKeyEnum>> = {
+      WHATSAPP: 'META_WHATSAPP',
+      TWILIO: 'TWILIO_SMS',
+      SMS: 'TWILIO_SMS',
+    };
+    const resolved = aliasMap[normalized] ?? normalized;
+    const parsed = ProviderKeyEnum.safeParse(resolved);
     if (!parsed.success) {
       throw new SuperadminIntegrationsProvidersValidationException(
         'INTEGRATIONS.PROVIDERS.INVALID_PROVIDER_ID',
-        'Provider id must be one of RAZORPAY, STRIPE, META_WHATSAPP, TWILIO_SMS, SENDGRID.',
+        'Provider id must be a supported integration provider key.',
       );
     }
     return parsed.data;
@@ -90,6 +130,22 @@ export class SuperadminIntegrationsProvidersService {
     return { total: items.length, items };
   }
 
+  async getById(
+    actor: { actorId: string; roleId: string; permissions: readonly string[] },
+    rawId: string,
+  ): Promise<IntegrationProviderRecord> {
+    assertSuperadminActor(actor, 'superadmin.integrations.providers.view', 'INTEGRATIONS.PROVIDERS.FORBIDDEN');
+    const providerKey = this.parseProviderId(rawId);
+    const existing = await this.assertRepository().findByKeyAsync(providerKey);
+    if (!existing) {
+      throw new SuperadminIntegrationsProvidersNotFoundException(
+        'INTEGRATIONS.PROVIDERS.NOT_FOUND',
+        `Integration provider ${providerKey} is not configured.`,
+      );
+    }
+    return existing;
+  }
+
   async configure(
     actor: { actorId: string; roleId: string; permissions: readonly string[] },
     rawInput: unknown,
@@ -102,11 +158,20 @@ export class SuperadminIntegrationsProvidersService {
         parsed.error.message,
       );
     }
+    const repo = this.assertRepository();
+    const existing = await repo.findByKeyAsync(parsed.data.providerKey);
+    const maskedCreds = maskProviderCredentials(parsed.data.credentials, existing?.credentialsMasked);
     const record: IntegrationProviderRecord = {
-      ...parsed.data,
+      providerKey: parsed.data.providerKey,
+      enabled: parsed.data.enabled,
+      environment: parsed.data.environment,
+      ...(parsed.data.name ? { name: parsed.data.name } : existing?.name ? { name: existing.name } : {}),
+      ...(parsed.data.category ? { category: parsed.data.category } : existing?.category ? { category: existing.category } : {}),
+      ...(maskedCreds ? { credentialsMasked: maskedCreds } : {}),
+      ...(parsed.data.notes !== undefined ? { notes: parsed.data.notes } : existing?.notes !== undefined ? { notes: existing.notes } : {}),
       updatedAt: new Date().toISOString(),
     };
-    return this.assertRepository().saveAsync(record);
+    return repo.saveAsync(record, { actorId: actor.actorId, roleId: actor.roleId });
   }
 
   async configureById(
@@ -129,10 +194,22 @@ export class SuperadminIntegrationsProvidersService {
         `Path provider id ${providerKey} does not match body providerKey ${parsed.data.providerKey}.`,
       );
     }
-    return this.assertRepository().saveAsync({
-      ...parsed.data,
-      updatedAt: new Date().toISOString(),
-    });
+    const repo = this.assertRepository();
+    const existing = await repo.findByKeyAsync(providerKey);
+    const maskedCreds = maskProviderCredentials(parsed.data.credentials, existing?.credentialsMasked);
+    return repo.saveAsync(
+      {
+        providerKey,
+        enabled: parsed.data.enabled,
+        environment: parsed.data.environment,
+        ...(parsed.data.name ? { name: parsed.data.name } : existing?.name ? { name: existing.name } : {}),
+        ...(parsed.data.category ? { category: parsed.data.category } : existing?.category ? { category: existing.category } : {}),
+        ...(maskedCreds ? { credentialsMasked: maskedCreds } : {}),
+        ...(parsed.data.notes !== undefined ? { notes: parsed.data.notes } : existing?.notes !== undefined ? { notes: existing.notes } : {}),
+        updatedAt: new Date().toISOString(),
+      },
+      { actorId: actor.actorId, roleId: actor.roleId },
+    );
   }
 
   async toggleById(
@@ -157,12 +234,15 @@ export class SuperadminIntegrationsProvidersService {
         `Integration provider ${providerKey} is not configured.`,
       );
     }
-    return repo.saveAsync({
-      providerKey: existing.providerKey,
-      enabled: parsed.data.enabled,
-      environment: parsed.data.environment ?? existing.environment,
-      updatedAt: new Date().toISOString(),
-    });
+    return repo.saveAsync(
+      {
+        ...existing,
+        enabled: parsed.data.enabled,
+        environment: parsed.data.environment ?? existing.environment,
+        updatedAt: new Date().toISOString(),
+      },
+      { actorId: actor.actorId, roleId: actor.roleId },
+    );
   }
 
   async testGateway(

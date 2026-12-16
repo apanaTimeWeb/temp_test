@@ -1,7 +1,7 @@
-// RESPONSIBILITY: Request/response contract for usage-quota-requests (quota request list response); validated at the HTTP/service boundary and local to this sub-module (WET).
-// FLOW: SuperadminUsageQuotaRequestsQuotaRequestListQueryService | SuperadminUsageQuotaRequestsRagMapper | SuperadminUsageQuotaRequestsResponseMapper -> SuperadminUsageQuotaRequestsQuotaRequestListResponseDto
+// RESPONSIBILITY: Request/response contract for usage-quota-requests (quota request list response).
+// FLOW: Query Service | Mappers -> SuperadminUsageQuotaRequestsQuotaRequestListResponseDto
 
-import { ApiProperty } from '@nestjs/swagger';
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import type {
   QuotaRequestRecord,
@@ -13,6 +13,10 @@ export class SuperadminUsageQuotaRequestsQuotaRequestListResponseDto {
   declare items: readonly QuotaRequestRecord[];
   @ApiProperty()
   declare total: number;
+  @ApiPropertyOptional()
+  page?: number;
+  @ApiPropertyOptional()
+  limit?: number;
   @ApiProperty()
   declare summary: QuotaRequestsKpiSummary;
   @ApiProperty()

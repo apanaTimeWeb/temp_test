@@ -18,6 +18,7 @@ function mapLibraryTenantOption(raw: unknown): LibraryTenantOption | null {
   const cityStatePin = cityState && postalCode ? `${cityState} - ${postalCode}` : cityState || postalCode;
 
   return {
+    ...(rec.id ? { id: String(rec.id) } : {}),
     name,
     legalName: String(rec.legalName ?? rec.legalBusinessName ?? name),
     gst: String(rec.gstin ?? rec.gst ?? ''),

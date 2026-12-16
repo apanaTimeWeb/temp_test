@@ -1,7 +1,7 @@
 // RESPONSIBILITY: Nest CQRS query routes for branches-overview (Rule 48 & Rule 117).
 // FLOW: HTTP request -> SuperadminJwtAuthGuard -> SuperadminRolesGuard -> SuperadminValidationPipe -> SuperadminBranchesOverviewQueryController
 
-import { Controller, Get, HttpStatus, Query, Req, UseFilters, UseGuards, UsePipes } from '@nestjs/common';
+import { Controller, Get, HttpStatus, Param, ParseUUIDPipe, Query, Req, UseFilters, UseGuards, UsePipes } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { Roles, UserRole } from '@/backend-superadmin/superadmin-core/superadmin-decorators/superadmin-core-roles.decorator.js';
@@ -57,5 +57,17 @@ export class SuperadminBranchesOverviewQueryController {
   async listLibraries(@Req() req: { user?: StandalonePlatformActorContext }): Promise<unknown> {
     const ctx = req.user as StandalonePlatformActorContext;
     return this.libraryLookupService.listLibraries(ctx);
+  }
+
+  @ApiOperation({ summary: 'GET branches-overview (:id/audit-logs)' })
+  @ApiResponse({ status: HttpStatus.OK, description: 'Persisted PostgreSQL audit log trail for a branch.' })
+  @ApiResponse({ status: HttpStatus.BAD_REQUEST, description: 'Invalid branch UUID.' })
+  @ApiResponse({ status: HttpStatus.FORBIDDEN, description: 'Insufficient superadmin permissions.' })
+  @Get(':id/audit-logs')
+  async listAuditLogs(
+    @Req() req: { user?: StandalonePlatformActorContext },
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<unknown> {
+    return this.queryService.listAuditLogs(req.user as StandalonePlatformActorContext, id);
   }
 }

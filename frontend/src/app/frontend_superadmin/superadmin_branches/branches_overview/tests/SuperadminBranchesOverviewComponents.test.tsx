@@ -154,4 +154,36 @@ describe('SuperadminBranchesOverview UI Components', () => {
       'Promoted to regional lead'
     );
   });
+
+  it('triggers Refresh callback in Header and exposes deactivated status in FilterBar', () => {
+    const onRefresh = vi.fn();
+    render(
+      <SuperadminBranchesOverviewHeader
+        onCreateBranch={vi.fn()}
+        onExportCsv={vi.fn()}
+        onExportExcel={vi.fn()}
+        onPrint={vi.fn()}
+        onRefresh={onRefresh}
+      />
+    );
+    fireEvent.click(screen.getByRole('button', { name: /Refresh Branch Directory/i }));
+    expect(onRefresh).toHaveBeenCalledTimes(1);
+
+    render(
+      <SuperadminBranchesOverviewFilterBar
+        search=""
+        setSearch={vi.fn()}
+        selectedLibraryId="all"
+        setSelectedLibraryId={vi.fn()}
+        statusFilter="all"
+        setStatusFilter={vi.fn()}
+        availableLibraries={SUPERADMIN_AVAILABLE_LIBRARIES}
+        onReset={vi.fn()}
+        filteredCount={1}
+        totalCount={1}
+      />
+    );
+    expect(screen.getByPlaceholderText(/Search by branch name/i)).toHaveAttribute('maxLength', '100');
+    expect(screen.getByRole('option', { name: /Deactivated Only/i })).toBeInTheDocument();
+  });
 });

@@ -9,6 +9,14 @@ describe('superadmin_users/users_roles_permissions live API contract', () => {
     expect(contractStatus0.status).toBe('VERIFIED');
     expect(contractStatus0.networkCallsEnabled).toBe(true);
     expect(SUPERADMIN_USERS_ROLES_PERMISSIONS_API.LIST).toBe('/api/v1/superadmin/users/roles-permissions');
+    expect(SUPERADMIN_USERS_ROLES_PERMISSIONS_API.CREATE_ROLE).toBe('/api/v1/superadmin/users/roles-permissions');
     expect(SUPERADMIN_USERS_ROLES_PERMISSIONS_API.UPDATE_MATRIX).toBe('/api/v1/superadmin/users/roles-permissions/matrix');
+    expect(SUPERADMIN_USERS_ROLES_PERMISSIONS_API.USERS_DIRECTORY).toBe('/api/v1/superadmin/users/roles-permissions/users');
+    expect(SUPERADMIN_USERS_ROLES_PERMISSIONS_API.LOCK_ACCOUNT).toBe('/api/v1/superadmin/users/security-accounts/lock');
+    expect(SUPERADMIN_USERS_ROLES_PERMISSIONS_API.TEMP_ELEVATION).toBe('/api/v1/superadmin/users/security-accounts/temp-elevation');
+    expect(SUPERADMIN_USERS_ROLES_PERMISSIONS_API.PASSWORD_RESET).toBe('/api/v1/superadmin/users/security-accounts/password-reset');
+    expect(SUPERADMIN_USERS_ROLES_PERMISSIONS_API.RESET_MFA).toBe('/api/v1/superadmin/users/security-accounts/reset-mfa');
+    expect(SUPERADMIN_USERS_ROLES_PERMISSIONS_API.REVOKE_SESSION).toBe('/api/v1/superadmin/users/security-accounts/sessions/revoke');
+    expect(SUPERADMIN_USERS_ROLES_PERMISSIONS_API.REVOKE_ALL_SESSIONS).toBe('/api/v1/superadmin/users/security-accounts/sessions/revoke-all');
   });
 });

@@ -1,37 +1,155 @@
-// RESPONSIBILITY: Superadmin module artifact for superadmin-subscriptions-overview-use-cases.test.ts.
+// RESPONSIBILITY: Behavioral unit tests for subscriptions-overview using explicit repository/port doubles and fail-closed DB checks.
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-constants/superadmin-subscriptions-overview-constants.js';
+import { SuperadminSubscriptionsOverviewRagMapper } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-mappers/superadmin-subscriptions-overview-rag.mapper.js';
+import { SuperadminSubscriptionsOverviewResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-mappers/superadmin-subscriptions-overview-response.mapper.js';
 import { SuperadminSubscriptionsOverviewSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-repositories/superadmin-subscriptions-overview-search.repository.js';
-import { createSubscriptionsOverviewHarness } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-tests/harness/subscriptions-overview.harness.js';
+import { SuperadminSubscriptionsOverviewAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-authorization.service.js';
+import { SuperadminSubscriptionsOverviewOrchestratorService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-orchestrator.service.js';
+import { SuperadminSubscriptionsOverviewSubscriptionActionService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-subscription-action.service.js';
+import { SuperadminSubscriptionsOverviewSubscriptionCreateService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-subscription-create.service.js';
+import { SuperadminSubscriptionsOverviewSubscriptionHistoryService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-subscription-history.service.js';
+import { SuperadminSubscriptionsOverviewSubscriptionListQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-subscription-list-query.service.js';
+import { SuperadminSubscriptionsOverviewSubscriptionSummaryQueryService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-subscription-summary-query.service.js';
+import { SuperadminSubscriptionsOverviewSubscriptionUpdateService } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-services/superadmin-subscriptions-overview-subscription-update.service.js';
+import type {
+  CoreAuditPort,
+  CoreIdempotencyPort,
+  CoreOutboxPort,
+  OverviewQueryStoragePort,
+  SuperadminActorContext,
+  SuperadminSubscriptionHistoryEntry,
+  SuperadminSubscriptionViewRecord,
+} from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-types/superadmin-subscriptions-overview-types.js';
 
-test('subscriptions-overview lists 8 seeded states, filters, summarizes KPIs, and emits RAG output', async () => {
-  const { orchestrator, superadminActor } = createSubscriptionsOverviewHarness();
+const SUPERADMIN_ACTOR: SuperadminActorContext = {
+  actorId: '00000000-0000-4000-8000-000000000011',
+  sessionId: '00000000-0000-4000-8000-000000000012',
+  roleId: 'SUPERADMIN',
+  permissions: Object.values(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS),
+  requestId: '00000000-0000-4000-8000-000000000013',
+  ipAddress: null,
+};
 
-  const list = await orchestrator.list(superadminActor, { page: 1, limit: 10 });
+const SEED_RECORDS: readonly SuperadminSubscriptionViewRecord[] = [
+  { id: 'sub-01', libraryId: 'lib-01', planId: 'plan-ent', libraryName: 'Takshila Central Library', planName: 'Enterprise', status: 'ACTIVE', displayStatus: 'Active', billingCycle: 'YEARLY', displayCycle: 'Yearly', mrr: 12000, recurringAmountMinor: '1200000', currency: 'INR', startsAt: '2026-01-01T00:00:00.000Z', expiresAt: null, renewalDate: null, gracePeriodDays: 7, autoRenewal: true, discountPercent: null, branchesCount: 4, revision: 0, updatedAt: '2026-12-01T00:00:00.000Z' },
+  { id: 'sub-02', libraryId: 'lib-02', planId: 'plan-pro', libraryName: 'Nalanda Study Hall', planName: 'Pro', status: 'ACTIVE', displayStatus: 'Active', billingCycle: 'MONTHLY', displayCycle: 'Monthly', mrr: 4500, recurringAmountMinor: '450000', currency: 'INR', startsAt: '2026-02-01T00:00:00.000Z', expiresAt: null, renewalDate: null, gracePeriodDays: 7, autoRenewal: true, discountPercent: null, branchesCount: 2, revision: 0, updatedAt: '2026-12-02T00:00:00.000Z' },
+  { id: 'sub-03', libraryId: 'lib-03', planId: 'plan-starter', libraryName: 'Saraswati Wing', planName: 'Starter', status: 'TRIAL', displayStatus: 'Trial', billingCycle: 'MONTHLY', displayCycle: 'Monthly', mrr: 0, recurringAmountMinor: null, currency: null, startsAt: '2026-12-01T00:00:00.000Z', expiresAt: null, renewalDate: null, gracePeriodDays: 7, autoRenewal: false, discountPercent: null, branchesCount: 1, revision: 0, updatedAt: '2026-12-03T00:00:00.000Z' },
+  { id: 'sub-04', libraryId: 'lib-04', planId: 'plan-pro', libraryName: 'Vikramshila Scholars', planName: 'Pro', status: 'GRACE_PERIOD', displayStatus: 'Grace Period', billingCycle: 'MONTHLY', displayCycle: 'Monthly', mrr: 4500, recurringAmountMinor: '450000', currency: 'INR', startsAt: '2026-03-01T00:00:00.000Z', expiresAt: null, renewalDate: null, gracePeriodDays: 7, autoRenewal: true, discountPercent: null, branchesCount: 2, revision: 0, updatedAt: '2026-12-04T00:00:00.000Z' },
+  { id: 'sub-05', libraryId: 'lib-05', planId: 'plan-pro', libraryName: 'Aryabhata Center', planName: 'Pro', status: 'PAST_DUE', displayStatus: 'Past Due', billingCycle: 'MONTHLY', displayCycle: 'Monthly', mrr: 4500, recurringAmountMinor: '450000', currency: 'INR', startsAt: '2026-04-01T00:00:00.000Z', expiresAt: null, renewalDate: null, gracePeriodDays: 7, autoRenewal: true, discountPercent: null, branchesCount: 1, revision: 0, updatedAt: '2026-12-05T00:00:00.000Z' },
+  { id: 'sub-06', libraryId: 'lib-06', planId: 'plan-starter', libraryName: 'Gargi Library', planName: 'Starter', status: 'SUSPENDED', displayStatus: 'Suspended', billingCycle: 'MONTHLY', displayCycle: 'Monthly', mrr: 1500, recurringAmountMinor: '150000', currency: 'INR', startsAt: '2026-05-01T00:00:00.000Z', expiresAt: null, renewalDate: null, gracePeriodDays: 7, autoRenewal: false, discountPercent: null, branchesCount: 1, revision: 0, updatedAt: '2026-12-06T00:00:00.000Z' },
+  { id: 'sub-07', libraryId: 'lib-07', planId: 'plan-starter', libraryName: 'Chanakya Hall', planName: 'Starter', status: 'CANCELLED', displayStatus: 'Cancelled', billingCycle: 'MONTHLY', displayCycle: 'Monthly', mrr: 0, recurringAmountMinor: '0', currency: 'INR', startsAt: '2026-06-01T00:00:00.000Z', expiresAt: null, renewalDate: null, gracePeriodDays: 0, autoRenewal: false, discountPercent: null, branchesCount: 1, revision: 1, updatedAt: '2026-12-07T00:00:00.000Z' },
+  { id: 'sub-08', libraryId: 'lib-08', planId: 'plan-starter', libraryName: 'Kautilya Wing', planName: 'Starter', status: 'EXPIRED', displayStatus: 'Expired', billingCycle: 'YEARLY', displayCycle: 'Yearly', mrr: 0, recurringAmountMinor: '0', currency: 'INR', startsAt: '2025-01-01T00:00:00.000Z', expiresAt: null, renewalDate: null, gracePeriodDays: 0, autoRenewal: false, discountPercent: null, branchesCount: 1, revision: 1, updatedAt: '2026-12-08T00:00:00.000Z' },
+];
+
+function createOrchestratorDouble() {
+  const store = new Map<string, SuperadminSubscriptionViewRecord>(SEED_RECORDS.map((r) => [r.id, r]));
+  const historyStore = new Map<string, SuperadminSubscriptionHistoryEntry[]>();
+  const idempotencyCache = new Map<string, unknown>();
+  const auditLog: Array<{ operation: string; resourceId: string }> = [];
+  const outboxEvents: Array<{ eventType: string; aggregateId: string }> = [];
+
+  const repo: OverviewQueryStoragePort = {
+    async save(record) {
+      store.set(record.id, record);
+    },
+    async appendHistory(entry) {
+      const prev = historyStore.get(entry.subscriptionId) ?? [];
+      historyStore.set(entry.subscriptionId, [entry, ...prev]);
+    },
+    async allAsync() {
+      return Array.from(store.values());
+    },
+    async list(filters) {
+      const search = filters.search?.trim().toLowerCase() ?? '';
+      const status = filters.status?.trim().toLowerCase() ?? '';
+      const filtered = Array.from(store.values()).filter((item) => {
+        if (search && !`${item.id} ${item.libraryName} ${item.planName}`.toLowerCase().includes(search)) return false;
+        if (status && status !== 'all' && item.status.toLowerCase() !== status && item.displayStatus.toLowerCase() !== status) return false;
+        return true;
+      });
+      const offset = (filters.page - 1) * filters.limit;
+      return {
+        items: filtered.slice(offset, offset + filters.limit),
+        allSummaryItems: Array.from(store.values()),
+        total: filtered.length,
+        page: filters.page,
+        limit: filters.limit,
+      };
+    },
+    async findById(id) {
+      return store.get(id) ?? null;
+    },
+    async listHistory(subscriptionId, limit) {
+      return (historyStore.get(subscriptionId) ?? []).slice(0, limit);
+    },
+  };
+
+  const idempotency: CoreIdempotencyPort = {
+    async execute<T>(key: string, scope: string, work: () => Promise<T>): Promise<T> {
+      const k = `${scope}:${key}`;
+      if (idempotencyCache.has(k)) return idempotencyCache.get(k) as T;
+      const res = await work();
+      idempotencyCache.set(k, res);
+      return res;
+    },
+  };
+  const audit: CoreAuditPort = {
+    async record(entry) {
+      auditLog.push({ operation: entry.operation, resourceId: entry.resourceId });
+    },
+  };
+  const outbox: CoreOutboxPort = {
+    async publish(eventType, aggregateId) {
+      outboxEvents.push({ eventType, aggregateId });
+    },
+  };
+
+  const auth = new SuperadminSubscriptionsOverviewAuthorizationService();
+  const responseMapper = new SuperadminSubscriptionsOverviewResponseMapper();
+  const ragMapper = new SuperadminSubscriptionsOverviewRagMapper();
+
+  const orchestrator = new SuperadminSubscriptionsOverviewOrchestratorService(
+    new SuperadminSubscriptionsOverviewSubscriptionListQueryService(auth, repo, responseMapper, ragMapper),
+    new SuperadminSubscriptionsOverviewSubscriptionSummaryQueryService(auth, repo, responseMapper),
+    new SuperadminSubscriptionsOverviewSubscriptionCreateService(auth, repo, responseMapper, idempotency, audit, outbox),
+    new SuperadminSubscriptionsOverviewSubscriptionUpdateService(auth, repo, responseMapper, idempotency, audit, outbox),
+    new SuperadminSubscriptionsOverviewSubscriptionActionService(auth, repo, responseMapper, idempotency, audit, outbox),
+    new SuperadminSubscriptionsOverviewSubscriptionHistoryService(auth, repo),
+  );
+
+  return { orchestrator, auditLog, outboxEvents };
+}
+
+test('subscriptions-overview lists states, filters, summarizes KPIs, and emits RAG output', async () => {
+  const { orchestrator } = createOrchestratorDouble();
+
+  const list = await orchestrator.list(SUPERADMIN_ACTOR, { page: 1, limit: 10 });
   assert.ok('items' in list);
   assert.equal(list.total, 8);
   assert.equal(list.summary.activeCount, 2);
   assert.equal(list.summary.trialCount, 1);
   assert.equal(list.summary.cancelledOrExpiredCount, 2);
 
-  const filtered = await orchestrator.list(superadminActor, { status: 'Grace Period' });
+  const filtered = await orchestrator.list(SUPERADMIN_ACTOR, { status: 'Grace Period' });
   assert.ok('items' in filtered);
   assert.equal(filtered.total, 1);
   assert.equal(filtered.items[0]?.libraryName, 'Vikramshila Scholars');
 
-  const rag = await orchestrator.list(superadminActor, { format: 'rag' });
+  const rag = await orchestrator.list(SUPERADMIN_ACTOR, { format: 'rag' });
   assert.ok('format' in rag && rag.format === 'rag');
   assert.match(rag.document, /# Superadmin Subscriptions Overview/);
   assert.match(rag.document, /Takshila Central Library/);
 });
 
 test('subscriptions-overview creates with idempotency, updates with revision conflict check, and applies lifecycle actions', async () => {
-  const { orchestrator, stubs, superadminActor } = createSubscriptionsOverviewHarness();
+  const { orchestrator, auditLog, outboxEvents } = createOrchestratorDouble();
 
   const created1 = await orchestrator.create(
-    superadminActor,
+    SUPERADMIN_ACTOR,
     {
       tenant: 'Patanjali Digital Library',
       email: 'billing@patanjali.edu',
@@ -45,7 +163,7 @@ test('subscriptions-overview creates with idempotency, updates with revision con
     'idem-create-1',
   );
   const created2 = await orchestrator.create(
-    superadminActor,
+    SUPERADMIN_ACTOR,
     {
       tenant: 'Patanjali Digital Library',
       email: 'billing@patanjali.edu',
@@ -64,14 +182,14 @@ test('subscriptions-overview creates with idempotency, updates with revision con
 
   await assert.rejects(
     () =>
-      orchestrator.update(superadminActor, created1.subscription.id, {
+      orchestrator.update(SUPERADMIN_ACTOR, created1.subscription.id, {
         mrr: 2999,
         expectedRevision: 99,
       }),
     /REVISION_MISMATCH/,
   );
 
-  const actioned = await orchestrator.applyAction(superadminActor, {
+  const actioned = await orchestrator.applyAction(SUPERADMIN_ACTOR, {
     subscriptionId: created1.subscription.id,
     plan: 'Enterprise',
     cycle: 'Yearly',
@@ -84,31 +202,29 @@ test('subscriptions-overview creates with idempotency, updates with revision con
   assert.equal(actioned.subscription.status, 'SUSPENDED');
   assert.equal(actioned.subscription.revision, 1);
 
-  const history = await orchestrator.history(superadminActor, {
+  const history = await orchestrator.history(SUPERADMIN_ACTOR, {
     subscriptionId: created1.subscription.id,
     limit: 10,
   });
   assert.equal(history.items.length, 2);
-  assert.ok(stubs.auditLog.length >= 2);
-  assert.ok(stubs.outboxEvents.length >= 2);
+  assert.ok(auditLog.length >= 2);
+  assert.ok(outboxEvents.length >= 2);
 });
 
-test('subscriptions-overview blocks unauthorized actors', async () => {
-  const { orchestrator, superadminActor } = createSubscriptionsOverviewHarness();
+test('subscriptions-overview blocks unauthorized actors and fails closed without PostgreSQL DataSource', async () => {
+  const { orchestrator } = createOrchestratorDouble();
   await assert.rejects(
     () =>
       orchestrator.list(
-        { ...superadminActor, roleId: 'LIBRARY_OWNER' },
+        { ...SUPERADMIN_ACTOR, roleId: 'LIBRARY_OWNER' },
         { page: 1, limit: 10 },
       ),
     /ROLE_DENIED/,
   );
-});
 
-test('subscriptions-overview fails closed when DataSource is uninitialized and unseeded', async () => {
-  const unseededRepo = new SuperadminSubscriptionsOverviewSearchRepository();
+  const liveRepo = new SuperadminSubscriptionsOverviewSearchRepository();
   await assert.rejects(
-    () => unseededRepo.list({ page: 1, limit: 10 }),
+    () => liveRepo.list({ page: 1, limit: 10 }),
     /DATASOURCE_UNAVAILABLE/,
   );
 });

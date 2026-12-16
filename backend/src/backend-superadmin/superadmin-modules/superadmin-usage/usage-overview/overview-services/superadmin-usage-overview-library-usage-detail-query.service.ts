@@ -1,5 +1,5 @@
-// RESPONSIBILITY: Application service for usage-overview (library usage detail query): orchestrates SuperadminUsageOverviewAuthorizationService, SuperadminUsageOverviewSearchRepository, SuperadminUsageOverviewResponseMapper; owns no SQL (Rule 7).
-// FLOW: SuperadminUsageOverviewQueryController -> SuperadminUsageOverviewLibraryUsageDetailQueryService -> SuperadminUsageOverviewAuthorizationService | SuperadminUsageOverviewSearchRepository | SuperadminUsageOverviewResponseMapper
+// RESPONSIBILITY: Application service for usage-overview (library usage detail query).
+// FLOW: SuperadminUsageOverviewQueryController -> SuperadminUsageOverviewLibraryUsageDetailQueryService -> UsageOverviewRepositoryPort
 
 import { Injectable } from '@nestjs/common';
 
@@ -9,20 +9,19 @@ import {
   SuperadminUsageOverviewValidationException,
 } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-exceptions/superadmin-usage-overview-exceptions.js';
 import { SuperadminUsageOverviewResponseMapper } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-mappers/superadmin-usage-overview-response.mapper.js';
-import { SuperadminUsageOverviewSearchRepository } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-repositories/superadmin-usage-overview-search.repository.js';
 import { SuperadminUsageOverviewAuthorizationService } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-services/superadmin-usage-overview-authorization.service.js';
 
 import type { SuperadminUsageOverviewLibraryUsageDetailResponseDto } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-dto/superadmin-usage-overview-library-usage-detail-response.dto.js';
-import type { UsageOverviewActorContext } from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-types/superadmin-usage-overview-types.js';
+import type {
+  UsageOverviewActorContext,
+  UsageOverviewRepositoryPort,
+} from '@/backend-superadmin/superadmin-modules/superadmin-usage/usage-overview/overview-types/superadmin-usage-overview-types.js';
 
-/**
- * superadmin-usage-overview-library-usage-detail-query.service implementation.
- */
 @Injectable()
 export class SuperadminUsageOverviewLibraryUsageDetailQueryService {
   constructor(
     private readonly auth: SuperadminUsageOverviewAuthorizationService,
-    private readonly repository: SuperadminUsageOverviewSearchRepository,
+    private readonly repository: UsageOverviewRepositoryPort,
     private readonly responseMapper: SuperadminUsageOverviewResponseMapper,
   ) {}
 

@@ -55,4 +55,25 @@ describe('SuperadminDataArchiveRetention Integration Tests', () => {
       expect(screen.getByText(/Legal Hold Active/i)).toBeInTheDocument();
     });
   });
+
+  it('validates overview, rule, and archive record Zod schemas cleanly', async () => {
+    const schemas = await import('@/app/frontend_superadmin/superadmin_data/data_archive_retention/schemas/superadmin_data_archive_retention.schemas');
+    expect(
+      schemas.ArchiveOverviewResponseSchema.safeParse({
+        totalArchivedRecords: 5,
+        totalColdStorageBytes: 2048,
+        activeRetentionRulesCount: 2,
+        activeLegalHoldsCount: 1,
+      }).success
+    ).toBe(true);
+    expect(
+      schemas.UpdateRetentionRuleSchema.safeParse({
+        ruleId: 'rule-1',
+        retentionPeriodDays: 10,
+        postRetentionAction: 'ARCHIVE_TO_COLD_STORAGE',
+        targetStorageTier: 'COLD_GLACIER_VAULT',
+        isEnabled: true,
+      }).success
+    ).toBe(false);
+  });
 });

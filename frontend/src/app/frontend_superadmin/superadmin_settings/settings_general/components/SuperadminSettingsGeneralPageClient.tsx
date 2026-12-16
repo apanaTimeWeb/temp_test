@@ -15,7 +15,7 @@ import { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Settings, CheckCircle2, RotateCcw, FileDown, Loader2 } from 'lucide-react';
+import { Settings, CheckCircle2, RotateCcw, FileDown, Loader2, RefreshCw, AlertTriangle } from 'lucide-react';
 import { SUPERADMIN_SETTINGS_SCHEMA } from '@/app/frontend_superadmin/superadmin_settings/settings_general/schemas/SuperadminSettingsGeneralSchema';
 import type { SuperadminSettingsFormValues } from '@/app/frontend_superadmin/superadmin_settings/settings_general/types/SuperadminSettingsGeneralTypes';
 import { INITIAL_SETTINGS_GENERAL_VALUES } from '@/app/frontend_superadmin/superadmin_settings/settings_general/utils/SuperadminSettingsGeneralDefaults';
@@ -50,7 +50,14 @@ export default function SuperadminSettingsGeneralPageClient() {
     }
   }, [searchParams, setActiveSection]);
 
-  const { data: serverSettings, isPending: isDataLoading } = useSuperadminSettingsGeneralData();
+  const {
+    data: serverSettings,
+    isPending: isDataLoading,
+    isError: isLoadError,
+    error: loadError,
+    isFetching: isRefreshing,
+    refetch,
+  } = useSuperadminSettingsGeneralData();
   const { updateSettings, resetSettings } = useSuperadminSettingsGeneralMutation();
 
   const methods = useForm<SuperadminSettingsFormValues>({
@@ -119,6 +126,16 @@ export default function SuperadminSettingsGeneralPageClient() {
               <div className="flex items-center gap-2.5 flex-wrap sm:flex-nowrap">
                 <button
                   type="button"
+                  onClick={() => void refetch()}
+                  disabled={isRefreshing}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-surface hover:bg-surface-hover text-text-secondary hover:text-text-primary text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer disabled:opacity-50"
+                  data-testid="settings-top-refresh-btn"
+                >
+                  <RefreshCw size={14} className={isRefreshing ? 'motion-safe:animate-spin' : ''} aria-hidden="true" />
+                  <span>{isRefreshing ? 'Refreshing...' : 'Refresh'}</span>
+                </button>
+                <button
+                  type="button"
                   onClick={() => setIsExportOpen(true)}
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-border bg-primary-subtle hover:bg-primary hover:text-on-primary text-primary-text text-xs font-semibold motion-safe:transition-all shadow-xs cursor-pointer"
                   data-testid="settings-top-export-btn"
@@ -152,6 +169,28 @@ export default function SuperadminSettingsGeneralPageClient() {
               </div>
             </div>
           </div>
+
+          {/* Error Recovery Alert */}
+          {isLoadError && (
+            <div
+              role="alert"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger bg-danger-bg px-4 py-3 text-sm text-danger-text"
+            >
+              <div className="flex items-center gap-2">
+                <AlertTriangle size={16} className="shrink-0" aria-hidden="true" />
+                <span>
+                  {loadError instanceof Error ? loadError.message : 'Failed to load persisted platform settings.'}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => void refetch()}
+                className="rounded-xl border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer"
+              >
+                Retry
+              </button>
+            </div>
+          )}
 
           {/* Glowing KPI Cards */}
           <SuperadminSettingsGeneralKpiCards />

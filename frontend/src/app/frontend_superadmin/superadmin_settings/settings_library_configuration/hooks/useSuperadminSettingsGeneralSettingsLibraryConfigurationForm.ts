@@ -1,5 +1,6 @@
 // RESPONSIBILITY: Manage form state, TanStack Query v5 load/save/test-connection, and unsaved-changes guard for settings library configuration.
-// DATA FLOW: SuperadminSettingsGeneralSettingsLibraryConfigurationPageClient -> useSuperadminSettingsGeneralSettingsLibraryConfigurationForm -> TanStack Query -> API -> backend controller.
+// DATA FLOW: PageClient -> Hook -> TanStack Query -> API -> backend controller.
+
 import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
@@ -7,7 +8,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
 import { createIdempotencyKey } from '@/lib/api';
-import { extractSuperadminObject } from '@/app/frontend_superadmin/lib/extractSuperadminArray';
 import {
   fetchLibraryConfigurationSettings,
   testLibraryConfigurationConnection,
@@ -16,6 +16,7 @@ import {
 import { SUPERADMIN_SYSTEM_SETTINGS_QUERY_KEYS } from '@/app/frontend_superadmin/superadmin_settings/settings_library_configuration/api/superadmin_settings_general_settings_library_configuration.query_keys';
 import {
   SuperadminSettingsGeneralSettingsLibraryConfigurationSchema,
+  type NotificationConnectionStatusDto,
   type SuperadminSystemSettingsFormValues,
 } from '@/app/frontend_superadmin/superadmin_settings/settings_library_configuration/schemas/SuperadminSettingsGeneralSettingsLibraryConfigurationSchema';
 import { INITIAL_LIBRARY_CONFIGURATION_VALUES } from '@/app/frontend_superadmin/superadmin_settings/settings_library_configuration/constants/SuperadminSettingsGeneralSettingsLibraryConfigurationStaticConstants';
@@ -31,6 +32,7 @@ export function useSuperadminSettingsGeneralSettingsLibraryConfigurationForm() {
   const queryClient = useQueryClient();
   const [saved, setSaved] = useState(false);
   const [saveNotice, setSaveNotice] = useState('');
+  const [lastConnectionResult, setLastConnectionResult] = useState<NotificationConnectionStatusDto | null>(null);
   const saveKeyRef = useRef<string | null>(null);
   const testKeyRef = useRef<string | null>(null);
 
@@ -54,51 +56,81 @@ export function useSuperadminSettingsGeneralSettingsLibraryConfigurationForm() {
 
   const settingsQuery = useQuery({
     queryKey: SUPERADMIN_SYSTEM_SETTINGS_QUERY_KEYS.all,
-    queryFn: async () => {
-      const res = await fetchLibraryConfigurationSettings();
-      if (res && typeof res === 'object' && 'success' in res && !res.success) {
-        throw new Error(res.message || 'Failed to load library configuration');
-      }
-      return extractSuperadminObject(res) as Partial<SuperadminSystemSettingsFormValues> | null;
-    },
+    queryFn: fetchLibraryConfigurationSettings,
     staleTime: 60_000,
     gcTime: 300_000,
   });
 
-  // Effect contract: initialize CSS theme color defaults on mount.
-  useEffect(() => {
-    const defaultPrimary = readToken('--branding-primary-default');
-    const defaultSecondary = readToken('--branding-accent-default');
-    if (defaultPrimary) setValue('primaryColor', defaultPrimary, { shouldValidate: true });
-    if (defaultSecondary) setValue('secondaryColor', defaultSecondary, { shouldValidate: true });
-  }, [setValue]);
-
-  // Effect contract: hydrate RHF state from live TanStack Query payload when loaded.
   useEffect(() => {
     if (settingsQuery.data) {
       reset({
         ...INITIAL_LIBRARY_CONFIGURATION_VALUES,
         ...settingsQuery.data,
+        logoUrl: settingsQuery.data.logoUrl ?? null,
+        logoFileName: settingsQuery.data.logoFileName ?? null,
+        upiQrUrl: settingsQuery.data.upiQrUrl ?? null,
+        upiQrFileName: settingsQuery.data.upiQrFileName ?? null,
+        notificationsEnabled: settingsQuery.data.notificationsEnabled ?? true,
+        notificationChannel: settingsQuery.data.notificationChannel ?? 'EMAIL',
+        notificationSenderId: settingsQuery.data.notificationSenderId ?? '',
       });
+      return;
     }
-  }, [settingsQuery.data, reset]);
+    const defaultPrimary = readToken('--branding-primary-default');
+    const defaultSecondary = readToken('--branding-accent-default');
+    if (defaultPrimary) setValue('primaryColor', defaultPrimary, { shouldValidate: true });
+    if (defaultSecondary) setValue('secondaryColor', defaultSecondary, { shouldValidate: true });
+  }, [settingsQuery.data, reset, setValue]);
 
   const saveMutation = useMutation({
     mutationFn: async (data: SuperadminSystemSettingsFormValues) => {
-      const { updatedAt: _u, ...cleanPayload } = data as unknown as Record<string, unknown>;
       const key = saveKeyRef.current ?? createIdempotencyKey();
       saveKeyRef.current = key;
-      const res = await updateLibraryConfigurationSettings(cleanPayload, key);
-      if (res && typeof res === 'object' && 'success' in res && !res.success) {
-        throw new Error(res.message || 'Operation failed');
-      }
-      return data;
+      return updateLibraryConfigurationSettings(
+        {
+          appName: data.appName,
+          primaryColor: data.primaryColor,
+          secondaryColor: data.secondaryColor,
+          logoUrl: data.logoUrl ?? null,
+          logoFileName: data.logoFileName ?? null,
+          gracePeriod: data.gracePeriod,
+          penaltyPerDay: data.penaltyPerDay,
+          enableLateFees: data.enableLateFees,
+          daysBefore: data.daysBefore,
+          enableAutoSuspend: data.enableAutoSuspend,
+          enableAutoRestore: data.enableAutoRestore,
+          upiId: data.upiId,
+          upiQrUrl: data.upiQrUrl ?? null,
+          upiQrFileName: data.upiQrFileName ?? null,
+          acceptCash: data.acceptCash,
+          acceptUpi: data.acceptUpi,
+          acceptCard: data.acceptCard,
+          acceptBank: data.acceptBank,
+          notificationsEnabled: data.notificationsEnabled ?? true,
+          notificationChannel: data.notificationChannel ?? 'EMAIL',
+          notificationSenderId: data.notificationSenderId ?? null,
+          libraryName: data.libraryName,
+          libraryTimezone: data.libraryTimezone,
+          libraryCurrency: data.libraryCurrency,
+        },
+        key,
+      );
     },
-    onSuccess: (data) => {
+    onSuccess: (savedRecord) => {
       saveKeyRef.current = null;
-      reset(data);
+      reset({
+        ...INITIAL_LIBRARY_CONFIGURATION_VALUES,
+        ...savedRecord,
+        logoUrl: savedRecord.logoUrl ?? null,
+        logoFileName: savedRecord.logoFileName ?? null,
+        upiQrUrl: savedRecord.upiQrUrl ?? null,
+        upiQrFileName: savedRecord.upiQrFileName ?? null,
+        notificationsEnabled: savedRecord.notificationsEnabled ?? true,
+        notificationChannel: savedRecord.notificationChannel ?? 'EMAIL',
+        notificationSenderId: savedRecord.notificationSenderId ?? '',
+      });
       setSaved(true);
-      setSaveNotice('Library configuration settings saved successfully.');
+      setSaveNotice('Library configuration settings saved to database.');
       void queryClient.invalidateQueries({ queryKey: SUPERADMIN_SYSTEM_SETTINGS_QUERY_KEYS.all });
       toast.success('Library configuration saved.', {
         id: 'superadmin:settings_library_configuration:save-success',
@@ -115,18 +147,17 @@ export function useSuperadminSettingsGeneralSettingsLibraryConfigurationForm() {
     mutationFn: async () => {
       const key = testKeyRef.current ?? createIdempotencyKey();
       testKeyRef.current = key;
-      const res = await testLibraryConfigurationConnection(key);
-      if (!res.success) {
-        throw new Error(res.message || 'Connection check failed');
-      }
-      return res;
+      return testLibraryConfigurationConnection(key);
     },
     onSuccess: (res) => {
       testKeyRef.current = null;
+      setLastConnectionResult(res.status);
       toast.success(res.message || 'Notification connection verified', { id: 'settings-test-connection' });
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : 'Connection check failed', { id: 'settings-test-connection' });
+      toast.error(err instanceof Error ? err.message : 'Connection check failed', {
+        id: 'settings-test-connection',
+      });
     },
   });
 
@@ -140,9 +171,18 @@ export function useSuperadminSettingsGeneralSettingsLibraryConfigurationForm() {
     }
   };
 
+  const errorMessage = settingsQuery.isError
+    ? settingsQuery.error instanceof Error
+      ? settingsQuery.error.message
+      : 'Failed to load library configuration'
+    : null;
+
   return {
     form,
     errors,
+    loading: settingsQuery.isPending,
+    isRefreshing: settingsQuery.isFetching,
+    errorMessage,
     saved,
     saveNotice,
     setValue,
@@ -150,5 +190,7 @@ export function useSuperadminSettingsGeneralSettingsLibraryConfigurationForm() {
     isSaving: saveMutation.isPending,
     handleTestConnection,
     isTestingConnection: testConnectionMutation.isPending,
+    lastConnectionResult,
+    refetch: settingsQuery.refetch,
   };
 }

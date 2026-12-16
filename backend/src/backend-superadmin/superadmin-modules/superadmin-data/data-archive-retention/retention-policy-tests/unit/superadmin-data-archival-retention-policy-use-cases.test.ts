@@ -41,6 +41,8 @@ function createInMemoryRetentionRepoDouble(): SuperadminDataArchivalRetentionPol
       actions.set(action.recordId, action);
       return action;
     },
+    getRecordActionAsync: async (recordId: string) => actions.get(recordId) ?? null,
+    findRuleByIdAsync: async (ruleId: string) => rules.get(ruleId) ?? null,
   } as unknown as SuperadminDataArchivalRetentionPolicyReadRepository;
 }
 
@@ -67,14 +69,27 @@ test('data-archival-retention-policy updates policy, enforces purgeAfterDays >= 
   const rule = await service.createRule(actor, { archiveAfterDays: 90, purgeAfterDays: 365, legalHoldEnabled: false });
   assert.equal((await service.listRules(actor)).total, 1);
   const updatedRule = await service.updateRule(actor, rule.id, {
-    archiveAfterDays: 120,
-    purgeAfterDays: 365,
-    legalHoldEnabled: true,
+    retentionPeriodDays: 120,
+    postRetentionAction: 'ARCHIVE_TO_COLD_STORAGE',
+    targetStorageTier: 'COLD_GLACIER_VAULT',
+    isEnabled: true,
   });
   assert.equal(updatedRule.archiveAfterDays, 120);
+  assert.equal(updatedRule.retentionPeriodDays, 120);
 
-  const held = await service.legalHoldRecord(actor, 'rec-1', { legalHold: false });
-  assert.equal(held.legalHold, false);
+  const heldOn = await service.legalHoldRecord(actor, 'rec-1', { reason: 'Statutory hold review' });
+  assert.equal(heldOn.legalHold, true);
+
+  await assert.rejects(
+    () => service.unarchiveRecord(actor, 'rec-1'),
+    SuperadminDataArchivalRetentionPolicyValidationException,
+  );
+
+  const heldOff = await service.legalHoldRecord(actor, 'rec-1', { legalHold: false, reason: 'Released' });
+  assert.equal(heldOff.legalHold, false);
+
+  const unarchived = await service.unarchiveRecord(actor, 'rec-1');
+  assert.equal(unarchived.status, 'QUEUED_UNARCHIVE');
 
   const rag = await service.getPolicy(actor, 'rag');
   assert.ok('format' in rag && rag.format === 'rag');
