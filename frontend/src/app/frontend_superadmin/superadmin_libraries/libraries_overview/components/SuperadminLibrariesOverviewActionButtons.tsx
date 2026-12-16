@@ -36,7 +36,7 @@ export default function SuperadminLibrariesOverviewActionButtons({
   const isAdminOn = library.adminPanelEnabled ?? true;
 
   return (
-    <div className="flex items-center gap-1.5 flex-nowrap whitespace-nowrap shrink-0">
+    <div className="grid grid-cols-5 gap-1.5 w-[184px]">
       {/* 1. View Details */}
       <button
         type="button"

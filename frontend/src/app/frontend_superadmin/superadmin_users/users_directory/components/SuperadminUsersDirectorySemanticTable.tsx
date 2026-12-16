@@ -15,15 +15,15 @@ export type { SemanticCellParams, SemanticColumnDef } from '@/app/frontend_super
 
 function getColumnWidthClass(width?: number, minWidth?: number, field?: string): string {
   const key = (field ?? '').toLowerCase();
-  if (/action|actions|operation|operations/.test(key)) return 'w-24';
-  if (/status|role|priority|severity/.test(key)) return 'w-28';
-  if (/date|time|created|updated|joined|lastactive|lastlogin/.test(key)) return 'w-32';
-  if (/amount|price|revenue|mrr|balance|total|payment|students|count/.test(key)) return 'w-32 text-right';
-  if (/^id$|_id$|id$|reference|ref$|txn/.test(key)) return 'w-24';
-  if (/name|subject|title|description|message/.test(key)) return 'min-w-44';
-  if (width !== undefined) return width <= 100 ? 'w-24' : width <= 140 ? 'w-28' : width <= 180 ? 'w-32' : 'w-48';
-  if (minWidth !== undefined) return minWidth <= 100 ? 'min-w-24' : minWidth <= 140 ? 'min-w-32' : minWidth <= 180 ? 'min-w-40' : 'min-w-48';
-  return 'min-w-32';
+  if (/action|actions|operation|operations/.test(key)) return 'w-36';
+  if (/status|role|priority|severity/.test(key)) return 'w-24';
+  if (/date|time|created|updated|joined|lastactive|lastlogin/.test(key)) return 'w-24';
+  if (/amount|price|revenue|mrr|balance|total|payment|students|count/.test(key)) return 'w-24 text-right';
+  if (/^id$|_id$|id$|reference|ref$|txn/.test(key)) return 'w-20';
+  if (/name|subject|title|description|message/.test(key)) return 'min-w-28';
+  if (width !== undefined) return width <= 100 ? 'w-20' : width <= 140 ? 'w-24' : width <= 180 ? 'w-28' : 'w-32';
+  if (minWidth !== undefined) return minWidth <= 100 ? 'min-w-16' : minWidth <= 140 ? 'min-w-20' : minWidth <= 180 ? 'min-w-24' : 'min-w-32';
+  return 'min-w-20';
 }
 
 /**
@@ -68,14 +68,14 @@ export default function SuperadminUsersDirectorySemanticTable<T extends object>(
       <div className="overflow-x-auto w-full">
         <div className="w-full overflow-x-auto">
           <table className="sa-semantic-table w-full border-collapse text-left text-sm">
-          <thead className="bg-surface text-text-primary whitespace-nowrap">
+          <thead className="bg-surface text-text-primary whitespace-normal xl:whitespace-nowrap">
             <tr>
               {columns.map((column, index) => {
                 const field = column.field ?? `column-${index}`;
                 const canSort = column.sortable !== false && Boolean(column.field);
                 const isSorted = sort?.field === field;
                 return (
-                  <th key={field} scope="col" className={`border-b border-border px-4 py-3 font-semibold text-xs tracking-wider uppercase text-text-primary ${getColumnWidthClass(column.width, column.minWidth, field)}`}>
+                  <th key={field} scope="col" className={`border-b border-border px-2 py-2.5 xl:px-3.5 xl:py-3 font-semibold text-xs tracking-wider uppercase text-text-primary break-words ${getColumnWidthClass(column.width, column.minWidth, field)}`}>
                     {canSort ? (
                       <button
                         type="button"
@@ -119,7 +119,7 @@ export default function SuperadminUsersDirectorySemanticTable<T extends object>(
                     const content = column.cellRenderer ? (column.cellRenderer as unknown as (params: SemanticCellParams<T>) => ReactNode)({ data: row, value, colDef: { field } }) : column.valueFormatter ? column.valueFormatter({ data: row, value, colDef: { field } }) : value;
                     const cellClass = typeof column.cellClass === 'function' ? column.cellClass() : column.cellClass;
                     return (
-                      <td key={field} data-label={column.headerName ?? field} className={`px-4 py-3 align-middle text-text-primary ${cellClass ?? ''}`}>
+                      <td key={field} data-label={column.headerName ?? field} className={`px-2.5 py-2.5 xl:px-3.5 xl:py-3 align-middle text-text-primary ${cellClass ?? ''}`}>
                         {displayValue(content as ReactNode)}
                       </td>
                     );

@@ -13,15 +13,15 @@ export type { SemanticCellParams, SemanticColumnDef } from '@/app/frontend_super
 
 function getColumnWidthClass(width?: number, minWidth?: number, field?: string): string {
   const key = (field ?? '').toLowerCase();
-  if (/action|actions|operation|operations/.test(key)) return 'min-w-[360px]';
-  if (/status|role|priority|severity/.test(key)) return 'w-28';
-  if (/date|time|created|updated|joined|lastactive|lastlogin/.test(key)) return 'w-32';
-  if (/amount|price|revenue|mrr|balance|total|payment|students|count/.test(key)) return 'w-32 text-right';
-  if (/^id$|_id$|id$|reference|ref$|txn/.test(key)) return 'w-24';
-  if (/name|subject|title|description|message/.test(key)) return 'min-w-48';
-  if (width !== undefined) return width <= 100 ? 'w-24' : width <= 140 ? 'w-28' : width <= 180 ? 'w-32' : 'w-48';
-  if (minWidth !== undefined) return minWidth <= 100 ? 'min-w-24' : minWidth <= 140 ? 'min-w-32' : minWidth <= 180 ? 'min-w-40' : 'min-w-48';
-  return 'min-w-32';
+  if (/action|actions|operation|operations/.test(key)) return 'min-w-[196px]';
+  if (/status|role|priority|severity/.test(key)) return 'w-24';
+  if (/date|time|created|updated|joined|lastactive|lastlogin/.test(key)) return 'w-24';
+  if (/amount|price|revenue|mrr|balance|total|payment|students|count/.test(key)) return 'w-24 text-right';
+  if (/^id$|_id$|id$|reference|ref$|txn/.test(key)) return 'w-20';
+  if (/name|subject|title|description|message/.test(key)) return 'min-w-[160px]';
+  if (width !== undefined) return width <= 100 ? 'w-20' : width <= 140 ? 'w-24' : width <= 180 ? 'w-28' : 'w-40';
+  if (minWidth !== undefined) return minWidth <= 100 ? 'min-w-20' : minWidth <= 140 ? 'min-w-24' : minWidth <= 180 ? 'min-w-32' : 'min-w-40';
+  return 'min-w-28';
 }
 
 export default function SuperadminLibrariesOverviewSemanticTable<T extends object>({
@@ -104,7 +104,7 @@ export default function SuperadminLibrariesOverviewSemanticTable<T extends objec
                   key={field}
                   scope="col"
                   aria-sort={canSort ? ariaSort : undefined}
-                  className={`border-b border-border px-4 py-3.5 font-bold text-xs uppercase tracking-wider text-text-secondary whitespace-nowrap ${getColumnWidthClass(column.width, column.minWidth, field)}`}
+                  className={`border-b border-border px-2.5 py-2.5 xl:px-4 xl:py-3.5 font-bold text-xs uppercase tracking-wider text-text-secondary whitespace-normal xl:whitespace-nowrap ${getColumnWidthClass(column.width, column.minWidth, field)}`}
                 >
                   {canSort ? (
                     <button
@@ -159,7 +159,7 @@ export default function SuperadminLibrariesOverviewSemanticTable<T extends objec
                   const cellClass = typeof column.cellClass === 'function' ? column.cellClass() : column.cellClass;
 
                   return (
-                    <td key={field} data-label={column.headerName ?? field} className={`px-4 py-3.5 align-middle ${cellClass ?? ''}`}>
+                    <td key={field} data-label={column.headerName ?? field} className={`px-2.5 py-2.5 xl:px-4 xl:py-3.5 align-middle ${cellClass ?? ''}`}>
                       {typeof content === 'boolean' ? tCopy(content ? 'COPY.BOOLEAN_YES' : 'COPY.BOOLEAN_NO') : displayValue(content as ReactNode)}
                     </td>
                   );

@@ -46,7 +46,7 @@ export function buildLibrariesOverviewColumnDefs({
       headerName: t('COPY.LIBRARY_NAME'),
       field: 'name',
       flex: 2,
-      minWidth: 220,
+      minWidth: 160,
       cellRenderer: (p: SemanticCellParams<SuperadminLibrariesLibrary>) => {
         const plan = p.data?.plan ?? 'Basic';
         const planCls = PLAN_STYLES[plan] ?? PLAN_STYLES.Basic;
@@ -56,15 +56,15 @@ export function buildLibrariesOverviewColumnDefs({
             <div className="w-9 h-9 rounded-full flex items-center justify-center font-bold text-xs bg-primary-subtle text-primary-text border border-border shrink-0">{initials}</div>
             <div className="min-w-0">
               <p className="font-semibold text-text-primary text-sm truncate">{p.data?.name}</p>
-              <div className="flex items-center gap-2 mt-0.5">
-                <span className={`inline-flex items-center px-1.5 py-0.5 rounded text-xs font-bold border uppercase tracking-wider ${planCls}`}>{plan}</span>
+              <div className="flex items-center flex-wrap gap-1.5 mt-0.5">
+                <span className={`inline-flex items-center whitespace-nowrap px-1.5 py-0.5 rounded text-xs font-bold border uppercase tracking-wider ${planCls}`}>{plan}</span>
                 <span className="text-xs text-text-secondary truncate">{p.data?.owner}</span>
               </div>
-              <div className="flex items-center gap-1.5 mt-1">
-                <span className={`px-1.5 py-0.5 rounded text-xs font-bold border uppercase tracking-wider ${p.data?.adminPanelEnabled ?? true ? 'bg-success-bg text-success-text border-border' : 'bg-warning-bg text-warning-text border-border'}`}>
+              <div className="flex items-center flex-wrap gap-1.5 mt-1">
+                <span className={`whitespace-nowrap px-1.5 py-0.5 rounded text-xs font-bold border uppercase tracking-wider ${p.data?.adminPanelEnabled ?? true ? 'bg-success-bg text-success-text border-border' : 'bg-warning-bg text-warning-text border-border'}`}>
                   {p.data?.adminPanelEnabled ?? true ? 'Admin: ON' : 'Admin: OFF'}
                 </span>
-                <button type="button" onClick={(e) => { e.stopPropagation(); if (p.data) onManageBranches(p.data); }} className="text-xs text-info-text hover:underline font-medium cursor-pointer">
+                <button type="button" onClick={(e) => { e.stopPropagation(); if (p.data) onManageBranches(p.data); }} className="whitespace-nowrap text-xs text-info-text hover:underline font-medium cursor-pointer">
                   {p.data?.branchList?.length || p.data?.branches || 1} Branches
                 </button>
               </div>
@@ -77,7 +77,7 @@ export function buildLibrariesOverviewColumnDefs({
       headerName: t('COPY.LOCATION'),
       field: 'location',
       flex: 1.4,
-      minWidth: 150,
+      minWidth: 120,
       cellRenderer: (p: SemanticCellParams<SuperadminLibrariesLibrary>) => (
         <div className="flex items-center gap-1.5 text-xs text-text-secondary"><MapPin size={13} className="text-primary-text shrink-0" /><span className="truncate">{p.data?.location}</span></div>
       ),
@@ -85,7 +85,7 @@ export function buildLibrariesOverviewColumnDefs({
     {
       headerName: t('COPY.TABLE_COLUMN_CAPACITY_BRANCHES_USERS'),
       flex: 1.3,
-      minWidth: 140,
+      minWidth: 120,
       cellRenderer: (p: SemanticCellParams<SuperadminLibrariesLibrary>) => (
         <div className="flex flex-col gap-0.5 justify-center">
           <div className="flex items-center gap-1.5 text-xs font-bold text-text-primary"><Building size={12} className="text-primary-text shrink-0" /><span>{p.data?.branches} Branches</span></div>
@@ -97,7 +97,7 @@ export function buildLibrariesOverviewColumnDefs({
       headerName: t('COPY.TABLE_COLUMN_LTV_REVENUE_SAMPLE'),
       field: 'revenue',
       flex: 1.1,
-      minWidth: 130,
+      minWidth: 100,
       cellRenderer: (p: SemanticCellParams<SuperadminLibrariesLibrary>) => (
         <div className="flex items-center gap-1 font-bold text-warning-text text-xs sm:text-sm"><IndianRupee size={13} className="text-warning-text shrink-0" /><span>{SuperadminLibrariesFormatMajorPreviewCurrency(p.data?.revenue ?? 0, 'INR', locale)}</span></div>
       ),
@@ -120,8 +120,8 @@ export function buildLibrariesOverviewColumnDefs({
     {
       headerName: 'Actions',
       field: 'id',
-      flex: 2.5,
-      minWidth: 380,
+      flex: 1.5,
+      minWidth: 196,
       sortable: false,
       filter: false,
       cellRenderer: (p: SemanticCellParams<SuperadminLibrariesLibrary>) => {

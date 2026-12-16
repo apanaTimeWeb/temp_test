@@ -34,7 +34,7 @@ export default function SuperadminBranchesOverviewActionButtons({
   const isActive = branch.status === 'active';
 
   return (
-    <div className="flex items-center gap-1.5 flex-nowrap whitespace-nowrap shrink-0">
+    <div className="grid grid-cols-5 gap-1.5 w-[180px]">
       {/* 1. View Full Profile */}
       <button
         type="button"

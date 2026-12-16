@@ -31,6 +31,7 @@ export function useSuperadminNavigationShellState() {
   const pathname = usePathname();
   const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [isMobileViewport, setIsMobileViewport] = useState(false);
   const [verifiedPath, setVerifiedPath] = useState<string | null>(pathname);
   const [density, setDensityState] = useState<SuperadminNavigationDensity>('comfortable');
@@ -190,11 +191,22 @@ export function useSuperadminNavigationShellState() {
     return () => { document.removeEventListener('keydown', handleSidebarKeyDown); if (previouslyFocused?.isConnected) previouslyFocused.focus(); };
   }, [sidebarOpen, isMobileViewport]);
 
+  const toggleSidebar = useCallback(() => {
+    if (isMobileViewport) {
+      setSidebarOpen((o) => !o);
+    } else {
+      setSidebarCollapsed((c) => !c);
+    }
+  }, [isMobileViewport]);
+
   return {
     pathname,
     router,
     sidebarOpen,
     setSidebarOpen,
+    sidebarCollapsed,
+    setSidebarCollapsed,
+    toggleSidebar,
     isMobileViewport,
     verifiedPath,
     density,

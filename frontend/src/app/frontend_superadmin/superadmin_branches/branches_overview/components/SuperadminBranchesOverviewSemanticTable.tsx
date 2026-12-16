@@ -57,36 +57,36 @@ export default function SuperadminBranchesOverviewSemanticTable({
     <div className="rounded-2xl border border-border bg-card shadow-card overflow-hidden">
       <div className="overflow-x-auto w-full">
         <div className="w-full overflow-x-auto">
-          <table className="w-full border-collapse text-left text-sm">
-          <thead className="bg-primary-subtle border-b border-border text-primary font-bold whitespace-nowrap">
+          <table className="sa-semantic-table w-full border-collapse text-left text-sm">
+          <thead className="bg-primary-subtle border-b border-border text-primary font-bold whitespace-normal xl:whitespace-nowrap">
             <tr>
-              {/* Sticky First Column: Rule 68 */}
-              <th className="sticky start-0 z-10 bg-primary-subtle border-e border-border px-4 py-3.5 text-xs font-bold uppercase tracking-wider min-w-48">
+              {/* Sticky First Column on wide viewports */}
+              <th className="xl:sticky xl:start-0 z-10 bg-primary-subtle border-e border-border px-2.5 py-2.5 xl:px-3.5 xl:py-3 text-xs font-bold uppercase tracking-wider min-w-32">
                 <button type="button" onClick={() => handleSort('name')} className="inline-flex items-center gap-1 hover:text-text-primary cursor-pointer">
                   <span>Branch Name & Code</span>
                   <span>{sortField === 'name' ? (sortAsc ? '↑' : '↓') : ''}</span>
                 </button>
               </th>
-              <th className="px-4 py-3.5 text-xs font-bold uppercase tracking-wider text-secondary min-w-44">
+              <th className="px-2.5 py-2.5 xl:px-3.5 xl:py-3 text-xs font-bold uppercase tracking-wider text-secondary min-w-28">
                 <button type="button" onClick={() => handleSort('libraryName')} className="inline-flex items-center gap-1 hover:text-text-primary cursor-pointer">
-                  <span>Parent Library (Tenant)</span>
+                  <span>Parent Library</span>
                   <span>{sortField === 'libraryName' ? (sortAsc ? '↑' : '↓') : ''}</span>
                 </button>
               </th>
-              <th className="px-4 py-3.5 text-xs font-bold uppercase tracking-wider text-secondary min-w-36">
+              <th className="px-2.5 py-2.5 xl:px-3.5 xl:py-3 text-xs font-bold uppercase tracking-wider text-secondary min-w-24">
                 <span>Location</span>
               </th>
-              <th className="px-4 py-3.5 text-xs font-bold uppercase tracking-wider text-secondary min-w-32">
-                <span>Branch Manager</span>
+              <th className="px-2.5 py-2.5 xl:px-3.5 xl:py-3 text-xs font-bold uppercase tracking-wider text-secondary min-w-24">
+                <span>Manager</span>
               </th>
-              <th className="px-4 py-3.5 text-xs font-bold uppercase tracking-wider text-secondary min-w-28 text-right">
-                <span>Capacity / Assets</span>
+              <th className="px-2.5 py-2.5 xl:px-3.5 xl:py-3 text-xs font-bold uppercase tracking-wider text-secondary min-w-24 text-right">
+                <span>Capacity</span>
               </th>
-              <th className="px-4 py-3.5 text-xs font-bold uppercase tracking-wider text-secondary min-w-28">
+              <th className="px-2.5 py-2.5 xl:px-3.5 xl:py-3 text-xs font-bold uppercase tracking-wider text-secondary min-w-24">
                 <span>Status</span>
               </th>
-              <th className="px-4 py-3.5 text-xs font-bold uppercase tracking-wider text-secondary min-w-[380px]">
-                <span>Quick Actions (Strictly Horizontal)</span>
+              <th className="px-2.5 py-2.5 xl:px-3.5 xl:py-3 text-xs font-bold uppercase tracking-wider text-secondary min-w-[190px]">
+                <span>Actions</span>
               </th>
             </tr>
           </thead>
@@ -107,8 +107,7 @@ export default function SuperadminBranchesOverviewSemanticTable({
                   onClick={() => onView?.(branch)}
                   className="hover:bg-surface-elevated motion-safe:transition-colors cursor-pointer"
                 >
-                  {/* Sticky First Column: Rule 68 */}
-                  <td className="sticky start-0 z-10 bg-card border-e border-border px-4 py-3.5">
+                  <td data-label="Branch" className="xl:sticky xl:start-0 z-10 bg-card border-e border-border px-2.5 py-2.5 xl:px-3.5 xl:py-3">
                     <div className="flex items-center gap-2.5">
                       <div className="w-8 h-8 rounded-lg bg-primary-subtle border border-border flex items-center justify-center text-primary font-bold shrink-0">
                         <GitBranch size={15} />
@@ -121,31 +120,31 @@ export default function SuperadminBranchesOverviewSemanticTable({
                   </td>
 
                   {/* Parent Library */}
-                  <td className="px-4 py-3.5">
+                  <td data-label="Parent Library" className="px-2.5 py-2.5 xl:px-3.5 xl:py-3">
                     <p className="font-semibold text-text-primary">{branch.libraryName}</p>
                     <span className="text-xs text-text-secondary">Admin: {branch.adminName || '—'}</span>
                   </td>
 
                   {/* Location */}
-                  <td className="px-4 py-3.5 text-secondary">
+                  <td data-label="Location" className="px-2.5 py-2.5 xl:px-3.5 xl:py-3 text-secondary">
                     <p className="font-medium text-text-primary">{branch.city || '—'}</p>
                     <span className="text-xs text-text-secondary">{branch.state || '—'}</span>
                   </td>
 
                   {/* Manager */}
-                  <td className="px-4 py-3.5">
+                  <td data-label="Manager" className="px-2.5 py-2.5 xl:px-3.5 xl:py-3">
                     <p className="font-semibold text-info">{branch.managerName}</p>
                     <span className="text-xs text-text-secondary block truncate">{branch.managerPhone ? branch.managerPhone.replace(/\d(?=\d{4})/g, '*') : '—'}</span>
                   </td>
 
                   {/* Capacity & Operational Assets */}
-                  <td className="px-4 py-3.5 text-right font-medium text-text-primary">
+                  <td data-label="Capacity" className="px-2.5 py-2.5 xl:px-3.5 xl:py-3 text-right font-medium text-text-primary">
                     <div><strong className="text-warning">{branch.capacity}</strong> seats</div>
                     <div className="text-xs text-info-text">{branch.activeMembers} active students</div>
                   </td>
 
                   {/* Status */}
-                  <td className="px-4 py-3.5">
+                  <td data-label="Status" className="px-2.5 py-2.5 xl:px-3.5 xl:py-3">
                     <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border capitalize ${statusStyles[branch.status] || statusStyles.active}`}>
                       <span className={`w-1.5 h-1.5 rounded-full ${branch.status === 'active' ? 'bg-success motion-safe:animate-pulse' : 'bg-disabled'}`} />
                       <span>{branch.status}</span>
@@ -153,7 +152,7 @@ export default function SuperadminBranchesOverviewSemanticTable({
                   </td>
 
                   {/* Actions */}
-                  <td className="px-4 py-3.5" onClick={(e) => e.stopPropagation()}>
+                  <td data-label="Actions" className="px-2.5 py-2.5 xl:px-3.5 xl:py-3" onClick={(e) => e.stopPropagation()}>
                     {renderActionButtons(branch)}
                   </td>
                 </tr>

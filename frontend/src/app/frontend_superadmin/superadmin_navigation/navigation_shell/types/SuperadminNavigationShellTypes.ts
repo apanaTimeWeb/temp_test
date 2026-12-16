@@ -31,4 +31,5 @@ export interface SuperadminNavigationHeaderProps {
 export interface SuperadminNavigationSidebarProps {
   open?: boolean;
   mobileViewport?: boolean;
+  collapsed?: boolean;
 }

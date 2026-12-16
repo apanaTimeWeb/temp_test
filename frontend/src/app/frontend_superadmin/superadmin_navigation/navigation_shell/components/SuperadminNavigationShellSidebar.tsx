@@ -9,10 +9,10 @@ import { ChevronDown, ShieldCheck } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import SuperadminNavigationShellSidebarHeader from '@/app/frontend_superadmin/superadmin_navigation/navigation_shell/components/SuperadminNavigationShellSidebarHeader';
 
-export default function SuperadminNavigationShellSidebar({ open = false, mobileViewport = false }: SuperadminNavigationSidebarProps) {
+export default function SuperadminNavigationShellSidebar({ open = false, mobileViewport = false, collapsed = false }: SuperadminNavigationSidebarProps) {
   const t = useTranslations('SUPERADMIN_SHELL');
   const pathname = usePathname();
-  const mobileNavigationHidden = mobileViewport && !open;
+  const mobileNavigationHidden = (mobileViewport && !open) || (!mobileViewport && collapsed);
 
   // Track expanded state for each module's sub-modules
   const [expanded, setExpanded] = useState<Record<string, boolean>>(() => {

@@ -22,6 +22,8 @@ export default function SuperadminNavigationShellMain({ children }: { children: 
     pathname,
     sidebarOpen,
     setSidebarOpen,
+    sidebarCollapsed,
+    toggleSidebar,
     isMobileViewport,
     verifiedPath,
     density,
@@ -57,7 +59,7 @@ export default function SuperadminNavigationShellMain({ children }: { children: 
 
   return (
     <div className="superadmin-theme" data-density={density}>
-      <div className="sa-shell">
+      <div className={`sa-shell ${!isMobileViewport && sidebarCollapsed ? 'sa-shell--sidebar-collapsed' : ''}`}>
         <button
           type="button"
           className={`sa-sidebar-mobile-overlay ${sidebarOpen ? 'sa-sidebar-mobile-overlay--visible' : ''}`}
@@ -67,11 +69,11 @@ export default function SuperadminNavigationShellMain({ children }: { children: 
           disabled={!sidebarOpen}
           tabIndex={sidebarOpen ? 0 : -1}
          data-testid="superadmin-navigation-main-close-navigation-menu-1"/>
-        <SuperadminNavigationShellSidebar open={sidebarOpen} mobileViewport={isMobileViewport} />
+        <SuperadminNavigationShellSidebar open={sidebarOpen} mobileViewport={isMobileViewport} collapsed={sidebarCollapsed} />
         <div className="sa-shell-content">
           <SuperadminNavigationShellHeader
-            menuExpanded={sidebarOpen}
-            onMenuClick={() => setSidebarOpen(o => !o)}
+            menuExpanded={isMobileViewport ? sidebarOpen : !sidebarCollapsed}
+            onMenuClick={toggleSidebar}
             density={density}
             onDensityChange={setDensity}
             userName={userName}

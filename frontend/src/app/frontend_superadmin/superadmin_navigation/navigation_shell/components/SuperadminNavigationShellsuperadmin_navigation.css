@@ -107,17 +107,20 @@
   .superadmin-theme .sa-command-palette-trigger-shortcut { display: none; }
 }
 
-/* Semantic tables become labelled cards on narrow screens instead of forcing horizontal page overflow. */
-@media (max-width: 640px) {
+/* Semantic tables become labelled cards on tablets & mobile instead of forcing horizontal clipping or overflow. */
+@media (max-width: 1023px) {
   .superadmin-theme .sa-semantic-table { display: block; width: 100%; }
   .superadmin-theme .sa-semantic-table thead { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-  .superadmin-theme .sa-semantic-table tbody { display: grid; gap: 12px; }
-  .superadmin-theme .sa-semantic-table tbody tr { display: block; min-width: 0; padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg-card); }
-  .superadmin-theme .sa-semantic-table tbody td { display: grid; grid-template-columns: minmax(6rem, 38%) minmax(0, 1fr); align-items: start; gap: 10px; width: 100%; min-width: 0; padding: 8px 2px; border: 0; text-align: left; overflow-wrap: anywhere; }
+  .superadmin-theme .sa-semantic-table tbody { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .superadmin-theme .sa-semantic-table tbody tr { display: block; min-width: 0; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg-card); }
+  .superadmin-theme .sa-semantic-table tbody td { display: grid; grid-template-columns: minmax(6.5rem, 36%) minmax(0, 1fr); align-items: start; gap: 10px; width: 100%; min-width: 0; padding: 8px 2px; border: 0; text-align: left; overflow-wrap: anywhere; }
   .superadmin-theme .sa-semantic-table tbody td::before { content: attr(data-label); color: var(--text-secondary); font-size: var(--font-size-caption); font-weight: 600; }
   .superadmin-theme .sa-semantic-table tbody td[colspan] { display: block; text-align: center; }
   .superadmin-theme .sa-semantic-table tbody td[colspan]::before { content: none; }
   .superadmin-theme .sa-semantic-table tbody tr:has(td[colspan]) { padding: 12px; }
+}
+@media (min-width: 641px) and (max-width: 1023px) {
+  .superadmin-theme .sa-semantic-table tbody { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* Print-only grayscale overrides intentionally bypass theme surfaces so exported paper output remains legible. */
