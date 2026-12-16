@@ -112,7 +112,7 @@ export function AdminFinanceAutoSuspendWhatsAppModal({
               id="admin-wa-phone-input"
               type="tel"
               inputMode="tel"
-              pattern="^[0-9+\-\s()]{7,15}$"
+              pattern="^[0-9+\s\(\)\-]{7,15}$"
               value={phone}
               onChange={(e) => setPhone(e.target.value.replace(/[^0-9+\-\s()]/g, ''))}
               placeholder="9876543210"

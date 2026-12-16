@@ -50,7 +50,7 @@ export class AdminSeatsMatrixRepository {
          SELECT mem.id, mem.name, mem.member_code, mem.phone, mem.shift_id, mem.plan_id, mem.locker_id, mem.join_date, mem.expiry_date
          FROM public.admin_members mem
          WHERE mem.seat_id = s.id AND mem.library_id = s.library_id AND mem.branch_id = s.branch_id
-           AND UPPER(mem.status) IN ('ACTIVE', 'EXPIRING') AND mem.deleted_at IS NULL
+           AND UPPER(mem.status::text) IN ('ACTIVE', 'EXPIRING') AND mem.deleted_at IS NULL
          ORDER BY mem.created_at DESC
          LIMIT 1
        ) m ON true
@@ -164,7 +164,7 @@ export class AdminSeatsMatrixRepository {
     const rows = (await manager.query(
       `SELECT 1 AS found
        FROM public.admin_members
-       WHERE library_id = $1::uuid AND seat_id = $2::uuid AND UPPER(status) IN ('ACTIVE', 'EXPIRING') AND deleted_at IS NULL
+       WHERE library_id = $1::uuid AND seat_id = $2::uuid AND UPPER(status::text) IN ('ACTIVE', 'EXPIRING') AND deleted_at IS NULL
        LIMIT 1`,
       [libraryId, seatId],
     )) as Array<{ found: number }>;
@@ -404,7 +404,7 @@ export class AdminSeatsMatrixRepository {
       await manager.query(
         `UPDATE public.admin_members
          SET shift_id = $3::uuid, updated_at = CURRENT_TIMESTAMP
-         WHERE library_id = $1::uuid AND seat_id = $2::uuid AND UPPER(status) IN ('ACTIVE', 'EXPIRING') AND deleted_at IS NULL`,
+         WHERE library_id = $1::uuid AND seat_id = $2::uuid AND UPPER(status::text) IN ('ACTIVE', 'EXPIRING') AND deleted_at IS NULL`,
         [libraryId, seatId, resolvedShiftId],
       );
     }

@@ -279,9 +279,12 @@ export function AdminShellHeader({ onMobileOpen, collapsed, initialNotifications
           roleLabel={t('ROLE_LABEL') || 'Role:'}
           statusLabel={t('STATUS_LABEL') || 'Status:'}
           onlineLabel={t('STATUS_ONLINE') || 'Online'}
-          onMouseEnter={() => setIsProfileOpen(true)}
-          onMouseLeave={() => setIsProfileOpen(false)}
-          onToggleOpen={() => setIsProfileOpen((prev) => !prev)}
+          onMouseEnter={() => {}}
+          onMouseLeave={() => {}}
+          onToggleOpen={() => {
+            setIsProfileOpen((prev) => !prev);
+            setIsNotificationsOpen(false);
+          }}
           onClose={() => setIsProfileOpen(false)}
           onLogoutClick={() => {
             setIsProfileOpen(false);

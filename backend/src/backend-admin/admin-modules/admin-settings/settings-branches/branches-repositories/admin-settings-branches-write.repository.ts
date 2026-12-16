@@ -27,14 +27,14 @@ export class AdminSettingsBranchesWriteRepository {
     const rows = extractReturningRows(await manager.query(
       `INSERT INTO public.admin_branch_settings
         (id, library_id, branch_id, manager_name, timing_label, total_capacity, status, support_phone, support_email, address_override)
-       VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, COALESCE($6, 0), COALESCE($7::varchar, 'ACTIVE'), $8, $9, $10)
-       ON CONFLICT (library_id, branch_id)
-       DO UPDATE SET
-         deleted_at = NULL,
-         manager_name = COALESCE(EXCLUDED.manager_name, admin_branch_settings.manager_name),
-         timing_label = COALESCE(EXCLUDED.timing_label, admin_branch_settings.timing_label),
-         total_capacity = CASE WHEN $6::integer IS NOT NULL THEN EXCLUDED.total_capacity ELSE admin_branch_settings.total_capacity END,
-         status = CASE WHEN $7::varchar IS NOT NULL THEN EXCLUDED.status ELSE admin_branch_settings.status END,
+        VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, COALESCE($6, 0), COALESCE($7::text::public.admin_branch_settings_status_enum, 'ACTIVE'::public.admin_branch_settings_status_enum), $8, $9, $10)
+        ON CONFLICT (library_id, branch_id)
+        DO UPDATE SET
+          deleted_at = NULL,
+          manager_name = COALESCE(EXCLUDED.manager_name, admin_branch_settings.manager_name),
+          timing_label = COALESCE(EXCLUDED.timing_label, admin_branch_settings.timing_label),
+          total_capacity = CASE WHEN $6::integer IS NOT NULL THEN EXCLUDED.total_capacity ELSE admin_branch_settings.total_capacity END,
+          status = CASE WHEN $7::text IS NOT NULL THEN EXCLUDED.status ELSE admin_branch_settings.status END,
          support_phone = COALESCE(EXCLUDED.support_phone, admin_branch_settings.support_phone),
          support_email = COALESCE(EXCLUDED.support_email, admin_branch_settings.support_email),
          address_override = COALESCE(EXCLUDED.address_override, admin_branch_settings.address_override),

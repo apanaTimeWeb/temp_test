@@ -97,7 +97,7 @@ export class AdminAccountingExpensesRepository {
    */
   async listCategories(manager: EntityManager, libraryId: string): Promise<AdminAccountingExpenseCategoryDomain[]> {
     const rows = (await manager.query(
-      `SELECT id::text AS id, library_id::text AS library_id, name, color
+      `SELECT id::text AS id, library_id::text AS library_id, name, '#6366f1'::text AS color
        FROM public.admin_expense_categories
        WHERE library_id = $1::uuid AND deleted_at IS NULL
        ORDER BY name ASC`,

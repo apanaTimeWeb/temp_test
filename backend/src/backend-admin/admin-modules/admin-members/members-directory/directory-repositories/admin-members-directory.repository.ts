@@ -265,7 +265,7 @@ export class AdminMembersDirectoryRepository extends AdminMembersDirectoryReposi
     await manager.query(
       `UPDATE public.admin_members
        SET due_fee_minor = GREATEST(0, due_fee_minor - $3::bigint),
-           fee_status = CASE WHEN GREATEST(0, due_fee_minor - $3::bigint) = 0 THEN 'PAID' ELSE 'DUE' END,
+           fee_status = (CASE WHEN GREATEST(0, due_fee_minor - $3::bigint) = 0 THEN 'PAID' ELSE 'DUE' END)::public.admin_members_fee_status_enum,
            revision = revision + 1,
            updated_at = CURRENT_TIMESTAMP
        WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,

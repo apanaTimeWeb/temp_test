@@ -51,7 +51,7 @@ export class AdminSeatsManagementReadRepository {
            SELECT m.name AS assigned_to
            FROM public.admin_members m
            WHERE m.seat_id = s.id AND m.library_id = s.library_id AND m.branch_id = s.branch_id
-             AND UPPER(m.status) IN ('ACTIVE', 'EXPIRING') AND m.deleted_at IS NULL
+             AND UPPER(m.status::text) IN ('ACTIVE', 'EXPIRING') AND m.deleted_at IS NULL
            ORDER BY m.created_at DESC
            LIMIT 1
          ) occ ON true`;
@@ -90,7 +90,7 @@ export class AdminSeatsManagementReadRepository {
       `SELECT 1 AS occupied
        FROM public.admin_members m
        WHERE m.library_id = $1::uuid AND m.seat_id = $2::uuid
-         AND UPPER(m.status) IN ('ACTIVE', 'EXPIRING') AND m.deleted_at IS NULL
+         AND UPPER(m.status::text) IN ('ACTIVE', 'EXPIRING') AND m.deleted_at IS NULL
        LIMIT 1`,
       [libraryId, seatId],
     )) as Array<{ occupied: number }>;

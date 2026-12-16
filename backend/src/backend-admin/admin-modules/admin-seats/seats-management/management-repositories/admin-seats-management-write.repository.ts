@@ -80,7 +80,7 @@ export class AdminSeatsManagementWriteRepository {
        RETURNING id::text AS id, library_id::text AS library_id, branch_id::text AS branch_id,
                  (SELECT b.name FROM public.branches b WHERE b.id = admin_seats.branch_id AND b.library_id = admin_seats.library_id AND b.deleted_at IS NULL LIMIT 1) AS branch_name,
                  seat_code, zone_label, shift_id::text AS shift_id, status,
-                 (SELECT m.name FROM public.admin_members m WHERE m.seat_id = admin_seats.id AND m.library_id = admin_seats.library_id AND m.branch_id = admin_seats.branch_id AND UPPER(m.status) IN ('ACTIVE', 'EXPIRING') AND m.deleted_at IS NULL ORDER BY m.created_at DESC LIMIT 1) AS assigned_to,
+                 (SELECT m.name FROM public.admin_members m WHERE m.seat_id = admin_seats.id AND m.library_id = admin_seats.library_id AND m.branch_id = admin_seats.branch_id AND UPPER(m.status::text) IN ('ACTIVE', 'EXPIRING') AND m.deleted_at IS NULL ORDER BY m.created_at DESC LIMIT 1) AS assigned_to,
                  maintenance_note, last_maintenance_date::text AS last_maintenance_date, created_at`,
       [
         libraryId,
