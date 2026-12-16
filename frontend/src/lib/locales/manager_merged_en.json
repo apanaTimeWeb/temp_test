@@ -13866,6 +13866,7 @@
     },
     "manager_help_support": {
       "ui": {
+        "STANDARD": "Standard",
         "loading_this_section": "Loading this section…",
         "knowledge_base": "Knowledge Base",
         "read_detailed_guides_and_articles_on_how_to_use_all_mana_87e84f": "Read detailed guides and articles on how to use all manager features.",

@@ -13866,6 +13866,7 @@
     },
     "manager_help_support": {
       "ui": {
+        "STANDARD": "सामान्य",
         "loading_this_section": "यह अनुभाग लोड हो रहा है…",
         "knowledge_base": "ज्ञान आधार",
         "read_detailed_guides_and_articles_on_how_to_use_all_mana_87e84f": "प्रबंधक की सभी सुविधाओं का उपयोग करने के लिए विस्तृत गाइड और लेख पढ़ें।",

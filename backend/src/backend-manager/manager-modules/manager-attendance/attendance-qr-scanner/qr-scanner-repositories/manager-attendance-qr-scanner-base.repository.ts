@@ -41,7 +41,7 @@ export abstract class ManagerAttendanceQrScannerRepositoryBase {
     pagination?: { page?: number; limit?: number },
   ): Promise<ManagerQrScanResultDomain[]> {
     const params: unknown[] = [libraryId];
-    let where = `a.library_id = $1::uuid AND a.attendance_date = CURRENT_DATE AND a.deleted_at IS NULL AND a.check_in_method::text = 'QR_SCAN'`;
+    let where = `a.library_id = $1::uuid AND a.attendance_date = CURRENT_DATE AND a.deleted_at IS NULL AND a.check_in_method::text = 'QR_SCANNER'`;
     if (branchId) {
       params.push(branchId);
       where += ` AND a.branch_id = $${params.length}::uuid`;

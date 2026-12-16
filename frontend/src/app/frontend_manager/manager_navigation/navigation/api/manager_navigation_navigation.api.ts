@@ -46,6 +46,22 @@ export async function markManagerHeaderNotificationRead(
   });
 }
 
+export interface ManagerNavigationProfileDto {
+  userName?: string;
+  userEmail?: string;
+  branchLabel?: string;
+  tenantId?: string;
+  branchId?: string | null;
+  userId?: string;
+}
+
+/** Fetches active manager session profile metadata from the live backend. */
+export async function fetchManagerHeaderProfile(): Promise<ApiResponse<ManagerNavigationProfileDto>> {
+  return apiFetch<ApiResponse<ManagerNavigationProfileDto>>(MANAGER_NAVIGATION_NAVIGATION_API.PROFILE, {
+    method: 'GET',
+  });
+}
+
 /** Marks all header notifications as read with mandatory idempotency key. */
 export async function markAllManagerHeaderNotificationsRead(
   idempotencyKey: string,

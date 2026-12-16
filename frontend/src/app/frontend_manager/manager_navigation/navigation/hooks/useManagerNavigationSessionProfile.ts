@@ -1,6 +1,7 @@
 'use client';
 // DATA FLOW: Host browserStorage ('user') -> useManagerNavigationSessionProfile -> ManagerNavigationNavigationHeader
 
+import { fetchManagerHeaderProfile } from '@/app/frontend_manager/manager_navigation/navigation/api/manager_navigation_navigation.api';
 import { readBrowserStorageItem } from '@/lib/browserStorage';
 import { useEffect, useState } from 'react';
 
@@ -59,6 +60,25 @@ export function useManagerNavigationSessionProfile(): ManagerNavigationSessionPr
     } catch {
       // Safe fallback on malformed browser storage JSON
     }
+
+    let cancelled = false;
+    void fetchManagerHeaderProfile()
+      .then((res) => {
+        if (cancelled || !res.success || !res.data) return;
+        const d = res.data;
+        setProfile((prev) => ({
+          userName: d.userName?.trim() || prev.userName,
+          userEmail: d.userEmail?.trim() || prev.userEmail,
+          branchLabel: d.branchLabel?.trim() || prev.branchLabel,
+          tenantId: d.tenantId?.trim() || prev.tenantId,
+          branchId: d.branchId ?? prev.branchId,
+          userId: d.userId?.trim() || prev.userId,
+        }));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   return profile;
