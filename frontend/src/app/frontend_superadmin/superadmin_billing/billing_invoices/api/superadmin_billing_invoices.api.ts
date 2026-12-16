@@ -10,6 +10,18 @@ export const SUPERADMIN_BILLING_INVOICES_API_CONTRACT_STATUS = {
   endpoints: SUPERADMIN_BILLING_INVOICES_API,
 } as const;
 
+function toApiEnvelope<T>(res: unknown): ApiResponse<T> {
+  if (res && typeof res === 'object' && 'success' in res) {
+    return res as ApiResponse<T>;
+  }
+  return {
+    success: true,
+    data: res as T,
+    message: 'OK',
+    requestId: '',
+  } as ApiResponse<T>;
+}
+
 export async function fetchBillingInvoices(
   params?: Record<string, string | number | boolean | undefined>,
 ): Promise<ApiResponse<unknown[]>> {
@@ -21,28 +33,30 @@ export async function fetchBillingInvoices(
       ).toString()
     : '';
   const url = qs ? `${SUPERADMIN_BILLING_INVOICES_API.list}?${qs}` : SUPERADMIN_BILLING_INVOICES_API.list;
-  return apiFetch<unknown[]>(url, { method: 'GET' });
+  return toApiEnvelope<unknown[]>(await apiFetch<unknown>(url, { method: 'GET' }));
 }
 
 export async function fetchBillingInvoiceById(invoiceId: string): Promise<ApiResponse<unknown>> {
-  return apiFetch<unknown>(SUPERADMIN_BILLING_INVOICES_API.detail(invoiceId), { method: 'GET' });
+  return toApiEnvelope<unknown>(await apiFetch<unknown>(SUPERADMIN_BILLING_INVOICES_API.detail(invoiceId), { method: 'GET' }));
 }
 
 export async function fetchPaymentFailurePolicy(): Promise<ApiResponse<unknown>> {
-  return apiFetch<unknown>(SUPERADMIN_BILLING_INVOICES_API.failurePolicy, { method: 'GET' });
+  return toApiEnvelope<unknown>(await apiFetch<unknown>(SUPERADMIN_BILLING_INVOICES_API.failurePolicy, { method: 'GET' }));
 }
 
 export async function fetchBillingInvoiceLibraries(): Promise<ApiResponse<unknown[]>> {
-  return apiFetch<unknown[]>(SUPERADMIN_BILLING_INVOICES_API.libraries, { method: 'GET' });
+  return toApiEnvelope<unknown[]>(await apiFetch<unknown>(SUPERADMIN_BILLING_INVOICES_API.libraries, { method: 'GET' }));
 }
 
 export async function createBillingInvoice(payload: Record<string, unknown>, idempotencyKey: string): Promise<ApiResponse<unknown>> {
-  return apiFetch<unknown>(SUPERADMIN_BILLING_INVOICES_API.create, {
-    method: 'POST',
-    body: JSON.stringify(payload),
-    idempotencyKey,
-    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
-  });
+  return toApiEnvelope<unknown>(
+    await apiFetch<unknown>(SUPERADMIN_BILLING_INVOICES_API.create, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      idempotencyKey,
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+    }),
+  );
 }
 
 export async function updateBillingInvoice(
@@ -50,31 +64,37 @@ export async function updateBillingInvoice(
   payload: Record<string, unknown>,
   idempotencyKey: string,
 ): Promise<ApiResponse<unknown>> {
-  return apiFetch<unknown>(SUPERADMIN_BILLING_INVOICES_API.update(invoiceId), {
-    method: 'PATCH',
-    body: JSON.stringify(payload),
-    idempotencyKey,
-    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
-  });
+  return toApiEnvelope<unknown>(
+    await apiFetch<unknown>(SUPERADMIN_BILLING_INVOICES_API.update(invoiceId), {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+      idempotencyKey,
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+    }),
+  );
 }
 
 export async function issueCreditNote(payload: Record<string, unknown>, idempotencyKey: string): Promise<ApiResponse<unknown>> {
-  return apiFetch<unknown>(SUPERADMIN_BILLING_INVOICES_API.creditNotes, {
-    method: 'POST',
-    body: JSON.stringify(payload),
-    idempotencyKey,
-    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
-  });
+  return toApiEnvelope<unknown>(
+    await apiFetch<unknown>(SUPERADMIN_BILLING_INVOICES_API.creditNotes, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      idempotencyKey,
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+    }),
+  );
 }
 
 export async function updatePaymentFailurePolicy(
   payload: Record<string, unknown>,
   idempotencyKey: string,
 ): Promise<ApiResponse<unknown>> {
-  return apiFetch<unknown>(SUPERADMIN_BILLING_INVOICES_API.failurePolicy, {
-    method: 'PUT',
-    body: JSON.stringify(payload),
-    idempotencyKey,
-    headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
-  });
+  return toApiEnvelope<unknown>(
+    await apiFetch<unknown>(SUPERADMIN_BILLING_INVOICES_API.failurePolicy, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+      idempotencyKey,
+      headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
+    }),
+  );
 }

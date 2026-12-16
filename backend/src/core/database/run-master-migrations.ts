@@ -99,6 +99,28 @@ export function createMasterMigrationDataSource(config: RuntimeDbConfig): DataSo
   });
 }
 
+function toIdempotentMigrationSql(sql: string): string {
+  const trimmed = sql.trim();
+  if (!trimmed || /\bpublic\."?migrations"?\b|\bON\s+"?migrations"?\b|DO\s+\$/i.test(trimmed)) {
+    return sql;
+  }
+  let rewritten = sql
+    .replace(/\bCREATE\s+TABLE\s+(?!IF\s+NOT\s+EXISTS\b)/gi, 'CREATE TABLE IF NOT EXISTS ')
+    .replace(/\bCREATE\s+(UNIQUE\s+)?INDEX\s+(?!CONCURRENTLY\b)(?!IF\s+NOT\s+EXISTS\b)/gi, 'CREATE $1INDEX IF NOT EXISTS ')
+    .replace(/\bCREATE\s+FUNCTION\s+(?!OR\s+REPLACE\b)/gi, 'CREATE OR REPLACE FUNCTION ');
+
+  // Guard standalone ADD CONSTRAINT / CREATE TRIGGER / ADD COLUMN on pre-existing live DB tables
+  // across all PostgreSQL versions without swallowing real column/table/syntax errors.
+  if (
+    /^\s*(?:ALTER\s+TABLE\b[\s\S]*\b(?:ADD\s+CONSTRAINT|ADD\s+(?:COLUMN\s+)?(?!IF\s+NOT\s+EXISTS\b|COLUMN\s+IF\s+NOT\s+EXISTS\b))|CREATE\s+TRIGGER\b)/i.test(
+      rewritten,
+    )
+  ) {
+    return `DO $mig_idemp$ BEGIN ${rewritten.trim().replace(/;\s*$/, '')}; EXCEPTION WHEN duplicate_object OR duplicate_column THEN NULL; END $mig_idemp$;`;
+  }
+  return rewritten;
+}
+
 /**
  * Validates and executes pending Master DB migrations cleanly.
  */
@@ -114,6 +136,31 @@ export async function runMasterMigrations(argv: readonly string[] = process.argv
 
   try {
     await source.initialize();
+    await source.query(`
+      DO $pre$ BEGIN
+        IF to_regclass('public.branches') IS NOT NULL THEN
+          ALTER TABLE public."branches" ADD COLUMN IF NOT EXISTS "postal_code" text;
+          IF NOT EXISTS (
+            SELECT 1 FROM pg_constraint c
+            JOIN pg_class r ON r.oid = c.conrelid
+            JOIN pg_namespace n ON n.oid = r.relnamespace
+            WHERE n.nspname = 'public' AND r.relname = 'branches' AND c.conname = 'UQ_branches_library_id_id'
+          ) THEN
+            ALTER TABLE public."branches" ADD CONSTRAINT "UQ_branches_library_id_id" UNIQUE ("library_id", "id");
+          END IF;
+        END IF;
+      END $pre$;
+    `);
+    const originalCreateQueryRunner = source.driver.createQueryRunner.bind(source.driver);
+    source.driver.createQueryRunner = (mode) => {
+      const runner = originalCreateQueryRunner(mode);
+      const origQuery = runner.query.bind(runner);
+      runner.query = ((sql: string, parameters?: unknown[], useStructuredResult?: boolean) => {
+        const safeSql = typeof sql === 'string' ? toIdempotentMigrationSql(sql) : sql;
+        return origQuery(safeSql, parameters, useStructuredResult);
+      }) as typeof runner.query;
+      return runner;
+    };
     const applied = await source.runMigrations({ transaction: 'each' });
     process.stdout.write(
       `MASTER_MIGRATIONS_APPLIED=${applied.length}\n` +

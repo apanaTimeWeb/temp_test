@@ -41,6 +41,18 @@ function buildQueryUrl(base: string, params: Record<string, string | number | un
   return encoded ? `${base}?${encoded}` : base;
 }
 
+function toApiEnvelope(res: unknown): ApiResponse<unknown> {
+  if (res && typeof res === 'object' && 'success' in res) {
+    return res as ApiResponse<unknown>;
+  }
+  return {
+    success: true,
+    data: res,
+    message: 'OK',
+    requestId: '',
+  } as ApiResponse<unknown>;
+}
+
 export async function fetchRolesAndPermissions(filters: FetchRolesFilters = {}): Promise<ApiResponse<unknown>> {
   const url = buildQueryUrl(SUPERADMIN_USERS_ROLES_PERMISSIONS_API.LIST, {
     search: filters.search,
@@ -48,7 +60,7 @@ export async function fetchRolesAndPermissions(filters: FetchRolesFilters = {}):
     page: filters.page,
     limit: filters.limit,
   });
-  const res = await apiFetch<unknown>(url);
+  const res = toApiEnvelope(await apiFetch<unknown>(url));
   if (res.success && res.data && typeof res.data === 'object' && !Array.isArray(res.data)) {
     const obj = res.data as Record<string, unknown>;
     if (Array.isArray(obj.items)) {
@@ -74,32 +86,38 @@ export async function createRole(
   payload: Record<string, unknown>,
   idempotencyKey?: string,
 ): Promise<ApiResponse<unknown>> {
-  return apiFetch<unknown>(SUPERADMIN_USERS_ROLES_PERMISSIONS_API.CREATE_ROLE, {
-    method: 'POST',
-    headers: { 'Idempotency-Key': idempotencyKey ?? createIdempotencyKey() },
-    body: JSON.stringify(payload),
-  });
+  return toApiEnvelope(
+    await apiFetch<unknown>(SUPERADMIN_USERS_ROLES_PERMISSIONS_API.CREATE_ROLE, {
+      method: 'POST',
+      headers: { 'Idempotency-Key': idempotencyKey ?? createIdempotencyKey() },
+      body: JSON.stringify(payload),
+    }),
+  );
 }
 
 export async function updateRoleMatrix(
   payload: Record<string, unknown>,
   idempotencyKey?: string,
 ): Promise<ApiResponse<unknown>> {
-  return apiFetch<unknown>(SUPERADMIN_USERS_ROLES_PERMISSIONS_API.UPDATE_MATRIX, {
-    method: 'PUT',
-    headers: { 'Idempotency-Key': idempotencyKey ?? createIdempotencyKey() },
-    body: JSON.stringify(payload),
-  });
+  return toApiEnvelope(
+    await apiFetch<unknown>(SUPERADMIN_USERS_ROLES_PERMISSIONS_API.UPDATE_MATRIX, {
+      method: 'PUT',
+      headers: { 'Idempotency-Key': idempotencyKey ?? createIdempotencyKey() },
+      body: JSON.stringify(payload),
+    }),
+  );
 }
 
 export async function deleteRole(
   roleKey: string,
   idempotencyKey?: string,
 ): Promise<ApiResponse<unknown>> {
-  return apiFetch<unknown>(SUPERADMIN_USERS_ROLES_PERMISSIONS_API.DELETE_ROLE(roleKey), {
-    method: 'DELETE',
-    headers: { 'Idempotency-Key': idempotencyKey ?? createIdempotencyKey() },
-  });
+  return toApiEnvelope(
+    await apiFetch<unknown>(SUPERADMIN_USERS_ROLES_PERMISSIONS_API.DELETE_ROLE(roleKey), {
+      method: 'DELETE',
+      headers: { 'Idempotency-Key': idempotencyKey ?? createIdempotencyKey() },
+    }),
+  );
 }
 
 export async function fetchSecurityAccountUsers(filters: FetchSecurityUsersFilters = {}): Promise<ApiResponse<unknown>> {
@@ -109,7 +127,7 @@ export async function fetchSecurityAccountUsers(filters: FetchSecurityUsersFilte
     page: filters.page,
     limit: filters.limit,
   });
-  const res = await apiFetch<unknown>(url);
+  const res = toApiEnvelope(await apiFetch<unknown>(url));
   if (res.success && res.data && typeof res.data === 'object' && !Array.isArray(res.data)) {
     const obj = res.data as Record<string, unknown>;
     const parsedSummary = SuperadminSecurityUsersSummarySchema.safeParse(obj.summary);

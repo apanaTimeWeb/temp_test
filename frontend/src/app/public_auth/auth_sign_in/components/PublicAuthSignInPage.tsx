@@ -167,7 +167,7 @@ export default function PublicAuthSignInPage() {
   };
 
   return (
-    <main className="login-bg min-h-screen lg:h-screen lg:max-h-screen lg:overflow-hidden flex text-text-primary relative">
+    <main className="login-bg min-h-screen lg:h-screen lg:max-h-screen overflow-x-hidden lg:overflow-hidden flex text-text-primary relative">
       <div className="absolute inset-0 dot-grid opacity-35 pointer-events-none" />
       <div className="aurora-orb-1" />
       <div className="aurora-orb-2" />

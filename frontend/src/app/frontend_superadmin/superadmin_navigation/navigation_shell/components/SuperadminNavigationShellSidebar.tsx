@@ -84,7 +84,7 @@ export default function SuperadminNavigationShellSidebar({ open = false, mobileV
       id="superadmin-navigation-sidebar"
       className={`sa-sidebar ${open ? 'sa-sidebar--open' : ''}`}
       aria-hidden={mobileNavigationHidden || undefined}
-      inert={mobileNavigationHidden ? true : undefined}
+      inert={mobileNavigationHidden ? ('' as unknown as boolean) : undefined}
     >
       <SuperadminNavigationShellSidebarHeader
         sidebarQuery={sidebarQuery}

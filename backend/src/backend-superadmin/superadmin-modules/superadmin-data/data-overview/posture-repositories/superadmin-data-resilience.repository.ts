@@ -478,7 +478,7 @@ export class SuperadminDataResilienceRepository {
           ? (ds.query(
               `SELECT j.id::text AS id, j.dataset, j.format, j.status, j.created_at, l.name AS library_name
                FROM public.superadmin_export_management_jobs j
-               LEFT JOIN public.libraries l ON l.id::text = j.library_id AND l.deleted_at IS NULL
+               LEFT JOIN public.libraries l ON l.id::text = j.library_id::text AND l.deleted_at IS NULL
                ORDER BY j.created_at DESC
                LIMIT 10`,
             ) as Promise<Array<{ id: string; dataset?: string; format?: string; status?: string; created_at: string | Date; library_name?: string | null }>>)
