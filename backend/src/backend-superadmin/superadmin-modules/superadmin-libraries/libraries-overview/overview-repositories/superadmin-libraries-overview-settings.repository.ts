@@ -28,4 +28,32 @@ export class LibrarySettingsRepository {
       'LIBRARY.MUTATION.CONFLICT');
     return { id: change.id, revision: change.revision+1 };
   }
+
+  /**
+   * Soft-deletes a library record inside an active transaction, enforcing optional revision CAS and deleting no child history rows.
+   */
+  async softDelete(
+    tx: LibraryTx,
+    id: string,
+    expectedRevision: number | null,
+  ): Promise<Readonly<{ id: string; revision: number; priorRevision: number }>> {
+    invariant(tx.queryRunner?.isTransactionActive, 'LIBRARY.TRANSACTION.REQUIRED');
+    const currentRaw = await tx.query(
+      'SELECT id::text AS id, revision FROM public.libraries WHERE id=$1::uuid AND current_database()=$2 AND deleted_at IS NULL FOR UPDATE',
+      [id, this.database],
+    );
+    const currentRows = extractReturningRows<{ id?: string; revision?: number }>(currentRaw);
+    invariant(Array.isArray(currentRows) && currentRows.length === 1 && currentRows[0]?.id === id, 'LIBRARY.NOT_FOUND');
+    const priorRevision = Number(currentRows[0].revision ?? 0);
+    if (expectedRevision !== null) {
+      invariant(priorRevision === expectedRevision, 'LIBRARY.MUTATION.CONFLICT');
+    }
+    const raw = await tx.query(
+      'UPDATE public.libraries SET deleted_at=now(),updated_at=now(),revision=revision+1 WHERE id=$1::uuid AND revision=$2 AND current_database()=$3 AND deleted_at IS NULL RETURNING id::text AS id,revision',
+      [id, priorRevision, this.database],
+    );
+    const rows = extractReturningRows<{ id?: string; revision?: number }>(raw);
+    invariant(Array.isArray(rows) && rows.length === 1 && rows[0]?.id === id && rows[0].revision === priorRevision + 1, 'LIBRARY.MUTATION.CONFLICT');
+    return Object.freeze({ id, revision: priorRevision + 1, priorRevision });
+  }
 }

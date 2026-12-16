@@ -104,3 +104,14 @@ export async function markAdminNotificationRead(id: string, idempotencyKey?: str
   }
   return res.data;
 }
+
+export async function dismissAdminNotification(id: string, idempotencyKey?: string) {
+  const res = await apiFetch<unknown>(ADMIN_COMMUNICATION_NOTIFICATION_CENTER_API.DISMISS(id), {
+    method: 'DELETE',
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
+  });
+  if (!res.success) {
+    throw new Error(res.message || 'Failed to dismiss notification');
+  }
+  return res.data;
+}

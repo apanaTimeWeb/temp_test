@@ -12,6 +12,7 @@ import {
   Clock,
   IndianRupee,
   PhoneCall,
+  Trash2,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Link from 'next/link';
@@ -26,9 +27,11 @@ const CATEGORY_ICON_CONFIG = {
 export function AdminCommunicationNotificationCard({
   notification: n,
   onMarkRead,
+  onDismiss,
 }: {
   notification: AdminCommunicationNotification;
   onMarkRead: (id: string) => void;
+  onDismiss?: (id: string) => void;
 }) {
   const t = useTranslations('ADMIN_COMMUNICATION');
   const cfg = CATEGORY_ICON_CONFIG[n.category as keyof typeof CATEGORY_ICON_CONFIG] ?? { box: 'border-primary bg-info-bg text-primary-text', Icon: Bell };
@@ -102,6 +105,18 @@ export function AdminCommunicationNotificationCard({
           <Check size={14} strokeWidth={2.5} aria-hidden="true" />
           <span>{!n.read ? t('NOTIFICATION_MARK_READ') : t('NOTIFICATION_READ')}</span>
         </button>
+        {onDismiss && (
+          <button
+            type="button"
+            onClick={() => onDismiss(n.id)}
+            data-testid={`admin_communication-notification-dismiss-${n.id}`}
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-semibold text-danger-text hover:bg-danger-bg hover:border-danger motion-safe:transition-colors cursor-pointer"
+            title={t('NOTIFICATION_DISMISS_TITLE')}
+            aria-label={t('NOTIFICATION_DISMISS_TITLE')}
+          >
+            <Trash2 size={14} aria-hidden="true" />
+          </button>
+        )}
       </div>
     </div>
   );

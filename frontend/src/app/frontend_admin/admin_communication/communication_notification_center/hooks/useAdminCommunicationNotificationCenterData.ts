@@ -1,6 +1,7 @@
 // RESPONSIBILITY: Manage live notification center loading and mark-read mutations with TanStack Query v5.
 // DATA FLOW: AdminCommunicationNotificationCenterPage -> useAdminCommunicationNotificationCenterData -> TanStack Query -> API -> backend controller.
 import {
+  dismissAdminNotification,
   fetchAdminNotifications,
   markAdminNotificationRead,
   markAllAdminNotificationsRead,
@@ -55,6 +56,14 @@ export function useAdminCommunicationNotificationCenterData(filters?: { category
     },
   });
 
+  const dismissMutation = useMutation({
+    mutationFn: ({ id, idempotencyKey }: { id: string; idempotencyKey: string }) =>
+      dismissAdminNotification(id, idempotencyKey),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: adminCommunicationNotificationCenterQueryKeys.all(scope) });
+    },
+  });
+
   const notifs = useMemo(() => query.data ?? [], [query.data]);
 
   const markAllRead = async () => {
@@ -84,6 +93,19 @@ export function useAdminCommunicationNotificationCenterData(filters?: { category
     }
   };
 
+  const dismissNotification = async (id: string) => {
+    const intent = `dismiss:${id}`;
+    try {
+      await dismissMutation.mutateAsync({ id, idempotencyKey: getKey(intent) });
+      clearKey(intent);
+      toast.success(t('NOTIFICATION_DISMISS_SUCCESS'), { id: `admin-notifications-dismiss-${id}` });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : t('NOTIFICATION_DISMISS_ERROR'), {
+        id: 'admin-notifications-dismiss-error',
+      });
+    }
+  };
+
   return {
     notifs,
     isLoading: query.isLoading,
@@ -92,10 +114,12 @@ export function useAdminCommunicationNotificationCenterData(filters?: { category
     errorMessage: query.error instanceof Error ? query.error.message : t('NOTIFICATION_LOAD_FAILED'),
     isMarkingAll: markAllMutation.isPending,
     isMarkingOne: markOneMutation.isPending,
+    isDismissing: dismissMutation.isPending,
     refetch: () => query.refetch(),
     selectedBranch,
     isAllBranches,
     markAllRead,
     toggleNotificationRead,
+    dismissNotification,
   };
 }

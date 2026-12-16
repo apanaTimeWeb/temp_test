@@ -164,4 +164,16 @@ export class AdminCommunicationNotificationCenterRepository {
     )) as Array<{ id: string }>;
     return { updatedCount: rows.length };
   }
+
+  async dismissNotification(manager: EntityManager, libraryId: string, id: string, branchId?: string): Promise<{ deleted: true; id: string }> {
+    const rows = extractReturningRows(await manager.query(
+      `UPDATE public.admin_notifications
+          SET deleted_at = NOW(), updated_at = NOW(), revision = revision + 1
+        WHERE library_id = $1::uuid AND id = $2::uuid AND ($3::uuid IS NULL OR branch_id = $3::uuid) AND deleted_at IS NULL
+        RETURNING id`,
+      [libraryId, id, branchId ?? null],
+    )) as Array<{ id: string }>;
+    if (rows.length === 0) throw new AdminNotificationCenterNotFoundException();
+    return { deleted: true, id: rows[0]!.id };
+  }
 }

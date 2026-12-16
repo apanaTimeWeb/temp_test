@@ -63,6 +63,24 @@ export const ManagerNotificationMembersListSchema = z
     }));
   });
 
+const RawQuickTemplateSchema = z.object({
+  id: z.union([z.string(), z.number()]).transform(String),
+  templateKey: z.string().optional().default(''),
+  title: z.string().min(1),
+  category: z.string().optional().nullable().default('Manual member notification'),
+  icon: z.string().optional().nullable(),
+  body: z.string().default(''),
+  dispatchMode: z.string().optional().nullable(),
+}).passthrough();
+
+export const ManagerNotificationQuickTemplatesListSchema = z
+  .union([
+    z.array(RawQuickTemplateSchema),
+    z.object({ items: z.array(RawQuickTemplateSchema) }).passthrough(),
+  ])
+  .transform((payload) => (Array.isArray(payload) ? payload : payload.items));
+
 export type ManagerNotificationRawRecord = z.infer<typeof RawNotificationSchema>;
 export type ManagerNotificationsClearAllResult = z.infer<typeof ManagerNotificationsClearAllSchema>;
 export type ManagerNotificationDismissResult = z.infer<typeof ManagerNotificationDismissSchema>;
+export type ManagerNotificationQuickTemplateRecord = z.infer<typeof RawQuickTemplateSchema>;

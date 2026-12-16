@@ -28,6 +28,7 @@ export function AdminCommunicationNotificationCenterPage() {
   const [searchQuery, setSearchQuery] = useState(searchParams.get('q') ?? '');
   const [debouncedSearch, setDebouncedSearch] = useState(searchQuery);
   const [page, setPage] = useState(1);
+  const [dismissTargetId, setDismissTargetId] = useState<string | null>(null);
 
   useEffect(() => { const timer = setTimeout(() => setDebouncedSearch(searchQuery), 300); return () => clearTimeout(timer); }, [searchQuery]);
   useEffect(() => {
@@ -38,7 +39,7 @@ export function AdminCommunicationNotificationCenterPage() {
     if (nextStr !== searchParams.toString()) router.replace(nextStr ? `${pathname}?${nextStr}` : pathname, { scroll: false });
   }, [cat, debouncedSearch, pathname, router, searchParams]);
 
-  const { notifs, isLoading, isError, errorMessage, isMarkingAll, refetch, selectedBranch, isAllBranches, markAllRead, toggleNotificationRead } = useAdminCommunicationNotificationCenterData({ category: cat, search: debouncedSearch });
+  const { notifs, isLoading, isError, errorMessage, isMarkingAll, isDismissing, refetch, selectedBranch, isAllBranches, markAllRead, toggleNotificationRead, dismissNotification } = useAdminCommunicationNotificationCenterData({ category: cat, search: debouncedSearch });
 
   const branchFiltered = notifs.filter((n) => isAllBranches || !selectedBranch || (n.branchId && n.branchId === selectedBranch.id) || !n.branch || n.branch.toLowerCase().includes(selectedBranch.name.toLowerCase()) || selectedBranch.name.toLowerCase().includes(n.branch.toLowerCase()));
   const filtered = filterAdminCommunicationNotifications(branchFiltered, cat).filter((n) => {
@@ -132,7 +133,14 @@ export function AdminCommunicationNotificationCenterPage() {
           </div>
         ) : (
           <>
-            {paginated.map((n) => <AdminCommunicationNotificationCard key={n.id} notification={n} onMarkRead={(id) => void toggleNotificationRead(id)} />)}
+            {paginated.map((n) => (
+              <AdminCommunicationNotificationCard
+                key={n.id}
+                notification={n}
+                onMarkRead={(id) => void toggleNotificationRead(id)}
+                onDismiss={(id) => setDismissTargetId(id)}
+              />
+            ))}
             {totalPages > 1 && (
               <div className="flex items-center justify-between pt-3 border-t border-border">
                 <span className="text-xs text-text-secondary">{t('NOTIFICATION_PAGE_INFO', { page, totalPages })}</span>
@@ -159,6 +167,49 @@ export function AdminCommunicationNotificationCenterPage() {
           </>
         )}
       </div>
+
+      {dismissTargetId && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="admin-notif-dismiss-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+        >
+          <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-xl space-y-4">
+            <div className="space-y-1.5">
+              <h2 id="admin-notif-dismiss-title" className="text-base font-bold text-text-primary">
+                {t('NOTIFICATION_DISMISS_CONFIRM_TITLE')}
+              </h2>
+              <p className="text-xs sm:text-sm text-text-secondary">
+                {t('NOTIFICATION_DISMISS_CONFIRM_DESC')}
+              </p>
+            </div>
+            <div className="flex items-center justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                disabled={isDismissing}
+                onClick={() => setDismissTargetId(null)}
+                className="min-h-11 rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover cursor-pointer"
+              >
+                {t('NOTIFICATION_DISMISS_CANCEL')}
+              </button>
+              <button
+                type="button"
+                disabled={isDismissing}
+                onClick={async () => {
+                  const idToDismiss = dismissTargetId;
+                  setDismissTargetId(null);
+                  await dismissNotification(idToDismiss);
+                }}
+                className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-danger bg-danger px-4 py-2 text-xs font-semibold text-on-primary hover:opacity-90 disabled:opacity-50 cursor-pointer"
+              >
+                {isDismissing && <Loader2 size={14} className="motion-safe:animate-spin" aria-hidden="true" />}
+                <span>{t('NOTIFICATION_DISMISS_CONFIRM_ACTION')}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

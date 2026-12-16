@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { createIdempotencyKey } from '@/lib/api';
 import {
   createDirectoryUser,
+  deleteDirectoryUser,
   dispatchDirectoryUserWhatsapp,
   updateDirectoryUser,
   updateDirectoryUserStatus,
@@ -158,6 +159,21 @@ export function useSuperadminUsersDirectoryMutations({ showToast }: UseDirectory
     [createMutation, updateMutation],
   );
 
+  const deleteMutation = useMutation({
+    mutationFn: async ({ id, intentKey }: { id: string; intentKey: string }) =>
+      deleteDirectoryUser(id, getKey(intentKey)),
+    onSuccess: async (_data, { intentKey }) => {
+      clearKey(intentKey);
+      showToast('User account deleted cleanly.');
+      await queryClient.invalidateQueries({ queryKey: SUPERADMIN_USERS_DIRECTORY_QUERY_KEYS.lists() });
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : 'Failed to delete user', {
+        id: 'superadmin:superadmin_users:users_directory:delete_error',
+      });
+    },
+  });
+
   const toggleUserStatus = useCallback(
     (id: string, current: SuperadminUsersStatus) => {
       const nextStatus: 'Active' | 'Suspended' = current === 'Active' ? 'Suspended' : 'Active';
@@ -167,9 +183,18 @@ export function useSuperadminUsersDirectoryMutations({ showToast }: UseDirectory
     [statusMutation],
   );
 
+  const deleteUser = useCallback(
+    async (id: string) => {
+      const intentKey = `delete:${id}`;
+      await deleteMutation.mutateAsync({ id, intentKey });
+    },
+    [deleteMutation],
+  );
+
   return {
     saveUser,
     toggleUserStatus,
+    deleteUser,
     recordWhatsappDispatch: whatsappMutation.mutateAsync,
     isRecordingWhatsapp: whatsappMutation.isPending,
   };

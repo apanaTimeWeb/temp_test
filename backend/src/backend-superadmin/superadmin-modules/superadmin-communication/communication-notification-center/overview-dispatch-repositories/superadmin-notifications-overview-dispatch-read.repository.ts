@@ -226,6 +226,98 @@ export class SuperadminNotificationsOverviewDispatchReadRepository {
     );
   }
 
+  private mapTenantNotificationCategory(category: string): string {
+    switch (category) {
+      case 'PAYMENT_REMINDER':
+        return 'Finance';
+      default:
+        return 'Operations';
+    }
+  }
+
+  private normalizeTenantNotificationPriority(priority: string): 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT' {
+    const upper = priority.trim().toUpperCase();
+    if (upper === 'LOW' || upper === 'MEDIUM' || upper === 'HIGH' || upper === 'URGENT') {
+      return upper;
+    }
+    return 'MEDIUM';
+  }
+
+  private async fanOutToTenantNotificationsAsync(
+    executor: QueryExecutorLike,
+    record: NotificationDispatchRecord,
+  ): Promise<void> {
+    const deliversToTenantPortal =
+      record.targetRole === 'ALL_ROLES' ||
+      record.targetRole === 'LIBRARY_ADMIN' ||
+      record.targetRole === 'BRANCH_MANAGER' ||
+      record.targetRole === 'STAFF';
+    if (!deliversToTenantPortal) return;
+
+    let targets: Array<{ library_id: string; branch_id: string }> = [];
+    if (record.targetScope === 'BRANCH_SPECIFIC' && record.targetAccountId && UUID_REGEX.test(record.targetAccountId)) {
+      targets = (await executor.query(
+        `SELECT b.library_id::text AS library_id, b.id::text AS branch_id
+           FROM public.branches b
+           INNER JOIN public.libraries l ON l.id = b.library_id AND l.deleted_at IS NULL
+          WHERE b.id = $1::uuid AND b.deleted_at IS NULL
+          LIMIT 1`,
+        [record.targetAccountId],
+      )) as Array<{ library_id: string; branch_id: string }>;
+    } else if (record.targetScope === 'ACCOUNT_SPECIFIC' && record.targetAccountId && UUID_REGEX.test(record.targetAccountId)) {
+      targets = (await executor.query(
+        `SELECT l.id::text AS library_id, b.id::text AS branch_id
+           FROM public.libraries l
+           INNER JOIN LATERAL (
+             SELECT br.id
+               FROM public.branches br
+              WHERE br.library_id = l.id AND br.deleted_at IS NULL
+              ORDER BY br.created_at ASC
+              LIMIT 1
+           ) b ON true
+          WHERE l.id = $1::uuid AND l.deleted_at IS NULL
+         UNION ALL
+         SELECT br.library_id::text AS library_id, br.id::text AS branch_id
+           FROM public.branches br
+           INNER JOIN public.libraries l ON l.id = br.library_id AND l.deleted_at IS NULL
+          WHERE br.id = $1::uuid AND br.deleted_at IS NULL
+          LIMIT 1`,
+        [record.targetAccountId],
+      )) as Array<{ library_id: string; branch_id: string }>;
+    } else if (record.targetScope === 'GLOBAL' || record.targetScope === 'ROLE_SPECIFIC') {
+      targets = (await executor.query(
+        `SELECT l.id::text AS library_id, b.id::text AS branch_id
+           FROM public.libraries l
+           INNER JOIN LATERAL (
+             SELECT br.id
+               FROM public.branches br
+              WHERE br.library_id = l.id AND br.deleted_at IS NULL
+              ORDER BY br.created_at ASC
+              LIMIT 1
+           ) b ON true
+          WHERE l.deleted_at IS NULL`,
+        [],
+      )) as Array<{ library_id: string; branch_id: string }>;
+    }
+
+    if (!Array.isArray(targets) || targets.length === 0) return;
+
+    const category = this.mapTenantNotificationCategory(record.category);
+    const priority = this.normalizeTenantNotificationPriority(record.priority);
+    const title = (record.title ?? 'Notification').trim().slice(0, 160);
+    const message = (record.message ?? record.title ?? '').trim();
+
+    for (const target of targets) {
+      if (!target.library_id || !target.branch_id) continue;
+      await executor.query(
+        `INSERT INTO public.admin_notifications (
+           id, library_id, branch_id, title, message, category, priority, icon, action_link, is_read
+         ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5, $6, $7, $8, NULL, false)`,
+        [randomUUID(), target.library_id, target.branch_id, title, message, category, priority, '📢'],
+      );
+    }
+  }
+
   async saveAsync(
     record: NotificationDispatchRecord,
     audit?: NotificationDispatchAuditContext,
@@ -241,6 +333,9 @@ export class SuperadminNotificationsOverviewDispatchReadRepository {
         );
         if (audit) {
           await this.writeAuditOutboxAndDeliveryLogsAsync(executor, record, audit);
+          if (audit.operation === 'COMMUNICATION.NOTIFICATION.DISPATCHED') {
+            await this.fanOutToTenantNotificationsAsync(executor, record);
+          }
         }
         return record;
       };

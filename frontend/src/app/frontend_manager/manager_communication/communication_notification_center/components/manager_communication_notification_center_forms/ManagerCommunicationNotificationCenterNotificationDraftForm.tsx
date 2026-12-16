@@ -8,6 +8,7 @@ import {
 import { ManagerCommunicationNotificationCenterFlyerModal } from '@/app/frontend_manager/manager_communication/communication_notification_center/components/manager_communication_notification_center_modals/ManagerCommunicationNotificationCenterFlyerModal';
 import {
   useManagerNotificationMemberOptions,
+  useManagerNotificationQuickTemplates,
   useManagerSendNotificationMutation,
 } from '@/app/frontend_manager/manager_communication/communication_notification_center/hooks/useManagerCommunicationNotificationCenterData';
 import {
@@ -25,7 +26,40 @@ import { toast } from 'sonner';
 export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
   const tManagerUi = useTranslations('manager.manager_notification_center.ui');
   const membersSource = useManagerNotificationMemberOptions();
+  const { templates: rawQuickTemplates, isLoading: isTemplatesLoading } = useManagerNotificationQuickTemplates();
   const sendMutation = useManagerSendNotificationMutation();
+
+  const quickTemplates = useMemo<NotificationQuickTemplate[]>(
+    () =>
+      rawQuickTemplates.map((row) => {
+        const lowerCat = (row.category ?? '').toLowerCase();
+        const type: NotificationQuickTemplate['type'] = lowerCat.includes('due') || lowerCat.includes('fee')
+          ? 'Due reminder'
+          : lowerCat.includes('renew') || lowerCat.includes('expiry')
+            ? 'Membership expiry reminder'
+            : 'Manual member notification';
+        const iconKey: NotificationQuickTemplate['iconKey'] = type === 'Due reminder'
+          ? 'fee'
+          : type === 'Membership expiry reminder'
+            ? 'renewal'
+            : 'announcement';
+        const badgeStyle = type === 'Due reminder'
+          ? 'hover:border-warning hover:bg-warning-bg text-warning'
+          : type === 'Membership expiry reminder'
+            ? 'hover:border-success hover:bg-success-bg text-success'
+            : 'hover:border-info hover:bg-info-bg text-info';
+        return {
+          id: row.id,
+          name: row.title,
+          iconKey,
+          type,
+          channel: 'WhatsApp',
+          text: row.body,
+          badgeStyle,
+        };
+      }),
+    [rawQuickTemplates],
+  );
   const [draftFeedback, setDraftFeedback] = useState<string | null>(null);
   const [isFlyerOpen, setIsFlyerOpen] = useState(false);
 
@@ -205,7 +239,11 @@ export function ManagerCommunicationNotificationCenterNotificationDraftForm() {
             <span className="text-xs text-text-secondary font-mono">{messageValue.length} / 1000 characters</span>
           </div>
 
-          <ManagerCommunicationNotificationCenterQuickTemplates onApplyTemplate={handleApplyTemplate} />
+          <ManagerCommunicationNotificationCenterQuickTemplates
+            templates={quickTemplates}
+            isLoading={isTemplatesLoading}
+            onApplyTemplate={handleApplyTemplate}
+          />
 
           <textarea
             id="manager-notification-message"

@@ -128,7 +128,11 @@
       "MODULE_ROUTE_LOADING": "फ़ीचर लोड हो रहा है…",
       "CONFIRM_DIALOG_TITLE": "कार्रवाई की पुष्टि करें",
       "CONFIRM_DIALOG_CANCEL": "रद्द करें",
-      "CONFIRM_DIALOG_CONTINUE": "जारी रखें"
+      "CONFIRM_DIALOG_CONTINUE": "जारी रखें",
+      "DELETE": "हटाएं",
+      "DELETE_USER_TITLE": "उपयोगकर्ता खाता हटाएं",
+      "DELETE_USER_BUTTON": "उपयोगकर्ता हटाएं",
+      "DELETE_USER_CONFIRM": "क्या आप वाकई उपयोगकर्ता \"{name}\" को हटाना चाहते हैं? उनके सभी सक्रिय सत्र तुरंत रद्द हो जाएंगे।"
     }
   }
 }

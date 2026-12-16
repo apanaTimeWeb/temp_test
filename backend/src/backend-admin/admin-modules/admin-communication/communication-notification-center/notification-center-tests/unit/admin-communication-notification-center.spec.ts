@@ -87,6 +87,7 @@ describe('AdminCommunicationNotificationCenter unit suite', () => {
         if (sql.includes('INSERT INTO public.admin_notifications')) return [row];
         if (sql.includes('SET is_read = true') && sql.includes('id = $2::uuid')) return [{ ...row, is_read: true }];
         if (sql.includes('SET is_read = true') && sql.includes('is_read = false')) return [{ id: notifId }];
+        if (sql.includes('SET deleted_at = NOW()') && sql.includes('id = $2::uuid')) return [{ id: notifId }];
         if (sql.includes('SELECT id FROM public.branches')) return [{ id: branchId }];
         return [];
       },
@@ -117,6 +118,10 @@ describe('AdminCommunicationNotificationCenter unit suite', () => {
 
     const allMarked = await service.markAllRead(libraryId, branchId);
     assert.equal(allMarked.data.updatedCount, 1);
-    assert.equal(txCount, 1);
+
+    const dismissed = await service.dismissNotification(libraryId, notifId, branchId);
+    assert.equal(dismissed.data.deleted, true);
+    assert.equal(dismissed.data.id, notifId);
+    assert.equal(txCount, 2);
   });
 });

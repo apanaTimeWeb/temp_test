@@ -4,7 +4,7 @@ import React, { useMemo } from 'react';
 import type { SemanticCellParams as ICellRendererParams, SemanticColumnDef as ColDef } from '@/app/frontend_superadmin/superadmin_users/users_directory/components/SuperadminUsersDirectorySemanticTable';
 import type { SuperadminUserData, SuperadminUsersStatus } from '@/app/frontend_superadmin/superadmin_users/users_directory/types/SuperadminUsersDirectoryTypes';
 import { maskSensitiveData } from '@/app/frontend_superadmin/superadmin_users/users_directory/utils/SuperadminUsersDirectoryMaskSensitiveData';
-import { Ban, Check, KeyRound, Mail, MessageSquare, Pencil, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { Ban, Check, KeyRound, Mail, MessageSquare, Pencil, ShieldAlert, ShieldCheck, Trash2 } from 'lucide-react';
 
 function getSuperadminInteractiveTestIdSuffix(value: unknown): string {
   const record = value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
@@ -19,6 +19,7 @@ interface UseUsersDirectoryColumnsParams {
   t: (key: string, values?: Record<string, string | number>) => string;
   handleOpenEdit: (user: SuperadminUserData) => void;
   toggleStatus: (id: string, current: SuperadminUsersStatus) => void;
+  handleDeleteUser?: (user: SuperadminUserData) => void;
   handleResetPassword: (name: string) => void;
   handleQuickWhatsApp: (user: SuperadminUserData) => void;
 }
@@ -27,6 +28,7 @@ export function useUsersDirectoryColumns({
   t,
   handleOpenEdit,
   toggleStatus,
+  handleDeleteUser,
   handleResetPassword,
   handleQuickWhatsApp,
 }: UseUsersDirectoryColumnsParams) {
@@ -211,10 +213,26 @@ export function useUsersDirectoryColumns({
                 <KeyRound size={12} />
                 <span>{t('COPY.RESET_PWD')}</span>
               </button>
+              {handleDeleteUser && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleDeleteUser(p.data!);
+                  }}
+                  className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-danger bg-danger-bg text-danger-text hover:bg-danger hover:text-on-danger text-xs font-semibold cursor-pointer motion-safe:transition-colors"
+                  title={t('COPY.DELETE')}
+                  aria-label={`${t('COPY.DELETE')} ${p.data.name}`}
+                  data-testid={`superadmin-users-users-overview-delete-4-${getSuperadminInteractiveTestIdSuffix(p.data)}`}
+                >
+                  <Trash2 size={12} />
+                  <span>{t('COPY.DELETE')}</span>
+                </button>
+              )}
             </div>
           ) : null,
       },
     ],
-    [t, handleOpenEdit, toggleStatus, handleResetPassword, handleQuickWhatsApp]
+    [t, handleOpenEdit, toggleStatus, handleDeleteUser, handleResetPassword, handleQuickWhatsApp]
   );
 }

@@ -88,6 +88,7 @@ export function useSuperadminUsersDirectoryData(params: UseSuperadminUsersDirect
     refetch: () => directoryQuery.refetch(),
     saveUser: mutations.saveUser,
     toggleUserStatus: mutations.toggleUserStatus,
+    deleteUser: mutations.deleteUser,
     recordWhatsappDispatch: mutations.recordWhatsappDispatch,
     isRecordingWhatsapp: mutations.isRecordingWhatsapp,
   };

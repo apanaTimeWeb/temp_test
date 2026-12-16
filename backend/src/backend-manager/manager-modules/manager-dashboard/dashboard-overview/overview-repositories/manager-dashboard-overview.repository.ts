@@ -185,7 +185,7 @@ export class ManagerDashboardOverviewRepository {
            FROM public.admin_members m
            LEFT JOIN public.admin_seats s ON s.id = m.seat_id AND s.library_id = m.library_id AND s.deleted_at IS NULL
            LEFT JOIN public.admin_shifts sh ON sh.id = m.shift_id AND sh.library_id = m.library_id AND sh.deleted_at IS NULL
-           LEFT JOIN public.admin_branches b ON b.id = m.branch_id AND b.library_id = m.library_id AND b.deleted_at IS NULL
+           LEFT JOIN public.branches b ON b.id = m.branch_id AND b.library_id = m.library_id AND b.deleted_at IS NULL
           WHERE m.library_id = $1::uuid AND m.deleted_at IS NULL AND m.status::text = 'ACTIVE' AND m.dob IS NOT NULL
             AND EXTRACT(MONTH FROM m.dob) = EXTRACT(MONTH FROM CURRENT_DATE)
             AND EXTRACT(DAY FROM m.dob) = EXTRACT(DAY FROM CURRENT_DATE)${branchFilterAliasM}

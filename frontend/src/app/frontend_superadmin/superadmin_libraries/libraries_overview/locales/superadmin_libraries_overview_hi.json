@@ -102,7 +102,11 @@
       "MODULE_ROUTE_LOADING": "फ़ीचर लोड हो रहा है…",
       "CONFIRM_DIALOG_TITLE": "कार्रवाई की पुष्टि करें",
       "CONFIRM_DIALOG_CANCEL": "रद्द करें",
-      "CONFIRM_DIALOG_CONTINUE": "जारी रखें"
+      "CONFIRM_DIALOG_CONTINUE": "जारी रखें",
+      "DELETE_LIBRARY_TITLE": "लाइब्रेरी हटाएं",
+      "DELETE_LIBRARY_BUTTON": "लाइब्रेरी हटाएं",
+      "DELETE_LIBRARY_CONFIRM": "क्या आप वाकई \"{name}\" लाइब्रेरी को हटाना चाहते हैं? यह सॉफ्ट-डिलीट होकर सक्रिय सूची से हट जाएगी।",
+      "DELETE_LIBRARY_SUCCESS": "लाइब्रेरी \"{name}\" सफलतापूर्वक हटा दी गई।"
     }
   },
   "SUPERADMIN_SETUP_WIZARD": {

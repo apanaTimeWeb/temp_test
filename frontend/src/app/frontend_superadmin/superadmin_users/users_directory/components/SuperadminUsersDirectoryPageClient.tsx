@@ -7,6 +7,7 @@ import type { SuperadminUserData, SuperadminUsersStatus } from '@/app/frontend_s
 import type { SuperadminUsersFormValues } from '@/app/frontend_superadmin/superadmin_users/users_directory/schemas/SuperadminUsersDirectorySchema';
 import { SUPERADMIN_USERS_ROLE_PERMISSIONS } from '@/app/frontend_superadmin/superadmin_users/users_directory/constants/SuperadminUsersDirectoryConstants';
 import { useSuperadminUsersDirectoryData } from '@/app/frontend_superadmin/superadmin_users/users_directory/hooks/useSuperadminUsersDirectoryData';
+import { useSuperadminUsersDirectoryConfirm } from '@/app/frontend_superadmin/superadmin_users/users_directory/hooks/useSuperadminUsersDirectoryConfirm';
 import SuperadminUsersDirectoryContent from '@/app/frontend_superadmin/superadmin_users/users_directory/components/SuperadminUsersDirectoryContent';
 import SuperadminUsersDirectoryModal from '@/app/frontend_superadmin/superadmin_users/users_directory/components/SuperadminUsersDirectoryModal';
 import SuperadminUsersBulkWhatsAppModal from '@/app/frontend_superadmin/superadmin_users/users_directory/components/SuperadminUsersBulkWhatsAppModal';
@@ -25,6 +26,7 @@ import SuperadminUsersDirectoryHeroControls from '@/app/frontend_superadmin/supe
 
 export default function SuperadminUsersDirectoryPageClient() {
   const t = useTranslations('SUPERADMIN_USERS');
+  const confirmAction = useSuperadminUsersDirectoryConfirm();
 
   const [activeTab] = useState<'All Users' | 'Roles & Permissions'>('All Users');
   const [showModal, setShowModal] = useState(false);
@@ -55,6 +57,7 @@ export default function SuperadminUsersDirectoryPageClient() {
     refetch,
     saveUser,
     toggleUserStatus,
+    deleteUser,
     recordWhatsappDispatch,
     isRecordingWhatsapp,
   } = useSuperadminUsersDirectoryData({
@@ -191,10 +194,32 @@ export default function SuperadminUsersDirectoryPageClient() {
     showToast(`Prepared ${filteredUsers.length} user account(s) for printing`);
   }, [filteredUsers, showToast]);
 
+  const handleDeleteUser = useCallback(
+    async (user: SuperadminUserData) => {
+      const confirmed = await confirmAction(
+        t('COPY.DELETE_USER_CONFIRM', { name: user.name }),
+        {
+          title: t('COPY.DELETE_USER_TITLE'),
+          confirmLabel: t('COPY.DELETE_USER_BUTTON'),
+          cancelLabel: t('COPY.CANCEL'),
+          destructive: true,
+        },
+      );
+      if (!confirmed) return;
+      try {
+        await deleteUser(user.id);
+      } catch {
+        // Error feedback handled cleanly inside deleteMutation onError.
+      }
+    },
+    [confirmAction, deleteUser, t],
+  );
+
   const userCols = useUsersDirectoryColumns({
     t,
     handleOpenEdit,
     toggleStatus,
+    handleDeleteUser,
     handleResetPassword,
     handleQuickWhatsApp,
   });

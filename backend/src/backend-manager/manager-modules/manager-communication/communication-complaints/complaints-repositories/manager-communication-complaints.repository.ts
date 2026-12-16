@@ -128,7 +128,7 @@ export class ManagerCommunicationComplaintsRepository {
     }
 
     const bRows = (await manager.query(
-      `SELECT id FROM public.admin_branches
+      `SELECT id FROM public.branches
         WHERE library_id = $1::uuid AND deleted_at IS NULL
         ORDER BY created_at ASC
         LIMIT 1`,

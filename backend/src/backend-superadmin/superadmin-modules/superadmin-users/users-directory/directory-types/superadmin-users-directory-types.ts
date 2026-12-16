@@ -80,6 +80,10 @@ export interface UsersDirectoryRepositoryPort {
     actor: UsersDirectoryActorContext,
     operation: 'UPDATE_DIRECTORY_USER' | 'UPDATE_DIRECTORY_USER_STATUS',
   ): Promise<SuperadminDirectoryUserRecord | undefined>;
+  softDeleteByIdAsync(
+    id: string,
+    actor: UsersDirectoryActorContext,
+  ): Promise<SuperadminDirectoryUserRecord | undefined>;
   recordWhatsappDispatchAsync(params: {
     actor: UsersDirectoryActorContext;
     eligibleUserIds: readonly string[];

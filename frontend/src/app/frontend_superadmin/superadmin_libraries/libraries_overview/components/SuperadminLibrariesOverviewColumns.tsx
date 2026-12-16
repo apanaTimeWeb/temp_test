@@ -33,12 +33,13 @@ interface BuildLibraryColumnsOptions {
   onToggleAdminPanel: (id: string) => Promise<void> | void;
   onImpersonate: (lib: SuperadminLibrariesLibrary) => void;
   onDuplicate: (lib: SuperadminLibrariesLibrary) => void;
+  onDelete?: (lib: SuperadminLibrariesLibrary) => void;
   showToast: (msg: string, isErr?: boolean) => void;
 }
 
 export function buildLibrariesOverviewColumnDefs({
   locale, t, onView, onEdit, onToggleStatus, onManageBranches,
-  onConfigureModules, onToggleAdminPanel, onImpersonate, onDuplicate, showToast,
+  onConfigureModules, onToggleAdminPanel, onImpersonate, onDuplicate, onDelete, showToast,
 }: BuildLibraryColumnsOptions): SemanticColumnDef<SuperadminLibrariesLibrary>[] {
   return [
     {
@@ -137,6 +138,7 @@ export function buildLibrariesOverviewColumnDefs({
             onToggleAdminPanel={(id) => void onToggleAdminPanel(id)}
             onImpersonate={onImpersonate}
             onDuplicate={onDuplicate}
+            onDelete={onDelete}
             showToast={showToast}
           />
         );

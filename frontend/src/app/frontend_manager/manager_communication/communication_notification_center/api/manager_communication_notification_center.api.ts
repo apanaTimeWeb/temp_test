@@ -3,9 +3,11 @@ import {
   ManagerNotificationDismissSchema,
   ManagerNotificationItemSchema,
   ManagerNotificationMembersListSchema,
+  ManagerNotificationQuickTemplatesListSchema,
   ManagerNotificationsClearAllSchema,
   ManagerNotificationsListSchema,
   type ManagerNotificationDismissResult,
+  type ManagerNotificationQuickTemplateRecord,
   type ManagerNotificationRawRecord,
   type ManagerNotificationsClearAllResult,
 } from '@/app/frontend_manager/manager_communication/communication_notification_center/schemas/ManagerCommunicationNotificationCenterApiSchema';
@@ -120,6 +122,20 @@ export async function fetchManagerNotificationMembers(): Promise<
   const parsed = ManagerNotificationMembersListSchema.safeParse(res.data);
   if (!parsed.success) {
     return invalidContractResponse<ManagerCommunicationNotificationCenterMemberOption[]>(res.requestId);
+  }
+  return { ...res, data: parsed.data };
+}
+
+export async function fetchManagerQuickTemplates(): Promise<
+  ApiResponse<ManagerNotificationQuickTemplateRecord[]>
+> {
+  const res = await apiFetch<unknown>(MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API.QUICK_TEMPLATES, {
+    method: 'GET',
+  });
+  if (!res.success) return res;
+  const parsed = ManagerNotificationQuickTemplatesListSchema.safeParse(res.data);
+  if (!parsed.success) {
+    return invalidContractResponse<ManagerNotificationQuickTemplateRecord[]>(res.requestId);
   }
   return { ...res, data: parsed.data };
 }

@@ -13,6 +13,7 @@ import {
   updateLibraryDirectoryEntry,
   updateLibraryStatus,
   updateLibrarySettings,
+  deleteLibraryDirectoryEntry,
 } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/api/superadmin_libraries_overview.api';
 import type { SuperadminLibrariesLibrary } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/types/SuperadminLibrariesOverviewTypes';
 
@@ -166,5 +167,18 @@ export function useSuperadminLibrariesOverview() {
     return res;
   }, []);
 
-  return { libraries, loading, error, createLibrary, provisionMainAdmin, impersonateLibrary, updateLibrary, toggleStatus, refetch };
+  const deleteLibrary = useCallback(async (id: string) => {
+    const library = libraries.find((candidate) => candidate.id === id);
+    const revision = library && typeof (library as unknown as { revision?: unknown }).revision === 'number'
+      ? (library as unknown as { revision: number }).revision
+      : undefined;
+    const res = await deleteLibraryDirectoryEntry(id, createIdempotencyKey(), revision);
+    if (!res.success) {
+      throw new Error(res.message || 'Failed to delete library');
+    }
+    await refetch();
+    return res;
+  }, [libraries, refetch]);
+
+  return { libraries, loading, error, createLibrary, provisionMainAdmin, impersonateLibrary, updateLibrary, toggleStatus, deleteLibrary, refetch };
 }

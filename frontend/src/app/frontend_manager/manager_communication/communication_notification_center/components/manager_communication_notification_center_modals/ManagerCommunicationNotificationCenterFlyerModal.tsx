@@ -22,12 +22,12 @@ export interface ManagerCommunicationNotificationCenterFlyerModalProps {
 export function ManagerCommunicationNotificationCenterFlyerModal({
   isOpen,
   onClose,
-  branchName = 'Library OS — Central Branch',
-  branchCode = 'SL360-CP-01',
+  branchName = 'Branch Noticeboard',
+  branchCode = 'BRANCH',
   customDraftTitle,
   customDraftBody,
 }: ManagerCommunicationNotificationCenterFlyerModalProps) {
-  const [selectedTemplateId, setSelectedTemplateId] = useState<string>('diwali_holiday');
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string>(NOTICEBOARD_PRESET_TEMPLATES[0].id);
   const [noticeTitle, setNoticeTitle] = useState(customDraftTitle || NOTICEBOARD_PRESET_TEMPLATES[0].title);
   const [noticeSubtitle, setNoticeSubtitle] = useState(NOTICEBOARD_PRESET_TEMPLATES[0].subtitle);
   const [noticeCategory, setNoticeCategory] = useState(NOTICEBOARD_PRESET_TEMPLATES[0].category);

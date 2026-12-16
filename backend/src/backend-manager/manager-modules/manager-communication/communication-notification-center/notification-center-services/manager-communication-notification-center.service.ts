@@ -185,4 +185,25 @@ export class ManagerCommunicationNotificationCenterService {
       throw new ManagerCommunicationNotificationTransactionFailedException();
     }
   }
+
+  async listQuickTemplates(
+    libraryId?: string,
+  ): Promise<ApiSuccess<Array<{ id: string; templateKey: string; title: string; category: string | null; icon: string | null; body: string; dispatchMode: string }>>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const ds = this.assertDb();
+
+    try {
+      const data = await this.repository.listQuickTemplates(ds.manager, validLibraryId);
+      return {
+        success: true,
+        message: 'MANAGER.NOTIFICATION_QUICK_TEMPLATES_LISTED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerCommunicationNotificationTransactionFailedException();
+    }
+  }
 }

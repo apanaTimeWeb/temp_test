@@ -22,6 +22,14 @@ function createFakeDispatchDataSource() {
       store.set(String(params[0]), JSON.parse(String(params[1])));
       return [];
     }
+    if (sql.includes('FROM public.libraries l') && sql.includes('INNER JOIN LATERAL')) {
+      return [
+        {
+          library_id: '11111111-1111-4111-8111-111111111111',
+          branch_id: '22222222-2222-4222-8222-222222222222',
+        },
+      ];
+    }
     if (sql.includes('FROM public.superadmin_notifications_dispatch_records') && sql.includes('id = $1')) {
       const hit = store.get(String(params[0]));
       return hit ? [{ payload: hit }] : [];
@@ -61,6 +69,7 @@ test('notifications-overview-dispatch validates channels, dispatches, retries, a
   assert.ok(queries.some((q) => q.includes('INSERT INTO public.superadmin_notifications_delivery_logs_records')));
   assert.ok(queries.some((q) => q.includes('INSERT INTO public.audit_logs')));
   assert.ok(queries.some((q) => q.includes('INSERT INTO public.outbox_events')));
+  assert.ok(queries.some((q) => q.includes('INSERT INTO public.admin_notifications')));
 
   const retried = await service.retry(fullActor, dispatched.id);
   assert.equal(retried.status, 'DISPATCHED');

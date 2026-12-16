@@ -16,6 +16,7 @@ export const SUPERADMIN_USERS_DIRECTORY_API = {
   CREATE: '/api/v1/superadmin/users/directory',
   UPDATE: (id: string) => `/api/v1/superadmin/users/directory/${id}`,
   UPDATE_STATUS: (id: string) => `/api/v1/superadmin/users/directory/${id}/status`,
+  DELETE: (id: string) => `/api/v1/superadmin/users/directory/${id}`,
   WHATSAPP_DISPATCH: '/api/v1/superadmin/users/directory/whatsapp-dispatch',
   LIBRARIES_LIST: '/api/v1/superadmin/users/directory/libraries',
 } as const;

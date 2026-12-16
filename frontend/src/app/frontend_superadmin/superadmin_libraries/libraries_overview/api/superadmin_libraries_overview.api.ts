@@ -119,3 +119,18 @@ export async function startLibraryImpersonation(
     headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey },
   });
 }
+
+export async function deleteLibraryDirectoryEntry(
+  id: string,
+  idempotencyKey: string,
+  ifMatchRevision?: number,
+): Promise<ApiResponse<unknown>> {
+  return apiFetch<ApiResponse<unknown>>(SUPERADMIN_LIBRARIES_OVERVIEW_API.delete(id), {
+    method: 'DELETE',
+    idempotencyKey,
+    headers: {
+      'Idempotency-Key': idempotencyKey,
+      ...(typeof ifMatchRevision === 'number' ? { 'If-Match': `"${ifMatchRevision}"` } : {}),
+    },
+  });
+}

@@ -10,7 +10,7 @@
 
 ## Pre-Flight Checklist (Before Phase 0)
 - [ ] Backend and Frontend production/dev servers running (`http://localhost:3000` reachable, `NEXT_PUBLIC_FRONTEND_DEMO_MODE=false`, PostgreSQL & Redis healthy).
-- [ ] PostgreSQL `manager_*` and `admin_*` tables synced in `library_os_master` (including `id DEFAULT gen_random_uuid()` on all `manager_*` tables).
+- [ ] PostgreSQL `manager_*`, `admin_*`, `public.branches`, and `superadmin_*` tables synced via `npm --prefix backend run db:migrate` (all 150 master runtime migrations including `id DEFAULT gen_random_uuid()` on all `manager_*` tables).
 - [ ] Browser storage cleared before starting fresh cross-portal login tests; real browser (`chrome-devtools-mcp` / Playwright) ready with Console, Network, and Mobile Device Emulation (`375×812`, `768×1024`, `1024×768`, `1440×900`) enabled.
 
 ---
@@ -141,7 +141,7 @@
 | Step | Submodule / Screen | Frontend URL | Backend Endpoint | What to Test & Expected Result | Status |
 |---|---|---|---|---|---|
 | 7.1 | **Complaints** | `/manager/manager_communication/communication_complaints` | `GET .../complaints/member-options`, `.../complaints`<br>`POST .../complaints`, `PATCH .../:id/status` | **Negative:** empty subject/description or blank resolution note blocked. **Positive:** log student complaint from `member-options` (`POST 201`), inspect `ViewModal`, resolve via `ResolveModal` (`PATCH .../status`), pagination, Refresh & reload persistence check. | [ ] |
-| 7.2 | **Notification Center** | `/manager/manager_communication/communication_notification_center` | `GET .../notifications/member-options`, `.../notifications`<br>`POST .../notifications`, `.../clear-all`<br>`PATCH .../:id/read`, `DELETE .../:id` | **Negative:** empty title/message blocked on compose. **Positive:** verify Admin notices/notifications appear (`200 OK`), compose & send announcement (`POST`), inspect `FlyerModal` & `HistoryInspectModal`, mark read, delete (`DELETE`), clear all, pagination & reload check. | [ ] |
+| 7.2 | **Notification Center** | `/manager/manager_communication/communication_notification_center` | `GET .../notifications/member-options`, `.../notifications/quick-templates`, `.../notifications`<br>`POST .../notifications`, `.../clear-all`<br>`PATCH .../:id/read`, `DELETE .../:id` | **Negative:** empty title/message blocked on compose. **Positive:** verify Superadmin & Admin notifications appear (`200 OK`), quick templates load from DB (`GET .../quick-templates` from `public.admin_whatsapp_templates`), compose & send announcement (`POST`), inspect `FlyerModal` & `HistoryInspectModal`, mark read, delete (`DELETE`), clear all, pagination & reload check. | [ ] |
 | 7.3 | **WhatsApp Templates (Preview, Edit & Test Send)** | `/manager/manager_communication/communication_whatsapp_templates` | `GET .../whatsapp-templates`, `.../:id/preview`<br>`PATCH .../:id`, `POST .../:id/test` | Verify Admin templates appear (`200 OK`), preview (`:id/preview`), edit template (`PATCH`), **Negative:** invalid phone on Test Send blocked; **Positive:** send test via `TestModal` (`POST .../test`), pagination & Refresh. | [ ] |
 | 7.4 | **WhatsApp Logs** | `/manager/manager_communication/communication_whatsapp_logs` | `GET .../whatsapp-logs`, `.../export-csv`<br>`POST .../:id/resend` | Verify `200 OK`, filters, pagination, Refresh, CSV export, `WhatsappLogDetailsDialog` inspection & **Resend** action (`POST .../:id/resend`). | [ ] |
 | 7.5 | **Manager Reports** | `/manager/manager_dashboard/dashboard_reports` | `GET /api/v1/manager/dashboard/reports` | Verify `200 OK`, switch date ranges, verify charts/metrics reflect Phases 3–6 and render cleanly on mobile (`375px`). | [ ] |
@@ -168,7 +168,7 @@
 | 8.12 | **Referrals & Payout Vouchers Sync** (`public.admin_referrals` / `admin_referral_payout_vouchers`) | Referral created/approved in Manager `members_referral_bonus` appears in Admin `finance_referrals`; payout voucher issued in Admin reflects back in Manager after reload. | [ ] |
 | 8.13 | **Refunds & Security Deposits Sync** (`public.admin_refunds` / `admin_security_deposits`) | Deposit deductions/refunds recorded in Manager `finance_security_deposits` match exact minor-unit INR amounts in Admin `finance_refunds` & `finance_security_deposits` after reload. | [ ] |
 | 8.14 | **WhatsApp Logs & Templates Sync** (`public.admin_whatsapp_logs` / `admin_whatsapp_templates`) | Manager test/alert/reminder logs appear in Admin `communication_whatsapp_logs` (with retry); Manager template edits sync to Admin; Admin template soft-deletes remove from Manager. | [ ] |
-| 8.15 | **Notifications Dispatch & Read State Sync** (`public.admin_notifications`) | Dispatched notifications and read/unread state stay synced across Manager and Admin `communication_notification_center` & header bell after reload. | [ ] |
+| 8.15 | **Notifications Dispatch, Read & Dismiss Sync** (`public.admin_notifications`) | Superadmin/Admin/Manager dispatched notifications, read/unread state, and dismissals (`DELETE`) stay synced across Superadmin, Manager, and Admin `communication_notification_center` & header bell after reload. | [ ] |
 
 ---
 

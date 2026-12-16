@@ -94,7 +94,7 @@ export class ManagerCommunicationNotificationCenterRepository {
   private async resolveDefaultBranchId(manager: EntityManager, libraryId: string, branchId?: string): Promise<string> {
     if (branchId) return branchId;
     const rows = (await manager.query(
-      `SELECT id FROM public.admin_branches
+      `SELECT id FROM public.branches
         WHERE library_id = $1::uuid AND deleted_at IS NULL
         ORDER BY created_at ASC
         LIMIT 1`,
@@ -180,5 +180,27 @@ export class ManagerCommunicationNotificationCenterRepository {
       LIMIT 200`,
       params,
     )) as Array<{ id: string; memberCode: string; name: string; phone: string; seatCode: string | null; status: string }>;
+  }
+
+  async listQuickTemplates(
+    manager: EntityManager,
+    libraryId: string,
+  ): Promise<Array<{ id: string; templateKey: string; title: string; category: string | null; icon: string | null; body: string; dispatchMode: string }>> {
+    return (await manager.query(
+      `SELECT
+        t.id::text AS id,
+        t.template_key AS "templateKey",
+        t.title,
+        t.category,
+        t.icon,
+        t.body,
+        t.dispatch_mode AS "dispatchMode"
+       FROM public.admin_whatsapp_templates t
+      WHERE t.library_id = $1::uuid
+        AND t.deleted_at IS NULL
+      ORDER BY t.updated_at DESC
+      LIMIT 20`,
+      [libraryId],
+    )) as Array<{ id: string; templateKey: string; title: string; category: string | null; icon: string | null; body: string; dispatchMode: string }>;
   }
 }

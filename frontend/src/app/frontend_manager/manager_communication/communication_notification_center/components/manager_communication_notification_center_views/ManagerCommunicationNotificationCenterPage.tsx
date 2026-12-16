@@ -66,7 +66,7 @@ export default function ManagerCommunicationNotificationCenterPage({
             <span>{tManagerUi('notification_center')}</span>
           </h1>
           <p className="text-xs sm:text-sm text-text-secondary mt-1">
-            {tManagerUi('review_sample_notification_history_and_draft_a_message_p_d184ad')}
+            {tManagerUi('review_notification_history_and_compose_alerts')}
           </p>
         </div>
 

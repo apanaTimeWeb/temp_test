@@ -192,3 +192,16 @@ export async function updateDirectoryUserStatus(
   const parsed = UsersDirectoryCommandResponseSchema.parse(unwrapped);
   return parsed.user ? normalizeUserRecord(parsed.user) : undefined;
 }
+
+export async function deleteDirectoryUser(
+  id: string,
+  idempotencyKey?: string,
+): Promise<SuperadminUserData | undefined> {
+  const raw = await apiFetch<unknown>(SUPERADMIN_USERS_DIRECTORY_API.DELETE(id), {
+    method: 'DELETE',
+    headers: { 'Idempotency-Key': idempotencyKey ?? createIdempotencyKey() },
+  });
+  const unwrapped = unwrapEnvelope(raw);
+  const parsed = UsersDirectoryCommandResponseSchema.parse(unwrapped);
+  return parsed.user ? normalizeUserRecord(parsed.user) : undefined;
+}

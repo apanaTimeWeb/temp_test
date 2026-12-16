@@ -430,6 +430,132 @@ export class SuperadminUsersDirectorySearchRepository implements UsersDirectoryR
     return updated;
   }
 
+  /**
+   * Soft-deletes a directory user and revokes active sessions and role assignments atomically.
+   */
+  async softDeleteByIdAsync(
+    id: string,
+    actor: UsersDirectoryActorContext,
+  ): Promise<SuperadminDirectoryUserRecord | undefined> {
+    const ds = this.assertReadableSource();
+    try {
+      return await ds.transaction(async (manager) => {
+        const currentRows = (await manager.query(
+          `SELECT payload FROM public.superadmin_users_directory_records
+           WHERE id = $1 AND deleted_at IS NULL
+           FOR UPDATE`,
+          [id],
+        )) as Array<{ payload: SuperadminDirectoryUserRecord }>;
+        const existing = currentRows[0]?.payload;
+        if (!existing) return undefined;
+
+        await manager.query(
+          `UPDATE public.superadmin_users_directory_records
+           SET deleted_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
+           WHERE id = $1 AND deleted_at IS NULL`,
+          [id],
+        );
+
+        let deletedUserUuid: string | null = UUID_REGEX.test(id) ? id : null;
+        if (deletedUserUuid) {
+          await manager.query(
+            `UPDATE public.users
+             SET status = 'SUSPENDED', deleted_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
+             WHERE id = $1::uuid AND deleted_at IS NULL`,
+            [deletedUserUuid],
+          );
+        } else {
+          const emailRows = (await manager.query(
+            `UPDATE public.users
+             SET status = 'SUSPENDED', deleted_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
+             WHERE LOWER(email) = LOWER($1) AND deleted_at IS NULL
+             RETURNING id::text AS id`,
+            [existing.email],
+          )) as Array<{ id: string }>;
+          deletedUserUuid = emailRows[0]?.id ?? null;
+        }
+
+        if (deletedUserUuid) {
+          await manager.query(
+            `UPDATE public.user_sessions
+             SET status = 'REVOKED', revoked_at = CURRENT_TIMESTAMP
+             WHERE user_id = $1::uuid AND status = 'ACTIVE'`,
+            [deletedUserUuid],
+          );
+          await manager.query(
+            `UPDATE public.role_user_assignments
+             SET deleted_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
+             WHERE user_id = $1::uuid AND deleted_at IS NULL`,
+            [deletedUserUuid],
+          );
+        }
+
+        const auditableActorId = await this.resolveAuditableActorId(manager, actor.actorId);
+        const normalizedMeta = normalizeAuditMeta(actor);
+
+        await manager.query(
+          `INSERT INTO public.audit_logs (
+             id, actor_id, actor_role, operation, occurred_at, outcome,
+             resource_type, resource_id, request_id, old_value, new_value, ip_address
+           ) VALUES (
+             $1::uuid, $2::uuid, $3, 'DELETE_DIRECTORY_USER', CURRENT_TIMESTAMP, 'SUCCESS',
+             'DIRECTORY_USER', $4, $5::uuid, $6::jsonb, $7::jsonb, $8::inet
+           )`,
+          [
+            randomUUID(),
+            auditableActorId,
+            normalizedMeta.actorRole,
+            existing.id,
+            normalizedMeta.requestId,
+            JSON.stringify({
+              userId: existing.id,
+              username: existing.username,
+              role: existing.role,
+              status: existing.status,
+            }),
+            JSON.stringify({ deleted: true }),
+            normalizedMeta.ipAddress,
+          ],
+        );
+
+        const outboxAggregateId = UUID_REGEX.test(existing.id)
+          ? existing.id
+          : auditableActorId ?? randomUUID();
+
+        await manager.query(
+          `INSERT INTO public.outbox_events (
+             id, event_id, event_type, aggregate_id, payload,
+             schema_version, available_at, attempt_count, status
+           ) VALUES (
+             $1::uuid, $2::uuid, 'IDENTITY.USER.DELETED', $3::uuid, $4::jsonb,
+             1, CURRENT_TIMESTAMP, 0, 'PENDING'
+           )`,
+          [
+            randomUUID(),
+            randomUUID(),
+            outboxAggregateId,
+            JSON.stringify({
+              userId: existing.id,
+              actorId: actor.actorId,
+              operation: 'DELETE_DIRECTORY_USER',
+            }),
+          ],
+        );
+
+        return Object.freeze({
+          ...existing,
+          status: 'Suspended',
+          updatedAt: new Date().toISOString(),
+        });
+      });
+    } catch (error) {
+      if (error instanceof SuperadminUsersDirectoryInternalException) throw error;
+      throw new SuperadminUsersDirectoryInternalException(
+        `USERS.DIRECTORY.DELETE_FAILED:${error instanceof Error ? error.message : 'unknown'}`,
+      );
+    }
+  }
+
   async recordWhatsappDispatchAsync(params: {
     actor: UsersDirectoryActorContext;
     eligibleUserIds: readonly string[];

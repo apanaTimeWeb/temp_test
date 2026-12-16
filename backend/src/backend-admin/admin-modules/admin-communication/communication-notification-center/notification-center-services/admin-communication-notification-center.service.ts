@@ -163,4 +163,20 @@ export class AdminCommunicationNotificationCenterService {
       throw new AdminNotificationCenterTransactionFailedException();
     }
   }
+
+  async dismissNotification(libraryId: string | undefined, id: string, branchId?: string): Promise<ApiSuccess<{ deleted: true; id: string }>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validId = this.assertUuid(id, 'id');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+    try {
+      const res = await ds.transaction((manager) =>
+        this.repository.dismissNotification(manager, validLibraryId, validId, validBranchId),
+      );
+      return { success: true, message: 'ADMIN.NOTIFICATION_DISMISSED', data: res, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminNotificationCenterTransactionFailedException();
+    }
+  }
 }

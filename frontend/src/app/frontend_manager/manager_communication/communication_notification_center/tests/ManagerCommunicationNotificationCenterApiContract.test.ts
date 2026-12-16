@@ -3,6 +3,7 @@ import {
   dismissManagerNotification,
   fetchManagerNotificationMembers,
   fetchManagerNotifications,
+  fetchManagerQuickTemplates,
   markManagerNotificationRead,
   sendManagerNotification,
 } from '@/app/frontend_manager/manager_communication/communication_notification_center/api/manager_communication_notification_center.api';
@@ -142,6 +143,27 @@ describe('manager_communication_notification_center.api contracts', () => {
     expect(apiModule.apiFetch).toHaveBeenCalledWith(
       MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API.DISMISS('notif-99'),
       { method: 'DELETE', idempotencyKey: 'idem-del-1' },
+    );
+
+    mockApiFetch.mockResolvedValueOnce({
+      success: true,
+      message: 'OK',
+      requestId: 'req-7',
+      data: [
+        {
+          id: 'tpl-1',
+          templateKey: 'fee_due',
+          title: 'Fee Due Reminder',
+          category: 'Due reminder',
+          body: 'Please clear your fee dues.',
+        },
+      ],
+    });
+    const tplRes = await fetchManagerQuickTemplates();
+    expect(tplRes.success).toBe(true);
+    expect(apiModule.apiFetch).toHaveBeenCalledWith(
+      MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API.QUICK_TEMPLATES,
+      { method: 'GET' },
     );
   });
 });

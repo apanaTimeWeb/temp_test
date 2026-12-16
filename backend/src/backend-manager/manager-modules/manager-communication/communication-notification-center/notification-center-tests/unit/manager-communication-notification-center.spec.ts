@@ -12,6 +12,9 @@ import {
   ManagerCommunicationNotificationDatabaseUnavailableException,
   ManagerCommunicationNotificationValidationException,
 } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-exceptions/manager-communication-notification-center.exceptions.js';
+import { ManagerCommunicationNotificationCenterRepository } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-repositories/manager-communication-notification-center.repository.js';
+import { ManagerCommunicationNotificationCenterService } from '@/backend-manager/manager-modules/manager-communication/communication-notification-center/notification-center-services/manager-communication-notification-center.service.js';
+import type { DataSource } from 'typeorm';
 
 const MODULE_ROOT = path.resolve(import.meta.dirname, '../..');
 
@@ -70,5 +73,38 @@ describe('ManagerCommunicationNotificationCenter unit suite', () => {
     assert.match(queryCtrlSrc, /@ApiBearerAuth\(\)/);
     assert.match(cmdCtrlSrc, /@ApiBearerAuth\(\)/);
     assert.match(cmdCtrlSrc, /ParseUUIDPipe/);
+  });
+
+  it('lists DB-backed quick templates from public.admin_whatsapp_templates', async () => {
+    const queries: Array<{ sql: string; params: unknown[] }> = [];
+    const ds = {
+      isInitialized: true,
+      manager: {
+        query: async (sql: string, params: unknown[] = []) => {
+          queries.push({ sql, params });
+          return [
+            {
+              id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+              templateKey: 'fee_due_reminder',
+              title: 'Fee Due Reminder',
+              category: 'Due reminder',
+              icon: '💳',
+              body: 'Your monthly library fee is due.',
+              dispatchMode: 'AUTO_API_SINGLE',
+            },
+          ];
+        },
+      },
+    } as unknown as DataSource;
+    const service = new ManagerCommunicationNotificationCenterService(
+      ds,
+      new ManagerCommunicationNotificationCenterRepository(),
+    );
+    const libraryId = '11111111-1111-4111-8111-111111111111';
+    const result = await service.listQuickTemplates(libraryId);
+    assert.equal(result.success, true);
+    assert.equal(result.data.length, 1);
+    assert.equal(result.data[0]?.title, 'Fee Due Reminder');
+    assert.ok(queries.some((q) => q.sql.includes('FROM public.admin_whatsapp_templates')));
   });
 });

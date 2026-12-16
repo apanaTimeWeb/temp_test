@@ -1,4 +1,4 @@
-import { MigrationInterface, QueryRunner } from 'typeorm';
+import type { MigrationInterface, QueryRunner } from 'typeorm';
 
 export class AdminCommunicationComplaintsAddStudentName1796600000003 implements MigrationInterface {
   name = 'AdminCommunicationComplaintsAddStudentName1796600000003';

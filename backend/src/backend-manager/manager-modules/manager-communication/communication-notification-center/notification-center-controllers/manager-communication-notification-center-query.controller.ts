@@ -50,4 +50,14 @@ export class ManagerCommunicationNotificationCenterQueryController {
   ) {
     return this.service.listMemberOptions(libraryId, query.branchId);
   }
+
+  @Get('quick-templates')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', MANAGER_NOTIFICATION_CENTER_RATE_TIERS.READ)
+  @ApiOperation({ summary: 'List active message templates for quick notification composition' })
+  listQuickTemplates(
+    @ManagerTenantId() libraryId: string | undefined,
+  ) {
+    return this.service.listQuickTemplates(libraryId);
+  }
 }

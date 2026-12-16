@@ -179,6 +179,37 @@ export class SuperadminUsersDirectoryUserCreateService {
     });
   }
 
+  /**
+   * Soft-deletes a directory user while blocking self-deletion of the calling Superadmin account.
+   */
+  async softDelete(
+    actor: UsersDirectoryActorContext,
+    id: string,
+  ): Promise<SuperadminUsersDirectoryCommandResponseDto> {
+    this.auth.assertAuthorized(actor, SUPERADMIN_USERS_DIRECTORY_PERMISSIONS.CREATE);
+    if (!id || id.trim().length === 0) {
+      throw new SuperadminUsersDirectoryValidationException('User identifier is required');
+    }
+    if (actor.actorId && actor.actorId.toLowerCase() === id.trim().toLowerCase()) {
+      throw new SuperadminUsersDirectoryValidationException('You cannot delete your own active account');
+    }
+    const deleted = await this.repository.softDeleteByIdAsync(id.trim(), actor);
+    if (!deleted) {
+      throw new SuperadminUsersDirectoryNotFoundException(id);
+    }
+    await this.audit?.record({
+      actor,
+      operation: SUPERADMIN_USERS_DIRECTORY_EVENTS.USER_DELETED,
+      resourceId: deleted.id,
+      payload: { username: deleted.username, role: deleted.role },
+    });
+    return this.responseMapper.toCommandResponse({
+      operation: 'delete',
+      user: deleted,
+      eventType: SUPERADMIN_USERS_DIRECTORY_EVENTS.USER_DELETED,
+    });
+  }
+
   async listLibraries(
     actor: UsersDirectoryActorContext,
     search?: string,

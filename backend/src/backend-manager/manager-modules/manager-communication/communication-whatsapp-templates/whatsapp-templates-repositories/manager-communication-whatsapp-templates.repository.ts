@@ -116,7 +116,7 @@ export class ManagerCommunicationWhatsappTemplatesRepository {
   private async resolveDefaultBranchId(manager: EntityManager, libraryId: string, branchId?: string): Promise<string> {
     if (branchId) return branchId;
     const rows = (await manager.query(
-      `SELECT id FROM public.admin_branches
+      `SELECT id FROM public.branches
         WHERE library_id = $1::uuid AND deleted_at IS NULL
         ORDER BY created_at ASC
         LIMIT 1`,

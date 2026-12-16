@@ -1,4 +1,5 @@
 import {
+  dismissAdminNotification,
   fetchAdminNotifications,
   markAdminNotificationRead,
   markAllAdminNotificationsRead,
@@ -165,6 +166,13 @@ describe('AdminCommunicationNotificationCenter API adapter', () => {
     expect(apiFetchMock).toHaveBeenLastCalledWith(
       '/api/v1/admin/communication/notifications/notif-1/read',
       expect.objectContaining({ method: 'PATCH', idempotencyKey: 'idem-notif-center-test-key' }),
+    );
+
+    apiFetchMock.mockResolvedValueOnce({ success: true, message: 'OK', requestId: 'req-nc-4', data: { deleted: true, id: 'notif-1' } });
+    await dismissAdminNotification('notif-1');
+    expect(apiFetchMock).toHaveBeenLastCalledWith(
+      '/api/v1/admin/communication/notifications/notif-1',
+      expect.objectContaining({ method: 'DELETE', idempotencyKey: 'idem-notif-center-test-key' }),
     );
   });
 });

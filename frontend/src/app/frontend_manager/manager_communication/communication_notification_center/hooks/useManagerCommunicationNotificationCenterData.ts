@@ -6,6 +6,7 @@ import {
   dismissManagerNotification,
   fetchManagerNotificationMembers,
   fetchManagerNotifications,
+  fetchManagerQuickTemplates,
   markManagerNotificationRead,
   sendManagerNotification,
   type SendManagerNotificationPayload,
@@ -238,4 +239,22 @@ export function useManagerNotificationMemberOptions(libraryId?: string) {
     },
   });
   return query.data ?? [];
+}
+
+export function useManagerNotificationQuickTemplates(libraryId?: string) {
+  const query = useQuery({
+    queryKey: MANAGER_COMMUNICATION_NOTIFICATION_CENTER_QUERY_KEYS.quickTemplates(libraryId),
+    staleTime: 60_000,
+    queryFn: async () => {
+      const res = await fetchManagerQuickTemplates();
+      if (!res.success) throw new Error(res.message || 'Failed to load quick templates.');
+      return res.data;
+    },
+  });
+  return {
+    templates: query.data ?? [],
+    isLoading: query.isLoading,
+    isError: query.isError,
+    refetch: query.refetch,
+  };
 }

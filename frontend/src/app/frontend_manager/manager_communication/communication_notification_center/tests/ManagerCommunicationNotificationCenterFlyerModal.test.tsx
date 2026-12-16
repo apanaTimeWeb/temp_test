@@ -26,11 +26,11 @@ describe('ManagerCommunicationNotificationCenterFlyerModal', () => {
     expect(container.firstChild).toBeNull();
   });
 
-  it('renders A4 flyer preview and default diwali template when open', () => {
+  it('renders A4 flyer preview and default holiday template when open', () => {
     render(<ManagerCommunicationNotificationCenterFlyerModal isOpen={true} onClose={vi.fn()} />);
 
     expect(screen.getByText('A4 Noticeboard Flyer Generator')).toBeInTheDocument();
-    expect(screen.getAllByText(/दीपावली/i).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText(/अवकाश सूचना/i).length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText('Print A4 Flyer (प्रिंट नोटिस)')).toBeInTheDocument();
   });
 
@@ -63,7 +63,7 @@ describe('ManagerCommunicationNotificationCenterFlyerModal', () => {
     fireEvent.click(copyBtn);
 
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith(
-      expect.stringContaining('दीपावली')
+      expect.stringContaining('अवकाश सूचना')
     );
   });
 });

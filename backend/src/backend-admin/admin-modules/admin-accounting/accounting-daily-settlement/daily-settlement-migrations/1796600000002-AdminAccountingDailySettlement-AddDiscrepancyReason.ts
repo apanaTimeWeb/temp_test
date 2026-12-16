@@ -1,4 +1,4 @@
-import { MigrationInterface, QueryRunner } from 'typeorm';
+import type { MigrationInterface, QueryRunner } from 'typeorm';
 
 export class AdminAccountingDailySettlementAddDiscrepancyReason1796600000002 implements MigrationInterface {
   name = 'AdminAccountingDailySettlementAddDiscrepancyReason1796600000002';

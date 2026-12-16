@@ -102,7 +102,11 @@
       "MODULE_ROUTE_LOADING": "Loading feature…",
       "CONFIRM_DIALOG_TITLE": "Confirm action",
       "CONFIRM_DIALOG_CANCEL": "Cancel",
-      "CONFIRM_DIALOG_CONTINUE": "Continue"
+      "CONFIRM_DIALOG_CONTINUE": "Continue",
+      "DELETE_LIBRARY_TITLE": "Delete Library",
+      "DELETE_LIBRARY_BUTTON": "Delete Library",
+      "DELETE_LIBRARY_CONFIRM": "Are you sure you want to delete library \"{name}\"? It will be soft-deleted and hidden from active directories.",
+      "DELETE_LIBRARY_SUCCESS": "Library \"{name}\" deleted successfully."
     }
   },
   "SUPERADMIN_SETUP_WIZARD": {

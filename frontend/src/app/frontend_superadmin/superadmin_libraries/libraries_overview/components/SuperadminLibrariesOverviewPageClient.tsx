@@ -6,6 +6,7 @@ import { buildLibrariesOverviewColumnDefs } from '@/app/frontend_superadmin/supe
 import { useCallback, useMemo, useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useSuperadminLibrariesOverview } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/hooks/useSuperadminLibrariesOverview';
+import { useSuperadminLibrariesOverviewConfirm } from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/hooks/useSuperadminLibrariesOverviewConfirm';
 import SuperadminLibrariesOverviewPanel from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/components/SuperadminLibrariesOverviewPanel';
 import SuperadminLibrariesBranchManagerModal from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/components/SuperadminLibrariesBranchManagerModal';
 import SuperadminLibrariesManagerModulesModal from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/components/SuperadminLibrariesManagerModulesModal';
@@ -27,7 +28,8 @@ import { useTranslations, useLocale } from 'next-intl';
 export default function SuperadminLibrariesOverviewPageClient() {
   const locale = useLocale();
   const t = useTranslations('SUPERADMIN_LIBRARIES');
-  const { libraries, loading, error, refetch, createLibrary, provisionMainAdmin, impersonateLibrary, updateLibrary, toggleStatus } = useSuperadminLibrariesOverview();
+  const confirmAction = useSuperadminLibrariesOverviewConfirm();
+  const { libraries, loading, error, refetch, createLibrary, provisionMainAdmin, impersonateLibrary, updateLibrary, toggleStatus, deleteLibrary } = useSuperadminLibrariesOverview();
   
   const [selected, setSelected] = useState<SuperadminLibrariesLibrary | null>(null);
   const [panelMode, setPanelMode] = useState<SuperadminLibrariesPanelMode>('view');
@@ -146,6 +148,26 @@ export default function SuperadminLibrariesOverviewPageClient() {
     }
   }, [createLibrary, showToast]);
 
+  const handleDeleteLibrary = useCallback(async (lib: SuperadminLibrariesLibrary) => {
+    const confirmed = await confirmAction(
+      t('COPY.DELETE_LIBRARY_CONFIRM', { name: lib.name }),
+      {
+        title: t('COPY.DELETE_LIBRARY_TITLE'),
+        confirmLabel: t('COPY.DELETE_LIBRARY_BUTTON'),
+        cancelLabel: t('COPY.CANCEL'),
+        destructive: true,
+      },
+    );
+    if (!confirmed) return;
+    try {
+      await deleteLibrary(lib.id);
+      setSelected((prev) => (prev?.id === lib.id ? null : prev));
+      showToast(t('COPY.DELETE_LIBRARY_SUCCESS', { name: lib.name }));
+    } catch (err: unknown) {
+      showToast(err instanceof Error ? err.message : 'Failed to delete library', true);
+    }
+  }, [confirmAction, deleteLibrary, showToast, t]);
+
   const totalRevenue = libraries.reduce((sum, l) => sum + l.revenue, 0);
   const activeCount = libraries.filter((l) => l.status === 'Active').length;
   const totalStudents = libraries.reduce((sum, l) => sum + (l.students || 0), 0);
@@ -170,9 +192,10 @@ export default function SuperadminLibrariesOverviewPageClient() {
         onToggleAdminPanel: handleToggleAdminPanel,
         onImpersonate: (lib) => setImpersonateLib(lib),
         onDuplicate: handleDuplicateLibrary,
+        onDelete: (lib) => void handleDeleteLibrary(lib),
         showToast,
       }),
-    [handleDuplicateLibrary, handleSuspend, handleToggleAdminPanel, locale, showToast, t],
+    [handleDeleteLibrary, handleDuplicateLibrary, handleSuspend, handleToggleAdminPanel, locale, showToast, t],
   );
 
   if (loading) return <SuperadminLibrariesOverviewListSkeleton />;

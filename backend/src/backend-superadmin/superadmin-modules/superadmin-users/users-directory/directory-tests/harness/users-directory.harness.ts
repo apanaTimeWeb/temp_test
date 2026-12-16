@@ -79,6 +79,12 @@ function createRepositoryDouble(): UsersDirectoryRepositoryPort {
       store.set(id, updated);
       return updated;
     },
+    async softDeleteByIdAsync(id) {
+      const existing = store.get(id);
+      if (!existing) return undefined;
+      store.delete(id);
+      return existing;
+    },
     async recordWhatsappDispatchAsync() {},
     async listLibrariesAsync() {
       return [];

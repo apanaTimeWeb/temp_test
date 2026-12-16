@@ -8,4 +8,5 @@ export const MANAGER_COMMUNICATION_NOTIFICATION_CENTER_API = {
   DISMISS: (id: string) => `/api/v1/manager/communication/notifications/${encodeURIComponent(id)}` as const,
   CLEAR_ALL: '/api/v1/manager/communication/notifications/clear-all' as const,
   MEMBERS_DIRECTORY: '/api/v1/manager/communication/notifications/member-options' as const,
+  QUICK_TEMPLATES: '/api/v1/manager/communication/notifications/quick-templates' as const,
 } as const;
