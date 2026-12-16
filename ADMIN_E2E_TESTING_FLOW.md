@@ -94,7 +94,7 @@
 | 2.1.1 | **Shift Add, Edit, Import & Soft-Delete Confirmation** | `AdminShiftsManagementAddModal.tsx`, `AdminShiftsManagementEditModal.tsx`, `AdminShiftsManagementImportModal.tsx` | `POST /api/v1/admin/shifts`<br>`PATCH /api/v1/admin/shifts/:id`<br>`DELETE /api/v1/admin/shifts/:id` | **Negative:** Submit empty shift name, inverted timings, or negative `monthlyFeeMinor` → validation blocks submit cleanly. **Positive:** Create shifts (`Morning`, `Evening`) even when `All Branches` is active (`201`), verify `monthlyFeeMinor` price displays (`700 / mo`, `800 / mo`) and real occupancy, edit via **Edit Modal**, import shifts via **Import Modal** (`H:mm` zero-padding e.g. `6:00`), soft-delete a scratch shift via confirmation dialog (`DELETE .../:id`), verify `<AdminTablePagination>`, and hard-reload to confirm PostgreSQL persistence (zero `localStorage`). | [ ] |
 | 2.2 | **Seats Management (CRUD + Status Toggle)** | `http://localhost:3000/admin/admin_seats/seats_management` (`AdminSeatFormModal.tsx`) | `GET` / `POST /api/v1/admin/seats`<br>`PATCH` / `DELETE /api/v1/admin/seats/:id` | **Negative:** duplicate seat code (`409`) or empty seat code blocked cleanly. **Positive:** verify Phase 0.5/2.3 seats show real `seatCode`, pagination & Refresh work, create/edit seat via **`AdminSeatFormModal`**, toggle operational/maintenance status, soft-delete a scratch seat (`DELETE .../:id`), and hard-reload persistence check. | [ ] |
 | 2.3 | **Seats Matrix & Bulk Generate** | `http://localhost:3000/admin/admin_seats/seats_matrix` | `GET /api/v1/admin/seats_shifts_lockers/seat-matrix` | Verify `200 OK` (no `401`), switch shift tabs (`All`, `Morning`, `Evening`), and confirm seat grid tiles maintain clean spacing & legibility on `375px` mobile and `1440px` desktop. | [ ] |
-| 2.3.1 | **Seats Matrix — Bulk Generate & Detail Modals** | `AdminSeatsMatrixBulkGenerateModal.tsx`, `AdminSeatsMatrixSeatDetailModal.tsx` | `POST /api/v1/admin/seats_shifts_lockers/seat-matrix/seats`<br>`PATCH /api/v1/admin/seats_shifts_lockers/seat-matrix/:id/status` | **Negative:** invalid range/prefix (`start > end`) or marking an actively occupied seat `FREE` while an active member is assigned blocked cleanly. **Positive:** Bulk Generate (`A-01` to `A-10`), open **Seat Detail Modal** (loads live shifts/plans/lockers) to allocate (`OCCUPIED`), set maintenance (`MAINTENANCE`), or release (`FREE`). | [ ] |
+| 2.3.1 | **Seats Matrix — Bulk Generate & Detail Modals** | `AdminSeatsMatrixBulkGenerateModal.tsx`, `AdminSeatsMatrixSeatDetailModal.tsx` | `POST /api/v1/admin/seats_shifts_lockers/seat-matrix/seats`<br>`PATCH /api/v1/admin/seats_shifts_lockers/seat-matrix/:id/status`<br>`POST .../:id/allocate`, `POST .../:id/vacate`<br>`PATCH .../:id/shift` | **Negative:** invalid range/prefix (`start > end`) or marking an actively occupied seat `FREE` while an active member is assigned blocked cleanly. **Positive:** Bulk Generate (`A-01` to `A-10`), open **Seat Detail Modal** (loads live shifts/plans/lockers) to allocate (`POST .../:id/allocate`), switch shift (`PATCH .../:id/shift`), vacate (`POST .../:id/vacate`), or set status (`FREE`/`OCCUPIED`/`MAINTENANCE` via `PATCH .../:id/status`). | [ ] |
 | 2.4 | **Shifts Gap Analysis & Overstay Audit** | `http://localhost:3000/admin/admin_shifts/shifts_gap` (`AdminShiftsGapOverstayAuditTable.tsx`) | `GET /api/v1/admin/shifts/gap` | Verify `200 OK` (`active = true` shifts with real `currency`), filter by **any DB-created shift** (including custom shifts from 2.1.1), verify exact `startTime – endTime`, verify bottom **Overstay Audit Table** syncs with shift filter + branch selector + pagination reset + Refresh. | [ ] |
 | 2.5 | **Lockers Matrix & Policy Settings** | `http://localhost:3000/admin/admin_lockers/lockers_matrix` | `GET /api/v1/admin/seats_shifts_lockers/lockers`<br>`GET` / `PUT /api/v1/admin/seats_shifts_lockers/lockers/policy`<br>`POST .../lockers`, `PATCH .../lockers/:id` | **Negative:** negative security deposit or lost-key penalty blocked cleanly; releasing an occupied locker without settlement warns cleanly. **Positive:** load matrix & DB-persisted deposit/penalty policy, update **Settings Modal** (`PUT .../policy`), hard-reload confirms DB persistence, open **Detail Modal** to allot locker, apply lost-key penalty, and release locker. | [ ] |
 
@@ -180,6 +180,26 @@
 | 8B.4 | **Admin Locks / Suspends / Soft-Deletes Branch Manager or Revokes Session** (`7.1` `staff_directory` or `1.3` `settings_security`) | **Manager** active session + `/auth/login` | Revoked/deactivated/deleted Branch Manager receives `401`/`403` and cannot log in; after Admin **Re-activates**, login succeeds again. | [ ] |
 | 8B.5 | **Admin Publishes, Edits & Soft-Deletes Notice / Complaint Resolution / Asset** (`6.5`, `8.1`, `8.2`, `8.4`) | **Manager** `communication_notification_center`, `communication_complaints`, `communication_whatsapp_templates`, `assets_register` | Notice, template, resolved complaint status, and deleted scratch asset/notice stay synced in Manager after reload. | [ ] |
 | 8B.6 | **Superadmin Edits Subscription, Suspends Branch, or Publishes Notice** (`SUPERADMIN_E2E_TESTING_FLOW` Phase 3/5/6) | **Admin** `settings_profile?view=subscription`, `settings_branches`, `settings_support` (Announcements) | Updated SaaS subscription/quotas, branch status, and platform notices render accurately in Admin. | [ ] |
+| 8B.7 | **Admin Updates Auto-Suspend Grace Days / Rule** (`5.5` `finance_auto_suspend`, `public.admin_auto_suspend_rules`) | **Manager** `/manager/manager_finance/finance_auto_suspend` | Manager auto-suspend view reflects updated grace days & rule settings after reload. | [ ] |
+| 8B.8 | **Security Policy & Fraud Alert Sync** (`1.3` `settings_security`, `public.admin_security_policies` / `admin_security_fraud_alerts`) | **Manager** `/manager/manager_settings/settings_security` ↔ **Admin** `settings_security` | Updated lockout/security policy rules and fraud alerts stay consistent across Admin and Manager after reload. | [ ] |
+| 8B.9 | **Manager Edits Branch Info / Wi-Fi QR** (`public.admin_branch_settings`) | **Manager** `/manager/manager_settings/settings_branch_info` → **Admin** `settings_branches` | Branch operational fields updated by Manager appear accurately in Admin `settings_branches` after reload. | [ ] |
+| 8B.10 | **Referrals & Payout Voucher Sync** (`5.4` `finance_referrals`, `public.admin_referrals` / `admin_referral_payout_vouchers`) | **Manager** `members_referral_bonus` ↔ **Admin** `finance_referrals` | Referral created/approved in Manager appears in Admin; payout voucher issued in Admin reflects back in Manager after reload. | [ ] |
+| 8B.11 | **Refunds & Security Deposits Sync** (`5.2`–`5.3`, `public.admin_refunds` / `admin_security_deposits`) | **Manager** `finance_security_deposits` → **Admin** `finance_refunds` & `finance_security_deposits` | Deposit deductions/refunds recorded in Manager match exact minor-unit INR amounts in Admin ledgers after reload. | [ ] |
+| 8B.12 | **WhatsApp Logs & Templates Sync** (`8.4`–`8.5`, `public.admin_whatsapp_logs` / `admin_whatsapp_templates`) | **Manager** `communication_whatsapp_templates` & `communication_whatsapp_logs` ↔ **Admin** | Manager test/alert/reminder logs appear in Admin `communication_whatsapp_logs` (retry works); Manager template edits sync to Admin; Admin template soft-deletes remove from Manager. | [ ] |
+| 8B.13 | **Notifications Dispatch & Read State Sync** (`8.3`, `public.admin_notifications`) | **Admin** `communication_notification_center` & Bell ↔ **Manager** Notification Center & Bell | Dispatched notifications and read/unread state stay accurate across Admin and Manager after reload. | [ ] |
+| 8B.14 | **Admin Profile Edit & Audit Trail Sync** (`1.1.1`, `public.superadmin_users_directory_records` / `public.audit_logs`) | **Admin** `settings_profile?view=edit` → **Superadmin** `users_directory`, `system_audit_logs` & Admin `settings_security -> Audit Trail` | Admin profile changes propagate to Superadmin `users_directory`; Admin mutations persist in `public.audit_logs` with accurate `actor_id` and `?format=rag` PII redaction. | [ ] |
+
+---
+
+## Phase 8C: Cross-Role RBAC Negative Matrix & Idempotency Replay Proof (Mandatory Security Gate)
+
+| Step | Probe / Request | Expected HTTP / DB Result | Status |
+|---|---|---|---|
+| 8C.1 | **Unauthenticated Access** → `GET /api/v1/admin/dashboard/overview`, `GET /api/v1/admin/members` | Strictly `401 Unauthorized` (zero data leak). | [ ] |
+| 8C.2 | **Manager JWT → Admin API** (`GET /api/v1/admin/staff_payroll`, `PATCH /api/v1/admin/accounts/daily-settlements/:id/approve`) | Strictly `403 Forbidden`. | [ ] |
+| 8C.3 | **Admin JWT → Superadmin API** (`GET /api/v1/superadmin/libraries/directory`, `POST /api/v1/superadmin/plans/catalog`) | Strictly `403 Forbidden`. | [ ] |
+| 8C.4 | **Cross-Tenant Library Spoof** (Library A Admin JWT requesting Library B `libraryId` on `/api/v1/admin/members` & `/api/v1/admin/settings/branches`) | Strictly `403 Forbidden` or scoped strictly to Library A (zero Library B rows leaked). | [ ] |
+| 8C.5 | **Idempotency-Key Replay Proof** (replay identical `POST` with same `Idempotency-Key` UUID header on **Expense Create**, **Shift Create**, and **Refund Create**) | Returns consistent response without `500`, and PostgreSQL contains strictly **1** created row (zero duplicates). | [ ] |
 
 ---
 
@@ -197,6 +217,64 @@
 | 9.6 | **Modal / Dialog Containment & Keyboard Nav** | Add Member/Branch/Expense, Seat Detail, Receipt, Salary Slip | Open modals on both `1440×900` and `375×812`: dialog stays within `max-h-[90vh]`, internal content scrolls smoothly without hiding footer action buttons, and Close (`X`) / `Escape` / backdrop work properly. | [ ] |
 | 9.7 | **Light / Dark Contrast & Bilingual (`en` ↔ `hi`)** | Both Themes & Locales | Verify headings, table cells, status pills (`ACTIVE`/`SUSPENDED`/`LOCKED`/`ON_HOLD`/`DISBURSED`), inputs, `SearchableCombobox` popovers, and validation alerts remain legible in **Light & Dark modes** and render clean translations in **both `en` and `hi`** (zero raw `COPY.*` keys). | [ ] |
 | 9.8 | **Error Recovery & Invalid Route Boundaries** | `loading.tsx`, `error.tsx`, `not-found.tsx` | Simulate temporary `500` API error → loading skeleton transitions cleanly to localized `role="alert"` banner with working **Retry** button; visit `/admin/admin_members/nonexistent-subpage` → clean `not-found` view with Dashboard link. | [ ] |
+| 9.9 | **Automated UI Geometry, Button Shape, Spacing & Overflow Probe** | DevTools Console / `chrome-devtools-mcp evaluate_script` at `375×812`, `768×1024`, `1024×768`, `1440×900` | Run the snippet below on each core screen + open modal; confirm `overflowX === false`, `clippedButtons.length === 0`, `crowdedPairs.length === 0`, `overlappingPairs.length === 0`, `alerts.length === 0`, and `missingAria.length === 0`. | [ ] |
+| 9.10 | **End-of-Test Cleanup & Client `GO / NO-GO` Sign-Off** | Scratch Data + Policy/Theme/Locale | Delete scratch `E2E*` records (shifts, seats, plans, coupons, members, expenses, assets, notices, staff); restore auto-suspend/security/locker policy defaults, theme, and locale (`en`); complete sign-off sheet below. | [ ] |
+
+### Runnable UI Geometry, Button Shape, Spacing & Overflow Snippet (Paste into DevTools / `evaluate_script`)
+```js
+(() => {
+  const vis = (el) => {
+    const s = getComputedStyle(el), r = el.getBoundingClientRect();
+    return s.display !== 'none' && s.visibility !== 'hidden' && Number(s.opacity) > 0 && r.width > 0 && r.height > 0;
+  };
+  const btns = [...document.querySelectorAll('button, a[role="button"], [role="button"]')].filter(vis);
+  const clippedButtons = btns.filter(b => b.scrollWidth > b.clientWidth + 2).map(b => b.innerText.trim() || b.getAttribute('aria-label'));
+  const missingAria = btns.filter(b => !b.innerText.trim() && !b.getAttribute('aria-label') && !b.getAttribute('title')).length;
+  const crowdedPairs = [], overlappingPairs = [], shapeDrift = [];
+  const radii = [...new Set(btns.filter(b => b.innerText.trim()).map(b => getComputedStyle(b).borderRadius))];
+  for (let i = 0; i < btns.length; i++) {
+    const a = btns[i].getBoundingClientRect();
+    for (let j = i + 1; j < btns.length; j++) {
+      const b = btns[j].getBoundingClientRect();
+      if (Math.abs(a.top - b.top) < Math.min(a.height, b.height) * 0.6) {
+        const gapX = Math.max(b.left - a.right, a.left - b.right);
+        const gapY = Math.max(b.top - a.bottom, a.top - b.bottom);
+        if (gapX < 0 && gapY < 0) overlappingPairs.push([btns[i].innerText.trim(), btns[j].innerText.trim()]);
+        else if (gapX >= 0 && gapX < 6 && btns[i].parentElement === btns[j].parentElement) crowdedPairs.push([btns[i].innerText.trim(), btns[j].innerText.trim(), Math.round(gapX)]);
+      }
+    }
+  }
+  const modalsClipped = [...document.querySelectorAll('[role="dialog"]')].filter(vis).filter(m => {
+    const r = m.getBoundingClientRect();
+    return r.right > window.innerWidth + 1 || r.left < -1 || r.height > window.innerHeight + 1;
+  }).length;
+  if (radii.length > 4) shapeDrift.push(...radii);
+  return {
+    viewport: `${window.innerWidth}x${window.innerHeight}`,
+    overflowX: document.documentElement.scrollWidth > window.innerWidth + 1,
+    scrollWidth: document.documentElement.scrollWidth,
+    innerWidth: window.innerWidth,
+    alerts: [...document.querySelectorAll('[role="alert"]')].map(a => a.innerText.trim()).filter(Boolean),
+    clippedButtons,
+    crowdedPairs,
+    overlappingPairs,
+    missingAria,
+    modalsClipped,
+    buttonRadiiCount: radii.length,
+    shapeDrift,
+  };
+})();
+```
+
+### Final Client Hand-Off Sign-Off Sheet (Admin)
+| Gate | Status (`PASS` / `FAIL`) | Evidence / Reviewer Notes | Date |
+|---|---|---|---|
+| All `34/34` Leaf Pages + Phase 0 Handoff Verified | `[ ] PASS  [ ] FAIL` | | |
+| Bidirectional Cross-Portal Sync (`8B.1`–`8B.14`) Verified | `[ ] PASS  [ ] FAIL` | | |
+| RBAC Negative Matrix & Idempotency Replay (`8C.1`–`8C.5`) Verified | `[ ] PASS  [ ] FAIL` | | |
+| UI Geometry, Button Shape, Spacing & Mobile (`9.1`–`9.9`) Verified | `[ ] PASS  [ ] FAIL` | | |
+| Scratch Test Data Cleaned & Policies Restored (`9.10`) | `[ ] PASS  [ ] FAIL` | | |
+| **Release Recommendation** | **`[ ] GO  [ ] NO-GO`** | **Tester / Approver:** | |
 
 ---
 
@@ -232,7 +310,7 @@ Several Admin modules are supervisory/audit views where operational creation hap
 | **Settings Security** | `/api/v1/admin/settings/security/policy`, `/fraud-alerts`, `/sessions`, `/:sessionId`, `/failed-logins`, `/users`, `/:userId/status`, `/events` | `GET`, `PUT`, `PATCH`, `DELETE` | Phase 1.3 |
 | **Settings Support** | `/api/v1/admin/support`, `/announcements`, `/:id` | `GET`, `POST` | Phase 1.4 |
 | **Shifts & Gap** | `/api/v1/admin/shifts`, `/:id`, `/shifts/gap` | `GET`, `POST`, `PATCH`, `DELETE` | Phase 2.1 / 2.4 |
-| **Seats & Matrix** | `/api/v1/admin/seats`, `/:id`, `/seats_shifts_lockers/seat-matrix`, `/seats`, `/:id/status` | `GET`, `POST`, `PATCH`, `DELETE` | Phase 2.2 / 2.3 |
+| **Seats & Matrix** | `/api/v1/admin/seats`, `/:id`, `/seats_shifts_lockers/seat-matrix`, `/seats`, `/:id/status`, `/:id/allocate`, `/:id/vacate`, `/:id/shift` | `GET`, `POST`, `PATCH`, `DELETE` | Phase 2.2 / 2.3 |
 | **Lockers Matrix** | `/api/v1/admin/seats_shifts_lockers/lockers`, `/policy`, `/:id` | `GET`, `POST`, `PUT`, `PATCH` | Phase 2.5 |
 | **Membership Plans** | `/api/v1/admin/members/plans`, `/pricing-rules`, `/:id` | `GET`, `POST`, `PUT`, `PATCH`, `DELETE` | Phase 3.1 |
 | **Member Coupons** | `/api/v1/admin/members/coupons`, `/:id` | `GET`, `POST`, `PATCH`, `DELETE` | Phase 3.2 |

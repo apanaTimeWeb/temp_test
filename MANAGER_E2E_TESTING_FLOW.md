@@ -161,6 +161,28 @@
 | 8.5 | `/admin/admin_settings/settings_support` & `/admin/admin_assets/assets_register` | Branch ticket created in Manager `settings_help_support` (Phase 1.3) appears in Admin `settings_support`; Asset created/updated/deleted in Manager (`assets_register` Phase 6.4) reflects in Admin `assets_register` (and vice versa) after reload. | [ ] |
 | 8.6 | **Bidirectional Delete & Access Lock Check (Admin → Manager)** | Admin **soft-deletes** a scratch Plan/Coupon/Shift/Seat/Notice/Member OR **suspends/locks** Manager account (`staff_directory` / `settings_security`) → confirm deleted items vanish from Manager `new_admission` / `seats_matrix` / `members_directory` after reload and locked Manager receives `401`/`403` until re-activated. | [ ] |
 | 8.7 | `/admin/admin_dashboard/dashboard_overview` | Admin KPIs (Active Members, Occupied Seats, Monthly Revenue) reflect all Manager operations cleanly. | [ ] |
+| 8.8 | **Manager 2FA Enable ↔ Superadmin Reset MFA** (`public.user_mfa_enrollments`) | Enable TOTP 2FA in Manager `settings_security?tab=2fa` → Superadmin sees Enabled in `users_roles_permissions` (**User Security & Sessions**) / `security_mfa` → Superadmin clicks **Reset MFA Token** → reload Manager `settings_security?tab=2fa` and confirm MFA reverted to Pending/Disabled. | [ ] |
+| 8.9 | **Admin Auto-Suspend Rules → Manager** (`public.admin_auto_suspend_rules`) | Admin updates grace days/rule in `/admin/admin_finance/finance_auto_suspend` → hard-reload Manager `finance_auto_suspend` and confirm updated rule/grace days reflect. | [ ] |
+| 8.10 | **Security Policy & Fraud Alert Sync** (`public.admin_security_policies` / `admin_security_fraud_alerts`) | Verify lockout/security policy edits and fraud alerts stay consistent between Admin and Manager `settings_security` after reload. | [ ] |
+| 8.11 | **Manager Branch Info / Wi-Fi QR → Admin** (`public.admin_branch_settings`) | Update editable branch info in Manager `settings_branch_info` → hard-reload Admin `settings_branches` and confirm updated values appear. | [ ] |
+| 8.12 | **Referrals & Payout Vouchers Sync** (`public.admin_referrals` / `admin_referral_payout_vouchers`) | Referral created/approved in Manager `members_referral_bonus` appears in Admin `finance_referrals`; payout voucher issued in Admin reflects back in Manager after reload. | [ ] |
+| 8.13 | **Refunds & Security Deposits Sync** (`public.admin_refunds` / `admin_security_deposits`) | Deposit deductions/refunds recorded in Manager `finance_security_deposits` match exact minor-unit INR amounts in Admin `finance_refunds` & `finance_security_deposits` after reload. | [ ] |
+| 8.14 | **WhatsApp Logs & Templates Sync** (`public.admin_whatsapp_logs` / `admin_whatsapp_templates`) | Manager test/alert/reminder logs appear in Admin `communication_whatsapp_logs` (with retry); Manager template edits sync to Admin; Admin template soft-deletes remove from Manager. | [ ] |
+| 8.15 | **Notifications Dispatch & Read State Sync** (`public.admin_notifications`) | Dispatched notifications and read/unread state stay synced across Manager and Admin `communication_notification_center` & header bell after reload. | [ ] |
+
+---
+
+## Phase 8B: Cross-Role RBAC Negative Matrix, Idempotency Replay & Field Edge Cases (Mandatory Security Gate)
+
+| Step | Probe / Edge Case | Expected HTTP / UI / DB Result | Status |
+|---|---|---|---|
+| 8B.1 | **Unauthenticated Access** → `GET /api/v1/manager/dashboard/overview`, `POST /api/v1/manager/finance/collect-fee` | Strictly `401 Unauthorized` (zero data leak). | [ ] |
+| 8B.2 | **Manager JWT → Admin API** (`GET /api/v1/admin/staff_payroll`, `PATCH /api/v1/admin/accounts/daily-settlements/:id/approve`) | Strictly `403 Forbidden`. | [ ] |
+| 8B.3 | **Manager JWT → Superadmin API** (`GET /api/v1/superadmin/dashboard/overview`, `POST /api/v1/superadmin/users/security-accounts/lock`) | Strictly `403 Forbidden`. | [ ] |
+| 8B.4 | **Cross-Branch Scope Spoof** (Branch A Manager JWT requesting Branch B `branchId` on `/api/v1/manager/members/directory` & `/api/v1/manager/finance/collect-fee`) | Strictly `403 Forbidden` or scoped strictly to Branch A (zero Branch B rows leaked). | [ ] |
+| 8B.5 | **Idempotency-Key Replay Proof** (replay identical `POST` with same `Idempotency-Key` UUID header on **Collect Fee**, **New Admission**, and **Daily Settlement**) | Returns consistent response without `500`, and PostgreSQL contains strictly **1** created payment / admission / settlement row. | [ ] |
+| 8B.6 | **QR Scanner Camera Permission Denied Fallback** (`attendance_qr_scanner`) | Deny camera permission in browser (`375×812` & desktop) → shows clear non-crashing permission banner/fallback; manual Smart ID check-in continues to work cleanly. | [ ] |
+| 8B.7 | **Offline / Network Drop Recovery & Double-Click Protection** (**Collect Fee**, **New Admission**, **Daily Settlement**) | Toggle DevTools **Offline** on submit → clean error toast/banner with retry (zero silent loss or blank crash); restore network and rapid double-click **Submit** → button stays disabled (`isPending`) and commits strictly **1** DB row. | [ ] |
 
 ---
 
@@ -178,6 +200,64 @@
 | 9.6 | **Modal / Drawer Containment & Focus Order** | Seat Swap, Photo KYC, ID Card Preview, Collect Fee Receipt, Denomination Handover | Open modals on both `1440×900` and `375×812`: dialog stays within `max-h-[90vh]`, internal body scrolls without hiding footer action buttons, and Close (`X`) + `Escape` + backdrop dismiss cleanly. | [ ] |
 | 9.7 | **Light / Dark Contrast & Bilingual (`en` ↔ `hi`)** | Both Themes & Locales | Verify high-contrast text in Light & Dark modes across KPI cards, tables, status pills (`PRESENT`/`ABSENT`/`PAID`/`LOCKED`/`EXCUSED`), `SearchableCombobox` popovers, and validation alerts; switch `en` ↔ `hi` with zero raw translation keys. | [ ] |
 | 9.8 | **Error Recovery & Invalid Route Boundaries** | `loading.tsx`, `error.tsx`, `not-found.tsx` | Simulate temporary `500` API error → loading skeleton transitions cleanly to localized `role="alert"` error banner with working **Retry** button; visit `/manager/manager_members/nonexistent-subpage` → clean `not-found` screen with Dashboard return link. | [ ] |
+| 9.9 | **Automated UI Geometry, Button Shape, Spacing & Overflow Probe** | DevTools Console / `chrome-devtools-mcp evaluate_script` at `375×812`, `768×1024`, `1024×768`, `1440×900` | Run the snippet below on each core desk screen + open modal; confirm `overflowX === false`, `clippedButtons.length === 0`, `crowdedPairs.length === 0`, `overlappingPairs.length === 0`, `alerts.length === 0`, and `missingAria.length === 0`. | [ ] |
+| 9.10 | **End-of-Test Cleanup & Client `GO / NO-GO` Sign-Off** | Scratch Data + Settings/Theme/Locale | Delete scratch `E2E*` test records (enquiries, alumni, maintenance tickets, expenses, notifications, assets); reset mutated branch info, 2FA test enrollment, theme, and locale (`en`); fill sign-off sheet below. | [ ] |
+
+### Runnable UI Geometry, Button Shape, Spacing & Overflow Snippet (Paste into DevTools / `evaluate_script`)
+```js
+(() => {
+  const vis = (el) => {
+    const s = getComputedStyle(el), r = el.getBoundingClientRect();
+    return s.display !== 'none' && s.visibility !== 'hidden' && Number(s.opacity) > 0 && r.width > 0 && r.height > 0;
+  };
+  const btns = [...document.querySelectorAll('button, a[role="button"], [role="button"]')].filter(vis);
+  const clippedButtons = btns.filter(b => b.scrollWidth > b.clientWidth + 2).map(b => b.innerText.trim() || b.getAttribute('aria-label'));
+  const missingAria = btns.filter(b => !b.innerText.trim() && !b.getAttribute('aria-label') && !b.getAttribute('title')).length;
+  const crowdedPairs = [], overlappingPairs = [], shapeDrift = [];
+  const radii = [...new Set(btns.filter(b => b.innerText.trim()).map(b => getComputedStyle(b).borderRadius))];
+  for (let i = 0; i < btns.length; i++) {
+    const a = btns[i].getBoundingClientRect();
+    for (let j = i + 1; j < btns.length; j++) {
+      const b = btns[j].getBoundingClientRect();
+      if (Math.abs(a.top - b.top) < Math.min(a.height, b.height) * 0.6) {
+        const gapX = Math.max(b.left - a.right, a.left - b.right);
+        const gapY = Math.max(b.top - a.bottom, a.top - b.bottom);
+        if (gapX < 0 && gapY < 0) overlappingPairs.push([btns[i].innerText.trim(), btns[j].innerText.trim()]);
+        else if (gapX >= 0 && gapX < 6 && btns[i].parentElement === btns[j].parentElement) crowdedPairs.push([btns[i].innerText.trim(), btns[j].innerText.trim(), Math.round(gapX)]);
+      }
+    }
+  }
+  const modalsClipped = [...document.querySelectorAll('[role="dialog"]')].filter(vis).filter(m => {
+    const r = m.getBoundingClientRect();
+    return r.right > window.innerWidth + 1 || r.left < -1 || r.height > window.innerHeight + 1;
+  }).length;
+  if (radii.length > 4) shapeDrift.push(...radii);
+  return {
+    viewport: `${window.innerWidth}x${window.innerHeight}`,
+    overflowX: document.documentElement.scrollWidth > window.innerWidth + 1,
+    scrollWidth: document.documentElement.scrollWidth,
+    innerWidth: window.innerWidth,
+    alerts: [...document.querySelectorAll('[role="alert"]')].map(a => a.innerText.trim()).filter(Boolean),
+    clippedButtons,
+    crowdedPairs,
+    overlappingPairs,
+    missingAria,
+    modalsClipped,
+    buttonRadiiCount: radii.length,
+    shapeDrift,
+  };
+})();
+```
+
+### Final Client Hand-Off Sign-Off Sheet (Manager)
+| Gate | Status (`PASS` / `FAIL`) | Evidence / Reviewer Notes | Date |
+|---|---|---|---|
+| All `36/36` Leaf Pages + `37/37` Controllers Verified | `[ ] PASS  [ ] FAIL` | | |
+| Bidirectional Cross-Portal Sync (`8.1`–`8.15`) Verified | `[ ] PASS  [ ] FAIL` | | |
+| RBAC, Idempotency & Edge Cases (`8B.1`–`8B.7`) Verified | `[ ] PASS  [ ] FAIL` | | |
+| UI Geometry, Button Shape, Spacing & Mobile (`9.1`–`9.9`) Verified | `[ ] PASS  [ ] FAIL` | | |
+| Scratch Test Data Cleaned & Settings Restored (`9.10`) | `[ ] PASS  [ ] FAIL` | | |
+| **Release Recommendation** | **`[ ] GO  [ ] NO-GO`** | **Tester / Approver:** | |
 
 ---
 

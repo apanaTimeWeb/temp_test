@@ -139,7 +139,7 @@
 |---|---|---|---|---|---|
 | 5.1 | **Subscriptions Overview** | `http://localhost:3000/superadmin/superadmin_subscriptions/subscriptions_overview` | `GET` / `POST /api/v1/superadmin/subscriptions/overview`<br>`GET .../summary`, `.../plans`<br>`GET .../:id/history`<br>`POST .../actions` | Plan selector loads live DB plans (`.../plans`, zero hardcoded array). Create subscription linking Phase 3 Library + Phase 2 Plan (`POST 201`), test Pause/Resume/Change Plan/Cancel via **Actions Modal** (`POST .../actions`), view **History Modal** (`GET .../:id/history`), Refresh, pagination, hard-reload persistence. | [ ] |
 | 5.2 | **Active Subscribers & Bulk WhatsApp** | `http://localhost:3000/superadmin/superadmin_subscriptions/subscriptions_active_subscribers` | `GET /api/v1/superadmin/subscriptions/active-subscribers`<br>`POST .../whatsapp-dispatch` | Confirm Phase 5.1 active subscriber appears with plan & renewal info; test Plan/Status `SearchableCombobox` filters, search, pagination, Refresh, and **Bulk WhatsApp Modal** (`POST .../whatsapp-dispatch`). | [ ] |
-| 5.3 | **Billing & Invoices** | `http://localhost:3000/superadmin/superadmin_billing/billing_invoices` | `GET` / `POST /api/v1/superadmin/billing/invoices`<br>`GET .../invoices/:id`, `.../libraries`<br>`POST .../credit-notes`<br>`GET` / `PUT .../failure-policy` | **Negative:** empty line items, negative rate, invalid GSTIN blocked cleanly. **Positive:** search/select Library (`GET .../libraries`), create GST invoice (`POST 201`) verifying minor-unit INR formatting, inspect **Detail Modal** (`GET .../:id`), issue **Credit Note** (`POST .../credit-notes`), update **Payment Failure Policy** (`PUT .../failure-policy`), pagination, hard-reload persistence. | [ ] |
+| 5.3 | **Billing & Invoices** | `http://localhost:3000/superadmin/superadmin_billing/billing_invoices` | `GET` / `POST /api/v1/superadmin/billing/invoices`<br>`GET .../invoices/:id`, `.../libraries`<br>`POST .../credit-notes`<br>`GET` / `PUT .../failure-policy`<br>`GET /api/v1/superadmin/accounting/financial-ledger/journals` | **Negative:** empty line items, negative rate, invalid GSTIN blocked cleanly. **Positive:** search/select Library (`GET .../libraries`), create GST invoice (`POST 201`) verifying minor-unit INR formatting, inspect **Detail Modal** (`GET .../:id`), issue **Credit Note** (`POST .../credit-notes`), update **Payment Failure Policy** (`PUT .../failure-policy`), verify **Financial Ledger Journals** (`GET .../accounting/financial-ledger/journals` and `?format=rag` returning `text/markdown; charset=utf-8` with PII redacted), pagination, hard-reload persistence. | [ ] |
 | 5.3A | **Outstanding Revenue Reports** | `http://localhost:3000/superadmin/superadmin_billing/billing_revenue_reports` | `GET /api/v1/superadmin/billing/outstanding-revenue-reports`<br>`POST .../late-fee` | Verify aging KPIs, `SearchableCombobox` filters, Refresh, Retry on error banner, pagination, and **Apply Late Fee** action with confirmation & persistence after reload. | [ ] |
 | 5.3B | **Transactions Ledger** | `http://localhost:3000/superadmin/superadmin_billing/billing_transactions` | `GET /api/v1/superadmin/billing/transactions-ledger` | Verify platform ledger rows, minor-unit INR display, status/method filters, search, Reset Filters, Refresh, Retry on error, and pagination. | [ ] |
 | 5.4 | **Usage Overview** | `http://localhost:3000/superadmin/superadmin_usage/usage_overview` | `GET /api/v1/superadmin/usage/overview`<br>`GET .../overview/summary`<br>`GET .../overview/libraries/:libraryId` | Verify aggregate 12-resource KPI summary matches DB totals, test planTier/severity filters & server pagination, Refresh, and open **Usage Detail Drawer** (`GET .../libraries/:libraryId`) checking charts/bars render without overflow on mobile (`375px`). | [ ] |
@@ -163,7 +163,7 @@
 | Step | Submodule / Screen | Frontend URL | Backend Endpoint | What to Test & Expected Result | Status |
 |---|---|---|---|---|---|
 | 7.1 | **Integrations Overview (Gateways, Webhooks, API Keys, Rate Limits, Logs)** | `http://localhost:3000/superadmin/superadmin_integrations/integrations_overview` | `GET /api/v1/superadmin/integrations/summary`, `/entitlements`, `/libraries`, `/logs`, `/logs/:logId`<br>`GET`/`POST`/`PATCH` `/gateways`, `/gateways/:id/test`, `/toggle`<br>`GET`/`POST`/`DELETE` `/webhooks`, `/:id/ping`, `/retries`, `/:deliveryId/retry`<br>`GET`/`POST`/`DELETE` `/api-keys`, `/:keyId/rotate`<br>`GET`/`PUT` `/rate-limits`, `POST /api-guard-probe` | **Negative:** non-HTTPS webhook URL, missing API key name/scopes, or negative rate limits blocked cleanly. **Positive:** configure & test/toggle Gateway, generate API key (secret shown **once** + Rotate + Revoke), create Webhook + **Ping** + retry failed delivery, update Rate Limits, run **API Guard Probe**, view Integration Logs & Entitlements, Refresh, pagination, reload persistence. | [ ] |
-| 7.2 | **Data Overview** | `http://localhost:3000/superadmin/superadmin_data/data_overview` | `GET /api/v1/superadmin/data/overview/metrics`, `/rpo-rto-status`, `/recent-activity`, `/storage-breakdown`<br>`POST /api/v1/superadmin/data/overview/quick-backup` | Verify RPO/RTO cards, storage breakdown & recent activity load cleanly; trigger **Quick Backup Modal** (`POST .../quick-backup`), hard-reload to confirm activity log persists. | [ ] |
+| 7.2 | **Data Overview** | `http://localhost:3000/superadmin/superadmin_data/data_overview` | `GET /api/v1/superadmin/data/overview/metrics`, `/rpo-rto-status`, `/recent-activity`, `/storage-breakdown`<br>`POST /api/v1/superadmin/data/overview/quick-backup`<br>`POST /api/v1/superadmin/data/overview/restore-drill` | Verify RPO/RTO cards, storage breakdown & recent activity load cleanly; trigger **Quick Backup Modal** (`POST .../quick-backup`) and **Restore Drill** (`POST .../restore-drill`, also aliased on `/api/v1/superadmin/data-resilience/restore-drill`), hard-reload to confirm both actions persist in activity logs & `audit_logs`. | [ ] |
 | 7.3 | **Backup Operations** | `http://localhost:3000/superadmin/superadmin_data/data_backup_operations` | `GET` / `POST /api/v1/superadmin/data/backup-operations/schedules`<br>`PATCH .../schedules/:id`, `.../schedules/:id/toggle`<br>`POST /api/v1/superadmin/data/backup-operations/full-platform-backup` | Create/edit backup schedule (`POST`/`PATCH`), toggle enabled/paused (`PATCH .../toggle`), trigger **Full Platform Backup Modal** (`POST .../full-platform-backup`), test pagination, Refresh & reload persistence. | [ ] |
 | 7.4 | **Export Management** | `http://localhost:3000/superadmin/superadmin_data/data_export_management` | `GET .../exports/overview`, `/jobs`, `/tenants`, `/branches`<br>`POST .../exports/trigger`<br>`POST .../jobs/:id/cancel`, `GET .../jobs/:id/download` | Select Tenant/Branch (`SearchableCombobox`), trigger async export (`POST .../trigger`), inspect job queue table + pagination, test **Cancel Job** (`POST .../cancel`) & **Download** (`GET .../download`), hard-reload persistence. | [ ] |
 | 7.5 | **Import & Migration** | `http://localhost:3000/superadmin/superadmin_data/data_import_migration` | `GET .../imports/overview`, `/batches`, `/libraries`, `/batches/:batchId/errors.csv`<br>`POST .../imports/validate`, `/commit`, `/batches/:batchId/rollback` | **Negative:** invalid CSV/bad rows flagged in **Validate** step (`POST .../validate`) with downloadable `errors.csv`. **Positive:** commit valid migration batch (`POST .../commit`), test **Rollback** confirmation (`POST .../rollback`), pagination & reload persistence. | [ ] |
@@ -210,6 +210,21 @@
 | 8B.3 | **Superadmin Locks Account or Revokes All Sessions** (`4.1` `users_directory` `Suspended` OR `4.3` `Security & Sessions -> Lock / Revoke All`) | Active **Admin** / **Manager** browser session + `/auth/login` | Existing Admin/Manager session immediately fails protected API calls (`401`) and fresh sign-in is rejected while locked/suspended; after Superadmin **Unlocks / Reactivates**, Admin/Manager signs in cleanly again. | [ ] |
 | 8B.4 | **Superadmin Publishes, Edits & Soft-Deletes Platform Notice** (`6.1` `communication_notices`) | **Admin** `/admin/admin_settings/settings_support` → **Announcements** tab | Created notice appears in Admin Announcements, edited title/body updates after reload, and soft-deleted scratch notice (`DELETE`) disappears cleanly. | [ ] |
 | 8B.5 | **Cross-Portal Handoff Lifecycle Check** (`4.1.1` + `ADMIN_E2E_TESTING_FLOW` + `MANAGER_E2E_TESTING_FLOW`) | Superadmin → Admin → Manager (`branches`, `plans`, `subscriptions`, `users`) | Verify Admin-deleted scratch Branch Manager (`staff_directory`) cannot log in at `/auth/login` and reflects revoked sessions/status cleanly. | [ ] |
+| 8B.6 | **Manager 2FA Enable → Superadmin Reset MFA** (`public.user_mfa_enrollments`) | **Manager** `/manager/manager_settings/settings_security?tab=2fa` → **Superadmin** `users_roles_permissions` (**User Security & Sessions**) / `security_mfa` → **Manager** | Manager enrolls/enables TOTP 2FA → Superadmin sees MFA **Enabled** → Superadmin clicks **Reset MFA Token** (`POST .../security-accounts/reset-mfa`) → Manager hard-reloads `settings_security?tab=2fa` and confirms MFA reverted to Pending/Disabled. | [ ] |
+| 8B.7 | **Admin Profile Edit → Superadmin Directory Sync** (`public.superadmin_users_directory_records`) | **Admin** `/admin/admin_settings/settings_profile?view=edit` → **Superadmin** `users_directory` | Admin updates name/email/phone & saves (`PATCH /api/v1/admin/settings/profile`) → Superadmin hard-reloads `users_directory` and sees the updated Admin record from `public.superadmin_users_directory_records`. | [ ] |
+| 8B.8 | **Cross-Portal Audit Log Sync** (`public.audit_logs`) | **Public Auth** + **Admin** + **Superadmin** → `system_audit_logs`, `security_audit_logs` & Admin `settings_security -> Audit Trail` | Verify login/signup/password-reset events, Admin mutations, and Superadmin mutations appear with accurate `actor_id`, operation, resource type, and timestamp; confirm `?format=rag` redacts PII fields. | [ ] |
+
+---
+
+## Phase 8C: Cross-Role RBAC Negative Matrix & Idempotency Replay Proof (Mandatory Security Gate)
+
+| Step | Probe / Request | Expected HTTP / DB Result | Status |
+|---|---|---|---|
+| 8C.1 | **Unauthenticated Access** → `GET /api/v1/superadmin/dashboard/overview`, `GET /api/v1/superadmin/users/directory` | Strictly `401 Unauthorized` (zero data leak). | [ ] |
+| 8C.2 | **Admin JWT → Superadmin API** (`GET /api/v1/superadmin/libraries/directory`, `POST /api/v1/superadmin/plans/catalog`) | Strictly `403 Forbidden` (role guard blocks privilege escalation). | [ ] |
+| 8C.3 | **Manager JWT → Superadmin API** (`GET /api/v1/superadmin/dashboard/overview`, `POST /api/v1/superadmin/users/security-accounts/lock`) | Strictly `403 Forbidden`. | [ ] |
+| 8C.4 | **Public Auth Brute-Force Lockout** (5 consecutive invalid passwords on `POST /api/auth/login`) | Returns `429 Too Many Requests` / locked account message; appears in `security_login_security` Locked Accounts and unlocks cleanly via Superadmin. | [ ] |
+| 8C.5 | **Idempotency-Key Replay Proof** (replay identical `POST` with the same `Idempotency-Key` UUID header on **Billing Invoice**, **Create Plan**, and **Quick Backup**) | Both calls return consistent response without `500`, and PostgreSQL contains strictly **1** created row (zero duplicate invoices/plans/jobs). | [ ] |
 
 ---
 
@@ -227,6 +242,64 @@
 | 9.6 | **Modal / Drawer Containment & Focus Order** | Create Library, Permission Matrix, User Security Audit, Invoice Detail, Diagnostics | Open each modal on both `1440×900` and `375×812`: dialog fits inside viewport (`max-h-[90vh]`), body scrolls internally while header/footer stay accessible, Close (`X`) + `Escape` + backdrop work, and `Tab` order never jumps behind the backdrop. | [ ] |
 | 9.7 | **Light & Dark Theme Contrast + Bilingual (`en` ↔ `hi`)** | Both Themes & Locales | Verify headings, secondary labels, table cells, status badges (`ACTIVE`/`LOCKED`/`SUCCESS`/`FAILED`/`PENDING`), `SearchableCombobox` menus, and error banners stay readable in **both Light and Dark modes** and in **both `en` and `hi`** (zero raw `COPY.*` keys). | [ ] |
 | 9.8 | **Error Recovery, Offline/500 Fallback & Invalid Routes** | Route boundaries (`not-found.tsx`, `error.tsx`, `loading.tsx`) | Simulate temporary `500` on list fetch → skeleton transitions cleanly to localized `role="alert"` banner with working **Retry** button; test `/superadmin/superadmin_users/nonexistent-subpage` → clean `404` / `not-found` view with Dashboard link. | [ ] |
+| 9.9 | **Automated UI Geometry, Button Shape, Spacing & Overflow Probe** | DevTools Console / `chrome-devtools-mcp evaluate_script` at `375×812`, `768×1024`, `1024×768`, `1440×900` | Run the snippet below on each representative route + open modal; confirm `overflowX === false`, `clippedButtons.length === 0`, `crowdedPairs.length === 0`, `overlappingPairs.length === 0`, `alerts.length === 0`, and `missingAria.length === 0`. | [ ] |
+| 9.10 | **End-of-Test Cleanup & Client `GO / NO-GO` Sign-Off** | Test Data + Mutated Policies/Theme/Locale | Delete all scratch `E2E*` records (coupons, notices, custom roles, test users, overrides, firewall rules); restore modified global settings, password policy, MFA enforcement, theme, and locale (`en`); fill sign-off sheet below. | [ ] |
+
+### Runnable UI Geometry, Button Shape, Spacing & Overflow Snippet (Paste into DevTools / `evaluate_script`)
+```js
+(() => {
+  const vis = (el) => {
+    const s = getComputedStyle(el), r = el.getBoundingClientRect();
+    return s.display !== 'none' && s.visibility !== 'hidden' && Number(s.opacity) > 0 && r.width > 0 && r.height > 0;
+  };
+  const btns = [...document.querySelectorAll('button, a[role="button"], [role="button"]')].filter(vis);
+  const clippedButtons = btns.filter(b => b.scrollWidth > b.clientWidth + 2).map(b => b.innerText.trim() || b.getAttribute('aria-label'));
+  const missingAria = btns.filter(b => !b.innerText.trim() && !b.getAttribute('aria-label') && !b.getAttribute('title')).length;
+  const crowdedPairs = [], overlappingPairs = [], shapeDrift = [];
+  const radii = [...new Set(btns.filter(b => b.innerText.trim()).map(b => getComputedStyle(b).borderRadius))];
+  for (let i = 0; i < btns.length; i++) {
+    const a = btns[i].getBoundingClientRect();
+    for (let j = i + 1; j < btns.length; j++) {
+      const b = btns[j].getBoundingClientRect();
+      if (Math.abs(a.top - b.top) < Math.min(a.height, b.height) * 0.6) {
+        const gapX = Math.max(b.left - a.right, a.left - b.right);
+        const gapY = Math.max(b.top - a.bottom, a.top - b.bottom);
+        if (gapX < 0 && gapY < 0) overlappingPairs.push([btns[i].innerText.trim(), btns[j].innerText.trim()]);
+        else if (gapX >= 0 && gapX < 6 && btns[i].parentElement === btns[j].parentElement) crowdedPairs.push([btns[i].innerText.trim(), btns[j].innerText.trim(), Math.round(gapX)]);
+      }
+    }
+  }
+  const modalsClipped = [...document.querySelectorAll('[role="dialog"]')].filter(vis).filter(m => {
+    const r = m.getBoundingClientRect();
+    return r.right > window.innerWidth + 1 || r.left < -1 || r.height > window.innerHeight + 1;
+  }).length;
+  if (radii.length > 4) shapeDrift.push(...radii);
+  return {
+    viewport: `${window.innerWidth}x${window.innerHeight}`,
+    overflowX: document.documentElement.scrollWidth > window.innerWidth + 1,
+    scrollWidth: document.documentElement.scrollWidth,
+    innerWidth: window.innerWidth,
+    alerts: [...document.querySelectorAll('[role="alert"]')].map(a => a.innerText.trim()).filter(Boolean),
+    clippedButtons,
+    crowdedPairs,
+    overlappingPairs,
+    missingAria,
+    modalsClipped,
+    buttonRadiiCount: radii.length,
+    shapeDrift,
+  };
+})();
+```
+
+### Final Client Hand-Off Sign-Off Sheet (Superadmin)
+| Gate | Status (`PASS` / `FAIL`) | Evidence / Reviewer Notes | Date |
+|---|---|---|---|
+| All `45/45` Submodules + `4/4` Public Auth Verified | `[ ] PASS  [ ] FAIL` | | |
+| Bidirectional Cross-Portal Sync (`8B.1`–`8B.8`) Verified | `[ ] PASS  [ ] FAIL` | | |
+| RBAC Negative Matrix & Idempotency Replay (`8C.1`–`8C.5`) Verified | `[ ] PASS  [ ] FAIL` | | |
+| UI Geometry, Button Shape, Spacing & Mobile (`9.1`–`9.9`) Verified | `[ ] PASS  [ ] FAIL` | | |
+| Scratch Test Data Cleaned & Policies Restored (`9.10`) | `[ ] PASS  [ ] FAIL` | | |
+| **Release Recommendation** | **`[ ] GO  [ ] NO-GO`** | **Tester / Approver:** | |
 
 ---
 
@@ -256,7 +329,7 @@
 | `users_roles_permissions` | `GET`/`POST`/`DELETE /api/v1/superadmin/users/roles-permissions`, `PUT .../matrix`, `GET .../users`, `POST /api/v1/superadmin/users/security-accounts/{lock,temp-elevation,password-reset,reset-mfa,sessions/revoke,sessions/revoke-all}` | `page`, `limit`, `search`, `roleCategory`, `status` | Phase 4.2–4.3 |
 | `subscriptions_overview` | `GET` / `POST /api/v1/superadmin/subscriptions/overview`, `GET .../summary`, `.../plans`, `.../:id`, `.../:id/history`, `POST .../actions` | `page`, `limit`, `status`, `search` | Phase 5.1 |
 | `subscriptions_active_subscribers` | `GET /api/v1/superadmin/subscriptions/active-subscribers`, `POST .../whatsapp-dispatch` | `page`, `limit`, `plan`, `status`, `search` | Phase 5.2 |
-| `billing_invoices` | `GET` / `POST /api/v1/superadmin/billing/invoices`, `GET .../:id`, `.../libraries`, `POST .../credit-notes`, `GET` / `PUT .../failure-policy` | `page`, `limit`, `status`, `search` | Phase 5.3 |
+| `billing_invoices` | `GET` / `POST /api/v1/superadmin/billing/invoices`, `GET .../:id`, `.../libraries`, `POST .../credit-notes`, `GET` / `PUT .../failure-policy`, `GET /api/v1/superadmin/accounting/financial-ledger/journals` | `page`, `limit`, `status`, `libraryId`, `format=rag`, `search` | Phase 5.3 |
 | `billing_revenue_reports` | `GET /api/v1/superadmin/billing/outstanding-revenue-reports`, `POST .../late-fee` | `page`, `limit`, `status`, `libraryId`, `search` | Phase 5.3A |
 | `billing_transactions` | `GET /api/v1/superadmin/billing/transactions-ledger` | `page`, `limit`, `status`, `method`, `search` | Phase 5.3B |
 | `usage_overview` | `GET /api/v1/superadmin/usage/overview`, `.../summary`, `.../libraries/:libraryId` | `page`, `limit`, `planTier`, `severity`, `search` | Phase 5.4 |
@@ -265,7 +338,7 @@
 | `communication_notification_center` | `GET /api/v1/superadmin/communication/notifications`, `POST .../dispatch`, `.../:id/retry`, `GET` / `PUT .../templates`, `PATCH .../templates/:id`, `GET .../usage`, `.../accounts`, `.../wallets`, `POST .../wallets/:libraryId/top-up` | `page`, `limit`, `channel`, `status`, `search` | Phase 6.2 |
 | `support_tickets` | `GET` / `POST /api/v1/superadmin/support/tickets`, `PATCH .../:ticketId/transition` | `page`, `limit`, `status`, `priority`, `libraryId`, `assigneeId`, `search` | Phase 6.3 |
 | `integrations_overview` | `GET /api/v1/superadmin/integrations/{summary,gateways,webhooks,webhooks/retries,api-keys,rate-limits,logs,entitlements,libraries}`, `POST`/`PUT`/`PATCH`/`DELETE` mutations + `api-guard-probe` | `page`, `limit`, `status`, `search` | Phase 7.1 |
-| `data_overview` | `GET /api/v1/superadmin/data/overview/{metrics,rpo-rto-status,recent-activity,storage-breakdown}`, `POST .../quick-backup` | Dashboard telemetry + backup trigger | Phase 7.2 |
+| `data_overview` | `GET /api/v1/superadmin/data/overview/{metrics,rpo-rto-status,recent-activity,storage-breakdown}`, `POST .../{quick-backup,restore-drill}` | Dashboard telemetry + backup/restore-drill triggers | Phase 7.2 |
 | `data_backup_operations` | `GET` / `POST /api/v1/superadmin/data/backup-operations/schedules`, `PATCH .../schedules/:id`, `.../toggle`, `POST .../full-platform-backup` | `page`, `limit`, `status`, `type`, `dateRange` | Phase 7.3 |
 | `data_export_management` | `GET /api/v1/superadmin/data/exports/{overview,jobs,tenants,branches}`, `POST .../trigger`, `.../jobs/:id/cancel`, `GET .../jobs/:id/download` | `page`, `limit`, `status`, `scope`, `dateRange` | Phase 7.4 |
 | `data_import_migration` | `GET /api/v1/superadmin/data/imports/{overview,batches,libraries,batches/:batchId/errors.csv}`, `POST .../{validate,commit,batches/:batchId/rollback}` | `page`, `limit`, `status`, `entityType`, `dateRange` | Phase 7.5 |
