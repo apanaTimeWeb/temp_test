@@ -82,7 +82,7 @@
 | 1.2 | **Settings Branches** | `http://localhost:3000/admin/admin_settings/settings_branches` | `GET /api/v1/admin/settings/branches` | Verify both Phase 0.4 branches appear with `Active: 2` count, accurate city/state/capacity, search/Refresh, and pagination. | [ ] |
 | 1.2.1 | **Branch Edit Modal** | `settings_branches` → **Edit** (`AdminSettingsBranchesEditModal.tsx`) | `PUT /api/v1/admin/settings/branches/:branchId` | **Negative:** negative/zero capacity blocked cleanly. **Positive:** verify `Active` radio pre-selected; edit manager name, operating hours, capacity, or status (even with empty street address); save (`200 OK`) and reload to confirm persistence. | [ ] |
 | 1.3 | **Settings Security — Policy, Sessions, Failed Logins, Blocked Users & Events** | `http://localhost:3000/admin/admin_settings/settings_security` | `GET` / `PUT /api/v1/admin/settings/security/policy`<br>`GET .../fraud-alerts`, `GET` / `DELETE .../sessions`<br>`GET .../failed-logins`, `GET .../events`<br>`GET .../users`, `PATCH .../users/:userId/status` | Test all 7 security tabs (`active-sessions`, `login-security`, `device-sessions`, `failed-logins`, `blocked-users`, `events` filter `all`/`password`/`account`/`2fa`/`session`, `audit-trail`). **Negative:** out-of-range lockout threshold/session timeout blocked. **Positive:** update security policy (`PUT .../policy`), lock/unlock staff account (`PATCH .../users/:userId/status`), and revoke sessions with reload persistence. | [ ] |
-| 1.4 | **Settings Support — Tickets, Announcements & Cross-Portal Check** | `http://localhost:3000/admin/admin_settings/settings_support` | `GET` / `POST /api/v1/admin/support`<br>`GET /api/v1/admin/support/:id`<br>`GET /api/v1/admin/support/announcements` | **Negative:** Click **Create Ticket** → empty/`<3` char subject or `<5` char description blocked inline. **Positive:** Submit valid ticket (`POST 201`), open **Ticket Detail Dialog** (`GET .../:id`), inspect 4-tier Priority badges (`CRITICAL`/`HIGH`/`MEDIUM`/`LOW`), check **Announcements** tab (`GET .../announcements`), Refresh & pagination, hard-reload persistence. **Cross-portal check:** verify ticket appears in Superadmin `/superadmin/superadmin_support/support_tickets` and Superadmin reply/transition reflects back cleanly. | [ ] |
+| 1.4 | **Settings Support — Tickets, Announcements & Cross-Portal Check** | `http://localhost:3000/admin/admin_settings/settings_support` | `GET` / `POST /api/v1/admin/support`<br>`GET /api/v1/admin/support/:id`<br>`GET /api/v1/admin/support/announcements` | **Negative:** Click **Create Ticket** → empty/`<3` char subject or `<5` char description blocked inline. **Positive:** Submit valid ticket (`POST 201`), open **Ticket Detail Dialog** (`GET .../:id`), inspect 4-tier Priority badges (`CRITICAL`/`HIGH`/`MEDIUM`/`LOW`), check **Announcements** tab (`GET .../announcements` shows Superadmin Platform Notices from `communication_notices`), Refresh & pagination, hard-reload persistence. **Cross-portal check:** verify tickets created in Manager `/manager/manager_settings/settings_help_support` appear here cleanly. | [ ] |
 
 ---
 
@@ -168,6 +168,21 @@
 
 ---
 
+## Phase 8B: Bidirectional Cross-Portal Add / Update / Approve / Delete Sync (`Superadmin ↔ Admin ↔ Manager`)
+
+> **Execution Rule:** Verify not just initial creation (`Add`), but also **edits, approvals, rejections, suspensions, and soft-deletes** across portals after hard-reload:
+
+| Step | Action in Admin / Partner Portal | Target Verification Screen | Expected Result After Reload | Status |
+|---|---|---|---|---|
+| 8B.1 | **Admin Soft-Deletes Scratch Shift, Seat, Plan, or Coupon** (`2.1.1`, `2.2`, `3.1`, `3.2`) | **Manager** `/manager/manager_members/members_new_admission` & `manager_seats_shifts_lockers/seats_matrix` | Deleted Shift, Seat, Membership Plan, or Coupon no longer appears in Manager admission options / seat matrix after reload. | [ ] |
+| 8B.2 | **Admin Edits / Blacklists / Pardons / Deletes a Scratch Member** (`4.1`, `4.2`) or **Restores Auto-Suspended Member** (`5.5`) | **Manager** `/manager/manager_members/members_directory` & `manager_finance/finance_auto_suspend` & `seats_matrix` | Member edits, Blacklist/Pardon status, Auto-Suspend restore (`ACTIVE`), and soft-deleted member removal reflect accurately in Manager after reload. | [ ] |
+| 8B.3 | **Admin Approves / Flags Discrepancy on Daily Settlement** (`6.1.1`) & **Approves / Rejects / Deletes Expense** (`6.2.1`) | **Manager** `/manager/manager_accounts_assets/accounts_daily_settlement` & `accounts_expenses` | Manager sees updated `APPROVED`/`DISCREPANCY` settlement state and `APPROVED`/`REJECTED`/deleted expense state after reload. | [ ] |
+| 8B.4 | **Admin Locks / Suspends / Soft-Deletes Branch Manager or Revokes Session** (`7.1` `staff_directory` or `1.3` `settings_security`) | **Manager** active session + `/auth/login` | Revoked/deactivated/deleted Branch Manager receives `401`/`403` and cannot log in; after Admin **Re-activates**, login succeeds again. | [ ] |
+| 8B.5 | **Admin Publishes, Edits & Soft-Deletes Notice / Complaint Resolution / Asset** (`6.5`, `8.1`, `8.2`, `8.4`) | **Manager** `communication_notification_center`, `communication_complaints`, `communication_whatsapp_templates`, `assets_register` | Notice, template, resolved complaint status, and deleted scratch asset/notice stay synced in Manager after reload. | [ ] |
+| 8B.6 | **Superadmin Edits Subscription, Suspends Branch, or Publishes Notice** (`SUPERADMIN_E2E_TESTING_FLOW` Phase 3/5/6) | **Admin** `settings_profile?view=subscription`, `settings_branches`, `settings_support` (Announcements) | Updated SaaS subscription/quotas, branch status, and platform notices render accurately in Admin. | [ ] |
+
+---
+
 ## Phase 9: Responsive Mobile, UI Geometry, Button Shape, Spacing & Error Boundary Audit (Client-Signoff Gate)
 
 > **Why this phase exists:** Before delivering the Admin portal to the client, execute these explicit layout, visual geometry, button spacing, and multi-viewport checks across core & dense screens (`dashboard_overview`, `seats_matrix`, `shifts_gap`, `members_directory`, `members_enquiries`, `finance_payments`, `accounts_daily_settlement`, `staff_attendance`, `staff_payroll`, `settings_security`):
@@ -200,8 +215,8 @@ Several Admin modules are supervisory/audit views where operational creation hap
 - **Domain Root Redirects (`11` business domains + `admin_navigation`):** `/admin/admin_dashboard`, `/admin/admin_members`, `/admin/admin_seats`, `/admin/admin_shifts`, `/admin/admin_lockers`, `/admin/admin_finance`, `/admin/admin_accounting`, `/admin/admin_assets`, `/admin/admin_staff`, `/admin/admin_settings`, `/admin/admin_communication`.
 - **Cross-Portal Flows Verified:**
   1. Superadmin → Plan + Library + 2 Branches + Onboarding Setup (Shifts/Seats/Plans) + Admin Temp Password + Subscription → Admin Forced Password Reset → Admin Re-login.
-  2. Admin `settings_support` Ticket ↔ Superadmin `support_tickets`.
-  3. Admin `staff_directory` Branch Manager Creation → Manager `/auth/login` → `/manager`.
+  2. Superadmin `communication_notices` → Admin `settings_support` Announcements; Manager `settings_help_support` ↔ Admin `settings_support` Tickets.
+  3. Admin `staff_directory` Branch Manager Provision/Deactivate/Delete & `settings_security` Lock/Session Revoke → Manager `/auth/login` → `/manager` + bidirectional Sync (`Add` / `Edit` / `Approve` / `Delete`) across Members, Seats, Lockers, Finance, Settlements, Expenses, Assets, Notices & Complaints.
 
 ---
 

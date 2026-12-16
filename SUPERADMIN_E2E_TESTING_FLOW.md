@@ -199,6 +199,20 @@
 
 ---
 
+## Phase 8B: Bidirectional Cross-Portal Add / Update / Lock / Delete Verification (`Superadmin ↔ Admin ↔ Manager`)
+
+> **Why this section exists:** Creating records in one portal is not enough — Human QA / AI Agents must verify that **edits, status locks, session revocations, subscription changes, and soft-deletes propagate accurately across portals** in PostgreSQL:
+
+| Step | Action in Source Portal | Target Portal Verification | Expected Result After Reload | Status |
+|---|---|---|---|---|
+| 8B.1 | **Superadmin Subscription / Plan Update** (`5.1` Pause/Upgrade Subscription) | Login as **Admin** → `/admin/admin_settings/settings_profile?view=subscription` | Admin subscription card displays updated SaaS Plan name, subscription status, and branch/seat/staff quota limits from `public.superadmin_saas_subscriptions`. | [ ] |
+| 8B.2 | **Superadmin Suspends / Reactivates Branch** (`3.4` `branches_overview`) | **Admin** `/admin/admin_settings/settings_branches` & **Manager** `/manager/manager_settings/settings_branch_info` | Branch status reflects suspended/active state accurately; Manager branch info displays synced branch record. | [ ] |
+| 8B.3 | **Superadmin Locks Account or Revokes All Sessions** (`4.1` `users_directory` `Suspended` OR `4.3` `Security & Sessions -> Lock / Revoke All`) | Active **Admin** / **Manager** browser session + `/auth/login` | Existing Admin/Manager session immediately fails protected API calls (`401`) and fresh sign-in is rejected while locked/suspended; after Superadmin **Unlocks / Reactivates**, Admin/Manager signs in cleanly again. | [ ] |
+| 8B.4 | **Superadmin Publishes, Edits & Soft-Deletes Platform Notice** (`6.1` `communication_notices`) | **Admin** `/admin/admin_settings/settings_support` → **Announcements** tab | Created notice appears in Admin Announcements, edited title/body updates after reload, and soft-deleted scratch notice (`DELETE`) disappears cleanly. | [ ] |
+| 8B.5 | **Cross-Portal Handoff Lifecycle Check** (`4.1.1` + `ADMIN_E2E_TESTING_FLOW` + `MANAGER_E2E_TESTING_FLOW`) | Superadmin → Admin → Manager (`branches`, `plans`, `subscriptions`, `users`) | Verify Admin-deleted scratch Branch Manager (`staff_directory`) cannot log in at `/auth/login` and reflects revoked sessions/status cleanly. | [ ] |
+
+---
+
 ## Phase 9: Visual UI, Layout Geometry, Button Shape, Spacing & Responsive Mobile Audit (Mandatory Client-Signoff Gate)
 
 > **Why this phase exists:** Functional APIs are only half of production readiness — before handing off to the client, Human QA or Browser Subagent (`chrome-devtools-mcp`) MUST execute these layout, visual polish, and multi-device checks across key representative routes (Dashboard, Libraries, Branches, Users Directory, Roles & Permissions, Invoices, Communication, Integrations, Security MFA/Threats, System Health):
