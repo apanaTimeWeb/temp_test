@@ -1532,7 +1532,7 @@
 /* Fines & payments KPI cards extracted out of TSX */
 .fin-fines-kpi-card--emerald {
   border-color: rgba(16, 185, 129, 0.4);
-  background: linear-gradient(135deg, rgba(2, 44, 34, 0.8), var(--color-success-bg), rgba(6, 78, 59, 0.6));
+  background: var(--color-success-bg);
   box-shadow: 0 10px 15px -3px rgba(2, 44, 34, 0.4);
 }
 .fin-fines-kpi-card--emerald .fin-fines-kpi-icon { background: rgba(16, 185, 129, 0.2); color: var(--color-success); border-color: rgba(16, 185, 129, 0.4); }
@@ -1542,7 +1542,7 @@
 
 .fin-fines-kpi-card--rose {
   border-color: rgba(244, 63, 94, 0.4);
-  background: linear-gradient(135deg, rgba(76, 5, 25, 0.8), var(--color-danger-bg), rgba(136, 19, 55, 0.6));
+  background: var(--color-danger-bg);
   box-shadow: 0 10px 15px -3px rgba(76, 5, 25, 0.4);
 }
 .fin-fines-kpi-card--rose .fin-fines-kpi-icon { background: rgba(244, 63, 94, 0.2); color: var(--color-danger); border-color: rgba(244, 63, 94, 0.4); }
@@ -1552,7 +1552,7 @@
 
 .fin-fines-kpi-card--amber {
   border-color: rgba(245, 158, 11, 0.4);
-  background: linear-gradient(135deg, rgba(69, 26, 3, 0.8), var(--color-warning-bg), rgba(120, 53, 15, 0.6));
+  background: var(--color-warning-bg);
   box-shadow: 0 10px 15px -3px rgba(69, 26, 3, 0.4);
 }
 .fin-fines-kpi-card--amber .fin-fines-kpi-icon { background: rgba(245, 158, 11, 0.2); color: var(--color-warning); border-color: rgba(245, 158, 11, 0.4); }
@@ -1562,7 +1562,7 @@
 
 .fin-fines-kpi-card--cyan {
   border-color: rgba(6, 182, 212, 0.4);
-  background: linear-gradient(135deg, rgba(8, 51, 68, 0.8), var(--color-info-bg), rgba(22, 78, 99, 0.6));
+  background: var(--color-info-bg);
   box-shadow: 0 10px 15px -3px rgba(8, 51, 68, 0.4);
 }
 .fin-fines-kpi-card--cyan .fin-fines-kpi-icon { background: rgba(6, 182, 212, 0.2); color: var(--color-info); border-color: rgba(6, 182, 212, 0.4); }
@@ -1572,7 +1572,7 @@
 
 .fin-fines-kpi-card--purple {
   border-color: rgba(168, 85, 247, 0.4);
-  background: linear-gradient(135deg, rgba(59, 7, 100, 0.8), var(--color-purple-bg), rgba(88, 28, 135, 0.6));
+  background: var(--color-purple-bg);
   box-shadow: 0 10px 15px -3px rgba(59, 7, 100, 0.4);
 }
 .fin-fines-kpi-card--purple .fin-fines-kpi-icon { background: rgba(168, 85, 247, 0.2); color: var(--color-purple-text); border-color: rgba(168, 85, 247, 0.4); }
@@ -1582,7 +1582,7 @@
 
 .fin-fines-kpi-card--indigo {
   border-color: rgba(99, 102, 241, 0.4);
-  background: linear-gradient(135deg, rgba(30, 27, 75, 0.8), var(--color-info-bg), rgba(49, 46, 129, 0.6));
+  background: var(--color-info-bg);
   box-shadow: 0 10px 15px -3px rgba(30, 27, 75, 0.4);
 }
 .fin-fines-kpi-card--indigo .fin-fines-kpi-icon { background: rgba(99, 102, 241, 0.2); color: var(--color-primary); border-color: rgba(99, 102, 241, 0.4); }

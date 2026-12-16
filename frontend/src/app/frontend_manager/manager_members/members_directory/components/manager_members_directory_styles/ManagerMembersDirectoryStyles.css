@@ -1,5 +1,5 @@
 .md-surface-panel {
-  background-color: rgba(12, 15, 40, 0.95);
+  background-color: var(--color-card);
 }
 
 .md-surface-sub {
@@ -23,19 +23,19 @@
 }
 
 .md-freeze-header {
-  background: linear-gradient(90deg, rgba(69, 26, 3, 0.8), rgba(120, 53, 15, 0.6), var(--color-info-bg));
+  background: var(--color-info-bg);
 }
 
 .md-freeze-banner {
-  background: linear-gradient(90deg, rgba(8, 51, 68, 0.7), rgba(22, 78, 99, 0.5), var(--color-info-bg));
+  background: var(--color-info-bg);
 }
 
 .md-kpi-total-idle {
-  background: linear-gradient(135deg, rgba(30, 27, 75, 0.6), rgba(20, 24, 66, 0.7), rgba(49, 46, 129, 0.4));
+  background: var(--color-info-bg);
 }
 
 .md-kpi-total-active {
-  background: linear-gradient(135deg, rgba(30, 27, 75, 0.9), var(--color-info-bg), rgba(49, 46, 129, 0.7));
+  background: var(--color-info-bg);
 }
 
 .md-kpi-total-bar {
@@ -43,11 +43,11 @@
 }
 
 .md-kpi-active-idle {
-  background: linear-gradient(135deg, rgba(6, 78, 59, 0.6), rgba(10, 36, 27, 0.7), rgba(6, 95, 70, 0.4));
+  background: var(--color-success-bg);
 }
 
 .md-kpi-active-sel {
-  background: linear-gradient(135deg, rgba(6, 78, 59, 0.9), var(--color-success-bg), rgba(6, 95, 70, 0.7));
+  background: var(--color-success-bg);
 }
 
 .md-kpi-active-bar {
@@ -55,11 +55,11 @@
 }
 
 .md-kpi-expired-idle {
-  background: linear-gradient(135deg, rgba(76, 5, 25, 0.6), rgba(38, 14, 25, 0.7), rgba(136, 19, 55, 0.4));
+  background: var(--color-danger-bg);
 }
 
 .md-kpi-expired-sel {
-  background: linear-gradient(135deg, rgba(76, 5, 25, 0.9), var(--color-danger-bg), rgba(136, 19, 55, 0.7));
+  background: var(--color-danger-bg);
 }
 
 .md-kpi-expired-bar {
@@ -67,11 +67,11 @@
 }
 
 .md-kpi-suspended-idle {
-  background: linear-gradient(135deg, rgba(69, 26, 3, 0.6), rgba(38, 23, 8, 0.7), rgba(120, 53, 15, 0.4));
+  background: var(--color-warning-bg);
 }
 
 .md-kpi-suspended-sel {
-  background: linear-gradient(135deg, rgba(69, 26, 3, 0.9), var(--color-warning-bg), rgba(120, 53, 15, 0.7));
+  background: var(--color-warning-bg);
 }
 
 .md-kpi-suspended-bar {
@@ -81,7 +81,7 @@
 /* Light Mode overrides for Members Directory */
 html.light .mgr-theme .md-surface-panel,
 html:not(.dark) .mgr-theme .md-surface-panel {
-  background-color: var(--color-text-primary);
+  background-color: var(--color-card);
 }
 
 html.light .mgr-theme .md-surface-sub,
@@ -91,7 +91,7 @@ html:not(.dark) .mgr-theme .md-surface-sub {
 
 html.light .mgr-theme .md-surface-card,
 html:not(.dark) .mgr-theme .md-surface-card {
-  background-color: var(--color-text-primary);
+  background-color: var(--color-card);
 }
 
 html.light .mgr-theme .md-surface-card:hover,
@@ -101,18 +101,18 @@ html:not(.dark) .mgr-theme .md-surface-card:hover {
 
 html.light .mgr-theme .md-modal-card,
 html:not(.dark) .mgr-theme .md-modal-card {
-  background-color: var(--color-text-primary);
-  color: var(--color-card);
+  background-color: var(--color-overlay);
+  color: var(--color-text-primary);
 }
 
 html.light .mgr-theme .md-freeze-header,
 html:not(.dark) .mgr-theme .md-freeze-header {
-  background: linear-gradient(90deg, var(--color-warning-bg), var(--color-warning-bg), var(--color-text-primary));
+  background: var(--color-warning-bg);
 }
 
 html.light .mgr-theme .md-freeze-banner,
 html:not(.dark) .mgr-theme .md-freeze-banner {
-  background: linear-gradient(90deg, var(--color-info-bg), var(--color-info-bg), var(--color-text-primary));
+  background: var(--color-info-bg);
 }
 
 html.light .mgr-theme .md-kpi-total-idle,
@@ -127,30 +127,30 @@ html:not(.dark) .mgr-theme .md-kpi-total-active {
 
 html.light .mgr-theme .md-kpi-active-idle,
 html:not(.dark) .mgr-theme .md-kpi-active-idle {
-  background: linear-gradient(135deg, var(--color-success-bg), var(--color-text-primary), var(--color-success-bg));
+  background: var(--color-success-bg);
 }
 
 html.light .mgr-theme .md-kpi-active-sel,
 html:not(.dark) .mgr-theme .md-kpi-active-sel {
-  background: linear-gradient(135deg, var(--color-success-bg), var(--color-text-primary), var(--color-success-text));
+  background: var(--color-success-bg);
 }
 
 html.light .mgr-theme .md-kpi-expired-idle,
 html:not(.dark) .mgr-theme .md-kpi-expired-idle {
-  background: linear-gradient(135deg, var(--color-danger-bg), var(--color-text-primary), var(--color-danger-bg));
+  background: var(--color-danger-bg);
 }
 
 html.light .mgr-theme .md-kpi-expired-sel,
 html:not(.dark) .mgr-theme .md-kpi-expired-sel {
-  background: linear-gradient(135deg, var(--color-danger-bg), var(--color-text-primary), var(--color-danger-text));
+  background: var(--color-danger-bg);
 }
 
 html.light .mgr-theme .md-kpi-suspended-idle,
 html:not(.dark) .mgr-theme .md-kpi-suspended-idle {
-  background: linear-gradient(135deg, var(--color-warning-bg), var(--color-text-primary), var(--color-warning-bg));
+  background: var(--color-warning-bg);
 }
 
 html.light .mgr-theme .md-kpi-suspended-sel,
 html:not(.dark) .mgr-theme .md-kpi-suspended-sel {
-  background: linear-gradient(135deg, var(--color-warning-bg), var(--color-text-primary), var(--color-warning-text));
+  background: var(--color-warning-bg);
 }

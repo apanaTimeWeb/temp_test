@@ -2162,7 +2162,7 @@
   top: calc(100% + 8px);
   right: 0;
   width: 260px;
-  background: rgba(10, 11, 28, 0.96);
+  background-color: var(--color-card);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
   border: 1px solid rgba(99, 102, 241, 0.25);
@@ -2194,7 +2194,7 @@
   right: 0;
   width: 360px;
   max-width: calc(100vw - 32px);
-  background: rgba(10, 11, 28, 0.96);
+  background-color: var(--color-card);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
   border: 1px solid rgba(99, 102, 241, 0.25);
@@ -2387,7 +2387,7 @@
   bottom: 0 !important;
   width: 100vw !important;
   height: 100vh !important;
-  background: rgba(3, 7, 18, 0.82) !important;
+  background: var(--color-overlay-backdrop) !important;
   backdrop-filter: blur(16px) !important;
   -webkit-backdrop-filter: blur(16px) !important;
   z-index: 999999 !important;
@@ -2403,7 +2403,7 @@
   margin: auto !important;
   max-width: 440px !important;
   width: min(calc(100vw - 32px), 440px) !important;
-  background: rgba(12, 13, 33, 0.98) !important;
+  background-color: var(--color-card) !important;
   backdrop-filter: blur(28px) !important;
   -webkit-backdrop-filter: blur(28px) !important;
   border: 1px solid rgba(99, 102, 241, 0.3) !important;
