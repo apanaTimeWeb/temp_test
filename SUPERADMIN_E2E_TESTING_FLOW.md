@@ -9,7 +9,7 @@
 
 ## Pre-Flight Checklist (Before Phase 0)
 - [ ] Backend and Frontend production/dev servers running (`http://localhost:3000` reachable, `NEXT_PUBLIC_FRONTEND_DEMO_MODE=false`, PostgreSQL & Redis healthy).
-- [ ] All PostgreSQL migrations applied in `MASTER_DB` via `npm --prefix backend run db:migrate` (all 150 migrations including `public.users.is_temporary_password`, `public.superadmin_users_roles_records`, `public.branches`, `public.audit_logs`, `public.outbox_events`, `public.idempotency_keys`, and all `superadmin_*`, `admin_*`, `manager_*` tables).
+- [ ] All PostgreSQL migrations applied in `MASTER_DB` via `npm --prefix backend run db:migrate` (all 167 migrations including `public.users.is_temporary_password`, `public.superadmin_users_roles_records`, `public.branches`, `public.audit_logs`, `public.outbox_events`, `public.idempotency_keys`, and all `superadmin_*`, `admin_*`, `manager_*` tables).
 - [ ] `superadmin` account, role, and permissions seeded (zero reliance on hardcoded in-memory arrays or client `localStorage` data stores).
 - [ ] Real browser (`chrome-devtools-mcp` / Playwright) ready with **Console**, **Network**, and **Mobile Device Emulation** (`375×812`, `768×1024`, `1024×768`, `1440×900`) enabled.
 

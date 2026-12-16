@@ -10,7 +10,7 @@
 
 ## Pre-Flight Checklist (Before Phase 0)
 - [ ] Backend and Frontend production/dev servers running (`http://localhost:3000` reachable, `NEXT_PUBLIC_FRONTEND_DEMO_MODE=false`, PostgreSQL & Redis healthy).
-- [ ] PostgreSQL `manager_*`, `admin_*`, `public.branches`, and `superadmin_*` tables synced via `npm --prefix backend run db:migrate` (all 150 master runtime migrations including `id DEFAULT gen_random_uuid()` on all `manager_*` tables).
+- [ ] PostgreSQL `manager_*`, `admin_*`, `public.branches`, and `superadmin_*` tables synced via `npm --prefix backend run db:migrate` (all 167 master runtime migrations including `id DEFAULT gen_random_uuid()` on all `manager_*` tables).
 - [ ] Browser storage cleared before starting fresh cross-portal login tests; real browser (`chrome-devtools-mcp` / Playwright) ready with Console, Network, and Mobile Device Emulation (`375×812`, `768×1024`, `1024×768`, `1440×900`) enabled.
 
 ---
@@ -252,7 +252,7 @@
 ### Final Client Hand-Off Sign-Off Sheet (Manager)
 | Gate | Status (`PASS` / `FAIL`) | Evidence / Reviewer Notes | Date |
 |---|---|---|---|
-| All `36/36` Leaf Pages + `37/37` Controllers Verified | `[ ] PASS  [ ] FAIL` | | |
+| All `36/36` Leaf Pages + `37/37` Modules (`68` Controllers) Verified | `[ ] PASS  [ ] FAIL` | | |
 | Bidirectional Cross-Portal Sync (`8.1`–`8.15`) Verified | `[ ] PASS  [ ] FAIL` | | |
 | RBAC, Idempotency & Edge Cases (`8B.1`–`8B.7`) Verified | `[ ] PASS  [ ] FAIL` | | |
 | UI Geometry, Button Shape, Spacing & Mobile (`9.1`–`9.9`) Verified | `[ ] PASS  [ ] FAIL` | | |
@@ -261,7 +261,7 @@
 
 ---
 
-## Backend API Verification Matrix (`37` Manager Controllers: `1` Navigation + `36` Business Submodules)
+## Backend API Verification Matrix (`37` Logical Manager Modules / `68` Controllers: `1` Navigation + `36` Business Submodules)
 > Every row enforces 1:1 module ownership, real PostgreSQL persistence, `?format=rag` PII redaction, and `Idempotency-Key` support on write operations.
 
 | # | Controller / Module | Base / Owning Endpoints | Phase | Status |
@@ -309,4 +309,4 @@
 ## Complete Coverage Ledger
 - **Frontend Leaf Pages Covered:** `36 / 36` active Manager leaf pages (`2` Dashboard + `7` Members + `4` Attendance + `3` Seats/Shifts/Lockers + `8` Finance + `5` Accounts/Assets + `4` Communication + `3` Settings) + `/auth/login` + Admin/Superadmin Phase 0 & Phase 8 cross-portal checks.
 - **Domain Root Redirects (`8` domains):** `manager_dashboard`, `manager_members`, `manager_attendance`, `manager_seats_shifts_lockers`, `manager_finance`, `manager_accounts_assets`, `manager_communication`, `manager_settings`.
-- **Backend Controllers Covered:** `37 / 37` Manager controllers (`1` Navigation Shell + `36` Business submodules).
+- **Backend Controllers Covered:** `37 / 37` logical Manager modules (`68 / 68` NestJS controller files: `1` Navigation Shell + `36` Business submodules).
