@@ -8,6 +8,7 @@ import { createAdminLockersMatrixHarness } from '@/backend-admin/admin-modules/a
 import { mapAdminLockersMatrixListToRag } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-mappers/admin-lockers-matrix-rag.mapper.js';
 import { AdminLockersMatrixMapper } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-mappers/admin-lockers-matrix.mapper.js';
 import { AdminLockersMatrixRepository } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-repositories/admin-lockers-matrix.repository.js';
+import { AdminLockersMatrixBulkWriteRepository } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-repositories/admin-lockers-matrix-bulk-write.repository.js';
 import { AdminLockersMatrixService } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-services/admin-lockers-matrix.service.js';
 import {
   AdminLockersMatrixConflictException,
@@ -176,5 +177,63 @@ describe('AdminLockersMatrix unit suite', () => {
     });
     assert.equal(savedPolicy.data.monthlyRentMinor, '35000');
     assert.equal(savedPolicy.data.securityDepositMinor, '75000');
+  });
+
+  it('bulk generates lockers from X to Y while skipping existing codes and enforcing range bounds', async () => {
+    const libraryId = '11111111-1111-4111-8111-111111111111';
+    const branchId = '22222222-2222-4222-8222-222222222222';
+    const mapper = new AdminLockersMatrixMapper();
+    const repo = new AdminLockersMatrixRepository(mapper);
+    const bulkRepo = new AdminLockersMatrixBulkWriteRepository(mapper);
+
+    const insertedCodes: string[] = [];
+    const mockManager = {
+      query: async (sql: string, params: unknown[] = []) => {
+        if (sql.includes('locker_code = ANY')) return [{ locker_code: 'L-02' }];
+        if (sql.includes('INSERT INTO public.admin_lockers')) {
+          const rows = [];
+          for (let i = 3; i < params.length; i += 2) {
+            insertedCodes.push(String(params[i]));
+            rows.push({
+              id: String(params[i - 1]),
+              library_id: libraryId,
+              branch_id: branchId,
+              branch_name: 'Main Branch',
+              locker_code: String(params[i]),
+              status: 'FREE',
+              allotted_by_staff_id: null,
+              allotted_by_manager: null,
+              allotted_member_id: null,
+              allotted_date: null,
+              expiry_date: null,
+              key_number: null,
+              seat_number: null,
+              lost_key_reported: false,
+              lost_key_fine_minor: '0',
+            });
+          }
+          return rows;
+        }
+        if (sql.includes('FROM public.branches')) return [{ id: branchId }];
+        return [];
+      },
+    } as unknown as EntityManager;
+
+    const mockDs = {
+      isInitialized: true,
+      manager: mockManager,
+      transaction: async <T>(cb: (m: EntityManager) => Promise<T>) => cb(mockManager),
+    } as unknown as DataSource;
+
+    const service = new AdminLockersMatrixService(mockDs, repo, bulkRepo);
+    await assert.rejects(
+      () => service.bulkCreateLockers(libraryId, { branchId, prefix: 'L-', startNumber: 10, endNumber: 5 }),
+      AdminLockersMatrixValidationException,
+    );
+
+    const bulkRes = await service.bulkCreateLockers(libraryId, { branchId, prefix: 'L-', startNumber: 1, endNumber: 3 });
+    assert.equal(bulkRes.data.totalCreated, 2);
+    assert.deepEqual(bulkRes.data.skippedCodes, ['L-02']);
+    assert.deepEqual(insertedCodes, ['L-01', 'L-03']);
   });
 });
