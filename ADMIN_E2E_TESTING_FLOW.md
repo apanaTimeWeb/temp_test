@@ -43,7 +43,8 @@
 
 | Step | Portal / Screen | Frontend URL | Backend Endpoint | What to Test & Expected Result | Status |
 |---|---|---|---|---|---|
-| 0.1 | **Superadmin Sign In** | `http://localhost:3000/auth/login` | `POST /api/auth/login` | Verify login fields start **empty** with placeholders (zero auto-prefill). Sign in with Superadmin credentials and role `superadmin`. Verify `200 OK`, JWT stored, redirect to `/superadmin/superadmin_dashboard`. | [ ] |
+| 0.1 | **Superadmin Sign In** | `http://localhost:3000/auth/login` | `POST /api/auth/login` | Verify login fields start **empty** with placeholders (zero auto-prefill). Sign in with Superadmin credentials and role `superadmin`. Verify `200 OK`, role-scoped tokens (`auth_token_superadmin` / `refresh_token_superadmin`) stored, redirect to `/superadmin/superadmin_dashboard`. | [ ] |
+| 0.1A | **Refresh Token Rotation, Logout & Simultaneous Multi-Portal Sessions** | `http://localhost:3000/auth/login` + Browser `localStorage` | `POST /api/auth/refresh`<br>`POST /api/auth/logout`<br>`GET /api/v1/admin/dashboard/overview` | Confirm Admin login stores isolated `auth_token_admin` / `refresh_token_admin` keys so Superadmin, Admin, and Manager can stay signed in simultaneously in one browser. **Negative:** using `refreshToken` as a Bearer access token on `/api/v1/admin/...` fails (`401`); replaying a rotated `refreshToken` fails (`401`). **Positive:** `POST /api/auth/refresh` rotates tokens cleanly; Admin Logout (`POST /api/auth/logout`) clears only Admin keys. | [ ] |
 | 0.2 | **Create SaaS Plan** | `http://localhost:3000/superadmin/superadmin_plans/plans_pricing_catalog` | `POST /api/v1/superadmin/plans/catalog` | Create a SaaS plan (e.g. `Pro Library Plan`) with monthly/yearly pricing, `maxBranches >= 2`, `maxMembers >= 100`. Verify `201` and persistence on reload. | [ ] |
 | 0.3 | **Create Library Account** | `http://localhost:3000/superadmin/superadmin_libraries/libraries_overview` | `POST /api/v1/superadmin/libraries/directory`<br>`POST /api/v1/superadmin/libraries/directory/:id/admin-account` | Create a new Library selecting the Phase 0.2 Plan and State/UT `SearchableCombobox` (optionally provisioning Main Admin via `:id/admin-account`). Capture `libraryId`. Verify `201` and reload persistence. | [ ] |
 | 0.4 | **Create Branches (Main + Secondary)** | `http://localhost:3000/superadmin/superadmin_branches/branches_overview` | `GET /api/v1/superadmin/branches/libraries`<br>`POST /api/v1/superadmin/branches` | Select the Phase 0.3 Library in `SearchableCombobox`, create **2 branches** (e.g. `Main Branch`, `North Branch`) with valid Indian State/UT `SearchableCombobox`, pincode, and seat capacity. Verify both appear in table. | [ ] |
@@ -303,7 +304,7 @@ Several Admin modules are supervisory/audit views where operational creation hap
 - **Cross-Portal Flows Verified:**
   1. Superadmin → Plan + Library + 2 Branches + Onboarding Setup (Shifts/Seats/Plans) + Admin Temp Password + Subscription → Admin Forced Password Reset → Admin Re-login.
   2. Superadmin `communication_notices` → Admin `settings_support` Announcements; Manager `settings_help_support` ↔ Admin `settings_support` Tickets.
-  3. Admin `staff_directory` Branch Manager Provision/Deactivate/Delete & `settings_security` Lock/Session Revoke → Manager `/auth/login` → `/manager` + bidirectional Sync (`Add` / `Edit` / `Approve` / `Delete`) across Members, Seats, Lockers, Finance, Settlements, Expenses, Assets, Notices & Complaints.
+  3. Admin `staff_directory` Branch Manager Provision/Reset-Password/Deactivate/Delete, Superadmin/Seeded Manager Sync (`public.admin_staff`) & `settings_security` Lock/Session Revoke → Manager `/auth/login` → `/manager` + bidirectional Sync (`Add` / `Edit` / `Approve` / `Delete`) across Members, Seats, Lockers, Finance, Settlements, Expenses, Assets, Notices & Complaints.
 
 ---
 
@@ -336,7 +337,7 @@ Several Admin modules are supervisory/audit views where operational creation hap
 | **Financial Reports** | `/api/v1/admin/accounting/reports/financial` | `GET` | Phase 6.3 |
 | **Seat Gap Report** | `/api/v1/admin/accounting/reports/seat-gap` | `GET` | Phase 6.4 |
 | **Assets Register** | `/api/v1/admin/assets`, `/:id`, `/:id/amc`, `/kpis` | `GET`, `POST`, `PATCH`, `DELETE` | Phase 6.5 |
-| **Staff Directory** | `/api/v1/admin/staff_users`, `/sessions`, `/sessions/:sessionId`, `/history`, `/activity`, `/:id` | `GET`, `POST`, `PATCH`, `DELETE` | Phase 7.1 |
+| **Staff Directory** | `/api/v1/admin/staff_users`, `/sessions`, `/sessions/:sessionId`, `/history`, `/activity`, `/:id`, `/:id/reset-password` | `GET`, `POST`, `PATCH`, `DELETE` | Phase 7.1 |
 | **Staff Attendance** | `/api/v1/admin/staff_attendance`, `/roster`, `/leaves`, `/regularize`, `/leaves/:id/decision` | `GET`, `POST`, `PATCH` | Phase 7.2 |
 | **Staff Payroll** | `/api/v1/admin/staff_payroll`, `/disburse`, `/:id/slip` | `GET`, `POST` | Phase 7.3 |
 | **Notices** | `/api/v1/admin/communication/notices`, `/:id`, `/:id/broadcast` | `GET`, `POST`, `PATCH`, `DELETE` | Phase 8.1 |
