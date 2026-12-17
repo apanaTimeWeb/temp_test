@@ -40,6 +40,7 @@ export default function SuperadminBillingCreateInvoiceModal({
   const [cityStatePin, setCityStatePin] = useState('');
   const [gst, setGst] = useState('');
   const [taxType, setTaxType] = useState<'intra' | 'inter'>('intra');
+  const [invalidField, setInvalidField] = useState<'invoiceId' | 'tenant' | 'subtotal' | 'gst' | 'email' | null>(null);
   const [subtotal, setSubtotal] = useState(15000);
   const [discount, setDiscount] = useState(0);
   const [method, setMethod] = useState('UPI');
@@ -98,25 +99,30 @@ export default function SuperadminBillingCreateInvoiceModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const setFieldError = (field: 'invoiceId' | 'tenant' | 'subtotal' | 'gst' | 'email', message: string) => {
+      setInvalidField(field);
+      setFormError(message);
+    };
+    setInvalidField(null);
     setFormError(null);
       if (!/^INV-2026-\d{4}$/.test(invoiceId.trim())) {
-        setFormError('Invoice Number must follow format INV-2026-XXXX (4 digits).');
+        setFieldError('invoiceId', 'Invoice Number must follow format INV-2026-XXXX (4 digits).');
         return;
       }
       if (tenant.trim().length < 2) {
-        setFormError('Tenant name must be at least 2 characters.');
+        setFieldError('tenant', 'Tenant name must be at least 2 characters.');
         return;
       }
       if (!Number.isFinite(subtotal) || subtotal <= 0) {
-        setFormError('Subtotal must be greater than 0.');
+        setFieldError('subtotal', 'Subtotal must be greater than 0.');
         return;
       }
       if (gst.trim().length > 0 && gst.trim().length !== 15) {
-        setFormError('GSTIN must be exactly 15 characters when provided.');
+        setFieldError('gst', 'GSTIN must be exactly 15 characters when provided.');
         return;
       }
       if (email.trim().length > 0 && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-        setFormError('Billing Contact Email must be a valid email address.');
+        setFieldError('email', 'Billing Contact Email must be a valid email address.');
         return;
       }
 
@@ -194,26 +200,28 @@ export default function SuperadminBillingCreateInvoiceModal({
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+          <form onSubmit={handleSubmit} noValidate className="space-y-4 text-xs">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block font-semibold uppercase tracking-wider text-secondary mb-1">
+                <label htmlFor="create-invoice-id" className="block font-semibold uppercase tracking-wider text-secondary mb-1">
                   Invoice Number (Sequential)
                 </label>
-                <input maxLength={30}
+                <input id="create-invoice-id" maxLength={30}
                   type="text"
                   required
                   value={invoiceId}
-                  onChange={(e) => setInvoiceId(e.target.value)}
-                  className="w-full rounded-xl border border-border bg-input px-3 py-2 text-primary focus:border-primary focus:outline-none font-mono"
+                  aria-invalid={invalidField === 'invoiceId'}
+                  onChange={(e) => { setInvoiceId(e.target.value); if (invalidField === 'invoiceId') setInvalidField(null); }}
+                  className={`w-full rounded-xl border bg-input px-3 py-2 text-primary focus:outline-none font-mono ${invalidField === 'invoiceId' ? 'border-danger focus:border-danger' : 'border-border focus:border-primary'}`}
                 />
               </div>
               <div>
-                <label className="block font-semibold uppercase tracking-wider text-secondary mb-1 flex items-center gap-1">
+                <label htmlFor="create-invoice-tenant" className="block font-semibold uppercase tracking-wider text-secondary mb-1 flex items-center gap-1">
                   <Building2 size={12} className="text-primary" />
                   <span>Tenant / Library *</span>
                 </label>
                 <SearchableCombobox
+                  id="create-invoice-tenant"
                   options={[
                     ...liveTenants.map((lib): ComboboxOption => ({
                       value: lib.name,
@@ -223,7 +231,11 @@ export default function SuperadminBillingCreateInvoiceModal({
                     { value: '__custom__', label: '➕ Other / Custom Library...' },
                   ]}
                   value={selectedLibraryOption}
-                  onChange={handleLibraryChange}
+                  onChange={(val) => {
+                    handleLibraryChange(val);
+                    if (invalidField === 'tenant') setInvalidField(null);
+                  }}
+                  aria-invalid={invalidField === 'tenant' && selectedLibraryOption !== '__custom__'}
                   placeholder="Select Tenant / Library..."
                   searchPlaceholder="Search library or city..."
                   clearable={false}
@@ -235,17 +247,18 @@ export default function SuperadminBillingCreateInvoiceModal({
 
             {selectedLibraryOption === '__custom__' && (
               <div className="p-3 rounded-xl border border-border bg-card">
-                <label className="block font-semibold text-primary mb-1">
+                <label htmlFor="create-invoice-custom-tenant" className="block font-semibold text-primary mb-1">
                   Custom Library Name *
                 </label>
-                <input maxLength={100}
+                <input id="create-invoice-custom-tenant" maxLength={100}
                   type="text"
                   required
                   placeholder="e.g. Apex Knowledge Lounge"
                   value={tenant}
-                  onChange={(e) => setTenant(e.target.value)}
+                  aria-invalid={invalidField === 'tenant'}
+                  onChange={(e) => { setTenant(e.target.value); if (invalidField === 'tenant') setInvalidField(null); }}
                   data-testid="superadmin-billing-create-invoice-custom-tenant-input"
-                  className="w-full rounded-xl border border-border bg-input px-3 py-2 text-primary focus:border-primary focus:outline-none"
+                  className={`w-full rounded-xl border bg-input px-3 py-2 text-primary focus:outline-none ${invalidField === 'tenant' ? 'border-danger focus:border-danger' : 'border-border focus:border-primary'}`}
                 />
               </div>
             )}

@@ -23,6 +23,7 @@ import type { SuperadminSubscriptionsOverviewSubscriptionListResponseDto } from 
 import type {
   OverviewQueryStoragePort,
   SuperadminActorContext,
+  SuperadminSubscriptionPromotionQuote,
   SuperadminSubscriptionViewRecord,
 } from '@/backend-superadmin/superadmin-modules/superadmin-subscriptions/subscriptions-overview/overview-types/superadmin-subscriptions-overview-types.js';
 
@@ -104,6 +105,27 @@ export class SuperadminSubscriptionsOverviewSubscriptionListQueryService {
       success: true,
       data,
       message: 'Plans retrieved successfully',
+    };
+  }
+
+  async validatePromotion(
+    actor: SuperadminActorContext,
+    code: string,
+    amount?: number,
+  ): Promise<{
+    success: true;
+    data: SuperadminSubscriptionPromotionQuote;
+    message: string;
+  }> {
+    this.auth.assertAuthorized(actor, SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_PERMISSIONS.VIEW);
+    if (!this.repository.validatePromotionAsync) {
+      throw new SuperadminSubscriptionsOverviewValidationException('Promotion lookup unavailable');
+    }
+    const data = await this.repository.validatePromotionAsync(code, Number.isFinite(amount) ? Number(amount) : 0);
+    return {
+      success: true,
+      data,
+      message: 'Promotion validated successfully',
     };
   }
 }

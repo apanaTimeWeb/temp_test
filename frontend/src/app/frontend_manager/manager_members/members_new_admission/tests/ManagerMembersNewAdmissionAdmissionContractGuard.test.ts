@@ -32,9 +32,14 @@ describe('student admission contract guard', () => {
     const summary = readSource('components/manager_members_new_admission_sections/ManagerMembersNewAdmissionAdmissionSummary.tsx');
     expect(payment).toContain('admission-plan');
     expect(payment).toContain('admission-payment-mode');
+    expect(payment).toContain('aria-invalid={Boolean(errors.plan)}');
+    expect(payment).toContain('aria-invalid={Boolean(errors.paymentMode)}');
     expect(enrollment).toContain('admission-shift');
     expect(enrollment).toContain('admission-seat');
+    expect(enrollment).toContain('aria-invalid={Boolean(errors.seat)}');
     expect(summary).toContain('pricingAvailable');
+    expect(summary).toContain('disabled={isSubmitting}');
+    expect(summary).not.toContain('disabled={!canSubmit');
     expect(summary).not.toContain('window.confirm(');
     expect(readSource('components/manager_members_new_admission_forms/ManagerMembersNewAdmissionAdmissionForm.tsx')).toContain('useManagerMembersNewAdmissionUnsavedChangesGuard');
     expect(readSource('hooks/useManagerMembersNewAdmissionUnsavedChangesGuard.ts')).toContain('beforeunload');

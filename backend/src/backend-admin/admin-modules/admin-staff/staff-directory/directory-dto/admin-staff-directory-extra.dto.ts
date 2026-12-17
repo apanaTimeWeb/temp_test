@@ -5,6 +5,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Type } from 'class-transformer';
 import {
+  IsBoolean,
   IsEmail,
   IsIn,
   IsObject,
@@ -13,6 +14,7 @@ import {
   IsUUID,
   Matches,
   MaxLength,
+  MinLength,
   ValidateNested,
 } from 'class-validator';
 
@@ -99,4 +101,43 @@ export class AdminStaffDirectoryAuditQueryDto extends PaginationQueryDto {
   @IsOptional()
   @IsUUID()
   staffId?: string;
+}
+
+export class AdminStaffDirectoryResetPasswordDto {
+  @ApiPropertyOptional({ enum: ['auto', 'manual'], default: 'auto' })
+  @IsOptional()
+  @IsIn(['auto', 'manual'])
+  mode?: 'auto' | 'manual';
+
+  @ApiPropertyOptional({ minLength: 8, maxLength: 128 })
+  @IsOptional()
+  @IsString()
+  @MinLength(8)
+  @MaxLength(128)
+  password?: string;
+
+  @ApiPropertyOptional({ default: true })
+  @IsOptional()
+  @IsBoolean()
+  requirePasswordChange?: boolean;
+}
+
+export class AdminStaffDirectoryResetPasswordResultDto {
+  @ApiProperty({ format: 'uuid' })
+  declare staffId: string;
+
+  @ApiProperty({ example: 'Paan Manager' })
+  declare name: string;
+
+  @ApiProperty({ example: 'paan.mgr' })
+  declare username: string;
+
+  @ApiProperty({ example: 'manager@paan.com' })
+  declare email: string;
+
+  @ApiProperty({ description: 'One-time issued password (never stored in plaintext)' })
+  declare temporaryPassword: string;
+
+  @ApiProperty({ example: true })
+  declare mustChangePassword: boolean;
 }

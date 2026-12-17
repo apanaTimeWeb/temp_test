@@ -1,5 +1,9 @@
 import type useAdminStaffDirectory from '@/app/frontend_admin/admin_staff/staff_directory/hooks/useAdminStaffDirectory';
 import type { AdminStaffDirectoryCreateManagerFormValues,AdminStaffDirectoryManager,AdminStaffDirectoryTab } from '@/app/frontend_admin/admin_staff/staff_directory/schemas/AdminStaffDirectorySchema';
+import type {
+  AdminStaffResetPasswordPayload,
+  AdminStaffResetPasswordResult,
+} from '@/app/frontend_admin/admin_staff/staff_directory/api/admin_staff_directory.api';
 import type { ReactNode } from 'react';
 
 export const AdminStaffDirectoryScenarios = ['ACTIVE', 'EMPTY', 'SERVER_500', 'TIMEOUT', 'UNAUTHORIZED'] as const;
@@ -59,6 +63,8 @@ export interface AdminStaffDirectoryManagerTableProps {
   tab?: Extract<AdminStaffDirectoryTab, AdminStaffDirectoryManagerTableTabSubset>;
   onSelectManager: (manager: AdminStaffDirectoryManager) => void;
   onUpdateStatus?: (managerId: string, status: AdminStaffDirectoryManager['status']) => void;
+  onResetPassword?: (managerId: string, payload: AdminStaffResetPasswordPayload) => Promise<AdminStaffResetPasswordResult>;
+  isResettingPassword?: boolean;
   onDelete?: (managerId: string) => Promise<void> | void;
   isDeleting?: boolean;
 }

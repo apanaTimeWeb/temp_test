@@ -173,16 +173,18 @@ export function ManagerFinancePaymentPromisesAddModal({
               Select Student *
             </label>
             <SearchableCombobox
+              id="promise-student-select"
               options={studentOptions}
               value={selectedStudentId}
               onChange={handleSelectStudent}
               placeholder="Search student by name or Smart ID..."
               searchPlaceholder="Type name or LIB-ID..."
               aria-label="Select student for payment promise"
-              aria-labelledby="select-student-label"
+              aria-invalid={Boolean(fieldErrors.student)}
+              aria-describedby={fieldErrors.student ? 'add-student-error' : undefined}
             />
             {fieldErrors.student && (
-              <p role="alert" className="text-xs text-danger mt-1 flex items-center gap-1">
+              <p id="add-student-error" role="alert" className="text-xs text-danger mt-1 flex items-center gap-1">
                 <AlertCircle size={11} /> {fieldErrors.student}
               </p>
             )}

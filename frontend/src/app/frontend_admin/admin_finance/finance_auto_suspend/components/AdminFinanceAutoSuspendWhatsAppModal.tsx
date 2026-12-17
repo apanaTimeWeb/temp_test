@@ -8,6 +8,7 @@ import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { AlertCircle, Armchair, Copy, MessageCircle, Phone, Send, User, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
+import { scrollAndFocusElement } from '@/lib/formValidationFocus';
 
 export interface AdminFinanceAutoSuspendWhatsAppModalProps {
   isOpen: boolean;
@@ -34,6 +35,8 @@ export function AdminFinanceAutoSuspendWhatsAppModal({
     );
   }, [isOpen, student]);
 
+  const [phoneError, setPhoneError] = useState(false);
+
   if (!isOpen || !student) return null;
 
   const handleCopy = () => {
@@ -46,9 +49,13 @@ export function AdminFinanceAutoSuspendWhatsAppModal({
   const handleSendWhatsApp = () => {
     let clean = phone.replace(/\D/g, '');
     if (clean.length < 7) {
+      setPhoneError(true);
       toast.error('Please enter a valid mobile number before opening WhatsApp.', { id: 'admin-auto-suspend-wa-phone-error' });
+      const phoneInput = document.getElementById('admin-wa-phone-input');
+      if (phoneInput) scrollAndFocusElement(phoneInput);
       return;
     }
+    setPhoneError(false);
     if (clean.length === 11 && clean.startsWith('0')) clean = clean.slice(1);
     const targetPhone = clean.length === 10 ? `91${clean}` : clean;
     const url = `https://wa.me/${targetPhone}?text=${encodeURIComponent(message)}`;
@@ -114,11 +121,21 @@ export function AdminFinanceAutoSuspendWhatsAppModal({
               inputMode="tel"
               pattern="^[0-9+\s\(\)\-]{7,15}$"
               value={phone}
-              onChange={(e) => setPhone(e.target.value.replace(/[^0-9+\-\s()]/g, ''))}
+              aria-invalid={phoneError}
+              aria-describedby={phoneError ? 'admin-wa-phone-input-error' : undefined}
+              onChange={(e) => {
+                setPhone(e.target.value.replace(/[^0-9+\-\s()]/g, ''));
+                if (phoneError) setPhoneError(false);
+              }}
               placeholder="9876543210"
-              className="w-full pl-12 pr-4 py-2 text-sm rounded-xl border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-primary"
+              className={`w-full pl-12 pr-4 py-2 text-sm rounded-xl border bg-input text-text-primary focus:outline-none focus:ring-2 ${phoneError ? 'border-danger focus:ring-danger' : 'border-border focus:ring-primary'}`}
             />
           </div>
+          {phoneError && (
+            <p id="admin-wa-phone-input-error" role="alert" className="text-danger-text text-xs">
+              Please enter a valid mobile number (at least 7 digits).
+            </p>
+          )}
         </div>
 
         <div className="space-y-1.5">

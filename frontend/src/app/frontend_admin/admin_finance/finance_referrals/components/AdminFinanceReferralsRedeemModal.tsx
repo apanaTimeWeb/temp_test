@@ -66,14 +66,20 @@ export function AdminFinanceReferralsRedeemModal({
     e.preventDefault();
     if (amountRupees <= 0) {
       setError(`Please enter a valid redemption amount greater than ${formatAdminFinanceReferralsInr(0, 0, ccy)}.`);
+      const el = document.getElementById('redeem-amount');
+      if (el) { el.setAttribute('aria-invalid', 'true'); el.scrollIntoView?.({ behavior: 'smooth', block: 'center', inline: 'nearest' }); el.focus({ preventScroll: true }); }
       return;
     }
     if (amountRupees > maxBalanceRupees) {
       setError(`Amount cannot exceed the available balance of ${formatAdminFinanceReferralsInr(maxBalanceRupees, 0, ccy)}.`);
+      const el = document.getElementById('redeem-amount');
+      if (el) { el.setAttribute('aria-invalid', 'true'); el.scrollIntoView?.({ behavior: 'smooth', block: 'center', inline: 'nearest' }); el.focus({ preventScroll: true }); }
       return;
     }
     if (mode === 'cash_upi' && subChannel === 'UPI' && !utrNumber.trim()) {
       setError('Please provide the UPI Transaction UTR / Reference number for accounting.');
+      const el = document.getElementById('ref-utr-input');
+      if (el) { el.setAttribute('aria-invalid', 'true'); el.scrollIntoView?.({ behavior: 'smooth', block: 'center', inline: 'nearest' }); el.focus({ preventScroll: true }); }
       return;
     }
 
@@ -208,7 +214,7 @@ export function AdminFinanceReferralsRedeemModal({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                   <div>
                     <label htmlFor="ref-utr-input" className="text-micro font-semibold text-text-secondary block mb-1">Transaction UTR / Ref No *</label>
-                    <input id="ref-utr-input" maxLength={100} type="text" required value={utrNumber} onChange={(e) => setUtrNumber(e.target.value)} placeholder="e.g. 412398512401" className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-border bg-input text-text-primary font-mono focus:outline-none focus:ring-2 focus:ring-primary" />
+                    <input id="ref-utr-input" maxLength={100} type="text" required value={utrNumber} onChange={(e) => { setUtrNumber(e.target.value); e.currentTarget.removeAttribute('aria-invalid'); }} placeholder="e.g. 412398512401" className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-border bg-input text-text-primary font-mono focus:outline-none focus:ring-2 focus:ring-primary" />
                   </div>
                   <div>
                     <label htmlFor="ref-upi-id-input" className="text-micro font-semibold text-text-secondary block mb-1">Student UPI ID / Phone</label>
@@ -228,7 +234,7 @@ export function AdminFinanceReferralsRedeemModal({
             </div>
             <div className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary font-bold text-sm">{getAdminFinanceReferralsCurrencySymbol(ccy)}</span>
-              <input id="redeem-amount" type="number" min="1" max={maxBalanceRupees} value={amountRupees || ''} onChange={(e) => { setAmountRupees(Number(e.target.value)); setError(null); }} className="w-full pl-8 pr-3 py-2 text-sm rounded-lg border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-primary font-mono font-semibold" placeholder="Enter amount..." required />
+              <input id="redeem-amount" type="number" min="1" max={maxBalanceRupees} value={amountRupees || ''} onChange={(e) => { setAmountRupees(Number(e.target.value)); setError(null); e.currentTarget.removeAttribute('aria-invalid'); }} className="w-full pl-8 pr-3 py-2 text-sm rounded-lg border border-border bg-input text-text-primary focus:outline-none focus:ring-2 focus:ring-primary font-mono font-semibold" placeholder="Enter amount..." required />
             </div>
           </div>
 

@@ -6720,7 +6720,8 @@ Verify:
 - backward-compatible rollout & expand/contract patterns for breaking schema changes;
 - no unsafe drop + required-column replacement in one step;
 - legacy clients remain compatible during migration where required;
-- dangerous migrations are human-reviewed where required.
+- dangerous migrations are human-reviewed where required;
+- tested on BOTH fresh empty DB and upgraded previous schema (zero manual/runtime `ALTER TABLE` hotfixes or regex DDL rewriting; static SQL/entity/migration parity passes per Rule 90 Gate 5).
 
 ---
 
@@ -7039,7 +7040,8 @@ Verify:
 - each physical PostgreSQL table has exactly one authoritative owning `(role, domain-module)` or `core-foundation`;
 - zero competing entities or duplicate DDL migrations across roles (`superadmin`, `admin`, `manager`);
 - explicit `MASTER_DB` (`MASTER_GLOBAL`/`PLATFORM_SCOPED`) vs `TENANT_DB` (`GYM_SCOPED`/`BRANCH_SCOPED`) placement declared;
-- documented read/write ownership in `[role]-[domain]-dependencies.md` / `{submodule}-backend-feature.md`.
+- documented read/write ownership in `[role]-[domain]-dependencies.md` / `{submodule}-backend-feature.md`;
+- structured queryable/filterable/FK-bearing fields modeled as relational columns (`jsonb` only for opaque metadata/raw webhook payloads/snapshots).
 
 ---
 
@@ -7077,7 +7079,7 @@ Verify appropriate concurrency strategy:
 - serialization;
 - idempotency.
 
-Test concurrent request scenarios, not only sequential behavior.
+Test concurrent request scenarios, not only sequential behavior. Guarded `0`-row `UPDATE`s re-check existence to throw `409 Conflict` on invalid/duplicate state vs `404` when missing.
 
 ---
 
@@ -7286,7 +7288,8 @@ For authentication modules verify:
 - token-family/reuse detection;
 - Redis denylist for immediate manual revocation;
 - logout/session invalidation;
-- no long-lived refresh-token replay.
+- no long-lived refresh-token replay;
+- compact access JWT claims only (no large permission arrays — resolve fine-grained permissions server-side from DB/Redis cache per Rule 83).
 
 This is security-critical code and must also pass the human-review gate.
 
@@ -7583,7 +7586,7 @@ unknown casts around ORM results
 
 where they bypass ORM/domain typing.
 
-Verify explicit domain/DTO mapping.
+Verify explicit domain/DTO mapping and normalized `query()` `RETURNING` tuple extraction (`[rows, affected]` vs `rows[]` per installed TypeORM major version).
 
 ---
 
@@ -7799,7 +7802,8 @@ Verify:
 - permission checks;
 - route enforcement;
 - resource authorization beyond role checks;
-- backend enforcement rather than UI-only hiding.
+- backend enforcement rather than UI-only hiding;
+- fine-grained permissions resolved from Redis/PostgreSQL cache keyed by role/version (not bloated JWT arrays) + idempotent permission-catalog sync run on deploy (Rules 0G-B, 52).
 
 ---
 
@@ -7912,7 +7916,8 @@ Inspect CI config for:
 - secrets scanner;
 - `tsc --noEmit` (NestJS) or `mypy --strict` (Django);
 - blocking behavior for critical/high findings;
-- no bypass path.
+- no bypass path;
+- static SQL/entity/migration parity (Gate 5), frontend `url_config` ↔ backend route+method parity (Gate 6), and UTF-8 no-BOM/mojibake + `core-contracts.stub.ts` ↔ `src/core/*` signature parity (Gate 7).
 
 ---
 
@@ -8008,6 +8013,7 @@ Check:
 - no inline union substitute;
 - DB-level enum/check enforcement;
 - DTO uses `@IsEnum` (NestJS) or `ChoiceField` (Django);
+- explicit PostgreSQL `::enum_type` casts in raw SQL/`CASE` expressions (never `::text`);
 - migrations accompany enum changes.
 
 ---

@@ -3,7 +3,8 @@
 
 import { MANAGER_NAVIGATION_NAVIGATION_ROUTES } from '@/app/frontend_manager/manager_navigation/navigation/config/manager_navigation_navigation.url_config';
 import type { ManagerNavigationSidebarLogoutModalProps } from '@/app/frontend_manager/manager_navigation/navigation/types/ManagerNavigationNavigationComponentTypes';
-import { clearBrowserSessionStorage, expireBrowserCookie, removeBrowserStorageItem } from '@/lib/browserStorage';
+import { clearAuthState, revokeSessionBestEffort } from '@/lib/auth';
+import { removeBrowserStorageItem } from '@/lib/browserStorage';
 import { displayValue } from '@/lib/display_value';
 import { useQueryClient } from '@tanstack/react-query';
 import { LogOut, User } from 'lucide-react';
@@ -71,18 +72,10 @@ export function ManagerNavigationSidebarLogoutModal({
   if (!isOpen || !mounted) return null;
 
   const handleConfirmLogout = () => {
+    void revokeSessionBestEffort('manager');
     queryClient.clear();
-    removeBrowserStorageItem('access_token');
-    removeBrowserStorageItem('user');
-    removeBrowserStorageItem('auth_token');
+    clearAuthState('manager');
     removeBrowserStorageItem('manager_session');
-    removeBrowserStorageItem('token');
-    removeBrowserStorageItem('admin_user');
-    clearBrowserSessionStorage();
-    expireBrowserCookie('access_token');
-    expireBrowserCookie('auth_token');
-    expireBrowserCookie('session');
-    expireBrowserCookie('token');
     window.location.href = MANAGER_NAVIGATION_NAVIGATION_ROUTES.LOGIN;
   };
 

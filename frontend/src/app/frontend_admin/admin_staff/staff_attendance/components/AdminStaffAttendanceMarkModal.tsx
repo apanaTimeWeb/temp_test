@@ -139,7 +139,6 @@ export function AdminStaffAttendanceMarkModal({
             </button>
             <button
               type="submit"
-              disabled={!reason.trim()}
               className="inline-flex min-h-10 items-center gap-1.5 rounded-md bg-primary px-4 text-xs font-medium text-on-primary hover:bg-primary-hover disabled:opacity-50"
             >
               <CheckCircle2 size={15} />

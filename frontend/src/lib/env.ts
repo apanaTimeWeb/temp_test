@@ -32,6 +32,8 @@ const RelativePathSchema = z
 export const PublicAuthRuntimeConfigSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   NEXT_PUBLIC_AUTH_LOGIN_PATH: RelativePathSchema.default('/api/auth/login'),
+  NEXT_PUBLIC_AUTH_REFRESH_PATH: RelativePathSchema.default('/api/auth/refresh'),
+  NEXT_PUBLIC_AUTH_LOGOUT_PATH: RelativePathSchema.default('/api/auth/logout'),
   NEXT_PUBLIC_AUTH_SIGNUP_PATH: RelativePathSchema.default('/api/auth/signup'),
   NEXT_PUBLIC_AUTH_FORGOT_PASSWORD_PATH: RelativePathSchema.default('/api/auth/forgot-password'),
   NEXT_PUBLIC_AUTH_RESET_PASSWORD_PATH: RelativePathSchema.default('/api/auth/reset-password'),
@@ -43,6 +45,8 @@ export function getPublicAuthRuntimeConfig(): PublicAuthRuntimeConfig {
   return PublicAuthRuntimeConfigSchema.parse({
     NODE_ENV: process.env.NODE_ENV,
     NEXT_PUBLIC_AUTH_LOGIN_PATH: process.env.NEXT_PUBLIC_AUTH_LOGIN_PATH || undefined,
+    NEXT_PUBLIC_AUTH_REFRESH_PATH: process.env.NEXT_PUBLIC_AUTH_REFRESH_PATH || undefined,
+    NEXT_PUBLIC_AUTH_LOGOUT_PATH: process.env.NEXT_PUBLIC_AUTH_LOGOUT_PATH || undefined,
     NEXT_PUBLIC_AUTH_SIGNUP_PATH: process.env.NEXT_PUBLIC_AUTH_SIGNUP_PATH || undefined,
     NEXT_PUBLIC_AUTH_FORGOT_PASSWORD_PATH: process.env.NEXT_PUBLIC_AUTH_FORGOT_PASSWORD_PATH || undefined,
     NEXT_PUBLIC_AUTH_RESET_PASSWORD_PATH: process.env.NEXT_PUBLIC_AUTH_RESET_PASSWORD_PATH || undefined,

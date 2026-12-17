@@ -24,6 +24,7 @@ interface ManagerFinanceCollectFeeCollectionTypeCardProps {
   coverageLabel: string;
   nextDueDateFormatted: string;
   customMonthsError?: string;
+  monthlyRate?: number;
   formatCurrency: (n: number) => string;
   labels: {
     monthPayingForCycle: string;
@@ -53,6 +54,7 @@ export default function ManagerFinanceCollectFeeCollectionTypeCard({
   coverageLabel,
   nextDueDateFormatted,
   customMonthsError,
+  monthlyRate = 0,
   formatCurrency,
   labels,
   onApplyCollectionType,
@@ -124,28 +126,32 @@ export default function ManagerFinanceCollectFeeCollectionTypeCard({
             </div>
           ))}
 
-        {collectionType === 'monthly' && (
-          <div className="space-y-1">
-            <div className="text-text-primary font-medium flex items-center gap-1.5">
-              <Calendar size={14} className="shrink-0 text-primary" />
-              <span>
-                Auto-fetched Plan Cycle Rate: <strong>{formatCollectFeeInr(STANDARD_CYCLE_AMOUNTS[monthsToRenew] || 1200)}</strong> for {monthsToRenew} Month(s).
-              </span>
-            </div>
-            {studentDueMajor > 0 && (
-              <div className="flex items-center justify-between text-danger font-medium pt-1 border-t border-border">
-                <span>Student also has {formatCurrency(studentDuePaise)} previous dues.</span>
-                <button
-                  type="button"
-                  onClick={() => onSetAmount(String((STANDARD_CYCLE_AMOUNTS[monthsToRenew] || 1200) + studentDueMajor))}
-                  className="underline hover:opacity-80 text-xs font-semibold cursor-pointer"
-                >
-                  {`+ Add Past Dues (+${formatCollectFeeInr(studentDueMajor)})`}
-                </button>
+        {collectionType === 'monthly' && (() => {
+          const cycleMonths = Math.max(1, Number(monthsToRenew) || 1);
+          const resolvedCycleAmount = monthlyRate > 0 ? monthlyRate * cycleMonths : (STANDARD_CYCLE_AMOUNTS[monthsToRenew] || 1200);
+          return (
+            <div className="space-y-1">
+              <div className="text-text-primary font-medium flex items-center gap-1.5">
+                <Calendar size={14} className="shrink-0 text-primary" />
+                <span>
+                  Auto-fetched Plan Cycle Rate: <strong>{formatCollectFeeInr(resolvedCycleAmount)}</strong> for {monthsToRenew} Month(s).
+                </span>
               </div>
-            )}
-          </div>
-        )}
+              {studentDueMajor > 0 && (
+                <div className="flex items-center justify-between text-danger font-medium pt-1 border-t border-border">
+                  <span>Student also has {formatCurrency(studentDuePaise)} previous dues.</span>
+                  <button
+                    type="button"
+                    onClick={() => onSetAmount(String(resolvedCycleAmount + studentDueMajor))}
+                    className="underline hover:opacity-80 text-xs font-semibold cursor-pointer"
+                  >
+                    {`+ Add Past Dues (+${formatCollectFeeInr(studentDueMajor)})`}
+                  </button>
+                </div>
+              )}
+            </div>
+          );
+        })()}
 
         {collectionType === 'fine' && (
           <div className="text-text-primary font-medium flex items-center gap-1.5">
@@ -211,6 +217,7 @@ export default function ManagerFinanceCollectFeeCollectionTypeCard({
             coverageLabel={coverageLabel}
             nextDueDateFormatted={nextDueDateFormatted}
             customMonthsError={customMonthsError}
+            monthlyRate={monthlyRate}
           />
         </div>
       )}

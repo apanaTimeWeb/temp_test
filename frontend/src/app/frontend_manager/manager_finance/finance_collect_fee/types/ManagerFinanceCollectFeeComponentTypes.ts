@@ -20,4 +20,4 @@ export type ManagerFinanceCollectFeePageProps = {
   searchParams?: Promise<ManagerFinanceCollectFeeSearchParams>;
 };
 
-export type ManagerFinanceCollectFeeContractStatus = 'idle' | 'unavailable';
+export type ManagerFinanceCollectFeeContractStatus = 'idle' | 'applying' | 'applied' | 'invalid' | 'unavailable';

@@ -41,11 +41,13 @@ export class PublicAuthSignInMapper {
     return {
       sessionId: domain.sessionId,
       accessToken: domain.accessToken,
+      refreshToken: domain.refreshToken,
       userId: domain.userId,
       email: domain.email,
       displayName: domain.displayName,
       role: domain.role,
       expiresAt: domain.expiresAt,
+      refreshExpiresAt: domain.refreshExpiresAt,
       idempotencyKey: domain.idempotencyKey,
       mustChangePassword: Boolean(domain.mustChangePassword),
     };

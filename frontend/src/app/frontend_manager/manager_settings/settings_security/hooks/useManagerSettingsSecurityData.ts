@@ -10,7 +10,7 @@ import { MANAGER_SETTINGS_SECURITY_QUERY_KEYS } from '@/app/frontend_manager/man
 import { EMPTY_MANAGER_PROFILE, EMPTY_TWO_FACTOR_CONFIG } from '@/app/frontend_manager/manager_settings/settings_security/constants/ManagerSettingsSecurityConstants';
 import type { ManagerActiveSession, ManagerLoginHistoryEntry, ManagerProfileInfo, ManagerTwoFactorConfig } from '@/app/frontend_manager/manager_settings/settings_security/types/ManagerSettingsSecurityTypes';
 import { createIdempotencyKey } from '@/lib/api';
-import { readBrowserStorageItem } from '@/lib/browserStorage';
+import { getCurrentUser } from '@/lib/auth';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -28,9 +28,8 @@ export function useManagerSettingsSecurityData(libraryId?: string) {
 
   useEffect(() => {
     try {
-      const stored = readBrowserStorageItem('user');
-      if (stored.available && stored.value) {
-        const parsed = JSON.parse(stored.value) as Record<string, unknown>;
+      const parsed = getCurrentUser('manager');
+      if (parsed) {
         const name = typeof parsed?.displayName === 'string' && parsed.displayName.trim() ? parsed.displayName.trim() : typeof parsed?.name === 'string' && parsed.name.trim() ? parsed.name.trim() : '';
         const email = typeof parsed?.email === 'string' && parsed.email.trim() ? parsed.email.trim() : '';
         const branchName = typeof parsed?.branchName === 'string' && parsed.branchName.trim() ? parsed.branchName.trim() : typeof parsed?.libraryName === 'string' && parsed.libraryName.trim() ? parsed.libraryName.trim() : '';

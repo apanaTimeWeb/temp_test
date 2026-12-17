@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import type { ManagerMembersNewAdmissionAdmissionFormValues } from '@/app/frontend_manager/manager_members/members_new_admission/schemas/ManagerMembersNewAdmissionAdmissionSchema';
 import { formatAdmissionInr } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionStorageAndFormat';
@@ -76,7 +76,7 @@ export function ManagerMembersNewAdmissionSecurityDepositCard({
         {watchedLocker && (
           <div className="text-xs text-warning bg-warning-bg border border-warning-border px-3 py-2 rounded-lg flex items-center gap-1.5 shrink-0">
             <Info size={14} />
-            <span>Personal locker allotted â€” {formatAdmissionInr(500)} or {formatAdmissionInr(1000)} security deposit recommended.</span>
+            <span>Personal locker allotted — {formatAdmissionInr(500)} or {formatAdmissionInr(1000)} security deposit recommended.</span>
           </div>
         )}
       </div>
@@ -232,7 +232,7 @@ export function ManagerMembersNewAdmissionPartialPromiseCard({
       <div className="flex items-center gap-2 text-xs text-warning pt-1">
         <Tag size={14} className="text-warning shrink-0" />
         <span>
-          <strong>Auto-Creates Payment Promise:</strong> Saving admission will automatically record this {formatAdmissionInr(balanceDue)} promise into Finance â€º Payment Promises with automatic due date alerts.
+          <strong>Auto-Creates Payment Promise:</strong> Saving admission will automatically record this {formatAdmissionInr(balanceDue)} promise into Finance › Payment Promises with automatic due date alerts.
         </span>
       </div>
     </div>

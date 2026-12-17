@@ -168,6 +168,7 @@ import { ManagerMembersGroupAdmissionCreateTable1796600000026 } from '@/backend-
 import { ManagerMembersIdCardGeneratorCreateTable1796600000027 } from '@/backend-manager/manager-modules/manager-members/members-id-card-generator/id-card-generator-migrations/1796600000027-ManagerMembersIdCardGenerator-CreateTable.js';
 import { ManagerSeatsHistoryCreateTable1796600000028 } from '@/backend-manager/manager-modules/manager-seats/seats-history/history-migrations/1796600000028-ManagerSeatsHistory-CreateTable.js';
 import { ManagerCoreIdempotencyCreateTable1796600000029 } from '@/backend-manager/manager-core/manager-migrations/1796600000029-ManagerCoreIdempotency-CreateTable.js';
+import { SuperadminBranchesOverviewEnsureStateColumn1796600000030 } from '@/backend-superadmin/superadmin-modules/superadmin-branches/branches-overview/overview-migrations/1796600000030-SuperadminBranchesOverview-EnsureStateColumn.js';
 
 export const MASTER_RUNTIME_MIGRATIONS = [
   CoreIdentityCreateGlobalUsers1796474027874,
@@ -337,4 +338,5 @@ export const MASTER_RUNTIME_MIGRATIONS = [
   ManagerMembersIdCardGeneratorCreateTable1796600000027,
   ManagerSeatsHistoryCreateTable1796600000028,
   ManagerCoreIdempotencyCreateTable1796600000029,
+  SuperadminBranchesOverviewEnsureStateColumn1796600000030,
 ] as const;

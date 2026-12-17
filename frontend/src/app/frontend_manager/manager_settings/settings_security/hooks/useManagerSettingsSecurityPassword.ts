@@ -3,6 +3,7 @@
 import { changeManagerPassword } from '@/app/frontend_manager/manager_settings/settings_security/api/manager_settings_security.api';
 import { MANAGER_SETTINGS_SECURITY_QUERY_KEYS } from '@/app/frontend_manager/manager_settings/settings_security/api/manager_settings_security.query_keys';
 import { createIdempotencyKey } from '@/lib/api';
+import { clearMustChangePassword } from '@/lib/auth';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useRef } from 'react';
 import { toast } from 'sonner';
@@ -28,6 +29,7 @@ export function useManagerSettingsSecurityPassword() {
     },
     onSuccess: () => {
       passwordKeyRef.current = null;
+      clearMustChangePassword('manager');
       void queryClient.invalidateQueries({ queryKey: MANAGER_SETTINGS_SECURITY_QUERY_KEYS.all });
       toast.success('Manager password updated successfully!', {
         id: 'manager-security-password-updated',

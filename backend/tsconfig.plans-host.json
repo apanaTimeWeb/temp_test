@@ -284,6 +284,9 @@
     "src/core/identity/repositories/core-identity-library-invitation.repository.ts",
     "src/backend-superadmin/superadmin-modules/superadmin-libraries/libraries-overview/overview-services/superadmin-libraries-overview-account-create.service.ts",
     "src/core/identity/repositories/core-identity-pending-user.repository.ts",
-    "src/core/authorization/repositories/core-library-pending-role-assignment.repository.ts"
+    "src/core/authorization/repositories/core-library-pending-role-assignment.repository.ts",
+    "src/core/authorization/services/core-auth-cache.port.ts",
+    "src/core/authorization/services/core-authorization-context.service.ts",
+    "src/core/authorization/core-authorization.module.ts"
   ]
 }

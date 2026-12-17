@@ -16,6 +16,10 @@ import {
   ManagerNewAdmissionTransactionFailedException,
   ManagerNewAdmissionValidationException,
 } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-exceptions/manager-members-new-admission.exceptions.js';
+import { ManagerMembersNewAdmissionRepositoryBase } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-repositories/manager-members-new-admission-base.repository.js';
+import type { EntityManager } from 'typeorm';
+
+class TestNewAdmissionBaseRepository extends ManagerMembersNewAdmissionRepositoryBase {}
 
 const MODULE_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -98,5 +102,78 @@ describe('ManagerMembersNewAdmission unit suite', () => {
 
     assert.match(baseRepoSrc, /LIMIT 500/);
     assert.doesNotMatch(repoSrc, /Math\.random/);
+    assert.match(repoSrc, /UPDATE public\.admin_coupons/);
+    assert.match(queryCtrl, /coupons\/validate/);
+  });
+
+  it('validates FLAT and PERCENT admission coupons and rejects expired or branch-mismatched codes', async () => {
+    const baseRepo = new TestNewAdmissionBaseRepository();
+    const libId = '11111111-1111-4111-8111-111111111111';
+    const branchId = '22222222-2222-4222-8222-222222222222';
+    const couponId = '55555555-5555-4555-8555-555555555555';
+
+    const validPercentManager = {
+      query: async (sql: string) => {
+        if (sql.includes('FROM public.branches')) return [{ name: 'MAIN BRANCH PAAN' }];
+        if (sql.includes('FROM public.admin_coupons')) {
+          return [{
+            id: couponId,
+            code: 'FEST15',
+            discount_type: 'PERCENT',
+            discount_value: 15,
+            currency: 'INR',
+            used_count: 0,
+            max_uses: 25,
+            valid_until: '2026-12-31',
+            branch_applicability: 'MAIN BRANCH PAAN',
+            status: 'ACTIVE',
+            is_expired: false,
+          }];
+        }
+        return [];
+      },
+    } as unknown as EntityManager;
+
+    const pctRes = await baseRepo.validateCoupon(validPercentManager, libId, {
+      code: 'fest15',
+      branchId,
+      amountMinor: 200000,
+    });
+    assert.equal(pctRes.couponId, couponId);
+    assert.equal(pctRes.code, 'FEST15');
+    assert.equal(pctRes.discountMinor, 30000);
+
+    const expiredManager = {
+      query: async (sql: string) => {
+        if (sql.includes('FROM public.branches')) return [{ name: 'MAIN BRANCH PAAN' }];
+        if (sql.includes('FROM public.admin_coupons')) {
+          return [{
+            id: couponId,
+            code: 'OLD50',
+            discount_type: 'FLAT',
+            discount_value: 50,
+            currency: 'INR',
+            used_count: 0,
+            max_uses: 5,
+            valid_until: '2025-01-01',
+            branch_applicability: 'All',
+            status: 'ACTIVE',
+            is_expired: true,
+          }];
+        }
+        return [];
+      },
+    } as unknown as EntityManager;
+
+    await assert.rejects(
+      () => baseRepo.validateCoupon(expiredManager, libId, { code: 'OLD50', branchId, amountMinor: 100000 }),
+      ManagerNewAdmissionValidationException,
+    );
+
+    const notFoundManager = { query: async () => [] } as unknown as EntityManager;
+    await assert.rejects(
+      () => baseRepo.validateCoupon(notFoundManager, libId, { code: 'UNKNOWN', branchId, amountMinor: 100000 }),
+      ManagerNewAdmissionNotFoundException,
+    );
   });
 });

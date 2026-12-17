@@ -6,6 +6,7 @@ import { useRef } from 'react';
 import { toast } from 'sonner';
 import { ADMIN_LOCKERS_MATRIX_QUERY_KEYS } from '@/app/frontend_admin/admin_lockers/lockers_matrix/api/admin_lockers_matrix.query_keys';
 import {
+  bulkGenerateAdminLockersMatrix,
   createAdminLockerMatrix,
   saveAdminLockerPolicy,
   updateAdminLockerMatrix,
@@ -60,6 +61,20 @@ export function useAdminLockersMatrixMutations() {
       lockerCode: string;
       idempotencyKey: string;
     }) => createAdminLockerMatrix({ branchId, lockerCode }, idempotencyKey),
+    onSuccess: () => {
+      intentKeyRef.current = null;
+      void queryClient.invalidateQueries({ queryKey: ADMIN_LOCKERS_MATRIX_QUERY_KEYS.all });
+    },
+  });
+
+  const bulkLockerMutation = useMutation({
+    mutationFn: ({
+      payload,
+      idempotencyKey,
+    }: {
+      payload: { branchId: string; prefix?: string; startNumber: number; endNumber: number; padWidth?: number };
+      idempotencyKey: string;
+    }) => bulkGenerateAdminLockersMatrix(payload, idempotencyKey),
     onSuccess: () => {
       intentKeyRef.current = null;
       void queryClient.invalidateQueries({ queryKey: ADMIN_LOCKERS_MATRIX_QUERY_KEYS.all });
@@ -178,6 +193,29 @@ export function useAdminLockersMatrixMutations() {
     );
   };
 
+  const bulkCreateLockers = (
+    payload: { branchId: string; prefix?: string; startNumber: number; endNumber: number; padWidth?: number },
+    onDone: () => void,
+  ) => {
+    if (!payload.branchId || payload.branchId.toUpperCase() === 'ALL') {
+      toast.error('Select a specific branch before generating lockers.', { id: 'admin-lockers-bulk-error' });
+      return;
+    }
+    const prefixClean = (payload.prefix ?? 'L-').trim().toUpperCase();
+    const idempotencyKey = getIntentKey(`BULK:${payload.branchId}:${prefixClean}:${payload.startNumber}:${payload.endNumber}`);
+    bulkLockerMutation.mutate(
+      { payload: { ...payload, prefix: prefixClean }, idempotencyKey },
+      {
+        onSuccess: (res) => {
+          const skipNote = res.skippedCodes.length > 0 ? ` (${res.skippedCodes.length} existing skipped)` : '';
+          toast.success(`Generated ${res.totalCreated} locker(s)${skipNote}.`, { id: 'admin-lockers-bulk-success' });
+          onDone();
+        },
+        onError: (err) => toast.error(err instanceof Error ? err.message : 'Failed to generate lockers', { id: 'admin-lockers-bulk-error' }),
+      },
+    );
+  };
+
   const savePolicy = (
     payload: {
       branchId?: string;
@@ -207,8 +245,10 @@ export function useAdminLockersMatrixMutations() {
     vacateLocker,
     setMaintenanceStatus,
     createLocker,
+    bulkCreateLockers,
     savePolicy,
     isCreatingLocker: createLockerMutation.isPending,
+    isBulkGeneratingLockers: bulkLockerMutation.isPending,
     isSavingPolicy: policyMutation.isPending,
   };
 }

@@ -6,7 +6,9 @@ export interface ManagerFinanceCollectFeeDiscountsSectionProps {
   couponCode: string;
   onCouponCodeChange: (code: string) => void;
   couponStatus: ManagerFinanceCollectFeeContractStatus;
+  couponFeedback?: string | null;
   onApplyCoupon: () => void;
+  onClearCoupon?: () => void;
   lateFee: string;
   onLateFeeChange: (val: string) => void;
   lateFeeOverride: boolean;
@@ -27,7 +29,9 @@ export default function ManagerFinanceCollectFeeDiscountsSection({
   couponCode,
   onCouponCodeChange,
   couponStatus,
+  couponFeedback,
   onApplyCoupon,
+  onClearCoupon,
   lateFee,
   onLateFeeChange,
   lateFeeOverride,
@@ -50,19 +54,40 @@ export default function ManagerFinanceCollectFeeDiscountsSection({
         <div className="flex gap-2 mt-1">
           <input maxLength={50}
             id="rbg4-managerfinancecollectfeepage-160"
-            className="fin-input flex-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="fin-input flex-1 uppercase focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             placeholder={enterCouponCodePlaceholder}
             value={couponCode}
             onChange={(e) => onCouponCodeChange(e.target.value)}
           />
           <button
             type="button"
-            className="fin-badge fin-badge--neutral cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2"
+            disabled={couponStatus === 'applying' || !couponCode.trim()}
+            className="fin-badge fin-badge--neutral min-h-11 px-3 cursor-pointer disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2"
             onClick={onApplyCoupon}
           >
             {applyLabel}
           </button>
+          {couponStatus === 'applied' && onClearCoupon && (
+            <button
+              type="button"
+              onClick={onClearCoupon}
+              className="fin-badge fin-badge--neutral min-h-11 px-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+              aria-label="Remove coupon"
+            >
+              ✕
+            </button>
+          )}
         </div>
+        {couponStatus === 'applied' && couponFeedback && (
+          <p className="fin-input-hint text-success-text mt-1 text-xs font-medium" role="status" data-testid="manager-finance-coupon-applied">
+            {couponFeedback}
+          </p>
+        )}
+        {couponStatus === 'invalid' && couponFeedback && (
+          <p className="fin-input-hint fin-text-danger mt-1 text-xs font-medium" role="alert" data-testid="manager-finance-coupon-error">
+            {couponFeedback}
+          </p>
+        )}
         {couponStatus === 'unavailable' && (
           <p className="fin-input-hint fin-text-warning" role="status" data-testid="manager-finance-coupon-contract-warning">
             {couponValidationUnavailableText}

@@ -48,6 +48,12 @@ export const SuperadminSecurityOverviewGovernanceCard: React.FC = () => {
       toast.error('Audit Compliance: Mandatory reason (minimum 10 characters) is required to impersonate.', {
         id: 'superadmin:security_overview:impersonate-reason-error',
       });
+      const reasonInput = document.getElementById('impersonate-mandatory-reason');
+      if (reasonInput) {
+        reasonInput.setAttribute('aria-invalid', 'true');
+        reasonInput.scrollIntoView?.({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+        reasonInput.focus({ preventScroll: true });
+      }
       return;
     }
     try {
@@ -223,14 +229,17 @@ export const SuperadminSecurityOverviewGovernanceCard: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-text-secondary mb-1 text-xs">
+            <label htmlFor="impersonate-mandatory-reason" className="block text-text-secondary mb-1 text-xs">
               Mandatory Business Reason (Logged to Immutable Audit Trail)
             </label>
-            <input maxLength={250}
+            <input id="impersonate-mandatory-reason" maxLength={250}
               type="text"
               required
               value={mandatoryReason}
-              onChange={(e) => setMandatoryReason(e.target.value)}
+              onChange={(e) => {
+                setMandatoryReason(e.target.value);
+                e.currentTarget.removeAttribute('aria-invalid');
+              }}
               placeholder="e.g. Investigating membership invoice mismatch ticket #9921"
               className="w-full rounded-xl border border-border bg-input px-3 py-1.5 text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus focus:ring-2 focus:ring-focus-ring"
             />

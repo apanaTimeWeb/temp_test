@@ -5574,7 +5574,7 @@ Specifically detect business records incorrectly placed in constants.
 
 Verify:
 
-- no hardcoded theme values in JSX;
+- no hardcoded theme values in JSX, TS helpers, or feature `*.css` (no `!important` theme overrides outside `globals.css`);
 - semantic tokens;
 - no arbitrary variable references in JSX;
 - no opacity modifiers where forbidden;
@@ -5782,6 +5782,7 @@ Verify:
 - file validation;
 - upload progress where supported;
 - multi-step wizard `"Next"` / `"Continue"` step-gate schema validation (`trigger(stepFields)` + strict `@`/domain email & phone/PIN format checks, zero `.trim()` truthiness bypasses);
+- clickable submit/`"Next"`/`"Continue"` (disable only while pending/unauthorized) with first-invalid `block: 'center'` auto-scroll/focus & `fieldErrors` hidden-tab/section reveal;
 - empty create-form initial state (`placeholder` hints instead of prefilled demo data);
 - complete companion credential fields (such as `tempPassword`) when onboarding flows provision new user accounts.
 
@@ -6323,7 +6324,7 @@ globals.css
 Reject:
 
 - arbitrary CSS-variable Tailwind classes;
-- hardcoded hex;
+- hardcoded hex/RGB/RGBA, `!important` theme overrides outside `globals.css`, or rogue `z-index` in JSX, TS helpers, or feature `*.css`;
 - semantic background opacity modifiers where prohibited;
 - incorrect `text-on-*` pairing.
 
@@ -6527,7 +6528,7 @@ Also verify:
 - KPI scrolling/2-column behavior;
 - chart reduction;
 - form single-column;
-- no accidental horizontal overflow;
+- no accidental horizontal overflow (enforce sticky-safe `html, body { max-width: 100%; overflow-x: clip; }` + `min-w-0` on flex/grid content children);
 - mobile touch action visibility.
 
 ---
@@ -6582,7 +6583,7 @@ Verify:
 - sticky-header treatment;
 - popover/dialog shadows;
 - custom scrollbars;
-- exact z-index scale.
+- exact z-index scale (floating popovers/comboboxes inside cards, scroll containers, or modals portal to `document.body` at `z-40` w/ viewport clamp/auto-flip — no rogue `z-[120]` / `z-index: 1050`).
 
 Also detect and report any contradiction between this section's examples and the global opacity prohibition.
 
@@ -7692,7 +7693,7 @@ NO UNKNOWN REQUIREMENT
 [ ] Mobile Rule 3 — Zero magic values; all tokens from MOBILE_UI_UX_DESIGN.md
 [ ] Mobile Rule 4 — TanStack Query v5 for server state; isPending not isLoading; onSuccess in useQuery BANNED
 [ ] Mobile Rule 4 — useMutation onSuccess REQUIRED for cache invalidation (Rule 60)
-[ ] Mobile Rule 5 — React Hook Form v7 + Zod; no Yup/Joi
+[ ] Mobile Rule 5 — React Hook Form v7 + Zod; no Yup/Joi; pressable submit/next + first-invalid focus via `fieldErrors`; DTO-matched `maxLength`; empty create defaults
 [ ] Mobile Rule 6 — Auth tokens in react-native-keychain ONLY; never AsyncStorage
 [ ] Mobile Rule 7 — Central network client; canonical ApiResponse<T> shape; typed verb contract
 [ ] Mobile Rule 7A — Mock covers 100% of UI fields; mutable in-memory state; no toast-only mutations
@@ -7727,22 +7728,24 @@ NO UNKNOWN REQUIREMENT
 [ ] Mobile Rule 61 — All UI strings via t('namespace.KEY'); locale files co-located in _locales/
 [ ] Mobile Rule 63 — formatCurrency is feature-local with self-contained currencyMetadata
 [ ] Mobile Rule 65 — testID on every interactive control in [role]_[submodule]-[component]-[action] format (e.g., manager_members_directory-addform-submit)
-[ ] Mobile Design §1 — All color tokens from MOBILE_UI_UX_DESIGN.md Section 1
+[ ] Mobile Rule 22 #16 — UTF-8 no-BOM & zero mojibake scan (`npm run i18n:encoding`) across `.ts`/`.tsx`/`.json` and `_locales/`
+[ ] Mobile Design §1 — All color tokens from MOBILE_UI_UX_DESIGN.md Section 1 (Dark `success` `#15803D`, `#16A34A` banned w/ `#FFFFFF`, `opacity-masked: 0.9`, `status-neutral-bg` `#27272A`, light `primary` shadow/border note)
 [ ] Mobile Design §2 — All spacing from space-1 through space-9 tokens
 [ ] Mobile Design §3 — Typography uses exact fontSize/lineHeight/letterSpacing/fontWeight values
 [ ] Mobile Design §6 — Touch targets ≥44pt iOS / ≥48dp Android
 [ ] Mobile Design §7 — Motion tokens used; reduced motion respected via AccessibilityInfo
 [ ] Mobile Design §8 — Status tokens used for all badges
-[ ] Mobile Design §13 — Loading skeleton + EmptyState + ErrorFallback on every data section
+[ ] Mobile Design §12 — Form Interaction States & Rule 5 (pressable submit/next, `fieldErrors` hidden-step/tab reveal + `.focus()`, DTO-matched `maxLength`, empty create defaults)
+[ ] Mobile Design §13 — Loading skeleton (in-flight `isPending`; timeout errors tested via `NETWORK_TIMEOUT` / `504`) + EmptyState + ErrorFallback on every data section
 [ ] Mobile Design §14 — SafeAreaView at screen roots; no hardcoded insets
 [ ] Mobile Design §15 — Named z-index tokens only
 [ ] Mobile Design §16 — Sensitive data masked per masking spec
 [ ] Mobile Design §17 — Confirmation bottom sheet layout matches spec
-[ ] Mobile Design §18 — Button loading state: spinner + disabled + minWidth
-[ ] Mobile Design §19 — Tokens interface matched; consumed via useThemeTokens() hook; zero static tokens.ts imports in UI
+[ ] Mobile Design §18 — Button loading state: spinner + disabled + opaque fill/label (no `opacity-loading` over text) + `minWidth` (wrap/stack on narrow/2× labels)
+[ ] Mobile Design §19 — Tokens interface matched (`shadow` incl. `shadowColor`+`offset`); consumed via useThemeTokens() hook; zero static tokens.ts imports in UI
 [ ] Mobile Design §20 — Haptics + press-scale + reduced motion implemented
 [ ] Mobile Design §21 — Platform conventions: back nav, safe area, bottom sheets, date pickers
-[ ] Mobile Design §22 — All 7 DoD gates verified
+[ ] Mobile Design §22 — All 7 DoD gates verified (incl. §1C `accessibilityLabel` alignment, progressive-enhancement haptics w/ no nav haptics, Hindi 2×/RTL resilience)
 [ ] Delivery — mobile_e2e/ Maestro YAML suite present in ZIP
 [ ] Delivery — INTEGRATION_GUIDE.md present with navigation route registry
 [ ] Delivery — RE_AUDIT_CHECKLIST_RESULT.md present with all items evaluated
@@ -7787,7 +7790,7 @@ Before final delivery, the AI MUST literally verify:
 [ ] Web Rule 14 checked
 [ ] Web Rule 15 checked
 [ ] Web Rule 15A checked
-[ ] Web Rule 15B — RHF v7 + Zod Form Architecture, Wizard Step-Gate Validation (`trigger(stepFields)`), Empty Create Defaults & Companion Account Credentials checked
+[ ] Web Rule 15B — RHF v7 + Zod Form Architecture, Clickable Submit + First-Invalid Auto-Focus/`fieldErrors` Tab Reveal, Wizard Step-Gate Validation (`trigger(stepFields)`), Empty Create Defaults & Companion Account Credentials checked
 [ ] Web Rule 15C checked
 [ ] Web Rule 15D checked
 [ ] Web Rule 15E checked
@@ -7795,7 +7798,7 @@ Before final delivery, the AI MUST literally verify:
 [ ] Web Rule 17 — Centralized Error Interception checked
 [ ] Web Rule 18 — Enterprise Accessibility (WCAG 2.2 AA) checked
 [ ] Web Rule 19 — Interactive Data Tables (Clickable Rows & Keyboard Navigation) checked
-[ ] Web Rule 20 — Searchable Dropdowns & Live API Entity Lookups (zero hardcoded entity/plan `<select>` arrays) checked
+[ ] Web Rule 20 — Searchable Dropdowns & Live API Entity Lookups (zero hardcoded entity/plan `<select>` arrays; `createPortal(..., document.body)` at `z-40` with viewport clamp/auto-flip & trigger+portal outside-click check) checked
 [ ] Web Rule 21 — Real-Time Communication (In-House WebSocket Architecture) checked
 [ ] Web Rule 22 — Tenant Context & Centralized Headers (Multi-Tenancy) checked
 [ ] Web Rule 23 — Password Visibility Toggle checked
@@ -7811,7 +7814,7 @@ Before final delivery, the AI MUST literally verify:
 [ ] Web Rule 33 — Next.js Image Optimization checked
 [ ] Web Rule 34 — Environment Segregation & Secret Leaks Prohibition checked
 [ ] Web Rule 35 — Magic-Value Policy & Named Constants checked
-[ ] Web Rule 36 — Arbitrary Tailwind Prohibition & Theme Token Safety checked
+[ ] Web Rule 36 — Arbitrary Tailwind Prohibition, Feature `*.css` / Rogue `z-index` / `!important` Ban, `overflow-x: clip` / `min-w-0` & Theme Token Safety checked
 [ ] Web Rule 37 — Exhaustive JSDoc on Public Interfaces checked
 [ ] Web Rule 38 — Component Responsibility Comments checked
 [ ] Web Rule 39 — Data-Flow Architecture Comments checked
@@ -7836,11 +7839,11 @@ Before final delivery, the AI MUST literally verify:
 [ ] Web Rule 58 — Storage Abstraction & Versioned LocalStorage Keys checked
 [ ] Web Rule 59 — Canonical ApiResponse<T> Contract checked
 [ ] Web Rule 60 — Centralized Unauthenticated 401/403 Redirect Handling checked
-[ ] Web Rule 61 — Mechanical Tooling Enforcement (ESLint, Prettier, Husky) checked
+[ ] Web Rule 61 — Mechanical Tooling Enforcement (ESLint, Prettier, Husky, UTF-8 no-BOM / zero mojibake, `contracts/host-stubs.d.ts` ↔ `src/lib/*` signature parity) checked
 [ ] Web Rule 62 — Approved Dependency Guardrail (package.json check) checked
 [ ] Web Rule 63 — Zero Cross-Module Business Imports checked
 [ ] Web Rule 64 — Mobile-First Responsive Breakpoints (375px, 768px, 1280px+) checked
-[ ] Web Rule 65 — Hardened Numeric/Phone/PIN Digit Sanitization checked
+[ ] Web Rule 65 — Hardened Numeric/Phone/PIN Digit Sanitization & DTO-Matched Text/Email/URL `maxLength` (`email >= 254`, names `>= 120`, no `maxLength={30}`) checked
 [ ] Web Rule 66 — Optimistic Mutation Reconciliation with Server checked
 [ ] Web Rule 67 — Explicit API Parameter Propagation & Query Ceiling Parity checked
 [ ] Web Rule 68 — Table Header/Cell/ColSpan Alignment checked

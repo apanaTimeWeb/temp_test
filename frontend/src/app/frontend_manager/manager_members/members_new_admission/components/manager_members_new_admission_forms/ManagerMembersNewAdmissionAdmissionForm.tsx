@@ -12,12 +12,9 @@ import type { AdmittedStudentInfo } from '@/app/frontend_manager/manager_members
 import { useManagerNewAdmissionAdmission } from '@/app/frontend_manager/manager_members/members_new_admission/hooks/useManagerMembersNewAdmissionAdmission';
 import { useManagerMembersNewAdmissionConfirm } from '@/app/frontend_manager/manager_members/members_new_admission/hooks/useManagerMembersNewAdmissionConfirm';
 import { useManagerMembersNewAdmissionUnsavedChangesGuard } from '@/app/frontend_manager/manager_members/members_new_admission/hooks/useManagerMembersNewAdmissionUnsavedChangesGuard';
-import { consumeEnquiryConversionPrefill, formatAdmissionInr, persistCompletedAdmission } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionStorageAndFormat';
-import type { DynamicPlanOption } from '@/app/frontend_manager/manager_members/members_new_admission/types/ManagerMembersNewAdmissionComponentTypes';
+import { consumeEnquiryConversionPrefill, formatAdmissionInr } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionStorageAndFormat';
 import { useManagerMembersNewAdmissionLiveData } from '@/app/frontend_manager/manager_members/members_new_admission/hooks/useManagerMembersNewAdmissionLiveData';
-import type { LibraryPricingConfig } from '@/app/frontend_manager/manager_members/members_new_admission/types/ManagerMembersNewAdmissionPricingTypes';
-import { calculateAdmissionFee } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionPricingEngine';
-import { getLibraryPricingConfig } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionPricingStorage';
+import { buildLiveAdmissionDerivedData } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionLiveOptionsBuilder';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
@@ -32,14 +29,22 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
   const [admittedStudent, setAdmittedStudent] = useState<AdmittedStudentInfo | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const [pricingConfig, setPricingConfig] = useState<LibraryPricingConfig>(() => getLibraryPricingConfig());
   const { register, watch, setValue, reset, formState: { errors, isDirty, isValid } } = form;
   const router = useRouter();
   const searchParams = useSearchParams();
   useManagerMembersNewAdmissionUnsavedChangesGuard({ isDirty, confirm, router, tManagerUi, replayAnchorOnConfirm: true });
 
   const [conversionOrigin, setConversionOrigin] = useState<{ enquiryId: string; name: string } | null>(null);
-  const { liveOptions, submitLiveAdmission, isOptionsError, refetchOptions } = useManagerMembersNewAdmissionLiveData();
+  const { liveBranchName, liveOptions, validateCoupon, submitLiveAdmission, isOptionsError, refetchOptions } = useManagerMembersNewAdmissionLiveData();
+  const [appliedCoupon, setAppliedCoupon] = useState<{
+    couponId: string;
+    code: string;
+    discountType: 'FLAT' | 'PERCENT';
+    discountValue: number;
+    discountMinor: number;
+  } | null>(null);
+  const [couponStatus, setCouponStatus] = useState<'idle' | 'applying' | 'applied' | 'invalid'>('idle');
+  const [couponMessage, setCouponMessage] = useState<string | null>(null);
   const urlEnquiryId = searchParams.get('enquiryId')?.trim() || '';
   const urlEnquiryName = searchParams.get('name')?.trim() || '';
 
@@ -63,12 +68,6 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
     }
   }, [setValue, urlEnquiryId, urlEnquiryName]);
 
-  useEffect(() => {
-    const handlePriceUpdate = () => setPricingConfig(getLibraryPricingConfig());
-    window.addEventListener('library_pricing_updated', handlePriceUpdate);
-    return () => window.removeEventListener('library_pricing_updated', handlePriceUpdate);
-  }, []);
-
   const watchedPlan = watch('plan');
   const watchedShift = watch('shift');
   const watchedSeat = watch('seat');
@@ -79,6 +78,7 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
   const watchedRegFee = watch('registrationFee');
   const watchedSecDeposit = watch('securityDeposit');
   const watchedPaymentType = watch('paymentType');
+  const watchedCouponCode = watch('couponCode');
 
   const selectedShifts = useMemo(() => {
     if (!watchedShift) return [];
@@ -89,17 +89,9 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
   }, [watchedShift]);
 
   const handleToggleShift = (shiftId: string) => {
-    let nextShifts: string[];
-    if (shiftId === 'Full Day') {
-      nextShifts = selectedShifts.includes('Full Day') ? [] : ['Full Day'];
-    } else {
-      const filtered = selectedShifts.filter((s) => s !== 'Full Day');
-      if (filtered.includes(shiftId)) {
-        nextShifts = filtered.filter((s) => s !== shiftId);
-      } else {
-        nextShifts = [...filtered, shiftId];
-      }
-    }
+    const nextShifts = selectedShifts.includes(shiftId)
+      ? selectedShifts.filter((s) => s !== shiftId)
+      : [...selectedShifts, shiftId];
     const consolidated =
       nextShifts.length === 0
         ? ''
@@ -110,24 +102,114 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
     setValue('shift', consolidated, { shouldValidate: true, shouldDirty: true });
   };
 
-  // Compute dynamic plan options based on chosen shifts
-  const planOptions: DynamicPlanOption[] = useMemo(() => {
-    const activeShifts = selectedShifts.length > 0 ? selectedShifts : ['Morning'];
-    return pricingConfig.durationTiers.map((tier) => {
-      const calc = calculateAdmissionFee({ selectedShifts: activeShifts, planDurationKey: tier.id, floor: watchedFloor, hasLocker: Boolean(watchedLocker), manualDiscount: 0 }, pricingConfig);
-      const savings = calc.tenureDiscountAmount > 0 ? `Save ${formatAdmissionInr(calc.tenureDiscountAmount)} • ${tier.discountPercent}% Off` : undefined;
-      return { id: tier.id, label: tier.name, months: tier.months, totalAmount: calc.finalPayable, savingsText: savings };
-    });
-  }, [pricingConfig, selectedShifts, watchedFloor, watchedLocker]);
-
-  // Compute active calculation for the current form state
-  const calcResult = useMemo(
-    () => calculateAdmissionFee(
-      { selectedShifts, planDurationKey: watchedPlan || '1_month', floor: watchedFloor, hasLocker: Boolean(watchedLocker), manualDiscount: Number(watchedDiscount) || 0, registrationFee: Number(watchedRegFee) || 0, securityDeposit: Number(watchedSecDeposit) || 0 },
-      pricingConfig,
-    ),
-    [selectedShifts, watchedPlan, watchedFloor, watchedLocker, watchedDiscount, watchedRegFee, watchedSecDeposit, pricingConfig],
+  const baseDerived = useMemo(
+    () =>
+      buildLiveAdmissionDerivedData({
+        liveOptions,
+        watchedFloor: watchedFloor ?? '',
+        watchedShift: watchedShift ?? '',
+        selectedShifts,
+        watchedPlan: watchedPlan ?? '',
+        watchedSeat: watchedSeat ?? '',
+        watchedLocker: watchedLocker ?? '',
+        manualDiscount: Number(watchedDiscount) || 0,
+        registrationFee: Number(watchedRegFee) || 0,
+        securityDeposit: Number(watchedSecDeposit) || 0,
+      }),
+    [liveOptions, watchedFloor, watchedShift, selectedShifts, watchedPlan, watchedSeat, watchedLocker, watchedDiscount, watchedRegFee, watchedSecDeposit],
   );
+
+  const preCouponPayableRupees = baseDerived.calcResult.finalPayable;
+  const couponDiscountRupees = useMemo(() => {
+    if (!appliedCoupon || preCouponPayableRupees <= 0) return 0;
+    const rawRupees =
+      appliedCoupon.discountType === 'PERCENT'
+        ? Math.round((preCouponPayableRupees * appliedCoupon.discountValue) / 100)
+        : Math.round(appliedCoupon.discountMinor / 100);
+    return Math.min(preCouponPayableRupees, Math.max(0, rawRupees));
+  }, [appliedCoupon, preCouponPayableRupees]);
+
+  const {
+    floorOptions,
+    seatOptions,
+    lockerOptions,
+    referrerOptions,
+    liveShifts,
+    planOptions,
+    calcResult,
+  } = useMemo(
+    () =>
+      couponDiscountRupees > 0
+        ? buildLiveAdmissionDerivedData({
+            liveOptions,
+            watchedFloor: watchedFloor ?? '',
+            watchedShift: watchedShift ?? '',
+            selectedShifts,
+            watchedPlan: watchedPlan ?? '',
+            watchedSeat: watchedSeat ?? '',
+            watchedLocker: watchedLocker ?? '',
+            manualDiscount: (Number(watchedDiscount) || 0) + couponDiscountRupees,
+            registrationFee: Number(watchedRegFee) || 0,
+            securityDeposit: Number(watchedSecDeposit) || 0,
+          })
+        : baseDerived,
+    [baseDerived, couponDiscountRupees, liveOptions, watchedFloor, watchedShift, selectedShifts, watchedPlan, watchedSeat, watchedLocker, watchedDiscount, watchedRegFee, watchedSecDeposit],
+  );
+
+  useEffect(() => {
+    const normalizedInput = (watchedCouponCode ?? '').trim().toUpperCase();
+    if (appliedCoupon && normalizedInput !== appliedCoupon.code) {
+      setAppliedCoupon(null);
+      setCouponStatus('idle');
+      setCouponMessage(null);
+    } else if (!normalizedInput && couponStatus === 'invalid') {
+      setCouponStatus('idle');
+      setCouponMessage(null);
+    }
+  }, [watchedCouponCode, appliedCoupon, couponStatus]);
+
+  const handleApplyCoupon = async () => {
+    const normalized = (watchedCouponCode ?? '').trim().toUpperCase();
+    if (!normalized) {
+      setAppliedCoupon(null);
+      setCouponStatus('idle');
+      setCouponMessage(null);
+      return;
+    }
+    setCouponStatus('applying');
+    setCouponMessage(null);
+    const res = await validateCoupon(normalized, Math.max(0, Math.round(preCouponPayableRupees * 100)));
+    if (!res.success) {
+      setAppliedCoupon(null);
+      setCouponStatus('invalid');
+      setCouponMessage(res.message);
+      toast.error(res.message, { id: 'new-admission-coupon-error' });
+      return;
+    }
+    const savedRupees = Math.min(
+      preCouponPayableRupees,
+      Math.max(0, Math.round(res.data.discountMinor / 100)),
+    );
+    setAppliedCoupon({
+      couponId: res.data.couponId,
+      code: res.data.code,
+      discountType: res.data.discountType,
+      discountValue: res.data.discountValue,
+      discountMinor: res.data.discountMinor,
+    });
+    setValue('couponCode', res.data.code, { shouldDirty: true });
+    setCouponStatus('applied');
+    const successText = `Coupon ${res.data.code} applied (-${formatAdmissionInr(savedRupees)})`;
+    setCouponMessage(successText);
+    toast.success(successText, { id: 'new-admission-coupon-applied' });
+  };
+
+  const handleClearCoupon = () => {
+    setAppliedCoupon(null);
+    setCouponStatus('idle');
+    setCouponMessage(null);
+    setValue('couponCode', '', { shouldDirty: true });
+  };
 
   // Sync default plan and auto-fill amountPaid
   useEffect(() => {
@@ -152,6 +234,9 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
 
   const handleResetAdmission = () => {
     reset();
+    setAppliedCoupon(null);
+    setCouponStatus('idle');
+    setCouponMessage(null);
     setAdmittedStudent(null);
     setDraftFeedback(null);
   };
@@ -174,6 +259,9 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
       expectedDueDate,
       secDepositNum,
       enquiryId: UUID_REGEX.test(conversionOrigin?.enquiryId ?? '') ? conversionOrigin?.enquiryId : undefined,
+      couponId: appliedCoupon?.couponId,
+      couponCode: appliedCoupon?.code ?? (values.couponCode?.trim() ? values.couponCode.trim().toUpperCase() : undefined),
+      discountMinor: discountMinor > 0 ? discountMinor : undefined,
     });
     setIsSubmitting(false);
     if (!studentData) return;
@@ -184,6 +272,12 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
         : `Admission registered successfully for ${values.fullName}! Assigned Seat: ${values.seat || 'General'}, Shift: ${values.shift}, Plan: ${values.plan}, Mode: ${values.paymentMode}.`
     );
     toast.success(`Admission registered for ${values.fullName} (${studentData.smartId})`, { id: 'new-admission-success' });
+  }, (validationErrors) => {
+    const firstError = Object.values(validationErrors).find((item) => Boolean(item?.message));
+    const message = typeof firstError?.message === 'string' && firstError.message.trim()
+      ? firstError.message
+      : 'Please complete all required admission fields highlighted below.';
+    toast.error(message, { id: 'new-admission-validation-error' });
   });
 
   return (
@@ -223,6 +317,8 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
                 errors={errors}
                 setValue={setValue}
                 watch={watch}
+                branchName={liveBranchName}
+                referrerOptions={referrerOptions}
               />
               <ManagerMembersNewAdmissionAdmissionEnrollmentSection
                 register={register}
@@ -232,6 +328,11 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
                 selectedShifts={selectedShifts}
                 onToggleShift={handleToggleShift}
                 watchedShift={watchedShift}
+                liveShifts={liveShifts}
+                effectiveMonthlyRate={calcResult.effectiveMonthlyShiftFee}
+                floorOptions={floorOptions}
+                seatOptions={seatOptions}
+                lockerOptions={lockerOptions}
               />
               {/* BUG-14: Pass setValue and watch for RHF KYC document integration */}
               <ManagerMembersNewAdmissionAdmissionDocumentSection setValue={setValue} watch={watch} />
@@ -244,6 +345,11 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
                 effectiveMonthlyRate={calcResult.effectiveMonthlyShiftFee}
                 finalPayable={calcResult.finalPayable}
                 watchedLocker={watchedLocker}
+                couponStatus={couponStatus}
+                couponMessage={couponMessage}
+                appliedCouponCode={appliedCoupon?.code ?? null}
+                onApplyCoupon={() => void handleApplyCoupon()}
+                onClearCoupon={handleClearCoupon}
               />
             </div>
             <ManagerMembersNewAdmissionAdmissionSummary

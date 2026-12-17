@@ -2,7 +2,7 @@
 // DATA FLOW: Host browserStorage ('user') -> useManagerNavigationSessionProfile -> ManagerNavigationNavigationHeader
 
 import { fetchManagerHeaderProfile } from '@/app/frontend_manager/manager_navigation/navigation/api/manager_navigation_navigation.api';
-import { readBrowserStorageItem } from '@/lib/browserStorage';
+import { getCurrentUser } from '@/lib/auth';
 import { useEffect, useState } from 'react';
 
 export interface ManagerNavigationSessionProfile {
@@ -31,9 +31,8 @@ export function useManagerNavigationSessionProfile(): ManagerNavigationSessionPr
 
   useEffect(() => {
     try {
-      const storedResult = readBrowserStorageItem('user');
-      if (!storedResult.available || !storedResult.value) return;
-      const parsed = JSON.parse(storedResult.value) as Record<string, unknown>;
+      const parsed = getCurrentUser('manager');
+      if (!parsed) return;
       const userName =
         typeof parsed.displayName === 'string' && parsed.displayName.trim()
           ? parsed.displayName.trim()

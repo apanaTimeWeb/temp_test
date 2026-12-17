@@ -21,14 +21,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast, Toaster } from 'sonner';
 
-const STANDARD_SHIFTS_COMBOBOX: ComboboxOption[] = [
-  { value: 'Morning', label: 'Morning (06:00 - 12:00)', badge: 'M' },
-  { value: 'Afternoon', label: 'Afternoon (12:00 - 17:00)', badge: 'A' },
-  { value: 'Evening', label: 'Evening (17:00 - 22:00)', badge: 'E' },
-  { value: 'Night', label: 'Night (22:00 - 06:00)', badge: 'N' },
-  { value: 'Full Day', label: 'Full Day 24/7 (06:00 - 22:00+)', badge: 'FD' },
-];
-
 export function AdminEnquiriesAddPage() {
   const t = useTranslations('ADMIN_ENQUIRIES');
   const formSchema = useMemo(() => createAdminEnquiriesAddEnquirySchema((key) => t(key)), [t]);
@@ -37,7 +29,16 @@ export function AdminEnquiriesAddPage() {
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [pendingNavigation, setPendingNavigation] = useState<string | null>(null);
   const firstFieldRef = useRef<HTMLInputElement | null>(null);
-  const { staffList, submitEnquiry } = useAdminMembersEnquiriesAddHook();
+  const { staffList, shiftList, submitEnquiry } = useAdminMembersEnquiriesAddHook();
+
+  const shiftOptions: ComboboxOption[] = useMemo(
+    () =>
+      shiftList.map((s) => ({
+        value: s.name,
+        label: s.startTime && s.endTime ? `${s.name} (${s.startTime} - ${s.endTime})` : s.name,
+      })),
+    [shiftList],
+  );
 
   const branchOptions: ComboboxOption[] = useMemo(
     () => branches.map((b) => ({ value: b.name, label: b.name, subLabel: b.city ? `${b.code} · ${b.city}` : b.code })),
@@ -179,7 +180,7 @@ export function AdminEnquiriesAddPage() {
                 <label className="text-body font-medium text-text-primary">
                   {t('PREFERRED_SHIFT')} <span className="text-caption font-normal text-text-secondary">({t('OPTIONAL')})</span>
                 </label>
-                <SearchableCombobox options={STANDARD_SHIFTS_COMBOBOX} value={selectedPreferredShift} onChange={(val) => setValue('preferredShift', val, { shouldDirty: true })} placeholder={t('SELECT_SHIFT')} searchPlaceholder="Search shift options..." />
+                <SearchableCombobox options={shiftOptions} value={selectedPreferredShift} onChange={(val) => setValue('preferredShift', val, { shouldDirty: true })} placeholder={t('SELECT_SHIFT')} searchPlaceholder="Search shift options..." />
               </div>
 
               <div className="grid min-w-0 gap-1">

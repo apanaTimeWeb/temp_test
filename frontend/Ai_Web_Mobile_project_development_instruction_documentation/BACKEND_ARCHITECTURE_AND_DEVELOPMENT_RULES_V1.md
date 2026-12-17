@@ -936,6 +936,8 @@ The approved matrix must include, where applicable:
 | Git hooks | husky and lint-staged, where Node.js is active |
 
 Zod is forbidden for business request DTO validation but is explicitly permitted only for centralized environment/configuration schema validation.
+
+> **Existing Repository Runtime & `package.json` Precedence:** When auditing or modifying an existing repository, follow **Rule 77** for non-conflicting legacy dependencies, installed Node/TypeORM major versions, `"type": "module"` ESM mode, and the repository's active test runner until an explicit upgrade is approved (do NOT substitute banned infrastructure such as Prisma, MySQL, RabbitMQ, or Kafka — those remain `STACK_CONFLICT`).
 ---
 
 ## 0G-B. SEED FILE SPECIFICATION (GAP-15 Fix)
@@ -952,6 +954,7 @@ Seed files follow two clearly separated scopes:
    ```
 5. **Scope:** ONLY seed reference/initial data required for the application to function. NEVER seed production-exclusive or demo-only data.
 6. **Transaction:** Seed operations MUST run inside a transaction for atomicity.
+7. **Permission-Catalog Sync Idempotency:** RBAC permission keys and default role-permission grants MUST be synced by an idempotent seed/sync script run during deployment alongside migrations (never rely on manual post-deploy SQL inserts so newly added endpoints do not silently fail with `403`).
 
 ---
 
@@ -1457,7 +1460,7 @@ Never hardcode HTTP status code numbers (e.g., `200`, `400`, `500`) in controlle
 ## 10. Dynamic / Absolute Imports (No Hardcoded Relative Paths)
 *(Applicable to JavaScript/TypeScript Frameworks)*
 Never use fragile, hardcoded relative imports (e.g., `../../../utils/helpers`). 
-* **The Rule:** Configure the backend framework to use absolute path aliases (e.g., mapping `@/` to the `src/` directory). Always use absolute/aliased imports with `@/` (or your configured alias) instead of traversing directories up and down with `../..`.
+* **The Rule:** Configure the backend framework to use absolute path aliases (e.g., mapping `@/` to the `src/` directory). Always use absolute/aliased imports with `@/` (or your configured alias) instead of traversing directories up and down with `../..`. In Node ESM / `NodeNext` repositories (`"type": "module"` in `package.json`), emit matching `.js` import specifiers consistently across runtime TypeScript files.
 * **Why?** It prevents import paths from breaking when files are refactored, moved, or copy-pasted, drastically improving the ability for AI to generate drop-in code without path hallucinations.
 
 ---
@@ -2045,6 +2048,8 @@ Before marking any migration PASS, ALL of the following MUST be verified with ev
 [ ] All PK/FK/UQ/IDX/CHK constraint names obey Rule 60 & Rule 100 (<= 63 bytes PostgreSQL limit; zero cross-DB FKs per Rule 39B)
 [ ] NestJS: migration included in migrations array of TypeORM config — STOP if missing registration
 [ ] Django: makemigrations was run and the auto-generated file is committed — STOP if file not committed
+[ ] Tested cleanly against BOTH a fresh empty DB AND an upgraded previous-schema snapshot; ZERO manual/runtime ALTER TABLE hotfixes or regex DDL rewriting in the runner — every schema change ships as a new tracked forward migration
+[ ] Static SQL/entity/migration schema parity passes for all table, alias, INSERT, UPDATE SET, ON CONFLICT, and WHERE columns (Rule 90 Gate 5)
 ```
 **Any unchecked item = migration is `NON_COMPLIANT`. Do NOT mark PASS.**
 
@@ -2382,6 +2387,7 @@ Rules:
   2. **Cross-Role Single Ownership:** Two roles (e.g., `superadmin` and `admin`, or `admin` and `manager`) MUST NEVER create competing entities or separate DDL migrations for the same physical table. Other consumers read/reference through documented views, read queries, or service contracts.
   3. **Database Placement Classification:** Every table MUST declare whether it belongs in **`MASTER_DB`** (`MASTER_GLOBAL` / `PLATFORM_SCOPED`, e.g., users, tenants, plans, global feature flags) or **`TENANT_DB`** (`GYM_SCOPED` / `BRANCH_SCOPED`, e.g., members, attendance, invoices, wallets, `ledger_entries`).
   4. **Global ERD & Dependency Traceability:** Before implementing a module, `[role]-[domain]-dependencies.md` / `{submodule}-backend-feature.md` MUST classify tables owned, read-only tables joined within the same DB, logical cross-DB ID references (`Rule 39B`), and event-coupled dependencies.
+  5. **Relational Columns Over `jsonb` Blobs:** In PostgreSQL, core queryable, filterable, sortable, reportable, or FK-bearing domain fields MUST be modeled as explicit typed relational columns (with indexes/constraints per Rules 95 & 100). `jsonb` is permitted ONLY for genuinely opaque, schema-flexible metadata, provider webhook raw payloads, or immutable snapshots — never to hide structured business entities inside a payload blob.
 
 ## 39B. Tenant-Safe Foreign Keys & Cross-Database References
 * **The Rule:** Physical foreign keys guarantee relational integrity ONLY within a single PostgreSQL database boundary:
@@ -2407,6 +2413,7 @@ Rules:
   Django: use `select_for_update()` within a `transaction.atomic()` block.
 
   **Optimistic Locking:** use a `version` or `revision` integer column checked on update — reject writes where the version no longer matches the read version.
+  **0-Row Conditional `UPDATE` Rule:** When a guarded `UPDATE ... WHERE id = ... AND status = ...` (or `AND revision = ...`) affects `0` rows, re-check record existence inside the same scope and throw `409 Conflict` if the row exists in a conflicting/already-transitioned state (e.g., duplicate reversal, duplicate disburse, stale revision) — return `null`/`404` ONLY when the record truly does not exist.
 * **Why:** If two concurrent requests try to deduct money at the exact same millisecond, a standard transaction might allow both to succeed based on stale read data, causing negative balances. Enforcing this rule ensures AI always explicitly handles concurrency.
 
 ---
@@ -2507,6 +2514,7 @@ Refresh tokens must rotate on every successful refresh. Reuse of an already-rota
 3. Include token family, device session ID, issued time, expiry, and rotation metadata.
 4. Log token reuse and forced session revocation in the immutable audit trail.
 5. Never return refresh tokens in logs, error responses, analytics events, or Swagger examples.
+6. **Compact Access JWT Payload (No Permission Bloat):** Keep access JWT claims strictly compact (`sub`, `role`, `tenantScope`, `deviceSessionId`, `tokenVersion`/`permVersion`). NEVER embed large permission string arrays (e.g., 100+ RBAC permissions) inside the JWT — that bloats HTTP headers/proxy buffers (`431`/502 risk) and keeps revoked permissions alive until token expiry. Resolve fine-grained permissions server-side from Redis/PostgreSQL cache keyed by role/version (Rule 83).
 
 
 ## 53. Sensitive Field Encryption at Rest
@@ -2628,7 +2636,7 @@ Backend implementation (services, repositories, DB queries)
 * **What "Mutual Contract Freeze" (Progressive per Active Module) means:**
   1. While global database table ownership and `Master DB` vs `Tenant DB` boundaries are established upfront (`Rule 39A` / `Rule 39B`), detailed API/DTO contracts are frozen **progressively for one dependency-ready module at a time** — preventing massive multi-module ceremony bottlenecks before code is written.
   2. The frontend publishes its `## UI Data Requirements` and `## API Contract` in the active sub-module's `[role]_[submodule]_features.md`.
-  3. The backend reviews and freezes the active module's DTO shapes and response envelopes — no unilateral renaming of fields or response changes without updating both sides.
+  3. The backend reviews and freezes the active module's HTTP method, exact route path, DTO shapes, and response envelopes — no unilateral renaming of routes or fields without updating both sides (mechanically enforced under Rule 90 Gate 6).
   4. Only then does the backend write DTOs, Swagger docs, and implementation code for that active module.
 
 * **What the backend must NOT do:**
@@ -2647,7 +2655,7 @@ Backend implementation (services, repositories, DB queries)
 * **Django implementation:** The backend MUST enforce strict type hinting (e.g., via `mypy --strict`). AI must never use `# type: ignore` to bypass type errors.
 
 ## 70. No Raw `any` from ORM
-* **The Rule:** Never allow raw `any` types to escape the ORM layer. Query builder results or raw SQL executions must immediately be mapped to a strictly typed DTO or Entity class.
+* **The Rule:** Never allow raw `any` types to escape the ORM layer. Query builder results or raw SQL executions must immediately be mapped to a strictly typed DTO or Entity class. When using parameterized `query()` with `UPDATE`/`DELETE ... RETURNING`, normalize driver return shapes (`[rows, affected]` tuple on TypeORM 1.x / `pg` vs flat `rows[]`) strictly through one central typed helper (e.g., `extractReturningRows()`), matching the installed `package.json` TypeORM major version.
 
 ## 71. UTC Datetime Storage Format
 * **The Rule:** ALL dates and times MUST be stored in the database as UTC. The backend must never store local timezones. Any datetime conversion for display purposes should happen purely on the frontend.
@@ -2666,7 +2674,7 @@ Date-only business fields MUST use `YYYY-MM-DD` and must not be converted into U
 
 ## 73. Currency and Number Formatting (Paise/Cents Integer Storage)
 * **The Rule:** All monetary amounts MUST be stored and transmitted over the API as integers in the smallest currency unit (e.g., paise for INR, cents for USD). Never use floating-point types (`float`, `double`) or decimals for API transmission to avoid rounding errors. 
-* **Frontend Responsibility:** The backend transmits `12345600` (paise). It is strictly the frontend's responsibility to divide by 100 and format it as `₹1,23,456.00` for display.
+* **Frontend Responsibility:** The backend transmits `12345600` (paise). It is strictly the frontend's responsibility to divide by 100 and format it as `₹1,23,456.00` for display. *(See Rule 109 for the full multi-currency DTO & ISO-4217 contract.)*
 
 ## 74. Mechanical Enforcement of Isolation (The "Tooling Gate")
 * **The Rule:** The backend MUST explicitly enforce architectural boundaries mechanically — this is not optional tooling. If using Node.js, mandate `eslint-plugin-boundaries` or `no-restricted-imports`. If using Python, mandate `import-linter`. This guarantees that an AI cannot accidentally import an `attendance` repository into a `billing` service. Trust is not enough; the pipeline MUST block cross-module violations.
@@ -3010,7 +3018,7 @@ For workers, event consumers, scheduled jobs, webhooks, retry processors, and in
 
 Services and repositories MUST NOT contain ad-hoc inline role checks. However, critical domain operations may require an explicit trusted actor/context object so the operation cannot execute without verified authorization, tenant scope, correlation ID, and execution source.
 * **How to implement per framework:**
-  - **NestJS:** Use a `@Roles(...)` custom decorator paired with a global `RolesGuard` that reads the JWT payload. Never check `req.user.role` inside a service.
+  - **NestJS:** Use a `@Roles(...)` custom decorator paired with a global `RolesGuard` that reads compact identity/role/`permVersion` claims from the JWT and resolves fine-grained permissions from Redis/PostgreSQL cache keyed by role/version (Rule 52 — never pack huge permission arrays into the JWT). Never check `req.user.role` inside a service.
   - **Django:** Use Django REST Framework's `IsAuthenticated` + custom `Permission` classes (e.g., `IsAdminOrManager`). Never check `request.user.is_staff` inside a view's business logic.
 * **Fine-Grained Resource Permissions:** For resource-level checks (e.g., "Can this manager see only their branch's members?"), create a dedicated `{submodule}-services/[role]-[submodule]-authorization.service.ts`. This service receives the actor and the resource and returns a boolean. The controller calls this service before delegating to the business service.
 * **Centralized Role Registry:** All role names and permission strings MUST be defined as enums in `src/core/constants/auth.roles.constants.ts` (stubbed in `contracts/core-contracts.stub.ts` for offline sub-module builds). Never use raw strings like `'admin'` or `'manager'` directly in guards or decorators.
@@ -3196,6 +3204,9 @@ All domain models MUST live inside the owning autonomous sub-module's `{submodul
 * **Mandatory Gate 4 — Strict Type Check:**
   - **NestJS:** Run `tsc --noEmit` on every PR. The build must pass with zero type errors — no `@ts-ignore` bypasses allowed (Rule 69).
   - **Django:** Run `mypy --strict` on every PR. The build must pass with zero type errors — no `# type: ignore` bypasses allowed (Rule 69).
+* **Mandatory Gate 5 — Static SQL, Entity & Migration Schema Parity:** For any module executing parameterized SQL or query-builder statements, run an automated parity audit (e.g., `npm run test:sql-parity`) proving every referenced table, alias, `INSERT`, `UPDATE SET`, `ON CONFLICT`, and `WHERE` column exists in registered migrations and entities (zero cross-module guessed columns).
+* **Mandatory Gate 6 — Route, Method & Contract Parity:** Verify every consuming frontend `url_config` HTTP method + path matches the paired backend `@Controller` / OpenAPI route 1:1 so route/verb drift (e.g., a frontend `PATCH`/`POST` action returning `404`) fails CI before deployment.
+* **Mandatory Gate 7 — Encoding & Host-Contract Stub Parity:** Enforce **UTF-8 without BOM** and zero mojibake sequences (escaped: `\u00E2\u20AC`, `\u00E2\u2212`, `\u00E2\u2020`, `\u00C2\u00B7`, `\uFFFD`) across `.ts`, `.json`, `.sql`, and `.md` files, and verify `contracts/core-contracts.stub.ts` matches real host `src/core/*` public signatures 1:1.
 * **Why:** The backend requires the same discipline as the frontend but with an added focus on security. An AI writing authentication or payment code must have its output automatically vetted before it reaches production.
 
 ---
@@ -3227,11 +3238,13 @@ If a rule cannot be mechanically enforced, the feature documentation must identi
     2. `eslint --fix` — Auto-fix lint violations; fail if unfixable violations remain.
     3. `prettier --check` — Code format verification.
     4. `gitleaks detect --no-git` — Secret scanning on staged files only (fast).
+    5. Static SQL schema parity check & UTF-8 no-BOM / mojibake scan where configured (Rule 90 Gates 5 & 7).
   - **Django implementation:**
     1. `mypy --strict` — Python type check. Zero errors required.
     2. `ruff check --fix` (or equivalent) — Auto-fix lint violations; fail if unfixable violations remain.
     3. `ruff format --check` (or `black --check`) — Code format verification.
     4. `gitleaks detect --no-git` — Secret scanning on staged files only (fast).
+    5. Static SQL schema parity check & UTF-8 no-BOM / mojibake scan where configured (Rule 90 Gates 5 & 7).
 * **Staged Files Only:** Use `lint-staged` (or `pre-commit`) for file-scoped checks; however, strict type checking (`tsc --noEmit` / `mypy`) is intentionally project-wide.
 * **Why:** CI/CD gates (Rule 90) catch issues at the PR stage, which means an AI agent can push broken/insecure code to the remote branch. Pre-commit hooks catch the same issues before the push ever happens, providing instant feedback and preventing noise in the PR history.
 
@@ -3397,7 +3410,7 @@ status = models.CharField(max_length=20, choices=MemberStatus.choices, default=M
 ```
 
 ### Database-Level Enforcement
-When adding a new enum value, a database migration MUST be generated to update the DB type or constraint. Never rely on ORM auto-sync in production (Rule 24).
+When adding a new enum value, a database migration MUST be generated to update the DB type or constraint. Never rely on ORM auto-sync in production (Rule 24). In raw SQL or QueryBuilder expressions writing to PostgreSQL enum columns (including `CASE ... END` results and `$N` parameters), cast explicitly to the exact DB enum type (`(...)::table_col_enum` / `$3::table_col_enum`) — never bind `::text` or untyped `CASE` outputs into an enum column.
 
 * **Why:** AI agents default to `string` columns for status fields because it's the path of least resistance. A single typo (`'actve'` instead of `'active'`) silently corrupts data — the record is saved, no error is thrown, but every `WHERE status = 'ACTIVE'` query silently excludes that record. TypeScript enums make this a compile-time error that is caught before the code ever runs.
 
@@ -3575,7 +3588,7 @@ When adding a new enum value, a database migration MUST be generated to update t
   |---|---|---|
   | Primary Key | `PK_[table]` | `PK_members` |
   | Foreign Key | `FK_[table]_[referenced_table]_[column]` | `FK_subscriptions_members_member_id` |
-  | Unique Constraint | `UQ_[table]_[column(s)]` | `UQ_members_email`, `UQ_staff_phone_branch_id` |
+  | Unique Constraint | `UQ_[table]_[column(s)]` | `UQ_members_email_gym_id` (partial `WHERE deleted_at IS NULL` for soft-deletable entities), `UQ_staff_phone_branch_id` |
   | Index | `IDX_[table]_[column(s)]` | `IDX_members_status`, `IDX_payment_transactions_created_at` |
   | Check Constraint | `CHK_[table]_[rule_description]` | `CHK_members_age_min_18`, `CHK_wallets_balance_non_negative` |
   | Composite Index | `IDX_[table]_[col1]_[col2]` | `IDX_members_branch_id_status` |
@@ -3947,7 +3960,7 @@ This is the **authoritative list of languages** this project supports. There is 
 > - `SUPPORTED_LANGUAGES`: The full table above represents all future supported languages.
 > - `ACTIVE_LANGUAGES`: We currently only ship `en` (English) + `hi` (Hindi) at launch.
 
-> **Indian Script Note:** Devanagari, Tamil, Telugu, Kannada, Bengali, Gujarati, Malayalam, and Gurmukhi are complex scripts. Ensure the server sends correct UTF-8 encoded strings. The native framework translation system handles this natively — no extra configuration needed.
+> **Indian Script Note:** Devanagari, Tamil, Telugu, Kannada, Bengali, Gujarati, Malayalam, and Gurmukhi are complex scripts. Ensure the server sends correct **UTF-8 without BOM** strings with zero mojibake (enforced by Rule 90 Gate 7). The native framework translation system handles this natively — no extra configuration needed.
 
 > **AI AGENT NOTE:** When creating any new sub-module/app, you MUST create its locale files (e.g., `{submodule}-locales/{lang}/{role}-{submodule}-errors.json` for NestJS or `{submodule}-locales/{lang}/LC_MESSAGES/django.po` registered in `LOCALE_PATHS` for Django) for the `ACTIVE_LANGUAGES`. Generate ONLY the `ACTIVE_LANGUAGES`. Use your own translation capability - do NOT call any external translation API. Keys must be namespaced by module name. Hardcoding English strings in exceptions is a critical violation.
 
@@ -4575,16 +4588,16 @@ In a modular monolith, individual role modules (e.g., `backend-superadmin/`, `ba
 | **Gate 2** | **Business Depth = 1 Gate** | Structure | Sub-submodules strictly forbidden. Business depth = 1. Artifact exemptions strictly limited to `{submodule}-tests/` (`harness/`, `fixtures/`, `unit/`, `integration/`), `{submodule}-locales/` (all active `ACTIVE_LANGUAGES`), `{submodule}-seeds/` (Rule 0G-B), `{submodule}-migrations/` (Rule 24), and `contracts/`. | Nesting Violation |
 | **Gate 3** | **Sibling Isolation Firewall Gate** | Boundary | Zero sibling imports (`import '../sibling'`). Zero sibling DTOs, services, or repos imported. Zero domain-level shared business folders (`manager-attendance/common/` banned). | Cross-Submodule Coupling |
 | **Gate 4** | **WET vs DRY Governance Gate** | Architecture | Business DTOs, services, repos, mappers, and fixtures are strictly WET (sub-module local). Core infrastructure (logger, tenant context, envelope) is strictly DRY. | Architecture Drift |
-| **Gate 5** | **Dual-Layer Multi-Tenancy Gate** | Security | Layer 1: Connection routing via `TenantContext`. Layer 2: Mandatory `where: { gymId }` (plus `branchId` when `BRANCH_SCOPED`) query predicate on all `TENANT_DB` queries (`MASTER_GLOBAL`/`PLATFORM_SCOPED` exempt per Rule 0G/39A). JWT payload is sole tenant source. | P0 Cross-Tenant Vulnerability |
+| **Gate 5** | **Dual-Layer Multi-Tenancy Gate** | Security | Layer 1: Connection routing via `TenantContext`. Layer 2: Mandatory `where: { gymId }` (plus `branchId` when `BRANCH_SCOPED`) query predicate on all `TENANT_DB` queries (`MASTER_GLOBAL`/`PLATFORM_SCOPED` exempt per Rule 0G/39A). Compact JWT payload (no large permission arrays — Rule 52/83) is sole tenant source. | P0 Cross-Tenant Vulnerability |
 | **Gate 6** | **Discriminated Union API Envelope Gate** | Contract | Universal `ApiResponse<T> = ApiSuccess<T> \| ApiFailure` with mandatory `requestId`, `success`, `message`, typed `data` on success, and `error` (`string`), `errorCode` (`string`), `statusCode?: HttpStatus \| number` on failure. | Frontend Contract Breach |
 | **Gate 7** | **HTTP Status Enum Law Gate** | Quality | TypeScript and Python source code ALWAYS references framework enum (`HttpStatus.OK`, `HttpStatus.CREATED`). Integer status codes in source code strictly banned. | Silent Auth/Authz Bug |
 | **Gate 8** | **Standalone Test Harness & Seeder Gate** | Portability | Working seeder (`[submodule].seed.ts`) and standalone harness (`[submodule].harness.ts`) runnable independently on `pg-mem` or mocked `@nestjs/testing` `DataSource`. | Unrunnable Sub-Module |
 | **Gate 9** | **8-State Mock Scenario Catalog Gate** | Quality | Harness fixtures implement the 8 canonical scenarios: `ACTIVE`, `EMPTY`, `UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `VALIDATION_ERROR`, `SERVER_500`, `TIMEOUT`. | Untestable Error Paths |
-| **Gate 10** | **Ambient Core Stubs & Manifest Gate** | Portability | Sub-module owns `contracts/core-contracts.stub.ts` and `contracts/required-core-contracts.json`. Consumed host platform contracts within hard budget ceiling (≤ 7 core slots). | Non-Compilable ZIP |
-| **Gate 11** | **Production Safety Guards Gate** | Safety | `Idempotency-Key` (UUIDv4; accepts `Idempotency-Key` or `X-Idempotency-Key`) on non-naturally idempotent mutations; pessimistic locks on concurrent financial/inventory mutations; zero hardcoded secrets. | Race Condition / Loss |
+| **Gate 10** | **Ambient Core Stubs & Manifest Gate** | Portability | Sub-module owns `contracts/core-contracts.stub.ts` (1:1 with host `src/core/*` — Rule 90 Gate 7) and `contracts/required-core-contracts.json`. Consumed host platform contracts within hard budget ceiling (≤ 7 core slots). | Non-Compilable ZIP |
+| **Gate 11** | **Production Safety Guards Gate** | Safety | `Idempotency-Key` (UUIDv4; accepts `Idempotency-Key` or `X-Idempotency-Key`) on non-naturally idempotent mutations; pessimistic locks + `0`-row `404` vs `409` conflict checks (Rule 41); idempotent permission sync (Rule 0G-B); zero hardcoded secrets. | Race Condition / Loss |
 | **Gate 12** | **Documentation Trio Freshness Gate** | Docs | Contains `{submodule}-backend-feature.md` (all 22 canonical sections complete), `{submodule}-backend-forbidden.md`, `{submodule}-backend-contract.md`, and `AI_REPAIR_SCOPE.md`. | Context Hallucination |
 | **Gate 13** | **Local RAG Projection Self-Containment Gate** | AI Tools | Read endpoints support `?format=rag` using sub-module local mapper (`{submodule}-mappers/[role]-[submodule]-rag.mapper.ts`) with zero global helper dependencies. | LLM Tooling Failure |
-| **Gate 14** | **Automated CI Portability Gate** | Portability and applicable web release verification | Standalone sub-module compiles cleanly with `contracts/core-contracts.stub.ts` against host `tsconfig` `@/` mapping (or optional local test `tsconfig`) with zero sibling imports. Report runtime execution under Rule 113. For a web-backed sub-module, apply the assessment below for the declared release purpose. | Source portability failure or unverified web release |
+| **Gate 14** | **Automated CI Portability Gate** | Portability and applicable web release verification | Standalone sub-module compiles cleanly with `contracts/core-contracts.stub.ts` against host `tsconfig` `@/` mapping (zero sibling imports) and passes Rule 90 Gates 5–7 (`sql-parity`, `route-parity`, UTF-8 no-BOM/mojibake). Report runtime execution under Rule 113. For a web-backed sub-module, apply the assessment below for the declared release purpose. | Source portability failure or unverified web release |
 
 **Gate 14 for a web-backed sub-module.** Record the assessment purpose alongside the 14-gate result:
 

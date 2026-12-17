@@ -1,24 +1,27 @@
 // RESPONSIBILITY: Orchestrates public auth sign-in verification, lockout check, idempotency, and session creation.
 // FLOW: PublicAuthSignInCommandController -> PublicAuthSignInService -> Read/Write Repositories -> Master PostgreSQL
-// ARCHITECTURE-EXCEPTION: Rule 75 [atomic sign-in + token-signing service within 1.5x ceiling (<= 450 lines)] [2026-12-10]
 
-import { createHash, createHmac, randomBytes, randomUUID, scryptSync, timingSafeEqual } from 'node:crypto';
+import { createHash, randomBytes, randomUUID, scryptSync, timingSafeEqual } from 'node:crypto';
 
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Inject, Injectable, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectDataSource } from '@nestjs/typeorm';
 
-import { plainToInstance } from 'class-transformer';
-import { validateSync } from 'class-validator';
+import { CoreAuthorizationContextService } from '@/core/authorization/services/core-authorization-context.service.js';
 
 import { PUBLIC_AUTH_SIGN_IN_EVENTS } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-constants/public-auth-sign-in-events.constants.js';
 import {
   PUBLIC_AUTH_SIGN_IN_AUDIT_ACTION,
   PUBLIC_AUTH_SIGN_IN_LOCKOUT_MAX_ATTEMPTS,
   PUBLIC_AUTH_SIGN_IN_LOCKOUT_WINDOW_MINUTES,
-  PUBLIC_AUTH_SIGN_IN_SESSION_TTL_HOURS,
 } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-constants/public-auth-sign-in.constants.js';
 import { PublicAuthSignInRequestDto } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-dto/public-auth-sign-in-request.dto.js';
+import {
+  issueSessionTokenPair,
+  resolveSignInJwtSecret,
+  validateSignInDto,
+  validateSignInIdempotencyHeader,
+} from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-domain/public-auth-sign-in-token.helper.js';
 import {
   PublicAuthSignInAccountInactiveException,
   PublicAuthSignInAccountLockedException,
@@ -32,19 +35,20 @@ import {
 import { PublicAuthSignInMapper } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-mappers/public-auth-sign-in.mapper.js';
 import { PublicAuthSignInReadRepository } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-repositories/public-auth-sign-in-read.repository.js';
 import { PublicAuthSignInWriteRepository } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-repositories/public-auth-sign-in-write.repository.js';
+import { PublicAuthSignInSessionRefreshService } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-services/public-auth-sign-in-session-refresh.service.js';
 
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type { PublicAuthSignInResponseDto } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-dto/public-auth-sign-in-response.dto.js';
 
-const UUID_V4_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-
 /**
  * Handles password verification, 5-strike lockout enforcement, payload-bound idempotency,
- * authoritative role verification, signed token issuance, and durable outbox events.
+ * authoritative role verification, signed access+refresh token issuance, and durable outbox events.
  */
 @Injectable()
 export class PublicAuthSignInService {
+  private readonly sessionRefresh: PublicAuthSignInSessionRefreshService;
+
   constructor(
     @Optional()
     @InjectDataSource()
@@ -57,7 +61,23 @@ export class PublicAuthSignInService {
     private readonly mapper: PublicAuthSignInMapper = new PublicAuthSignInMapper(),
     @Optional()
     private readonly configService?: ConfigService,
-  ) {}
+    @Optional()
+    @Inject(CoreAuthorizationContextService)
+    private readonly authContext?: CoreAuthorizationContextService,
+    @Optional()
+    sessionRefreshService?: PublicAuthSignInSessionRefreshService,
+  ) {
+    this.sessionRefresh =
+      sessionRefreshService ??
+      new PublicAuthSignInSessionRefreshService(
+        dataSource,
+        readRepository,
+        writeRepository,
+        mapper,
+        configService,
+        authContext,
+      );
+  }
 
   /**
    * Hashes a plaintext password using scrypt with a random 16-byte salt.
@@ -79,83 +99,14 @@ export class PublicAuthSignInService {
     return actual.length === expected.length && timingSafeEqual(actual, expected);
   }
 
-  private static signAccessToken(
-    payload: {
-      sub: string;
-      sid: string;
-      email: string;
-      role: string;
-      ttlHours: number;
-      libraryId?: string;
-      branchId?: string;
-      permissions?: readonly string[];
-    },
-    jwtSecret?: string,
-  ): string {
-    const resolvedSecret = jwtSecret?.trim() || process.env.JWT_SECRET?.trim() || process.env.PUBLIC_AUTH_JWT_SECRET?.trim();
-    if (!resolvedSecret && process.env.NODE_ENV === 'production') {
-      throw new PublicAuthSignInTransactionFailedException();
-    }
-    const secret = resolvedSecret || 'library-os-local-dev-jwt-secret';
-    const nowSec = Math.floor(Date.now() / 1000);
-    const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url');
-    const claims: Record<string, unknown> = {
-      sub: payload.sub,
-      actorId: payload.sub,
-      userId: payload.sub,
-      sid: payload.sid,
-      sessionId: payload.sid,
-      email: payload.email,
-      role: payload.role.toUpperCase(),
-      roles: [payload.role.toUpperCase()],
-      iat: nowSec,
-      exp: nowSec + payload.ttlHours * 3600,
-      expiresAtMs: (nowSec + payload.ttlHours * 3600) * 1000,
-    };
-    if (payload.libraryId) {
-      claims.libraryId = payload.libraryId;
-    }
-    if (payload.branchId) {
-      claims.branchId = payload.branchId;
-    }
-    if (payload.permissions && payload.permissions.length > 0) {
-      claims.permissions = payload.permissions;
-    }
-    const body = Buffer.from(JSON.stringify(claims)).toString('base64url');
-    const signature = createHmac('sha256', secret).update(`${header}.${body}`).digest('base64url');
-    return `${header}.${body}.${signature}`;
-  }
-
   private validateInput(rawInput: unknown, idempotencyKey?: string): PublicAuthSignInRequestDto {
-    if (idempotencyKey !== undefined && idempotencyKey.trim() !== '' && !UUID_V4_RE.test(idempotencyKey.trim())) {
-      throw new PublicAuthSignInValidationException('Idempotency-Key must be a valid UUIDv4', {
-        idempotencyKey: ['Idempotency-Key must be a valid UUIDv4'],
-      });
-    }
-
-    if (!rawInput || typeof rawInput !== 'object') {
-      throw new PublicAuthSignInValidationException('Invalid sign-in payload');
-    }
-
-    const dto = plainToInstance(PublicAuthSignInRequestDto, rawInput);
-    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
-    if (errors.length > 0) {
-      const fieldErrors: Record<string, string[]> = {};
-      for (const err of errors) {
-        fieldErrors[err.property] = Object.values(err.constraints ?? {});
-      }
-      throw new PublicAuthSignInValidationException(
-        errors.map((e) => Object.values(e.constraints ?? {}).join(', ')).join('; '),
-        fieldErrors,
-      );
-    }
-
+    validateSignInIdempotencyHeader(idempotencyKey);
+    const dto = validateSignInDto(PublicAuthSignInRequestDto, rawInput, 'Invalid sign-in payload');
     if (dto.email.trim().length === 0) {
       throw new PublicAuthSignInValidationException('Email must not be blank', {
         email: ['Email must not be blank'],
       });
     }
-
     return dto;
   }
 
@@ -194,6 +145,9 @@ export class PublicAuthSignInService {
     const emailKey = dto.email.trim().toLowerCase();
     const trimmedKey = idempotencyKey?.trim() || null;
     const requestFingerprint = createHash('sha256').update(JSON.stringify({ email: emailKey, role: dto.role })).digest('hex');
+    const secret = resolveSignInJwtSecret(
+      this.configService?.get<string>('JWT_SECRET') || this.configService?.get<string>('PUBLIC_AUTH_JWT_SECRET'),
+    );
 
     let failureToRecord: { userId: string | null; reason: string; error: HttpException } | null = null;
 
@@ -201,7 +155,7 @@ export class PublicAuthSignInService {
     try {
       result = await this.dataSource.transaction(async (manager) => {
         if (trimmedKey) {
-          const existing = await this.readRepository.findIdempotencyRecord(manager, trimmedKey);
+          const existing = await this.readRepository.findIdempotencyRecord(manager, trimmedKey, 'POST:/auth/login');
           if (existing) {
             if (existing.requestFingerprint !== requestFingerprint) {
               throw new PublicAuthSignInIdempotencyConflictException();
@@ -250,29 +204,37 @@ export class PublicAuthSignInService {
             ? await this.readRepository.findAuthorizationClaimsByUserAndRole(manager, user.id, dto.role)
             : { permissions: [] };
 
-        const rawToken = randomBytes(32).toString('hex');
-        const sessionTokenHash = createHash('sha256').update(rawToken).digest('hex');
         const sessionId = randomUUID();
-        const expiresAt = new Date(Date.now() + PUBLIC_AUTH_SIGN_IN_SESSION_TTL_HOURS * 3600_000).toISOString();
-        const accessToken = PublicAuthSignInService.signAccessToken(
+        const issued = issueSessionTokenPair(
           {
-            sub: user.id,
-            sid: sessionId,
+            userId: user.id,
+            sessionId,
             email: user.email,
+            displayName: user.displayName,
             role: dto.role,
-            ttlHours: PUBLIC_AUTH_SIGN_IN_SESSION_TTL_HOURS,
             libraryId: authClaims.libraryId,
             branchId: authClaims.branchId,
-            permissions: authClaims.permissions,
+            idempotencyKey: trimmedKey,
+            mustChangePassword: Boolean(user.isTemporaryPassword),
           },
-          this.configService?.get<string>('JWT_SECRET') || this.configService?.get<string>('PUBLIC_AUTH_JWT_SECRET'),
+          secret,
         );
 
         await this.writeRepository.createSession(manager, {
           sessionId,
           userId: user.id,
-          expiresAtIso: expiresAt,
-          sessionTokenHash,
+          expiresAtIso: issued.refreshExpiresAt,
+          sessionTokenHash: issued.sessionTokenHash,
+        });
+
+        await this.authContext?.warmAfterLogin({
+          actorId: user.id,
+          sessionId,
+          role: dto.role,
+          expiresAtMs: Date.parse(issued.refreshExpiresAt),
+          libraryId: authClaims.libraryId,
+          branchId: authClaims.branchId,
+          permissions: authClaims.permissions,
         });
 
         await this.writeRepository.recordAttempt(manager, { userId: user.id, status: 'SUCCESS', failureReason: null });
@@ -280,7 +242,7 @@ export class PublicAuthSignInService {
         await this.writeRepository.insertOutboxEvent(manager, {
           eventType: PUBLIC_AUTH_SIGN_IN_EVENTS.SESSION_CREATED,
           aggregateId: sessionId,
-          payload: { sessionId, userId: user.id, role: dto.role, expiresAt },
+          payload: { sessionId, userId: user.id, role: dto.role, expiresAt: issued.refreshExpiresAt },
         });
 
         await this.writeRepository.insertAuditLog(manager, {
@@ -290,25 +252,13 @@ export class PublicAuthSignInService {
           resourceType: 'user_session',
           resourceId: sessionId,
           detail: 'Authenticated user session issued',
-          newValue: { sessionId, role: dto.role, expiresAt },
-        });
-
-        const responseData = this.mapper.toResponseDto({
-          sessionId,
-          accessToken,
-          userId: user.id,
-          email: user.email,
-          displayName: user.displayName,
-          role: dto.role,
-          expiresAt,
-          idempotencyKey: trimmedKey,
-          mustChangePassword: Boolean(user.isTemporaryPassword),
+          newValue: { sessionId, role: dto.role, expiresAt: issued.refreshExpiresAt },
         });
 
         const apiSuccess: ApiSuccess<PublicAuthSignInResponseDto> = {
           success: true,
           message: 'AUTH.SIGN_IN_SUCCESS',
-          data: responseData,
+          data: this.mapper.toResponseDto(issued.sessionDomain),
           requestId: randomUUID(),
           statusCode: HttpStatus.OK,
         };
@@ -320,6 +270,7 @@ export class PublicAuthSignInService {
             requestFingerprint,
             responseStatus: HttpStatus.OK,
             responsePayload: apiSuccess,
+            endpointKey: 'POST:/auth/login',
           });
         }
 
@@ -344,5 +295,19 @@ export class PublicAuthSignInService {
     }
 
     return result;
+  }
+
+  /**
+   * Rotates a valid refresh token and issues a fresh short-lived access token.
+   */
+  refresh(rawInput: unknown, idempotencyKey?: string): Promise<ApiSuccess<PublicAuthSignInResponseDto>> {
+    return this.sessionRefresh.refresh(rawInput, idempotencyKey);
+  }
+
+  /**
+   * Revokes the database session referenced by the supplied refresh token.
+   */
+  logout(rawInput: unknown): Promise<ApiSuccess<{ signedOut: true }>> {
+    return this.sessionRefresh.logout(rawInput);
   }
 }

@@ -23,12 +23,7 @@ import SelectContent from '@/components/ui/select/SelectContent';
 import { SelectItem } from '@/components/ui/select/SelectItem';
 import SelectTrigger from '@/components/ui/select/SelectTrigger';
 import SelectValue from '@/components/ui/select/SelectValue';
-import {
-  clearBrowserSessionStorage,
-  expireBrowserCookie,
-  readBrowserStorageItem,
-  removeBrowserStorageItem,
-} from '@/lib/browserStorage';
+import { clearAuthState, getCurrentUser, revokeSessionBestEffort } from '@/lib/auth';
 import { Building2, Menu } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
@@ -36,14 +31,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 function clearAdminClientSession(): void {
-  if (typeof window === 'undefined') return;
-  for (const key of ['auth_token', 'user', 'token', 'admin_user']) {
-    removeBrowserStorageItem(key);
-  }
-  clearBrowserSessionStorage();
-  for (const cookieName of ['auth_token', 'session', 'token']) {
-    expireBrowserCookie(cookieName);
-  }
+  clearAuthState('admin');
 }
 
 export function AdminShellHeader({ onMobileOpen, collapsed, initialNotifications }: AdminShellHeaderProps) {
@@ -63,13 +51,12 @@ export function AdminShellHeader({ onMobileOpen, collapsed, initialNotifications
   useEffect(() => {
     setHour(new Date().getHours());
     try {
-      const storedResult = readBrowserStorageItem('user');
-      if (storedResult.available && storedResult.value) {
-        const parsed = JSON.parse(storedResult.value) as {
-          displayName?: unknown;
-          name?: unknown;
-          email?: unknown;
-        };
+      const parsed = getCurrentUser('admin') as {
+        displayName?: unknown;
+        name?: unknown;
+        email?: unknown;
+      } | null;
+      if (parsed) {
         const resolvedName =
           typeof parsed?.displayName === 'string' && parsed.displayName.trim()
             ? parsed.displayName.trim()
@@ -165,6 +152,7 @@ export function AdminShellHeader({ onMobileOpen, collapsed, initialNotifications
   };
 
   const handleSignOut = useCallback(() => {
+    void revokeSessionBestEffort('admin');
     clearAdminClientSession();
     toast.success(t('SIGNED_OUT_SUCCESS') || 'Signed out successfully', {
       id: 'admin-shell-sign-out',

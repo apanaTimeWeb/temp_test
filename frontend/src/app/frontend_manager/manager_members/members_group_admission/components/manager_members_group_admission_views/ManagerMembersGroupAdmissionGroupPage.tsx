@@ -21,7 +21,7 @@ import { toast } from 'sonner';
 
 export default function ManagerMembersGroupAdmissionGroupPage(_routeQuery: ManagerMembersGroupAdmissionGroupPageRouteProps) {
   const tManagerUi = useTranslations('manager.manager_group_admission.ui');
-  const { recentGroups, submitManualBatch, refreshBatches, isLoading, isError, error } = useManagerMembersGroupAdmissionData();
+  const { recentGroups, admissionOptions, submitManualBatch, refreshBatches, isLoading, isError, error } = useManagerMembersGroupAdmissionData();
   const [showBulkModal, setShowBulkModal] = useState(false);
   const [showManualModal, setShowManualModal] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -204,6 +204,7 @@ export default function ManagerMembersGroupAdmissionGroupPage(_routeQuery: Manag
         isOpen={showManualModal}
         onClose={() => setShowManualModal(false)}
         onConfirm={handleManualConfirm}
+        admissionOptions={admissionOptions}
       />
     </div>
   );

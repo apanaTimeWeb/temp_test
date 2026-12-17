@@ -42,6 +42,14 @@ export default function ManagerMembersDirectoryPage(_routeQuery: ManagerMembersD
     refetch,
   } = useManagerMemberDirectoryPageState(_routeQuery);
   const editIntent = _routeQuery.view === 'edit';
+  const livePlanFilterOptions = useMemo(
+    () => Array.from(new Set(members.map((m) => m.type).filter((v): v is string => Boolean(v && v.trim())))),
+    [members],
+  );
+  const liveShiftFilterOptions = useMemo(
+    () => Array.from(new Set(members.map((m) => m.shift).filter((v): v is string => Boolean(v && v.trim())))),
+    [members],
+  );
 
   const {
     timeHorizon,
@@ -234,7 +242,7 @@ export default function ManagerMembersDirectoryPage(_routeQuery: ManagerMembersD
         }}
       />
 
-      {/* â”€â”€ Main Full-Width Content Card â”€â”€ */}
+      {/* ── Main Full-Width Content Card ── */}
       <div className="mgr-card p-3.5 sm:p-5 lg:p-6 min-h-96 w-full max-w-full min-w-0 shadow-card border border-border overflow-x-hidden">
         {/* GRIDS (All, Active, Expired, Suspended) */}
         {['All Members', 'Active Members', 'Expired Members', 'Suspended Members'].includes(activeTab) && (
@@ -253,6 +261,7 @@ export default function ManagerMembersDirectoryPage(_routeQuery: ManagerMembersD
               onOpenBulkWhatsApp={() => setIsModalOpen(true)} onQuickWhatsApp={quickWhatsApp}
               page={page} pageSize={pageSize} pageCount={pageCount} startItem={startItem} endItem={endItem}
               onPageChange={setPage} onPageSizeChange={(newSize) => { setPageSize(newSize); setPage(0); }}
+              planOptions={livePlanFilterOptions} shiftOptions={liveShiftFilterOptions}
             />
           </div>
         )}

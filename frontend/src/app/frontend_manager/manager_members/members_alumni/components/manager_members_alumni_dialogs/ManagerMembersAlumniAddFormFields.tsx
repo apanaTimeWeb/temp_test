@@ -12,36 +12,42 @@ interface AddFormFieldsProps {
   duration: string; setDuration: (v: string) => void;
   leftDate: string; setLeftDate: (v: string) => void;
   testimonial: string; setTestimonial: (v: string) => void;
+  validationError?: { field: 'student' | 'name' | 'phone' | 'exam'; message: string } | null;
+  onClearValidationError?: (field: 'name' | 'phone' | 'exam') => void;
 }
 
 export function ManagerMembersAlumniAddFormFields({
   name, setName, phone, setPhone, exam, setExam, designation, setDesignation,
   currentStatus, setCurrentStatus, duration, setDuration, leftDate, setLeftDate, testimonial, setTestimonial,
+  validationError, onClearValidationError,
 }: AddFormFieldsProps) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
       <div>
-        <label className="font-semibold text-primary block mb-1">Student Full Name *</label>
+        <label htmlFor="alumni-full-name" className="font-semibold text-primary block mb-1">Student Full Name *</label>
         <div className="mgr-input-icon-wrap relative">
           <User size={16} className="mgr-input-icon absolute left-3 top-1/2 -translate-y-1/2 text-primary pointer-events-none" />
-          <input type="text" required maxLength={80} className="mgr-input mgr-input-with-icon !pl-10 text-xs w-full h-9" placeholder="Type student full name..." value={name} onChange={(e) => setName(e.target.value.slice(0, 80))} />
+          <input id="alumni-full-name" type="text" required maxLength={80} aria-invalid={validationError?.field === 'name'} aria-describedby={validationError?.field === 'name' ? 'alumni-full-name-error' : undefined} className={`mgr-input mgr-input-with-icon !pl-10 text-xs w-full h-9${validationError?.field === 'name' ? ' mgr-input-error' : ''}`} placeholder="Type student full name..." value={name} onChange={(e) => { setName(e.target.value.slice(0, 80)); onClearValidationError?.('name'); }} />
         </div>
+        {validationError?.field === 'name' && <p id="alumni-full-name-error" role="alert" className="text-danger text-xs mt-1">{validationError.message}</p>}
       </div>
 
       <div>
-        <label className="font-semibold text-primary block mb-1">Contact Phone (10 Digits) *</label>
+        <label htmlFor="alumni-phone" className="font-semibold text-primary block mb-1">Contact Phone (10 Digits) *</label>
         <div className="mgr-input-icon-wrap relative">
           <Phone size={16} className="mgr-input-icon absolute left-3 top-1/2 -translate-y-1/2 text-info pointer-events-none" />
-          <input type="tel" inputMode="numeric" required maxLength={10} pattern="[6-9][0-9]{9}" className="mgr-input mgr-input-with-icon !pl-10 text-xs font-mono w-full h-9" placeholder="9876543210" value={phone} onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))} />
+          <input id="alumni-phone" type="tel" inputMode="numeric" required maxLength={10} pattern="[6-9][0-9]{9}" aria-invalid={validationError?.field === 'phone'} aria-describedby={validationError?.field === 'phone' ? 'alumni-phone-error' : undefined} className={`mgr-input mgr-input-with-icon !pl-10 text-xs font-mono w-full h-9${validationError?.field === 'phone' ? ' mgr-input-error' : ''}`} placeholder="9876543210" value={phone} onChange={(e) => { setPhone(e.target.value.replace(/\D/g, '').slice(0, 10)); onClearValidationError?.('phone'); }} />
         </div>
+        {validationError?.field === 'phone' && <p id="alumni-phone-error" role="alert" className="text-danger text-xs mt-1">{validationError.message}</p>}
       </div>
 
       <div className="sm:col-span-2">
-        <label className="font-semibold text-primary block mb-1">Qualified Exam / Achievement *</label>
+        <label htmlFor="alumni-qualified-exam" className="font-semibold text-primary block mb-1">Qualified Exam / Achievement *</label>
         <div className="mgr-input-icon-wrap relative">
           <Award size={16} className="mgr-input-icon absolute left-3 top-1/2 -translate-y-1/2 text-success pointer-events-none" />
-          <input type="text" required maxLength={100} className="mgr-input mgr-input-with-icon !pl-10 text-xs w-full h-9" placeholder="e.g. UPSC CSE 2026 (AIR 114) / SSC CGL / NEET PG / Banking PO" value={exam} onChange={(e) => setExam(e.target.value.slice(0, 100))} />
+          <input id="alumni-qualified-exam" type="text" required maxLength={100} aria-invalid={validationError?.field === 'exam'} aria-describedby={validationError?.field === 'exam' ? 'alumni-qualified-exam-error' : undefined} className={`mgr-input mgr-input-with-icon !pl-10 text-xs w-full h-9${validationError?.field === 'exam' ? ' mgr-input-error' : ''}`} placeholder="e.g. UPSC CSE 2026 (AIR 114) / SSC CGL / NEET PG / Banking PO" value={exam} onChange={(e) => { setExam(e.target.value.slice(0, 100)); onClearValidationError?.('exam'); }} />
         </div>
+        {validationError?.field === 'exam' && <p id="alumni-qualified-exam-error" role="alert" className="text-danger text-xs mt-1">{validationError.message}</p>}
       </div>
 
       <div>

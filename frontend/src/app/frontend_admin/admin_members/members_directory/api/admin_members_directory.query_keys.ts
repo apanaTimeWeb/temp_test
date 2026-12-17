@@ -26,4 +26,6 @@ export const ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS = {
     [...ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS.details(scope), resourceId] as const,
   ledger: (memberId: string, scope?: AdminMembersDirectoryQueryScope) =>
     [...ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS.all, 'ledger', normalizeScope(scope), memberId] as const,
+  options: (scope?: AdminMembersDirectoryQueryScope) =>
+    [...ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS.all, 'options', normalizeScope(scope)] as const,
 } as const;

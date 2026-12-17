@@ -184,7 +184,7 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="superadmin-user-full-name" className="text-xs font-semibold text-text-primary block mb-1">{t("COPY.FULL_NAME")}</label>
-                <input maxLength={30}
+                <input maxLength={120}
                   id="superadmin-user-full-name"
                   autoComplete="name"
                   className="w-full rounded-xl border border-border bg-input px-3.5 py-2 text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-focus-ring"
@@ -201,7 +201,7 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
               </div>
               <div>
                 <label htmlFor="superadmin-user-username" className="text-xs font-semibold text-text-primary block mb-1">{t("COPY.USERNAME")}</label>
-                <input maxLength={30}
+                <input maxLength={64}
                   id="superadmin-user-username"
                   autoComplete="username"
                   className="w-full rounded-xl border border-border bg-input px-3.5 py-2 text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-focus-ring"
@@ -215,7 +215,7 @@ export default function SuperadminUsersDirectoryModal({ showModal, editUser, onC
             </div>
             <div>
               <label htmlFor="superadmin-user-email" className="text-xs font-semibold text-text-primary block mb-1">{t("COPY.EMAIL_ADDRESS")}</label>
-              <input maxLength={30}
+              <input maxLength={254}
                 id="superadmin-user-email"
                 type="email"
                 autoComplete="email"

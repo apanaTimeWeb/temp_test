@@ -2596,7 +2596,7 @@ The auditor MUST strictly verify the Canonical Naming Rules based on the supplie
 5. Files MUST use `PascalCase` or `camelCase` with `{Role}{Submodule}{Name}` prefix (e.g., `ManagerAttendanceDashboardMetricCard.tsx`, `useManagerAttendanceDashboardMetrics.ts`).
 6. Locale files MUST be named `[role]_[submodule]_{lang}.json` (with `[role]_[submodule]_en.json` as source of truth) and live strictly inside `locales/` (Web; Mobile uses `_locales/` per item 15).
 7. URL Config files MUST reside inside `config/[role]_[submodule].url_config.ts` and export typed contracts (`[ROLE]_[SUBMODULE]_ROUTES` and `[ROLE]_[SUBMODULE]_API`) with UPPER_SNAKE_CASE keys and `as const`.
-7A. Root Quarantine Rule: Inside a Web sub-module root, ONLY Next.js routing files (`page.tsx`, `layout.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`), `contracts/host-stubs.d.ts`, `config/[role]_[submodule].url_config.ts` (inside `config/`), and the documentation trio (`[role]_[submodule]_features.md`, `[role]_[submodule]_forbidden.md`, `[role]_[submodule]_theme_contract.md`) are permitted (outside canonical artifact subfolders `components/`, `hooks/`, `api/`, `state/`, `types/`, `schemas/`, `constants/`, `locales/`, `mocks/`, `utils/`, `tests/`). Loose implementation files at domain root (`{role}_{domain}/`) = `CRITICAL ARCHITECTURE VIOLATION`.
+7A. Root Quarantine Rule: Inside a Web sub-module root, ONLY Next.js routing files (`page.tsx`, `layout.tsx`, `loading.tsx`, `error.tsx`, `not-found.tsx`), `contracts/host-stubs.d.ts` (must match real host `src/lib/*` public signatures 1:1 — zero `any` or `apiFetch<ApiResponse<...>>` double-wrapping), `config/[role]_[submodule].url_config.ts` (inside `config/`), and the documentation trio (`[role]_[submodule]_features.md`, `[role]_[submodule]_forbidden.md`, `[role]_[submodule]_theme_contract.md`) are permitted (outside canonical artifact subfolders `components/`, `hooks/`, `api/`, `state/`, `types/`, `schemas/`, `constants/`, `locales/`, `mocks/`, `utils/`, `tests/`). Loose implementation files at domain root (`{role}_{domain}/`) = `CRITICAL ARCHITECTURE VIOLATION`.
 7B. Mandatory Documentation Trio: Every autonomous sub-module MUST contain all THREE: `[role]_[submodule]_features.md` (with all 22 canonical sections), `[role]_[submodule]_forbidden.md`, and `[role]_[submodule]_theme_contract.md`. Missing any file = INCOMPLETE MODULE.
 7C. Zero Barrel Files Ban: NO `index.ts` or re-export facades across the entire module. All imports must be direct absolute paths (`@/...`).
 
@@ -3230,10 +3230,11 @@ If the target is Web (Next.js App Router / React / TypeScript / Tailwind CSS), i
 - No giant monolithic global store.
 - Zustand store hard ceiling: **180 lines**.
 
-### 7. Form Architecture (Rule 15B, Rule 16)
+### 7. Form Architecture (Rule 15B, Rule 16, Rule 65)
 - React Hook Form **v7** + Zod + `@hookform/resolvers/zod`.
 - No Yup, no Joi, no uncontrolled inputs.
 - Zod schemas co-located in `schemas/`.
+- Submit/`"Next"`/`"Continue"` stay clickable when empty/invalid (disable only while pending/unauthorized), invalid submit auto-scrolls (`block: 'center'`) & focuses topmost invalid control (switching hidden tab/section via `fieldErrors` arg first), combobox triggers mirror `aria-invalid`, and text/email/URL `maxLength` mirrors backend DTO/DB bounds (`email >= 254`, names `>= 120`, no `maxLength={30}`).
 
 ### 8. Mutational Idempotency Contract (Rule 83, Extended Rule 14)
 - EVERY mutating API client function (POST, PATCH, PUT, DELETE) MUST require an `idempotencyKey: string` parameter.
@@ -3248,6 +3249,7 @@ If the target is Web (Next.js App Router / React / TypeScript / Tailwind CSS), i
 - Backend sends monetary amounts as **integers in smallest units** (cents/paise).
 - Display MUST go through sub-module-local `[role][Submodule]FormatCurrency()` utility using `Intl.NumberFormat` and active locale.
 - Strict ban on raw `/ 100` inline in JSX and hardcoded currency symbols (`₹`, `$`, `€`).
+- **Floating Popovers / Comboboxes (Rule 20):** Menus/comboboxes inside cards, tables, scroll containers, or modals MUST mount via `createPortal(..., document.body)` at `z-40` (above `z-30` modals) with viewport clamping, upward/downward auto-flip, capture-phase `scroll`/`resize` reposition, and trigger+portal inside-click handling.
 
 ### 11. En-Dash Nullable Display Fallback & Formatter Boundary (Rule 78, Rule 80)
 - All nullable or optional fields rendered via `displayValue()` showing en-dash (`—`).
@@ -3263,6 +3265,7 @@ If the target is Web (Next.js App Router / React / TypeScript / Tailwind CSS), i
 ### 13. Module-Co-located Internationalization (i18n) (Extended Rule 18)
 - Web feature owns `locales/` folder (Mobile uses `_locales/`) with `[role]_[submodule]_[lang].json` (e.g. `[role]_[submodule]_en.json` base AND all active target language files like `[role]_[submodule]_hi.json`).
 - Zero hardcoded English strings in JSX; all user-facing text uses `t('KEY')` via `next-intl`.
+- All `.ts`, `.tsx`, `.json`, `.css`, and `.md` files MUST be **UTF-8 without BOM** with zero mojibake sequences (escaped: `\u00E2\u20AC`, `\u00E2\u2212`, `\u00E2\u2020`, `\u00C2\u00B7`, `\uFFFD`).
 - No central `src/messages/` dumping directory.
 
 ### 14. Mandatory Module Documentation Trio & Centralized URL Config (Rule 11, Rule 13, Rule 40)
@@ -3322,11 +3325,9 @@ If the target is Mobile (React Native), inspect ALL of the following where appli
 ### Charts & Data Visualization
 - Canonical chart library `react-native-gifted-charts` is used — NEVER a web-only DOM/SVG chart library.
 
-### Haptic Feedback (Premium UX — Check if Implemented)
-- Critical state changes (switch toggle) → light impact haptic
-- Successful mutations (save form, process payment) → success notification haptic
-- Destructive actions, validation failures → error notification haptic
-- Absence of haptics is NOT automatically a FAIL unless the supplied rules mandate it; classify as OPTIONAL_RECOMMENDATION if undocumented
+### Haptic Feedback (Progressive Enhancement — Align w/ `MOBILE_UI_UX_DESIGN.md` §20)
+- Optional progressive enhancement via `src/core/interaction/haptics.ts` only for approved high-value state transitions (committed submit, destructive confirm, validation failure, value-add toggle) — NEVER for ordinary navigation, list scrolling, or passive card taps.
+- Haptic failure/unsupported devices MUST safely no-op without blocking user actions; absence of haptics is NOT a FAIL unless the supplied contract explicitly mandates it.
 
 ### Query & State Management (Mobile-specific)
 - Every feature MUST have a dedicated query key registry file (`*.query_keys.ts`)
@@ -3473,6 +3474,8 @@ If the target is Backend (NestJS / Django / TypeScript / Python), inspect ALL of
 - **Single Authoritative Table Ownership & DB Placement (Rule 39A):** Every physical table has exactly ONE owning `(role, domain-module)` (or `core-foundation`) and explicit placement (`MASTER_DB` vs `TENANT_DB`). Unauthorized DDL/ownership duplication = `CRITICAL ARCHITECTURE VIOLATION`.
 - **Same-DB Relations vs Cross-DB Tenant-Safe Foreign Keys (Rule 39B):** Physical FKs and TypeORM relations (`relations: [...]`, `leftJoinAndSelect`) are required for same-database joins. Physical PostgreSQL FKs spanning `Master DB` ↔ `Tenant DB` are STRICTLY FORBIDDEN (use logical ID references only). All `PK_`, `FK_`, `UQ_`, `CHK_`, `IDX_` constraint identifiers MUST obey the PostgreSQL **≤ 63-byte** limit (`Rule 60`/`Rule 100`).
 - **External APIs Outside DB Transactions & Cross-Domain Outbox/Saga:** External payment/messaging HTTP calls MUST NEVER execute inside an open SQL transaction (`Rule 8` intend → external call → confirm TX + `events_outbox`). Multi-step local DB writes use an Orchestrator + `UnitOfWork`; cross-DB/cross-domain mutations use `event-registry.constants.ts` + Transactional Outbox + Redis Streams (`EventEmitter2` ephemeral only).
+- **Relational Columns Over `jsonb` Blobs (Rule 39A #5) & Enum/Tuple Safety (Rules 70, 95):** Model structured queryable, filterable, sortable, reportable, or FK-bearing PostgreSQL fields as typed relational columns (`jsonb` only for opaque metadata/raw webhook payloads/snapshots). Cast raw SQL/`CASE` expressions writing to PostgreSQL enums explicitly (`::table_col_enum`, never `::text`), and normalize TypeORM 1.x / `pg` `query()` `RETURNING` tuples (`[rows, affected]` vs `rows[]`) via a central typed helper (`extractReturningRows()`).
+- **Runtime `package.json` & ESM Parity (Rules 0G-A, 10, 77):** Respect the host repository's installed Node/TypeORM major versions, `"type": "module"` `.js` import specifiers, and active test runner (banned infrastructure like Prisma/MySQL/RabbitMQ/Kafka remains `STACK_CONFLICT`).
 
 ### 5. ApiResponse<T> Standard Envelope & Discriminated Union (Rule 28, Rule 64, Rule 82)
 - All endpoints MUST return the canonical envelope: `ApiSuccess<T>` (`requestId`, `success: true`, `message`, `data`, optional `meta?` / `statusCode?`) or `ApiFailure` (`requestId`, `success: false`, **mandatory `error: string`**, `errorCode`, `statusCode`, `message`, `data: null`, optional `validationErrors?`).
@@ -3486,7 +3489,8 @@ If the target is Backend (NestJS / Django / TypeScript / Python), inspect ALL of
 
 ### 7. Safe Migration Recovery & Soft-Deletes (Rule 24, Rule 29, Rule 34)
 - NestJS MUST use TypeORM migrations with `synchronize: false` in production/staging. Automatic schema sync is BANNED.
-- Every migration MUST follow **Safe Migration Recovery (Rule 24)**: `ADDITIVE`/reversible schema changes implement accurate `down()`, while `DATA_TRANSFORMING`/irreversible changes MUST classify recovery strategy and avoid destructive `down()` rollbacks in favor of guarded/forward-fix migrations.
+- Every migration MUST follow **Safe Migration Recovery (Rule 24)**: `ADDITIVE`/reversible schema changes implement accurate `down()`, while `DATA_TRANSFORMING`/irreversible changes MUST classify recovery strategy and avoid destructive `down()` rollbacks in favor of guarded/forward-fix migrations. Verify migrations cleanly against **both** a fresh empty DB and an upgraded previous-schema snapshot; flag manual/runtime `ALTER TABLE` hotfixes or regex DDL rewriting in the runner as `NON_COMPLIANT`.
+- **SQL, Route & Stub Parity + Encoding Gates (Rule 90 Gates 5–7):** Verify static SQL/entity/migration schema parity (`sql-parity`), frontend `url_config` ↔ backend `@Controller` HTTP method+path parity (`route-parity`), `contracts/core-contracts.stub.ts` ↔ host `src/core/*` 1:1 signature parity, and UTF-8 without BOM / zero mojibake across `.ts`, `.json`, `.sql`, and `.md`.
 - Soft-deletes MUST use `@DeleteDateColumn()` at the repository layer. Direct destructive SQL `DELETE` is FORBIDDEN on operational data (except append-only event logs / ledger rows).
 - N+1 Prevention: All queries fetching related entities MUST use eager loading or `leftJoinAndSelect`.
 
@@ -3543,6 +3547,7 @@ Also explicitly verify across forms and multi-step wizards:
 - intermediate `"Next"` / `"Continue"` (`type="button"`) step buttons enforce active-step Zod / strict regex validation (valid `@`+domain email, sanitized phone/PIN lengths, companion `tempPassword` where user accounts are provisioned) rather than truthiness `.trim()` checks;
 - `tel`/phone and PIN/OTP fields strip non-digit characters cleanly on change alongside strict schema validation;
 - Create/Onboarding forms start cleanly empty (`""`) with `placeholder` examples rather than prefilled demo strings;
+- submit/`"Next"`/`"Continue"` buttons stay clickable/pressable when empty or invalid (disable only while pending/unauthorized — never `disabled={!isValid}`), invalid submit scrolls (`block: 'center'` on Web) and focuses the topmost invalid control/ref (revealing hidden tab/step/accordion via validation callback `fieldErrors` arg, never stale `formState.errors`), custom combobox triggers expose `aria-invalid` danger ring, and `maxLength` mirrors backend DTO/DB bounds (`email >= 254`, names `>= 120`, zero arbitrary `maxLength={30}`);
 - rendered Light (`:root`) and Dark (`.dark`) themes maintain readable foreground/background contrast across forms, modals, drawers, and sidebars.
 
 ---
@@ -3646,8 +3651,8 @@ Aesthetic preference is not a documented rule.
 
 **If FRONTEND (Web — Next.js/Vite/React) is in scope**, verify that the implementation strictly uses the canonical design tokens as defined in the supplied `WEB_FRONTEND_UI_UX_DESIGN.md` or equivalent:
 
-1. `globals.css` (Tailwind v4 `@theme inline`) MUST define `:root`, `.dark` (including all 6 semantic `--chart-*` colors, `--chart-grid`, `--chart-tooltip-bg`), Shadows, Tailwind v4 `--duration-*` motion tokens (NOT `--animate-duration-*`), Status tokens, and Payment tokens.
-2. Zero hardcoded hex/RGB colors, arbitrary CSS variable brackets (`bg-[var(--*)]`, `text-[var(--*)]`), or arbitrary motion durations (`duration-[350ms]`) in JSX — standard Tailwind spacing scales come first, permitting only explicitly documented layout-stabilization dimension exceptions (e.g., CLS < 0.1 skeletons per Web Rule 15F.4 & Rule 36).
+1. `globals.css` (Tailwind v4 `@theme inline`) MUST define `:root`, `.dark` (including all 6 semantic `--chart-*` colors, `--chart-grid`, `--chart-tooltip-bg`), Shadows, Tailwind v4 `--duration-*` motion tokens (NOT `--animate-duration-*`), Status tokens, and Payment tokens. *(Existing-repo `package.json` precedence: in Tailwind v3 / Next 14 repos, do NOT flag absence of v4-only `@theme inline` until an upgrade is approved.)*
+2. Zero hardcoded hex/RGB/RGBA colors, arbitrary CSS variable brackets (`bg-[var(--*)]`, `text-[var(--*)]`), arbitrary `z-[...]` / rogue CSS `z-index`, `!important` theme overrides outside `globals.css`, or arbitrary motion durations (`duration-[350ms]`) across **JSX, TS helpers, AND feature/legacy `*.css` files** — standard Tailwind spacing scales come first, permitting only explicitly documented layout-stabilization dimension exceptions (e.g., CLS < 0.1 skeletons per Web Rule 15F.4 & Rule 36).
 3. Motion/animation durations MUST use Tailwind v4 `--duration-*` (`--transition-duration-*`) mapped utilities (`duration-fast`, `duration-base`, `duration-slow`, `duration-xslow`) — never inline milliseconds.
 4. Utility classes MUST match `@theme inline` 1-to-1 without collision (`text-text-primary` for body text vs `text-primary` accent gold and `text-primary-text` / `--primary-text: #854D0E` light accessible gold text, `text-text-secondary`, `text-success-text`, `text-danger-text`, `text-purple-text`, `ring-focus-ring`, `border-border-focus`, `border-border-input`, `bg-header-translucent`, `z-30` modals vs `z-40` popovers, `rounded-md`).
 5. Flag any legacy Tailwind v3 `tailwind.config.ts` token drift when the Web baseline requires Tailwind v4 `@theme inline`.
@@ -3656,7 +3661,7 @@ Aesthetic preference is not a documented rule.
 
 1. The React Native theme module MUST implement ALL token categories: Color, Status, Payment, Spacing (`tokens.space[N]`), Typography (`tokens.typography.*`), Radius (`tokens.radius.*`), Layout tokens (Section 5A), Icon size tokens (Section 5B), Touch Target (`getMinTouchTarget()` resolving 44pt iOS / 48dp Android), Shadow/Elevation (`getShadowStyle()`), Motion (`tokens.duration.*`, `tokens.pressScale`), Opacity, Skeleton, and Z-Index.
 2. Feature components MUST consume theme tokens via `const tokens = useThemeTokens()` (static `tokens.ts` import in feature UI is forbidden), with zero raw hex/RGB colors or arbitrary dp spacing/radius values.
-3. Primary brand accent MUST use Gold (`tokens.color.primary` + `tokens.color.onPrimary = #111111` + `tokens.color.primaryText = #854D0E` Light / `#FACC15` Dark + `tokens.color.borderInput = #71717A`), muted/masked values use `tokens.color.muted`, and motion durations use named token constants with reduced-motion gating.
+3. Primary brand accent MUST use Gold (`tokens.color.primary` + `tokens.color.onPrimary = #111111` + `tokens.color.primaryText = #854D0E` Light / `#FACC15` Dark + `tokens.color.borderInput = #71717A`), Dark `success` MUST be `#15803D` (`5.02:1` w/ `#FFFFFF`; `#16A34A` forbidden w/ white text), Dark `statusNeutralBg` `#27272A`, `opacity.masked` `0.9` (never fade solid loading button fill+label text with `opacity.loading`), `Tokens.shadow` includes `shadowColor`+`offset`, no undefined bold `bodySm` token, and muted/masked values use `tokens.color.muted` with named motion durations + reduced-motion gating.
 4. **CI Token Validation Gate (Host CI vs Isolated Sub-Module Scope):** Verify whether CI is configured to fail when the theme module references an unknown token. If auditing an isolated sub-module ZIP, record this as `HOST_CI_RESPONSIBILITY / DEFERRED_TO_HOST_CI`; if auditing a full host repository and no check exists, classify as `FAIL — CI_TOKEN_VALIDATION_MISSING`.
 5. **FLAT CAMELCASE TOKEN SHAPE ENFORCEMENT (CRITICAL):** Mobile tokens use a FLAT camelCase shape -- NOT nested object paths. Verify:
    - `tokens.color.card` (NOT `tokens.color.surface.card`) -- wrong nested path = FAIL
@@ -3726,7 +3731,7 @@ safe-area behavior
 focus behavior
 ```
 
-Static source evidence must not be represented as browser runtime proof.
+Static source evidence must not be represented as browser runtime proof. On Web, verify `html, body { max-width: 100%; overflow-x: clip; }` (not `overflow-x: hidden`, which breaks `position: sticky`) and `min-w-0` on flex/grid content children; on Mobile, verify 2× localized text expansion (e.g., Hindi) / multi-button wrap-stack and RTL resilience.
 
 Do not infer universal responsive correctness from a single screenshot or static CSS declaration.
 
@@ -4026,6 +4031,7 @@ idempotency
 duplicate processing
 race conditions
 locking
+0-row conditional UPDATE (re-check existence -> 409 Conflict vs 404)
 event ordering
 consistency
 ```
@@ -4083,7 +4089,7 @@ If the supplied architecture defines a multi-tenant application (e.g., Smart Gym
    - URL **query strings**
    - **raw unverified client-supplied headers** (e.g., raw `x-tenant-id` without auth validation)
    Any of the above three sources used for authorization/data scoping is a P0 Critical Security Failure.
-2. **Controllers MUST NOT pass `gymId`/`branchId` as parameters to Services** — Services receive them from the auth context/JWT payload resolved by the auth guard only.
+2. **Controllers MUST NOT pass `gymId`/`branchId` as parameters to Services** — Services receive them from the auth context/JWT payload resolved by the auth guard only. Access JWT claims stay strictly compact (`sub`, `role`, `tenantScope`, `deviceSessionId`, `tokenVersion`/`permVersion` — NEVER 100+ permission arrays; resolve fine-grained permissions from DB/Redis cache keyed by role/version per Rules 52/83, with idempotent permission-catalog sync run on deploy per Rule 0G-B #7).
 3. Every Database Repository `find`, `update`, `delete`, and `count` operation explicitly includes a `gymId` / `branchId` filter in the `WHERE` clause.
 4. Omitting the tenant filter is a **P0 Critical Security Failure**.
 5. Route parameters containing a resource ID (e.g., `/members/:memberId`) MUST be verified against the JWT tenant before returning data — never trust the client-supplied resource ID without cross-checking the tenant.
@@ -6088,14 +6094,15 @@ The audit is complete only when ALL of the following are true:
 [ ] — Web: Zero Barrel Files checked (no index.ts, direct absolute imports @/...)
 [ ] — Web: Zero Business Logic in src/components/ui/ checked (dumb primitives only)
 [ ] — Web: TanStack Query v5 & Tenant Cache Isolation checked (isPending, QueryTenantScope in query keys, queryClient.clear() on logout/tenant-switch, HTTP-only cookie + CSRF + single-flight 401 refresh)
-[ ] — Web: React Hook Form v7 + Zod resolver checked (zero Yup/Joi)
+[ ] — Web: React Hook Form v7 + Zod resolver checked (zero Yup/Joi; clickable submit/continue + first-invalid `block: 'center'` focus + `fieldErrors` tab reveal + DTO `maxLength`)
+[ ] — Web: Floating popovers/comboboxes portaled via `createPortal(..., document.body)` at `z-40` w/ viewport clamp/auto-flip & trigger+portal outside-click checked (Rule 20)
 [ ] — Web: Idempotency-Key Header checked on all mutating API calls (POST/PATCH/PUT/DELETE — strictly `Idempotency-Key`, not `X-Idempotency-Key` in frontend clients)
 [ ] — Web: Rule 59 & MSW Rule 75D Envelope Parity checked (mandatory ApiFailure.error + requestId + 100% UI Data Contract coverage)
-[ ] — Web: Tailwind v4 `@theme inline` & `.dark` Charts/Motion checked (`text-text-primary` vs accent `text-primary` vs accessible `--primary-text: #854D0E`, `border-border-input`, `bg-header-translucent`, `ring-focus-ring`, `z-30`/`z-40`, `--duration-*`/`--transition-duration-*`, all 6 `.dark --chart-*` colors, CLS skeleton rules)
+[ ] — Web: Tailwind v4 `@theme inline` (or repo `package.json` Tailwind v3), feature `*.css`/rogue `z-index`/`!important` ban, `overflow-x: clip` + `min-w-0`, & `.dark` Charts/Motion checked (`text-text-primary` vs accent `text-primary` vs accessible `--primary-text: #854D0E`, `border-border-input`, `bg-header-translucent`, `ring-focus-ring`, `z-30`/`z-40`, `--duration-*`/`--transition-duration-*`, all 6 `.dark --chart-*` colors, CLS skeleton rules)
 [ ] — Web: Multi-Currency Minor Unit Contract checked (integer subunit formatting, no raw /100 in JSX)
 [ ] — Web: En-Dash Nullable Fallback checked (displayValue() used, zero blank cells)
 [ ] — Web: Unsaved Changes Guard checked on complex forms (browser exit + router navigation)
-[ ] — Web: Module-Co-located Locales checked (`[role]_[submodule]_en.json` + active languages in `locales/`)
+[ ] — Web: Module-Co-located Locales, UTF-8 no-BOM/zero mojibake, & `contracts/host-stubs.d.ts` ↔ `src/lib/*` signature parity checked (`[role]_[submodule]_en.json` + active languages in `locales/`)
 [ ] — Web: Centralized URL Config checked (`config/[role]_[submodule].url_config.ts` exports `[ROLE]_[SUBMODULE]_ROUTES`/`_API` as `const`)
 [ ] — Web: Playwright E2E Isolation checked (`playwright_E2E/frontend_{role}_e2e/{role}_{domain}/{domain}_{capability}/` decoupled from `src/`, Section 51D)
 [ ] Backend architecture checked when applicable
@@ -6106,12 +6113,12 @@ The audit is complete only when ALL of the following are true:
 [ ] — Backend: Strict WET Principle checked (shared DTOs/validators duplicated locally, zero shared domain common/ folders)
 [ ] — Backend: Sub-Module Documentation Trio checked (`{submodule}-backend-feature.md` with all 22 canonical sections, Section 20 Standalone Harness & Seeders, Section 21 Portability Guide, Section 22 10/10 Portability Score, `{submodule}-backend-forbidden.md`, `{submodule}-backend-contract.md`, `contracts/required-core-contracts.json`, `AI_REPAIR_SCOPE.md`, 118-Item Audit Matrix)
 [ ] — Backend: Modular Monolith Isolation Check done (.forFeature() used, no .forRoot() in feature modules)
-[ ] — Backend: Rule 39A/39B DB Ownership & Tenant-Safe FKs checked (Single Authoritative Table Owner, Master DB vs Tenant DB placement, same-DB TypeORM relations vs logical IDs across DBs, <= 63-byte constraint naming)
+[ ] — Backend: Rule 39A/39B DB Ownership, Relational Columns (no `jsonb` domain blobs), & Tenant-Safe FKs checked (Single Authoritative Table Owner, Master DB vs Tenant DB placement, same-DB TypeORM relations vs logical IDs across DBs, <= 63-byte constraint naming, `UQ_*` partial unique on soft-deletable entities)
 [ ] — Backend: Cross-Domain Mutations & External APIs checked (External HTTP calls outside SQL transactions; Transactional Outbox + Redis Streams / event registry for cross-domain side-effects)
 [ ] — Backend: Orchestrator-owns-transactions check done (atomic single-DB multi-table writes managed by workflow orchestrator)
 [ ] — Backend: ApiResponse<T> Envelope checked (requestId, success, mandatory ApiFailure.error, errorCode, statusCode, message, data, optional meta/validationErrors)
-[ ] — Backend: Multi-Tenancy JWT Isolation checked (gymId/branchId authoritatively resolved from JWT context, never trusted from body/query/raw headers)
-[ ] — Backend: Safe Migration Recovery checked (Rule 24: synchronize: false, reversible ADDITIVE down() vs guarded forward-fix recovery for DATA_TRANSFORMING migrations)
+[ ] — Backend: Multi-Tenancy JWT Isolation, Compact Access JWT (no huge perm arrays — Rules 52/83), DB/Redis permission lookup & idempotent permission-catalog sync (Rule 0G-B #7) checked (gymId/branchId authoritatively resolved from JWT context, never trusted from body/query/raw headers)
+[ ] — Backend: Safe Migration Recovery & Parity checked (Rule 24: synchronize: false, fresh DB + upgraded snapshot test, zero runtime `ALTER TABLE`/regex DDL rewriting, reversible ADDITIVE down() vs guarded forward-fix recovery; Rule 95 `::enum_type` SQL casts; Rule 70 `extractReturningRows()`; Rule 41 `0`-row `409` vs `404`; Rule 90 Gates 5–7 `sql-parity`, `route-parity`, UTF-8/mojibake & `core-contracts.stub.ts` parity)
 [ ] — Backend: Soft-Deletes checked (@DeleteDateColumn() in repository layer, no hard DELETE)
 [ ] — Backend: Redis Responsibility Segregation checked
 [ ] — Backend: Event Registry & Rule 118 Immutable Analytics checked (`events_log` append-only event log, Redis Streams durability, Analytics Metric Provenance in `{submodule}-backend-feature.md`)
@@ -6135,7 +6142,7 @@ The audit is complete only when ALL of the following are true:
 [ ] — Mobile: onSuccess inside useQuery() banned; onSuccess inside useMutation() REQUIRED for cache invalidation via queryClient.invalidateQueries(...) per Rule 60
 [ ] — Mobile: `config/{role}_{submodule}.url_config.ts` present & no hardcoded URLs in API clients check done
 [ ] — Mobile: `Idempotency-Key` header on all state mutations & `ApiResponse<T>` (`ApiFailure.error` mandatory) parity check done
-[ ] — Mobile: Module-co-located `_locales/{role}_{submodule}_{lang}.json` check done
+[ ] — Mobile: Module-co-located `_locales/{role}_{submodule}_{lang}.json` + UTF-8 no-BOM/zero mojibake (`npm run i18n:encoding`, Rule 22 #16) + Hindi 2×/RTL resilience check done
 [ ] — Mobile: Maestro E2E structure verified (`mobile_e2e/frontend_{role}_e2e/{role}_{domain}/{domain}_{capability}/` + WET principle, Section 51C)
 [ ] — Mobile: KeyboardAvoidingView + keyboardShouldPersistTaps on all form screens check done
 [ ] — Mobile: Pull-to-refresh (refreshing={isRefetching} + onRefresh={refetch}) on all server-backed lists check done
@@ -6150,7 +6157,7 @@ The audit is complete only when ALL of the following are true:
 [ ] — Mobile: pressScale (tokens.pressScale = 0.96) animatedStyle on all pressables check done
 [ ] — Mobile: Per-screen explicit StatusBar (style + backgroundColor) check done
 [ ] — Mobile: SafeAreaView from react-native-safe-area-context (not react-native core) check done
-[ ] — Mobile: `useThemeTokens()` hook consumed (`tokens.ts` static UI import banned); `tokens.space[N]`, `tokens.color.muted`, `getShadowStyle()` & flat camelCase token paths (`tokens.color.card`, `tokens.color.foreground`, `tokens.color.statusSuccessBg`) check done
+[ ] — Mobile: `useThemeTokens()` hook consumed (`tokens.ts` static UI import banned); `tokens.space[N]`, `tokens.color.muted`, Dark `success` `#15803D` (`#16A34A` banned w/ white text), `statusNeutralBg` `#27272A`, `opacity.masked` `0.9`, opaque loading button fill+label, `Tokens.shadow` (`shadowColor`+`offset`), `getShadowStyle()` & flat camelCase token paths (`tokens.color.card`, `tokens.color.foreground`, `tokens.color.statusSuccessBg`) check done
 [ ] — Mobile: design-exception comments on non-token StyleSheet values check done
 [ ] — Mobile: accessibilityLabel + accessibilityRole + accessibilityState on interactive elements check done
 [ ] — Mobile: `getMinTouchTarget()` cross-platform minimum touch targets (44x44pt iOS / 48x48dp Android) check done

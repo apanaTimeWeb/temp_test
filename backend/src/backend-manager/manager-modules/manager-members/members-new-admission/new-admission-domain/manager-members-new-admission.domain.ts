@@ -1,6 +1,17 @@
 // RESPONSIBILITY: Domain contracts for manager new member admission and admission options.
 // FLOW: ManagerMembersNewAdmissionCommandController | ManagerMembersNewAdmissionQueryController | ManagerMembersNewAdmissionRepository | ManagerMembersNewAdmissionRepositoryBase | +1 more -> manager-members-new-admission.domain.ts
 
+export interface ManagerNewAdmissionCouponValidationDomain {
+  couponId: string;
+  code: string;
+  discountType: 'FLAT' | 'PERCENT';
+  discountValue: number;
+  discountMinor: number;
+  currency: string;
+  branchApplicability: string | null;
+  validUntil: string;
+}
+
 export interface ManagerNewAdmissionMemberDomain {
   id: string;
   smartId: string;
@@ -21,9 +32,21 @@ export interface ManagerNewAdmissionMemberDomain {
   currency: string;
 }
 
+export interface ManagerNewAdmissionPricingRulesDomain {
+  multiShiftDiscountPercent: number;
+  durationTiers: Array<{ id: string; name: string; months: number; discountPercent: number }>;
+  reservedSeatMonthlyFee: number;
+  defaultRegistrationFee: number;
+  defaultSecurityDeposit: number;
+  lockerMonthlyFee: number;
+}
+
 export interface ManagerNewAdmissionOptionsDomain {
-  plans: Array<{ id: string; name: string; priceMinor: number; durationDays: number }>;
-  shifts: Array<{ id: string; name: string; startTime: string; endTime: string; capacity: number }>;
+  plans: Array<{ id: string; name: string; priceMinor: number; durationDays: number; durationLabel: string }>;
+  shifts: Array<{ id: string; name: string; startTime: string; endTime: string; capacity: number; monthlyPriceMinor: number }>;
   availableSeats: Array<{ id: string; seatCode: string; zoneLabel: string | null; shiftId: string | null }>;
   availableLockers: Array<{ id: string; lockerCode: string; keyNumber: string | null }>;
+  referrers: Array<{ id: string; memberCode: string; name: string }>;
+  lockerPolicy: { monthlyRentMinor: number; securityDepositMinor: number } | null;
+  pricingRules?: ManagerNewAdmissionPricingRulesDomain | null;
 }

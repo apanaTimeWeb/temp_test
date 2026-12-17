@@ -10,8 +10,9 @@ Send,
 User,
 X
 } from 'lucide-react';
-import { useEffect,useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
+import { scrollAndFocusElement } from '@/lib/formValidationFocus';
 import type { ManagerCommunicationComplaintsComplaint } from '@/app/frontend_manager/manager_communication/communication_complaints/types/ManagerCommunicationComplaintsTypes';
 
 interface ManagerCommunicationComplaintsResolveModalProps {
@@ -34,6 +35,8 @@ export function ManagerCommunicationComplaintsResolveModal({
 }: ManagerCommunicationComplaintsResolveModalProps) {
   const [resolutionNote, setResolutionNote] = useState('');
   const [notifyStudent, setNotifyStudent] = useState(true);
+  const [noteError, setNoteError] = useState(false);
+  const noteRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     if (complaint) {
@@ -41,6 +44,7 @@ export function ManagerCommunicationComplaintsResolveModal({
       setResolutionNote(
         `Issue inspected and resolved by library facility team for ${location}. Facility is verified operational.`
       );
+      setNoteError(false);
     }
   }, [complaint]);
 
@@ -61,7 +65,9 @@ export function ManagerCommunicationComplaintsResolveModal({
 
   const handleResolveAndOpenWhatsApp = () => {
     if (!resolutionNote.trim()) {
+      setNoteError(true);
       toast.error('Please enter a brief resolution note.', { id: 'manager-complaints-resolve-note-error' });
+      if (noteRef.current) scrollAndFocusElement(noteRef.current);
       return;
     }
     if (!hasValidPhone) {
@@ -81,7 +87,9 @@ export function ManagerCommunicationComplaintsResolveModal({
 
   const handleResolveWithAutoNotify = () => {
     if (!resolutionNote.trim()) {
+      setNoteError(true);
       toast.error('Please enter a brief resolution note.', { id: 'manager-complaints-resolve-note-empty' });
+      if (noteRef.current) scrollAndFocusElement(noteRef.current);
       return;
     }
     const shouldNotify = notifyStudent && hasValidPhone;
@@ -158,14 +166,26 @@ export function ManagerCommunicationComplaintsResolveModal({
             <span>Action Taken / Resolution Note *</span>
             <span className="text-micro text-text-secondary">Included in student WhatsApp</span>
           </label>
-          <textarea maxLength={1000}
+          <textarea
+            ref={noteRef}
+            maxLength={1000}
             rows={2}
             value={resolutionNote}
-            onChange={(e) => setResolutionNote(e.target.value)}
-            className="mgr-input text-xs w-full resize-none p-2.5 rounded-lg bg-surface border border-border focus:border-primary"
+            onChange={(e) => {
+              setResolutionNote(e.target.value);
+              if (noteError && e.target.value.trim()) setNoteError(false);
+            }}
+            aria-invalid={noteError}
+            aria-describedby={noteError ? 'resolve-note-error' : undefined}
+            className={`mgr-input text-xs w-full resize-none p-2.5 rounded-lg bg-surface border focus:border-primary${noteError ? ' border-danger ring-1 ring-danger/30' : ' border-border'}`}
             placeholder="Describe what was repaired, fixed, or addressed..."
             required
           />
+          {noteError && (
+            <p id="resolve-note-error" role="alert" className="text-danger text-xs">
+              Please enter a brief resolution note.
+            </p>
+          )}
         </div>
 
         {/* Live WhatsApp Message Preview Bubble */}

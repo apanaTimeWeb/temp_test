@@ -3,9 +3,11 @@
 
 import { randomUUID } from 'node:crypto';
 import { isIP } from 'node:net';
-import { Injectable, Optional } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import type { DataSource } from 'typeorm';
+
+import { CoreAuthorizationContextService } from '@/core/authorization/services/core-authorization-context.service.js';
 
 import { SuperadminUsersRolesPermissionsInternalException } from '@/backend-superadmin/superadmin-modules/superadmin-users/users-roles-permissions/roles-permissions-exceptions/superadmin-users-roles-permissions-exceptions.js';
 
@@ -152,7 +154,10 @@ function hydrateRoleRow(raw: Record<string, unknown>, liveCount?: number): RoleD
 
 @Injectable()
 export class SuperadminUsersRolesPermissionsWriteRepository implements RolesPermissionsRepositoryPort {
-  constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
+  constructor(
+    @Optional() @InjectDataSource() private readonly dataSource?: DataSource,
+    @Optional() @Inject(CoreAuthorizationContextService) private readonly authContext?: CoreAuthorizationContextService,
+  ) {}
 
   private assertReadableSource(): DataSource {
     if (this.dataSource?.isInitialized) {
@@ -427,6 +432,7 @@ export class SuperadminUsersRolesPermissionsWriteRepository implements RolesPerm
           ],
         );
       });
+      await this.authContext?.invalidateAllPermissions();
       return record;
     } catch (error) {
       if (error instanceof SuperadminUsersRolesPermissionsInternalException) throw error;
@@ -492,6 +498,7 @@ export class SuperadminUsersRolesPermissionsWriteRepository implements RolesPerm
             JSON.stringify({ roleKey, actorId: actor.actorId }),
           ],
         );
+        await this.authContext?.invalidateAllPermissions();
         return true;
       });
     } catch (error) {

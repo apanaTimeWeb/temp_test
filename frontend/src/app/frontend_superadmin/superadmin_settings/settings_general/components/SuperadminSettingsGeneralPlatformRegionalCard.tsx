@@ -49,7 +49,7 @@ export const SuperadminSettingsGeneralPlatformRegionalCard: FC = () => {
           <label htmlFor="settings-platform-name" className="text-xs font-bold uppercase tracking-wider text-text-primary">
             Platform Name <span className="text-danger-text">*</span>
           </label>
-          <input maxLength={30}
+          <input maxLength={120}
             id="settings-platform-name"
             type="text"
             className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary motion-safe:transition-all focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"
@@ -67,7 +67,7 @@ export const SuperadminSettingsGeneralPlatformRegionalCard: FC = () => {
           <label htmlFor="settings-support-email" className="text-xs font-bold uppercase tracking-wider text-text-primary">
             Global Support Email <span className="text-danger-text">*</span>
           </label>
-          <input maxLength={30}
+          <input maxLength={254}
             id="settings-support-email"
             type="email"
             className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary motion-safe:transition-all focus:border-border-focus focus:outline-none focus:ring-2 focus:ring-focus-ring"

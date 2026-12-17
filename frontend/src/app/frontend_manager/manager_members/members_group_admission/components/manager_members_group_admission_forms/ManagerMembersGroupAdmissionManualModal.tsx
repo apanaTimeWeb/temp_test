@@ -9,8 +9,9 @@ import {
 } from '@/app/frontend_manager/manager_members/members_group_admission/utils/ManagerMembersGroupAdmissionAdjacentSeats';
 import { GROUP_SHIFT_OPTIONS, getGroupPlanOptions } from '@/app/frontend_manager/manager_members/members_group_admission/utils/ManagerMembersGroupAdmissionFormatAndStorage';
 import { validateGroupManualRows } from '@/app/frontend_manager/manager_members/members_group_admission/utils/ManagerMembersGroupAdmissionValidation';
+import type { GroupAdmissionOptionsPayload } from '@/app/frontend_manager/manager_members/members_group_admission/api/manager_members_group_admission.api';
 import { CheckCircle2, LayoutList, Plus, SlidersHorizontal, Users, Users2, X } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 export interface GroupStudentEntry {
@@ -38,6 +39,7 @@ export interface ManagerMembersGroupAdmissionManualModalProps {
   isOpen: boolean;
   onClose: () => void;
   onConfirm: (batchName: string, students: GroupStudentEntry[]) => void;
+  admissionOptions?: GroupAdmissionOptionsPayload | null;
 }
 
 const PLAN_OPTIONS = getGroupPlanOptions();
@@ -47,7 +49,25 @@ export function ManagerMembersGroupAdmissionManualModal({
   isOpen,
   onClose,
   onConfirm,
+  admissionOptions,
 }: ManagerMembersGroupAdmissionManualModalProps) {
+  const livePlanOptions = useMemo(() => {
+    if (admissionOptions?.plans?.length) return admissionOptions.plans.map((p) => p.name).filter(Boolean);
+    return admissionOptions ? [] : PLAN_OPTIONS;
+  }, [admissionOptions]);
+  const liveShiftOptions = useMemo(() => {
+    if (admissionOptions?.shifts?.length) return admissionOptions.shifts.map((s) => s.name).filter(Boolean);
+    return admissionOptions ? [] : GROUP_SHIFT_OPTIONS;
+  }, [admissionOptions]);
+  const liveSeatOptions = useMemo(() => {
+    if (!admissionOptions) return undefined;
+    const rawSeats = admissionOptions.availableSeats ?? admissionOptions.seats ?? [];
+    return rawSeats
+      .filter((s) => !s.status || s.status === 'FREE')
+      .map((s) => s.seatCode || s.seat_code || '')
+      .filter(Boolean);
+  }, [admissionOptions]);
+
   const [batchName, setBatchName] = useState('');
   const [viewStyle, setViewStyle] = useState<'card' | 'table'>('card');
   const [selectedClusterId, setSelectedClusterId] = useState<string>('row-a');
@@ -58,18 +78,35 @@ export function ManagerMembersGroupAdmissionManualModal({
       phone: '',
       email: '',
       gender: 'Male',
-      plan: DEFAULT_PLAN,
-      shift: GROUP_SHIFT_OPTIONS[0],
-      seatPreference: 'S-01',
+      plan: admissionOptions ? (livePlanOptions[0] ?? '') : (livePlanOptions[0] || DEFAULT_PLAN),
+      shift: admissionOptions ? (liveShiftOptions[0] ?? '') : (liveShiftOptions[0] || GROUP_SHIFT_OPTIONS[0]),
+      seatPreference: admissionOptions ? (liveSeatOptions?.[0] ?? '') : (liveSeatOptions?.[0] || 'S-01'),
       guardianPhone: '',
       preparationFor: 'UPSC Civil Services',
     },
   ]);
 
+  useEffect(() => {
+    if (!admissionOptions) return;
+    setManualRows((prev) =>
+      prev.map((row, idx) => ({
+        ...row,
+        plan: row.plan && livePlanOptions.includes(row.plan) ? row.plan : (livePlanOptions[0] ?? row.plan),
+        shift: row.shift && liveShiftOptions.includes(row.shift) ? row.shift : (liveShiftOptions[0] ?? row.shift),
+        seatPreference:
+          row.seatPreference && (liveSeatOptions ?? []).includes(row.seatPreference)
+            ? row.seatPreference
+            : (liveSeatOptions?.[idx] ?? liveSeatOptions?.[0] ?? ''),
+      })),
+    );
+  }, [admissionOptions, livePlanOptions, liveShiftOptions, liveSeatOptions]);
+
   if (!isOpen) return null;
 
   const handleAllocateAdjacent = (clusterId: string = selectedClusterId) => {
-    const seats = autoAllocateAdjacentSeats(manualRows.length, clusterId);
+    const seats = liveSeatOptions && liveSeatOptions.length > 0
+      ? liveSeatOptions.slice(0, manualRows.length)
+      : autoAllocateAdjacentSeats(manualRows.length, clusterId);
     const updated = manualRows.map((row, idx) => ({
       ...row,
       seatPreference: seats[idx] || row.seatPreference,
@@ -82,8 +119,9 @@ export function ManagerMembersGroupAdmissionManualModal({
 
   const addStudent = () => {
     const nextIdx = manualRows.length;
-    const seats = autoAllocateAdjacentSeats(nextIdx + 1, selectedClusterId);
-    const assignedSeat = seats[nextIdx] || `S-${String(nextIdx + 1).padStart(2, '0')}`;
+    const assignedSeat = liveSeatOptions && liveSeatOptions.length > 0
+      ? (liveSeatOptions[nextIdx] || 'Any Seat')
+      : (autoAllocateAdjacentSeats(nextIdx + 1, selectedClusterId)[nextIdx] || `S-${String(nextIdx + 1).padStart(2, '0')}`);
     setManualRows([
       ...manualRows,
       {
@@ -92,9 +130,9 @@ export function ManagerMembersGroupAdmissionManualModal({
         phone: '',
         email: '',
         gender: 'Male',
-        plan: DEFAULT_PLAN,
-        shift: GROUP_SHIFT_OPTIONS[0],
-        seatPreference: assignedSeat,
+        plan: admissionOptions ? (livePlanOptions[0] ?? '') : (livePlanOptions[0] || DEFAULT_PLAN),
+        shift: admissionOptions ? (liveShiftOptions[0] ?? '') : (liveShiftOptions[0] || GROUP_SHIFT_OPTIONS[0]),
+        seatPreference: admissionOptions ? (liveSeatOptions?.[nextIdx] ?? '') : assignedSeat,
         guardianPhone: '',
         preparationFor: 'General Competitive',
       },
@@ -120,6 +158,17 @@ export function ManagerMembersGroupAdmissionManualModal({
     const err = validateGroupManualRows(manualRows);
     if (err) {
       toast.error(err.message, { id: err.id });
+      const body = document.querySelector('[data-group-manual-body="true"]');
+      if (body) {
+        const inputs = body.querySelectorAll('input[required], input[type="tel"], input[type="text"]');
+        for (const candidate of inputs) {
+          if (candidate instanceof HTMLInputElement && (!candidate.value.trim() || !candidate.checkValidity())) {
+            candidate.scrollIntoView?.({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+            candidate.focus({ preventScroll: true });
+            break;
+          }
+        }
+      }
       return;
     }
 
@@ -197,22 +246,24 @@ export function ManagerMembersGroupAdmissionManualModal({
         />
 
         {/* Form Body */}
-        <div className="flex-1 overflow-y-auto space-y-4 pr-1">
+        <div data-group-manual-body="true" className="flex-1 overflow-y-auto space-y-4 pr-1">
           {viewStyle === 'card' ? (
             <ManagerMembersGroupAdmissionCardView
               manualRows={manualRows}
               updateStudent={updateStudent}
               removeStudent={removeStudent}
-              shiftOptions={GROUP_SHIFT_OPTIONS}
-              planOptions={PLAN_OPTIONS}
+              shiftOptions={liveShiftOptions}
+              planOptions={livePlanOptions}
+              seatOptions={liveSeatOptions}
             />
           ) : (
             <ManagerMembersGroupAdmissionTableView
               manualRows={manualRows}
               updateStudent={updateStudent}
               removeStudent={removeStudent}
-              shiftOptions={GROUP_SHIFT_OPTIONS}
-              planOptions={PLAN_OPTIONS}
+              shiftOptions={liveShiftOptions}
+              planOptions={livePlanOptions}
+              seatOptions={liveSeatOptions}
             />
           )}
         </div>

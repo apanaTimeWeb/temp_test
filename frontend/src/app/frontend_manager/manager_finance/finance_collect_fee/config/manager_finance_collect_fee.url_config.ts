@@ -11,4 +11,12 @@ export const MANAGER_FINANCE_COLLECT_FEE_API = {
   STUDENT_LOOKUP: (query: string) => `/api/v1/manager/finance/collect-fee/lookup?q=${encodeURIComponent(query)}` as const,
   STUDENT_PLAN: (studentId: string) => `/api/v1/manager/finance/collect-fee/student/${encodeURIComponent(studentId)}/plan` as const,
   PAYMENT_MODES: '/api/v1/manager/finance/collect-fee/payment-modes' as const,
+  VALIDATE_COUPON: (code: string, memberId?: string, amountMinor?: number) => {
+    const qs = new URLSearchParams({ code: code.trim() });
+    if (memberId && /^[0-9a-f]{8}-/i.test(memberId)) qs.set('memberId', memberId);
+    if (typeof amountMinor === 'number' && Number.isFinite(amountMinor) && amountMinor >= 0) {
+      qs.set('amountMinor', String(Math.round(amountMinor)));
+    }
+    return `/api/v1/manager/finance/collect-fee/coupons/validate?${qs.toString()}`;
+  },
 } as const;

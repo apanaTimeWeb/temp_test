@@ -143,6 +143,41 @@ export class ManagerMembersNewAdmissionRepository extends ManagerMembersNewAdmis
     const totalMinor = dto.amountPaidMinor + dueMinor;
     const rawMode = dto.paymentMode.trim().toUpperCase();
     const normalizedMode = ['CASH', 'UPI', 'CARD', 'BANK'].includes(rawMode) ? rawMode : 'CASH';
+
+    let appliedCouponId: string | null = null;
+    if (dto.couponId || dto.couponCode?.trim()) {
+      let codeToValidate = dto.couponCode?.trim() ?? '';
+      if (!codeToValidate && dto.couponId) {
+        const cRows = (await manager.query(
+          `SELECT code FROM public.admin_coupons
+            WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+            LIMIT 1 FOR UPDATE`,
+          [libraryId, dto.couponId],
+        )) as Array<{ code: string }>;
+        if (!cRows[0]) {
+          throw new ManagerNewAdmissionNotFoundException('Selected coupon was not found');
+        }
+        codeToValidate = cRows[0].code;
+      }
+      const validated = await this.validateCoupon(
+        manager,
+        libraryId,
+        { code: codeToValidate, branchId: dto.branchId, amountMinor: totalMinor + (dto.discountMinor ?? 0) },
+        true,
+      );
+      appliedCouponId = validated.couponId;
+      await manager.query(
+        `UPDATE public.admin_coupons
+            SET used_count = used_count + 1,
+                revision = revision + 1,
+                updated_at = NOW()
+          WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+        [libraryId, validated.couponId],
+      );
+    }
+
+    const discountMinor = Math.max(0, dto.discountMinor ?? 0);
+    const baseAmountMinor = totalMinor + discountMinor;
     await manager.query(
       SQL_QUERY_4,
       [
@@ -154,6 +189,8 @@ export class ManagerMembersNewAdmissionRepository extends ManagerMembersNewAdmis
         dto.shiftId,
         joinDate,
         expiryDate,
+        baseAmountMinor,
+        discountMinor,
         totalMinor,
         dto.amountPaidMinor,
         dueMinor,
@@ -168,6 +205,7 @@ export class ManagerMembersNewAdmissionRepository extends ManagerMembersNewAdmis
         dto.branchId,
         `RCP-${Date.now()}-${randomUUID().slice(0, 6).toUpperCase()}`,
         memberId,
+        appliedCouponId,
         joinDate,
         dto.amountPaidMinor,
         plan.currency || 'INR',
@@ -224,31 +262,5 @@ export class ManagerMembersNewAdmissionRepository extends ManagerMembersNewAdmis
       expiryDate: m.expiry_date, totalPaidMinor: Number(m.total_paid_minor),
       dueFeeMinor: Number(m.due_fee_minor), currency: m.currency,
     };
-  }
-
-  async getBranchContext(
-    manager: EntityManager,
-    libraryId: string,
-  ): Promise<{ branchId: string | null }> {
-    const settingsRows = (await manager.query(
-      `SELECT branch_id AS "branchId"
-         FROM public.admin_branch_settings
-        WHERE library_id = $1::uuid AND deleted_at IS NULL
-        ORDER BY created_at ASC
-        LIMIT 1`,
-      [libraryId],
-    )) as Array<{ branchId: string }>;
-    if (settingsRows[0]?.branchId) {
-      return { branchId: settingsRows[0].branchId };
-    }
-    const branchRows = (await manager.query(
-      `SELECT id AS "branchId"
-         FROM public.branches
-        WHERE library_id = $1::uuid AND deleted_at IS NULL
-        ORDER BY created_at ASC
-        LIMIT 1`,
-      [libraryId],
-    )) as Array<{ branchId: string }>;
-    return { branchId: branchRows[0]?.branchId ?? null };
   }
 }

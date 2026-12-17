@@ -22,6 +22,7 @@ import { CoreApiExceptionFilter } from '@/core/http/filters/core-api-exception.f
 import { createCoreWinstonLogger } from '@/core/observability/logger/core-winston-logger.js';
 import { CoreIoredisCommandAdapter, type IoredisCommandClient } from '@/core/redis/adapters/core-ioredis-command.adapter.js';
 import { CoreNoopRedisCommandAdapter } from '@/core/redis/adapters/core-noop-command.adapter.js';
+import { createCoreAuthCacheAdapter } from '@/core/authorization/services/core-auth-cache.port.js';
 import type { RedisLeaseCommandPort } from '@/core/idempotency/services/core-idempotency-redis-lease.service.js';
 import { CoreResourceChangeOutboxDispatchService } from '@/core/event-infrastructure/services/core-resource-change-outbox-dispatch.service.js';
 import { CoreResourceChangeOutboxWorker } from '@/core/event-infrastructure/services/core-resource-change-outbox-worker.service.js';
@@ -31,9 +32,12 @@ export async function bootstrapPlansHost(): Promise<{ stop(): Promise<void> }> {
     const winstonLogger = createCoreWinstonLogger();
     Logger.overrideLogger(winstonLogger);
     const c = readPlansHostConfig(process.env), logger = new Logger('PlansHost'), source = createMasterDataSource(c.database, c.master);
-    const useRedis = process.env.REDIS_ENABLED !== 'false' && Boolean(c.redis?.url);
-    const redis = useRedis
-        ? new Redis(c.redis.url, { tls: { ca: c.redis.ca, rejectUnauthorized: true }, lazyConnect: true, connectTimeout: c.redis.connectTimeout, commandTimeout: c.redis.commandTimeout, enableOfflineQueue: false, autoResendUnfulfilledCommands: false, maxRetriesPerRequest: 0, retryStrategy: () => null })
+    const envRedisUrl = process.env.REDIS_URL?.trim();
+    const effectiveRedisUrl = envRedisUrl || c.redis?.url;
+    const useRedis = process.env.REDIS_ENABLED !== 'false' && Boolean(effectiveRedisUrl);
+    const isTlsRedis = Boolean(effectiveRedisUrl?.startsWith('rediss://'));
+    const redis = useRedis && effectiveRedisUrl
+        ? new Redis(effectiveRedisUrl, { ...(isTlsRedis ? { tls: { ca: c.redis.ca, rejectUnauthorized: true } } : {}), lazyConnect: true, connectTimeout: c.redis.connectTimeout, commandTimeout: c.redis.commandTimeout, enableOfflineQueue: false, autoResendUnfulfilledCommands: false, maxRetriesPerRequest: 0, retryStrategy: () => null })
         : null;
     redis?.on('error', () => logger.warn('REDIS.CLIENT.UNAVAILABLE'));
     let readiness: CoreHostReadinessService | undefined, ingress: CorePlatformIngressMiddleware | undefined;
@@ -68,7 +72,8 @@ export async function bootstrapPlansHost(): Promise<{ stop(): Promise<void> }> {
             const runtime = await bindLibraryRuntime(source, identity, command, c.libraries, code => logger.warn(code));
             libraries = LibrariesOverviewModule.register(identity, requests, runtime);
         }
-        app = await NestFactory.create<NestExpressApplication>(AppModule.register(source, plans, readiness, libraries), { bodyParser: false, abortOnError: false, logger: winstonLogger });
+        const authCache = createCoreAuthCacheAdapter(activeRedis, `${c.ingress.namespace}:auth`);
+        app = await NestFactory.create<NestExpressApplication>(AppModule.register(source, plans, readiness, libraries, undefined, undefined, undefined, undefined, authCache), { bodyParser: false, abortOnError: false, logger: winstonLogger });
         app.useLogger(winstonLogger);
         const httpLogger = new Logger('HTTP');
         app.use((req: { method?: string; originalUrl?: string; url?: string }, res: { statusCode?: number; on?(ev: string, cb: () => void): void }, next: () => void) => {

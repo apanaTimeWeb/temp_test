@@ -54,6 +54,25 @@ export class AdminMembersDirectoryQueryController {
     return query.format === 'rag' ? mapAdminMembersDirectoryListToRag(res.data) : res;
   }
 
+  @Get('options')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_MEMBERS_DIRECTORY_RATE_TIER)
+  @ApiOperation({ summary: 'List active plans, shifts, free seats, and free lockers for member forms' })
+  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiQuery({ name: 'branchId', required: false })
+  getOptions(
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
+    @AdminTenantId() libraryId?: string,
+    @Query('branchId') branchId?: string,
+  ): Promise<ApiSuccess<{
+    plans: Array<{ id: string; name: string; priceMinor: string; durationDays: number }>;
+    shifts: Array<{ id: string; name: string; startTime: string; endTime: string }>;
+    seats: Array<{ id: string; seatCode: string }>;
+    lockers: Array<{ id: string; lockerCode: string }>;
+  }>> {
+    return this.service.listOptions(libraryId, resolveAuthorizedBranchId(tenantContext, branchId));
+  }
+
   @Get(':id/ledger')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_MEMBERS_DIRECTORY_RATE_TIER)

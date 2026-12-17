@@ -37,6 +37,8 @@ export function SuperadminCommunicationNotificationCenterComposeModal() {
     handleSubmit,
     watch,
     setValue,
+    setError,
+    clearErrors,
     reset,
     formState: { errors, isSubmitting },
   } = useForm<DispatchNotificationSchema>({
@@ -83,6 +85,10 @@ export function SuperadminCommunicationNotificationCenterComposeModal() {
   };
 
   const onSubmit = async (values: DispatchNotificationSchema) => {
+    if (values.targetScope === 'ACCOUNT_SPECIFIC' && !values.targetAccountId?.trim()) {
+      setError('targetAccountId', { type: 'manual', message: 'Please select a target library account.' });
+      return;
+    }
     const idempotencyKey = createIdempotencyKey();
     try {
       await dispatchMutation.mutateAsync({ dto: values, idempotencyKey });
@@ -141,7 +147,11 @@ export function SuperadminCommunicationNotificationCenterComposeModal() {
             accounts={accounts}
             register={register}
             targetAccountId={watch('targetAccountId') ?? ''}
-            onTargetAccountChange={(accountId) => setValue('targetAccountId', accountId, { shouldDirty: true, shouldValidate: true })}
+            onTargetAccountChange={(accountId) => {
+              setValue('targetAccountId', accountId, { shouldDirty: true, shouldValidate: true });
+              if (accountId) clearErrors('targetAccountId');
+            }}
+            targetAccountError={errors.targetAccountId?.message}
           />
 
           <SuperadminCommunicationNotificationCenterComposeChannelSelector
@@ -161,26 +171,30 @@ export function SuperadminCommunicationNotificationCenterComposeModal() {
 
           {/* Subject / Title */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-text-secondary">Notification Title / Email Subject</label>
-            <input maxLength={150}
+            <label htmlFor="compose-notification-title" className="text-xs font-bold text-text-secondary">Notification Title / Email Subject</label>
+            <input id="compose-notification-title" maxLength={150}
               type="text"
+              aria-invalid={Boolean(errors.title)}
+              aria-describedby={errors.title ? 'compose-notification-title-error' : undefined}
               {...register('title')}
               className="w-full px-3.5 py-2.5 rounded-xl bg-input border border-border text-xs sm:text-sm text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-focus-ring"
               placeholder="e.g. Scheduled System Maintenance"
             />
-            {errors.title && <p className="text-xs text-danger-text font-semibold" role="alert">{errors.title.message}</p>}
+            {errors.title && <p id="compose-notification-title-error" className="text-xs text-danger-text font-semibold" role="alert">{errors.title.message}</p>}
           </div>
 
           {/* Message Body */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-text-secondary">Message Body</label>
-            <textarea maxLength={2000}
+            <label htmlFor="compose-notification-message" className="text-xs font-bold text-text-secondary">Message Body</label>
+            <textarea id="compose-notification-message" maxLength={2000}
               rows={4}
+              aria-invalid={Boolean(errors.message)}
+              aria-describedby={errors.message ? 'compose-notification-message-error' : undefined}
               {...register('message')}
               className="w-full px-3.5 py-2.5 rounded-xl bg-input border border-border text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-focus-ring leading-relaxed font-mono"
               placeholder="Type message content..."
             />
-            {errors.message && <p className="text-xs text-danger-text font-semibold" role="alert">{errors.message.message}</p>}
+            {errors.message && <p id="compose-notification-message-error" className="text-xs text-danger-text font-semibold" role="alert">{errors.message.message}</p>}
           </div>
 
           {/* Test Recipient Override (Optional) */}

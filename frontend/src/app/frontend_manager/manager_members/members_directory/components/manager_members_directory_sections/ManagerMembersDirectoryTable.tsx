@@ -48,6 +48,8 @@ interface ManagerMembersDirectoryTableProps {
   endItem: number;
   onPageChange: (newPage: number) => void;
   onPageSizeChange: (newPageSize: number) => void;
+  planOptions?: string[];
+  shiftOptions?: string[];
 }
 
 export function ManagerMembersDirectoryTable({
@@ -80,6 +82,8 @@ export function ManagerMembersDirectoryTable({
   endItem,
   onPageChange,
   onPageSizeChange,
+  planOptions,
+  shiftOptions,
 }: ManagerMembersDirectoryTableProps) {
   const tManagerUi = useTranslations('manager.manager_member_directory.ui');
   const locale = useLocale();
@@ -156,6 +160,8 @@ export function ManagerMembersDirectoryTable({
         onExportCsv={onExportCsv}
         filteredCount={totalRows}
         onOpenBulkWhatsApp={onOpenBulkWhatsApp}
+        planOptions={planOptions}
+        shiftOptions={shiftOptions}
       />
 
       <div className="flex-1 w-full max-w-full min-w-0 overflow-x-auto" title="Collect Fee / Renew Plan">

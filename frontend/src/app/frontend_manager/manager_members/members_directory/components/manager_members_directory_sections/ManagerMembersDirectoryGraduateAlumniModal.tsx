@@ -107,7 +107,7 @@ export function ManagerMembersDirectoryGraduateAlumniModal({
         <div className="p-3.5 rounded-xl bg-surface-zebra border border-border flex items-center justify-between text-xs">
           <div>
             <span className="font-bold text-primary block text-sm">{member.name}</span>
-            <span className="text-text-secondary">ID: {member.id} Â· Phone: {member.phone}</span>
+            <span className="text-text-secondary">ID: {member.id} · Phone: {member.phone}</span>
           </div>
           <div className="text-right">
             <span className="inline-block px-2 py-0.5 rounded-full text-micro font-semibold bg-primary-subtle text-primary mb-0.5">

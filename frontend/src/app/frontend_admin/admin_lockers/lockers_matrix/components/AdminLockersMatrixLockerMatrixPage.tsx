@@ -1,6 +1,7 @@
 'use client';
 // RESPONSIBILITY: AdminLockersLockerMatrixPage component owned by admin_lockers; responsibility folder: admin_lockers_components_views.
 
+import { AdminLockersMatrixBulkGenerateModal } from '@/app/frontend_admin/admin_lockers/lockers_matrix/components/AdminLockersMatrixBulkGenerateModal';
 import { AdminLockersMatrixDetailModal } from '@/app/frontend_admin/admin_lockers/lockers_matrix/components/AdminLockersMatrixDetailModal';
 import { AdminLockersMatrixDisplayViews } from '@/app/frontend_admin/admin_lockers/lockers_matrix/components/AdminLockersMatrixDisplayViews';
 import AdminLockersLockerMatrixStats from '@/app/frontend_admin/admin_lockers/lockers_matrix/components/AdminLockersMatrixLockerMatrixStats';
@@ -11,7 +12,7 @@ import type { AdminLockersLockerMatrixViewModel } from '@/app/frontend_admin/adm
 import { printLockersMatrixRoster } from '@/app/frontend_admin/admin_lockers/lockers_matrix/utils/adminLockersMatrixPrintHtml';
 import { exportLockersMatrixCsv, exportLockersMatrixExcel } from '@/app/frontend_admin/admin_lockers/lockers_matrix/utils/adminLockersMatrixSpreadsheet';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
-import { Download, FileSpreadsheet, KeyRound, LayoutGrid, List, Plus, Printer, Search, Settings, ShieldAlert } from 'lucide-react';
+import { Download, FileSpreadsheet, KeyRound, Layers, LayoutGrid, List, Plus, Printer, Search, Settings, ShieldAlert } from 'lucide-react';
 import { formatAdminLockersMatrixCurrency } from '@/app/frontend_admin/admin_lockers/lockers_matrix/utils/formatAdminLockersMatrixCurrency';
 import { useLocale, useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -33,9 +34,9 @@ export function AdminLockersLockerMatrixPage() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const { allocateLocker, vacateLocker, setMaintenanceStatus, createLocker, savePolicy, isCreatingLocker } = useAdminLockersMatrixMutations();
+  const { allocateLocker, vacateLocker, setMaintenanceStatus, createLocker, bulkCreateLockers, savePolicy, isCreatingLocker, isBulkGeneratingLockers } = useAdminLockersMatrixMutations();
 
-  const { selectedBranchId, selectedBranch, isAllBranches } = useAdminBranch();
+  const { branches, selectedBranchId, selectedBranch, isAllBranches } = useAdminBranch();
   const [activeBranchFilter, setActiveBranchFilter] = useState('All Branches');
   const [searchQuery, setSearchQuery] = useState(() => searchParams?.get('q') ?? '');
   const initialStatus = searchParams?.get('status') ?? null;
@@ -47,6 +48,7 @@ export function AdminLockersLockerMatrixPage() {
   const [viewMode, setViewMode] = useState<'grid' | 'table'>(initialView === 'table' ? 'table' : 'grid');
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isAddOpen, setIsAddOpen] = useState(false);
+  const [isBulkOpen, setIsBulkOpen] = useState(false);
   const [newLockerCode, setNewLockerCode] = useState('');
 
   const policyQuery = useAdminLockerPolicy(selectedBranchId);
@@ -181,6 +183,10 @@ export function AdminLockersLockerMatrixPage() {
           <button type="button" onClick={() => setIsAddOpen((prev) => !prev)} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-primary bg-primary px-3.5 py-1.5 text-xs font-semibold text-on-primary hover:bg-primary-hover motion-safe:transition-colors shadow-card cursor-pointer">
             <Plus size={14} aria-hidden="true" />
             <span>Add Locker</span>
+          </button>
+          <button type="button" onClick={() => setIsBulkOpen(true)} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3.5 py-1.5 text-xs font-semibold text-primary hover:opacity-90 motion-safe:transition-opacity shadow-card cursor-pointer" title="Generate consecutive lockers from X to Y">
+            <Layers size={14} aria-hidden="true" />
+            <span>Bulk Generate Lockers</span>
           </button>
           <button type="button" onClick={() => setIsSettingsOpen(true)} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3.5 py-1.5 text-xs font-semibold text-primary hover:opacity-90 motion-safe:transition-opacity shadow-card cursor-pointer" title="Configure Monthly Rent & Refundable Security Deposit">
             <Settings size={14} aria-hidden="true" />
@@ -336,6 +342,17 @@ export function AdminLockersLockerMatrixPage() {
             lateFeePerDayMinor: Math.round(updated.lateFeePerDay * 100),
             currency: updated.currency ?? 'INR',
           });
+        }}
+      />
+      <AdminLockersMatrixBulkGenerateModal
+        isOpen={isBulkOpen}
+        onClose={() => setIsBulkOpen(false)}
+        branches={branches}
+        defaultBranchId={selectedBranchId}
+        existingLockerCodes={lockers.map((l) => l.id)}
+        isSubmitting={isBulkGeneratingLockers}
+        onGenerate={(payload) => {
+          bulkCreateLockers(payload, () => setIsBulkOpen(false));
         }}
       />
     </div>

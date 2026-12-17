@@ -11,11 +11,13 @@ import { AdminTenantId, AdminTenantScope, type AdminTenantContext, resolveAuthor
 import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interceptors/admin-idempotency.interceptor.js';
 
 import { ADMIN_LOCKERS_MATRIX_RATE_TIER } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-constants/admin-lockers-matrix.constants.js';
+import { AdminLockersBulkCreateDto } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-dto/admin-lockers-matrix-bulk.dto.js';
 import {
   AdminLockersCreateDto,
   AdminLockersUpdateDto,
   AdminLockersUpsertPolicyDto,
 } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-dto/admin-lockers-matrix.dto.js';
+import { type AdminLockersBulkResultDomain } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-repositories/admin-lockers-matrix-bulk-write.repository.js';
 import { AdminLockersMatrixService } from '@/backend-admin/admin-modules/admin-lockers/lockers-matrix/matrix-services/admin-lockers-matrix.service.js';
 
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
@@ -46,6 +48,23 @@ export class AdminLockersMatrixCommandController {
     const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
     const scopedBody = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
     return this.service.createLocker(libraryId, scopedBody);
+  }
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @Post('bulk')
+  @HttpCode(HttpStatus.CREATED)
+  @SetMetadata('rateLimitTier', ADMIN_LOCKERS_MATRIX_RATE_TIER)
+  @ApiOperation({ summary: 'Bulk generate consecutive lockers (From X to Y) in a branch' })
+  @ApiHeader({ name: 'x-library-id', required: true })
+  bulkCreateLockers(
+    @AdminTenantId() libraryId: string | undefined,
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
+    @Body() body: AdminLockersBulkCreateDto,
+  ): Promise<ApiSuccess<AdminLockersBulkResultDomain>> {
+    const authorizedBranchId = resolveAuthorizedBranchId(tenantContext, body?.branchId);
+    const scopedBody = authorizedBranchId ? { ...body, branchId: authorizedBranchId } : body;
+    return this.service.bulkCreateLockers(libraryId, scopedBody);
   }
 
   @UseInterceptors(IdempotencyInterceptor)

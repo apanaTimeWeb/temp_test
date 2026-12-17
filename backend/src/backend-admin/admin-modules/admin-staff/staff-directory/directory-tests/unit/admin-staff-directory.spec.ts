@@ -58,6 +58,12 @@ describe('AdminStaffDirectory unit suite', () => {
 
   it('provisionMasterUser rejects existing platform email/username with 409 Conflict instead of overwriting password', async () => {
     const repo = new AdminStaffDirectoryRepository();
+    const invalidatedUsers: string[] = [];
+    (repo as unknown as { authContext: { invalidateUser: (id: string) => Promise<void> } }).authContext = {
+      invalidateUser: async (id: string) => {
+        invalidatedUsers.push(id);
+      },
+    };
     const manager = {
       query: async () => [{ id: 'existing-user-id' }],
     } as unknown as EntityManager;
@@ -131,6 +137,12 @@ describe('AdminStaffDirectory unit suite', () => {
   it('queries staff activity from public.audit_logs without nonexistent actor_role/detail columns', async () => {
     const calls: string[] = [];
     const repo = new AdminStaffDirectoryRepository();
+    const invalidatedUsers: string[] = [];
+    (repo as unknown as { authContext: { invalidateUser: (id: string) => Promise<void> } }).authContext = {
+      invalidateUser: async (id: string) => {
+        invalidatedUsers.push(id);
+      },
+    };
     const manager = {
       query: async (sql: string) => {
         calls.push(sql);
@@ -156,5 +168,119 @@ describe('AdminStaffDirectory unit suite', () => {
     assert.equal(result.items[0]?.detail, 'Updated staff profile');
     assert.equal(calls.some((sql) => sql.includes('actor_role') || sql.includes('al.detail')), false);
     assert.equal(calls.some((sql) => sql.includes('al.reason AS detail')), true);
+  });
+
+  it('listStaff backfills missing library managers from role_user_assignments into public.admin_staff before listing', async () => {
+    const calls: Array<{ sql: string; params?: unknown[] }> = [];
+    const repo = new AdminStaffDirectoryRepository();
+    const invalidatedUsers: string[] = [];
+    (repo as unknown as { authContext: { invalidateUser: (id: string) => Promise<void> } }).authContext = {
+      invalidateUser: async (id: string) => {
+        invalidatedUsers.push(id);
+      },
+    };
+    const manager = {
+      query: async (sql: string, params?: unknown[]) => {
+        calls.push({ sql, params });
+        if (sql.includes('INSERT INTO public.admin_staff')) return [];
+        if (sql.includes('SELECT COUNT(*)')) return [{ total: 1 }];
+        return [
+          {
+            id: STAFF_ID,
+            library_id: LIB_ID,
+            branch_id: BRANCH_ID,
+            branch_name: 'Main Branch',
+            master_user_id: '66666666-6666-4666-8666-666666666666',
+            branch_manager_assignment_id: null,
+            staff_code: 'MGR-666666',
+            name: 'Paan Manager',
+            username: 'paan.mgr',
+            email: 'manager@paan.com',
+            phone: 'N/A',
+            role_label: 'Manager',
+            status: 'ACTIVE',
+            base_salary_minor: '0',
+            currency: 'INR',
+            last_active_at: null,
+            bank_details: null,
+            revision: 0,
+            created_at: '2026-12-17T00:00:00.000Z',
+            updated_at: '2026-12-17T00:00:00.000Z',
+          },
+        ];
+      },
+    } as unknown as EntityManager;
+
+    const result = await repo.listStaff(manager, LIB_ID, BRANCH_ID, undefined, undefined, 25, 0);
+    assert.equal(result.total, 1);
+    assert.equal(result.items[0]?.email, 'manager@paan.com');
+    assert.equal(calls[0]?.sql.includes('INSERT INTO public.admin_staff'), true);
+    assert.ok(calls[0]?.sql.includes('FROM public.role_user_assignments rua'));
+    assert.deepEqual(calls[0]?.params, [LIB_ID, BRANCH_ID]);
+  });
+
+  it('resetPassword validates short manual password, updates scrypt hash, revokes sessions, and logs STAFF_PASSWORD_RESET', async () => {
+    const queries: Array<{ sql: string; params?: unknown[] }> = [];
+    const auditOps: Array<{ operation: string; reason: string }> = [];
+    const repo = new AdminStaffDirectoryRepository();
+    const invalidatedUsers: string[] = [];
+    (repo as unknown as { authContext: { invalidateUser: (id: string) => Promise<void> } }).authContext = {
+      invalidateUser: async (id: string) => {
+        invalidatedUsers.push(id);
+      },
+    };
+    const txManager = {
+      query: async (sql: string, params?: unknown[]) => {
+        queries.push({ sql, params });
+        if (sql.includes('FROM public.admin_staff')) {
+          return [{
+            id: STAFF_ID,
+            branch_id: BRANCH_ID,
+            master_user_id: '77777777-7777-4777-8777-777777777777',
+            name: 'Paan Manager',
+            username: 'paan.mgr',
+            email: 'manager@paan.com',
+            phone: '9900001111',
+            status: 'ACTIVE',
+          }];
+        }
+        if (sql.includes('UPDATE public.users')) return [{ id: '77777777-7777-4777-8777-777777777777' }];
+        return [];
+      },
+    } as unknown as EntityManager;
+
+    repo.insertAuditLog = async (_m, entry) => {
+      auditOps.push({ operation: entry.operation, reason: entry.reason });
+    };
+
+    const ds = {
+      isInitialized: true,
+      manager: txManager,
+      transaction: async (cb: (m: EntityManager) => Promise<unknown>) => cb(txManager),
+    } as unknown as DataSource;
+    const service = new AdminStaffDirectoryService(ds, repo);
+
+    await assert.rejects(
+      () => service.resetPassword(LIB_ID, STAFF_ID, { mode: 'manual', password: 'short' }),
+      AdminStaffDirectoryValidationException,
+    );
+
+    const res = await service.resetPassword(
+      LIB_ID,
+      STAFF_ID,
+      { mode: 'manual', password: 'NewMgrPassword@2026', requirePasswordChange: false },
+      BRANCH_ID,
+      '55555555-5555-4555-8555-555555555555',
+    );
+
+    assert.equal(res.success, true);
+    assert.equal(res.data.temporaryPassword, 'NewMgrPassword@2026');
+    assert.equal(res.data.mustChangePassword, false);
+    assert.ok(queries.some((q) => q.sql.includes('UPDATE public.users') && q.params?.includes(false)));
+    assert.ok(queries.some((q) => q.sql.includes('UPDATE public.user_sessions') && q.sql.includes('REVOKED')));
+    assert.ok(queries.some((q) => q.sql.includes('UPDATE public.superadmin_users_directory_records')));
+    assert.equal(auditOps[0]?.operation, 'STAFF_PASSWORD_RESET');
+    assert.equal(auditOps[0]?.reason.includes('NewMgrPassword@2026'), false);
+    assert.deepEqual(invalidatedUsers, ['77777777-7777-4777-8777-777777777777']);
   });
 });

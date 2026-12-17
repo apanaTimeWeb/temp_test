@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import {
   MANAGER_ADMISSION_BLOOD_GROUP_OPTIONS,
@@ -7,6 +7,7 @@ import {
   MANAGER_ADMISSION_REFERRAL_OPTIONS,
 } from '@/app/frontend_manager/manager_members/members_new_admission/config/manager_members_new_admission_options';
 import type { ManagerMembersNewAdmissionAdmissionFormValues } from '@/app/frontend_manager/manager_members/members_new_admission/schemas/ManagerMembersNewAdmissionAdmissionSchema';
+import type { ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 import { SearchableCombobox } from '@/components/ui/combobox/SearchableCombobox';
 import { Accessibility, Activity, Building, Calendar, GraduationCap, MapPin, ShieldAlert, User } from 'lucide-react';
 import type { FieldErrors, UseFormRegister, UseFormSetValue } from 'react-hook-form';
@@ -19,6 +20,8 @@ interface ManagerMembersNewAdmissionPersonalExtendedFieldsProps {
   watchedPrep: string;
   watchedBloodGroup: string;
   watchedReferredBy: string;
+  branchName?: string;
+  referrerOptions?: ComboboxOption[];
 }
 
 export function ManagerMembersNewAdmissionPersonalExtendedFields({
@@ -29,6 +32,8 @@ export function ManagerMembersNewAdmissionPersonalExtendedFields({
   watchedPrep,
   watchedBloodGroup,
   watchedReferredBy,
+  branchName,
+  referrerOptions,
 }: ManagerMembersNewAdmissionPersonalExtendedFieldsProps) {
   return (
     <>
@@ -46,6 +51,8 @@ export function ManagerMembersNewAdmissionPersonalExtendedFields({
           }}
           placeholder="Select Gender..."
           searchPlaceholder="Search gender..."
+          aria-invalid={Boolean(errors.gender)}
+          aria-describedby={errors.gender ? 'admission-gender-error' : undefined}
         />
         {errors.gender && <p id="admission-gender-error" className="mgr-error text-danger text-xs mt-1" role="alert">{errors.gender.message}</p>}
       </div>
@@ -156,11 +163,11 @@ export function ManagerMembersNewAdmissionPersonalExtendedFields({
             id="admission-branch"
             type="text"
             readOnly
-            value="Main Central Branch (Sector 14)"
+            value={branchName || 'Assigned Branch'}
             className="mgr-input mgr-input-with-icon bg-surface font-semibold text-primary cursor-not-allowed"
             title="Branch is fixed to manager's authorized branch"
           />
-          <input type="hidden" {...register('branch')} value="Main Central Branch" />
+          <input type="hidden" {...register('branch')} value={branchName || ''} />
         </div>
       </div>
 
@@ -204,7 +211,7 @@ export function ManagerMembersNewAdmissionPersonalExtendedFields({
         </label>
         <SearchableCombobox
           id="admission-referred-by"
-          options={MANAGER_ADMISSION_REFERRAL_OPTIONS}
+          options={referrerOptions ?? MANAGER_ADMISSION_REFERRAL_OPTIONS}
           value={watchedReferredBy || 'Direct Walk-in'}
           onChange={(val) => {
             if (setValue) setValue('referredBy', val, { shouldDirty: true, shouldValidate: true });

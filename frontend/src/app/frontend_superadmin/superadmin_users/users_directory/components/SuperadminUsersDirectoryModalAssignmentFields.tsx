@@ -68,7 +68,7 @@ export function SuperadminUsersDirectoryModalAssignmentFields({
           </label>
           {editUser ? (
             <input
-              maxLength={30}
+              maxLength={120}
               id="superadmin-user-branch"
               className="w-full rounded-xl border border-border bg-input px-3.5 py-2 text-sm text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus:ring-1 focus:ring-focus-ring"
               aria-invalid={Boolean(errors.branch)}
@@ -78,6 +78,7 @@ export function SuperadminUsersDirectoryModalAssignmentFields({
             />
           ) : (
             <SearchableCombobox
+              id="superadmin-user-branch"
               options={libraryOptions}
               value={selectedLibraryId}
               onChange={(value) => {

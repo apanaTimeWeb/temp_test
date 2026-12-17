@@ -179,6 +179,8 @@ export function ManagerAssetsMaintenanceAddModal({ isOpen, onClose, onAddOrder }
               placeholder="Search library assets (e.g. AC Unit, CCTV, Water Purifier)..."
               searchPlaceholder="Type asset name or category..."
               aria-label="Select registered library asset for maintenance"
+              aria-invalid={Boolean(errors.assetName)}
+              aria-describedby={errors.assetName ? 'assetName-error' : undefined}
             />
             {errors.assetName && (
               <p id="assetName-error" role="alert" className="text-danger text-micro mt-1 font-medium">

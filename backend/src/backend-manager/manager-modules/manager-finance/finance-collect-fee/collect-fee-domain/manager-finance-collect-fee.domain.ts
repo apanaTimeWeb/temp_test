@@ -30,12 +30,25 @@ export interface ManagerCollectFeeStudentPlanDomain {
   expiryDate: string | null;
 }
 
+export interface ManagerCollectFeeCouponValidationDomain {
+  couponId: string;
+  code: string;
+  discountType: 'FLAT' | 'PERCENT';
+  discountValue: number;
+  discountMinor: number;
+  currency: string;
+  branchApplicability: string | null;
+  validUntil: string;
+}
+
 export interface ManagerCollectFeeReceiptDomain {
   paymentId: string;
   receiptNumber: string;
   memberId: string;
   amountMinor: number;
   lateFeeMinor: number;
+  discountMinor?: number;
+  couponCode?: string | null;
   currency: string;
   mode: string;
   paymentDate: string;

@@ -9,6 +9,9 @@ import {
   PublicAuthSignInDatabaseUnavailableException,
   PublicAuthSignInIdempotencyConflictException,
   PublicAuthSignInInvalidCredentialsException,
+  PublicAuthSignInRefreshTokenInvalidException,
+  PublicAuthSignInRefreshTokenReusedException,
+  PublicAuthSignInRefreshTokenRevokedException,
   PublicAuthSignInRoleNotAssignedException,
   PublicAuthSignInTransactionFailedException,
 } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-exceptions/public-auth-sign-in.exceptions.js';
@@ -19,7 +22,7 @@ import type { DataSource } from 'typeorm';
 
 function createSignInDataSource(initialFailedCount = 0) {
   const attempts: Array<{ userId: string | null; status: string; reason: string | null }> = [];
-  const sessions: Array<{ id: string; userId: string }> = [];
+  const sessions: Array<{ id: string; userId: string; status: string; expiresAt: string; sessionTokenHash: string; revokedAt: string | null; revision: number }> = [];
   const outbox: Array<{ eventType: string }> = [];
   const auditLogs: Array<{ action: string; entityType: string }> = [];
   const idempotency = new Map<string, { requestFingerprint: string; responseStatus: number; responsePayload: unknown }>();
@@ -28,13 +31,13 @@ function createSignInDataSource(initialFailedCount = 0) {
 
   const query = async (sql: string, params: unknown[] = []) => {
     if (sql.includes('FROM public.idempotency_keys')) {
-      const hit = idempotency.get(String(params[0]));
+      const hit = idempotency.get(`${String(params[1])}:${String(params[0])}`);
       return hit
         ? [{ idempotency_key: String(params[0]), request_fingerprint: hit.requestFingerprint, status: 'COMPLETED', response_status: hit.responseStatus, response_payload: hit.responsePayload }]
         : [];
     }
     if (sql.includes('INSERT INTO public.idempotency_keys')) {
-      idempotency.set(String(params[2]), {
+      idempotency.set(`${String(params[6])}:${String(params[2])}`, {
         requestFingerprint: String(params[3]),
         responseStatus: Number(params[4]),
         responsePayload: JSON.parse(String(params[5])),
@@ -49,6 +52,24 @@ function createSignInDataSource(initialFailedCount = 0) {
       auditLogs.push({ action: String(params[3]), entityType: String(params[4]) });
       return [];
     }
+    if (sql.includes('FROM public.user_sessions s')) {
+      const found = sessions.find((s) => s.id === String(params[0]) && s.userId === String(params[1]));
+      return found
+        ? [{
+            session_id: found.id,
+            user_id: found.userId,
+            session_status: found.status,
+            revoked_at: found.revokedAt,
+            expires_at: found.expiresAt,
+            session_token_hash: found.sessionTokenHash,
+            revision: found.revision,
+            email: 'owner@takshila.org',
+            display_name: 'Aarav Mehta',
+            user_status: 'ACTIVE',
+            is_temporary_password: false,
+          }]
+        : [];
+    }
     if (sql.includes('FROM public.users')) {
       if (params[0] === 'owner@takshila.org') {
         return [{ id: '11111111-1111-1111-1111-111111111111', email: 'owner@takshila.org', display_name: 'Aarav Mehta', password_hash: passwordHash, status: 'ACTIVE' }];
@@ -62,7 +83,32 @@ function createSignInDataSource(initialFailedCount = 0) {
       return [{ role_name: 'superadmin' }, { role_name: 'admin' }];
     }
     if (sql.includes('INSERT INTO public.user_sessions')) {
-      sessions.push({ id: String(params[0]), userId: String(params[1]) });
+      sessions.push({
+        id: String(params[0]),
+        userId: String(params[1]),
+        status: String(params[3]),
+        expiresAt: String(params[4]),
+        sessionTokenHash: String(params[5]),
+        revokedAt: null,
+        revision: 0,
+      });
+      return [];
+    }
+    if (sql.includes('UPDATE public.user_sessions') && sql.includes('session_token_hash = $1')) {
+      const found = sessions.find((s) => s.id === String(params[2]) && s.userId === String(params[3]));
+      if (found) {
+        found.sessionTokenHash = String(params[0]);
+        found.expiresAt = String(params[1]);
+        found.revision += 1;
+      }
+      return [];
+    }
+    if (sql.includes('UPDATE public.user_sessions') && sql.includes("status = 'REVOKED'")) {
+      const found = sessions.find((s) => s.id === String(params[0]) && s.userId === String(params[1]));
+      if (found) {
+        found.status = 'REVOKED';
+        found.revokedAt = new Date().toISOString();
+      }
       return [];
     }
     if (sql.includes('INSERT INTO public.user_login_attempts')) {
@@ -202,4 +248,58 @@ test('auth-sign-in fails closed in production without JWT_SECRET and maps 23505 
     () => raceSvc.login({ email: 'owner@takshila.org', password: 'Secret123', role: 'superadmin' }, '22222222-2222-4222-8222-222222222222'),
     (err: unknown) => err instanceof PublicAuthSignInIdempotencyConflictException,
   );
+});
+
+test('auth-sign-in issues short access + 7d refresh tokens, rotates on /auth/refresh, detects reuse, and revokes on logout', async () => {
+  const { dataSource, sessions, outbox } = createSignInDataSource();
+  const service = new PublicAuthSignInService(dataSource);
+  const controller = new PublicAuthSignInCommandController(service);
+
+  const loginRes = await service.login({ email: 'owner@takshila.org', password: 'Secret123', role: 'superadmin' });
+  assert.ok(loginRes.data.accessToken.split('.').length === 3);
+  assert.ok(loginRes.data.refreshToken.split('.').length === 3);
+  assert.notEqual(loginRes.data.accessToken, loginRes.data.refreshToken);
+  assert.ok(Date.parse(loginRes.data.refreshExpiresAt) > Date.parse(loginRes.data.expiresAt));
+
+  const accessClaims = JSON.parse(Buffer.from(loginRes.data.accessToken.split('.')[1], 'base64url').toString('utf8')) as { tokenType: string; exp: number; iat: number };
+  assert.equal(accessClaims.tokenType, 'access');
+  assert.equal(accessClaims.exp - accessClaims.iat, 15 * 60);
+
+  const refreshClaims = JSON.parse(Buffer.from(loginRes.data.refreshToken.split('.')[1], 'base64url').toString('utf8')) as { tokenType: string };
+  assert.equal(refreshClaims.tokenType, 'refresh');
+
+  await assert.rejects(
+    () => service.refresh({ refreshToken: loginRes.data.accessToken }),
+    (err: unknown) => err instanceof PublicAuthSignInRefreshTokenInvalidException,
+  );
+
+  const refreshIdem = '33333333-3333-4333-8333-333333333333';
+  const rotated = await controller.refresh(refreshIdem, undefined, { refreshToken: loginRes.data.refreshToken });
+  assert.equal(rotated.success, true);
+  assert.equal(rotated.data.sessionId, loginRes.data.sessionId);
+  assert.notEqual(rotated.data.refreshToken, loginRes.data.refreshToken);
+  assert.equal(sessions[0].revision, 1);
+  assert.equal(outbox.some((e) => e.eventType === 'AUTH.SIGN_IN.SESSION_REFRESHED'), true);
+
+  // Idempotent retry with same Idempotency-Key returns committed response cleanly
+  const idempotentRetry = await controller.refresh(undefined, refreshIdem, { refreshToken: loginRes.data.refreshToken });
+  assert.equal(idempotentRetry.data.refreshToken, rotated.data.refreshToken);
+
+  // Replaying old refresh token with a new request revokes the entire session immediately
+  await assert.rejects(
+    () => service.refresh({ refreshToken: loginRes.data.refreshToken }),
+    (err: unknown) => err instanceof PublicAuthSignInRefreshTokenReusedException,
+  );
+  assert.equal(sessions[0].status, 'REVOKED');
+
+  await assert.rejects(
+    () => service.refresh({ refreshToken: rotated.data.refreshToken }),
+    (err: unknown) => err instanceof PublicAuthSignInRefreshTokenRevokedException,
+  );
+
+  // Logout revokes a fresh session
+  const secondLogin = await service.login({ email: 'owner@takshila.org', password: 'Secret123', role: 'admin' });
+  const logoutRes = await controller.logout({ refreshToken: secondLogin.data.refreshToken });
+  assert.equal(logoutRes.data.signedOut, true);
+  assert.equal(sessions[1].status, 'REVOKED');
 });

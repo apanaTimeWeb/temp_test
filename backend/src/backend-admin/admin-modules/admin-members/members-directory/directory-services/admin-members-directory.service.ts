@@ -280,4 +280,25 @@ export class AdminMembersDirectoryService {
       throw new AdminMembersDirectoryTransactionFailedException();
     }
   }
+
+  async listOptions(
+    libraryId?: string,
+    branchId?: string,
+  ): Promise<ApiSuccess<{
+    plans: Array<{ id: string; name: string; priceMinor: string; durationDays: number }>;
+    shifts: Array<{ id: string; name: string; startTime: string; endTime: string }>;
+    seats: Array<{ id: string; seatCode: string }>;
+    lockers: Array<{ id: string; lockerCode: string }>;
+  }>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+    try {
+      const data = await this.repository.listOptions(ds.manager, validLibraryId, validBranchId);
+      return { success: true, message: 'ADMIN.MEMBER_OPTIONS_LISTED', data, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminMembersDirectoryTransactionFailedException();
+    }
+  }
 }

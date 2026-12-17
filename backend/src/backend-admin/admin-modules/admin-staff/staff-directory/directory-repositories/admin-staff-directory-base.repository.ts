@@ -25,6 +25,66 @@ import type {
  * [Scope: TENANT_DB] admin-staff-directory-base.repository implementation.
  */
 export abstract class AdminStaffDirectoryRepositoryBase {
+  async syncMissingLibraryManagers(
+    manager: EntityManager,
+    libraryId: string,
+    branchId?: string,
+  ): Promise<void> {
+    await manager.query(
+      `WITH target_branch AS (
+         SELECT id
+           FROM public.branches
+          WHERE library_id = $1::uuid
+            AND deleted_at IS NULL
+          ORDER BY CASE WHEN $2::uuid IS NOT NULL AND id = $2::uuid THEN 0 ELSE 1 END,
+                   CASE WHEN status = 'active' THEN 0 ELSE 1 END,
+                   created_at ASC
+          LIMIT 1
+       )
+       INSERT INTO public.admin_staff (
+         library_id, branch_id, master_user_id, staff_code,
+         name, username, email, phone, role_label, status,
+         base_salary_minor, currency
+       )
+       SELECT
+         rua.library_id,
+         tb.id,
+         u.id,
+         'MGR-' || UPPER(SUBSTRING(REPLACE(u.id::text, '-', ''), 1, 6)),
+         LEFT(COALESCE(NULLIF(BTRIM(u.display_name), ''), NULLIF(BTRIM(u.username), ''), SPLIT_PART(u.email, '@', 1)), 120),
+         LEFT(COALESCE(NULLIF(BTRIM(u.username), ''), LEFT(SPLIT_PART(u.email, '@', 1), 50) || '_' || SUBSTRING(REPLACE(u.id::text, '-', ''), 1, 6)), 60),
+         LOWER(LEFT(u.email, 254)),
+         LEFT(COALESCE(NULLIF(BTRIM(u.phone), ''), 'N/A'), 32),
+         'Manager',
+         CASE
+           WHEN UPPER(COALESCE(u.status, 'ACTIVE')) IN ('SUSPENDED', 'LOCKED') THEN 'SUSPENDED'
+           WHEN UPPER(COALESCE(u.status, 'ACTIVE')) = 'DEACTIVATED' THEN 'DEACTIVATED'
+           ELSE 'ACTIVE'
+         END,
+         0,
+         'INR'
+       FROM public.role_user_assignments rua
+       INNER JOIN public.roles r
+         ON r.id = rua.role_id AND r.deleted_at IS NULL AND LOWER(r.name) = 'manager'
+       INNER JOIN public.users u
+         ON u.id = rua.user_id AND u.deleted_at IS NULL
+       CROSS JOIN target_branch tb
+       WHERE rua.library_id = $1::uuid
+         AND rua.deleted_at IS NULL
+         AND NOT EXISTS (
+           SELECT 1
+             FROM public.admin_staff s
+            WHERE s.library_id = rua.library_id
+              AND (
+                s.master_user_id = u.id
+                OR (s.deleted_at IS NULL AND (LOWER(s.email) = LOWER(u.email) OR LOWER(s.username) = LOWER(u.username)))
+              )
+         )
+       ON CONFLICT DO NOTHING`,
+      [libraryId, branchId ?? null],
+    );
+  }
+
   async listStaff(
     manager: EntityManager,
     libraryId: string,
@@ -34,6 +94,7 @@ export abstract class AdminStaffDirectoryRepositoryBase {
     limit = 25,
     offset = 0,
   ): Promise<{ items: AdminStaffDirectoryDomain[]; total: number }> {
+    await this.syncMissingLibraryManagers(manager, libraryId, branchId);
     const params: unknown[] = [libraryId];
     let whereSql = ` WHERE s.library_id = $1::uuid AND s.deleted_at IS NULL`;
     if (branchId) {
@@ -245,5 +306,134 @@ export abstract class AdminStaffDirectoryRepositoryBase {
         entry.libraryId,
       ],
     );
+  }
+
+  async resetStaffPassword(
+    manager: EntityManager,
+    input: {
+      libraryId: string;
+      id: string;
+      branchId?: string;
+      passwordHash: string;
+      requirePasswordChange: boolean;
+    },
+  ): Promise<{ staffId: string; masterUserId: string; name: string; username: string; email: string }> {
+    const staffRows = (await manager.query(
+      `SELECT id::text AS id, branch_id::text AS branch_id, master_user_id::text AS master_user_id,
+              name, username, email, phone, status
+         FROM public.admin_staff
+        WHERE library_id = $1::uuid
+          AND id = $2::uuid
+          AND ($3::uuid IS NULL OR branch_id = $3::uuid)
+          AND deleted_at IS NULL
+        FOR UPDATE`,
+      [input.libraryId, input.id, input.branchId ?? null],
+    )) as Array<{
+      id: string;
+      branch_id: string;
+      master_user_id: string | null;
+      name: string;
+      username: string;
+      email: string;
+      phone: string;
+      status: AdminStaffAccountStatus;
+    }>;
+
+    const staff = staffRows[0];
+    if (!staff) throw new AdminStaffDirectoryNotFoundException();
+
+    let masterUserId = staff.master_user_id;
+    if (masterUserId) {
+      const updatedById = extractReturningRows(
+        await manager.query(
+          `UPDATE public.users
+              SET password_hash = $2,
+                  is_temporary_password = $3,
+                  locked_at = NULL,
+                  lock_reason = NULL,
+                  status = CASE WHEN UPPER(status) = 'LOCKED' THEN 'ACTIVE' ELSE status END,
+                  revision = revision + 1,
+                  updated_at = CURRENT_TIMESTAMP
+            WHERE id = $1::uuid AND deleted_at IS NULL
+            RETURNING id::text AS id`,
+          [masterUserId, input.passwordHash, input.requirePasswordChange],
+        ),
+      ) as Array<{ id: string }>;
+      if (updatedById.length === 0) masterUserId = null;
+    }
+
+    if (!masterUserId) {
+      const updatedByEmail = extractReturningRows(
+        await manager.query(
+          `UPDATE public.users
+              SET password_hash = $2,
+                  is_temporary_password = $3,
+                  locked_at = NULL,
+                  lock_reason = NULL,
+                  status = CASE WHEN UPPER(status) = 'LOCKED' THEN 'ACTIVE' ELSE status END,
+                  revision = revision + 1,
+                  updated_at = CURRENT_TIMESTAMP
+            WHERE lower(email) = lower($1) AND deleted_at IS NULL
+            RETURNING id::text AS id`,
+          [staff.email, input.passwordHash, input.requirePasswordChange],
+        ),
+      ) as Array<{ id: string }>;
+      masterUserId = updatedByEmail[0]?.id ?? null;
+    }
+
+    if (!masterUserId) {
+      masterUserId = await this.provisionMasterUser(manager, {
+        libraryId: input.libraryId,
+        name: staff.name,
+        email: staff.email,
+        username: staff.username,
+        phone: staff.phone || 'N/A',
+        status: staff.status,
+        passwordHash: input.passwordHash,
+      });
+      await manager.query(
+        `UPDATE public.users
+            SET is_temporary_password = $2,
+                updated_at = CURRENT_TIMESTAMP
+          WHERE id = $1::uuid`,
+        [masterUserId, input.requirePasswordChange],
+      );
+    }
+
+    if (staff.master_user_id !== masterUserId) {
+      await manager.query(
+        `UPDATE public.admin_staff
+            SET master_user_id = $2::uuid,
+                revision = revision + 1,
+                updated_at = CURRENT_TIMESTAMP
+          WHERE id = $1::uuid AND deleted_at IS NULL`,
+        [staff.id, masterUserId],
+      );
+    }
+
+    await manager.query(
+      `UPDATE public.user_sessions
+          SET status = 'REVOKED',
+              revoked_at = CURRENT_TIMESTAMP
+        WHERE user_id = $1::uuid AND status = 'ACTIVE'`,
+      [masterUserId],
+    );
+
+    await manager.query(
+      `UPDATE public.superadmin_users_directory_records
+          SET is_temporary_password = $2,
+              updated_at = NOW()
+        WHERE deleted_at IS NULL
+          AND (id = $1 OR lower(email) = lower($3))`,
+      [masterUserId, input.requirePasswordChange, staff.email],
+    );
+
+    return {
+      staffId: staff.id,
+      masterUserId,
+      name: staff.name,
+      username: staff.username,
+      email: staff.email,
+    };
   }
 }

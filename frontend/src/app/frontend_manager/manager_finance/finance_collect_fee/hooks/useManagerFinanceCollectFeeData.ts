@@ -2,10 +2,12 @@
 // DATA FLOW: debouncedSearch + tenant scope -> TanStack Query v5 lookup & idempotent POST mutation -> collect_fee.api -> backend.
 
 import {
+  type CollectFeeCouponValidationPayload,
   fetchManagerCollectFeePaymentModes,
   fetchManagerCollectFeeStudentPlan,
   lookupManagerCollectFeeStudents,
   submitManagerCollectFee,
+  validateManagerCollectFeeCoupon,
 } from '@/app/frontend_manager/manager_finance/finance_collect_fee/api/manager_finance_collect_fee.api';
 import { MANAGER_FINANCE_COLLECT_FEE_QUERY_KEYS } from '@/app/frontend_manager/manager_finance/finance_collect_fee/api/manager_finance_collect_fee.query_keys';
 import type {
@@ -24,11 +26,15 @@ export interface CollectFeeSubmitPayload {
   memberId: string;
   amountMinor: number;
   lateFeeMinor?: number;
+  couponId?: string;
+  couponCode?: string;
   mode: string;
   txnId?: string;
   receivedBy?: string;
   remark?: string;
 }
+
+export type CollectFeeValidatedCoupon = CollectFeeCouponValidationPayload;
 
 export interface CollectFeeSubmitResult {
   paymentId?: string;
@@ -129,6 +135,8 @@ export function useManagerFinanceCollectFeeData(
         memberId: payload.memberId,
         amountMinor: payload.amountMinor,
         lateFeeMinor: payload.lateFeeMinor ?? 0,
+        couponId: payload.couponId ?? '',
+        couponCode: payload.couponCode ?? '',
         mode: payload.mode,
         txnId: payload.txnId ?? '',
       });
@@ -167,10 +175,26 @@ export function useManagerFinanceCollectFeeData(
     [collectMutation],
   );
 
+  const validateCoupon = useCallback(
+    async (
+      code: string,
+      memberId?: string,
+      amountMinor?: number,
+    ): Promise<{ ok: true; coupon: CollectFeeValidatedCoupon } | { ok: false; message: string }> => {
+      const res = await validateManagerCollectFeeCoupon(code, memberId, amountMinor);
+      if (!res.success || !res.data) {
+        return { ok: false, message: res.message || tErrors('LOAD_FAILED') };
+      }
+      return { ok: true, coupon: res.data };
+    },
+    [tErrors],
+  );
+
   return {
     students: lookupQuery.data ?? [],
     studentPlan: studentPlanQuery.data ?? null,
     paymentModes: paymentModesQuery.data ?? [],
+    validateCoupon,
     submitCollection,
     isLoading: lookupQuery.isLoading,
     isFetching: lookupQuery.isFetching,

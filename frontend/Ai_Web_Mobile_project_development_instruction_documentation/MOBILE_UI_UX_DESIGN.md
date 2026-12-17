@@ -324,7 +324,7 @@ For asynchronous success, validation, warning, and error updates:
 - Raw server errors, stack traces, and unvalidated response text MUST NOT be announced.
 - Never rely only on color to communicate an error (pair with icon + text).
 
-### Reduced Motion (already in Section 7 — cross-reference)
+### Reduced Motion
 - Non-essential animations MUST respect `AccessibilityInfo.isReduceMotionEnabled()`.
 - See Section 7 for full reduced-motion rules.
 
@@ -353,7 +353,7 @@ Critical user journeys must include Maestro accessibility-oriented assertions wh
 | `card-elevated` | `#FAFAFA` | `#1A1A1A` | Elevated card, floating surfaces, inputs |
 | `overlay` | `#FFFFFF` | `#242424` | Modals, dialogs |
 | `popover` | `#F4F4F5` | `#2E2E2E` | Dropdowns, tooltips |
-| `primary` | `#EAB308` | `#FACC15` | Primary buttons, active nav item, FAB |
+| `primary` | `#EAB308` | `#FACC15` | Primary buttons, active nav item, FAB (light-mode fills on white require shadow/border — 1.92:1 fill edge; use `primary-text` for standalone accents) |
 | `primary-pressed` | `#CA8A04` | `#EAB308` | Primary button pressed state |
 | `primary-subtle` | `rgba(234,179,8,0.15)` | `rgba(250,204,21,0.15)` | Soft badge backgrounds, selected row highlight |
 | `primary-text` | `#854D0E` | `#FACC15` | Text links, primary text buttons & light-mode >=3:1 nav/icon accents (>=4.5:1 text on white/surface/subtle) |
@@ -364,7 +364,7 @@ Critical user journeys must include Maestro accessibility-oriented assertions wh
 | `muted` | `#52525B` | `#A1A1AA` | Secondary/disabled text, placeholders |
 | `on-primary` | `#111111` | `#111111` | Text/icon on primary fill |
 | `on-destructive` | `#FFFFFF` | `#FFFFFF` | Text/icon on destructive fill |
-| `success` | `#15803D` | `#16A34A` | Solid success fill (pairs with `on-success`) |
+| `success` | `#15803D` | `#15803D` | Solid success fill (pairs with `on-success` `#FFFFFF` — 5.02:1; matches Web Dark; `#16A34A` forbidden with white text at 3.30:1) |
 | `info` | `#1D4ED8` | `#2563EB` | Solid info fill (pairs with `on-info`) |
 | `warning` | `#F59E0B` | `#F59E0B` | Solid amber warning fill (pairs with `on-warning`) |
 | `on-success` | `#FFFFFF` | `#FFFFFF` | Text/icon on `success` fill |
@@ -380,8 +380,8 @@ Critical user journeys must include Maestro accessibility-oriented assertions wh
 | Token | Value | Usage |
 |---|---|---|
 | `opacity-disabled` | 0.5 | Disabled interactive elements |
-| `opacity-loading` | 0.7 | Button loading states |
-| `opacity-masked` | 0.8 | Sensitive data masking |
+| `opacity-loading` | 0.7 | Non-text loading overlays/tracks only — never fade solid button fill+label text below 4.5:1 (see §18) |
+| `opacity-masked` | 0.9 | Sensitive data masking (`>= 5.16:1` with `muted` on all light/dark surfaces) |
 
 ## 2. Spacing Scale
 Feature UI must use these named spacing tokens and may not invent arbitrary spacing:
@@ -489,7 +489,7 @@ Every authenticated mobile screen renders within a platform-native navigation hi
 │  TOP HEADER (height: 56pt, SafeAreaView top)                           │
 │  [☰ Drawer]   [CRM: Enquiries]                     [🔔 (3)] [👤 Profile]│
 ├────────────────────────────────────────────────────────────────────────┤
-│  SUB-MODULE SEGMENTED TOP BAR (height: 44pt — Pattern A)               │
+│  SUB-MODULE SEGMENTED TOP BAR (minHeight: 44pt iOS / 48dp Android — A) │
 │  ┌──────────────────────────────────────────────────────────────────┐  │
 │  │ [📌 Enquiries (Active)]    [🎯 Leads]    [📈 Pipeline]            │  │
 │  └──────────────────────────────────────────────────────────────────┘  │
@@ -526,7 +526,8 @@ Primary mobile navigation destinations (Bottom Tab Bar items and Role Drawer ite
 - **Extensibility:** New genuine business domains (e.g., `manager_pos`, `manager_nutrition`, `admin_seat_shift_locker`, `manager_marketing`) CAN be added whenever new business requirements emerge, provided they satisfy the Bounded Context Affinity rule and avoid generic junk-drawer names.
 - **Sub-Module Granularity:** Inside each domain, there is no restriction on the number of autonomous sub-modules (mounted via secondary segmented tabs or stack screens).
 
-#### Canonical Baseline Domain Matrix by Role (Mobile Native & Extensible):
+#### Canonical Baseline Domain Matrix by Role (Illustrative Multi-Domain Example — Extensible):
+> **Note:** Adapt domain names and capabilities strictly to the target product (e.g., Study Library / Co-working / SaaS ERP). Never copy gym-specific sample labels (`Personal Training`, `Supplements`, `Trainers`, `Gym Chains`) into unrelated domains.
 1. **Manager Role (`frontend_manager`):**
    - 📊 **Dashboard** (`manager_dashboard`) — KPIs, Branch Snapshot, Quick Actions
    - 👥 **Members** (`manager_members`) — Directory, Subscriptions, Renewals
@@ -556,7 +557,7 @@ When a user taps a Domain Container from the Bottom Tab or Drawer (e.g. `CRM`), 
 - **Mount Point:** Rendered by `[Role][Domain]Navigator.tsx` across the top of the screen directly beneath the safe-area header.
 - **Visual Design:**
   - Container: `minHeight: getMinTouchTarget()` (44pt iOS / 48dp Android), `backgroundColor: tokens.color.background`, `flexDirection: 'row'`, `paddingHorizontal: tokens.space[4]`, `borderBottomWidth: StyleSheet.hairlineWidth`, `borderBottomColor: tokens.color.border`.
-  - Active Segment: Pill background `tokens.color.primary`, label text `tokens.color.onPrimary` (`tokens.typography.labelUppercase` / bold `tokens.typography.bodySm` from theme typography tokens), active slide spring animation (`tokens.spring.medium`).
+  - Active Segment: Pill background `tokens.color.primary`, label text `tokens.color.onPrimary` (`tokens.typography.labelUppercase` from theme typography tokens — never reference an undefined bold `bodySm` variant), active slide spring animation (`tokens.spring.medium`).
   - Inactive Segment: Transparent background, label text `tokens.color.muted` (`tokens.typography.bodySm`).
   - Badge Count: Pill indicator with `backgroundColor: tokens.color.primarySubtle`, text `tokens.color.primaryText`, typography `tokens.typography.labelUppercase` (`11pt`).
 - **Benefit:** Keeps the mobile bottom tabs focused while providing a swipeable, instant secondary workspace for the active business domain.
@@ -593,12 +594,12 @@ To maintain the Luxury Premium Gold aesthetic across all mobile screens, navigat
 | Navigation Element | State | Background Token | Border / Accent | Label / Text Token | Icon Token | Touch Feedback |
 |---|---|---|---|---|---|---|
 | **Bottom Tab Item** | Default / Inactive | `transparent` | `none` | `tokens.color.muted` | `tokens.color.muted` | `tokens.pressScale` |
-| **Bottom Tab Item** | Active / Selected | `transparent` | Top accent dot / pill in `tokens.color.primaryText` (auto-resolves to `#854D0E` Light >=3:1 / `#FACC15` Dark) | `tokens.color.primaryText` | `tokens.color.primaryText` | Light Haptic Impact |
+| **Bottom Tab Item** | Active / Selected | `transparent` | Top accent dot / pill in `tokens.color.primaryText` (auto-resolves to `#854D0E` Light >=3:1 / `#FACC15` Dark) | `tokens.color.primaryText` | `tokens.color.primaryText` | None by default (§20 — no nav haptics) |
 | **Drawer Nav Item** | Default / Inactive | `transparent` | `none` | `tokens.color.muted` | `tokens.color.muted` | `tokens.color.surfacePressed` |
-| **Drawer Nav Item** | Active / Selected | `tokens.color.primarySubtle` | `borderLeftWidth: tokens.space[1]`, `tokens.color.primaryText` | `tokens.color.primaryText` | `tokens.color.primaryText` | Light Haptic Impact |
+| **Drawer Nav Item** | Active / Selected | `tokens.color.primarySubtle` | `borderLeftWidth: tokens.space[1]`, `tokens.color.primaryText` | `tokens.color.primaryText` | `tokens.color.primaryText` | None by default (§20 — no nav haptics) |
 | **Top Tab Segment** | Default / Inactive | `transparent` | `none` | `tokens.color.muted` | `tokens.color.muted` | `tokens.pressScale` (`0.96`) |
-| **Top Tab Segment** | Active / Selected | `tokens.color.primary` | `borderRadius: tokens.radius.full` | `tokens.color.onPrimary` (Bold) | `tokens.color.onPrimary` | Spring slide animation |
-| **Floating Action Button** | Default | `tokens.color.primary` | `getShadowStyle('xl')` | — | `tokens.color.onPrimary` | `tokens.pressScale` (`0.96`) + Light Haptic |
+| **Top Tab Segment** | Active / Selected | `tokens.color.primary` | `borderRadius: tokens.radius.full` | `tokens.color.onPrimary` | `tokens.color.onPrimary` | Spring slide animation |
+| **Floating Action Button** | Default | `tokens.color.primary` | `getShadowStyle('xl')` | — | `tokens.color.onPrimary` | `tokens.pressScale` (`0.96`; haptics only on committed actions per §20) |
 
 ---
 
@@ -668,7 +669,7 @@ values inline. Global design defines only semantic visual meaning such as succes
 | `status-info-text` | `#1E3A8A` | `#93C5FD` |
 | `status-info-bg` | `#DBEAFE` | `#1E3A5F` |
 | `status-neutral-text` | `#3F3F46` | `#A1A1AA` |
-| `status-neutral-bg` | `#F4F4F5` | `#1E1E2E` |
+| `status-neutral-bg` | `#F4F4F5` | `#27272A` |
 | `status-purple-text` | `#581C87` | `#C084FC` |
 | `status-purple-bg` | `#F3E8FF` | `#3B0764` |
 
@@ -768,6 +769,8 @@ Token values below are used for the input **border and label color** only.
 
 Inline validation error messages appear **below** the field in `caption` typography, `status-danger-text` color.
 
+> **Form Submit, Focus & Bounds (Mobile Architecture Rule 5):** Submit/`"Next"`/`"Continue"` buttons MUST remain pressable when fields are empty/invalid (disable only while `isPending`/unauthorized). On invalid submit, reveal any hidden step/tab using the resolver's `fieldErrors` arg (never stale `formState.errors`) before scrolling to and calling `.focus()` on the topmost invalid field ref. `TextInput maxLength` for text/email/URL MUST mirror backend DTO/DB bounds (`email >= 254`, display/org names `>= 120` — never arbitrary `maxLength={30}`), and create forms MUST initialize empty with `placeholder` hints.
+
 ## 13. Async / Content UI States (Mandatory — No Component is Exempt)
 
 Every screen section that loads data MUST implement all applicable states.
@@ -777,7 +780,7 @@ Every state MUST be deterministically testable via the module's `mocks/scenarios
 | State | Canonical Scenario Key | When to show | Implementation |
 |---|---|---|---|
 | **Sunny Day / Populated** | `ACTIVE_RECORDS` | Normal list/detail render | Real fixture/backend response rendered via semantic tokens. |
-| **Loading / skeleton** | `NETWORK_TIMEOUT` | Data fetch in progress | A skeleton component that mimics the exact layout of the real content. Use `skeleton-base` for shimmer base, `skeleton-highlight` for shimmer highlight. **Never a full-screen spinner for content areas** — spinner only for button-level actions. |
+| **Loading / skeleton** | Pending fetch (in-flight `isPending`; timeout errors tested via `NETWORK_TIMEOUT` / `504`) | Data fetch in progress | A skeleton component that mimics the exact layout of the real content. Use `skeleton-base` for shimmer base, `skeleton-highlight` for shimmer highlight. **Never a full-screen spinner for content areas** — spinner only for button-level actions. |
 | **Empty** | `EMPTY_DATA` | Fetch succeeded, zero results (`data: []`) | A dedicated `[Role][Submodule]EmptyState` component with a contextual icon, a short human-readable message, and a primary CTA (e.g. "Add your first member"). Never a blank white screen. |
 | **Error** | `SERVER_500_ERROR` | Fetch failed or network error (500) | A `[Role][Submodule]ErrorFallback` component showing a safe user-facing message, a "Try again" retry button, and optionally a help link. Use backend `response.message` only when the API contract explicitly guarantees that it is user-safe and localized for the active app locale. Otherwise show a feature-specific translated fallback through `t('...')`. Never expose raw Axios errors, JavaScript errors, stack traces, raw `error.message`, or unvalidated server text. |
 | **Permission denied** | `UNAUTHORIZED_401` | User lacks role access to the resource (401/403) | A `[Role][Submodule]PermissionDenied` component explaining the access restriction. Never show a blank screen or a cryptic error code. |
@@ -851,7 +854,7 @@ from real data without being invisible.
 | Element | Token |
 |---|---|
 | Sheet background | `card` |
-| Warning icon | `destructive` |
+| Warning icon | `destructive` (non-text icon only — never use for error text per §11) |
 | Title | `foreground`, `heading-sm` |
 | Description | `muted`, `body-sm` |
 | Cancel button | `border-input` outline, `foreground` text |
@@ -894,7 +897,7 @@ When any button triggers an async action it MUST transition to a loading state i
 | State | Visual |
 |---|---|
 | Default | Label text, `primary` fill |
-| Loading | Label remains available; inline `<ActivityIndicator size="small" />` shown beside the label, `disabled=true`, same fill color at `opacity-loading`, button `minWidth: tokens.layout.buttonMinWidth` locked to prevent layout shift |
+| Loading | Label remains available; inline `<ActivityIndicator size="small" />` shown beside the label, `disabled=true`, keep solid fill opaque (e.g., `primaryPressed` or solid semantic fill — never apply `opacity-loading` over fill + `on-*` label text, which drops Light mode below 4.5:1), button `minWidth: tokens.layout.buttonMinWidth` locked to prevent layout shift (allow wrapping/vertical stacking in multi-button rows on narrow phones or 2× localized labels) |
 | Success | **Conditional — context-sensitive only:** Brief checkmark flash (`duration-fast`) is used ONLY when ALL of the following are true: (1) the user remains on the same screen, (2) a visible completion state is meaningful to the user, (3) the operation has confirmed final completion (not eventual consistency), (4) the action is NOT destructive, (5) navigation does NOT immediately follow. Skip the checkmark for: immediate navigation after submit, destructive operations (deletion, suspension), background/long-running operations, and operations with eventual consistency where the server response doesn't confirm final state. |
 | Error | Revert to default state — error shown in toast or inline field |
 
@@ -1023,8 +1026,8 @@ export interface Tokens {
   },
   opacity: {
     disabled:  number,  // 0.5
-    loading:   number,  // 0.7
-    masked:    number,  // 0.8
+    loading:   number,  // 0.7 (non-text overlays/tracks only — never fade solid button fill+label)
+    masked:    number,  // 0.9 (>= 5.16:1 on all light/dark surfaces)
   },
   space: {
     1: number,  // 4
@@ -1082,10 +1085,10 @@ export interface Tokens {
   },
   pressScale: 0.96,
   shadow: {
-    sm: { opacity: 0.05, radius: 2,  elevation: 1 },
-    md: { opacity: 0.1,  radius: 6,  elevation: 3 },
-    lg: { opacity: 0.15, radius: 12, elevation: 8 },
-    xl: { opacity: 0.2,  radius: 20, elevation: 16 },
+    sm: { shadowColor: '#000000', offset: { width: 0, height: 1 }, opacity: 0.05, radius: 2,  elevation: 1 },
+    md: { shadowColor: '#000000', offset: { width: 0, height: 2 }, opacity: 0.1,  radius: 6,  elevation: 3 },
+    lg: { shadowColor: '#000000', offset: { width: 0, height: 4 }, opacity: 0.15, radius: 12, elevation: 8 },
+    xl: { shadowColor: '#000000', offset: { width: 0, height: 8 }, opacity: 0.2,  radius: 20, elevation: 16 },
   },
   zIndex: {
     base:        0,
@@ -1316,7 +1319,7 @@ When a custom Android `BackHandler` is required:
 
 ### 1. Functional Completeness Gate
 - [ ] **End-to-End User Flows:** All documented user flows work end-to-end with verified navigation transitions. — *STOP if broken navigation or orphaned screen.*
-- [ ] **Validation & Error States:** All form validations and error states trigger correctly with field-level feedback. — *STOP if generic error toast replaces field errors.*
+- [ ] **Validation, Focus, Bounds & Error States (Rule 5):** All form validations show field-level feedback; submit/`"Next"`/`"Continue"` stay pressable when empty/invalid and reveal hidden steps/tabs via `fieldErrors` before focusing the topmost invalid field; `TextInput maxLength` matches backend DTO/DB bounds (`email >= 254`, names `>= 120`, no `maxLength={30}`); create forms start empty. — *STOP if generic toast replaces field errors, submit silently locks, or inputs truncate.*
 - [ ] **Authoritative Data Rendering:** All API-driven data renders from real fixture or backend response. — *STOP if hardcoded mock data remains in production paths.*
 - [ ] **Mutation Feedback:** All mutations show correct success/error feedback via non-blocking `showToast()` / inline banners with stable `dedupKey` (`Alert.alert()` strictly forbidden). — *STOP if mutation completes without visual feedback or duplicate toasts stack.*
 - [ ] **Null & Undefined Safe-Fallbacks:** Every nullable or optional field in lists, cards, and profiles uses `displayValue(val, '—')`. — *STOP if raw 'null', 'undefined', or blank cell rendered.*
@@ -1332,12 +1335,13 @@ When a custom Android `BackHandler` is required:
 - [ ] **Mock Scenario Validation:** All 5 canonical scenarios (`ACTIVE_RECORDS`, `EMPTY_DATA`, `SERVER_500_ERROR`, `NETWORK_TIMEOUT`, `UNAUTHORIZED_401`) plus the offline harness toggle (`OFFLINE_DISCONNECTED` for `OfflineBanner`/`OfflineBlocker`) validated against the UI using the standalone `bootstrap.ts` harness. — *STOP if any scenario fails to render or crashes.*
 
 ### 3. Accessibility Gate (Section 1C)
-- [ ] **Interactive Labels:** All interactive elements have meaningful `accessibilityLabel` strings. — *STOP if icon-only button lacks accessibility label.*
+- [ ] **Interactive Labels (§1C):** Icon-only and ambiguous controls expose explicit localized `accessibilityLabel`; text-labelled native controls use clear visible localized text as their accessible name. — *STOP if icon-only or ambiguous control lacks accessible name.*
 - [ ] **Accessibility Roles:** `accessibilityRole` set correctly on all interactive controls (button, header, link, search). — *STOP if generic view used for interactive element.*
 - [ ] **Accessibility States:** `accessibilityState` reflects current state (disabled, selected, busy, checked). — *STOP if disabled button fails to declare disabled state.*
 - [ ] **Reading Order:** Logical traversal order matches visual reading order across all screen sizes. — *STOP if screen reader navigates elements out of logical order.*
 - [ ] **Touch Target Ceilings:** All touch targets ≥ 44pt (iOS) / 48dp (Android); `hitSlop` applied where visual size is smaller. — *STOP if interactive target < 44pt/48dp.*
 - [ ] **Dynamic Type Scaling:** Dynamic Type tested at largest accessibility size without text truncation. — *STOP if text clips or overflows container.*
+- [ ] **Localized Expansion & RTL Resilience (§3):** Long translated strings (e.g., Hindi 2× length) and multi-button rows wrap/stack cleanly without overflow or truncation, and RTL layout holds where supported. — *STOP if localized text clips or overflows.*
 - [ ] **Reduced Motion:** Reduced-motion behavior verified; non-animated transitions work when enabled. — *STOP if animation triggers despite reduced-motion preference.*
 - [ ] **Async Announcements:** Error and success states are announced using the appropriate platform mechanism—`accessibilityLiveRegion` on Android and `AccessibilityInfo.announceForAccessibility` on iOS. — *STOP if critical alert omitted from screen reader.*
 - [ ] **Non-Color State Differentiation:** Color is never the sole state differentiator; paired with text or icon. — *STOP if state distinguished only by red/green color.*
@@ -1354,7 +1358,7 @@ When a custom Android `BackHandler` is required:
 - [ ] **Safe Area Handling:** Safe area insets handled at screen root via `SafeAreaView` / `useSafeAreaInsets()`. — *STOP if content clips notch, dynamic island, or home bar.*
 - [ ] **Status Bar Styling:** Status bar style set per-screen (light/dark content) matching background contrast. — *STOP if white status icons on white background.*
 - [ ] **Native Pickers & Sheets:** Platform-native date/time pickers and bottom sheets (`@gorhom/bottom-sheet`) used. — *STOP if custom web select dropdown used.*
-- [ ] **Haptic Feedback:** Haptic feedback paired with significant state changes (switches, submissions, deletes). — *STOP if major action lacks haptic tactile response.*
+- [ ] **Haptic Feedback (Progressive Enhancement, §20):** Where supported and enabled, optional haptics fire only on approved high-value state transitions via `src/core/interaction/haptics.ts` (never on ordinary navigation/passive taps) and safely no-op on failure. — *STOP if haptic failure blocks an action or fires on navigation/scrolling.*
 - [ ] **Just-In-Time Permissions:** Permission prompts requested at time of use with clear in-app rationale. — *STOP if permission requested on app launch.*
 
 ### 6. Security & Token Sync Gate
@@ -1362,7 +1366,8 @@ When a custom Android `BackHandler` is required:
 - [ ] **Zero PII in Telemetry:** No PII in error monitoring or analytics payloads. — *STOP if user emails or tokens logged.*
 - [ ] **Server-Enforced Auth, Keychain & Tenant Cache Purge:** Frontend permission checks are UX controls only; tokens reside strictly in `react-native-keychain` (zero `AsyncStorage`); and logout/tenant switch executes `queryClient.clear()` + MMKV/store reset. — *STOP if insecure token storage or cross-tenant cache leak exists.*
 - [ ] **Token Sync CI Check:** Token-sync CI script passes (no unknown tokens, no missing dark/light pairs). — *STOP if orphan token found.*
-- [ ] **WCAG AA Contrast:** All semantic text/background pairs pass WCAG AA contrast check (4.5:1 minimum). — *STOP if contrast ratio fails WCAG AA.*
+- [ ] **WCAG AA Contrast:** All semantic text/background pairs pass WCAG AA contrast check (4.5:1 minimum, including loading button states and masked text). — *STOP if contrast ratio fails WCAG AA.*
+- [ ] **UTF-8 & Mojibake Cleanliness (Mobile Rule 22 #16):** Source `.ts`/`.tsx`/`.json` and `_locales/` files pass UTF-8 no-BOM and zero mojibake scan (`npm run i18n:encoding`). — *STOP if BOM or corrupted characters exist.*
 
 ### 7. Documentation & Testing Gate
 - [ ] **Sub-Module Theme Contract Artifact:** `[role]_[submodule]_theme_contract.md` lists all consumed tokens for this sub-module. — *STOP if theme contract missing or empty.*

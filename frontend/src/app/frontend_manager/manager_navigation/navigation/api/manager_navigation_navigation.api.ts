@@ -57,7 +57,7 @@ export interface ManagerNavigationProfileDto {
 
 /** Fetches active manager session profile metadata from the live backend. */
 export async function fetchManagerHeaderProfile(): Promise<ApiResponse<ManagerNavigationProfileDto>> {
-  return apiFetch<ApiResponse<ManagerNavigationProfileDto>>(MANAGER_NAVIGATION_NAVIGATION_API.PROFILE, {
+  return apiFetch<ManagerNavigationProfileDto>(MANAGER_NAVIGATION_NAVIGATION_API.PROFILE, {
     method: 'GET',
   });
 }

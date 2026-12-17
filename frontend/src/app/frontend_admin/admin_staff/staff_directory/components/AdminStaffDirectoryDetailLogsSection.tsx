@@ -2,13 +2,16 @@
 // RESPONSIBILITY: Selected manager overview and live login history / activity sub-tabs.
 
 import AdminStaffDirectoryAuditSection from '@/app/frontend_admin/admin_staff/staff_directory/components/AdminStaffDirectoryAuditSection';
+import { AdminStaffDirectoryResetPasswordDialog } from '@/app/frontend_admin/admin_staff/staff_directory/components/AdminStaffDirectoryResetPasswordDialog';
 import type { AdminStaffDirectoryDetailLogsSectionProps } from '@/app/frontend_admin/admin_staff/staff_directory/types/AdminStaffDirectoryComponentTypes';
 import { getAdminStaffDirectoryLastActiveLabel } from '@/app/frontend_admin/admin_staff/staff_directory/utils/AdminStaffDirectoryDisplayUtils';
-import { Building2, Clock3, Mail, Phone, UserRound } from 'lucide-react';
+import { Building2, Clock3, KeyRound, Mail, Phone, UserRound } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useState } from 'react';
 
 export default function AdminStaffDirectoryDetailLogsSection({ model }: AdminStaffDirectoryDetailLogsSectionProps) {
   const t = useTranslations('ADMIN_STAFF_DIRECTORY');
+  const [showResetDialog, setShowResetDialog] = useState(false);
   const manager = model.viewingManager;
   if (!manager) return null;
 
@@ -47,17 +50,27 @@ export default function AdminStaffDirectoryDetailLogsSection({ model }: AdminSta
               <h2 className="text-lg font-semibold text-text-primary">{manager.name}</h2>
               <p className="text-sm text-text-secondary">{t('PROFILE_TITLE', { id: manager.id })}</p>
             </div>
-            <span
-              className={`rounded-full px-3 py-1 text-sm font-semibold border ${
-                manager.status === 'Active'
-                  ? 'bg-success-bg text-success-text border-success-bg'
-                  : manager.status === 'Suspended'
-                    ? 'bg-warning-bg text-warning-text border-warning-bg'
-                    : 'bg-danger-bg text-danger-text border-danger-bg'
-              }`}
-            >
-              {({ Active: t('STATUS_ACTIVE'), Suspended: t('STATUS_SUSPENDED'), Deactivated: t('STATUS_DEACTIVATED') } as const)[manager.status]}
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setShowResetDialog(true)}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover whitespace-nowrap"
+              >
+                <KeyRound size={14} />
+                <span>{t('ACTION_RESET_PASSWORD')}</span>
+              </button>
+              <span
+                className={`rounded-full px-3 py-1 text-sm font-semibold border ${
+                  manager.status === 'Active'
+                    ? 'bg-success-bg text-success-text border-success-bg'
+                    : manager.status === 'Suspended'
+                      ? 'bg-warning-bg text-warning-text border-warning-bg'
+                      : 'bg-danger-bg text-danger-text border-danger-bg'
+                }`}
+              >
+                {({ Active: t('STATUS_ACTIVE'), Suspended: t('STATUS_SUSPENDED'), Deactivated: t('STATUS_DEACTIVATED') } as const)[manager.status]}
+              </span>
+            </div>
           </div>
           <dl className="grid gap-4 sm:grid-cols-2">
             <div className="flex items-start gap-3"><UserRound size={18} /><div><dt className="text-sm text-text-secondary">{t('PROFILE_USERNAME')}</dt><dd>@{manager.username}</dd></div></div>
@@ -69,6 +82,13 @@ export default function AdminStaffDirectoryDetailLogsSection({ model }: AdminSta
           </dl>
         </section>
       )}
+
+      <AdminStaffDirectoryResetPasswordDialog
+        manager={showResetDialog ? manager : null}
+        onClose={() => setShowResetDialog(false)}
+        onSubmit={model.handleResetStaffPassword}
+        isPending={model.isResettingPassword}
+      />
     </div>
   );
 }

@@ -246,7 +246,7 @@ export const SuperadminIntegrationsOverviewWebhooksPanel: React.FC<
         </div>
       </div>
 
-      {/* â”€â”€ Add Webhook Modal â”€â”€ */}
+      {/* ── Add Webhook Modal ── */}
       <SuperadminIntegrationsOverviewWebhookCreateModal
         isOpen={isAddModalOpen}
         onClose={() => setIsAddModalOpen(false)}

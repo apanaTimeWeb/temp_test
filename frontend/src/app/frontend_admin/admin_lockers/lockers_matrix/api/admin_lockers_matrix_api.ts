@@ -29,12 +29,25 @@ function normalizeLockersEnvelope(rawPayload: unknown): unknown {
 }
 
 export async function fetchAdminLockersLockers(branchId?: string) {
-  const qs = new URLSearchParams({ limit: '100' });
+  const qs = new URLSearchParams({ limit: '100', page: '1' });
   if (branchId && branchId.toUpperCase() !== 'ALL') {
     qs.set('branchId', branchId);
   }
-  const payload = await apiFetch<unknown>(`${ADMIN_LOCKERS_URLS.LOCKERS}?${qs.toString()}`);
-  return parseApiResponseData(normalizeLockersEnvelope(payload), AdminLockersLockerListSchema);
+  const firstPayload = await apiFetch<unknown>(`${ADMIN_LOCKERS_URLS.LOCKERS}?${qs.toString()}`);
+  const firstItems = parseApiResponseData(normalizeLockersEnvelope(firstPayload), AdminLockersLockerListSchema);
+  const meta = (firstPayload as { meta?: { totalPages?: number } } | null)?.meta;
+  const totalPages = Math.min(Number(meta?.totalPages ?? 1) || 1, 5);
+  if (totalPages <= 1) return firstItems;
+
+  const extraPages = await Promise.all(
+    Array.from({ length: totalPages - 1 }, (_, i) => {
+      const pageQs = new URLSearchParams(qs);
+      pageQs.set('page', String(i + 2));
+      return apiFetch<unknown>(`${ADMIN_LOCKERS_URLS.LOCKERS}?${pageQs.toString()}`)
+        .then((p) => parseApiResponseData(normalizeLockersEnvelope(p), AdminLockersLockerListSchema));
+    }),
+  );
+  return [...firstItems, ...extraPages.flat()];
 }
 
 export async function createAdminLockerMatrix(
@@ -50,6 +63,25 @@ export async function createAdminLockerMatrix(
     throw new Error(res.message && res.message.trim().length > 0 ? res.message : 'Failed to create locker');
   }
   return res;
+}
+
+export async function bulkGenerateAdminLockersMatrix(
+  payload: { branchId: string; prefix?: string; startNumber: number; endNumber: number; padWidth?: number },
+  idempotencyKey: string,
+): Promise<{ totalCreated: number; skippedCodes: string[] }> {
+  const res = await apiFetch<{ totalCreated?: number; skippedCodes?: string[] }>(ADMIN_LOCKERS_URLS.LOCKERS_BULK, {
+    method: 'POST',
+    idempotencyKey,
+    body: JSON.stringify(payload),
+  });
+  if (!res.success) {
+    throw new Error(res.message && res.message.trim().length > 0 ? res.message : 'Failed to bulk generate lockers');
+  }
+  const data = (res.data ?? {}) as { totalCreated?: number; skippedCodes?: string[] };
+  return {
+    totalCreated: Number(data.totalCreated ?? 0),
+    skippedCodes: Array.isArray(data.skippedCodes) ? data.skippedCodes : [],
+  };
 }
 
 export async function updateAdminLockerMatrix(

@@ -6,6 +6,7 @@ import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import {
   BadRequestException,
   ForbiddenException,
+  Inject,
   Injectable,
   Optional,
   UnauthorizedException,
@@ -14,6 +15,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
+import { CoreAuthorizationContextService } from '@/core/authorization/services/core-authorization-context.service.js';
 import { uuid } from '@/core/database/database-policy.js';
 import { parseBearer } from '@/core/http/services/core-platform-request.service.js';
 
@@ -38,6 +40,7 @@ export class AdminCoreJwtAuthGuard implements CanActivate {
   constructor(
     @Optional() private readonly configService?: ConfigService,
     @Optional() private readonly dataSource?: DataSource,
+    @Optional() @Inject(CoreAuthorizationContextService) private readonly authContext?: CoreAuthorizationContextService,
   ) {}
 
   private verifyAndDecode(token: string, secret?: string): VerifiedJwtPayload {
@@ -91,6 +94,9 @@ export class AdminCoreJwtAuthGuard implements CanActivate {
 
     const secret = this.configService?.get<string>('JWT_SECRET');
     const payload = this.verifyAndDecode(token, secret);
+    if ((payload as { tokenType?: unknown }).tokenType === 'refresh') {
+      throw new UnauthorizedException('AUTH.TOKEN.INVALID');
+    }
     if (typeof payload.exp !== 'number' || !Number.isFinite(payload.exp) || payload.exp * 1000 <= Date.now()) {
       throw new UnauthorizedException('AUTH.TOKEN.EXPIRED');
     }
@@ -122,7 +128,26 @@ export class AdminCoreJwtAuthGuard implements CanActivate {
       }
     }
 
-    if (this.dataSource?.isInitialized) {
+    const roles: string[] = Array.isArray(payload.roles)
+      ? payload.roles.filter((r): r is string => typeof r === 'string')
+      : typeof payload.role === 'string'
+        ? [payload.role]
+        : [];
+    const rawSessionId = payload.sid ?? payload.sessionId;
+    const sessionId = typeof rawSessionId === 'string' ? rawSessionId : undefined;
+    const primaryRole = typeof payload.role === 'string' ? payload.role : roles[0] ?? 'ADMIN';
+
+    let permissions: string[] = [];
+    if (this.authContext) {
+      const verified = await this.authContext.authorizeRequest({
+        actorId,
+        sessionId,
+        role: primaryRole,
+        libraryId: libraryIdRaw,
+        branchId,
+      });
+      permissions = [...verified.permissions];
+    } else if (this.dataSource?.isInitialized) {
       const actors = (await this.dataSource.query(
         'SELECT id FROM public.users WHERE id = $1::uuid AND deleted_at IS NULL LIMIT 1',
         [actorId],
@@ -139,16 +164,10 @@ export class AdminCoreJwtAuthGuard implements CanActivate {
       }
     }
 
-    const roles: string[] = Array.isArray(payload.roles)
-      ? payload.roles.filter((r): r is string => typeof r === 'string')
-      : typeof payload.role === 'string'
-        ? [payload.role]
-        : [];
-
     const reqIdRaw = request?.headers?.['x-request-id'];
     const requestId = (Array.isArray(reqIdRaw) ? reqIdRaw[0] : reqIdRaw) || randomUUID();
 
-    request.user = { ...payload, actorId, libraryId: libraryIdRaw, branchId, roles, requestId };
+    request.user = { ...payload, actorId, sessionId, libraryId: libraryIdRaw, branchId, roles, permissions, requestId };
     request.tenantContext = { libraryId: libraryIdRaw, actorId, branchId, roles };
     return true;
   }

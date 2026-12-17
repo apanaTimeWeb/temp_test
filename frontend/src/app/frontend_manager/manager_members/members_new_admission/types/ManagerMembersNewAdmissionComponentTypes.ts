@@ -1,6 +1,8 @@
 /** Module-local component props and UI/state types extracted from component files. */
 import type { ManagerMembersNewAdmissionAdmissionFormValues } from '@/app/frontend_manager/manager_members/members_new_admission/schemas/ManagerMembersNewAdmissionAdmissionSchema';
 import type { ManagerMembersNewAdmissionSearchParams } from '@/app/frontend_manager/manager_members/members_new_admission/types/ManagerMembersNewAdmissionMainTypes';
+import type { ShiftPriceConfig } from '@/app/frontend_manager/manager_members/members_new_admission/types/ManagerMembersNewAdmissionPricingTypes';
+import type { ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 import type { ErrorInfo,ReactNode } from 'react';
 import type { FieldErrors,UseFormRegister,UseFormSetValue,UseFormWatch } from 'react-hook-form';
 
@@ -16,6 +18,11 @@ export interface ManagerMembersNewAdmissionAdmissionEnrollmentSectionProps {
   selectedShifts?: string[];
   onToggleShift?: (shiftId: string) => void;
   watchedShift?: string;
+  liveShifts?: ShiftPriceConfig[];
+  effectiveMonthlyRate?: number;
+  floorOptions?: ComboboxOption[];
+  seatOptions?: ComboboxOption[];
+  lockerOptions?: ComboboxOption[];
 }
 
 export interface DynamicPlanOption {
@@ -35,6 +42,11 @@ export interface ManagerMembersNewAdmissionAdmissionPaymentSectionProps {
   effectiveMonthlyRate?: number;
   finalPayable?: number;
   watchedLocker?: string;
+  couponStatus?: 'idle' | 'applying' | 'applied' | 'invalid';
+  couponMessage?: string | null;
+  appliedCouponCode?: string | null;
+  onApplyCoupon?: () => void;
+  onClearCoupon?: () => void;
 }
 
 export interface ManagerMembersNewAdmissionAdmissionPersonalSectionProps {
@@ -42,6 +54,8 @@ export interface ManagerMembersNewAdmissionAdmissionPersonalSectionProps {
   errors: FieldErrors<ManagerMembersNewAdmissionAdmissionFormValues>;
   setValue?: UseFormSetValue<ManagerMembersNewAdmissionAdmissionFormValues>;
   watch?: UseFormWatch<ManagerMembersNewAdmissionAdmissionFormValues>;
+  branchName?: string;
+  referrerOptions?: ComboboxOption[];
 }
 
 export interface ManagerMembersNewAdmissionAdmissionSummaryProps {

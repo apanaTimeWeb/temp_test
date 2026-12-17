@@ -1,7 +1,6 @@
 'use client';
 // RESPONSIBILITY: Owns the validated member-create and member-edit form lifecycle for the directory page.
 
-import { ADMIN_MEMBERS_PLAN_OPTIONS,ADMIN_MEMBERS_SHIFT_OPTIONS } from '@/app/frontend_admin/admin_members/members_directory/constants/AdminMembersDirectoryFormConstants';
 import useAdminMembersDirectoryUnsavedChangesGuard from '@/app/frontend_admin/admin_members/members_directory/hooks/useAdminMembersDirectoryUnsavedChangesGuard';
 import { AdminMembersCreateSchema,type AdminMembersCreateFormValues,type AdminMembersMember } from '@/app/frontend_admin/admin_members/members_directory/schemas/AdminMembersDirectorySchema';
 import type { AdminMembersDirectoryMemberFormProps } from '@/app/frontend_admin/admin_members/members_directory/types/AdminMembersDirectoryComponentTypes';
@@ -9,7 +8,7 @@ import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { useCallback,useEffect,useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
@@ -18,6 +17,33 @@ export default function AdminMembersDirectoryMemberForm({ model }: AdminMembersD
   const router = useRouter();
   const { branches } = useAdminBranch();
   const editingMember: AdminMembersMember | null = model.editingMember;
+  const memberOptions = model.memberOptions;
+  const livePlanOptions = useMemo(() => {
+    const names = new Set<string>();
+    for (const p of memberOptions?.plans ?? []) if (p.name) names.add(p.name);
+    for (const m of model.dummyMembers ?? []) if (m.plan && m.plan !== '—') names.add(m.plan);
+    if (editingMember?.plan && editingMember.plan !== '—') names.add(editingMember.plan);
+    return Array.from(names);
+  }, [memberOptions?.plans, model.dummyMembers, editingMember?.plan]);
+  const liveShiftOptions = useMemo(() => {
+    const names = new Set<string>();
+    for (const s of memberOptions?.shifts ?? []) if (s.name) names.add(s.name);
+    for (const m of model.dummyMembers ?? []) if (m.shift && m.shift !== '—') names.add(m.shift);
+    if (editingMember?.shift && editingMember.shift !== '—') names.add(editingMember.shift);
+    return Array.from(names);
+  }, [memberOptions?.shifts, model.dummyMembers, editingMember?.shift]);
+  const liveSeatOptions = useMemo(() => {
+    const codes = new Set<string>();
+    for (const s of memberOptions?.seats ?? []) if (s.seatCode) codes.add(s.seatCode);
+    if (editingMember?.seat && editingMember.seat !== '—') codes.add(editingMember.seat);
+    return Array.from(codes);
+  }, [memberOptions?.seats, editingMember?.seat]);
+  const liveLockerOptions = useMemo(() => {
+    const codes = new Set<string>();
+    for (const l of memberOptions?.lockers ?? []) if (l.lockerCode) codes.add(l.lockerCode);
+    if (editingMember?.locker && editingMember.locker !== '—') codes.add(editingMember.locker);
+    return Array.from(codes);
+  }, [memberOptions?.lockers, editingMember?.locker]);
   const isEditing = editingMember !== null;
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [pendingNavigation, setPendingNavigation] = useState<string | null>(null);
@@ -136,17 +162,18 @@ export default function AdminMembersDirectoryMemberForm({ model }: AdminMembersD
         <div className="grid gap-1 text-sm">
           <label htmlFor={`${prefix}-plan`}>{t('MEMBERSHIP_PLAN')}</label>
           <input id={`${prefix}-plan`} list={`plan-opts-${prefix}`} className="admin-input" maxLength={120} aria-invalid={Boolean(errors.plan)} placeholder="Select or type plan..." {...register('plan')} />
-          <datalist id={`plan-opts-${prefix}`}>{ADMIN_MEMBERS_PLAN_OPTIONS.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}</datalist>
+          <datalist id={`plan-opts-${prefix}`}>{livePlanOptions.map((opt) => <option key={opt} value={opt}>{opt}</option>)}</datalist>
           {errors.plan && <p className="text-sm text-danger-text" role="alert">{validationMessage(errors.plan.message)}</p>}
         </div>
         <div className="grid gap-1 text-sm">
           <label htmlFor={`${prefix}-seat`}>Seat No. (Optional)</label>
-          <input id={`${prefix}-seat`} className="admin-input" placeholder="e.g. S-12" maxLength={50} {...register('seat')} />
+          <input id={`${prefix}-seat`} list={`seat-opts-${prefix}`} className="admin-input" placeholder="Select or type seat..." maxLength={50} {...register('seat')} />
+          <datalist id={`seat-opts-${prefix}`}>{liveSeatOptions.map((code) => <option key={code} value={code}>{code}</option>)}</datalist>
         </div>
         <div className="grid gap-1 text-sm">
           <label htmlFor={`${prefix}-shift`}>Shift (Optional)</label>
-          <input id={`${prefix}-shift`} list={`shift-opts-${prefix}`} className="admin-input" placeholder="e.g. Morning (6AM - 12PM)" maxLength={100} {...register('shift')} />
-          <datalist id={`shift-opts-${prefix}`}>{ADMIN_MEMBERS_SHIFT_OPTIONS.map((opt) => <option key={opt.value} value={opt.value}>{opt.label}</option>)}</datalist>
+          <input id={`${prefix}-shift`} list={`shift-opts-${prefix}`} className="admin-input" placeholder="Select or type shift..." maxLength={100} {...register('shift')} />
+          <datalist id={`shift-opts-${prefix}`}>{liveShiftOptions.map((opt) => <option key={opt} value={opt}>{opt}</option>)}</datalist>
         </div>
         <div className="grid gap-1 text-sm">
           <label htmlFor={`${prefix}-branch`}>Branch</label>
@@ -166,7 +193,8 @@ export default function AdminMembersDirectoryMemberForm({ model }: AdminMembersD
         </div>
         <div className="grid gap-1 text-sm">
           <label htmlFor={`${prefix}-locker`}>Locker No. (Optional)</label>
-          <input id={`${prefix}-locker`} className="admin-input" placeholder="e.g. L-04" maxLength={50} {...register('locker')} />
+          <input id={`${prefix}-locker`} list={`locker-opts-${prefix}`} className="admin-input" placeholder="Select or type locker..." maxLength={50} {...register('locker')} />
+          <datalist id={`locker-opts-${prefix}`}>{liveLockerOptions.map((code) => <option key={code} value={code}>{code}</option>)}</datalist>
         </div>
       </>
     );

@@ -8,6 +8,7 @@ import {
   HardDrive,
   KeyRound,
   MessageSquare,
+  Power,
   QrCode,
   Radio,
   ShieldCheck,
@@ -87,7 +88,7 @@ export const SuperadminIntegrationsOverviewEntitlementsPanel: React.FC<
           </div>
         </div>
 
-        {/* â”€â”€ Fully Responsive Unified Cyber Matrix with Server-Health Tactile Elongated Switches â”€â”€ */}
+        {/* ── Fully Responsive Unified Cyber Matrix with Server-Health Tactile Elongated Switches ── */}
         <div className="rounded-xl border border-border overflow-hidden bg-surface">
           <div className="w-full overflow-x-auto">
             <table className="w-full text-left text-xs min-w-[760px]">
@@ -123,7 +124,7 @@ export const SuperadminIntegrationsOverviewEntitlementsPanel: React.FC<
                       return (
                         <td key={col.key} className="px-3 py-4 text-center align-middle whitespace-nowrap">
                           <div className="flex flex-col items-center justify-center gap-1">
-                            {/* Server & Health Style Elongated Capsule Switch with Circular Knob & Power Icon â» */}
+                            {/* Server & Health Style Elongated Capsule Switch with Circular Knob & Power Icon */}
                             <button
                               type="button"
                               role="switch"
@@ -147,7 +148,7 @@ export const SuperadminIntegrationsOverviewEntitlementsPanel: React.FC<
                                 }`}
                               />
 
-                              {/* Tactile Circular White Chrome Knob with Power Icon â» */}
+                              {/* Tactile Circular White Chrome Knob with Power Icon */}
                               <span
                                 aria-hidden="true"
                                 className={`switch-knob relative z-10 flex items-center justify-center w-[22px] h-[22px] min-w-[22px] min-h-[22px] rounded-full bg-card motion-safe:transition-transform motion-safe:duration-300 ease-out select-none shadow-card ${
@@ -156,7 +157,7 @@ export const SuperadminIntegrationsOverviewEntitlementsPanel: React.FC<
                                     : 'translate-x-0 text-text-secondary'
                                 }`}
                               >
-                                <span className="text-xs leading-none select-none font-bold">â»</span>
+                                <Power size={11} strokeWidth={2.75} />
                               </span>
                             </button>
 

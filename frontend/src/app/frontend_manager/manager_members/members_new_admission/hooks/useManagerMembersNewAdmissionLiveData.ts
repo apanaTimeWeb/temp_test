@@ -1,6 +1,12 @@
 'use client';
 
-import { fetchManagerNewAdmissionBranchInfo, fetchManagerNewAdmissionOptions, submitManagerNewAdmission } from '@/app/frontend_manager/manager_members/members_new_admission/api/manager_members_new_admission.api';
+import {
+  fetchManagerNewAdmissionBranchInfo,
+  fetchManagerNewAdmissionOptions,
+  submitManagerNewAdmission,
+  validateManagerNewAdmissionCoupon,
+  type NewAdmissionCouponValidationPayload,
+} from '@/app/frontend_manager/manager_members/members_new_admission/api/manager_members_new_admission.api';
 import { MANAGER_MEMBERS_NEW_ADMISSION_QUERY_KEYS } from '@/app/frontend_manager/manager_members/members_new_admission/api/manager_members_new_admission.query_keys';
 import type { AdmittedStudentInfo } from '@/app/frontend_manager/manager_members/members_new_admission/components/manager_members_new_admission_sections/ManagerMembersNewAdmissionSuccessBanner';
 import type { ManagerMembersNewAdmissionAdmissionFormValues } from '@/app/frontend_manager/manager_members/members_new_admission/schemas/ManagerMembersNewAdmissionAdmissionSchema';
@@ -14,13 +20,31 @@ import { toast } from 'sonner';
 /** DATA FLOW: Tenant scope -> TanStack Query v5 branch-info + options queries -> idempotent POST mutation -> AdmittedStudentInfo. */
 
 export interface LiveAdmissionOptionsState {
-  plans: Array<{ id: string; name: string; priceMinor: number; durationDays: number }>;
-  shifts: Array<{ id: string; name: string }>;
-  availableSeats: Array<{ id: string; seatCode: string }>;
-  availableLockers: Array<{ id: string; lockerCode: string }>;
+  plans: Array<{ id: string; name: string; priceMinor: number; durationDays: number; durationLabel: string }>;
+  shifts: Array<{ id: string; name: string; startTime: string; endTime: string; capacity: number; monthlyPriceMinor: number }>;
+  availableSeats: Array<{ id: string; seatCode: string; zoneLabel?: string | null; shiftId?: string | null }>;
+  availableLockers: Array<{ id: string; lockerCode: string; keyNumber?: string | null }>;
+  referrers: Array<{ id: string; memberCode: string; name: string }>;
+  lockerPolicy: { monthlyRentMinor: number; securityDepositMinor: number } | null;
+  pricingRules?: {
+    multiShiftDiscountPercent: number;
+    durationTiers: Array<{ id: string; name: string; months: number; discountPercent: number }>;
+    reservedSeatMonthlyFee: number;
+    defaultRegistrationFee: number;
+    defaultSecurityDeposit: number;
+    lockerMonthlyFee: number;
+  } | null;
 }
 
-const EMPTY_OPTIONS: LiveAdmissionOptionsState = { plans: [], shifts: [], availableSeats: [], availableLockers: [] };
+const EMPTY_OPTIONS: LiveAdmissionOptionsState = {
+  plans: [],
+  shifts: [],
+  availableSeats: [],
+  availableLockers: [],
+  referrers: [],
+  lockerPolicy: null,
+  pricingRules: null,
+};
 
 /** Manages live branch options via TanStack Query v5 and idempotent new-admission submission. */
 export function useManagerMembersNewAdmissionLiveData(scope: ManagerMembersNewAdmissionTenantScope = {}) {
@@ -42,12 +66,13 @@ export function useManagerMembersNewAdmissionLiveData(scope: ManagerMembersNewAd
         toast.error(msg, { id: 'new-admission-options-error' });
         throw new Error(msg);
       }
-      return res.data.branchId;
+      return { branchId: res.data.branchId, branchName: res.data.branchName ?? '' };
     },
     staleTime: 60_000,
   });
 
-  const liveBranchId = branchQuery.data ?? '';
+  const liveBranchId = branchQuery.data?.branchId ?? '';
+  const liveBranchName = branchQuery.data?.branchName ?? '';
 
   const optionsQuery = useQuery({
     queryKey: MANAGER_MEMBERS_NEW_ADMISSION_QUERY_KEYS.options(tenantScope, liveBranchId),
@@ -66,6 +91,9 @@ export function useManagerMembersNewAdmissionLiveData(scope: ManagerMembersNewAd
         shifts: optRes.data.shifts,
         availableSeats: optRes.data.availableSeats,
         availableLockers: optRes.data.availableLockers,
+        referrers: optRes.data.referrers ?? [],
+        lockerPolicy: optRes.data.lockerPolicy ?? null,
+        pricingRules: optRes.data.pricingRules ?? null,
       };
     },
   });
@@ -93,10 +121,43 @@ export function useManagerMembersNewAdmissionLiveData(scope: ManagerMembersNewAd
     },
   });
 
+  const validateCoupon = useCallback(
+    async (code: string, amountMinor: number): Promise<
+      { success: true; data: NewAdmissionCouponValidationPayload; message: string } |
+      { success: false; message: string }
+    > => {
+      if (!liveBranchId) {
+        return { success: false, message: tErrors('OPTIONS_MISSING') };
+      }
+      const res = await validateManagerNewAdmissionCoupon({
+        branchId: liveBranchId,
+        code: code.trim().toUpperCase(),
+        amountMinor: Math.max(0, Math.round(amountMinor)),
+      });
+      if (!res.success) {
+        return { success: false, message: res.message || tErrors('SUBMIT_FAILED') };
+      }
+      return { success: true, data: res.data, message: res.message };
+    },
+    [liveBranchId, tErrors],
+  );
+
   const submitLiveAdmission = useCallback(
     async (
       values: ManagerMembersNewAdmissionAdmissionFormValues,
-      params: { selectedShifts: string[]; finalPayable: number; amountPaidNum: number; balanceDue: number; isPartial: boolean; expectedDueDate: string; secDepositNum: number; enquiryId?: string },
+      params: {
+        selectedShifts: string[];
+        finalPayable: number;
+        amountPaidNum: number;
+        balanceDue: number;
+        isPartial: boolean;
+        expectedDueDate: string;
+        secDepositNum: number;
+        enquiryId?: string;
+        couponId?: string;
+        couponCode?: string;
+        discountMinor?: number;
+      },
     ): Promise<AdmittedStudentInfo | null> => {
       const shiftQuery = (params.selectedShifts[0] ?? values.shift ?? '').toLowerCase();
       const matchedShift = liveOptions.shifts.find((s) => s.name.toLowerCase().includes(shiftQuery) || shiftQuery.includes(s.name.toLowerCase())) ?? liveOptions.shifts[0];
@@ -127,6 +188,9 @@ export function useManagerMembersNewAdmissionLiveData(scope: ManagerMembersNewAd
         referredBy: values.referredBy?.trim() || undefined,
         documents: values.documents && values.documents.length > 0 ? values.documents : undefined,
         enquiryId: params.enquiryId || undefined,
+        couponId: params.couponId || undefined,
+        couponCode: params.couponCode || undefined,
+        discountMinor: params.discountMinor && params.discountMinor > 0 ? Math.round(params.discountMinor) : undefined,
       }).catch(() => null);
 
       if (!data) return null;
@@ -144,7 +208,10 @@ export function useManagerMembersNewAdmissionLiveData(scope: ManagerMembersNewAd
   );
 
   return {
+    liveBranchId,
+    liveBranchName,
     liveOptions,
+    validateCoupon,
     submitLiveAdmission,
     isOptionsLoading: branchQuery.isPending || optionsQuery.isPending,
     isOptionsError: branchQuery.isError || optionsQuery.isError,

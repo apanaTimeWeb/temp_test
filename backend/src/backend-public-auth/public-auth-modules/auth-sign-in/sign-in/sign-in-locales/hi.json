@@ -8,6 +8,12 @@
     "ACCOUNT_INACTIVE": "खाता सक्रिय नहीं है।",
     "ROLE_NOT_ASSIGNED": "अनुरोधित भूमिका इस खाते को असाइन नहीं है।",
     "IDEMPOTENCY_CONFLICT": "Idempotency-Key पहले ही किसी अन्य डेटा के साथ उपयोग की जा चुकी है।",
-    "DATABASE_UNAVAILABLE": "प्रमाणीकरण डेटाबेस उपलब्ध नहीं है।"
+    "DATABASE_UNAVAILABLE": "प्रमाणीकरण डेटाबेस उपलब्ध नहीं है।",
+    "REFRESH_TOKEN_INVALID": "सेशन रिफ्रेश टोकन अमान्य है।",
+    "REFRESH_TOKEN_EXPIRED": "आपका सेशन समाप्त हो गया है। कृपया पुनः साइन इन करें।",
+    "REFRESH_TOKEN_REVOKED": "सेशन रद्द कर दिया गया है। कृपया पुनः साइन इन करें।",
+    "REFRESH_TOKEN_REUSED": "सुरक्षा चेतावनी: रिफ्रेश टोकन का पुनः उपयोग पाया गया। सेशन रद्द कर दिया गया।",
+    "SESSION_REFRESHED": "सेशन सफलतापूर्वक रिफ्रेश हो गया।",
+    "SESSION_REVOKED": "सफलतापूर्वक साइन आउट हो गया।"
   }
 }

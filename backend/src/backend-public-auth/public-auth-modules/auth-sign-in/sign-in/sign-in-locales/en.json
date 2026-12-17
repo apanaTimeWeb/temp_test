@@ -8,6 +8,12 @@
     "ACCOUNT_INACTIVE": "Account is not active.",
     "ROLE_NOT_ASSIGNED": "Requested workspace role is not assigned to this account.",
     "IDEMPOTENCY_CONFLICT": "Idempotency-Key was already used with a different sign-in payload.",
-    "DATABASE_UNAVAILABLE": "Authentication service database is unavailable."
+    "DATABASE_UNAVAILABLE": "Authentication service database is unavailable.",
+    "REFRESH_TOKEN_INVALID": "Session refresh token is invalid.",
+    "REFRESH_TOKEN_EXPIRED": "Session has expired. Please sign in again.",
+    "REFRESH_TOKEN_REVOKED": "Session was revoked. Please sign in again.",
+    "REFRESH_TOKEN_REUSED": "Security alert: refresh token reuse detected. Session revoked.",
+    "SESSION_REFRESHED": "Session refreshed successfully.",
+    "SESSION_REVOKED": "Signed out successfully."
   }
 }

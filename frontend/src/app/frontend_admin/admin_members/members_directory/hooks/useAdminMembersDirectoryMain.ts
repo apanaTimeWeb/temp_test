@@ -2,7 +2,10 @@
 // DATA FLOW: members_directory route/container -> this hook -> admin_members_directory_api -> backend.
 
 import { ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS } from '@/app/frontend_admin/admin_members/members_directory/api/admin_members_directory.query_keys';
-import { fetchAdminMembersDirectory } from '@/app/frontend_admin/admin_members/members_directory/api/admin_members_directory_api';
+import {
+  fetchAdminMembersDirectory,
+  fetchAdminMembersDirectoryOptions,
+} from '@/app/frontend_admin/admin_members/members_directory/api/admin_members_directory_api';
 import {
   ADMIN_MEMBERS_DETAIL_NAVIGATION,
   ADMIN_MEMBERS_DIRECTORY_NAVIGATION,
@@ -45,7 +48,14 @@ export default function useAdminMembersDirectoryMain() {
     placeholderData: keepPreviousData,
   });
 
+  const optionsQuery = useQuery({
+    queryKey: ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS.options(scope),
+    queryFn: () => fetchAdminMembersDirectoryOptions(selectedBranchId),
+    staleTime: 60_000,
+  });
+
   const liveMembers: readonly AdminMembersMember[] = membersQuery.data ?? [];
+  const memberOptions = optionsQuery.data ?? { plans: [], shifts: [], seats: [], lockers: [] };
 
   const setActiveTab = useCallback(
     (tab: AdminMembersDirectoryTab) => {
@@ -79,6 +89,7 @@ export default function useAdminMembersDirectoryMain() {
     detailNav: ADMIN_MEMBERS_DETAIL_NAVIGATION,
     dummyMembers: liveMembers,
     membersQuery,
+    memberOptions,
     editingMember,
     setEditingMember,
     demoCategories: derived.categories,

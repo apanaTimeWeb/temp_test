@@ -1,7 +1,9 @@
 // RESPONSIBILITY: Parameterized SQL repository for admin_staff CRUD & branch verification.
 // FLOW: AdminStaffDirectoryService -> AdminStaffDirectoryRepository -> PostgreSQL (branches, admin_staff)
 
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
+
+import { CoreAuthorizationContextService } from '@/core/authorization/services/core-authorization-context.service.js';
 
 import { extractReturningRows } from '@/backend-admin/admin-core/admin-utils/normalize-pg-rows.js';
 
@@ -34,6 +36,11 @@ import type {
  */
 @Injectable()
 export class AdminStaffDirectoryRepository extends AdminStaffDirectoryRepositoryBase {
+  constructor(
+    @Optional() @Inject(CoreAuthorizationContextService) private readonly authContext?: CoreAuthorizationContextService,
+  ) {
+    super();
+  }
 
   async updateStaff(
     manager: EntityManager,
@@ -118,6 +125,7 @@ export class AdminStaffDirectoryRepository extends AdminStaffDirectoryRepository
           [rows[0]!.master_user_id],
         );
       }
+      await this.authContext?.invalidateUser(rows[0]!.master_user_id);
     }
     return mapAdminStaffRowToDomain(rows[0]!);
   }
@@ -140,6 +148,7 @@ export class AdminStaffDirectoryRepository extends AdminStaffDirectoryRepository
           WHERE user_id = $1::uuid AND revoked_at IS NULL AND deleted_at IS NULL`,
         [rows[0]!.master_user_id],
       );
+      await this.authContext?.invalidateUser(rows[0]!.master_user_id);
     }
     return { id: rows[0]!.id };
   }
@@ -155,8 +164,25 @@ export class AdminStaffDirectoryRepository extends AdminStaffDirectoryRepository
     return queryStaffSessions(manager, libraryId, branchId, staffId, limit, offset);
   }
 
-  revokeSession(manager: EntityManager, libraryId: string, sessionId: string, branchId?: string): Promise<{ id: string }> {
-    return revokeStaffSessionInDb(manager, libraryId, sessionId, branchId);
+  async revokeSession(manager: EntityManager, libraryId: string, sessionId: string, branchId?: string): Promise<{ id: string }> {
+    const result = await revokeStaffSessionInDb(manager, libraryId, sessionId, branchId);
+    await this.authContext?.invalidateAllSessions();
+    return result;
+  }
+
+  override async resetStaffPassword(
+    manager: EntityManager,
+    input: {
+      libraryId: string;
+      id: string;
+      branchId?: string;
+      passwordHash: string;
+      requirePasswordChange: boolean;
+    },
+  ): Promise<{ staffId: string; masterUserId: string; name: string; username: string; email: string }> {
+    const result = await super.resetStaffPassword(manager, input);
+    await this.authContext?.invalidateUser(result.masterUserId);
+    return result;
   }
 
   listLoginHistory(

@@ -147,7 +147,7 @@ export function ManagerMembersDirectoryPhotoKycModal({
                   <Clock size={14} /> Shift Timing:
                 </span>
                 <span className="font-semibold text-primary">
-                  {member.shift || 'Morning (06:00 AM â€“ 02:00 PM)'}
+                  {member.shift || 'Morning (06:00 AM – 02:00 PM)'}
                 </span>
               </div>
 

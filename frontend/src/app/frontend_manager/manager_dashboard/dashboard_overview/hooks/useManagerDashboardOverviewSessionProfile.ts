@@ -1,7 +1,7 @@
 'use client';
 // DATA FLOW: Host browserStorage ('user') -> useManagerDashboardOverviewSessionProfile -> ManagerDashboardOverviewHeaderBar
 
-import { readBrowserStorageItem } from '@/lib/browserStorage';
+import { getCurrentUser } from '@/lib/auth';
 import { useEffect, useState } from 'react';
 
 export interface ManagerDashboardOverviewSessionProfile {
@@ -26,9 +26,8 @@ export function useManagerDashboardOverviewSessionProfile(): ManagerDashboardOve
 
   useEffect(() => {
     try {
-      const stored = readBrowserStorageItem('user');
-      if (!stored.available || !stored.value) return;
-      const parsed = JSON.parse(stored.value) as Record<string, unknown>;
+      const parsed = getCurrentUser('manager');
+      if (!parsed) return;
       const managerName =
         typeof parsed.displayName === 'string' && parsed.displayName.trim()
           ? parsed.displayName.trim()

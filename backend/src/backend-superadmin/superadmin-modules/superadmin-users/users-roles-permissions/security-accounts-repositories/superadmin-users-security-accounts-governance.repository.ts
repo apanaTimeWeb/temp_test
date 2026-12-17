@@ -3,9 +3,11 @@
 
 import { randomUUID } from 'node:crypto';
 import { isIP } from 'node:net';
-import { Injectable, Optional } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import type { DataSource } from 'typeorm';
+
+import { CoreAuthorizationContextService } from '@/core/authorization/services/core-authorization-context.service.js';
 
 import {
   SuperadminUsersSecurityAccountsInternalException,
@@ -83,7 +85,10 @@ function normalizeAuditMeta(actor?: SecurityActorContext): {
 
 @Injectable()
 export class SuperadminUsersSecurityAccountsGovernanceRepository implements SecurityAccountsRepositoryPort {
-  constructor(@Optional() @InjectDataSource() private readonly dataSource?: DataSource) {}
+  constructor(
+    @Optional() @InjectDataSource() private readonly dataSource?: DataSource,
+    @Optional() @Inject(CoreAuthorizationContextService) private readonly authContext?: CoreAuthorizationContextService,
+  ) {}
 
   private assertReadableSource(): DataSource {
     if (this.dataSource?.isInitialized) {
@@ -219,6 +224,7 @@ export class SuperadminUsersSecurityAccountsGovernanceRepository implements Secu
           payload: { ...entry, actorId: actor?.actorId ?? null },
         });
       });
+      await this.authContext?.invalidateUser(entry.userId);
       return entry;
     } catch (error) {
       if (error instanceof SuperadminUsersSecurityAccountsInternalException) throw error;
@@ -252,6 +258,7 @@ export class SuperadminUsersSecurityAccountsGovernanceRepository implements Secu
           payload: { ...entry, actorId: actor?.actorId ?? null },
         });
       });
+      await this.authContext?.invalidateUser(entry.userId);
       return entry;
     } catch (error) {
       if (error instanceof SuperadminUsersSecurityAccountsInternalException) throw error;
@@ -421,6 +428,7 @@ export class SuperadminUsersSecurityAccountsGovernanceRepository implements Secu
           payload: { userId, sessionId, revokedCount, actorId: actor.actorId },
         });
 
+        await this.authContext?.invalidateSession(userId, sessionId);
         return { userId, sessionId, revokedCount };
       });
     } catch (error) {
@@ -456,6 +464,7 @@ export class SuperadminUsersSecurityAccountsGovernanceRepository implements Secu
           payload: { userId, revokedCount, actorId: actor.actorId },
         });
 
+        await this.authContext?.invalidateUser(userId);
         return { userId, revokedCount };
       });
     } catch (error) {

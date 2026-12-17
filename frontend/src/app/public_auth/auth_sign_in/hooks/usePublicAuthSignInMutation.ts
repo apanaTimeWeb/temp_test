@@ -26,7 +26,8 @@ export function usePublicAuthLoginMutation() {
     mutationFn: async ({ payload, idempotencyKey }: PublicAuthLoginMutationVariables) => {
       const loginEnvelope = await loginPublicAuth(payload, idempotencyKey);
       if (loginEnvelope?.data && typeof loginEnvelope.data === 'object') {
-        persistAuthSession(loginEnvelope.data as AuthSessionPayload);
+        const sessionPayload: AuthSessionPayload = { ...loginEnvelope.data, role: payload.role };
+        persistAuthSession(sessionPayload);
       }
       queryClient.clear();
       return loginEnvelope;

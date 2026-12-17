@@ -46,5 +46,45 @@ describe('SearchableCombobox primitive', () => {
     fireEvent.click(screen.getByText('Third Choice'));
     expect(handleChange).toHaveBeenCalledWith('3');
   });
+
+  it('portals popover into document.body so parent stacking contexts do not clip it', () => {
+    const { container } = render(
+      <div data-testid="card-wrapper">
+        <SearchableCombobox options={sampleOptions} value="" onChange={vi.fn()} />
+      </div>
+    );
+
+    fireEvent.click(screen.getByRole('button'));
+    const listbox = screen.getByRole('listbox');
+    expect(container.contains(listbox)).toBe(false);
+    expect(document.body.contains(listbox)).toBe(true);
+
+    // Clicking inside the portaled search input keeps the listbox open
+    fireEvent.mouseDown(screen.getByPlaceholderText('Type to search...'));
+    expect(screen.getByRole('listbox')).toBeInTheDocument();
+
+    // Clicking outside both trigger and portal closes the listbox
+    fireEvent.mouseDown(document.body);
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  });
+
+  it('exposes id, aria-invalid, and invalid border styling on the focusable trigger button', () => {
+    render(
+      <SearchableCombobox
+        id="test-combobox"
+        options={sampleOptions}
+        value=""
+        onChange={vi.fn()}
+        aria-invalid={true}
+        aria-describedby="test-combobox-error"
+      />
+    );
+
+    const trigger = screen.getByRole('button');
+    expect(trigger).toHaveAttribute('id', 'test-combobox');
+    expect(trigger).toHaveAttribute('aria-invalid', 'true');
+    expect(trigger).toHaveAttribute('aria-describedby', 'test-combobox-error');
+    expect(trigger.className).toContain('border-danger');
+  });
 });
 

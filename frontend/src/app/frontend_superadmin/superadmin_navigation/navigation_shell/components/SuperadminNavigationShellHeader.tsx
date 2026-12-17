@@ -8,8 +8,7 @@ import { ThemeToggle } from '@/components/ThemeToggle';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { clearAuthState } from '@/lib/auth';
-import { readBrowserStorageItem, writeBrowserStorageItem } from '@/lib/browserStorage';
+import { clearAuthState, getCurrentUser, revokeSessionBestEffort } from '@/lib/auth';
 import { SUPERADMIN_NAVIGATION_SHELL_ROUTES as __SUPERADMIN_NAVIGATION_SHELL_ROUTES } from '@/app/frontend_superadmin/superadmin_navigation/navigation_shell/config/superadmin_navigation_shell.url_config';
 import Link from 'next/link';
 import { SUPERADMIN_NAVIGATION_ROUTES } from '@/app/frontend_superadmin/superadmin_navigation/navigation_shell/config/superadmin_navigation_routes';
@@ -82,9 +81,8 @@ export default function SuperadminNavigationShellHeader({
   useEffect(() => {
     setHour(new Date().getHours());
     try {
-      const storedResult = readBrowserStorageItem('user');
-      if (storedResult.available && storedResult.value) {
-        const parsed = JSON.parse(storedResult.value);
+      const parsed = getCurrentUser('superadmin');
+      if (parsed) {
         if (
           parsed?.name &&
           typeof parsed.name === 'string' &&
@@ -144,13 +142,13 @@ export default function SuperadminNavigationShellHeader({
       // Best-effort backend session revocation; always clear local credentials cleanly.
     }
     try {
+      await revokeSessionBestEffort('superadmin');
+    } catch {
+      // Best-effort refresh session revocation
+    }
+    try {
       if (typeof window !== 'undefined') {
-        clearAuthState();
-        try {
-          writeBrowserStorageItem('access_token', '');
-        } catch {
-          // ignore if storage unavailable
-        }
+        clearAuthState('superadmin');
       }
     } catch {
       // safe fallback

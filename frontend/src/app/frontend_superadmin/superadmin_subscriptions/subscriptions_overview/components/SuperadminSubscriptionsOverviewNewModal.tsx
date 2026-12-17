@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { PlusCircle, X, Check } from 'lucide-react';
+import { validateSubscriptionPromotion } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/api/superadmin_subscriptions_overview.api';
+import type { SubscriptionOverviewPromotionQuoteDto } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/schemas/SuperadminSubscriptionsOverviewResponseSchema';
 import type { SuperadminSubscriptionRecord } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/types/SuperadminSubscriptionsOverviewTypes';
 import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
@@ -27,7 +29,12 @@ export default function SuperadminSubscriptionsOverviewNewModal({
   const [isTrial, setIsTrial] = useState(false);
   const [customPrice, setCustomPrice] = useState(0);
   const [couponCode, setCouponCode] = useState('');
+  const [appliedPromo, setAppliedPromo] = useState<SubscriptionOverviewPromotionQuoteDto | null>(null);
+  const [promoStatus, setPromoStatus] = useState<'idle' | 'applying' | 'applied' | 'invalid'>('idle');
+  const [promoMessage, setPromoMessage] = useState<string | null>(null);
   const [branchesCount, setBranchesCount] = useState(1);
+  const [tenantError, setTenantError] = useState('');
+  const [emailError, setEmailError] = useState('');
 
   useEffect(() => {
     if (!isOpen || planCatalog.length === 0) return;
@@ -38,27 +45,83 @@ export default function SuperadminSubscriptionsOverviewNewModal({
 
   if (!isOpen) return null;
 
+  const basePrice = Math.max(0, Number(customPrice) || 0);
+  const computedPromoDiscount = !appliedPromo || basePrice <= 0
+    ? 0
+    : appliedPromo.discountKind === 'PERCENT'
+      ? Math.min(basePrice, Math.round((basePrice * (appliedPromo.discountPercent ?? 0)) / 100))
+      : Math.min(basePrice, Math.round(Number(appliedPromo.discountAmountMinor ?? '0') / 100));
+  const effectivePercent = !appliedPromo
+    ? 0
+    : appliedPromo.discountKind === 'PERCENT'
+      ? (appliedPromo.discountPercent ?? 0)
+      : basePrice > 0
+        ? Math.round((computedPromoDiscount / basePrice) * 10000) / 100
+        : 0;
+  const previewFinalMrr = isTrial ? 0 : Math.max(0, Math.round(basePrice - computedPromoDiscount));
+
+  const handleApplyPromo = async () => {
+    const normalized = couponCode.trim().toUpperCase();
+    if (!normalized) {
+      setAppliedPromo(null);
+      setPromoStatus('idle');
+      setPromoMessage(null);
+      return;
+    }
+    setPromoStatus('applying');
+    setPromoMessage(null);
+    const res = await validateSubscriptionPromotion(normalized, basePrice);
+    if (!res.success) {
+      setAppliedPromo(null);
+      setPromoStatus('invalid');
+      setPromoMessage(res.message || 'Invalid or expired promo code.');
+      return;
+    }
+    setAppliedPromo(res.data);
+    setCouponCode(res.data.code);
+    setPromoStatus('applied');
+    setPromoMessage(
+      `Promo ${res.data.code} applied (-₹${res.data.computedDiscountRupees.toLocaleString('en-IN')}, Net MRR ₹${res.data.finalAmountRupees.toLocaleString('en-IN')})`,
+    );
+  };
+
+  const handleClearPromo = () => {
+    setAppliedPromo(null);
+    setCouponCode('');
+    setPromoStatus('idle');
+    setPromoMessage(null);
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!tenantName.trim()) return;
+    if (!tenantName.trim()) {
+      setTenantError('Please enter Library / Organization Name.');
+      return;
+    }
+    if (!adminEmail.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(adminEmail.trim())) {
+      setEmailError('Please enter a valid Admin Billing Email.');
+      return;
+    }
 
-    const discount = couponCode.toUpperCase() === 'LAUNCH50' ? 50 : 0;
-    const finalMrr = isTrial ? 0 : Math.round(customPrice * (1 - discount / 100));
+    const normalizedCoupon = appliedPromo?.code || (couponCode.trim() ? couponCode.trim().toUpperCase() : undefined);
+    const finalMrr = previewFinalMrr;
 
     const newSub: SuperadminSubscriptionRecord = {
       id: `sub-${Date.now()}`,
       tenant: tenantName.trim(),
       plan: selectedPlan,
       cycle,
+      customPrice: basePrice,
       mrr: finalMrr,
       status: isTrial ? 'Trial' : 'Active',
       startDate: new Date().toISOString().split('T')[0],
       renewalDate: new Date(Date.now() + (isTrial ? 14 : cycle === 'Yearly' ? 365 : 30) * 86400000).toISOString().split('T')[0],
       gracePeriodDays: 7,
       autoRenewal: !isTrial,
-      discountPercent: discount,
+      discountPercent: effectivePercent,
+      couponCode: normalizedCoupon,
       branchesCount,
-      email: adminEmail.trim() || 'admin@library.org',
+      email: adminEmail.trim(),
       history: [
         {
           id: `h-${Date.now()}`,
@@ -92,33 +155,39 @@ export default function SuperadminSubscriptionsOverviewNewModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+        <form onSubmit={handleSubmit} noValidate className="space-y-4 text-xs">
           <div>
-            <label className="block font-semibold uppercase tracking-wider text-text-primary mb-1">
+            <label htmlFor="new-sub-tenant-name" className="block font-semibold uppercase tracking-wider text-text-primary mb-1">
               Library / Organization Name *
             </label>
-            <input maxLength={100}
+            <input id="new-sub-tenant-name" maxLength={100}
               type="text"
               required
               placeholder="e.g. Apex Central Library"
               value={tenantName}
-              onChange={(e) => setTenantName(e.target.value)}
-              className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-text-primary focus:border-border-focus"
+              aria-invalid={Boolean(tenantError)}
+              aria-describedby={tenantError ? 'new-sub-tenant-name-error' : undefined}
+              onChange={(e) => { setTenantName(e.target.value); if (tenantError) setTenantError(''); }}
+              className={`w-full rounded-xl border bg-surface px-3 py-2 text-text-primary ${tenantError ? 'border-danger focus:border-danger' : 'border-border focus:border-border-focus'}`}
             />
+            {tenantError && <p id="new-sub-tenant-name-error" role="alert" className="text-danger-text text-xs mt-1">{tenantError}</p>}
           </div>
 
           <div>
-            <label className="block font-semibold uppercase tracking-wider text-text-primary mb-1">
+            <label htmlFor="new-sub-admin-email" className="block font-semibold uppercase tracking-wider text-text-primary mb-1">
               Admin Billing Email *
             </label>
-            <input maxLength={254}
+            <input id="new-sub-admin-email" maxLength={254}
               type="email"
               required
               placeholder="e.g. billing@apexlib.org"
               value={adminEmail}
-              onChange={(e) => setAdminEmail(e.target.value)}
-              className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-text-primary focus:border-border-focus"
+              aria-invalid={Boolean(emailError)}
+              aria-describedby={emailError ? 'new-sub-admin-email-error' : undefined}
+              onChange={(e) => { setEmailError(''); setAdminEmail(e.target.value); }}
+              className={`w-full rounded-xl border bg-surface px-3 py-2 text-text-primary ${emailError ? 'border-danger focus:border-danger' : 'border-border focus:border-border-focus'}`}
             />
+            {emailError && <p id="new-sub-admin-email-error" role="alert" className="text-danger-text text-xs mt-1">{emailError}</p>}
           </div>
 
           <div className="grid grid-cols-2 gap-3">
@@ -181,18 +250,57 @@ export default function SuperadminSubscriptionsOverviewNewModal({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label className="block font-semibold text-text-primary mb-1">Coupon / Promo Code</label>
-              <input maxLength={30}
-                type="text"
-                placeholder="e.g. LAUNCH50"
-                value={couponCode}
-                onChange={(e) => setCouponCode(e.target.value)}
-                className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-text-primary uppercase"
-              />
+              <div className="flex items-center gap-2">
+                <input
+                  maxLength={40}
+                  type="text"
+                  placeholder="e.g. E2EPROMO"
+                  value={couponCode}
+                  onChange={(e) => {
+                    const next = e.target.value;
+                    setCouponCode(next);
+                    if (appliedPromo && next.trim().toUpperCase() !== appliedPromo.code) {
+                      setAppliedPromo(null);
+                      setPromoStatus('idle');
+                      setPromoMessage(null);
+                    } else if (!next.trim() && promoStatus === 'invalid') {
+                      setPromoStatus('idle');
+                      setPromoMessage(null);
+                    }
+                  }}
+                  className="w-full min-w-0 rounded-xl border border-border bg-surface px-3 py-2 text-text-primary uppercase"
+                />
+                <button
+                  type="button"
+                  onClick={() => void handleApplyPromo()}
+                  disabled={promoStatus === 'applying' || !couponCode.trim()}
+                  className="shrink-0 rounded-xl border border-primary/40 bg-primary/10 px-3 py-2 text-xs font-semibold text-primary hover:bg-primary/15 disabled:opacity-50"
+                >
+                  {promoStatus === 'applying' ? '...' : appliedPromo ? 'Re-apply' : 'Apply'}
+                </button>
+                {appliedPromo && (
+                  <button
+                    type="button"
+                    onClick={handleClearPromo}
+                    className="shrink-0 rounded-xl border border-border bg-surface px-2.5 py-2 text-xs font-semibold text-text-secondary hover:text-danger"
+                  >
+                    Remove
+                  </button>
+                )}
+              </div>
+              {promoMessage && (
+                <p
+                  role="status"
+                  className={`mt-1 text-xs font-medium ${promoStatus === 'applied' ? 'text-success-text' : promoStatus === 'invalid' ? 'text-danger-text' : 'text-text-secondary'}`}
+                >
+                  {promoMessage}
+                </p>
+              )}
             </div>
-            <div className="flex items-center pt-5">
+            <div className="flex items-center pt-2 sm:pt-5">
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
                   type="checkbox"

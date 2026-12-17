@@ -9,6 +9,7 @@ import { SearchableCombobox, type ComboboxOption } from '@/components/ui/combobo
 import { Check, CheckCircle2, GraduationCap } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
+import { focusFirstInvalidFieldInForm } from '@/lib/formValidationFocus';
 
 export interface ManagerMembersAlumniAddModalProps {
   isOpen: boolean;
@@ -30,11 +31,13 @@ export function ManagerMembersAlumniAddModal({ isOpen, onClose, onAdd }: Manager
   const [depositAmount, setDepositAmount] = useState<number>(500);
   const [hasHeldDeposit, setHasHeldDeposit] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [validationError, setValidationError] = useState<{ field: 'student' | 'name' | 'phone' | 'exam'; message: string } | null>(null);
 
   const handleResetForm = () => {
     setSelectedStudentId(''); setName(''); setPhone(''); setExam(''); setDuration('12 Months');
     setLeftDate(new Date().toISOString().slice(0, 10)); setCurrentStatus('Cleared Exam');
     setDesignation(''); setTestimonial(''); setHasHeldDeposit(false); setDepositAmount(500); setDepositSettlementStatus('Refunded');
+    setValidationError(null);
   };
 
   useEffect(() => {
@@ -56,6 +59,7 @@ export function ManagerMembersAlumniAddModal({ isOpen, onClose, onAdd }: Manager
   const selectedStudent = useMemo(() => availableStudents.find((s) => s.id === selectedStudentId), [availableStudents, selectedStudentId]);
 
   const handleSelectStudent = (studentId: string) => {
+    setValidationError(null);
     setSelectedStudentId(studentId);
     if (!studentId) { handleResetForm(); return; }
     const found = availableStudents.find((s) => s.id === studentId);
@@ -77,19 +81,48 @@ export function ManagerMembersAlumniAddModal({ isOpen, onClose, onAdd }: Manager
   const handleClose = () => { handleResetForm(); onClose(); };
   if (!isOpen) return null;
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const formEl = e.currentTarget;
     if (!selectedStudent?.memberUuid) {
-      toast.error('Please select an enrolled member from the dropdown to archive as alumni.', { id: 'alumni-add-no-member' });
+      const msg = 'Please select an enrolled member from the dropdown to archive as alumni.';
+      setValidationError({ field: 'student', message: msg });
+      toast.error(msg, { id: 'alumni-add-no-member' });
+      window.setTimeout(() => focusFirstInvalidFieldInForm(formEl), 20);
       return;
     }
     const trimmedName = name.trim();
-    if (!trimmedName || trimmedName.length < 2) { toast.error('Student full name must be at least 2 characters.', { id: 'alumni-add-bad-name' }); return; }
+    if (!trimmedName || trimmedName.length < 2) {
+      const msg = 'Student full name must be at least 2 characters.';
+      setValidationError({ field: 'name', message: msg });
+      toast.error(msg, { id: 'alumni-add-bad-name' });
+      window.setTimeout(() => focusFirstInvalidFieldInForm(formEl), 20);
+      return;
+    }
     const cleanPhone = phone.trim().replace(/\D/g, '').slice(0, 10);
-    if (cleanPhone.length !== 10) { toast.error('Valid 10-digit mobile number is required.', { id: 'alumni-add-bad-phone-len' }); return; }
-    if (!/^[6-9]\d{9}$/.test(cleanPhone)) { toast.error('Mobile number must start with 6, 7, 8, or 9.', { id: 'alumni-add-bad-phone-start' }); return; }
+    if (cleanPhone.length !== 10) {
+      const msg = 'Valid 10-digit mobile number is required.';
+      setValidationError({ field: 'phone', message: msg });
+      toast.error(msg, { id: 'alumni-add-bad-phone-len' });
+      window.setTimeout(() => focusFirstInvalidFieldInForm(formEl), 20);
+      return;
+    }
+    if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
+      const msg = 'Mobile number must start with 6, 7, 8, or 9.';
+      setValidationError({ field: 'phone', message: msg });
+      toast.error(msg, { id: 'alumni-add-bad-phone-start' });
+      window.setTimeout(() => focusFirstInvalidFieldInForm(formEl), 20);
+      return;
+    }
     const trimmedExam = exam.trim();
-    if (!trimmedExam || trimmedExam.length < 2) { toast.error('Qualified Exam or Achievement is required.', { id: 'alumni-add-bad-exam' }); return; }
+    if (!trimmedExam || trimmedExam.length < 2) {
+      const msg = 'Qualified Exam or Achievement is required.';
+      setValidationError({ field: 'exam', message: msg });
+      toast.error(msg, { id: 'alumni-add-bad-exam' });
+      window.setTimeout(() => focusFirstInvalidFieldInForm(formEl), 20);
+      return;
+    }
+    setValidationError(null);
 
     const newRecord: MembersAlumniRow = {
       id: `ALM-${Date.now().toString().slice(-4)}`,
@@ -127,10 +160,25 @@ export function ManagerMembersAlumniAddModal({ isOpen, onClose, onAdd }: Manager
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto space-y-4 pr-1 text-xs">
+        <form onSubmit={handleSubmit} noValidate className="flex-1 overflow-y-auto space-y-4 pr-1 text-xs">
           <div className="space-y-1.5 p-3 sm:p-3.5 rounded-xl bg-surface border border-border">
-            <label className="font-semibold text-primary block">Select Student (Enrolled Library Member)</label>
-            <SearchableCombobox options={studentOptions} value={selectedStudentId} onChange={handleSelectStudent} aria-label="Select Student" placeholder="Select student (e.g. Rahul, LIB-001)..." searchPlaceholder="Type student name, phone, or Smart ID..." />
+            <label htmlFor="alumni-student-select" className="font-semibold text-primary block">Select Student (Enrolled Library Member)</label>
+            <SearchableCombobox
+              id="alumni-student-select"
+              options={studentOptions}
+              value={selectedStudentId}
+              onChange={handleSelectStudent}
+              aria-label="Select Student"
+              aria-invalid={validationError?.field === 'student'}
+              aria-describedby={validationError?.field === 'student' ? 'alumni-student-select-error' : undefined}
+              placeholder="Select student (e.g. Rahul, LIB-001)..."
+              searchPlaceholder="Type student name, phone, or Smart ID..."
+            />
+            {validationError?.field === 'student' && (
+              <p id="alumni-student-select-error" role="alert" className="text-danger text-xs mt-1">
+                {validationError.message}
+              </p>
+            )}
             {selectedStudent && (
               <div className="mt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-xl bg-success-bg text-success border border-border font-medium">
                 <span className="flex items-center gap-1.5 text-xs truncate">
@@ -150,6 +198,10 @@ export function ManagerMembersAlumniAddModal({ isOpen, onClose, onAdd }: Manager
             name={name} setName={setName} phone={phone} setPhone={setPhone} exam={exam} setExam={setExam}
             designation={designation} setDesignation={setDesignation} currentStatus={currentStatus} setCurrentStatus={setCurrentStatus}
             duration={duration} setDuration={setDuration} leftDate={leftDate} setLeftDate={setLeftDate} testimonial={testimonial} setTestimonial={setTestimonial}
+            validationError={validationError}
+            onClearValidationError={(field) => {
+              if (validationError?.field === field) setValidationError(null);
+            }}
           />
 
           <div className="flex flex-col-reverse sm:flex-row justify-end items-center gap-2 sm:gap-3 pt-4 border-t border-border">

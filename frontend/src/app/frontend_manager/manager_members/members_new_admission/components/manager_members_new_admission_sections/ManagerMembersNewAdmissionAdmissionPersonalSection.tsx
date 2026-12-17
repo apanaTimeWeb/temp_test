@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 // RESPONSIBILITY: Render the members new admission admission personal section section of the components feature. It does not own backend persistence or cross-feature business logic.
 import { ManagerMembersNewAdmissionPersonalExtendedFields } from '@/app/frontend_manager/manager_members/members_new_admission/components/manager_members_new_admission_sections/ManagerMembersNewAdmissionPersonalExtendedFields';
 import type { ManagerMembersNewAdmissionAdmissionPersonalSectionProps } from '@/app/frontend_manager/manager_members/members_new_admission/types/ManagerMembersNewAdmissionComponentTypes';
@@ -14,6 +14,8 @@ export function ManagerMembersNewAdmissionAdmissionPersonalSection({
   errors,
   setValue,
   watch,
+  branchName,
+  referrerOptions,
 }: ManagerMembersNewAdmissionAdmissionPersonalSectionProps) {
   const tManagerUi = useTranslations('manager.manager_new_admission.ui');
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
@@ -145,6 +147,8 @@ export function ManagerMembersNewAdmissionAdmissionPersonalSection({
             watchedPrep={watchedPrep || ''}
             watchedBloodGroup={watchedBloodGroup || ''}
             watchedReferredBy={watchedReferredBy || ''}
+            branchName={branchName}
+            referrerOptions={referrerOptions}
           />
         </div>
       </div>

@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 // RESPONSIBILITY: Render the members new admission admission payment section with dynamic shift-based plan pricing.
 import {
   ManagerMembersNewAdmissionPartialPromiseCard,
@@ -24,9 +24,15 @@ export function ManagerMembersNewAdmissionAdmissionPaymentSection({
   effectiveMonthlyRate = 0,
   finalPayable = 0,
   watchedLocker,
+  couponStatus = 'idle',
+  couponMessage = null,
+  appliedCouponCode = null,
+  onApplyCoupon,
+  onClearCoupon,
 }: ManagerMembersNewAdmissionAdmissionPaymentSectionProps) {
   const tManagerUi = useTranslations('manager.manager_new_admission.ui');
   const watchedPlan = watch ? watch('plan') : '';
+  const watchedCouponCode = watch ? watch('couponCode') : '';
   const watchedPaymentMode = watch ? watch('paymentMode') : '';
   const watchedPaymentType = (watch ? watch('paymentType') : 'full') || 'full';
   const watchedAmountPaid = watch ? watch('amountPaid') : '';
@@ -36,21 +42,15 @@ export function ManagerMembersNewAdmissionAdmissionPaymentSection({
   const currentPaid = Number(watchedAmountPaid) || 0;
   const balanceDue = Math.max(0, totalDue - currentPaid);
 
-  const comboboxPlanOptions = useMemo(() => {
-    if (planOptions && planOptions.length > 0) {
-      return planOptions.map((opt) => ({
+  const comboboxPlanOptions = useMemo(
+    () =>
+      (planOptions ?? []).map((opt) => ({
         value: opt.label,
-        label: `${opt.label} â€” ${formatAdmissionInr(opt.totalAmount)}`,
+        label: `${opt.label} — ${formatAdmissionInr(opt.totalAmount)}`,
         badge: opt.savingsText || undefined,
-      }));
-    }
-    return [
-      { value: '1 Month (Monthly)', label: `1 Month (Monthly) (${formatAdmissionInr(1000)} / month)` },
-      { value: '3 Months (Quarterly)', label: `3 Months (Quarterly) (${formatAdmissionInr(2700)} / 3 months)` },
-      { value: '6 Months (Half-Yearly)', label: `6 Months (Half-Yearly) (${formatAdmissionInr(5000)} / 6 months)` },
-      { value: '1 Year (Annual)', label: `1 Year (Annual) (${formatAdmissionInr(9500)} / year)` },
-    ];
-  }, [planOptions]);
+      })),
+    [planOptions],
+  );
 
   return (
     <section className="mgr-card" aria-labelledby="manager-students-admission-payment">
@@ -77,8 +77,10 @@ export function ManagerMembersNewAdmissionAdmissionPaymentSection({
               onChange={(val) => setValue?.('plan', val, { shouldValidate: true, shouldDirty: true })}
               placeholder="Select Subscription Duration..."
               searchPlaceholder="Search plans..."
+              aria-invalid={Boolean(errors.plan)}
+              aria-describedby={errors.plan ? 'admission-plan-error' : undefined}
             />
-            {errors.plan && <p className="mgr-error text-danger text-xs mt-1" role="alert">{errors.plan.message}</p>}
+            {errors.plan && <p id="admission-plan-error" className="mgr-error text-danger text-xs mt-1" role="alert">{errors.plan.message}</p>}
           </div>
 
           <div className="mgr-form-field">
@@ -110,10 +112,46 @@ export function ManagerMembersNewAdmissionAdmissionPaymentSection({
 
           <div className="mgr-form-field">
             <label className="mgr-label" htmlFor="admission-coupon">Coupon Code <span className="text-text-secondary font-normal text-xs">(Optional)</span></label>
-            <div className="mgr-input-icon-wrap">
-              <Tag size={18} strokeWidth={2} className="mgr-input-icon text-text-secondary" />
-              <input maxLength={50} id="admission-coupon" {...register('couponCode')} type="text" className="mgr-input mgr-input-with-icon uppercase" placeholder="e.g. WELCOME100 / FESTIVE" />
+            <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
+              <div className="mgr-input-icon-wrap flex-1 min-w-0">
+                <Tag size={18} strokeWidth={2} className="mgr-input-icon text-text-secondary" />
+                <input
+                  maxLength={50}
+                  id="admission-coupon"
+                  {...register('couponCode')}
+                  type="text"
+                  className="mgr-input mgr-input-with-icon uppercase"
+                  placeholder="e.g. DIS-100 / FESTIVE"
+                />
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => onApplyCoupon?.()}
+                  disabled={!onApplyCoupon || couponStatus === 'applying' || !(watchedCouponCode ?? '').trim()}
+                  className="px-3 py-2 rounded-lg text-xs font-semibold border border-primary/40 bg-primary/10 text-primary hover:bg-primary/15 disabled:opacity-50 disabled:cursor-not-allowed motion-safe:transition-colors cursor-pointer"
+                >
+                  {couponStatus === 'applying' ? 'Checking...' : appliedCouponCode ? 'Re-apply' : 'Apply'}
+                </button>
+                {appliedCouponCode && onClearCoupon && (
+                  <button
+                    type="button"
+                    onClick={onClearCoupon}
+                    className="px-3 py-2 rounded-lg text-xs font-semibold border border-border bg-surface text-text-secondary hover:text-danger hover:border-danger/40 motion-safe:transition-colors cursor-pointer"
+                  >
+                    Remove
+                  </button>
+                )}
+              </div>
             </div>
+            {couponMessage && (
+              <p
+                role="status"
+                className={`text-xs mt-1.5 font-medium ${couponStatus === 'applied' ? 'text-success' : couponStatus === 'invalid' ? 'text-danger' : 'text-text-secondary'}`}
+              >
+                {couponMessage}
+              </p>
+            )}
           </div>
 
           <div className="mgr-form-field">
@@ -140,8 +178,10 @@ export function ManagerMembersNewAdmissionAdmissionPaymentSection({
               onChange={(val) => setValue?.('paymentMode', val, { shouldValidate: true, shouldDirty: true })}
               placeholder="Select Payment Mode..."
               searchPlaceholder="Cash or UPI..."
+              aria-invalid={Boolean(errors.paymentMode)}
+              aria-describedby={errors.paymentMode ? 'admission-payment-mode-error' : undefined}
             />
-            {errors.paymentMode && <p className="mgr-error text-danger text-xs mt-1" role="alert">{errors.paymentMode.message}</p>}
+            {errors.paymentMode && <p id="admission-payment-mode-error" className="mgr-error text-danger text-xs mt-1" role="alert">{errors.paymentMode.message}</p>}
           </div>
 
           <div className="mgr-form-field">

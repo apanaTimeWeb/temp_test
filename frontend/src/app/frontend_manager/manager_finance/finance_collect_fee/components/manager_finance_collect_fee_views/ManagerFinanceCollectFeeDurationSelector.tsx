@@ -22,6 +22,7 @@ export interface ManagerFinanceCollectFeeDurationSelectorProps {
   coverageLabel?: string;
   nextDueDateFormatted?: string;
   customMonthsError?: string;
+  monthlyRate?: number;
 }
 
 export default function ManagerFinanceCollectFeeDurationSelector({
@@ -41,7 +42,15 @@ export default function ManagerFinanceCollectFeeDurationSelector({
   coverageLabel,
   nextDueDateFormatted,
   customMonthsError,
+  monthlyRate = 0,
 }: ManagerFinanceCollectFeeDurationSelectorProps) {
+  const resolveAmountForMonths = (monthsKey: string): number | undefined => {
+    const months = Number(monthsKey);
+    if (monthlyRate > 0 && Number.isFinite(months) && months > 0) {
+      return monthlyRate * months;
+    }
+    return STANDARD_CYCLE_AMOUNTS[monthsKey] ?? (months > 0 ? months * 1200 : undefined);
+  };
   return (
     <div className="space-y-3">
       {availableMonths.length > 0 && onBillingMonthChange && (
@@ -80,7 +89,8 @@ export default function ManagerFinanceCollectFeeDurationSelector({
               if (isCustomDuration) {
                 onToggleCustomDuration(false);
                 onMonthsToRenewChange('1');
-                onAmountChange(String(STANDARD_CYCLE_AMOUNTS['1']));
+                const amt = resolveAmountForMonths('1');
+                if (amt !== undefined) onAmountChange(String(amt));
               } else {
                 onToggleCustomDuration(true);
               }
@@ -101,17 +111,17 @@ export default function ManagerFinanceCollectFeeDurationSelector({
                 onToggleCustomDuration(true);
               } else {
                 onMonthsToRenewChange(val);
-                const targetAmount = STANDARD_CYCLE_AMOUNTS[val] ?? (Number(val) > 0 ? Number(val) * 1200 : undefined);
+                const targetAmount = resolveAmountForMonths(val);
                 if (targetAmount !== undefined) {
                   onAmountChange(String(targetAmount));
                 }
               }
             }}
           >
-            <option value="1">{label1Month} ({formatCollectFeeInr(1200)})</option>
-            <option value="3">{label3MonthsQuarterly} ({formatCollectFeeInr(3400)})</option>
-            <option value="6">{label6MonthsHalfYearly} ({formatCollectFeeInr(6500)})</option>
-            <option value="12">{label12MonthsAnnual} ({formatCollectFeeInr(12000)})</option>
+            <option value="1">{label1Month} ({formatCollectFeeInr(resolveAmountForMonths('1') ?? 1200)})</option>
+            <option value="3">{label3MonthsQuarterly} ({formatCollectFeeInr(resolveAmountForMonths('3') ?? 3400)})</option>
+            <option value="6">{label6MonthsHalfYearly} ({formatCollectFeeInr(resolveAmountForMonths('6') ?? 6500)})</option>
+            <option value="12">{label12MonthsAnnual} ({formatCollectFeeInr(resolveAmountForMonths('12') ?? 12000)})</option>
             <option value="custom">Custom Duration / Months...</option>
           </select>
         ) : (

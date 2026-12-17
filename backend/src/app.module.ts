@@ -7,13 +7,15 @@ import {BackendAdminModule} from '@/backend-admin/backend-admin.module.js';
 import {BackendManagerModule} from '@/backend-manager/backend-manager.module.js';
 import {BackendPublicAuthModule} from '@/backend-public-auth/backend-public-auth.module.js';
 import {BackendSuperadminModule} from '@/backend-superadmin/backend-superadmin.module.js';
+import {CoreAuthorizationModule} from '@/core/authorization/core-authorization.module.js';
+import type {CoreAuthCachePort} from '@/core/authorization/services/core-auth-cache.port.js';
 import {CoreHostHealthController} from '@/core/host/controllers/core-host-health.controller.js';
 import {readPlansHostConfig} from '@/core/host/config/core-plans-host.config.js';
 import {CoreHostReadinessService} from '@/core/host/services/core-host-readiness.service.js';
 @Module({})
 export class AppModule {
- static register(source:DataSource,plans:DynamicModule,readiness:CoreHostReadinessService,libraries?:DynamicModule,publicAuth:DynamicModule|Type<unknown>=BackendPublicAuthModule,admin:DynamicModule|Type<unknown>=BackendAdminModule,manager:DynamicModule|Type<unknown>=BackendManagerModule,superadmin:DynamicModule|Type<unknown>=BackendSuperadminModule):DynamicModule {
+ static register(source:DataSource,plans:DynamicModule,readiness:CoreHostReadinessService,libraries?:DynamicModule,publicAuth:DynamicModule|Type<unknown>=BackendPublicAuthModule,admin:DynamicModule|Type<unknown>=BackendAdminModule,manager:DynamicModule|Type<unknown>=BackendManagerModule,superadmin:DynamicModule|Type<unknown>=BackendSuperadminModule,authCache?:CoreAuthCachePort):DynamicModule {
   if(!source.isInitialized||source.options.type!=='postgres')throw Error('HOST.DATABASE.UNAVAILABLE');
-  return {module:AppModule,imports:[ConfigModule.forRoot({isGlobal:true,ignoreEnvFile:true,cache:true,validate:env=>{readPlansHostConfig(env);return env;}}),TypeOrmModule.forRootAsync({useFactory:()=>source.options,dataSourceFactory:async()=>source}),plans,...(libraries?[libraries]:[]),publicAuth,admin,manager,superadmin],controllers:[CoreHostHealthController],providers:[{provide:CoreHostReadinessService,useValue:readiness}]};
+  return {module:AppModule,imports:[ConfigModule.forRoot({isGlobal:true,ignoreEnvFile:true,cache:true,validate:env=>{readPlansHostConfig(env);return env;}}),TypeOrmModule.forRootAsync({useFactory:()=>source.options,dataSourceFactory:async()=>source}),CoreAuthorizationModule.register(authCache),plans,...(libraries?[libraries]:[]),publicAuth,admin,manager,superadmin],controllers:[CoreHostHealthController],providers:[{provide:CoreHostReadinessService,useValue:readiness}]};
  }
 }

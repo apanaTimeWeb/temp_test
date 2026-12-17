@@ -4,6 +4,7 @@
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 
 import {
+  Inject,
   Injectable,
   Optional,
   UnauthorizedException,
@@ -12,6 +13,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
+import { CoreAuthorizationContextService } from '@/core/authorization/services/core-authorization-context.service.js';
 import { parseBearer } from '@/core/http/services/core-platform-request.service.js';
 
 interface VerifiedSuperadminJwtHeader {
@@ -29,7 +31,10 @@ interface VerifiedSuperadminJwtPayload {
 
 @Injectable()
 export class SuperadminJwtAuthGuard implements CanActivate {
-  constructor(@Optional() private readonly configService?: ConfigService) {}
+  constructor(
+    @Optional() private readonly configService?: ConfigService,
+    @Optional() @Inject(CoreAuthorizationContextService) private readonly authContext?: CoreAuthorizationContextService,
+  ) {}
 
   private verifyAndDecode(token: string, secret?: string): VerifiedSuperadminJwtPayload {
     if (!secret || secret.trim().length === 0) {
@@ -64,7 +69,7 @@ export class SuperadminJwtAuthGuard implements CanActivate {
     }
   }
 
-  canActivate(context: ExecutionContext): boolean {
+  async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest<{
       headers?: Record<string, string | string[] | undefined>;
       user?: Record<string, unknown>;
@@ -79,6 +84,9 @@ export class SuperadminJwtAuthGuard implements CanActivate {
 
     const secret = this.configService?.get<string>('JWT_SECRET');
     const payload = this.verifyAndDecode(token, secret);
+    if ((payload as { tokenType?: unknown }).tokenType === 'refresh') {
+      throw new UnauthorizedException('AUTH.TOKEN.INVALID');
+    }
     if (typeof payload.exp !== 'number' || !Number.isFinite(payload.exp)) {
       throw new UnauthorizedException('AUTH.TOKEN.INVALID');
     }
@@ -95,8 +103,23 @@ export class SuperadminJwtAuthGuard implements CanActivate {
     const rawSessionId = (payload as { sid?: unknown; sessionId?: unknown }).sid ?? (payload as { sessionId?: unknown }).sessionId;
     const sessionId = typeof rawSessionId === 'string' ? rawSessionId : undefined;
     const roleId = typeof payload.role === 'string' ? payload.role : roles[0];
-    const rawPerms = (payload as { permissions?: unknown }).permissions;
-    const permissions = Array.isArray(rawPerms) ? rawPerms.filter((p): p is string => typeof p === 'string') : [];
+
+    let permissions: string[] = [];
+    if (this.authContext) {
+      if (!actorId || !roleId) {
+        throw new UnauthorizedException('AUTH.ACTOR_CONTEXT.MISSING');
+      }
+      const verified = await this.authContext.authorizeRequest({
+        actorId,
+        sessionId,
+        role: roleId,
+      });
+      permissions = [...verified.permissions];
+    } else {
+      const rawPerms = (payload as { permissions?: unknown }).permissions;
+      permissions = Array.isArray(rawPerms) ? rawPerms.filter((p): p is string => typeof p === 'string') : [];
+    }
+
     const reqIdRaw = request?.headers?.['x-request-id'];
     const requestId = (Array.isArray(reqIdRaw) ? reqIdRaw[0] : reqIdRaw) || randomUUID();
     const expiresAtMs = payload.exp * 1000;

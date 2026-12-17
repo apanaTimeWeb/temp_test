@@ -75,6 +75,23 @@ export class SuperadminSubscriptionsOverviewQueryController {
     return this.listQueryService.listPlans(this.extractActor(req));
   }
 
+  @ApiOperation({ summary: 'GET subscriptions-overview (promotions/validate)' })
+  @ApiResponse({ status: 200, description: 'SaaS promotion code validated.' })
+  @ApiResponse({ status: 400, description: 'Promo code inactive, expired, or exhausted.' })
+  @ApiResponse({ status: 404, description: 'Promo code not found.' })
+  @Get('promotions/validate')
+  validatePromotion(
+    @Req() req: { user?: Record<string, unknown>; headers?: Record<string, string | undefined>; ip?: string },
+    @Query('code') code?: string,
+    @Query('amount') amount?: string,
+  ) {
+    return this.listQueryService.validatePromotion(
+      this.extractActor(req),
+      code ?? '',
+      amount !== undefined ? Number(amount) : undefined,
+    );
+  }
+
   @ApiOperation({ summary: 'GET subscriptions-overview (:subscriptionId)' })
   @ApiResponse({ status: 200, description: 'Subscription detail retrieved.' })
   @ApiResponse({ status: 404, description: 'Subscription not found.' })

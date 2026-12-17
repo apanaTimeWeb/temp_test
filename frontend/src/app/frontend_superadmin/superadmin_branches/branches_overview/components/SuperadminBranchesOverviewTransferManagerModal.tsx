@@ -20,25 +20,32 @@ export default function SuperadminBranchesOverviewTransferManagerModal({
   const [phone, setPhone] = useState('');
   const [reason, setReason] = useState('');
   const [error, setError] = useState('');
+  const [invalidField, setInvalidField] = useState<'name' | 'email' | 'phone' | 'reason' | null>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !email.trim() || !reason.trim()) {
-      setError('Please provide the new manager name, email, and transfer reason.');
+    if (!name.trim()) {
+      setInvalidField('name');
+      setError('Please provide the new manager name.');
       return;
     }
-    if (phone.trim() && phone.trim().replace(/\D/g, '').length < 10) {
-      setError('Please enter a valid 10+ digit contact phone number.');
-      return;
-    }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setInvalidField('email');
       setError('Please enter a valid manager email address (e.g. name@domain.com).');
       return;
     }
-    if (reason.trim().length < 5) {
+    if (phone.trim() && phone.trim().replace(/\D/g, '').length < 10) {
+      setInvalidField('phone');
+      setError('Please enter a valid 10+ digit contact phone number.');
+      return;
+    }
+    if (!reason.trim() || reason.trim().length < 5) {
+      setInvalidField('reason');
       setError('Transfer reason must be at least 5 characters.');
       return;
     }
+    setInvalidField(null);
+    setError('');
     onConfirmTransfer(branch.id, { name: name.trim(), email: email.trim(), phone: phone.trim() }, reason.trim());
     onClose();
   };
@@ -68,54 +75,62 @@ export default function SuperadminBranchesOverviewTransferManagerModal({
 
         {error && <p className="text-xs text-danger mb-3" role="alert">{error}</p>}
 
-        <form onSubmit={handleSubmit} className="space-y-3.5">
+        <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
           <div>
-            <label className="block text-xs font-semibold text-secondary mb-1">New Manager Name *</label>
+            <label htmlFor="transfer-manager-name" className="block text-xs font-semibold text-secondary mb-1">New Manager Name *</label>
             <input
+              id="transfer-manager-name"
               maxLength={100}
               type="text"
               placeholder="e.g. Ramesh Kumar"
               value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary focus:border-border-focus outline-none"
+              aria-invalid={invalidField === 'name'}
+              onChange={(e) => { setName(e.target.value); if (invalidField === 'name') { setInvalidField(null); setError(''); } }}
+              className={`w-full rounded-xl border bg-input p-2 text-xs text-text-primary outline-none ${invalidField === 'name' ? 'border-danger focus:border-danger' : 'border-border focus:border-border-focus'}`}
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-secondary mb-1">New Manager Email *</label>
+            <label htmlFor="transfer-manager-email" className="block text-xs font-semibold text-secondary mb-1">New Manager Email *</label>
             <input
+              id="transfer-manager-email"
               maxLength={254}
               type="email"
               placeholder="ramesh@libraryos.io"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary focus:border-border-focus outline-none"
+              aria-invalid={invalidField === 'email'}
+              onChange={(e) => { setEmail(e.target.value); if (invalidField === 'email') { setInvalidField(null); setError(''); } }}
+              className={`w-full rounded-xl border bg-input p-2 text-xs text-text-primary outline-none ${invalidField === 'email' ? 'border-danger focus:border-danger' : 'border-border focus:border-border-focus'}`}
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-secondary mb-1">Contact Phone</label>
+            <label htmlFor="transfer-manager-phone" className="block text-xs font-semibold text-secondary mb-1">Contact Phone</label>
             <input
+              id="transfer-manager-phone"
               maxLength={15}
               type="tel"
               inputMode="tel"
               pattern="^[0-9+\-\s()]{7,15}$"
               placeholder="e.g. +91 98765 43210"
               value={phone}
-              onChange={(e) => setPhone(e.target.value.replace(/[^0-9+\-\s()]/g, ''))}
-              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary focus:border-border-focus outline-none"
+              aria-invalid={invalidField === 'phone'}
+              onChange={(e) => { setPhone(e.target.value.replace(/[^0-9+\-\s()]/g, '')); if (invalidField === 'phone') { setInvalidField(null); setError(''); } }}
+              className={`w-full rounded-xl border bg-input p-2 text-xs text-text-primary outline-none ${invalidField === 'phone' ? 'border-danger focus:border-danger' : 'border-border focus:border-border-focus'}`}
             />
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-secondary mb-1">Transfer Reason / Audit Note *</label>
+            <label htmlFor="transfer-manager-reason" className="block text-xs font-semibold text-secondary mb-1">Transfer Reason / Audit Note *</label>
             <textarea
+              id="transfer-manager-reason"
               maxLength={1000}
               rows={2}
               placeholder="e.g. Relocation, role rotation, or new staff appointment..."
               value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              className="w-full rounded-xl border border-border bg-input p-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus outline-none"
+              aria-invalid={invalidField === 'reason'}
+              onChange={(e) => { setReason(e.target.value); if (invalidField === 'reason') { setInvalidField(null); setError(''); } }}
+              className={`w-full rounded-xl border bg-input p-2 text-xs text-text-primary placeholder:text-text-secondary outline-none ${invalidField === 'reason' ? 'border-danger focus:border-danger' : 'border-border focus:border-border-focus'}`}
             />
           </div>
 

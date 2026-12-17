@@ -215,7 +215,7 @@ describe("Consolidated from AdminMembersDirectoryCoreRegressionSuite.test.tsx", 
                     const handleSave = suite0_vi.fn();
                     renderForm(handleSave);
                     suite0_fireEvent.change(suite0_screen.getByLabelText('Full name'), { target: { value: 'Updated Member' } });
-                    suite0_fireEvent.click(suite0_screen.getByRole('button', { name: 'Save demo changes' }));
+                    suite0_fireEvent.click(suite0_screen.getByRole('button', { name: 'Save changes' }));
                     await suite0_waitFor(() => suite0_expect(handleSave).toHaveBeenCalled());
                 });
             });
@@ -365,7 +365,7 @@ describe("Consolidated from AdminMembersDirectorySecondaryViewsRegressionSuite.t
                 suite1_fireEvent.click(suite1_screen.getAllByRole('button', { name: 'Demo Member One' })[0]);
                 suite1_expect(suite1_screen.getByRole('heading', { name: 'Member: Demo Member One' })).toBeTruthy();
                 suite1_expect(suite1_screen.queryByRole('button', { name: 'Edit member' })).toBeNull();
-                suite1_expect(suite1_screen.queryByRole('button', { name: 'Save demo changes' })).toBeNull();
+                suite1_expect(suite1_screen.queryByRole('button', { name: 'Save changes' })).toBeNull();
                 suite1_fireEvent.click(suite1_screen.getByRole('button', { name: 'Back to members list' }));
                 suite1_expect(suite1_screen.getAllByRole('button', { name: 'Demo Member One' }).length).toBeGreaterThan(0);
             });

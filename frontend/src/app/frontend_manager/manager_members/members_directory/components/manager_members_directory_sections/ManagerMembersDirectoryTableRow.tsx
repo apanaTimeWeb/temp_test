@@ -59,7 +59,7 @@ export function ManagerMembersDirectoryTableRow({
           <div>
             <span className="block leading-tight">{member.name}</span>
             <span className="text-micro text-text-text-secondary font-normal block">
-              {member.seat ? `${tManagerUi('seat_prefix')} ${member.seat}` : tManagerUi('general_study')} Â· {member.shift || tManagerUi('shift_morning')}
+              {member.seat ? `${tManagerUi('seat_prefix')} ${member.seat}` : tManagerUi('general_study')} · {member.shift || tManagerUi('shift_morning')}
             </span>
           </div>
         </div>

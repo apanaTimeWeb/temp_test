@@ -3,8 +3,10 @@
 
 import { createHash, randomBytes, randomUUID, scryptSync } from 'node:crypto';
 
-import { HttpException, HttpStatus, Injectable, Optional } from '@nestjs/common';
+import { HttpException, HttpStatus, Inject, Injectable, Optional } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
+
+import { CoreAuthorizationContextService } from '@/core/authorization/services/core-authorization-context.service.js';
 
 import { plainToInstance } from 'class-transformer';
 import { validateSync } from 'class-validator';
@@ -48,6 +50,9 @@ export class PublicAuthPasswordResetService {
     private readonly writeRepository: PublicAuthPasswordResetWriteRepository = new PublicAuthPasswordResetWriteRepository(),
     @Optional()
     private readonly mapper: PublicAuthPasswordResetMapper = new PublicAuthPasswordResetMapper(),
+    @Optional()
+    @Inject(CoreAuthorizationContextService)
+    private readonly authContext?: CoreAuthorizationContextService,
   ) {}
 
   private static hashPassword(password: string): string {
@@ -225,6 +230,10 @@ export class PublicAuthPasswordResetService {
         }
       }
       throw deferredAuthError;
+    }
+
+    if (result?.data?.userId) {
+      await this.authContext?.invalidateUser(result.data.userId);
     }
 
     return result;

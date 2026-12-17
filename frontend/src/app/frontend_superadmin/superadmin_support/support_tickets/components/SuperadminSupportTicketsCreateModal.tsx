@@ -200,37 +200,41 @@ export default function SuperadminSupportTicketsCreateModal({
 
             {/* Subject */}
             <div>
-              <label className="block text-xs font-semibold text-text-secondary mb-1.5 flex items-center gap-1.5">
+              <label htmlFor="support-ticket-subject" className="block text-xs font-semibold text-text-secondary mb-1.5 flex items-center gap-1.5">
                 <FileText size={13} className="text-primary-text" />
                 <span>Ticket Subject</span>
                 <span className="text-danger-text">*</span>
               </label>
-              <input maxLength={100}
+              <input id="support-ticket-subject" maxLength={100}
                 type="text"
                 placeholder="e.g. Biometric QR scanner not connecting after power outage"
                 value={subject}
+                aria-invalid={Boolean(errors.subject)}
+                aria-describedby={errors.subject ? 'support-ticket-subject-error' : undefined}
                 onChange={(e) => setSubject(e.target.value)}
                 className={`w-full rounded-xl border bg-input px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:outline-none motion-safe:transition-all ${errors.subject ? 'border-danger-border focus:border-danger-border' : 'border-border focus:border-border-focus'
                   }`}
               />
-              {errors.subject && <p className="text-xs text-danger-text mt-1">{errors.subject}</p>}
+              {errors.subject && <p id="support-ticket-subject-error" role="alert" className="text-xs text-danger-text mt-1">{errors.subject}</p>}
             </div>
 
             {/* Description */}
             <div>
-              <label className="block text-xs font-semibold text-text-secondary mb-1.5">
+              <label htmlFor="support-ticket-desc" className="block text-xs font-semibold text-text-secondary mb-1.5">
                 Issue Details & Steps to Reproduce <span className="text-danger-text">*</span>
               </label>
-              <textarea maxLength={1000}
+              <textarea id="support-ticket-desc" maxLength={1000}
                 rows={4}
                 placeholder="Describe the issue, device model, affected students/seats, and error messages..."
                 value={desc}
+                aria-invalid={Boolean(errors.desc)}
+                aria-describedby={errors.desc ? 'support-ticket-desc-error' : undefined}
                 onChange={(e) => setDesc(e.target.value)}
                 className={`w-full rounded-xl border bg-input px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:outline-none motion-safe:transition-all resize-none min-h-[90px] ${
                   errors.desc ? 'border-danger-border focus:border-danger-border' : 'border-border focus:border-border-focus'
                 }`}
               />
-              {errors.desc && <p className="text-xs text-danger-text mt-1">{errors.desc}</p>}
+              {errors.desc && <p id="support-ticket-desc-error" role="alert" className="text-xs text-danger-text mt-1">{errors.desc}</p>}
             </div>
           </div>
 

@@ -3,8 +3,7 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { getCurrentUser } from '@/lib/auth';
-import { readBrowserStorageItem } from '@/lib/browserStorage';
+import { getAuthToken, getCurrentUser } from '@/lib/auth';
 import { SUPERADMIN_NAVIGATION_SHELL_ROUTES as __SUPERADMIN_NAVIGATION_SHELL_ROUTES } from "@/app/frontend_superadmin/superadmin_navigation/navigation_shell/config/superadmin_navigation_shell.url_config";
 import { isSuperadminProtectedPath } from '@/app/frontend_superadmin/superadmin_navigation/navigation_shell/constants/SuperadminNavigationShellRouteConstants';
 import { readSuperadminNavigationDensity, writeSuperadminNavigationDensity, type SuperadminNavigationDensity } from '@/app/frontend_superadmin/superadmin_navigation/navigation_shell/utils/SuperadminNavigationShellDensityStorage';
@@ -18,10 +17,8 @@ import {
 import type { NavigationShellAlertPayload } from '@/app/frontend_superadmin/superadmin_navigation/navigation_shell/schemas/SuperadminNavigationShellSchema';
 
 function hasAuthSessionToken(): boolean {
-  const authTok = readBrowserStorageItem('auth_token');
-  if (authTok.available && authTok.value && authTok.value.trim().length > 0) return true;
-  const legacyTok = readBrowserStorageItem('token');
-  return Boolean(legacyTok.available && legacyTok.value && legacyTok.value.trim().length > 0);
+  const token = getAuthToken('superadmin');
+  return Boolean(token && token.trim().length > 0);
 }
 
 /** Owns route verification, live PostgreSQL shell context/alerts, density preference hydration, and accessible mobile-navigation lifecycle for the shell. 
@@ -143,7 +140,7 @@ export function useSuperadminNavigationShellState() {
   // Effect contract: verify client session/role cleanly without fabricating mock users, and hydrate live backend context when authenticated.
   useEffect(() => {
     if (!isSuperadminRoute) return;
-    const user = getCurrentUser();
+    const user = getCurrentUser('superadmin');
     if (!user) {
       if (process.env.NODE_ENV === 'production') {
         setVerifiedPath(null);

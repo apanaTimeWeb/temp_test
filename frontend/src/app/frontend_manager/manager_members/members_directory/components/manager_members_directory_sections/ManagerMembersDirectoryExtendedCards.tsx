@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { Armchair,CalendarCheck,Clock,ExternalLink,GraduationCap,Layers,Lock,Pencil,User } from 'lucide-react';
 import Link from 'next/link';
@@ -75,7 +75,7 @@ export function ManagerMembersDirectoryExtendedCards({
             </div>
             <div className="flex justify-between items-center gap-2 min-w-0">
               <span className="text-text-secondary shrink-0">Monthly Breakdown:</span>
-              <span className="font-medium text-primary text-right truncate">24 P Â· 2 A Â· 1 L</span>
+              <span className="font-medium text-primary text-right truncate">24 P · 2 A · 1 L</span>
             </div>
             <div className="flex justify-between items-center gap-2 min-w-0">
               <span className="text-text-secondary shrink-0">Current Streak:</span>

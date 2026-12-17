@@ -80,6 +80,8 @@ export function AdminShiftsManagementEditModal({
     e.preventDefault();
     if (name.trim().length < 2) {
       toast.error('Shift name must be at least 2 characters.', { id: 'admin-shifts-edit-invalid' });
+      const nameInput = document.getElementById('edit-shift-name');
+      if (nameInput) nameInput.focus();
       return;
     }
 
@@ -134,6 +136,7 @@ export function AdminShiftsManagementEditModal({
               maxLength={100}
               type="text"
               value={name}
+              aria-invalid={name.trim().length < 2}
               onChange={(e) => setName(e.target.value)}
               placeholder="e.g. Morning Shift (6 AM - 2 PM)"
               className="w-full rounded-xl border border-border bg-input px-3.5 py-2.5 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-2 focus:ring-primary"

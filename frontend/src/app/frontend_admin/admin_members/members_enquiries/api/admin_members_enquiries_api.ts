@@ -198,3 +198,32 @@ export async function fetchAdminEnquiryStaffOptions(branchId?: string): Promise<
     })
     .filter((item): item is { id: string; name: string } => item !== null);
 }
+
+export async function fetchAdminEnquiryShiftOptions(
+  branchId?: string,
+): Promise<Array<{ id: string; name: string; startTime: string; endTime: string }>> {
+  const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
+  const res = await apiFetch<unknown>(`${ADMIN_MEMBERS_ENQUIRIES_API.SHIFTS}${qs}`, { method: 'GET' });
+  if (!res.success || !res.data) {
+    throw new Error(res.message || 'Failed to load shift options');
+  }
+  const rows = Array.isArray(res.data)
+    ? res.data
+    : typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
+      ? ((res.data as { items: unknown[] }).items)
+      : [];
+  return rows
+    .map((raw) => {
+      const r = raw as Record<string, unknown>;
+      const name = String(r.name ?? '').trim();
+      return name
+        ? {
+            id: String(r.id ?? name),
+            name,
+            startTime: String(r.startTime ?? ''),
+            endTime: String(r.endTime ?? ''),
+          }
+        : null;
+    })
+    .filter((item): item is { id: string; name: string; startTime: string; endTime: string } => item !== null);
+}
