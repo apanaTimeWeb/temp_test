@@ -6324,7 +6324,7 @@ globals.css
 Reject:
 
 - arbitrary CSS-variable Tailwind classes;
-- hardcoded hex;
+- hardcoded hex/RGB/RGBA, `!important` theme overrides outside `globals.css`, or rogue `z-index` in JSX, TS helpers, or feature `*.css`;
 - semantic background opacity modifiers where prohibited;
 - incorrect `text-on-*` pairing.
 
@@ -6528,7 +6528,7 @@ Also verify:
 - KPI scrolling/2-column behavior;
 - chart reduction;
 - form single-column;
-- no accidental horizontal overflow;
+- no accidental horizontal overflow (enforce sticky-safe `html, body { max-width: 100%; overflow-x: clip; }` + `min-w-0` on flex/grid content children);
 - mobile touch action visibility.
 
 ---
@@ -6583,7 +6583,7 @@ Verify:
 - sticky-header treatment;
 - popover/dialog shadows;
 - custom scrollbars;
-- exact z-index scale.
+- exact z-index scale (floating popovers/comboboxes inside cards, scroll containers, or modals portal to `document.body` at `z-40` w/ viewport clamp/auto-flip — no rogue `z-[120]` / `z-index: 1050`).
 
 Also detect and report any contradiction between this section's examples and the global opacity prohibition.
 
@@ -7728,22 +7728,24 @@ NO UNKNOWN REQUIREMENT
 [ ] Mobile Rule 61 — All UI strings via t('namespace.KEY'); locale files co-located in _locales/
 [ ] Mobile Rule 63 — formatCurrency is feature-local with self-contained currencyMetadata
 [ ] Mobile Rule 65 — testID on every interactive control in [role]_[submodule]-[component]-[action] format (e.g., manager_members_directory-addform-submit)
-[ ] Mobile Design §1 — All color tokens from MOBILE_UI_UX_DESIGN.md Section 1
+[ ] Mobile Rule 22 #16 — UTF-8 no-BOM & zero mojibake scan (`npm run i18n:encoding`) across `.ts`/`.tsx`/`.json` and `_locales/`
+[ ] Mobile Design §1 — All color tokens from MOBILE_UI_UX_DESIGN.md Section 1 (Dark `success` `#15803D`, `#16A34A` banned w/ `#FFFFFF`, `opacity-masked: 0.9`, `status-neutral-bg` `#27272A`, light `primary` shadow/border note)
 [ ] Mobile Design §2 — All spacing from space-1 through space-9 tokens
 [ ] Mobile Design §3 — Typography uses exact fontSize/lineHeight/letterSpacing/fontWeight values
 [ ] Mobile Design §6 — Touch targets ≥44pt iOS / ≥48dp Android
 [ ] Mobile Design §7 — Motion tokens used; reduced motion respected via AccessibilityInfo
 [ ] Mobile Design §8 — Status tokens used for all badges
-[ ] Mobile Design §13 — Loading skeleton + EmptyState + ErrorFallback on every data section
+[ ] Mobile Design §12 — Form Interaction States & Rule 5 (pressable submit/next, `fieldErrors` hidden-step/tab reveal + `.focus()`, DTO-matched `maxLength`, empty create defaults)
+[ ] Mobile Design §13 — Loading skeleton (in-flight `isPending`; timeout errors tested via `NETWORK_TIMEOUT` / `504`) + EmptyState + ErrorFallback on every data section
 [ ] Mobile Design §14 — SafeAreaView at screen roots; no hardcoded insets
 [ ] Mobile Design §15 — Named z-index tokens only
 [ ] Mobile Design §16 — Sensitive data masked per masking spec
 [ ] Mobile Design §17 — Confirmation bottom sheet layout matches spec
-[ ] Mobile Design §18 — Button loading state: spinner + disabled + minWidth
-[ ] Mobile Design §19 — Tokens interface matched; consumed via useThemeTokens() hook; zero static tokens.ts imports in UI
+[ ] Mobile Design §18 — Button loading state: spinner + disabled + opaque fill/label (no `opacity-loading` over text) + `minWidth` (wrap/stack on narrow/2× labels)
+[ ] Mobile Design §19 — Tokens interface matched (`shadow` incl. `shadowColor`+`offset`); consumed via useThemeTokens() hook; zero static tokens.ts imports in UI
 [ ] Mobile Design §20 — Haptics + press-scale + reduced motion implemented
 [ ] Mobile Design §21 — Platform conventions: back nav, safe area, bottom sheets, date pickers
-[ ] Mobile Design §22 — All 7 DoD gates verified
+[ ] Mobile Design §22 — All 7 DoD gates verified (incl. §1C `accessibilityLabel` alignment, progressive-enhancement haptics w/ no nav haptics, Hindi 2×/RTL resilience)
 [ ] Delivery — mobile_e2e/ Maestro YAML suite present in ZIP
 [ ] Delivery — INTEGRATION_GUIDE.md present with navigation route registry
 [ ] Delivery — RE_AUDIT_CHECKLIST_RESULT.md present with all items evaluated
