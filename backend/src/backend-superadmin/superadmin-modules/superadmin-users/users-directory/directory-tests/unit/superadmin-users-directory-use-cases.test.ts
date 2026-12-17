@@ -82,3 +82,84 @@ test('users-directory softDelete removes user and blocks self-deletion', async (
   assert.ok('items' in dir);
   assert.equal(dir.total, 2);
 });
+
+test('users-directory repository syncs Manager create, status suspension, and soft delete into public.admin_staff', async () => {
+  const queries: Array<{ sql: string; params?: unknown[] }> = [];
+  const libId = '11111111-1111-4111-8111-111111111111';
+  const branchId = '22222222-2222-4222-8222-222222222222';
+  const userId = '33333333-3333-4333-8333-333333333333';
+  const actorId = '44444444-4444-4444-8444-444444444444';
+
+  const makeTx = (existingStaff: Array<{ id: string; branch_id: string }> = []) => ({
+    query: async (sql: string, params?: unknown[]) => {
+      queries.push({ sql, params });
+      if (sql.includes('INSERT INTO public.users')) return [{ id: userId }];
+      if (sql.includes('UPDATE public.users') && sql.includes('RETURNING')) return [{ id: userId }];
+      if (sql.includes('FROM public.roles')) return [{ id: 'role-manager-id' }];
+      if (sql.includes('FROM public.libraries')) return [{ id: libId }];
+      if (sql.includes('FROM public.role_user_assignments')) return [{ id: 'assign-1', library_id: libId }];
+      if (sql.includes('FROM public.branches')) return [{ id: branchId, exact_match: true }];
+      if (sql.includes('FROM public.admin_staff')) return existingStaff;
+      if (sql.includes('FROM public.superadmin_users_directory_records')) {
+        return [{
+          id: userId,
+          display_name: 'Paan Manager',
+          username: 'paan.mgr',
+          email: 'manager@paan.com',
+          phone: '+919900001111',
+          role: 'Manager',
+          library_id: libId,
+          branch: 'Main Branch',
+          two_factor: false,
+          status: 'Active',
+          is_temporary_password: false,
+          updated_at: '2026-12-17T00:00:00.000Z',
+        }];
+      }
+      if (sql.includes('FROM public.users WHERE id =')) return [{ 1: 1 }];
+      return [];
+    },
+  });
+
+  let nextStaffResult: Array<{ id: string; branch_id: string }> = [];
+  const ds = {
+    isInitialized: true,
+    query: makeTx().query,
+    transaction: async (cb: (m: ReturnType<typeof makeTx>) => Promise<unknown>) => cb(makeTx(nextStaffResult)),
+  } as unknown as DataSource;
+
+  const repo = new SuperadminUsersDirectorySearchRepository(ds);
+  const actorCtx = { actorId, roleId: 'SUPERADMIN', permissions: ['superadmin.users.directory.create'], requestId: '55555555-5555-4555-8555-555555555555' };
+
+  await repo.saveWithAuditAsync({
+    record: {
+      id: userId,
+      name: 'Paan Manager',
+      username: 'paan.mgr',
+      email: 'manager@paan.com',
+      phone: '+919900001111',
+      role: 'Manager',
+      libraryId: libId,
+      branch: 'Main Branch',
+      twoFactor: false,
+      status: 'Active',
+      updatedAt: '2026-12-17T00:00:00.000Z',
+    },
+    operation: 'CREATE_DIRECTORY_USER',
+    actor: actorCtx,
+    passwordHash: 'salt:hash',
+  });
+  assert.ok(queries.some((q) => q.sql.includes('INSERT INTO public.admin_staff')));
+
+  queries.length = 0;
+  nextStaffResult = [{ id: 'staff-1', branch_id: branchId }];
+  await repo.updateByIdAsync(userId, { status: 'Suspended' }, actorCtx, 'UPDATE_DIRECTORY_USER_STATUS');
+  assert.ok(queries.some((q) => q.sql.includes('UPDATE public.user_sessions') && q.sql.includes('REVOKED')));
+  const staffUpdate = queries.find((q) => q.sql.includes('UPDATE public.admin_staff'));
+  assert.ok(staffUpdate);
+  assert.equal(staffUpdate.params?.includes('SUSPENDED'), true);
+
+  queries.length = 0;
+  await repo.softDeleteByIdAsync(userId, actorCtx);
+  assert.ok(queries.some((q) => q.sql.includes('UPDATE public.admin_staff') && q.sql.includes('DEACTIVATED')));
+});

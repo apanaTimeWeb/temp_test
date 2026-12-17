@@ -85,6 +85,17 @@ function mapDirectoryUserRow(row: Record<string, unknown>): SuperadminDirectoryU
   };
 }
 
+type TxQueryRunner = { query(sql: string, params?: unknown[]): Promise<unknown> };
+
+function toUsersTableStatus(status: SuperadminDirectoryUserRecord['status']): 'ACTIVE' | 'LOCKED' | 'SUSPENDED' {
+  if (status === 'Active') return 'ACTIVE';
+  return status === 'Locked' ? 'LOCKED' : 'SUSPENDED';
+}
+
+function toAdminStaffStatus(status: SuperadminDirectoryUserRecord['status']): 'ACTIVE' | 'SUSPENDED' {
+  return status === 'Active' ? 'ACTIVE' : 'SUSPENDED';
+}
+
 @Injectable()
 export class SuperadminUsersDirectorySearchRepository implements UsersDirectoryRepositoryPort {
   constructor(
@@ -100,7 +111,7 @@ export class SuperadminUsersDirectorySearchRepository implements UsersDirectoryR
   }
 
   private async resolveAuditableActorId(
-    tx: { query(sql: string, params?: unknown[]): Promise<unknown> },
+    tx: TxQueryRunner,
     actorId: string,
   ): Promise<string | null> {
     if (!UUID_REGEX.test(actorId)) return null;
@@ -109,6 +120,230 @@ export class SuperadminUsersDirectorySearchRepository implements UsersDirectoryR
       [actorId],
     )) as Array<Record<string, unknown>>;
     return rows.length > 0 ? actorId : null;
+  }
+
+  private async resolveRoleAndLibraryAsync(
+    manager: TxQueryRunner,
+    record: SuperadminDirectoryUserRecord,
+    userId: string | null,
+  ): Promise<string | null> {
+    const targetRoleName = record.role.toLowerCase();
+    let roleRows = (await manager.query(
+      `SELECT id::text AS id FROM public.roles WHERE lower(name) = lower($1) AND deleted_at IS NULL LIMIT 1`,
+      [targetRoleName],
+    )) as Array<{ id: string }>;
+
+    if (roleRows.length === 0) {
+      const insertedRole = (await manager.query(
+        `INSERT INTO public.roles (id, name, description, revision)
+         VALUES ($1::uuid, $2, $3, 0)
+         ON CONFLICT DO NOTHING
+         RETURNING id::text AS id`,
+        [randomUUID(), targetRoleName, `System ${targetRoleName} role`],
+      )) as Array<{ id: string }>;
+      roleRows =
+        insertedRole.length > 0
+          ? insertedRole
+          : ((await manager.query(
+              `SELECT id::text AS id FROM public.roles WHERE lower(name) = lower($1) AND deleted_at IS NULL LIMIT 1`,
+              [targetRoleName],
+            )) as Array<{ id: string }>);
+    }
+
+    const validExplicitLibId = record.libraryId && UUID_REGEX.test(record.libraryId) ? record.libraryId : null;
+    let resolvedLibraryId: string | null = null;
+    if (validExplicitLibId) {
+      const libRows = (await manager.query(
+        `SELECT id::text AS id
+         FROM public.libraries
+         WHERE id = $1::uuid AND deleted_at IS NULL AND status <> 'SUSPENDED'
+         LIMIT 1`,
+        [validExplicitLibId],
+      )) as Array<{ id: string }>;
+      if (libRows.length === 0) {
+        throw new BadRequestException('Selected library was not found or is suspended');
+      }
+      resolvedLibraryId = libRows[0]?.id ?? null;
+    } else if (userId) {
+      const assignedLibRows = (await manager.query(
+        `SELECT library_id::text AS library_id
+         FROM public.role_user_assignments
+         WHERE user_id = $1::uuid AND library_id IS NOT NULL AND deleted_at IS NULL
+         ORDER BY updated_at DESC
+         LIMIT 1`,
+        [userId],
+      )) as Array<{ library_id: string | null }>;
+      resolvedLibraryId = assignedLibRows[0]?.library_id ?? null;
+    }
+
+    if (!resolvedLibraryId) {
+      const libRows = (await manager.query(
+        `SELECT id::text AS id
+         FROM public.libraries
+         WHERE deleted_at IS NULL AND status <> 'SUSPENDED'
+         ORDER BY (lower(name) = lower($1) OR lower(code) = lower($1)) DESC, created_at ASC
+         LIMIT 1`,
+        [record.branch],
+      )) as Array<{ id: string }>;
+      resolvedLibraryId = libRows[0]?.id ?? null;
+    }
+
+    const roleId = roleRows[0]?.id;
+    if (roleId && userId) {
+      await manager.query(
+        `UPDATE public.role_user_assignments
+         SET deleted_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
+         WHERE user_id = $1::uuid AND role_id <> $2::uuid AND deleted_at IS NULL`,
+        [userId, roleId],
+      );
+
+      const existingAssign = (await manager.query(
+        `SELECT id::text AS id FROM public.role_user_assignments
+         WHERE user_id = $1::uuid AND role_id = $2::uuid AND deleted_at IS NULL
+         LIMIT 1`,
+        [userId, roleId],
+      )) as Array<{ id: string }>;
+
+      if (existingAssign.length === 0) {
+        await manager.query(
+          `INSERT INTO public.role_user_assignments (id, user_id, role_id, library_id)
+           VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid)`,
+          [randomUUID(), userId, roleId, resolvedLibraryId],
+        );
+      } else if (resolvedLibraryId) {
+        await manager.query(
+          `UPDATE public.role_user_assignments
+           SET library_id = COALESCE(library_id, $1::uuid), updated_at = CURRENT_TIMESTAMP
+           WHERE id = $2::uuid`,
+          [resolvedLibraryId, existingAssign[0].id],
+        );
+      }
+    }
+
+    return resolvedLibraryId;
+  }
+
+  private async syncAdminStaffForDirectoryUserAsync(
+    manager: TxQueryRunner,
+    record: SuperadminDirectoryUserRecord,
+    masterUserId: string | null,
+    resolvedLibraryId: string | null,
+  ): Promise<void> {
+    const normalizedEmail = record.email.trim().toLowerCase().slice(0, 254);
+    if (record.role.toLowerCase() !== 'manager') {
+      if (masterUserId) {
+        await manager.query(
+          `UPDATE public.admin_staff
+           SET status = 'DEACTIVATED', deleted_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
+           WHERE master_user_id = $1::uuid AND deleted_at IS NULL`,
+          [masterUserId],
+        );
+      }
+      return;
+    }
+
+    let libraryId = resolvedLibraryId;
+    if (!libraryId) {
+      const branchLibRows = (await manager.query(
+        `SELECT library_id::text AS library_id
+         FROM public.branches
+         WHERE deleted_at IS NULL AND (id::text = $1 OR lower(name) = lower($1) OR lower(code) = lower($1))
+         ORDER BY created_at ASC
+         LIMIT 1`,
+        [record.branch],
+      )) as Array<{ library_id: string | null }>;
+      libraryId = branchLibRows[0]?.library_id ?? null;
+    }
+    if (!libraryId) return;
+
+    const branchRows = (await manager.query(
+      `SELECT id::text AS id,
+              (id::text = $2 OR lower(name) = lower($2) OR lower(code) = lower($2)) AS exact_match
+       FROM public.branches
+       WHERE library_id = $1::uuid AND deleted_at IS NULL
+       ORDER BY (id::text = $2 OR lower(name) = lower($2) OR lower(code) = lower($2)) DESC,
+                CASE WHEN status = 'active' THEN 0 ELSE 1 END,
+                created_at ASC
+       LIMIT 1`,
+      [libraryId, record.branch],
+    )) as Array<{ id: string; exact_match: boolean }>;
+
+    const matchedBranch = branchRows[0];
+    const staffStatus = toAdminStaffStatus(record.status);
+    const safeName = (record.name.trim() || record.username.trim() || normalizedEmail).slice(0, 120);
+    const safeUsername = record.username.trim().slice(0, 60);
+    const phoneTrimmed = record.phone?.trim();
+    const safePhone = (phoneTrimmed && phoneTrimmed.length > 0 ? phoneTrimmed : 'N/A').slice(0, 32);
+    const staffCodeSeed = (masterUserId ?? record.id).replace(/-/g, '').slice(0, 6).toUpperCase();
+    const staffCode = `MGR-${staffCodeSeed || '000001'}`.slice(0, 32);
+
+    const existingStaff = (await manager.query(
+      `SELECT id::text AS id, branch_id::text AS branch_id
+       FROM public.admin_staff
+       WHERE deleted_at IS NULL
+         AND (
+           ($1::uuid IS NOT NULL AND master_user_id = $1::uuid)
+           OR (library_id = $2::uuid AND (lower(email) = lower($3) OR lower(username) = lower($4)))
+         )
+       ORDER BY ($1::uuid IS NOT NULL AND master_user_id = $1::uuid) DESC
+       LIMIT 1`,
+      [masterUserId, libraryId, normalizedEmail, safeUsername],
+    )) as Array<{ id: string; branch_id: string }>;
+
+    if (existingStaff.length > 0) {
+      const targetBranchId = matchedBranch?.exact_match
+        ? matchedBranch.id
+        : existingStaff[0]!.branch_id;
+      await manager.query(
+        `UPDATE public.admin_staff
+         SET master_user_id = COALESCE(master_user_id, $2::uuid),
+             branch_id = $3::uuid,
+             name = $4,
+             username = $5,
+             email = LOWER($6),
+             phone = COALESCE($7, phone),
+             role_label = 'Manager',
+             status = $8,
+             revision = revision + 1,
+             updated_at = CURRENT_TIMESTAMP
+         WHERE id = $1::uuid AND deleted_at IS NULL`,
+        [
+          existingStaff[0]!.id,
+          masterUserId,
+          targetBranchId,
+          safeName,
+          safeUsername,
+          normalizedEmail,
+          phoneTrimmed ? phoneTrimmed.slice(0, 32) : null,
+          staffStatus,
+        ],
+      );
+      return;
+    }
+
+    if (!matchedBranch?.id) return;
+    await manager.query(
+      `INSERT INTO public.admin_staff (
+         library_id, branch_id, master_user_id, staff_code,
+         name, username, email, phone, role_label, status,
+         base_salary_minor, currency
+       ) VALUES (
+         $1::uuid, $2::uuid, $3::uuid, $4,
+         $5, $6, LOWER($7), $8, 'Manager', $9,
+         0, 'INR'
+       ) ON CONFLICT DO NOTHING`,
+      [
+        libraryId,
+        matchedBranch.id,
+        masterUserId,
+        staffCode,
+        safeName,
+        safeUsername,
+        normalizedEmail,
+        safePhone,
+        staffStatus,
+      ],
+    );
   }
 
   async allAsync(): Promise<readonly SuperadminDirectoryUserRecord[]> {
@@ -331,9 +566,11 @@ export class SuperadminUsersDirectorySearchRepository implements UsersDirectoryR
           ],
         );
 
+        const normalizedEmail = record.email.trim().toLowerCase();
+        const statusUpper = toUsersTableStatus(record.status);
+        let masterUserId: string | null = null;
+
         if (params.passwordHash) {
-          const normalizedEmail = record.email.trim().toLowerCase();
-          const statusUpper = record.status === 'Active' ? 'ACTIVE' : record.status.toUpperCase();
           const userRows = (await manager.query(
             `INSERT INTO public.users (id, display_name, email, username, phone, status, revision, password_hash, is_temporary_password)
              VALUES ($1::uuid, $2, $3, $4, $5, $6, 0, $7, $8)
@@ -358,78 +595,42 @@ export class SuperadminUsersDirectorySearchRepository implements UsersDirectoryR
               Boolean(params.isTemporaryPassword),
             ],
           )) as Array<{ id: string }>;
-
-          const userId = userRows[0]?.id ?? record.id;
-          const targetRoleName = record.role.toLowerCase();
-          let roleRows = (await manager.query(
-            `SELECT id::text AS id FROM public.roles WHERE lower(name) = lower($1) AND deleted_at IS NULL LIMIT 1`,
-            [targetRoleName],
+          masterUserId = userRows[0]?.id ?? (UUID_REGEX.test(record.id) ? record.id : null);
+        } else {
+          const recordUuid = UUID_REGEX.test(record.id) ? record.id : null;
+          const updatedUserRows = (await manager.query(
+            `UPDATE public.users
+             SET display_name = $2,
+                 username = $3,
+                 phone = COALESCE($4, phone),
+                 status = $5,
+                 revision = revision + 1,
+                 updated_at = CURRENT_TIMESTAMP
+             WHERE deleted_at IS NULL
+               AND (($1::uuid IS NOT NULL AND id = $1::uuid) OR LOWER(email) = LOWER($6))
+             RETURNING id::text AS id`,
+            [
+              recordUuid,
+              record.name,
+              record.username,
+              record.phone ?? null,
+              statusUpper,
+              normalizedEmail,
+            ],
           )) as Array<{ id: string }>;
-
-          if (roleRows.length === 0) {
-            const insertedRole = (await manager.query(
-              `INSERT INTO public.roles (id, name, description, revision)
-               VALUES ($1::uuid, $2, $3, 0)
-               ON CONFLICT DO NOTHING
-               RETURNING id::text AS id`,
-              [randomUUID(), targetRoleName, `System ${targetRoleName} role`],
-            )) as Array<{ id: string }>;
-            roleRows =
-              insertedRole.length > 0
-                ? insertedRole
-                : ((await manager.query(
-                    `SELECT id::text AS id FROM public.roles WHERE lower(name) = lower($1) AND deleted_at IS NULL LIMIT 1`,
-                    [targetRoleName],
-                  )) as Array<{ id: string }>);
-          }
-
-          const roleId = roleRows[0]?.id;
-          if (roleId) {
-            const libRows = record.libraryId
-              ? ((await manager.query(
-                  `SELECT id::text AS id
-                   FROM public.libraries
-                   WHERE id = $1::uuid AND deleted_at IS NULL AND status <> 'SUSPENDED'
-                   LIMIT 1`,
-                  [record.libraryId],
-                )) as Array<{ id: string }>)
-              : ((await manager.query(
-                  `SELECT id::text AS id
-                   FROM public.libraries
-                   WHERE deleted_at IS NULL AND status <> 'SUSPENDED'
-                   ORDER BY (lower(name) = lower($1)) DESC, created_at ASC
-                   LIMIT 1`,
-                  [record.branch],
-                )) as Array<{ id: string }>);
-
-            if (record.libraryId && libRows.length === 0) {
-              throw new BadRequestException('Selected library was not found or is suspended');
-            }
-            const libraryId = libRows[0]?.id ?? null;
-
-            const existingAssign = (await manager.query(
-              `SELECT id::text AS id FROM public.role_user_assignments
-               WHERE user_id = $1::uuid AND role_id = $2::uuid AND deleted_at IS NULL
-               LIMIT 1`,
-              [userId, roleId],
-            )) as Array<{ id: string }>;
-
-            if (existingAssign.length === 0) {
-              await manager.query(
-                `INSERT INTO public.role_user_assignments (id, user_id, role_id, library_id)
-                 VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid)`,
-                [randomUUID(), userId, roleId, libraryId],
-              );
-            } else if (libraryId) {
-              await manager.query(
-                `UPDATE public.role_user_assignments
-                 SET library_id = COALESCE(library_id, $1::uuid), updated_at = CURRENT_TIMESTAMP
-                 WHERE id = $2::uuid`,
-                [libraryId, existingAssign[0].id],
-              );
-            }
+          masterUserId = updatedUserRows[0]?.id ?? recordUuid;
+          if (masterUserId && statusUpper !== 'ACTIVE') {
+            await manager.query(
+              `UPDATE public.user_sessions
+               SET status = 'REVOKED', revoked_at = CURRENT_TIMESTAMP
+               WHERE user_id = $1::uuid AND status = 'ACTIVE'`,
+              [masterUserId],
+            );
           }
         }
+
+        const resolvedLibraryId = await this.resolveRoleAndLibraryAsync(manager, record, masterUserId);
+        await this.syncAdminStaffForDirectoryUserAsync(manager, record, masterUserId, resolvedLibraryId);
 
         const auditableActorId = await this.resolveAuditableActorId(manager, params.actor.actorId);
         const normalizedMeta = normalizeAuditMeta(params.actor);
@@ -579,6 +780,14 @@ export class SuperadminUsersDirectorySearchRepository implements UsersDirectoryR
             [deletedUserUuid],
           );
         }
+
+        await manager.query(
+          `UPDATE public.admin_staff
+           SET status = 'DEACTIVATED', deleted_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
+           WHERE deleted_at IS NULL
+             AND (($1::uuid IS NOT NULL AND master_user_id = $1::uuid) OR LOWER(email) = LOWER($2))`,
+          [deletedUserUuid, existing.email],
+        );
 
         const auditableActorId = await this.resolveAuditableActorId(manager, actor.actorId);
         const normalizedMeta = normalizeAuditMeta(actor);

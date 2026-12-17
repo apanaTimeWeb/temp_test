@@ -25,6 +25,66 @@ import type {
  * [Scope: TENANT_DB] admin-staff-directory-base.repository implementation.
  */
 export abstract class AdminStaffDirectoryRepositoryBase {
+  async syncMissingLibraryManagers(
+    manager: EntityManager,
+    libraryId: string,
+    branchId?: string,
+  ): Promise<void> {
+    await manager.query(
+      `WITH target_branch AS (
+         SELECT id
+           FROM public.branches
+          WHERE library_id = $1::uuid
+            AND deleted_at IS NULL
+          ORDER BY CASE WHEN $2::uuid IS NOT NULL AND id = $2::uuid THEN 0 ELSE 1 END,
+                   CASE WHEN status = 'active' THEN 0 ELSE 1 END,
+                   created_at ASC
+          LIMIT 1
+       )
+       INSERT INTO public.admin_staff (
+         library_id, branch_id, master_user_id, staff_code,
+         name, username, email, phone, role_label, status,
+         base_salary_minor, currency
+       )
+       SELECT
+         rua.library_id,
+         tb.id,
+         u.id,
+         'MGR-' || UPPER(SUBSTRING(REPLACE(u.id::text, '-', ''), 1, 6)),
+         LEFT(COALESCE(NULLIF(BTRIM(u.display_name), ''), NULLIF(BTRIM(u.username), ''), SPLIT_PART(u.email, '@', 1)), 120),
+         LEFT(COALESCE(NULLIF(BTRIM(u.username), ''), LEFT(SPLIT_PART(u.email, '@', 1), 50) || '_' || SUBSTRING(REPLACE(u.id::text, '-', ''), 1, 6)), 60),
+         LOWER(LEFT(u.email, 254)),
+         LEFT(COALESCE(NULLIF(BTRIM(u.phone), ''), 'N/A'), 32),
+         'Manager',
+         CASE
+           WHEN UPPER(COALESCE(u.status, 'ACTIVE')) IN ('SUSPENDED', 'LOCKED') THEN 'SUSPENDED'
+           WHEN UPPER(COALESCE(u.status, 'ACTIVE')) = 'DEACTIVATED' THEN 'DEACTIVATED'
+           ELSE 'ACTIVE'
+         END,
+         0,
+         'INR'
+       FROM public.role_user_assignments rua
+       INNER JOIN public.roles r
+         ON r.id = rua.role_id AND r.deleted_at IS NULL AND LOWER(r.name) = 'manager'
+       INNER JOIN public.users u
+         ON u.id = rua.user_id AND u.deleted_at IS NULL
+       CROSS JOIN target_branch tb
+       WHERE rua.library_id = $1::uuid
+         AND rua.deleted_at IS NULL
+         AND NOT EXISTS (
+           SELECT 1
+             FROM public.admin_staff s
+            WHERE s.library_id = rua.library_id
+              AND (
+                s.master_user_id = u.id
+                OR (s.deleted_at IS NULL AND (LOWER(s.email) = LOWER(u.email) OR LOWER(s.username) = LOWER(u.username)))
+              )
+         )
+       ON CONFLICT DO NOTHING`,
+      [libraryId, branchId ?? null],
+    );
+  }
+
   async listStaff(
     manager: EntityManager,
     libraryId: string,
@@ -34,6 +94,7 @@ export abstract class AdminStaffDirectoryRepositoryBase {
     limit = 25,
     offset = 0,
   ): Promise<{ items: AdminStaffDirectoryDomain[]; total: number }> {
+    await this.syncMissingLibraryManagers(manager, libraryId, branchId);
     const params: unknown[] = [libraryId];
     let whereSql = ` WHERE s.library_id = $1::uuid AND s.deleted_at IS NULL`;
     if (branchId) {

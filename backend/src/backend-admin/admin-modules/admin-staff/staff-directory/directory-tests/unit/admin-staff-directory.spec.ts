@@ -157,4 +157,47 @@ describe('AdminStaffDirectory unit suite', () => {
     assert.equal(calls.some((sql) => sql.includes('actor_role') || sql.includes('al.detail')), false);
     assert.equal(calls.some((sql) => sql.includes('al.reason AS detail')), true);
   });
+
+  it('listStaff backfills missing library managers from role_user_assignments into public.admin_staff before listing', async () => {
+    const calls: Array<{ sql: string; params?: unknown[] }> = [];
+    const repo = new AdminStaffDirectoryRepository();
+    const manager = {
+      query: async (sql: string, params?: unknown[]) => {
+        calls.push({ sql, params });
+        if (sql.includes('INSERT INTO public.admin_staff')) return [];
+        if (sql.includes('SELECT COUNT(*)')) return [{ total: 1 }];
+        return [
+          {
+            id: STAFF_ID,
+            library_id: LIB_ID,
+            branch_id: BRANCH_ID,
+            branch_name: 'Main Branch',
+            master_user_id: '66666666-6666-4666-8666-666666666666',
+            branch_manager_assignment_id: null,
+            staff_code: 'MGR-666666',
+            name: 'Paan Manager',
+            username: 'paan.mgr',
+            email: 'manager@paan.com',
+            phone: 'N/A',
+            role_label: 'Manager',
+            status: 'ACTIVE',
+            base_salary_minor: '0',
+            currency: 'INR',
+            last_active_at: null,
+            bank_details: null,
+            revision: 0,
+            created_at: '2026-12-17T00:00:00.000Z',
+            updated_at: '2026-12-17T00:00:00.000Z',
+          },
+        ];
+      },
+    } as unknown as EntityManager;
+
+    const result = await repo.listStaff(manager, LIB_ID, BRANCH_ID, undefined, undefined, 25, 0);
+    assert.equal(result.total, 1);
+    assert.equal(result.items[0]?.email, 'manager@paan.com');
+    assert.ok(calls[0]?.sql.includes('INSERT INTO public.admin_staff'));
+    assert.ok(calls[0]?.sql.includes('FROM public.role_user_assignments rua'));
+    assert.deepEqual(calls[0]?.params, [LIB_ID, BRANCH_ID]);
+  });
 });

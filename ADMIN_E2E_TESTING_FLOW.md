@@ -11,7 +11,7 @@
 ## Pre-Flight Checklist (Before Phase 0)
 - [ ] Backend and Frontend production/dev servers running (`http://localhost:3000` reachable, `NEXT_PUBLIC_FRONTEND_DEMO_MODE=false`, PostgreSQL & Redis healthy).
 - [ ] `MASTER_DB` has `superadmin` user + roles/permissions seeded.
-- [ ] PostgreSQL `admin_*`, `manager_*`, `public.branches`, and `superadmin_*` tables synced via `npm --prefix backend run db:migrate` (all 167 master runtime migrations including `id DEFAULT gen_random_uuid()` and `revision integer NOT NULL DEFAULT 0`).
+- [ ] PostgreSQL `admin_*`, `manager_*`, `public.branches` (including `state`), `public.users` (`is_temporary_password`), and `superadmin_*` tables synced via `npm --prefix backend run db:migrate` (all 168 master runtime migrations including `id DEFAULT gen_random_uuid()` and `revision integer NOT NULL DEFAULT 0`; plus `DB_SSL=false` tenant DataSource parity when running against non-SSL PostgreSQL).
 - [ ] Browser storage cleared before starting fresh cross-portal login tests; real browser (`chrome-devtools-mcp` / Playwright) ready with Console, Network, and Mobile Device Emulation (`375×812`, `768×1024`, `1024×768`, `1440×900`) enabled.
 
 ---
@@ -188,6 +188,7 @@
 | 8B.12 | **WhatsApp Logs & Templates Sync** (`8.4`–`8.5`, `public.admin_whatsapp_logs` / `admin_whatsapp_templates`) | **Manager** `communication_whatsapp_templates` & `communication_whatsapp_logs` ↔ **Admin** | Manager test/alert/reminder logs appear in Admin `communication_whatsapp_logs` (retry works); Manager template edits sync to Admin; Admin template soft-deletes remove from Manager. | [ ] |
 | 8B.13 | **Notifications Dispatch, Read & Dismiss Sync** (`8.3`, `public.admin_notifications`) | **Superadmin** `communication_notification_center` → **Admin** `communication_notification_center` & Bell ↔ **Manager** Notification Center & Bell | Superadmin dispatches (`GLOBAL`/`ACCOUNT_SPECIFIC`/`BRANCH_SPECIFIC`), Admin notifications, read/unread state, and soft-deletes (`DELETE .../:id`) stay synced across Superadmin, Admin, and Manager after reload. | [ ] |
 | 8B.14 | **Admin Profile Edit & Audit Trail Sync** (`1.1.1`, `public.superadmin_users_directory_records` / `public.audit_logs`) | **Admin** `settings_profile?view=edit` → **Superadmin** `users_directory`, `system_audit_logs` & Admin `settings_security -> Audit Trail` | Admin profile changes propagate to Superadmin `users_directory`; Admin mutations persist in `public.audit_logs` with accurate `actor_id` and `?format=rag` PII redaction. | [ ] |
+| 8B.15 | **Superadmin Manager / Seeded User → Admin `staff_directory` Sync** (`public.users` + `public.role_user_assignments` ↔ `public.admin_staff`) | **Superadmin** `users_directory` (or seeded Manager account) → **Admin** `/admin/admin_staff/staff_directory` → **Manager** `/auth/login` | A Manager created/updated via Superadmin Users Directory or seeded in `public.users` + `public.role_user_assignments` automatically appears in Admin **Staff & Managers** (`public.admin_staff`) with synced status (`ACTIVE`/`SUSPENDED`), editable in Admin, and able to sign in at `/auth/login`. | [ ] |
 
 ---
 
