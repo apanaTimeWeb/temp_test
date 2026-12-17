@@ -1,10 +1,13 @@
 'use client';
 
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { Check, Search, X } from 'lucide-react';
 import type { ComboboxOption } from '@/components/ui/combobox/SearchableCombobox';
 
 interface SearchableComboboxPopoverProps {
+  popoverRef: React.RefObject<HTMLDivElement>;
+  positionStyle: React.CSSProperties;
   searchInputRef: React.RefObject<HTMLInputElement>;
   listboxRef: React.RefObject<HTMLUListElement>;
   search: string;
@@ -20,6 +23,8 @@ interface SearchableComboboxPopoverProps {
 }
 
 export function SearchableComboboxPopover({
+  popoverRef,
+  positionStyle,
   searchInputRef,
   listboxRef,
   search,
@@ -33,11 +38,16 @@ export function SearchableComboboxPopover({
   onSelect,
   ariaLabel,
 }: SearchableComboboxPopoverProps) {
-  return (
+  if (typeof document === 'undefined') {
+    return null;
+  }
+
+  return createPortal(
     <div
+      ref={popoverRef}
       role="presentation"
-      className="absolute z-50 left-0 right-0 mt-1.5 rounded-xl border border-border bg-card shadow-dialog overflow-hidden"
-      style={{ backgroundColor: 'var(--color-bg-card, #111111)' }}
+      className="fixed z-[120] rounded-xl border border-border bg-card shadow-dialog overflow-hidden"
+      style={positionStyle}
     >
       <div className="p-2 border-b border-border bg-card flex items-center gap-2">
         <div className="relative flex items-center flex-1 min-w-0">
@@ -117,6 +127,7 @@ export function SearchableComboboxPopover({
           })
         )}
       </ul>
-    </div>
+    </div>,
+    document.body
   );
 }

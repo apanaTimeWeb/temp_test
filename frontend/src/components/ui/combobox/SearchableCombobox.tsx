@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useEffect, useId } from 'react';
+import React, { useState, useRef, useEffect, useLayoutEffect, useCallback, useId } from 'react';
 import { ChevronDown, X } from 'lucide-react';
 import { SearchableComboboxPopover } from '@/components/ui/combobox/SearchableComboboxPopover';
 
@@ -56,14 +56,25 @@ export function SearchableCombobox({
   const [isOpen, setIsOpen] = useState(false);
   const [internalSearch, setInternalSearch] = useState('');
   const [highlightedIndex, setHighlightedIndex] = useState<number>(-1);
+  const [popoverStyle, setPopoverStyle] = useState<React.CSSProperties>({});
 
   const containerRef = useRef<HTMLDivElement>(null);
+  const popoverRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const listboxRef = useRef<HTMLUListElement>(null);
 
   const isControlled = controlledSearch !== undefined;
   const search = isControlled ? controlledSearch : internalSearch;
-  const setSearch = isControlled ? (val: string) => onSearchChange?.(val) : setInternalSearch;
+  const setSearch = useCallback(
+    (val: string) => {
+      if (isControlled) {
+        onSearchChange?.(val);
+      } else {
+        setInternalSearch(val);
+      }
+    },
+    [isControlled, onSearchChange],
+  );
 
   const selectedOption = options.find((opt) => opt.value === value);
 
@@ -77,17 +88,65 @@ export function SearchableCombobox({
     );
   });
 
+  // Position floating portal relative to trigger and flip upward when near viewport bottom
+  const updatePopoverPosition = useCallback(() => {
+    const triggerEl = containerRef.current;
+    if (!triggerEl || typeof window === 'undefined') return;
+    const rect = triggerEl.getBoundingClientRect();
+    const viewportPadding = 8;
+    const estimatedHeight = 290;
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const openAbove = spaceBelow < estimatedHeight && rect.top > spaceBelow;
+    const maxAllowedWidth = Math.max(200, window.innerWidth - viewportPadding * 2);
+    const width = rect.width > 0 ? Math.min(rect.width, maxAllowedWidth) : undefined;
+    const clampedLeft =
+      rect.width > 0
+        ? Math.max(viewportPadding, Math.min(rect.left, window.innerWidth - (width ?? 240) - viewportPadding))
+        : viewportPadding;
+
+    if (openAbove) {
+      setPopoverStyle({
+        bottom: Math.max(viewportPadding, window.innerHeight - rect.top + 6),
+        left: clampedLeft,
+        width,
+        minWidth: rect.width > 0 ? undefined : 220,
+      });
+    } else {
+      setPopoverStyle({
+        top: Math.max(viewportPadding, rect.bottom + 6),
+        left: clampedLeft,
+        width,
+        minWidth: rect.width > 0 ? undefined : 220,
+      });
+    }
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!isOpen) return;
+    updatePopoverPosition();
+    window.addEventListener('scroll', updatePopoverPosition, true);
+    window.addEventListener('resize', updatePopoverPosition);
+    return () => {
+      window.removeEventListener('scroll', updatePopoverPosition, true);
+      window.removeEventListener('resize', updatePopoverPosition);
+    };
+  }, [isOpen, updatePopoverPosition]);
+
   // Close on outside click
   useEffect(() => {
+    if (!isOpen) return;
     function handleClickOutside(event: MouseEvent) {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+      const target = event.target as Node;
+      const insideContainer = containerRef.current?.contains(target);
+      const insidePopover = popoverRef.current?.contains(target);
+      if (!insideContainer && !insidePopover) {
         setIsOpen(false);
         setSearch('');
       }
     }
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+  }, [isOpen, setSearch]);
 
   // Focus search input when dropdown opens
   useEffect(() => {
@@ -221,6 +280,8 @@ export function SearchableCombobox({
       {/* Dropdown Popover */}
       {isOpen && (
         <SearchableComboboxPopover
+          popoverRef={popoverRef}
+          positionStyle={popoverStyle}
           searchInputRef={searchInputRef}
           listboxRef={listboxRef}
           search={search}

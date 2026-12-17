@@ -117,7 +117,10 @@ export default function useAdminStaffDirectory() {
       (m) => m.username.toLowerCase() === values.username.trim().toLowerCase() || m.email.toLowerCase() === values.email.trim().toLowerCase(),
     );
     if (duplicate) return 'duplicate';
-    const tempPassword = `Mgr@${values.username.trim().slice(0, 4).toUpperCase()}2026`;
+    const tempPassword =
+      values.passwordSetup === 'manual'
+        ? (values.manualPassword?.trim() ?? '')
+        : `Mgr@${values.username.trim().slice(0, 4).toUpperCase()}2026`;
     const idempotencyKey = createKeyRef.current ?? (createKeyRef.current = createIdempotencyKey());
     try {
       await createMutation.mutateAsync({

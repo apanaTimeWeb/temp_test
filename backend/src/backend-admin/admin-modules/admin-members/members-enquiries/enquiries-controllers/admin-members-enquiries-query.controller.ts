@@ -65,6 +65,20 @@ export class AdminMembersEnquiriesQueryController {
     return this.service.listStaffOptions(libraryId, resolveAuthorizedBranchId(tenantContext, branchId));
   }
 
+  @Get('shifts')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_MEMBERS_ENQUIRIES_RATE_TIER)
+  @ApiOperation({ summary: 'List active shift options for CRM enquiry intake' })
+  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiQuery({ name: 'branchId', required: false })
+  listShiftOptions(
+    @AdminTenantScope() tenantContext?: AdminTenantContext,
+    @AdminTenantId() libraryId?: string,
+    @Query('branchId') branchId?: string,
+  ): Promise<ApiSuccess<Array<{ id: string; name: string; startTime: string; endTime: string }>>> {
+    return this.service.listShiftOptions(libraryId, resolveAuthorizedBranchId(tenantContext, branchId));
+  }
+
   @Get(':id')
   @HttpCode(HttpStatus.OK)
   @SetMetadata('rateLimitTier', ADMIN_MEMBERS_ENQUIRIES_RATE_TIER)

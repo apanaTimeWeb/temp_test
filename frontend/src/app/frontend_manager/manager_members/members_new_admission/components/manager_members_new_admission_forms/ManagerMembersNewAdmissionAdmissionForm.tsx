@@ -40,6 +40,26 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
 
   const [conversionOrigin, setConversionOrigin] = useState<{ enquiryId: string; name: string } | null>(null);
   const { liveOptions, submitLiveAdmission, isOptionsError, refetchOptions } = useManagerMembersNewAdmissionLiveData();
+  const seatOptions = useMemo(
+    () =>
+      liveOptions.availableSeats.map((seat) => ({
+        value: seat.seatCode,
+        label: seat.seatCode,
+        badge: 'Available',
+      })),
+    [liveOptions.availableSeats],
+  );
+  const lockerOptions = useMemo(
+    () => [
+      { value: '', label: 'No Locker Required' },
+      ...liveOptions.availableLockers.map((locker) => ({
+        value: locker.lockerCode,
+        label: locker.lockerCode,
+        badge: 'Available',
+      })),
+    ],
+    [liveOptions.availableLockers],
+  );
   const urlEnquiryId = searchParams.get('enquiryId')?.trim() || '';
   const urlEnquiryName = searchParams.get('name')?.trim() || '';
 
@@ -232,6 +252,8 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
                 selectedShifts={selectedShifts}
                 onToggleShift={handleToggleShift}
                 watchedShift={watchedShift}
+                seatOptions={seatOptions}
+                lockerOptions={lockerOptions}
               />
               {/* BUG-14: Pass setValue and watch for RHF KYC document integration */}
               <ManagerMembersNewAdmissionAdmissionDocumentSection setValue={setValue} watch={watch} />

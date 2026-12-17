@@ -24,6 +24,8 @@ export function ManagerMembersNewAdmissionAdmissionEnrollmentSection({
   selectedShifts: propSelectedShifts,
   onToggleShift: propOnToggleShift,
   watchedShift: propWatchedShift,
+  seatOptions,
+  lockerOptions,
 }: ManagerMembersNewAdmissionAdmissionEnrollmentSectionProps) {
   const tManagerUi = useTranslations('manager.manager_new_admission.ui');
   const watchedShift = propWatchedShift ?? (watch ? watch('shift') : '');
@@ -177,7 +179,7 @@ export function ManagerMembersNewAdmissionAdmissionEnrollmentSection({
             </label>
             <SearchableCombobox
               id="admission-seat"
-              options={MANAGER_ADMISSION_SEAT_OPTIONS}
+              options={seatOptions ?? MANAGER_ADMISSION_SEAT_OPTIONS}
               value={watchedSeat}
               onChange={(val) => setValue?.('seat', val, { shouldValidate: true, shouldDirty: true })}
               placeholder="Search / Select Available Seat..."
@@ -191,7 +193,7 @@ export function ManagerMembersNewAdmissionAdmissionEnrollmentSection({
             <label className="mgr-label" htmlFor="admission-locker">{tManagerUi('locker_optional')}</label>
             <SearchableCombobox
               id="admission-locker"
-              options={MANAGER_ADMISSION_LOCKER_OPTIONS}
+              options={lockerOptions ?? MANAGER_ADMISSION_LOCKER_OPTIONS}
               value={watchedLocker}
               onChange={(val) => setValue?.('locker', val, { shouldValidate: true, shouldDirty: true })}
               placeholder="Select Locker (Optional)..."

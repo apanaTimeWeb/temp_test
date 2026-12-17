@@ -155,7 +155,7 @@
     "ACTION_EDIT_MEMBER": "Edit member",
     "MEMBER_EDIT_TITLE": "Edit demo member",
     "MEMBER_EDIT_FORM_NOTICE": "Changes remain in this in-memory demo session and do not update a server record.",
-    "SAVE_DEMO_CHANGES": "Save demo changes",
+    "SAVE_DEMO_CHANGES": "Save changes",
     "MEMBER_UPDATE_DEMO_SUCCESS": "Member {name} updated successfully.",
     "ROUTE_ERROR_TITLE": "Members could not be loaded",
     "ROUTE_ERROR_DESCRIPTION": "An unexpected error interrupted the Members page. You can try loading it again.",

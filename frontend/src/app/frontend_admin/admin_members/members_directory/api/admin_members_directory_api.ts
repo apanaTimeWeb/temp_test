@@ -1,5 +1,5 @@
 import type { AdminMembersStatus } from '@/app/frontend_admin/admin_members/members_directory/config/admin_members_directory.url_config';
-import { ADMIN_MEMBERS_API_LEDGER, ADMIN_MEMBERS_API_LIST, ADMIN_MEMBERS_API_WAIVERS } from '@/app/frontend_admin/admin_members/members_directory/config/admin_members_directory.url_config';
+import { ADMIN_MEMBERS_API_LEDGER, ADMIN_MEMBERS_API_LIST, ADMIN_MEMBERS_API_OPTIONS, ADMIN_MEMBERS_API_WAIVERS } from '@/app/frontend_admin/admin_members/members_directory/config/admin_members_directory.url_config';
 import type { AdminMembersDocumentItem, AdminMembersMember } from '@/app/frontend_admin/admin_members/members_directory/schemas/AdminMembersDirectorySchema';
 import { apiFetch } from '@/lib/api';
 import { displayValue } from '@/lib/display_value';
@@ -218,4 +218,25 @@ export async function grantAdminMemberWaiver(
     throw new Error(res.message || 'Failed to grant fee waiver');
   }
   return res.data;
+}
+
+export interface AdminMemberDirectoryLiveOptions {
+  plans: Array<{ id: string; name: string; priceMinor: string; durationDays: number }>;
+  shifts: Array<{ id: string; name: string; startTime: string; endTime: string }>;
+  seats: Array<{ id: string; seatCode: string }>;
+  lockers: Array<{ id: string; lockerCode: string }>;
+}
+
+export async function fetchAdminMembersDirectoryOptions(branchId?: string): Promise<AdminMemberDirectoryLiveOptions> {
+  const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
+  const res = await apiFetch<AdminMemberDirectoryLiveOptions>(`${ADMIN_MEMBERS_API_OPTIONS}${qs}`, { method: 'GET' });
+  if (!res.success || !res.data) {
+    return { plans: [], shifts: [], seats: [], lockers: [] };
+  }
+  return {
+    plans: Array.isArray(res.data.plans) ? res.data.plans : [],
+    shifts: Array.isArray(res.data.shifts) ? res.data.shifts : [],
+    seats: Array.isArray(res.data.seats) ? res.data.seats : [],
+    lockers: Array.isArray(res.data.lockers) ? res.data.lockers : [],
+  };
 }

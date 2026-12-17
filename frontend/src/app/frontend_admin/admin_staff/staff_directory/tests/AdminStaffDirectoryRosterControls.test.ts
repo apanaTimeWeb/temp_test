@@ -1,4 +1,4 @@
-import type { AdminStaffDirectoryManager } from '@/app/frontend_admin/admin_staff/staff_directory/schemas/AdminStaffDirectorySchema';
+import { createAdminStaffDirectoryCreateManagerSchema, type AdminStaffDirectoryManager } from '@/app/frontend_admin/admin_staff/staff_directory/schemas/AdminStaffDirectorySchema';
 import { describe, expect, it } from 'vitest';
 
 describe('Admin Staff Directory Roster & Matrix Controls', () => {
@@ -130,5 +130,32 @@ describe('Admin Staff Directory Roster & Matrix Controls', () => {
     expect(rows).toHaveLength(4);
     expect(rows[0]).toEqual(['"Members"', '"members.create"', '"Create new member"', '"Enabled"']);
     expect(rows[1]).toEqual(['"Members"', '"members.delete"', '"Delete member"', '"Disabled"']);
+  });
+
+  it('validates manual password setup when manual mode is selected', () => {
+    const schema = createAdminStaffDirectoryCreateManagerSchema({
+      nameRequired: 'Name required',
+      nameTooLong: 'Name too long',
+      usernameTooShort: 'Username too short',
+      usernameTooLong: 'Username too long',
+      emailInvalid: 'Email invalid',
+      phoneInvalid: 'Phone invalid',
+      phoneTooLong: 'Phone too long',
+      branchRequired: 'Branch required',
+      passwordInvalid: 'Password must be at least 8 characters',
+    });
+
+    const basePayload = {
+      fullName: 'Rohan Sharma',
+      username: 'rohan.mgr',
+      email: 'rohan@library.test',
+      phone: '+91 9876543210',
+      branchId: 'branch-1',
+      initialStatus: 'Active' as const,
+    };
+
+    expect(schema.safeParse({ ...basePayload, passwordSetup: 'auto' }).success).toBe(true);
+    expect(schema.safeParse({ ...basePayload, passwordSetup: 'manual', manualPassword: 'short' }).success).toBe(false);
+    expect(schema.safeParse({ ...basePayload, passwordSetup: 'manual', manualPassword: 'StrongPass@123' }).success).toBe(true);
   });
 });

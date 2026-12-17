@@ -9,6 +9,7 @@ interface ManagerMembersGroupAdmissionTableViewProps {
   removeStudent: (index: number) => void;
   shiftOptions: string[];
   planOptions: string[];
+  seatOptions?: string[];
 }
 
 export function ManagerMembersGroupAdmissionTableView({
@@ -17,7 +18,9 @@ export function ManagerMembersGroupAdmissionTableView({
   removeStudent,
   shiftOptions,
   planOptions,
+  seatOptions,
 }: ManagerMembersGroupAdmissionTableViewProps) {
+  const effectiveSeats = seatOptions ?? ALL_SEAT_OPTIONS;
   return (
     <div className="border border-border rounded-xl overflow-x-auto w-full">
       <table className="w-full text-xs min-w-[720px]">
@@ -126,7 +129,7 @@ export function ManagerMembersGroupAdmissionTableView({
                     onChange={(e) => updateStudent(index, 'seatPreference', e.target.value)}
                   >
                     <option value="Any Seat">Any Seat</option>
-                    {ALL_SEAT_OPTIONS.map((st) => (
+                    {effectiveSeats.map((st) => (
                       <option key={st} value={st}>
                         {st}
                       </option>

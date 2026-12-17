@@ -31,6 +31,7 @@ export const ADMIN_MEMBERS_ENQUIRIES_API = {
   STATUS: (id: string) => `${ADMIN_ENQUIRIES_API_DETAIL(id)}/status` as const,
   FOLLOW_UPS: (id: string) => `${ADMIN_ENQUIRIES_API_DETAIL(id)}/follow-ups` as const,
   STAFF_USERS: '/api/v1/admin/crm/staff',
+  SHIFTS: '/api/v1/admin/crm/shifts',
 } as const;
 
 /** Compatibility constant retained for existing route consumers; its value is unchanged. */

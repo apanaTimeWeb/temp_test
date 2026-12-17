@@ -26,6 +26,7 @@ export interface AdminStaffDirectoryCreateManagerValidationMessages {
   phoneInvalid: string;
   phoneTooLong: string;
   branchRequired: string;
+  passwordInvalid?: string;
 }
 
 export function createAdminStaffDirectoryCreateManagerSchema(messages: AdminStaffDirectoryCreateManagerValidationMessages) {
@@ -34,9 +35,18 @@ export function createAdminStaffDirectoryCreateManagerSchema(messages: AdminStaf
     username: z.string().trim().min(3, messages.usernameTooShort).max(60, messages.usernameTooLong),
     email: z.string().trim().email(messages.emailInvalid),
     phone: z.string().trim().max(20, messages.phoneTooLong).refine((value) => { const digits = value.replace(/\D/g, ''); return digits.length >= 8 && digits.length <= 15; }, messages.phoneInvalid),
-    passwordSetup: z.literal('auto'),
+    passwordSetup: z.enum(['auto', 'manual']),
+    manualPassword: z.string().optional(),
     branchId: z.string().trim().min(1, messages.branchRequired),
     initialStatus: z.enum(ADMIN_STAFF_DIRECTORY_INITIAL_STATUS_OPTIONS),
+  }).superRefine((val, ctx) => {
+    if (val.passwordSetup === 'manual' && (!val.manualPassword || val.manualPassword.trim().length < 8)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['manualPassword'],
+        message: messages.passwordInvalid ?? 'Enter an initial password with at least 8 characters.',
+      });
+    }
   });
 }
 

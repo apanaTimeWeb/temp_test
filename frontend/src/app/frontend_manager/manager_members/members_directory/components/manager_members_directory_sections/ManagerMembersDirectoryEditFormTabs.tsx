@@ -17,15 +17,13 @@ export interface ManagerMembersDirectoryEditFormTabsProps {
 }
 
 const SHIFT_OPTIONS = [
-  { id: 'Morning', label: 'Morning Shift', hours: '06:00 AM â€“ 02:00 PM', badge: '8 Hrs', fullName: 'Morning (06:00 AM â€“ 02:00 PM)' },
-  { id: 'Afternoon', label: 'Afternoon Shift', hours: '11:00 AM â€“ 04:00 PM', badge: '5 Hrs', fullName: 'Afternoon (11:00 AM â€“ 04:00 PM)' },
-  { id: 'Evening', label: 'Evening Shift', hours: '02:00 PM â€“ 10:00 PM', badge: '8 Hrs', fullName: 'Evening (02:00 PM â€“ 10:00 PM)' },
-  { id: 'Night', label: 'Night Shift', hours: '10:00 PM â€“ 06:00 AM', badge: '8 Hrs', fullName: 'Night (10:00 PM â€“ 06:00 AM)' },
-  { id: 'Full Day', label: 'Full Day Access', hours: '06:00 AM â€“ 10:00 PM', badge: '16 Hrs', fullName: 'Full Day (06:00 AM â€“ 10:00 PM)' },
+  { id: 'Morning', label: 'Morning Shift', hours: '06:00 AM – 02:00 PM', badge: '8 Hrs', fullName: 'Morning (06:00 AM – 02:00 PM)' },
+  { id: 'Afternoon', label: 'Afternoon Shift', hours: '11:00 AM – 04:00 PM', badge: '5 Hrs', fullName: 'Afternoon (11:00 AM – 04:00 PM)' },
+  { id: 'Evening', label: 'Evening Shift', hours: '02:00 PM – 10:00 PM', badge: '8 Hrs', fullName: 'Evening (02:00 PM – 10:00 PM)' },
+  { id: 'Night', label: 'Night Shift', hours: '10:00 PM – 06:00 AM', badge: '8 Hrs', fullName: 'Night (10:00 PM – 06:00 AM)' },
+  { id: 'Full Day', label: 'Full Day Access', hours: '06:00 AM – 10:00 PM', badge: '16 Hrs', fullName: 'Full Day (06:00 AM – 10:00 PM)' },
 ];
 
-const SEAT_PRESETS = Array.from({ length: 30 }, (_, i) => `S-${String(i + 1).padStart(2, '0')}`);
-const LOCKER_PRESETS = Array.from({ length: 20 }, (_, i) => `L-${String(i + 1).padStart(2, '0')}`);
 const FLOORS = ['Ground Floor (AC Hall)', '1st Floor (General Study)', '2nd Floor (Silent Zone)'];
 const GOALS = ['UPSC Civil Services', 'State PSC', 'SSC CGL / CHSL', 'Banking / IBPS / SBI', 'NEET (Medical)', 'JEE (Engineering)', 'CA / CS / Commerce', 'General Studies & Research'];
 const INPUT_CLS = 'mgr-input w-full focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2 outline-none';
@@ -39,14 +37,14 @@ export function ManagerMembersDirectoryEditFormTabs({ activeTab, formData, onCha
   );
   const liveSeats = useMemo(() => {
     const dbSeats = (editOptions.availableSeats ?? []).map((s) => s.seatCode).filter(Boolean);
-    return Array.from(new Set([...(formData.seat ? [formData.seat] : []), ...(dbSeats.length > 0 ? dbSeats : SEAT_PRESETS)]));
+    return Array.from(new Set([...(formData.seat && formData.seat !== 'Unassigned' ? [formData.seat] : []), ...dbSeats]));
   }, [editOptions.availableSeats, formData.seat]);
   const liveLockers = useMemo(() => {
     const dbLockers = (editOptions.availableLockers ?? []).map((l) => l.lockerCode).filter(Boolean);
     return Array.from(
       new Set([
         ...(formData.locker && formData.locker !== 'None' ? [formData.locker] : []),
-        ...(dbLockers.length > 0 ? dbLockers : LOCKER_PRESETS),
+        ...dbLockers,
       ]),
     );
   }, [editOptions.availableLockers, formData.locker]);

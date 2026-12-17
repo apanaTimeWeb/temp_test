@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 // RESPONSIBILITY: Render the student KYC and document upload section during admission. It does not own backend persistence or cross-feature business logic.
 
 import type { ManagerMembersNewAdmissionAdmissionFormValues } from '@/app/frontend_manager/manager_members/members_new_admission/schemas/ManagerMembersNewAdmissionAdmissionSchema';
@@ -78,19 +78,24 @@ export function ManagerMembersNewAdmissionAdmissionDocumentSection({
                 className="mgr-select mgr-input-with-icon"
               >
                 <option value="Aadhaar Card">Aadhaar Card (UIDAI)</option>
+                <option value="PAN Card">PAN Card</option>
+                <option value="Passport">Passport</option>
+                <option value="Driving License">Driving License</option>
+                <option value="Voter ID">Voter ID (EPIC)</option>
+                <option value="Student ID Card">College / Student ID Card</option>
               </select>
             </div>
           </div>
 
           <div className="mgr-form-field">
-            <label className="mgr-label" htmlFor="admission-doc-number">Aadhaar Number / ID</label>
+            <label className="mgr-label" htmlFor="admission-doc-number">{docType} Number / ID</label>
             <input
               id="admission-doc-number"
               type="text"
               value={docNumber}
               onChange={handleDocNumberChange}
               maxLength={100}
-              placeholder="e.g. 5489 1234 5678"
+              placeholder={docType === 'Aadhaar Card' ? 'e.g. 5489 1234 5678' : `Enter ${docType} number`}
               className="mgr-input"
             />
           </div>

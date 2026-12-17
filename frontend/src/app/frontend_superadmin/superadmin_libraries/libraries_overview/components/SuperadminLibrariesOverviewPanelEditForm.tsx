@@ -41,7 +41,7 @@ export default function SuperadminLibrariesOverviewPanelEditForm({
           <label htmlFor="superadmin-libraries-name" className={LABEL_CLS}>
             {t('COPY.LIBRARY_NAME')}
           </label>
-          <input maxLength={30}
+          <input maxLength={120}
             id="superadmin-libraries-name"
             className={INPUT_CLS}
             aria-invalid={Boolean(errors.name)}
@@ -64,7 +64,7 @@ export default function SuperadminLibrariesOverviewPanelEditForm({
           <label htmlFor="superadmin-libraries-owner" className={LABEL_CLS}>
             {t('COPY.OWNER_NAME')}
           </label>
-          <input maxLength={30}
+          <input maxLength={120}
             id="superadmin-libraries-owner"
             className={INPUT_CLS}
             aria-invalid={Boolean(errors.owner)}
@@ -85,7 +85,7 @@ export default function SuperadminLibrariesOverviewPanelEditForm({
           <label htmlFor="superadmin-libraries-email" className={LABEL_CLS}>
             {t('COPY.EMAIL')}
           </label>
-          <input maxLength={30}
+          <input maxLength={254}
             id="superadmin-libraries-email"
             type="email"
             autoComplete="email"

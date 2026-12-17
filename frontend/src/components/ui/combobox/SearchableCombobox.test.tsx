@@ -46,5 +46,26 @@ describe('SearchableCombobox primitive', () => {
     fireEvent.click(screen.getByText('Third Choice'));
     expect(handleChange).toHaveBeenCalledWith('3');
   });
+
+  it('portals popover into document.body so parent stacking contexts do not clip it', () => {
+    const { container } = render(
+      <div data-testid="card-wrapper">
+        <SearchableCombobox options={sampleOptions} value="" onChange={vi.fn()} />
+      </div>
+    );
+
+    fireEvent.click(screen.getByRole('button'));
+    const listbox = screen.getByRole('listbox');
+    expect(container.contains(listbox)).toBe(false);
+    expect(document.body.contains(listbox)).toBe(true);
+
+    // Clicking inside the portaled search input keeps the listbox open
+    fireEvent.mouseDown(screen.getByPlaceholderText('Type to search...'));
+    expect(screen.getByRole('listbox')).toBeInTheDocument();
+
+    // Clicking outside both trigger and portal closes the listbox
+    fireEvent.mouseDown(document.body);
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  });
 });
 

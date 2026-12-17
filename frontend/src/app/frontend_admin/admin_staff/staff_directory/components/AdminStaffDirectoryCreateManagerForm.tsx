@@ -53,15 +53,17 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
       phoneInvalid: t('VALIDATION_PHONE'),
       phoneTooLong: t('VALIDATION_PHONE_TOO_LONG'),
       branchRequired: t('VALIDATION_BRANCH'),
+      passwordInvalid: t('VALIDATION_PASSWORD'),
     }),
     [t]
   );
 
   const form = useForm<AdminStaffDirectoryCreateManagerFormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { fullName: '', username: '', email: '', phone: '', passwordSetup: 'auto', branchId: '' as unknown as 'b1', initialStatus: 'Active' },
+    defaultValues: { fullName: '', username: '', email: '', phone: '', passwordSetup: 'auto', manualPassword: '', branchId: '' as unknown as 'b1', initialStatus: 'Active' },
     mode: 'onBlur',
   });
+  const passwordSetup = form.watch('passwordSetup');
 
   const errors = form.formState.errors;
   const handleBlockedNavigation = useCallback((href: string) => { setPendingHref(href); setShowDiscardDialog(true); }, []);
@@ -81,7 +83,10 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
           if (result === 'created') {
             const rawBranch = values.branchId;
             const branchName = branches.find((b) => b.id === rawBranch)?.name || branches[0]?.name || '—';
-            const tempPassword = `Mgr@${values.username.slice(0, 4).toUpperCase()}2026`;
+            const tempPassword =
+              values.passwordSetup === 'manual'
+                ? (values.manualPassword?.trim() ?? '')
+                : `Mgr@${values.username.trim().slice(0, 4).toUpperCase()}2026`;
             setCreatedManagerCreds({
               fullName: values.fullName.trim(), username: values.username.trim(),
               tempPassword, branchName, phone: values.phone.trim(), email: values.email.trim(),
@@ -138,8 +143,29 @@ export default function AdminStaffDirectoryCreateManagerForm({ onCreate, canCrea
             <label htmlFor="admin-staff-users-password-setup" className="admin-label">{t('PASSWORD_SETUP')}</label>
             <select id="admin-staff-users-password-setup" className="admin-input" required {...form.register('passwordSetup')}>
               <option value="auto">{t('PASSWORD_SETUP_PREVIEW')}</option>
+              <option value="manual">{t('PASSWORD_SETUP_MANUAL')}</option>
             </select>
           </div>
+          {passwordSetup === 'manual' && (
+            <div>
+              <label htmlFor="admin-staff-users-manual-password" className="admin-label">{t('MANUAL_PASSWORD')}</label>
+              <input
+                id="admin-staff-users-manual-password"
+                type="password"
+                autoComplete="new-password"
+                className="admin-input"
+                placeholder={t('MANUAL_PASSWORD_PLACEHOLDER')}
+                {...form.register('manualPassword')}
+                aria-invalid={Boolean(errors.manualPassword)}
+                aria-describedby={errors.manualPassword ? 'admin-staff-users-manual-password-error' : undefined}
+              />
+              {errors.manualPassword && (
+                <p id="admin-staff-users-manual-password-error" className="admin-error" role="alert">
+                  {errors.manualPassword.message}
+                </p>
+              )}
+            </div>
+          )}
           <div>
             <label htmlFor="admin-staff-users-branch" className="admin-label">{t('BRANCH_ASSIGNMENT')}</label>
             <SearchableCombobox

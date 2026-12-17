@@ -296,4 +296,62 @@ export class AdminMembersDirectoryRepository extends AdminMembersDirectoryReposi
         }
       : null;
   }
+
+  /**
+   * [Scope: TENANT_DB] Lists live plans, shifts, free seats, and free lockers for member enrollment/editing.
+   */
+  async listOptions(
+    manager: EntityManager,
+    libraryId: string,
+    branchId?: string,
+  ): Promise<{
+    plans: Array<{ id: string; name: string; priceMinor: string; durationDays: number }>;
+    shifts: Array<{ id: string; name: string; startTime: string; endTime: string }>;
+    seats: Array<{ id: string; seatCode: string }>;
+    lockers: Array<{ id: string; lockerCode: string }>;
+  }> {
+    const branchParams = branchId ? [libraryId, branchId] : [libraryId];
+    const branchClause = branchId ? ' AND branch_id = $2::uuid' : '';
+    const planBranchClause = branchId
+      ? ` AND (branch_applicability IS NULL OR UPPER(branch_applicability) = 'ALL' OR branch_applicability ILIKE '%' || $2 || '%')`
+      : '';
+
+    const plans = (await manager.query(
+      `SELECT id::text AS id, name, price_minor::text AS "priceMinor", duration_days AS "durationDays"
+         FROM public.admin_membership_plans
+        WHERE library_id = $1::uuid AND status = 'ACTIVE' AND deleted_at IS NULL${planBranchClause}
+        ORDER BY duration_days ASC, name ASC
+        LIMIT 100`,
+      branchParams,
+    )) as Array<{ id: string; name: string; priceMinor: string; durationDays: number }>;
+
+    const shifts = (await manager.query(
+      `SELECT id::text AS id, name, start_time AS "startTime", end_time AS "endTime"
+         FROM public.admin_shifts
+        WHERE library_id = $1::uuid${branchClause} AND active = true AND deleted_at IS NULL
+        ORDER BY start_time ASC, name ASC
+        LIMIT 100`,
+      branchParams,
+    )) as Array<{ id: string; name: string; startTime: string; endTime: string }>;
+
+    const seats = (await manager.query(
+      `SELECT id::text AS id, seat_code AS "seatCode"
+         FROM public.admin_seats
+        WHERE library_id = $1::uuid${branchClause} AND status = 'FREE' AND deleted_at IS NULL
+        ORDER BY seat_code ASC
+        LIMIT 500`,
+      branchParams,
+    )) as Array<{ id: string; seatCode: string }>;
+
+    const lockers = (await manager.query(
+      `SELECT id::text AS id, locker_code AS "lockerCode"
+         FROM public.admin_lockers
+        WHERE library_id = $1::uuid${branchClause} AND status = 'FREE' AND deleted_at IS NULL
+        ORDER BY locker_code ASC
+        LIMIT 500`,
+      branchParams,
+    )) as Array<{ id: string; lockerCode: string }>;
+
+    return { plans, shifts, seats, lockers };
+  }
 }

@@ -20,4 +20,6 @@ export const ADMIN_MEMBERS_ENQUIRIES_QUERY_KEYS = {
     [...ADMIN_MEMBERS_ENQUIRIES_QUERY_KEYS.details(), normalizeScope(scope), id] as const,
   staff: (scope?: AdminMembersEnquiriesQueryScope) =>
     [...ADMIN_MEMBERS_ENQUIRIES_QUERY_KEYS.all, 'staff', normalizeScope(scope)] as const,
+  shifts: (scope?: AdminMembersEnquiriesQueryScope) =>
+    [...ADMIN_MEMBERS_ENQUIRIES_QUERY_KEYS.all, 'shifts', normalizeScope(scope)] as const,
 } as const;

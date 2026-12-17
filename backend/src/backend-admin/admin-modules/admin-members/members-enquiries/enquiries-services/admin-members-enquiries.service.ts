@@ -261,4 +261,29 @@ export class AdminMembersEnquiriesService {
       throw new AdminMembersEnquiriesTransactionFailedException();
     }
   }
+
+  /**
+   * @description Lists active shift options owned by CRM enquiries workflow.
+   */
+  async listShiftOptions(
+    libraryId?: string,
+    branchId?: string,
+  ): Promise<ApiSuccess<Array<{ id: string; name: string; startTime: string; endTime: string }>>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const ds = this.assertDb();
+    try {
+      const items = await this.repository.listShiftOptions(ds.manager, validLibraryId, validBranchId);
+      return {
+        success: true,
+        message: 'ADMIN.ENQUIRY_SHIFTS_LISTED',
+        data: items,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminMembersEnquiriesTransactionFailedException();
+    }
+  }
 }

@@ -11,6 +11,7 @@ interface ManagerMembersGroupAdmissionCardViewProps {
   removeStudent: (index: number) => void;
   shiftOptions: string[];
   planOptions: string[];
+  seatOptions?: string[];
 }
 
 export function ManagerMembersGroupAdmissionCardView({
@@ -19,7 +20,9 @@ export function ManagerMembersGroupAdmissionCardView({
   removeStudent,
   shiftOptions,
   planOptions,
+  seatOptions,
 }: ManagerMembersGroupAdmissionCardViewProps) {
+  const effectiveSeats = seatOptions ?? ALL_SEAT_OPTIONS;
   return (
     <div className="space-y-4">
       {manualRows.map((row, index) => (
@@ -173,7 +176,7 @@ export function ManagerMembersGroupAdmissionCardView({
               <SearchableCombobox
                 options={[
                   { value: 'Any Seat', label: 'Any Available Seat' },
-                  ...ALL_SEAT_OPTIONS.map((st): ComboboxOption => ({ value: st, label: st })),
+                  ...effectiveSeats.map((st): ComboboxOption => ({ value: st, label: st })),
                 ]}
                 value={row.seatPreference || `S-${String(index + 1).padStart(2, '0')}`}
                 onChange={(val) => updateStudent(index, 'seatPreference', val)}

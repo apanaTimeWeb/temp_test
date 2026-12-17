@@ -240,4 +240,28 @@ export class AdminMembersEnquiriesRepository {
 
     return rows.map((r) => ({ id: r.id, name: r.name, roleLabel: r.role_label }));
   }
+
+  /**
+   * [Scope: TENANT_DB] Lists active shift options for CRM enquiry intake.
+   */
+  async listShiftOptions(
+    manager: EntityManager,
+    libraryId: string,
+    branchId?: string,
+  ): Promise<Array<{ id: string; name: string; startTime: string; endTime: string }>> {
+    const params: unknown[] = [libraryId];
+    let branchFilter = '';
+    if (branchId) {
+      params.push(branchId);
+      branchFilter = ` AND branch_id = $${params.length}::uuid`;
+    }
+    return (await manager.query(
+      `SELECT id::text AS id, name, start_time AS "startTime", end_time AS "endTime"
+         FROM public.admin_shifts
+        WHERE library_id = $1::uuid AND active = true AND deleted_at IS NULL${branchFilter}
+        ORDER BY start_time ASC, name ASC
+        LIMIT 100`,
+      params,
+    )) as Array<{ id: string; name: string; startTime: string; endTime: string }>;
+  }
 }
