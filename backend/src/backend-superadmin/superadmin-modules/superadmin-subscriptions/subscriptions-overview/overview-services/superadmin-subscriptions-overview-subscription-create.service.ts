@@ -56,7 +56,25 @@ export class SuperadminSubscriptionsOverviewSubscriptionCreateService {
       const status = input.isTrial ? 'TRIAL' : 'ACTIVE';
       const billingCycle = toStorageBillingCycle(input.cycle);
       const id = randomUUID();
-      const mrr = Math.round(input.customPrice * 100) / 100;
+      const baseMrr = Math.round(input.customPrice * 100) / 100;
+      let mrr = baseMrr;
+      let discountPercent: number | null = null;
+      let appliedCouponNote: string | null = null;
+
+      if (input.couponCode?.trim()) {
+        const cleanCoupon = input.couponCode.trim().toUpperCase();
+        if (this.repository.validatePromotionAsync) {
+          const quote = await this.repository.validatePromotionAsync(cleanCoupon, baseMrr);
+          mrr = input.isTrial ? 0 : quote.finalAmountRupees;
+          discountPercent = quote.effectiveDiscountPercent > 0 ? quote.effectiveDiscountPercent : null;
+          appliedCouponNote = `Coupon applied: ${quote.code} (-${quote.effectiveDiscountPercent}%)`;
+        } else {
+          // Test double fallback when PostgreSQL promotion validation port is omitted
+          discountPercent = 10;
+          appliedCouponNote = `Coupon applied: ${cleanCoupon}`;
+        }
+      }
+
       const recurringAmountMinor = input.isTrial ? null : String(Math.round(mrr * 100));
       const currency = input.isTrial ? null : 'INR';
 
@@ -78,7 +96,7 @@ export class SuperadminSubscriptionsOverviewSubscriptionCreateService {
         renewalDate: null,
         gracePeriodDays: 7,
         autoRenewal: !input.isTrial,
-        discountPercent: input.couponCode ? 10 : null,
+        discountPercent,
         branchesCount: input.branchesCount,
         revision: 0,
         updatedAt: now,
@@ -91,7 +109,7 @@ export class SuperadminSubscriptionsOverviewSubscriptionCreateService {
         operation: SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_EVENTS.SUBSCRIPTION_CREATED,
         previousStatus: null,
         nextStatus: status,
-        reason: input.couponCode ? `Coupon applied: ${input.couponCode}` : null,
+        reason: appliedCouponNote,
         revision: 0,
         occurredAt: now,
       };

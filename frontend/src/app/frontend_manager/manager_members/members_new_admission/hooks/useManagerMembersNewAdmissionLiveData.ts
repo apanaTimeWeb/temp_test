@@ -26,6 +26,14 @@ export interface LiveAdmissionOptionsState {
   availableLockers: Array<{ id: string; lockerCode: string; keyNumber?: string | null }>;
   referrers: Array<{ id: string; memberCode: string; name: string }>;
   lockerPolicy: { monthlyRentMinor: number; securityDepositMinor: number } | null;
+  pricingRules?: {
+    multiShiftDiscountPercent: number;
+    durationTiers: Array<{ id: string; name: string; months: number; discountPercent: number }>;
+    reservedSeatMonthlyFee: number;
+    defaultRegistrationFee: number;
+    defaultSecurityDeposit: number;
+    lockerMonthlyFee: number;
+  } | null;
 }
 
 const EMPTY_OPTIONS: LiveAdmissionOptionsState = {
@@ -35,6 +43,7 @@ const EMPTY_OPTIONS: LiveAdmissionOptionsState = {
   availableLockers: [],
   referrers: [],
   lockerPolicy: null,
+  pricingRules: null,
 };
 
 /** Manages live branch options via TanStack Query v5 and idempotent new-admission submission. */
@@ -84,6 +93,7 @@ export function useManagerMembersNewAdmissionLiveData(scope: ManagerMembersNewAd
         availableLockers: optRes.data.availableLockers,
         referrers: optRes.data.referrers ?? [],
         lockerPolicy: optRes.data.lockerPolicy ?? null,
+        pricingRules: optRes.data.pricingRules ?? null,
       };
     },
   });

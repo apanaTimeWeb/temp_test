@@ -41,6 +41,19 @@ export const ManagerMembersNewAdmissionOptionsSchema = z.object({
     monthlyRentMinor: z.coerce.number(),
     securityDepositMinor: z.coerce.number(),
   }).nullable().optional().default(null),
+  pricingRules: z.object({
+    multiShiftDiscountPercent: z.coerce.number().optional().default(0),
+    durationTiers: z.array(z.object({
+      id: z.string().optional().default(''),
+      name: z.string().optional().default(''),
+      months: z.coerce.number().optional().default(1),
+      discountPercent: z.coerce.number().optional().default(0),
+    })).optional().default([]),
+    reservedSeatMonthlyFee: z.coerce.number().optional().default(0),
+    defaultRegistrationFee: z.coerce.number().optional().default(0),
+    defaultSecurityDeposit: z.coerce.number().optional().default(0),
+    lockerMonthlyFee: z.coerce.number().optional().default(0),
+  }).nullable().optional().default(null),
 }).passthrough();
 
 export const ManagerMembersNewAdmissionCouponValidationSchema = z.object({

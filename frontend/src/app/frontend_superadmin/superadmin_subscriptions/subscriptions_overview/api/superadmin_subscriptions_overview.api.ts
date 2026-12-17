@@ -3,6 +3,10 @@
 
 import { apiFetch, type ApiResponse } from '@/lib/api';
 import { SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API } from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/config/superadmin_subscriptions_overview.url_config';
+import {
+  SubscriptionOverviewPromotionQuoteSchema,
+  type SubscriptionOverviewPromotionQuoteDto,
+} from '@/app/frontend_superadmin/superadmin_subscriptions/subscriptions_overview/schemas/SuperadminSubscriptionsOverviewResponseSchema';
 
 export const SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API_CONTRACT_STATUS = {
   status: 'VERIFIED',
@@ -33,6 +37,28 @@ export async function fetchSubscriptionsSummary(): Promise<ApiResponse<unknown>>
 
 export async function fetchSubscriptionPlansCatalog(): Promise<ApiResponse<unknown[]>> {
   return apiFetch<unknown[]>(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API.plansCatalog, { method: 'GET' });
+}
+
+export async function validateSubscriptionPromotion(
+  code: string,
+  amount?: number,
+): Promise<ApiResponse<SubscriptionOverviewPromotionQuoteDto>> {
+  const res = await apiFetch<unknown>(SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API.validatePromotion(code, amount), {
+    method: 'GET',
+  });
+  if (!res.success) return res;
+  const parsed = SubscriptionOverviewPromotionQuoteSchema.safeParse(res.data);
+  if (!parsed.success) {
+    return {
+      success: false,
+      data: null,
+      message: 'Unexpected response format from promotion validation service.',
+      errorCode: 'INVALID_RESPONSE_SCHEMA',
+      statusCode: 502,
+      requestId: res.requestId,
+    };
+  }
+  return { ...res, data: parsed.data };
 }
 
 export async function fetchSubscriptionDetail(subscriptionId: string): Promise<ApiResponse<unknown>> {

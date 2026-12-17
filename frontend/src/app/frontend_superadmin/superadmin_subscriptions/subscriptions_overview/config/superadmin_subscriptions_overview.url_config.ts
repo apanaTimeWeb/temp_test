@@ -31,6 +31,13 @@ export const SUPERADMIN_SUBSCRIPTIONS_OVERVIEW_API = {
   update: (subscriptionId: string) => `/api/v1/superadmin/subscriptions/overview/${subscriptionId}`,
   actions: '/api/v1/superadmin/subscriptions/overview/actions',
   plansCatalog: '/api/v1/superadmin/subscriptions/overview/plans',
+  validatePromotion: (code: string, amount?: number) => {
+    const qs = new URLSearchParams({ code: code.trim().toUpperCase() });
+    if (typeof amount === 'number' && Number.isFinite(amount)) {
+      qs.set('amount', String(Math.max(0, Math.round(amount * 100) / 100)));
+    }
+    return `/api/v1/superadmin/subscriptions/overview/promotions/validate?${qs.toString()}`;
+  },
 } as const;
 
 /** Leaf-local navigation route map copied verbatim from this page client. Route values are source-observed and must not imply backend behavior. */

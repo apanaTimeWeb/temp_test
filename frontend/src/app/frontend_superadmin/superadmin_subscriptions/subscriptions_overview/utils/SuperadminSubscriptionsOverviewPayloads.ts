@@ -30,13 +30,15 @@ export function buildSubscriptionActionPayload(updated: SuperadminSubscriptionRe
 }
 
 export function buildSubscriptionCreatePayload(newSub: SuperadminSubscriptionRecord): Record<string, unknown> {
+  const rawCoupon = typeof newSub.couponCode === 'string' ? newSub.couponCode.trim().toUpperCase() : '';
   return {
     tenant: newSub.tenant,
-    email: newSub.email || 'billing@libraryos.io',
+    email: newSub.email || '',
     plan: newSub.plan,
     cycle: newSub.cycle === 'Yearly' ? 'Yearly' : 'Monthly',
-    customPrice: Math.max(0, Number(newSub.mrr) || 0),
+    customPrice: Math.max(0, Number(newSub.customPrice ?? newSub.mrr) || 0),
     branchesCount: Math.max(1, Number(newSub.branchesCount) || 1),
     isTrial: newSub.status === 'Trial',
+    ...(rawCoupon ? { couponCode: rawCoupon } : {}),
   };
 }

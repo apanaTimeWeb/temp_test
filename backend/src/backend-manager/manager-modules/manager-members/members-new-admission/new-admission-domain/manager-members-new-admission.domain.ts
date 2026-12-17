@@ -32,6 +32,15 @@ export interface ManagerNewAdmissionMemberDomain {
   currency: string;
 }
 
+export interface ManagerNewAdmissionPricingRulesDomain {
+  multiShiftDiscountPercent: number;
+  durationTiers: Array<{ id: string; name: string; months: number; discountPercent: number }>;
+  reservedSeatMonthlyFee: number;
+  defaultRegistrationFee: number;
+  defaultSecurityDeposit: number;
+  lockerMonthlyFee: number;
+}
+
 export interface ManagerNewAdmissionOptionsDomain {
   plans: Array<{ id: string; name: string; priceMinor: number; durationDays: number; durationLabel: string }>;
   shifts: Array<{ id: string; name: string; startTime: string; endTime: string; capacity: number; monthlyPriceMinor: number }>;
@@ -39,4 +48,5 @@ export interface ManagerNewAdmissionOptionsDomain {
   availableLockers: Array<{ id: string; lockerCode: string; keyNumber: string | null }>;
   referrers: Array<{ id: string; memberCode: string; name: string }>;
   lockerPolicy: { monthlyRentMinor: number; securityDepositMinor: number } | null;
+  pricingRules?: ManagerNewAdmissionPricingRulesDomain | null;
 }

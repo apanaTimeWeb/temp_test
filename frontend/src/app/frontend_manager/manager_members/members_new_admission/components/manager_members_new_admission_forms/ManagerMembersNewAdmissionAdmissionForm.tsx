@@ -110,12 +110,13 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
         watchedShift: watchedShift ?? '',
         selectedShifts,
         watchedPlan: watchedPlan ?? '',
+        watchedSeat: watchedSeat ?? '',
         watchedLocker: watchedLocker ?? '',
         manualDiscount: Number(watchedDiscount) || 0,
         registrationFee: Number(watchedRegFee) || 0,
         securityDeposit: Number(watchedSecDeposit) || 0,
       }),
-    [liveOptions, watchedFloor, watchedShift, selectedShifts, watchedPlan, watchedLocker, watchedDiscount, watchedRegFee, watchedSecDeposit],
+    [liveOptions, watchedFloor, watchedShift, selectedShifts, watchedPlan, watchedSeat, watchedLocker, watchedDiscount, watchedRegFee, watchedSecDeposit],
   );
 
   const preCouponPayableRupees = baseDerived.calcResult.finalPayable;
@@ -145,13 +146,14 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
             watchedShift: watchedShift ?? '',
             selectedShifts,
             watchedPlan: watchedPlan ?? '',
+            watchedSeat: watchedSeat ?? '',
             watchedLocker: watchedLocker ?? '',
             manualDiscount: (Number(watchedDiscount) || 0) + couponDiscountRupees,
             registrationFee: Number(watchedRegFee) || 0,
             securityDeposit: Number(watchedSecDeposit) || 0,
           })
         : baseDerived,
-    [baseDerived, couponDiscountRupees, liveOptions, watchedFloor, watchedShift, selectedShifts, watchedPlan, watchedLocker, watchedDiscount, watchedRegFee, watchedSecDeposit],
+    [baseDerived, couponDiscountRupees, liveOptions, watchedFloor, watchedShift, selectedShifts, watchedPlan, watchedSeat, watchedLocker, watchedDiscount, watchedRegFee, watchedSecDeposit],
   );
 
   useEffect(() => {

@@ -106,6 +106,20 @@ export interface OverviewMutationCommitParams {
   readonly auditPayload: Record<string, unknown>;
 }
 
+export interface SuperadminSubscriptionPromotionQuote {
+  readonly promotionId: string;
+  readonly code: string;
+  readonly description: string | null;
+  readonly discountKind: 'FIXED' | 'PERCENT';
+  readonly discountAmountMinor: string | null;
+  readonly discountPercent: number | null;
+  readonly computedDiscountRupees: number;
+  readonly effectiveDiscountPercent: number;
+  readonly finalAmountRupees: number;
+  readonly currency: string;
+  readonly expiresAt: string | null;
+}
+
 export interface OverviewQueryStoragePort {
   save(record: SuperadminSubscriptionViewRecord): Promise<void>;
   appendHistory(entry: SuperadminSubscriptionHistoryEntry): Promise<void>;
@@ -128,4 +142,5 @@ export interface OverviewQueryStoragePort {
   findById(id: string): Promise<SuperadminSubscriptionViewRecord | null>;
   listHistory(subscriptionId: string, limit: number): Promise<readonly SuperadminSubscriptionHistoryEntry[]>;
   listPlansCatalogAsync?(): Promise<readonly Record<string, unknown>[]>;
+  validatePromotionAsync?(code: string, basePriceMajor?: number): Promise<SuperadminSubscriptionPromotionQuote>;
 }

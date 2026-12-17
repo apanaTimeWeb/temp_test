@@ -176,6 +176,34 @@ export abstract class ManagerMembersNewAdmissionRepositoryBase {
       [libraryId, branchId],
     )) as Array<{ monthlyRentMinor: number; securityDepositMinor: number }>;
 
+    const ruleRows = (await manager.query(
+      `SELECT config
+         FROM public.admin_library_pricing_rules
+        WHERE library_id = $1::uuid AND deleted_at IS NULL
+        LIMIT 1`,
+      [libraryId],
+    )) as Array<{ config: Record<string, unknown> | null }>;
+
+    const rawCfg = ruleRows[0]?.config ?? null;
+    const rawTiers = Array.isArray(rawCfg?.durationTiers) ? rawCfg.durationTiers : [];
+    const pricingRules = rawCfg
+      ? {
+          multiShiftDiscountPercent: Math.min(100, Math.max(0, Number(rawCfg.multiShiftDiscountPercent) || 0)),
+          durationTiers: rawTiers
+            .filter((t): t is Record<string, unknown> => Boolean(t && typeof t === 'object'))
+            .map((t) => ({
+              id: String(t.id ?? ''),
+              name: String(t.name ?? ''),
+              months: Math.max(1, Math.round(Number(t.months) || 1)),
+              discountPercent: Math.min(100, Math.max(0, Number(t.discountPercent) || 0)),
+            })),
+          reservedSeatMonthlyFee: Math.max(0, Number(rawCfg.reservedSeatMonthlyFee) || 0),
+          defaultRegistrationFee: Math.max(0, Number(rawCfg.defaultRegistrationFee) || 0),
+          defaultSecurityDeposit: Math.max(0, Number(rawCfg.defaultSecurityDeposit) || 0),
+          lockerMonthlyFee: Math.max(0, Number(rawCfg.lockerMonthlyFee) || 0),
+        }
+      : null;
+
     return {
       plans,
       shifts,
@@ -183,6 +211,7 @@ export abstract class ManagerMembersNewAdmissionRepositoryBase {
       availableLockers,
       referrers,
       lockerPolicy: policyRows[0] ?? null,
+      pricingRules,
     };
   }
 

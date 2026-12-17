@@ -4,6 +4,7 @@ import {
   submitManagerNewAdmission,
   validateManagerNewAdmissionCoupon,
 } from '@/app/frontend_manager/manager_members/members_new_admission/api/manager_members_new_admission.api';
+import { buildLiveAdmissionDerivedData } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionLiveOptionsBuilder';
 import {
   MANAGER_MEMBERS_NEW_ADMISSION_BRANCH_SCENARIO,
   MANAGER_MEMBERS_NEW_ADMISSION_CREATED_SCENARIO,
@@ -139,5 +140,42 @@ describe('ManagerMembersNewAdmission API Contract', () => {
       '/api/v1/manager/members/new-admission/coupons/validate?branchId=branch-main-001&code=DIS-100&amountMinor=120000',
       expect.objectContaining({ method: 'GET' }),
     );
+  });
+
+  it('applies Admin pricingRules (multiShiftDiscountPercent, durationTiers, reservedSeatMonthlyFee) in derived pricing', () => {
+    const derived = buildLiveAdmissionDerivedData({
+      liveOptions: {
+        plans: [{ id: 'p-3', name: 'Quarterly', priceMinor: 0, durationDays: 90, durationLabel: '3 Months' }],
+        shifts: [
+          { id: 's-1', name: 'Morning', startTime: '06:00', endTime: '12:00', capacity: 30, monthlyPriceMinor: 100000 },
+          { id: 's-2', name: 'Evening', startTime: '12:00', endTime: '18:00', capacity: 30, monthlyPriceMinor: 100000 },
+        ],
+        availableSeats: [{ id: 'st-1', seatCode: 'A-01', zoneLabel: 'Hall A' }],
+        availableLockers: [],
+        referrers: [],
+        lockerPolicy: null,
+        pricingRules: {
+          multiShiftDiscountPercent: 10,
+          durationTiers: [{ id: 't-3', name: '3 Months', months: 3, discountPercent: 10 }],
+          reservedSeatMonthlyFee: 200,
+          defaultRegistrationFee: 100,
+          defaultSecurityDeposit: 500,
+          lockerMonthlyFee: 150,
+        },
+      },
+      watchedFloor: '',
+      watchedShift: 'Morning + Evening (Multi-Shift)',
+      selectedShifts: ['Morning', 'Evening'],
+      watchedPlan: 'Quarterly',
+      watchedSeat: 'A-01',
+      watchedLocker: '',
+      manualDiscount: 0,
+      registrationFee: 0,
+      securityDeposit: 0,
+    });
+    expect(derived.calcResult.comboDiscountMonthly).toBe(200);
+    expect(derived.calcResult.monthlySeatSurcharge).toBe(200);
+    expect(derived.calcResult.tenureDiscountAmount).toBe(600);
+    expect(derived.calcResult.finalPayable).toBe(5400);
   });
 });

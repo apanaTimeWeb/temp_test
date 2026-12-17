@@ -228,3 +228,76 @@ test('subscriptions-overview blocks unauthorized actors and fails closed without
     /DATASOURCE_UNAVAILABLE/,
   );
 });
+
+test('subscriptions-overview validates live PERCENT and FIXED promotions and rejects inactive/expired/exhausted codes', async () => {
+  const promoRepo = new SuperadminSubscriptionsOverviewSearchRepository({
+    isInitialized: true,
+    async query(sql: string, params: unknown[] = []) {
+      assert.match(sql, /FROM public\.superadmin_saas_promotions/);
+      const code = String(params[0] ?? '').trim().toUpperCase();
+      if (code === 'E2EPROMO') {
+        return [{
+          id: 'promo-1',
+          code: 'E2EPROMO',
+          description: '20% off',
+          active: true,
+          discount_kind: 'PERCENT',
+          discount_amount_minor: null,
+          currency: null,
+          discount_percent: '20.0000',
+          expires_at: null,
+          max_uses: 50,
+          is_expired: false,
+          redemption_count: 1,
+        }];
+      }
+      if (code === 'FLAT500') {
+        return [{
+          id: 'promo-2',
+          code: 'FLAT500',
+          description: 'Rs 500 off',
+          active: true,
+          discount_kind: 'FIXED',
+          discount_amount_minor: '50000',
+          currency: 'INR',
+          discount_percent: null,
+          expires_at: null,
+          max_uses: null,
+          is_expired: false,
+          redemption_count: 0,
+        }];
+      }
+      if (code === 'OLDCODE') {
+        return [{
+          id: 'promo-3',
+          code: 'OLDCODE',
+          description: null,
+          active: true,
+          discount_kind: 'PERCENT',
+          discount_amount_minor: null,
+          currency: null,
+          discount_percent: '15.0000',
+          expires_at: '2025-01-01T00:00:00.000Z',
+          max_uses: 10,
+          is_expired: true,
+          redemption_count: 0,
+        }];
+      }
+      return [];
+    },
+  } as never);
+
+  const pctQuote = await promoRepo.validatePromotionAsync('e2epromo', 2500);
+  assert.equal(pctQuote.code, 'E2EPROMO');
+  assert.equal(pctQuote.computedDiscountRupees, 500);
+  assert.equal(pctQuote.finalAmountRupees, 2000);
+  assert.equal(pctQuote.effectiveDiscountPercent, 20);
+
+  const flatQuote = await promoRepo.validatePromotionAsync('FLAT500', 2500);
+  assert.equal(flatQuote.computedDiscountRupees, 500);
+  assert.equal(flatQuote.finalAmountRupees, 2000);
+  assert.equal(flatQuote.effectiveDiscountPercent, 20);
+
+  await assert.rejects(() => promoRepo.validatePromotionAsync('OLDCODE', 2500), /expired/);
+  await assert.rejects(() => promoRepo.validatePromotionAsync('NOPE', 2500), /NOT_FOUND/);
+});
