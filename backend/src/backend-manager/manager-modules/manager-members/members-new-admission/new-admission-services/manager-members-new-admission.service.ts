@@ -16,10 +16,14 @@ import { ManagerMembersNewAdmissionRepository } from '@/backend-manager/manager-
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type {
+  ManagerNewAdmissionCouponValidationDomain,
   ManagerNewAdmissionMemberDomain,
   ManagerNewAdmissionOptionsDomain,
 } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-domain/manager-members-new-admission.domain.js';
-import type { CreateManagerNewAdmissionDto } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-dto/manager-members-new-admission.dto.js';
+import type {
+  CreateManagerNewAdmissionDto,
+  ManagerNewAdmissionValidateCouponQueryDto,
+} from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-dto/manager-members-new-admission.dto.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -63,6 +67,29 @@ export class ManagerMembersNewAdmissionService {
       return {
         success: true,
         message: 'MANAGER.NEW_ADMISSION_OPTIONS_LOADED',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerNewAdmissionTransactionFailedException();
+    }
+  }
+
+  async validateCoupon(
+    libraryId: string | undefined,
+    query: ManagerNewAdmissionValidateCouponQueryDto,
+  ): Promise<ApiSuccess<ManagerNewAdmissionCouponValidationDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    if (query.branchId) this.assertUuid(query.branchId, 'branchId');
+    const ds = this.assertDb();
+
+    try {
+      const data = await this.repository.validateCoupon(ds.manager, validLibraryId, query);
+      return {
+        success: true,
+        message: 'MANAGER.NEW_ADMISSION_COUPON_VALID',
         data,
         requestId: randomUUID(),
         statusCode: HttpStatus.OK,

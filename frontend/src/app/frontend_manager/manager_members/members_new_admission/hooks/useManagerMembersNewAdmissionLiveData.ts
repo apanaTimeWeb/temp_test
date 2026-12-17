@@ -1,6 +1,12 @@
 'use client';
 
-import { fetchManagerNewAdmissionBranchInfo, fetchManagerNewAdmissionOptions, submitManagerNewAdmission } from '@/app/frontend_manager/manager_members/members_new_admission/api/manager_members_new_admission.api';
+import {
+  fetchManagerNewAdmissionBranchInfo,
+  fetchManagerNewAdmissionOptions,
+  submitManagerNewAdmission,
+  validateManagerNewAdmissionCoupon,
+  type NewAdmissionCouponValidationPayload,
+} from '@/app/frontend_manager/manager_members/members_new_admission/api/manager_members_new_admission.api';
 import { MANAGER_MEMBERS_NEW_ADMISSION_QUERY_KEYS } from '@/app/frontend_manager/manager_members/members_new_admission/api/manager_members_new_admission.query_keys';
 import type { AdmittedStudentInfo } from '@/app/frontend_manager/manager_members/members_new_admission/components/manager_members_new_admission_sections/ManagerMembersNewAdmissionSuccessBanner';
 import type { ManagerMembersNewAdmissionAdmissionFormValues } from '@/app/frontend_manager/manager_members/members_new_admission/schemas/ManagerMembersNewAdmissionAdmissionSchema';
@@ -105,10 +111,43 @@ export function useManagerMembersNewAdmissionLiveData(scope: ManagerMembersNewAd
     },
   });
 
+  const validateCoupon = useCallback(
+    async (code: string, amountMinor: number): Promise<
+      { success: true; data: NewAdmissionCouponValidationPayload; message: string } |
+      { success: false; message: string }
+    > => {
+      if (!liveBranchId) {
+        return { success: false, message: tErrors('OPTIONS_MISSING') };
+      }
+      const res = await validateManagerNewAdmissionCoupon({
+        branchId: liveBranchId,
+        code: code.trim().toUpperCase(),
+        amountMinor: Math.max(0, Math.round(amountMinor)),
+      });
+      if (!res.success) {
+        return { success: false, message: res.message || tErrors('SUBMIT_FAILED') };
+      }
+      return { success: true, data: res.data, message: res.message };
+    },
+    [liveBranchId, tErrors],
+  );
+
   const submitLiveAdmission = useCallback(
     async (
       values: ManagerMembersNewAdmissionAdmissionFormValues,
-      params: { selectedShifts: string[]; finalPayable: number; amountPaidNum: number; balanceDue: number; isPartial: boolean; expectedDueDate: string; secDepositNum: number; enquiryId?: string },
+      params: {
+        selectedShifts: string[];
+        finalPayable: number;
+        amountPaidNum: number;
+        balanceDue: number;
+        isPartial: boolean;
+        expectedDueDate: string;
+        secDepositNum: number;
+        enquiryId?: string;
+        couponId?: string;
+        couponCode?: string;
+        discountMinor?: number;
+      },
     ): Promise<AdmittedStudentInfo | null> => {
       const shiftQuery = (params.selectedShifts[0] ?? values.shift ?? '').toLowerCase();
       const matchedShift = liveOptions.shifts.find((s) => s.name.toLowerCase().includes(shiftQuery) || shiftQuery.includes(s.name.toLowerCase())) ?? liveOptions.shifts[0];
@@ -139,6 +178,9 @@ export function useManagerMembersNewAdmissionLiveData(scope: ManagerMembersNewAd
         referredBy: values.referredBy?.trim() || undefined,
         documents: values.documents && values.documents.length > 0 ? values.documents : undefined,
         enquiryId: params.enquiryId || undefined,
+        couponId: params.couponId || undefined,
+        couponCode: params.couponCode || undefined,
+        discountMinor: params.discountMinor && params.discountMinor > 0 ? Math.round(params.discountMinor) : undefined,
       }).catch(() => null);
 
       if (!data) return null;
@@ -156,8 +198,10 @@ export function useManagerMembersNewAdmissionLiveData(scope: ManagerMembersNewAd
   );
 
   return {
+    liveBranchId,
     liveBranchName,
     liveOptions,
+    validateCoupon,
     submitLiveAdmission,
     isOptionsLoading: branchQuery.isPending || optionsQuery.isPending,
     isOptionsError: branchQuery.isError || optionsQuery.isError,

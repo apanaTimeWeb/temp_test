@@ -11,7 +11,11 @@ import ManagerFinanceCollectFeeStudentInfo from '@/app/frontend_manager/manager_
 import { MANAGER_FINANCE_COLLECT_FEE_MODES, MANAGER_FINANCE_COLLECTION_TYPES, MANAGER_FINANCE_FEE_CATEGORIES, STANDARD_CYCLE_AMOUNTS, type ManagerFinanceCollectionType } from '@/app/frontend_manager/manager_finance/finance_collect_fee/constants/ManagerFinanceCollectFeeConstants';
 import { useManagerCollectFeeFormatting } from '@/app/frontend_manager/manager_finance/finance_collect_fee/hooks/ManagerFinanceCollectFeeFormattingHook';
 import { useManagerFinanceCollectFeeConfirm } from '@/app/frontend_manager/manager_finance/finance_collect_fee/hooks/useManagerFinanceCollectFeeConfirm';
-import { useManagerFinanceCollectFeeData, type CollectFeeStudentRecord } from '@/app/frontend_manager/manager_finance/finance_collect_fee/hooks/useManagerFinanceCollectFeeData';
+import {
+  type CollectFeeStudentRecord,
+  type CollectFeeValidatedCoupon,
+  useManagerFinanceCollectFeeData,
+} from '@/app/frontend_manager/manager_finance/finance_collect_fee/hooks/useManagerFinanceCollectFeeData';
 import { useManagerFinanceCollectFeeUnsavedChangesGuard } from '@/app/frontend_manager/manager_finance/finance_collect_fee/hooks/useManagerFinanceCollectFeeUnsavedChangesGuard';
 import { managerFinanceCollectFeeDraftSchema, type ManagerFinanceCollectFeeDraft } from '@/app/frontend_manager/manager_finance/finance_collect_fee/schemas/ManagerFinanceCollectFeeDraftSchema';
 import type { ManagerFinanceCollectFeeContractStatus, ManagerFinanceCollectFeeRouteQueryProps } from '@/app/frontend_manager/manager_finance/finance_collect_fee/types/ManagerFinanceCollectFeeComponentTypes';
@@ -48,6 +52,7 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
   const {
     students: liveStudents,
     studentPlan,
+    validateCoupon,
     submitCollection,
     isLoading,
     isSubmitting,
@@ -79,6 +84,8 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
 
   const [couponDiscount, setCouponDiscount] = useState(0);
   const [couponStatus, setCouponStatus] = useState<ManagerFinanceCollectFeeContractStatus>('idle');
+  const [appliedCoupon, setAppliedCoupon] = useState<CollectFeeValidatedCoupon | null>(null);
+  const [couponFeedback, setCouponFeedback] = useState<string | null>(null);
   const [lateFeeOverride, setLateFeeOverride] = useState(false);
   const [isCustomDuration, setIsCustomDuration] = useState(false);
   const [collectedBy, setCollectedBy] = useState('Branch Manager');
@@ -143,6 +150,7 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
 
   function selectStudent(student: CollectFeeStudentRecord) {
     setSelectedStudent(student); setStudentValidationError(false); setSearch(student.name); setShowDropdown(false); setActiveStudentIndex(-1);
+    setAppliedCoupon(null); setCouponDiscount(0); setCouponStatus('idle'); setCouponFeedback(null);
     setValue('member', String(student.id), { shouldDirty: true, shouldValidate: true });
     applyCollectionType(student.dueAmount > 0 ? 'dues' : 'monthly', student);
   }
@@ -170,7 +178,49 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
   function resetForm() {
     setSelectedStudent(null); setSearch('');
     reset({ member: '', amount: '', mode: 'cash', txnId: '', couponCode: '', lateFee: '', monthsToRenew: '1', remark: '', feeCategory: 'seat_fee', collectionType: 'monthly', billingMonth: currentYearMonth, paymentDate: todayDateStr });
-    setCouponDiscount(0); setCouponStatus('idle'); setLateFeeOverride(false); setReceiptNumber(`REC-${Date.now().toString().slice(-6)}`);
+    setCouponDiscount(0); setCouponStatus('idle'); setAppliedCoupon(null); setCouponFeedback(null); setLateFeeOverride(false); setReceiptNumber(`REC-${Date.now().toString().slice(-6)}`);
+  }
+
+  useEffect(() => {
+    if (!appliedCoupon) return;
+    const baseRupees = Math.max(0, Number(amount) || 0);
+    const nextDiscount =
+      appliedCoupon.discountType === 'FLAT'
+        ? Math.min(baseRupees > 0 ? baseRupees : appliedCoupon.discountValue, appliedCoupon.discountValue)
+        : Math.round((baseRupees * appliedCoupon.discountValue) / 100);
+    setCouponDiscount(Math.max(0, nextDiscount));
+    setCouponFeedback(`Coupon ${appliedCoupon.code} applied (− ${formatCollectFeeInr(Math.max(0, nextDiscount))})`);
+  }, [amount, appliedCoupon]);
+
+  async function handleApplyCoupon() {
+    const clean = couponCode.trim();
+    if (!clean) return;
+    setCouponStatus('applying');
+    setCouponFeedback(null);
+    const amountMinor = Math.max(0, toMinorUnits(Number(amount) || 0));
+    const res = await validateCoupon(
+      clean,
+      selectedStudent ? String(selectedStudent.id) : undefined,
+      amountMinor,
+    );
+    if (!res.ok) {
+      setAppliedCoupon(null);
+      setCouponDiscount(0);
+      setCouponStatus('invalid');
+      setCouponFeedback(res.message);
+      toast.error(res.message, { id: 'manager-finance-collect-fee-coupon-invalid' });
+      return;
+    }
+    const baseRupees = Math.max(0, Number(amount) || 0);
+    const discountRupees = Math.round(res.coupon.discountMinor / 100);
+    const clampedDiscount = baseRupees > 0 ? Math.min(baseRupees, discountRupees) : discountRupees;
+    setDraftValue('couponCode', res.coupon.code);
+    setAppliedCoupon(res.coupon);
+    setCouponDiscount(clampedDiscount);
+    setCouponStatus('applied');
+    const appliedMsg = `Coupon ${res.coupon.code} applied (− ${formatCollectFeeInr(clampedDiscount)})`;
+    setCouponFeedback(appliedMsg);
+    toast.success(appliedMsg, { id: 'manager-finance-collect-fee-coupon-applied' });
   }
 
   const handleCollect = handleSubmit(async () => {
@@ -185,6 +235,8 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
       memberId: String(selectedStudent.id),
       amountMinor: toMinorUnits(baseAfterDiscount > 0 ? baseAfterDiscount : total),
       lateFeeMinor: lateFeeNumeric > 0 && baseAfterDiscount > 0 ? toMinorUnits(lateFeeNumeric) : undefined,
+      couponId: appliedCoupon?.couponId,
+      couponCode: appliedCoupon?.code,
       mode: mode === 'bank' ? 'BANK_TRANSFER' : mode.toUpperCase(),
       txnId: txnId.trim() || undefined,
       receivedBy: collectedBy || undefined,
@@ -317,10 +369,12 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
               total={total} isPartialPayment={isPartialPayment} isFullPayment={isFullPayment} isAdvancePayment={isAdvancePayment} remainingDuePaise={remainingDuePaise}
               collectionType={(collectionType || 'monthly') as ManagerFinanceCollectionType} txnId={txnId} isTxnIdMissing={isTxnIdMissing}
               txnIdError={formState.errors.txnId || isTxnIdMissing ? tManagerUi(formState.errors.txnId?.message ?? 'transaction_reference_required') : undefined}
-              isSubmitted={formState.isSubmitted} collectedBy={collectedBy} couponCode={couponCode} couponStatus={couponStatus} lateFee={lateFee} lateFeeOverride={lateFeeOverride} remark={remark}
+              isSubmitted={formState.isSubmitted} collectedBy={collectedBy} couponCode={couponCode} couponStatus={couponStatus} couponFeedback={couponFeedback} lateFee={lateFee} lateFeeOverride={lateFeeOverride} remark={remark}
               isSubmitting={isSubmitting} isSubmitDisabled={isSubmitDisabled} formatCurrency={formatCurrency} toMinorUnits={toMinorUnits}
               onPaymentDateChange={(v) => setDraftValue('paymentDate', v)} onAmountChange={(v) => setDraftValue('amount', v)} onTxnIdChange={(v) => setDraftValue('txnId', v)} onCollectedByChange={setCollectedBy}
-              onCouponCodeChange={(val) => { setDraftValue('couponCode', val); setCouponStatus('idle'); setCouponDiscount(0); }} onApplyCoupon={() => { if (couponCode.trim()) { setCouponDiscount(0); setCouponStatus('unavailable'); } }}
+              onCouponCodeChange={(val) => { setDraftValue('couponCode', val); setCouponStatus('idle'); setCouponDiscount(0); setAppliedCoupon(null); setCouponFeedback(null); }}
+              onApplyCoupon={() => { void handleApplyCoupon(); }}
+              onClearCoupon={() => { setDraftValue('couponCode', ''); setCouponStatus('idle'); setCouponDiscount(0); setAppliedCoupon(null); setCouponFeedback(null); }}
               onLateFeeChange={(val) => setDraftValue('lateFee', val)} onLateFeeOverrideChange={setLateFeeOverride} onRemarkChange={(val) => setDraftValue('remark', val)} onCollect={handleClickCollect}
             >
               <div>

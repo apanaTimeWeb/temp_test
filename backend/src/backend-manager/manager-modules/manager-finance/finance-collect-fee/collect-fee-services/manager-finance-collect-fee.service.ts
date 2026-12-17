@@ -17,6 +17,7 @@ import { ManagerFinanceCollectFeeRepository } from '@/backend-manager/manager-mo
 import type { DataSource } from 'typeorm';
 import type { ApiSuccess } from '@/core/types/api-response.types.js';
 import type {
+  ManagerCollectFeeCouponValidationDomain,
   ManagerCollectFeeLookupItemDomain,
   ManagerCollectFeeReceiptDomain,
   ManagerCollectFeeStudentPlanDomain,
@@ -24,6 +25,7 @@ import type {
 import type {
   CreateManagerCollectFeeDto,
   ManagerCollectFeeLookupQueryDto,
+  ManagerCollectFeeValidateCouponQueryDto,
 } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-dto/manager-finance-collect-fee.dto.js';
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -113,6 +115,30 @@ export class ManagerFinanceCollectFeeService {
       requestId: randomUUID(),
       statusCode: HttpStatus.OK,
     };
+  }
+
+  async validateCoupon(
+    libraryId: string | undefined,
+    query: ManagerCollectFeeValidateCouponQueryDto,
+  ): Promise<ApiSuccess<ManagerCollectFeeCouponValidationDomain>> {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    if (query.memberId) this.assertUuid(query.memberId, 'memberId');
+    if (query.branchId) this.assertUuid(query.branchId, 'branchId');
+    const ds = this.assertDb();
+
+    try {
+      const data = await this.repository.validateCoupon(ds.manager, validLibraryId, query);
+      return {
+        success: true,
+        message: 'MANAGER.COLLECT_FEE_COUPON_VALID',
+        data,
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new ManagerFinanceCollectFeeTransactionFailedException();
+    }
   }
 
   async collectFee(

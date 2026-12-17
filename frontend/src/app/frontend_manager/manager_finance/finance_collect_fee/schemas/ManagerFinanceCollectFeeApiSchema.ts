@@ -55,3 +55,14 @@ export const ManagerFinanceCollectFeeStudentPlanSchema = z.object({
 }).passthrough();
 
 export const ManagerFinanceCollectFeePaymentModesSchema = z.array(z.string());
+
+export const ManagerFinanceCollectFeeCouponValidationSchema = z.object({
+  couponId: z.string().min(1),
+  code: z.string().min(1),
+  discountType: z.enum(['FLAT', 'PERCENT']),
+  discountValue: z.coerce.number().nonnegative(),
+  discountMinor: z.coerce.number().nonnegative(),
+  currency: z.string().optional().default('INR'),
+  branchApplicability: z.string().nullable().optional(),
+  validUntil: z.string().optional(),
+}).passthrough();

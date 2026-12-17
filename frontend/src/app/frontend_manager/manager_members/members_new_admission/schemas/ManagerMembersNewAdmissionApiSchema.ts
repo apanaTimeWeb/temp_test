@@ -43,6 +43,17 @@ export const ManagerMembersNewAdmissionOptionsSchema = z.object({
   }).nullable().optional().default(null),
 }).passthrough();
 
+export const ManagerMembersNewAdmissionCouponValidationSchema = z.object({
+  couponId: z.string().min(1),
+  code: z.string().min(1),
+  discountType: z.enum(['FLAT', 'PERCENT']),
+  discountValue: z.coerce.number(),
+  discountMinor: z.coerce.number(),
+  currency: z.string().optional().default('INR'),
+  branchApplicability: z.string().nullable().optional().default(null),
+  validUntil: z.string(),
+}).passthrough();
+
 export const ManagerMembersNewAdmissionCreateResponseSchema = z.object({
   id: z.string().optional(),
   smartId: z.string().optional(),

@@ -48,6 +48,9 @@ export class CreateManagerNewAdmissionDto {
   @ApiProperty({ maxLength: 32 }) @IsString() @IsNotEmpty() @MaxLength(32) paymentMode!: string;
   @ApiPropertyOptional({ enum: ['full', 'partial'] }) @IsOptional() @IsIn(['full', 'partial']) paymentType?: 'full' | 'partial';
   @ApiPropertyOptional() @IsOptional() @IsDateString() promiseDueDate?: string;
+  @ApiPropertyOptional({ format: 'uuid' }) @IsOptional() @IsUUID('4') couponId?: string;
+  @ApiPropertyOptional({ maxLength: 40 }) @IsOptional() @IsString() @MaxLength(40) couponCode?: string;
+  @ApiPropertyOptional({ minimum: 0, maximum: 1000000000 }) @Type(() => Number) @IsOptional() @IsInt() @Min(0) @Max(1000000000) discountMinor?: number;
   @ApiPropertyOptional({ maxLength: 255 }) @IsOptional() @IsString() @MaxLength(255) promiseRemarks?: string;
   @ApiPropertyOptional() @IsOptional() @IsUUID('4') referredByMemberId?: string;
   @ApiPropertyOptional({ maxLength: 120 }) @IsOptional() @IsString() @MaxLength(120) referredBy?: string;
@@ -55,4 +58,7 @@ export class CreateManagerNewAdmissionDto {
   @ApiPropertyOptional({ type: [ManagerAdmissionDocumentDto] }) @IsOptional() @IsArray() @ArrayMaxSize(20) @ValidateNested({ each: true }) @Type(() => ManagerAdmissionDocumentDto) documents?: ManagerAdmissionDocumentDto[];
 }
 
-export { ManagerNewAdmissionOptionsQueryDto } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-dto/manager-members-new-admission-extra.dto.js';
+export {
+  ManagerNewAdmissionOptionsQueryDto,
+  ManagerNewAdmissionValidateCouponQueryDto,
+} from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-dto/manager-members-new-admission-extra.dto.js';

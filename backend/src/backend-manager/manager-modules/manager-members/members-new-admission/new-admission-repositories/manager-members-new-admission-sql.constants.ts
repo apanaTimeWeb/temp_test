@@ -31,9 +31,9 @@ export const SQL_QUERY_3 = `INSERT INTO public.admin_members (
 export const SQL_QUERY_4 = `INSERT INTO public.manager_member_subscriptions (
         id, library_id, branch_id, member_id, plan_id, shift_id, start_date, end_date,
         base_amount_minor, discount_minor, total_amount_minor, paid_amount_minor, due_amount_minor, currency, status
-      ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6::uuid, $7::date, $8::date, $9::bigint, 0, $9::bigint, $10::bigint, $11::bigint, $12, 'ACTIVE')`;
+      ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4::uuid, $5::uuid, $6::uuid, $7::date, $8::date, $9::bigint, $10::bigint, $11::bigint, $12::bigint, $13::bigint, $14, 'ACTIVE')`;
 
 export const SQL_QUERY_5 = `INSERT INTO public.admin_payments (
-        id, library_id, branch_id, receipt_number, member_id, payment_date, amount_minor,
+        id, library_id, branch_id, receipt_number, member_id, coupon_id, payment_date, amount_minor,
         late_fee_minor, currency, mode, status, remark
-      ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5::uuid, $6::date, $7::bigint, 0, $8, $9, 'PAID', 'New admission fee')`;
+      ) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5::uuid, $6::uuid, $7::date, $8::bigint, 0, $9, $10, 'PAID', 'New admission fee')`;

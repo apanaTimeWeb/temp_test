@@ -1,6 +1,17 @@
 // RESPONSIBILITY: Domain contracts for manager new member admission and admission options.
 // FLOW: ManagerMembersNewAdmissionCommandController | ManagerMembersNewAdmissionQueryController | ManagerMembersNewAdmissionRepository | ManagerMembersNewAdmissionRepositoryBase | +1 more -> manager-members-new-admission.domain.ts
 
+export interface ManagerNewAdmissionCouponValidationDomain {
+  couponId: string;
+  code: string;
+  discountType: 'FLAT' | 'PERCENT';
+  discountValue: number;
+  discountMinor: number;
+  currency: string;
+  branchApplicability: string | null;
+  validUntil: string;
+}
+
 export interface ManagerNewAdmissionMemberDomain {
   id: string;
   smartId: string;

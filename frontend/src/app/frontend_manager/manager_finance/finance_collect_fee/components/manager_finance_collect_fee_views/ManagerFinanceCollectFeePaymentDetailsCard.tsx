@@ -40,6 +40,7 @@ interface ManagerFinanceCollectFeePaymentDetailsCardProps {
   collectedBy: string;
   couponCode: string;
   couponStatus: ManagerFinanceCollectFeeContractStatus;
+  couponFeedback?: string | null;
   lateFee: string;
   lateFeeOverride: boolean;
   remark: string;
@@ -53,6 +54,7 @@ interface ManagerFinanceCollectFeePaymentDetailsCardProps {
   onCollectedByChange: (v: string) => void;
   onCouponCodeChange: (v: string) => void;
   onApplyCoupon: () => void;
+  onClearCoupon?: () => void;
   onLateFeeChange: (v: string) => void;
   onLateFeeOverrideChange: (v: boolean) => void;
   onRemarkChange: (v: string) => void;
@@ -111,7 +113,9 @@ export function ManagerFinanceCollectFeePaymentDetailsCard(props: ManagerFinance
         couponCode={props.couponCode}
         onCouponCodeChange={props.onCouponCodeChange}
         couponStatus={props.couponStatus}
+        couponFeedback={props.couponFeedback}
         onApplyCoupon={props.onApplyCoupon}
+        onClearCoupon={props.onClearCoupon}
         lateFee={props.lateFee}
         onLateFeeChange={props.onLateFeeChange}
         lateFeeOverride={props.lateFeeOverride}

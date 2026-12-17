@@ -1,5 +1,6 @@
 import { MANAGER_FINANCE_COLLECT_FEE_API } from '@/app/frontend_manager/manager_finance/finance_collect_fee/config/manager_finance_collect_fee.url_config';
 import {
+  ManagerFinanceCollectFeeCouponValidationSchema,
   ManagerFinanceCollectFeeLookupResponseSchema,
   ManagerFinanceCollectFeePaymentModesSchema,
   ManagerFinanceCollectFeeStudentPlanSchema,
@@ -12,6 +13,7 @@ type CollectFeeLookupPayload = z.infer<typeof ManagerFinanceCollectFeeLookupResp
 type CollectFeeSubmitPayloadResponse = z.infer<typeof ManagerFinanceCollectFeeSubmitResponseSchema>;
 type CollectFeeStudentPlanPayload = z.infer<typeof ManagerFinanceCollectFeeStudentPlanSchema>;
 type CollectFeePaymentModesPayload = z.infer<typeof ManagerFinanceCollectFeePaymentModesSchema>;
+export type CollectFeeCouponValidationPayload = z.infer<typeof ManagerFinanceCollectFeeCouponValidationSchema>;
 
 const HTTP_BAD_GATEWAY = 502;
 
@@ -52,11 +54,27 @@ export async function fetchManagerCollectFeePaymentModes(): Promise<ApiResponse<
   return { ...res, data: parsed.data };
 }
 
+export async function validateManagerCollectFeeCoupon(
+  code: string,
+  memberId?: string,
+  amountMinor?: number,
+): Promise<ApiResponse<CollectFeeCouponValidationPayload>> {
+  const res = await apiFetch<unknown>(
+    MANAGER_FINANCE_COLLECT_FEE_API.VALIDATE_COUPON(code, memberId, amountMinor),
+  );
+  if (!res.success) return res;
+  const parsed = ManagerFinanceCollectFeeCouponValidationSchema.safeParse(res.data);
+  if (!parsed.success) return invalidContractResponse<CollectFeeCouponValidationPayload>(res.requestId);
+  return { ...res, data: parsed.data };
+}
+
 export async function submitManagerCollectFee(
   body: {
     memberId: string;
     amountMinor: number;
     lateFeeMinor?: number;
+    couponId?: string;
+    couponCode?: string;
     mode: string;
     txnId?: string;
     receivedBy?: string;

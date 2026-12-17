@@ -4,7 +4,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 import { Type } from 'class-transformer';
-import { IsIn, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min } from 'class-validator';
+import { IsIn, IsInt, IsOptional, IsString, IsUUID, Max, MaxLength, Min, MinLength } from 'class-validator';
 
 import { PaginationQueryDto } from '@/core/dto/pagination-query.dto.js';
 
@@ -27,6 +27,32 @@ export class ManagerCollectFeeLookupQueryDto extends PaginationQueryDto {
   @IsString()
   @IsIn(['json', 'rag'])
   format?: 'json' | 'rag';
+}
+
+export class ManagerCollectFeeValidateCouponQueryDto {
+  @ApiProperty({ example: 'DIS-100', minLength: 1, maxLength: 40 })
+  @IsString()
+  @MinLength(1)
+  @MaxLength(40)
+  code!: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID('4')
+  memberId?: string;
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID('4')
+  branchId?: string;
+
+  @ApiPropertyOptional({ minimum: 0, maximum: 1000000000 })
+  @Type(() => Number)
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(1000000000)
+  amountMinor?: number;
 }
 
 export class CreateManagerCollectFeeDto {
@@ -57,6 +83,12 @@ export class CreateManagerCollectFeeDto {
   @IsOptional()
   @IsUUID('4')
   couponId?: string;
+
+  @ApiPropertyOptional({ maxLength: 40 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  couponCode?: string;
 
   @ApiPropertyOptional()
   @IsOptional()

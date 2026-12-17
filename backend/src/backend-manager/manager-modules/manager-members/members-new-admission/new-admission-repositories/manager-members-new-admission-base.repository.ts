@@ -1,13 +1,119 @@
 // RESPONSIBILITY: Transactional SQL repository for manager new member admission, options lookup, and seat/locker/subscription/payment creation.
 // FLOW: ManagerMembersNewAdmissionRepository -> ManagerMembersNewAdmissionRepositoryBase -> PostgreSQL (admin_membership_plans, admin_shifts, admin_seats, admin_lockers)
 
+import {
+  ManagerNewAdmissionNotFoundException,
+  ManagerNewAdmissionValidationException,
+} from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-exceptions/manager-members-new-admission.exceptions.js';
+
 import type { EntityManager } from 'typeorm';
-import type { ManagerNewAdmissionOptionsDomain } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-domain/manager-members-new-admission.domain.js';
+import type {
+  ManagerNewAdmissionCouponValidationDomain,
+  ManagerNewAdmissionOptionsDomain,
+} from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-domain/manager-members-new-admission.domain.js';
+import type { ManagerNewAdmissionValidateCouponQueryDto } from '@/backend-manager/manager-modules/manager-members/members-new-admission/new-admission-dto/manager-members-new-admission.dto.js';
 
 /**
  * [Scope: TENANT_DB] manager-members-new-admission-base.repository implementation.
  */
 export abstract class ManagerMembersNewAdmissionRepositoryBase {
+  async validateCoupon(
+    manager: EntityManager,
+    libraryId: string,
+    query: ManagerNewAdmissionValidateCouponQueryDto,
+    forUpdate = false,
+  ): Promise<ManagerNewAdmissionCouponValidationDomain> {
+    const cleanCode = query.code.trim();
+    if (!cleanCode) {
+      throw new ManagerNewAdmissionValidationException('Coupon code is required');
+    }
+
+    let resolvedBranchName: string | null = null;
+    if (query.branchId) {
+      const bRows = (await manager.query(
+        `SELECT name
+           FROM public.branches
+          WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+          LIMIT 1`,
+        [libraryId, query.branchId],
+      )) as Array<{ name: string | null }>;
+      resolvedBranchName = bRows[0]?.name ?? null;
+    }
+
+    const lockClause = forUpdate ? 'FOR UPDATE' : '';
+    const couponRows = (await manager.query(
+      `SELECT id::text AS id, code, discount_type, discount_value, currency,
+              used_count, max_uses, valid_until::text AS valid_until,
+              branch_applicability, status,
+              (valid_until < CURRENT_DATE) AS is_expired
+         FROM public.admin_coupons
+        WHERE library_id = $1::uuid
+          AND UPPER(BTRIM(code)) = UPPER(BTRIM($2))
+          AND deleted_at IS NULL
+        LIMIT 1
+        ${lockClause}`,
+      [libraryId, cleanCode],
+    )) as Array<{
+      id: string;
+      code: string;
+      discount_type: 'FLAT' | 'PERCENT';
+      discount_value: number;
+      currency: string;
+      used_count: number;
+      max_uses: number;
+      valid_until: string;
+      branch_applicability: string | null;
+      status: string;
+      is_expired: boolean;
+    }>;
+
+    const coupon = couponRows[0];
+    if (!coupon) {
+      throw new ManagerNewAdmissionNotFoundException(`Coupon "${cleanCode.toUpperCase()}" was not found`);
+    }
+    if (coupon.status !== 'ACTIVE') {
+      throw new ManagerNewAdmissionValidationException(`Coupon "${coupon.code}" is ${coupon.status.toLowerCase()}`);
+    }
+    if (coupon.is_expired) {
+      throw new ManagerNewAdmissionValidationException(`Coupon "${coupon.code}" expired on ${coupon.valid_until}`);
+    }
+    if (Number(coupon.used_count) >= Number(coupon.max_uses)) {
+      throw new ManagerNewAdmissionValidationException(`Coupon "${coupon.code}" has reached its maximum usage limit`);
+    }
+
+    const appRaw = (coupon.branch_applicability ?? '').trim().toLowerCase();
+    const isGlobal = !appRaw || appRaw === 'all' || appRaw === 'all branches';
+    if (!isGlobal && resolvedBranchName) {
+      const branchLower = resolvedBranchName.trim().toLowerCase();
+      const targets = appRaw.split(',').map((s) => s.trim()).filter(Boolean);
+      if (!targets.includes(branchLower)) {
+        throw new ManagerNewAdmissionValidationException(
+          `Coupon "${coupon.code}" is only valid for ${coupon.branch_applicability}`,
+        );
+      }
+    }
+
+    const discountType = coupon.discount_type === 'PERCENT' ? 'PERCENT' : 'FLAT';
+    const discountValue = Number(coupon.discount_value);
+    const amountMinor = Number(query.amountMinor ?? 0);
+    const rawDiscountMinor =
+      discountType === 'FLAT'
+        ? discountValue * 100
+        : Math.round((Math.max(0, amountMinor) * discountValue) / 100);
+    const discountMinor = amountMinor > 0 ? Math.min(amountMinor, rawDiscountMinor) : rawDiscountMinor;
+
+    return {
+      couponId: coupon.id,
+      code: coupon.code,
+      discountType,
+      discountValue,
+      discountMinor,
+      currency: coupon.currency || 'INR',
+      branchApplicability: coupon.branch_applicability,
+      validUntil: coupon.valid_until,
+    };
+  }
+
   async getAdmissionOptions(
     manager: EntityManager,
     libraryId: string,

@@ -42,6 +42,11 @@ export interface ManagerMembersNewAdmissionAdmissionPaymentSectionProps {
   effectiveMonthlyRate?: number;
   finalPayable?: number;
   watchedLocker?: string;
+  couponStatus?: 'idle' | 'applying' | 'applied' | 'invalid';
+  couponMessage?: string | null;
+  appliedCouponCode?: string | null;
+  onApplyCoupon?: () => void;
+  onClearCoupon?: () => void;
 }
 
 export interface ManagerMembersNewAdmissionAdmissionPersonalSectionProps {

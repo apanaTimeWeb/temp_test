@@ -3,6 +3,7 @@ import {
   fetchManagerCollectFeeStudentPlan,
   lookupManagerCollectFeeStudents,
   submitManagerCollectFee,
+  validateManagerCollectFeeCoupon,
 } from '@/app/frontend_manager/manager_finance/finance_collect_fee/api/manager_finance_collect_fee.api';
 import { MANAGER_FINANCE_COLLECT_FEE_LOOKUP_SCENARIO } from '@/app/frontend_manager/manager_finance/finance_collect_fee/mocks/scenarios/manager_finance_collect_fee.scenarios';
 import { apiFetch, type ApiResponse } from '@/lib/api';
@@ -128,6 +129,34 @@ describe('ManagerFinanceCollectFee API Contract', () => {
     expect(modesRes.success).toBe(true);
     if (modesRes.success) {
       expect(modesRes.data).toEqual(['CASH', 'UPI', 'CARD']);
+    }
+
+    mockedApiFetch.mockResolvedValueOnce({
+      success: true,
+      data: {
+        couponId: '44444444-4444-4444-8444-444444444444',
+        code: 'DIS-100',
+        discountType: 'FLAT',
+        discountValue: 100,
+        discountMinor: 10000,
+        currency: 'INR',
+        branchApplicability: 'MAIN BRANCH PAAN',
+        validUntil: '2026-12-24',
+      },
+      message: 'OK',
+      requestId: 'req-7',
+    });
+    const couponRes = await validateManagerCollectFeeCoupon(
+      'DIS-100',
+      '11111111-1111-4111-8111-111111111111',
+      120000,
+    );
+    expect(couponRes.success).toBe(true);
+    if (couponRes.success) {
+      expect(couponRes.data.discountMinor).toBe(10000);
+      expect(mockedApiFetch).toHaveBeenLastCalledWith(
+        '/api/v1/manager/finance/collect-fee/coupons/validate?code=DIS-100&memberId=11111111-1111-4111-8111-111111111111&amountMinor=120000',
+      );
     }
   });
 });

@@ -5,10 +5,14 @@ import { randomUUID } from 'node:crypto';
 
 import { Injectable } from '@nestjs/common';
 
-import { ManagerFinanceCollectFeeNotFoundException } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-exceptions/manager-finance-collect-fee.exceptions.js';
+import {
+  ManagerFinanceCollectFeeNotFoundException,
+  ManagerFinanceCollectFeeValidationException,
+} from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-exceptions/manager-finance-collect-fee.exceptions.js';
 
 import type { EntityManager } from 'typeorm';
 import type {
+  ManagerCollectFeeCouponValidationDomain,
   ManagerCollectFeeLookupItemDomain,
   ManagerCollectFeeReceiptDomain,
   ManagerCollectFeeStudentPlanDomain,
@@ -16,6 +20,7 @@ import type {
 import type {
   CreateManagerCollectFeeDto,
   ManagerCollectFeeLookupQueryDto,
+  ManagerCollectFeeValidateCouponQueryDto,
 } from '@/backend-manager/manager-modules/manager-finance/finance-collect-fee/collect-fee-dto/manager-finance-collect-fee.dto.js';
 
 /**
@@ -90,6 +95,115 @@ export class ManagerFinanceCollectFeeRepository {
     return rows[0];
   }
 
+  async validateCoupon(
+    manager: EntityManager,
+    libraryId: string,
+    query: ManagerCollectFeeValidateCouponQueryDto,
+    forUpdate = false,
+  ): Promise<ManagerCollectFeeCouponValidationDomain> {
+    const cleanCode = query.code.trim();
+    if (!cleanCode) {
+      throw new ManagerFinanceCollectFeeValidationException('Coupon code is required');
+    }
+
+    let resolvedBranchId = query.branchId ?? null;
+    if (!resolvedBranchId && query.memberId) {
+      const mRows = (await manager.query(
+        `SELECT branch_id::text AS branch_id
+           FROM public.admin_members
+          WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+          LIMIT 1`,
+        [libraryId, query.memberId],
+      )) as Array<{ branch_id: string | null }>;
+      resolvedBranchId = mRows[0]?.branch_id ?? null;
+    }
+
+    let resolvedBranchName: string | null = null;
+    if (resolvedBranchId) {
+      const bRows = (await manager.query(
+        `SELECT name
+           FROM public.branches
+          WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+          LIMIT 1`,
+        [libraryId, resolvedBranchId],
+      )) as Array<{ name: string | null }>;
+      resolvedBranchName = bRows[0]?.name ?? null;
+    }
+
+    const lockClause = forUpdate ? 'FOR UPDATE' : '';
+    const couponRows = (await manager.query(
+      `SELECT id::text AS id, code, discount_type, discount_value, currency,
+              used_count, max_uses, valid_until::text AS valid_until,
+              branch_applicability, status,
+              (valid_until < CURRENT_DATE) AS is_expired
+         FROM public.admin_coupons
+        WHERE library_id = $1::uuid
+          AND UPPER(BTRIM(code)) = UPPER(BTRIM($2))
+          AND deleted_at IS NULL
+        LIMIT 1
+        ${lockClause}`,
+      [libraryId, cleanCode],
+    )) as Array<{
+      id: string;
+      code: string;
+      discount_type: 'FLAT' | 'PERCENT';
+      discount_value: number;
+      currency: string;
+      used_count: number;
+      max_uses: number;
+      valid_until: string;
+      branch_applicability: string | null;
+      status: string;
+      is_expired: boolean;
+    }>;
+
+    const coupon = couponRows[0];
+    if (!coupon) {
+      throw new ManagerFinanceCollectFeeNotFoundException(`Coupon "${cleanCode.toUpperCase()}" was not found`);
+    }
+    if (coupon.status !== 'ACTIVE') {
+      throw new ManagerFinanceCollectFeeValidationException(`Coupon "${coupon.code}" is ${coupon.status.toLowerCase()}`);
+    }
+    if (coupon.is_expired) {
+      throw new ManagerFinanceCollectFeeValidationException(`Coupon "${coupon.code}" expired on ${coupon.valid_until}`);
+    }
+    if (Number(coupon.used_count) >= Number(coupon.max_uses)) {
+      throw new ManagerFinanceCollectFeeValidationException(`Coupon "${coupon.code}" has reached its maximum usage limit`);
+    }
+
+    const appRaw = (coupon.branch_applicability ?? '').trim().toLowerCase();
+    const isGlobal = !appRaw || appRaw === 'all' || appRaw === 'all branches';
+    if (!isGlobal && resolvedBranchName) {
+      const branchLower = resolvedBranchName.trim().toLowerCase();
+      const targets = appRaw.split(',').map((s) => s.trim()).filter(Boolean);
+      if (!targets.includes(branchLower)) {
+        throw new ManagerFinanceCollectFeeValidationException(
+          `Coupon "${coupon.code}" is only valid for ${coupon.branch_applicability}`,
+        );
+      }
+    }
+
+    const discountType = coupon.discount_type === 'PERCENT' ? 'PERCENT' : 'FLAT';
+    const discountValue = Number(coupon.discount_value);
+    const amountMinor = Number(query.amountMinor ?? 0);
+    const rawDiscountMinor =
+      discountType === 'FLAT'
+        ? discountValue * 100
+        : Math.round((Math.max(0, amountMinor) * discountValue) / 100);
+    const discountMinor = amountMinor > 0 ? Math.min(amountMinor, rawDiscountMinor) : rawDiscountMinor;
+
+    return {
+      couponId: coupon.id,
+      code: coupon.code,
+      discountType,
+      discountValue,
+      discountMinor,
+      currency: coupon.currency || 'INR',
+      branchApplicability: coupon.branch_applicability,
+      validUntil: coupon.valid_until,
+    };
+  }
+
   async collectFee(
     manager: EntityManager,
     libraryId: string,
@@ -112,6 +226,48 @@ export class ManagerFinanceCollectFeeRepository {
     const lateFeeMinor = dto.lateFeeMinor ?? 0;
     const currency = member.currency || 'INR';
 
+    let validatedCoupon: ManagerCollectFeeCouponValidationDomain | null = null;
+    if (dto.couponId || dto.couponCode?.trim()) {
+      let codeToValidate = dto.couponCode?.trim() ?? '';
+      if (!codeToValidate && dto.couponId) {
+        const cRows = (await manager.query(
+          `SELECT code FROM public.admin_coupons
+            WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL
+            LIMIT 1 FOR UPDATE`,
+          [libraryId, dto.couponId],
+        )) as Array<{ code: string }>;
+        if (!cRows[0]) {
+          throw new ManagerFinanceCollectFeeNotFoundException('Selected coupon was not found');
+        }
+        codeToValidate = cRows[0].code;
+      }
+      validatedCoupon = await this.validateCoupon(
+        manager,
+        libraryId,
+        {
+          code: codeToValidate,
+          memberId: member.id,
+          branchId: member.branch_id,
+          amountMinor: dto.amountMinor,
+        },
+        true,
+      );
+      await manager.query(
+        `UPDATE public.admin_coupons
+            SET used_count = used_count + 1,
+                revision = revision + 1,
+                updated_at = NOW()
+          WHERE library_id = $1::uuid AND id = $2::uuid AND deleted_at IS NULL`,
+        [libraryId, validatedCoupon.couponId],
+      );
+    }
+
+    const couponDiscountCreditMinor = validatedCoupon
+      ? (validatedCoupon.discountType === 'FLAT'
+          ? validatedCoupon.discountValue * 100
+          : Math.round(((dto.amountMinor * 100) / Math.max(1, 100 - Math.min(99, validatedCoupon.discountValue))) - dto.amountMinor))
+      : 0;
+
     await manager.query(
       `INSERT INTO public.admin_payments (
         id, library_id, branch_id, receipt_number, member_id, coupon_id,
@@ -126,7 +282,7 @@ export class ManagerFinanceCollectFeeRepository {
         member.branch_id,
         receiptNumber,
         member.id,
-        dto.couponId ?? null,
+        validatedCoupon?.couponId ?? dto.couponId ?? null,
         paymentDate,
         dto.amountMinor,
         lateFeeMinor,
@@ -140,7 +296,8 @@ export class ManagerFinanceCollectFeeRepository {
 
     const parsedDue = Number(member.due_fee_minor ?? 0);
     const currentDue = Number.isFinite(parsedDue) ? parsedDue : 0;
-    const remainingDue = Math.max(0, currentDue - dto.amountMinor);
+    const totalSettledMinor = dto.amountMinor + couponDiscountCreditMinor;
+    const remainingDue = Math.max(0, currentDue - totalSettledMinor);
     const feeStatus = remainingDue === 0 ? 'PAID' : 'DUE';
 
     await manager.query(
@@ -156,7 +313,8 @@ export class ManagerFinanceCollectFeeRepository {
     await manager.query(
       `UPDATE public.manager_member_subscriptions
           SET paid_amount_minor = paid_amount_minor + $3::bigint,
-              due_amount_minor = GREATEST(0, due_amount_minor - $3::bigint),
+              discount_minor = discount_minor + $4::bigint,
+              due_amount_minor = GREATEST(0, due_amount_minor - ($3::bigint + $4::bigint)),
               updated_at = NOW()
         WHERE library_id = $1::uuid
           AND id = (
@@ -164,7 +322,7 @@ export class ManagerFinanceCollectFeeRepository {
              WHERE library_id = $1::uuid AND member_id = $2::uuid AND status = 'ACTIVE' AND deleted_at IS NULL
              ORDER BY created_at DESC LIMIT 1
           )`,
-      [libraryId, member.id, dto.amountMinor],
+      [libraryId, member.id, dto.amountMinor, couponDiscountCreditMinor],
     );
 
     return {
@@ -173,6 +331,7 @@ export class ManagerFinanceCollectFeeRepository {
       memberId: member.id,
       amountMinor: dto.amountMinor,
       lateFeeMinor,
+      ...(validatedCoupon ? { discountMinor: couponDiscountCreditMinor, couponCode: validatedCoupon.code } : {}),
       currency,
       mode: dto.mode,
       paymentDate,

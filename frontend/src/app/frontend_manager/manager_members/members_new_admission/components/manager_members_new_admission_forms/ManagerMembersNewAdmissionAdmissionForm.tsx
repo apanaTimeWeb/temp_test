@@ -35,7 +35,16 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
   useManagerMembersNewAdmissionUnsavedChangesGuard({ isDirty, confirm, router, tManagerUi, replayAnchorOnConfirm: true });
 
   const [conversionOrigin, setConversionOrigin] = useState<{ enquiryId: string; name: string } | null>(null);
-  const { liveBranchName, liveOptions, submitLiveAdmission, isOptionsError, refetchOptions } = useManagerMembersNewAdmissionLiveData();
+  const { liveBranchName, liveOptions, validateCoupon, submitLiveAdmission, isOptionsError, refetchOptions } = useManagerMembersNewAdmissionLiveData();
+  const [appliedCoupon, setAppliedCoupon] = useState<{
+    couponId: string;
+    code: string;
+    discountType: 'FLAT' | 'PERCENT';
+    discountValue: number;
+    discountMinor: number;
+  } | null>(null);
+  const [couponStatus, setCouponStatus] = useState<'idle' | 'applying' | 'applied' | 'invalid'>('idle');
+  const [couponMessage, setCouponMessage] = useState<string | null>(null);
   const urlEnquiryId = searchParams.get('enquiryId')?.trim() || '';
   const urlEnquiryName = searchParams.get('name')?.trim() || '';
 
@@ -69,6 +78,7 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
   const watchedRegFee = watch('registrationFee');
   const watchedSecDeposit = watch('securityDeposit');
   const watchedPaymentType = watch('paymentType');
+  const watchedCouponCode = watch('couponCode');
 
   const selectedShifts = useMemo(() => {
     if (!watchedShift) return [];
@@ -92,15 +102,7 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
     setValue('shift', consolidated, { shouldValidate: true, shouldDirty: true });
   };
 
-  const {
-    floorOptions,
-    seatOptions,
-    lockerOptions,
-    referrerOptions,
-    liveShifts,
-    planOptions,
-    calcResult,
-  } = useMemo(
+  const baseDerived = useMemo(
     () =>
       buildLiveAdmissionDerivedData({
         liveOptions,
@@ -115,6 +117,97 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
       }),
     [liveOptions, watchedFloor, watchedShift, selectedShifts, watchedPlan, watchedLocker, watchedDiscount, watchedRegFee, watchedSecDeposit],
   );
+
+  const preCouponPayableRupees = baseDerived.calcResult.finalPayable;
+  const couponDiscountRupees = useMemo(() => {
+    if (!appliedCoupon || preCouponPayableRupees <= 0) return 0;
+    const rawRupees =
+      appliedCoupon.discountType === 'PERCENT'
+        ? Math.round((preCouponPayableRupees * appliedCoupon.discountValue) / 100)
+        : Math.round(appliedCoupon.discountMinor / 100);
+    return Math.min(preCouponPayableRupees, Math.max(0, rawRupees));
+  }, [appliedCoupon, preCouponPayableRupees]);
+
+  const {
+    floorOptions,
+    seatOptions,
+    lockerOptions,
+    referrerOptions,
+    liveShifts,
+    planOptions,
+    calcResult,
+  } = useMemo(
+    () =>
+      couponDiscountRupees > 0
+        ? buildLiveAdmissionDerivedData({
+            liveOptions,
+            watchedFloor: watchedFloor ?? '',
+            watchedShift: watchedShift ?? '',
+            selectedShifts,
+            watchedPlan: watchedPlan ?? '',
+            watchedLocker: watchedLocker ?? '',
+            manualDiscount: (Number(watchedDiscount) || 0) + couponDiscountRupees,
+            registrationFee: Number(watchedRegFee) || 0,
+            securityDeposit: Number(watchedSecDeposit) || 0,
+          })
+        : baseDerived,
+    [baseDerived, couponDiscountRupees, liveOptions, watchedFloor, watchedShift, selectedShifts, watchedPlan, watchedLocker, watchedDiscount, watchedRegFee, watchedSecDeposit],
+  );
+
+  useEffect(() => {
+    const normalizedInput = (watchedCouponCode ?? '').trim().toUpperCase();
+    if (appliedCoupon && normalizedInput !== appliedCoupon.code) {
+      setAppliedCoupon(null);
+      setCouponStatus('idle');
+      setCouponMessage(null);
+    } else if (!normalizedInput && couponStatus === 'invalid') {
+      setCouponStatus('idle');
+      setCouponMessage(null);
+    }
+  }, [watchedCouponCode, appliedCoupon, couponStatus]);
+
+  const handleApplyCoupon = async () => {
+    const normalized = (watchedCouponCode ?? '').trim().toUpperCase();
+    if (!normalized) {
+      setAppliedCoupon(null);
+      setCouponStatus('idle');
+      setCouponMessage(null);
+      return;
+    }
+    setCouponStatus('applying');
+    setCouponMessage(null);
+    const res = await validateCoupon(normalized, Math.max(0, Math.round(preCouponPayableRupees * 100)));
+    if (!res.success) {
+      setAppliedCoupon(null);
+      setCouponStatus('invalid');
+      setCouponMessage(res.message);
+      toast.error(res.message, { id: 'new-admission-coupon-error' });
+      return;
+    }
+    const savedRupees = Math.min(
+      preCouponPayableRupees,
+      Math.max(0, Math.round(res.data.discountMinor / 100)),
+    );
+    setAppliedCoupon({
+      couponId: res.data.couponId,
+      code: res.data.code,
+      discountType: res.data.discountType,
+      discountValue: res.data.discountValue,
+      discountMinor: res.data.discountMinor,
+    });
+    setValue('couponCode', res.data.code, { shouldDirty: true });
+    setCouponStatus('applied');
+    const successText = `Coupon ${res.data.code} applied (-${formatAdmissionInr(savedRupees)})`;
+    setCouponMessage(successText);
+    toast.success(successText, { id: 'new-admission-coupon-applied' });
+  };
+
+  const handleClearCoupon = () => {
+    setAppliedCoupon(null);
+    setCouponStatus('idle');
+    setCouponMessage(null);
+    setValue('couponCode', '', { shouldDirty: true });
+  };
 
   // Sync default plan and auto-fill amountPaid
   useEffect(() => {
@@ -139,6 +232,9 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
 
   const handleResetAdmission = () => {
     reset();
+    setAppliedCoupon(null);
+    setCouponStatus('idle');
+    setCouponMessage(null);
     setAdmittedStudent(null);
     setDraftFeedback(null);
   };
@@ -161,6 +257,9 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
       expectedDueDate,
       secDepositNum,
       enquiryId: UUID_REGEX.test(conversionOrigin?.enquiryId ?? '') ? conversionOrigin?.enquiryId : undefined,
+      couponId: appliedCoupon?.couponId,
+      couponCode: appliedCoupon?.code ?? (values.couponCode?.trim() ? values.couponCode.trim().toUpperCase() : undefined),
+      discountMinor: discountMinor > 0 ? discountMinor : undefined,
     });
     setIsSubmitting(false);
     if (!studentData) return;
@@ -244,6 +343,11 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
                 effectiveMonthlyRate={calcResult.effectiveMonthlyShiftFee}
                 finalPayable={calcResult.finalPayable}
                 watchedLocker={watchedLocker}
+                couponStatus={couponStatus}
+                couponMessage={couponMessage}
+                appliedCouponCode={appliedCoupon?.code ?? null}
+                onApplyCoupon={() => void handleApplyCoupon()}
+                onClearCoupon={handleClearCoupon}
               />
             </div>
             <ManagerMembersNewAdmissionAdmissionSummary
