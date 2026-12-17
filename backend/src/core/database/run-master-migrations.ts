@@ -140,6 +140,7 @@ export async function runMasterMigrations(argv: readonly string[] = process.argv
       DO $pre$ BEGIN
         IF to_regclass('public.branches') IS NOT NULL THEN
           ALTER TABLE public."branches" ADD COLUMN IF NOT EXISTS "postal_code" text;
+          ALTER TABLE public."branches" ADD COLUMN IF NOT EXISTS "state" text;
           IF NOT EXISTS (
             SELECT 1 FROM pg_constraint c
             JOIN pg_class r ON r.oid = c.conrelid
