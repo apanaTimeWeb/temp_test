@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import type { ManagerMembersDirectoryRecord } from '@/app/frontend_manager/manager_members/members_directory/types/ManagerMembersDirectoryTypes';
 import {
@@ -80,7 +80,7 @@ export function ManagerMembersDirectoryDepositClearanceCard({
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-warning-bg text-warning hover:opacity-90 border border-warning motion-safe:transition-colors shrink-0"
           title="Open Finance Security Deposits desk in new tab"
         >
-          <span>Settle Deposit â†—</span>
+          <span>Settle Deposit ↗</span>
           <ExternalLink size={12} />
         </a>
       </div>

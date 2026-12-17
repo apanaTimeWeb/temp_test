@@ -234,7 +234,7 @@ export default function ManagerMembersDirectoryPage(_routeQuery: ManagerMembersD
         }}
       />
 
-      {/* â”€â”€ Main Full-Width Content Card â”€â”€ */}
+      {/* ── Main Full-Width Content Card ── */}
       <div className="mgr-card p-3.5 sm:p-5 lg:p-6 min-h-96 w-full max-w-full min-w-0 shadow-card border border-border overflow-x-hidden">
         {/* GRIDS (All, Active, Expired, Suspended) */}
         {['All Members', 'Active Members', 'Expired Members', 'Suspended Members'].includes(activeTab) && (

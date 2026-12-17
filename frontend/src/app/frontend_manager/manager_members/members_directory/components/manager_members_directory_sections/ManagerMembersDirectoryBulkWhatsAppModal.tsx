@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { CheckCircle2,MessageSquare,Send,ShieldCheck,X } from 'lucide-react';
 import { useEffect,useState } from 'react';
@@ -15,15 +15,15 @@ interface ManagerMembersDirectoryBulkWhatsAppModalProps {
 const DIRECTORY_TEMPLATES = [
   {
     label: 'General Notice',
-    text: 'Hello {name}, this is an official announcement from Central Library. Please be informed that library hours will remain standard this week. Happy studying! â€” Central Library Administration',
+    text: 'Hello {name}, this is an official announcement from Central Library. Please be informed that library hours will remain standard this week. Happy studying! — Central Library Administration',
   },
   {
     label: 'Membership Status',
-    text: 'Hello {name}, your library membership ({type} plan) expires on {expiry}. Please ensure timely renewal to continue uninterrupted seat access. â€” Central Library Administration',
+    text: 'Hello {name}, your library membership ({type} plan) expires on {expiry}. Please ensure timely renewal to continue uninterrupted seat access. — Central Library Administration',
   },
   {
     label: 'Seat Allotment Update',
-    text: 'Hello {name}, your assigned study seat {seat} in {shift} is verified. Please carry your Smart ID card during visits. â€” Central Library Administration',
+    text: 'Hello {name}, your assigned study seat {seat} in {shift} is verified. Please carry your Smart ID card during visits. — Central Library Administration',
   },
 ];
 
@@ -193,7 +193,7 @@ export function ManagerMembersDirectoryBulkWhatsAppModal({
                       {m.name}
                     </p>
                     <p className="text-xs text-text-secondary mt-0.5">
-                      <span className="font-mono">{m.id}</span> â€¢ {m.type} â€¢ +91 {m.phone} â€¢ Status: {m.status}
+                      <span className="font-mono">{m.id}</span> • {m.type} • +91 {m.phone} • Status: {m.status}
                     </p>
                   </div>
 

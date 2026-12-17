@@ -150,9 +150,9 @@ export function ManagerMembersDirectoryProfileSection({
     if (cleanPhone.length === 11 && cleanPhone.startsWith('0')) cleanPhone = cleanPhone.slice(1);
     const targetPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
     const text = encodeURIComponent(
-      `Hello ${member.name},\nThis is Central Library Management regarding your membership (${member.id} â€¢ ${member.type} Plan).\n` +
-        `Assigned Seat: ${member.seat || 'General Study'} â€¢ Shift: ${member.shift || 'Morning'}.\n\n` +
-        `How may we assist you today?\nâ€” Central Library Administration`
+      `Hello ${member.name},\nThis is Central Library Management regarding your membership (${member.id} • ${member.type} Plan).\n` +
+        `Assigned Seat: ${member.seat || 'General Study'} • Shift: ${member.shift || 'Morning'}.\n\n` +
+        `How may we assist you today?\n— Central Library Administration`
     );
     const popup = window.open(`https://wa.me/${targetPhone}?text=${text}`, '_blank', 'noopener,noreferrer');
     if (popup) popup.opener = null;

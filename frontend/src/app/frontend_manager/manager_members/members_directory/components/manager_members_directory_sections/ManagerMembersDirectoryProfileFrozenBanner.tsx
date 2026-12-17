@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { PauseCircle, PlayCircle } from 'lucide-react';
 
@@ -35,7 +35,7 @@ export function ManagerMembersDirectoryProfileFrozenBanner({
             <span className="font-semibold text-primary">
               {leaveDetails?.startDate || 'Today'} to {leaveDetails?.endDate || '15 days'}
             </span>
-            <span className="mx-2 text-text-secondary">â€¢</span>
+            <span className="mx-2 text-text-secondary">•</span>
             <span>Reason: </span>
             <span className="font-semibold text-info">{leaveDetails?.reason || 'Home visit / Exams'}</span>
           </p>

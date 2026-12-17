@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 // RESPONSIBILITY: Render the members new admission admission payment section with dynamic shift-based plan pricing.
 import {
   ManagerMembersNewAdmissionPartialPromiseCard,
@@ -40,7 +40,7 @@ export function ManagerMembersNewAdmissionAdmissionPaymentSection({
     if (planOptions && planOptions.length > 0) {
       return planOptions.map((opt) => ({
         value: opt.label,
-        label: `${opt.label} â€” ${formatAdmissionInr(opt.totalAmount)}`,
+        label: `${opt.label} — ${formatAdmissionInr(opt.totalAmount)}`,
         badge: opt.savingsText || undefined,
       }));
     }

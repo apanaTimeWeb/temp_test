@@ -102,14 +102,14 @@ export const SuperadminIntegrationsOverviewApiKeysPanel: React.FC<
         </div>
       </div>
 
-      {/* â”€â”€ Section 2: Rate Limits & IP Firewall â”€â”€ */}
+      {/* ── Section 2: Rate Limits & IP Firewall ── */}
       <SuperadminIntegrationsOverviewRateLimitForm
         rateLimits={rateLimits}
         onSaveRateLimits={onSaveRateLimits}
         isSavingLimits={isSavingLimits}
       />
 
-      {/* â”€â”€ Modals â”€â”€ */}
+      {/* ── Modals ── */}
       <SuperadminIntegrationsOverviewApiKeyGenerateModal
         isOpen={isGenerateModalOpen}
         onClose={() => setIsGenerateModalOpen(false)}

@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { ChevronLeft,ChevronRight } from 'lucide-react';
 
@@ -26,7 +26,7 @@ export function ManagerMembersDirectoryTablePagination({
   return (
     <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-border px-3 py-3 text-sm text-text-secondary">
       <span>
-        Showing {startItem}â€“{endItem} of {totalRows} results
+        Showing {startItem}–{endItem} of {totalRows} results
       </span>
       <div className="flex items-center gap-4">
         <div className="flex items-center gap-1.5">
