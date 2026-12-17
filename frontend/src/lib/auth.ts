@@ -362,10 +362,12 @@ async function runWithCrossTabLock<T>(lockName: string, fn: () => Promise<T>): P
 }
 
 function buildRefreshEndpointUrl(path: string): string {
+  // Keep /api/auth/* relative to same-origin Next.js rewrites (matching apiFetch /api/auth/* behavior).
+  if (path.startsWith('/api/auth/') || path.startsWith('http')) return path;
   const baseUrl = frontendRuntimeConfig?.NEXT_PUBLIC_API_BASE_URL
     ? frontendRuntimeConfig.NEXT_PUBLIC_API_BASE_URL.replace(/\/$/, '')
     : '';
-  return path.startsWith('http') || !baseUrl ? path : `${baseUrl}${path}`;
+  return !baseUrl ? path : `${baseUrl}${path}`;
 }
 
 /**
