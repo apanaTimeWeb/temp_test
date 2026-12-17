@@ -42,6 +42,14 @@ export default function ManagerMembersDirectoryPage(_routeQuery: ManagerMembersD
     refetch,
   } = useManagerMemberDirectoryPageState(_routeQuery);
   const editIntent = _routeQuery.view === 'edit';
+  const livePlanFilterOptions = useMemo(
+    () => Array.from(new Set(members.map((m) => m.type).filter((v): v is string => Boolean(v && v.trim())))),
+    [members],
+  );
+  const liveShiftFilterOptions = useMemo(
+    () => Array.from(new Set(members.map((m) => m.shift).filter((v): v is string => Boolean(v && v.trim())))),
+    [members],
+  );
 
   const {
     timeHorizon,
@@ -253,6 +261,7 @@ export default function ManagerMembersDirectoryPage(_routeQuery: ManagerMembersD
               onOpenBulkWhatsApp={() => setIsModalOpen(true)} onQuickWhatsApp={quickWhatsApp}
               page={page} pageSize={pageSize} pageCount={pageCount} startItem={startItem} endItem={endItem}
               onPageChange={setPage} onPageSizeChange={(newSize) => { setPageSize(newSize); setPage(0); }}
+              planOptions={livePlanFilterOptions} shiftOptions={liveShiftFilterOptions}
             />
           </div>
         )}

@@ -22,8 +22,10 @@ export interface ManagerNewAdmissionMemberDomain {
 }
 
 export interface ManagerNewAdmissionOptionsDomain {
-  plans: Array<{ id: string; name: string; priceMinor: number; durationDays: number }>;
-  shifts: Array<{ id: string; name: string; startTime: string; endTime: string; capacity: number }>;
+  plans: Array<{ id: string; name: string; priceMinor: number; durationDays: number; durationLabel: string }>;
+  shifts: Array<{ id: string; name: string; startTime: string; endTime: string; capacity: number; monthlyPriceMinor: number }>;
   availableSeats: Array<{ id: string; seatCode: string; zoneLabel: string | null; shiftId: string | null }>;
   availableLockers: Array<{ id: string; lockerCode: string; keyNumber: string | null }>;
+  referrers: Array<{ id: string; memberCode: string; name: string }>;
+  lockerPolicy: { monthlyRentMinor: number; securityDepositMinor: number } | null;
 }

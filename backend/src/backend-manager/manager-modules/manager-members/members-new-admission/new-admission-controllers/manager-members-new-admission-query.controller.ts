@@ -31,7 +31,7 @@ export class ManagerMembersNewAdmissionQueryController {
   @ApiOperation({ summary: 'Get active branch context for new member admission' })
   getBranchContext(
     @ManagerTenantId() libraryId: string | undefined,
-  ): Promise<ApiSuccess<{ branchId: string | null }>> {
+  ): Promise<ApiSuccess<{ branchId: string | null; branchName: string | null }>> {
     return this.service.getBranchContext(libraryId);
   }
 

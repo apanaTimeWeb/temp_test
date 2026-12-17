@@ -14,13 +14,22 @@ import { toast } from 'sonner';
 /** DATA FLOW: Tenant scope -> TanStack Query v5 branch-info + options queries -> idempotent POST mutation -> AdmittedStudentInfo. */
 
 export interface LiveAdmissionOptionsState {
-  plans: Array<{ id: string; name: string; priceMinor: number; durationDays: number }>;
-  shifts: Array<{ id: string; name: string }>;
-  availableSeats: Array<{ id: string; seatCode: string }>;
-  availableLockers: Array<{ id: string; lockerCode: string }>;
+  plans: Array<{ id: string; name: string; priceMinor: number; durationDays: number; durationLabel: string }>;
+  shifts: Array<{ id: string; name: string; startTime: string; endTime: string; capacity: number; monthlyPriceMinor: number }>;
+  availableSeats: Array<{ id: string; seatCode: string; zoneLabel?: string | null; shiftId?: string | null }>;
+  availableLockers: Array<{ id: string; lockerCode: string; keyNumber?: string | null }>;
+  referrers: Array<{ id: string; memberCode: string; name: string }>;
+  lockerPolicy: { monthlyRentMinor: number; securityDepositMinor: number } | null;
 }
 
-const EMPTY_OPTIONS: LiveAdmissionOptionsState = { plans: [], shifts: [], availableSeats: [], availableLockers: [] };
+const EMPTY_OPTIONS: LiveAdmissionOptionsState = {
+  plans: [],
+  shifts: [],
+  availableSeats: [],
+  availableLockers: [],
+  referrers: [],
+  lockerPolicy: null,
+};
 
 /** Manages live branch options via TanStack Query v5 and idempotent new-admission submission. */
 export function useManagerMembersNewAdmissionLiveData(scope: ManagerMembersNewAdmissionTenantScope = {}) {
@@ -42,12 +51,13 @@ export function useManagerMembersNewAdmissionLiveData(scope: ManagerMembersNewAd
         toast.error(msg, { id: 'new-admission-options-error' });
         throw new Error(msg);
       }
-      return res.data.branchId;
+      return { branchId: res.data.branchId, branchName: res.data.branchName ?? '' };
     },
     staleTime: 60_000,
   });
 
-  const liveBranchId = branchQuery.data ?? '';
+  const liveBranchId = branchQuery.data?.branchId ?? '';
+  const liveBranchName = branchQuery.data?.branchName ?? '';
 
   const optionsQuery = useQuery({
     queryKey: MANAGER_MEMBERS_NEW_ADMISSION_QUERY_KEYS.options(tenantScope, liveBranchId),
@@ -66,6 +76,8 @@ export function useManagerMembersNewAdmissionLiveData(scope: ManagerMembersNewAd
         shifts: optRes.data.shifts,
         availableSeats: optRes.data.availableSeats,
         availableLockers: optRes.data.availableLockers,
+        referrers: optRes.data.referrers ?? [],
+        lockerPolicy: optRes.data.lockerPolicy ?? null,
       };
     },
   });
@@ -144,6 +156,7 @@ export function useManagerMembersNewAdmissionLiveData(scope: ManagerMembersNewAd
   );
 
   return {
+    liveBranchName,
     liveOptions,
     submitLiveAdmission,
     isOptionsLoading: branchQuery.isPending || optionsQuery.isPending,

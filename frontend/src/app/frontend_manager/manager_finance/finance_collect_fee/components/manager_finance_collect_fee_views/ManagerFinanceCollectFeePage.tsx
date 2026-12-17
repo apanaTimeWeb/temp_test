@@ -117,10 +117,23 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
 
   const filteredStudents = liveStudents.filter((s) => !debouncedSearch.trim() || s.name.toLowerCase().includes(debouncedSearch.toLowerCase().trim()) || s.smartId.toLowerCase().includes(debouncedSearch.toLowerCase().trim()) || s.phone.includes(debouncedSearch.trim()));
 
+  const liveMonthlyRate =
+    studentPlan?.planPriceMinor && studentPlan.planPriceMinor > 0
+      ? Math.round(studentPlan.planPriceMinor / 100)
+      : 0;
+  const resolveCycleRate = useCallback(
+    (d: string): number => {
+      const m = Number(d);
+      if (liveMonthlyRate > 0 && Number.isFinite(m) && m > 0) return liveMonthlyRate * m;
+      return STANDARD_CYCLE_AMOUNTS[d] ?? (m > 0 ? m * 1200 : 1200);
+    },
+    [liveMonthlyRate],
+  );
+
   function applyCollectionType(type: ManagerFinanceCollectionType, student = selectedStudent, duration = monthsToRenew) {
     setDraftValue('collectionType', type);
     if (type === 'dues') { setDraftValue('amount', String(student ? paiseToRupees(student.dueAmount) : 0)); setDraftValue('feeCategory', 'seat_fee'); setDraftValue('lateFee', ''); }
-    else if (type === 'monthly') { setDraftValue('amount', String(STANDARD_CYCLE_AMOUNTS[duration] ?? (Number(duration) > 0 ? Number(duration) * 1200 : 1200))); setDraftValue('feeCategory', 'seat_fee'); setDraftValue('lateFee', ''); }
+    else if (type === 'monthly') { setDraftValue('amount', String(resolveCycleRate(duration))); setDraftValue('feeCategory', 'seat_fee'); setDraftValue('lateFee', ''); }
     else if (type === 'fine') { setDraftValue('amount', '200'); setDraftValue('feeCategory', 'fine'); setDraftValue('lateFee', '200'); }
     else if (type === 'partial') { setDraftValue('amount', String(Math.round((student && student.dueAmount > 0 ? paiseToRupees(student.dueAmount) : 1200) / 2))); setDraftValue('feeCategory', 'seat_fee'); }
     else if (type === 'locker') { setDraftValue('amount', '400'); setDraftValue('feeCategory', 'locker_fee'); setDraftValue('lateFee', ''); }
@@ -145,7 +158,7 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
 
   const studentDuePaise = hydratedSelectedStudent?.dueAmount ?? 0;
   const { total, isAmountInvalid, studentDueMajor, targetReconciliationAmount, isPartialPayment, isFullPayment, isAdvancePayment, remainingDuePaise } = computeCollectionReconciliation({
-    amount, lateFee, couponDiscount, studentDuePaise, cycleAmount: STANDARD_CYCLE_AMOUNTS[monthsToRenew] || 1200,
+    amount, lateFee, couponDiscount, studentDuePaise, cycleAmount: resolveCycleRate(monthsToRenew),
   });
   const isTxnIdMissing = mode !== 'cash' && !txnId.trim();
   const customMonthsError = isCustomDuration && (isNaN(Number(monthsToRenew)) || Number(monthsToRenew) < 1 || Number(monthsToRenew) > 36) ? 'Duration must be between 1 and 36 months' : undefined;
@@ -240,8 +253,8 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
               selectedStudent={hydratedSelectedStudent} collectionType={(collectionType || 'monthly') as ManagerFinanceCollectionType} monthsToRenew={monthsToRenew} amount={amount}
               studentDueMajor={studentDueMajor} studentDuePaise={studentDuePaise} targetReconciliationAmount={targetReconciliationAmount} isCustomDuration={isCustomDuration}
               billingMonth={billingMonth || currentYearMonth} availableMonths={availableMonths} coverageLabel={billingCycleInfo.coverageLabel} nextDueDateFormatted={billingCycleInfo.nextDueDateFormatted}
-              customMonthsError={customMonthsError} formatCurrency={formatCurrency} onApplyCollectionType={(type) => applyCollectionType(type)} onToggleCustomDuration={setIsCustomDuration}
-              onDurationChange={(d) => { setDraftValue('monthsToRenew', d); if ((collectionType || 'monthly') === 'monthly') { const amt = STANDARD_CYCLE_AMOUNTS[d] ?? (Number(d) > 0 ? Number(d) * 1200 : undefined); if (amt !== undefined) setDraftValue('amount', String(amt)); } }}
+              customMonthsError={customMonthsError} monthlyRate={liveMonthlyRate} formatCurrency={formatCurrency} onApplyCollectionType={(type) => applyCollectionType(type)} onToggleCustomDuration={setIsCustomDuration}
+              onDurationChange={(d) => { setDraftValue('monthsToRenew', d); if ((collectionType || 'monthly') === 'monthly') setDraftValue('amount', String(resolveCycleRate(d))); }}
               onSetAmount={(val) => setDraftValue('amount', val)} onSetBillingMonth={(val) => setDraftValue('billingMonth', val)}
               labels={{ monthPayingForCycle: tManagerUi('months_paying_for_cycle'), label1Month: tManagerUi('label_1_month'), label3MonthsQuarterly: tManagerUi('label_3_months_quarterly'), label6MonthsHalfYearly: tManagerUi('label_6_months_half_yearly'), label12MonthsAnnual: tManagerUi('label_12_months_annual') }}
             />

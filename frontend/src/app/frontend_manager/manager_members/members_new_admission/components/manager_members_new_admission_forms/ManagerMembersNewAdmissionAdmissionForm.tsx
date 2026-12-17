@@ -12,12 +12,9 @@ import type { AdmittedStudentInfo } from '@/app/frontend_manager/manager_members
 import { useManagerNewAdmissionAdmission } from '@/app/frontend_manager/manager_members/members_new_admission/hooks/useManagerMembersNewAdmissionAdmission';
 import { useManagerMembersNewAdmissionConfirm } from '@/app/frontend_manager/manager_members/members_new_admission/hooks/useManagerMembersNewAdmissionConfirm';
 import { useManagerMembersNewAdmissionUnsavedChangesGuard } from '@/app/frontend_manager/manager_members/members_new_admission/hooks/useManagerMembersNewAdmissionUnsavedChangesGuard';
-import { consumeEnquiryConversionPrefill, formatAdmissionInr, persistCompletedAdmission } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionStorageAndFormat';
-import type { DynamicPlanOption } from '@/app/frontend_manager/manager_members/members_new_admission/types/ManagerMembersNewAdmissionComponentTypes';
+import { consumeEnquiryConversionPrefill, formatAdmissionInr } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionStorageAndFormat';
 import { useManagerMembersNewAdmissionLiveData } from '@/app/frontend_manager/manager_members/members_new_admission/hooks/useManagerMembersNewAdmissionLiveData';
-import type { LibraryPricingConfig } from '@/app/frontend_manager/manager_members/members_new_admission/types/ManagerMembersNewAdmissionPricingTypes';
-import { calculateAdmissionFee } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionPricingEngine';
-import { getLibraryPricingConfig } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionPricingStorage';
+import { buildLiveAdmissionDerivedData } from '@/app/frontend_manager/manager_members/members_new_admission/utils/ManagerMembersNewAdmissionLiveOptionsBuilder';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
@@ -32,34 +29,13 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
   const [admittedStudent, setAdmittedStudent] = useState<AdmittedStudentInfo | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const [pricingConfig, setPricingConfig] = useState<LibraryPricingConfig>(() => getLibraryPricingConfig());
   const { register, watch, setValue, reset, formState: { errors, isDirty, isValid } } = form;
   const router = useRouter();
   const searchParams = useSearchParams();
   useManagerMembersNewAdmissionUnsavedChangesGuard({ isDirty, confirm, router, tManagerUi, replayAnchorOnConfirm: true });
 
   const [conversionOrigin, setConversionOrigin] = useState<{ enquiryId: string; name: string } | null>(null);
-  const { liveOptions, submitLiveAdmission, isOptionsError, refetchOptions } = useManagerMembersNewAdmissionLiveData();
-  const seatOptions = useMemo(
-    () =>
-      liveOptions.availableSeats.map((seat) => ({
-        value: seat.seatCode,
-        label: seat.seatCode,
-        badge: 'Available',
-      })),
-    [liveOptions.availableSeats],
-  );
-  const lockerOptions = useMemo(
-    () => [
-      { value: '', label: 'No Locker Required' },
-      ...liveOptions.availableLockers.map((locker) => ({
-        value: locker.lockerCode,
-        label: locker.lockerCode,
-        badge: 'Available',
-      })),
-    ],
-    [liveOptions.availableLockers],
-  );
+  const { liveBranchName, liveOptions, submitLiveAdmission, isOptionsError, refetchOptions } = useManagerMembersNewAdmissionLiveData();
   const urlEnquiryId = searchParams.get('enquiryId')?.trim() || '';
   const urlEnquiryName = searchParams.get('name')?.trim() || '';
 
@@ -83,12 +59,6 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
     }
   }, [setValue, urlEnquiryId, urlEnquiryName]);
 
-  useEffect(() => {
-    const handlePriceUpdate = () => setPricingConfig(getLibraryPricingConfig());
-    window.addEventListener('library_pricing_updated', handlePriceUpdate);
-    return () => window.removeEventListener('library_pricing_updated', handlePriceUpdate);
-  }, []);
-
   const watchedPlan = watch('plan');
   const watchedShift = watch('shift');
   const watchedSeat = watch('seat');
@@ -109,17 +79,9 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
   }, [watchedShift]);
 
   const handleToggleShift = (shiftId: string) => {
-    let nextShifts: string[];
-    if (shiftId === 'Full Day') {
-      nextShifts = selectedShifts.includes('Full Day') ? [] : ['Full Day'];
-    } else {
-      const filtered = selectedShifts.filter((s) => s !== 'Full Day');
-      if (filtered.includes(shiftId)) {
-        nextShifts = filtered.filter((s) => s !== shiftId);
-      } else {
-        nextShifts = [...filtered, shiftId];
-      }
-    }
+    const nextShifts = selectedShifts.includes(shiftId)
+      ? selectedShifts.filter((s) => s !== shiftId)
+      : [...selectedShifts, shiftId];
     const consolidated =
       nextShifts.length === 0
         ? ''
@@ -130,23 +92,28 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
     setValue('shift', consolidated, { shouldValidate: true, shouldDirty: true });
   };
 
-  // Compute dynamic plan options based on chosen shifts
-  const planOptions: DynamicPlanOption[] = useMemo(() => {
-    const activeShifts = selectedShifts.length > 0 ? selectedShifts : ['Morning'];
-    return pricingConfig.durationTiers.map((tier) => {
-      const calc = calculateAdmissionFee({ selectedShifts: activeShifts, planDurationKey: tier.id, floor: watchedFloor, hasLocker: Boolean(watchedLocker), manualDiscount: 0 }, pricingConfig);
-      const savings = calc.tenureDiscountAmount > 0 ? `Save ${formatAdmissionInr(calc.tenureDiscountAmount)} • ${tier.discountPercent}% Off` : undefined;
-      return { id: tier.id, label: tier.name, months: tier.months, totalAmount: calc.finalPayable, savingsText: savings };
-    });
-  }, [pricingConfig, selectedShifts, watchedFloor, watchedLocker]);
-
-  // Compute active calculation for the current form state
-  const calcResult = useMemo(
-    () => calculateAdmissionFee(
-      { selectedShifts, planDurationKey: watchedPlan || '1_month', floor: watchedFloor, hasLocker: Boolean(watchedLocker), manualDiscount: Number(watchedDiscount) || 0, registrationFee: Number(watchedRegFee) || 0, securityDeposit: Number(watchedSecDeposit) || 0 },
-      pricingConfig,
-    ),
-    [selectedShifts, watchedPlan, watchedFloor, watchedLocker, watchedDiscount, watchedRegFee, watchedSecDeposit, pricingConfig],
+  const {
+    floorOptions,
+    seatOptions,
+    lockerOptions,
+    referrerOptions,
+    liveShifts,
+    planOptions,
+    calcResult,
+  } = useMemo(
+    () =>
+      buildLiveAdmissionDerivedData({
+        liveOptions,
+        watchedFloor: watchedFloor ?? '',
+        watchedShift: watchedShift ?? '',
+        selectedShifts,
+        watchedPlan: watchedPlan ?? '',
+        watchedLocker: watchedLocker ?? '',
+        manualDiscount: Number(watchedDiscount) || 0,
+        registrationFee: Number(watchedRegFee) || 0,
+        securityDeposit: Number(watchedSecDeposit) || 0,
+      }),
+    [liveOptions, watchedFloor, watchedShift, selectedShifts, watchedPlan, watchedLocker, watchedDiscount, watchedRegFee, watchedSecDeposit],
   );
 
   // Sync default plan and auto-fill amountPaid
@@ -243,6 +210,8 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
                 errors={errors}
                 setValue={setValue}
                 watch={watch}
+                branchName={liveBranchName}
+                referrerOptions={referrerOptions}
               />
               <ManagerMembersNewAdmissionAdmissionEnrollmentSection
                 register={register}
@@ -252,6 +221,9 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
                 selectedShifts={selectedShifts}
                 onToggleShift={handleToggleShift}
                 watchedShift={watchedShift}
+                liveShifts={liveShifts}
+                effectiveMonthlyRate={calcResult.effectiveMonthlyShiftFee}
+                floorOptions={floorOptions}
                 seatOptions={seatOptions}
                 lockerOptions={lockerOptions}
               />

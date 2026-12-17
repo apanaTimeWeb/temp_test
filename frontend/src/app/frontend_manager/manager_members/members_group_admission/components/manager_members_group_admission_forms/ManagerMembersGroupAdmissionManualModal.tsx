@@ -11,7 +11,7 @@ import { GROUP_SHIFT_OPTIONS, getGroupPlanOptions } from '@/app/frontend_manager
 import { validateGroupManualRows } from '@/app/frontend_manager/manager_members/members_group_admission/utils/ManagerMembersGroupAdmissionValidation';
 import type { GroupAdmissionOptionsPayload } from '@/app/frontend_manager/manager_members/members_group_admission/api/manager_members_group_admission.api';
 import { CheckCircle2, LayoutList, Plus, SlidersHorizontal, Users, Users2, X } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 
 export interface GroupStudentEntry {
@@ -78,13 +78,28 @@ export function ManagerMembersGroupAdmissionManualModal({
       phone: '',
       email: '',
       gender: 'Male',
-      plan: livePlanOptions[0] || DEFAULT_PLAN,
-      shift: liveShiftOptions[0] || GROUP_SHIFT_OPTIONS[0],
-      seatPreference: liveSeatOptions?.[0] || 'S-01',
+      plan: admissionOptions ? (livePlanOptions[0] ?? '') : (livePlanOptions[0] || DEFAULT_PLAN),
+      shift: admissionOptions ? (liveShiftOptions[0] ?? '') : (liveShiftOptions[0] || GROUP_SHIFT_OPTIONS[0]),
+      seatPreference: admissionOptions ? (liveSeatOptions?.[0] ?? '') : (liveSeatOptions?.[0] || 'S-01'),
       guardianPhone: '',
       preparationFor: 'UPSC Civil Services',
     },
   ]);
+
+  useEffect(() => {
+    if (!admissionOptions) return;
+    setManualRows((prev) =>
+      prev.map((row, idx) => ({
+        ...row,
+        plan: row.plan && livePlanOptions.includes(row.plan) ? row.plan : (livePlanOptions[0] ?? row.plan),
+        shift: row.shift && liveShiftOptions.includes(row.shift) ? row.shift : (liveShiftOptions[0] ?? row.shift),
+        seatPreference:
+          row.seatPreference && (liveSeatOptions ?? []).includes(row.seatPreference)
+            ? row.seatPreference
+            : (liveSeatOptions?.[idx] ?? liveSeatOptions?.[0] ?? ''),
+      })),
+    );
+  }, [admissionOptions, livePlanOptions, liveShiftOptions, liveSeatOptions]);
 
   if (!isOpen) return null;
 
@@ -115,9 +130,9 @@ export function ManagerMembersGroupAdmissionManualModal({
         phone: '',
         email: '',
         gender: 'Male',
-        plan: livePlanOptions[0] || DEFAULT_PLAN,
-        shift: liveShiftOptions[0] || GROUP_SHIFT_OPTIONS[0],
-        seatPreference: assignedSeat,
+        plan: admissionOptions ? (livePlanOptions[0] ?? '') : (livePlanOptions[0] || DEFAULT_PLAN),
+        shift: admissionOptions ? (liveShiftOptions[0] ?? '') : (liveShiftOptions[0] || GROUP_SHIFT_OPTIONS[0]),
+        seatPreference: admissionOptions ? (liveSeatOptions?.[nextIdx] ?? '') : assignedSeat,
         guardianPhone: '',
         preparationFor: 'General Competitive',
       },

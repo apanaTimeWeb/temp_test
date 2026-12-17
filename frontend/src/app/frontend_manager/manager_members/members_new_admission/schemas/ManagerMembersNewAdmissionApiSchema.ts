@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 export const ManagerMembersNewAdmissionBranchInfoSchema = z.object({
   branchId: z.string().min(1),
+  branchName: z.string().nullable().optional(),
 }).passthrough();
 
 export const ManagerMembersNewAdmissionOptionsSchema = z.object({
@@ -10,19 +11,36 @@ export const ManagerMembersNewAdmissionOptionsSchema = z.object({
     name: z.string(),
     priceMinor: z.coerce.number(),
     durationDays: z.coerce.number(),
+    durationLabel: z.string().optional().default(''),
   })).default([]),
   shifts: z.array(z.object({
     id: z.string().min(1),
     name: z.string(),
+    startTime: z.string().optional().default(''),
+    endTime: z.string().optional().default(''),
+    capacity: z.coerce.number().optional().default(0),
+    monthlyPriceMinor: z.coerce.number().optional().default(0),
   })).default([]),
   availableSeats: z.array(z.object({
     id: z.string().min(1),
     seatCode: z.string(),
+    zoneLabel: z.string().nullable().optional(),
+    shiftId: z.string().nullable().optional(),
   })).default([]),
   availableLockers: z.array(z.object({
     id: z.string().min(1),
     lockerCode: z.string(),
+    keyNumber: z.string().nullable().optional(),
   })).default([]),
+  referrers: z.array(z.object({
+    id: z.string().min(1),
+    memberCode: z.string(),
+    name: z.string(),
+  })).optional().default([]),
+  lockerPolicy: z.object({
+    monthlyRentMinor: z.coerce.number(),
+    securityDepositMinor: z.coerce.number(),
+  }).nullable().optional().default(null),
 }).passthrough();
 
 export const ManagerMembersNewAdmissionCreateResponseSchema = z.object({

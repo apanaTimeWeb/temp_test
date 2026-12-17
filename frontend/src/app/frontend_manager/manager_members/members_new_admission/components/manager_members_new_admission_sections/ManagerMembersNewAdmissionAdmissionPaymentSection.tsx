@@ -36,21 +36,15 @@ export function ManagerMembersNewAdmissionAdmissionPaymentSection({
   const currentPaid = Number(watchedAmountPaid) || 0;
   const balanceDue = Math.max(0, totalDue - currentPaid);
 
-  const comboboxPlanOptions = useMemo(() => {
-    if (planOptions && planOptions.length > 0) {
-      return planOptions.map((opt) => ({
+  const comboboxPlanOptions = useMemo(
+    () =>
+      (planOptions ?? []).map((opt) => ({
         value: opt.label,
         label: `${opt.label} — ${formatAdmissionInr(opt.totalAmount)}`,
         badge: opt.savingsText || undefined,
-      }));
-    }
-    return [
-      { value: '1 Month (Monthly)', label: `1 Month (Monthly) (${formatAdmissionInr(1000)} / month)` },
-      { value: '3 Months (Quarterly)', label: `3 Months (Quarterly) (${formatAdmissionInr(2700)} / 3 months)` },
-      { value: '6 Months (Half-Yearly)', label: `6 Months (Half-Yearly) (${formatAdmissionInr(5000)} / 6 months)` },
-      { value: '1 Year (Annual)', label: `1 Year (Annual) (${formatAdmissionInr(9500)} / year)` },
-    ];
-  }, [planOptions]);
+      })),
+    [planOptions],
+  );
 
   return (
     <section className="mgr-card" aria-labelledby="manager-students-admission-payment">

@@ -17,6 +17,7 @@ interface SuperadminLibrariesOverviewFilterBarProps {
   onPrintRoster: () => void;
   filteredCount: number;
   totalCount: number;
+  planOptions?: string[];
 }
 
 export default function SuperadminLibrariesOverviewFilterBar({
@@ -33,13 +34,24 @@ export default function SuperadminLibrariesOverviewFilterBar({
   onPrintRoster,
   filteredCount,
   totalCount,
+  planOptions,
 }: SuperadminLibrariesOverviewFilterBarProps) {
+  const comboboxPlanOptions = [
+    { value: 'all', label: 'All Membership Plans' },
+    ...(planOptions && planOptions.length > 0
+      ? planOptions.map((p) => ({ value: p, label: p }))
+      : [
+          { value: 'Enterprise', label: 'Enterprise Plan' },
+          { value: 'Pro', label: 'Pro Plan' },
+          { value: 'Starter', label: 'Starter Plan' },
+        ]),
+  ];
   return (
     <div className="flex flex-wrap items-center gap-2.5 mb-5 p-3.5 sm:p-4 rounded-2xl bg-card border border-border w-full max-w-full min-w-0 shadow-card">
       {/* Search Input */}
       <div className="relative flex-1 min-w-[200px] w-full sm:w-auto">
         <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-primary-text pointer-events-none z-10" />
-        <input maxLength={30}
+        <input maxLength={120}
           type="search"
           placeholder="Search by library name, owner, city, code..."
           value={searchQuery}
@@ -62,12 +74,7 @@ export default function SuperadminLibrariesOverviewFilterBar({
       <div className="w-full sm:w-48">
         <SearchableCombobox
           aria-label="Filter by plan"
-          options={[
-            { value: 'all', label: 'All Membership Plans' },
-            { value: 'Enterprise', label: 'Enterprise Plan' },
-            { value: 'Pro', label: 'Pro Plan' },
-            { value: 'Starter', label: 'Starter Plan' },
-          ]}
+          options={comboboxPlanOptions}
           value={planFilter}
           onChange={setPlanFilter}
           placeholder="All Membership Plans"

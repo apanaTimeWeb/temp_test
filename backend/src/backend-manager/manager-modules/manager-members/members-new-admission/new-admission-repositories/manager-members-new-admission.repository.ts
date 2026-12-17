@@ -225,30 +225,4 @@ export class ManagerMembersNewAdmissionRepository extends ManagerMembersNewAdmis
       dueFeeMinor: Number(m.due_fee_minor), currency: m.currency,
     };
   }
-
-  async getBranchContext(
-    manager: EntityManager,
-    libraryId: string,
-  ): Promise<{ branchId: string | null }> {
-    const settingsRows = (await manager.query(
-      `SELECT branch_id AS "branchId"
-         FROM public.admin_branch_settings
-        WHERE library_id = $1::uuid AND deleted_at IS NULL
-        ORDER BY created_at ASC
-        LIMIT 1`,
-      [libraryId],
-    )) as Array<{ branchId: string }>;
-    if (settingsRows[0]?.branchId) {
-      return { branchId: settingsRows[0].branchId };
-    }
-    const branchRows = (await manager.query(
-      `SELECT id AS "branchId"
-         FROM public.branches
-        WHERE library_id = $1::uuid AND deleted_at IS NULL
-        ORDER BY created_at ASC
-        LIMIT 1`,
-      [libraryId],
-    )) as Array<{ branchId: string }>;
-    return { branchId: branchRows[0]?.branchId ?? null };
-  }
 }

@@ -97,7 +97,7 @@ export class ManagerMembersNewAdmissionService {
 
   async getBranchContext(
     libraryId?: string,
-  ): Promise<ApiSuccess<{ branchId: string | null }>> {
+  ): Promise<ApiSuccess<{ branchId: string | null; branchName: string | null }>> {
     const validLibraryId = this.assertUuid(libraryId, 'libraryId');
     const ds = this.assertDb();
 

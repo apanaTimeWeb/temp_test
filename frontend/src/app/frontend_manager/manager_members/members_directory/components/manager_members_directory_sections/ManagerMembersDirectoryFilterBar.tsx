@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import {
 MANAGER_MEMBERSHIP_TYPE_OPTIONS,
@@ -23,6 +23,8 @@ export interface ManagerMembersDirectoryFilterBarProps {
   onExportCsv?: () => void;
   filteredCount?: number;
   onOpenBulkWhatsApp?: () => void;
+  planOptions?: string[];
+  shiftOptions?: string[];
 }
 
 export function ManagerMembersDirectoryFilterBar({
@@ -41,8 +43,13 @@ export function ManagerMembersDirectoryFilterBar({
   onExportCsv,
   filteredCount,
   onOpenBulkWhatsApp,
+  planOptions,
+  shiftOptions,
 }: ManagerMembersDirectoryFilterBarProps) {
   const tManagerUi = useTranslations('manager.manager_member_directory.ui');
+  const resolvedShiftOptions = shiftOptions && shiftOptions.length > 0
+    ? shiftOptions
+    : ['Morning', 'Afternoon', 'Evening', 'Night', 'Full Day'];
 
   return (
     <div className="flex flex-wrap items-center gap-2.5 mb-5 p-3 rounded-xl bg-surface border border-border w-full max-w-full min-w-0">
@@ -80,11 +87,17 @@ export function ManagerMembersDirectoryFilterBar({
         className="rounded-lg border border-border bg-card px-2.5 py-2 text-xs font-medium text-primary hover:border-primary focus:ring-1 focus:ring-focus-ring shadow-xs cursor-pointer w-full sm:w-auto"
       >
         <option value="all">All Plans</option>
-        {MANAGER_MEMBERSHIP_TYPE_OPTIONS.map((opt) => (
-          <option key={opt.value} value={opt.value}>
-            {tManagerUi(opt.labelKey) || opt.value}
-          </option>
-        ))}
+        {planOptions && planOptions.length > 0
+          ? planOptions.map((planName) => (
+              <option key={planName} value={planName}>
+                {planName}
+              </option>
+            ))
+          : MANAGER_MEMBERSHIP_TYPE_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {tManagerUi(opt.labelKey) || opt.value}
+              </option>
+            ))}
       </select>
 
       {/* Shift Filter */}
@@ -95,11 +108,11 @@ export function ManagerMembersDirectoryFilterBar({
         className="rounded-lg border border-border bg-card px-2.5 py-2 text-xs font-medium text-primary hover:border-primary focus:ring-1 focus:ring-focus-ring shadow-xs cursor-pointer w-full sm:w-auto"
       >
         <option value="all">All Shifts</option>
-        <option value="Morning">Morning Shift</option>
-        <option value="Afternoon">Afternoon Shift</option>
-        <option value="Evening">Evening Shift</option>
-        <option value="Night">Night Shift</option>
-        <option value="Full Day">Full Day</option>
+        {resolvedShiftOptions.map((shiftName) => (
+          <option key={shiftName} value={shiftName}>
+            {shiftName}
+          </option>
+        ))}
       </select>
 
       {/* Gender Filter */}
