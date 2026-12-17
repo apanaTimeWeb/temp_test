@@ -78,6 +78,7 @@ export function SuperadminUsersDirectoryModalAssignmentFields({
             />
           ) : (
             <SearchableCombobox
+              id="superadmin-user-branch"
               options={libraryOptions}
               value={selectedLibraryId}
               onChange={(value) => {

@@ -47,6 +47,7 @@ export default function SuperadminFeaturesOverviewOverrideModal({
   const [reason, setReason] = useState<string>('');
   const [expiresAt, setExpiresAt] = useState<string>('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [invalidField, setInvalidField] = useState<'tenant' | 'reason' | null>(null);
 
   const selectedTenant = tenants.find((t) => t.id === tenantId);
   const selectedBranch = selectedTenant?.branches.find((b) => b.id === branchId);
@@ -70,9 +71,13 @@ export default function SuperadminFeaturesOverviewOverrideModal({
 
     const result = TENANT_MODULE_OVERRIDE_SCHEMA.safeParse(payload);
     if (!result.success) {
-      setErrorMessage(result.error.issues[0]?.message ?? 'Invalid override details.');
+      const firstIssue = result.error.issues[0];
+      const fieldPath = String(firstIssue?.path?.[0] ?? '');
+      setInvalidField(fieldPath === 'tenantId' ? 'tenant' : 'reason');
+      setErrorMessage(firstIssue?.message ?? 'Invalid override details.');
       return;
     }
+    setInvalidField(null);
 
     onSave(payload);
   };
@@ -124,10 +129,11 @@ export default function SuperadminFeaturesOverviewOverrideModal({
 
           {/* Target Tenant Organization */}
           <div>
-            <label className="block text-xs font-bold text-text-primary mb-1.5">
+            <label htmlFor="override-tenant-select" className="block text-xs font-bold text-text-primary mb-1.5">
               Target Library Organization *
             </label>
             <SearchableCombobox
+              id="override-tenant-select"
               options={tenants.map((t): ComboboxOption => ({
                 value: t.id,
                 label: t.name,
@@ -137,12 +143,20 @@ export default function SuperadminFeaturesOverviewOverrideModal({
               onChange={(val) => {
                 setTenantId(val);
                 setBranchId('');
+                if (invalidField === 'tenant') setInvalidField(null);
               }}
+              aria-invalid={invalidField === 'tenant'}
+              aria-describedby={invalidField === 'tenant' ? 'override-tenant-error' : undefined}
               placeholder="Select Library Organization..."
               searchPlaceholder="Search library or code..."
               clearable={false}
               countLabel="libraries"
             />
+            {invalidField === 'tenant' && errorMessage && (
+              <p id="override-tenant-error" role="alert" className="text-danger-text text-xs mt-1">
+                {errorMessage}
+              </p>
+            )}
           </div>
 
           {/* Branch Target (Optional) */}
@@ -196,16 +210,29 @@ export default function SuperadminFeaturesOverviewOverrideModal({
 
           {/* Audit Reason */}
           <div>
-            <label className="block text-xs font-bold text-text-primary mb-1.5">
+            <label htmlFor="override-reason" className="block text-xs font-bold text-text-primary mb-1.5">
               Audit Justification / Reason *
             </label>
-            <textarea maxLength={1000}
+            <textarea
+              id="override-reason"
+              maxLength={1000}
+              required
               value={reason}
-              onChange={(e) => setReason(e.target.value)}
+              onChange={(e) => {
+                setReason(e.target.value);
+                if (invalidField === 'reason') setInvalidField(null);
+              }}
+              aria-invalid={invalidField === 'reason'}
+              aria-describedby={invalidField === 'reason' ? 'override-reason-error' : undefined}
               placeholder="e.g., Granted 30-day trial for marketing campaign or compliance block..."
               rows={2}
-              className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-border bg-input text-text-primary placeholder:text-text-secondary focus:outline-hidden focus:ring-2 focus:ring-focus-ring"
+              className={`w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border bg-input text-text-primary placeholder:text-text-secondary focus:outline-hidden focus:ring-2 ${invalidField === 'reason' ? 'border-danger focus:ring-danger' : 'border-border focus:ring-focus-ring'}`}
             />
+            {invalidField === 'reason' && errorMessage && (
+              <p id="override-reason-error" role="alert" className="text-danger-text text-xs mt-1">
+                {errorMessage}
+              </p>
+            )}
           </div>
 
           {/* Expiry Date (Optional) */}

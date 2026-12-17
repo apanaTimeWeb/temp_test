@@ -25,6 +25,7 @@ export function ManagerMembersReferralBonusAddModal({
   const [referred, setReferred] = useState('');
   const [bonusAmount, setBonusAmount] = useState('500');
   const [method, setMethod] = useState('Fee Discount');
+  const [validationError, setValidationError] = useState<{ field: 'referrer' | 'referred' | 'same'; message: string } | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -51,17 +52,24 @@ export function ManagerMembersReferralBonusAddModal({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!referrer.trim()) {
-      toast.error('Please select the Referrer Student.', { id: 'referral-add-missing-referrer' });
+      const msg = 'Please select the Referrer Student.';
+      setValidationError({ field: 'referrer', message: msg });
+      toast.error(msg, { id: 'referral-add-missing-referrer' });
       return;
     }
     if (!referred.trim()) {
-      toast.error('Please select the Referred New Student.', { id: 'referral-add-missing-referred' });
+      const msg = 'Please select the Referred New Student.';
+      setValidationError({ field: 'referred', message: msg });
+      toast.error(msg, { id: 'referral-add-missing-referred' });
       return;
     }
     if (referrer.trim() === referred.trim()) {
-      toast.error('Referrer and Referred student cannot be the same person.', { id: 'referral-add-same-person' });
+      const msg = 'Referrer and Referred student cannot be the same person.';
+      setValidationError({ field: 'same', message: msg });
+      toast.error(msg, { id: 'referral-add-same-person' });
       return;
     }
+    setValidationError(null);
 
     const cleanBonus = Math.max(1, parseInt(bonusAmount, 10) || 500);
     const matchedReferrer = candidateStudents.find((s) => `${s.name} (${s.id})` === referrer.trim());
@@ -125,13 +133,24 @@ export function ManagerMembersReferralBonusAddModal({
               Referrer Student (Name & Smart ID) *
             </label>
             <SearchableCombobox
+              id="referral-referrer-select"
               options={studentOptions}
               value={referrer}
-              onChange={setReferrer}
+              onChange={(val) => {
+                setReferrer(val);
+                if (validationError?.field === 'referrer' || validationError?.field === 'same') setValidationError(null);
+              }}
               aria-label="Referrer Student (Name & Smart ID)"
+              aria-invalid={validationError?.field === 'referrer'}
+              aria-describedby={validationError?.field === 'referrer' ? 'referral-referrer-error' : undefined}
               placeholder="Search existing referrer student (e.g. Rahul, LIB-001)..."
               searchPlaceholder="Type student name or ID..."
             />
+            {validationError?.field === 'referrer' && (
+              <p id="referral-referrer-error" role="alert" className="text-danger text-xs mt-1">
+                {validationError.message}
+              </p>
+            )}
           </div>
 
           {/* Referred New Student Picker */}
@@ -140,13 +159,24 @@ export function ManagerMembersReferralBonusAddModal({
               Referred New Student (Admitted Member) *
             </label>
             <SearchableCombobox
+              id="referral-referred-select"
               options={studentOptions}
               value={referred}
-              onChange={setReferred}
+              onChange={(val) => {
+                setReferred(val);
+                if (validationError?.field === 'referred' || validationError?.field === 'same') setValidationError(null);
+              }}
               aria-label="Referred New Student (Admitted Member)"
+              aria-invalid={validationError?.field === 'referred' || validationError?.field === 'same'}
+              aria-describedby={validationError?.field === 'referred' ? 'referral-referred-error' : undefined}
               placeholder="Search newly admitted student (e.g. Priya, LIB-002)..."
               searchPlaceholder="Type admitted student name or ID..."
             />
+            {validationError?.field === 'referred' && (
+              <p id="referral-referred-error" role="alert" className="text-danger text-xs mt-1">
+                {validationError.message}
+              </p>
+            )}
           </div>
 
           {referrer && referred && referrer === referred && (

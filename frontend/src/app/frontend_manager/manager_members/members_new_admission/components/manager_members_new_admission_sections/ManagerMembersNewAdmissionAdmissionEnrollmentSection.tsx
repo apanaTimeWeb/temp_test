@@ -129,7 +129,7 @@ export function ManagerMembersNewAdmissionAdmissionEnrollmentSection({
           )}
 
           <input type="hidden" {...register('shift')} />
-          {errors.shift && <p className="mgr-error text-danger text-xs mt-1" role="alert">{errors.shift.message}</p>}
+          {errors.shift && <p id="admission-shift-error" className="mgr-error text-danger text-xs mt-1" role="alert">{errors.shift.message}</p>}
         </div>
 
         <div className="mgr-form-grid">
@@ -156,8 +156,10 @@ export function ManagerMembersNewAdmissionAdmissionEnrollmentSection({
               onChange={(val) => setValue?.('seat', val, { shouldValidate: true, shouldDirty: true })}
               placeholder="Search / Select Available Seat..."
               searchPlaceholder="Search seat (e.g. S-01, S-12)..."
+              aria-invalid={Boolean(errors.seat)}
+              aria-describedby={errors.seat ? 'admission-seat-error' : undefined}
             />
-            {errors.seat && <p className="mgr-error text-danger text-xs mt-1" role="alert">{errors.seat.message}</p>}
+            {errors.seat && <p id="admission-seat-error" className="mgr-error text-danger text-xs mt-1" role="alert">{errors.seat.message}</p>}
           </div>
 
           <div className="mgr-form-field">

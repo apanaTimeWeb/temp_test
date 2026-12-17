@@ -74,10 +74,10 @@ export default function SuperadminLibrariesCreateStepAdmin({
       {/* Row 1: Admin Name and Email */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label className={LABEL_CLS}>
+          <label htmlFor="create-admin-name" className={LABEL_CLS}>
             Admin Full Name <span className="text-danger-text">*</span>
           </label>
-          <input maxLength={100}
+          <input id="create-admin-name" maxLength={100}
             type="text"
             required
             placeholder="e.g. Rajesh Sharma"
@@ -88,11 +88,11 @@ export default function SuperadminLibrariesCreateStepAdmin({
         </div>
 
         <div>
-          <label className="flex items-center gap-1 text-xs font-semibold text-text-secondary mb-1">
+          <label htmlFor="create-admin-email" className="flex items-center gap-1 text-xs font-semibold text-text-secondary mb-1">
             <Mail size={11} className="text-purple-text" />
             <span>Admin Email (Login Identity)</span> <span className="text-danger-text">*</span>
           </label>
-          <input maxLength={254}
+          <input id="create-admin-email" maxLength={254}
             type="email"
             required
             placeholder="admin@apexlibrary.in"
@@ -129,10 +129,10 @@ export default function SuperadminLibrariesCreateStepAdmin({
         </div>
 
         <div>
-          <label className={LABEL_CLS}>
+          <label htmlFor="create-admin-login-id" className={LABEL_CLS}>
             Unique Login ID <span className="text-danger-text">*</span>
           </label>
-          <input maxLength={30}
+          <input id="create-admin-login-id" maxLength={30}
             type="text"
             required
             placeholder="e.g. rajesh_apex"

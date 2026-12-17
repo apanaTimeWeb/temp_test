@@ -51,6 +51,8 @@ export function ManagerMembersNewAdmissionPersonalExtendedFields({
           }}
           placeholder="Select Gender..."
           searchPlaceholder="Search gender..."
+          aria-invalid={Boolean(errors.gender)}
+          aria-describedby={errors.gender ? 'admission-gender-error' : undefined}
         />
         {errors.gender && <p id="admission-gender-error" className="mgr-error text-danger text-xs mt-1" role="alert">{errors.gender.message}</p>}
       </div>

@@ -118,9 +118,14 @@ export function ManagerMembersDirectoryEditModal({ member, isOpen, onClose, onSa
     }
   };
 
-  const onInvalidSubmit = () => {
-    if (errors.name || errors.phone || errors.email) setActiveTab('personal');
-    else if (errors.expiryDate) setActiveTab('plan_status');
+  const onInvalidSubmit = (fieldErrors: {
+    name?: unknown;
+    phone?: unknown;
+    email?: unknown;
+    expiryDate?: unknown;
+  }) => {
+    if (fieldErrors.name || fieldErrors.phone || fieldErrors.email) setActiveTab('personal');
+    else if (fieldErrors.expiryDate) setActiveTab('plan_status');
   };
 
   return (

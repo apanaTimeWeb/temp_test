@@ -67,5 +67,24 @@ describe('SearchableCombobox primitive', () => {
     fireEvent.mouseDown(document.body);
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
   });
+
+  it('exposes id, aria-invalid, and invalid border styling on the focusable trigger button', () => {
+    render(
+      <SearchableCombobox
+        id="test-combobox"
+        options={sampleOptions}
+        value=""
+        onChange={vi.fn()}
+        aria-invalid={true}
+        aria-describedby="test-combobox-error"
+      />
+    );
+
+    const trigger = screen.getByRole('button');
+    expect(trigger).toHaveAttribute('id', 'test-combobox');
+    expect(trigger).toHaveAttribute('aria-invalid', 'true');
+    expect(trigger).toHaveAttribute('aria-describedby', 'test-combobox-error');
+    expect(trigger.className).toContain('border-danger');
+  });
 });
 

@@ -28,6 +28,8 @@ export default function SuperadminSubscriptionsOverviewNewModal({
   const [customPrice, setCustomPrice] = useState(0);
   const [couponCode, setCouponCode] = useState('');
   const [branchesCount, setBranchesCount] = useState(1);
+  const [tenantError, setTenantError] = useState('');
+  const [emailError, setEmailError] = useState('');
 
   useEffect(() => {
     if (!isOpen || planCatalog.length === 0) return;
@@ -40,7 +42,14 @@ export default function SuperadminSubscriptionsOverviewNewModal({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!tenantName.trim()) return;
+    if (!tenantName.trim()) {
+      setTenantError('Please enter Library / Organization Name.');
+      return;
+    }
+    if (!adminEmail.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(adminEmail.trim())) {
+      setEmailError('Please enter a valid Admin Billing Email.');
+      return;
+    }
 
     const discount = couponCode.toUpperCase() === 'LAUNCH50' ? 50 : 0;
     const finalMrr = isTrial ? 0 : Math.round(customPrice * (1 - discount / 100));
@@ -92,33 +101,39 @@ export default function SuperadminSubscriptionsOverviewNewModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+        <form onSubmit={handleSubmit} noValidate className="space-y-4 text-xs">
           <div>
-            <label className="block font-semibold uppercase tracking-wider text-text-primary mb-1">
+            <label htmlFor="new-sub-tenant-name" className="block font-semibold uppercase tracking-wider text-text-primary mb-1">
               Library / Organization Name *
             </label>
-            <input maxLength={100}
+            <input id="new-sub-tenant-name" maxLength={100}
               type="text"
               required
               placeholder="e.g. Apex Central Library"
               value={tenantName}
-              onChange={(e) => setTenantName(e.target.value)}
-              className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-text-primary focus:border-border-focus"
+              aria-invalid={Boolean(tenantError)}
+              aria-describedby={tenantError ? 'new-sub-tenant-name-error' : undefined}
+              onChange={(e) => { setTenantName(e.target.value); if (tenantError) setTenantError(''); }}
+              className={`w-full rounded-xl border bg-surface px-3 py-2 text-text-primary ${tenantError ? 'border-danger focus:border-danger' : 'border-border focus:border-border-focus'}`}
             />
+            {tenantError && <p id="new-sub-tenant-name-error" role="alert" className="text-danger-text text-xs mt-1">{tenantError}</p>}
           </div>
 
           <div>
-            <label className="block font-semibold uppercase tracking-wider text-text-primary mb-1">
+            <label htmlFor="new-sub-admin-email" className="block font-semibold uppercase tracking-wider text-text-primary mb-1">
               Admin Billing Email *
             </label>
-            <input maxLength={254}
+            <input id="new-sub-admin-email" maxLength={254}
               type="email"
               required
               placeholder="e.g. billing@apexlib.org"
               value={adminEmail}
-              onChange={(e) => setAdminEmail(e.target.value)}
-              className="w-full rounded-xl border border-border bg-surface px-3 py-2 text-text-primary focus:border-border-focus"
+              aria-invalid={Boolean(emailError)}
+              aria-describedby={emailError ? 'new-sub-admin-email-error' : undefined}
+              onChange={(e) => { setEmailError(''); setAdminEmail(e.target.value); }}
+              className={`w-full rounded-xl border bg-surface px-3 py-2 text-text-primary ${emailError ? 'border-danger focus:border-danger' : 'border-border focus:border-border-focus'}`}
             />
+            {emailError && <p id="new-sub-admin-email-error" role="alert" className="text-danger-text text-xs mt-1">{emailError}</p>}
           </div>
 
           <div className="grid grid-cols-2 gap-3">

@@ -36,6 +36,7 @@ export default function ManagerCommunicationComplaintsAddModal({
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [priority, setPriority] = useState<'Normal' | 'Urgent'>('Normal');
+  const [validationError, setValidationError] = useState<{ field: 'student' | 'title' | 'description'; message: string } | null>(null);
 
   const studentOptions: ComboboxOption[] = useMemo(
     () =>
@@ -63,12 +64,25 @@ export default function ManagerCommunicationComplaintsAddModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!studentName.trim() || !title.trim() || !description.trim()) {
-      toast.error('Please select Student and fill in Issue Title & Description.', {
-        id: 'manager-complaints-add-validation-error',
-      });
+    if (!studentName.trim()) {
+      const msg = 'Please select or enter a Student.';
+      setValidationError({ field: 'student', message: msg });
+      toast.error(msg, { id: 'manager-complaints-add-validation-error' });
       return;
     }
+    if (!title.trim()) {
+      const msg = 'Please enter an Issue Title / Summary.';
+      setValidationError({ field: 'title', message: msg });
+      toast.error(msg, { id: 'manager-complaints-add-validation-error' });
+      return;
+    }
+    if (!description.trim()) {
+      const msg = 'Please provide a Detailed Description.';
+      setValidationError({ field: 'description', message: msg });
+      toast.error(msg, { id: 'manager-complaints-add-validation-error' });
+      return;
+    }
+    setValidationError(null);
 
     const foundMember = membersSource.find((s) => s.id === selectedStudentId);
     const validMemberUuid =
@@ -134,7 +148,7 @@ export default function ManagerCommunicationComplaintsAddModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto space-y-3.5 pr-1 text-xs">
+        <form onSubmit={handleSubmit} noValidate className="flex-1 overflow-y-auto space-y-3.5 pr-1 text-xs">
           <div className="space-y-1">
             <label className="font-semibold text-text-primary block">Select Student from Directory *</label>
             <SearchableCombobox
@@ -148,16 +162,27 @@ export default function ManagerCommunicationComplaintsAddModal({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="font-semibold text-text-primary block mb-1">Student Identifier *</label>
+              <label htmlFor="complaint-student-name" className="font-semibold text-text-primary block mb-1">Student Identifier *</label>
               <input
+                id="complaint-student-name"
                 maxLength={100}
                 type="text"
                 required
+                aria-invalid={validationError?.field === 'student'}
+                aria-describedby={validationError?.field === 'student' ? 'complaint-student-name-error' : undefined}
                 className="mgr-input text-xs"
                 placeholder="Student name"
                 value={studentName}
-                onChange={(e) => setStudentName(e.target.value)}
+                onChange={(e) => {
+                  setStudentName(e.target.value);
+                  if (validationError?.field === 'student') setValidationError(null);
+                }}
               />
+              {validationError?.field === 'student' && (
+                <p id="complaint-student-name-error" role="alert" className="text-danger text-xs mt-1">
+                  {validationError.message}
+                </p>
+              )}
             </div>
             <div>
               <label className="font-semibold text-text-primary block mb-1">Student WhatsApp Phone</label>
@@ -193,29 +218,51 @@ export default function ManagerCommunicationComplaintsAddModal({
           </div>
 
           <div>
-            <label className="font-semibold text-text-primary block mb-1">Issue Title / Summary *</label>
+            <label htmlFor="complaint-title" className="font-semibold text-text-primary block mb-1">Issue Title / Summary *</label>
             <input
+              id="complaint-title"
               maxLength={100}
               type="text"
               required
+              aria-invalid={validationError?.field === 'title'}
+              aria-describedby={validationError?.field === 'title' ? 'complaint-title-error' : undefined}
               className="mgr-input text-xs"
               placeholder="e.g. Water leaking from AC unit onto desk"
               value={title}
-              onChange={(e) => setTitle(e.target.value)}
+              onChange={(e) => {
+                setTitle(e.target.value);
+                if (validationError?.field === 'title') setValidationError(null);
+              }}
             />
+            {validationError?.field === 'title' && (
+              <p id="complaint-title-error" role="alert" className="text-danger text-xs mt-1">
+                {validationError.message}
+              </p>
+            )}
           </div>
 
           <div>
-            <label className="font-semibold text-text-primary block mb-1">Detailed Description *</label>
+            <label htmlFor="complaint-description" className="font-semibold text-text-primary block mb-1">Detailed Description *</label>
             <textarea
+              id="complaint-description"
               maxLength={1000}
               required
               rows={3}
+              aria-invalid={validationError?.field === 'description'}
+              aria-describedby={validationError?.field === 'description' ? 'complaint-description-error' : undefined}
               className="mgr-input text-xs resize-none"
               placeholder="Describe the complaint in detail..."
               value={description}
-              onChange={(e) => setDescription(e.target.value)}
+              onChange={(e) => {
+                setDescription(e.target.value);
+                if (validationError?.field === 'description') setValidationError(null);
+              }}
             />
+            {validationError?.field === 'description' && (
+              <p id="complaint-description-error" role="alert" className="text-danger text-xs mt-1">
+                {validationError.message}
+              </p>
+            )}
           </div>
 
           <div className="flex justify-end gap-2 pt-3 border-t border-border">

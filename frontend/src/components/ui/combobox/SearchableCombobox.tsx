@@ -226,10 +226,14 @@ export function SearchableCombobox({
         aria-invalid={ariaInvalid}
         aria-describedby={ariaDescribedBy}
         data-testid={dataTestId}
-        className={`w-full min-h-10 px-3 py-2 rounded-xl border border-border bg-card text-left flex items-center justify-between gap-2 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+        className={`w-full min-h-10 px-3 py-2 rounded-xl border bg-card text-left flex items-center justify-between gap-2 text-xs transition-colors focus:outline-none focus:ring-2 ${
+          ariaInvalid
+            ? 'border-danger ring-2 ring-danger/30 focus:ring-danger'
+            : 'border-border focus:ring-primary'
+        } ${
           disabled
             ? 'opacity-50 cursor-not-allowed bg-muted text-disabled'
-            : 'hover:border-border-strong cursor-pointer text-text-primary'
+            : `${ariaInvalid ? '' : 'hover:border-border-strong '}cursor-pointer text-text-primary`
         }`}
       >
         <span className="truncate flex-1">

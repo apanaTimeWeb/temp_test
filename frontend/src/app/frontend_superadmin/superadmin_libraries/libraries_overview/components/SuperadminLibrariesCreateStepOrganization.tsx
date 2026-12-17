@@ -50,10 +50,10 @@ export default function SuperadminLibrariesCreateStepOrganization({
       {/* Row 1: Name and Code */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label className={LABEL_CLS}>
+          <label htmlFor="create-lib-name" className={LABEL_CLS}>
             Library Name <span className="text-danger-text">*</span>
           </label>
-          <input maxLength={100}
+          <input id="create-lib-name" maxLength={100}
             type="text"
             required
             placeholder="e.g. Apex Knowledge Hub"
@@ -65,7 +65,7 @@ export default function SuperadminLibrariesCreateStepOrganization({
 
         <div>
           <div className="flex items-center justify-between mb-1">
-            <label className="text-xs font-semibold text-text-secondary">
+            <label htmlFor="create-lib-code" className="text-xs font-semibold text-text-secondary">
               Unique Library Code <span className="text-danger-text">*</span>
             </label>
             <button
@@ -77,7 +77,7 @@ export default function SuperadminLibrariesCreateStepOrganization({
               <span>Auto-Generate</span>
             </button>
           </div>
-          <input maxLength={30}
+          <input id="create-lib-code" maxLength={30}
             type="text"
             required
             placeholder="e.g. APX-DEL-101"
@@ -148,11 +148,11 @@ export default function SuperadminLibrariesCreateStepOrganization({
         </div>
 
         <div>
-          <label className="flex items-center gap-1 text-xs font-semibold text-text-secondary mb-1">
+          <label htmlFor="create-lib-email" className="flex items-center gap-1 text-xs font-semibold text-text-secondary mb-1">
             <Mail size={11} className="text-primary-text" />
             <span>Official Email Address</span> <span className="text-danger-text">*</span>
           </label>
-          <input maxLength={250}
+          <input id="create-lib-email" maxLength={250}
             type="email"
             required
             placeholder="admin@apexlibrary.in"

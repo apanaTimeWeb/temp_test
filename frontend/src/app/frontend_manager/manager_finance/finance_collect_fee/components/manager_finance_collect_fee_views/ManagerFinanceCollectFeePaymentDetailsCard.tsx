@@ -131,7 +131,7 @@ export function ManagerFinanceCollectFeePaymentDetailsCard(props: ManagerFinance
         <button
           type="button"
           onClick={props.onCollect}
-          disabled={props.isSubmitDisabled}
+          disabled={props.isSubmitting}
           className="fin-btn fin-btn-primary w-full py-3 text-sm font-bold flex items-center justify-center gap-2 shadow-sm disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus-visible:ring-offset-2"
         >
           {props.isSubmitting ? <ButtonLoader icon="hand-coins" /> : <IndianRupee size={16} />}

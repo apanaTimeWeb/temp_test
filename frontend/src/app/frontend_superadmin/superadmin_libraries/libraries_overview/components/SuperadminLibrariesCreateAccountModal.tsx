@@ -3,6 +3,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { X, ChevronRight, ChevronLeft, Building2, UserCheck, GitBranch, Layers } from 'lucide-react';
+import { toast } from 'sonner';
+import { scrollAndFocusElement } from '@/lib/formValidationFocus';
 import SuperadminLibrariesCreateStepOrganization from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/components/SuperadminLibrariesCreateStepOrganization';
 import SuperadminLibrariesCreateStepAdmin from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/components/SuperadminLibrariesCreateStepAdmin';
 import SuperadminLibrariesCreateStepBranches from '@/app/frontend_superadmin/superadmin_libraries/libraries_overview/components/SuperadminLibrariesCreateStepBranches';
@@ -70,37 +72,64 @@ export default function SuperadminLibrariesCreateAccountModal({
   const [org, setOrg] = useState<LibraryOrganizationDetails>(INITIAL_ORG_STATE);
   const [admin, setAdmin] = useState<LibraryMainAdminAccount>(INITIAL_ADMIN_STATE);
   const [branches, setBranches] = useState<LibraryBranchCreationItem[]>(INITIAL_BRANCHES_STATE);
+  const [stepError, setStepError] = useState<string | null>(null);
 
   if (!isOpen || !mounted) return null;
 
   const isValidEmail = (val: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val.trim());
 
-  const canGoNext = () => {
+  const focusWizardField = (elementId: string, message: string) => {
+    setStepError(message);
+    toast.error(message, { id: 'superadmin-create-library-step-error' });
+    const target = document.getElementById(elementId);
+    if (target) {
+      target.setAttribute('aria-invalid', 'true');
+      scrollAndFocusElement(target);
+    }
+  };
+
+  const handleContinue = () => {
     if (step === 1) {
-      return Boolean(
-        org.libraryName.trim() &&
-          org.libraryCode.trim() &&
-          (!org.emailAddress.trim() || isValidEmail(org.emailAddress)),
+      if (!org.libraryName.trim()) {
+        focusWizardField('create-lib-name', 'Please enter the Library Name.');
+        return;
+      }
+      if (!org.libraryCode.trim()) {
+        focusWizardField('create-lib-code', 'Please enter or generate a Unique Library Code.');
+        return;
+      }
+      if (org.emailAddress.trim() && !isValidEmail(org.emailAddress)) {
+        focusWizardField('create-lib-email', 'Please enter a valid Official Email Address.');
+        return;
+      }
+    } else if (step === 2) {
+      if (!admin.adminName.trim()) {
+        focusWizardField('create-admin-name', 'Please enter the Main Admin Full Name.');
+        return;
+      }
+      if (!isValidEmail(admin.adminEmail)) {
+        focusWizardField('create-admin-email', 'Please enter a valid Admin Login Email.');
+        return;
+      }
+      if (!admin.loginId.trim()) {
+        focusWizardField('create-admin-login-id', 'Please enter a Unique Login ID.');
+        return;
+      }
+    } else if (step === 3) {
+      const invalidBranch = branches.find(
+        (b) => !b.branchName.trim() || (b.branchEmail.trim() && !isValidEmail(b.branchEmail)),
       );
+      if (invalidBranch) {
+        if (!invalidBranch.branchName.trim()) {
+          focusWizardField('create-branch-name', 'Please fill Branch Name for every branch.');
+        } else {
+          focusWizardField('create-branch-email', 'Please fix the invalid Branch Email address.');
+        }
+        return;
+      }
     }
-    if (step === 2) {
-      return Boolean(
-        admin.adminName.trim() &&
-          isValidEmail(admin.adminEmail) &&
-          admin.loginId.trim(),
-      );
-    }
-    if (step === 3) {
-      return (
-        branches.length > 0 &&
-        branches.every(
-          (b) =>
-            Boolean(b.branchName.trim()) &&
-            (!b.branchEmail.trim() || isValidEmail(b.branchEmail)),
-        )
-      );
-    }
-    return true;
+    setStepError(null);
+    setStep((s) => (s < 4 ? ((s + 1) as 1 | 2 | 3 | 4) : s));
   };
 
   const handleExecuteProvisioning = async () => {
@@ -180,10 +209,15 @@ export default function SuperadminLibrariesCreateAccountModal({
 
         {/* Modal Scrollable Body */}
         <div className="p-5 sm:p-6 overflow-y-auto flex-1 scrollbar-thin">
+          {stepError && (
+            <div role="alert" className="mb-4 rounded-xl border border-danger bg-danger-bg px-3.5 py-2.5 text-xs font-medium text-danger-text">
+              {stepError}
+            </div>
+          )}
           {step === 1 && (
             <SuperadminLibrariesCreateStepOrganization
               data={org}
-              onChange={setOrg}
+              onChange={(next) => { setOrg(next); if (stepError) setStepError(null); }}
               existingCodes={existingCodes}
             />
           )}
@@ -191,7 +225,7 @@ export default function SuperadminLibrariesCreateAccountModal({
           {step === 2 && (
             <SuperadminLibrariesCreateStepAdmin
               data={admin}
-              onChange={setAdmin}
+              onChange={(next) => { setAdmin(next); if (stepError) setStepError(null); }}
               defaultEmail={org.emailAddress}
               defaultOwner={org.ownerName}
             />
@@ -200,7 +234,7 @@ export default function SuperadminLibrariesCreateAccountModal({
           {step === 3 && (
             <SuperadminLibrariesCreateStepBranches
               branches={branches}
-              onChange={setBranches}
+              onChange={(next) => { setBranches(next); if (stepError) setStepError(null); }}
               plan={DEFAULT_PROVISIONING_PLAN}
               libraryCodePrefix={org.libraryCode}
             />
@@ -237,9 +271,8 @@ export default function SuperadminLibrariesCreateAccountModal({
             {step < 4 ? (
               <button
                 type="button"
-                disabled={!canGoNext()}
-                onClick={() => setStep((s) => (s < 4 ? ((s + 1) as 1 | 2 | 3 | 4) : s))}
-                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-card disabled:opacity-40 disabled:pointer-events-none motion-safe:transition-all cursor-pointer active:scale-95"
+                onClick={handleContinue}
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-on-primary text-xs font-bold shadow-card motion-safe:transition-all cursor-pointer active:scale-95"
               >
                 <span>Continue</span>
                 <ChevronRight size={14} />

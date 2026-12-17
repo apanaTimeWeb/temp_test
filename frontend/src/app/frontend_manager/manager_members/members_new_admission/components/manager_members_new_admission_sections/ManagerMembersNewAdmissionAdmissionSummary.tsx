@@ -85,10 +85,10 @@ export function ManagerMembersNewAdmissionAdmissionSummary({
             {/* BUG-27: Clear button label regardless of validation state; proper disabled state */}
             <button
               type="submit"
-              disabled={!canSubmit || isSubmitting}
-              title={!canSubmit ? 'Please complete all required fields (Name, Phone, Gender, Shift, Seat, Plan, Amount)' : undefined}
+              disabled={isSubmitting}
+              title={!canSubmit ? 'Click to validate required fields (Name, Phone, Gender, Shift, Seat, Plan, Amount)' : undefined}
               aria-label={isSubmitting ? 'Confirming Admission' : 'Confirm Admission'}
-              className={`mgr-btn-primary mgr-btn-full flex items-center justify-center gap-2${!canSubmit || isSubmitting ? ' cursor-not-allowed opacity-50' : ''}`}
+              className={`mgr-btn-primary mgr-btn-full flex items-center justify-center gap-2${isSubmitting ? ' cursor-not-allowed opacity-50' : ''}`}
             >
               {isSubmitting ? <ButtonLoader icon="user-check" /> : <CheckCircle size={18} strokeWidth={2} />}
               {isSubmitting ? tManagerUi('confirming') : tManagerUi('confirm_admission')}

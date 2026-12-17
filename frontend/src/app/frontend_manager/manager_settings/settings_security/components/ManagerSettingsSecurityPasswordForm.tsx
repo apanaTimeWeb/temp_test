@@ -16,6 +16,7 @@ import { useManagerSettingsSecurityPassword } from '@/app/frontend_manager/manag
 import { useRouter, useSearchParams } from 'next/navigation';
 import React, { useMemo, useState } from 'react';
 import { toast } from 'sonner';
+import { scrollAndFocusElement } from '@/lib/formValidationFocus';
 
 export function ManagerSettingsSecurityPasswordForm() {
   const router = useRouter();
@@ -30,6 +31,7 @@ export function ManagerSettingsSecurityPasswordForm() {
   const [showConfirm, setShowConfirm] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [statusMessage, setStatusMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [invalidField, setInvalidField] = useState<'currentPassword' | 'newPassword' | 'confirmPassword' | null>(null);
 
   const checks = useMemo(() => ({
     length: newPassword.length >= 8,
@@ -61,11 +63,18 @@ export function ManagerSettingsSecurityPasswordForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatusMessage(null);
+    setInvalidField(null);
     const result = changePasswordSchema.safeParse({ currentPassword, newPassword, confirmPassword });
     if (!result.success) {
-      const firstError = result.error.errors[0]?.message || 'Please check the form inputs.';
+      const firstIssue = result.error.errors[0];
+      const fieldKey = String(firstIssue?.path?.[0] ?? 'newPassword');
+      const resolvedField =
+        fieldKey === 'currentPassword' || fieldKey === 'confirmPassword' ? fieldKey : 'newPassword';
+      const firstError = firstIssue?.message || 'Please check the form inputs.';
+      setInvalidField(resolvedField);
       setStatusMessage({ type: 'error', text: firstError });
       toast.error(firstError, { id: 'manager-security-password-validation-error' });
+      scrollAndFocusElement(document.getElementById(resolvedField));
       return;
     }
 
@@ -117,7 +126,7 @@ export function ManagerSettingsSecurityPasswordForm() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} noValidate className="space-y-4">
         <div>
           <label htmlFor="currentPassword" className="block text-xs font-semibold text-text-primary mb-1">
             Current Password
@@ -126,9 +135,10 @@ export function ManagerSettingsSecurityPasswordForm() {
             <input
               maxLength={128} id="currentPassword" name="currentPassword"
               type={showCurrent ? 'text' : 'password'} value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
+              aria-invalid={invalidField === 'currentPassword'}
+              onChange={(e) => { setCurrentPassword(e.target.value); if (invalidField === 'currentPassword') setInvalidField(null); }}
               placeholder="Enter current password" autoComplete="current-password" required
-              className="w-full rounded-lg border border-border bg-surface px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+              className={`w-full rounded-lg border bg-surface px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-1 ${invalidField === 'currentPassword' ? 'border-danger focus:border-danger focus:ring-danger' : 'border-border focus:border-primary focus:ring-primary'}`}
             />
             <button
               type="button" onClick={() => setShowCurrent(!showCurrent)}
@@ -148,9 +158,10 @@ export function ManagerSettingsSecurityPasswordForm() {
             <input
               maxLength={128} id="newPassword" name="newPassword"
               type={showNew ? 'text' : 'password'} value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
+              aria-invalid={invalidField === 'newPassword'}
+              onChange={(e) => { setNewPassword(e.target.value); if (invalidField === 'newPassword') setInvalidField(null); }}
               placeholder="Minimum 8 characters with symbol & number" autoComplete="new-password" required
-              className="w-full rounded-lg border border-border bg-surface px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+              className={`w-full rounded-lg border bg-surface px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-1 ${invalidField === 'newPassword' ? 'border-danger focus:border-danger focus:ring-danger' : 'border-border focus:border-primary focus:ring-primary'}`}
             />
             <button
               type="button" onClick={() => setShowNew(!showNew)}
@@ -171,9 +182,10 @@ export function ManagerSettingsSecurityPasswordForm() {
             <input
               maxLength={128} id="confirmPassword" name="confirmPassword"
               type={showConfirm ? 'text' : 'password'} value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
+              aria-invalid={invalidField === 'confirmPassword'}
+              onChange={(e) => { setConfirmPassword(e.target.value); if (invalidField === 'confirmPassword') setInvalidField(null); }}
               placeholder="Re-enter new password" autoComplete="new-password" required
-              className="w-full rounded-lg border border-border bg-surface px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+              className={`w-full rounded-lg border bg-surface px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-1 ${invalidField === 'confirmPassword' ? 'border-danger focus:border-danger focus:ring-danger' : 'border-border focus:border-primary focus:ring-primary'}`}
             />
             <button
               type="button" onClick={() => setShowConfirm(!showConfirm)}
@@ -195,7 +207,7 @@ export function ManagerSettingsSecurityPasswordForm() {
         <div className="pt-2 flex justify-end">
           <button
             type="submit"
-            disabled={isSubmitting || !checks.length || !checks.matches}
+            disabled={isSubmitting}
             className="inline-flex items-center gap-2 rounded-xl bg-primary hover:opacity-90 border border-primary disabled:opacity-50 disabled:cursor-not-allowed px-4 py-2 text-xs font-bold text-on-primary motion-safe:transition-all cursor-pointer shadow-md"
           >
             {isSubmitting ? <ButtonLoader icon="key-round" /> : <ShieldCheck size={14} />}

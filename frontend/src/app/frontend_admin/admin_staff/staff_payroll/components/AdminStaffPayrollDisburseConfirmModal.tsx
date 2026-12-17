@@ -171,7 +171,6 @@ export function AdminStaffPayrollDisburseConfirmModal({
             </button>
             <button
               type="submit"
-              disabled={!transactionRef.trim()}
               className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-primary px-4 text-xs font-semibold text-on-primary hover:bg-primary-hover disabled:opacity-50"
             >
               <CheckCircle2 size={16} />

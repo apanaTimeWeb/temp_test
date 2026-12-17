@@ -171,6 +171,12 @@ export default function ManagerMembersNewAdmissionAdmissionForm() {
         : `Admission registered successfully for ${values.fullName}! Assigned Seat: ${values.seat || 'General'}, Shift: ${values.shift}, Plan: ${values.plan}, Mode: ${values.paymentMode}.`
     );
     toast.success(`Admission registered for ${values.fullName} (${studentData.smartId})`, { id: 'new-admission-success' });
+  }, (validationErrors) => {
+    const firstError = Object.values(validationErrors).find((item) => Boolean(item?.message));
+    const message = typeof firstError?.message === 'string' && firstError.message.trim()
+      ? firstError.message
+      : 'Please complete all required admission fields highlighted below.';
+    toast.error(message, { id: 'new-admission-validation-error' });
   });
 
   return (

@@ -55,6 +55,12 @@ export function AdminFinanceRefundDisburseModal({
     e.preventDefault();
     if (channel !== 'CASH' && !utrNumber.trim()) {
       setError('Please provide the Bank / UPI Transaction UTR Number.');
+      const utrInput = document.getElementById('refund-utr');
+      if (utrInput) {
+        utrInput.setAttribute('aria-invalid', 'true');
+        utrInput.scrollIntoView?.({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+        utrInput.focus({ preventScroll: true });
+      }
       return;
     }
 

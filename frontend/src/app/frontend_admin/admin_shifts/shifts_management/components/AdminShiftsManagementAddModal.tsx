@@ -121,6 +121,12 @@ export function AdminShiftsManagementAddModal({
     e.preventDefault();
     if (name.trim().length < 2) {
       setFormError('Please enter a shift title (at least 2 characters).');
+      const shiftInput = document.getElementById('shift-name-input');
+      if (shiftInput) {
+        shiftInput.setAttribute('aria-invalid', 'true');
+        shiftInput.scrollIntoView?.({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+        shiftInput.focus({ preventScroll: true });
+      }
       return;
     }
     const newShift: AdminShiftsShift = {

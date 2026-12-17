@@ -133,10 +133,10 @@ export default function SuperadminLibrariesCreateStepBranches({
         <div className="space-y-4 pt-1">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className={LABEL_CLS}>
+              <label htmlFor="create-branch-name" className={LABEL_CLS}>
                 Branch Name <span className="text-danger-text">*</span>
               </label>
-              <input maxLength={100}
+              <input id="create-branch-name" maxLength={100}
                 type="text"
                 required
                 placeholder="e.g. South Extension Main Branch"
@@ -189,8 +189,8 @@ export default function SuperadminLibrariesCreateStepBranches({
               />
             </div>
             <div>
-              <label className={LABEL_CLS}>Branch Email</label>
-              <input maxLength={254}
+              <label htmlFor="create-branch-email" className={LABEL_CLS}>Branch Email</label>
+              <input id="create-branch-email" maxLength={254}
                 type="email"
                 placeholder="branch1@apexlibrary.in"
                 value={currentBranch.branchEmail}

@@ -158,6 +158,17 @@ export function ManagerMembersGroupAdmissionManualModal({
     const err = validateGroupManualRows(manualRows);
     if (err) {
       toast.error(err.message, { id: err.id });
+      const body = document.querySelector('[data-group-manual-body="true"]');
+      if (body) {
+        const inputs = body.querySelectorAll('input[required], input[type="tel"], input[type="text"]');
+        for (const candidate of inputs) {
+          if (candidate instanceof HTMLInputElement && (!candidate.value.trim() || !candidate.checkValidity())) {
+            candidate.scrollIntoView?.({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+            candidate.focus({ preventScroll: true });
+            break;
+          }
+        }
+      }
       return;
     }
 
@@ -235,7 +246,7 @@ export function ManagerMembersGroupAdmissionManualModal({
         />
 
         {/* Form Body */}
-        <div className="flex-1 overflow-y-auto space-y-4 pr-1">
+        <div data-group-manual-body="true" className="flex-1 overflow-y-auto space-y-4 pr-1">
           {viewStyle === 'card' ? (
             <ManagerMembersGroupAdmissionCardView
               manualRows={manualRows}

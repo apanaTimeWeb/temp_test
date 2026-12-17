@@ -30,22 +30,25 @@ export default function SuperadminSupportTicketsCreateContactFields({
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
       {/* Tenant/Library */}
       <div>
-        <label className="block text-xs font-semibold text-text-secondary mb-1.5 flex items-center gap-1.5">
+        <label htmlFor="support-ticket-tenant" className="block text-xs font-semibold text-text-secondary mb-1.5 flex items-center gap-1.5">
           <Building2 size={13} className="text-primary-text" />
           <span>Library / Tenant Name</span>
           <span className="text-danger-text">*</span>
         </label>
         <input
+          id="support-ticket-tenant"
           maxLength={100}
           type="text"
           placeholder="e.g. Apex Central Library"
           value={tenant}
+          aria-invalid={Boolean(errors.tenant)}
+          aria-describedby={errors.tenant ? 'support-ticket-tenant-error' : undefined}
           onChange={(e) => setTenant(e.target.value)}
           className={`w-full rounded-xl border bg-input px-3.5 py-2 text-xs text-text-primary placeholder:text-text-secondary focus:outline-none motion-safe:transition-all ${
             errors.tenant ? 'border-danger-border focus:border-danger-border' : 'border-border focus:border-border-focus'
           }`}
         />
-        {errors.tenant && <p className="text-xs text-danger-text mt-1">{errors.tenant}</p>}
+        {errors.tenant && <p id="support-ticket-tenant-error" role="alert" className="text-xs text-danger-text mt-1">{errors.tenant}</p>}
       </div>
 
       {/* Contact Person */}

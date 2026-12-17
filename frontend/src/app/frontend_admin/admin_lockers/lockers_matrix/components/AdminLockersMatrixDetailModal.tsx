@@ -77,6 +77,12 @@ export function AdminLockersMatrixDetailModal({
     e.preventDefault();
     if (!studentName.trim()) {
       setFormError('Please enter the student full name.');
+      const studentInput = document.getElementById('locker-alloc-student');
+      if (studentInput) {
+        studentInput.setAttribute('aria-invalid', 'true');
+        studentInput.scrollIntoView?.({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+        studentInput.focus({ preventScroll: true });
+      }
       return;
     }
     onAllocate?.({

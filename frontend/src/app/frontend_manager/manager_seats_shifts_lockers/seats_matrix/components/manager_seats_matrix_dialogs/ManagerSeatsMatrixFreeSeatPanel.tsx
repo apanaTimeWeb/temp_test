@@ -39,6 +39,7 @@ export function ManagerSeatsMatrixFreeSeatPanel({
 }: ManagerSeatsMatrixFreeSeatPanelProps) {
   const tManagerUi = useTranslations('manager.manager_seat_matrix.ui');
   const [allocationMode, setAllocationMode] = useState<'registered' | 'custom'>('registered');
+  const [validationError, setValidationError] = useState<string | null>(null);
 
   const studentOptions: ComboboxOption[] = useMemo(
     () =>
@@ -58,10 +59,25 @@ export function ManagerSeatsMatrixFreeSeatPanel({
 
   const handleSelectCandidate = (val: string) => {
     setStudentName(val);
+    setValidationError(null);
     const found = candidates.find((s) => s.name === val);
     if (found) {
       setStudentShift(found.preferredShift);
     }
+  };
+
+  const handleSubmitQuickAssign = (e: React.FormEvent<HTMLFormElement>) => {
+    if (!studentName.trim()) {
+      e.preventDefault();
+      setValidationError(
+        allocationMode === 'registered'
+          ? 'Please select a student before confirming allocation.'
+          : 'Please enter the walk-in student name.',
+      );
+      return;
+    }
+    setValidationError(null);
+    handleQuickAssign(e);
   };
 
   return (
@@ -84,7 +100,7 @@ export function ManagerSeatsMatrixFreeSeatPanel({
       </div>
 
       {isAssigning ? (
-        <form onSubmit={handleQuickAssign} className="p-4 rounded-xl bg-surface border border-border space-y-3.5">
+        <form onSubmit={handleSubmitQuickAssign} noValidate className="p-4 rounded-xl bg-surface border border-border space-y-3.5">
           <div className="flex items-center justify-between">
             <h4 className="text-xs font-bold text-text-primary uppercase tracking-wider">Quick Allocate Student</h4>
             <div className="flex items-center gap-1 p-0.5 rounded-lg bg-card border border-border text-micro">
@@ -111,17 +127,25 @@ export function ManagerSeatsMatrixFreeSeatPanel({
 
           {allocationMode === 'registered' ? (
             <div>
-              <label className="text-xs font-semibold text-text-secondary uppercase block mb-1">
+              <label htmlFor="free-seat-student-select" className="text-xs font-semibold text-text-secondary uppercase block mb-1">
                 Select Registered Student (Searchable)
               </label>
               <SearchableCombobox
+                id="free-seat-student-select"
                 options={studentOptions}
                 value={studentName}
                 onChange={handleSelectCandidate}
                 placeholder="Select student from directory..."
                 searchPlaceholder="Type student name, smart ID, or exam..."
                 countLabel="students"
+                aria-invalid={Boolean(validationError)}
+                aria-describedby={validationError ? 'free-seat-student-error' : undefined}
               />
+              {validationError && (
+                <p id="free-seat-student-error" role="alert" className="text-danger text-xs mt-1">
+                  {validationError}
+                </p>
+              )}
 
               {selectedCandidate && (
                 <div className="mt-2.5 p-2.5 rounded-xl bg-card border border-border flex items-center justify-between text-xs">
@@ -151,11 +175,21 @@ export function ManagerSeatsMatrixFreeSeatPanel({
                 type="text"
                 required
                 value={studentName}
-                onChange={(e) => setStudentName(e.target.value)}
+                onChange={(e) => {
+                  setStudentName(e.target.value);
+                  if (validationError) setValidationError(null);
+                }}
                 placeholder="Enter full name (e.g. Vikram Malhotra)"
+                aria-invalid={Boolean(validationError)}
+                aria-describedby={validationError ? 'quick-student-name-error' : undefined}
                 className="mgr-input text-xs w-full h-10 rounded-xl border border-border bg-card px-3 text-text-primary placeholder:text-text-secondary focus:outline-none focus:ring-1 focus:ring-primary"
                 autoFocus
               />
+              {validationError && (
+                <p id="quick-student-name-error" role="alert" className="text-danger text-xs mt-1">
+                  {validationError}
+                </p>
+              )}
             </div>
           )}
 
@@ -190,7 +224,6 @@ export function ManagerSeatsMatrixFreeSeatPanel({
             </button>
             <button
               type="submit"
-              disabled={!studentName.trim()}
               className="mgr-btn-primary flex-1 h-9 text-xs font-bold rounded-xl motion-safe:transition-colors cursor-pointer disabled:opacity-40"
             >
               Confirm Allocation

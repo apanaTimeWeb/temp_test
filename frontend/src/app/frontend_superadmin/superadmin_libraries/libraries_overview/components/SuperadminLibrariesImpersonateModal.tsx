@@ -24,16 +24,22 @@ export default function SuperadminLibrariesImpersonateModal({
   const [reason, setReason] = useState('');
   const [ticketRef, setTicketRef] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [validationError, setValidationError] = useState<{ field: 'reason' | 'ticketRef'; message: string } | null>(null);
 
   const handleLaunch = async (e: React.FormEvent) => {
     e.preventDefault();
     const parsed = SUPERADMIN_LIBRARIES_IMPERSONATION_SCHEMA.safeParse({ reason, ticketRef });
     if (!parsed.success) {
-      toast.error(parsed.error.issues[0]?.message ?? 'Valid reason and ticket reference are required.', {
+      const firstIssue = parsed.error.issues[0];
+      const field = String(firstIssue?.path?.[0] ?? '') === 'ticketRef' ? 'ticketRef' : 'reason';
+      const msg = firstIssue?.message ?? 'Valid reason and ticket reference are required.';
+      setValidationError({ field, message: msg });
+      toast.error(msg, {
         id: 'superadmin:libraries_overview:impersonate-validation',
       });
       return;
     }
+    setValidationError(null);
     setIsSubmitting(true);
     try {
       if (onConfirmImpersonate) {
@@ -85,7 +91,7 @@ export default function SuperadminLibrariesImpersonateModal({
           </div>
         </div>
 
-        <form onSubmit={handleLaunch} className="space-y-4 text-xs">
+        <form onSubmit={handleLaunch} noValidate className="space-y-4 text-xs">
           {/* Target Facility Overview */}
           <div className="p-3.5 rounded-xl border border-border bg-surface space-y-2 text-text-secondary">
             <div className="flex justify-between items-center gap-2">
@@ -111,25 +117,45 @@ export default function SuperadminLibrariesImpersonateModal({
           </div>
 
           <div>
-            <label className="block text-text-secondary mb-1 font-medium">Support Reason (Mandatory for SOC-2 Compliance)</label>
-            <input maxLength={250}
+            <label htmlFor="impersonate-reason" className="block text-text-secondary mb-1 font-medium">Support Reason (Mandatory for SOC-2 Compliance)</label>
+            <input id="impersonate-reason" maxLength={250}
               type="text"
               value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-border bg-input text-text-primary focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-focus-ring"
+              aria-invalid={validationError?.field === 'reason'}
+              aria-describedby={validationError?.field === 'reason' ? 'impersonate-reason-error' : undefined}
+              onChange={(e) => {
+                setReason(e.target.value);
+                if (validationError?.field === 'reason') setValidationError(null);
+              }}
+              className={`w-full px-3 py-2 rounded-xl border bg-input text-text-primary focus:outline-none focus:ring-1 ${validationError?.field === 'reason' ? 'border-danger focus:ring-danger' : 'border-border focus:border-border-focus focus:ring-focus-ring'}`}
               required
             />
+            {validationError?.field === 'reason' && (
+              <p id="impersonate-reason-error" role="alert" className="text-danger-text text-xs mt-1">
+                {validationError.message}
+              </p>
+            )}
           </div>
 
           <div>
-            <label className="block text-text-secondary mb-1 font-medium">Linked Support Ticket Reference</label>
-            <input maxLength={100}
+            <label htmlFor="impersonate-ticket-ref" className="block text-text-secondary mb-1 font-medium">Linked Support Ticket Reference</label>
+            <input id="impersonate-ticket-ref" maxLength={100}
               type="text"
               value={ticketRef}
-              onChange={(e) => setTicketRef(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-border bg-input text-text-primary font-mono focus:outline-none focus:border-border-focus focus:ring-1 focus:ring-focus-ring"
+              aria-invalid={validationError?.field === 'ticketRef'}
+              aria-describedby={validationError?.field === 'ticketRef' ? 'impersonate-ticket-ref-error' : undefined}
+              onChange={(e) => {
+                setTicketRef(e.target.value);
+                if (validationError?.field === 'ticketRef') setValidationError(null);
+              }}
+              className={`w-full px-3 py-2 rounded-xl border bg-input text-text-primary font-mono focus:outline-none focus:ring-1 ${validationError?.field === 'ticketRef' ? 'border-danger focus:ring-danger' : 'border-border focus:border-border-focus focus:ring-focus-ring'}`}
               required
             />
+            {validationError?.field === 'ticketRef' && (
+              <p id="impersonate-ticket-ref-error" role="alert" className="text-danger-text text-xs mt-1">
+                {validationError.message}
+              </p>
+            )}
           </div>
 
           <div className="flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-border">

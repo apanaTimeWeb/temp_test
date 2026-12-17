@@ -11,7 +11,8 @@
  * - generalConfig.timezone
  * - maintenance.message
  */
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { focusFirstInvalidFieldInForm } from '@/lib/formValidationFocus';
 import { useSearchParams } from 'next/navigation';
 import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -103,10 +104,21 @@ export default function SuperadminSettingsGeneralPageClient() {
 
   const currentValues = watch();
 
+  const settingsFormRef = useRef<HTMLFormElement>(null);
+
+  const onInvalid = () => {
+    if (activeSection !== 'all') {
+      setActiveSection('all');
+      window.setTimeout(() => focusFirstInvalidFieldInForm(settingsFormRef.current), 60);
+    } else {
+      window.setTimeout(() => focusFirstInvalidFieldInForm(settingsFormRef.current), 20);
+    }
+  };
+
   return (
     <div className="sa-page-animate flex flex-col gap-6 w-full max-w-full min-w-0 pb-12" data-active-tab={activeRouteName}>
       <FormProvider {...methods}>
-        <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-6">
+        <form ref={settingsFormRef} onSubmit={handleSubmit(onSubmit, onInvalid)} noValidate className="flex flex-col gap-6">
           {/* Hero Header matching Superadmin Support Luxury Palette */}
           <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -230,7 +242,7 @@ export default function SuperadminSettingsGeneralPageClient() {
             {showSection('platform_regional') && <SuperadminSettingsGeneralPlatformRegionalCard />}
             {showSection('platform_regional') && (
               <SuperadminSettingsGeneralGstTaxCard
-                onSaveTaxProfile={() => void handleSubmit(onSubmit)()}
+                onSaveTaxProfile={() => void handleSubmit(onSubmit, onInvalid)()}
                 isSavingTax={updateSettings.isPending}
               />
             )}

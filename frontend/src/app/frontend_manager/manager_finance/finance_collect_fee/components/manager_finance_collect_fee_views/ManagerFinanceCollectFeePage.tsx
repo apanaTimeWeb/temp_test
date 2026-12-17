@@ -25,6 +25,7 @@ import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
+import { scrollAndFocusElement } from '@/lib/formValidationFocus';
 
 export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinanceCollectFeeRouteQueryProps) {
   const tManagerUi = useTranslations('manager.manager_collect_fee.ui');
@@ -43,6 +44,7 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
   const [showDropdown, setShowDropdown] = useState(false);
   const [activeStudentIndex, setActiveStudentIndex] = useState(-1);
   const [selectedStudent, setSelectedStudent] = useState<CollectFeeStudentRecord | null>(null);
+  const [studentValidationError, setStudentValidationError] = useState(false);
   const {
     students: liveStudents,
     studentPlan,
@@ -140,7 +142,7 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
   }
 
   function selectStudent(student: CollectFeeStudentRecord) {
-    setSelectedStudent(student); setSearch(student.name); setShowDropdown(false); setActiveStudentIndex(-1);
+    setSelectedStudent(student); setStudentValidationError(false); setSearch(student.name); setShowDropdown(false); setActiveStudentIndex(-1);
     setValue('member', String(student.id), { shouldDirty: true, shouldValidate: true });
     applyCollectionType(student.dueAmount > 0 ? 'dues' : 'monthly', student);
   }
@@ -172,7 +174,7 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
   }
 
   const handleCollect = handleSubmit(async () => {
-    if (isSubmitDisabled || !selectedStudent) return;
+    if (isSubmitting || !selectedStudent) return;
     const studentName = hydratedSelectedStudent?.name || selectedStudent.name || 'Selected Student';
     const purposeName = activeCollectionOption.label;
     const confirmed = await confirm(`Confirm fee collection: Collect ${formatCollectFeeInr(total)} (${purposeName}) from ${studentName}? This will record the payment and verify receipt.`, tManagerUi('cancel') || 'Cancel', `${tManagerUi('collect_fee') || 'Collect Fee'} (${formatCollectFeeInr(total)})`);
@@ -196,6 +198,40 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
     setLastPaidReceipt({ receiptNumber: issuedReceiptNumber, studentName, smartId: hydratedSelectedStudent?.smartId || selectedStudent.smartId || '', phone: hydratedSelectedStudent?.phone || selectedStudent.phone || '', totalAmount: total, paymentMode: mode, txnId, billingPeriod: billingCycleInfo.coverageLabel, lineItems: activeLineItems });
     setIsPostPaymentModalOpen(true);
   });
+
+  const handleClickCollect = () => {
+    if (isSubmitting) return;
+    if (!selectedStudent) {
+      setStudentValidationError(true);
+      toast.error('Please search and select a student first.', { id: 'manager-finance-collect-fee-student-req' });
+      const studentInput = document.getElementById('manager-collect-fee-student-search');
+      if (studentInput) scrollAndFocusElement(studentInput);
+      return;
+    }
+    if (isFuturePaymentDate) {
+      toast.error('Payment date cannot be in the future.', { id: 'manager-finance-collect-fee-date-req' });
+      const dateInput = document.getElementById('manager-collect-fee-payment-date');
+      if (dateInput) scrollAndFocusElement(dateInput);
+      return;
+    }
+    if (isAmountInvalid) {
+      toast.error('Please enter a valid payment amount greater than zero.', { id: 'manager-finance-collect-fee-amount-req' });
+      const amountInput = document.getElementById('rbg4-managerfinancecollectfeepage-137');
+      if (amountInput) scrollAndFocusElement(amountInput);
+      return;
+    }
+    if (isTxnIdMissing) {
+      toast.error(`Transaction reference is mandatory for ${mode.toUpperCase()} payments.`, { id: 'manager-finance-collect-fee-txnid-req' });
+      const txnInput = document.getElementById('rbg4-managerfinancecollectfeepage-155');
+      if (txnInput) scrollAndFocusElement(txnInput);
+      return;
+    }
+    if (customMonthsError) {
+      toast.error(customMonthsError, { id: 'manager-finance-collect-fee-months-req' });
+      return;
+    }
+    void handleCollect();
+  };
 
   if (isLoading && liveStudents.length === 0) {
     return <ManagerFinanceCollectFeeLoadingState />;
@@ -224,15 +260,23 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
               <label className="fin-section-label" htmlFor="manager-collect-fee-student-search">{tManagerUi('student')} <span className="fin-text-danger">*</span></label>
               <div className="relative">
                 <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 fin-icon-muted" />
-                <input maxLength={100} id="manager-collect-fee-student-search" className="fin-input fin-input--pl9 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                <input maxLength={100} id="manager-collect-fee-student-search" className={`fin-input fin-input--pl9 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring${studentValidationError && !selectedStudent ? ' border-danger ring-1 ring-danger/30' : ''}`}
                   placeholder={tManagerUi('search_by_name_or_smart_id')} value={search} role="combobox" aria-autocomplete="list" aria-haspopup="listbox"
                   aria-expanded={showDropdown && !selectedStudent} aria-controls={showDropdown && !selectedStudent && filteredStudents.length > 0 ? 'manager-collect-fee-student-options' : undefined}
                   aria-activedescendant={activeStudentIndex >= 0 && filteredStudents[activeStudentIndex] ? `manager-collect-fee-student-option-${filteredStudents[activeStudentIndex].id}` : undefined}
+                  aria-invalid={studentValidationError && !selectedStudent}
+                  aria-describedby={studentValidationError && !selectedStudent ? 'manager-collect-fee-student-error' : undefined}
                   onKeyDown={handleStudentSearchKeyDown} onFocus={() => setShowDropdown(true)} onBlur={() => { if (blurTimerRef.current !== null) window.clearTimeout(blurTimerRef.current); blurTimerRef.current = window.setTimeout(() => { setShowDropdown(false); blurTimerRef.current = null; }, 200); }}
-                  onChange={(e) => { setSearch(e.target.value); setSelectedStudent(null); setActiveStudentIndex(-1); setValue('member', '', { shouldDirty: true, shouldValidate: true }); setShowDropdown(true); }}
+                  onChange={(e) => { setSearch(e.target.value); setSelectedStudent(null); setStudentValidationError(false); setActiveStudentIndex(-1); setValue('member', '', { shouldDirty: true, shouldValidate: true }); setShowDropdown(true); }}
                 />
                 <input type="hidden" {...register('member')} value={selectedStudent ? String(selectedStudent.id) : ''} readOnly />
               </div>
+              {studentValidationError && !selectedStudent && (
+                <p id="manager-collect-fee-student-error" className="fin-input-hint fin-text-danger flex items-center gap-1.5 text-xs mt-1" role="alert">
+                  <AlertTriangle size={13} className="shrink-0" />
+                  <span>Please select a student from the dropdown before collecting fee.</span>
+                </p>
+              )}
               {Boolean(search.trim() && !selectedStudent) && <p className="fin-input-hint fin-text-warning flex items-center gap-1.5 text-xs mt-1" role="alert"><AlertTriangle size={13} className="shrink-0" /><span>Student not selected. Please click an option from the search results below to select.</span></p>}
               {showDropdown && !selectedStudent && (filteredStudents.length === 0 ? (
                 <ManagerFinanceCollectFeeEmptyState className="fin-table-empty-cell">{tManagerUi('no_students_found')}</ManagerFinanceCollectFeeEmptyState>
@@ -277,7 +321,7 @@ export default function ManagerFinanceCollectFeePage(_routeQuery: ManagerFinance
               isSubmitting={isSubmitting} isSubmitDisabled={isSubmitDisabled} formatCurrency={formatCurrency} toMinorUnits={toMinorUnits}
               onPaymentDateChange={(v) => setDraftValue('paymentDate', v)} onAmountChange={(v) => setDraftValue('amount', v)} onTxnIdChange={(v) => setDraftValue('txnId', v)} onCollectedByChange={setCollectedBy}
               onCouponCodeChange={(val) => { setDraftValue('couponCode', val); setCouponStatus('idle'); setCouponDiscount(0); }} onApplyCoupon={() => { if (couponCode.trim()) { setCouponDiscount(0); setCouponStatus('unavailable'); } }}
-              onLateFeeChange={(val) => setDraftValue('lateFee', val)} onLateFeeOverrideChange={setLateFeeOverride} onRemarkChange={(val) => setDraftValue('remark', val)} onCollect={handleCollect}
+              onLateFeeChange={(val) => setDraftValue('lateFee', val)} onLateFeeOverrideChange={setLateFeeOverride} onRemarkChange={(val) => setDraftValue('remark', val)} onCollect={handleClickCollect}
             >
               <div>
                 <p className="fin-label" id="manager-collect-fee-payment-mode-label">{tManagerUi('payment_mode_23b35c')} <span className="fin-text-danger">*</span></p>

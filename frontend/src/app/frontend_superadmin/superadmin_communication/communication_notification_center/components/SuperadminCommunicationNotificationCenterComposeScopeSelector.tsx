@@ -17,6 +17,7 @@ interface ComposeScopeSelectorProps {
   register: UseFormRegister<DispatchNotificationSchema>;
   targetAccountId?: string;
   onTargetAccountChange?: (accountId: string) => void;
+  targetAccountError?: string;
 }
 
 export function SuperadminCommunicationNotificationCenterComposeScopeSelector({
@@ -25,6 +26,7 @@ export function SuperadminCommunicationNotificationCenterComposeScopeSelector({
   register,
   targetAccountId = '',
   onTargetAccountChange,
+  targetAccountError,
 }: ComposeScopeSelectorProps) {
   return (
     <div className="space-y-3">
@@ -77,8 +79,9 @@ export function SuperadminCommunicationNotificationCenterComposeScopeSelector({
       {/* Account-Specific Dropdown if applicable */}
       {selectedTargetScope === 'ACCOUNT_SPECIFIC' && (
         <div className="space-y-1.5">
-          <label className="text-xs font-bold text-text-secondary">Select Target Library Account</label>
+          <label htmlFor="compose-target-account" className="text-xs font-bold text-text-secondary">Select Target Library Account</label>
           <SearchableCombobox
+            id="compose-target-account"
             options={[
               { value: '', label: 'Choose a library account…' },
               ...(accounts ?? []).map((acc): ComboboxOption => ({
@@ -89,11 +92,18 @@ export function SuperadminCommunicationNotificationCenterComposeScopeSelector({
             ]}
             value={targetAccountId}
             onChange={(val) => onTargetAccountChange?.(val)}
+            aria-invalid={Boolean(targetAccountError)}
+            aria-describedby={targetAccountError ? 'compose-target-account-error' : undefined}
             placeholder="Choose a library account…"
             searchPlaceholder="Search library by name, code, or plan..."
             clearable={true}
             countLabel="libraries"
           />
+          {targetAccountError && (
+            <p id="compose-target-account-error" className="text-xs text-danger-text font-semibold" role="alert">
+              {targetAccountError}
+            </p>
+          )}
         </div>
       )}
     </div>

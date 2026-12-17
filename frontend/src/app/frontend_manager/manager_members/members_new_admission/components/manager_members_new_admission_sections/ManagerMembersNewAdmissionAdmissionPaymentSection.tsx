@@ -71,8 +71,10 @@ export function ManagerMembersNewAdmissionAdmissionPaymentSection({
               onChange={(val) => setValue?.('plan', val, { shouldValidate: true, shouldDirty: true })}
               placeholder="Select Subscription Duration..."
               searchPlaceholder="Search plans..."
+              aria-invalid={Boolean(errors.plan)}
+              aria-describedby={errors.plan ? 'admission-plan-error' : undefined}
             />
-            {errors.plan && <p className="mgr-error text-danger text-xs mt-1" role="alert">{errors.plan.message}</p>}
+            {errors.plan && <p id="admission-plan-error" className="mgr-error text-danger text-xs mt-1" role="alert">{errors.plan.message}</p>}
           </div>
 
           <div className="mgr-form-field">
@@ -134,8 +136,10 @@ export function ManagerMembersNewAdmissionAdmissionPaymentSection({
               onChange={(val) => setValue?.('paymentMode', val, { shouldValidate: true, shouldDirty: true })}
               placeholder="Select Payment Mode..."
               searchPlaceholder="Cash or UPI..."
+              aria-invalid={Boolean(errors.paymentMode)}
+              aria-describedby={errors.paymentMode ? 'admission-payment-mode-error' : undefined}
             />
-            {errors.paymentMode && <p className="mgr-error text-danger text-xs mt-1" role="alert">{errors.paymentMode.message}</p>}
+            {errors.paymentMode && <p id="admission-payment-mode-error" className="mgr-error text-danger text-xs mt-1" role="alert">{errors.paymentMode.message}</p>}
           </div>
 
           <div className="mgr-form-field">
