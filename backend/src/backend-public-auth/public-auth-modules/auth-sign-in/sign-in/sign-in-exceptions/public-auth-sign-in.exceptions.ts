@@ -149,3 +149,75 @@ export class PublicAuthSignInTransactionFailedException extends HttpException {
     );
   }
 }
+
+/**
+ * Thrown when a refresh token is malformed, unsigned, or bound to a missing session.
+ */
+export class PublicAuthSignInRefreshTokenInvalidException extends HttpException {
+  readonly errorCode = PUBLIC_AUTH_SIGN_IN_ERRORS.REFRESH_TOKEN_INVALID.errorCode;
+
+  constructor() {
+    super(
+      {
+        error: PUBLIC_AUTH_SIGN_IN_ERRORS.REFRESH_TOKEN_INVALID.error,
+        errorCode: PUBLIC_AUTH_SIGN_IN_ERRORS.REFRESH_TOKEN_INVALID.errorCode,
+        message: 'AUTH.REFRESH_TOKEN_INVALID',
+      },
+      HttpStatus.UNAUTHORIZED,
+    );
+  }
+}
+
+/**
+ * Thrown when the refresh token or underlying persistent session has expired.
+ */
+export class PublicAuthSignInRefreshTokenExpiredException extends HttpException {
+  readonly errorCode = PUBLIC_AUTH_SIGN_IN_ERRORS.REFRESH_TOKEN_EXPIRED.errorCode;
+
+  constructor() {
+    super(
+      {
+        error: PUBLIC_AUTH_SIGN_IN_ERRORS.REFRESH_TOKEN_EXPIRED.error,
+        errorCode: PUBLIC_AUTH_SIGN_IN_ERRORS.REFRESH_TOKEN_EXPIRED.errorCode,
+        message: 'AUTH.REFRESH_TOKEN_EXPIRED',
+      },
+      HttpStatus.UNAUTHORIZED,
+    );
+  }
+}
+
+/**
+ * Thrown when the underlying user session has already been revoked.
+ */
+export class PublicAuthSignInRefreshTokenRevokedException extends HttpException {
+  readonly errorCode = PUBLIC_AUTH_SIGN_IN_ERRORS.REFRESH_TOKEN_REVOKED.errorCode;
+
+  constructor() {
+    super(
+      {
+        error: PUBLIC_AUTH_SIGN_IN_ERRORS.REFRESH_TOKEN_REVOKED.error,
+        errorCode: PUBLIC_AUTH_SIGN_IN_ERRORS.REFRESH_TOKEN_REVOKED.errorCode,
+        message: 'AUTH.REFRESH_TOKEN_REVOKED',
+      },
+      HttpStatus.UNAUTHORIZED,
+    );
+  }
+}
+
+/**
+ * Thrown when an already-rotated refresh token is replayed; triggers immediate session revocation.
+ */
+export class PublicAuthSignInRefreshTokenReusedException extends HttpException {
+  readonly errorCode = PUBLIC_AUTH_SIGN_IN_ERRORS.REFRESH_TOKEN_REUSED.errorCode;
+
+  constructor() {
+    super(
+      {
+        error: PUBLIC_AUTH_SIGN_IN_ERRORS.REFRESH_TOKEN_REUSED.error,
+        errorCode: PUBLIC_AUTH_SIGN_IN_ERRORS.REFRESH_TOKEN_REUSED.errorCode,
+        message: 'AUTH.REFRESH_TOKEN_REUSED',
+      },
+      HttpStatus.UNAUTHORIZED,
+    );
+  }
+}

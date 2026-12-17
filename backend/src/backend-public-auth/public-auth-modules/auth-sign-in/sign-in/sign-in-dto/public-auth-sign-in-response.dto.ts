@@ -15,6 +15,9 @@ export class PublicAuthSignInResponseDto {
   @ApiProperty({ description: 'Signed bearer access token bound to the newly created session.' })
   declare accessToken: string;
 
+  @ApiProperty({ description: 'Signed rotation-tracked refresh token bound to the persistent session.' })
+  declare refreshToken: string;
+
   @ApiProperty({ format: 'uuid', description: 'Authenticated user UUID.' })
   declare userId: string;
 
@@ -27,8 +30,11 @@ export class PublicAuthSignInResponseDto {
   @ApiProperty({ enum: PublicAuthSignInRole, description: 'Verified workspace role.' })
   declare role: PublicAuthRole;
 
-  @ApiProperty({ format: 'date-time', description: 'UTC ISO-8601 session expiration timestamp.' })
+  @ApiProperty({ format: 'date-time', description: 'UTC ISO-8601 short-lived access token expiration timestamp.' })
   declare expiresAt: string;
+
+  @ApiProperty({ format: 'date-time', description: 'UTC ISO-8601 persistent refresh session expiration timestamp.' })
+  declare refreshExpiresAt: string;
 
   @ApiPropertyOptional({ nullable: true, description: 'Echoed Idempotency-Key header when supplied.' })
   declare idempotencyKey: string | null;

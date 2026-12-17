@@ -7,6 +7,27 @@ export interface CreateSignInSessionInput {
   readonly sessionTokenHash: string;
 }
 
+export interface RotateSessionTokenInput {
+  readonly sessionId: string;
+  readonly userId: string;
+  readonly newSessionTokenHash: string;
+  readonly newExpiresAtIso: string;
+}
+
+export interface ActiveSessionLookupRecord {
+  readonly sessionId: string;
+  readonly userId: string;
+  readonly sessionStatus: string;
+  readonly revokedAt: Date | string | null;
+  readonly expiresAt: Date | string | null;
+  readonly sessionTokenHash: string | null;
+  readonly revision: number;
+  readonly email: string;
+  readonly displayName: string;
+  readonly userStatus: string;
+  readonly isTemporaryPassword: boolean;
+}
+
 export interface RecordSignInAttemptInput {
   readonly userId: string | null;
   readonly status: 'SUCCESS' | 'FAILED';

@@ -104,4 +104,54 @@ describe('malformed HTTP error envelopes', () => {
     });
     expect(authHandler).toHaveBeenCalledOnce();
   });
+
+  it('uses auth_token_admin without reading manager/superadmin tokens and silently refreshes on 401', async () => {
+    window.localStorage.setItem('auth_token_superadmin', 'sa-token');
+    window.localStorage.setItem('auth_token_manager', 'mgr-token');
+    window.localStorage.setItem('auth_token_admin', 'expired-admin-jwt');
+    window.localStorage.setItem('refresh_token_admin', 'admin-refresh-1');
+
+    let adminCalls = 0;
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, _init?: RequestInit) => {
+      const url = String(input);
+      if (url.endsWith('/api/auth/refresh')) {
+        return new Response(JSON.stringify({
+          success: true,
+          message: 'AUTH.SESSION_REFRESHED',
+          data: { accessToken: 'fresh-admin-jwt', refreshToken: 'admin-refresh-2', role: 'admin' },
+        }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        });
+      }
+      adminCalls += 1;
+      if (adminCalls === 1) {
+        return new Response(JSON.stringify({ success: false, message: 'Expired', data: null, errorCode: 'AUTH.TOKEN.EXPIRED', statusCode: 401, requestId: 'r1' }), {
+          status: 401,
+          headers: { 'content-type': 'application/json' },
+        });
+      }
+      return new Response(JSON.stringify({ success: true, data: { ok: true } }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await apiFetch<{ success: boolean; data: { ok: boolean } }>('/api/v1/admin/dashboard/overview');
+    expect(result).toEqual({ success: true, data: { ok: true } });
+    expect(adminCalls).toBe(2);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+
+    const firstHeaders = new Headers(fetchMock.mock.calls[0]?.[1]?.headers);
+    const retryHeaders = new Headers(fetchMock.mock.calls[2]?.[1]?.headers);
+    expect(firstHeaders.get('Authorization')).toBe('Bearer expired-admin-jwt');
+    expect(retryHeaders.get('Authorization')).toBe('Bearer fresh-admin-jwt');
+    expect(window.localStorage.getItem('auth_token_admin')).toBe('fresh-admin-jwt');
+    expect(window.localStorage.getItem('refresh_token_admin')).toBe('admin-refresh-2');
+    expect(window.localStorage.getItem('auth_token_superadmin')).toBe('sa-token');
+    expect(window.localStorage.getItem('auth_token_manager')).toBe('mgr-token');
+
+    window.localStorage.clear();
+  });
 });

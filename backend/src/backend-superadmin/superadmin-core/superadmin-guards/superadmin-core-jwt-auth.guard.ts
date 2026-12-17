@@ -84,6 +84,9 @@ export class SuperadminJwtAuthGuard implements CanActivate {
 
     const secret = this.configService?.get<string>('JWT_SECRET');
     const payload = this.verifyAndDecode(token, secret);
+    if ((payload as { tokenType?: unknown }).tokenType === 'refresh') {
+      throw new UnauthorizedException('AUTH.TOKEN.INVALID');
+    }
     if (typeof payload.exp !== 'number' || !Number.isFinite(payload.exp)) {
       throw new UnauthorizedException('AUTH.TOKEN.INVALID');
     }

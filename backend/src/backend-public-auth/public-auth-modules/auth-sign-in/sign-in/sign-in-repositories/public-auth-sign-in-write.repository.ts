@@ -9,6 +9,7 @@ import type { EntityManager } from 'typeorm';
 import type {
   CreateSignInSessionInput,
   RecordSignInAttemptInput,
+  RotateSessionTokenInput,
   SignInOutboxEventInput,
 } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-types/public-auth-sign-in.types.js';
 
@@ -50,6 +51,41 @@ export class PublicAuthSignInWriteRepository {
   }
 
   /**
+   * Rotates the persistent session's refresh token hash and slides its expiry timestamp atomically.
+   */
+  async rotateSessionToken(manager: EntityManager, input: RotateSessionTokenInput): Promise<void> {
+    await manager.query(
+      `UPDATE public.user_sessions
+       SET session_token_hash = $1,
+           expires_at = $2::timestamptz,
+           last_seen_at = clock_timestamp(),
+           revision = revision + 1,
+           updated_at = clock_timestamp()
+       WHERE id = $3::uuid
+         AND user_id = $4::uuid
+         AND deleted_at IS NULL`,
+      [input.newSessionTokenHash, input.newExpiresAtIso, input.sessionId, input.userId],
+    );
+  }
+
+  /**
+   * Revokes a user session immediately (used on logout or refresh-token replay detection).
+   */
+  async revokeSessionById(manager: EntityManager, sessionId: string, userId: string): Promise<void> {
+    await manager.query(
+      `UPDATE public.user_sessions
+       SET status = 'REVOKED',
+           revoked_at = COALESCE(revoked_at, clock_timestamp()),
+           revision = revision + 1,
+           updated_at = clock_timestamp()
+       WHERE id = $1::uuid
+         AND user_id = $2::uuid
+         AND deleted_at IS NULL`,
+      [sessionId, userId],
+    );
+  }
+
+  /**
    * [Scope: MASTER_DB] Stores a committed idempotency response bound to request_fingerprint.
    */
   async saveIdempotencyRecord(
@@ -60,13 +96,14 @@ export class PublicAuthSignInWriteRepository {
       requestFingerprint: string;
       responseStatus: number;
       responsePayload: unknown;
+      endpointKey?: string;
     },
   ): Promise<void> {
     if (!input.actorId) return;
     await manager.query(
       `INSERT INTO public.idempotency_keys
         (id, actor_id, tenant_scope_key, endpoint_key, idempotency_key, request_fingerprint, status, response_status, response_payload, expires_at, created_at, updated_at)
-       VALUES ($1::uuid, $2::uuid, 'MASTER', 'POST:/auth/login', $3::uuid, $4, 'COMPLETED', $5, $6::jsonb, clock_timestamp() + interval '24 hours', clock_timestamp(), clock_timestamp())`,
+       VALUES ($1::uuid, $2::uuid, 'MASTER', $7, $3::uuid, $4, 'COMPLETED', $5, $6::jsonb, clock_timestamp() + interval '24 hours', clock_timestamp(), clock_timestamp())`,
       [
         randomUUID(),
         input.actorId,
@@ -74,6 +111,7 @@ export class PublicAuthSignInWriteRepository {
         input.requestFingerprint,
         input.responseStatus,
         JSON.stringify(input.responsePayload),
+        input.endpointKey ?? 'POST:/auth/login',
       ],
     );
   }

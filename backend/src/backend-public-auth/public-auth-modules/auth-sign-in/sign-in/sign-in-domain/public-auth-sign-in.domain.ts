@@ -21,11 +21,13 @@ export interface PublicAuthSignInUserDomain {
 export interface PublicAuthSignInSessionDomain {
   readonly sessionId: string;
   readonly accessToken: string;
+  readonly refreshToken: string;
   readonly userId: string;
   readonly email: string;
   readonly displayName: string;
   readonly role: PublicAuthRole;
   readonly expiresAt: string;
+  readonly refreshExpiresAt: string;
   readonly idempotencyKey: string | null;
   readonly mustChangePassword?: boolean;
 }

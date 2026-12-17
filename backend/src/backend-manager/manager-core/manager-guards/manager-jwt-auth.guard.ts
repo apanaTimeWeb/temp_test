@@ -83,6 +83,9 @@ export class JwtAuthGuard implements CanActivate {
 
     const secret = this.configService?.get<string>('JWT_SECRET');
     const payload = this.verifyAndDecode(token, secret);
+    if ((payload as { tokenType?: unknown }).tokenType === 'refresh') {
+      throw new UnauthorizedException('AUTH.TOKEN.INVALID');
+    }
     if (typeof payload.exp !== 'number' || payload.exp * 1000 <= Date.now()) {
       throw new UnauthorizedException('AUTH.TOKEN.EXPIRED');
     }

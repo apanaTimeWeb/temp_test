@@ -4,10 +4,44 @@
 // Declarations mirror only host imports actually consumed by this leaf; they do not implement runtime behavior.
 declare module '@/components/ThemeToggle' { export function ThemeToggle(): import('react').ReactElement; }
 declare module '@/lib/auth' {
-  export interface AuthSessionPayload { accessToken?: string; mustChangePassword?: boolean; }
+  export type AuthRole = 'superadmin' | 'admin' | 'manager';
+  export interface AuthSessionPayload {
+    accessToken?: string;
+    refreshToken?: string;
+    expiresAt?: string;
+    refreshExpiresAt?: string;
+    mustChangePassword?: boolean;
+    role?: string;
+    userId?: string;
+    sessionId?: string;
+    email?: string;
+    displayName?: string;
+    name?: string;
+    libraryId?: string;
+    tenantId?: string;
+    branchId?: string | null;
+    branchName?: string;
+    libraryName?: string;
+  }
+  export function normalizeAuthRole(value: unknown): AuthRole | null;
+  export function inferAuthRoleFromPathOrUrl(pathOrUrl?: string): AuthRole | null;
+  export function inferAuthRoleFromContext(requestUrl?: string, explicitRole?: AuthRole): AuthRole | null;
+  export function decodeJwtClaims(token: string): Record<string, unknown> | null;
+  export function isJwtExpiringSoon(token: string, skewSeconds?: number): boolean;
+  export function getRoleStorageKeys(role: AuthRole): {
+    readonly authToken: string;
+    readonly refreshToken: string;
+    readonly user: string;
+    readonly mustChangePassword: string;
+  };
   export function persistAuthSession(sessionData: AuthSessionPayload): void;
-  export function clearAuthState(): void;
-  export function getCurrentUser(): { role?: string; [key: string]: unknown } | null;
+  export function clearAuthState(role?: AuthRole): void;
+  export function clearMustChangePassword(role?: AuthRole): void;
+  export function getCurrentUser(role?: AuthRole): { role?: string; [key: string]: unknown } | null;
+  export function getAuthToken(role?: AuthRole): string | null;
+  export function getRefreshToken(role?: AuthRole): string | null;
+  export function refreshAuthSession(role?: AuthRole, force?: boolean): Promise<string | null>;
+  export function revokeSessionBestEffort(role?: AuthRole): Promise<void>;
 }
 
 declare module '@/lib/api' {

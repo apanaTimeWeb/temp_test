@@ -87,6 +87,10 @@ export class CorePlatformAccessTokenService implements VerifiedPlatformIdentityP
     const own = (k: string): unknown =>
       claims && typeof claims === 'object' ? Object.getOwnPropertyDescriptor(claims, k)?.value : undefined;
 
+    const tokenType = own('tokenType');
+    if (tokenType === 'refresh') {
+      throw Error('AUTH.TOKEN.INVALID');
+    }
     const actorId = own('sub') ?? own('actorId');
     const sessionId = own('sid') ?? own('sessionId');
     const iat = own('iat');

@@ -10,7 +10,7 @@ import {
 
 import type { EntityManager } from 'typeorm';
 import type { PublicAuthSignInUserDomain } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-domain/public-auth-sign-in.domain.js';
-import type { SignInIdempotencyRecord } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-types/public-auth-sign-in.types.js';
+import type { ActiveSessionLookupRecord, SignInIdempotencyRecord } from '@/backend-public-auth/public-auth-modules/auth-sign-in/sign-in/sign-in-types/public-auth-sign-in.types.js';
 
 /**
  * Parameterized read repository querying `public.users`, `public.role_user_assignments`,
@@ -122,11 +122,88 @@ export class PublicAuthSignInReadRepository {
   }
 
   /**
-   * [Scope: MASTER_DB] Looks up an existing idempotency record for `/auth/login`.
+   * Loads and row-locks a persistent session joined with its user for refresh token verification & rotation.
+   */
+  async findSessionForRefresh(
+    manager: EntityManager,
+    sessionId: string,
+    userId: string,
+  ): Promise<ActiveSessionLookupRecord | null> {
+    const rows = (await manager.query(
+      `SELECT s.id::text AS session_id,
+              s.user_id::text AS user_id,
+              s.status AS session_status,
+              s.revoked_at,
+              s.expires_at,
+              s.session_token_hash,
+              s.revision,
+              u.email,
+              u.display_name,
+              u.status AS user_status,
+              COALESCE((to_jsonb(u)->>'is_temporary_password')::boolean, false) AS is_temporary_password
+       FROM public.user_sessions s
+       INNER JOIN public.users u ON u.id = s.user_id
+       WHERE s.id = $1::uuid
+         AND s.user_id = $2::uuid
+         AND s.deleted_at IS NULL
+         AND u.deleted_at IS NULL
+       LIMIT 1
+       FOR UPDATE OF s`,
+      [sessionId, userId],
+    )) as Array<{
+      session_id: string;
+      user_id: string;
+      session_status: string;
+      revoked_at: Date | string | null;
+      expires_at: Date | string | null;
+      session_token_hash: string | null;
+      revision: number;
+      email: string;
+      display_name: string;
+      user_status: string;
+      is_temporary_password?: boolean;
+    }>;
+
+    const row = rows[0];
+    if (!row) return null;
+    return {
+      sessionId: row.session_id,
+      userId: row.user_id,
+      sessionStatus: row.session_status,
+      revokedAt: row.revoked_at,
+      expiresAt: row.expires_at,
+      sessionTokenHash: row.session_token_hash,
+      revision: Number(row.revision ?? 0),
+      email: row.email,
+      displayName: row.display_name,
+      userStatus: row.user_status,
+      isTemporaryPassword: Boolean(row.is_temporary_password),
+    };
+  }
+
+  /**
+   * Verifies that a tenant library remains active (not deleted or suspended).
+   */
+  async isLibraryActive(manager: EntityManager, libraryId: string): Promise<boolean> {
+    const rows = (await manager.query(
+      `SELECT id::text AS id
+       FROM public.libraries
+       WHERE id = $1::uuid
+         AND deleted_at IS NULL
+         AND UPPER(COALESCE(status, '')) <> 'SUSPENDED'
+       LIMIT 1`,
+      [libraryId],
+    )) as Array<{ id: string }>;
+    return rows.length > 0;
+  }
+
+  /**
+   * [Scope: MASTER_DB] Looks up an existing idempotency record for an auth endpoint.
    */
   async findIdempotencyRecord(
     manager: EntityManager,
     idempotencyKey: string,
+    endpointKey = 'POST:/auth/login',
   ): Promise<SignInIdempotencyRecord | null> {
     const rows = (await manager.query(
       `SELECT idempotency_key::text AS idempotency_key,
@@ -135,11 +212,11 @@ export class PublicAuthSignInReadRepository {
               response_status,
               response_payload
        FROM public.idempotency_keys
-       WHERE endpoint_key = 'POST:/auth/login'
+       WHERE endpoint_key = $2
          AND idempotency_key = $1::uuid
          AND (expires_at IS NULL OR expires_at > clock_timestamp())
        LIMIT 1`,
-      [idempotencyKey],
+      [idempotencyKey, endpointKey],
     )) as Array<{
       idempotency_key: string;
       request_fingerprint: string;

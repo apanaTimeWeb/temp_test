@@ -28,8 +28,14 @@ export const PUBLIC_AUTH_SIGN_IN_LOCKOUT_WINDOW_MINUTES = 15;
 /** Centralized public-auth rate-limit tier identifier (ISSUE-132). */
 export const PUBLIC_AUTH_SIGN_IN_RATE_TIER = 'PUBLIC_AUTH_STRICT' as const;
 
-/** Default authenticated session lifetime in hours. */
+/** Default authenticated session lifetime in hours (legacy alias for tests/compat). */
 export const PUBLIC_AUTH_SIGN_IN_SESSION_TTL_HOURS = 8;
+
+/** Short-lived bearer access token lifetime in minutes (auto-renewed via POST /auth/refresh). */
+export const PUBLIC_AUTH_ACCESS_TOKEN_TTL_MINUTES = 15;
+
+/** Refresh token & persistent session lifetime in days. */
+export const PUBLIC_AUTH_REFRESH_TOKEN_TTL_DAYS = 7;
 
 /** Machine-readable error codes (DOMAIN.ENTITY.REASON) and i18n keys for sign-in failures. */
 export const PUBLIC_AUTH_SIGN_IN_ERRORS = {
@@ -72,6 +78,26 @@ export const PUBLIC_AUTH_SIGN_IN_ERRORS = {
     error: 'INTERNAL_ERROR',
     errorCode: 'AUTH.SIGN_IN.TRANSACTION_FAILED',
     messageKey: 'errors.auth_sign_in.transactionFailed',
+  },
+  REFRESH_TOKEN_INVALID: {
+    error: 'UNAUTHORIZED',
+    errorCode: 'AUTH.SIGN_IN.REFRESH_TOKEN_INVALID',
+    messageKey: 'errors.auth_sign_in.refreshTokenInvalid',
+  },
+  REFRESH_TOKEN_EXPIRED: {
+    error: 'UNAUTHORIZED',
+    errorCode: 'AUTH.SIGN_IN.REFRESH_TOKEN_EXPIRED',
+    messageKey: 'errors.auth_sign_in.refreshTokenExpired',
+  },
+  REFRESH_TOKEN_REVOKED: {
+    error: 'UNAUTHORIZED',
+    errorCode: 'AUTH.SIGN_IN.REFRESH_TOKEN_REVOKED',
+    messageKey: 'errors.auth_sign_in.refreshTokenRevoked',
+  },
+  REFRESH_TOKEN_REUSED: {
+    error: 'UNAUTHORIZED',
+    errorCode: 'AUTH.SIGN_IN.REFRESH_TOKEN_REUSED',
+    messageKey: 'errors.auth_sign_in.refreshTokenReused',
   },
 } as const;
 

@@ -4,6 +4,13 @@
  * including idempotency, envelope validation, and mock auth fallbacks.
  */
 import { ApiResponseError, ApiResponseEnvelopeSchema, nonEmptyApiMessage } from '@/lib/apiSchema';
+import {
+  getAuthToken,
+  getRefreshToken,
+  inferAuthRoleFromContext,
+  isJwtExpiringSoon,
+  refreshAuthSession,
+} from '@/lib/auth';
 import { frontendRuntimeConfig } from '@/lib/env';
 export type { ApiResponse, PaginationMeta, ValidationErrorItem } from '@/lib/apiSchema';
 export { ApiResponseError, ApiResponseEnvelopeSchema, nonEmptyApiMessage };
@@ -140,8 +147,15 @@ export async function apiFetch<T = any>(input: string | URL | Request, init?: Ap
   if (init?.body && typeof FormData !== 'undefined' && !(init.body instanceof FormData) && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
-  if (typeof window !== 'undefined' && !headers.has('Authorization')) {
-    const token = window.localStorage?.getItem('auth_token') || window.localStorage?.getItem('token');
+  const targetRole = inferAuthRoleFromContext(urlString);
+  const callerSuppliedAuth = headers.has('Authorization');
+  if (typeof window !== 'undefined' && !callerSuppliedAuth) {
+    let token = getAuthToken(targetRole ?? undefined);
+    const hasRefresh = Boolean(getRefreshToken(targetRole ?? undefined));
+    if (hasRefresh && (!token || isJwtExpiringSoon(token, 60))) {
+      const refreshed = await refreshAuthSession(targetRole ?? undefined, false);
+      if (refreshed) token = refreshed;
+    }
     if (token && token.trim().length > 0) {
       headers.set('Authorization', `Bearer ${token.trim()}`);
     }
@@ -155,11 +169,30 @@ export async function apiFetch<T = any>(input: string | URL | Request, init?: Ap
   }
 
   const { idempotencyKey: _idempotencyKey, locale: _locale, ...requestInit } = init || {};
-  const response = await fetch(finalUrl, {
+  let response = await fetch(finalUrl, {
     ...requestInit,
     method,
     headers,
   });
+
+  if (
+    response.status === AUTH_FAILURE_HTTP_STATUS.UNAUTHORIZED &&
+    typeof window !== 'undefined' &&
+    !callerSuppliedAuth &&
+    !urlString.includes('/api/auth/') &&
+    getRefreshToken(targetRole ?? undefined)
+  ) {
+    const nextToken = await refreshAuthSession(targetRole ?? undefined, true);
+    if (nextToken) {
+      const retryHeaders = new Headers(headers);
+      retryHeaders.set('Authorization', `Bearer ${nextToken.trim()}`);
+      response = await fetch(finalUrl, {
+        ...requestInit,
+        method,
+        headers: retryHeaders,
+      });
+    }
+  }
 
   let payload: unknown = null;
   let invalidJsonBody = false;

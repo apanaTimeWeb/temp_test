@@ -1,4 +1,5 @@
 import { ApiResponseEnvelopeSchema,ApiResponseError,nonEmptyApiMessage } from '@/lib/apiSchema';
+import { getAuthToken, getRefreshToken, isJwtExpiringSoon, refreshAuthSession } from '@/lib/auth';
 import { readBrowserStorageItem } from '@/lib/browserStorage';
 import { frontendRuntimeConfig } from '@/lib/env';
 export type { ApiResponse,PaginationMeta,ValidationErrorItem } from '@/lib/apiSchema';
@@ -74,8 +75,14 @@ export async function apiFetch<TResponse = unknown>(path: string, options: ApiFe
   if (options.body && typeof FormData !== 'undefined' && !(options.body instanceof FormData) && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
-  if (typeof window !== 'undefined' && !headers.has('Authorization')) {
-    const token = window.localStorage?.getItem('auth_token') || window.localStorage?.getItem('token');
+  const callerSuppliedAuth = headers.has('Authorization');
+  if (typeof window !== 'undefined' && !callerSuppliedAuth) {
+    let token = getAuthToken('admin');
+    const hasRefresh = Boolean(getRefreshToken('admin'));
+    if (hasRefresh && (!token || isJwtExpiringSoon(token, 60))) {
+      const refreshed = await refreshAuthSession('admin', false);
+      if (refreshed) token = refreshed;
+    }
     if (token && token.trim().length > 0) {
       headers.set('Authorization', `Bearer ${token.trim()}`);
     }
@@ -88,13 +95,33 @@ export async function apiFetch<TResponse = unknown>(path: string, options: ApiFe
   }
 
   const { idempotencyKey: _idempotencyKey, locale: _locale, ...requestInit } = options;
-  const response = await fetch(url, {
+  let response = await fetch(url, {
     ...requestInit,
     method,
     credentials: options.credentials ?? 'include',
     headers,
     cache: options.cache ?? 'no-store',
   });
+
+  if (
+    response.status === AUTH_FAILURE_HTTP_STATUS.UNAUTHORIZED &&
+    typeof window !== 'undefined' &&
+    !callerSuppliedAuth &&
+    getRefreshToken('admin')
+  ) {
+    const nextToken = await refreshAuthSession('admin', true);
+    if (nextToken) {
+      const retryHeaders = new Headers(headers);
+      retryHeaders.set('Authorization', `Bearer ${nextToken.trim()}`);
+      response = await fetch(url, {
+        ...requestInit,
+        method,
+        credentials: options.credentials ?? 'include',
+        headers: retryHeaders,
+        cache: options.cache ?? 'no-store',
+      });
+    }
+  }
 
   let payload: unknown = null;
   let invalidJsonBody = false;

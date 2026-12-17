@@ -10,12 +10,16 @@ export interface PublicAuthLoginRequest {
 /** Session payload returned by POST /api/v1/auth/login inside ApiSuccess.data. */
 export interface PublicAuthSignInResponseData {
   sessionId: string;
+  accessToken?: string;
+  refreshToken?: string;
   userId: string;
   email: string;
   displayName: string;
   role: PublicAuthRole;
   expiresAt: string;
+  refreshExpiresAt?: string;
   idempotencyKey?: string | null;
+  mustChangePassword?: boolean;
 }
 
 /** Field-level validation detail returned by the frontend API envelope contract. */

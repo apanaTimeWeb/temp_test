@@ -6,6 +6,7 @@ import {
   updateAdminSettingsProfilePassword,
 } from '@/app/frontend_admin/admin_settings/settings_profile/api/admin_settings_profile.api';
 import { createIdempotencyKey } from '@/lib/api';
+import { clearMustChangePassword } from '@/lib/auth';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRef } from 'react';
 
@@ -40,9 +41,7 @@ export function useAdminSettingsProfileMutations() {
       if (!res.success) {
         throw new Error(res.message || 'Failed to update password');
       }
-      if (typeof window !== 'undefined') {
-        window.localStorage.removeItem('must_change_password');
-      }
+      clearMustChangePassword('admin');
       return res;
     },
     onSuccess: () => {
