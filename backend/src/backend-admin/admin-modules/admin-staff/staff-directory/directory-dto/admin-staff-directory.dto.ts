@@ -103,4 +103,9 @@ export class AdminStaffDirectoryCreateDto {
   bankDetails?: AdminStaffBankDetailsDto;
 }
 
-export { AdminStaffDirectoryUpdateDto, AdminStaffDirectoryListQueryDto } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-dto/admin-staff-directory-extra.dto.js';
+export {
+  AdminStaffDirectoryListQueryDto,
+  AdminStaffDirectoryResetPasswordDto,
+  AdminStaffDirectoryResetPasswordResultDto,
+  AdminStaffDirectoryUpdateDto,
+} from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-dto/admin-staff-directory-extra.dto.js';

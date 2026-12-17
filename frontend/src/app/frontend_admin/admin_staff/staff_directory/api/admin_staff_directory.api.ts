@@ -104,6 +104,49 @@ export async function updateAdminStaffMember(
   }
 }
 
+export interface AdminStaffResetPasswordPayload {
+  mode: 'auto' | 'manual';
+  password?: string;
+  requirePasswordChange: boolean;
+}
+
+export interface AdminStaffResetPasswordResult {
+  staffId: string;
+  name: string;
+  username: string;
+  email: string;
+  temporaryPassword: string;
+  mustChangePassword: boolean;
+}
+
+export async function resetAdminStaffPassword(
+  id: string,
+  payload: AdminStaffResetPasswordPayload,
+  idempotencyKey: string,
+): Promise<AdminStaffResetPasswordResult> {
+  const rawPayload = await apiFetch<{ success?: boolean; data?: unknown; message?: string }>(
+    ADMIN_STAFF_DIRECTORY_API.RESET_PASSWORD(id),
+    {
+      method: 'POST',
+      idempotencyKey,
+      body: JSON.stringify(payload),
+    },
+  );
+  if (rawPayload && typeof rawPayload === 'object' && 'success' in rawPayload && rawPayload.success === false) {
+    throw new Error(rawPayload.message || 'Failed to reset staff password');
+  }
+  const data = rawPayload && typeof rawPayload === 'object' && 'data' in rawPayload ? rawPayload.data : rawPayload;
+  const r = (data ?? {}) as Record<string, unknown>;
+  return {
+    staffId: String(r.staffId ?? id),
+    name: String(r.name ?? ''),
+    username: String(r.username ?? ''),
+    email: String(r.email ?? ''),
+    temporaryPassword: String(r.temporaryPassword ?? ''),
+    mustChangePassword: Boolean(r.mustChangePassword ?? payload.requirePasswordChange),
+  };
+}
+
 export async function deleteAdminStaffMember(id: string, idempotencyKey: string): Promise<void> {
   const rawPayload = await apiFetch<{ success?: boolean; message?: string }>(ADMIN_STAFF_DIRECTORY_API.DETAIL(id), {
     method: 'DELETE',

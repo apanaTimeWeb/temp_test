@@ -16,6 +16,7 @@ import {
 import {
   AdminStaffDirectoryAuditQueryDto,
   AdminStaffDirectoryListQueryDto,
+  AdminStaffDirectoryResetPasswordDto,
 } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-dto/admin-staff-directory-extra.dto.js';
 import {
   AdminStaffDirectoryDatabaseUnavailableException,
@@ -289,6 +290,87 @@ export class AdminStaffDirectoryService {
         return result;
       });
       return { success: true, message: 'ADMIN.STAFF_DELETED', data: deleted, requestId: randomUUID(), statusCode: HttpStatus.OK };
+    } catch (err) {
+      if (err instanceof HttpException) throw err;
+      throw new AdminStaffDirectoryTransactionFailedException();
+    }
+  }
+
+  async resetPassword(
+    libraryId: string | undefined,
+    id: string,
+    rawInput: unknown,
+    branchId?: string,
+    actorId?: string,
+  ): Promise<
+    ApiSuccess<{
+      staffId: string;
+      name: string;
+      username: string;
+      email: string;
+      temporaryPassword: string;
+      mustChangePassword: boolean;
+    }>
+  > {
+    const validLibraryId = this.assertUuid(libraryId, 'libraryId');
+    const validId = this.assertUuid(id, 'id');
+    const validBranchId = branchId?.trim() ? this.assertUuid(branchId, 'branchId') : undefined;
+    const validActorId = this.normalizeActorId(actorId);
+
+    const inputObj = rawInput && typeof rawInput === 'object' ? rawInput : {};
+    const dto = plainToInstance(AdminStaffDirectoryResetPasswordDto, inputObj);
+    const errors = validateSync(dto, { whitelist: true, forbidNonWhitelisted: true });
+    if (errors.length > 0) throw new AdminStaffDirectoryValidationException('Validation failed');
+
+    const mode = dto.mode ?? (dto.password && dto.password.trim().length > 0 ? 'manual' : 'auto');
+    const plainPassword =
+      mode === 'manual'
+        ? (dto.password?.trim() ?? '')
+        : `Mgr@${randomBytes(4).toString('hex').toUpperCase()}#${(randomBytes(1).readUInt8(0) % 90) + 10}`;
+
+    if (plainPassword.length < 8 || plainPassword.length > 128) {
+      throw new AdminStaffDirectoryValidationException('Password must be between 8 and 128 characters');
+    }
+
+    const requirePasswordChange = dto.requirePasswordChange ?? true;
+    const salt = randomBytes(16).toString('hex');
+    const derived = scryptSync(plainPassword, salt, 64).toString('hex');
+    const passwordHash = `${salt}:${derived}`;
+
+    const ds = this.assertDb();
+    try {
+      const resetResult = await ds.transaction(async (manager) => {
+        const res = await this.repository.resetStaffPassword(manager, {
+          libraryId: validLibraryId,
+          id: validId,
+          branchId: validBranchId,
+          passwordHash,
+          requirePasswordChange,
+        });
+        await this.repository.insertAuditLog?.(manager, {
+          libraryId: validLibraryId,
+          actorId: validActorId,
+          operation: 'STAFF_PASSWORD_RESET',
+          resourceType: 'STAFF',
+          resourceId: res.staffId,
+          reason: `Issued ${mode} password reset for staff ${res.name} (requireChange=${String(requirePasswordChange)})`,
+        });
+        return res;
+      });
+      return {
+        success: true,
+        message: 'ADMIN.STAFF_PASSWORD_RESET',
+        data: {
+          staffId: resetResult.staffId,
+          name: resetResult.name,
+          username: resetResult.username,
+          email: resetResult.email,
+          temporaryPassword: plainPassword,
+          mustChangePassword: requirePasswordChange,
+        },
+        requestId: randomUUID(),
+        statusCode: HttpStatus.OK,
+      };
     } catch (err) {
       if (err instanceof HttpException) throw err;
       throw new AdminStaffDirectoryTransactionFailedException();

@@ -307,4 +307,133 @@ export abstract class AdminStaffDirectoryRepositoryBase {
       ],
     );
   }
+
+  async resetStaffPassword(
+    manager: EntityManager,
+    input: {
+      libraryId: string;
+      id: string;
+      branchId?: string;
+      passwordHash: string;
+      requirePasswordChange: boolean;
+    },
+  ): Promise<{ staffId: string; masterUserId: string; name: string; username: string; email: string }> {
+    const staffRows = (await manager.query(
+      `SELECT id::text AS id, branch_id::text AS branch_id, master_user_id::text AS master_user_id,
+              name, username, email, phone, status
+         FROM public.admin_staff
+        WHERE library_id = $1::uuid
+          AND id = $2::uuid
+          AND ($3::uuid IS NULL OR branch_id = $3::uuid)
+          AND deleted_at IS NULL
+        FOR UPDATE`,
+      [input.libraryId, input.id, input.branchId ?? null],
+    )) as Array<{
+      id: string;
+      branch_id: string;
+      master_user_id: string | null;
+      name: string;
+      username: string;
+      email: string;
+      phone: string;
+      status: AdminStaffAccountStatus;
+    }>;
+
+    const staff = staffRows[0];
+    if (!staff) throw new AdminStaffDirectoryNotFoundException();
+
+    let masterUserId = staff.master_user_id;
+    if (masterUserId) {
+      const updatedById = extractReturningRows(
+        await manager.query(
+          `UPDATE public.users
+              SET password_hash = $2,
+                  is_temporary_password = $3,
+                  locked_at = NULL,
+                  lock_reason = NULL,
+                  status = CASE WHEN UPPER(status) = 'LOCKED' THEN 'ACTIVE' ELSE status END,
+                  revision = revision + 1,
+                  updated_at = CURRENT_TIMESTAMP
+            WHERE id = $1::uuid AND deleted_at IS NULL
+            RETURNING id::text AS id`,
+          [masterUserId, input.passwordHash, input.requirePasswordChange],
+        ),
+      ) as Array<{ id: string }>;
+      if (updatedById.length === 0) masterUserId = null;
+    }
+
+    if (!masterUserId) {
+      const updatedByEmail = extractReturningRows(
+        await manager.query(
+          `UPDATE public.users
+              SET password_hash = $2,
+                  is_temporary_password = $3,
+                  locked_at = NULL,
+                  lock_reason = NULL,
+                  status = CASE WHEN UPPER(status) = 'LOCKED' THEN 'ACTIVE' ELSE status END,
+                  revision = revision + 1,
+                  updated_at = CURRENT_TIMESTAMP
+            WHERE lower(email) = lower($1) AND deleted_at IS NULL
+            RETURNING id::text AS id`,
+          [staff.email, input.passwordHash, input.requirePasswordChange],
+        ),
+      ) as Array<{ id: string }>;
+      masterUserId = updatedByEmail[0]?.id ?? null;
+    }
+
+    if (!masterUserId) {
+      masterUserId = await this.provisionMasterUser(manager, {
+        libraryId: input.libraryId,
+        name: staff.name,
+        email: staff.email,
+        username: staff.username,
+        phone: staff.phone || 'N/A',
+        status: staff.status,
+        passwordHash: input.passwordHash,
+      });
+      await manager.query(
+        `UPDATE public.users
+            SET is_temporary_password = $2,
+                updated_at = CURRENT_TIMESTAMP
+          WHERE id = $1::uuid`,
+        [masterUserId, input.requirePasswordChange],
+      );
+    }
+
+    if (staff.master_user_id !== masterUserId) {
+      await manager.query(
+        `UPDATE public.admin_staff
+            SET master_user_id = $2::uuid,
+                revision = revision + 1,
+                updated_at = CURRENT_TIMESTAMP
+          WHERE id = $1::uuid AND deleted_at IS NULL`,
+        [staff.id, masterUserId],
+      );
+    }
+
+    await manager.query(
+      `UPDATE public.user_sessions
+          SET status = 'REVOKED',
+              revoked_at = CURRENT_TIMESTAMP
+        WHERE user_id = $1::uuid AND status = 'ACTIVE'`,
+      [masterUserId],
+    );
+
+    await manager.query(
+      `UPDATE public.superadmin_users_directory_records
+          SET is_temporary_password = $2,
+              updated_at = NOW()
+        WHERE deleted_at IS NULL
+          AND (id = $1 OR lower(email) = lower($3))`,
+      [masterUserId, input.requirePasswordChange, staff.email],
+    );
+
+    return {
+      staffId: staff.id,
+      masterUserId,
+      name: staff.name,
+      username: staff.username,
+      email: staff.email,
+    };
+  }
 }

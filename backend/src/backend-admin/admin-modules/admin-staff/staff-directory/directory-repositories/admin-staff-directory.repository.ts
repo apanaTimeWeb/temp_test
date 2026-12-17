@@ -170,6 +170,21 @@ export class AdminStaffDirectoryRepository extends AdminStaffDirectoryRepository
     return result;
   }
 
+  override async resetStaffPassword(
+    manager: EntityManager,
+    input: {
+      libraryId: string;
+      id: string;
+      branchId?: string;
+      passwordHash: string;
+      requirePasswordChange: boolean;
+    },
+  ): Promise<{ staffId: string; masterUserId: string; name: string; username: string; email: string }> {
+    const result = await super.resetStaffPassword(manager, input);
+    await this.authContext?.invalidateUser(result.masterUserId);
+    return result;
+  }
+
   listLoginHistory(
     manager: EntityManager,
     libraryId: string,

@@ -1,4 +1,12 @@
-import { createAdminStaffDirectoryCreateManagerSchema, type AdminStaffDirectoryManager } from '@/app/frontend_admin/admin_staff/staff_directory/schemas/AdminStaffDirectorySchema';
+import {
+  createAdminStaffDirectoryCreateManagerSchema,
+  createAdminStaffDirectoryResetPasswordSchema,
+  type AdminStaffDirectoryManager,
+} from '@/app/frontend_admin/admin_staff/staff_directory/schemas/AdminStaffDirectorySchema';
+import { resetAdminStaffPassword } from '@/app/frontend_admin/admin_staff/staff_directory/api/admin_staff_directory.api';
+import { ADMIN_STAFF_DIRECTORY_API } from '@/app/frontend_admin/admin_staff/staff_directory/config/admin_staff_directory.url_config';
+import enMessages from '@/app/frontend_admin/admin_staff/staff_directory/locales/admin_staff_directory_en.json';
+import hiMessages from '@/app/frontend_admin/admin_staff/staff_directory/locales/admin_staff_directory_hi.json';
 import { describe, expect, it } from 'vitest';
 
 describe('Admin Staff Directory Roster & Matrix Controls', () => {
@@ -157,5 +165,19 @@ describe('Admin Staff Directory Roster & Matrix Controls', () => {
     expect(schema.safeParse({ ...basePayload, passwordSetup: 'auto' }).success).toBe(true);
     expect(schema.safeParse({ ...basePayload, passwordSetup: 'manual', manualPassword: 'short' }).success).toBe(false);
     expect(schema.safeParse({ ...basePayload, passwordSetup: 'manual', manualPassword: 'StrongPass@123' }).success).toBe(true);
+  });
+
+  it('wires staff reset-password endpoint and keeps en/hi locale keys in parity', () => {
+    expect(typeof resetAdminStaffPassword).toBe('function');
+    expect(ADMIN_STAFF_DIRECTORY_API.RESET_PASSWORD('staff-123')).toBe('/api/v1/admin/staff_users/staff-123/reset-password');
+    const enKeys = Object.keys(enMessages.ADMIN_STAFF_DIRECTORY).sort();
+    const hiKeys = Object.keys(hiMessages.ADMIN_STAFF_DIRECTORY).sort();
+    expect(hiKeys).toEqual(enKeys);
+    expect(enMessages.ADMIN_STAFF_DIRECTORY.ACTION_RESET_PASSWORD).toBe('Reset Password');
+
+    const resetSchema = createAdminStaffDirectoryResetPasswordSchema('Password must be at least 8 characters.');
+    expect(resetSchema.safeParse({ mode: 'auto', requirePasswordChange: true }).success).toBe(true);
+    expect(resetSchema.safeParse({ mode: 'manual', password: 'short', requirePasswordChange: false }).success).toBe(false);
+    expect(resetSchema.safeParse({ mode: 'manual', password: 'ValidPassword@9', requirePasswordChange: false }).success).toBe(true);
   });
 });

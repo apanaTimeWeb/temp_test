@@ -2,7 +2,7 @@
 // FLOW: HTTP request -> AdminStaffDirectoryCommandController -> AdminStaffDirectoryService -> response envelope
 
 import { Body, Controller, Delete, HttpCode, HttpStatus, Param, Patch, Post, Req, SetMetadata, UseGuards, UseInterceptors } from '@nestjs/common';
-import { ApiHeader, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
+import { ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { JwtAuthGuard } from '@/backend-admin/admin-core/admin-guards/admin-jwt-auth.guard.js';
 import { RolesGuard } from '@/backend-admin/admin-core/admin-guards/admin-roles.guard.js';
@@ -13,6 +13,8 @@ import { IdempotencyInterceptor } from '@/backend-admin/admin-core/admin-interce
 import { ADMIN_STAFF_DIRECTORY_RATE_TIER } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-constants/admin-staff-directory.constants.js';
 import {
   AdminStaffDirectoryCreateDto,
+  AdminStaffDirectoryResetPasswordDto,
+  AdminStaffDirectoryResetPasswordResultDto,
   AdminStaffDirectoryUpdateDto,
 } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-dto/admin-staff-directory.dto.js';
 import { AdminStaffDirectoryService } from '@/backend-admin/admin-modules/admin-staff/staff-directory/directory-services/admin-staff-directory.service.js';
@@ -84,6 +86,34 @@ export class AdminStaffDirectoryCommandController {
     @Req() req?: { user?: { userId?: string; sub?: string; id?: string } },
   ): Promise<ApiSuccess<{ id: string }>> {
     return this.service.revokeSession(libraryId, sessionId, tenantContext?.branchId, extractActorId(req));
+  }
+
+  @UseInterceptors(IdempotencyInterceptor)
+  @ApiHeader({ name: 'Idempotency-Key', required: true, description: 'Unique idempotency key for safe retries' })
+  @Post(':id/reset-password')
+  @HttpCode(HttpStatus.OK)
+  @SetMetadata('rateLimitTier', ADMIN_STAFF_DIRECTORY_RATE_TIER)
+  @ApiOperation({ summary: 'Issue a one-time temporary or manual password reset for an existing staff member / branch manager' })
+  @ApiHeader({ name: 'x-library-id', required: true })
+  @ApiParam({ name: 'id', format: 'uuid' })
+  @ApiResponse({ status: HttpStatus.OK, type: AdminStaffDirectoryResetPasswordResultDto })
+  resetPassword(
+    @AdminTenantScope() tenantContext: AdminTenantContext | undefined,
+    @AdminTenantId() libraryId: string | undefined,
+    @Param('id') id: string,
+    @Body() body: AdminStaffDirectoryResetPasswordDto,
+    @Req() req?: { user?: { userId?: string; sub?: string; id?: string } },
+  ): Promise<
+    ApiSuccess<{
+      staffId: string;
+      name: string;
+      username: string;
+      email: string;
+      temporaryPassword: string;
+      mustChangePassword: boolean;
+    }>
+  > {
+    return this.service.resetPassword(libraryId, id, body, tenantContext?.branchId, extractActorId(req));
   }
 
   @UseInterceptors(IdempotencyInterceptor)

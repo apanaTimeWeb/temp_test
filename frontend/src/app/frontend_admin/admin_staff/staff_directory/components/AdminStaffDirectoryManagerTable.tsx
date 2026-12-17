@@ -5,6 +5,7 @@ import type { AdminStaffDirectoryManager } from '@/app/frontend_admin/admin_staf
 import type { AdminStaffDirectoryManagerTableProps } from '@/app/frontend_admin/admin_staff/staff_directory/types/AdminStaffDirectoryComponentTypes';
 import { getAdminStaffDirectoryLastActiveLabel, maskAdminStaffDirectoryEmail, maskAdminStaffDirectoryPhone } from '@/app/frontend_admin/admin_staff/staff_directory/utils/AdminStaffDirectoryDisplayUtils';
 import { exportStaffDirectoryCsv, exportStaffDirectoryExcel, printStaffDirectoryRoster } from '@/app/frontend_admin/admin_staff/staff_directory/utils/adminStaffDirectoryExports';
+import { AdminStaffDirectoryResetPasswordDialog } from '@/app/frontend_admin/admin_staff/staff_directory/components/AdminStaffDirectoryResetPasswordDialog';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
 import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
@@ -12,13 +13,13 @@ import DialogFooter from '@/app/frontend_admin/components/ui/dialog/DialogFooter
 import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
-import { AlertCircle, ArrowDown, ArrowUp, ArrowUpDown, Download, Eye, FileSpreadsheet, Mail, MessageSquare, Printer, Search, Trash2, UserCheck, UserX } from 'lucide-react';
+import { AlertCircle, ArrowDown, ArrowUp, ArrowUpDown, Download, Eye, FileSpreadsheet, KeyRound, Mail, MessageSquare, Printer, Search, Trash2, UserCheck, UserX } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useMemo, useState } from 'react';
 
 type ManagerSortField = 'name' | 'email' | 'branch' | 'lastActive' | 'status';
 
-export function AdminStaffDirectoryManagerTable({ managers, filterStatus, tab, onSelectManager, onUpdateStatus, onDelete, isDeleting }: AdminStaffDirectoryManagerTableProps) {
+export function AdminStaffDirectoryManagerTable({ managers, filterStatus, tab, onSelectManager, onUpdateStatus, onResetPassword, isResettingPassword, onDelete, isDeleting }: AdminStaffDirectoryManagerTableProps) {
   const t = useTranslations('ADMIN_STAFF_DIRECTORY');
   const [sortField, setSortField] = useAdminApplicationInfrastructureUrlQueryState<ManagerSortField | 'none'>('sort', 'none', { validValues: ['none', 'name', 'email', 'branch', 'lastActive', 'status'] });
   const [sortDirection, setSortDirection] = useAdminApplicationInfrastructureUrlQueryState<'asc' | 'desc'>('dir', 'asc', { validValues: ['asc', 'desc'] });
@@ -26,6 +27,7 @@ export function AdminStaffDirectoryManagerTable({ managers, filterStatus, tab, o
   const [pageSize, setPageSize] = useAdminApplicationInfrastructureUrlQueryState<number>('pageSize', 10, { validValues: [10, 25, 50] });
   const [search, setSearch] = useAdminApplicationInfrastructureUrlQueryState<string>('q', '');
   const [pendingDelete, setPendingDelete] = useState<AdminStaffDirectoryManager | null>(null);
+  const [pendingResetPassword, setPendingResetPassword] = useState<AdminStaffDirectoryManager | null>(null);
 
   const activeSortField = sortField === 'none' ? null : sortField;
 
@@ -106,6 +108,19 @@ export function AdminStaffDirectoryManagerTable({ managers, filterStatus, tab, o
             <UserCheck size={compact ? 12 : 13} /><span>{manager.status === 'Suspended' ? t('ACTION_ACTIVATE') : t('ACTION_REACTIVATE')}</span>
           </button>
         ))}
+        {onResetPassword && (
+          <button
+            type="button"
+            disabled={isResettingPassword}
+            onClick={() => setPendingResetPassword(manager)}
+            className={`${base} border-border bg-card text-text-primary hover:bg-surface-hover disabled:opacity-50 whitespace-nowrap`}
+            aria-label={`${t('ACTION_RESET_PASSWORD')} ${manager.name}`}
+            title={`${t('ACTION_RESET_PASSWORD')} ${manager.name}`}
+          >
+            <KeyRound size={compact ? 12 : 13} />
+            {!compact && <span>{t('ACTION_RESET_PASSWORD')}</span>}
+          </button>
+        )}
         {onDelete && (
           <button
             type="button"
@@ -223,6 +238,13 @@ export function AdminStaffDirectoryManagerTable({ managers, filterStatus, tab, o
           />
         </>
       )}
+
+      <AdminStaffDirectoryResetPasswordDialog
+        manager={pendingResetPassword}
+        onClose={() => setPendingResetPassword(null)}
+        onSubmit={onResetPassword}
+        isPending={isResettingPassword}
+      />
 
       <Dialog open={Boolean(pendingDelete)} onOpenChange={(open) => { if (!open) setPendingDelete(null); }}>
         <DialogContent className="space-y-4">

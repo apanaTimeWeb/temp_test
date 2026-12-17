@@ -63,6 +63,28 @@ export const AdminStaffDirectoryCreateManagerSchema = createAdminStaffDirectoryC
 
 export type AdminStaffDirectoryCreateManagerFormValues = z.infer<typeof AdminStaffDirectoryCreateManagerSchema>;
 
+export function createAdminStaffDirectoryResetPasswordSchema(passwordInvalid: string) {
+  return z
+    .object({
+      mode: z.enum(['auto', 'manual']),
+      password: z.string().max(128).optional(),
+      requirePasswordChange: z.boolean(),
+    })
+    .superRefine((val, ctx) => {
+      if (val.mode === 'manual' && (!val.password || val.password.trim().length < 8)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['password'],
+          message: passwordInvalid,
+        });
+      }
+    });
+}
+
+export type AdminStaffDirectoryResetPasswordFormValues = z.infer<
+  ReturnType<typeof createAdminStaffDirectoryResetPasswordSchema>
+>;
+
 
 // Canonical feature types live beside the Zod schemas that validate their API/form boundaries.
 

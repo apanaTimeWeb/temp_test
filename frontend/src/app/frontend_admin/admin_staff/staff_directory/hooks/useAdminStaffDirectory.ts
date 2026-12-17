@@ -1,6 +1,13 @@
 'use client';
 // DATA FLOW: staff_directory route/container -> this hook or store -> owning module components; state and query updates return through explicit typed callbacks.
-import { createAdminStaffMember, deleteAdminStaffMember, fetchAdminStaffDirectory, updateAdminStaffMember } from '@/app/frontend_admin/admin_staff/staff_directory/api/admin_staff_directory.api';
+import {
+  type AdminStaffResetPasswordPayload,
+  createAdminStaffMember,
+  deleteAdminStaffMember,
+  fetchAdminStaffDirectory,
+  resetAdminStaffPassword,
+  updateAdminStaffMember,
+} from '@/app/frontend_admin/admin_staff/staff_directory/api/admin_staff_directory.api';
 import { ADMIN_STAFF_DIRECTORY_QUERY_KEYS } from '@/app/frontend_admin/admin_staff/staff_directory/api/admin_staff_directory.query_keys';
 import { ADMIN_STAFF_DIRECTORY_NAVIGATION } from '@/app/frontend_admin/admin_staff/staff_directory/config/admin_staff_directory.url_config';
 import type { AdminStaffDirectoryCreateManagerFormValues,AdminStaffDirectoryManager,AdminStaffDirectoryTab } from '@/app/frontend_admin/admin_staff/staff_directory/schemas/AdminStaffDirectorySchema';
@@ -27,6 +34,7 @@ export default function useAdminStaffDirectory() {
   const queryClient = useQueryClient();
   const createKeyRef = useRef<string | null>(null);
   const updateKeyRef = useRef<string | null>(null);
+  const resetPasswordKeyRef = useRef<string | null>(null);
   const deleteKeyRef = useRef<string | null>(null);
 
   const managersQuery = useQuery({
@@ -93,6 +101,20 @@ export default function useAdminStaffDirectory() {
     },
   });
 
+  const resetPasswordMutation = useMutation({
+    mutationFn: (vars: { managerId: string; payload: AdminStaffResetPasswordPayload; idempotencyKey: string }) =>
+      resetAdminStaffPassword(vars.managerId, vars.payload, vars.idempotencyKey),
+    onSuccess: async () => {
+      resetPasswordKeyRef.current = null;
+      await queryClient.invalidateQueries({ queryKey: ADMIN_STAFF_DIRECTORY_QUERY_KEYS.all });
+      toast.success(t('RESET_PASSWORD_SUCCESS'), { id: 'admin-staff-directory-password-reset' });
+    },
+    onError: (err) => {
+      resetPasswordKeyRef.current = null;
+      toast.error(err instanceof Error ? err.message : t('RESET_PASSWORD_ERROR'), { id: 'admin-staff-directory-password-reset-error' });
+    },
+  });
+
   const deleteMutation = useMutation({
     mutationFn: (vars: { managerId: string; idempotencyKey: string }) => deleteAdminStaffMember(vars.managerId, vars.idempotencyKey),
     onSuccess: async (_data, vars) => {
@@ -149,11 +171,18 @@ export default function useAdminStaffDirectory() {
     const idempotencyKey = updateKeyRef.current ?? (updateKeyRef.current = createIdempotencyKey());
     updateMutation.mutate({ managerId, status, apiStatus, idempotencyKey });
   }, [updateMutation]);
+  const handleResetStaffPassword = useCallback(
+    (managerId: string, payload: AdminStaffResetPasswordPayload) => {
+      const idempotencyKey = resetPasswordKeyRef.current ?? (resetPasswordKeyRef.current = createIdempotencyKey());
+      return resetPasswordMutation.mutateAsync({ managerId, payload, idempotencyKey });
+    },
+    [resetPasswordMutation],
+  );
   const handleDeleteStaff = useCallback(async (managerId: string) => {
     const idempotencyKey = deleteKeyRef.current ?? (deleteKeyRef.current = createIdempotencyKey());
     await deleteMutation.mutateAsync({ managerId, idempotencyKey });
   }, [deleteMutation]);
   const openManagerDetails = (manager: AdminStaffDirectoryManager) => { setViewingManager(manager); setManagerDetailTab('overview'); };
   const managerCounts = useMemo(() => ({ all: managers.length, active: managers.filter((manager) => manager.status === 'Active').length, suspended: managers.filter((manager) => manager.status === 'Suspended').length, deactivated: managers.filter((manager) => manager.status === 'Deactivated').length }), [managers]);
-  return { activeTab, setActiveTab, viewingManager, setViewingManager, managerDetailTab, setManagerDetailTab, navItems: ADMIN_STAFF_DIRECTORY_NAVIGATION, managers, dummyManagers: managers, managerCounts, isLoading, hasLoadError, retryLoadManagers: managersQuery.refetch, handleAddManager, handleUpdateManagerStatus, handleDeleteStaff, isDeleting: deleteMutation.isPending, openManagerDetails } as const;
+  return { activeTab, setActiveTab, viewingManager, setViewingManager, managerDetailTab, setManagerDetailTab, navItems: ADMIN_STAFF_DIRECTORY_NAVIGATION, managers, dummyManagers: managers, managerCounts, isLoading, hasLoadError, retryLoadManagers: managersQuery.refetch, handleAddManager, handleUpdateManagerStatus, handleResetStaffPassword, isResettingPassword: resetPasswordMutation.isPending, handleDeleteStaff, isDeleting: deleteMutation.isPending, openManagerDetails } as const;
 }
