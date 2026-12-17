@@ -5574,7 +5574,7 @@ Specifically detect business records incorrectly placed in constants.
 
 Verify:
 
-- no hardcoded theme values in JSX;
+- no hardcoded theme values in JSX, TS helpers, or feature `*.css` (no `!important` theme overrides outside `globals.css`);
 - semantic tokens;
 - no arbitrary variable references in JSX;
 - no opacity modifiers where forbidden;
@@ -5782,6 +5782,7 @@ Verify:
 - file validation;
 - upload progress where supported;
 - multi-step wizard `"Next"` / `"Continue"` step-gate schema validation (`trigger(stepFields)` + strict `@`/domain email & phone/PIN format checks, zero `.trim()` truthiness bypasses);
+- clickable submit/`"Next"`/`"Continue"` (disable only while pending/unauthorized) with first-invalid `block: 'center'` auto-scroll/focus & `fieldErrors` hidden-tab/section reveal;
 - empty create-form initial state (`placeholder` hints instead of prefilled demo data);
 - complete companion credential fields (such as `tempPassword`) when onboarding flows provision new user accounts.
 
@@ -7692,7 +7693,7 @@ NO UNKNOWN REQUIREMENT
 [ ] Mobile Rule 3 — Zero magic values; all tokens from MOBILE_UI_UX_DESIGN.md
 [ ] Mobile Rule 4 — TanStack Query v5 for server state; isPending not isLoading; onSuccess in useQuery BANNED
 [ ] Mobile Rule 4 — useMutation onSuccess REQUIRED for cache invalidation (Rule 60)
-[ ] Mobile Rule 5 — React Hook Form v7 + Zod; no Yup/Joi
+[ ] Mobile Rule 5 — React Hook Form v7 + Zod; no Yup/Joi; pressable submit/next + first-invalid focus via `fieldErrors`; DTO-matched `maxLength`; empty create defaults
 [ ] Mobile Rule 6 — Auth tokens in react-native-keychain ONLY; never AsyncStorage
 [ ] Mobile Rule 7 — Central network client; canonical ApiResponse<T> shape; typed verb contract
 [ ] Mobile Rule 7A — Mock covers 100% of UI fields; mutable in-memory state; no toast-only mutations
@@ -7787,7 +7788,7 @@ Before final delivery, the AI MUST literally verify:
 [ ] Web Rule 14 checked
 [ ] Web Rule 15 checked
 [ ] Web Rule 15A checked
-[ ] Web Rule 15B — RHF v7 + Zod Form Architecture, Wizard Step-Gate Validation (`trigger(stepFields)`), Empty Create Defaults & Companion Account Credentials checked
+[ ] Web Rule 15B — RHF v7 + Zod Form Architecture, Clickable Submit + First-Invalid Auto-Focus/`fieldErrors` Tab Reveal, Wizard Step-Gate Validation (`trigger(stepFields)`), Empty Create Defaults & Companion Account Credentials checked
 [ ] Web Rule 15C checked
 [ ] Web Rule 15D checked
 [ ] Web Rule 15E checked
@@ -7795,7 +7796,7 @@ Before final delivery, the AI MUST literally verify:
 [ ] Web Rule 17 — Centralized Error Interception checked
 [ ] Web Rule 18 — Enterprise Accessibility (WCAG 2.2 AA) checked
 [ ] Web Rule 19 — Interactive Data Tables (Clickable Rows & Keyboard Navigation) checked
-[ ] Web Rule 20 — Searchable Dropdowns & Live API Entity Lookups (zero hardcoded entity/plan `<select>` arrays) checked
+[ ] Web Rule 20 — Searchable Dropdowns & Live API Entity Lookups (zero hardcoded entity/plan `<select>` arrays; `createPortal(..., document.body)` at `z-40` with viewport clamp/auto-flip & trigger+portal outside-click check) checked
 [ ] Web Rule 21 — Real-Time Communication (In-House WebSocket Architecture) checked
 [ ] Web Rule 22 — Tenant Context & Centralized Headers (Multi-Tenancy) checked
 [ ] Web Rule 23 — Password Visibility Toggle checked
@@ -7811,7 +7812,7 @@ Before final delivery, the AI MUST literally verify:
 [ ] Web Rule 33 — Next.js Image Optimization checked
 [ ] Web Rule 34 — Environment Segregation & Secret Leaks Prohibition checked
 [ ] Web Rule 35 — Magic-Value Policy & Named Constants checked
-[ ] Web Rule 36 — Arbitrary Tailwind Prohibition & Theme Token Safety checked
+[ ] Web Rule 36 — Arbitrary Tailwind Prohibition, Feature `*.css` / Rogue `z-index` / `!important` Ban, `overflow-x: clip` / `min-w-0` & Theme Token Safety checked
 [ ] Web Rule 37 — Exhaustive JSDoc on Public Interfaces checked
 [ ] Web Rule 38 — Component Responsibility Comments checked
 [ ] Web Rule 39 — Data-Flow Architecture Comments checked
@@ -7836,11 +7837,11 @@ Before final delivery, the AI MUST literally verify:
 [ ] Web Rule 58 — Storage Abstraction & Versioned LocalStorage Keys checked
 [ ] Web Rule 59 — Canonical ApiResponse<T> Contract checked
 [ ] Web Rule 60 — Centralized Unauthenticated 401/403 Redirect Handling checked
-[ ] Web Rule 61 — Mechanical Tooling Enforcement (ESLint, Prettier, Husky) checked
+[ ] Web Rule 61 — Mechanical Tooling Enforcement (ESLint, Prettier, Husky, UTF-8 no-BOM / zero mojibake, `contracts/host-stubs.d.ts` ↔ `src/lib/*` signature parity) checked
 [ ] Web Rule 62 — Approved Dependency Guardrail (package.json check) checked
 [ ] Web Rule 63 — Zero Cross-Module Business Imports checked
 [ ] Web Rule 64 — Mobile-First Responsive Breakpoints (375px, 768px, 1280px+) checked
-[ ] Web Rule 65 — Hardened Numeric/Phone/PIN Digit Sanitization checked
+[ ] Web Rule 65 — Hardened Numeric/Phone/PIN Digit Sanitization & DTO-Matched Text/Email/URL `maxLength` (`email >= 254`, names `>= 120`, no `maxLength={30}`) checked
 [ ] Web Rule 66 — Optimistic Mutation Reconciliation with Server checked
 [ ] Web Rule 67 — Explicit API Parameter Propagation & Query Ceiling Parity checked
 [ ] Web Rule 68 — Table Header/Cell/ColSpan Alignment checked

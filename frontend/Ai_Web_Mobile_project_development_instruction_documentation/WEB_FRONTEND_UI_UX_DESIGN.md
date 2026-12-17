@@ -270,7 +270,7 @@ CI MUST fail when any of the following drift conditions are detected:
 - A Tailwind class references a CSS variable not defined in `globals.css`.
 - A token exists in `globals.css` but is missing from the `@theme inline` (Tailwind v4) mapping.
 - A token has a light-mode value but no corresponding dark-mode override in `.dark {}` (including all 6 semantic `--chart-*` colors).
-- Any JSX file contains `bg-[var(--*)]`, `text-[var(--*)]`, or raw hex/RGB colors, or arbitrary motion durations (enforced by ESLint/CI per Architecture Rule 36 & Rule 61).
+- Any JSX, TS helper, or feature-local/legacy `*.css` file contains `bg-[var(--*)]`, `text-[var(--*)]`, raw hex/RGB/RGBA colors, `!important` theme overrides outside `globals.css`, rogue `z-index` values, or arbitrary motion durations (enforced by ESLint/CI per Architecture Rules 4, 36 & 61).
 - A deprecated or colliding token name is used anywhere in the codebase.
 
 **Validation tooling:** Add a token-sync check to the pre-commit hook and CI pipeline that mechanically verifies the `globals.css` → `@theme inline` mapping is complete and in-sync.
@@ -608,6 +608,7 @@ Accessibility requirements:
 - Invalid fields must expose `aria-invalid="true"`.
 - Required fields must be marked semantically, not only through color.
 - Error messages must be announced accessibly where appropriate.
+- Primary submit/`Next`/`Continue` buttons stay clickable on empty/invalid input (disable only while pending/unauthorized); invalid submit smoothly scrolls (`block: 'center'`) and focuses the topmost invalid control (revealing hidden tabs/sections first), and custom combobox triggers mirror `aria-invalid="true"` with the danger border/ring (Architecture Rule 15B).
 
 ### 5d. Modal / Dialog
 - Overlay: `background: var(--overlay-backdrop)`, centered, `z-30` (Tailwind class — see Section 12 & Section 30 Z-Index Scale; `z-40` is reserved for popovers/tooltips above modals)
@@ -684,7 +685,7 @@ Accessibility requirements:
 - CTA button: Primary button "➕ Add [item]" (if user has permission)
 
 ### Form Validation
-- Validate on submit + on blur
+- Validate on submit + on blur (never disable submit/`Next`/`Continue` for empty/invalid state; auto-scroll & focus topmost invalid field per §5c / Architecture Rule 15B)
 - Error: red border on input (`border-color: var(--danger-text)`) + error message below (12px, `--danger-text`)
 - Success: green border on input after valid value entered
 
@@ -755,6 +756,7 @@ Before a feature is considered complete, it MUST be verified at all 7 canonical 
 
 > ⛔ **ZERO HORIZONTAL SCROLL INVARIANT:**
 > The web application MUST NOT produce any horizontal window scrollbar (`overflow-x`) at ANY of the 7 resolutions above.
+> Enforce `html, body { max-width: 100%; overflow-x: clip; }` (not `overflow-x: hidden`, which breaks `position: sticky`) and `min-w-0` on flex/grid content children.
 > The only permitted horizontal scroll is strictly contained inside data tables configured with `overflow-x-auto` and sticky column headers. An uncontained body horizontal scroll is an immediate `NON_COMPLIANT` visual defect.
 
 ### Mobile Sidebar / Drawer Requirements
@@ -834,7 +836,7 @@ To ensure the application feels like a world-class, premium SaaS, **every develo
    - `z-10`: Sticky Table Headers & Sticky Action Bars
    - `z-20`: Top App Header (Navbar)
    - `z-30`: Modal Overlays, Dialogs, & Drawers
-   - `z-40`: Popovers, Tooltips, & Dropdowns (stacks cleanly ABOVE open modals)
+   - `z-40`: Popovers, Tooltips, & Dropdowns (stacks cleanly ABOVE open modals; floating menus/comboboxes inside cards, scroll containers, or modals MUST portal to `document.body` at `z-40` with viewport clamping/auto-flip per Architecture Rule 20 — never rogue `z-[120]` or `z-index: 1050`)
    - `z-50`: Toast Notifications & Critical Alerts
 
 ---
@@ -1380,10 +1382,11 @@ A feature screen or component is NOT considered release-ready until ALL applicab
 - [ ] All flex containers use `flex-wrap` or `flex-col sm:flex-row` for small screens
 
 ### Design System Compliance
-- [ ] No hardcoded hex, RGB, or raw Tailwind colors in JSX
+- [ ] No hardcoded hex, RGB, raw Tailwind colors, or `!important` theme overrides in JSX, TS helpers, or feature `*.css`
 - [ ] No opacity modifiers on semantic backgrounds (`bg-success/10` forbidden)
 - [ ] All semantic backgrounds paired with correct text-on-* token
-- [ ] Z-index scale respected (Section 12)
+- [ ] Z-index scale respected (§12) — floating popovers/comboboxes portaled to `document.body` at `z-40` (Rule 20)
+- [ ] Clickable submit/`Next`/`Continue` auto-scrolls & focuses topmost invalid field incl. hidden tabs/sections (§5c, Rule 15B)
 - [ ] `motion-safe:` prefix on all transitions and animations (Section 29)
 
 ### Security & Permissions

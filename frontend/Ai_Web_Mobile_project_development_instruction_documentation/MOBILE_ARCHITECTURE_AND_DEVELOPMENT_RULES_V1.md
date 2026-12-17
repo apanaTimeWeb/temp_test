@@ -1302,7 +1302,7 @@ Derived calculations (e.g., `fullName`, `membershipStatus`, `expiryIndicator`) M
 - Client-side validation messages are for immediate UX feedback only. The
   backend's validation response (see Rule 7) is the final source of truth for
   what's actually accepted — never assume client validation alone is sufficient.
-- **Wizard Step-Gate Validation, Sanitization & Empty Create Defaults:** Multi-step form transitions (`"Next"` / `"Continue"` buttons) MUST run `form.trigger(stepFields)` against the active step Zod schema (valid `@`+domain email, digits-only phone/PIN length checks) rather than `.trim()` truthiness alone; phone/PIN inputs MUST sanitize non-digits cleanly on change; Create forms MUST initialize cleanly empty with `placeholder` hints (never prefilled demo data).
+- **Wizard Step-Gate Validation, Focus, Bounds & Empty Create Defaults:** Multi-step form transitions (`"Next"` / `"Continue"` buttons) MUST run `form.trigger(stepFields)` against the active step Zod schema (valid `@`+domain email, digits-only phone/PIN length checks) rather than `.trim()` truthiness alone; phone/PIN inputs MUST sanitize non-digits cleanly on change; Create forms MUST initialize cleanly empty with `placeholder` hints (never prefilled demo data). Submit/`"Next"`/`"Continue"` buttons MUST remain pressable when fields are empty/invalid (disable only while `isPending`/unauthorized) and, on invalid submit, MUST switch/expand any hidden step/tab using the resolver's `fieldErrors` argument (never stale `formState.errors`) before scrolling to and calling `.focus()` on the topmost invalid field ref. `TextInput` `maxLength` for text/email/URL fields MUST mirror backend DTO/DB bounds (e.g., email `>= 254`, display/org names `>= 120` — never arbitrary `maxLength={30}`).
 
 ## Rule 5A — Interface, Schema, & TypeScript Strictness
 
@@ -2270,6 +2270,7 @@ Every pull request affecting mobile code MUST run and pass:
 13. Dependency vulnerability scan (SCA)
 14. Documentation-trio presence and freshness check
 15. Feature API/query-key/url-config presence check
+16. UTF-8 (no BOM) & zero mojibake scan across `.ts`/`.tsx`/`.json` source and `_locales/` files (reject escaped mojibake: `\u00E2\u20AC`, `\u00E2\u2212`, `\u00E2\u2020`, `\u00C2\u00B7`, `\uFFFD`)
 
 ### Required CI Script Contract
 
@@ -2288,6 +2289,7 @@ The repository MUST expose these stable scripts or equivalent CI jobs:
 - `npm run docs:validate` (verifies presence and freshness frontmatter of `[role]_[submodule]_features.md`, `[role]_[submodule]_forbidden.md`, `[role]_[submodule]_theme_contract.md`)
 - `npm run security:secrets` (verifies zero committed credentials or keys)
 - `npm run security:dependencies` (runs npm audit / SCA scan)
+- `npm run i18n:encoding` (verifies UTF-8 no-BOM & zero mojibake across `.ts`/`.tsx`/`.json` and `_locales/`)
 - `npm run e2e:maestro` (executes Maestro YAML suites)
 
 Every CI job MUST report:
