@@ -99,7 +99,7 @@ export async function fetchAdminSeatMatrixSeatMatrix(branchId?: string) {
 
 export async function fetchAdminSeatMatrixOptions(branchId?: string): Promise<AdminSeatMatrixOptionsResponse> {
   const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
-  const res = await apiFetch<AdminSeatMatrixOptionsResponse>(
+  const res = await apiFetch<{ data?: AdminSeatMatrixOptionsResponse } & ApiEnvelopeMeta>(
     `${ADMIN_SEATS_MATRIX_API.OPTIONS}${qs}`,
   );
   assertSuccess(res, 'Failed to load seat matrix options');

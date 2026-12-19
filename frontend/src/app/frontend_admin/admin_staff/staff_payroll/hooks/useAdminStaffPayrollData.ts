@@ -9,7 +9,8 @@ import {
 import type { DisburseSalaryInput, StaffSalaryRecord } from '@/app/frontend_admin/admin_staff/staff_payroll/schemas/AdminStaffPayrollSchema';
 import { normalizePayrollRecords } from '@/app/frontend_admin/admin_staff/staff_payroll/utils/adminStaffPayrollNormalizer';
 import { resolveAdminStaffPayrollErrorMessage } from '@/app/frontend_admin/admin_staff/staff_payroll/utils/resolveAdminStaffPayrollErrorMessage';
-import { createIdempotencyKey, getCurrentUser } from '@/lib/api';
+import { createIdempotencyKey } from '@/lib/api';
+import { getCurrentUser } from '@/lib/auth';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
@@ -21,9 +22,11 @@ export function useAdminStaffPayrollData(effectiveBranchId: string) {
   const singleKeyRef = useRef<string | null>(null);
   const bulkKeyMapRef = useRef<Map<string, string>>(new Map());
   const currentUser = getCurrentUser?.('admin') ?? null;
+  const currentUserTenantId = typeof currentUser?.tenantId === 'string' ? currentUser.tenantId : null;
+  const currentUserId = typeof currentUser?.id === 'string' ? currentUser.id : typeof currentUser?.userId === 'string' ? currentUser.userId : null;
   const scope = useMemo(
-    () => ({ role: currentUser?.role ?? 'admin', libraryId: currentUser?.tenantId ?? null, branchId: effectiveBranchId, userId: currentUser?.id ?? null }),
-    [currentUser?.role, currentUser?.tenantId, currentUser?.id, effectiveBranchId],
+    () => ({ role: currentUser?.role ?? 'admin', libraryId: currentUserTenantId, branchId: effectiveBranchId, userId: currentUserId }),
+    [currentUser?.role, currentUserTenantId, currentUserId, effectiveBranchId],
   );
   const scopeKey = buildStaffPayrollScopeKey(scope);
   const prevScopeRef = useRef<string>(scopeKey);

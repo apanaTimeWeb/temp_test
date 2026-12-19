@@ -10,8 +10,10 @@ import { resolveAdminMembersCouponsErrorMessage } from '@/app/frontend_admin/adm
 import { ApiResponseError } from '@/lib/apiSchema';
 import { describe, expect, it } from 'vitest';
 
-const tEn = (key: string) =>
-  (enMessages.ADMIN_COUPONS as Record<string, string>)[key] ?? key;
+const tEn = (key: string) => {
+  const value = (enMessages.ADMIN_COUPONS as Record<string, unknown>)[key];
+  return typeof value === 'string' ? value : key;
+};
 
 describe('Unit 7 — members_coupons enhancements & regressions', () => {
   it('exports strictly _ROUTES and _API from url_config (Rule 11)', () => {

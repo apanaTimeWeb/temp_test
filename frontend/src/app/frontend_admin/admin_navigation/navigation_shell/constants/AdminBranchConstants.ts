@@ -1,5 +1,6 @@
 export interface AdminBranchItem {
   id: string;
+  libraryId?: string;
   name: string;
   code: string;
   city?: string;

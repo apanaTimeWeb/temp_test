@@ -95,7 +95,7 @@ export async function testIntegrationGatewayPing(
   id: string,
   idempotencyKey: string,
 ): Promise<ApiResponse<{ status: string; latencyMs: number; message: string }>> {
-  return apiFetch(SUPERADMIN_INTEGRATIONS_OVERVIEW_API.gatewayTestPing(id), {
+  return apiFetch<{ status: string; latencyMs: number; message: string }>(SUPERADMIN_INTEGRATIONS_OVERVIEW_API.gatewayTestPing(id), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     idempotencyKey,

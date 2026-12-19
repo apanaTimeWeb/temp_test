@@ -72,7 +72,7 @@ export async function rotateApiKey(keyId: string, idempotencyKey: string): Promi
 }
 
 export async function revokeApiKey(keyId: string, idempotencyKey: string): Promise<ApiResponse<{ keyId: string; status: string }>> {
-  return apiFetch(SUPERADMIN_INTEGRATIONS_OVERVIEW_API.apiKeyRevoke(keyId), {
+  return apiFetch<{ keyId: string; status: string }>(SUPERADMIN_INTEGRATIONS_OVERVIEW_API.apiKeyRevoke(keyId), {
     method: 'DELETE',
     idempotencyKey,
   });

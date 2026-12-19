@@ -53,6 +53,7 @@
   ],
   "exclude": [
     "node_modules",
-    "**/*_e2e/**"
+    "**/*_e2e/**",
+    "**/contracts/host-stubs.d.ts"
   ]
 }

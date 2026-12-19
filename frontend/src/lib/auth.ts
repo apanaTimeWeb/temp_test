@@ -252,14 +252,19 @@ export function getRefreshToken(role?: AuthRole): string | null {
   return scoped && scoped.trim().length > 0 ? scoped.trim() : null;
 }
 
-export function getCurrentUser(role?: AuthRole): { role?: string; [key: string]: unknown } | null {
+export interface CurrentUserPayload extends AuthSessionPayload {
+  id?: string;
+  [key: string]: unknown;
+}
+
+export function getCurrentUser(role?: AuthRole): CurrentUserPayload | null {
   if (typeof window === 'undefined') return null;
   const resolvedRole = inferAuthRoleFromContext(undefined, role);
   if (resolvedRole) {
     const scopedRaw = safeReadStorage(ROLE_STORAGE_KEYS[resolvedRole].user);
     if (scopedRaw) {
       try {
-        return JSON.parse(scopedRaw) as { role?: string; [key: string]: unknown };
+        return JSON.parse(scopedRaw) as CurrentUserPayload;
       } catch {
         // Fallback below
       }
@@ -271,7 +276,7 @@ export function getCurrentUser(role?: AuthRole): { role?: string; [key: string]:
       const parsed = JSON.parse(stored) as { role?: unknown; [key: string]: unknown };
       const parsedRole = normalizeAuthRole(parsed.role);
       if (!resolvedRole || parsedRole === resolvedRole) {
-        return parsed as { role?: string; [key: string]: unknown };
+        return parsed as CurrentUserPayload;
       }
     }
   } catch {

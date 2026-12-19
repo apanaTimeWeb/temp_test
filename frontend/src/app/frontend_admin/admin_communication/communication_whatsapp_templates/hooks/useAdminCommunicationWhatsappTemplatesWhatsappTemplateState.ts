@@ -10,7 +10,7 @@ import {
 import { useAdminCommunicationWhatsappTemplatesMutations } from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/hooks/useAdminCommunicationWhatsappTemplatesMutations';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { resolveAdminCommunicationWhatsappTemplatesErrorMessage } from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/utils/resolveAdminCommunicationWhatsappTemplatesErrorMessage';
-import { getCurrentUser } from '@/lib/api';
+import { getCurrentUser } from '@/lib/auth';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -23,14 +23,16 @@ export default function useAdminCommunicationWhatsappTemplateState(filters?: {
   const { selectedBranch } = useAdminBranch();
   const branchInfo = selectedBranch as { id?: string; libraryId?: string } | null;
   const currentUser = getCurrentUser('admin');
+  const currentUserTenantId = typeof currentUser?.tenantId === 'string' ? currentUser.tenantId : null;
+  const currentUserId = typeof currentUser?.id === 'string' ? currentUser.id : typeof currentUser?.userId === 'string' ? currentUser.userId : null;
   const scope = useMemo(
     () => ({
       role: currentUser?.role ?? 'admin',
-      libraryId: branchInfo?.libraryId ?? currentUser?.tenantId ?? null,
+      libraryId: branchInfo?.libraryId ?? currentUserTenantId ?? null,
       branchId: branchInfo?.id ?? null,
-      userId: currentUser?.id ?? null,
+      userId: currentUserId,
     }),
-    [currentUser?.role, currentUser?.tenantId, currentUser?.id, branchInfo?.libraryId, branchInfo?.id],
+    [currentUser?.role, currentUserTenantId, currentUserId, branchInfo?.libraryId, branchInfo?.id],
   );
   const scopeKey = buildWhatsappTemplatesScopeKey(scope);
   const prevScopeRef = useRef<string>(scopeKey);

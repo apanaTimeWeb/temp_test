@@ -27,9 +27,9 @@ export type TabFilter = 'ALL' | SettlementStatus;
 function buildSessionScope(branchFilter: string): AdminAccountsDailySettlementQueryScope {
   const user = getCurrentUser('admin');
   return {
-    tenantId: user?.libraryId,
-    userId: user?.userId,
-    ...(user?.role ? { role: user.role } : {}),
+    tenantId: typeof user?.libraryId === 'string' ? user.libraryId : undefined,
+    userId: typeof user?.userId === 'string' ? user.userId : undefined,
+    ...(typeof user?.role === 'string' && user.role ? { role: user.role } : {}),
     branchId: branchFilter !== 'ALL' ? branchFilter : undefined,
   };
 }

@@ -6,7 +6,8 @@ import { ADMIN_STAFF_ATTENDANCE_QUERY_KEYS, buildStaffAttendanceScopeKey } from 
 import type { RegularizeAttendanceInput, StaffAttendanceRecord, StaffLeaveRequest, StaffRosterSlot } from '@/app/frontend_admin/admin_staff/staff_attendance/schemas/AdminStaffAttendanceSchema';
 import { normalizeAttendance, normalizeLeaves, normalizeRoster } from '@/app/frontend_admin/admin_staff/staff_attendance/utils/adminStaffAttendanceNormalizers';
 import { resolveAdminStaffAttendanceErrorMessage, toAttendanceIsoTimestampForDate } from '@/app/frontend_admin/admin_staff/staff_attendance/utils/resolveAdminStaffAttendanceErrorMessage';
-import { createIdempotencyKey, getCurrentUser } from '@/lib/api';
+import { createIdempotencyKey } from '@/lib/api';
+import { getCurrentUser } from '@/lib/auth';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
@@ -20,7 +21,9 @@ export function useAdminStaffAttendanceData(effectiveBranchId: string, attendanc
   const regularizeKeyRef = useRef<string | null>(null);
   const leaveKeyRef = useRef<string | null>(null);
   const currentUser = getCurrentUser?.('admin') ?? null;
-  const scope = useMemo(() => ({ role: currentUser?.role ?? 'admin', libraryId: currentUser?.tenantId ?? null, branchId: effectiveBranchId, userId: currentUser?.id ?? null }), [currentUser?.role, currentUser?.tenantId, currentUser?.id, effectiveBranchId]);
+  const currentUserTenantId = typeof currentUser?.tenantId === 'string' ? currentUser.tenantId : null;
+  const currentUserId = typeof currentUser?.id === 'string' ? currentUser.id : typeof currentUser?.userId === 'string' ? currentUser.userId : null;
+  const scope = useMemo(() => ({ role: currentUser?.role ?? 'admin', libraryId: currentUserTenantId, branchId: effectiveBranchId, userId: currentUserId }), [currentUser?.role, currentUserTenantId, currentUserId, effectiveBranchId]);
   const scopeKey = buildStaffAttendanceScopeKey(scope);
   const prevScopeRef = useRef<string>(scopeKey);
   useEffect(() => { prevScopeRef.current = scopeKey; }, [scopeKey]);

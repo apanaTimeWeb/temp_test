@@ -3,7 +3,12 @@
  * Wraps native fetch and provides standard request/response handling,
  * including idempotency, envelope validation, and mock auth fallbacks.
  */
-import { ApiResponseError, ApiResponseEnvelopeSchema, nonEmptyApiMessage } from '@/lib/apiSchema';
+import {
+  ApiResponseError,
+  ApiResponseEnvelopeSchema,
+  nonEmptyApiMessage,
+  type ApiResponse,
+} from '@/lib/apiSchema';
 import {
   getAuthToken,
   getRefreshToken,
@@ -14,6 +19,14 @@ import {
 import { frontendRuntimeConfig } from '@/lib/env';
 export type { ApiResponse, PaginationMeta, ValidationErrorItem } from '@/lib/apiSchema';
 export { ApiResponseError, ApiResponseEnvelopeSchema, nonEmptyApiMessage };
+
+export type ApiFetchResult<T> = 0 extends 1 & T
+  ? any
+  : [T] extends [Response]
+    ? Response
+    : [T] extends [ApiResponse<unknown>]
+      ? T
+      : ApiResponse<T>;
 
 export interface ApiFetchOptions extends RequestInit {
   /** Required for POST/PATCH/PUT/DELETE in admin workflows. Generate once per user intent and reuse on retry. */
@@ -74,8 +87,8 @@ export interface ApiFailure {
 }
 
 export async function apiFetch(input: string | URL | Request, init?: ApiFetchOptions): Promise<Response>;
-export async function apiFetch<T = any>(endpoint: string | URL | Request, options?: ApiFetchOptions): Promise<T>;
-export async function apiFetch<T = any>(input: string | URL | Request, init?: ApiFetchOptions): Promise<T | Response> {
+export async function apiFetch<T = any>(endpoint: string | URL | Request, options?: ApiFetchOptions): Promise<ApiFetchResult<T>>;
+export async function apiFetch<T = any>(input: string | URL | Request, init?: ApiFetchOptions): Promise<ApiFetchResult<T> | Response> {
   const urlString = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
 
   // Public auth transport returns the raw Response (with parsed JSON props attached)
@@ -94,10 +107,10 @@ export async function apiFetch<T = any>(input: string | URL | Request, init?: Ap
         } catch {
           // Leave res as-is for caller to handle invalid JSON
         }
-        return res as unknown as T;
+        return res as unknown as ApiFetchResult<T>;
       }
       if (frontendRuntimeConfig?.NEXT_PUBLIC_FRONTEND_DEMO_MODE !== 'true') {
-        return res as unknown as T;
+        return res as unknown as ApiFetchResult<T>;
       }
     } catch (err) {
       if (frontendRuntimeConfig?.NEXT_PUBLIC_FRONTEND_DEMO_MODE !== 'true') {
@@ -128,7 +141,7 @@ export async function apiFetch<T = any>(input: string | URL | Request, init?: Ap
       headers: { 'Content-Type': 'application/json' },
     });
     Object.assign(syntheticRes, mockData);
-    return syntheticRes as unknown as T;
+    return syntheticRes as unknown as ApiFetchResult<T>;
   }
 
   const method = (init?.method ?? 'GET').toUpperCase();
@@ -236,7 +249,7 @@ export async function apiFetch<T = any>(input: string | URL | Request, init?: Ap
       }
     }
   }
-  return (payload !== null ? payload : response) as T;
+  return (payload !== null ? payload : response) as ApiFetchResult<T>;
 }
 
 export const fetchApi = apiFetch;

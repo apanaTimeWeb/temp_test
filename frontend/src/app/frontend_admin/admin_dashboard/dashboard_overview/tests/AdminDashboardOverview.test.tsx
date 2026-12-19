@@ -22,7 +22,7 @@ import path from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { apiFetchMock } = vi.hoisted(() => ({
-  apiFetchMock: vi.fn(async () => ({ success: true, message: 'OK', data: {}, requestId: 'req-1' })),
+  apiFetchMock: vi.fn(async (_url: string) => ({ success: true, message: 'OK', data: {}, requestId: 'req-1' })),
 }));
 
 vi.mock('@/lib/api', () => ({

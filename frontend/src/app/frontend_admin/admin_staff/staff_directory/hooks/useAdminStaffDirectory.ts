@@ -20,7 +20,8 @@ import {
   resolveAdminStaffDirectoryErrorMessage,
 } from '@/app/frontend_admin/admin_staff/staff_directory/utils/resolveAdminStaffDirectoryErrorMessage';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
-import { createIdempotencyKey, getCurrentUser } from '@/lib/api';
+import { createIdempotencyKey } from '@/lib/api';
+import { getCurrentUser } from '@/lib/auth';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -47,8 +48,10 @@ export default function useAdminStaffDirectory() {
   const [managerDetailTab, setManagerDetailTab] = useState<AdminStaffDirectoryManagerDetailTab>('overview');
   const { selectedBranch, selectedBranchId, isAllBranches, branches } = useAdminBranch();
   const currentUser = getCurrentUser('admin');
-  const libraryId = (selectedBranch as { libraryId?: string } | null)?.libraryId ?? currentUser?.tenantId ?? null;
-  const scope = useMemo(() => ({ role: currentUser?.role ?? 'admin', libraryId, branchId: selectedBranchId ?? 'all', userId: currentUser?.id ?? null }), [currentUser?.role, currentUser?.id, libraryId, selectedBranchId]);
+  const currentUserTenantId = typeof currentUser?.tenantId === 'string' ? currentUser.tenantId : null;
+  const currentUserId = typeof currentUser?.id === 'string' ? currentUser.id : typeof currentUser?.userId === 'string' ? currentUser.userId : null;
+  const libraryId = (selectedBranch as { libraryId?: string } | null)?.libraryId ?? currentUserTenantId ?? null;
+  const scope = useMemo(() => ({ role: currentUser?.role ?? 'admin', libraryId, branchId: selectedBranchId ?? 'all', userId: currentUserId }), [currentUser?.role, currentUserId, libraryId, selectedBranchId]);
   const scopeKey = buildStaffDirectoryScopeKey(scope);
   const prevScopeRef = useRef<string>(scopeKey);
   const queryClient = useQueryClient();

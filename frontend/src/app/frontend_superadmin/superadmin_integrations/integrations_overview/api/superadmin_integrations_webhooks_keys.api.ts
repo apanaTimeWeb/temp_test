@@ -86,7 +86,7 @@ export async function testWebhookPing(
   id: string,
   idempotencyKey: string,
 ): Promise<ApiResponse<{ statusCode: number; responseSnippet: string }>> {
-  return apiFetch(SUPERADMIN_INTEGRATIONS_OVERVIEW_API.webhookTestPing(id), {
+  return apiFetch<{ statusCode: number; responseSnippet: string }>(SUPERADMIN_INTEGRATIONS_OVERVIEW_API.webhookTestPing(id), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     idempotencyKey,
@@ -108,7 +108,7 @@ export async function triggerWebhookRetry(
   deliveryId: string,
   idempotencyKey: string,
 ): Promise<ApiResponse<{ deliveryId: string; status: string }>> {
-  return apiFetch(SUPERADMIN_INTEGRATIONS_OVERVIEW_API.webhookRetryTrigger(deliveryId), {
+  return apiFetch<{ deliveryId: string; status: string }>(SUPERADMIN_INTEGRATIONS_OVERVIEW_API.webhookRetryTrigger(deliveryId), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     idempotencyKey,

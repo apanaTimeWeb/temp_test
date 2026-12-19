@@ -10,7 +10,8 @@ import {
 } from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/api/admin_communication_whatsapp_logs.query_keys';
 import { resolveAdminCommunicationWhatsappLogsErrorMessage } from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/utils/resolveAdminCommunicationWhatsappLogsErrorMessage';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
-import { createIdempotencyKey, getCurrentUser } from '@/lib/api';
+import { createIdempotencyKey } from '@/lib/api';
+import { getCurrentUser } from '@/lib/auth';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
@@ -24,16 +25,18 @@ export function useAdminCommunicationWhatsappLogsData(
   const queryClient = useQueryClient();
   const { selectedBranch, selectedBranchId, isAllBranches } = useAdminBranch();
   const currentUser = getCurrentUser('admin');
+  const currentUserTenantId = typeof currentUser?.tenantId === 'string' ? currentUser.tenantId : null;
+  const currentUserId = typeof currentUser?.id === 'string' ? currentUser.id : typeof currentUser?.userId === 'string' ? currentUser.userId : null;
   const branchId = !isAllBranches && selectedBranchId && selectedBranchId !== 'ALL' ? selectedBranchId : undefined;
-  const libraryId = (selectedBranch as { libraryId?: string } | null)?.libraryId ?? currentUser?.tenantId ?? null;
+  const libraryId = (selectedBranch as { libraryId?: string } | null)?.libraryId ?? currentUserTenantId ?? null;
   const scope = useMemo(
     () => ({
       role: currentUser?.role ?? 'admin',
       libraryId,
       branchId: branchId ?? null,
-      userId: currentUser?.id ?? null,
+      userId: currentUserId,
     }),
-    [currentUser?.role, currentUser?.id, libraryId, branchId],
+    [currentUser?.role, currentUserId, libraryId, branchId],
   );
   const scopeKey = buildWhatsappLogsScopeKey(scope);
   const prevScopeRef = useRef<string>(scopeKey);

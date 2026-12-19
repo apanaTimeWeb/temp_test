@@ -13,8 +13,10 @@ import { render, screen } from '@testing-library/react';
 import React from 'react';
 import { describe, expect, it } from 'vitest';
 
-const tEn = (key: string) =>
-  (enMessages.ADMIN_ENQUIRIES as Record<string, string>)[key] ?? key;
+const tEn = (key: string) => {
+  const value = (enMessages.ADMIN_ENQUIRIES as Record<string, unknown>)[key];
+  return typeof value === 'string' ? value : key;
+};
 
 describe('Unit 4 — members_enquiries enhancements & regressions', () => {
   it('exports strictly _ROUTES and _API from url_config (Rule 11)', () => {
