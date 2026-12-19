@@ -1,6 +1,7 @@
 'use client';
 // RESPONSIBILITY: Displays real authentication history for the signed-in admin user.
 
+import { ApiResponseError } from '@/lib/apiSchema';
 import { useAdminSettingsProfileHistory } from '@/app/frontend_admin/admin_settings/settings_profile/hooks/useAdminSettingsProfileData';
 import { displayValue } from '@/lib/display_value';
 import { format } from 'date-fns';
@@ -89,7 +90,7 @@ export function AdminSettingsProfileHistoryPanel() {
 
       {isError && (
         <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
-          <span>{error instanceof Error ? error.message : 'Failed to load login history'}</span>
+          <span>{error instanceof ApiResponseError ? error.message : 'Failed to load login history'}</span>
           <button type="button" onClick={() => void reload()} className="inline-flex min-h-11 items-center rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover">
             Retry
           </button>

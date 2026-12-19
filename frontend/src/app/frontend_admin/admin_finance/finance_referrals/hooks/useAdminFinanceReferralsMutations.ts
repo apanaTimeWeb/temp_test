@@ -1,0 +1,134 @@
+'use client';
+// RESPONSIBILITY: TanStack Query mutation and idempotent intent key handling for referral voucher redemption.
+
+import { issueAdminReferralVoucher } from '@/app/frontend_admin/admin_finance/finance_referrals/api/admin_finance_referrals.api';
+import {
+  ADMIN_FINANCE_REFERRALS_QUERY_KEYS,
+  type AdminFinanceReferralsQueryScope,
+} from '@/app/frontend_admin/admin_finance/finance_referrals/api/admin_finance_referrals.query_keys';
+import type {
+  AdminFinanceDemoReferrer,
+  ReferralPayoutVoucher,
+} from '@/app/frontend_admin/admin_finance/finance_referrals/types/AdminFinanceReferralsTypes';
+import { buildReferralPayoutVoucher } from '@/app/frontend_admin/admin_finance/finance_referrals/utils/adminFinanceReferralsMapper';
+import { createIdempotencyKey } from '@/lib/api';
+import { ApiResponseError } from '@/lib/apiSchema';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslations } from 'next-intl';
+import { useRef } from 'react';
+import { toast } from 'sonner';
+
+interface RedeemVoucherVars {
+  backendId: string;
+  body: {
+    amountMinor: number;
+    mode: 'CASH_UPI' | 'FEE_ADJUSTMENT';
+    utrReference?: string;
+    authorizedBy: string;
+    notes?: string;
+  };
+  idempotencyKey: string;
+  voucher: ReferralPayoutVoucher;
+}
+
+interface UseAdminFinanceReferralsMutationsParams {
+  scope: AdminFinanceReferralsQueryScope;
+  referrers: readonly AdminFinanceDemoReferrer[];
+  referrerUuidMap: Readonly<Record<number, string>>;
+  selectedBranchName?: string;
+  onVoucherConfirmed: (voucher: ReferralPayoutVoucher) => void;
+}
+
+export function useAdminFinanceReferralsMutations({
+  scope,
+  referrers,
+  referrerUuidMap,
+  selectedBranchName,
+  onVoucherConfirmed,
+}: UseAdminFinanceReferralsMutationsParams) {
+  const t = useTranslations('ADMIN_FINANCE_REFERRALS');
+  const queryClient = useQueryClient();
+  const redeemKeyRef = useRef<{ signature: string; key: string } | null>(null);
+
+  const redeemMutation = useMutation({
+    mutationFn: ({ backendId, body, idempotencyKey }: RedeemVoucherVars) =>
+      issueAdminReferralVoucher(backendId, body, idempotencyKey),
+    onSuccess: (data, variables) => {
+      redeemKeyRef.current = null;
+      const confirmedVoucher: ReferralPayoutVoucher = {
+        ...variables.voucher,
+        voucherId: data.id ? String(data.id) : variables.voucher.voucherId,
+        amountMinor: data.amountMinor !== undefined ? Number(data.amountMinor) : variables.voucher.amountMinor,
+        currency: typeof data.currency === 'string' ? data.currency : variables.voucher.currency,
+        disbursedAt:
+          typeof data.issuedAt === 'string' && data.issuedAt
+            ? data.issuedAt.slice(0, 10)
+            : variables.voucher.disbursedAt,
+        authorizedBy:
+          typeof data.authorizedBy === 'string' && data.authorizedBy
+            ? data.authorizedBy
+            : variables.voucher.authorizedBy,
+      };
+      onVoucherConfirmed(confirmedVoucher);
+      void queryClient.invalidateQueries({ queryKey: ADMIN_FINANCE_REFERRALS_QUERY_KEYS.lists(scope) });
+      toast.success(t('REDEEM_SUCCESS'), { id: 'admin-referrals-redeem-success' });
+    },
+    onError: (err) => {
+      toast.error(err instanceof ApiResponseError ? err.message : t('REDEEM_FAILED'), {
+        id: 'admin-referrals-redeem-error',
+      });
+    },
+  });
+
+  const handleConfirmRedeem = (
+    referrerId: number,
+    amountMinor: number,
+    mode: 'fee_adjustment' | 'cash_upi',
+    notes: string,
+    voucherMeta?: { subChannel?: string; utrReference?: string; invoiceCreditNote?: string },
+  ) => {
+    const backendId = referrerUuidMap[referrerId];
+    if (!backendId) {
+      toast.error(t('REDEEM_ID_MISSING'), { id: 'admin-referrals-redeem-error' });
+      return;
+    }
+    const target = referrers.find((r) => r.id === referrerId);
+    const voucher = buildReferralPayoutVoucher({
+      voucherId: `PV-REF-${new Date().getFullYear()}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`,
+      referrerId,
+      target,
+      selectedBranchName,
+      amountMinor,
+      currency: target?.currency,
+      mode,
+      notes,
+      authorizedBy: 'Admin',
+      subChannel: voucherMeta?.subChannel,
+      utrReference: voucherMeta?.utrReference,
+      invoiceCreditNote: voucherMeta?.invoiceCreditNote,
+    });
+    const normalizedAmount = Math.max(1, Math.round(amountMinor));
+    const signature = `${backendId}:${normalizedAmount}:${mode}:${notes}`;
+    if (redeemKeyRef.current?.signature !== signature) {
+      redeemKeyRef.current = { signature, key: createIdempotencyKey() };
+    }
+
+    redeemMutation.mutate({
+      backendId,
+      body: {
+        amountMinor: normalizedAmount,
+        mode: mode === 'cash_upi' ? 'CASH_UPI' : 'FEE_ADJUSTMENT',
+        ...(voucherMeta?.utrReference ? { utrReference: voucherMeta.utrReference } : {}),
+        authorizedBy: 'Admin',
+        ...(notes ? { notes } : {}),
+      },
+      idempotencyKey: redeemKeyRef.current.key,
+      voucher,
+    });
+  };
+
+  return {
+    isMutating: redeemMutation.isPending,
+    handleConfirmRedeem,
+  };
+}

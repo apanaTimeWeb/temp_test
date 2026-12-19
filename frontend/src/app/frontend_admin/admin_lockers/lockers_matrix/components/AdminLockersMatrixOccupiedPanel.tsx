@@ -47,7 +47,7 @@ export function AdminLockersMatrixOccupiedPanel({
           <button
             type="button"
             onClick={() => onSetMaintenance?.(false)}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors cursor-pointer"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-5 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer"
           >
             <CheckCircle2 size={15} aria-hidden="true" />
             Mark Repaired &amp; Available

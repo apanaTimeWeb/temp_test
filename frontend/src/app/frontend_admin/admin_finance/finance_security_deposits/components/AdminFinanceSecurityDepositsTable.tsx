@@ -67,10 +67,10 @@ function DepositRowActions({
   if (d.status !== 'held') return mobile ? null : <span className="text-text-secondary text-micro italic">Settled</span>;
   return (
     <div className={mobile ? 'flex flex-wrap items-center gap-2 pt-2 border-t border-border' : 'flex items-center justify-end gap-1.5'}>
-      <button type="button" onClick={() => onOpenRefund(d)} className={`inline-flex min-h-11 items-center justify-center gap-1 rounded-lg text-xs font-semibold bg-success text-on-primary hover:opacity-90 shadow-card cursor-pointer ${mobile ? 'flex-1 px-3 py-2' : 'px-2.5 py-1.5 motion-safe:transition-transform motion-safe:active:scale-95'}`} title="Process Exit Clearance & Release Deposit">
+      <button type="button" onClick={() => onOpenRefund(d)} className={`inline-flex min-h-11 items-center justify-center gap-1 rounded-lg text-xs font-semibold bg-success text-on-success hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-card cursor-pointer ${mobile ? 'flex-1 px-3 py-2' : 'px-2.5 py-1.5 motion-safe:transition-transform motion-safe:active:scale-95'}`} title="Process Exit Clearance & Release Deposit">
         <Undo2 size={mobile ? 14 : 12} aria-hidden="true" /><span>Refund</span>
       </button>
-      <button type="button" onClick={() => onOpenDeduct(d)} className={`inline-flex min-h-11 items-center justify-center gap-1 rounded-lg text-xs font-semibold bg-card hover:bg-surface-hover border border-border text-text-primary cursor-pointer ${mobile ? 'flex-1 px-3 py-2' : 'px-2.5 py-1.5 motion-safe:transition-colors'}`} title="Log damage or penalty deduction">
+      <button type="button" onClick={() => onOpenDeduct(d)} className={`inline-flex min-h-11 items-center justify-center gap-1 rounded-lg text-xs font-semibold bg-card hover:bg-surface-hover border border-border text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer ${mobile ? 'flex-1 px-3 py-2' : 'px-2.5 py-1.5 motion-safe:transition-colors'}`} title="Log damage or penalty deduction">
         <Minus size={mobile ? 14 : 12} className="text-danger-text" aria-hidden="true" /><span>Deduct</span>
       </button>
     </div>

@@ -17,7 +17,7 @@ const BRANCH_SUMMARY_PAGE_SIZE = 10;
 /** Accessible translated loading surface for the asynchronously loaded report charts. */
 function AdminDashboardReportsAnalyticsChartLoadingState() {
   const t = useTranslations('ADMIN_REPORTS');
-  return <div className="flex h-64 items-center justify-center rounded-md bg-skeleton-base" role="status" aria-busy="true"><span className="sr-only">{t('CHART_LOADING')}</span></div>;
+  return <div className="flex h-64 items-center justify-center rounded-md bg-skeleton-base motion-safe:animate-pulse" role="status" aria-busy="true"><span className="sr-only">{t('CHART_LOADING')}</span></div>;
 }
 
 
@@ -151,32 +151,34 @@ export default function AdminDashboardReportsAnalyticsSecondaryInsightsSection({
       <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card" aria-labelledby="admin-reports-branch-summary-title">
         <div className="mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-border">
           <div className="flex items-center gap-2.5">
-            <div className="grid h-9 w-9 place-items-center rounded-xl bg-primary-subtle border border-border-focus text-primary">
+            <div className="grid h-9 w-9 place-items-center rounded-xl bg-primary-subtle border border-border-focus text-primary-text">
               <Building2 size={18} strokeWidth={2.2} aria-hidden="true" />
             </div>
             <h2 id="admin-reports-branch-summary-title" className="text-base font-bold text-text-primary tracking-tight">{t('BRANCH_SUMMARY_TITLE')}</h2>
           </div>
-          <span className="text-xs font-semibold text-primary bg-primary-subtle border border-border-focus rounded-lg px-2.5 py-1 w-fit">{t('LEADERBOARD_BADGE')}</span>
+          <span className="text-xs font-semibold text-primary-text bg-primary-subtle border border-border-focus rounded-lg px-2.5 py-1 w-fit">{t('LEADERBOARD_BADGE')}</span>
         </div>
 
         {branches.length === 0 ? <AdminEmptyState title={t('BRANCH_SUMMARY_EMPTY_TITLE')} description={t('BRANCH_SUMMARY_EMPTY_DESCRIPTION')} /> : (
           <>
             <div className="grid gap-3 md:hidden">
-              {paginatedBranches.map((row: AdminDashboardReportsAnalyticsBranchSummaryRow, index: number) => (
+              {paginatedBranches.map((row: AdminDashboardReportsAnalyticsBranchSummaryRow, index: number) => {
+                const globalRank = (branchPage - 1) * BRANCH_SUMMARY_PAGE_SIZE + index + 1;
+                return (
                 <article key={`mobile-${row.branch}`} className="rounded-xl border border-border bg-surface-highlight p-4 shadow-card">
                   <div className="flex items-center justify-between">
                     <h3 className="font-bold text-text-primary">{row.branch}</h3>
                     <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-bold border ${
-                      index === 0
+                      globalRank === 1
                         ? 'bg-warning-bg text-warning-text border-warning'
-                        : index === 1
+                        : globalRank === 2
                         ? 'bg-surface-highlight text-text-primary border-border'
-                        : index === 2
-                        ? 'bg-primary-subtle text-primary border-border-focus'
+                        : globalRank === 3
+                        ? 'bg-primary-subtle text-primary-text border-border-focus'
                         : 'bg-card text-text-secondary border-border'
                     }`}>
-                      {index === 0 ? <Trophy size={11} className="text-warning-text" aria-hidden="true" /> : null}
-                      #{index + 1}
+                      {globalRank === 1 ? <Trophy size={11} className="text-warning-text" aria-hidden="true" /> : null}
+                      #{globalRank}
                     </span>
                   </div>
                   <dl className="mt-3 grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
@@ -187,7 +189,8 @@ export default function AdminDashboardReportsAnalyticsSecondaryInsightsSection({
                     <div className="sm:col-span-2"><dt className="text-text-secondary font-medium">{t('TABLE_OCCUPANCY')}</dt><dd className="font-bold text-info-text mt-0.5">{adminDashboardReportsAnalyticsFormatNumber(row.occupancy, locale)}%</dd></div>
                   </dl>
                 </article>
-              ))}
+                );
+              })}
             </div>
 
             <div className="w-full hidden overflow-x-auto md:block rounded-xl border border-border">
@@ -215,7 +218,7 @@ export default function AdminDashboardReportsAnalyticsSecondaryInsightsSection({
                               : globalRank === 2
                               ? 'bg-surface-highlight text-text-primary border-border'
                               : globalRank === 3
-                              ? 'bg-primary-subtle text-primary border-border-focus'
+                              ? 'bg-primary-subtle text-primary-text border-border-focus'
                               : 'bg-card text-text-secondary border-border'
                           }`}>
                             {globalRank === 1 ? <Trophy size={11} className="text-warning-text" aria-hidden="true" /> : null}
@@ -249,17 +252,19 @@ export default function AdminDashboardReportsAnalyticsSecondaryInsightsSection({
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
+                    aria-label="Previous page"
                     disabled={branchPage <= 1}
                     onClick={() => setBranchPage((p) => Math.max(1, p - 1))}
-                    className="min-h-11 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-card-hover disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="min-h-11 min-w-11 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     ‹
                   </button>
                   <button
                     type="button"
+                    aria-label="Next page"
                     disabled={branchPage >= branchTotalPages}
                     onClick={() => setBranchPage((p) => Math.min(branchTotalPages, p + 1))}
-                    className="min-h-11 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-card-hover disabled:opacity-40 disabled:cursor-not-allowed"
+                    className="min-h-11 min-w-11 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     ›
                   </button>

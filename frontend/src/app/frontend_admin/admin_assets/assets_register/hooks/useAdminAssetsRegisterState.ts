@@ -5,10 +5,11 @@ import {
   fetchAdminAssetsKpis,
 } from '@/app/frontend_admin/admin_assets/assets_register/api/admin_assets_register.api';
 import { adminAssetsRegisterQueryKeys } from '@/app/frontend_admin/admin_assets/assets_register/api/admin_assets_register.query_keys';
-import { ADMIN_ASSET_CATEGORIES } from '@/app/frontend_admin/admin_assets/assets_register/config/admin_assets_register.url_config';
+import { ADMIN_ASSET_CATEGORIES } from '@/app/frontend_admin/admin_assets/assets_register/constants/admin_assets_register.constants';
 import type { AdminAssetRecord, AdminAssetsRegisterFilterParams } from '@/app/frontend_admin/admin_assets/assets_register/types/AdminAssetsRegisterTypes';
 import { isExpiringSoon } from '@/app/frontend_admin/admin_assets/assets_register/utils/AdminAssetsRegisterFormatters';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { ApiResponseError } from '@/lib/apiSchema';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -127,7 +128,7 @@ export function useAdminAssetsRegisterState(
     isLoading: initialRecords === undefined ? query.isLoading : false,
     isFetching: query.isFetching,
     isError: query.isError,
-    errorMessage: query.error instanceof Error ? query.error.message : t('LOAD_FAILED'),
+    errorMessage: query.error instanceof ApiResponseError ? query.error.message : t('LOAD_FAILED'),
     refetch: () => query.refetch(),
     filteredRecords,
     tabFilter,

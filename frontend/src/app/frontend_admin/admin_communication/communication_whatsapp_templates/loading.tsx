@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { AdminPageLoader } from '@/app/frontend_admin/components/AdminLoader';
 import { useTranslations } from 'next-intl';

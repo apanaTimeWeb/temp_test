@@ -13,6 +13,7 @@ import {
 import { ADMIN_FINANCE_AUTO_SUSPEND_QUERY_KEYS } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/api/admin_finance_auto_suspend.query_keys';
 import type { AdminFinanceAutoSuspendSuspendedStudent } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/types/AdminFinanceAutoSuspendTypes';
 import { createIdempotencyKey } from '@/lib/api';
+import { ApiResponseError } from '@/lib/apiSchema';
 
 interface AutoSuspendMutationArgs {
   scope: { branchId: string };
@@ -52,7 +53,7 @@ export function useAdminFinanceAutoSuspendMutations({
       toast.success(t('STUDENT_RESTORED_SUCCESS', { name: variables.student.studentName, smartId: variables.student.smartId }), { id: 'admin-auto-suspend-restore' });
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : t('RESTORE_FAILED'), { id: 'admin-auto-suspend-restore-error' });
+      toast.error(err instanceof ApiResponseError ? err.message : t('RESTORE_FAILED'), { id: 'admin-auto-suspend-restore-error' });
     },
   });
 
@@ -74,7 +75,7 @@ export function useAdminFinanceAutoSuspendMutations({
       toast.success(t('GRACE_UPDATED_SUCCESS', { days: variables.nextDays }), { id: 'admin-auto-suspend-rule-save' });
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : t('GRACE_UPDATE_FAILED'), { id: 'admin-auto-suspend-rule-error' });
+      toast.error(err instanceof ApiResponseError ? err.message : t('GRACE_UPDATE_FAILED'), { id: 'admin-auto-suspend-rule-error' });
     },
   });
 
@@ -88,7 +89,7 @@ export function useAdminFinanceAutoSuspendMutations({
       toast.success(t('RUN_SUCCESS'), { id: 'admin-auto-suspend-run-success' });
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : t('RUN_FAILED'), { id: 'admin-auto-suspend-run-error' });
+      toast.error(err instanceof ApiResponseError ? err.message : t('RUN_FAILED'), { id: 'admin-auto-suspend-run-error' });
     },
   });
 

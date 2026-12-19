@@ -7,6 +7,7 @@ import {
 import { adminCommunicationWhatsappLogsQueryKeys } from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/api/admin_communication_whatsapp_logs.query_keys';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { createIdempotencyKey } from '@/lib/api';
+import { ApiResponseError } from '@/lib/apiSchema';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef } from 'react';
@@ -63,7 +64,7 @@ export function useAdminCommunicationWhatsappLogsData(
           showToast(t('WHATSAPP_RETRY_QUEUED', { id }));
         })
         .catch((err) => {
-          showToast(err instanceof Error ? err.message : t('WHATSAPP_RETRY_FAILED'));
+          showToast(err instanceof ApiResponseError ? err.message : t('WHATSAPP_RETRY_FAILED'));
         });
     },
     [clearKey, getKey, onRetrySuccess, retryMutation, showToast, t],
@@ -74,7 +75,7 @@ export function useAdminCommunicationWhatsappLogsData(
     isLoading: query.isLoading,
     isFetching: query.isFetching,
     isError: query.isError,
-    errorMessage: query.error instanceof Error ? query.error.message : t('WHATSAPP_LOAD_FAILED'),
+    errorMessage: query.error instanceof ApiResponseError ? query.error.message : t('WHATSAPP_LOAD_FAILED'),
     refetch: () => query.refetch(),
     selectedBranch,
     isAllBranches,

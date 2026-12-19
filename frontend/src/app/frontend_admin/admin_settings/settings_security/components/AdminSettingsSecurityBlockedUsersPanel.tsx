@@ -2,6 +2,7 @@
 // RESPONSIBILITY: Displays tenant staff/manager accounts and supports live Lock / Unlock mutations.
 // DATA FLOW: AdminSettingsSecurityPage -> useAdminSecurityManagedUsers -> PATCH /api/v1/admin/settings/security/users/:id/status.
 
+import { ApiResponseError } from '@/lib/apiSchema';
 import { useAdminSecurityManagedUsers } from '@/app/frontend_admin/admin_settings/settings_security/hooks/useAdminSettingsSecurityPanels';
 import type { AdminSecurityManagedUserRecord } from '@/app/frontend_admin/admin_settings/settings_security/types/AdminSettingsSecurityTypes';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
@@ -61,7 +62,7 @@ export function AdminSecurityBlockedUsersPanel() {
       setPendingAction(null);
       setReason('');
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to update account lock status', {
+      toast.error(err instanceof ApiResponseError ? err.message : 'Failed to update account lock status', {
         id: 'admin-security-user-status-error',
       });
     }
@@ -91,7 +92,7 @@ export function AdminSecurityBlockedUsersPanel() {
 
       {isError && (
         <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
-          <span>{error instanceof Error ? error.message : 'Failed to load staff accounts'}</span>
+          <span>{error instanceof ApiResponseError ? error.message : 'Failed to load staff accounts'}</span>
           <button type="button" onClick={() => void reload()} className="inline-flex min-h-11 items-center rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover">
             {t('RETRY')}
           </button>

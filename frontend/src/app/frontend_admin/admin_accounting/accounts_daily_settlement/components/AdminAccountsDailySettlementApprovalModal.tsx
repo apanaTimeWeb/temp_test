@@ -140,10 +140,10 @@ export function AdminAccountsDailySettlementApprovalModal({
                   href={record.bankDepositSlipUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 font-medium text-primary hover:underline min-h-11"
+                  className="inline-flex items-center gap-1 font-medium text-primary-text hover:underline min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
                 >
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{t('BANK_REF')}</span>
+                  <span>{t('VIEW_SLIP')}</span>
                 </a>
               </div>
             ) : (
@@ -198,14 +198,14 @@ export function AdminAccountsDailySettlementApprovalModal({
               type="button"
               onClick={onClose}
               disabled={busy}
-              className="min-h-11 rounded-md border border-border px-4 py-2 text-sm font-medium text-text-primary hover:bg-surface-hover disabled:opacity-50"
+              className="min-h-11 rounded-md border border-border px-4 py-2 text-sm font-medium text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50"
             >
               {t('CANCEL')}
             </button>
             <button
               type="submit"
               disabled={busy}
-              className="inline-flex min-h-11 min-w-[140px] items-center justify-center gap-2 rounded-md bg-success px-4 py-2 text-sm font-semibold text-on-primary hover:opacity-90 disabled:opacity-50"
+              className="inline-flex min-h-11 min-w-[140px] items-center justify-center gap-2 rounded-md bg-success px-4 py-2 text-sm font-semibold text-on-success hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-50"
             >
               {busy ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" /> : <CheckCircle2 className="h-4 w-4" aria-hidden="true" />}
               <span>{t('SUBMIT')}</span>

@@ -2,7 +2,9 @@
 import type { DailySettlementFilterParams } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/types/AdminAccountsDailySettlementTypes';
 
 export interface AdminAccountsDailySettlementQueryScope {
+  tenantId?: string;
   branchId?: string;
+  userId?: string;
 }
 
 export const adminAccountsDailySettlementKeys = {

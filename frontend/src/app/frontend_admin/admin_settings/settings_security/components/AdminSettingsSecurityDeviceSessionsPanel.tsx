@@ -2,6 +2,7 @@
 // RESPONSIBILITY: Displays active staff device sessions and enforces single/bulk revocation via live backend API.
 // DATA FLOW: AdminSettingsSecurityPage -> useAdminSecuritySessions -> DELETE /api/v1/admin/settings/security/sessions.
 
+import { ApiResponseError } from '@/lib/apiSchema';
 import { useAdminSecuritySessions } from '@/app/frontend_admin/admin_settings/settings_security/hooks/useAdminSettingsSecuritySessions';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
 import { displayValue } from '@/lib/display_value';
@@ -60,7 +61,7 @@ export default function AdminSecurityDeviceSessionsPanel() {
         id: `admin-security-device-revoke-${sessionId}`,
       });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to revoke device session', {
+      toast.error(err instanceof ApiResponseError ? err.message : 'Failed to revoke device session', {
         id: `admin-security-device-revoke-error-${sessionId}`,
       });
     }
@@ -74,7 +75,7 @@ export default function AdminSecurityDeviceSessionsPanel() {
         id: 'admin-security-device-revoke-all',
       });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to terminate device sessions', {
+      toast.error(err instanceof ApiResponseError ? err.message : 'Failed to terminate device sessions', {
         id: 'admin-security-device-revoke-all-error',
       });
     }
@@ -132,7 +133,7 @@ export default function AdminSecurityDeviceSessionsPanel() {
 
       {isError && (
         <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
-          <span>{error instanceof Error ? error.message : 'Failed to load device sessions'}</span>
+          <span>{error instanceof ApiResponseError ? error.message : 'Failed to load device sessions'}</span>
           <button type="button" onClick={() => void reload()} className="inline-flex min-h-11 items-center rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover">
             Retry
           </button>

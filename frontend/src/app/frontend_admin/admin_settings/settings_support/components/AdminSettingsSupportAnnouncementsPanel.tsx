@@ -1,6 +1,7 @@
 'use client';
 // RESPONSIBILITY: Displays live platform operational bulletins published for library administrators.
 
+import { ApiResponseError } from '@/lib/apiSchema';
 import { useAdminSupportAnnouncementsData } from '@/app/frontend_admin/admin_settings/settings_support/hooks/useAdminSettingsSupportAnnouncements';
 import { displayValue } from '@/lib/display_value';
 import { format } from 'date-fns';
@@ -41,7 +42,7 @@ export default function AdminSettingsSupportAnnouncementsPanel() {
 
       {isError && (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
-          <span>{error instanceof Error ? error.message : t('LOAD_ANNOUNCEMENTS_ERROR')}</span>
+          <span>{error instanceof ApiResponseError ? error.message : t('LOAD_ANNOUNCEMENTS_ERROR')}</span>
           <button
             type="button"
             onClick={() => void reload()}

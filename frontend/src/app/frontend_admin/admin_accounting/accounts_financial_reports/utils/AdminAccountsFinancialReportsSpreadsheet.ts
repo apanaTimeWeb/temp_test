@@ -14,6 +14,15 @@ function triggerSpreadsheetDownload(blob: Blob, filename: string): void {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+function escapeFinancialHtml(value: unknown): string {
+  return String(value ?? '')
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
 function escapeFinancialCsvCell(value: unknown): string {
   const text = String(value ?? '');
   const isFiniteNumber = typeof value === 'number' && Number.isFinite(value);
@@ -73,7 +82,7 @@ export function exportFinancialReportExcel(spec: FinancialReportExportSpec): voi
     </head>
     <body>
       <div class="title">SMART LIBRARY SYSTEM - FINANCIAL STATEMENT & P&L REPORT</div>
-      <div class="meta"><strong>Period:</strong> ${spec.period.toUpperCase()} ${spec.customStartDate ? `(${spec.customStartDate} to ${spec.customEndDate})` : ''} | <strong>Generated:</strong> ${new Date().toLocaleString('en-IN')}</div>
+      <div class="meta"><strong>Period:</strong> ${escapeFinancialHtml(spec.period.toUpperCase())} ${spec.customStartDate ? `(${escapeFinancialHtml(spec.customStartDate)} to ${escapeFinancialHtml(spec.customEndDate)})` : ''} | <strong>Generated:</strong> ${escapeFinancialHtml(new Date().toLocaleString('en-IN'))}</div>
       <div class="subhead">1. Revenue & Operating Performance Statement</div>
       <table>
         <thead><tr><th>Period / Month</th><th>Total Revenue (INR)</th><th>Operating Expenses (INR)</th><th>Net Profit (INR)</th><th>Profit Margin (%)</th></tr></thead>
@@ -81,7 +90,7 @@ export function exportFinancialReportExcel(spec: FinancialReportExportSpec): voi
           ${spec.rows.map((r) => {
             const p = (r.incomeMinor - r.expenseMinor) / 100;
             const m = r.incomeMinor > 0 ? (((r.incomeMinor - r.expenseMinor) / r.incomeMinor) * 100).toFixed(1) : '0.0';
-            return `<tr><td>${r.month}</td><td>₹${(r.incomeMinor / 100).toLocaleString('en-IN')}</td><td>₹${(r.expenseMinor / 100).toLocaleString('en-IN')}</td><td class="profit">₹${p.toLocaleString('en-IN')}</td><td>${m}%</td></tr>`;
+            return `<tr><td>${escapeFinancialHtml(r.month)}</td><td>₹${(r.incomeMinor / 100).toLocaleString('en-IN')}</td><td>₹${(r.expenseMinor / 100).toLocaleString('en-IN')}</td><td class="profit">₹${p.toLocaleString('en-IN')}</td><td>${m}%</td></tr>`;
           }).join('')}
           <tr class="total-row"><td>TOTAL</td><td>₹${(spec.totalIncomeMinor / 100).toLocaleString('en-IN')}</td><td>₹${(spec.totalExpenseMinor / 100).toLocaleString('en-IN')}</td><td class="profit">₹${(totalProfitMinor / 100).toLocaleString('en-IN')}</td><td>${totalMargin}%</td></tr>
         </tbody>
@@ -89,7 +98,7 @@ export function exportFinancialReportExcel(spec: FinancialReportExportSpec): voi
       <div class="subhead">2. Expense Category Breakdown</div>
       <table>
         <thead><tr><th>Expense Category</th><th>Disbursed Amount (INR)</th><th>Portfolio Share (%)</th></tr></thead>
-        <tbody>${spec.categories.map((c) => `<tr><td>${c.category}</td><td>₹${(c.amountMinor / 100).toLocaleString('en-IN')}</td><td>${c.pct}%</td></tr>`).join('')}</tbody>
+        <tbody>${spec.categories.map((c) => `<tr><td>${escapeFinancialHtml(c.category)}</td><td>₹${(c.amountMinor / 100).toLocaleString('en-IN')}</td><td>${Number(c.pct)}%</td></tr>`).join('')}</tbody>
       </table>
     </body>
     </html>

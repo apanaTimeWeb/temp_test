@@ -35,4 +35,3 @@ declare module '@/lib/logger' {
 declare module '@/lib/display_value' {
   export function displayValue(value: unknown): string;
 }
-

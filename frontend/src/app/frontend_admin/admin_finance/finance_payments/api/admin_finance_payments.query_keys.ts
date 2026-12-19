@@ -3,12 +3,14 @@
 export interface AdminFinancePaymentsQueryScope {
   readonly libraryId?: string | null;
   readonly branchId?: string | null;
+  readonly userId?: string | null;
 }
 
 function normalizeScope(scope?: AdminFinancePaymentsQueryScope) {
   return {
     libraryId: scope?.libraryId ?? null,
     branchId: scope?.branchId ?? null,
+    userId: scope?.userId ?? null,
   } as const;
 }
 

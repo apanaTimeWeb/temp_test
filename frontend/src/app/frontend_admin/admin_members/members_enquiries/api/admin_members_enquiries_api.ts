@@ -1,6 +1,7 @@
 import { ADMIN_MEMBERS_ENQUIRIES_API } from '@/app/frontend_admin/admin_members/members_enquiries/config/admin_members_enquiries.url_config';
 import type { AdminEnquiriesEnquiryDetail, Enquiry, EnquirySource, EnquiryStatus } from '@/app/frontend_admin/admin_members/members_enquiries/schemas/AdminMembersEnquiriesSchema';
 import { apiFetch } from '@/lib/api';
+import { ApiResponseError } from '@/lib/apiSchema';
 import { displayValue } from '@/lib/display_value';
 
 function mapBackendStatusToUi(status: unknown): EnquiryStatus {
@@ -103,7 +104,7 @@ export async function fetchAdminEnquiries(
   const qs = query.length > 0 ? `?${query}` : '';
   const res = await apiFetch<unknown>(`${ADMIN_MEMBERS_ENQUIRIES_API.LIST}${qs}`, { method: 'GET' });
   if (!res.success) {
-    throw new Error(res.message || 'Failed to load enquiries');
+    throw new ApiResponseError(res.message || 'Failed to load enquiries');
   }
   return extractArray(res.data).map(mapRowToEnquiry);
 }
@@ -111,7 +112,7 @@ export async function fetchAdminEnquiries(
 export async function fetchAdminEnquiryById(id: string): Promise<AdminEnquiriesEnquiryDetail | null> {
   const res = await apiFetch<Record<string, unknown>>(ADMIN_MEMBERS_ENQUIRIES_API.DETAIL(id), { method: 'GET' });
   if (!res.success) {
-    throw new Error(res.message || 'Failed to load enquiry details');
+    throw new ApiResponseError(res.message || 'Failed to load enquiry details');
   }
   if (!res.data) return null;
   const base = mapRowToEnquiry(res.data);
@@ -147,7 +148,7 @@ export async function createAdminEnquiry(
     body: JSON.stringify(payload),
   });
   if (!res.success || !res.data) {
-    throw new Error(res.message || 'Failed to create enquiry');
+    throw new ApiResponseError(res.message || 'Failed to create enquiry');
   }
   return mapRowToEnquiry(res.data);
 }
@@ -159,7 +160,7 @@ export async function updateAdminEnquiryStatus(id: string, status: EnquiryStatus
     body: JSON.stringify({ status: mapUiStatusToBackend(status) }),
   });
   if (!res.success || !res.data) {
-    throw new Error(res.message || 'Failed to update enquiry status');
+    throw new ApiResponseError(res.message || 'Failed to update enquiry status');
   }
   return mapRowToEnquiry(res.data);
 }
@@ -175,55 +176,6 @@ export async function addAdminEnquiryFollowUp(
     body: JSON.stringify(payload),
   });
   if (!res.success) {
-    throw new Error(res.message || 'Failed to add follow-up');
+    throw new ApiResponseError(res.message || 'Failed to add follow-up');
   }
-}
-
-export async function fetchAdminEnquiryStaffOptions(branchId?: string): Promise<Array<{ id: string; name: string }>> {
-  const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
-  const res = await apiFetch<unknown>(`${ADMIN_MEMBERS_ENQUIRIES_API.STAFF_USERS}${qs}`, { method: 'GET' });
-  if (!res.success || !res.data) {
-    throw new Error(res.message || 'Failed to load staff options');
-  }
-  const rows = Array.isArray(res.data)
-    ? res.data
-    : typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-      ? ((res.data as { items: unknown[] }).items)
-      : [];
-  return rows
-    .map((raw) => {
-      const r = raw as Record<string, unknown>;
-      const name = String(r.name ?? r.fullName ?? '').trim();
-      return name ? { id: String(r.id ?? name), name } : null;
-    })
-    .filter((item): item is { id: string; name: string } => item !== null);
-}
-
-export async function fetchAdminEnquiryShiftOptions(
-  branchId?: string,
-): Promise<Array<{ id: string; name: string; startTime: string; endTime: string }>> {
-  const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
-  const res = await apiFetch<unknown>(`${ADMIN_MEMBERS_ENQUIRIES_API.SHIFTS}${qs}`, { method: 'GET' });
-  if (!res.success || !res.data) {
-    throw new Error(res.message || 'Failed to load shift options');
-  }
-  const rows = Array.isArray(res.data)
-    ? res.data
-    : typeof res.data === 'object' && Array.isArray((res.data as { items?: unknown }).items)
-      ? ((res.data as { items: unknown[] }).items)
-      : [];
-  return rows
-    .map((raw) => {
-      const r = raw as Record<string, unknown>;
-      const name = String(r.name ?? '').trim();
-      return name
-        ? {
-            id: String(r.id ?? name),
-            name,
-            startTime: String(r.startTime ?? ''),
-            endTime: String(r.endTime ?? ''),
-          }
-        : null;
-    })
-    .filter((item): item is { id: string; name: string; startTime: string; endTime: string } => item !== null);
 }

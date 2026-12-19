@@ -94,7 +94,7 @@ export function AdminAccountsExpensesRejectionModal({
               aria-describedby={errors.reason ? 'rejection-reason-error' : undefined}
               {...register('reason')}
               placeholder={t('REJECTION_REASON_PLACEHOLDER')}
-              className="w-full rounded-md border border-border bg-card px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="w-full rounded-md border border-border-input bg-card px-3 py-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             />
             {errors.reason?.message && <p id="rejection-reason-error" role="alert" className="text-xs text-danger-text font-medium">{errors.reason.message}</p>}
           </div>
@@ -104,14 +104,14 @@ export function AdminAccountsExpensesRejectionModal({
               type="button"
               disabled={isSubmitting}
               onClick={onCancel}
-              className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-text-primary hover:bg-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60"
+              className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-60"
             >
               {t('CANCEL')}
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-danger px-4 py-2 text-sm font-medium text-on-primary hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger motion-safe:transition-opacity disabled:opacity-60"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-danger px-4 py-2 text-sm font-medium text-on-danger hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity disabled:opacity-60"
             >
               {isSubmitting ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" /> : <X className="h-4 w-4" aria-hidden="true" />}
               <span>{t('REJECT')}</span>

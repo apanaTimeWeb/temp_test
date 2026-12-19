@@ -3,7 +3,7 @@
 import {
   ADMIN_ACCOUNTING_SEAT_GAP_STATUS_FILTER_OPTIONS,
   ADMIN_ACCOUNTING_SHIFT_FILTER_OPTIONS,
-} from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/config/admin_accounts_seat_gap_report.url_config';
+} from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/constants/admin_accounts_seat_gap_report.constants';
 import { Download, Search } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
@@ -35,7 +35,7 @@ export default function AdminAccountingSeatGapFilterSection({
               id="seat-gap-search"
               type="text"
               placeholder={t('SEARCH_PLACEHOLDER')}
-              className="min-h-11 w-full rounded-md border border-border bg-input pl-9 pr-3 py-2 text-body text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="min-h-11 w-full rounded-md border border-border-input bg-input pl-9 pr-3 py-2 text-body text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               value={search}
               onChange={(e) => onSearchChange(e.target.value)}
             />
@@ -46,7 +46,7 @@ export default function AdminAccountingSeatGapFilterSection({
         <label className="mb-1.5 block text-body font-medium text-text-primary" htmlFor="seat-gap-shift">{labels.shift}</label>
         <select
           id="seat-gap-shift"
-          className="min-h-11 w-40 rounded-md border border-border bg-input px-3 py-2 pr-8 text-body text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="min-h-11 w-40 rounded-md border border-border-input bg-input px-3 py-2 pr-8 text-body text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           value={shift}
           onChange={(event) => onFilterChange('shift', event.target.value)}
         >
@@ -60,7 +60,7 @@ export default function AdminAccountingSeatGapFilterSection({
         <label className="mb-1.5 block text-body font-medium text-text-primary" htmlFor="seat-gap-status">{labels.status}</label>
         <select
           id="seat-gap-status"
-          className="min-h-11 w-40 rounded-md border border-border bg-input px-3 py-2 pr-8 text-body text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="min-h-11 w-40 rounded-md border border-border-input bg-input px-3 py-2 pr-8 text-body text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           value={status}
           onChange={(event) => onFilterChange('status', event.target.value)}
         >
@@ -71,12 +71,12 @@ export default function AdminAccountingSeatGapFilterSection({
       </div>
       <button
         type="button"
-        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border-focus bg-primary-subtle px-4 py-2 text-xs font-bold text-primary hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-40 motion-safe:transition-opacity cursor-pointer ml-auto"
+        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border-focus bg-primary-subtle px-4 py-2 text-xs font-bold text-primary-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-40 motion-safe:transition-opacity cursor-pointer ml-auto"
         disabled={!canExport}
         title={!canExport ? exportBlockedLabel : undefined}
         onClick={onExport}
       >
-        <Download size={14} className="text-primary" aria-hidden="true" />
+        <Download size={14} className="text-primary-text" aria-hidden="true" />
         <span>{labels.export}</span>
       </button>
     </section>

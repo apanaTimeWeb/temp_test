@@ -1,5 +1,6 @@
 'use client';
 
+import { ApiResponseError } from '@/lib/apiSchema';
 import { AdminShiftsGapKpiGrid } from '@/app/frontend_admin/admin_shifts/shifts_gap/components/AdminShiftsGapKpiGrid';
 import AdminShiftsGapOverstayAuditTable from '@/app/frontend_admin/admin_shifts/shifts_gap/components/AdminShiftsGapOverstayAuditTable';
 import { useAdminShiftsGapData } from '@/app/frontend_admin/admin_shifts/shifts_gap/hooks/useAdminShiftsGapData';
@@ -106,7 +107,7 @@ export function AdminShiftsShiftGapPage() {
 
       {isError && (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
-          <span>{error instanceof Error ? error.message : t('gapLoadError')}</span>
+          <span>{error instanceof ApiResponseError ? error.message : t('gapLoadError')}</span>
           <button type="button" onClick={() => void refetch()} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-danger bg-card px-4 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer">
             {t('retry')}
           </button>

@@ -1,6 +1,6 @@
 # Admin Role — Canonical Domain Inventory
 
-The active Admin role exposes eight primary business domains plus the role navigation sidebar domain (`admin_navigation`). Each business domain is a redirect-only root with direct leaf routes; submodules are presented in domain-level secondary navigation.
+The active Admin role exposes eleven primary business domains plus the role navigation container (`admin_navigation`). Each business domain is a redirect-only root with direct leaf routes; submodules are presented in domain-level secondary navigation.
 
 ## admin_dashboard
 
@@ -15,12 +15,18 @@ The active Admin role exposes eight primary business domains plus the role navig
 - `members_plans` → `/admin/admin_members/members_plans`
 - `members_coupons` → `/admin/admin_members/members_coupons`
 
-## admin_seats_shifts_lockers
+## admin_seats
 
 - `seats_matrix` → `/admin/admin_seats/seats_matrix`
 - `seats_management` → `/admin/admin_seats/seats_management`
+
+## admin_shifts
+
 - `shifts_management` → `/admin/admin_shifts/shifts_management`
 - `shifts_gap` → `/admin/admin_shifts/shifts_gap`
+
+## admin_lockers
+
 - `lockers_matrix` → `/admin/admin_lockers/lockers_matrix`
 
 ## admin_finance
@@ -31,12 +37,15 @@ The active Admin role exposes eight primary business domains plus the role navig
 - `finance_auto_suspend` → `/admin/admin_finance/finance_auto_suspend`
 - `finance_security_deposits` → `/admin/admin_finance/finance_security_deposits`
 
-## admin_accounts_assets
+## admin_accounting
 
 - `accounts_daily_settlement` → `/admin/admin_accounting/accounts_daily_settlement`
 - `accounts_expenses` → `/admin/admin_accounting/accounts_expenses`
 - `accounts_financial_reports` → `/admin/admin_accounting/accounts_financial_reports`
 - `accounts_seat_gap_report` → `/admin/admin_accounting/accounts_seat_gap_report`
+
+## admin_assets
+
 - `assets_register` → `/admin/admin_assets/assets_register`
 
 ## admin_communication
@@ -55,6 +64,12 @@ The active Admin role exposes eight primary business domains plus the role navig
 
 ## admin_settings
 
+- `settings_branches` → `/admin/admin_settings/settings_branches`
 - `settings_profile` → `/admin/admin_settings/settings_profile`
 - `settings_security` → `/admin/admin_settings/settings_security`
 - `settings_support` → `/admin/admin_settings/settings_support`
+
+## admin_navigation
+
+- `admin_navigation_sidebar` (role sidebar menu configuration and collapse controls)
+- `navigation_shell` (role header, branch selector, notifications, profile menu, logout modal, QueryClient provider)

@@ -24,10 +24,12 @@ import { SelectItem } from '@/components/ui/select/SelectItem';
 import SelectTrigger from '@/components/ui/select/SelectTrigger';
 import SelectValue from '@/components/ui/select/SelectValue';
 import { clearAuthState, getCurrentUser, revokeSessionBestEffort } from '@/lib/auth';
+import { createIdempotencyKey } from '@/lib/api';
+import { QueryClientContext } from '@tanstack/react-query';
 import { Building2, Menu } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
 function clearAdminClientSession(): void {
@@ -37,7 +39,10 @@ function clearAdminClientSession(): void {
 export function AdminShellHeader({ onMobileOpen, collapsed, initialNotifications }: AdminShellHeaderProps) {
   const t = useTranslations('ADMIN_SHELL');
   const router = useRouter();
+  const queryClient = useContext(QueryClientContext);
   const { branches, selectedBranchId, setSelectedBranchId } = useAdminBranch();
+  const markAllReadIntentKeyRef = useRef<string | null>(null);
+  const markReadIntentKeysRef = useRef<Map<string, string>>(new Map());
   const [showLogoutModal, setShowLogoutModal] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
@@ -106,10 +111,12 @@ export function AdminShellHeader({ onMobileOpen, collapsed, initialNotifications
 
   const handleMarkAllAsRead = async () => {
     const previous = notifications;
+    const intentKey = markAllReadIntentKeyRef.current ?? createIdempotencyKey();
+    markAllReadIntentKeyRef.current = intentKey;
     setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
     if (!initialNotifications) {
       try {
-        const res = await markAllAdminNavigationNotificationsRead(selectedBranchId);
+        const res = await markAllAdminNavigationNotificationsRead(selectedBranchId, intentKey);
         if (!res.success) {
           setNotifications(previous);
           toast.error(t('NOTIFICATIONS_MARK_READ_FAILED') || 'Failed to update notification status. Please try again.', {
@@ -117,6 +124,7 @@ export function AdminShellHeader({ onMobileOpen, collapsed, initialNotifications
           });
           return;
         }
+        markAllReadIntentKeyRef.current = null;
       } catch {
         setNotifications(previous);
         toast.error(t('NOTIFICATIONS_MARK_READ_FAILED') || 'Failed to update notification status. Please try again.', {
@@ -124,6 +132,8 @@ export function AdminShellHeader({ onMobileOpen, collapsed, initialNotifications
         });
         return;
       }
+    } else {
+      markAllReadIntentKeyRef.current = null;
     }
     toast.success(t('NOTIFICATIONS_MARKED_READ') || 'All notifications marked as read', {
       id: 'admin-shell-mark-all-read',
@@ -132,34 +142,42 @@ export function AdminShellHeader({ onMobileOpen, collapsed, initialNotifications
 
   const handleMarkAsRead = async (id: string) => {
     const previous = notifications;
+    const existingKey = markReadIntentKeysRef.current.get(id);
+    const intentKey = existingKey ?? createIdempotencyKey();
+    markReadIntentKeysRef.current.set(id, intentKey);
     setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
     if (!initialNotifications) {
       try {
-        const res = await markAdminNavigationNotificationRead(id);
+        const res = await markAdminNavigationNotificationRead(id, intentKey);
         if (!res.success) {
           setNotifications(previous);
           toast.error(t('NOTIFICATIONS_MARK_READ_FAILED') || 'Failed to update notification status. Please try again.', {
             id: 'admin-shell-mark-read-error',
           });
+          return;
         }
+        markReadIntentKeysRef.current.delete(id);
       } catch {
         setNotifications(previous);
         toast.error(t('NOTIFICATIONS_MARK_READ_FAILED') || 'Failed to update notification status. Please try again.', {
           id: 'admin-shell-mark-read-error',
         });
       }
+    } else {
+      markReadIntentKeysRef.current.delete(id);
     }
   };
 
   const handleSignOut = useCallback(() => {
     void revokeSessionBestEffort('admin');
     clearAdminClientSession();
+    queryClient?.clear();
     toast.success(t('SIGNED_OUT_SUCCESS') || 'Signed out successfully', {
       id: 'admin-shell-sign-out',
     });
     setShowLogoutModal(false);
     router.replace('/public_auth/auth_sign_in');
-  }, [router, t]);
+  }, [queryClient, router, t]);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -205,7 +223,7 @@ export function AdminShellHeader({ onMobileOpen, collapsed, initialNotifications
           <Building2 size={16} className="admin-header-branch-icon" aria-hidden="true" />
           <Select value={selectedBranchId} onValueChange={setSelectedBranchId}>
             <SelectTrigger
-              className="admin-header-branch-select w-36 sm:w-48 h-8 text-xs sm:text-sm font-semibold border-0 bg-transparent text-text-primary focus:ring-0 focus:outline-none shadow-none"
+              className="admin-header-branch-select w-36 sm:w-48 min-h-11 text-xs sm:text-sm font-semibold border-0 bg-transparent text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-none"
               aria-label={t('SELECT_BRANCH')}
             >
               <SelectValue placeholder={t('SELECT_BRANCH')} />
@@ -267,8 +285,6 @@ export function AdminShellHeader({ onMobileOpen, collapsed, initialNotifications
           roleLabel={t('ROLE_LABEL') || 'Role:'}
           statusLabel={t('STATUS_LABEL') || 'Status:'}
           onlineLabel={t('STATUS_ONLINE') || 'Online'}
-          onMouseEnter={() => {}}
-          onMouseLeave={() => {}}
           onToggleOpen={() => {
             setIsProfileOpen((prev) => !prev);
             setIsNotificationsOpen(false);

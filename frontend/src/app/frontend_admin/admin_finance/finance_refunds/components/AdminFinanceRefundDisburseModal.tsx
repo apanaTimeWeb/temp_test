@@ -110,7 +110,7 @@ export function AdminFinanceRefundDisburseModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg p-1.5 text-on-primary hover:opacity-80 motion-safe:transition-opacity focus:outline-none focus:ring-2 focus:ring-primary"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-1.5 text-on-primary hover:opacity-80 motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-primary"
               aria-label="Close dialog"
             >
               <X className="h-5 w-5" aria-hidden="true" />
@@ -268,7 +268,7 @@ export function AdminFinanceRefundDisburseModal({
             <button
               type="submit"
               data-testid="admin-confirm-refund-transfer-btn"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-success text-on-primary hover:opacity-90 px-4 py-2 text-xs font-semibold shadow-card motion-safe:transition-opacity focus:outline-none focus:ring-2 focus:ring-success cursor-pointer"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-success text-on-success hover:opacity-90 px-4 py-2 text-xs font-semibold shadow-card motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer"
             >
               <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
               <span>Confirm Transfer & Generate Receipt</span>

@@ -2,10 +2,8 @@
 // DATA FLOW: members_directory route/container -> this hook -> admin_members_directory_api -> backend.
 
 import { ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS } from '@/app/frontend_admin/admin_members/members_directory/api/admin_members_directory.query_keys';
-import {
-  fetchAdminMembersDirectory,
-  fetchAdminMembersDirectoryOptions,
-} from '@/app/frontend_admin/admin_members/members_directory/api/admin_members_directory_api';
+import { fetchAdminMembersDirectory } from '@/app/frontend_admin/admin_members/members_directory/api/admin_members_directory_api';
+import { fetchAdminMembersDirectoryOptions } from '@/app/frontend_admin/admin_members/members_directory/api/admin_members_directory_ledger.api';
 import {
   ADMIN_MEMBERS_DETAIL_NAVIGATION,
   ADMIN_MEMBERS_DIRECTORY_NAVIGATION,

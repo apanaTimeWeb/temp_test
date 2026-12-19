@@ -1,6 +1,7 @@
 import { ADMIN_ACCOUNTS_SEAT_GAP_REPORT_API } from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/config/admin_accounts_seat_gap_report.url_config';
 import type { AdminAccountingSeatGapRow } from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/types/AdminAccountsSeatGapReportTypes';
 import { apiFetch } from '@/lib/api';
+import { ApiResponseError } from '@/lib/apiSchema';
 import { displayValue } from '@/lib/display_value';
 import { z } from 'zod';
 
@@ -54,7 +55,12 @@ export async function fetchAdminSeatGapReport(params?: {
 
   const res = await apiFetch<unknown>(url, { method: 'GET' });
   if (!res.success) {
-    throw new Error(res.message || 'Failed to load seat gap report');
+    throw new ApiResponseError(res.message || 'Failed to load seat gap report', {
+      errorCode: res.errorCode,
+      statusCode: res.statusCode,
+      requestId: res.requestId,
+      validationErrors: res.validationErrors,
+    });
   }
 
   const parsed = RawSeatGapPayloadSchema.safeParse(res.data);

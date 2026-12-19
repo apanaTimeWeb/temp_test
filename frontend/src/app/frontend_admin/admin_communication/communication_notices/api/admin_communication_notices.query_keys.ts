@@ -3,6 +3,7 @@
 export interface QueryTenantScope {
   libraryId?: string | null;
   branchId?: string | null;
+  userId?: string | null;
 }
 
 /** Feature-scoped TanStack Query keys for admin_communication_notices. */

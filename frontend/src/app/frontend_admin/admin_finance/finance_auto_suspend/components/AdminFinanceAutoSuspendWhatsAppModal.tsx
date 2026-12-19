@@ -83,7 +83,7 @@ export function AdminFinanceAutoSuspendWhatsAppModal({
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-colors"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center p-1.5 rounded-lg text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer motion-safe:transition-colors"
             title="Close dialog"
           >
             <X size={18} aria-hidden="true" />
@@ -128,7 +128,7 @@ export function AdminFinanceAutoSuspendWhatsAppModal({
                 if (phoneError) setPhoneError(false);
               }}
               placeholder="9876543210"
-              className={`w-full pl-12 pr-4 py-2 text-sm rounded-xl border bg-input text-text-primary focus:outline-none focus:ring-2 ${phoneError ? 'border-danger focus:ring-danger' : 'border-border focus:ring-primary'}`}
+              className={`min-h-11 w-full pl-12 pr-4 py-2 text-sm rounded-xl border bg-input text-text-primary focus:outline-none focus:ring-2 ${phoneError ? 'border-danger focus:ring-danger' : 'border-border-input focus:ring-focus-ring'}`}
             />
           </div>
           {phoneError && (
@@ -165,14 +165,14 @@ export function AdminFinanceAutoSuspendWhatsAppModal({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover cursor-pointer motion-safe:transition-colors"
+            className="min-h-11 px-4 py-2 rounded-xl text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer motion-safe:transition-colors"
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-surface-highlight hover:bg-surface-hover border border-border text-text-primary cursor-pointer motion-safe:transition-colors"
+            className="inline-flex min-h-11 items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-surface-highlight hover:bg-surface-hover border border-border text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer motion-safe:transition-colors"
           >
             <Copy size={13} aria-hidden="true" />
             <span>Copy Text</span>
@@ -180,7 +180,7 @@ export function AdminFinanceAutoSuspendWhatsAppModal({
           <button
             type="button"
             onClick={handleSendWhatsApp}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover text-on-primary shadow-card cursor-pointer motion-safe:transition-colors"
+            className="inline-flex min-h-11 items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-primary hover:bg-primary-hover text-on-primary shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer motion-safe:transition-colors"
           >
             <Send size={13} aria-hidden="true" />
             <span>Open WhatsApp</span>

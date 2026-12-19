@@ -127,7 +127,7 @@ export function AdminFinanceSecurityDepositsDeductionModal({
             </button>
             <button
               type="submit"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-danger text-on-primary hover:opacity-90 shadow-card cursor-pointer motion-safe:transition-transform motion-safe:active:scale-95"
+              className="inline-flex min-h-11 items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-danger text-on-danger hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring shadow-card cursor-pointer motion-safe:transition-transform motion-safe:active:scale-95"
             >
               <CheckCircle size={14} aria-hidden="true" />
               <span>Apply {formatAdminFinanceSecurityDepositsCurrency(Number(deductionAmount) || 0, 0, currency)} Deduction</span>

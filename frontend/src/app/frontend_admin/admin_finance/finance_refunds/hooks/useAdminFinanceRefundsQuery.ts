@@ -1,7 +1,7 @@
 'use client';
 // DATA FLOW: AdminFinanceRefundsPage -> useAdminFinanceRefundsQuery -> admin_finance_refunds_api -> backend.
 
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { ADMIN_FINANCE_REFUNDS_QUERY_KEYS } from '@/app/frontend_admin/admin_finance/finance_refunds/api/admin_finance_refunds.query_keys';
 import {
   fetchAdminFinanceRefunds,
@@ -25,6 +25,5 @@ export default function useAdminFinanceRefundsQuery(params?: FetchAdminFinanceRe
       const data = await fetchAdminFinanceRefunds(params);
       return data ?? [];
     },
-    placeholderData: keepPreviousData,
   });
 }

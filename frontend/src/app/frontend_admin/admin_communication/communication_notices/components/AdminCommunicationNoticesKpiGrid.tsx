@@ -20,7 +20,7 @@ export function AdminCommunicationNoticesKpiGrid({
       <div className="group relative overflow-hidden rounded-2xl border border-info bg-card p-5 sm:p-6 shadow-md motion-safe:transition-all motion-safe:duration-300 motion-safe:hover:scale-[1.01] hover:shadow-xl">
         <div className="relative z-10 flex items-start justify-between gap-2">
           <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-text-secondary">Total Notices</span>
-          <div className="p-2.5 rounded-xl border border-info bg-info-bg text-info-text shrink-0 motion-safe:transition-transform motion-safe:group-hover:scale-110 shadow-xs">
+          <div className="p-2.5 rounded-xl border border-info bg-info-bg text-info-text shrink-0 motion-safe:transition-transform motion-safe:group-hover:scale-110 shadow-card">
             <Radio size={18} strokeWidth={2.2} />
           </div>
         </div>
@@ -31,7 +31,7 @@ export function AdminCommunicationNoticesKpiGrid({
       <div className="group relative overflow-hidden rounded-2xl border border-success bg-card p-5 sm:p-6 shadow-md motion-safe:transition-all motion-safe:duration-300 motion-safe:hover:scale-[1.01] hover:shadow-xl">
         <div className="relative z-10 flex items-start justify-between gap-2">
           <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-text-secondary">Active Notices</span>
-          <div className="p-2.5 rounded-xl border border-success bg-success-bg text-success-text shrink-0 motion-safe:transition-transform motion-safe:group-hover:scale-110 shadow-xs">
+          <div className="p-2.5 rounded-xl border border-success bg-success-bg text-success-text shrink-0 motion-safe:transition-transform motion-safe:group-hover:scale-110 shadow-card">
             <CheckCircle2 size={18} strokeWidth={2.2} />
           </div>
         </div>
@@ -42,7 +42,7 @@ export function AdminCommunicationNoticesKpiGrid({
       <div className="group relative overflow-hidden rounded-2xl border border-warning bg-card p-5 sm:p-6 shadow-md motion-safe:transition-all motion-safe:duration-300 motion-safe:hover:scale-[1.01] hover:shadow-xl">
         <div className="relative z-10 flex items-start justify-between gap-2">
           <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-text-secondary">Expired</span>
-          <div className="p-2.5 rounded-xl border border-warning bg-warning-bg text-warning-text shrink-0 motion-safe:transition-transform motion-safe:group-hover:scale-110 shadow-xs">
+          <div className="p-2.5 rounded-xl border border-warning bg-warning-bg text-warning-text shrink-0 motion-safe:transition-transform motion-safe:group-hover:scale-110 shadow-card">
             <Clock size={18} strokeWidth={2.2} />
           </div>
         </div>
@@ -53,7 +53,7 @@ export function AdminCommunicationNoticesKpiGrid({
       <div className="group relative overflow-hidden rounded-2xl border border-primary bg-card p-5 sm:p-6 shadow-md motion-safe:transition-all motion-safe:duration-300 motion-safe:hover:scale-[1.01] hover:shadow-xl">
         <div className="relative z-10 flex items-start justify-between gap-2">
           <span className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-text-secondary">Target Branches</span>
-          <div className="p-2.5 rounded-xl border border-primary bg-info-bg text-primary-text shrink-0 motion-safe:transition-transform motion-safe:group-hover:scale-110 shadow-xs">
+          <div className="p-2.5 rounded-xl border border-primary bg-info-bg text-primary-text shrink-0 motion-safe:transition-transform motion-safe:group-hover:scale-110 shadow-card">
             <Building2 size={18} strokeWidth={2.2} />
           </div>
         </div>

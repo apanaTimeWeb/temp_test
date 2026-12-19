@@ -33,9 +33,6 @@ export function useAdminCommunicationComplaintsMutations() {
     }) => {
       const intent = `create:${body.branchId}:${body.subject}`;
       const res = await createAdminCommunicationComplaint(body, getKey(intent));
-      if (res && typeof res === 'object' && 'success' in res && !(res as { success?: boolean }).success) {
-        throw new Error((res as { message?: string }).message || 'Failed to create complaint');
-      }
       clearKey(intent);
       return res;
     },
@@ -55,9 +52,6 @@ export function useAdminCommunicationComplaintsMutations() {
     }) => {
       const intent = `status:${params.id}:${params.body.status}`;
       const res = await updateAdminCommunicationComplaintStatus(params.id, params.body, getKey(intent));
-      if (res && typeof res === 'object' && 'success' in res && !(res as { success?: boolean }).success) {
-        throw new Error((res as { message?: string }).message || 'Failed to update complaint status');
-      }
       clearKey(intent);
       return res;
     },

@@ -15,7 +15,3 @@ export const ADMIN_ACCOUNTS_EXPENSES_API = {
   APPROVAL: (id: string) => `/api/v1/admin/accounting/expenses/${encodeURIComponent(id)}/approval`,
   DELETE: (id: string) => `/api/v1/admin/accounting/expenses/${encodeURIComponent(id)}`,
 } as const;
-
-export const ADMIN_ACCOUNTING_EXPENSE_CATEGORIES = [
-  'Electricity', 'Maintenance', 'Stationery', 'Internet', 'Cleaning', 'Miscellaneous', 'Rent', 'Salary',
-] as const;

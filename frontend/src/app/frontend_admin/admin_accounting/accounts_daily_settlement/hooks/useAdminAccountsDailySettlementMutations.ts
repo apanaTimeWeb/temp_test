@@ -11,6 +11,7 @@ import type {
   FlagDiscrepancyPayload,
 } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/types/AdminAccountsDailySettlementTypes';
 import { createIdempotencyKey } from '@/lib/api';
+import { ApiResponseError } from '@/lib/apiSchema';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useRef } from 'react';
@@ -44,7 +45,7 @@ export function useAdminAccountsDailySettlementMutations() {
       });
     },
     onError: (err, payload) => {
-      toast.error(err instanceof Error ? err.message : t('LOAD_ERROR'), {
+      toast.error(err instanceof ApiResponseError ? err.message : t('LOAD_ERROR'), {
         id: `settlement-approve-err-${payload.settlementId}`,
       });
     },
@@ -61,7 +62,7 @@ export function useAdminAccountsDailySettlementMutations() {
       });
     },
     onError: (err, payload) => {
-      toast.error(err instanceof Error ? err.message : t('LOAD_ERROR'), {
+      toast.error(err instanceof ApiResponseError ? err.message : t('LOAD_ERROR'), {
         id: `settlement-flag-err-${payload.settlementId}`,
       });
     },

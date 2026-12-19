@@ -79,7 +79,7 @@ export function AdminFinanceReferralPayoutVoucherModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg p-1.5 text-on-primary hover:opacity-80 motion-safe:transition-opacity focus:outline-none focus:ring-2 focus:ring-primary"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-1.5 text-on-primary hover:opacity-80 motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-primary"
               aria-label="Close dialog"
             >
               <X className="h-5 w-5" aria-hidden="true" />
@@ -158,7 +158,7 @@ export function AdminFinanceReferralPayoutVoucherModal({
               type="button"
               onClick={handlePrint}
               data-testid="admin-print-referral-voucher-btn"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-primary hover:bg-primary-hover text-on-primary px-4 py-2 text-xs font-semibold shadow-card motion-safe:transition-colors"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary hover:bg-primary-hover text-on-primary px-4 py-2 text-xs font-semibold shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
             >
               <Printer className="h-4 w-4" aria-hidden="true" />
               <span>Print Voucher</span>

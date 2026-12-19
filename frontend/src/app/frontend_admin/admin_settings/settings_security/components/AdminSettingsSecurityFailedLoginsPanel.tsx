@@ -2,6 +2,7 @@
 // RESPONSIBILITY: Displays live failed login attempts from the backend with search, sorting, and pagination.
 // DATA FLOW: AdminSettingsSecurityPage -> useAdminSecurityFailedLoginsQuery -> GET /api/v1/admin/settings/security/failed-logins.
 
+import { ApiResponseError } from '@/lib/apiSchema';
 import { useAdminSecurityFailedLoginsQuery } from '@/app/frontend_admin/admin_settings/settings_security/hooks/useAdminSettingsSecurityPanels';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
 import { displayValue } from '@/lib/display_value';
@@ -116,7 +117,7 @@ export default function AdminSecurityFailedLoginsPanel() {
 
       {isError && (
         <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
-          <span>{error instanceof Error ? error.message : 'Failed to load failed login attempts'}</span>
+          <span>{error instanceof ApiResponseError ? error.message : 'Failed to load failed login attempts'}</span>
           <button type="button" onClick={() => void reload()} className="inline-flex min-h-11 items-center rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover">
             Retry
           </button>

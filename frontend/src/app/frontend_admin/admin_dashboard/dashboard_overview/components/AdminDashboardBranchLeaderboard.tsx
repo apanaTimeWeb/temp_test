@@ -117,7 +117,7 @@ export function AdminDashboardBranchLeaderboard({
 
       <div className="space-y-3 md:hidden" aria-label={t('LEADERBOARD_MOBILE_CARDS_ARIA')}>
         {sortedBranches.map((item, index) => (
-          <article key={item.id} className="rounded-xl border border-border bg-surface-highlight/40 p-4 space-y-2.5">
+          <article key={item.id} className="rounded-xl border border-border bg-surface-highlight p-4 space-y-2.5">
             <div className="flex items-start justify-between gap-2">
               <div>
                 <p className="text-sm font-bold text-text-primary">#{index + 1} · {item.name}</p>
@@ -133,6 +133,14 @@ export function AdminDashboardBranchLeaderboard({
               <div>
                 <span className="text-text-secondary block">{t('LEADERBOARD_COL_REVENUE_PERIOD', { period: periodLabel })}</span>
                 <span className="font-mono font-semibold text-text-primary">{formatRupees(item.revenueDisplay ?? item.revenueMtdRupees)}</span>
+              </div>
+              <div className="text-right">
+                <span className="text-text-secondary block">{t('LEADERBOARD_COL_EXPENSES_PERIOD', { period: periodLabel })}</span>
+                <span className="font-mono font-semibold text-text-primary">{formatRupees(item.expensesDisplay ?? item.expensesMtdRupees)}</span>
+              </div>
+              <div>
+                <span className="text-text-secondary block">{t('LEADERBOARD_COL_RENEWAL_PCT')}</span>
+                <span className="font-mono font-semibold text-text-primary">{item.renewalRate}%</span>
               </div>
               <div className="text-right">
                 <span className="text-text-secondary block">{t('LEADERBOARD_COL_BOTTLENECK_ALERT')}</span>

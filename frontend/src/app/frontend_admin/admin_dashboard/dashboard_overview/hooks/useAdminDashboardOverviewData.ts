@@ -3,8 +3,9 @@
 import { fetchAdminDashboardOverview } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/api/admin_dashboard_overview.api';
 import { adminDashboardOverviewQueryKeys } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/api/admin_dashboard_overview.query_keys';
 import type { AdminDashboardTimeRange } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/components/AdminDashboardBranchLeaderboard';
-import { formatAdminDashboardCurrency } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/utils/formatAdminDashboardCurrency';
+import { formatAdminDashboardCurrency, formatAdminDashboardCurrencyMinor } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/utils/formatAdminDashboardCurrency';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
+import { ApiResponseError } from '@/lib/apiSchema';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMemo } from 'react';
@@ -55,7 +56,7 @@ export function useAdminDashboardOverviewData(
   const rawMetrics = useMemo(() => {
     const emptyBase = {
       branches: selectedBranchId && selectedBranchId !== 'all' ? '1' : String(branches.length || 0),
-      branchesSub: selectedBranchId && selectedBranchId !== 'all' ? t('KPI_BRANCHES_TREND_SINGLE') : t('KPI_BRANCHES_TREND_ALL'),
+      branchesSub: selectedBranchId && selectedBranchId !== 'all' ? t('KPI_BRANCHES_TREND_SINGLE') : '',
       members: '0',
       membersSub: t('MEMBERS_TOTAL_SUB', { count: 0 }),
       occupancy: '0%',
@@ -66,7 +67,7 @@ export function useAdminDashboardOverviewData(
     };
     if (!remoteOverview) return emptyBase;
     const revMajor =
-      remoteOverview.monthlyRevenueMinor !== undefined ? Math.round(Number(remoteOverview.monthlyRevenueMinor) / 100) : emptyBase.revenueNum;
+      remoteOverview.monthlyRevenueMinor !== undefined ? Number(remoteOverview.monthlyRevenueMinor) / 100 : emptyBase.revenueNum;
     const occPct =
       remoteOverview.totalSeats && remoteOverview.totalSeats > 0
         ? `${Math.round(((remoteOverview.occupiedSeats ?? 0) / remoteOverview.totalSeats) * 100)}%`
@@ -79,14 +80,16 @@ export function useAdminDashboardOverviewData(
       occupancy: occPct,
       occupancySub: remoteOverview.totalSeats !== undefined ? t('SEATS_OCCUPIED_SUB', { occupied: remoteOverview.occupiedSeats ?? 0, total: remoteOverview.totalSeats }) : emptyBase.occupancySub,
       revenueNum: Number.isFinite(revMajor) ? revMajor : emptyBase.revenueNum,
-      revenue: Number.isFinite(revMajor) ? formatAdminDashboardCurrency(revMajor, locale, activeCurrency) : emptyBase.revenue,
+      revenue: remoteOverview.monthlyRevenueMinor !== undefined
+        ? formatAdminDashboardCurrencyMinor(remoteOverview.monthlyRevenueMinor, locale, activeCurrency)
+        : emptyBase.revenue,
     };
   }, [activeCurrency, branches.length, locale, remoteOverview, selectedBranchId, t]);
 
   const handleSyncOverview = async () => {
     const res = await query.refetch();
     if (res.isError) {
-      toast.error(res.error instanceof Error ? res.error.message : t('SYNC_FAILED_TOAST'), {
+      toast.error(res.error instanceof ApiResponseError ? res.error.message : t('SYNC_FAILED_TOAST'), {
         id: 'admin-dashboard-sync-overview',
       });
       return;
@@ -113,7 +116,7 @@ export function useAdminDashboardOverviewData(
     selectedBranchId,
     isSyncing: query.isFetching,
     isError: query.isError,
-    errorMessage: query.error instanceof Error ? query.error.message : t('LOAD_FAILED'),
+    errorMessage: query.error instanceof ApiResponseError ? query.error.message : t('LOAD_FAILED'),
     remoteOverview,
     rawMetrics,
     dynamicRevenue,

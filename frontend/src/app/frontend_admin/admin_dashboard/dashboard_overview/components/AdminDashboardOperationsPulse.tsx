@@ -1,7 +1,7 @@
 'use client';
 
 // RESPONSIBILITY: Render executive multi-branch operational pulse covering urgent grievances, daily EOD cash reconciliation, renewals dues pipeline, and staff/facility readiness.
-import { formatAdminDashboardCurrency } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/utils/formatAdminDashboardCurrency';
+import { formatAdminDashboardCurrencyMinor } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/utils/formatAdminDashboardCurrency';
 import { ADMIN_ROUTES } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminApplicationRoutes';
 import {
   AlertTriangle,
@@ -63,13 +63,13 @@ export const ADMIN_OPERATIONS_PULSE_CARDS: OperationsPulseCard[] = [
     categoryKey: 'PULSE_RENEWALS_CAT',
     titleKey: 'PULSE_RENEWALS_TITLE',
     badgeKey: 'PULSE_RENEWALS_BADGE',
-    badgeTheme: 'border-border-focus bg-primary-subtle text-primary',
+    badgeTheme: 'border-border-focus bg-primary-subtle text-primary-text',
     valueKey: 'PULSE_RENEWALS_VAL',
     detailKey: 'PULSE_RENEWALS_DETAIL',
     actionTextKey: 'PULSE_RENEWALS_CTA',
     actionHref: ADMIN_ROUTES.FINANCE_AUTO_SUSPEND,
     icon: Clock,
-    iconBoxTheme: 'bg-primary-subtle border-border-focus text-primary',
+    iconBoxTheme: 'bg-primary-subtle border-border-focus text-primary-text',
     borderTheme: 'admin-kpi-surface--primary',
   },
   {
@@ -105,8 +105,7 @@ export function AdminDashboardOperationsPulse({ remoteOverview }: { remoteOvervi
     if (!remoteOverview) return '0';
     if (card.id === 'pulse-complaints') return `${remoteOverview.openComplaints ?? 0}`;
     if (card.id === 'pulse-settlement') {
-      const dues = Math.round(Number(remoteOverview.pendingDuesMinor ?? 0) / 100);
-      return formatAdminDashboardCurrency(Number.isFinite(dues) ? dues : 0, locale, remoteOverview.currency ?? 'INR');
+      return formatAdminDashboardCurrencyMinor(remoteOverview.pendingDuesMinor, locale, remoteOverview.currency ?? 'INR');
     }
     if (card.id === 'pulse-renewals') return `${remoteOverview.expiringMembers ?? 0}`;
     if (card.id === 'pulse-facility') return `${remoteOverview.occupiedLockers ?? 0}/${remoteOverview.totalLockers ?? 0}`;
@@ -141,7 +140,7 @@ export function AdminDashboardOperationsPulse({ remoteOverview }: { remoteOvervi
                     <Icon size={18} aria-hidden="true" />
                   </div>
                   <span className={`px-2.5 py-0.5 rounded-full text-micro font-bold border tracking-wide ${card.badgeTheme}`}>
-                    {t(card.badgeKey)}
+                    {t(card.categoryKey)}
                   </span>
                 </div>
 
@@ -164,7 +163,7 @@ export function AdminDashboardOperationsPulse({ remoteOverview }: { remoteOvervi
               <div className="pt-3 border-t border-border flex items-center justify-between">
                 <Link
                   href={card.actionHref}
-                  className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline motion-safe:transition-colors group cursor-pointer"
+                  className="inline-flex min-h-11 items-center gap-1.5 text-xs font-bold text-primary-text hover:underline motion-safe:transition-colors group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
                 >
                   <span>{t(card.actionTextKey)}</span>
                   <ArrowRight size={13} className="motion-safe:transition-transform group-hover:translate-x-1" aria-hidden="true" />

@@ -9,6 +9,7 @@ import {
 import { adminCommunicationNotificationCenterQueryKeys } from '@/app/frontend_admin/admin_communication/communication_notification_center/api/admin_communication_notification_center.query_keys';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { createIdempotencyKey } from '@/lib/api';
+import { ApiResponseError } from '@/lib/apiSchema';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef } from 'react';
@@ -73,7 +74,7 @@ export function useAdminCommunicationNotificationCenterData(filters?: { category
       clearKey(intent);
       toast.success(t('NOTIFICATION_MARK_ALL_SUCCESS'), { id: 'admin-notifications-mark-all-success' });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : t('NOTIFICATION_MARK_ALL_ERROR'), {
+      toast.error(err instanceof ApiResponseError ? err.message : t('NOTIFICATION_MARK_ALL_ERROR'), {
         id: 'admin-notifications-mark-all-error',
       });
     }
@@ -87,7 +88,7 @@ export function useAdminCommunicationNotificationCenterData(filters?: { category
       await markOneMutation.mutateAsync({ id, idempotencyKey: getKey(intent) });
       clearKey(intent);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : t('NOTIFICATION_MARK_READ_ERROR'), {
+      toast.error(err instanceof ApiResponseError ? err.message : t('NOTIFICATION_MARK_READ_ERROR'), {
         id: 'admin-notifications-mark-read-error',
       });
     }
@@ -100,7 +101,7 @@ export function useAdminCommunicationNotificationCenterData(filters?: { category
       clearKey(intent);
       toast.success(t('NOTIFICATION_DISMISS_SUCCESS'), { id: `admin-notifications-dismiss-${id}` });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : t('NOTIFICATION_DISMISS_ERROR'), {
+      toast.error(err instanceof ApiResponseError ? err.message : t('NOTIFICATION_DISMISS_ERROR'), {
         id: 'admin-notifications-dismiss-error',
       });
     }
@@ -111,7 +112,7 @@ export function useAdminCommunicationNotificationCenterData(filters?: { category
     isLoading: query.isLoading,
     isFetching: query.isFetching,
     isError: query.isError,
-    errorMessage: query.error instanceof Error ? query.error.message : t('NOTIFICATION_LOAD_FAILED'),
+    errorMessage: query.error instanceof ApiResponseError ? query.error.message : t('NOTIFICATION_LOAD_FAILED'),
     isMarkingAll: markAllMutation.isPending,
     isMarkingOne: markOneMutation.isPending,
     isDismissing: dismissMutation.isPending,

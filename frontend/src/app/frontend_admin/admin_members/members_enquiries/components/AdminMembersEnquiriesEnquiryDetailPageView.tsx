@@ -1,5 +1,6 @@
 'use client';
 
+import { ApiResponseError } from '@/lib/apiSchema';
 import { AdminMembersEnquiriesFollowUpTimeline } from '@/app/frontend_admin/admin_members/members_enquiries/components/AdminMembersEnquiriesFollowUpTimeline';
 import { ADMIN_ENQUIRIES_ENQUIRY_STATUS_VALUES, ADMIN_ENQUIRIES_URLS } from '@/app/frontend_admin/admin_members/members_enquiries/config/admin_members_enquiries.url_config';
 import useAdminEnquiriesEnquiryDetailPage from '@/app/frontend_admin/admin_members/members_enquiries/hooks/useAdminMembersEnquiriesEnquiryDetailPage';
@@ -41,7 +42,7 @@ export default function AdminEnquiriesEnquiryDetailPageView({ params }: AdminEnq
     return (
       <div className="min-w-0 space-y-6">
         <div className="rounded-2xl border border-danger bg-danger-bg p-8 shadow-card" role="alert">
-          <p className="text-sm font-semibold text-danger-text">{model.error instanceof Error ? model.error.message : 'Failed to load enquiry details'}</p>
+          <p className="text-sm font-semibold text-danger-text">{model.error instanceof ApiResponseError ? model.error.message : 'Failed to load enquiry details'}</p>
           <div className="mt-4 flex flex-wrap gap-3">
             <button type="button" className="inline-flex min-h-10 items-center justify-center rounded-xl border border-danger bg-card px-4 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover" onClick={() => void model.refetch()}>
               Retry

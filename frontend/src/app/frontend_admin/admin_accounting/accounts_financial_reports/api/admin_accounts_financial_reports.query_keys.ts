@@ -1,6 +1,7 @@
 export interface QueryTenantScope {
   libraryId?: string | null;
   branchId?: string | null;
+  userId?: string | null;
 }
 
 export interface AdminAccountsFinancialReportsFilters {

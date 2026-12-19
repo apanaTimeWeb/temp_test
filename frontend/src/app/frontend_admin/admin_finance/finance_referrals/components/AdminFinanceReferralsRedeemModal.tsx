@@ -117,7 +117,7 @@ export function AdminFinanceReferralsRedeemModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg p-1.5 text-on-primary hover:opacity-80 motion-safe:transition-opacity focus:outline-none focus:ring-2 focus:ring-primary"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-1.5 text-on-primary hover:opacity-80 motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-primary"
               aria-label="Close dialog"
             >
               <X className="h-5 w-5" aria-hidden="true" />
@@ -254,7 +254,7 @@ export function AdminFinanceReferralsRedeemModal({
             <button type="button" onClick={onClose} className="rounded-lg border border-border bg-surface-highlight px-4 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors">
               Cancel
             </button>
-            <button type="submit" data-testid="admin-confirm-referral-disbursement-btn" aria-label="Confirm Disbursement & Generate Voucher" className="inline-flex items-center gap-1.5 rounded-lg bg-primary hover:bg-primary-hover text-on-primary px-4 py-2 text-xs font-semibold shadow-card motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-primary cursor-pointer">
+            <button type="submit" data-testid="admin-confirm-referral-disbursement-btn" aria-label="Confirm Disbursement & Generate Voucher" className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary hover:bg-primary-hover text-on-primary px-4 py-2 text-xs font-semibold shadow-card motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer">
               <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
               <span>Confirm Disbursement &amp; Generate Voucher</span>
             </button>

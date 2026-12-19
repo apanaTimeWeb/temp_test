@@ -1,7 +1,7 @@
 'use client';
 // DATA FLOW: AdminFinancePaymentsPage -> useAdminFinancePaymentsQuery -> admin_finance_payments_api -> backend.
 
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { ADMIN_FINANCE_PAYMENTS_QUERY_KEYS } from '@/app/frontend_admin/admin_finance/finance_payments/api/admin_finance_payments.query_keys';
 import {
   fetchAdminFinancePayments,
@@ -21,6 +21,5 @@ export default function useAdminFinancePaymentsQuery(params?: FetchAdminFinanceP
       },
     ),
     queryFn: () => fetchAdminFinancePayments(params),
-    placeholderData: keepPreviousData,
   });
 }

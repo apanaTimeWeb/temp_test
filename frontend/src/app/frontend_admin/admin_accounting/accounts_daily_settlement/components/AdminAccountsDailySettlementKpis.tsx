@@ -54,7 +54,7 @@ export function AdminAccountsDailySettlementKpis({ records }: Props) {
         title={t('EXPECTED_CASH')}
         value={formatPaiseToRupees(expectedCash)}
         subtitle={t('SUB_EXPECTED')}
-        icon={<Wallet className="h-5 w-5 text-primary" aria-hidden="true" />}
+        icon={<Wallet className="h-5 w-5 text-primary-text" aria-hidden="true" />}
         className="admin-kpi-surface--primary"
       />
       <AdminPrimitiveKpiCard
@@ -67,14 +67,14 @@ export function AdminAccountsDailySettlementKpis({ records }: Props) {
       <AdminPrimitiveKpiCard
         title={t('PENDING_HANDOVER')}
         value={formatPaiseToRupees(pendingCash)}
-        subtitle={`${pendingCount} shifts · ${t('SUB_PENDING')}`}
+        subtitle={t('SHIFTS_PENDING_SUB', { count: pendingCount })}
         icon={<Clock className="h-5 w-5 text-warning-text" aria-hidden="true" />}
         className="admin-kpi-surface--warning"
       />
       <AdminPrimitiveKpiCard
         title={t('DISCREPANCY_SHORTAGE')}
         value={formatPaiseToRupees(discrepancyCash)}
-        subtitle={`${flaggedCount} shifts · ${t('SUB_DISCREPANCY')}`}
+        subtitle={t('SHIFTS_FLAGGED_SUB', { count: flaggedCount })}
         icon={<AlertTriangle className="h-5 w-5 text-danger-text" aria-hidden="true" />}
         className="admin-kpi-surface--danger"
       />

@@ -9,6 +9,7 @@ import {
   type AdminSupportTicketDto,
 } from '@/app/frontend_admin/admin_settings/settings_support/api/admin_settings_support.api';
 import { createIdempotencyKey } from '@/lib/api';
+import { ApiResponseError } from '@/lib/apiSchema';
 import { displayValue } from '@/lib/display_value';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
@@ -190,7 +191,7 @@ export function useAdminCreateSupportTicket() {
           id: 'admin-settings-support-ticket-created',
         });
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : t('SUBMIT_BLOCKED'), {
+        toast.error(err instanceof ApiResponseError ? err.message : t('SUBMIT_BLOCKED'), {
           id: 'admin-settings-support-ticket-create-error',
         });
       }

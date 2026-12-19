@@ -30,7 +30,7 @@ export function buildExpenseVoucherPrintHtml(
     <!DOCTYPE html><html><head><title>Operational Expense Voucher - ${escapeExpenseHtml(voucherNo)}</title><style>${VOUCHER_STYLE}</style></head>
       <body>
         <div class="header">
-          <div><div class="logo">SMART LIBRARY NETWORK</div><div style="font-size: 11px; color: #64748b;">Central Operations & Accounts Division · Branch: ${escapeExpenseHtml(expense.branchName ?? 'Downtown Central')}</div></div>
+          <div><div class="logo">SMART LIBRARY NETWORK</div><div style="font-size: 11px; color: #64748b;">Central Operations & Accounts Division · Branch: ${escapeExpenseHtml(expense.branchName ?? '—')}</div></div>
           <div style="text-align: right;">
             <span class="badge" style="background:#ffe4e6; color:#9f1239;">OPERATIONAL EXPENSE VOUCHER</span>
             <div style="font-size: 12px; font-weight: bold; margin-top: 4px;">Ref: ${escapeExpenseHtml(voucherNo)}</div>

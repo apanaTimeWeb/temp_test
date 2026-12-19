@@ -15,6 +15,7 @@ import type { AdminBlacklistFormSchemaType } from '@/app/frontend_admin/admin_me
 import type { AdminBlacklistRecord } from '@/app/frontend_admin/admin_members/members_blacklist/types/AdminMembersBlacklistTypes';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { createIdempotencyKey } from '@/lib/api';
+import { ApiResponseError } from '@/lib/apiSchema';
 
 function toLocalIsoCalendarDate(offsetDays = 0): string {
   const d = new Date();
@@ -90,7 +91,7 @@ export default function useAdminMembersBlacklistState() {
       setShowForm(false);
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : t('MUTATION_BLOCKED'), { id: 'admin_members-members_blacklist-hooks-useAdminMembersBlacklistState-toast-33-1' });
+      toast.error(err instanceof ApiResponseError ? err.message : t('MUTATION_BLOCKED'), { id: 'admin_members-members_blacklist-hooks-useAdminMembersBlacklistState-toast-33-1' });
     },
   });
 
@@ -110,7 +111,7 @@ export default function useAdminMembersBlacklistState() {
       }
     },
     onError: (err, variables) => {
-      toast.error(err instanceof Error ? err.message : t('MUTATION_BLOCKED'), {
+      toast.error(err instanceof ApiResponseError ? err.message : t('MUTATION_BLOCKED'), {
         id: variables.isRemoval ? 'admin_members-members_blacklist-hooks-useAdminMembersBlacklistState-toast-50-3' : 'admin-blacklist-pardon-blocked',
       });
       if (variables.isRemoval) setRemoveId(null);

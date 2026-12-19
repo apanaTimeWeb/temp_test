@@ -1,6 +1,7 @@
 'use client';
 // RESPONSIBILITY: AdminProfilePasswordForm component owned by admin_profile; responsibility folder: admin_profile_forms.
 
+import { ApiResponseError } from '@/lib/apiSchema';
 import { useAdminSettingsProfileMutations } from '@/app/frontend_admin/admin_settings/settings_profile/hooks/useAdminSettingsProfileMutations';
 import { AdminProfilePasswordSchema,getAdminProfileValidationMessageKey,type AdminProfilePasswordFormValues } from '@/app/frontend_admin/admin_settings/settings_profile/schemas/AdminSettingsProfileSchema';
 import { ADMIN_ROUTES } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminApplicationRoutes';
@@ -42,7 +43,7 @@ export default function AdminProfilePasswordForm({ onDirtyChange }: AdminSetting
         router.replace(ADMIN_ROUTES.DASHBOARD_OVERVIEW);
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to update password', {
+      toast.error(err instanceof ApiResponseError ? err.message : 'Failed to update password', {
         id: 'admin_settings-settings_profile-components-AdminSettingsProfilePasswordForm-toast-21-1',
       });
     }

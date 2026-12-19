@@ -14,7 +14,7 @@ import dynamic from 'next/dynamic';
 /** Accessible translated loading surface for the asynchronously loaded report charts. */
 function AdminDashboardReportsAnalyticsChartLoadingState() {
   const t = useTranslations('ADMIN_REPORTS');
-  return <div className="flex h-64 items-center justify-center rounded-md bg-skeleton-base" role="status" aria-busy="true"><span className="sr-only">{t('CHART_LOADING')}</span></div>;
+  return <div className="flex h-64 items-center justify-center rounded-md bg-skeleton-base motion-safe:animate-pulse" role="status" aria-busy="true"><span className="sr-only">{t('CHART_LOADING')}</span></div>;
 }
 
 
@@ -41,7 +41,7 @@ const REPORT_KPI_THEMES = [
   },
   {
     cardBorderBg: 'border-border bg-card',
-    iconBox: 'bg-primary-subtle border-border-focus text-primary',
+    iconBox: 'bg-primary-subtle border-border-focus text-primary-text',
     strokeColor: 'var(--chart-primary)',
     sparkline: 'M0,32 Q15,18 55,24 T95,14 T130,20 T150,8',
   },
@@ -140,7 +140,7 @@ export default function AdminDashboardReportsAnalyticsPrimaryChartsGrid({ data, 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <section className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-card min-w-0" aria-labelledby="admin-reports-income-expense-title">
           <div className="mb-4 flex items-center gap-2.5">
-            <div className="grid h-9 w-9 place-items-center rounded-xl bg-primary-subtle border border-border-focus text-primary">
+            <div className="grid h-9 w-9 place-items-center rounded-xl bg-primary-subtle border border-border-focus text-primary-text">
               <BarChart2 size={18} strokeWidth={2.2} aria-hidden="true" />
             </div>
             <h2 id="admin-reports-income-expense-title" className="text-base font-bold text-text-primary tracking-tight">{t('INCOME_EXPENSE_TITLE')}</h2>

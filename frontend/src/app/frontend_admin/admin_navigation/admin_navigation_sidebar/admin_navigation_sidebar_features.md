@@ -1,3 +1,14 @@
+---
+feature: "admin_navigation_sidebar"
+owner_role: "admin"
+module_version: 1
+api_contract_source: "verified-api-contract"
+last_verified_date: "2026-12-19"
+last_verified_commit: "host-unavailable"
+documentation_status: "current"
+portability_score: "8/8"
+---
+
 # admin_navigation_sidebar — Autonomous Submodule Specification
 
 ## 1. Scope and Non-Scope

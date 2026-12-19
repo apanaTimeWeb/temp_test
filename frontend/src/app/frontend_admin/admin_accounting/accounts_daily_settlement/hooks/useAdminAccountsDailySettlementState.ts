@@ -11,6 +11,7 @@ import type {
   DailySettlementRecord,
   SettlementStatus,
 } from '@/app/frontend_admin/admin_accounting/accounts_daily_settlement/types/AdminAccountsDailySettlementTypes';
+import { ApiResponseError } from '@/lib/apiSchema';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -113,7 +114,7 @@ export function useAdminAccountsDailySettlementState(
     });
   }, [records, tabFilter, branchFilter, debouncedSearch]);
 
-  const errorMessage = error instanceof Error ? error.message : null;
+  const errorMessage = error instanceof ApiResponseError ? error.message : null;
 
   const { data: kpis } = useQuery({
     queryKey: adminAccountsDailySettlementKeys.kpis(queryScope),

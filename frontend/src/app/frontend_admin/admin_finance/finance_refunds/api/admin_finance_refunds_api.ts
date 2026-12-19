@@ -1,7 +1,7 @@
 import { ADMIN_FINANCE_REFUNDS_API } from '@/app/frontend_admin/admin_finance/finance_refunds/config/admin_finance_refunds.url_config';
 import { AdminFinanceRefundsResponseSchema } from '@/app/frontend_admin/admin_finance/finance_refunds/schemas/AdminFinanceRefundsSchema';
 import { apiFetch } from '@/lib/api';
-import { parseApiResponseData } from '@/lib/apiSchema';
+import { ApiResponseError, parseApiResponseData } from '@/lib/apiSchema';
 import { displayValue } from '@/lib/display_value';
 
 const VALID_REFUND_STATUSES = new Set(['pending', 'approved', 'processed', 'rejected']);
@@ -26,7 +26,11 @@ function normalizeRefundsEnvelope(rawPayload: unknown): unknown {
   const env = rawPayload as Record<string, unknown>;
   if (env.success === false) {
     const msg = typeof env.message === 'string' && env.message.trim().length > 0 ? env.message : 'Failed to load refunds.';
-    throw new Error(msg);
+    throw new ApiResponseError(msg, {
+      errorCode: typeof env.errorCode === 'string' ? env.errorCode : undefined,
+      statusCode: typeof env.statusCode === 'number' ? env.statusCode : undefined,
+      requestId: typeof env.requestId === 'string' ? env.requestId : undefined,
+    });
   }
   if (!Array.isArray(env.data)) return rawPayload;
   return {
@@ -94,7 +98,14 @@ export async function updateAdminFinanceRefundStatus(
     body: JSON.stringify(payload),
   });
   if (!res.success) {
-    throw new Error(res.message && res.message.trim().length > 0 ? res.message : 'Failed to update refund status.');
+    throw new ApiResponseError(
+      res.message && res.message.trim().length > 0 ? res.message : 'Failed to update refund status.',
+      {
+        errorCode: res.errorCode,
+        statusCode: res.statusCode,
+        requestId: res.requestId,
+      },
+    );
   }
   return res;
 }

@@ -45,7 +45,7 @@ function RefundRowActions({
     <div className={mobile ? 'flex flex-wrap items-center gap-2 pt-2 border-t border-border' : 'flex items-center gap-2'}>
       {refund.status === 'pending' ? (
         <div className={mobile ? 'contents' : 'flex items-center gap-1.5'}>
-          <button type="button" className={`inline-flex items-center justify-center gap-1 rounded-lg font-semibold cursor-pointer ${mobile ? 'min-h-11 flex-1 border border-success bg-success-bg px-3 text-xs text-success-text' : 'px-2.5 py-1 text-xs bg-success text-on-primary hover:opacity-90 shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success motion-safe:transition-opacity'}`} onClick={() => onApprove(refund)}>
+          <button type="button" className={`inline-flex min-h-11 items-center justify-center gap-1 rounded-lg font-semibold cursor-pointer ${mobile ? 'flex-1 border border-success bg-success-bg px-3 text-xs text-success-text' : 'px-2.5 py-1 text-xs bg-success text-on-success hover:opacity-90 shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity'}`} onClick={() => onApprove(refund)}>
             <Check size={mobile ? 14 : 12} strokeWidth={2.5} aria-hidden="true" /><span>{t('APPROVE')}</span>
           </button>
           <button type="button" className={`inline-flex items-center justify-center gap-1 rounded-lg font-semibold cursor-pointer ${mobile ? 'min-h-11 flex-1 border border-danger bg-danger-bg px-3 text-xs text-danger-text' : 'border border-danger bg-danger-bg px-2.5 py-1 text-xs text-danger-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger motion-safe:transition-opacity'}`} onClick={() => onReject(refund)}>
@@ -55,7 +55,7 @@ function RefundRowActions({
       ) : refund.status === 'approved' ? (
         <div className={mobile ? 'contents' : 'flex items-center gap-1.5'}>
           {!mobile && <span className="inline-flex items-center gap-1 text-xs font-semibold text-success-text bg-success-bg border border-success px-2 py-0.5 rounded-full"><CheckCircle2 size={12} aria-hidden="true" /> Approved</span>}
-          <button type="button" className={`inline-flex items-center justify-center gap-1 rounded-lg bg-info text-xs font-semibold text-on-primary cursor-pointer ${mobile ? 'min-h-11 flex-1 px-3' : 'px-2.5 py-1 hover:opacity-90 shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-info motion-safe:transition-opacity'}`} onClick={() => (onDisburse ? onDisburse(refund) : onViewDetail?.(refund))} title="Disburse payment & record transaction UTR">
+          <button type="button" className={`inline-flex min-h-11 items-center justify-center gap-1 rounded-lg bg-info text-xs font-semibold text-on-info cursor-pointer ${mobile ? 'flex-1 px-3' : 'px-2.5 py-1 hover:opacity-90 shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity'}`} onClick={() => (onDisburse ? onDisburse(refund) : onViewDetail?.(refund))} title="Disburse payment & record transaction UTR">
             <RotateCcw size={mobile ? 14 : 11} aria-hidden="true" /><span>Disburse</span>
           </button>
         </div>

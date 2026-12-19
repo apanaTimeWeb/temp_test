@@ -116,7 +116,7 @@ export function AdminAccountsDailySettlementPage() {
           <button
             type="button"
             onClick={() => void refetch()}
-            className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-surface-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+            className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer"
           >
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{t('RETRY')}</span>
@@ -125,7 +125,7 @@ export function AdminAccountsDailySettlementPage() {
       )}
 
       {isLoading && records.length === 0 && (
-        <div role="status" aria-label={t('TITLE')} className="h-24 w-full rounded-xl border border-border bg-surface-card motion-safe:animate-pulse" />
+        <div role="status" aria-label={t('TITLE')} className="h-24 w-full rounded-xl border border-border bg-card motion-safe:animate-pulse" />
       )}
 
       <AdminAccountsDailySettlementHeader
@@ -142,21 +142,25 @@ export function AdminAccountsDailySettlementPage() {
       <AdminAccountsDailySettlementKpis records={dateFilteredRecords} />
 
       <div className="space-y-3">
-        <div className="flex border-b border-border overflow-x-auto gap-2">
+        <div role="tablist" aria-label={t('TITLE')} className="flex border-b border-border overflow-x-auto gap-2">
           <button
             type="button"
+            role="tab"
+            aria-selected={tabFilter === 'ALL'}
             onClick={() => setTabFilter('ALL')}
-            className={`whitespace-nowrap pb-2.5 px-3 text-xs sm:text-sm font-medium border-b-2 motion-safe:transition-colors ${
-              tabFilter === 'ALL' ? 'border-primary text-primary font-semibold' : 'border-transparent text-text-secondary hover:text-text-primary'
+            className={`min-h-11 whitespace-nowrap pb-2.5 px-3 text-xs sm:text-sm font-medium border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors ${
+              tabFilter === 'ALL' ? 'border-primary text-primary-text font-semibold' : 'border-transparent text-text-secondary hover:text-text-primary'
             }`}
           >
             {t('TABS.ALL')} ({dateFilteredRecords.length})
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={tabFilter === 'PENDING_APPROVAL'}
             onClick={() => setTabFilter('PENDING_APPROVAL')}
-            className={`whitespace-nowrap pb-2.5 px-3 text-xs sm:text-sm font-medium border-b-2 motion-safe:transition-colors ${
-              tabFilter === 'PENDING_APPROVAL' ? 'border-primary text-primary font-semibold' : 'border-transparent text-text-secondary hover:text-text-primary'
+            className={`min-h-11 whitespace-nowrap pb-2.5 px-3 text-xs sm:text-sm font-medium border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors ${
+              tabFilter === 'PENDING_APPROVAL' ? 'border-primary text-primary-text font-semibold' : 'border-transparent text-text-secondary hover:text-text-primary'
             }`}
           >
             {t('TABS.PENDING')}
@@ -168,18 +172,22 @@ export function AdminAccountsDailySettlementPage() {
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={tabFilter === 'APPROVED'}
             onClick={() => setTabFilter('APPROVED')}
-            className={`whitespace-nowrap pb-2.5 px-3 text-xs sm:text-sm font-medium border-b-2 motion-safe:transition-colors ${
-              tabFilter === 'APPROVED' ? 'border-primary text-primary font-semibold' : 'border-transparent text-text-secondary hover:text-text-primary'
+            className={`min-h-11 whitespace-nowrap pb-2.5 px-3 text-xs sm:text-sm font-medium border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors ${
+              tabFilter === 'APPROVED' ? 'border-primary text-primary-text font-semibold' : 'border-transparent text-text-secondary hover:text-text-primary'
             }`}
           >
             {t('TABS.APPROVED')}
           </button>
           <button
             type="button"
+            role="tab"
+            aria-selected={tabFilter === 'DISCREPANCY_FLAGGED'}
             onClick={() => setTabFilter('DISCREPANCY_FLAGGED')}
-            className={`whitespace-nowrap pb-2.5 px-3 text-xs sm:text-sm font-medium border-b-2 motion-safe:transition-colors ${
-              tabFilter === 'DISCREPANCY_FLAGGED' ? 'border-primary text-primary font-semibold' : 'border-transparent text-text-secondary hover:text-text-primary'
+            className={`min-h-11 whitespace-nowrap pb-2.5 px-3 text-xs sm:text-sm font-medium border-b-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors ${
+              tabFilter === 'DISCREPANCY_FLAGGED' ? 'border-primary text-primary-text font-semibold' : 'border-transparent text-text-secondary hover:text-text-primary'
             }`}
           >
             {t('TABS.FLAGGED')}
@@ -194,14 +202,15 @@ export function AdminAccountsDailySettlementPage() {
         <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center">
             <div className="relative flex-1 max-w-sm">
-              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-text-secondary pointer-events-none" aria-hidden="true" />
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-text-secondary pointer-events-none" aria-hidden="true" />
               <input
                 maxLength={100}
                 type="text"
+                aria-label={t('FILTERS.SEARCH_PLACEHOLDER')}
                 placeholder={t('FILTERS.SEARCH_PLACEHOLDER')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full rounded-md border border-border bg-input pl-9 pr-3 py-1.5 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="min-h-11 w-full rounded-md border border-border-input bg-input pl-9 pr-3 py-1.5 text-xs sm:text-sm text-text-primary placeholder:text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               />
             </div>
           </div>
@@ -211,19 +220,19 @@ export function AdminAccountsDailySettlementPage() {
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="inline-flex items-center gap-1 rounded-md border border-border bg-card px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="inline-flex min-h-11 items-center gap-1 rounded-md border border-border bg-card px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{t('FILTERS.CLEAR_FILTERS')}</span>
               </button>
             )}
 
-            <div className="flex items-center gap-1.5 pl-2 border-l border-border">
+            <div className="flex flex-wrap items-center gap-1.5 pl-2 border-l border-border">
               <button
                 type="button"
                 onClick={() => exportDailySettlementsCsv(dateFilteredRecords)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors shadow-card"
-                title="Export daily settlement history to CSV"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors shadow-card"
+                title={t('EXPORT_CSV_TITLE')}
               >
                 <Download size={13} className="text-success-text" aria-hidden="true" />
                 <span>CSV</span>
@@ -231,24 +240,24 @@ export function AdminAccountsDailySettlementPage() {
               <button
                 type="button"
                 onClick={() => exportDailySettlementsExcel(dateFilteredRecords)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors shadow-card"
-                title="Export daily settlement history to Excel (.xls)"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors shadow-card"
+                title={t('EXPORT_EXCEL_TITLE')}
               >
                 <FileSpreadsheet size={13} className="text-success-text" aria-hidden="true" />
                 <span>Excel</span>
               </button>
               <button
                 type="button"
-                  onClick={() =>
-                    printDailySettlementSummary(
-                      dateFilteredRecords,
-                      selectedBranch ? selectedBranch.name : t('FILTERS.ALL_BRANCHES'),
-                      dateModeLabel
-                    )
-                  }
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors shadow-card"
-                  title={t('PRINT_SUMMARY')}
-                >
+                onClick={() =>
+                  printDailySettlementSummary(
+                    dateFilteredRecords,
+                    selectedBranch ? selectedBranch.name : t('FILTERS.ALL_BRANCHES'),
+                    dateModeLabel
+                  )
+                }
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors shadow-card"
+                title={t('PRINT_SUMMARY')}
+              >
                   <Printer size={13} className="text-info-text" aria-hidden="true" />
                   <span>{t('PRINT_SUMMARY')}</span>
                 </button>

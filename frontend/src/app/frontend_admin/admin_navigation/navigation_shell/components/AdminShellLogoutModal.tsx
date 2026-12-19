@@ -3,6 +3,7 @@
 // RESPONSIBILITY: AdminShellLogoutModal component owned by application_infrastructure_components.
 
 import { LogOut, User } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 
 interface AdminShellLogoutModalProps {
@@ -30,6 +31,18 @@ export function AdminShellLogoutModal({
   onCancel,
   onConfirm,
 }: AdminShellLogoutModalProps) {
+  const cancelBtnRef = useRef<HTMLButtonElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!open || typeof document === 'undefined') return;
+    previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    cancelBtnRef.current?.focus();
+    return () => {
+      previousFocusRef.current?.focus();
+    };
+  }, [open]);
+
   if (!open || typeof document === 'undefined') return null;
 
   return createPortal(
@@ -38,7 +51,7 @@ export function AdminShellLogoutModal({
       aria-modal="true"
       aria-labelledby="admin-logout-title"
       aria-describedby="admin-logout-desc"
-      className="fixed inset-0 z-[99999] flex items-center justify-center p-4"
+      className="fixed inset-0 z-30 flex items-center justify-center p-4"
       data-testid="admin-logout-overlay"
     >
       <button
@@ -72,17 +85,18 @@ export function AdminShellLogoutModal({
             <p className="truncate text-xs font-semibold text-text-primary">{userName} ({administratorLabel})</p>
             {userEmail ? <p className="truncate text-caption text-text-secondary">{userEmail}</p> : null}
           </div>
-          <span className="rounded border border-warning bg-warning-bg px-1.5 py-0.5 text-micro font-bold text-warning-text">
-            ADMIN
+          <span className="rounded border border-warning bg-warning-bg px-1.5 py-0.5 text-micro font-bold uppercase text-warning-text">
+            {administratorLabel}
           </span>
         </div>
 
         <div className="mt-4 flex items-center justify-end gap-2.5">
           <button
+            ref={cancelBtnRef}
             type="button"
             data-testid="admin-logout-cancel"
             onClick={onCancel}
-            className="min-h-11 cursor-pointer rounded-lg border border-border bg-transparent px-4 py-2 text-sm text-text-secondary hover:bg-surface-hover hover:text-text-primary motion-safe:transition-colors"
+            className="min-h-11 cursor-pointer rounded-lg border border-border bg-transparent px-4 py-2 text-sm text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
           >
             {cancelLabel}
           </button>

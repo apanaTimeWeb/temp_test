@@ -1,5 +1,6 @@
 import { ADMIN_DASHBOARD_OVERVIEW_API } from '@/app/frontend_admin/admin_dashboard/dashboard_overview/config/admin_dashboard_overview.url_config';
 import { apiFetch } from '@/lib/api';
+import { ApiResponseError } from '@/lib/apiSchema';
 import { z } from 'zod';
 
 const RawOverviewSchema = z.object({
@@ -71,7 +72,7 @@ export async function fetchAdminDashboardOverview(
   const qs = buildDashboardWindowQs(params);
   const res = await apiFetch<unknown>(`${ADMIN_DASHBOARD_OVERVIEW_API.GET}${qs}`, { method: 'GET' });
   if (!res.success) {
-    throw new Error(res.message || 'Failed to load dashboard overview');
+    throw new ApiResponseError(res.message || 'Failed to load dashboard overview');
   }
   const parsed = RawOverviewSchema.safeParse(res.data ?? {});
   if (!parsed.success) {
@@ -87,7 +88,7 @@ export async function fetchAdminDashboardBranchSummary(
   const qs = buildDashboardWindowQs(params);
   const res = await apiFetch<unknown>(`${ADMIN_DASHBOARD_OVERVIEW_API.BRANCH_SUMMARY}${qs}`, { method: 'GET' });
   if (!res.success) {
-    throw new Error(res.message || 'Failed to load branch leaderboard');
+    throw new ApiResponseError(res.message || 'Failed to load branch leaderboard');
   }
   const parsed = RawBranchSummaryPayloadSchema.safeParse(res.data ?? {});
   if (!parsed.success) {

@@ -4,6 +4,7 @@
 import { AdminFinancePaymentInvoiceModal } from '@/app/frontend_admin/admin_finance/finance_payments/components/AdminFinancePaymentInvoiceModal';
 import { AdminFinancePaymentReceiptModal } from '@/app/frontend_admin/admin_finance/finance_payments/components/AdminFinancePaymentReceiptModal';
 import { AdminFinancePaymentsKpiGrid } from '@/app/frontend_admin/admin_finance/finance_payments/components/AdminFinancePaymentsKpiGrid';
+import { AdminFinancePaymentsMobileCards } from '@/app/frontend_admin/admin_finance/finance_payments/components/AdminFinancePaymentsMobileCards';
 import useAdminFinancePaymentsQuery from '@/app/frontend_admin/admin_finance/finance_payments/hooks/useAdminFinancePaymentsQuery';
 import type { AdminFinancePaymentApiRecord } from '@/app/frontend_admin/admin_finance/finance_payments/schemas/AdminFinancePaymentsSchema';
 import type { AdminFinancePayment } from '@/app/frontend_admin/admin_finance/finance_payments/types/AdminFinancePaymentsComponentTypes';
@@ -30,7 +31,7 @@ import { toast } from 'sonner';
 
 const ADMIN_FINANCE_MODE_BADGE: Record<AdminFinancePayment['mode'], string> = {
   cash: 'inline-flex min-h-6 items-center gap-1 rounded-full border border-success bg-success-bg px-2.5 py-0.5 text-badge font-semibold capitalize whitespace-nowrap text-success-text',
-  upi: 'inline-flex min-h-6 items-center gap-1 rounded-full border border-border-focus bg-primary-subtle px-2.5 py-0.5 text-badge font-semibold capitalize whitespace-nowrap text-primary',
+  upi: 'inline-flex min-h-6 items-center gap-1 rounded-full border border-border-focus bg-primary-subtle px-2.5 py-0.5 text-badge font-semibold capitalize whitespace-nowrap text-primary-text',
   card: 'inline-flex min-h-6 items-center gap-1 rounded-full border border-purple-text bg-purple-bg px-2.5 py-0.5 text-badge font-semibold capitalize whitespace-nowrap text-purple-text',
   bank: 'inline-flex min-h-6 items-center gap-1 rounded-full border border-info bg-info-bg px-2.5 py-0.5 text-badge font-semibold capitalize whitespace-nowrap text-info-text',
   unknown: 'inline-flex min-h-6 items-center gap-1 rounded-full border border-border bg-card px-2.5 py-0.5 text-badge font-semibold capitalize whitespace-nowrap text-text-secondary',
@@ -130,6 +131,29 @@ export function AdminFinancePaymentsPage() {
     toast.success(t('CSV_DOWNLOADED'), { id: 'admin_finance-finance_payments-components-AdminFinancePaymentsPage-toast-98-1' });
   };
 
+  const handleDownloadPdf = (payment: AdminFinancePayment) => {
+    downloadPaymentInvoicePdf(payment);
+    toast.success(`Downloading Tax Invoice PDF (${payment.receiptNumber})`, { id: 'admin-finance-payments-row-pdf' });
+  };
+
+  const handleEmailReceipt = (payment: AdminFinancePayment) => {
+    if (!payment.studentEmail) {
+      toast.error(t('EMAIL_MISSING'), { id: 'admin-finance-payments-email-missing' });
+      return;
+    }
+    openFinanceMailtoClient(
+      payment.studentEmail,
+      `Fee Payment Receipt - ${payment.receiptNumber} - Smart Library`,
+      `Dear ${payment.studentName},\n\nThank you for your fee payment!\n\nReceipt No: ${payment.receiptNumber}\nDate: ${formatDate(payment.date)}\nAmount: ${formatAdminFinanceApiAmount(payment.amount, payment.currencyCode, payment.amountUnit)}\nPayment Mode: ${payment.mode.toUpperCase()}\nStatus: Verified & Confirmed.\n\nSmart Library Accounts Division`,
+    );
+  };
+
+  const handleShareWhatsApp = (payment: AdminFinancePayment) => {
+    const text = `Hello ${payment.studentName}, thank you for your payment!\nReceipt No: ${payment.receiptNumber}\nDate: ${formatDate(payment.date)}\nAmount: ${formatAdminFinanceApiAmount(payment.amount, payment.currencyCode, payment.amountUnit)}\nMode: ${payment.mode.toUpperCase()}\nStatus: Verified & Confirmed.\nSmart Library Admin`;
+    const popup = window.open(buildWhatsAppLink(payment.studentPhone, text), '_blank', 'noopener,noreferrer');
+    if (popup) popup.opener = null;
+  };
+
   const renderModeLabel = (mode: AdminFinancePayment['mode']) => mode === 'cash' ? t('CASH') : mode === 'upi' ? t('UPI') : mode === 'card' ? t('CARD') : mode === 'bank' ? t('BANK_TRANSFER') : t('UNKNOWN');
 
   const columns = useMemo<readonly DataGridColumn<AdminFinancePayment>[]>(() => [
@@ -170,16 +194,16 @@ export function AdminFinancePaymentsPage() {
           <div className="flex flex-wrap items-center gap-2.5 rounded-xl border border-border bg-surface-highlight p-2 shadow-card">
             <div className="flex flex-wrap items-center rounded-lg bg-card p-1 border border-border">
               {(['all', 'today', 'this_week', 'this_month', 'custom'] as const).map((r) => (
-                <button key={r} type="button" onClick={() => { setTimeRange(r); setUrlTablePage0(0); }} className={`inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold motion-safe:transition-colors cursor-pointer ${timeRange === r ? 'bg-primary text-on-primary shadow-card' : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'}`}>
+                <button key={r} type="button" aria-pressed={timeRange === r} onClick={() => { setTimeRange(r); setUrlTablePage0(0); }} className={`inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer ${timeRange === r ? 'bg-primary text-on-primary shadow-card' : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'}`}>
                   {r === 'all' ? t('RANGE_ALL_TIME') : r === 'today' ? t('RANGE_TODAY') : r === 'this_week' ? t('RANGE_THIS_WEEK') : r === 'this_month' ? t('RANGE_THIS_MONTH') : <><Calendar className="h-3 w-3" aria-hidden="true" />{t('RANGE_CUSTOM')}</>}
                 </button>
               ))}
             </div>
             {timeRange === 'custom' && (
               <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                <input type="date" value={customStartDate} onChange={(e) => { setCustomStartDate(e.target.value); setUrlTablePage0(0); }} aria-label="Start date" className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-primary" />
+                <input type="date" value={customStartDate} onChange={(e) => { setCustomStartDate(e.target.value); setUrlTablePage0(0); }} aria-label="Start date" className="min-h-11 rounded-lg border border-border-input bg-input px-2.5 py-1 text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring" />
                 <span className="text-text-secondary">to</span>
-                <input type="date" value={customEndDate} onChange={(e) => { setCustomEndDate(e.target.value); setUrlTablePage0(0); }} aria-label="End date" className="min-h-11 rounded-lg border border-border bg-input px-2.5 py-1 text-xs text-text-primary focus:outline-none focus:ring-1 focus:ring-primary" />
+                <input type="date" value={customEndDate} onChange={(e) => { setCustomEndDate(e.target.value); setUrlTablePage0(0); }} aria-label="End date" className="min-h-11 rounded-lg border border-border-input bg-input px-2.5 py-1 text-xs text-text-primary focus:outline-none focus:ring-2 focus:ring-focus-ring" />
               </div>
             )}
           </div>
@@ -191,10 +215,10 @@ export function AdminFinancePaymentsPage() {
       <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-3 shadow-card">
         <div className="relative flex-1 min-w-[200px] max-w-sm">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary pointer-events-none" aria-hidden="true" />
-          <input maxLength={100} type="text" placeholder={t('SEARCH_PLACEHOLDER')} value={search} onChange={(e) => { setSearch(e.target.value); setUrlTablePage0(0); }} className="min-h-11 w-full rounded-lg border border-border bg-input pl-9 pr-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
+          <input maxLength={100} type="text" placeholder={t('SEARCH_PLACEHOLDER')} value={search} onChange={(e) => { setSearch(e.target.value); setUrlTablePage0(0); }} className="min-h-11 w-full rounded-lg border border-border-input bg-input pl-9 pr-3 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" />
         </div>
         <label className="sr-only" htmlFor="finance-payment-mode">{t('FILTER_PAYMENT_MODE')}</label>
-        <select id="finance-payment-mode" className="min-h-11 rounded-lg border border-border bg-input px-3 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary w-36 cursor-pointer" value={modeFilter} onChange={(event) => { setModeFilter(parseModeFilter(event.target.value)); setUrlTablePage0(0); }}>
+        <select id="finance-payment-mode" className="min-h-11 rounded-lg border border-border-input bg-input px-3 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring w-36 cursor-pointer" value={modeFilter} onChange={(event) => { setModeFilter(parseModeFilter(event.target.value)); setUrlTablePage0(0); }}>
           <option value="all">{t('ALL_MODES')}</option>
           <option value="cash">{t('CASH')}</option>
           <option value="upi">{t('UPI')}</option>
@@ -224,40 +248,22 @@ export function AdminFinancePaymentsPage() {
         <div className="min-w-0 overflow-hidden rounded-xl border border-border bg-card shadow-card p-4" role="status" aria-label={t('LOADING_PAYMENTS')}><div className="motion-safe:animate-pulse rounded-sm bg-skeleton-base h-96 w-full" /></div>
       ) : (
         <div className="space-y-3">
-          <div className="grid gap-3 md:hidden" aria-label={t('PAYMENT_TITLE')}>
-            {visible.length === 0 ? (
-              <div className="rounded-xl border border-border bg-card p-6 text-center text-sm text-text-secondary">{allPayments.length > 0 ? `No payments found for ${timeRangeLabel} in ${selectedBranch?.name ?? 'the selected view'}.` : t('PAYMENT_EMPTY')}</div>
-            ) : (
-              <>
-                {visible.slice(urlTablePage0 * 25, (urlTablePage0 + 1) * 25).map((payment) => (
-                  <article key={`mobile-${payment.id}`} className="rounded-xl border border-border bg-card p-4 shadow-card space-y-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <div><div className="font-bold text-text-primary">{payment.studentName}</div><div className="font-mono text-micro text-text-secondary">{payment.receiptNumber} · {payment.smartId}</div></div>
-                      <span className={ADMIN_FINANCE_MODE_BADGE[payment.mode]}>{renderModeLabel(payment.mode)}</span>
-                    </div>
-                    <dl className="grid grid-cols-2 gap-2 text-xs">
-                      <div><dt className="text-text-secondary">{t('AMOUNT')}</dt><dd className="font-bold text-text-primary">{formatAdminFinanceApiAmount(payment.amount, payment.currencyCode, payment.amountUnit)}</dd></div>
-                      <div><dt className="text-text-secondary">{t('DATE')}</dt><dd className="text-text-primary">{formatDate(payment.date)}</dd></div>
-                    </dl>
-                    {payment.status === 'valid' ? (
-                      <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-border">
-                        <button type="button" className="inline-flex min-h-11 min-w-11 flex-1 items-center justify-center gap-1 rounded-lg border border-border-focus bg-primary-subtle px-2.5 text-xs font-semibold text-primary" onClick={() => setReceiptModalPayment(payment)} aria-label={t('VIEW_RECEIPT', { number: payment.receiptNumber })}><Receipt size={15} aria-hidden="true" /></button>
-                        <button type="button" className="inline-flex min-h-11 min-w-11 flex-1 items-center justify-center gap-1 rounded-lg border border-info bg-info-bg px-2.5 text-xs font-semibold text-info-text" onClick={() => setInvoiceModalPayment(payment)} aria-label={t('VIEW_INVOICE', { number: payment.receiptNumber })}><FileText size={15} aria-hidden="true" /></button>
-                        <button type="button" className="inline-flex min-h-11 min-w-11 flex-1 items-center justify-center gap-1 rounded-lg border border-success bg-success-bg px-2.5 text-xs font-semibold text-success-text" onClick={() => { downloadPaymentInvoicePdf(payment); toast.success(`Downloading Tax Invoice PDF (${payment.receiptNumber})`, { id: 'admin-finance-payments-row-pdf' }); }} aria-label={`Download PDF invoice for ${payment.receiptNumber}`}><Download size={15} aria-hidden="true" /></button>
-                      </div>
-                    ) : null}
-                  </article>
-                ))}
-                {visible.length > 25 ? (
-                  <div className="flex items-center justify-between pt-2">
-                    <button type="button" disabled={urlTablePage0 === 0} onClick={() => setUrlTablePage0(Math.max(0, urlTablePage0 - 1))} className="min-h-11 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-primary disabled:opacity-50">&larr;</button>
-                    <span className="text-xs text-text-secondary">{urlTablePage0 + 1} / {Math.ceil(visible.length / 25)}</span>
-                    <button type="button" disabled={(urlTablePage0 + 1) * 25 >= visible.length} onClick={() => setUrlTablePage0(urlTablePage0 + 1)} className="min-h-11 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold text-text-primary disabled:opacity-50">&rarr;</button>
-                  </div>
-                ) : null}
-              </>
-            )}
-          </div>
+          <AdminFinancePaymentsMobileCards
+            payments={visible}
+            allPaymentsCount={allPayments.length}
+            page={urlTablePage0}
+            pageSize={25}
+            timeRangeLabel={timeRangeLabel}
+            selectedBranchName={selectedBranch?.name}
+            modeBadgeClass={ADMIN_FINANCE_MODE_BADGE}
+            renderModeLabel={renderModeLabel}
+            onPageChange={setUrlTablePage0}
+            onViewReceipt={setReceiptModalPayment}
+            onViewInvoice={setInvoiceModalPayment}
+            onDownloadPdf={handleDownloadPdf}
+            onEmailReceipt={handleEmailReceipt}
+            onShareWhatsApp={handleShareWhatsApp}
+          />
           <div className="hidden md:block min-w-0 overflow-hidden rounded-xl border border-border bg-card shadow-card">
             <div className="min-w-0 rounded-lg border border-border bg-card overflow-hidden" aria-busy={false}>
               <DataGrid rowData={visible} columnDefs={columns} rowHeight={56} pagination pageSize={25} emptyMessage={visible.length === 0 && allPayments.length > 0 ? `No payments found for ${timeRangeLabel} in ${selectedBranch?.name ?? 'the selected view'}.` : t('PAYMENT_EMPTY')} page={urlTablePage0} onPageChange={setUrlTablePage0} />

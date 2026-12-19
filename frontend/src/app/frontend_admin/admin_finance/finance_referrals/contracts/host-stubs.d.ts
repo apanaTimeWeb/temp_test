@@ -5,6 +5,14 @@
  */
 declare module '@/lib/api' {
   export function apiFetch<TResponse = unknown>(path: string, options?: RequestInit): Promise<TResponse>;
+  export class ApiResponseError extends Error {
+    errorCode?: string;
+    statusCode?: number;
+    requestId?: string;
+    validationErrors?: Array<{ field: string; message: string }>;
+    constructor(message: string, details?: { errorCode?: string; statusCode?: number; requestId?: string; validationErrors?: Array<{ field: string; message: string }> });
+  }
+
 }
 declare module '@/lib/logger' {
   export function logger(...args: unknown[]): void;

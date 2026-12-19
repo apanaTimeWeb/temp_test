@@ -88,7 +88,7 @@ export function AdminFinanceRefundDetailModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg p-1.5 text-on-primary hover:opacity-80 motion-safe:transition-opacity focus:outline-none focus:ring-2 focus:ring-primary"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-1.5 text-on-primary hover:opacity-80 motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-primary"
               aria-label="Close dialog"
             >
               <X className="h-5 w-5" aria-hidden="true" />
@@ -225,7 +225,7 @@ export function AdminFinanceRefundDetailModal({
                   onApprove(refund);
                   onClose();
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-success text-on-primary px-3.5 py-2 text-xs font-semibold shadow-card hover:opacity-90 motion-safe:transition-opacity"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-success text-on-success px-3.5 py-2 text-xs font-semibold shadow-card hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity"
               >
                 <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                 Approve Refund
@@ -256,7 +256,7 @@ export function AdminFinanceRefundDetailModal({
                     onClose();
                   }
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-info text-on-primary hover:opacity-90 px-3.5 py-2 text-xs font-semibold shadow-card motion-safe:transition-opacity"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-info text-on-info hover:opacity-90 px-3.5 py-2 text-xs font-semibold shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity"
                 title="Record transaction UTR and issue refund receipt"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
@@ -284,7 +284,7 @@ export function AdminFinanceRefundDetailModal({
             <button
               type="button"
               onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold text-on-primary shadow-card hover:opacity-95 motion-safe:transition-opacity"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold text-on-primary shadow-card hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity"
             >
               <Printer className="h-3.5 w-3.5" aria-hidden="true" />
               Print Voucher

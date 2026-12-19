@@ -1,7 +1,7 @@
 'use client';
 // DATA FLOW: AdminFinanceAutoSuspendPage -> useAdminFinanceAutoSuspendData -> admin_finance_auto_suspend.api -> backend.
 
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import {
   fetchAdminAutoSuspendRules,
@@ -27,13 +27,11 @@ export function useAdminFinanceAutoSuspendData(
   const rulesQuery = useQuery({
     queryKey: ADMIN_FINANCE_AUTO_SUSPEND_QUERY_KEYS.rules(scope),
     queryFn: () => fetchAdminAutoSuspendRules(selectedBranchId),
-    placeholderData: keepPreviousData,
   });
 
   const membersQuery = useQuery({
     queryKey: ADMIN_FINANCE_AUTO_SUSPEND_QUERY_KEYS.suspendedMembers(scope),
     queryFn: () => fetchAdminSuspendedMembers(selectedBranchId),
-    placeholderData: keepPreviousData,
   });
 
   const { suspended, memberUuidMap } = useMemo(() => {

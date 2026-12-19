@@ -11,6 +11,7 @@ import type {
 } from '@/app/frontend_admin/admin_assets/assets_register/types/AdminAssetsRegisterTypes';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { createIdempotencyKey } from '@/lib/api';
+import { ApiResponseError } from '@/lib/apiSchema';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef } from 'react';
@@ -60,7 +61,7 @@ export function useAdminAssetsRegisterMutations() {
         });
         return true;
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : t('MODAL_ADD.ERROR_TOAST'), {
+        toast.error(err instanceof ApiResponseError ? err.message : t('MODAL_ADD.ERROR_TOAST'), {
           id: `asset-create-err-${payload.assetCode}`,
         });
         return false;
@@ -80,7 +81,7 @@ export function useAdminAssetsRegisterMutations() {
         });
         return true;
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : t('MODAL_AMC.ERROR_TOAST'), {
+        toast.error(err instanceof ApiResponseError ? err.message : t('MODAL_AMC.ERROR_TOAST'), {
           id: `asset-amc-err-${payload.assetId}`,
         });
         return false;

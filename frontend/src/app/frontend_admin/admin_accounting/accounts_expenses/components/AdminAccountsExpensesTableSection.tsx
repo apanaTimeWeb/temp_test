@@ -62,18 +62,18 @@ function ExpenseActionButtons({
   return (
     <div className="inline-flex flex-wrap items-center gap-1.5">
       {showVoucher && onViewVoucher && (
-        <button type="button" onClick={() => onViewVoucher(expense)} className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-primary hover:bg-surface-hover">
+        <button type="button" onClick={() => onViewVoucher(expense)} className="inline-flex min-h-11 items-center gap-1 rounded-lg border border-border bg-card px-3 text-xs font-semibold text-primary-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring">
           <Eye className="h-3.5 w-3.5" aria-hidden="true" />
           <span>{t('VIEW_SHORT')}</span>
         </button>
       )}
       {isPending && onRequestApprove && (
-        <button type="button" onClick={(e) => { e.stopPropagation(); onRequestApprove(expense); }} title={t('APPROVE')} aria-label={t('APPROVE')} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg bg-success p-1.5 text-on-primary shadow-card hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success motion-safe:transition-transform motion-safe:hover:scale-105">
+        <button type="button" onClick={(e) => { e.stopPropagation(); onRequestApprove(expense); }} title={t('APPROVE')} aria-label={t('APPROVE')} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg bg-success p-1.5 text-on-success shadow-card hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-transform motion-safe:hover:scale-105">
           <Check className="h-4 w-4" aria-hidden="true" />
         </button>
       )}
       {isPending && onRequestReject && (
-        <button type="button" onClick={(e) => { e.stopPropagation(); onRequestReject(expense); }} title={t('REJECT')} aria-label={t('REJECT')} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-danger bg-danger-bg p-1.5 text-danger-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger motion-safe:transition-transform motion-safe:hover:scale-105">
+        <button type="button" onClick={(e) => { e.stopPropagation(); onRequestReject(expense); }} title={t('REJECT')} aria-label={t('REJECT')} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-danger bg-danger-bg p-1.5 text-danger-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-transform motion-safe:hover:scale-105">
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
       )}
@@ -144,7 +144,7 @@ export function AdminAccountsExpensesTableSection({
           <div className="flex items-center gap-1.5 flex-wrap">
             <span className="font-semibold text-text-primary text-xs sm:text-sm">{params.data.description}</span>
             {params.data.isPettyCashRequest && <span className="rounded bg-warning-bg border border-warning px-1.5 py-0.5 text-xs font-bold text-warning-text">Petty Cash</span>}
-            {params.data.vendorName && <span className="rounded bg-primary-subtle border border-border-focus px-1.5 py-0.5 text-xs font-medium text-primary">{params.data.vendorName}</span>}
+            {params.data.vendorName && <span className="rounded bg-primary-subtle border border-border-focus px-1.5 py-0.5 text-xs font-medium text-primary-text">{params.data.vendorName}</span>}
           </div>
           {params.data.notes && <span className="text-xs text-text-secondary truncate max-w-sm mt-0.5" title={params.data.notes}>{params.data.notes}</span>}
           {params.data.rejectionReason && <span className="text-xs text-danger-text font-medium mt-0.5">Reason: {params.data.rejectionReason}</span>}
@@ -203,7 +203,7 @@ export function AdminAccountsExpensesTableSection({
       width: 95,
       sortable: false,
       cellRenderer: (params: DataGridCellParams<AdminAccountingExpense>) => (
-        <button type="button" onClick={(e) => { e.stopPropagation(); if (onViewVoucher) onViewVoucher(params.data); }} title={t('VIEW_VOUCHER')} className="inline-flex min-h-11 items-center gap-1 justify-center rounded-lg border border-border bg-card px-2.5 py-1 text-xs font-semibold text-primary hover:bg-surface-hover hover:border-border-focus motion-safe:transition-colors">
+        <button type="button" onClick={(e) => { e.stopPropagation(); if (onViewVoucher) onViewVoucher(params.data); }} title={t('VIEW_VOUCHER')} className="inline-flex min-h-11 items-center gap-1 justify-center rounded-lg border border-border bg-card px-2.5 py-1 text-xs font-semibold text-primary-text hover:bg-surface-hover hover:border-border-focus focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors">
           <Eye className="h-3.5 w-3.5" aria-hidden="true" />
           <span>{t('VIEW_SHORT')}</span>
         </button>
@@ -232,7 +232,7 @@ export function AdminAccountsExpensesTableSection({
             {expenses.map((expense) => {
               const catKey = CATEGORY_TRANSLATION_KEY[expense.category as keyof typeof CATEGORY_TRANSLATION_KEY];
               return (
-                <article key={expense.id} className="rounded-xl border border-border bg-surface-highlight/40 p-4 space-y-3">
+                <article key={expense.id} className="rounded-xl border border-border bg-surface-highlight p-4 space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-text-primary break-words">{expense.description}</p>
@@ -243,8 +243,17 @@ export function AdminAccountsExpensesTableSection({
                   <div className="flex flex-wrap items-center gap-2 text-xs">
                     <span className="inline-flex items-center rounded-md border border-border px-2 py-0.5 font-medium bg-card text-text-primary">{catKey ? t(catKey) : expense.category}</span>
                     <span className="uppercase font-semibold text-text-secondary">{expense.mode}</span>
+                    {expense.isPettyCashRequest && <span className="rounded bg-warning-bg border border-warning px-1.5 py-0.5 font-bold text-warning-text">Petty Cash</span>}
+                    {expense.vendorName && <span className="rounded bg-primary-subtle border border-border-focus px-1.5 py-0.5 font-medium text-primary-text">{expense.vendorName}</span>}
+                    {expense.amount > 200000 && (
+                      <span className="rounded bg-warning-bg border border-warning px-1.5 py-0.5 font-bold text-warning-text">
+                        &gt; {formatAdminAccountingCurrency(200000, locale)}
+                      </span>
+                    )}
                     <ExpenseStatusBadge status={expense.status ?? 'APPROVED'} t={t} />
                   </div>
+                  {expense.notes && <p className="text-xs text-text-secondary break-words">{expense.notes}</p>}
+                  {expense.rejectionReason && <p className="text-xs text-danger-text font-medium break-words">Reason: {expense.rejectionReason}</p>}
                   <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2.5 text-xs">
                     <span className="text-text-secondary truncate">{t('REQUESTED_BY')}: <strong className="text-text-primary">{displayValue(expense.requestedBy ?? expense.paidBy)}</strong></span>
                     <ExpenseActionButtons expense={expense} canMutate={canMutate} t={t} onRequestApprove={onRequestApprove} onRequestReject={onRequestReject} onRequestDelete={onRequestDelete} onViewVoucher={onViewVoucher} showVoucher />

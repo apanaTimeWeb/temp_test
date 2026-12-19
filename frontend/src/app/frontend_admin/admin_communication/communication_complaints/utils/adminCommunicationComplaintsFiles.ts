@@ -62,7 +62,7 @@ export function exportComplaintsExcel(filtered: Complaint[]): void {
   ];
   const rows = filtered.map((c) => [
     c.id, c.title, c.category ?? 'General', c.priority ?? 'MEDIUM', c.student,
-    c.studentPhone ?? '-', c.seatNumber ?? '-', c.branchName ?? 'Downtown Central',
+    c.studentPhone ?? '—', c.seatNumber ?? '—', c.branchName ?? '—',
     c.status, c.date, c.resolvedDate, c.resolvedBy, c.resolvedNote || '-',
   ]);
   const html = `

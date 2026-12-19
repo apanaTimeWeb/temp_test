@@ -190,9 +190,10 @@ export function AdminNavigationSidebar({
             type="button"
             className="admin-sidebar-toggle min-h-11 min-w-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             onClick={mobileOpen ? closeMobile : toggle}
+            aria-expanded={mobileOpen ? true : !collapsed}
             aria-label={mobileOpen ? t('CLOSE_SIDEBAR') : t('TOGGLE_SIDEBAR')}
           >
-            {mobileOpen ? <X size={18} strokeWidth={2} /> : <Menu size={18} strokeWidth={2} />}
+            {mobileOpen ? <X size={18} strokeWidth={2} aria-hidden="true" /> : <Menu size={18} strokeWidth={2} aria-hidden="true" />}
           </button>
           {expanded && (
             <Link
@@ -206,9 +207,9 @@ export function AdminNavigationSidebar({
               <div className="flex flex-col min-w-0 justify-center">
                 <span className="admin-sidebar-brand-name flex items-center leading-none">
                   <span className="text-text-primary font-extrabold tracking-tight">Library</span>
-                  <span className="text-primary font-black ml-0.5">OS</span>
+                  <span className="text-primary-text font-black ml-0.5">OS</span>
                 </span>
-                <span className="text-[10px] font-bold uppercase tracking-normal text-primary leading-none mt-1 truncate">
+                <span className="text-micro font-bold uppercase tracking-normal text-primary-text leading-none mt-1 truncate">
                   {t('ADMINISTRATOR') ?? 'Admin'}
                 </span>
               </div>

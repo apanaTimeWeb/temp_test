@@ -1,5 +1,6 @@
 'use client';
 
+import { ApiResponseError } from '@/lib/apiSchema';
 import { AdminCouponsDialog } from '@/app/frontend_admin/admin_members/members_coupons/components/AdminMembersCouponsDialog';
 import AdminCouponsOverviewSection, {
   formatAdminCouponsDate,
@@ -72,7 +73,7 @@ export default function AdminCouponsPage() {
             toast.success(t('DEMO_COUPON_CREATED', { code: created.code }), { id: 'admin-coupons-created' });
           },
           onError: (err) => {
-            toast.error(err instanceof Error ? err.message : t('MUTATIONS_UNAVAILABLE'), { id: 'admin-coupons-mutations-unavailable' });
+            toast.error(err instanceof ApiResponseError ? err.message : t('MUTATIONS_UNAVAILABLE'), { id: 'admin-coupons-mutations-unavailable' });
           },
         }
       );
@@ -89,7 +90,7 @@ export default function AdminCouponsPage() {
         setCouponToDelete(null);
       },
       onError: (err) => {
-        toast.error(err instanceof Error ? err.message : t('MUTATIONS_UNAVAILABLE'), { id: 'admin-coupons-mutations-unavailable' });
+        toast.error(err instanceof ApiResponseError ? err.message : t('MUTATIONS_UNAVAILABLE'), { id: 'admin-coupons-mutations-unavailable' });
         setCouponToDelete(null);
       },
     });
@@ -194,7 +195,7 @@ export default function AdminCouponsPage() {
                       toast.success(`Coupon ${data.code} updated to ${nextApiStatus}.`, { id: 'admin-coupons-toggled' });
                     },
                     onError: (err) => {
-                      toast.error(err instanceof Error ? err.message : 'Failed to update coupon status', { id: 'admin-coupons-toggle-error' });
+                      toast.error(err instanceof ApiResponseError ? err.message : 'Failed to update coupon status', { id: 'admin-coupons-toggle-error' });
                     },
                   },
                 );

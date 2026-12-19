@@ -2,7 +2,7 @@ import { ADMIN_DASHBOARD_REPORTS_API } from '@/app/frontend_admin/admin_dashboar
 import { AdminDashboardReportsAnalyticsApiResponseSchema } from '@/app/frontend_admin/admin_dashboard/dashboard_reports/schemas/AdminDashboardReportsAnalyticsApiSchema';
 import type { AdminDashboardReportsAnalyticsApiRecord } from '@/app/frontend_admin/admin_dashboard/dashboard_reports/types/AdminDashboardReportsComponentTypes';
 import { apiFetch } from '@/lib/api';
-import { parseApiResponseData } from '@/lib/apiSchema';
+import { ApiResponseError, parseApiResponseData } from '@/lib/apiSchema';
 
 function normalizeReportsEnvelope(rawPayload: unknown): unknown {
   if (!rawPayload || typeof rawPayload !== 'object') return rawPayload;
@@ -12,7 +12,7 @@ function normalizeReportsEnvelope(rawPayload: unknown): unknown {
       typeof env.message === 'string' && env.message.trim().length > 0
         ? env.message
         : 'Failed to load dashboard reports';
-    throw new Error(message);
+    throw new ApiResponseError(message);
   }
   if (env.data && !Array.isArray(env.data) && typeof env.data === 'object') {
     const obj = env.data as Record<string, unknown>;

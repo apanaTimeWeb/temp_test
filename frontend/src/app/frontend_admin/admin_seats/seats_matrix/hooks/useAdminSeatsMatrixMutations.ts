@@ -1,5 +1,6 @@
 'use client';
 
+import { ApiResponseError } from '@/lib/apiSchema';
 import { ADMIN_SEAT_MATRIX_QUERY_KEYS } from '@/app/frontend_admin/admin_seats/seats_matrix/api/admin_seats_matrix.query_keys';
 import {
   allocateAdminMatrixSeat,
@@ -81,7 +82,7 @@ export function useAdminSeatsMatrixMutations() {
         },
         onError: (err) => {
           statusKeyRef.current = null;
-          toast.error(err instanceof Error ? err.message : 'Failed to update seat status', { id: 'admin-seat-matrix-status-error' });
+          toast.error(err instanceof ApiResponseError ? err.message : 'Failed to update seat status', { id: 'admin-seat-matrix-status-error' });
         },
       },
     );
@@ -117,7 +118,7 @@ export function useAdminSeatsMatrixMutations() {
           onDone();
         },
         onError: (err) => {
-          toast.error(err instanceof Error ? err.message : 'Failed to allocate seat', { id: 'admin-seat-matrix-allocate-error' });
+          toast.error(err instanceof ApiResponseError ? err.message : 'Failed to allocate seat', { id: 'admin-seat-matrix-allocate-error' });
         },
       },
     );
@@ -136,7 +137,7 @@ export function useAdminSeatsMatrixMutations() {
           onDone();
         },
         onError: (err) => {
-          toast.error(err instanceof Error ? err.message : 'Failed to vacate seat', { id: 'admin-seat-matrix-vacate-error' });
+          toast.error(err instanceof ApiResponseError ? err.message : 'Failed to vacate seat', { id: 'admin-seat-matrix-vacate-error' });
         },
       },
     );
@@ -167,7 +168,7 @@ export function useAdminSeatsMatrixMutations() {
           onUpdated({ ...selectedSeat, shift: nextShift });
         },
         onError: (err) => {
-          toast.error(err instanceof Error ? err.message : 'Failed to update seat shift', { id: 'admin-seat-matrix-shift-error' });
+          toast.error(err instanceof ApiResponseError ? err.message : 'Failed to update seat shift', { id: 'admin-seat-matrix-shift-error' });
         },
       },
     );

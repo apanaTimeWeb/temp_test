@@ -2,7 +2,8 @@ import AdminMembersDirectoryBulkImportModal from '@/app/frontend_admin/admin_mem
 import AdminMembersDirectoryDataToolsView from '@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectoryDataToolsView';
 import { AdminMembersDirectoryKpiGrid } from '@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectoryKpiGrid';
 import { AdminMembersDirectoryMemberDetailCard } from '@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectoryMemberDetailCard';
-import { grantAdminMemberWaiver, mapDirectoryDomainToMember } from '@/app/frontend_admin/admin_members/members_directory/api/admin_members_directory_api';
+import { mapDirectoryDomainToMember } from '@/app/frontend_admin/admin_members/members_directory/api/admin_members_directory_api';
+import { grantAdminMemberWaiver } from '@/app/frontend_admin/admin_members/members_directory/api/admin_members_directory_ledger.api';
 import { buildAdminMembersDemoExcel } from '@/app/frontend_admin/admin_members/members_directory/utils/adminMembersDirectorySpreadsheet';
 import { ADMIN_MEMBERS_FIXTURES } from '@/app/frontend_admin/admin_members/members_directory/mocks/fixtures/AdminMembersDirectoryFixtures';
 import adminMembersMessages from '@/app/frontend_admin/admin_members/members_directory/locales/admin_members_directory_en.json';

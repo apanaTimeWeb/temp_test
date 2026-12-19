@@ -2,6 +2,7 @@
 // RESPONSIBILITY: Renders and updates tenant login security policy (session timeout, max failed attempts, MFA requirement).
 // DATA FLOW: AdminSettingsSecurityPage -> useAdminSecurityPolicyState -> PUT /api/v1/admin/settings/security/policy.
 
+import { ApiResponseError } from '@/lib/apiSchema';
 import { useAdminSecurityPolicyState } from '@/app/frontend_admin/admin_settings/settings_security/hooks/useAdminSettingsSecurityTabState';
 import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
 import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
@@ -83,7 +84,7 @@ export default function AdminSettingsSecurityPolicyPanel() {
       toast.success('Security policy updated', { id: 'admin-security-policy-saved' });
       setEditing(false);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to update security policy', {
+      toast.error(err instanceof ApiResponseError ? err.message : 'Failed to update security policy', {
         id: 'admin-security-policy-error',
       });
     }
@@ -114,7 +115,7 @@ export default function AdminSettingsSecurityPolicyPanel() {
 
       {isError && (
         <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
-          <span>{error instanceof Error ? error.message : 'Failed to load security policy'}</span>
+          <span>{error instanceof ApiResponseError ? error.message : 'Failed to load security policy'}</span>
           <button type="button" onClick={() => void reload()} className="inline-flex min-h-11 items-center rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover">
             {t('RETRY')}
           </button>

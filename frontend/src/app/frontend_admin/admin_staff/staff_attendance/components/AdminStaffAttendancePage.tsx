@@ -1,5 +1,6 @@
 'use client';
 
+import { ApiResponseError } from '@/lib/apiSchema';
 import { AdminStaffAttendanceLogTable } from '@/app/frontend_admin/admin_staff/staff_attendance/components/AdminStaffAttendanceLogTable';
 import {
 AdminStaffAttendanceInspectModal,
@@ -134,7 +135,7 @@ export function AdminStaffAttendancePage() {
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
           <div>
             <p className="font-semibold">{t('ERR_TITLE')}</p>
-            <p className="text-xs">{model.error instanceof Error ? model.error.message : t('ERR_DESC')}</p>
+            <p className="text-xs">{model.error instanceof ApiResponseError ? model.error.message : t('ERR_DESC')}</p>
           </div>
           {model.reload && (
             <button

@@ -21,6 +21,7 @@ import {
   normalizeRoster,
 } from '@/app/frontend_admin/admin_staff/staff_attendance/utils/adminStaffAttendanceNormalizers';
 import { createIdempotencyKey } from '@/lib/api';
+import { ApiResponseError } from '@/lib/apiSchema';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useMemo, useRef } from 'react';
@@ -153,7 +154,7 @@ export function useAdminStaffAttendanceData(effectiveBranchId: string, attendanc
       toast.success(t('TOAST_REGULARIZE_SUCCESS', { name: target?.staffName ?? 'Staff Member' }), { id: 'admin-staff-attendance-regularize' });
       return true;
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to regularize attendance', { id: 'admin-staff-attendance-regularize-error' });
+      toast.error(err instanceof ApiResponseError ? err.message : 'Failed to regularize attendance', { id: 'admin-staff-attendance-regularize-error' });
       return false;
     }
   }, [records, regularizeMutation, t]);
@@ -165,7 +166,7 @@ export function useAdminStaffAttendanceData(effectiveBranchId: string, attendanc
       await leaveDecisionMutation.mutateAsync({ leaveId, status: action === 'APPROVE' ? 'APPROVED' : 'REJECTED', idempotencyKey });
       toast.success(action === 'APPROVE' ? `Leave approved for ${target?.staffName}` : `Leave rejected for ${target?.staffName}`, { id: 'admin-staff-attendance-leave' });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to update leave decision', { id: 'admin-staff-attendance-leave-error' });
+      toast.error(err instanceof ApiResponseError ? err.message : 'Failed to update leave decision', { id: 'admin-staff-attendance-leave-error' });
     }
   }, [leaveDecisionMutation, leaveRequests]);
 

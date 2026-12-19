@@ -55,7 +55,7 @@ export default function AdminDashboardOverviewMain() {
     }
   }, [timeRange, customStartDate, customEndDate, pathname, router, searchParams]);
 
-  const { selectedBranchId, isSyncing, isError, errorMessage, remoteOverview, rawMetrics, dynamicRevenue, handleSyncOverview } =
+  const { isSyncing, isError, errorMessage, remoteOverview, rawMetrics, dynamicRevenue, handleSyncOverview } =
     useAdminDashboardOverviewData(timeRange, customStartDate, customEndDate);
 
   const periodLabel = timeRange === 'today' ? t('HORIZON_TODAY') : timeRange === 'this_week' ? t('HORIZON_THIS_WEEK') : timeRange === 'custom' ? t('HORIZON_CUSTOM_RANGE') : t('HORIZON_THIS_MONTH');
@@ -68,7 +68,6 @@ export default function AdminDashboardOverviewMain() {
       value: rawMetrics.branches,
       subtext: rawMetrics.branchesSub,
       Icon: Building2,
-      trend: selectedBranchId === 'all' ? t('KPI_BRANCHES_TREND_ALL') : t('KPI_BRANCHES_TREND_SINGLE'),
       theme: 'bg-info-bg text-info-text border border-info',
     },
     {
@@ -78,7 +77,6 @@ export default function AdminDashboardOverviewMain() {
       value: rawMetrics.members,
       subtext: rawMetrics.membersSub,
       Icon: Users,
-      trend: t('KPI_MEMBERS_TREND'),
       theme: 'bg-success-bg text-success-text border border-success',
     },
     {
@@ -88,7 +86,6 @@ export default function AdminDashboardOverviewMain() {
       value: rawMetrics.occupancy,
       subtext: rawMetrics.occupancySub,
       Icon: Armchair,
-      trend: t('KPI_OCCUPANCY_TREND'),
       theme: 'bg-primary-subtle text-primary border border-border-focus',
     },
     {
@@ -98,7 +95,6 @@ export default function AdminDashboardOverviewMain() {
       value: dynamicRevenue.value,
       subtext: dynamicRevenue.subtext,
       Icon: WalletCards,
-      trend: t('KPI_REVENUE_TREND'),
       theme: 'bg-warning-bg text-warning-text border border-warning',
     },
   ];
@@ -203,6 +199,7 @@ export default function AdminDashboardOverviewMain() {
               <button
                 key={opt.id}
                 type="button"
+                aria-pressed={timeRange === opt.id}
                 onClick={() => setTimeRange(opt.id)}
                 className={`min-h-11 px-3.5 py-1 text-xs font-bold rounded-lg motion-safe:transition-colors cursor-pointer ${
                   timeRange === opt.id
@@ -220,20 +217,20 @@ export default function AdminDashboardOverviewMain() {
             <div className="flex items-center gap-2 flex-wrap text-xs bg-card p-1.5 rounded-xl border border-border">
               <label className="flex items-center gap-1.5 text-text-secondary">
                 <span className="text-xs font-semibold">{t('DATE_FROM')}</span>
-                <input maxLength={100}
+                <input
                   type="date"
                   value={customStartDate}
                   onChange={(e) => setCustomStartDate(e.target.value)}
-                  className="min-h-11 px-2.5 py-1 bg-input border border-border rounded-lg text-xs text-text-primary outline-none focus:border-border-focus"
+                  className="min-h-11 px-2.5 py-1 bg-input border border-border rounded-lg text-xs text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus:border-border-focus"
                 />
               </label>
               <label className="flex items-center gap-1.5 text-text-secondary">
                 <span className="text-xs font-semibold">{t('DATE_TO')}</span>
-                <input maxLength={100}
+                <input
                   type="date"
                   value={customEndDate}
                   onChange={(e) => setCustomEndDate(e.target.value)}
-                  className="min-h-11 px-2.5 py-1 bg-input border border-border rounded-lg text-xs text-text-primary outline-none focus:border-border-focus"
+                  className="min-h-11 px-2.5 py-1 bg-input border border-border rounded-lg text-xs text-text-primary outline-none focus-visible:ring-2 focus-visible:ring-focus-ring focus:border-border-focus"
                 />
               </label>
               {(customStartDate || customEndDate) && (
@@ -243,7 +240,8 @@ export default function AdminDashboardOverviewMain() {
                     setCustomStartDate('');
                     setCustomEndDate('');
                   }}
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center p-1 text-text-secondary hover:text-danger-text rounded motion-safe:transition-colors"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center p-1 text-text-secondary hover:text-danger-text rounded motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                  aria-label={t('CLEAR_CUSTOM_DATES')}
                   title={t('CLEAR_CUSTOM_DATES')}
                 >
                   <X size={14} aria-hidden="true" />

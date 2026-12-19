@@ -4,6 +4,7 @@
 import { AdminLockersMatrixBulkGenerateModal } from '@/app/frontend_admin/admin_lockers/lockers_matrix/components/AdminLockersMatrixBulkGenerateModal';
 import { AdminLockersMatrixDetailModal } from '@/app/frontend_admin/admin_lockers/lockers_matrix/components/AdminLockersMatrixDetailModal';
 import { AdminLockersMatrixDisplayViews } from '@/app/frontend_admin/admin_lockers/lockers_matrix/components/AdminLockersMatrixDisplayViews';
+import { AdminLockersMatrixHeader } from '@/app/frontend_admin/admin_lockers/lockers_matrix/components/AdminLockersMatrixHeader';
 import AdminLockersLockerMatrixStats from '@/app/frontend_admin/admin_lockers/lockers_matrix/components/AdminLockersMatrixLockerMatrixStats';
 import { AdminLockersMatrixSettingsModal, type LockerPricingPolicy } from '@/app/frontend_admin/admin_lockers/lockers_matrix/components/AdminLockersMatrixSettingsModal';
 import { useAdminLockersLockerMatrix, useAdminLockerPolicy } from '@/app/frontend_admin/admin_lockers/lockers_matrix/hooks/useAdminLockersMatrixLockerMatrix';
@@ -12,9 +13,8 @@ import type { AdminLockersLockerMatrixViewModel } from '@/app/frontend_admin/adm
 import { printLockersMatrixRoster } from '@/app/frontend_admin/admin_lockers/lockers_matrix/utils/adminLockersMatrixPrintHtml';
 import { exportLockersMatrixCsv, exportLockersMatrixExcel } from '@/app/frontend_admin/admin_lockers/lockers_matrix/utils/adminLockersMatrixSpreadsheet';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
-import { Download, FileSpreadsheet, KeyRound, Layers, LayoutGrid, List, Plus, Printer, Search, Settings, ShieldAlert } from 'lucide-react';
-import { formatAdminLockersMatrixCurrency } from '@/app/frontend_admin/admin_lockers/lockers_matrix/utils/formatAdminLockersMatrixCurrency';
-import { useLocale, useTranslations } from 'next-intl';
+import { Search, ShieldAlert } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
@@ -30,7 +30,6 @@ const LEGEND_ITEMS: Array<{ label: string; dot: string }> = [
 
 export function AdminLockersLockerMatrixPage() {
   const t = useTranslations('ADMIN_LOCKERS');
-  const locale = useLocale();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -138,115 +137,32 @@ export function AdminLockersLockerMatrixPage() {
 
   return (
     <div className="min-w-0 space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <span className="inline-flex items-center gap-1 rounded-full border border-border-focus bg-primary-subtle px-2.5 py-0.5 text-micro font-semibold text-primary">
-            Locker Asset Custody &amp; Allocation
-          </span>
-          <h1 className="text-2xl font-bold tracking-tight text-text-primary flex items-center gap-2 mt-1">
-            <KeyRound size={22} className="text-primary" aria-hidden="true" />
-            {selectedBranch ? `${selectedBranch.name} Locker Matrix` : t('lockerMatrixTitle')}
-          </h1>
-          <p className="text-xs text-text-secondary mt-0.5">Real-time visual locker inventory, student key allotment, and branch maintenance audit</p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex items-center gap-1 bg-card p-1 rounded-xl border border-border">
-            <button
-              type="button"
-              onClick={() => {
-                setViewMode('grid');
-                syncUrlParams({ view: 'grid' });
-              }}
-              aria-pressed={viewMode === 'grid'}
-              className={`inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold motion-safe:transition-colors cursor-pointer ${
-                viewMode === 'grid' ? 'bg-primary text-on-primary shadow-card' : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
-              }`}
-            >
-              <LayoutGrid size={14} aria-hidden="true" /> Grid View
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setViewMode('table');
-                syncUrlParams({ view: 'table' });
-              }}
-              aria-pressed={viewMode === 'table'}
-              className={`inline-flex min-h-11 items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold motion-safe:transition-colors cursor-pointer ${
-                viewMode === 'table' ? 'bg-primary text-on-primary shadow-card' : 'text-text-secondary hover:text-text-primary hover:bg-surface-hover'
-              }`}
-            >
-              <List size={14} aria-hidden="true" /> Table View
-            </button>
-          </div>
-
-          <button type="button" onClick={() => setIsAddOpen((prev) => !prev)} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-primary bg-primary px-3.5 py-1.5 text-xs font-semibold text-on-primary hover:bg-primary-hover motion-safe:transition-colors shadow-card cursor-pointer">
-            <Plus size={14} aria-hidden="true" />
-            <span>Add Locker</span>
-          </button>
-          <button type="button" onClick={() => setIsBulkOpen(true)} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3.5 py-1.5 text-xs font-semibold text-primary hover:opacity-90 motion-safe:transition-opacity shadow-card cursor-pointer" title="Generate consecutive lockers from X to Y">
-            <Layers size={14} aria-hidden="true" />
-            <span>Bulk Generate Lockers</span>
-          </button>
-          <button type="button" onClick={() => setIsSettingsOpen(true)} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border-focus bg-primary-subtle px-3.5 py-1.5 text-xs font-semibold text-primary hover:opacity-90 motion-safe:transition-opacity shadow-card cursor-pointer" title="Configure Monthly Rent & Refundable Security Deposit">
-            <Settings size={14} aria-hidden="true" />
-            <span>{t('settingsButtonLabel', { amount: formatAdminLockersMatrixCurrency(pricingPolicy.monthlyRent, locale) })}</span>
-          </button>
-          <button type="button" onClick={() => exportLockersMatrixCsv(visibleLockers, activeBranchFilter)} disabled={visibleLockers.length === 0} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-info bg-info-bg px-3.5 py-1.5 text-xs font-semibold text-info-text hover:opacity-90 motion-safe:transition-opacity shadow-card cursor-pointer disabled:opacity-40" title="Export Locker Allotment List to CSV">
-            <Download size={14} aria-hidden="true" />
-            <span>Export CSV</span>
-          </button>
-          <button type="button" onClick={() => exportLockersMatrixExcel(visibleLockers, activeBranchFilter)} disabled={visibleLockers.length === 0} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-success bg-success-bg px-3.5 py-1.5 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-opacity shadow-card cursor-pointer disabled:opacity-40" title="Export Locker Allotment List to Excel (.xls)">
-            <FileSpreadsheet size={14} aria-hidden="true" />
-            <span>Excel</span>
-          </button>
-          <button type="button" onClick={() => printLockersMatrixRoster(visibleLockers, activeBranchFilter, stats, pricingPolicy)} disabled={visibleLockers.length === 0} className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-border bg-surface-highlight px-3.5 py-1.5 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors shadow-card cursor-pointer disabled:opacity-40" title="Print Locker Custody & Allotment Roster">
-            <Printer size={14} aria-hidden="true" />
-            <span>Print</span>
-          </button>
-        </div>
-      </div>
-
-      {isAddOpen && (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            createLocker(selectedBranchId, newLockerCode, () => {
-              setNewLockerCode('');
-              setIsAddOpen(false);
-            });
-          }}
-          className="flex flex-wrap items-center gap-2.5 rounded-2xl border border-border bg-card p-3.5 shadow-card"
-        >
-          <label htmlFor="new-locker-code" className="text-xs font-semibold text-text-secondary">
-            New Locker Code:
-          </label>
-          <input
-            id="new-locker-code"
-            maxLength={32}
-            required
-            type="text"
-            placeholder="e.g. L-25"
-            value={newLockerCode}
-            onChange={(e) => setNewLockerCode(e.target.value)}
-            className="min-h-11 rounded-xl border border-border bg-input px-3 py-1.5 text-xs font-mono text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none"
-          />
-          <button
-            type="submit"
-            disabled={isCreatingLocker}
-            className="min-h-11 rounded-xl bg-primary px-4 py-1.5 text-xs font-semibold text-on-primary hover:bg-primary-hover motion-safe:transition-colors cursor-pointer disabled:opacity-50"
-          >
-            {isCreatingLocker ? 'Creating…' : 'Create Locker'}
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsAddOpen(false)}
-            className="min-h-11 rounded-xl border border-border bg-surface-highlight px-3.5 py-1.5 text-xs font-semibold text-text-secondary hover:text-text-primary"
-          >
-            Cancel
-          </button>
-        </form>
-      )}
+      <AdminLockersMatrixHeader
+        selectedBranchName={selectedBranch?.name}
+        viewMode={viewMode}
+        onViewModeChange={(mode) => {
+          setViewMode(mode);
+          syncUrlParams({ view: mode });
+        }}
+        isAddOpen={isAddOpen}
+        onToggleAdd={() => setIsAddOpen((prev) => !prev)}
+        newLockerCode={newLockerCode}
+        onNewLockerCodeChange={setNewLockerCode}
+        isCreatingLocker={isCreatingLocker}
+        onCreateLockerSubmit={() =>
+          createLocker(selectedBranchId, newLockerCode, () => {
+            setNewLockerCode('');
+            setIsAddOpen(false);
+          })
+        }
+        onOpenBulk={() => setIsBulkOpen(true)}
+        onOpenSettings={() => setIsSettingsOpen(true)}
+        pricingPolicy={pricingPolicy}
+        hasVisibleLockers={visibleLockers.length > 0}
+        onExportCsv={() => exportLockersMatrixCsv(visibleLockers, activeBranchFilter)}
+        onExportExcel={() => exportLockersMatrixExcel(visibleLockers, activeBranchFilter)}
+        onPrint={() => printLockersMatrixRoster(visibleLockers, activeBranchFilter, stats, pricingPolicy)}
+      />
 
       <AdminLockersLockerMatrixStats
         total={stats.total}
@@ -270,13 +186,13 @@ export function AdminLockersLockerMatrixPage() {
                 setSearchQuery(nextQ);
                 syncUrlParams({ q: nextQ });
               }}
-              className="min-h-11 w-full rounded-xl border border-border bg-input pl-9 pr-3 py-1.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none"
+              className="min-h-11 w-full rounded-xl border border-border-input bg-input pl-9 pr-3 py-1.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-border-focus focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             />
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             {(['all', 'free', 'occupied', 'maintenance'] as const).map((filter) => (
-              <button key={filter} type="button" onClick={() => { setStatusFilter(filter); syncUrlParams({ status: filter }); }} className={`min-h-11 rounded-lg px-3 py-1 text-xs font-semibold motion-safe:transition-colors cursor-pointer ${statusFilter === filter ? 'bg-primary text-on-primary shadow-card' : 'border border-border bg-surface-highlight text-text-secondary hover:text-text-primary hover:bg-surface-hover'}`}>
+              <button key={filter} type="button" aria-pressed={statusFilter === filter} onClick={() => { setStatusFilter(filter); syncUrlParams({ status: filter }); }} className={`min-h-11 rounded-lg px-3 py-1 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer ${statusFilter === filter ? 'bg-primary text-on-primary shadow-card' : 'border border-border bg-surface-highlight text-text-secondary hover:text-text-primary hover:bg-surface-hover'}`}>
                 {filter === 'all' ? 'All Lockers' : filter === 'free' ? 'Available Free' : filter === 'occupied' ? 'Occupied' : 'Maintenance'}
               </button>
             ))}
@@ -300,7 +216,7 @@ export function AdminLockersLockerMatrixPage() {
         ) : errorMessage ? (
           <div className="py-16 text-center">
             <p className="mb-3 text-danger-text font-semibold">{errorMessage}</p>
-            <button type="button" className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover motion-safe:transition-colors cursor-pointer" onClick={() => { void lockerMatrixQuery.refetch(); }}>{t('retry')}</button>
+            <button type="button" className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-on-primary shadow-card hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer" onClick={() => { void lockerMatrixQuery.refetch(); }}>{t('retry')}</button>
           </div>
         ) : visibleLockers.length === 0 ? (
           <div className="py-16 text-center text-text-secondary">{t('noLockersFound')}</div>

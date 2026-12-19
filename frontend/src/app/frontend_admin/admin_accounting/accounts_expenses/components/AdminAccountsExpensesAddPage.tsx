@@ -1,7 +1,8 @@
 'use client';
 // RESPONSIBILITY: Owns the add-expense form and protects unsubmitted changes.
 
-import { ADMIN_ACCOUNTING_EXPENSE_CATEGORIES,ADMIN_ACCOUNTS_EXPENSES_ROUTES } from '@/app/frontend_admin/admin_accounting/accounts_expenses/config/admin_accounts_expenses.url_config';
+import { ADMIN_ACCOUNTS_EXPENSES_ROUTES } from '@/app/frontend_admin/admin_accounting/accounts_expenses/config/admin_accounts_expenses.url_config';
+import { ADMIN_ACCOUNTING_EXPENSE_CATEGORIES } from '@/app/frontend_admin/admin_accounting/accounts_expenses/constants/admin_accounts_expenses.constants';
 import { useAdminAccountsExpensesUnsavedChangesGuard } from '@/app/frontend_admin/admin_accounting/accounts_expenses/hooks/useAdminAccountsExpensesUnsavedChangesGuard';
 import { createAdminAccountingExpenseFormSchema,type AdminAccountingExpense,type AdminAccountingExpenseFormValues,type AdminAccountingExpenseValidationKey } from '@/app/frontend_admin/admin_accounting/accounts_expenses/schemas/AdminAccountsExpensesSchemas';
 import type { AdminAccountsExpensesAddPageProps } from '@/app/frontend_admin/admin_accounting/accounts_expenses/types/AdminAccountsExpensesComponentTypes';
@@ -184,8 +185,8 @@ export default function AdminAccountsExpensesAddPage({ onSaveExpense, onCancel }
           <textarea maxLength={1000} id="expense-notes" rows={2} className="mt-1 min-h-20 w-full rounded-md border border-border bg-input px-3 py-2 text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" {...form.register('notes')} />
         </div>
         <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
-          <button type="button" className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" onClick={requestCancel}>{t('CANCEL')}</button>
-          <button type="submit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-60" disabled={form.formState.isSubmitting}>
+          <button type="button" className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-primary-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" onClick={requestCancel}>{t('CANCEL')}</button>
+          <button type="submit" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-on-primary hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-60" disabled={form.formState.isSubmitting}>
             {form.formState.isSubmitting && <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" />}
             {form.formState.isSubmitting ? t('SAVING') : t('SAVE_EXPENSE')}
           </button>
@@ -196,8 +197,8 @@ export default function AdminAccountsExpensesAddPage({ onSaveExpense, onCancel }
           <DialogTitle>{t('UNSAVED_CHANGES_TITLE')}</DialogTitle>
           <DialogDescription>{t('UNSAVED_CHANGES_DESCRIPTION')}</DialogDescription>
           <DialogFooter>
-            <button type="button" className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" onClick={() => { setShowDiscardDialog(false); setPendingHref(null); }}>{t('KEEP_EDITING')}</button>
-            <button type="button" className="min-h-11 rounded-md bg-danger px-4 py-2 text-sm font-semibold text-on-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" onClick={discardAndNavigate}>{t('DISCARD_CHANGES')}</button>
+            <button type="button" className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-primary-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" onClick={() => { setShowDiscardDialog(false); setPendingHref(null); }}>{t('KEEP_EDITING')}</button>
+            <button type="button" className="min-h-11 rounded-md bg-danger px-4 py-2 text-sm font-semibold text-on-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring" onClick={discardAndNavigate}>{t('DISCARD_CHANGES')}</button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

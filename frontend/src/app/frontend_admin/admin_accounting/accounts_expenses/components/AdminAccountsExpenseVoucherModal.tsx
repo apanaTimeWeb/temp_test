@@ -83,7 +83,7 @@ export function AdminAccountsExpenseVoucherModal({
             type="button"
             onClick={onClose}
             aria-label="Close voucher dialog"
-            className="rounded-lg p-2 text-text-secondary hover:bg-surface-hover hover:text-text-primary motion-safe:transition-colors"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-2 text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -140,7 +140,7 @@ export function AdminAccountsExpenseVoucherModal({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="rounded-xl border border-border bg-card p-4 space-y-2.5">
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-text-secondary">
-                <Building2 className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                <Building2 className="h-3.5 w-3.5 text-primary-text" aria-hidden="true" />
                 Vendor / Payee Information
               </div>
               <div>
@@ -195,7 +195,7 @@ export function AdminAccountsExpenseVoucherModal({
                   href={expense.receiptUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
+                  className="inline-flex min-h-11 items-center gap-1 font-semibold text-primary-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
                 >
                   <FileText className="h-3.5 w-3.5" aria-hidden="true" />
                   View Original Attachment
@@ -211,7 +211,7 @@ export function AdminAccountsExpenseVoucherModal({
             <button
               type="button"
               onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
             >
               <Printer className="h-4 w-4" aria-hidden="true" />
               Print Voucher
@@ -219,7 +219,7 @@ export function AdminAccountsExpenseVoucherModal({
             <button
               type="button"
               onClick={handleShareWhatsApp}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-success bg-success-bg px-3 py-2 text-xs font-semibold text-success-text hover:opacity-90 motion-safe:transition-opacity"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-success bg-success-bg px-3 py-2 text-xs font-semibold text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity"
             >
               <Share2 className="h-4 w-4" aria-hidden="true" />
               WhatsApp
@@ -231,7 +231,7 @@ export function AdminAccountsExpenseVoucherModal({
               <button
                 type="button"
                 onClick={() => { onApprove(expense); onClose(); }}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-success px-3 py-2 text-xs font-semibold text-on-primary hover:opacity-90 motion-safe:transition-opacity shadow-card"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-success px-3 py-2 text-xs font-semibold text-on-success hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity shadow-card"
               >
                 <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                 Approve &amp; Release Cash
@@ -241,7 +241,7 @@ export function AdminAccountsExpenseVoucherModal({
               <button
                 type="button"
                 onClick={() => { onReject(expense); onClose(); }}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-danger bg-danger-bg px-3 py-2 text-xs font-semibold text-danger-text hover:opacity-90 motion-safe:transition-opacity"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-danger bg-danger-bg px-3 py-2 text-xs font-semibold text-danger-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-opacity"
               >
                 <XCircle className="h-4 w-4" aria-hidden="true" />
                 Reject
@@ -250,7 +250,7 @@ export function AdminAccountsExpenseVoucherModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-border bg-card px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
+              className="min-h-11 rounded-lg border border-border bg-card px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
             >
               Close
             </button>

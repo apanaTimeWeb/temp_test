@@ -1,5 +1,6 @@
 'use client';
 
+import { ApiResponseError } from '@/lib/apiSchema';
 import {
   useAdminPricingRules,
   useAdminPricingRulesMutation,
@@ -51,7 +52,7 @@ export function AdminMembersPlansPricingRuleSettings() {
         toast.success('Pricing rules saved successfully.', { id: 'admin-plans-pricing-rules-saved' });
       },
       onError: (err) => {
-        toast.error(err instanceof Error ? err.message : 'Failed to save pricing rules.', {
+        toast.error(err instanceof ApiResponseError ? err.message : 'Failed to save pricing rules.', {
           id: 'admin-plans-pricing-rules-error',
         });
       },

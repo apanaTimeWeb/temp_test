@@ -1,6 +1,7 @@
 'use client';
 // RESPONSIBILITY: AdminSeatMatrixSeatMatrixPage component owned by admin_seat_matrix; responsibility folder: admin_seat_matrix_components_views.
 
+import { ApiResponseError } from '@/lib/apiSchema';
 import AdminSeatsMatrixBulkGenerateModal from '@/app/frontend_admin/admin_seats/seats_matrix/components/AdminSeatsMatrixBulkGenerateModal';
 import {
   AdminSeatsMatrixFloorPlanView,
@@ -221,7 +222,7 @@ export function AdminSeatMatrixSeatMatrixPage() {
 
       {seatMatrixQuery.isError && (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
-          <span>{seatMatrixQuery.error instanceof Error ? seatMatrixQuery.error.message : 'Failed to load seat matrix'}</span>
+          <span>{seatMatrixQuery.error instanceof ApiResponseError ? seatMatrixQuery.error.message : 'Failed to load seat matrix'}</span>
           <button type="button" onClick={() => void seatMatrixQuery.refetch()} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-danger bg-card px-4 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover">
             Retry
           </button>

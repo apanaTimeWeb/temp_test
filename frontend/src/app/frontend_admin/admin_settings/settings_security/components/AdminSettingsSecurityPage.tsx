@@ -1,4 +1,5 @@
 'use client';
+import { ApiResponseError } from '@/lib/apiSchema';
 import AdminSettingsSecurityAuditTrailPanel from '@/app/frontend_admin/admin_settings/settings_security/components/AdminSettingsSecurityAuditTrailPanel';
 import AdminSecurityBlockedUsersPanel from '@/app/frontend_admin/admin_settings/settings_security/components/AdminSettingsSecurityBlockedUsersPanel';
 import AdminSecurityDeviceSessionsPanel from '@/app/frontend_admin/admin_settings/settings_security/components/AdminSettingsSecurityDeviceSessionsPanel';
@@ -44,7 +45,7 @@ export default function AdminSecurityPage() {
         id: `admin-security-revoke-${sessionId}`,
       });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to revoke session', {
+      toast.error(err instanceof ApiResponseError ? err.message : 'Failed to revoke session', {
         id: `admin-security-revoke-error-${sessionId}`,
       });
     }
@@ -57,7 +58,7 @@ export default function AdminSecurityPage() {
         id: 'admin-security-revoke-all-other',
       });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to terminate other sessions', {
+      toast.error(err instanceof ApiResponseError ? err.message : 'Failed to terminate other sessions', {
         id: 'admin-security-revoke-all-other-error',
       });
     }
@@ -117,7 +118,7 @@ export default function AdminSecurityPage() {
 
               {sessionsError && (
                 <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
-                  <span>{sessionsErrObj instanceof Error ? sessionsErrObj.message : 'Failed to load active sessions'}</span>
+                  <span>{sessionsErrObj instanceof ApiResponseError ? sessionsErrObj.message : 'Failed to load active sessions'}</span>
                   <button type="button" onClick={() => void reloadSessions()} className="inline-flex min-h-11 items-center rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover">
                     {t('RETRY')}
                   </button>

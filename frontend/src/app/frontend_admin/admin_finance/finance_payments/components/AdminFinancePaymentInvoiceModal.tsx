@@ -110,7 +110,7 @@ export function AdminFinancePaymentInvoiceModal({ payment, isOpen, onClose }: Ad
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg p-1.5 text-on-primary hover:opacity-80 motion-safe:transition-opacity focus:outline-none focus:ring-2 focus:ring-primary"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-1.5 text-on-primary hover:opacity-80 motion-safe:transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-on-primary"
               aria-label="Close dialog"
             >
               <X className="h-5 w-5" aria-hidden="true" />
@@ -233,7 +233,7 @@ export function AdminFinancePaymentInvoiceModal({ payment, isOpen, onClose }: Ad
             <button
               type="button"
               onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-primary text-on-primary hover:bg-primary-hover px-4 py-2 text-xs font-semibold shadow-card motion-safe:transition-colors focus:outline-none focus:ring-2 focus:ring-primary"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-primary text-on-primary hover:bg-primary-hover px-4 py-2 text-xs font-semibold shadow-card motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               <Printer className="h-3.5 w-3.5" aria-hidden="true" />
               Print Tax Invoice (A4)

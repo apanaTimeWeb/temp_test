@@ -10,6 +10,7 @@ import { ADMIN_ENQUIRIES_ENQUIRY_STATUS_BADGE } from '@/app/frontend_admin/admin
 import type { EnquiryStatus } from '@/app/frontend_admin/admin_members/members_enquiries/schemas/AdminMembersEnquiriesSchema';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { createIdempotencyKey } from '@/lib/api';
+import { ApiResponseError } from '@/lib/apiSchema';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
@@ -41,7 +42,7 @@ export default function useAdminEnquiriesEnquiryDetailPage(params: Promise<{ id:
       toast.success(`Lifecycle stage updated to ${vars.nextStatus}.`, { id: 'admin-enquiry-status-updated' });
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to update enquiry status', { id: 'admin-enquiry-status-error' });
+      toast.error(err instanceof ApiResponseError ? err.message : 'Failed to update enquiry status', { id: 'admin-enquiry-status-error' });
     },
   });
 
@@ -54,7 +55,7 @@ export default function useAdminEnquiriesEnquiryDetailPage(params: Promise<{ id:
       toast.success('Follow-up note recorded.', { id: 'admin-enquiry-followup-added' });
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to add follow-up', { id: 'admin-enquiry-followup-error' });
+      toast.error(err instanceof ApiResponseError ? err.message : 'Failed to add follow-up', { id: 'admin-enquiry-followup-error' });
     },
   });
 

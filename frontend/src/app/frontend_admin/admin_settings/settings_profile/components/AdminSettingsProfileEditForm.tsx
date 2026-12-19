@@ -1,6 +1,7 @@
 'use client';
 // RESPONSIBILITY: AdminProfileEditForm component owned by admin_profile; responsibility folder: admin_profile_forms.
 
+import { ApiResponseError } from '@/lib/apiSchema';
 import { useAdminSettingsProfileRecord } from '@/app/frontend_admin/admin_settings/settings_profile/hooks/useAdminSettingsProfileData';
 import { useAdminSettingsProfileMutations } from '@/app/frontend_admin/admin_settings/settings_profile/hooks/useAdminSettingsProfileMutations';
 import { AdminProfileEditSchema,getAdminProfileValidationMessageKey,type AdminProfileEditFormValues } from '@/app/frontend_admin/admin_settings/settings_profile/schemas/AdminSettingsProfileSchema';
@@ -60,7 +61,7 @@ export default function AdminProfileEditForm({ onDirtyChange }: AdminSettingsPro
       });
       toast.success('Profile settings saved successfully.', { id: 'admin_settings-settings_profile-components-AdminSettingsProfileEditForm-toast-27-1' });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to save profile settings.', { id: 'admin_settings-settings_profile-components-AdminSettingsProfileEditForm-toast-27-1' });
+      toast.error(err instanceof ApiResponseError ? err.message : 'Failed to save profile settings.', { id: 'admin_settings-settings_profile-components-AdminSettingsProfileEditForm-toast-27-1' });
     }
   });
 

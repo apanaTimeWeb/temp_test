@@ -35,7 +35,11 @@ export function AdminAccountsFinancialReportsCategoryBreakdown({
         {t('CATEGORY_BREAKDOWN')}
       </h2>
       <div className="space-y-4">
-        {sourceCategories.map((category) => {
+        {sourceCategories.length === 0 ? (
+          <p role="status" className="text-sm text-text-secondary py-4 text-center">
+            {t('CHART_NO_DATA')}
+          </p>
+        ) : sourceCategories.map((category) => {
           const pct = Math.min(100, Math.max(0, Math.round(category.pct)));
           const barColor = CATEGORY_BAR_COLORS[category.category] ?? 'bg-primary';
           const label = CATEGORY_TRANSLATION_KEY[category.category] ? t(CATEGORY_TRANSLATION_KEY[category.category]) : category.category;

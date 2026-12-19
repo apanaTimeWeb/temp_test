@@ -8,6 +8,7 @@ import {
 import type { AdminBranchEditFormValues } from '@/app/frontend_admin/admin_settings/settings_branches/components/AdminSettingsBranchesEditModal';
 import type { AdminSettingsBranchRecord } from '@/app/frontend_admin/admin_settings/settings_branches/types/AdminSettingsBranchesTypes';
 import { createIdempotencyKey } from '@/lib/api';
+import { ApiResponseError } from '@/lib/apiSchema';
 import { displayValue } from '@/lib/display_value';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef } from 'react';
@@ -39,7 +40,7 @@ export function useAdminSettingsBranchesData() {
     queryFn: async (): Promise<AdminSettingsBranchRecord[]> => {
       const res = await fetchAdminSettingsBranchesEnvelope();
       if (!res.success) {
-        throw new Error(res.message || 'Failed to load branches');
+        throw new ApiResponseError(res.message || 'Failed to load branches');
       }
       const rows = Array.isArray(res.data)
         ? res.data
@@ -60,7 +61,7 @@ export function useAdminSettingsBranchesData() {
     }) => {
       const res = await upsertAdminSettingsBranchEnvelope(vars.branchId, vars.dtoPayload, vars.idempotencyKey);
       if (!res.success) {
-        throw new Error(res.message || 'Failed to update branch settings');
+        throw new ApiResponseError(res.message || 'Failed to update branch settings');
       }
       return res.data;
     },
@@ -82,7 +83,7 @@ export function useAdminSettingsBranchesData() {
         vars.idempotencyKey,
       );
       if (!res.success) {
-        throw new Error(res.message || 'Failed to update branch status');
+        throw new ApiResponseError(res.message || 'Failed to update branch status');
       }
       return res.data;
     },
@@ -111,8 +112,7 @@ export function useAdminSettingsBranchesData() {
       toast.success(`Branch "${values.name}" details updated successfully`, { id: `admin-branch-save-${branchId}` });
       onDone();
     } catch (err) {
-      saveKeyRef.current = null;
-      toast.error(err instanceof Error ? err.message : 'Failed to update branch settings', { id: 'admin-branch-save-error' });
+      toast.error(err instanceof ApiResponseError ? err.message : 'Failed to update branch settings', { id: 'admin-branch-save-error' });
     }
   };
 
@@ -134,8 +134,7 @@ export function useAdminSettingsBranchesData() {
         { id: `admin-branch-toggle-${branchId}` }
       );
     } catch (err) {
-      toggleKeyRef.current = null;
-      toast.error(err instanceof Error ? err.message : 'Failed to update branch status', { id: 'admin-branch-status-error' });
+      toast.error(err instanceof ApiResponseError ? err.message : 'Failed to update branch status', { id: 'admin-branch-status-error' });
     }
   };
 

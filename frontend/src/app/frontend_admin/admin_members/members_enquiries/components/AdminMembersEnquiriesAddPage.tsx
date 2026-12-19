@@ -233,7 +233,7 @@ export function AdminEnquiriesAddPage() {
       </Dialog>
 
       {confirmDiscard && (
-        <div role="alertdialog" aria-modal="true" aria-labelledby="discard-title" className="fixed inset-0 z-60 flex items-center justify-center bg-overlay-backdrop p-4">
+        <div role="alertdialog" aria-modal="true" aria-labelledby="discard-title" className="fixed inset-0 z-50 flex items-center justify-center bg-overlay-backdrop p-4">
           <div className="w-full max-w-md rounded-xl border border-border bg-overlay p-6 shadow-dialog">
             <h3 id="discard-title" className="text-section-title font-semibold text-text-primary">{t('DISCARD_TITLE')}</h3>
             <p className="mt-2 text-body text-text-secondary">{t('DISCARD_MESSAGE')}</p>

@@ -1,5 +1,7 @@
 export interface QueryTenantScope {
   libraryId?: string | null;
+  branchId?: string | null;
+  userId?: string | null;
 }
 
 export interface AdminCommunicationWhatsappTemplatesFilters {
@@ -9,7 +11,16 @@ export interface AdminCommunicationWhatsappTemplatesFilters {
 
 export const adminCommunicationWhatsappTemplatesQueryKeys = {
   all: (scope: QueryTenantScope) =>
-    ['admin', 'communication', 'whatsapp-templates', { libraryId: scope.libraryId ?? null }] as const,
+    [
+      'admin',
+      'communication',
+      'whatsapp-templates',
+      {
+        libraryId: scope.libraryId ?? null,
+        branchId: scope.branchId ?? null,
+        userId: scope.userId ?? null,
+      },
+    ] as const,
   list: (scope: QueryTenantScope, filters?: AdminCommunicationWhatsappTemplatesFilters) =>
     [
       ...adminCommunicationWhatsappTemplatesQueryKeys.all(scope),

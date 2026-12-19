@@ -21,7 +21,7 @@ export default function AdminAccountingSeatGapTableSection({ rows, columns, empt
     <section className="min-w-0 overflow-hidden rounded-xl border border-border bg-card shadow-card p-4" aria-label={title}>
       {rows.length === 0 ? (
         <div className="flex min-h-56 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-border bg-card p-6 text-center py-12">
-          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary-subtle text-primary" aria-hidden="true">🪑</div>
+          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary-subtle text-primary-text" aria-hidden="true">🪑</div>
           <p className="text-section-title font-semibold text-text-primary">{emptyMessage}</p>
         </div>
       ) : (
@@ -30,7 +30,7 @@ export default function AdminAccountingSeatGapTableSection({ rows, columns, empt
             {rows.map((row) => (
               <article
                 key={`${row.seatNo}-${row.shift}-${row.floor}`}
-                className="rounded-xl border border-border bg-surface-highlight/40 p-4 space-y-2.5"
+                className="rounded-xl border border-border bg-surface-highlight p-4 space-y-2.5"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
@@ -42,10 +42,10 @@ export default function AdminAccountingSeatGapTableSection({ rows, columns, empt
                     </p>
                   </div>
                   <span
-                    className={`inline-flex min-h-6 items-center rounded-full border border-transparent px-2.5 py-0.5 text-xs font-semibold capitalize ${
+                    className={`inline-flex min-h-6 items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize ${
                       row.status === 'vacant'
-                        ? 'bg-warning-bg text-warning-text border-warning-bg'
-                        : 'bg-danger-bg text-danger-text border-danger-bg'
+                        ? 'bg-warning-bg text-warning-text border-warning'
+                        : 'bg-danger-bg text-danger-text border-danger'
                     }`}
                   >
                     {row.status === 'vacant' ? t('VACANT') : t('MAINTENANCE')}

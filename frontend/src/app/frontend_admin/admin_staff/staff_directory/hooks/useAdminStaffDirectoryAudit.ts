@@ -10,6 +10,7 @@ import {
 import { ADMIN_STAFF_DIRECTORY_QUERY_KEYS } from '@/app/frontend_admin/admin_staff/staff_directory/api/admin_staff_directory.query_keys';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { createIdempotencyKey } from '@/lib/api';
+import { ApiResponseError } from '@/lib/apiSchema';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef } from 'react';
 import { toast } from 'sonner';
@@ -34,7 +35,7 @@ export function useAdminStaffSessions(staffId?: string) {
       toast.success('Staff session revoked.', { id: 'admin-staff-directory-session-revoked' });
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to revoke session', {
+      toast.error(err instanceof ApiResponseError ? err.message : 'Failed to revoke session', {
         id: 'admin-staff-directory-session-revoke-error',
       });
     },

@@ -1,5 +1,6 @@
 'use client';
 
+import { ApiResponseError } from '@/lib/apiSchema';
 import AdminPlansDeleteDialog from '@/app/frontend_admin/admin_members/members_plans/components/AdminMembersPlansDeleteDialog';
 import AdminPlansFormDialog from '@/app/frontend_admin/admin_members/members_plans/components/AdminMembersPlansFormDialog';
 import { AdminMembersPlansKpiGrid } from '@/app/frontend_admin/admin_members/members_plans/components/AdminMembersPlansKpiGrid';
@@ -98,7 +99,7 @@ export default function AdminPlansPage() {
         setEditingId(null);
       },
       onError: (err: unknown) => {
-        toast.error(err instanceof Error ? err.message : t('PERSISTENCE_BLOCKED'), { id: 'admin_members-members_plans-components-AdminMembersPlansPage-toast-35-1' });
+        toast.error(err instanceof ApiResponseError ? err.message : t('PERSISTENCE_BLOCKED'), { id: 'admin_members-members_plans-components-AdminMembersPlansPage-toast-35-1' });
       },
     };
     if (editing && editingId) updateMutation.mutate({ id: editingId, payload }, callbacks);
@@ -116,7 +117,7 @@ export default function AdminPlansPage() {
           });
         },
         onError: (err) => {
-          toast.error(err instanceof Error ? err.message : t('PERSISTENCE_BLOCKED'), {
+          toast.error(err instanceof ApiResponseError ? err.message : t('PERSISTENCE_BLOCKED'), {
             id: 'admin_members-members_plans-components-AdminMembersPlansPage-toast-35-1',
           });
         },
@@ -134,7 +135,7 @@ export default function AdminPlansPage() {
         setDeleteId(null);
       },
       onError: (err) => {
-        toast.error(err instanceof Error ? err.message : t('DELETE_BLOCKED'), { id: 'admin_members-members_plans-components-AdminMembersPlansPage-toast-53-3' });
+        toast.error(err instanceof ApiResponseError ? err.message : t('DELETE_BLOCKED'), { id: 'admin_members-members_plans-components-AdminMembersPlansPage-toast-53-3' });
         setDeleteId(null);
       },
     });

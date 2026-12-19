@@ -6,10 +6,18 @@ import {
   AdminSuspendedMemberSchema,
 } from '@/app/frontend_admin/admin_finance/finance_auto_suspend/schemas/admin_finance_auto_suspend.schemas';
 import { apiFetch } from '@/lib/api';
+import { ApiResponseError } from '@/lib/apiSchema';
 
-function assertApiSuccess<T>(res: { success: boolean; data?: T; message?: string }, fallbackMsg: string): T {
+function assertApiSuccess<T>(
+  res: { success: boolean; data?: T; message?: string; errorCode?: string; statusCode?: number; requestId?: string },
+  fallbackMsg: string,
+): T {
   if (!res.success || res.data === undefined) {
-    throw new Error(res.message && res.message.trim().length > 0 ? res.message : fallbackMsg);
+    throw new ApiResponseError(res.message && res.message.trim().length > 0 ? res.message : fallbackMsg, {
+      errorCode: res.errorCode,
+      statusCode: res.statusCode,
+      requestId: res.requestId,
+    });
   }
   return res.data;
 }

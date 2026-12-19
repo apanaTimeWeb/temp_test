@@ -1,7 +1,7 @@
 import { ADMIN_COMMUNICATION_COMPLAINTS_API } from '@/app/frontend_admin/admin_communication/communication_complaints/config/admin_communication_complaints.url_config';
 import { AdminCommunicationComplaintListSchema } from '@/app/frontend_admin/admin_communication/communication_complaints/schemas/AdminCommunicationComplaintsSchema';
 import { apiFetch, createIdempotencyKey } from '@/app/frontend_admin/lib/api';
-import { normalizeArrayEnvelope, parseApiResponseData } from '@/lib/apiSchema';
+import { ApiResponseError, normalizeArrayEnvelope, parseApiResponseData } from '@/lib/apiSchema';
 
 const STATUS_QUERY_MAP: Record<string, string> = {
   Open: 'OPEN',
@@ -54,7 +54,12 @@ export async function createAdminCommunicationComplaint(
     body: JSON.stringify(body),
   });
   if (res && typeof res === 'object' && 'success' in res && !(res as { success?: boolean }).success) {
-    throw new Error((res as { message?: string }).message || 'Failed to create complaint');
+    const fail = res as { message?: string; errorCode?: string; statusCode?: number; requestId?: string };
+    throw new ApiResponseError(fail.message || 'Failed to create complaint', {
+      errorCode: fail.errorCode,
+      statusCode: fail.statusCode,
+      requestId: fail.requestId,
+    });
   }
   return res;
 }
@@ -75,7 +80,12 @@ export async function updateAdminCommunicationComplaintStatus(
     body: JSON.stringify(body),
   });
   if (res && typeof res === 'object' && 'success' in res && !(res as { success?: boolean }).success) {
-    throw new Error((res as { message?: string }).message || 'Failed to update complaint status');
+    const fail = res as { message?: string; errorCode?: string; statusCode?: number; requestId?: string };
+    throw new ApiResponseError(fail.message || 'Failed to update complaint status', {
+      errorCode: fail.errorCode,
+      statusCode: fail.statusCode,
+      requestId: fail.requestId,
+    });
   }
   return res;
 }

@@ -17,6 +17,7 @@ import { mapApiNoticesToUi } from '@/app/frontend_admin/admin_communication/comm
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { DataGrid } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
+import { ApiResponseError } from '@/lib/apiSchema';
 import { displayValue } from '@/lib/display_value';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertTriangle, Plus, Radio } from 'lucide-react';
@@ -150,7 +151,7 @@ export function AdminCommunicationNoticesPage() {
       }
       setShowAdd(false); setEditItem(null); setIsEmergencyMode(false); noticeForm.reset(BLANK_NOTICE_DEFAULTS);
     } catch (err) {
-      showToast(err instanceof Error ? err.message : t('NOTICE_SAVE_ERROR'));
+      showToast(err instanceof ApiResponseError ? err.message : t('NOTICE_SAVE_ERROR'));
     }
   };
 
@@ -162,7 +163,7 @@ export function AdminCommunicationNoticesPage() {
       showToast(t('NOTICE_BROADCASTED', { title: target.title, count: res?.data?.recipientCount ?? 0 }));
       setBroadcastItem(null);
     } catch (err) {
-      showToast(err instanceof Error ? err.message : t('NOTICE_BROADCAST_ERROR'));
+      showToast(err instanceof ApiResponseError ? err.message : t('NOTICE_BROADCAST_ERROR'));
     }
   };
 
@@ -174,7 +175,7 @@ export function AdminCommunicationNoticesPage() {
       showToast(t('NOTICE_DELETED', { title: deleteItem.title }));
       setDeleteItem(null);
     } catch (err) {
-      showToast(err instanceof Error ? err.message : t('NOTICE_DELETE_BLOCKED_TOAST'));
+      showToast(err instanceof ApiResponseError ? err.message : t('NOTICE_DELETE_BLOCKED_TOAST'));
     }
   };
 
@@ -196,7 +197,7 @@ export function AdminCommunicationNoticesPage() {
 
   const colDefs = useMemo(() => buildAdminCommunicationNoticeColumns({ t, isDemoMode: false, onEdit: openEdit, onBroadcast: setBroadcastItem, onDelete: setDeleteItem }), [t, openEdit]);
   const errorMessage = noticesQuery.isError
-    ? (noticesQuery.error instanceof Error && noticesQuery.error.message ? noticesQuery.error.message : t('NOTICE_UNKNOWN_ERROR'))
+    ? (noticesQuery.error instanceof ApiResponseError && noticesQuery.error.message ? noticesQuery.error.message : t('NOTICE_UNKNOWN_ERROR'))
     : null;
 
   return (
@@ -216,11 +217,11 @@ export function AdminCommunicationNoticesPage() {
           <p className="text-sm text-text-secondary">{t('NOTICE_PAGE_SUBTITLE')}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
-          <button type="button" data-testid="admin_communication-emergency-broadcast-btn" onClick={openEmergencyBroadcast} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-danger px-4 py-2.5 font-semibold text-on-primary shadow-lg hover:opacity-90 border border-danger motion-safe:transition-all">
-            <AlertTriangle size={18} strokeWidth={2} className="motion-safe:animate-pulse" />
+          <button type="button" data-testid="admin_communication-emergency-broadcast-btn" onClick={openEmergencyBroadcast} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-danger px-4 py-2.5 font-semibold text-on-danger shadow-lg hover:opacity-90 border border-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all">
+            <AlertTriangle size={18} strokeWidth={2} className="motion-safe:animate-pulse" aria-hidden="true" />
             <span>{t('NOTICE_EMERGENCY_BROADCAST_BTN')}</span>
           </button>
-          <button type="button" data-testid="admin_communication-page-control-012" onClick={openAdd} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-2.5 font-semibold text-on-primary shadow-sm hover:bg-primary-hover motion-safe:transition-colors">
+          <button type="button" data-testid="admin_communication-page-control-012" onClick={openAdd} className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-primary px-4 py-2.5 font-semibold text-on-primary shadow-sm hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors">
             <Plus size={18} strokeWidth={2} /> {t('NOTICE_POST_BUTTON')}
           </button>
         </div>
@@ -236,7 +237,7 @@ export function AdminCommunicationNoticesPage() {
         ) : errorMessage ? (
           <div className="py-12 text-center">
             <p className="text-danger-text mb-3">{errorMessage}</p>
-            <button type="button" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-ui font-medium text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-colors motion-safe:duration-base" onClick={() => { void noticesQuery.refetch(); }}>{t('NOTICE_RETRY')}</button>
+            <button type="button" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 py-2 text-ui font-medium text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:cursor-not-allowed disabled:opacity-50 motion-safe:transition-colors motion-safe:duration-base" onClick={() => { void noticesQuery.refetch(); }}>{t('NOTICE_RETRY')}</button>
           </div>
         ) : filteredNotices.length === 0 ? (
           <div className="py-8 text-center">

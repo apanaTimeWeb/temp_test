@@ -2,6 +2,7 @@ import { AdminBranchProvider } from '@/app/frontend_admin/admin_navigation/navig
 import type { AdminBranchItem } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminBranchConstants';
 import { AdminShellHeader } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminShellHeader';
 import * as shellApi from '@/app/frontend_admin/admin_navigation/navigation_shell/api/admin_navigation_shell.api';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -275,5 +276,83 @@ describe('AdminShellHeader logout modal viewport centering contract', () => {
       expect(screen.getByTestId('admin-notifications-empty')).toBeTruthy();
       expect(screen.getByText('No notifications yet')).toBeTruthy();
     });
+  });
+
+  it('clears QueryClient cache on branch switch and logout, and reuses idempotencyKey on mark-all-read retry', async () => {
+    const queryClient = new QueryClient();
+    const clearSpy = vi.spyOn(queryClient, 'clear');
+
+    vi.mocked(shellApi.fetchAdminNavigationNotifications).mockResolvedValue({
+      success: true,
+      message: 'OK',
+      data: [
+        {
+          id: '22222222-2222-4222-8222-222222222222',
+          title: 'Retry Alert',
+          description: 'Backend alert message',
+          time: '2026-12-15T10:00:00Z',
+          category: 'SECURITY',
+          priority: 'high',
+          read: false,
+          branch: 'Main Branch',
+        },
+      ],
+      requestId: 'req-retry-init',
+    });
+    vi.mocked(shellApi.markAllAdminNavigationNotificationsRead)
+      .mockResolvedValueOnce({
+        success: false,
+        message: 'Failed',
+        data: null,
+        error: 'Failed',
+        errorCode: 'ERR',
+        statusCode: 500,
+        requestId: 'req-retry-fail',
+      })
+      .mockResolvedValueOnce({
+        success: true,
+        message: 'OK',
+        data: { updatedCount: 1 },
+        requestId: 'req-retry-ok',
+      });
+
+    render(
+      <QueryClientProvider client={queryClient}>
+        <AdminBranchProvider initialBranches={TEST_BRANCHES}>
+          <AdminShellHeader />
+        </AdminBranchProvider>
+      </QueryClientProvider>,
+    );
+
+    // 1. Branch switch clears QueryClient cache
+    const selector = screen.getByRole('combobox');
+    fireEvent.change(selector, { target: { value: 'BR-001' } });
+    expect(clearSpy).toHaveBeenCalledTimes(1);
+
+    // 2. Retry reuses the same UUIDv4 idempotencyKey
+    const bellBtn = screen.getByTestId('admin_header-AdminShellHeader-control-002');
+    await waitFor(() => {
+      expect(bellBtn.getAttribute('aria-label')).toBe('1 unread notification');
+    });
+    fireEvent.click(bellBtn);
+    fireEvent.click(screen.getByRole('button', { name: /Mark all read/i }));
+    await waitFor(() => {
+      expect(shellApi.markAllAdminNavigationNotificationsRead).toHaveBeenCalledTimes(1);
+    });
+    const firstKey = vi.mocked(shellApi.markAllAdminNavigationNotificationsRead).mock.calls[0]?.[1];
+    expect(firstKey).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
+
+    fireEvent.click(screen.getByRole('button', { name: /Mark all read/i }));
+    await waitFor(() => {
+      expect(shellApi.markAllAdminNavigationNotificationsRead).toHaveBeenCalledTimes(2);
+    });
+    const secondKey = vi.mocked(shellApi.markAllAdminNavigationNotificationsRead).mock.calls[1]?.[1];
+    expect(secondKey).toBe(firstKey);
+
+    // 3. Logout clears QueryClient cache
+    fireEvent.click(screen.getByTestId('admin_header-AdminShellHeader-control-003'));
+    fireEvent.click(screen.getByTestId('admin_header-AdminShellHeader-control-logout'));
+    fireEvent.click(screen.getByTestId('admin-logout-confirm'));
+    expect(clearSpy).toHaveBeenCalledTimes(2);
   });
 });

@@ -8,7 +8,8 @@ import * as HarnessVitest from 'vitest';
 import { describe as __mergedDescribe,afterEach,describe,expect,it,vi } from 'vitest';
 
 import { ADMIN_ENQUIRIES_ROOT,ADMIN_ENQUIRIES_ROUTE_ENQUIRIES_ADD,ADMIN_ENQUIRIES_ROUTE_ENQUIRIES_ID,ADMIN_MEMBERS_ENQUIRIES_API } from '@/app/frontend_admin/admin_members/members_enquiries/config/admin_members_enquiries.url_config';
-import { fetchAdminEnquiries, fetchAdminEnquiryStaffOptions } from '@/app/frontend_admin/admin_members/members_enquiries/api/admin_members_enquiries_api';
+import { fetchAdminEnquiries } from '@/app/frontend_admin/admin_members/members_enquiries/api/admin_members_enquiries_api';
+import { fetchAdminEnquiryStaffOptions } from '@/app/frontend_admin/admin_members/members_enquiries/api/admin_members_enquiries_options.api';
 import { buildAdminEnquiriesExcel } from '@/app/frontend_admin/admin_members/members_enquiries/utils/AdminMembersEnquiriesExportHelpers';
 import { apiFetch } from '@/lib/api';
 

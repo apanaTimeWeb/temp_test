@@ -3,7 +3,7 @@
 import {
   ADMIN_COMMUNICATION_WHATSAPP_LOG_STATUS_LABEL,
   ADMIN_COMMUNICATION_WHATSAPP_LOG_TYPE_LABEL,
-} from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/config/admin_communication_whatsapp_logs.url_config';
+} from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/constants/admin_communication_whatsapp_logs.constants';
 import type { AdminCommunicationWhatsappLog, AdminCommunicationWhatsappLogStatus } from '@/app/frontend_admin/admin_communication/communication_whatsapp_logs/types/AdminCommunicationWhatsappLogsTypes';
 import type { DataGridCellParams, DataGridColumn } from '@/app/frontend_admin/components/ui/data-grid/DataGrid';
 import { AlertCircle, Clock, Eye, MessageSquare, RotateCcw, Server, Smartphone } from 'lucide-react';
@@ -117,7 +117,7 @@ export function buildAdminCommunicationWhatsappLogColumns(
           <div className="flex h-full items-center">
             <span
               data-testid={`admin_communication-whatsapp-type-${p.data.id}`}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap shadow-xs ${conf.bg} ${conf.text} ${conf.border}`}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap shadow-card ${conf.bg} ${conf.text} ${conf.border}`}
             >
               <span>{icon}</span>
               <span>{t(ADMIN_COMMUNICATION_WHATSAPP_LOG_TYPE_LABEL[typeKey] ?? 'WHATSAPP_TYPE_UNKNOWN')}</span>
@@ -182,7 +182,7 @@ export function buildAdminCommunicationWhatsappLogColumns(
           <div className="flex h-full items-center">
             <span
               data-testid={`admin_communication-whatsapp-status-${p.data.id}`}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap shadow-xs ${conf.bg} ${conf.text} ${conf.border}`}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap shadow-card ${conf.bg} ${conf.text} ${conf.border}`}
             >
               <span className={`h-1.5 w-1.5 rounded-full ${conf.dot}`} />
               <span>{t(ADMIN_COMMUNICATION_WHATSAPP_LOG_STATUS_LABEL[statusKey] ?? 'WHATSAPP_STATUS_UNKNOWN')}</span>
@@ -222,7 +222,7 @@ export function buildAdminCommunicationWhatsappLogColumns(
             data-testid={`admin_communication-whatsapp-view-${params.data.id}`}
             type="button"
             onClick={(e) => { e.stopPropagation(); onView(params.data); }}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-success bg-success-bg text-success-text hover:opacity-90 motion-safe:transition-all cursor-pointer shadow-xs"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-success bg-success-bg text-success-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all cursor-pointer shadow-card"
             title={t('WHATSAPP_VIEW_ACTION')}
             aria-label={t('WHATSAPP_VIEW_MESSAGE_FOR', { phone: params.data.phone })}
           >
@@ -233,7 +233,7 @@ export function buildAdminCommunicationWhatsappLogColumns(
               data-testid={`admin_communication-whatsapp-retry-${params.data.id}`}
               type="button"
               onClick={(e) => { e.stopPropagation(); onRetry(params.data.id); }}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-warning bg-warning-bg text-warning-text hover:opacity-90 motion-safe:transition-all cursor-pointer shadow-xs"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-warning bg-warning-bg text-warning-text hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all cursor-pointer shadow-card"
               title="Retry / Resend failed message"
               aria-label="Retry dispatch"
             >

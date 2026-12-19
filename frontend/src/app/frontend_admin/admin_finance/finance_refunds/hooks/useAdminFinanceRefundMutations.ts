@@ -9,6 +9,7 @@ import { updateAdminFinanceRefundStatus } from '@/app/frontend_admin/admin_finan
 import type { RefundDisbursementPayload } from '@/app/frontend_admin/admin_finance/finance_refunds/components/AdminFinanceRefundDisburseModal';
 import type { AdminFinanceRefund } from '@/app/frontend_admin/admin_finance/finance_refunds/types/AdminFinanceRefundsComponentTypes';
 import { createIdempotencyKey } from '@/lib/api';
+import { ApiResponseError } from '@/lib/apiSchema';
 
 interface UpdateRefundVars {
   idStr: string;
@@ -49,7 +50,7 @@ export function useAdminFinanceRefundMutations() {
           toast.success(`Refund approved for ${refund.studentName}`, { id: 'refund-approve-success' });
         },
         onError: (err) => {
-          toast.error(err instanceof Error ? err.message : 'Failed to approve refund', { id: 'refund-approve-error' });
+          toast.error(err instanceof ApiResponseError ? err.message : 'Failed to approve refund', { id: 'refund-approve-error' });
         },
       },
     );
@@ -66,7 +67,7 @@ export function useAdminFinanceRefundMutations() {
           toast.info(`Refund request rejected for ${refund.studentName}`, { id: 'refund-reject-info' });
         },
         onError: (err) => {
-          toast.error(err instanceof Error ? err.message : 'Failed to reject refund', { id: 'refund-reject-error' });
+          toast.error(err instanceof ApiResponseError ? err.message : 'Failed to reject refund', { id: 'refund-reject-error' });
         },
       },
     );
@@ -102,7 +103,7 @@ export function useAdminFinanceRefundMutations() {
           toast.success('Refund disbursement recorded.', { id: 'refund-disburse-success' });
         },
         onError: (err) => {
-          toast.error(err instanceof Error ? err.message : 'Failed to disburse refund', { id: 'refund-disburse-error' });
+          toast.error(err instanceof ApiResponseError ? err.message : 'Failed to disburse refund', { id: 'refund-disburse-error' });
         },
       },
     );

@@ -94,7 +94,7 @@ export function AdminAccountsFinancialReportsPage() {
           <button
             type="button"
             onClick={() => void refetch()}
-            className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-surface-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+            className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer"
           >
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{t('RETRY')}</span>
@@ -103,12 +103,12 @@ export function AdminAccountsFinancialReportsPage() {
       )}
 
       {isLoading && sourceMonthly.length === 0 && (
-        <div role="status" aria-label={t('LOADING_ARIA')} className="h-24 w-full rounded-xl border border-border bg-surface-card motion-safe:animate-pulse" />
+        <div role="status" aria-label={t('LOADING_ARIA')} className="h-24 w-full rounded-xl border border-border bg-card motion-safe:animate-pulse" />
       )}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-col gap-2">
           <div className="inline-flex items-center gap-2 self-start rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-text-secondary">
-            <BarChart3 className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+            <BarChart3 className="h-3.5 w-3.5 text-primary-text" aria-hidden="true" />
             <span>{t('EXECUTIVE_AUDIT')}</span>
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">{t('TITLE')}</h1>
@@ -120,7 +120,7 @@ export function AdminAccountsFinancialReportsPage() {
               <button
                 type="button"
                 onClick={handlePrint}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
                 title={t('PRINT_TITLE')}
               >
                 <Printer className="h-3.5 w-3.5 text-text-secondary" aria-hidden="true" />
@@ -129,7 +129,7 @@ export function AdminAccountsFinancialReportsPage() {
               <button
                 type="button"
                 onClick={handleExportCsv}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
                 title={t('CSV_TITLE')}
               >
                 <FileSpreadsheet className="h-3.5 w-3.5 text-success-text" aria-hidden="true" />
@@ -138,7 +138,7 @@ export function AdminAccountsFinancialReportsPage() {
               <button
                 type="button"
                 onClick={handleExportExcel}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
                 title={t('EXCEL_TITLE')}
               >
                 <FileSpreadsheet className="h-3.5 w-3.5 text-success-text" aria-hidden="true" />
@@ -147,7 +147,7 @@ export function AdminAccountsFinancialReportsPage() {
               <button
                 type="button"
                 onClick={handleExportPdf}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover motion-safe:transition-colors"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-text-secondary hover:text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
                 title={t('PDF_TITLE')}
               >
                 <Download className="h-3.5 w-3.5 text-danger-text" aria-hidden="true" />
@@ -162,7 +162,7 @@ export function AdminAccountsFinancialReportsPage() {
                   aria-pressed={period === nextPeriod}
                   key={nextPeriod}
                   onClick={() => setPeriod(nextPeriod)}
-                  className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs sm:text-sm font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                  className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs sm:text-sm font-semibold motion-safe:transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring ${
                     period === nextPeriod
                       ? 'border-primary bg-primary text-on-primary shadow-card'
                       : 'border-border bg-card text-text-secondary hover:text-text-primary hover:bg-surface-hover'
@@ -179,7 +179,7 @@ export function AdminAccountsFinancialReportsPage() {
       {period === 'custom' && (
         <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-3 shadow-card">
           <div className="inline-flex items-center gap-2 text-xs font-medium text-text-secondary">
-            <Calendar className="h-4 w-4 text-primary" aria-hidden="true" />
+            <Calendar className="h-4 w-4 text-primary-text" aria-hidden="true" />
             <span>{t('CUSTOM_DATE_RANGE')}</span>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -190,7 +190,7 @@ export function AdminAccountsFinancialReportsPage() {
               aria-label={t('START_DATE_ARIA')}
               value={customStartDate}
               onChange={(e) => setCustomStartDate(e.target.value)}
-              className="rounded-lg border border-border bg-input px-3 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary min-h-11"
+              className="rounded-lg border border-border-input bg-input px-3 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring min-h-11"
             />
             <span className="text-xs text-text-secondary">{t('RANGE_TO')}</span>
             <label htmlFor="custom-report-end" className="sr-only">{t('END_DATE_SR')}</label>
@@ -200,14 +200,14 @@ export function AdminAccountsFinancialReportsPage() {
               aria-label={t('END_DATE_ARIA')}
               value={customEndDate}
               onChange={(e) => setCustomEndDate(e.target.value)}
-              className="rounded-lg border border-border bg-input px-3 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary min-h-11"
+              className="rounded-lg border border-border-input bg-input px-3 py-1.5 text-xs text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring min-h-11"
             />
           </div>
           {(customStartDate || customEndDate) && (
             <button
               type="button"
               onClick={() => { setCustomStartDate(''); setCustomEndDate(''); }}
-              className="min-h-11 rounded-lg border border-border px-3 py-1.5 text-xs text-text-secondary hover:bg-surface-hover hover:text-text-primary"
+              className="min-h-11 rounded-lg border border-border px-3 py-1.5 text-xs text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
             >
               {t('CLEAR')}
             </button>

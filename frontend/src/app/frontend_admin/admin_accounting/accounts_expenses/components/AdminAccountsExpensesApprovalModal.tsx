@@ -88,7 +88,7 @@ export function AdminAccountsExpensesApprovalModal({
                   href={expense.receiptUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
+                  className="inline-flex min-h-11 items-center gap-1 font-medium text-primary-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring rounded"
                 >
                   <span>{t('VIEW_QUOTATION')}</span>
                   <ExternalLink className="h-3 w-3" />
@@ -102,7 +102,7 @@ export function AdminAccountsExpensesApprovalModal({
               type="button"
               disabled={isSubmitting}
               onClick={onCancel}
-              className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-text-primary hover:bg-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60"
+              className="min-h-11 rounded-md border border-border bg-card px-4 py-2 text-sm font-medium text-text-primary hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring disabled:opacity-60"
             >
               {t('CANCEL')}
             </button>
@@ -110,7 +110,7 @@ export function AdminAccountsExpensesApprovalModal({
               type="button"
               disabled={isSubmitting}
               onClick={() => onConfirm(expense.id)}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-success px-4 py-2 text-sm font-medium text-on-primary hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success motion-safe:transition-colors disabled:opacity-60"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-success px-4 py-2 text-sm font-medium text-on-success hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors disabled:opacity-60"
             >
               {isSubmitting ? <Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden="true" /> : <Check className="h-4 w-4" aria-hidden="true" />}
               <span>{t('APPROVE')}</span>

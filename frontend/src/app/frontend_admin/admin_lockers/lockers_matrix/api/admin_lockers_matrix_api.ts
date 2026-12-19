@@ -4,14 +4,29 @@ import {
   AdminLockersPolicySchema,
 } from '@/app/frontend_admin/admin_lockers/lockers_matrix/schemas/AdminLockersMatrixApiSchema';
 import { apiFetch } from '@/lib/api';
-import { parseApiResponseData } from '@/lib/apiSchema';
+import { ApiResponseError, parseApiResponseData } from '@/lib/apiSchema';
+
+function throwLockerApiError(
+  res: { message?: string; errorCode?: string; statusCode?: number; requestId?: string },
+  fallback: string,
+): never {
+  throw new ApiResponseError(res.message && res.message.trim().length > 0 ? res.message : fallback, {
+    errorCode: res.errorCode,
+    statusCode: res.statusCode,
+    requestId: res.requestId,
+  });
+}
 
 function normalizeLockersEnvelope(rawPayload: unknown): unknown {
   if (!rawPayload || typeof rawPayload !== 'object') return rawPayload;
   const env = rawPayload as Record<string, unknown>;
   if (env.success === false) {
     const msg = typeof env.message === 'string' && env.message.trim().length > 0 ? env.message : 'Failed to load lockers.';
-    throw new Error(msg);
+    throw new ApiResponseError(msg, {
+      errorCode: typeof env.errorCode === 'string' ? env.errorCode : undefined,
+      statusCode: typeof env.statusCode === 'number' ? env.statusCode : undefined,
+      requestId: typeof env.requestId === 'string' ? env.requestId : undefined,
+    });
   }
   if (!Array.isArray(env.data)) return rawPayload;
   return {
@@ -60,7 +75,7 @@ export async function createAdminLockerMatrix(
     body: JSON.stringify(payload),
   });
   if (!res.success) {
-    throw new Error(res.message && res.message.trim().length > 0 ? res.message : 'Failed to create locker');
+    throwLockerApiError(res, 'Failed to create locker');
   }
   return res;
 }
@@ -75,7 +90,7 @@ export async function bulkGenerateAdminLockersMatrix(
     body: JSON.stringify(payload),
   });
   if (!res.success) {
-    throw new Error(res.message && res.message.trim().length > 0 ? res.message : 'Failed to bulk generate lockers');
+    throwLockerApiError(res, 'Failed to bulk generate lockers');
   }
   const data = (res.data ?? {}) as { totalCreated?: number; skippedCodes?: string[] };
   return {
@@ -107,7 +122,7 @@ export async function updateAdminLockerMatrix(
     body: JSON.stringify(patch),
   });
   if (!res.success) {
-    throw new Error(res.message && res.message.trim().length > 0 ? res.message : 'Failed to update locker status');
+    throwLockerApiError(res, 'Failed to update locker status');
   }
   return res;
 }

@@ -12,6 +12,7 @@ import {
   resolveShiftBranchId,
 } from '@/app/frontend_admin/admin_shifts/shifts_management/utils/adminShiftsManagementMapper';
 import { createIdempotencyKey } from '@/lib/api';
+import { ApiResponseError } from '@/lib/apiSchema';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRef } from 'react';
 import { toast } from 'sonner';
@@ -78,7 +79,7 @@ export function useAdminShiftsManagementMutations(
       await toggleMutation.mutateAsync({ shiftId, status: target.active ? 'INACTIVE' : 'ACTIVE', idempotencyKey: key });
       if (target.active) toast.info(`Shift "${target.name}" deactivated`, { id: 'admin-shifts-toggle' });
       else toast.success(`Shift "${target.name}" activated`, { id: 'admin-shifts-toggle' });
-    } catch (err) { toast.error(err instanceof Error ? err.message : 'Failed to update shift status', { id: 'admin-shifts-toggle-error' }); }
+    } catch (err) { toast.error(err instanceof ApiResponseError ? err.message : 'Failed to update shift status', { id: 'admin-shifts-toggle-error' }); }
   };
 
   const handleDeleteShift = async (shiftId: string) => {
@@ -87,7 +88,7 @@ export function useAdminShiftsManagementMutations(
     try {
       await deleteMutation.mutateAsync({ shiftId, idempotencyKey: key });
       toast.success(`Shift "${target?.name || shiftId}" deleted`, { id: 'admin-shifts-delete' });
-    } catch (err) { toast.error(err instanceof Error ? err.message : 'Failed to delete shift', { id: 'admin-shifts-delete-error' }); }
+    } catch (err) { toast.error(err instanceof ApiResponseError ? err.message : 'Failed to delete shift', { id: 'admin-shifts-delete-error' }); }
   };
 
   const handleSaveShift = async (updatedShift: AdminShiftsShift) => {
@@ -95,7 +96,7 @@ export function useAdminShiftsManagementMutations(
     try {
       await saveMutation.mutateAsync({ shift: updatedShift, idempotencyKey: key });
       toast.success(`Shift "${updatedShift.name}" updated`, { id: 'admin-shifts-save' });
-    } catch (err) { toast.error(err instanceof Error ? err.message : 'Failed to save shift changes', { id: 'admin-shifts-save-error' }); }
+    } catch (err) { toast.error(err instanceof ApiResponseError ? err.message : 'Failed to save shift changes', { id: 'admin-shifts-save-error' }); }
   };
 
   const handleAddShift = async (newShift: AdminShiftsShift, fallbackBranchId: string | undefined) => {
@@ -104,7 +105,7 @@ export function useAdminShiftsManagementMutations(
     try {
       await createMutation.mutateAsync({ body: buildShiftCreatePayload(newShift, branchId), idempotencyKey: key });
       toast.success(`Shift "${newShift.name}" created`, { id: 'admin-shifts-create' });
-    } catch (err) { toast.error(err instanceof Error ? err.message : 'Failed to create shift', { id: 'admin-shifts-create-error' }); }
+    } catch (err) { toast.error(err instanceof ApiResponseError ? err.message : 'Failed to create shift', { id: 'admin-shifts-create-error' }); }
   };
 
   const handleImportShifts = async (
@@ -126,7 +127,7 @@ export function useAdminShiftsManagementMutations(
       );
       await queryClient.invalidateQueries({ queryKey: ADMIN_SHIFTS_MANAGEMENT_QUERY_KEYS.lists() });
       toast.success(`Imported ${newShifts.length} shift(s)`, { id: 'admin-shifts-import-success' });
-    } catch (err) { toast.error(err instanceof Error ? err.message : 'Failed to import shifts', { id: 'admin-shifts-import-error' }); }
+    } catch (err) { toast.error(err instanceof ApiResponseError ? err.message : 'Failed to import shifts', { id: 'admin-shifts-import-error' }); }
   };
 
   return { handleToggleShiftActive, handleDeleteShift, handleSaveShift, handleAddShift, handleImportShifts };

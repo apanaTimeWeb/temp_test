@@ -5,6 +5,7 @@ type AdminBranchItem,
 } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminBranchConstants';
 import { fetchAdminNavigationBranches } from '@/app/frontend_admin/admin_navigation/navigation_shell/api/admin_navigation_shell.api';
 import { readBrowserStorageItem,writeBrowserStorageItem } from '@/lib/browserStorage';
+import { QueryClientContext } from '@tanstack/react-query';
 import { createContext,useContext,useEffect,useMemo,useState,type ReactNode } from 'react';
 
 export interface AdminBranchContextValue {
@@ -62,6 +63,7 @@ export function AdminBranchProvider({
   initialBranches?: readonly AdminBranchItem[];
   defaultBranchId?: string;
 }) {
+  const queryClient = useContext(QueryClientContext);
   const [branches, setBranches] = useState<readonly AdminBranchItem[]>(() => initialBranches ?? []);
   const [selectedBranchId, setSelectedBranchIdState] = useState<string>(() => defaultBranchId ?? ALL_BRANCHES_ID);
 
@@ -112,6 +114,7 @@ export function AdminBranchProvider({
   }, [branches, defaultBranchId, initialBranches]);
 
   const setSelectedBranchId = (branchId: string) => {
+    const branchChanged = branchId !== selectedBranchId;
     setSelectedBranchIdState(branchId);
     if (typeof window !== 'undefined') {
       try {
@@ -131,6 +134,9 @@ export function AdminBranchProvider({
       } catch {
         // Fallback for isolated test environments
       }
+    }
+    if (branchChanged) {
+      queryClient?.clear();
     }
   };
 

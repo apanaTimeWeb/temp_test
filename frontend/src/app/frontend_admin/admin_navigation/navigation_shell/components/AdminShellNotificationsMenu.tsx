@@ -105,7 +105,7 @@ export function AdminShellNotificationsMenu({
               <button
                 type="button"
                 onClick={onMarkAllRead}
-                className="text-caption font-medium text-primary hover:underline cursor-pointer motion-safe:transition-colors"
+                className="inline-flex min-h-11 items-center px-2 text-caption font-medium text-primary-text hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring cursor-pointer motion-safe:transition-colors"
               >
                 {markAllReadLabel}
               </button>
@@ -170,7 +170,7 @@ export function AdminShellNotificationsMenu({
               href={ADMIN_ROUTES.COMMUNICATION_NOTIFICATION_CENTER}
               onClick={onClose}
               data-testid="admin-notifications-view-all"
-              className="flex w-full items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold text-primary hover:bg-surface-hover hover:text-text-primary motion-safe:transition-colors"
+              className="flex min-h-11 w-full items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-semibold text-primary-text hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors"
             >
               <span>{viewAllLabel}</span>
               <ChevronRight size={13} aria-hidden="true" />

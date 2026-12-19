@@ -11,6 +11,7 @@ import {
 } from '@/app/frontend_admin/admin_seats/seats_management/api/admin_seats_management.api';
 import type { Seat, SeatStatus } from '@/app/frontend_admin/admin_seats/seats_management/types/AdminSeatsManagementComponentTypes';
 import { createIdempotencyKey } from '@/lib/api';
+import { ApiResponseError } from '@/lib/apiSchema';
 import { displayValue } from '@/lib/display_value';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo, useRef } from 'react';
@@ -84,7 +85,7 @@ export function useAdminSeatsManagementData(
     },
     onError: (err) => {
       toggleKeyRef.current = null;
-      toast.error(err instanceof Error ? err.message : 'Failed to update seat status', { id: 'admin-seats-status-error' });
+      toast.error(err instanceof ApiResponseError ? err.message : 'Failed to update seat status', { id: 'admin-seats-status-error' });
     },
   });
 
@@ -101,7 +102,7 @@ export function useAdminSeatsManagementData(
       toast.success('Seat created', { id: 'admin-seats-create-success' });
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to create seat', { id: 'admin-seats-create-error' });
+      toast.error(err instanceof ApiResponseError ? err.message : 'Failed to create seat', { id: 'admin-seats-create-error' });
     },
   });
 
@@ -130,7 +131,7 @@ export function useAdminSeatsManagementData(
       toast.success('Seat updated', { id: 'admin-seats-update-success' });
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to update seat', { id: 'admin-seats-update-error' });
+      toast.error(err instanceof ApiResponseError ? err.message : 'Failed to update seat', { id: 'admin-seats-update-error' });
     },
   });
 
@@ -141,7 +142,7 @@ export function useAdminSeatsManagementData(
       toast.success(`Seat ${seat.seatNo} deleted`, { id: 'admin-seats-delete-success' });
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to delete seat', { id: 'admin-seats-delete-error' });
+      toast.error(err instanceof ApiResponseError ? err.message : 'Failed to delete seat', { id: 'admin-seats-delete-error' });
     },
   });
 

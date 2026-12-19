@@ -2,6 +2,7 @@
 // RESPONSIBILITY: Displays live immutable security audit events for the tenant with URL-synced category filter.
 // DATA FLOW: AdminSettingsSecurityPage -> useAdminSecurityEventsQuery -> GET /api/v1/admin/settings/security/events.
 
+import { ApiResponseError } from '@/lib/apiSchema';
 import { ADMIN_SECURITY_EVENT_FILTERS } from '@/app/frontend_admin/admin_settings/settings_security/config/admin_settings_security.url_config';
 import { useAdminSecurityEventsQuery } from '@/app/frontend_admin/admin_settings/settings_security/hooks/useAdminSettingsSecurityPanels';
 import type { AdminSecurityEventFilter } from '@/app/frontend_admin/admin_settings/settings_security/types/AdminSettingsSecurityTypes';
@@ -94,7 +95,7 @@ export default function AdminSettingsSecurityEventsPanel() {
 
       {isError && (
         <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
-          <span>{error instanceof Error ? error.message : 'Failed to load security events'}</span>
+          <span>{error instanceof ApiResponseError ? error.message : 'Failed to load security events'}</span>
           <button type="button" onClick={() => void reload()} className="inline-flex min-h-11 items-center rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover">
             {t('RETRY')}
           </button>

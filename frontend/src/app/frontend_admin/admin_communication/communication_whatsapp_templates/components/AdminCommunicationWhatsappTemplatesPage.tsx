@@ -1,19 +1,22 @@
 'use client';
 
 import AdminCommunicationWhatsappTemplatesCard from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/components/AdminCommunicationWhatsappTemplatesCard';
+import AdminCommunicationWhatsappTemplatesDeleteDialog from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/components/AdminCommunicationWhatsappTemplatesDeleteDialog';
 import AdminCommunicationWhatsappTemplatesEditModal from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/components/AdminCommunicationWhatsappTemplatesEditModal';
+import AdminCommunicationWhatsappTemplatesFilterBar from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/components/AdminCommunicationWhatsappTemplatesFilterBar';
 import AdminCommunicationWhatsappTemplatesKpiGrid from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/components/AdminCommunicationWhatsappTemplatesKpiGrid';
+import AdminCommunicationWhatsappTemplatesPagination from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/components/AdminCommunicationWhatsappTemplatesPagination';
 import AdminCommunicationWhatsappTemplatesTestModal from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/components/AdminCommunicationWhatsappTemplatesTestModal';
 import { ADMIN_COMMUNICATION_WHATSAPP_TEMPLATE_VARIABLES } from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/constants/AdminCommunicationWhatsappTemplatesConstants';
 import useAdminCommunicationWhatsappTemplateState from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/hooks/useAdminCommunicationWhatsappTemplatesWhatsappTemplateState';
 import type { AdminCommunicationWhatsappTemplate } from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/types/AdminCommunicationWhatsappTemplatesWhatsappTemplateTypes';
-import { isAdminCommunicationPhoneNumberValid } from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/utils/AdminCommunicationWhatsappTemplatesWhatsappPhoneUtils';
+import {
+  formatAdminWhatsappTemplatePreview,
+  isAdminCommunicationPhoneNumberValid,
+  resolveAdminWhatsappTemplateLabel,
+} from '@/app/frontend_admin/admin_communication/communication_whatsapp_templates/utils/AdminCommunicationWhatsappTemplatesWhatsappPhoneUtils';
 import { ADMIN_BRAND_CONFIG } from '@/app/frontend_admin/admin_navigation/navigation_shell/constants/AdminBrandConfig';
-import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
-import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
-import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
-import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
-import { AlertTriangle, CheckCircle2, Loader2, MessageSquare, Plus, RefreshCw, Search, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, MessageSquare, Plus, RefreshCw, ShieldCheck } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -86,29 +89,13 @@ export function AdminCommunicationWhatsappTemplatesPage() {
     toastTimeoutRef.current = window.setTimeout(() => { setToast(''); toastTimeoutRef.current = null; }, 3000);
   };
 
-  const getTemplateLabel = useCallback((tmpl: AdminCommunicationWhatsappTemplate) => {
-    const raw = tmpl as unknown as { title?: string; templateKey?: string };
-    if (tmpl.customTitle?.trim()) return tmpl.customTitle.trim();
-    if (raw.title?.trim()) return raw.title.trim();
-    const key = tmpl.labelKey ?? raw.templateKey ?? '';
-    if (!key) return 'Untitled Template';
-    try {
-      const translated = t(key);
-      return translated && !translated.startsWith('ADMIN_COMMUNICATION') ? translated : key;
-    } catch {
-      return key;
-    }
-  }, [t]);
+  const getTemplateLabel = useCallback(
+    (tmpl: AdminCommunicationWhatsappTemplate) => resolveAdminWhatsappTemplateLabel(tmpl, t),
+    [t],
+  );
 
   const formatPreview = (rawBody: string) =>
-    rawBody
-      .replace(/{name}/g, 'Rahul Sharma')
-      .replace(/{amount}/g, '1,000')
-      .replace(/{duedate}/g, '25-Apr-2026')
-      .replace(/{planname}/g, 'Full Day Dedicated')
-      .replace(/{libraryname}/g, ADMIN_BRAND_CONFIG.displayName || 'Smart Library')
-      .replace(/{phone}/g, '+91 98765 43210')
-      .replace(/{seat}/g, 'S-08');
+    formatAdminWhatsappTemplatePreview(rawBody, ADMIN_BRAND_CONFIG.displayName || 'Smart Library');
 
   const handleTest = () => {
     if (!isAdminCommunicationPhoneNumberValid(testPhone)) {
@@ -211,7 +198,7 @@ export function AdminCommunicationWhatsappTemplatesPage() {
           <button
             type="button"
             onClick={() => void refetch()}
-            className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+            className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer"
           >
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{t('WHATSAPP_RETRY_BTN')}</span>
@@ -252,35 +239,12 @@ export function AdminCommunicationWhatsappTemplatesPage() {
       />
 
       {deleteTarget && (
-        <Dialog open onOpenChange={(open) => { if (!open && !isSaving) setDeleteTarget(null); }}>
-          <DialogContent className="relative w-full max-w-sm rounded-2xl border border-border bg-overlay p-6 text-text-primary shadow-dialog space-y-4">
-            <DialogTitle className="text-base font-bold text-text-primary">
-              {t('WHATSAPP_DELETE_TEMPLATE_CONFIRM', { title: getTemplateLabel(deleteTarget) })}
-            </DialogTitle>
-            <DialogDescription className="text-xs text-text-secondary">
-              {t('WHATSAPP_DELETE_TEMPLATE_DESC')}
-            </DialogDescription>
-            <div className="flex items-center justify-end gap-2 pt-2">
-              <button
-                type="button"
-                disabled={isSaving}
-                onClick={() => setDeleteTarget(null)}
-                className="min-h-11 rounded-xl border border-border bg-surface px-3.5 py-2 text-xs font-semibold text-text-primary hover:bg-card-hover disabled:opacity-50"
-              >
-                {t('WHATSAPP_BUTTON_CANCEL')}
-              </button>
-              <button
-                type="button"
-                disabled={isSaving}
-                onClick={() => deleteTemplate(deleteTarget.id, getTemplateLabel(deleteTarget), showToast, () => setDeleteTarget(null))}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-danger bg-danger-bg px-4 py-2 text-xs font-semibold text-danger-text hover:opacity-90 disabled:opacity-50"
-              >
-                {isSaving && <Loader2 size={13} className="motion-safe:animate-spin" aria-hidden="true" />}
-                <span>{t('WHATSAPP_DELETE_TEMPLATE')}</span>
-              </button>
-            </div>
-          </DialogContent>
-        </Dialog>
+        <AdminCommunicationWhatsappTemplatesDeleteDialog
+          targetTitle={getTemplateLabel(deleteTarget)}
+          isSaving={isSaving}
+          onCancel={() => setDeleteTarget(null)}
+          onConfirm={() => deleteTemplate(deleteTarget.id, getTemplateLabel(deleteTarget), showToast, () => setDeleteTarget(null))}
+        />
       )}
 
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -294,7 +258,7 @@ export function AdminCommunicationWhatsappTemplatesPage() {
           <p className="mt-1 text-xs text-text-secondary">{t('WHATSAPP_TEMPLATES_SUBTITLE')}</p>
         </div>
 
-        <button type="button" data-testid="admin_communication-add-template-btn" onClick={openCreateTemplate} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-success px-3.5 py-2 text-xs font-semibold text-on-primary shadow-lg hover:opacity-90 motion-safe:transition-all cursor-pointer self-start sm:self-auto">
+        <button type="button" data-testid="admin_communication-add-template-btn" onClick={openCreateTemplate} className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-success px-3.5 py-2 text-xs font-semibold text-on-success shadow-lg hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-all cursor-pointer self-start sm:self-auto">
           <Plus size={16} />
           <span>{t('WHATSAPP_NEW_TEMPLATE_BTN')}</span>
         </button>
@@ -307,22 +271,14 @@ export function AdminCommunicationWhatsappTemplatesPage() {
 
       <AdminCommunicationWhatsappTemplatesKpiGrid templateCount={templates.length} categoryCount={categories.length} variableCount={ADMIN_COMMUNICATION_WHATSAPP_TEMPLATE_VARIABLES.length} />
 
-      <div className="rounded-2xl border border-border bg-card p-4 shadow-md space-y-3">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-1.5">
-            {(['ALL', ...categories] as const).map((cat) => (
-              <button key={cat} type="button" onClick={() => { setSelectedCategory(cat); setPage(1); }} className={`min-h-11 rounded-xl px-3 py-1.5 text-xs font-semibold motion-safe:transition-all ${selectedCategory === cat ? 'bg-success-bg border border-success text-success-text' : 'bg-surface border border-border text-text-secondary hover:text-text-primary hover:bg-card-hover'}`}>
-                {cat === 'ALL' ? t('WHATSAPP_ALL_CATEGORIES', { count: templates.length }) : cat}
-              </button>
-            ))}
-          </div>
-
-          <div className="relative min-w-[240px]">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-secondary" />
-            <input maxLength={100} type="text" placeholder={t('WHATSAPP_SEARCH_TEMPLATES_PLACEHOLDER')} aria-label={t('WHATSAPP_SEARCH_TEMPLATES_ARIA')} value={searchQuery} onChange={(e) => { setSearchQuery(e.target.value); setPage(1); }} className="min-h-11 w-full rounded-xl border border-border bg-input pl-8 pr-3 py-1.5 text-xs text-text-primary placeholder:text-text-secondary focus:border-primary focus:outline-none" />
-          </div>
-        </div>
-      </div>
+      <AdminCommunicationWhatsappTemplatesFilterBar
+        categories={categories}
+        totalCount={templates.length}
+        selectedCategory={selectedCategory}
+        onSelectCategory={(cat) => { setSelectedCategory(cat); setPage(1); }}
+        searchQuery={searchQuery}
+        onSearchChange={(val) => { setSearchQuery(val); setPage(1); }}
+      />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {paginatedTemplates.map((template) => (
@@ -330,29 +286,11 @@ export function AdminCommunicationWhatsappTemplatesPage() {
         ))}
       </div>
 
-      {totalPages > 1 && (
-        <div className="flex items-center justify-between rounded-xl border border-border bg-card px-4 py-3">
-          <span className="text-xs text-text-secondary">{t('WHATSAPP_PAGE_INFO', { page, totalPages })}</span>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              disabled={page <= 1}
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="min-h-11 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-card-hover disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              {t('WHATSAPP_PREV_PAGE')}
-            </button>
-            <button
-              type="button"
-              disabled={page >= totalPages}
-              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              className="min-h-11 rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-text-primary hover:bg-card-hover disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              {t('WHATSAPP_NEXT_PAGE')}
-            </button>
-          </div>
-        </div>
-      )}
+      <AdminCommunicationWhatsappTemplatesPagination
+        page={page}
+        totalPages={totalPages}
+        onPageChange={setPage}
+      />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { ApiResponseError } from '@/lib/apiSchema';
 import AdminEnquiriesEnquiryKanbanCard from '@/app/frontend_admin/admin_members/members_enquiries/components/AdminEnquiriesEnquiryKanbanCard';
 import AdminMembersEnquiriesBulkWhatsAppModal from '@/app/frontend_admin/admin_members/members_enquiries/components/AdminMembersEnquiriesBulkWhatsAppModal';
 import AdminMembersEnquiriesDetailModal from '@/app/frontend_admin/admin_members/members_enquiries/components/AdminMembersEnquiriesDetailModal';
@@ -49,7 +50,7 @@ export default function AdminEnquiriesPageView() {
       const saved = await importEnquiries(newLeads);
       toast.success(`Successfully imported ${saved.length} enquiry leads.`, { id: 'admin-enquiries-import-success' });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to import enquiry leads', { id: 'admin-enquiries-import-error' });
+      toast.error(err instanceof ApiResponseError ? err.message : 'Failed to import enquiry leads', { id: 'admin-enquiries-import-error' });
     }
   };
 
@@ -210,7 +211,7 @@ export default function AdminEnquiriesPageView() {
 
         {isError && (
           <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
-            <span>{error instanceof Error ? error.message : 'Failed to load enquiries'}</span>
+            <span>{error instanceof ApiResponseError ? error.message : 'Failed to load enquiries'}</span>
             <button type="button" onClick={() => void refetch()} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-danger bg-card px-4 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover">
               Retry
             </button>

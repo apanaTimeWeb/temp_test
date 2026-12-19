@@ -2,6 +2,7 @@
 
 // RESPONSIBILITY: Owns the profile overview, login-history, and active sessions live views.
 
+import { ApiResponseError } from '@/lib/apiSchema';
 import { AdminSettingsProfileHistoryPanel } from '@/app/frontend_admin/admin_settings/settings_profile/components/AdminSettingsProfileHistoryPanel';
 import { AdminSettingsProfileSubscriptionPanel } from '@/app/frontend_admin/admin_settings/settings_profile/components/AdminSettingsProfileSubscriptionPanel';
 import {
@@ -76,7 +77,7 @@ export default function AdminSettingsProfileReadOnlyPanels({ view }: AdminSettin
       await revokeSession(sessionId);
       toast.success('Session revoked successfully', { id: `admin-profile-revoke-${sessionId}` });
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Failed to revoke session', {
+      toast.error(err instanceof ApiResponseError ? err.message : 'Failed to revoke session', {
         id: `admin-profile-revoke-error-${sessionId}`,
       });
     }
@@ -206,7 +207,7 @@ export default function AdminSettingsProfileReadOnlyPanels({ view }: AdminSettin
 
       {sessionsError && (
         <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
-          <span>{sessionsErrObj instanceof Error ? sessionsErrObj.message : 'Failed to load sessions'}</span>
+          <span>{sessionsErrObj instanceof ApiResponseError ? sessionsErrObj.message : 'Failed to load sessions'}</span>
           <button type="button" onClick={() => void reloadSessions()} className="inline-flex min-h-11 items-center rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover">
             Retry
           </button>

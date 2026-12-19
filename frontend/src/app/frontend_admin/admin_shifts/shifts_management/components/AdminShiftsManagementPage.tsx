@@ -1,6 +1,7 @@
 'use client';
 // RESPONSIBILITY: AdminShiftsManagementPage component owned by admin_shifts; responsibility folder: admin_shifts_components_views.
 
+import { ApiResponseError } from '@/lib/apiSchema';
 import { AdminShiftsManagementAddModal } from '@/app/frontend_admin/admin_shifts/shifts_management/components/AdminShiftsManagementAddModal';
 import { AdminShiftsManagementCard } from '@/app/frontend_admin/admin_shifts/shifts_management/components/AdminShiftsManagementCard';
 import { AdminShiftsManagementEditModal } from '@/app/frontend_admin/admin_shifts/shifts_management/components/AdminShiftsManagementEditModal';
@@ -194,7 +195,7 @@ export function AdminShiftsManagementPage() {
 
       {isError ? (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
-          <span>{error instanceof Error ? error.message : t('loadShiftsError')}</span>
+          <span>{error instanceof ApiResponseError ? error.message : t('loadShiftsError')}</span>
           <button type="button" onClick={() => void refetch()} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-danger bg-card px-4 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover cursor-pointer">
             {t('retry')}
           </button>

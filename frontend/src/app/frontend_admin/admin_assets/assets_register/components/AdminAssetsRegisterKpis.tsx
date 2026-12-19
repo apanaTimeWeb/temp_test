@@ -47,9 +47,9 @@ export function AdminAssetsRegisterKpis({ records }: Props) {
       badge: `${records.length} Units Active`,
       icon: Building2,
       surfaceCls: 'admin-kpi-surface--primary',
-      iconBox: 'bg-primary-subtle border-border-focus text-primary',
+      iconBox: 'bg-primary-subtle border-border-focus text-primary-text',
       stroke: 'var(--chart-primary)',
-      badgeClass: 'bg-primary-subtle text-primary border-border-focus',
+      badgeClass: 'bg-primary-subtle text-primary-text border-border-focus',
     },
     {
       title: t('TOTAL_CAPEX'),

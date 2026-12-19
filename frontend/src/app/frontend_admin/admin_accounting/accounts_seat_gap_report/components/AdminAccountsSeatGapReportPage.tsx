@@ -8,7 +8,7 @@ import {
 AdminAccountsSeatGapReportTimeHorizonBar,
 type AdminAccountsSeatGapTimeHorizon,
 } from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/components/AdminAccountsSeatGapReportTimeHorizonBar';
-import { ADMIN_ACCOUNTING_SEAT_GAP_STATUS_FILTER_OPTIONS, ADMIN_ACCOUNTING_SHIFT_FILTER_OPTIONS } from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/config/admin_accounts_seat_gap_report.url_config';
+import { ADMIN_ACCOUNTING_SEAT_GAP_STATUS_FILTER_OPTIONS, ADMIN_ACCOUNTING_SHIFT_FILTER_OPTIONS } from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/constants/admin_accounts_seat_gap_report.constants';
 import { useAdminAccountsSeatGapReportData } from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/hooks/useAdminAccountsSeatGapReportData';
 import type { AdminAccountingSeatGapRow } from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/types/AdminAccountsSeatGapReportTypes';
 import { buildAdminAccountsSeatGapReportCsv,downloadAdminAccountingCsv } from '@/app/frontend_admin/admin_accounting/accounts_seat_gap_report/utils/AdminAccountsSeatGapReportExportUtils';
@@ -185,8 +185,8 @@ export function AdminAccountsSeatGapReportPage() {
         const known = status === 'vacant' || status === 'maintenance';
         return (
           <span
-            className={`inline-flex min-h-6 items-center gap-1 rounded-full border border-transparent px-2 py-1 text-badge font-semibold capitalize whitespace-nowrap ${
-              status === 'vacant' ? 'bg-warning-bg text-warning-text border-warning-bg' : status === 'maintenance' ? 'bg-danger-bg text-danger-text border-danger-bg' : 'bg-card text-text-secondary border-border'
+            className={`inline-flex min-h-6 items-center gap-1 rounded-full border px-2 py-1 text-badge font-semibold capitalize whitespace-nowrap ${
+              status === 'vacant' ? 'bg-warning-bg text-warning-text border-warning' : status === 'maintenance' ? 'bg-danger-bg text-danger-text border-danger' : 'bg-card text-text-secondary border-border'
             }`}
           >
             {status === 'vacant' ? t('VACANT') : status === 'maintenance' ? t('MAINTENANCE') : known ? status : status || '—'}
@@ -210,7 +210,7 @@ export function AdminAccountsSeatGapReportPage() {
           <button
             type="button"
             onClick={() => void refetch()}
-            className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-surface-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover motion-safe:transition-colors cursor-pointer"
+            className="inline-flex min-h-11 items-center gap-1.5 self-start sm:self-auto rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring motion-safe:transition-colors cursor-pointer"
           >
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{t('RETRY')}</span>
@@ -219,11 +219,11 @@ export function AdminAccountsSeatGapReportPage() {
       )}
 
       {isLoading && sourceRows.length === 0 && (
-        <div role="status" aria-label={t('LOADING_ARIA')} className="h-24 w-full rounded-xl border border-border bg-surface-card motion-safe:animate-pulse" />
+        <div role="status" aria-label={t('LOADING_ARIA')} className="h-24 w-full rounded-xl border border-border bg-card motion-safe:animate-pulse" />
       )}
       <div className="flex flex-col gap-2">
         <div className="inline-flex items-center gap-2 self-start rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-text-secondary">
-          <TrendingUp className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+          <TrendingUp className="h-3.5 w-3.5 text-primary-text" aria-hidden="true" />
           <span>{t('OCCUPANCY_BADGE')}</span>
         </div>
         <h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">{t('TITLE')}</h1>

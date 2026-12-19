@@ -1,5 +1,6 @@
 'use client';
 // Responsibility: AdminSeatsManagementPage component owned by admin_seats; responsibility folder: admin_seats_components_views.
+import { ApiResponseError } from '@/lib/apiSchema';
 import { AdminSeatFormModal } from '@/app/frontend_admin/admin_seats/seats_management/components/AdminSeatFormModal';
 import { AdminSeatsManagementKpiGrid } from '@/app/frontend_admin/admin_seats/seats_management/components/AdminSeatsManagementKpiGrid';
 import {
@@ -286,7 +287,7 @@ export function AdminSeatsManagementPage() {
 
       {isError && (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
-          <span>{error instanceof Error ? error.message : t('loadSeatsFailed')}</span>
+          <span>{error instanceof ApiResponseError ? error.message : t('loadSeatsFailed')}</span>
           <button type="button" onClick={() => void refetch()} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-danger bg-card px-4 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover">
             {t('retry')}
           </button>

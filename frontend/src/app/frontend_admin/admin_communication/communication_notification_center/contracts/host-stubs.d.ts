@@ -4,6 +4,14 @@ declare module '@/lib/api' {
   export interface ApiFailure { success: false; message: string; data: null; error?: string; errorCode: string; statusCode: number; requestId: string; validationErrors?: Array<{ field: string; message: string }>; }
   export type ApiResponse<T> = ApiSuccess<T> | ApiFailure;
   export function apiFetch<T>(endpoint: string, options?: RequestInit): Promise<ApiResponse<T>>;
+  export class ApiResponseError extends Error {
+    errorCode?: string;
+    statusCode?: number;
+    requestId?: string;
+    validationErrors?: Array<{ field: string; message: string }>;
+    constructor(message: string, details?: { errorCode?: string; statusCode?: number; requestId?: string; validationErrors?: Array<{ field: string; message: string }> });
+  }
+
 }
 
 declare module '@/lib/logger' { export const logger: { info: (message: string, ...args: unknown[]) => void; error: (message: string, ...args: unknown[]) => void; warn: (message: string, ...args: unknown[]) => void; debug: (message: string, ...args: unknown[]) => void; }; }

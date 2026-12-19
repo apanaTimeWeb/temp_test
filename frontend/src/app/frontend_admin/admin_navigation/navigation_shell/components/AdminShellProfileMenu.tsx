@@ -20,8 +20,8 @@ interface AdminShellProfileMenuProps {
   roleLabel?: string;
   statusLabel?: string;
   onlineLabel?: string;
-  onMouseEnter: () => void;
-  onMouseLeave: () => void;
+  onMouseEnter?: () => void;
+  onMouseLeave?: () => void;
   onToggleOpen: () => void;
   onClose: () => void;
   onLogoutClick: () => void;

@@ -10,7 +10,7 @@ export interface AdminDashboardExecutiveKpiItem {
   value: string;
   subtext: string;
   Icon: ElementType;
-  trend: string;
+  trend?: string;
   theme: string;
 }
 
@@ -77,10 +77,10 @@ const getKpiTheme = (title: string, id: string): KpiThemeConfig => {
   return {
     cardBorderBg: 'admin-kpi-surface--primary',
     iconBox: 'bg-primary-subtle border-border-focus',
-    iconColor: 'text-primary',
+    iconColor: 'text-primary-text',
     strokeColor: 'var(--chart-primary)',
-    badgeBg: 'bg-primary-subtle border-border-focus text-primary',
-    trendColor: 'text-primary',
+    badgeBg: 'bg-primary-subtle border-border-focus text-primary-text',
+    trendColor: 'text-primary-text',
   };
 };
 
@@ -127,10 +127,12 @@ export function AdminDashboardOverviewKpis({ kpis, sectionLabel }: AdminDashboar
               <p className="mt-1 text-xs text-text-secondary truncate">{kpi.subtext}</p>
             </div>
 
-            <div className="relative z-10 mt-3.5 pt-2.5 border-t border-border flex items-center gap-1.5">
-              <TrendingUp size={13} className={theme.trendColor} aria-hidden="true" />
-              <span className={`text-xs font-semibold ${theme.trendColor}`}>{kpi.trend}</span>
-            </div>
+            {kpi.trend ? (
+              <div className="relative z-10 mt-3.5 pt-2.5 border-t border-border flex items-center gap-1.5">
+                <TrendingUp size={13} className={theme.trendColor} aria-hidden="true" />
+                <span className={`text-xs font-semibold ${theme.trendColor}`}>{kpi.trend}</span>
+              </div>
+            ) : null}
           </article>
         );
       })}

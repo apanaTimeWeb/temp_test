@@ -11,17 +11,17 @@ export async function fetchAdminNavigationNotifications(branchId?: string) {
   return apiFetch<unknown>(`${ADMIN_NAVIGATION_SHELL_API.NOTIFICATIONS}${qs}`, { method: 'GET' });
 }
 
-export async function markAllAdminNavigationNotificationsRead(branchId?: string) {
+export async function markAllAdminNavigationNotificationsRead(branchId?: string, idempotencyKey?: string) {
   const qs = branchId && branchId !== 'all' && branchId !== 'ALL' ? `?branchId=${encodeURIComponent(branchId)}` : '';
   return apiFetch<unknown>(`${ADMIN_NAVIGATION_SHELL_API.NOTIFICATIONS_MARK_ALL_READ}${qs}`, {
     method: 'PATCH',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
   });
 }
 
-export async function markAdminNavigationNotificationRead(id: string) {
+export async function markAdminNavigationNotificationRead(id: string, idempotencyKey?: string) {
   return apiFetch<unknown>(ADMIN_NAVIGATION_SHELL_API.NOTIFICATION_MARK_READ(id), {
     method: 'PATCH',
-    idempotencyKey: createIdempotencyKey(),
+    idempotencyKey: idempotencyKey ?? createIdempotencyKey(),
   });
 }

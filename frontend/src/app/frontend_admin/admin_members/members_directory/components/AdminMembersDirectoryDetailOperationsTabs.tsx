@@ -1,6 +1,6 @@
 'use client';
 
-import type { AdminMemberLedgerResponse } from '@/app/frontend_admin/admin_members/members_directory/api/admin_members_directory_api';
+import type { AdminMemberLedgerResponse } from '@/app/frontend_admin/admin_members/members_directory/api/admin_members_directory_ledger.api';
 import type { AdminMembersMember } from '@/app/frontend_admin/admin_members/members_directory/schemas/AdminMembersDirectorySchema';
 import type { ReceiptPreview, DocPreview } from '@/app/frontend_admin/admin_members/members_directory/utils/adminMembersDirectoryDetailData';
 import { formatAdminMembersDirectoryCurrency } from '@/app/frontend_admin/admin_members/members_directory/utils/formatAdminMembersDirectoryCurrency';

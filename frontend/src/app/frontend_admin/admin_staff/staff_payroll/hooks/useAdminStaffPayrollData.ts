@@ -6,6 +6,7 @@ import { ADMIN_STAFF_PAYROLL_QUERY_KEYS } from '@/app/frontend_admin/admin_staff
 import type { DisburseSalaryInput, StaffSalaryRecord } from '@/app/frontend_admin/admin_staff/staff_payroll/schemas/AdminStaffPayrollSchema';
 import { normalizePayrollRecords } from '@/app/frontend_admin/admin_staff/staff_payroll/utils/adminStaffPayrollNormalizer';
 import { createIdempotencyKey } from '@/lib/api';
+import { ApiResponseError } from '@/lib/apiSchema';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useCallback, useEffect, useRef } from 'react';
@@ -29,7 +30,7 @@ export function useAdminStaffPayrollData(effectiveBranchId: string) {
 
   useEffect(() => {
     if (payrollQuery.isError && payrollQuery.error) {
-      toast.error(payrollQuery.error.message || t('TOAST_LOAD_ERROR'), { id: 'admin-staff-payroll-fetch-error' });
+      toast.error((payrollQuery.error instanceof ApiResponseError ? payrollQuery.error.message : '') || t('TOAST_LOAD_ERROR'), { id: 'admin-staff-payroll-fetch-error' });
     }
   }, [payrollQuery.isError, payrollQuery.error, t]);
 
@@ -50,7 +51,7 @@ export function useAdminStaffPayrollData(effectiveBranchId: string) {
       toast.success(t('TOAST_DISBURSE_SUCCESS', { name: target?.staffName ?? 'Staff Member', amount: target?.netPayable.toLocaleString('en-IN') ?? '0' }), { id: 'admin-staff-payroll-disburse' });
     },
     onError: (err: Error) => {
-      toast.error(err.message || t('TOAST_DISBURSE_ERROR'), { id: 'admin-staff-payroll-disburse-error' });
+      toast.error((err instanceof ApiResponseError ? err.message : '') || t('TOAST_DISBURSE_ERROR'), { id: 'admin-staff-payroll-disburse-error' });
     },
   });
 
@@ -82,7 +83,7 @@ export function useAdminStaffPayrollData(effectiveBranchId: string) {
       toast.success(t('TOAST_BULK_SUCCESS', { amount: result.totalDisbursedSum.toLocaleString('en-IN'), count: result.succeededIds.length }), { id: 'admin-staff-payroll-bulk-success' });
     },
     onError: (err: Error) => {
-      toast.error(err.message || t('TOAST_BULK_ERROR'), { id: 'admin-staff-payroll-bulk-error' });
+      toast.error((err instanceof ApiResponseError ? err.message : '') || t('TOAST_BULK_ERROR'), { id: 'admin-staff-payroll-bulk-error' });
     },
   });
 

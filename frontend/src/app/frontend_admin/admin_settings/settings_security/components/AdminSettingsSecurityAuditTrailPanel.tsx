@@ -2,6 +2,7 @@
 // RESPONSIBILITY: Displays live anti-fraud audit trail records from PostgreSQL with semantic risk tokens and pagination.
 // DATA FLOW: AdminSettingsSecurityPage -> useAdminSecurityFraudAlertsQuery -> GET /api/v1/admin/settings/security/fraud-alerts.
 
+import { ApiResponseError } from '@/lib/apiSchema';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { useAdminSecurityFraudAlertsQuery } from '@/app/frontend_admin/admin_settings/settings_security/hooks/useAdminSettingsSecurityFraudAlerts';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
@@ -148,7 +149,7 @@ export function AdminSettingsSecurityAuditTrailPanel() {
 
       {isError && (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
-          <span>{error instanceof Error ? error.message : 'Failed to load anti-fraud audit trail'}</span>
+          <span>{error instanceof ApiResponseError ? error.message : 'Failed to load anti-fraud audit trail'}</span>
           <button type="button" onClick={() => void reload()} className="inline-flex min-h-11 items-center rounded-lg border border-danger bg-card px-3 py-1.5 text-xs font-semibold text-danger-text hover:bg-surface-hover">
             {t('RETRY')}
           </button>

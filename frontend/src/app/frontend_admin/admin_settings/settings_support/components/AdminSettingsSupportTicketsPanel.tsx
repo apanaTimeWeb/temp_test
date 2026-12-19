@@ -4,6 +4,7 @@
 
 import AdminSupportCreateTicketForm from '@/app/frontend_admin/admin_settings/settings_support/components/AdminSettingsSupportCreateTicketForm';
 import { AdminSettingsSupportKpiGrid } from '@/app/frontend_admin/admin_settings/settings_support/components/AdminSettingsSupportKpiGrid';
+import { AdminSettingsSupportTicketDetailDialog } from '@/app/frontend_admin/admin_settings/settings_support/components/AdminSettingsSupportTicketDetailDialog';
 import {
   useAdminSupportTicketDetail,
   useAdminSupportTicketsData,
@@ -12,13 +13,8 @@ import {
 } from '@/app/frontend_admin/admin_settings/settings_support/hooks/useAdminSettingsSupportData';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { useAdminApplicationInfrastructureUrlQueryState } from '@/app/frontend_admin/lib/useAdminApplicationInfrastructureUrlQueryState';
-import Dialog from '@/app/frontend_admin/components/ui/dialog/Dialog';
-import DialogContent from '@/app/frontend_admin/components/ui/dialog/DialogContent';
-import DialogDescription from '@/app/frontend_admin/components/ui/dialog/DialogDescription';
-import DialogFooter from '@/app/frontend_admin/components/ui/dialog/DialogFooter';
-import DialogTitle from '@/app/frontend_admin/components/ui/dialog/DialogTitle';
 import { AdminTablePagination } from '@/app/frontend_admin/components/ui/table/AdminTablePagination';
-import { displayValue } from '@/lib/display_value';
+import { ApiResponseError } from '@/lib/apiSchema';
 import {
   Clock,
   Eye,
@@ -203,7 +199,7 @@ export default function AdminSupportTicketsPanel() {
 
         {isError && (
           <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger bg-danger-bg p-4 text-sm text-danger-text">
-            <span>{error instanceof Error ? error.message : t('LOAD_TICKETS_ERROR')}</span>
+            <span>{error instanceof ApiResponseError ? error.message : t('LOAD_TICKETS_ERROR')}</span>
             <button type="button" onClick={() => void reload()} className="inline-flex min-h-11 items-center justify-center rounded-xl border border-danger bg-card px-4 py-2 text-xs font-semibold text-danger-text hover:bg-surface-hover">
               {t('RETRY')}
             </button>
@@ -339,68 +335,17 @@ export default function AdminSupportTicketsPanel() {
         </div>
       </div>
 
-      <Dialog open={Boolean(selectedTicketId)} onOpenChange={(open) => { if (!open) setSelectedTicketId(null); }}>
-        <DialogContent className="space-y-4 rounded-2xl border border-border bg-overlay text-text-primary p-6 shadow-dialog max-w-lg">
-          <DialogTitle className="text-base font-bold text-text-primary">
-            {activeDetailTicket ? `#${activeDetailTicket.ticketCode || activeDetailTicket.id} — ${activeDetailTicket.subject}` : t('TICKET_DETAIL_TITLE')}
-          </DialogTitle>
-          <DialogDescription className="text-xs text-text-secondary">
-            {t('TICKET_DETAIL_TITLE')}
-          </DialogDescription>
-
-          {isDetailLoading && !activeDetailTicket && (
-            <div role="status" className="rounded-xl border border-border bg-surface-highlight p-4 text-xs text-text-secondary">
-              {t('TICKET_DETAIL_LOADING')}
-            </div>
-          )}
-
-          {isDetailError && (
-            <div role="alert" className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-danger bg-danger-bg p-3 text-xs text-danger-text">
-              <span>{detailError instanceof Error ? detailError.message : t('TICKET_DETAIL_ERROR')}</span>
-              <button type="button" onClick={() => void reloadDetail()} className="rounded-lg border border-danger bg-card px-2.5 py-1 font-semibold">
-                {t('RETRY')}
-              </button>
-            </div>
-          )}
-
-          {activeDetailTicket && (
-            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-xl border border-border bg-surface-highlight p-4 text-xs">
-              <div>
-                <dt className="font-semibold uppercase tracking-wider text-text-secondary">{t('FIELD_CATEGORY')}</dt>
-                <dd className="mt-1 font-medium text-text-primary">{formatCategory(activeDetailTicket.category)}</dd>
-              </div>
-              <div>
-                <dt className="font-semibold uppercase tracking-wider text-text-secondary">{t('FIELD_PRIORITY')}</dt>
-                <dd className="mt-1 font-medium text-text-primary">{t(PRIORITY_BADGE_MAP[activeDetailTicket.priority].key)}</dd>
-              </div>
-              <div>
-                <dt className="font-semibold uppercase tracking-wider text-text-secondary">{t('FIELD_CREATED_AT')}</dt>
-                <dd className="mt-1 font-mono text-text-primary">{activeDetailTicket.date}</dd>
-              </div>
-              <div>
-                <dt className="font-semibold uppercase tracking-wider text-text-secondary">{t('ESCALATED_REFERENCE')}</dt>
-                <dd className="mt-1 font-mono text-text-primary">{displayValue(activeDetailTicket.superadminTicketId)}</dd>
-              </div>
-              <div className="sm:col-span-2 pt-2 border-t border-border">
-                <dt className="font-semibold uppercase tracking-wider text-text-secondary">{t('FIELD_DESCRIPTION')}</dt>
-                <dd className="mt-1 whitespace-pre-wrap leading-relaxed text-text-primary bg-card p-3 rounded-lg border border-border">
-                  {displayValue(activeDetailTicket.description)}
-                </dd>
-              </div>
-            </dl>
-          )}
-
-          <DialogFooter className="flex justify-end pt-2 border-t border-border">
-            <button
-              type="button"
-              onClick={() => setSelectedTicketId(null)}
-              className="inline-flex min-h-11 items-center rounded-xl border border-border bg-card px-4 py-2 text-xs font-semibold text-text-primary hover:bg-surface-hover cursor-pointer"
-            >
-              {t('CLOSE')}
-            </button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <AdminSettingsSupportTicketDetailDialog
+        open={Boolean(selectedTicketId)}
+        activeDetailTicket={activeDetailTicket}
+        isDetailLoading={isDetailLoading}
+        isDetailError={isDetailError}
+        detailError={detailError}
+        priorityBadgeMap={PRIORITY_BADGE_MAP}
+        formatCategory={formatCategory}
+        onClose={() => setSelectedTicketId(null)}
+        onRetry={() => void reloadDetail()}
+      />
     </div>
   );
 }

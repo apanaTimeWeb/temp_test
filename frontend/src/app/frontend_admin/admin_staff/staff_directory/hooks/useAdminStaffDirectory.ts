@@ -14,6 +14,7 @@ import type { AdminStaffDirectoryCreateManagerFormValues,AdminStaffDirectoryMana
 import type { AdminStaffDirectoryManagerDetailTab } from '@/app/frontend_admin/admin_staff/staff_directory/types/AdminStaffDirectoryComponentTypes';
 import { useAdminBranch } from '@/app/frontend_admin/admin_navigation/navigation_shell/components/AdminBranchProvider';
 import { createIdempotencyKey } from '@/lib/api';
+import { ApiResponseError } from '@/lib/apiSchema';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { toast } from 'sonner';
@@ -76,7 +77,7 @@ export default function useAdminStaffDirectory() {
       setActiveTab('all');
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : t('CREATE_ERROR'), { id: 'admin-staff-directory-create-error' });
+      toast.error(err instanceof ApiResponseError ? err.message : t('CREATE_ERROR'), { id: 'admin-staff-directory-create-error' });
     },
   });
 
@@ -97,7 +98,7 @@ export default function useAdminStaffDirectory() {
       toast.success(t('STATUS_UPDATE_SUCCESS', { status: statusText }), { id: 'admin-staff-directory-status-updated' });
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : t('STATUS_UPDATE_ERROR'), { id: 'admin-staff-directory-status-error' });
+      toast.error(err instanceof ApiResponseError ? err.message : t('STATUS_UPDATE_ERROR'), { id: 'admin-staff-directory-status-error' });
     },
   });
 
@@ -111,7 +112,7 @@ export default function useAdminStaffDirectory() {
     },
     onError: (err) => {
       resetPasswordKeyRef.current = null;
-      toast.error(err instanceof Error ? err.message : t('RESET_PASSWORD_ERROR'), { id: 'admin-staff-directory-password-reset-error' });
+      toast.error(err instanceof ApiResponseError ? err.message : t('RESET_PASSWORD_ERROR'), { id: 'admin-staff-directory-password-reset-error' });
     },
   });
 
@@ -126,7 +127,7 @@ export default function useAdminStaffDirectory() {
       toast.success(t('DELETE_SUCCESS'), { id: 'admin-staff-directory-deleted' });
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : t('DELETE_ERROR'), { id: 'admin-staff-directory-delete-error' });
+      toast.error(err instanceof ApiResponseError ? err.message : t('DELETE_ERROR'), { id: 'admin-staff-directory-delete-error' });
     },
   });
 

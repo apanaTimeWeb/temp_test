@@ -2,7 +2,7 @@
 // Responsibility: Displays live member profile and DB-backed ledger tabs.
 
 import { ADMIN_MEMBERS_DIRECTORY_QUERY_KEYS } from '@/app/frontend_admin/admin_members/members_directory/api/admin_members_directory.query_keys';
-import { fetchAdminMemberLedger, grantAdminMemberWaiver } from '@/app/frontend_admin/admin_members/members_directory/api/admin_members_directory_api';
+import { fetchAdminMemberLedger, grantAdminMemberWaiver } from '@/app/frontend_admin/admin_members/members_directory/api/admin_members_directory_ledger.api';
 import { AdminMembersDirectoryDetailModals } from '@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectoryDetailModals';
 import { AdminMembersDirectoryDetailOperationsTabs } from '@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectoryDetailOperationsTabs';
 import { AdminMembersDirectoryDetailPaymentTab } from '@/app/frontend_admin/admin_members/members_directory/components/AdminMembersDirectoryDetailPaymentTab';
@@ -20,6 +20,7 @@ import { printMemberDossierHtml } from '@/app/frontend_admin/admin_members/membe
 import { formatAdminMembersDirectoryCurrency } from '@/app/frontend_admin/admin_members/members_directory/utils/formatAdminMembersDirectoryCurrency';
 import { formatAdminMembersDate } from '@/app/frontend_admin/admin_members/members_directory/utils/adminMembersDirectorySpreadsheet';
 import { createIdempotencyKey } from '@/lib/api';
+import { ApiResponseError } from '@/lib/apiSchema';
 import { displayValue } from '@/lib/display_value';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Camera, Check, Copy, Mail, MessageSquare, Printer } from 'lucide-react';
@@ -80,7 +81,7 @@ export function AdminMembersDirectoryMemberDetailCard({ member, detailTab, onSel
       });
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : 'Failed to grant fee waiver', { id: 'admin-member-waiver-invalid' });
+      toast.error(err instanceof ApiResponseError ? err.message : 'Failed to grant fee waiver', { id: 'admin-member-waiver-invalid' });
     },
   });
 
